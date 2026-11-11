@@ -399,6 +399,7 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5001", path: "inputs/toolbar/Filters" },
 	{ id: "5002", path: "layout/master-detail/Inbox" },
 	{ id: "5003", path: "layout/centered-page/InviteConsent" },
+	{ id: "5004", path: "inputs/toggle/Default" },
 ];
 
 /**
