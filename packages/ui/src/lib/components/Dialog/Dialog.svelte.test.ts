@@ -158,3 +158,39 @@ describe("Dialog closing (#732)", () => {
 		void screen;
 	});
 });
+
+describe("Dialog footer spacing (#1329)", () => {
+	const snippet = (html: string) => createRawSnippet(() => ({ render: () => html }));
+	const actions = snippet("<button>Unpair</button>");
+	/** Distance from the bottom of `selector` (the last thing above the footer) to the footer rule. */
+	const gapAbove = async (selector: string, props: Record<string, unknown>) => {
+		const screen = await render(Dialog, {
+			open: true,
+			title: "Unpair Phone A3F9?",
+			actions,
+			...props,
+		});
+		await expect.element(page.getByRole("dialog")).toBeVisible();
+		await settled();
+		const last = document.querySelector(selector) as HTMLElement;
+		const footer = document.querySelector(".ca-dialog__actions") as HTMLElement;
+		const gap = footer.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+		screen.unmount();
+		return gap;
+	};
+
+	it("text above the footer keeps the room a body gives it, with or without a body", async () => {
+		// With a body, the last line sits a body padding above the rule.
+		const withBody = await gapAbove(".ca-dialog__body > p", {
+			description: "It is disconnected at once.",
+			children: snippet("<p>Scan a new code to use it again.</p>"),
+		});
+		expect(withBody).toBeGreaterThan(8);
+		// The common confirm shape: title + description + actions, no children.
+		expect(
+			await gapAbove(".ca-dialog__description", { description: "It is disconnected at once." })
+		).toBeCloseTo(withBody, 0);
+		// Title and actions only.
+		expect(await gapAbove(".ca-dialog__title", {})).toBeGreaterThanOrEqual(withBody - 0.5);
+	});
+});
