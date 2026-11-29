@@ -1,6 +1,7 @@
 # Dependabot on the `bun` ecosystem (#1364): it updates bun.lock with package.json. On the default npm detection it
 # changed package.json only, and CI's `bun install --frozen-lockfile` failed every job of every Dependabot PR.
-# One grouped PR per workspace per week, so a bump lands like any other PR (CI, then `validate` at land).
+# Minor and patch updates come as one grouped PR per week; each major comes as its own PR, so one breaking major
+# (typescript 7 in #1366) never holds back the safe updates (#1367).
 version: 2
 updates:
   - package-ecosystem: bun
@@ -9,7 +10,11 @@ updates:
       interval: weekly
     groups:
       dependencies:
-        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # typescript 7 is the native compiler with no JS API; svelte-check, svelte-package and the unit tests use it.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
