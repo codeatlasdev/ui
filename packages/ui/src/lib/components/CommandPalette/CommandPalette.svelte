@@ -8,6 +8,7 @@
   import '../Dialog/dialog.css';
   import { Search, Loader } from '@lucide/svelte';
   import type { NavModule, NavItem } from '../AppShell/types.js';
+  import type { IconComponent } from '../../types.js';
   import { isNavSection } from '../AppShell/types.js';
   import { announce } from '../../utils/announce.js';
   const t = useMessages(commandPalette);
@@ -24,8 +25,30 @@
     path: string;
   }
 
+  /**
+   * An action the palette runs instead of a route to open (#1179): "New proposal", "Toggle theme". Pass only
+   * the actions the current user may run; the palette shows everything it is given.
+   */
+  export interface PaletteCommand {
+    /** Unique id among the commands. */
+    id: string;
+    label: string;
+    /** Runs when the command is picked (click or Enter); the palette closes. */
+    run: () => void;
+    icon?: IconComponent;
+    /** Group heading; commands without one go under "Actions". Rows show it while filtering, so two commands
+     *  with one label stay distinguishable (#1137). */
+    group?: string;
+    /** Extra words the search matches (synonyms, the old name of a page) that are not shown. */
+    keywords?: string[];
+    /** Secondary text shown after the label; searched too. */
+    description?: string;
+  }
+
   interface Props {
     modules: NavModule[];
+    /** Actions listed before the routes of `modules`, under their `group`. */
+    commands?: PaletteCommand[];
     onNavigate: (path: string) => void;
     /** Called with the full `CommandResult` when a server result is activated. When provided, `onNavigate` is NOT called for server results. */
     onSelect?: (result: CommandResult) => void;
@@ -53,6 +76,7 @@
 
   let {
     modules,
+    commands           = [],
     onNavigate,
     onSelect,
     open               = $bindable(false),
@@ -64,6 +88,7 @@
     history            = true,
   }: Props = $props();
 
+  const uid = $props.id();
   let selectedIndex = $state(0);
   let inputRef = $state<HTMLInputElement | null>(null);
 
@@ -114,13 +139,28 @@
         })()
   );
 
+  // Commands, filtered on label, description, group and keywords, then grouped (Map keeps first-seen order).
+  let commandGroups = $derived.by(() => {
+    const groups = new Map<string, PaletteCommand[]>();
+    for (const c of commands) {
+      const words = [c.label, c.description, c.group, ...(c.keywords ?? [])];
+      if (filtering && !words.some((w) => w?.toLowerCase().includes(term))) continue;
+      const key = c.group ?? t().commandPalette.actions;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(c);
+    }
+    return groups;
+  });
+  // In the order they render: keyboard navigation walks this list.
+  let shownCommands = $derived([...commandGroups.values()].flat());
+
   // ── Merged flat list for keyboard navigation ──────────────────────────────
-  // Local items always come first, then server results (only shown while filtering).
-  type AnyItem = FlatItem | CommandResult;
+  // Commands first, then local items, then server results (only shown while filtering).
+  type AnyItem = PaletteCommand | FlatItem | CommandResult;
   let allVisible = $derived<AnyItem[]>(
     filtering
-      ? [...localFiltered, ...(searchStatus === 'done' ? serverResults : [])]
-      : allItems
+      ? [...shownCommands, ...localFiltered, ...(searchStatus === 'done' ? serverResults : [])]
+      : [...shownCommands, ...allItems]
   );
 
   // Row index lookup and server grouping depend on the list only, never on `selectedIndex`, so an
@@ -224,6 +264,11 @@
   }
 
   function activateItem(item: AnyItem) {
+    // Command first: it has an `id` and may have no `icon`, which the server-result check below reads as a result.
+    if ('run' in item) {
+      item.run();
+      return;
+    }
     // Server result: call onSelect if provided, otherwise navigate
     if ('id' in item && !('icon' in item)) {
       const r = item as CommandResult;
@@ -314,6 +359,33 @@
       aria-label={t().commandPalette.commands}
       aria-busy={searchStatus === 'loading' ? 'true' : undefined}
     >
+      {#snippet commandRow(command: PaletteCommand, withGroup: boolean)}
+        {@const i = indexOf.get(command) ?? -1}
+        {@const Icon = command.icon}
+        <button
+          role="option"
+          aria-selected={i === selectedIndex}
+          class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
+          onclick={() => clickItem(command)}
+          onmousemove={() => { selectedIndex = i; }}
+        >
+          {#if Icon}<Icon size={14} class="ca-cmd-item__icon" />{/if}
+          <span class="ca-cmd-item__label">{command.label}</span>
+          {#if command.description}<span class="ca-cmd-item__description">{command.description}</span>{/if}
+          {#if withGroup}<span class="ca-cmd-item__module">{command.group ?? t().commandPalette.actions}</span>{/if}
+        </button>
+      {/snippet}
+      {#if filtering}
+        {#each shownCommands as command (command.id)}{@render commandRow(command, true)}{/each}
+      {:else}
+        <!-- A labelled group: a screen reader announces "Purchases" with an option that only says "New" (#1137). -->
+        {#each [...commandGroups] as [groupLabel, items], g (groupLabel)}
+          <div class="ca-cmd-group" role="group" aria-labelledby="{uid}-cmd-group-{g}">
+            <div class="ca-cmd-group__label" id="{uid}-cmd-group-{g}">{groupLabel}</div>
+            {#each items as command (command.id)}{@render commandRow(command, false)}{/each}
+          </div>
+        {/each}
+      {/if}
       {#if filtering}
         <!-- Filtered: local items first, then server results by group -->
         {#if localFiltered.length > 0}
@@ -510,7 +582,8 @@
       flex: 1;
     }
 
-    .ca-cmd-item__module {
+    .ca-cmd-item__module,
+    .ca-cmd-item__description {
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-hint);
     }

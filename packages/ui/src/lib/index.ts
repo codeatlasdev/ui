@@ -85,8 +85,12 @@ export { default as ColorField } from "./components/ColorField/ColorField.svelte
 export { default as ColorPicker } from "./components/ColorPicker/ColorPicker.svelte";
 export type { ComboboxOption } from "./components/Combobox/Combobox.svelte";
 export { default as Combobox } from "./components/Combobox/Combobox.svelte";
-export type { CommandResult } from "./components/CommandPalette/CommandPalette.svelte";
+export type {
+	CommandResult,
+	PaletteCommand,
+} from "./components/CommandPalette/CommandPalette.svelte";
 export { default as CommandPalette } from "./components/CommandPalette/CommandPalette.svelte";
+export { default as CommandPaletteTrigger } from "./components/CommandPalette/CommandPaletteTrigger.svelte";
 export { default as Container } from "./components/Container/Container.svelte";
 export { default as ContextMenu } from "./components/ContextMenu/ContextMenu.svelte";
 export { default as ConversationItem } from "./components/ConversationItem/ConversationItem.svelte";

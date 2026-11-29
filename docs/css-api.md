@@ -165,7 +165,7 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-col
 
 ## CommandPalette
 
-`.ca-cmd-dialog` `.ca-cmd-empty` `.ca-cmd-error` `.ca-cmd-group__label` `.ca-cmd-group` `.ca-cmd-item--active` `.ca-cmd-item__icon` `.ca-cmd-item__label` `.ca-cmd-item__module` `.ca-cmd-item` `.ca-cmd-list` `.ca-cmd-loading` `.ca-cmd-overlay` `.ca-cmd-search__hint` `.ca-cmd-search__icon` `.ca-cmd-search__input` `.ca-cmd-search__spinner` `.ca-cmd-search` `.ca-cmd-slide-in` `.ca-cmd-slide-out`
+`.ca-cmd-dialog` `.ca-cmd-empty` `.ca-cmd-error` `.ca-cmd-group__label` `.ca-cmd-group` `.ca-cmd-item--active` `.ca-cmd-item__description` `.ca-cmd-item__icon` `.ca-cmd-item__label` `.ca-cmd-item__module` `.ca-cmd-item` `.ca-cmd-list` `.ca-cmd-loading` `.ca-cmd-overlay` `.ca-cmd-search__hint` `.ca-cmd-search__icon` `.ca-cmd-search__input` `.ca-cmd-search__spinner` `.ca-cmd-search` `.ca-cmd-slide-in` `.ca-cmd-slide-out` `.ca-cmd-trigger__kbd` `.ca-cmd-trigger__label` `.ca-cmd-trigger`
 
 ## Container
 
