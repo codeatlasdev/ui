@@ -1,7 +1,8 @@
 name: CI
-# Every PR and every push to main, in at most 30 s of wall time (#1354): four jobs in parallel, no browser.
-# Until 6.0.0 the browser, screenshot and route suites are local and opt-in (`bun run test:changed`, `test:browser`,
-# `test:full`, `test:e2e`, `test:routes`, `test:vrt`); nothing here starts Playwright.
+# Every PR and every push to main, in at most 30 s of wall time (#1354): parallel jobs, no browser, no package build.
+# What needs the built package (build, size budget, `bun --check`, astro check, the unit tests that read dist/) runs in
+# `bun run validate`, the land gate. Until 6.0.0 the browser, screenshot and route suites are local and opt-in
+# (`bun run test:changed`, `test:browser`, `test:full`, `test:e2e`, `test:routes`, `test:vrt`).
 on:
   pull_request:
   push:
@@ -23,37 +24,28 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: bun run lint
-      - run: bun --check
       - run: bun run lint:tokens && bun run themes:check
         working-directory: packages/ui
-      # svelte-check resolves the package to src (tsconfig paths): no build needed.
+      # svelte-check resolves the package to src (packages/ui/tsconfig.json paths): no build needed.
       - run: bun run check
         working-directory: packages/ui
 
   unit:
-    name: Unit tests
+    name: Unit tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      # Tests that read dist/ skip here (`skipIf(!built)`) and run in the build job.
-      - run: bun test --parallel
-      - run: bun run test:unit
+      # Four shards: the whole suite took 41 s on one 4-core runner. Tests that read dist/ skip here (`skipIf(!built)`).
+      - run: bun test --parallel --shard=${{ matrix.shard }}/4
+      - if: matrix.shard == 1
+        run: bun run test:unit
         working-directory: site
-
-  build:
-    name: Build + size
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: bun run build:pkg
-      - run: bun run size
-        working-directory: packages/ui
-      # The unit tests that need the built package: the MCP server and the published /vite entry.
-      - run: bun test --parallel packages/ui/tests/mcp- packages/ui/tests/vite-entry
 
   secrets:
     name: Secrets (gitleaks)

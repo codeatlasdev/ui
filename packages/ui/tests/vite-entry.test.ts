@@ -6,7 +6,7 @@ import { caBrandPlugin } from "../src/lib/vite-plugin.js";
 
 const DIST = join(import.meta.dir, "../dist");
 const VITE_ENTRY = join(DIST, "vite-plugin.js");
-// The checks of the published file need `bun run build:pkg`; CI's build job runs them after the build (#1354).
+// The checks of the published file need `bun run build:pkg`: `validate` (the land gate) builds first and runs them (#1354).
 const built = existsSync(VITE_ENTRY);
 
 describe("@codeatlasdev/ui/vite public surface (#185)", () => {

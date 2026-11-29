@@ -114,7 +114,7 @@ If you find the issue is already fixed or obsolete, prove it with a test that pa
 
 **Test first.** A bug fix starts with a regression test that reproduces the problem: run it, watch it fail on the current code, then fix until it passes, and put that fail-before/pass-after evidence in the PR. Tests prove behavior; tests that only pad coverage (wiring, copies, mock echoes, incidental defaults) are rejected.
 
-> **No browser gate until 6.0.0 (#1354).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main` in at most 30 s: Biome, `bun --check`, token lint, themes, svelte-check, every unit test, the package build and size budget, gitleaks. No job starts Playwright. A PR is merged after `bun run validate` passes on a tree rebased onto the latest `main` (`bun run issue:land`). Browser, screenshot and route suites are local and opt-in; `bun run test:full`, `test:e2e`, `test:routes` and `test:vrt` run everything and are what a release runs. PR titles are checked (`pr-title.yml`).
+> **No browser gate until 6.0.0 (#1354).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main` in at most 30 s: Biome, token lint, themes, svelte-check, every unit test (4 shards), gitleaks. No job starts Playwright or builds the package. A PR is merged after `bun run validate` (build, size budget, `bun --check`, astro check, the unit tests that read `dist/`) passes on a tree rebased onto the latest `main` (`bun run issue:land`). Browser, screenshot and route suites are local and opt-in; `bun run test:full`, `test:e2e`, `test:routes` and `test:vrt` run everything and are what a release runs. PR titles are checked (`pr-title.yml`).
 
 While you work:
 
