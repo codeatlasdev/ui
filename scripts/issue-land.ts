@@ -99,39 +99,9 @@ if (!run("git", ["diff", "--cached", "--quiet"], { cwd: WT, check: false }).ok)
 if (statusPaths("--untracked-files=no").length)
 	die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
 
-// The gate (#859): `validate` (it marks the tree, so the pre-push hook skips it) and the unit, component and
-// screenshot tests the diff affects. A shared file widens this to every component test. Each component test gets
-// one retry (#861); a test that passed only on its retry is listed (#863): each one needs an issue and a fix.
-// A screenshot mismatch means the change moved pixels: run `bun run test:vrt:update` in the worktree, review the
-// images, commit them and rerun this script.
+// The gate: `validate` only (it marks the tree, so the pre-push hook skips it). No browser suite until 6.0.0 (#1354):
+// component, screenshot and route tests are opt-in locally (`bun run test:changed`) and run at release.
 run("bun", ["run", "validate"], { cwd: WT, quiet: false });
-// Streamed live (a land gate runs for minutes) and kept, to list the tests that passed only on retry.
-const gate = Bun.spawn(["bun", "scripts/test-changed-run.ts", "--retry=1"], {
-	cwd: WT,
-	stdio: ["inherit", "pipe", "pipe"],
-	env: { ...process.env, CA_TEST_BUDGET: "landShared" },
-});
-let log = "";
-const tee = async (stream: ReadableStream<Uint8Array>, out: NodeJS.WriteStream) => {
-	const decoder = new TextDecoder();
-	for await (const chunk of stream) {
-		out.write(chunk);
-		log += decoder.decode(chunk, { stream: true });
-	}
-};
-await Promise.all([tee(gate.stdout, process.stdout), tee(gate.stderr, process.stderr)]);
-const gateCode = await gate.exited;
-const flaky = [
-	...new Set(
-		log
-			.split("\n")
-			.filter((l) => /\(retry x\d+\)/.test(l) && !l.includes(" × "))
-			.map((l) => l.trim())
-	),
-].sort();
-if (flaky.length)
-	console.error(`passed only on retry (open an issue for each):\n${flaky.join("\n")}`);
-if (gateCode !== 0) process.exit(gateCode);
 
 git("push", "-q", "--force-with-lease");
 run("gh", ["pr", "ready", PR], { cwd: WT, check: false });

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { caBrandPlugin } from "../src/lib/vite-plugin.js";
 
 const DIST = join(import.meta.dir, "../dist");
 const VITE_ENTRY = join(DIST, "vite-plugin.js");
+// The checks of the published file need `bun run build:pkg`: `validate` (the land gate) builds first and runs them (#1354).
+const built = existsSync(VITE_ENTRY);
 
 describe("@codeatlasdev/ui/vite public surface (#185)", () => {
 	it("exports runBrand and brandUrls next to caBrandPlugin", async () => {
@@ -15,14 +17,14 @@ describe("@codeatlasdev/ui/vite public surface (#185)", () => {
 		expect(typeof mod.caBrandPlugin).toBe("function");
 	});
 
-	it("dist entry exports the same names the source entry does", async () => {
+	it.skipIf(!built)("dist entry exports the same names the source entry does", async () => {
 		const src = Object.keys(await import("../src/lib/vite-plugin.js")).sort();
 		const dist = Object.keys(await import(VITE_ENTRY)).sort();
 		expect(dist).toEqual(src);
 	});
 });
 
-describe("server-safe import of the recipes from /vite (#184)", () => {
+describe.skipIf(!built)("server-safe import of the recipes from /vite (#184)", () => {
 	// A theme.ts shared by vite.config.ts and src/hooks.server.ts puts `designStyle` in the SSR graph.
 	// Building that graph must not load the brand renderer or its native packages.
 	it("a real Vite SSR build of designStyle does not bundle or follow @resvg/resvg-js", async () => {

@@ -1,5 +1,5 @@
 # Git hooks. pre-commit formats staged files, commit-msg enforces Conventional Commits,
-# pre-push checks the diff (Biome + affected unit tests); `validate` runs on the PR (pr.yml) and in the land gate.
+# pre-push checks the diff (Biome + affected unit tests); CI (ci.yml) runs on the PR and `validate` in the land gate.
 pre-commit:
   jobs:
     - name: biome (staged)

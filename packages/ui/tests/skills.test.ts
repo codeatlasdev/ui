@@ -136,7 +136,8 @@ describe("codeatlas-ui SKILL.md", () => {
 		const themeFile = viteBlock.match(/\/\/ src\/lib\/theme\.ts[\s\S]*?\n\};\n/)?.[0] ?? "";
 		expect(themeFile).toContain("ThemeOptions");
 		const lib = posix(join(resolve(import.meta.dir, ".."), "src/lib"));
-		const source = `${themeFile.replace("'@codeatlasdev/ui'", `'${lib}/theme-script.ts'`)}
+		// The snippet imports from the package root and from /vite: resolve both to the source, never to dist/.
+		const source = `${themeFile.replaceAll(/'@codeatlasdev\/ui(?:\/vite)?'/g, `'${lib}/theme-script.ts'`)}
 import { caThemePlugin } from '${lib}/vite-plugin.ts';
 import { caThemeHandle } from '${lib}/kit/theme-handle.ts';
 caThemePlugin(theme);
