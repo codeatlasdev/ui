@@ -11,8 +11,12 @@
     size?: 'sm' | 'md';
     disabled?: boolean;
     fullWidth?: boolean;
-    /** `equal`: one shared column width. `content`: each segment is as wide as its label. */
-    sizing?: 'equal' | 'content';
+    /**
+     * `auto` (default): equal columns while every label fits; a longer label widens its own column and the strip
+     * scrolls sideways when even that does not fit, so no label is cut (#1293). `equal`: one shared column width,
+     * long labels end in an ellipsis (with `title`). `content`: each segment is as wide as its label.
+     */
+    sizing?: 'auto' | 'equal' | 'content';
     class?: string;
     'aria-label'?: string;
     onchange?: (value: T) => void;
@@ -24,7 +28,7 @@
     size = 'md',
     disabled = false,
     fullWidth = false,
-    sizing = 'equal',
+    sizing = 'auto',
     class: className = '',
     'aria-label': ariaLabel,
     onchange,
@@ -34,6 +38,8 @@
   if (value === undefined) value = untrack(() => items.find((i) => !i.disabled)?.value ?? ('' as T));
 
   const index = $derived(items.findIndex((i) => i.value === value));
+  // auto and content place the thumb from the measured segment; equal moves it by whole columns in CSS.
+  const measured = $derived(sizing !== 'equal');
 
   // A segmented control always has a selection: pressing the active segment is a no-op.
   function select(item: ToggleGroupItem<T>) {
@@ -82,7 +88,7 @@
   // Re-measure on selection, label/item changes, any size change of the track or a segment
   // (container resize, locale change that lengthens labels) and once web fonts have loaded.
   $effect(() => {
-    if (sizing !== 'content' || !root) return;
+    if (!measured || !root) return;
     void index;
     void items;
     const node = root;
@@ -110,7 +116,7 @@
   // as `title`, so a pointer can still read it; one that fits gets none (#1051).
   let cut = $state<ReadonlySet<string>>(new Set());
   $effect(() => {
-    if (sizing === 'content' || !root) return;
+    if (measured || !root) return;
     void items;
     const node = root;
     const check = () => {
@@ -136,7 +142,7 @@
   // Overflowing content track: shift + wheel scrolls it sideways; a plain vertical wheel is left
   // alone so the page keeps scrolling. A horizontal wheel/trackpad delta scrolls natively.
   function wheel(node: HTMLElement) {
-    if (sizing !== 'content') return;
+    if (!measured) return;
     const onwheel = (e: WheelEvent) => {
       if (node.scrollWidth <= node.clientWidth) return;
       if (e.shiftKey && e.deltaX === 0 && e.deltaY !== 0) {
@@ -159,11 +165,11 @@
   data-disabled={disabled ? '' : undefined}
   class="ca-seg ca-seg--{size} {className}"
   data-no-motion={reducedMotion.value ? '' : undefined}
-  style="--seg-count:{items.length};--seg-index:{Math.max(index, 0)}{sizing === 'content'
+  style="--seg-count:{items.length};--seg-index:{Math.max(index, 0)}{measured
     ? `;--seg-left:${thumbLeft}px;--seg-width:${thumbWidth}px`
     : ''}"
   data-fullwidth={fullWidth ? '' : undefined}
-  data-sizing={sizing === 'content' ? 'content' : undefined}
+  data-sizing={measured ? sizing : undefined}
   bind:this={root}
   {@attach roving}
   {@attach wheel}
@@ -220,21 +226,26 @@
       width: 100%;
     }
 
-    /* Content sizing: each segment is as wide as its label (never shrunk, so no truncation). A
+    /* Measured sizing (auto, content): segments are never shrunk below their label, so nothing is cut. A
        track wider than its container scrolls sideways with a hidden scrollbar; the vertical
-       gesture still scrolls the page. */
-    :global(.ca-seg[data-sizing='content']) {
+       gesture still scrolls the page. content: each segment as wide as its label. */
+    :global(.ca-seg[data-sizing]) {
       grid-auto-columns: max-content;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
     }
 
-    :global(.ca-seg[data-sizing='content']::-webkit-scrollbar) {
+    /* auto: equal shares of the track while every label fits in one; a longer label widens only its own column. */
+    :global(.ca-seg[data-sizing='auto']) {
+      grid-auto-columns: minmax(max-content, 1fr);
+    }
+
+    :global(.ca-seg[data-sizing]::-webkit-scrollbar) {
       display: none;
     }
 
-    :global(.ca-seg[data-sizing='content'] .ca-seg__item) {
+    :global(.ca-seg[data-sizing] .ca-seg__item) {
       overflow: visible;
     }
 
@@ -257,8 +268,8 @@
       pointer-events: none;
     }
 
-    /* Content sizing: the thumb sits on the measured segment (offset and width, set by script). */
-    :global(.ca-seg[data-sizing='content'] .ca-seg__thumb) {
+    /* Measured sizing: the thumb sits on the measured segment (offset and width, set by script). */
+    :global(.ca-seg[data-sizing] .ca-seg__thumb) {
       left: 0;
       width: var(--seg-width);
       transform: translateX(var(--seg-left));
@@ -268,13 +279,13 @@
     }
 
     :global(.ca-seg[data-no-motion] .ca-seg__thumb),
-    :global(.ca-seg[data-no-motion][data-sizing='content'] .ca-seg__thumb) {
+    :global(.ca-seg[data-no-motion][data-sizing] .ca-seg__thumb) {
       transition: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
       :global(.ca-seg__thumb),
-      :global(.ca-seg[data-sizing='content'] .ca-seg__thumb) {
+      :global(.ca-seg[data-sizing] .ca-seg__thumb) {
         transition: none;
       }
     }
