@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -7,6 +7,10 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 // search_terms, get_term and get_reference over the real stdio server: needs `bun run build` (dist/bin + dist/atlas.json).
 const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
 const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/atlas.json"));
+// One line per verified source: the count follows the data, so adding a source never breaks this suite (#1362).
+const sources: number = JSON.parse(
+	readFileSync(join(import.meta.dir, "../../../site/src/data/evidence/references.json"), "utf8")
+).references.length;
 
 describe.skipIf(!built)("ca-ui-mcp design atlas", () => {
 	const client = new Client({ name: "test", version: "0.0.0" });
@@ -65,7 +69,7 @@ describe.skipIf(!built)("ca-ui-mcp design atlas", () => {
 		expect(one.text).toContain("Excerpt:");
 		expect(one.text).toContain("Does not support:");
 		const all = await call("get_reference");
-		expect(all.text.split("\n").length).toBe(45);
+		expect(all.text.split("\n").length).toBe(sources);
 		expect((await call("get_reference", { id: "Z99" })).error).toBe(true);
 	});
 });
