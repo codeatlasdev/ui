@@ -3,6 +3,31 @@
 
 Every breaking change per major release, newest first: what to look for (before), what to write (after), why, and whether `bunx @codeatlasdev/ui migrate --from <major> --to <major> --write` covers it. `yes` is rewritten, `partial` is rewritten where it is static and reported (file:line) where it is not, `no` is yours to do. The same data is in `dist/migrations.json` and the MCP tool `get_migration`.
 
+## 5.0.0
+
+Phone-first defaults: tabs fade their hidden edge, segmented controls never cut a label, the docs pager stays in the page.
+
+### `v5-tabs-fade-default`
+
+- **Before** (behavior): <TabsList>
+- **After**: pass fade={false} to keep a strip with no edge fade
+- **migrate**: no
+- **Why / notes**: `TabsList` fades the edge that still hides tabs by default (`fade` was `false`). The fade only shows while tabs are hidden, so a strip that fits looks the same; on a touch screen the triggers also get `--ca-space-1` between them and `--ca-space-4` of inline padding (#1292).
+
+### `v5-segmented-sizing-auto`
+
+- **Before** (behavior): <SegmentedControl>
+- **After**: pass sizing="equal" to keep one shared column width with an ellipsis
+- **migrate**: no
+- **Why / notes**: `SegmentedControl` defaults to `sizing="auto"` (was `equal`): equal columns while every label fits, a longer label widens only its own column, and the strip scrolls sideways when even that does not fit, so no label is cut (#1293).
+
+### `v5-docsshell-pager-inline`
+
+- **Before** (behavior): <DocsShell pager={...}>
+- **After**: pass pagerPlacement="bar" to keep the fixed bottom action bar below 900px
+- **migrate**: no
+- **Why / notes**: Below 900px the `DocsShell` pager stays the last block of the page by default (it was a fixed bottom bar over the text being read). Below 1200px the page index is a strip docked at the top of the content instead of a card (#1346, #1348).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
