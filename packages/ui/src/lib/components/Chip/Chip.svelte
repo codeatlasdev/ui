@@ -91,6 +91,11 @@
         background var(--ca-duration-fast) var(--ca-ease-standard),
         color var(--ca-duration-fast) var(--ca-ease-standard);
       user-select: none;
+      /* A single-line pill like StatusChip (#1232, #1340): never wraps out of its fixed height. In a cell narrower
+         than the label it shrinks to the cell and ends the label with an ellipsis. */
+      white-space: nowrap;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .ca-chip--interactive {
@@ -146,6 +151,9 @@
 
     .ca-chip__label {
       line-height: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ca-chip__delete {
