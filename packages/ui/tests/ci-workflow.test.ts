@@ -21,7 +21,7 @@ const SLOW = [
 ];
 
 /** Every way a job breaks the fast-gate contract, as `job: reason`. */
-export function violations(workflow: Workflow): string[] {
+function violations(workflow: Workflow): string[] {
 	const out: string[] = [];
 	for (const [name, job] of Object.entries(workflow.jobs)) {
 		const steps = job.steps ?? [];
