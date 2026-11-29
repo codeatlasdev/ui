@@ -988,6 +988,7 @@ Data attributes: `data-ca-field` (`filled` `underline`), `data-disabled`, `data-
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `modules` | `NavModule[]` |  |  |
+| `commands?` | `PaletteCommand[]` | `[]` | Actions listed before the routes of `modules`, under their `group`. |
 | `onNavigate` | `(path: string) => void` |  |  |
 | `onSelect?` | `(result: CommandResult) => void` |  | Called with the full `CommandResult` when a server result is activated. When provided, `onNavigate` is NOT called for server results. |
 | `open?` | `boolean` | `false` | `bind:` |
@@ -998,7 +999,7 @@ Data attributes: `data-ca-field` (`filled` `underline`), `data-disabled`, `data-
 | `shortcut?` | `boolean` | `true` | Opens and closes on Mod+K (Cmd+K / Ctrl+K) anywhere in the window. Turn it off for every palette but one when a page has several, or when the app binds its own shortcut. |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 
-Parts: `ca-cmd-dialog` `ca-cmd-empty` `ca-cmd-error` `ca-cmd-group__label` `ca-cmd-item` `ca-cmd-item--active` `ca-cmd-item__icon` `ca-cmd-item__label` `ca-cmd-item__module` `ca-cmd-list` `ca-cmd-loading` `ca-cmd-overlay` `ca-cmd-search` `ca-cmd-search__hint` `ca-cmd-search__icon` `ca-cmd-search__input` `ca-cmd-search__spinner` `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet`
+Parts: `ca-cmd-dialog` `ca-cmd-empty` `ca-cmd-error` `ca-cmd-group__label` `ca-cmd-item` `ca-cmd-item--active` `ca-cmd-item__description` `ca-cmd-item__icon` `ca-cmd-item__label` `ca-cmd-item__module` `ca-cmd-list` `ca-cmd-loading` `ca-cmd-overlay` `ca-cmd-search` `ca-cmd-search__hint` `ca-cmd-search__icon` `ca-cmd-search__input` `ca-cmd-search__spinner` `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet`
 
 Internal (may change in any release): `ca-cmd-slide-in` `ca-cmd-slide-out` `ca-cmd-spin` `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out`
 
@@ -1007,6 +1008,19 @@ Variables: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-h
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-state` (`closed` `open`)
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
+
+## CommandPaletteTrigger
+
+`import { CommandPaletteTrigger } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label?` | `string` |  | Visible label, also the accessible name. Defaults to the catalog's "Search". |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
+
+Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
 
 ## Container
 
@@ -4701,8 +4715,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@331: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@333: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@332: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@334: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 

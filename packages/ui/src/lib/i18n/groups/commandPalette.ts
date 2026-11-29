@@ -9,6 +9,8 @@ export const commandPalette = defineGroup("commandPalette", {
 		searching: "Searching…",
 		searchFailed: "Search failed",
 		resultCount: (n: number) => `${n} ${n === 1 ? "result" : "results"}`,
+		actions: "Actions",
+		trigger: "Search",
 	},
 	"pt-BR": {
 		dialog: "Paleta de comandos",
@@ -18,5 +20,7 @@ export const commandPalette = defineGroup("commandPalette", {
 		searching: "Buscando…",
 		searchFailed: "Falha na busca",
 		resultCount: (n) => `${n} ${n === 1 ? "resultado" : "resultados"}`,
+		actions: "Ações",
+		trigger: "Buscar",
 	},
 });
