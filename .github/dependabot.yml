@@ -1,0 +1,19 @@
+# Dependabot on the `bun` ecosystem (#1364): it updates bun.lock with package.json. On the default npm detection it
+# changed package.json only, and CI's `bun install --frozen-lockfile` failed every job of every Dependabot PR.
+# One grouped PR per workspace per week, so a bump lands like any other PR (CI, then `validate` at land).
+version: 2
+updates:
+  - package-ecosystem: bun
+    directories: ["/", "/packages/ui", "/site"]
+    schedule:
+      interval: weekly
+    groups:
+      dependencies:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
