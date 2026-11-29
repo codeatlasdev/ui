@@ -71,7 +71,6 @@ Results with a `group` are listed under that heading. Activating one calls `onSe
 ]} />
 
 <Props for="CommandPaletteTrigger" title="CommandPaletteTrigger" rows={[
-  { name: "onclick", type: "(e: MouseEvent) => void", description: "Open the palette here (`open = true`)." },
   { name: "label", type: "string", description: "Visible label and accessible name. Defaults to the catalog's \"Search\"." },
-  { name: "class", type: "string", default: "''", description: "Extra CSS classes. Any other attribute goes to the `<button>`." },
+  { name: "class", type: "string", default: "''", description: "Extra CSS classes. Any other attribute goes to the `<button>`, `onclick` included: open the palette there (`open = true`)." },
 ]} />

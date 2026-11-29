@@ -36,6 +36,7 @@
 			"!**/build",
 			"!**/.turbo",
 			"!**/.svelte-kit",
+			"!**/.svelte-check",
 			"!**/.astro",
 			"!**/.cache",
 			"!**/__screenshots__",
