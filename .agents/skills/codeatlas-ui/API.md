@@ -1510,13 +1510,14 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 | `onnavigate` | `(href: string) => void` |  |  |
 | `brandHref?` | `string` | `'/'` | Link target of the brand (default "/"). |
 | `brandLabel?` | `string` |  |  |
-| `pager?` | `{ prev?: DocsPagerLink; next?: DocsPagerLink }` |  | Previous/next pages. Cards at the end of the article on wide screens; a fixed bottom action bar on narrow ones, so reading flows header → content → actions like an e-book. |
+| `pager?` | `{ prev?: DocsPagerLink; next?: DocsPagerLink }` |  | Previous/next pages: cards at the end of the article. On narrow screens they stay the last block of the page by default, so nothing covers the text being read (#1346). |
+| `pagerPlacement?` | `'inline' \| 'bar'` | `'inline'` | `inline` (default): the pager is the article's last block at every width. `bar`: below 900px it becomes a fixed bottom action bar above the home indicator (the main reserves its height at the end). |
 | `surface?` | `'flat' \| 'inherit'` | `'flat'` | Page surface behind the shell. `flat` (default) paints no mesh or grain: the header is opaque and nothing on a reading page blurs, so a glass/frosted mesh would only show as a hard-edged band under the nav. `inherit` keeps the theme's page mesh. |
-| `padding?` | `'default' \| 'none' \| 'x' \| 'y'` | `'default'` | Gutter of the content area. `default` pads it (vertical and horizontal); `none` removes both so a full-bleed landing meets the header, the footer and the screen edges; `x` / `y` remove one axis. The narrow-screen clearance for the fixed pager stays. A page can also set `--ca-docs-main-pt`, `-pb` and `-px` on `:root` or an ancestor; a `data-ca-bleed` child cancels the horizontal gutter. |
+| `padding?` | `'default' \| 'none' \| 'x' \| 'y'` | `'default'` | Gutter of the content area. `default` pads it (vertical and horizontal); `none` removes both so a full-bleed landing meets the header, the footer and the screen edges; `x` / `y` remove one axis. The narrow-screen clearance of `pagerPlacement="bar"` stays. A page can also set `--ca-docs-main-pt`, `-pb` and `-px` on `:root` or an ancestor; a `data-ca-bleed` child cancels the horizontal gutter. |
 
 Snippets: `brand`: Brand mark + name inside the header link.; `actions`: Extra header actions on the right (e.g. a GitHub link). Keep to 1–2 icon buttons.; `menuFooter`: Content below the sidebar tree inside the mobile Sheet (e.g. external links).; `children`
 
-Parts: `ca-docs` `ca-docs--bare` `ca-docs-main` `ca-docs-main--flush` `ca-docs-main--flush-x` `ca-docs-main--flush-y` `ca-docs-pager` `ca-docs-pager__link` `ca-docs-pager__link--next` `ca-docs-pager__text` `ca-docs-pager__title` `ca-docs-sidebar` `ca-docs-toc` `ca-docs-toc-inline`
+Parts: `ca-docs` `ca-docs--bare` `ca-docs-main` `ca-docs-main--flush` `ca-docs-main--flush-x` `ca-docs-main--flush-y` `ca-docs-pager` `ca-docs-pager--bar` `ca-docs-pager__link` `ca-docs-pager__link--next` `ca-docs-pager__text` `ca-docs-pager__title` `ca-docs-sidebar` `ca-docs-toc` `ca-docs-toc-inline`
 
 Variables: `--ca-docs-header-h` `--ca-docs-main-pb` `--ca-docs-main-pt` `--ca-docs-main-px` `--ca-docs-max-w` `--ca-docs-sidebar-w` `--ca-docs-toc-w`
 
