@@ -19,7 +19,7 @@ const entries = all.flatMap((m) => m.entries);
 
 describe("migration registry (#382)", () => {
 	it("has one file per major from 1 to the current one, every entry well formed", () => {
-		expect(all.map((m) => m.major)).toEqual([1, 2, 3, 4]);
+		expect(all.map((m) => m.major)).toEqual([1, 2, 3, 4, 5]);
 		for (const e of entries) {
 			expect(e.id, e.id).toMatch(/^v\d+-[a-z0-9-]+$/);
 			expect(["rename", "removed", "behavior"], e.id).toContain(e.kind);

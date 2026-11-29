@@ -1,0 +1,37 @@
+{
+	"major": 5,
+	"version": "5.0.0",
+	"title": "Phone-first defaults: tabs fade their hidden edge, segmented controls never cut a label, the docs pager stays in the page",
+	"entries": [
+		{
+			"id": "v5-tabs-fade-default",
+			"kind": "behavior",
+			"changesets": ["3d52e788"],
+			"selector": "<TabsList>",
+			"replacement": "pass fade={false} to keep a strip with no edge fade",
+			"detect": "<TabsList\\b",
+			"codemod": "no",
+			"note": "`TabsList` fades the edge that still hides tabs by default (`fade` was `false`). The fade only shows while tabs are hidden, so a strip that fits looks the same; on a touch screen the triggers also get `--ca-space-1` between them and `--ca-space-4` of inline padding (#1292)."
+		},
+		{
+			"id": "v5-segmented-sizing-auto",
+			"kind": "behavior",
+			"changesets": ["fbed87f7"],
+			"selector": "<SegmentedControl>",
+			"replacement": "pass sizing=\"equal\" to keep one shared column width with an ellipsis",
+			"detect": "<SegmentedControl\\b",
+			"codemod": "no",
+			"note": "`SegmentedControl` defaults to `sizing=\"auto\"` (was `equal`): equal columns while every label fits, a longer label widens only its own column, and the strip scrolls sideways when even that does not fit, so no label is cut (#1293)."
+		},
+		{
+			"id": "v5-docsshell-pager-inline",
+			"kind": "behavior",
+			"changesets": ["8016095a"],
+			"selector": "<DocsShell pager={...}>",
+			"replacement": "pass pagerPlacement=\"bar\" to keep the fixed bottom action bar below 900px",
+			"detect": "<DocsShell\\b",
+			"codemod": "no",
+			"note": "Below 900px the `DocsShell` pager stays the last block of the page by default (it was a fixed bottom bar over the text being read). Below 1200px the page index is a strip docked at the top of the content instead of a card (#1346, #1348)."
+		}
+	]
+}
