@@ -28,8 +28,8 @@ describe("test-run budgets", () => {
 		const seconds = (c: string) => [...c.matchAll(/(\d+) s/g)].map((m) => Number(m[1]));
 		// every budget name, and the row whose budget cell carries it
 		const rows: Record<keyof typeof BUDGETS, [string, number]> = {
-			changed: ["bun run test", 0],
-			landShared: ["bun run test", 1],
+			changed: ["bun run test:changed", 0],
+			landShared: ["bun run test:changed", 1],
 			land: ["bun scripts/test-changed.ts --land", 0],
 			validate: ["bun run validate", 0],
 			full: ["bun run test:full", 0],

@@ -31,7 +31,7 @@
 		"lint:fix": "biome check --write .",
 		"validate": "CA_TEST_LOCK=0 bun scripts/test-run.ts --budget=validate bun scripts/validate.ts",
 		"postinstall": "node scripts/fix-ts-symlink.js && node scripts/install-hooks.js",
-		"test": "bun scripts/test-changed-run.ts",
+		"test": "bun scripts/unit-tests.ts --parallel",
 		"test:changed": "bun scripts/test-changed-run.ts",
 		"test:full": "bun scripts/test-run.ts --budget=full bun scripts/test-full.ts",
 		"test:unit": "bun run --cwd packages/ui test:unit && bun run --cwd site test:unit",
