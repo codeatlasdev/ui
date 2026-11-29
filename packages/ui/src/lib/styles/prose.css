@@ -115,7 +115,10 @@
   background: var(--ca-surface-raised);
   font-size: 0.8125em;
   color: var(--ca-text-primary);
-  /* Long identifiers and URLs wrap instead of forcing horizontal scroll on phones. */
+  /* A token (#1343): an atomic box that moves whole to the next line when it does not fit the rest of this one.
+     Only a token wider than its column breaks, inside its own chip, so the page never scrolls sideways. */
+  display: inline-block;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 
@@ -160,14 +163,38 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Scroll affordance: edge shadows appear only while columns are hidden on that side (no JS). */
-.ca-table-wrap,
-.ca-prose > table {
-  background:
-    linear-gradient(to right, var(--ca-surface-base) 30%, transparent) left center / 2rem 100% no-repeat local,
-    linear-gradient(to left, var(--ca-surface-base) 30%, transparent) right center / 2rem 100% no-repeat local,
-    linear-gradient(to right, oklch(0 0 0 / 0.14), transparent) left center / 0.75rem 100% no-repeat scroll,
-    linear-gradient(to left, oklch(0 0 0 / 0.14), transparent) right center / 0.75rem 100% no-repeat scroll;
+/* Scroll affordance (#1344): the edge that still hides columns fades out. A mask, not a shadow colour: it reads
+ * the same on a light and a dark surface and covers the opaque header cells too. The fade widths follow the
+ * scroll position through a scroll timeline; with no overflow the timeline is inactive and nothing fades. */
+@property --ca-table-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ca-table-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+@supports (animation-timeline: scroll()) {
+  .ca-table-wrap,
+  .ca-prose > table {
+    mask-image: linear-gradient(to right, transparent, #000 var(--ca-table-fade-start), #000 calc(100% - var(--ca-table-fade-end)), transparent);
+    animation: ca-table-scroll-cue linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes ca-table-scroll-cue {
+  0% { --ca-table-fade-start: 0px; --ca-table-fade-end: 2rem; }
+  8% { --ca-table-fade-start: 2rem; }
+  92% { --ca-table-fade-end: 2rem; }
+  100% { --ca-table-fade-start: 2rem; --ca-table-fade-end: 0px; }
+}
+
+/* No scroll timeline (older engines): edge shadows from the text colour, so they show on a dark surface too. */
+@supports not (animation-timeline: scroll()) {
+  .ca-table-wrap,
+  .ca-prose > table {
+    background:
+      linear-gradient(to right, var(--ca-surface-base) 30%, transparent) left center / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--ca-surface-base) 30%, transparent) right center / 2rem 100% no-repeat local,
+      linear-gradient(to right, color-mix(in oklab, var(--ca-text-primary) 18%, transparent), transparent) left center / 0.75rem 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in oklab, var(--ca-text-primary) 18%, transparent), transparent) right center / 0.75rem 100% no-repeat scroll;
+  }
 }
 
 .ca-table-wrap:focus-visible {
@@ -212,6 +239,27 @@
  * column gets the rest. A cell marked `data-prose` (a long run of text) keeps a readable measure,
  * `--ca-prose-cell-min` (default 12rem). */
 :is(.ca-table-wrap, .ca-prose > table) td[data-prose] { min-width: var(--ca-prose-cell-min, 12rem); }
+
+/* Definition table (#1345): `data-reflow` on the wrapper, `data-label` (the column name) on each cell. Below
+ * 600px of the wrapper's own width (SimpleTable's cards threshold) the rows stack: the first cell is the row's
+ * title, every other cell shows its column name above it; the header stays for assistive technology only
+ * (utilities.css). */
+.ca-table-wrap[data-reflow] { container-type: inline-size; }
+
+@container (max-width: 599.98px) {
+  .ca-table-wrap[data-reflow] :is(table, tbody, tr, td) { display: block; width: auto; }
+  .ca-table-wrap[data-reflow] tr + tr { border-top: 1px solid var(--ca-outline-subtle); }
+  .ca-table-wrap[data-reflow] td { border-top: none; padding: 0.25rem 1rem; }
+  .ca-table-wrap[data-reflow] td:first-child { padding-top: 0.75rem; font-weight: 600; }
+  .ca-table-wrap[data-reflow] td:last-child { padding-bottom: 0.75rem; }
+  .ca-table-wrap[data-reflow] td:not(:first-child)[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--ca-font-size-caption);
+    font-weight: 600;
+    color: var(--ca-text-secondary);
+  }
+}
 
 /* ── Code blocks (shiki dual theme: --shiki-light / --shiki-dark) ───────── */
 

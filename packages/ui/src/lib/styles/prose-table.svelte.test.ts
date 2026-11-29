@@ -43,3 +43,74 @@ describe("prose table cells (#741)", () => {
 		expect(Number.parseFloat(getComputedStyle(a).minWidth)).toBe(20 * rem);
 	});
 });
+
+/** Distinct line tops of an element's text: 1 means it never wrapped. */
+const lines = (el: Element) => {
+	const range = document.createRange();
+	range.selectNodeContents(el);
+	return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+};
+
+// #1343: `overflow-wrap: anywhere` broke identifiers that fit on the next line ("disconnec" / "t") and split the chip.
+describe("prose inline code (#1343)", () => {
+	it("a token that fits the column never breaks; a wider one stays inside it", async () => {
+		await page.viewport(390, 844);
+		host.innerHTML = `<div class="ca-prose" style="width:314px"><p>O WhatsApp recusou o vínculo. Chame <code>connect</code> de novo ou <code>disconnect</code> e leia <code>X-Total-Count</code> na resposta.</p>
+<div class="ca-table-wrap"><table><tbody><tr><td><code>to</code></td><td style="width:85px">Envie <code>interactive_not_delivered</code> agora</td></tr></tbody></table></div>
+<p>Endpoint <code>https://api.example.com/v1/organizations/acme/conversations/messages/attachments/upload</code> fim.</p></div>`;
+		document.body.append(host);
+		const [connect, disconnect, total, interactive, url] = host.querySelectorAll<HTMLElement>(
+			"code:not(td:first-child code)"
+		);
+		for (const code of [connect, disconnect, total])
+			expect(lines(code), code.textContent ?? "").toBe(1);
+		const cell = interactive.parentElement as HTMLElement;
+		expect(interactive.getBoundingClientRect().right).toBeLessThanOrEqual(
+			cell.getBoundingClientRect().right + 0.5
+		);
+		const p = url.parentElement as HTMLElement;
+		expect(url.getBoundingClientRect().right).toBeLessThanOrEqual(
+			p.getBoundingClientRect().right + 0.5
+		);
+	});
+});
+
+// #1344: the scroll cue was black at 14% (invisible on a dark surface) and painted under the opaque header cells.
+describe("prose table scroll cue (#1344)", () => {
+	it("fades the edge that hides columns, by mask (any theme, header included)", async () => {
+		await page.viewport(360, 800);
+		host.innerHTML = `<div class="ca-prose dark" data-theme-scope="dark"><div class="ca-table-wrap" tabindex="0" role="region" aria-label="Erros">${table.replace(/^[\s\S]*?<table>/, "<table>").replace(/<\/div><\/div>$/, "")}</div></div>`;
+		document.body.append(host);
+		const wrap = host.querySelector(".ca-table-wrap") as HTMLElement;
+		expect(wrap.scrollWidth).toBeGreaterThan(wrap.clientWidth);
+		const edges = () => [
+			Number.parseFloat(getComputedStyle(wrap).getPropertyValue("--ca-table-fade-start")),
+			Number.parseFloat(getComputedStyle(wrap).getPropertyValue("--ca-table-fade-end")),
+		];
+		expect(getComputedStyle(wrap).maskImage).toContain("linear-gradient");
+		await expect.poll(() => edges()[1]).toBeGreaterThan(0);
+		expect(edges()[0]).toBe(0);
+		wrap.scrollLeft = wrap.scrollWidth;
+		await expect.poll(() => edges()[1]).toBe(0);
+		expect(edges()[0]).toBeGreaterThan(0);
+	});
+});
+
+// #1345: a definition table (identifier + text) on a phone squeezed its text columns to a word per line.
+describe("prose definition table reflow (#1345)", () => {
+	it("data-reflow stacks rows under 600px, each cell labelled by its column", async () => {
+		await page.viewport(390, 844);
+		host.innerHTML = `<div class="ca-prose" style="width:314px"><div class="ca-table-wrap" data-reflow><table>
+<thead><tr><th>reason</th><th>Quando</th><th>O que fazer</th></tr></thead>
+<tbody><tr><td data-label="reason"><code>link_refused</code></td><td data-label="Quando">O WhatsApp recusou o vínculo do número.</td><td data-label="O que fazer">Chame connect de novo ou disconnect.</td></tr></tbody></table></div></div>`;
+		document.body.append(host);
+		const wrap = host.querySelector(".ca-table-wrap") as HTMLElement;
+		const [, when, todo] = host.querySelectorAll<HTMLElement>("td");
+		expect(wrap.scrollWidth).toBeLessThanOrEqual(wrap.clientWidth);
+		const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+		for (const cell of [when, todo])
+			expect(cell.getBoundingClientRect().width).toBeGreaterThan(16 * rem);
+		expect(getComputedStyle(when, "::before").content).toBe('"Quando"');
+		expect(getComputedStyle(host.querySelector("thead") as HTMLElement).position).toBe("absolute");
+	});
+});

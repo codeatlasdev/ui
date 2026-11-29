@@ -48,6 +48,10 @@ The sidebar keeps its place between pages, also on a static site where every lin
 
 Tables in `.ca-prose` (a bare `<table>`, or one inside `.ca-table-wrap`) size their cells to their content, so a column of `string` or `true` stays narrow and the description column gets the rest. Mark a cell that holds a long run of text with `data-prose` to give it a readable measure of `--ca-prose-cell-min` (default `12rem`).
 
+A table wider than its column scrolls sideways, and the edge that still hides columns fades out (a mask, so it reads the same in light and dark and over the header row). A `.ca-table-wrap` with `tabindex="0"` (so a keyboard can scroll it) also needs `role="region"` and an `aria-label` naming the table, unique on the page. Inline `code` is a token: it moves whole to the next line and only breaks, inside its own chip, when it is wider than the column.
+
+A definition table (an identifier in the first column, two to four columns, a few rows) reads better stacked on a phone: add `data-reflow` to its `.ca-table-wrap` and `data-label="Column name"` to every cell. Below `600px` of the wrapper's width each row becomes a block, the first cell its title and every other cell with its column name above it; wider, it is a normal table.
+
 <Demo title="ca-prose, Callout and Steps" description="Wrap rendered markdown in .ca-prose. Callout is an Alert vocabulary (note, tip, caution, danger); keep two per page. Steps turns an ordered list into a numbered rail." src={ProseSrc}><Prose /></Demo>
 <Demo title="CodeTabs" description="Language tabs with a copy button. Groups that share a sync key follow each other and persist the choice in localStorage. Highlighting stays with you: wrap each block in .ca-code." src={CodeTabsSrc}><CodeTabsDemo client:visible /></Demo>
 <Demo title="LinkCard, CardGrid and MethodBadge" src={CardsSrc}><Cards /></Demo>
