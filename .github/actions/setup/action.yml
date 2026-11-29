@@ -5,7 +5,7 @@ inputs:
     description: "Playwright browsers to install (empty = none)"
     default: ""
   bun-cache:
-    description: "Restore ~/.bun/install/cache (241 MB). CI installs from the registry instead when that is faster."
+    description: "Restore ~/.bun/install/cache (241 MB). CI skips it: per-job setup measured 4-8 s without it, 7-13 s with it (one run each, #1354)."
     default: "true"
 runs:
   using: composite
