@@ -193,7 +193,7 @@
 		"@sveltejs/package": "3.0.3",
 		"@sveltejs/vite-plugin-svelte": "7.3.2",
 		"@tanstack/svelte-table": "9.3.2",
-		"@types/node": "24.19.2",
+		"@types/node": "26.6.11",
 		"@typescript/native-preview": "7.0.0-dev.20260707.2",
 		"@vitest/browser-playwright": "5.1.2",
 		"@vitest/ui": "5.1.2",
