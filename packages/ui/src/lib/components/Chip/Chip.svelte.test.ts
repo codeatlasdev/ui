@@ -93,4 +93,28 @@ describe("Chip", () => {
 		const h = (c: HTMLElement) => q(c, ".ca-chip").getBoundingClientRect().height;
 		expect(h(sm.container)).toBeLessThan(h(md.container));
 	});
+
+	// #1340: a long label in a narrow flex cell wrapped to two lines and spilled out of the 20px pill.
+	it.each(["sm", "md"] as const)(
+		"size %s keeps a long label on one line inside a narrow cell",
+		async (size) => {
+			const screen = await render(Chip, {
+				size,
+				label: "Pareamento falhou (QR esgotado, recusado ou cancelado)",
+			});
+			const cell = screen.container as HTMLElement;
+			cell.style.cssText = "display:flex;flex-wrap:wrap;width:201px";
+			const chip = q(cell, ".ca-chip");
+			const label = q(cell, ".ca-chip__label");
+			const range = document.createRange();
+			range.selectNodeContents(label);
+			const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+			expect(lines.size).toBe(1);
+			expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(
+				cell.getBoundingClientRect().right + 0.5
+			);
+			expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
+			expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+		}
+	);
 });
