@@ -4124,7 +4124,7 @@ Parts: `ca-tabs-content`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `fade?` | `boolean` | `false` | Fade the edge(s) that still have tabs to scroll to, so the strip reads as scrollable. |
+| `fade?` | `boolean` | `true` | Fade the edge(s) that still have tabs to scroll to, so the strip reads as scrollable. On by default: it only shows while tabs are hidden (#1292); `fade={false}` turns it off. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
