@@ -30,6 +30,8 @@ jobs:
             /*
             !**/__screenshots__/
       - uses: ./.github/actions/setup
+        with:
+          bun-cache: "false"
       - run: bun run lint
       - run: bun run lint:tokens && bun run themes:check
         working-directory: packages/ui
@@ -55,6 +57,8 @@ jobs:
             /*
             !**/__screenshots__/
       - uses: ./.github/actions/setup
+        with:
+          bun-cache: "false"
       # Six shards: the whole suite took 41 s on one 4-core runner. Tests that read dist/ skip here (`skipIf(!built)`).
       - run: bun test --parallel --shard=${{ matrix.shard }}/6
       - if: matrix.shard == 1

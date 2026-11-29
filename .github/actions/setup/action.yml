@@ -4,6 +4,9 @@ inputs:
   browsers:
     description: "Playwright browsers to install (empty = none)"
     default: ""
+  bun-cache:
+    description: "Restore ~/.bun/install/cache (241 MB). CI installs from the registry instead when that is faster."
+    default: "true"
 runs:
   using: composite
   steps:
@@ -12,6 +15,7 @@ runs:
         bun-version-file: package.json
     # Restore only: saving is a post step that cost 12 s on every PR job. main saves it once per lockfile (below).
     - id: bun-cache
+      if: inputs.bun-cache == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
@@ -20,7 +24,7 @@ runs:
     # No postinstall: it would download browsers and install git hooks.
     - run: bun install --frozen-lockfile --ignore-scripts && node scripts/fix-ts-symlink.js
       shell: bash
-    - if: steps.bun-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+    - if: inputs.bun-cache == 'true' && steps.bun-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
