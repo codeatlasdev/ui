@@ -37,7 +37,9 @@ function run(
 	return {
 		ok: r.status === 0,
 		code: r.status ?? 1,
-		out: (r.stdout ?? "").trim(),
+		// trimEnd, not trim: the first `git status --porcelain` line starts with a space (" M path"), and trimming it
+		// shifted `slice(3)` one character into the path (".agents/…" became "agents/…").
+		out: (r.stdout ?? "").trimEnd(),
 		err: r.stderr ?? "",
 	};
 }
