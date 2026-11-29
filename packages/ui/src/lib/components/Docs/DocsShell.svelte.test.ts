@@ -314,9 +314,14 @@ describe("DocsShell main padding (#737)", () => {
 		expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
 	});
 
-	it("padding=none keeps the pager clearance on narrow screens", async () => {
+	it('pagerPlacement="bar" with padding=none keeps the bar clearance on narrow screens', async () => {
 		await page.viewport(...VIEWPORTS.mobile);
-		const screen = await render(DocsHarness, { kind: "bleed", padding: "none", pager });
+		const screen = await render(DocsHarness, {
+			kind: "bleed",
+			padding: "none",
+			pager,
+			pagerPlacement: "bar",
+		});
 		const [, , pb] = pad();
 		expect(pb).toBeGreaterThanOrEqual(touchTarget());
 		const bar = document.querySelector(".ca-docs-pager") as HTMLElement;
@@ -330,5 +335,68 @@ describe("DocsShell main padding (#737)", () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		const screen = await render(DocsHarness, { kind: "bleed", padding: "none" });
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});
+
+// #1346: below 900px the pager was a fixed bar over the reading area (up to 10% of a phone screen, text showing
+// through it). By default it is now the last block of the page, as on a wide screen.
+describe("DocsShell pager placement (#1346)", () => {
+	const pager = {
+		prev: { href: "/p", title: "Previous page" },
+		next: { href: "/n", title: "Next page" },
+	};
+
+	it("on a phone the pager is the last block, never over the text", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const screen = await render(DocsHarness, { kind: "bleed", pager });
+		const bar = document.querySelector(".ca-docs-pager") as HTMLElement;
+		const last = screen.getByTestId("last").element() as HTMLElement;
+		expect(getComputedStyle(bar).position).toBe("static");
+		expect(bar.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+			last.getBoundingClientRect().bottom
+		);
+		const main = document.querySelector("main.ca-docs-main") as HTMLElement;
+		expect(Number.parseFloat(getComputedStyle(main).paddingBottom)).toBe(64);
+	});
+
+	it('pagerPlacement="bar" keeps the fixed action bar', async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await render(DocsHarness, { kind: "bleed", pager, pagerPlacement: "bar" });
+		expect(getComputedStyle(document.querySelector(".ca-docs-pager") as HTMLElement).position).toBe(
+			"fixed"
+		);
+	});
+});
+
+// #1348: on a phone the page index was a loose card between two gaps (title at 25% of the screen) on its own
+// left edge; on a desktop the three columns started at different heights.
+describe("DocsShell page index (#1348)", () => {
+	it("on a phone the index is docked under the header, edge to edge, on the article's edge", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await render(DocsHarness, { kind: "shell" });
+		const main = document.querySelector("main.ca-docs-main") as HTMLElement;
+		const toc = main.querySelector(".ca-docs-toc-inline") as HTMLElement;
+		const summary = toc.querySelector("summary") as HTMLElement;
+		const title = main.querySelector("h2") as HTMLElement;
+		const m = main.getBoundingClientRect();
+		const t = toc.getBoundingClientRect();
+		expect(t.top).toBeCloseTo(m.top, 0);
+		expect([t.left, t.right]).toEqual([m.left, m.right]);
+		expect(getComputedStyle(toc).borderTopLeftRadius).toBe("0px");
+		const label = summary.querySelector(".ca-toc__summary-label") as HTMLElement;
+		expect(label.getBoundingClientRect().left).toBeCloseTo(title.getBoundingClientRect().left, 0);
+		expect(title.getBoundingClientRect().top - m.top).toBeLessThanOrEqual(100);
+	});
+
+	it("on a desktop the sidebar, the content and the index rail start at one height", async () => {
+		await page.viewport(...VIEWPORTS.desktop);
+		await render(DocsHarness, { kind: "shell" });
+		const top = (sel: string) => {
+			const el = document.querySelector(sel) as HTMLElement;
+			return el.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(el).paddingTop);
+		};
+		const main = top("main.ca-docs-main");
+		expect(top(".ca-docs-sidebar")).toBeCloseTo(main, 0);
+		expect(top(".ca-docs-toc")).toBeCloseTo(main, 0);
 	});
 });

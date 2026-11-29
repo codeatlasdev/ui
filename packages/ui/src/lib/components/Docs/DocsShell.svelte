@@ -53,10 +53,15 @@
     /** Content below the sidebar tree inside the mobile Sheet (e.g. external links). */
     menuFooter?: Snippet;
     /**
-     * Previous/next pages. Cards at the end of the article on wide screens; a fixed bottom
-     * action bar on narrow ones, so reading flows header → content → actions like an e-book.
+     * Previous/next pages: cards at the end of the article. On narrow screens they stay the last block of the
+     * page by default, so nothing covers the text being read (#1346).
      */
     pager?: { prev?: DocsPagerLink; next?: DocsPagerLink };
+    /**
+     * `inline` (default): the pager is the article's last block at every width. `bar`: below 900px it becomes a
+     * fixed bottom action bar above the home indicator (the main reserves its height at the end).
+     */
+    pagerPlacement?: 'inline' | 'bar';
     /**
      * Page surface behind the shell. `flat` (default) paints no mesh or grain: the header is opaque
      * and nothing on a reading page blurs, so a glass/frosted mesh would only show as a hard-edged
@@ -66,7 +71,7 @@
     /**
      * Gutter of the content area. `default` pads it (vertical and horizontal); `none` removes both so
      * a full-bleed landing meets the header, the footer and the screen edges; `x` / `y` remove one
-     * axis. The narrow-screen clearance for the fixed pager stays. A page can also set
+     * axis. The narrow-screen clearance of `pagerPlacement="bar"` stays. A page can also set
      * `--ca-docs-main-pt`, `-pb` and `-px` on `:root` or an ancestor; a `data-ca-bleed` child cancels the horizontal gutter.
      */
     padding?: 'default' | 'none' | 'x' | 'y';
@@ -87,6 +92,7 @@
     actions,
     menuFooter,
     pager,
+    pagerPlacement = 'inline',
     surface = 'flat',
     padding = 'default',
     children,
@@ -154,7 +160,13 @@
     {/if}
     {@render children()}
     {#if pager?.prev || pager?.next}
-      <nav class="ca-docs-pager" data-ca-blur="chrome-layer" data-ca-blur-wide-off aria-label={t().docs.pager}>
+      <nav
+        class="ca-docs-pager"
+        class:ca-docs-pager--bar={pagerPlacement === 'bar'}
+        data-ca-blur={pagerPlacement === 'bar' ? 'chrome-layer' : undefined}
+        data-ca-blur-wide-off={pagerPlacement === 'bar' ? '' : undefined}
+        aria-label={t().docs.pager}
+      >
         {#if pager.prev}
           <a class="ca-docs-pager__link" href={pager.prev.href} rel="prev">
             <ChevronLeft size={18} aria-hidden="true" />
@@ -239,7 +251,8 @@
       height: calc(var(--ca-vh) - var(--ca-docs-header-h) - var(--ca-safe-top));
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: var(--ca-space-6) var(--ca-space-3) var(--ca-space-12);
+      /* The first line lines up with the content's and the index rail's (#1348): all three read the main's top. */
+      padding: var(--ca-docs-main-pt, var(--ca-space-8)) var(--ca-space-3) var(--ca-space-12);
       border-right: var(--ca-border-width) solid var(--ca-outline-subtle);
     }
 
@@ -287,6 +300,7 @@
       align-self: start;
       max-height: calc(var(--ca-vh) - var(--ca-docs-header-h) - var(--ca-safe-top));
       overflow-y: auto;
+      padding-top: var(--ca-docs-main-pt, var(--ca-space-8));
       padding-right: max(var(--ca-space-6), var(--ca-safe-right));
       padding-left: var(--ca-space-2);
     }
@@ -298,17 +312,30 @@
     @media (max-width: 1199.98px) {
       .ca-docs { display: block; }
       .ca-docs-toc { display: none; }
-      :global(.ca-docs-toc-inline) { display: block; }
+      /* Docked under the header (#1348): edge to edge, no card, the header's surface and a hairline. The index
+         text sits on the article's edge, and the main's top padding is the one gap before the content. */
+      .ca-docs-main :global(.ca-docs-toc-inline) {
+        display: block;
+        margin: calc(var(--x-docs-pt) * -1) calc(var(--x-docs-pr) * -1) var(--x-docs-pt) calc(var(--x-docs-pl) * -1);
+        border: none;
+        border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+        border-radius: 0;
+        background: var(--ca-surface-base);
+      }
+      .ca-docs-main :global(.ca-docs-toc-inline summary) {
+        padding-inline: var(--x-docs-pl) var(--x-docs-pr);
+      }
       .ca-docs-sidebar { display: none; }
     }
 
-    /* Narrow screens: the pager becomes the page's action bar, pinned above the home indicator. */
+    /* Narrow screens, `pagerPlacement="bar"`: the pager becomes the page's action bar, pinned above the home
+       indicator. */
     @media (max-width: 899.98px) {
-      .ca-docs-main:has(.ca-docs-pager) {
+      .ca-docs-main:has(.ca-docs-pager--bar) {
         padding-bottom: calc(var(--ca-space-12) + var(--ca-touch-target) + var(--ca-safe-bottom));
       }
       /* One bar, two halves: like a native toolbar, not two cards floating in a strip. */
-      .ca-docs-pager {
+      .ca-docs-pager--bar {
         position: fixed;
         inset: auto 0 0 0;
         z-index: var(--ca-z-sticky);
@@ -319,7 +346,7 @@
         background: var(--ca-chrome-bg);
         box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-glass-separator);
       }
-      .ca-docs-pager__link {
+      .ca-docs-pager--bar .ca-docs-pager__link {
         min-height: calc(var(--ca-touch-target) + var(--ca-space-2));
         padding: var(--ca-space-1-5) var(--ca-space-4);
         gap: var(--ca-space-2);
@@ -327,19 +354,19 @@
         border-radius: 0;
         background: transparent;
       }
-      .ca-docs-pager__link:hover { background: var(--ca-action-hover); }
-      .ca-docs-pager__link:active { background: var(--ca-action-selected); }
+      .ca-docs-pager--bar .ca-docs-pager__link:hover { background: var(--ca-action-hover); }
+      .ca-docs-pager--bar .ca-docs-pager__link:active { background: var(--ca-action-selected); }
       /* Hairline between the halves (only when both exist). */
-      .ca-docs-pager__link + .ca-docs-pager__link {
+      .ca-docs-pager--bar .ca-docs-pager__link + .ca-docs-pager__link {
         box-shadow: inset var(--ca-border-width) 0 0 var(--ca-glass-separator);
       }
-      .ca-docs-pager__link:focus-visible { outline-offset: calc(var(--ca-border-width-focus) * -1); }
-      .ca-docs-pager small {
+      .ca-docs-pager--bar .ca-docs-pager__link:focus-visible { outline-offset: calc(var(--ca-border-width-focus) * -1); }
+      .ca-docs-pager--bar small {
         font-size: var(--ca-font-size-micro);
         letter-spacing: var(--ca-overline-tracking);
         text-transform: uppercase;
       }
-      .ca-docs-pager__title { font-size: var(--ca-font-size-body2); }
+      .ca-docs-pager--bar .ca-docs-pager__title { font-size: var(--ca-font-size-body2); }
     }
 
 }

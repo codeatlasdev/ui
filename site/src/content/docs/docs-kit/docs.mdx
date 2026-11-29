@@ -71,9 +71,10 @@ A definition table (an identifier in the first column, two to four columns, a fe
   { name: "brand", type: "Snippet", description: "Required. Brand mark and name inside the header link." },
   { name: "actions", type: "Snippet", description: "Extra header actions on the right. Keep to one or two icon buttons." },
   { name: "menuFooter", type: "Snippet", description: "Content below the sidebar tree in the mobile Sheet, such as external links." },
-  { name: "pager", type: "{ prev?: DocsPagerLink; next?: DocsPagerLink }", description: "Previous and next pages, as { href, title }. Cards at the end of the article on wide screens, a fixed bottom action bar on narrow ones." },
+  { name: "pager", type: "{ prev?: DocsPagerLink; next?: DocsPagerLink }", description: "Previous and next pages, as { href, title }. Cards at the end of the article, on phones too: nothing covers the text being read." },
+  { name: "pagerPlacement", type: "'inline' | 'bar'", default: "'inline'", description: "`bar` turns the pager into a fixed bottom action bar below 900px (the content reserves its height at the end)." },
   { name: "surface", type: "'flat' | 'inherit'", default: "'flat'", description: "Page surface behind the shell. The header is opaque, so a glass or frosted page mesh would show as a hard-edged band under it: `flat` sets `data-ca-reading` on `<html>` while mounted and drops the mesh. `inherit` keeps the theme's mesh." },
-  { name: "padding", type: "'default' | 'none' | 'x' | 'y'", default: "'default'", description: "Gutter of the content area. `none` lets a full-bleed landing meet the header, the footer and the screen edges; `x` / `y` drop one axis. The clearance above the fixed mobile pager stays. Tokens `--ca-docs-main-pt`, `-pb`, `-px` change the gutter, and a `data-ca-bleed` child of a padded page spans it edge to edge." },
+  { name: "padding", type: "'default' | 'none' | 'x' | 'y'", default: "'default'", description: "Gutter of the content area. `none` lets a full-bleed landing meet the header, the footer and the screen edges; `x` / `y` drop one axis. The clearance above the `pagerPlacement=\"bar\"` pager stays. Tokens `--ca-docs-main-pt`, `-pb`, `-px` change the gutter (the sidebar and the page index rail start at the same `-pt`), and a `data-ca-bleed` child of a padded page spans it edge to edge. Below 1200px the page index is a strip docked at the top of the content, on the article's edge." },
   { name: "children", type: "Snippet", description: "Required. Page content." },
 ]} />
 
