@@ -5,13 +5,14 @@
   import { getTabsContext } from './tabs-context.js';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role'> {
-    /** Fade the edge(s) that still have tabs to scroll to, so the strip reads as scrollable. */
+    /** Fade the edge(s) that still have tabs to scroll to, so the strip reads as scrollable. On by default: it
+     *  only shows while tabs are hidden (#1292); `fade={false}` turns it off. */
     fade?: boolean;
     class?: string;
     children?: Snippet;
   }
 
-  let { fade = false, class: className = '', children, onscroll, onfocusin, ...rest }: Props = $props();
+  let { fade = true, class: className = '', children, onscroll, onfocusin, ...rest }: Props = $props();
 
   const tabs = getTabsContext();
 
@@ -137,6 +138,13 @@
 
     :global(.ca-tabs-list > *) {
       flex-shrink: 0;
+    }
+
+    /* Touch: 2px between triggers read as one block on a phone (#1292). */
+    @media (pointer: coarse) {
+      :global(.ca-tabs-list) {
+        gap: var(--ca-space-1);
+      }
     }
 
     /* While an edge is faded the reveal gutter is the fade width, so a revealed or focused tab never sits

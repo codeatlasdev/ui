@@ -4,7 +4,8 @@
 	import TabsList from "./TabsList.svelte";
 	import TabsTrigger from "./TabsTrigger.svelte";
 
-	let { value = $bindable("general"), fade = false }: { value?: string; fade?: boolean } = $props();
+	// `fade` left undefined reaches TabsList as its own default.
+	let { value = $bindable("general"), fade }: { value?: string; fade?: boolean } = $props();
 	const names = ["General", "Billing", "Members", "Webhooks", "Security", "Integrations", "Danger zone"];
 </script>
 

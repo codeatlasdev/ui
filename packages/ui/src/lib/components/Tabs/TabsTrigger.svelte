@@ -168,6 +168,7 @@
       :global(.ca-tabs-trigger) {
         height: auto;
         min-height: var(--ca-touch-target);
+        padding-inline: var(--ca-tabs-trigger-padding-x, var(--ca-space-4));
       }
     }
 }

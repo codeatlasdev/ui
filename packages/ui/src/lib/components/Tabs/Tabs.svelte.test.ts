@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
 import { VIEWPORTS } from "../../../../tests/viewports";
@@ -401,5 +401,28 @@ describe("Tabs guard (#1075)", () => {
 		expect(onbeforechange).not.toHaveBeenCalled();
 		await userEvent.keyboard("{Enter}");
 		await expect.element(screen.getByTestId("value")).toHaveTextContent("d");
+	});
+});
+
+// #1292: on a phone the triggers sat 2px apart and read as one block, and a strip that did not fit was cut at the
+// edge with nothing saying it scrolls.
+describe("TabsList on a touch screen (#1292)", () => {
+	it("spaces the triggers and marks the hidden edge without any prop", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+		try {
+			const screen = await render(TabsOverflow, {});
+			expect(matchMedia("(pointer: coarse)").matches).toBe(true);
+			const list = screen.getByRole("tablist").element() as HTMLElement;
+			const [a, b] = [...list.querySelectorAll<HTMLElement>(".ca-tabs-trigger")];
+			// --ca-space-1 (4px) between triggers and --ca-space-4 (16px) inside them, at the default density.
+			expect(
+				b.getBoundingClientRect().left - a.getBoundingClientRect().right
+			).toBeGreaterThanOrEqual(4);
+			expect(Number.parseFloat(getComputedStyle(a).paddingLeft)).toBeGreaterThanOrEqual(16);
+			await expect.poll(() => list.dataset.fade).toBe("end");
+		} finally {
+			await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+		}
 	});
 });
