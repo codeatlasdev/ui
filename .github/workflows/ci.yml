@@ -22,27 +22,41 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The 34 MB of screenshot baselines are read only by the local visual suites.
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !**/__screenshots__/
       - uses: ./.github/actions/setup
       - run: bun run lint
       - run: bun run lint:tokens && bun run themes:check
         working-directory: packages/ui
-      # svelte-check resolves the package to src (packages/ui/tsconfig.json paths): no build needed.
+      # svelte-check resolves the package to src (packages/ui/tsconfig.json paths): no build needed. `--tsgo` (the
+      # native TypeScript) halves it and reports the same type errors and Svelte warnings (#1354).
       - run: bun run check
         working-directory: packages/ui
 
   unit:
-    name: Unit tests (${{ matrix.shard }}/4)
+    name: Unit tests (${{ matrix.shard }}/6)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !**/__screenshots__/
       - uses: ./.github/actions/setup
-      # Four shards: the whole suite took 41 s on one 4-core runner. Tests that read dist/ skip here (`skipIf(!built)`).
-      - run: bun test --parallel --shard=${{ matrix.shard }}/4
+      # Six shards: the whole suite took 41 s on one 4-core runner. Tests that read dist/ skip here (`skipIf(!built)`).
+      - run: bun test --parallel --shard=${{ matrix.shard }}/6
       - if: matrix.shard == 1
         run: bun run test:unit
         working-directory: site

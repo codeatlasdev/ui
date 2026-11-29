@@ -150,7 +150,7 @@
 	],
 	"scripts": {
 		"build": "bun scripts/build-package.ts",
-		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --tsgo",
 		"build:watch": "svelte-package -i src/lib --watch",
 		"test": "bun run test:unit && bun ../../scripts/test-run.ts vitest run",
 		"test:watch": "bun ../../scripts/test-run.ts vitest",
@@ -194,6 +194,7 @@
 		"@sveltejs/vite-plugin-svelte": "7.3.1",
 		"@tanstack/svelte-table": "9.3.1",
 		"@types/node": "24.19.2",
+		"@typescript/native-preview": "7.0.0-dev.20260707.2",
 		"@vitest/browser-playwright": "5.0.5",
 		"@vitest/ui": "5.0.5",
 		"astro": "7.3.8",
