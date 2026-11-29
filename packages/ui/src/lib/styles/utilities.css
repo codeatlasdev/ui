@@ -54,10 +54,11 @@
   }
 }
 
-/* Table `responsive="cards"`: the header row turns into per-cell captions (data-label), so the
-   <thead> is hidden visually but stays in the a11y tree. */
+/* Table `responsive="cards"` and a prose `.ca-table-wrap[data-reflow]` (#1345): the header row turns into
+   per-cell captions (data-label), so the <thead> is hidden visually but stays in the a11y tree. */
 @container (max-width: 599.98px) {
-  .ca-table--cards thead {
+  .ca-table--cards thead,
+  .ca-table-wrap[data-reflow] thead {
     position: absolute;
     width: 1px;
     height: 1px;

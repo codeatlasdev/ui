@@ -98,7 +98,7 @@ describe("prose table scroll cue (#1344)", () => {
 
 // #1345: a definition table (identifier + text) on a phone squeezed its text columns to a word per line.
 describe("prose definition table reflow (#1345)", () => {
-	it("data-reflow stacks rows under 40rem, each cell labelled by its column", async () => {
+	it("data-reflow stacks rows under 600px, each cell labelled by its column", async () => {
 		await page.viewport(390, 844);
 		host.innerHTML = `<div class="ca-prose" style="width:314px"><div class="ca-table-wrap" data-reflow><table>
 <thead><tr><th>reason</th><th>Quando</th><th>O que fazer</th></tr></thead>
