@@ -107,13 +107,26 @@ describe("SegmentedControl", () => {
 			};
 		};
 
-		it("equal (default) keeps one shared column width and no measured thumb", async () => {
-			const screen = await render(SegmentedControlContent, { "aria-label": "N", long: true });
+		it("equal keeps one shared column width and no measured thumb", async () => {
+			const screen = await render(SegmentedControlContent, {
+				"aria-label": "N",
+				sizing: "equal",
+				long: true,
+			});
 			const root = screen.getByRole("group", { name: "N" }).element();
 			const widths = itemsOf(root).map((i) => Math.round(rect(i).width));
 			expect(new Set(widths).size).toBe(1);
 			expect(root.hasAttribute("data-sizing")).toBe(false);
 			expect(segIndex(root)).toBe("0");
+		});
+
+		// #1293: equal columns were the default and cut long labels on a phone.
+		it("auto (default): labels that fit keep equal columns", async () => {
+			const screen = await render(SegmentedControlContent, { "aria-label": "N" });
+			const root = screen.getByRole("group", { name: "N" }).element();
+			expect(root.getAttribute("data-sizing")).toBe("auto");
+			const widths = itemsOf(root).map((i) => Math.round(rect(i).width));
+			expect(new Set(widths).size).toBe(1);
 		});
 
 		it("content: control width = sum of segment widths + padding + gaps, items differ", async () => {
@@ -303,8 +316,28 @@ describe("SegmentedControl", () => {
 			await expect.poll(() => inside(last, root)).toBe(true);
 		});
 
+		it("auto (default): no label is cut; the thumb sits on the selected segment", async () => {
+			const screen = await render(SegmentedControlLong, { initial: "c" });
+			await fonts();
+			const root = screen.getByRole("group", { name: "Discount" }).element();
+			for (const item of items(root))
+				expect(item.scrollWidth, item.textContent ?? "").toBeLessThanOrEqual(item.clientWidth);
+			const thumb = root.querySelector(".ca-seg__thumb") as HTMLElement;
+			const selected = items(root)[2];
+			await expect
+				.poll(() =>
+					Math.abs(thumb.getBoundingClientRect().width - selected.getBoundingClientRect().width)
+				)
+				.toBeLessThan(1);
+			await expect
+				.poll(() =>
+					Math.abs(thumb.getBoundingClientRect().left - selected.getBoundingClientRect().left)
+				)
+				.toBeLessThan(1);
+		});
+
 		it("equal: title on a cut label only", async () => {
-			const screen = await render(SegmentedControlLong);
+			const screen = await render(SegmentedControlLong, { sizing: "equal" });
 			await fonts();
 			const root = screen.getByRole("group", { name: "Discount" }).element();
 			const all = items(root);

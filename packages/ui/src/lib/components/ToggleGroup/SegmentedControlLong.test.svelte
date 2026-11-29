@@ -3,7 +3,7 @@
   import SegmentedControl from './SegmentedControl.svelte';
 
   // #1051: four long labels in a phone-width slot (330px).
-  let { sizing = 'equal', initial = 'a' }: { sizing?: 'equal' | 'content'; initial?: string } = $props();
+  let { sizing, initial = 'a' }: { sizing?: 'auto' | 'equal' | 'content'; initial?: string } = $props();
   let value = $state(untrack(() => initial));
 </script>
 
