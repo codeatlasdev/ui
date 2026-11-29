@@ -15,6 +15,16 @@ updates:
       # typescript 7 is the native compiler with no JS API; svelte-check, svelte-package and the unit tests use it.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # svelte 5.59 adds ~4.2 kB gzip to every bundle entry, over every size budget (#1375): held until decided.
+      - dependency-name: svelte
+        versions: [">=5.58.0"]
+      # astro 7.4.13 breaks `astro check` (rolldown's wasm binding with @emnapi/runtime 2.0.0-beta.2, #1375).
+      - dependency-name: astro
+        versions: ["7.4.13"]
+      # @astrojs/svelte 9.1.6: the site's SSR build loads raw .svelte deps through Node ("Unknown file extension .svelte"),
+      # despite caUI's ssr.noExternal (#1375).
+      - dependency-name: "@astrojs/svelte"
+        versions: ["9.1.6"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
