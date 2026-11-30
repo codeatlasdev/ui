@@ -386,6 +386,7 @@ Tokens: `--ca-avatar-group-overlap` `--ca-avatar-group-ring`
 | `subtle?` | `boolean` | `false` | Pill only: translucent tinted background with tone-coloured text, instead of a solid fill. |
 | `size?` | `'sm' \| 'md'` | `'sm'` | Pill only: `sm` is 20px high, `md` 24px. |
 | `class?` | `string` | `''` |  |
+| `skeleton?` | `boolean` | `false` | Pill only (`tone`): loading placeholder that keeps the loaded box (pass the text you expect), hidden and busy (#1068). |
 
 Snippets: `children`
 
@@ -394,6 +395,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'c
 Parts: `ca-badge` `ca-badge--brand` `ca-badge--custom` `ca-badge--danger` `ca-badge--dot` `ca-badge--error` `ca-badge--info` `ca-badge--inline` `ca-badge--md` `ca-badge--neutral` `ca-badge--subtle` `ca-badge--success` `ca-badge--warning` `ca-badge-wrapper` `ca-badge__dot`
 
 Variables: `--ca-badge-border` `--ca-badge-custom` `--ca-badge-fg` `--ca-badge-fill` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-muted` `--ca-badge-on` `--ca-badge-tone` `--ca-badge-weight` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-fill` `--ca-semantic-info-muted` `--ca-semantic-neutral-fg` `--ca-semantic-neutral-muted` `--ca-semantic-success-fg` `--ca-semantic-success-fill` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-fill` `--ca-semantic-warning-muted`
+
+Data attributes: `data-skeleton`
 
 Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-weight`
 
@@ -755,6 +758,7 @@ Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate`)
 | `variant?` | `'default' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'brand'` | `'default'` |  |
 | `size?` | `'sm' \| 'md'` | `'md'` |  |
 | `class?` | `string` | `''` |  |
+| `skeleton?` | `boolean` | `false` | Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden, busy and inert (#1068). |
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex' \| 'aria-pressed'>`
 
@@ -3888,6 +3892,7 @@ Tokens: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-st
 | `status` | `'success' \| 'warning' \| 'error' \| 'info' \| 'neutral'` |  |  |
 | `label` | `string` |  |  |
 | `class?` | `string` | `''` |  |
+| `skeleton?` | `boolean` | `false` | Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden and busy (#1068). |
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
 

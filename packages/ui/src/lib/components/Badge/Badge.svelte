@@ -33,6 +33,8 @@
     /** Pill only: `sm` is 20px high, `md` 24px. */
     size?: 'sm' | 'md';
     class?: string;
+    /** Pill only (`tone`): loading placeholder that keeps the loaded box (pass the text you expect), hidden and busy (#1068). */
+    skeleton?: boolean;
     children?: Snippet;
   }
 
@@ -45,6 +47,7 @@
     subtle = false,
     size = 'sm',
     class: className = '',
+    skeleton = false,
     children,
     style,
     ...rest
@@ -60,6 +63,8 @@
     class="ca-badge ca-badge--inline ca-badge--{tone} ca-badge--{size} {className}"
     class:ca-badge--subtle={subtle}
     style={tone === 'custom' ? `--ca-badge-custom: ${color};${style ?? ''}` : style}
+    data-skeleton={skeleton ? '' : undefined}
+    aria-busy={skeleton ? 'true' : undefined}
   >
     {#if dot}<span class="ca-badge__dot" aria-hidden="true"></span>{/if}
     {@render children?.()}
@@ -133,6 +138,9 @@
       background: var(--ca-semantic-warning-fill, var(--ca-semantic-warning));
       color: var(--ca-semantic-warning-contrast);
     }
+
+    /* The pill's text is a bare text node, out of reach of `[data-skeleton] > *` (#1068). */
+    .ca-badge--inline[data-skeleton] { color: transparent; }
 
     /* Inline pill: in flow, label from children. Tone sets --ca-badge-tone (the text/dot colour in
        the subtle form, the fill in the solid one); `danger` is the error semantic. */

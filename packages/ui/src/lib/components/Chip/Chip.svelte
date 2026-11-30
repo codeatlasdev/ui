@@ -18,6 +18,8 @@
     variant?: 'default' | 'success' | 'error' | 'warning' | 'info' | 'brand';
     size?: 'sm' | 'md';
     class?: string;
+    /** Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden, busy and inert (#1068). */
+    skeleton?: boolean;
   }
 
   let {
@@ -30,6 +32,7 @@
     variant = 'default',
     size = 'md',
     class: className = '',
+    skeleton = false,
     ...rest
   }: Props = $props();
 </script>
@@ -51,6 +54,9 @@
   tabindex={onclick ? 0 : undefined}
   aria-pressed={onclick ? selected : undefined}
   onclick={onclick}
+  data-skeleton={skeleton ? '' : undefined}
+  aria-busy={skeleton ? 'true' : undefined}
+  inert={skeleton || undefined}
   onkeydown={(e) => { rest.onkeydown?.(e); if (onclick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onclick(); } }}
 >
   {#if IconComponent}

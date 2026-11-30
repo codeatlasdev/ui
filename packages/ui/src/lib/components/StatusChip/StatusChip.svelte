@@ -6,12 +6,14 @@
     status: 'success' | 'warning' | 'error' | 'info' | 'neutral';
     label: string;
     class?: string;
+    /** Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden and busy (#1068). */
+    skeleton?: boolean;
   }
 
-  let { status, label, class: className = '', ...rest }: Props = $props();
+  let { status, label, skeleton = false, class: className = '', ...rest }: Props = $props();
 </script>
 
-<span role="status" {...rest} class="ca-status-chip ca-status-chip--{status} {className}">
+<span role="status" {...rest} class="ca-status-chip ca-status-chip--{status} {className}" data-skeleton={skeleton ? '' : undefined} aria-busy={skeleton ? 'true' : undefined}>
   <span class="ca-status-chip__label">{label}</span>
 </span>
 
