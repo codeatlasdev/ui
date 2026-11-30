@@ -65,6 +65,13 @@
   const kpi = getContext<boolean | undefined>(KPI_CONTEXT) ? 'ca-kpi' : null;
   const k = (part: string) => (kpi ? ` ${kpi}__${part}` : '');
 
+  // A currency symbol stays glued to its number ("R$ 1.234", "1 234 €"): the space between them is a
+  // no-break space, so copied text, a reader's line break and a wrapping caller never split them (#1157).
+  const shown = $derived(
+    typeof value === 'string'
+      ? value.replace(/(\p{Sc})[ \t]+(?=[-+\d])/gu, '$1\u00a0').replace(/(\d)[ \t]+(?=\p{Sc})/gu, '$1\u00a0')
+      : value,
+  );
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);
   const trendLabel = $derived(
@@ -96,7 +103,7 @@
 >
   <dt class="ca-stat__label{k('title')}">{label}</dt>
   <dd class="ca-stat__value{k('value')}">
-    {value}{#if unit}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}
+    {shown}{#if unit}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}
   </dd>
   {#if trendLabel}
     <dd
