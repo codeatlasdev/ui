@@ -167,7 +167,9 @@ describe("DateRangePicker presets", () => {
 				presets: true,
 				timeZone: "Pacific/Kiritimati",
 			});
+			// fake-clock-action: only Date is faked; the runner's 50 ms steps keep it on the same day.
 			await screen.getByRole("button", { name: "Abrir calendário" }).click();
+			// fake-clock-action: same, Date only.
 			await page.getByRole("button", { name: "Hoje", exact: true }).click();
 			await expect.element(screen.getByTestId("start")).toHaveTextContent("2026-03-16");
 			await expect.element(screen.getByTestId("end")).toHaveTextContent("2026-03-16");

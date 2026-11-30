@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { pointer } from "../../../../tests/pointer";
 import { settled } from "../../../../tests/settled";
 import Harness from "./NavigationMenu.test.svelte";
 
@@ -126,7 +127,8 @@ describe("NavigationMenu", () => {
 		// The open timer is a plain setTimeout: a fake clock installed BEFORE render owns it.
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		await render(Harness, { openDelay: 150, closeDelay: 150 });
-		await trigger("Products").hover();
+		// The event itself, not a locator hover: the runner moves a fake clock while an action is pending (#1428).
+		pointer(trigger("Products").element(), "pointermove");
 		await vi.advanceTimersByTimeAsync(149);
 		expect(document.querySelector(".ca-navmenu-panel")).toBeNull();
 		await vi.advanceTimersByTimeAsync(1);
@@ -163,6 +165,7 @@ describe("NavigationMenu", () => {
 		await expect.element(link("Analytics")).not.toBeInTheDocument();
 		// Pointer inside the panel cancels the close timer; faked from here so the wait costs nothing.
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		// fake-clock-action: one mouse move leaves the button and enters the panel; nothing is "not yet".
 		await userEvent.hover(link("Docs"));
 		await vi.advanceTimersByTimeAsync(1000);
 		expect(link("Docs").element()).toBeVisible();

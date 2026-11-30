@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { pointer } from "../../../../tests/pointer";
 import { settled } from "../../../../tests/settled";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import { toast } from "../../stores/toast.svelte.js";
@@ -162,10 +163,11 @@ describe("Toaster", () => {
 			toast.info("Hover me", 1000);
 			const item = screen.getByRole("status");
 			await expect.element(item).toBeVisible();
-			await item.hover();
+			// Events, not locator actions: the runner moves a fake clock while an action is pending (#1428).
+			pointer(item.element(), "mouseenter");
 			vi.advanceTimersByTime(5000);
 			expect(toast.items).toHaveLength(1);
-			await page.elementLocator(document.body).hover({ position: { x: 1, y: 1 } });
+			pointer(item.element(), "mouseleave");
 			vi.advanceTimersByTime(1000);
 			expect(toast.items).toHaveLength(0);
 		});
