@@ -19,6 +19,7 @@
 		swipeStages = undefined,
 		dragHandle = undefined,
 		snap = undefined,
+		hiddenStages = [],
 	}: {
 		moves?: KanbanMove<Card>[];
 		loads?: string[];
@@ -36,6 +37,7 @@
 		swipeStages?: boolean;
 		dragHandle?: "auto" | "always" | "none";
 		snap?: "columns" | "none";
+		hiddenStages?: string[];
 	} = $props();
 
 	let columns = $state<KanbanColumn<Card>[]>([
@@ -46,7 +48,7 @@
 		{ id: "later", label: "Later", items: [] },
 	]);
 	const cols = $derived(
-		columns.map((c) => ({ ...c, total: c.id === "new" && more ? 42 : c.items.length, hasMore: c.id === "new" && more, loading, loadingMore: c.id === "new" && loadingMore })),
+		columns.map((c) => ({ ...c, total: c.id === "new" && more ? 42 : c.items.length, hasMore: c.id === "new" && more, loading, loadingMore: c.id === "new" && loadingMore, hidden: hiddenStages.includes(c.id) || undefined })),
 	);
 
 	function onmove(m: KanbanMove<Card>) {

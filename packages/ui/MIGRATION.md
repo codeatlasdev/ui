@@ -49,6 +49,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `Sheet` and `DocsSearch` read the `sheet` role like Dialog, AlertDialog and Drawer: a `--ca-sheet-*` override on `:root` now reaches them (Sheet painted `--ca-surface-overlay`, DocsSearch the browser's `Canvas`). With no override, and a theme with no `floating` surface, they look the same (#1299).
 
+### `v5-kanban-compact-sheet`
+
+- **Before** (behavior): <Kanban> (compact layout)
+- **After**: a test that opened the compact "Move to…" with getByRole('menuitem') now finds getByRole('dialog', { name: 'Move to…' }) and its stage buttons; set --ca-kanban-peek: 0px to drop the peek
+- **migrate**: no
+- **Why / notes**: In the compact layout (below 600px of the board, or `compact`) "Move to…" is a bottom sheet listing every stage with its count instead of a menu by the button, the next stage peeks 16px in at the right edge, and an empty stage is as tall as its content instead of the whole board. The desktop board is unchanged (#1064).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

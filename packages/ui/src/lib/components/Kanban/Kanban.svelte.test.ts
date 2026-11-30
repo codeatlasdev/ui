@@ -544,15 +544,127 @@ describe("Kanban mobile (390px)", () => {
 		const btn = screen.getByRole("button", { name: "Move Ana Souza to…" });
 		expect(btn.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(touchTarget());
 		await btn.click();
-		await screen.getByRole("menuitem", { name: "Won" }).click();
+		// Compact: "Move to…" is a sheet listing every stage with its count (#1064).
+		const sheet = page.getByRole("dialog", { name: "Move to…" });
+		await expect.element(sheet).toBeVisible();
+		await sheet.getByRole("button", { name: /Won/ }).click();
 		await waitFor(() => moves.length === 1);
 		expect(moves[0].to.column).toBe("won");
+		await expect.element(sheet).not.toBeInTheDocument();
 	});
 
 	it("compact forces the tab layout on a wide screen", async () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		const screen = await render(Harness, { compact: true });
 		expect(screen.getByRole("tab").elements()).toHaveLength(5);
+	});
+});
+
+describe("Kanban compact finish (#1064)", () => {
+	const board = () => document.querySelector(".ca-kanban__board") as HTMLElement;
+	const section = (id: string) =>
+		document.querySelector(`[data-kanban-column='${id}']`) as HTMLElement;
+
+	it("the next stage peeks 8 to 32px in from the right edge", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await render(Harness);
+		const b = board().getBoundingClientRect();
+		expect(section("new").getBoundingClientRect().left).toBeCloseTo(b.left, 0);
+		const peek = b.right - section("talk").getBoundingClientRect().left;
+		expect(peek).toBeGreaterThanOrEqual(8);
+		expect(peek).toBeLessThanOrEqual(32);
+	});
+
+	it("an empty stage is as tall as its content; a full one scrolls inside the board", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const screen = await render(Harness);
+		const bh = board().getBoundingClientRect().height;
+		expect(section("new").getBoundingClientRect().height).toBeLessThanOrEqual(bh + 1);
+		await screen.getByRole("tab", { name: /Won/ }).click();
+		expect(section("won").getBoundingClientRect().height).toBeLessThan(bh / 2);
+	});
+
+	it("a card dropped low on a short empty stage still lands there", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const moves: KanbanMove<Card>[] = [];
+		const screen = await render(Harness, { moves, dragHandle: "always" });
+		await screen.getByRole("tab", { name: /Talking/ }).click();
+		const won = section("won");
+		await expect
+			.poll(() =>
+				Math.abs(
+					section("talk").getBoundingClientRect().left - board().getBoundingClientRect().left
+				)
+			)
+			.toBeLessThan(2);
+		const g = card("c4").querySelector(".ca-kanban__grip") as HTMLElement;
+		const [x, y] = center(g);
+		pointer("pointerdown", x, y, g, "touch");
+		pointer("pointermove", x + 12, y, g, "touch");
+		const r = board().getBoundingClientRect();
+		await expect
+			.poll(
+				() => {
+					pointer("pointermove", r.right - 4, y, g, "touch");
+					return won.getBoundingClientRect().left - r.left;
+				},
+				{ timeout: 10_000 }
+			)
+			.toBeLessThan(r.width / 3);
+		// Low in the board, well below the empty stage's resting height.
+		const low = r.bottom - 24;
+		pointer("pointermove", r.left + r.width / 3, low, g, "touch");
+		await frame();
+		pointer("pointerup", r.left + r.width / 3, low, g, "touch");
+		await waitFor(() => moves.length === 1);
+		expect(moves[0].to.column).toBe("won");
+	});
+
+	it("a hidden stage leaves the strip, stays a destination and opens from +N", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const moves: KanbanMove<Card>[] = [];
+		const screen = await render(Harness, { moves, hiddenStages: ["lost", "later"] });
+		const tabs = screen.getByRole("tab").elements();
+		expect(tabs.map((t) => t.textContent?.replace(/\s+/g, " ").trim())).toEqual([
+			"New 15",
+			"Talking 1",
+			"Won 0",
+		]);
+		expect(section("lost")).toBeNull();
+		const more = screen.getByRole("button", { name: "2 more stages" });
+		expect(more.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(touchTarget());
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		// Still a "Move to…" destination.
+		await screen.getByRole("button", { name: "Move Ana Souza to…" }).click();
+		const move = page.getByRole("dialog", { name: "Move to…" });
+		await expect.element(move.getByRole("button", { name: /Lost/ })).toBeVisible();
+		await move.getByRole("button", { name: /Lost/ }).click();
+		await waitFor(() => moves.length === 1);
+		expect(moves[0].to.column).toBe("lost");
+		await expect.element(move).not.toBeInTheDocument();
+		// +N lists the hidden stages; picking one shows it.
+		await more.click();
+		const stages = page.getByRole("dialog", { name: "Stages" });
+		await stages.getByRole("button", { name: /Later/ }).click();
+		await expect
+			.element(screen.getByRole("tab", { name: /Later/ }))
+			.toHaveAttribute("aria-selected", "true");
+		// The picked stage is on screen, whole (the last one rests against the end, not the start).
+		await expect
+			.poll(() => {
+				const s = section("later").getBoundingClientRect();
+				const b = board().getBoundingClientRect();
+				return s.left >= b.left - 1 && s.right <= b.right + 1;
+			})
+			.toBe(true);
+	});
+
+	it("the desktop board ignores hidden and keeps the menu", async () => {
+		await page.viewport(...VIEWPORTS.desktop);
+		const screen = await render(Harness, { hiddenStages: ["lost"] });
+		expect(section("lost")).not.toBeNull();
+		await screen.getByRole("button", { name: "Move Ana Souza to…" }).click();
+		await expect.element(page.getByRole("menuitem", { name: "Lost" })).toBeVisible();
 	});
 });
 

@@ -320,9 +320,9 @@ State attribute on the root: `data-open` (fields open while collapsed). The row 
 
 ## Kanban
 
-`.ca-kanban` `.ca-kanban--bare` `.ca-kanban--flat` `.ca-kanban--mobile` `.ca-kanban--snap` `.ca-kanban--swipe` `.ca-kanban__body` `.ca-kanban__board` `.ca-kanban__card` `.ca-kanban__col` `.ca-kanban__count` `.ca-kanban__dot` `.ca-kanban__empty` `.ca-kanban__grip` `.ca-kanban__head` `.ca-kanban__list` `.ca-kanban__more` `.ca-kanban__move` `.ca-kanban__rail` `.ca-kanban__skeleton` `.ca-kanban__summary` `.ca-kanban__summary--row` `.ca-kanban__tab` `.ca-kanban__tab-label` `.ca-kanban__tabs` `.ca-kanban__title`
+`.ca-kanban` `.ca-kanban--bare` `.ca-kanban--flat` `.ca-kanban--mobile` `.ca-kanban--snap` `.ca-kanban--swipe` `.ca-kanban__board` `.ca-kanban__body` `.ca-kanban__card` `.ca-kanban__col` `.ca-kanban__count` `.ca-kanban__dot` `.ca-kanban__empty` `.ca-kanban__grip` `.ca-kanban__head` `.ca-kanban__list` `.ca-kanban__more` `.ca-kanban__move` `.ca-kanban__pick` `.ca-kanban__picker` `.ca-kanban__rail` `.ca-kanban__skeleton` `.ca-kanban__stages-more` `.ca-kanban__strip` `.ca-kanban__summary` `.ca-kanban__summary--row` `.ca-kanban__tab` `.ca-kanban__tab-label` `.ca-kanban__tabs` `.ca-kanban__title`
 
-Tokens: `--ca-kanban-col-width` (column width, default `clamp(15rem, 22vw, 20rem)`), `--ca-kanban-gap` (gap between columns, default `var(--ca-space-3)`). Stable hooks: `data-kanban-column="<column id>"` on each column, `data-card-id="<card id>"` on each card (`li`). With `cardHref` the `.ca-kanban__body` is an `<a>`.
+Tokens: `--ca-kanban-col-width` (column width, default `clamp(15rem, 22vw, 20rem)`), `--ca-kanban-gap` (gap between columns, default `var(--ca-space-3)`), `--ca-kanban-peek` (compact swipe track: how much of the next stage shows at the right edge, default `var(--ca-space-4)`). Compact layout: `.ca-kanban__strip` wraps the tablist and the `.ca-kanban__stages-more` "+N" button when stages are `hidden`; the "Move to…" and "+N" sheet lists `.ca-kanban__pick` buttons in a `.ca-kanban__picker`. Stable hooks: `data-kanban-column="<column id>"` on each column, `data-card-id="<card id>"` on each card (`li`). With `cardHref` the `.ca-kanban__body` is an `<a>`.
 
 ## KpiGrid
 

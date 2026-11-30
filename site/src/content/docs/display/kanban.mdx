@@ -59,7 +59,7 @@ By default a column is the drop target as a whole (`drop="container"`): it is hi
 | Mouse and pen | Press a card and move 4px. The empty board background pans sideways; a vertical wheel over the gaps scrolls the board sideways; a trackpad swipe, Shift+wheel or horizontal wheel pans the board from anywhere, over a card list included (only vertical scrolling is contained in a list). |
 | Touch | Press and hold, then drag, or drag the grip (`dragHandle`) at once. Near the left or right edge the board scrolls, faster the closer you are. |
 | Keyboard | Focus a card: Up and Down move focus between the cards of a column, Left and Right to the same position (clamped) in the neighbouring column. Space lifts it, Left and Right move it to the same index of the neighbouring column (an empty column receives it), Up, Down, Home and End move inside a column (with `drop="position"`), Enter drops, Escape cancels. Every step is announced. |
-| Menu | Every card has a "Move to…" button that opens a menu of the other columns. It is the touch and screen reader alternative to dragging and announces the result. |
+| Menu | Every card has a "Move to…" button. On a desktop board it opens a menu of the other columns; in the compact layout it opens a bottom sheet listing every stage with its count, the card's own stage disabled. It is the touch and screen reader alternative to dragging and announces the result. |
 
 ## Frameless and dense boards
 
@@ -89,7 +89,9 @@ Each column title is a heading, `<h2>` by default (inside a `PageShell` it follo
 
 ## Mobile
 
-Below 600px of its own width (or with `compact`) the board shows one stage per screen. The stages are one horizontal swipe track (`scroll-snap`, one column per screen): swiping changes the stage and the `role="tablist"` strip (colour dot, label, count, 44px tall, arrow keys) follows it; a tab press scrolls the track. Holding a card near the left or right edge scrolls to the neighbouring stage, so a drag can end in another stage without the menu. `swipeStages={false}` goes back to one visible column at a time with the tabs as the only way to change stage. The "Move to…" menu is always there as the non-drag path.
+Below 600px of its own width (or with `compact`) the board shows one stage per screen. The stages are one horizontal swipe track (`scroll-snap`): swiping changes the stage and the `role="tablist"` strip (colour dot, label, count, 44px tall, arrow keys) follows it; a tab press scrolls the track. The next stage peeks in at the right edge (`--ca-kanban-peek`, 16px), the sign that the track goes on. A stage is as tall as its cards: an empty one is a short box with its empty text, not a panel the height of the screen, and every stage stretches again while a card is dragged so a drop anywhere in it lands. Holding a card near the left or right edge scrolls to the neighbouring stage, so a drag can end in another stage without the sheet. `swipeStages={false}` goes back to one visible column at a time with the tabs as the only way to change stage.
+
+A long funnel with many empty stages can mark some `hidden: true`: in the compact layout they leave the strip and the track, a "+N" button beside the strip lists them with their counts (picking one shows it), and they stay destinations in "Move to…". The desktop board shows every column.
 
 Touch drags start with a press and hold (350 ms) so the page still scrolls. `dragHandle` adds a grip to each card that starts a drag at once: `auto` (default) shows it under `pointer: coarse`, `always` shows it everywhere, `none` leaves the press and hold alone. On a desktop board `snap="columns"` makes a swipe on a touch laptop or tablet land on a column edge.
 
@@ -172,7 +174,7 @@ export const m = {
 <Demo title="Deals page" description="The recipe in a 30rem frame. Drag a deal to another stage, or narrow the window below 600px for the tab strip." src={DealsPageSrc}><DealsPage client:visible /></Demo>
 
 <Props for="Kanban" rows={[
-  { name: "columns", type: "KanbanColumn<T>[]", default: "required", description: "`{ id, label, color?, items, total?, hasMore?, loading?, loadingMore? }` per column. `color` is any CSS colour or token." },
+  { name: "columns", type: "KanbanColumn<T>[]", default: "required", description: "`{ id, label, color?, items, total?, hasMore?, loading?, loadingMore?, hidden? }` per column. `color` is any CSS colour or token. `hidden` (compact layout only): out of the strip and the track, listed under \"+N\" and in \"Move to…\"." },
   { name: "getId", type: "(card: T) => string", default: "required", description: "Stable id of a card." },
   { name: "onmove", type: "(move: { card, from, to }) => void", default: "undefined", description: "A card moved by drag, keyboard or the menu. `from` and `to` are `{ column, index }`." },
   { name: "onloadmore", type: "(columnId: string) => void", default: "undefined", description: "A column wants its next page." },
