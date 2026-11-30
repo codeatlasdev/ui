@@ -5,6 +5,7 @@
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { createIds, createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
+  import { fitActions } from '../Dialog/fit-actions.js';
   import { X } from '@lucide/svelte';
   import '../Dialog/dialog.css';
   const t = useMessages(drawer);
@@ -123,7 +124,7 @@
     </div>
 
     {#if actions && !chromeless}
-      <div class="ca-drawer__actions">
+      <div class="ca-drawer__actions" {@attach fitActions}>
         {@render actions()}
       </div>
     {/if}
@@ -299,6 +300,11 @@
       padding: var(--ca-space-3) var(--ca-space-5);
       flex-shrink: 0;
       border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
+    }
+    /* One line or a stack, never an orphan or a button off the panel (#1350, fitActions). */
+    :global(.ca-drawer__actions[data-stacked]) {
+      flex-direction: column-reverse;
+      align-items: stretch;
     }
 
     /* ── Keyframes ──────────────────────────────────────────────── */
