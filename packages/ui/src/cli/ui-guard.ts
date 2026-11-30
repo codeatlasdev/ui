@@ -22,9 +22,15 @@
  *                  build it from tokens (--ca-shell-inset-bottom, --ca-safe-bottom, --ca-space-*)
  *   safe-area-bottom a fixed bar on the bottom edge (`bottom: 0`, top unset) that never adds
  *                  var(--ca-safe-bottom) or env(safe-area-inset-bottom): the home indicator covers it
+ *   glass-border   a glass edge drawn as a `border` (`border-[var(--glass-border)]`, `border: … var(--ca-glass-border)`):
+ *                  draw it as an inset `box-shadow`, the glass recipe (#1227)
+ *   inline-backdrop a literal `backdrop-filter` (style attribute or CSS): set `data-ca-blur="<role>"` so the
+ *                  theme's style drives every blur (#1227)
  *
  * The layout rules follow /docs/getting-started/layout-principles/.
- * A `ca-ui-workaround(#n)` (or `ca-ui-workaround(pending: reason)`) marker on the line or the one above excuses it. Exit 1 on any finding.
+ * A `ca-ui-workaround(#n)` (or `ca-ui-workaround(pending: reason)`) marker on the line or the one above excuses it.
+ * A file in `allow` (ui-guard.config.json) may define the app's own glass: its glass findings are reported as
+ * `allowed:` and not counted. Exit 1 on any counted finding.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -49,6 +55,8 @@ export const GUARD_RULES = [
 	"viewport-unit",
 	"fixed-bottom-offset",
 	"safe-area-bottom",
+	"glass-border",
+	"inline-backdrop",
 ] as const;
 export type GuardRule = (typeof GUARD_RULES)[number];
 
@@ -57,6 +65,8 @@ export interface GuardViolation {
 	line: number;
 	rule: GuardRule;
 	message: string;
+	/** A glass finding in an `allow`-listed file: reported, not counted. */
+	allowed?: boolean;
 }
 
 /** A word or phrase the app's copy must not use, with the one to write instead (#1156). */
@@ -70,7 +80,7 @@ export interface ForbiddenTermEntry {
 export type ForbiddenTerm = string | ForbiddenTermEntry;
 
 export interface GuardOptions {
-	/** Files (relative to cwd) where `:global(.ca-*)` is allowed: the app's one override sheet. */
+	/** Files (relative to cwd) where `:global(.ca-*)` is allowed (the app's one override sheet), and that may define the app's own glass (glass findings reported as allowed). */
 	allow?: string[];
 	/** Words the visible text of a template must not contain (`forbidden-term`). */
 	forbiddenTerms?: readonly ForbiddenTerm[];
@@ -360,6 +370,9 @@ const RAW_VIEWPORT = /(?<![\w.-])100(?:vh|dvh|svh|lvh)\b/;
 const HEIGHT_DECL = /(?<![\w-])((?:min-|max-)?(?:height|block-size))\s*:\s*([^;{}]+)/g;
 /** What clears the home indicator: the token or the env() it reads. */
 const SAFE_BOTTOM = /var\(\s*--ca-safe-bottom\b|env\(\s*safe-area-inset-bottom\b/;
+const GLASS_BORDER = "glass edge as a border: draw it as an inset box-shadow (the glass recipe)";
+const INLINE_BACKDROP =
+	'literal backdrop-filter: set data-ca-blur="<role>" so the theme drives the blur';
 
 /** A value split on whitespace outside parentheses: `auto calc(1px + 2px) 0` is three parts. */
 function valueParts(value: string): string[] {
@@ -427,6 +440,12 @@ export function guardSource(
 	const report = (line: number, rule: GuardRule, message: string) => {
 		if (rules && !rules.includes(rule)) return;
 		if (!excused(line)) out.push({ file, line, rule, message });
+	};
+	// Glass findings in an `allow`-listed file are kept, marked allowed: reported, not counted (#1227).
+	const glass = (index: number, rule: GuardRule, message: string) => {
+		const line = lineOf(src, index);
+		if ((rules && !rules.includes(rule)) || excused(line)) return;
+		out.push({ file, line, rule, message, ...(allow.includes(file) ? { allowed: true } : {}) });
 	};
 	const add = (index: number, rule: GuardRule, message: string) =>
 		report(lineOf(src, index), rule, message);
@@ -535,6 +554,13 @@ export function guardSource(
 					"global-ca",
 					"targets a .ca-* class outside the allow-list: use a documented part, variable or data attribute"
 				);
+		// #1227: the glass edge is an inset shadow, and blur goes through data-ca-blur roles.
+		for (const decl of text.matchAll(
+			/(?<![\w-])(border(?:-[a-z-]+)?)\s*:\s*([^;{}]*glass-border[^;{}]*)/g
+		))
+			glass(offset + (decl.index ?? 0), "glass-border", GLASS_BORDER);
+		for (const decl of text.matchAll(/(?<![\w-])(?:-webkit-)?backdrop-filter\s*:/g))
+			glass(offset + (decl.index ?? 0), "inline-backdrop", INLINE_BACKDROP);
 	}
 
 	if (/\.(svelte|astro)$/.test(file)) {
@@ -555,6 +581,12 @@ export function guardSource(
 					"inline style: use a class with tokens (only --custom-properties may be inline)"
 				);
 		}
+		for (const m of markup.matchAll(/\sstyle=("([^"]*)"|'([^']*)')/g))
+			if (/(?:^|;)\s*(?:-webkit-)?backdrop-filter\s*:/.test(m[2] ?? m[3] ?? ""))
+				glass(m.index ?? 0, "inline-backdrop", INLINE_BACKDROP);
+		for (const m of markup.matchAll(/\sclass=("([^"]*)"|'([^']*)')/g))
+			if (/(?:^|\s)border(?:-[a-z]+)?-\[[^\]]*glass-border[^\]]*\]/.test(m[2] ?? m[3] ?? ""))
+				glass(m.index ?? 0, "glass-border", GLASS_BORDER);
 		// .astro has no Svelte AST: an opening tag, minus `=>` in attributes, not self-closing.
 		let nested: number[] = [];
 		if (file.endsWith(".svelte"))
@@ -659,6 +691,10 @@ export function runGuard(
 			reloadRoutes,
 			rules,
 		})) {
+			if (v.allowed) {
+				log(`allowed: ${v.file}:${v.line} ${v.rule} (allow in ui-guard.config.json)`);
+				continue;
+			}
 			log(`${v.file}:${v.line} ${v.rule} ${v.message}`);
 			count++;
 		}
