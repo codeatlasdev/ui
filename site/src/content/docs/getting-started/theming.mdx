@@ -50,6 +50,7 @@ Pass the same object to `caThemeHandle` and `caThemePlugin` (SvelteKit), `caUI` 
 | `motion` | `{}` | `scale` (multiplier on every duration), `easing` (`"standard"`, `"emphasized"`, `"spring"`, `"linear"` or `"steps"`) and `enter` (`"default"` or `"none"`). `enter: "none"` makes dialogs, drawers, sheets, menus, popovers, tooltips and toasts appear and leave in place while hover and focus color transitions keep `scale` (it sets `--ca-enter-scale: 0`); `MotionStage` demos render their final state. |
 | `noise` | `0` | Film-grain over the page background, from `0` to `0.12`. |
 | `components` | `{}` | [Component tokens](#component-tokens) of `button`, `iconButton`, `kbd`, `avatar`, `field`, `textArea`, `card`, `segmented`, `emptyState`, `passwordStrength` and `localeSwitcher`. |
+| `contrast` | `"warn"` | What `caThemePlugin` and `caUI` do with a hand-set colour role under WCAG AA: `"warn"` prints it, `"error"` fails the build with every pair and its measured ratio. See [Guaranteed pairs](/docs/getting-started/accessibility/#guaranteed-pairs). |
 | `aliases` | `{}` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. See [Theming from an existing design system](#theming-from-an-existing-design-system). |
 | `overrides` | `{}` | Raw `--ca-*` token overrides, per scheme (`light`, `dark`). Prefer preset role colors (below) for palettes. |
 
@@ -195,7 +196,7 @@ presets: [{
 }],
 ```
 
-`caThemePlugin` (SvelteKit, Vite) and `caUI` (Astro) print a warning at startup when `brandContrast` on `brandFill`, or `errorContrast` on `errorFill`, is under 4.5:1 (a role left unset is measured from the generated one). `sizes.inputFontSize` takes a plain length (`px`, `rem`, `em`); touch devices and screens under 900px still get `max(16px, …)`, so iOS Safari does not zoom into focused fields, and the 44px touch targets do not change.
+`caThemePlugin` (SvelteKit, Vite) and `caUI` (Astro) print a warning at startup when `brandContrast` on `brandFill`, or `errorContrast` on `errorFill`, is under 4.5:1 (a role left unset is measured from the generated one); with `contrast: "error"` the build fails instead. `sizes.inputFontSize` takes a plain length (`px`, `rem`, `em`); touch devices and screens under 900px still get `max(16px, …)`, so iOS Safari does not zoom into focused fields, and the 44px touch targets do not change.
 
 ### Status colours: muted background and on-muted text
 

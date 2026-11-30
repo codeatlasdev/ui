@@ -1,7 +1,13 @@
 import { describe, expect, it, spyOn } from "bun:test";
 import { readFileSync } from "node:fs";
+import { caUI } from "../src/lib/astro.js";
 import { presetContrastIssues } from "../src/lib/theme/contrast.js";
-import { defineTheme, presetTokens, themeCSS } from "../src/lib/theme/define.js";
+import {
+	defineTheme,
+	presetTokens,
+	type ThemeDefinition,
+	themeCSS,
+} from "../src/lib/theme/define.js";
 import { contrastRatio, hexToOklch } from "../src/lib/utils/palette-generator.js";
 import { caThemePlugin } from "../src/lib/vite-plugin.js";
 
@@ -106,6 +112,79 @@ describe("brandContrast on brandFill warns under 4.5:1 (#354)", () => {
 		} finally {
 			warn.mockRestore();
 		}
+	});
+});
+
+// #829: `contrast: "error"` turns the same findings into a build failure naming the pair and the ratio.
+describe('contrast: "error" fails the build below AA (#829)', () => {
+	const bad: Partial<ThemeDefinition> = {
+		presets: [
+			{
+				id: "night",
+				color: "#f27636",
+				colors: { dark: { brandFill: "#f27636", brandContrast: "#ffffff" } },
+			},
+		],
+	};
+	const good: Partial<ThemeDefinition> = {
+		presets: [
+			{
+				id: "night",
+				color: "#f27636",
+				colors: { dark: { brandFill: "#f27636", brandContrast: "#1a1208" } },
+			},
+		],
+	};
+
+	it("defaults to warn: no throw, the finding is printed", () => {
+		expect(defineTheme(bad).contrast).toBe("warn");
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			expect(() => caThemePlugin(bad)).not.toThrow();
+			expect(warn).toHaveBeenCalledTimes(1);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("caThemePlugin and caUI throw with the preset, the pair and the measured ratio", () => {
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			for (const build of [
+				() => caThemePlugin({ ...bad, contrast: "error" }),
+				() => caUI({ ...bad, contrast: "error" }),
+			])
+				expect(build).toThrow(/night.*dark.*brandContrast.*brandFill.*\d\.\d\d:1.*4\.5:1/);
+			expect(warn).not.toHaveBeenCalled();
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("passes when every pair holds, and reports every failing pair at once", () => {
+		expect(() => caThemePlugin({ ...good, contrast: "error" })).not.toThrow();
+		const two: Partial<ThemeDefinition> = {
+			presets: [
+				{
+					id: "night",
+					color: "#f27636",
+					colors: {
+						dark: {
+							brandFill: "#f27636",
+							brandContrast: "#ffffff",
+							errorFill: "oklch(0.6 0.19 25)",
+							errorContrast: "oklch(0.7 0.1 25)",
+						},
+					},
+				},
+			],
+			contrast: "error" as const,
+		};
+		expect(() => caThemePlugin(two)).toThrow(/brandContrast[\s\S]*errorContrast/);
+	});
+
+	it("rejects an unknown mode", () => {
+		expect(() => defineTheme({ contrast: "strict" as never })).toThrow(/contrast/);
 	});
 });
 

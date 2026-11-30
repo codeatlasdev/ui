@@ -376,6 +376,11 @@ export interface ThemeDefinition {
 	aliases: Record<string, string>;
 	/** Raw token overrides per scheme. Applied last. */
 	overrides: { light?: TokenMap; dark?: TokenMap };
+	/**
+	 * What the build does with a hand-set colour role under WCAG AA (`presetContrastIssues`): `warn` prints each
+	 * finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn"
+	 */
+	contrast: "warn" | "error";
 }
 
 export interface ResolvedTheme extends ThemeDefinition {
@@ -632,6 +637,11 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 			);
 	}
 	checkAliases(def.aliases ?? {});
+	const contrast = def.contrast ?? "warn";
+	if (contrast !== "warn" && contrast !== "error")
+		throw new Error(
+			`[codeatlasdev/ui] contrast must be "warn" or "error", got ${JSON.stringify(contrast)}`
+		);
 	const known = [...BUILTIN_IDS, ...presets.map((p) => p.id)];
 	const defaultPreset = def.defaultPreset ?? "amber";
 	if (!known.includes(defaultPreset))
@@ -670,6 +680,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 		components: def.components ?? {},
 		aliases: def.aliases ?? {},
 		overrides: def.overrides ?? {},
+		contrast,
 		known,
 		themeColor,
 	};
