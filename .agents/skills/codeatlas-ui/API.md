@@ -3113,6 +3113,8 @@ Data attributes: `data-active`
 | `sideOffset?` | `number` | `8` |  |
 | `inline?` | `boolean` | `false` | Render inside its container (absolute, no top layer, no outside-press dismissal) so it follows a `data-preset` island. Escape closes it from inside. Default false. |
 | `density?` | `'default' \| 'compact'` | `'default'` | `compact` sets 8px padding for menu-like content (`--ca-popover-padding` still wins). Default `default`. |
+| `mobile?` | `'popover' \| 'sheet'` | `'popover'` | `sheet`: below 900px the content opens in a bottom `Sheet` (full width, handle, close button, Back closes it) instead of a panel anchored to the trigger, which on a phone covers what sits beside it. Same trigger, body and `open`; from 900px it is the popover. Needs `title`. Default `popover`. |
+| `title?` | `string` |  | Title of the sheet in `mobile="sheet"` (its accessible name). |
 
 Snippets: `trigger`: Non-interactive trigger content (text, icon). Wrapped in the popover's own button.; `triggerChild` (`Snippet<[Record<string, unknown>]>`): Interactive trigger (a Button/IconButton): receives the trigger `props` to spread onto it.; `children` (`Snippet<[{ close: () => void }]>`): Popover content. Receives `close`, which closes the popover and returns focus to the trigger.
 

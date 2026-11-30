@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import { uid } from '../../utils/index.js';
   import FloatingLayer from './FloatingLayer.svelte';
+  import Sheet from '../Sheet/Sheet.svelte';
   import { createTriggerProps, tabIntoPopup } from './trigger.js';
 
   interface Props {
@@ -23,6 +24,14 @@
     inline?:     boolean;
     /** `compact` sets 8px padding for menu-like content (`--ca-popover-padding` still wins). Default `default`. */
     density?:    'default' | 'compact';
+    /**
+     * `sheet`: below 900px the content opens in a bottom `Sheet` (full width, handle, close button,
+     * Back closes it) instead of a panel anchored to the trigger, which on a phone covers what sits
+     * beside it. Same trigger, body and `open`; from 900px it is the popover. Needs `title`. Default `popover`.
+     */
+    mobile?:     'popover' | 'sheet';
+    /** Title of the sheet in `mobile="sheet"` (its accessible name). */
+    title?:      string;
   }
 
   let {
@@ -37,7 +46,22 @@
     sideOffset = 8,
     inline     = false,
     density    = 'default',
+    mobile     = 'popover',
+    title,
   }: Props = $props();
+
+  // The sheet takes over below 900px. Server and first render are the popover (closed: nothing to
+  // mismatch); the query only decides what opens.
+  let narrow = $state(false);
+  $effect(() => {
+    if (mobile !== 'sheet') return;
+    const mq = matchMedia('(max-width: 899.98px)');
+    const sync = () => (narrow = mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  });
+  const asSheet = $derived(mobile === 'sheet' && narrow);
 
   const id = uid('pop');
   let anchor = $state<HTMLElement | null>(null);
@@ -69,6 +93,11 @@
   </button>
 {/if}
 
+{#if asSheet}
+  <Sheet bind:open={() => open, (next) => setOpen(next)} title={title ?? ''} class={className}>
+    {@render children?.({ close: () => close(true) })}
+  </Sheet>
+{:else}
 <FloatingLayer
   {anchor}
   {open}
@@ -86,6 +115,7 @@
 >
   {@render children?.({ close: () => close(true) })}
 </FloatingLayer>
+{/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
