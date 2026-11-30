@@ -20,6 +20,16 @@ const keys = (c: Element) =>
 // machine outruns), never a retry of the assertion that follows.
 const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
 const top = (el: HTMLElement) => el.getBoundingClientRect().top;
+// Resolves once the scroll offset holds for three frames in a row: a smooth scroll has come to rest.
+const still = async (el: HTMLElement) => {
+	let last = Number.NaN;
+	let same = 0;
+	while (same < 3) {
+		await frame();
+		same = el.scrollTop === last ? same + 1 : 0;
+		last = el.scrollTop;
+	}
+};
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -452,6 +462,9 @@ describe("VirtualList returning to the pinned offset (#1033)", () => {
 			el.focus();
 			await userEvent.keyboard("{PageUp}");
 			await waitFor(() => gap(el) > 150);
+			// The page key scrolls smoothly; an End pressed while that animation runs is dropped by Chromium
+			// (the scroll ends at the PageUp target), so wait for it to come to rest first (#1476).
+			await still(el);
 			await userEvent.keyboard("{End}");
 			await waitFor(() => gap(el) < 2);
 			await settle();
