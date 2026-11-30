@@ -248,12 +248,23 @@
       node.removeAttribute('data-panning');
     };
     // A vertical wheel over the gaps scrolls the board sideways; trackpad deltaX and wheels over a
-    // column list (which scrolls itself) stay native.
+    // column list (which scrolls itself) stay native. The target is decided on the first tick of a
+    // gesture and held until the wheel rests (160 ms): the board slides under a still cursor, and
+    // re-deciding per event handed the rest of the gesture to the list now under it (#1049).
+    // Shift+wheel is always sideways, over a list too.
+    let lock: 'board' | 'native' | null = null;
+    let rest = 0;
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-      const inList = (e.target as Element).closest('.ca-kanban__list');
-      if (inList && inList.scrollHeight > inList.clientHeight) return;
-      if (node.scrollWidth <= node.clientWidth) return;
+      if (e.ctrlKey) return;
+      clearTimeout(rest);
+      rest = window.setTimeout(() => (lock = null), 160);
+      const vertical = Math.abs(e.deltaY) > Math.abs(e.deltaX);
+      if (lock === null) {
+        const inList = (e.target as Element).closest('.ca-kanban__list');
+        const listScrolls = !!inList && inList.scrollHeight > inList.clientHeight;
+        lock = vertical && (e.shiftKey || !listScrolls) ? 'board' : 'native';
+      }
+      if (lock !== 'board' || !vertical || node.scrollWidth <= node.clientWidth) return;
       e.preventDefault();
       node.scrollLeft += e.deltaY;
     };
