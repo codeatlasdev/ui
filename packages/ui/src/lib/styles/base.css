@@ -144,9 +144,16 @@ p {
 }
 
 /* ── Focus ───────────────────────────────────────────────────────────────── */
+/* The one focus ring (#1229). A component declares geometry only: `--ca-focus-offset` on the element
+   (a strip that scrolls draws the ring inside, `calc(var(--ca-border-width-focus) * -1)`), never a ring
+   of its own. Not inherited, so a focusable inside such an element keeps the default offset. */
+@property --ca-focus-offset {
+  syntax: "*";
+  inherits: false;
+}
 :focus-visible {
   outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-  outline-offset: var(--ca-focus-ring-offset);
+  outline-offset: var(--ca-focus-offset, var(--ca-focus-ring-offset));
   border-radius: var(--ca-radius-sm);
 }
 

@@ -132,10 +132,7 @@
       background: var(--ca-action-hover);
       color: var(--ca-text-primary);
     }
-    .ca-locale:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    .ca-locale { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
     .ca-locale:disabled { cursor: progress; }
 
     .ca-locale--sm {

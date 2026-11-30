@@ -1,13 +1,5 @@
 {
-	"components/Accordion/AccordionItem.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/Alert/Alert.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/AppShell/BottomNav.svelte": {
 		"focus": 1,
 		"outlineNone": 0
 	},
@@ -15,15 +7,7 @@
 		"focus": 1,
 		"outlineNone": 0
 	},
-	"components/AppShell/PanelNavItem.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/AppShell/PanelResizeHandle.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/AppShell/Rail.svelte": {
 		"focus": 1,
 		"outlineNone": 0
 	},
@@ -111,10 +95,6 @@
 		"focus": 1,
 		"outlineNone": 0
 	},
-	"components/Docs/DocsNav.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/Docs/DocsSearch.svelte": {
 		"focus": 1,
 		"outlineNone": 2
@@ -147,10 +127,6 @@
 		"focus": 1,
 		"outlineNone": 1
 	},
-	"components/FilterGroup/FilterGroup.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/HoverCard/HoverCard.svelte": {
 		"focus": 0,
 		"outlineNone": 1
@@ -166,10 +142,6 @@
 	"components/Lightbox/Lightbox.svelte": {
 		"focus": 1,
 		"outlineNone": 1
-	},
-	"components/LocaleSwitcher/LocaleSwitcher.svelte": {
-		"focus": 1,
-		"outlineNone": 0
 	},
 	"components/MasterDetail/MasterDetail.svelte": {
 		"focus": 1,
@@ -238,10 +210,6 @@
 	"components/Sheet/Sheet.svelte": {
 		"focus": 0,
 		"outlineNone": 1
-	},
-	"components/SiteHeader/SiteHeader.svelte": {
-		"focus": 1,
-		"outlineNone": 0
 	},
 	"components/Slider/Slider.svelte": {
 		"focus": 1,

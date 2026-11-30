@@ -110,9 +110,6 @@
       box-shadow: var(--ca-shadow-xs);
     }
 
-    .ca-filter-group__item:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(-1 * var(--ca-border-width-focus));
-    }
+    .ca-filter-group__item { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 }
 </style>

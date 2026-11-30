@@ -56,5 +56,73 @@
 		"docs-pager-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
 		"docs-action-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
 		"docs-action-button": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"kanban/light": {
+		"kanban-move": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-more": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-tab": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"kanban/dark": {
+		"kanban-move": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-more": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-tab": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"shell/light": {
+		"nav-item-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"rail-icon": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"shell/dark": {
+		"nav-item-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"rail-icon": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"shell-phone/light": {
+		"bottom-nav-btn": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"shell-phone/dark": {
+		"bottom-nav-btn": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"sortable/light": {
+		"sortable-grip": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"sortable-menu": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"sortable/dark": {
+		"sortable-grip": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"sortable-menu": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"editable/light": {
+		"editable-toggle": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"editable/dark": {
+		"editable-toggle": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"locale/light": {
+		"locale": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"locale/dark": {
+		"locale": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"docs-nav/light": {
+		"docs-nav-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"docs-nav/dark": {
+		"docs-nav-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"site-header/light": {
+		"site-header-toggle": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"site-header/dark": {
+		"site-header-toggle": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"filter/light": {
+		"filter-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=oklch(0 0 0 / 0.05) 0px 1px 2px 0px"
+	},
+	"filter/dark": {
+		"filter-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=oklch(0 0 0 / 0.3) 0px 1px 3px 0px"
+	},
+	"accordion/light": {
+		"accordion-trigger": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"accordion/dark": {
+		"accordion-trigger": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	}
 }

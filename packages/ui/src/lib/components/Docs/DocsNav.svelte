@@ -94,10 +94,7 @@
       background: var(--ca-action-hover);
     }
 
-    .ca-docs-nav__link:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    .ca-docs-nav__link { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     .ca-docs-nav__link[aria-current='page'] {
       color: var(--ca-brand-text);

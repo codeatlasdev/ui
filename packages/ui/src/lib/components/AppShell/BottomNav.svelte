@@ -220,10 +220,7 @@
       color: var(--ca-brand-text);
     }
 
-    .ca-bottom-nav__btn:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    .ca-bottom-nav__btn { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     .ca-bottom-nav__icon {
       position: relative;

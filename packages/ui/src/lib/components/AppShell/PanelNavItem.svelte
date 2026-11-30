@@ -148,11 +148,7 @@
     .ca-nav-item--grip .ca-nav-item__link {
       padding-left: var(--ca-space-1);
     }
-    .ca-nav-item__link:focus-visible,
-    .ca-nav-item__grip:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    .ca-nav-item__link, .ca-nav-item__grip { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     /* Per-item marker dot (NavItem.color) */
     .ca-nav-item__color {
