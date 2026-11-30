@@ -24,9 +24,69 @@ Known statuses (404, 403, 500, 503) get an icon, a title and a hint in the activ
 <Demo title="404 without actions" description="hideActions removes the back and home buttons." src={StatusesSrc}><Statuses client:visible /></Demo>
 
 <Props rows={[
-  { name: "status", type: "number", default: "500", description: "HTTP status shown as the large number. Picks the icon, title and hint for 404, 403, 500 and 503." },
+  { name: "status", type: "number | null", default: "500", description: "HTTP status shown as the large number; null hides it. Picks the icon, title and hint for 404, 403, 500 and 503." },
   { name: "message", type: "string", description: "Replaces the preset hint under the title." },
   { name: "title", type: "string", description: "Replaces the preset title." },
   { name: "hideActions", type: "boolean", default: "false", description: "Hides the back and home buttons." },
+  { name: "onretry", type: "() => void", description: "Shows a primary retry button that calls this." },
+  { name: "retryLabel", type: "string", description: "Label of the retry button. Defaults to a localised 'Try again'." },
+  { name: "inline", type: "boolean", default: "false", description: "Fill the space of the content it replaces instead of the viewport; the title becomes an h2." },
+  { name: "minHeight", type: "string", description: "Height to keep, any CSS length, so nothing shifts." },
+  { name: "alert", type: "boolean", default: "false", description: "Adds role=alert. Only for an error that appears after the user did something." },
   { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />
+
+## Standard errors
+
+Three components share the `ErrorPage` layout, so every error in the app looks and behaves the same.
+
+- `QueryError` replaces content that failed to load: inline, no status number, a retry button when you pass `onretry` (`() => query.refetch()` or `invalidate`). It is a heading, not a live region, and its title is spoken once through `announce()`. Pass `alert` when the failure follows something the user just did, and it becomes `role="alert"` instead.
+- `RouteError` is the error page of a route. It takes SvelteKit's `page.error` shape (`{ status, message }`), defaults to 500 and takes `onretry`. The `h1` is the announcement.
+- `AccessDenied` says "No access" with status 403, not 404: the page exists, the person may not see it. `RequirePermission` renders its children when `allowed` and `AccessDenied` otherwise.
+
+Give `QueryError` and `AccessDenied` the `minHeight` of the content they replace and the page does not shift.
+
+```svelte
+<script>
+  import { QueryError, RequirePermission } from "@codeatlasdev/ui";
+</script>
+
+<RequirePermission allowed={user.can("billing.read")} minHeight="20rem">
+  {#if query.error}
+    <QueryError onretry={() => query.refetch()} minHeight="20rem" />
+  {:else}
+    <Invoices rows={query.data} />
+  {/if}
+</RequirePermission>
+```
+
+<Props for="QueryError" rows={[
+  { name: "onretry", type: "() => void", description: "Called by the retry button. Without it there is no button." },
+  { name: "message", type: "string", description: "Replaces the default hint." },
+  { name: "title", type: "string", description: "Replaces the default title." },
+  { name: "retryLabel", type: "string", description: "Label of the retry button." },
+  { name: "minHeight", type: "string", description: "Height of the content this replaces, any CSS length." },
+  { name: "alert", type: "boolean", default: "false", description: "role=alert: the error appeared after an interaction." },
+]} />
+
+<Props for="RouteError" rows={[
+  { name: "error", type: "{ status?: number; message?: string } | null", description: "SvelteKit page.error shape." },
+  { name: "onretry", type: "() => void", description: "Shows the retry button." },
+  { name: "status", type: "number", description: "Overrides error.status." },
+  { name: "retryLabel", type: "string", description: "Label of the retry button." },
+]} />
+
+<Props for="AccessDenied" rows={[
+  { name: "message", type: "string", description: "Replaces the default hint." },
+  { name: "title", type: "string", description: "Replaces the default title." },
+  { name: "inline", type: "boolean", default: "false", description: "Fill the space of the content it replaces instead of the viewport." },
+  { name: "minHeight", type: "string", description: "Height of the content this replaces, any CSS length." },
+  { name: "hideActions", type: "boolean", default: "false", description: "Hides the back and home buttons." },
+]} />
+
+<Props for="RequirePermission" rows={[
+  { name: "allowed", type: "boolean", description: "Render children when true, AccessDenied when false." },
+  { name: "children", type: "Snippet", description: "The protected content." },
+  { name: "denied", type: "Snippet", description: "Replaces the default AccessDenied." },
+  { name: "minHeight", type: "string", description: "Height of the content the denial replaces." },
 ]} />

@@ -3,6 +3,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { spinner } from '../../i18n/groups/spinner.js';
   import Skeleton from '../Skeleton/Skeleton.svelte';
+  import ContentLoaderBrand from '../ContentLoader/ContentLoaderBrand.svelte';
   const t = useMessages(spinner);
 
   /**
@@ -32,6 +33,10 @@
     label?: string;
     /** Skeleton lines of the default `pending`. */
     rows?: number;
+    /** `brand` replaces the default skeleton with the brand mark (see `ContentLoader`). */
+    mode?: 'skeleton' | 'brand';
+    /** `mode="brand"`: show a late "Still loading…" caption this long (ms) after the wait began. */
+    captionAfterMs?: number;
     class?: string;
   }
 
@@ -42,6 +47,8 @@
     minDuration = 500,
     label,
     rows = 3,
+    mode = 'skeleton',
+    captionAfterMs = 3000,
     class: className = '',
   }: Props = $props();
 
@@ -110,6 +117,8 @@
     <div class="ca-loading-boundary__pending" {@attach visible}>
       {#if placeholder}
         {@render placeholder()}
+      {:else if mode === 'brand'}
+        <ContentLoaderBrand captionIn={captionAfterMs - delay} />
       {:else}
         <Skeleton variant="text" {rows} />
       {/if}

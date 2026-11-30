@@ -6,12 +6,23 @@
   const t = useMessages(errorPage);
 
   interface Props {
-    status?: number;
+    /** HTTP status shown as the large number. `null` hides it (an error with no status, like a failed query). */
+    status?: number | null;
     message?: string;
     /** Override the title shown above the message */
     title?: string;
     /** Hide the back/home action buttons */
     hideActions?: boolean;
+    /** Shows a primary retry button that calls this. */
+    onretry?: () => void;
+    /** Label of the retry button. Defaults to a localised "Try again". */
+    retryLabel?: string;
+    /** Fill the space of the content it replaces instead of the viewport; the title becomes an `h2`. */
+    inline?: boolean;
+    /** Height to keep, any CSS length (the content it replaces), so nothing shifts. */
+    minHeight?: string;
+    /** `role="alert"`: only for an error that appears after the user did something. */
+    alert?: boolean;
     class?: string;
   }
 
@@ -20,6 +31,11 @@
     message,
     title,
     hideActions = false,
+    onretry,
+    retryLabel,
+    inline = false,
+    minHeight,
+    alert = false,
     class: className = '',
   }: Props = $props();
 
@@ -33,7 +49,7 @@
     return {
       title: known?.title ?? m.fallbackTitle,
       hint: message ?? known?.hint ?? m.defaultMessage,
-      Icon: icons[status] ?? AlertTriangle,
+      Icon: (status !== null && icons[status]) || AlertTriangle,
     };
   });
   let displayTitle = $derived(title ?? preset.title);
@@ -43,19 +59,32 @@
   function goHome() { location.href = '/'; }
 </script>
 
-<div class="ca-error-page {className}">
+<div
+  class="ca-error-page {className}"
+  style:--ca-error-page-min={minHeight}
+  role={alert ? 'alert' : undefined}
+  data-status={status ?? undefined}
+  data-inline={inline ? '' : undefined}
+>
   <div class="ca-error-page__inner">
     <!-- Status glow bubble -->
     <div class="ca-error-page__bubble" data-ca-blur="regular" aria-hidden="true">
       <IconComponent size={32} stroke-width={1.5} />
     </div>
 
-    <p class="ca-error-page__status">{status}</p>
-    <h1 class="ca-error-page__title">{displayTitle}</h1>
+    {#if status !== null}<p class="ca-error-page__status">{status}</p>{/if}
+    <svelte:element this={inline ? 'h2' : 'h1'} class="ca-error-page__title">{displayTitle}</svelte:element>
     <p class="ca-error-page__hint">{preset.hint}</p>
 
-    {#if !hideActions}
+    {#if onretry || !hideActions}
       <div class="ca-error-page__actions">
+        {#if onretry}
+          <Button onclick={onretry}>
+            {#snippet leading()}<RefreshCw size={16} />{/snippet}
+            {retryLabel ?? t().errorPage.retry}
+          </Button>
+        {/if}
+        {#if !hideActions}
         <Button variant="outlined" onclick={goBack}>
           {#snippet leading()}<RefreshCw size={16} />{/snippet}
           {t().errorPage.goBack}
@@ -64,6 +93,7 @@
           {#snippet leading()}<Home size={16} />{/snippet}
           {t().errorPage.home}
         </Button>
+        {/if}
       </div>
     {/if}
   </div>
@@ -73,12 +103,14 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-error-page {
-      min-height: var(--ca-vh);
+      min-height: var(--ca-error-page-min, var(--ca-vh));
       display: flex;
       align-items: center;
       justify-content: center;
       padding: var(--ca-space-6);
     }
+
+    .ca-error-page[data-inline] { min-height: var(--ca-error-page-min, 0); }
 
     .ca-error-page__inner {
       display: flex;

@@ -8,6 +8,30 @@ const busy = (c: Element) => c.querySelector<HTMLElement>("[aria-busy='true']");
 const skeleton = (c: Element) => c.querySelector(".ca-loading-boundary__pending .ca-skeleton");
 const content = (c: Element) => c.querySelector("[data-testid=content]");
 
+describe("LoadingBoundary brand mode", () => {
+	it("shows the brand mark instead of the skeleton, then the late caption", async () => {
+		const screen = await render(Harness, {
+			props: { delay: 20, minDuration: 0, mode: "brand", captionAfterMs: 800 },
+		});
+		await expect
+			.poll(() =>
+				screen.container.querySelector(".ca-loading-boundary__pending .ca-content-loader__mark")
+			)
+			.not.toBeNull();
+		expect(skeleton(screen.container)).toBeNull();
+		expect(screen.container.querySelector(".ca-content-loader__caption")).toBeNull();
+		await expect
+			.poll(() => screen.container.querySelector(".ca-content-loader__caption")?.textContent, {
+				timeout: 4000,
+			})
+			.toBe("Still loading…");
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		release(screen);
+		await expect.poll(() => content(screen.container)?.textContent).toBe("Loaded");
+		expect(screen.container.querySelector(".ca-content-loader__mark")).toBeNull();
+	});
+});
+
 describe("LoadingBoundary", () => {
 	it("shows nothing when the content resolves before `delay`", async () => {
 		// A long delay keeps this deterministic under CPU load: the release always wins the race.

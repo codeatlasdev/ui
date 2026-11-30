@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { cdp } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
+import { reducedMotion } from "../stores/reduced-motion.svelte";
 
 // `$app/state` only exists inside a SvelteKit app: a reactive stand-in the test can drive.
 const nav = vi.hoisted(() => ({
@@ -25,9 +27,11 @@ const end = () => {
 };
 const bar = () => document.querySelector<HTMLElement>("[data-ca-nav-progress]");
 
-afterEach(() => {
+afterEach(async () => {
 	vi.useRealTimers();
 	end();
+	await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+	reducedMotion.init();
 });
 
 describe("NavigationProgress", () => {
@@ -75,6 +79,133 @@ describe("NavigationProgress", () => {
 		await expect.poll(() => bar()?.hidden).toBe(true);
 		expect(document.documentElement.hasAttribute("data-ca-navigating")).toBe(false);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});
+
+// Determinate mode runs on plain timers: the fake clock is installed BEFORE render so it owns every one.
+const fake = () =>
+	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+const phase = () => bar()?.dataset.phase;
+const value = () =>
+	Number(document.querySelector("[role=progressbar]")?.getAttribute("aria-valuenow"));
+const props = {
+	mode: "determinate",
+	delayMs: 120,
+	trickleMs: 180,
+	holdMs: 160,
+	fadeMs: 300,
+} as const;
+
+describe("NavigationProgress determinate", () => {
+	it("shows nothing for a navigation shorter than delayMs", async () => {
+		fake();
+		await render(NavigationProgress, { props });
+		start("/fast");
+		await vi.advanceTimersByTimeAsync(100);
+		expect(bar()?.hidden).toBe(true);
+		end();
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(bar()?.hidden).toBe(true);
+		expect(phase()).toBe("idle");
+		expect(document.documentElement.hasAttribute("data-ca-navigating")).toBe(false);
+	});
+
+	it("trickles upward but never passes 94 while the navigation is pending", async () => {
+		fake();
+		const screen = await render(NavigationProgress, { props });
+		start("/slow");
+		await vi.advanceTimersByTimeAsync(120);
+		expect(bar()?.hidden).toBe(false);
+		expect(phase()).toBe("trickle");
+		const pb = screen.container.querySelector("[role=progressbar]") as HTMLElement;
+		expect(pb.getAttribute("aria-valuemin")).toBe("0");
+		expect(pb.getAttribute("aria-valuemax")).toBe("100");
+		const first = value();
+		expect(first).toBeGreaterThan(0);
+		expect(document.documentElement.hasAttribute("data-ca-navigating")).toBe(true);
+		let last = first;
+		for (let i = 0; i < 60; i++) {
+			await vi.advanceTimersByTimeAsync(180);
+			expect(value()).toBeGreaterThanOrEqual(last);
+			expect(value()).toBeLessThanOrEqual(94);
+			last = value();
+		}
+		expect(last).toBeGreaterThan(90);
+		expect(phase()).toBe("trickle");
+	});
+
+	it("completes to 100, holds holdMs, fades fadeMs, then hides", async () => {
+		fake();
+		await render(NavigationProgress, { props });
+		start("/slow");
+		await vi.advanceTimersByTimeAsync(120 + 180 * 3);
+		expect(phase()).toBe("trickle");
+		end();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(phase()).toBe("done");
+		expect(value()).toBe(100);
+		expect(document.documentElement.hasAttribute("data-ca-navigating")).toBe(false);
+		await vi.advanceTimersByTimeAsync(159);
+		expect(phase()).toBe("done");
+		await vi.advanceTimersByTimeAsync(1);
+		expect(phase()).toBe("fade");
+		expect(bar()?.hidden).toBe(false);
+		await vi.advanceTimersByTimeAsync(299);
+		expect(phase()).toBe("fade");
+		await vi.advanceTimersByTimeAsync(1);
+		expect(phase()).toBe("idle");
+		expect(bar()?.hidden).toBe(true);
+	});
+
+	it("has no a11y violations while trickling and while fading", async () => {
+		// axe awaits real timers: drive the phase on the fake clock, then hand the clock back.
+		fake();
+		const screen = await render(NavigationProgress, { props });
+		start("/slow");
+		await vi.advanceTimersByTimeAsync(300);
+		vi.useRealTimers();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		fake();
+		end();
+		await vi.advanceTimersByTimeAsync(160);
+		expect(phase()).toBe("fade");
+		vi.useRealTimers();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("a new navigation during the fade starts over instead of resuming", async () => {
+		fake();
+		await render(NavigationProgress, { props });
+		start("/a");
+		await vi.advanceTimersByTimeAsync(300);
+		end();
+		await vi.advanceTimersByTimeAsync(200);
+		expect(phase()).toBe("fade");
+		start("/b");
+		await vi.advanceTimersByTimeAsync(0);
+		expect(phase()).toBe("idle");
+		await vi.advanceTimersByTimeAsync(120);
+		expect(phase()).toBe("trickle");
+		expect(value()).toBeLessThan(50);
+	});
+
+	it("under reduced motion there is no fade and no width transition", async () => {
+		await cdp().send("Emulation.setEmulatedMedia", {
+			features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+		});
+		reducedMotion.init();
+		fake();
+		await render(NavigationProgress, { props });
+		start("/slow");
+		await vi.advanceTimersByTimeAsync(120);
+		const fill = document.querySelector<HTMLElement>(".ca-nav-progress__bar") as HTMLElement;
+		expect(getComputedStyle(fill).transitionDuration).toBe("0s");
+		end();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(phase()).toBe("done");
+		await vi.advanceTimersByTimeAsync(160);
+		expect(phase()).toBe("idle");
+		expect(bar()?.hidden).toBe(true);
 	});
 });
 

@@ -30,6 +30,33 @@ import DelayedSrc from "~/demos/navigation/loading-boundary/Delayed.svelte?raw";
   { name: "minDuration", type: "number", default: "500", description: "Minimum milliseconds the placeholder stays once shown." },
   { name: "label", type: "string", description: "Accessible name of the busy region. Defaults to a localised 'Loading…'." },
   { name: "rows", type: "number", default: "3", description: "Skeleton lines of the default placeholder." },
+  { name: "mode", type: "'skeleton' | 'brand'", default: "'skeleton'", description: "brand shows the brand mark (and the late caption) instead of skeleton lines." },
+  { name: "captionAfterMs", type: "number", default: "3000", description: "mode brand: milliseconds after the wait began before 'Still loading…' appears." },
+]} />
+
+## ContentLoader
+
+`ContentLoader` is the wait for data shown with the brand, for content you already know is loading (a query, a store) rather than a suspending `await`. While `loading` the region is `aria-busy` and shows nothing for `delayMs` (300), so a fast response never flashes a spinner. Then a brand mark appears, and after `captionAfterMs` (3000, counted from the start of the wait) a "Still loading…" line, which is also spoken once through `announce()`. `minHeight` reserves the same box before and after, so the page does not shift when the data arrives. Pass a `mark` snippet to use your own logo; the default is a pulsing brand dot. Under reduced motion the mark is still.
+
+```svelte
+<script>
+  import { ContentLoader } from "@codeatlasdev/ui";
+</script>
+
+<ContentLoader loading={query.isPending} minHeight="16rem">
+  <Invoices rows={query.data} />
+</ContentLoader>
+```
+
+<Props for="ContentLoader" rows={[
+  { name: "children", type: "Snippet", description: "The content. Rendered hidden while loading." },
+  { name: "loading", type: "boolean", default: "true", description: "True while the data is on its way." },
+  { name: "delayMs", type: "number", default: "300", description: "Milliseconds before the mark appears." },
+  { name: "captionAfterMs", type: "number", default: "3000", description: "Milliseconds after the wait began before the late caption appears." },
+  { name: "mark", type: "Snippet", description: "The brand mark. Defaults to a pulsing brand dot." },
+  { name: "caption", type: "string", description: "The late caption. Defaults to a localised 'Still loading…'." },
+  { name: "label", type: "string", description: "Accessible name of the busy region. Defaults to a localised 'Loading…'." },
+  { name: "minHeight", type: "string", description: "Height kept while loading and once loaded, any CSS length." },
 ]} />
 
 ## Navigation progress
@@ -47,9 +74,20 @@ import DelayedSrc from "~/demos/navigation/loading-boundary/Delayed.svelte?raw";
 <a href="/billing" {@attach pendingLink()}>Billing</a>
 ```
 
+With `mode="determinate"` the bar carries a value (`role="progressbar"` with `aria-valuenow`). After `delayMs` it starts and trickles toward 94 % (each step covers a quarter of what is left, every `trickleMs`), never reaching 100 % until the navigation ends. Then it jumps to 100 %, holds `holdMs` and fades over `fadeMs`. `data-phase` on the root is `idle`, `trickle`, `done` or `fade`; under reduced motion there is no fade and the bar leaves after the hold. A new navigation during the fade starts over.
+
+```svelte
+<NavigationProgress mode="determinate" delayMs={120} trickleMs={180} holdMs={160} fadeMs={300} />
+```
+
 `pendingLink()` is a link attachment: the `<a>` being navigated to carries `data-pending` and `aria-busy="true"` until the page is ready, so you can style the tapped link (`a[data-pending] { opacity: .6 }`). The AppShell stays mounted through the navigation: only the page below it changes.
 
 <Props for="NavigationProgress" rows={[
+  { name: "mode", type: "'indeterminate' | 'determinate'", default: "'indeterminate'", description: "determinate trickles a real value, completes, holds and fades." },
   { name: "delay", type: "number", default: "120", description: "Milliseconds to wait before showing the bar." },
+  { name: "delayMs", type: "number", description: "Same as delay; wins when both are set." },
+  { name: "trickleMs", type: "number", default: "180", description: "determinate: milliseconds between trickle steps." },
+  { name: "holdMs", type: "number", default: "160", description: "determinate: milliseconds the bar rests at 100% once the navigation ends." },
+  { name: "fadeMs", type: "number", default: "300", description: "determinate: milliseconds of the fade-out after the hold. None under reduced motion." },
   { name: "label", type: "string", description: "Accessible name. Defaults to a localised 'Loading…'." },
 ]} />

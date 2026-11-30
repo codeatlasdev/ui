@@ -6,6 +6,21 @@ Describes @codeatlasdev/ui@4.6.0. If the project has another version installed, 
 Generated from the source types: every prop, default and public `ca-*` class. Hand-written usage examples are in [COMPONENTS.md](./COMPONENTS.md).
 Import from the path in each heading. Charts, DataTable, CodeSnippet and the `forms` fields are subpath imports.
 
+## AccessDenied
+
+`import { AccessDenied } from "@codeatlasdev/ui"`
+
+AccessDenied: "No access" with status 403, for a signed-in person who lacks the permission. It is not a 404: the page exists, they may not see it. A heading, not a live region.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `message?` | `string` |  | Replaces the default hint. |
+| `title?` | `string` |  | Replaces the default title. |
+| `inline?` | `boolean` | `false` | Fill the space of the content it replaces instead of the viewport. |
+| `minHeight?` | `string` |  | Height of the content this replaces, any CSS length. |
+| `hideActions?` | `boolean` | `false` |  |
+| `class?` | `string` | `''` |  |
+
 ## Accordion
 
 `import { Accordion } from "@codeatlasdev/ui"`
@@ -1100,6 +1115,30 @@ Data attributes: `data-lg-px`, `data-md-px`, `data-px`, `data-size` (`default` `
 
 Tokens: `--ca-container-max`
 
+## ContentLoader
+
+`import { ContentLoader } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `loading?` | `boolean` | `true` | True while the data is on its way. |
+| `delayMs?` | `number` | `300` | Wait this long (ms) before the mark appears; faster loads show nothing. |
+| `captionAfterMs?` | `number` | `3000` | Show the late caption this long (ms) after the wait began. |
+| `caption?` | `string` |  | The late caption. Defaults to a localised "Still loading…". |
+| `label?` | `string` |  | Accessible name of the busy region. Defaults to a localised "Loading…". |
+| `minHeight?` | `string` |  | Space kept for the wait, any CSS length. The same value applies once loaded. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`: The content, rendered (hidden) while loading and shown once `loading` is false.; `mark`: The brand mark. Defaults to a pulsing brand dot.
+
+Parts: `ca-content-loader` `ca-content-loader__content`
+
+Variables: `--ca-content-loader-min`
+
+Data attributes: `data-state` (`visible`)
+
+Tokens: `--ca-content-loader-min`
+
 ## ContextMenu
 
 `import { ContextMenu } from "@codeatlasdev/ui"`
@@ -1842,13 +1881,24 @@ Tokens: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `status?` | `number` | `500` |  |
+| `status?` | `number \| null` | `500` | HTTP status shown as the large number. `null` hides it (an error with no status, like a failed query). |
 | `message?` | `string` |  |  |
 | `title?` | `string` |  | Override the title shown above the message |
 | `hideActions?` | `boolean` | `false` | Hide the back/home action buttons |
+| `onretry?` | `() => void` |  | Shows a primary retry button that calls this. |
+| `retryLabel?` | `string` |  | Label of the retry button. Defaults to a localised "Try again". |
+| `inline?` | `boolean` | `false` | Fill the space of the content it replaces instead of the viewport; the title becomes an `h2`. |
+| `minHeight?` | `string` |  | Height to keep, any CSS length (the content it replaces), so nothing shifts. |
+| `alert?` | `boolean` | `false` | `role="alert"`: only for an error that appears after the user did something. |
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-error-page` `ca-error-page__actions` `ca-error-page__bubble` `ca-error-page__hint` `ca-error-page__inner` `ca-error-page__status` `ca-error-page__title`
+
+Variables: `--ca-error-page-min`
+
+Data attributes: `data-inline`
+
+Tokens: `--ca-error-page-min`
 
 ## ExportMenu
 
@@ -2547,6 +2597,8 @@ Variables: `--ca-live-list-h`
 | `minDuration?` | `number` | `500` | Once `pending` is visible, keep it at least this long (ms). |
 | `label?` | `string` |  | Accessible name of the busy region. Defaults to a localised "Loading…". |
 | `rows?` | `number` | `3` | Skeleton lines of the default `pending`. |
+| `mode?` | `'skeleton' \| 'brand'` | `'skeleton'` | `brand` replaces the default skeleton with the brand mark (see `ContentLoader`). |
+| `captionAfterMs?` | `number` | `3000` | `mode="brand"`: show a late "Still loading…" caption this long (ms) after the wait began. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`: The suspending content.; `pending`: What to show while waiting. Defaults to `rows` skeleton lines.
@@ -2942,7 +2994,12 @@ Data attributes: `data-current`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `mode?` | `'indeterminate' \| 'determinate'` | `'indeterminate'` | `indeterminate` slides a segment (default). `determinate` trickles a value, completes, holds and fades. |
 | `delay?` | `number` | `120` | Wait this long (ms) before showing the bar; faster navigations show nothing. |
+| `delayMs?` | `number` |  | Same as `delay`, named with its unit for `mode="determinate"`; wins when both are set. |
+| `trickleMs?` | `number` | `180` | Determinate: ms between trickle steps. |
+| `holdMs?` | `number` | `160` | Determinate: ms the bar rests at 100 % once the navigation ends. |
+| `fadeMs?` | `number` | `300` | Determinate: ms of the fade-out after the hold. Instant under reduced motion. |
 | `label?` | `string` |  | Accessible name. Defaults to a localised "Loading…". |
 | `class?` | `string` | `''` |  |
 
@@ -2950,7 +3007,11 @@ Parts: `ca-nav-progress__bar`
 
 Internal (may change in any release): `ca-nav-progress`
 
-Data attributes: `data-ca-perf` (`low`)
+Variables: `--ca-nav-progress-fade` `--ca-nav-progress-value`
+
+Data attributes: `data-ca-perf` (`low`), `data-mode` (`determinate`), `data-phase` (`fade`)
+
+Tokens: `--ca-nav-progress-value`
 
 ## NavItemMenu
 
@@ -3341,6 +3402,22 @@ Data attributes: `data-size` (`lg` `md` `sm`)
 
 Tokens: `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track`
 
+## QueryError
+
+`import { QueryError } from "@codeatlasdev/ui"`
+
+QueryError: a failed data fetch, in the place of the content it could not load. One layout with `ErrorPage` (inline, no status number) plus a retry. It is a heading, not a live region: the text is spoken once through `announce()`. Set `alert` when the failure follows something the user just did (a refetch they asked for), and it becomes `role="alert"` instead.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onretry?` | `() => void` |  | Called by the retry button, e.g. `() => query.refetch()` or `invalidate`. Without it there is no button. |
+| `message?` | `string` |  | Replaces the default hint. |
+| `title?` | `string` |  | Replaces the default title. |
+| `retryLabel?` | `string` |  | Label of the retry button. |
+| `minHeight?` | `string` |  | Height of the content this replaces, any CSS length, so the page does not shift. |
+| `alert?` | `boolean` | `false` | `role="alert"`: the error appeared after an interaction. |
+| `class?` | `string` | `''` |  |
+
 ## RadarChart
 
 `import { RadarChart } from "@codeatlasdev/ui/charts"`
@@ -3550,6 +3627,19 @@ Parts: `ca-record-row` `ca-record-row__actions` `ca-record-row__cells` `ca-recor
 
 Variables: `--ca-record-columns`
 
+## RequirePermission
+
+`import { RequirePermission } from "@codeatlasdev/ui"`
+
+RequirePermission: renders `children` when `allowed`, `AccessDenied` otherwise (a 403, not a 404). Compute `allowed` in your app (role, scope, feature flag): this only decides what to show.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `allowed` | `boolean` |  |  |
+| `minHeight?` | `string` |  | Height of the content the denial replaces, any CSS length. |
+
+Snippets: `children`; `denied`: Replaces the default `AccessDenied`.
+
 ## ResizableHandle
 
 `import { ResizableHandle } from "@codeatlasdev/ui"`
@@ -3611,6 +3701,20 @@ Data attributes: `data-direction` (`vertical`), `data-dragging`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `prefix?` | `string` |  | Prefix spoken before the title, e.g. "Navigated to". Omit to speak the title alone. |
+
+## RouteError
+
+`import { RouteError } from "@codeatlasdev/ui"`
+
+RouteError: the error page of a route (`+error.svelte`, an `errorComponent`). The page heading is the announcement (the route announcer reads it), so there is no live region. `error` takes the shape SvelteKit's `page.error` has: `{ status?, message? }`. `onretry` is usually `invalidateAll` or a router reload.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `error?` | `{ status?: number; message?: string } \| null` |  |  |
+| `onretry?` | `() => void` |  | Shows the retry button. |
+| `status?` | `number` |  | Overrides `error.status`. |
+| `retryLabel?` | `string` |  |  |
+| `class?` | `string` | `''` |  |
 
 ## Row
 

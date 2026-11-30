@@ -7,12 +7,23 @@
 		minDuration?: number;
 		withPending?: boolean;
 		label?: string;
+		mode?: "skeleton" | "brand";
+		captionAfterMs?: number;
 		/** Stamp the custom placeholder's mount/unmount times (ms, performance.now). */
 		stamps?: { mounted?: number; unmounted?: number };
 		/** Block the thread this long (ms) while the placeholder renders: a busy main thread. */
 		stall?: number;
 	}
-	let { delay, minDuration, withPending = false, label, stamps, stall = 0 }: Props = $props();
+	let {
+		delay,
+		minDuration,
+		withPending = false,
+		label,
+		mode,
+		captionAfterMs,
+		stamps,
+		stall = 0,
+	}: Props = $props();
 
 	function slow() {
 		const t0 = performance.now();
@@ -43,7 +54,7 @@
 		<Content {promise} />
 	</LoadingBoundary>
 {:else}
-	<LoadingBoundary {delay} {minDuration} {label}>
+	<LoadingBoundary {delay} {minDuration} {label} {mode} {captionAfterMs}>
 		<Content {promise} />
 	</LoadingBoundary>
 {/if}
