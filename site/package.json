@@ -43,7 +43,7 @@
 		"marked": "18.3.0",
 		"png-to-ico": "3.0.2",
 		"shiki": "4.6.0",
-		"svelte": "5.57.2"
+		"svelte": "5.59.2"
 	},
 	"devDependencies": {
 		"@astrojs/check": "0.9.12",
