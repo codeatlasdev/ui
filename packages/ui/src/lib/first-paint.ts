@@ -22,7 +22,7 @@ export interface ScrollRestoreOptions {
  * - It is restored when parsing ends (`DOMContentLoaded`) and once more on `load` when the page was
  *   still shorter than the saved position (late content).
  * - Chromium: `<link rel=expect blocking=render>` holds the first paint until then, so no frame
- *   shows the top. Engines without `rel=expect` (WebKit): `html.is-restoring` hides the page, and
+ *   shows the top. Engines without `rel=expect` (WebKit): `html[data-ca-restoring]` hides the page, and
  *   only when there is a position to restore, so a normal visit never flashes blank.
  */
 export function scrollRestoreHead({ end = "ca-scroll-end" }: ScrollRestoreOptions = {}): string {
@@ -33,16 +33,16 @@ k="ca-scroll:"+location.pathname+location.search;
 addEventListener("pagehide",function(){try{sessionStorage.setItem(k,scrollY)}catch(e){}});
 try{y=+sessionStorage.getItem(k)}catch(e){}
 if(!y||!n||!/^(reload|back_forward)$/.test(n.type))return;
-if(!document.createElement("link").relList?.supports?.("expect"))h.classList.add("is-restoring");
+if(!document.createElement("link").relList?.supports?.("expect"))h.setAttribute("data-ca-restoring","");
 function go(e){scrollTo(0,y);
-if(e.type=="load"||h.scrollHeight-innerHeight>=y){h.classList.remove("is-restoring");removeEventListener("load",go);document.removeEventListener("DOMContentLoaded",go)}}
+if(e.type=="load"||h.scrollHeight-innerHeight>=y){h.removeAttribute("data-ca-restoring");removeEventListener("load",go);document.removeEventListener("DOMContentLoaded",go)}}
 document.addEventListener("DOMContentLoaded",go);addEventListener("load",go)
 })(document.documentElement)`.replace(/\n/g, "");
-	return `<link rel="expect" href="#${encodeURIComponent(end)}" blocking="render"><style>html.is-restoring{visibility:hidden}</style><script>${script}</script>`;
+	return `<link rel="expect" href="#${encodeURIComponent(end)}" blocking="render"><style>html[data-ca-restoring]{visibility:hidden}</style><script>${script}</script>`;
 }
 
 /**
- * Marks `<html class="is-loading">` until two animation frames have run, with transitions and entrance
+ * Marks `<html data-ca-loading>` until two animation frames have run, with transitions and entrance
  * animations off while it is set, so the first paint never animates from a default state (a theme
  * or a stored preference applied after the first frame, a component entering on mount).
  *
@@ -50,5 +50,5 @@ document.addEventListener("DOMContentLoaded",go);addEventListener("load",go)
  * again when the class goes away. Infinite loops keep running.
  */
 export function firstPaintGuardHead(): string {
-	return `<style>html.is-loading *,html.is-loading *::before,html.is-loading *::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}</style><script>(function(h,r){h.classList.add("is-loading");r=requestAnimationFrame;r(function(){r(function(){h.classList.remove("is-loading")})})})(document.documentElement)</script>`;
+	return `<style>html[data-ca-loading] *,html[data-ca-loading] *::before,html[data-ca-loading] *::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}</style><script>(function(h,r){h.setAttribute("data-ca-loading","");r=requestAnimationFrame;r(function(){r(function(){h.removeAttribute("data-ca-loading")})})})(document.documentElement)</script>`;
 }

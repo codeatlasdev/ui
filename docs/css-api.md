@@ -706,6 +706,8 @@ These attributes are part of the public contract too (an app can restyle one axi
 | `data-ca-live-media` | present or absent | a video tile or animated canvas the app marks while it plays |
 | `data-ca-perf-safe` | present or absent | an element whose subtree never blurs, in any mode |
 | `data-ca-reason` | present or absent | a `.ca-btn` that is disabled with a `disabledReason`: it keeps taking pointer events (so a tap can speak the reason) and `cursor: not-allowed` shows (#835) |
+| `data-ca-restoring` | present or absent | `<html>`, from `scrollRestoreHead()`: hidden until a reload or back/forward restores its scroll position, on engines without `rel=expect` (#973) |
+| `data-ca-loading` | present or absent | `<html>`, from `firstPaintGuardHead()`: transitions and entrance animations off until two frames have run (#973) |
 | `data-gap`, `data-p`, `data-px`, `data-py` | spacing steps `0` `0.5` ... `24` (`--ca-space-<step>`) | layout primitives |
 | `data-align`, `data-justify`, `data-direction`, `data-wrap`, `data-columns` | see Layout primitives docs | layout primitives |
 | `data-<bp>-<prop>` | the same, from `sm` (600) `md` (900) `lg` (1200) `xl` (1536) px up | layout primitives |

@@ -91,7 +91,7 @@ describe("scrollRestoreHead", () => {
 		document.dispatchEvent(new Event("DOMContentLoaded"));
 		window.dispatchEvent(new Event("load"));
 		expect(scrolled).toEqual([]);
-		expect(html.classList.contains("is-restoring")).toBe(false);
+		expect(html.hasAttribute("data-ca-restoring")).toBe(false);
 	});
 
 	it("ignores a position stored for another URL", () => {
@@ -117,9 +117,9 @@ describe("scrollRestoreHead", () => {
 		sessionStorage.setItem(KEY, "1500");
 		navType = "reload";
 		run(scrollRestoreHead());
-		expect(html.classList.contains("is-restoring")).toBe(true);
+		expect(html.hasAttribute("data-ca-restoring")).toBe(true);
 		document.dispatchEvent(new Event("DOMContentLoaded"));
-		expect(html.classList.contains("is-restoring")).toBe(false);
+		expect(html.hasAttribute("data-ca-restoring")).toBe(false);
 	});
 
 	it("does not hide the page where <link rel=expect> blocks render", () => {
@@ -127,13 +127,13 @@ describe("scrollRestoreHead", () => {
 		navType = "reload";
 		expectSupported = true;
 		run(scrollRestoreHead());
-		expect(html.classList.contains("is-restoring")).toBe(false);
+		expect(html.hasAttribute("data-ca-restoring")).toBe(false);
 	});
 
 	it("ships a render-blocking expect link and the guard style, and honours the end id", () => {
 		const head = scrollRestoreHead({ end: "page-end" });
 		expect(head).toContain('<link rel="expect" href="#page-end" blocking="render">');
-		expect(head).toContain("html.is-restoring");
+		expect(head).toContain("html[data-ca-restoring]");
 		expect(head.length).toBeLessThan(1000);
 	});
 });
@@ -141,17 +141,17 @@ describe("scrollRestoreHead", () => {
 describe("firstPaintGuardHead", () => {
 	it("marks <html> and removes the mark after two animation frames", () => {
 		run(firstPaintGuardHead());
-		expect(html.classList.contains("is-loading")).toBe(true);
+		expect(html.hasAttribute("data-ca-loading")).toBe(true);
 		expect(rafs.length).toBe(1);
 		rafs.shift()?.();
-		expect(html.classList.contains("is-loading")).toBe(true);
+		expect(html.hasAttribute("data-ca-loading")).toBe(true);
 		rafs.shift()?.();
-		expect(html.classList.contains("is-loading")).toBe(false);
+		expect(html.hasAttribute("data-ca-loading")).toBe(false);
 	});
 
 	it("turns transitions and entrance animations off while marked, without a replay", () => {
 		const head = firstPaintGuardHead();
-		expect(head).toMatch(/html\.is-loading[^{]*\{[^}]*transition:\s*none\s*!important/);
+		expect(head).toMatch(/html\[data-ca-loading\][^{]*\{[^}]*transition:\s*none\s*!important/);
 		expect(head).toMatch(/animation-duration:\s*0s\s*!important/);
 		expect(head).not.toMatch(/animation:\s*none/);
 	});
