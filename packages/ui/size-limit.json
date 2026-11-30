@@ -11,5 +11,6 @@
 	"inline: theme init script (default theme)": 1050,
 	"./utils/money": 1244,
 	"./utils/format": 2663,
-	"./testing/detectors": 8800
+	"./testing/detectors": 8800,
+	"./testing/audit": 4375
 }

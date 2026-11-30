@@ -141,6 +141,10 @@
 			"types": "./dist/testing/detectors.d.ts",
 			"default": "./dist/testing/detectors.js"
 		},
+		"./testing/audit": {
+			"types": "./dist/testing/audit.d.ts",
+			"default": "./dist/testing/audit.js"
+		},
 		"./components.json": "./dist/components.json",
 		"./tokens.json": "./dist/tokens.json",
 		"./surfaces.json": "./dist/surfaces.json",

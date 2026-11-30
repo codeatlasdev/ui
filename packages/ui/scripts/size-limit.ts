@@ -53,6 +53,12 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./testing/detectors.js";`,
 		requires: "testing/detectors.js",
 	},
+	// Self-contained too (pure verdict, slow-API route, reload check; imports only ./detectors).
+	{
+		name: "./testing/audit",
+		js: `export * from "./testing/audit.js";`,
+		requires: "testing/audit.js",
+	},
 	// Pure bigint arithmetic, no Svelte: a server or a worker imports it alone.
 	{ name: "./utils/money", js: `export * from "./utils/money.js";`, requires: "utils/money.js" },
 	// Intl formatters with pt-BR / America/Sao_Paulo defaults, no Svelte: a server imports them alone.
