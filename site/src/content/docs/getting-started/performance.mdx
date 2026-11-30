@@ -1,6 +1,6 @@
 ---
 title: Performance
-description: Ship less CSS with per-preset imports, avoid layout shift with Image and metric-matched fonts, generate AVIF and WebP with enhanced-img, and animate without GSAP.
+description: Ship less CSS with per-preset imports, avoid layout shift with Image and metric-matched fonts, generate AVIF and WebP with enhanced-img, animate without GSAP, and drop blur on weak devices with the performance mode.
 group: Getting started
 order: 10
 ---
@@ -137,6 +137,34 @@ document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
 
 Always gate non-essential motion on `reducedMotion` from the package (or `@media (prefers-reduced-motion: reduce)`). The package's own components already do.
 
+## Performance mode: no blur on weak devices
+
+`backdrop-filter` is the most expensive thing the `glass` and `frosted` styles paint: the area behind every blurred surface is sampled again whenever anything under it moves. On a software compositor (WebKitGTK, so Tauri and Epiphany on Linux), on a weak GPU, or over playing video, that cost lands on every frame. One attribute on `<html>` turns it off everywhere:
+
+| `data-ca-perf` | What the kit paints |
+|---|---|
+| `high` (or no attribute) | the theme as designed |
+| `low` | no `backdrop-filter` anywhere (surfaces, blur layers, the modal scrim, the chart tooltip), opaque fills instead of translucent tints, one hairline instead of the large soft shadows (`--ca-shadow-lg/xl`, `--ca-elevation-4/5`, overlay and panel shadows), no page mesh |
+
+Set `performance` in the theme so the init script applies it before the first paint, with no flash:
+
+```ts
+// src/lib/theme.ts
+import type { ThemeOptions } from "@codeatlasdev/ui/vite";
+
+export const theme: ThemeOptions = {
+  defaultStyle: "glass",
+  performance: "auto", // or "high" | "low"
+};
+```
+
+- **`auto`** decides per device with `lowPerformance`: low on reduced transparency or reduced data asked for, data saver or a 2G connection, 2 CPU cores or fewer, 2 GB of memory or less, or a WebKitGTK user agent. A signal the browser does not expose (Safari has no `deviceMemory`) counts as no signal. In `auto` the blur also goes while the page holds an element marked `data-ca-live-media`: put it on a video tile or a canvas that animates, and remove it when the media stops.
+- **The user's choice wins.** `perf.set("low")` (from `@codeatlasdev/ui`) stores it and writes the attribute at once; `perf.mode` is the resolved `high` or `low`; call `perf.init()` in the root layout to follow changes while the page is open (a connection that switches to data saver, say).
+- **`data-ca-perf-safe`** on an element keeps it and its subtree unblurred in every mode, for a surface over live content that must never blur.
+- **Same verdict for scripts.** A WebGL scene or a decorative canvas reads `perf.mode` (or calls `lowPerformance(navigator, (q) => matchMedia(q).matches)`) and shows a static fallback instead of loading its chunk.
+
+Without `performance` in the theme nothing changes and the init script carries no code for it. The mode removes blur and heavy shadows; it does not touch transitions or animation, which follow `prefers-reduced-motion`.
+
 ## Checklist
 
 | Check | Where |
@@ -146,3 +174,4 @@ Always gate non-essential motion on `reducedMotion` from the package (or `@media
 | Fonts self-hosted, above-the-fold font preloaded, fallback metrics set | [Fonts](#fonts) |
 | No `will-change` on a blurred surface (`glass`, `frosted`), no literal `100vh` | `bun run --cwd packages/ui lint:tokens` guards this in the package; follow the same rules in app CSS |
 | Heavy features imported from subpaths | [JavaScript budget](#javascript-budget) |
+| A blurred style on weak devices or over video sets `performance: "auto"` | [Performance mode](#performance-mode-no-blur-on-weak-devices) |

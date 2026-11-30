@@ -7,6 +7,7 @@ import {
 	type ThemeDefinition,
 	themeCSS,
 } from "./theme/define.js";
+import { lowPerformance, PERF_PREFERENCES } from "./utils/perf.js";
 
 declare global {
 	interface Window {
@@ -52,6 +53,15 @@ export function themeScript(options: ThemeOptions | ResolvedTheme = {}): string 
 	const fv = t.components.field?.variant;
 	const fieldAttr =
 		fv && fv !== "outlined" ? `h.setAttribute('data-ca-field',${JSON.stringify(fv)});\n` : "";
+	// Performance mode (#665): only a theme that sets `performance` pays for it. The stored choice wins;
+	// `auto` runs the same verdict as the `perf` store (the function's own source).
+	const perfAttr = t.performance
+		? `var pf=g('ca-perf',${JSON.stringify(PERF_PREFERENCES)},${JSON.stringify(t.performance)});
+if(pf==='auto'){h.setAttribute('data-ca-perf-auto','');pf=(${lowPerformance.toString()})(navigator,function(q){return w.matchMedia(q).matches})?'low':'high'}
+else h.removeAttribute('data-ca-perf-auto');
+h.setAttribute('data-ca-perf',pf);
+`
+		: "";
 	return /* js */ `(function(){try{
 var w=window,h=document.documentElement,ls=null,R=${JSON.stringify(rt)};
 try{ls=w.localStorage}catch(e){}
@@ -69,7 +79,7 @@ h.setAttribute('data-preset',preset);
 h.setAttribute('data-style',style);
 h.setAttribute('data-ca-scheme',${JSON.stringify(t.defaultScheme)});
 h.setAttribute('data-ca-style',${JSON.stringify(t.defaultStyle)});
-${fieldAttr}var m=w.matchMedia('(prefers-color-scheme: dark)');
+${fieldAttr}${perfAttr}var m=w.matchMedia('(prefers-color-scheme: dark)');
 function a(){var d=scheme==='system'?m.matches:scheme==='dark';
   if(isl){h.setAttribute('data-ca-app-dark',d?'1':'0');d=h.classList.contains('dark')}
   else h.classList.toggle('dark',d);

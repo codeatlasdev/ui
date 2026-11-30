@@ -5478,6 +5478,16 @@ Reactive client locale (see `setLocale`). Inside an `I18nProvider` use `useLocal
 const locale: { readonly value: Locale; }
 ```
 
+### lowPerformance
+
+`import { lowPerformance } from "@codeatlasdev/ui"`
+
+The device verdict behind `auto` (#665): true when this device should not pay for blur, large soft shadows or decorative scenes. Low on any of: reduced transparency or reduced data asked for, data saver or a 2G connection, 2 cores or fewer, 2 GB of memory or less, or WebKitGTK (Tauri and Epiphany on Linux, where every blur re-rasterizes on the CPU). A signal the browser does not expose counts as no signal. The theme init script embeds this exact function (its source text), so keep it self-contained: no imports, no helpers. Use it to skip a WebGL scene too: `lowPerformance(navigator, (q) => matchMedia(q).matches)`, or read `perf.mode`.
+
+```ts
+function lowPerformance(n: PerfSignals, mq: (query: string) => boolean): boolean
+```
+
 ### MATERIAL_BLUR_VARS
 
 `import { MATERIAL_BLUR_VARS } from "@codeatlasdev/ui"`
@@ -5562,7 +5572,7 @@ function onLayerChange(listener: (change: LayerChange) => void): () => void
 
 `import { onTokensChange } from "@codeatlasdev/ui"`
 
-Call `fn` after the scheme, preset or surface style of the page changes (the `class`, `data-preset` and `data-style` attributes of `<html>`). Returns the unsubscribe function. Server-side it does nothing. Svelte code usually reads `colorScheme` instead; this is for canvas, map and chart code outside a component.
+Call `fn` after the scheme, preset, surface style or performance mode of the page changes (the `class`, `data-preset`, `data-style` and `data-ca-perf` attributes of `<html>`). Returns the unsubscribe function. Server-side it does nothing. Svelte code usually reads `colorScheme` instead; this is for canvas, map and chart code outside a component.
 
 ```ts
 function onTokensChange(fn: () => void): () => void
@@ -5596,6 +5606,22 @@ Pure, dependency-free strength estimate: unique characters and character classes
 
 ```ts
 function passwordScore(value: string): PasswordScore
+```
+
+### perf
+
+`import { perf } from "@codeatlasdev/ui"`
+
+Performance mode (#665). `perf.mode` is `high` or `low`; `perf.set("auto" | "high" | "low")` persists the choice and writes `<html data-ca-perf>`, which the stylesheet reads (no blur, opaque fills, flat shadows in `low`). Set `performance` in the theme so the init script applies it before first paint.
+
+```ts
+const perf: {
+  readonly mode: PerfMode;
+  readonly preference: PerfPreference;
+  readonly deviceLow: boolean;
+  set: (p: PerfPreference) => void;
+  init: () => () => void;
+}
 ```
 
 ### phoneDigits
@@ -6281,6 +6307,9 @@ Types:
 | `Paper` | `type Paper = "mesh" \| "plain" \| "grid" \| "dots" \| "lines";` | Page background pattern. mesh = brand glow gradients (drawn by the glass and frosted materials); the rest are flat paper. |
 | `PasswordScore` | `type PasswordScore = 0 \| 1 \| 2 \| 3;` | 0 = empty, 1 = weak, 2 = fair, 3 = strong. |
 | `PercentOptions` | `interface PercentOptions extends FormatOptions { maximumFractionDigits?: number; signDisplay?: Intl.NumberFormatOptions["signDisplay"]; }` | Options of `formatPercent`. |
+| `PerfMode` | `type PerfMode = "high" \| "low";` | Resolved performance mode, reflected to `<html data-ca-perf>`. |
+| `PerfPreference` | `type PerfPreference = "auto" \| "high" \| "low";` | Performance preference: `auto` lets the device decide; `high` and `low` force a mode. |
+| `PerfSignals` | `interface PerfSignals { userAgent?: string; hardwareConcurrency?: number; deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string }; }` | The parts of `navigator` the verdict reads; any of them may be missing (Safari has no `deviceMemory`). |
 | `Politeness` | `type Politeness = "polite" \| "assertive";` |  |
 | `PolymorphicAttributes` | `type PolymorphicAttributes<T extends ElementTag, Own = object> = Omit< SvelteHTMLElements[T], "class" \| "children" \| "as" \| keyof Own > & Own;` | The tag's own attributes and event handlers, minus what the primitive declares itself (`Own`, `class`, `children`, `as`). |
 | `PolymorphicProps` | `type PolymorphicProps<T extends ElementTag, Own = object> = { as?: T; class?: string; children?: Snippet; } & PolymorphicAttributes<T, Own>;` | Props of a primitive that renders `as` an element: the tag's own attributes and event handlers (`as="form"` takes `novalidate`, `onsubmit` with `currentTarget: HTMLFormElement`), its token props, `class` and `children`. |
@@ -6314,7 +6343,7 @@ Types:
 | `SwitchTokens` | `interface SwitchTokens extends SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; borderWidth?: CssValue; thumbSize?: CssValue; thumbBackground?: CssValue; thumbShadow?: CssValue; onBackground?: CssValue; sm?: SwitchSizeTokens; }` |  |
 | `TextAreaTokens` | `interface TextAreaTokens extends FieldTokens { minHeight?: CssValue; }` |  |
 | `TextColors` | `interface TextColors { primary: string; secondary: string; disabled: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 | `ThemePreset` | `interface ThemePreset { id: BuiltinPresetId; label: string; swatchColor: string; hue: number; brandLight: BrandColors; brandDark: BrandColors; ramp: NeutralRamp; semanticLight: SemanticColors; semanticDark: SemanticColors; }` |  |
 | `Thickness` | `type Thickness = "ultra-thin" \| "thin" \| "regular" \| "thick" \| "chrome";` |  |
@@ -6911,6 +6940,15 @@ Types:
 | `maximumFractionDigits?` | `number` | Most decimals shown; trailing zeros are dropped. Default `1`. |
 | `signDisplay?` | `Intl.NumberFormatOptions["signDisplay"]` | `Intl.NumberFormat`'s `signDisplay`: `"exceptZero"` writes `+12,5%` for a change. Default `"auto"`. |
 
+#### PerfSignals
+
+| Field | Type | Notes |
+|---|---|---|
+| `userAgent?` | `string` |  |
+| `hardwareConcurrency?` | `number` |  |
+| `deviceMemory?` | `number` |  |
+| `connection?` | `{ saveData?: boolean; effectiveType?: string }` |  |
+
 #### PresetContrastIssue
 
 | Field | Type | Notes |
@@ -7126,6 +7164,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 
@@ -7900,7 +7939,7 @@ Types:
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
@@ -7982,6 +8021,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 
@@ -9134,7 +9174,7 @@ function neutralRamp(hue: number): NeutralRamp
 
 `import { onTokensChange } from "@codeatlasdev/ui/tokens"`
 
-Call `fn` after the scheme, preset or surface style of the page changes (the `class`, `data-preset` and `data-style` attributes of `<html>`). Returns the unsubscribe function. Server-side it does nothing. Svelte code usually reads `colorScheme` instead; this is for canvas, map and chart code outside a component.
+Call `fn` after the scheme, preset, surface style or performance mode of the page changes (the `class`, `data-preset`, `data-style` and `data-ca-perf` attributes of `<html>`). Returns the unsubscribe function. Server-side it does nothing. Svelte code usually reads `colorScheme` instead; this is for canvas, map and chart code outside a component.
 
 ```ts
 function onTokensChange(fn: () => void): () => void
@@ -10280,7 +10320,7 @@ Types:
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `ResolvedBrand` | `interface ResolvedBrand { light: BrandColors; dark: BrandColors; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
 #### BrandAssets
@@ -10424,5 +10464,6 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |

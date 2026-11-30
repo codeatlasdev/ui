@@ -1,0 +1,102 @@
+import {
+	lowPerformance,
+	PERF_PREFERENCES,
+	type PerfMode,
+	type PerfPreference,
+} from "../utils/perf.js";
+
+const KEY = "ca-perf";
+/** Media queries that can change the verdict while the page is open. */
+const QUERIES = ["(prefers-reduced-transparency: reduce)", "(prefers-reduced-data: reduce)"];
+
+function readPreference(): PerfPreference {
+	if (typeof document === "undefined") return "high";
+	try {
+		const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
+		if (PERF_PREFERENCES.includes(v)) return v;
+	} catch {}
+	// What the init script resolved from the theme: `auto` leaves its marker.
+	const h = document.documentElement;
+	if (h.hasAttribute("data-ca-perf-auto")) return "auto";
+	return h.getAttribute("data-ca-perf") === "low" ? "low" : "high";
+}
+
+function deviceLow(): boolean {
+	if (typeof window === "undefined") return false;
+	return lowPerformance(navigator as Navigator & Parameters<typeof lowPerformance>[0], (q) =>
+		typeof window.matchMedia === "function" ? window.matchMedia(q).matches : false
+	);
+}
+
+function createPerf() {
+	let preference = $state<PerfPreference>(readPreference());
+	let low = $state(deviceLow());
+	let teardown: (() => void) | undefined;
+
+	const mode = $derived<PerfMode>(
+		preference === "auto" ? (low ? "low" : "high") : preference === "low" ? "low" : "high"
+	);
+
+	function reflect() {
+		if (typeof document === "undefined") return;
+		const h = document.documentElement;
+		h.setAttribute("data-ca-perf", mode);
+		h.toggleAttribute("data-ca-perf-auto", preference === "auto");
+	}
+
+	return {
+		/** Resolved mode: `low` drops blur, opaque fills, flat shadows. `high` on the server. */
+		get mode(): PerfMode {
+			return mode;
+		},
+		/** The choice: `auto` (the device decides), `high` or `low`. */
+		get preference(): PerfPreference {
+			return preference;
+		},
+		/** True when this device asks for the low mode, whatever the preference (for a WebGL scene, say). */
+		get deviceLow(): boolean {
+			return low;
+		},
+		/** Sets and persists the preference, and reflects it to `<html data-ca-perf>` at once. */
+		set(p: PerfPreference) {
+			preference = p;
+			try {
+				localStorage.setItem(KEY, JSON.stringify(p));
+			} catch {}
+			reflect();
+		},
+		/**
+		 * Re-reads the device and follows changes (reduced transparency or data, the connection's data
+		 * saver). Call once in the root layout; returns a cleanup. The attribute is already right before
+		 * this runs when the theme sets `performance` (the init script resolves it).
+		 */
+		init(): () => void {
+			if (typeof window === "undefined") return () => {};
+			preference = readPreference();
+			const update = () => {
+				low = deviceLow();
+				reflect();
+			};
+			update();
+			if (teardown) return teardown;
+			const mqs =
+				typeof window.matchMedia === "function" ? QUERIES.map((q) => window.matchMedia(q)) : [];
+			const conn = (navigator as Navigator & { connection?: EventTarget }).connection;
+			for (const m of mqs) m.addEventListener("change", update);
+			conn?.addEventListener?.("change", update);
+			teardown = () => {
+				for (const m of mqs) m.removeEventListener("change", update);
+				conn?.removeEventListener?.("change", update);
+				teardown = undefined;
+			};
+			return teardown;
+		},
+	};
+}
+
+/**
+ * Performance mode (#665). `perf.mode` is `high` or `low`; `perf.set("auto" | "high" | "low")` persists
+ * the choice and writes `<html data-ca-perf>`, which the stylesheet reads (no blur, opaque fills, flat
+ * shadows in `low`). Set `performance` in the theme so the init script applies it before first paint.
+ */
+export const perf = createPerf();

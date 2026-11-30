@@ -701,6 +701,10 @@ These attributes are part of the public contract too (an app can restyle one axi
 | `data-ca-blur` | `ultra-thin` `thin` `regular` `thick` `chrome` `mat-thin` `mat-regular` `overlay` `chrome-layer` `tooltip` `sheet` | any blurred element that is not a `.ca-surface` (Tabs list, Chip, Toast, Rail, Panel, FloatingLayer...) |
 | `data-ca-blur-wide-off` | present or absent | an element with `data-ca-blur`: no blur from 900px up (StickyActions, the docs pager) |
 | `data-ca-blur-layer` | `ultra-thin` `thin` `regular` `thick` `chrome` `mat-thin` `mat-regular` `chrome-layer` | a header, top bar or nav that can contain `position: fixed` menus (`SiteHeader`, `GlassAppBar`): the same roles as `data-ca-blur`, painted by a `::before` layer (`inset: 0`, `z-index: -1`, `pointer-events: none`) so the element is not the containing block of its fixed descendants (#842) |
+| `data-ca-perf` | `high` `low` | `<html>`: `low` removes every `backdrop-filter`, makes fills opaque and flattens large shadows (#665). Written by the init script when the theme sets `performance`, and by `perf.set` |
+| `data-ca-perf-auto` | present or absent | `<html>`, in `auto`: the blur also goes while an element with `data-ca-live-media` is in the page |
+| `data-ca-live-media` | present or absent | a video tile or animated canvas the app marks while it plays |
+| `data-ca-perf-safe` | present or absent | an element whose subtree never blurs, in any mode |
 | `data-gap`, `data-p`, `data-px`, `data-py` | spacing steps `0` `0.5` ... `24` (`--ca-space-<step>`) | layout primitives |
 | `data-align`, `data-justify`, `data-direction`, `data-wrap`, `data-columns` | see Layout primitives docs | layout primitives |
 | `data-<bp>-<prop>` | the same, from `sm` (600) `md` (900) `lg` (1200) `xl` (1536) px up | layout primitives |

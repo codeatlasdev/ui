@@ -13,6 +13,7 @@ import {
 	presetVars,
 	type TokenMap,
 } from "../utils/palette-generator.js";
+import type { PerfPreference } from "../utils/perf.js";
 import { BUILTIN_PRESETS, type BuiltinPresetSource } from "./builtins.js";
 import { type ComponentTokens, componentTokens } from "./components.js";
 import {
@@ -353,6 +354,13 @@ export interface ThemeDefinition {
 	/** Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" */
 	paper: Paper;
 	/**
+	 * Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto`
+	 * decides per device before first paint (`lowPerformance`) and also drops blur while the page holds
+	 * `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the
+	 * init script carries no code for it.
+	 */
+	performance?: PerfPreference;
+	/**
 	 * Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height,
 	 * gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a
 	 * component keeps its default look. Applied before `overrides`.
@@ -617,6 +625,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 		iconStroke: def.iconStroke ?? DEFAULT_ICON_STROKE,
 		noise: def.noise ?? 0,
 		paper: def.paper ?? "plain",
+		performance: def.performance,
 		components: def.components ?? {},
 		overrides: def.overrides ?? {},
 		known,

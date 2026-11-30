@@ -333,6 +333,7 @@ export { dismissTopLayer, onLayerChange } from "./primitives/layer.js";
 export type { ColorScheme, SurfaceStyle } from "./stores/color-scheme.svelte.js";
 export { colorScheme } from "./stores/color-scheme.svelte.js";
 export { layers } from "./stores/layers.svelte.js";
+export { perf } from "./stores/perf.svelte.js";
 export { reducedMotion, reducedTransparency } from "./stores/reduced-motion.svelte.js";
 export type { Breakpoint } from "./stores/responsive.svelte.js";
 export { responsive } from "./stores/responsive.svelte.js";
@@ -491,5 +492,7 @@ export {
 } from "./utils/index.js";
 export type { OverlayBridge, OverlayHistoryAdapter } from "./utils/overlay-history.js";
 export { bridgeOverlaysToHistory, overlayStep } from "./utils/overlay-history.js";
+export type { PerfMode, PerfPreference, PerfSignals } from "./utils/perf.js";
+export { lowPerformance } from "./utils/perf.js";
 export type { CueName, SoundProp } from "./utils/sound-bus.js";
 export { soundBus } from "./utils/sound-bus.js";
