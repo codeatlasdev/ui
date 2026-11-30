@@ -1,0 +1,64 @@
+---
+title: State in the URL
+description: Keep a screen's filter, search, sort, tab, page and open item in the URL, so a reload, back and forward, and a shared link restore it.
+group: Foundation
+order: 6
+---
+import Props from "~/components/docs/Props.astro";
+
+A list screen that keeps its filter, search, page or open drawer only in memory loses them on a reload, on back and forward, and in a shared link. `useUrlState` keeps them in the URL instead: the URL is the source of truth, and the screen reads from it.
+
+```svelte
+<script>
+  import { useUrlState, urlParam, TextField, SegmentedControl } from "@codeatlasdev/ui";
+  import { kitUrl } from "@codeatlasdev/ui/kit"; // SvelteKit; leave it out for the History API
+
+  const state = useUrlState(
+    {
+      filter: urlParam.choice("f", ["all", "mine", "unread"], "all"),
+      search: urlParam.text("q"),
+      page: urlParam.int("p", 1, { min: 1 }),
+      open: urlParam.optional("open"),
+    },
+    { adapter: kitUrl },
+  );
+  const search = state.field("search");
+</script>
+
+<SegmentedControl
+  value={state.values.filter}
+  onchange={(filter) => state.set({ filter, page: 1 })}
+  items={[{ value: "all", label: "All" }, { value: "mine", label: "Mine" }, { value: "unread", label: "Unread" }]}
+/>
+<TextField label="Search" bind:value={search.value} />
+```
+
+What it guarantees:
+
+- **The URL is the state.** `state.values` is read from the URL, so a reload, back and forward, and a shared link show the same screen with no code of yours.
+- **Short links.** A value equal to its default is left out of the URL; an invalid value (`?f=bogus`, `?p=abc`) reads as the default and never throws.
+- **Other params are left alone.** Params the schema does not name (`?new=1`, `?tab=`) stay as they are.
+- **Typing does not fill the history.** `urlParam.text` replaces the history entry on change; every other param adds one, so back undoes a filter. Pass `{ replace: true }` or `{ replace: false }` to choose per param.
+- **One navigation per change.** Several `set` calls in the same tick, or one `set` with several params, become a single navigation: two in a row would race each other.
+- **No lost keystroke.** `state.field(key)` gives a value for `bind:value` that is kept locally while the URL follows, and takes the URL's value again on back or forward.
+
+## Params
+
+<Props for="none" title="urlParam" rows={[
+  { name: "text(key, fallback?, opts?)", type: "UrlParam<string>", description: "Free text (a search). Replaces the history entry by default." },
+  { name: "choice(key, options, fallback, opts?)", type: "UrlParam<option>", description: "One of a closed list; anything else reads as the fallback." },
+  { name: "int(key, fallback, { min?, max? })", type: "UrlParam<number>", description: "An integer, clamped to min and max; a non-integer reads as the fallback." },
+  { name: "flag(key, opts?)", type: "UrlParam<boolean>", description: "On when present (`?hidden=1`), off when absent." },
+  { name: "optional(key, opts?)", type: "UrlParam<string | null>", description: "An id or nothing: the item open in a drawer or a detail pane." },
+  { name: "list(key, opts?)", type: "UrlParam<string[]>", description: "A comma-separated list (several filters)." },
+  { name: "date(key, fallback?, opts?)", type: "UrlParam<string | null>", description: "A calendar day, `YYYY-MM-DD`; anything else reads as the fallback." },
+]} />
+
+<Props for="none" title="useUrlState(schema, { adapter? })" rows={[
+  { name: "values", type: "{ [name]: value }", description: "The values as the URL says, reactive." },
+  { name: "set(patch)", type: "(patch) => void", description: "Changes some values; calls in the same tick become one navigation." },
+  { name: "field(name)", type: "{ value }", description: "A value for `bind:value` on a text field: local while typing, back in step with the URL on back and forward." },
+  { name: "adapter", type: "UrlAdapter", default: "historyUrl", description: "`historyUrl` uses the History API; `kitUrl` (`@codeatlasdev/ui/kit`) reads `page.url` and navigates with `goto`, so `load` sees the params, keeping focus and scroll." },
+]} />
+
+`readUrlState(schema, params)` and `writeUrlState(schema, params, patch)` are the same rules as pure functions, for a server `load` or a test: `writeUrlState` returns the next params, whether anything `changed`, and whether the change should `replace` the history entry.
