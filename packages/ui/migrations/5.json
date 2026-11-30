@@ -80,6 +80,15 @@
 			"detect": "<(Dialog|Sheet|Drawer)\\b",
 			"codemod": "no",
 			"note": "`Dialog`, `Sheet` and `Drawer` open with focus on the panel (the `<dialog>`), like `AlertDialog`, `Lightbox` and `MobilePane`, instead of on their first focusable, the close button. WebKit drew `:focus-visible` on that button after a tap or a click. A field with `use:autofocus` or `autofocus` still gets focus (#1229)."
+		},
+		{
+			"id": "v5-lint-layout-rules",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "codeatlas-ui lint",
+			"replacement": "pass `embedded` to an AppList/AppForm/AppSettings inside a PageShell, add var(--ca-safe-top) to a fixed top bar, and keep one frame per group; `--rules` narrows a run while you migrate, and a `ca-ui-workaround` marker excuses one line",
+			"codemod": "no",
+			"note": "`codeatlas-ui lint` adds `gutter` and `safe-area-top`, and `nested-surface` now reports a `Card` anywhere inside a `Card` (not only as the first child), so an app that passed before can fail on upgrade (#1318)."
 		}
 	]
 }
