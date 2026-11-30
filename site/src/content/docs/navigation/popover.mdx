@@ -82,5 +82,7 @@ Animate only `opacity` and `scale` (plus `display` and `overlay` as discrete), s
   { name: "sideOffset", type: "number", default: "8", description: "Distance from the trigger in pixels." },
   { name: "inline", type: "boolean", default: "false", description: "Render inside its container instead of the top layer: position: absolute against the nearest positioned ancestor, no top layer, no outside-press dismissal; Escape closes it from inside. Takes the tokens of its container, so it follows a data-preset or data-theme-scope island." },
   { name: "density", type: "'default' | 'compact'", default: "'default'", description: "`compact` sets 8px padding for menu-like content (adds `ca-popover-content--compact`). `--ca-popover-padding` still wins." },
+  { name: "mobile", type: "'popover' | 'sheet'", default: "'popover'", description: "`sheet`: below 900px the content opens in a bottom `Sheet` (full width, handle, close button, Escape and Back close it, focus returns to the trigger) instead of a panel anchored to the trigger, which on a phone covers what sits beside it, like a header's brand. One trigger, one body, one `open`; from 900px it is the popover." },
+  { name: "title", type: "string", default: "undefined", description: "Title of the sheet in `mobile=\"sheet\"`, its accessible name. Required with `mobile=\"sheet\"`." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes on the content." },
 ]} />
