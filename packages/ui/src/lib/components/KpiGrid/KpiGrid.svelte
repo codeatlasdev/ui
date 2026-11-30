@@ -19,32 +19,46 @@
    *   </KpiGrid>
    *
    * Props:
-   *   gap   — number (px) | CSS gap string (default var(--ca-space-3))
+   *   gap   — number (px) | CSS gap string (default var(--ca-space-3)); the strip has none: dividers separate the cells
+   *   variant — 'cards' (default): one surface per tile. 'strip': one surface for all of them, a divider between the
+   *             cells, about 90px high with a number, label and one line of context (`hint`) each; 2 x 2 on a phone.
+   *             Give each KpiCard a `hint` or a `trend`: a number alone says little.
    *   dense — an odd count (3, 5, 7…) keeps 2 columns from 21.5rem instead of 1, and its last tile takes
    *           the whole last row (2 + 1, 2 + 2 + 1); a width where the count divides evenly still wins (#1240)
    */
   import type { Snippet } from 'svelte';
+  import Card from '../Card/Card.svelte';
 
   interface Props {
     gap?:      number | string;
     /** Odd counts keep 2 columns on a narrow container; the last tile spans the last row (#1240). */
     dense?:    boolean;
+    /** `'cards'` (default) or `'strip'`: one surface, the cells separated by dividers. */
+    variant?:  'cards' | 'strip';
     class?:    string;
     children?: Snippet;
   }
 
-  let { gap, dense = false, class: className = '', children }: Props = $props();
+  let { gap, dense = false, variant = 'cards', class: className = '', children }: Props = $props();
 
   const style = $derived(
     gap === undefined ? undefined : `--kpi-gap:${typeof gap === 'number' ? `${gap}px` : gap}`
   );
 </script>
 
-<div class="ca-kpi-grid {className}" class:ca-kpi-grid--dense={dense} {style}>
-  <div class="ca-kpi-grid__grid">
-    {@render children?.()}
+{#if variant === 'strip'}
+  <Card flush elevation={3} class="ca-kpi-grid ca-kpi-grid--strip {className}">
+    <div class="ca-kpi-grid__grid">
+      {@render children?.()}
+    </div>
+  </Card>
+{:else}
+  <div class="ca-kpi-grid {className}" class:ca-kpi-grid--dense={dense} {style}>
+    <div class="ca-kpi-grid__grid">
+      {@render children?.()}
+    </div>
   </div>
-</div>
+{/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
@@ -55,7 +69,7 @@
      * the widest column count that fits and divides n wins by source order. `:global()` keeps the
      * child part of each selector unscoped: the children are other components' roots.
      */
-    .ca-kpi-grid {
+    :global(.ca-kpi-grid) {
       container-type: inline-size;
       width: 100%;
       min-width: 0;
@@ -149,6 +163,72 @@
       .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)) {
         grid-template-columns: repeat(8, minmax(0, 1fr));
       }
+    }
+    /*
+     * Strip (2 to 8 cells): one surface (the Card root), cells with a divider on their start and top edges. The grid is pulled
+     * one border up and left, so the first row and column hide their divider under the Card's clip: only the
+     * lines between cells show, whatever the column count. Cells are tiles of at least 9rem, so 4 fit 2 x 2 on a
+     * phone. An odd count keeps 2 columns and its last cell takes the whole last row.
+     */
+    :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid {
+      gap: 0;
+      margin-block-start: calc(-1 * var(--ca-border-width));
+      margin-inline-start: calc(-1 * var(--ca-border-width));
+    }
+    :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(*) {
+      border-block-start: var(--ca-border-width) solid var(--ca-outline-default);
+      border-inline-start: var(--ca-border-width) solid var(--ca-outline-default);
+    }
+    /* The cells are the surface's own cards, flattened: no fill, shadow, radius or border of their own. */
+    :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(.ca-card) {
+      --ca-card-padding: var(--ca-space-3) var(--ca-space-4);
+      --ca-card-shadow: none;
+      --ca-card-radius: 0;
+      background: none;
+    }
+    :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(.ca-kpi) :global(.ca-stat) {
+      --ca-stat-value-size: var(--ca-font-size-h4);
+      --ca-stat-gap: var(--ca-space-1);
+    }
+    @container (min-width: 17rem) {
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(2))) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(odd):last-child:not(:first-child)) {
+        grid-column: 1 / -1;
+      }
+    }
+    @container (min-width: 30rem) {
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(3):last-child)),
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(6):last-child)),
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(9):last-child)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(3):last-child) { grid-column: auto; }
+    }
+    @container (min-width: 38rem) {
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(4):last-child)),
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @container (min-width: 46rem) {
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(5):last-child)),
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(10):last-child)) {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(5):last-child) { grid-column: auto; }
+    }
+    @container (min-width: 54rem) {
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(6):last-child)) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+    @container (min-width: 62rem) {
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(7):last-child)) {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(7):last-child) { grid-column: auto; }
     }
 }
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { setContext, type Snippet } from 'svelte';
+  import { devWarn } from '../../utils/dev-warn.js';
   import { KPI_CONTEXT } from '../Stat/context.js';
   import type { IconComponent } from '../../types.js';
   import Card from '../Card/Card.svelte';
@@ -7,9 +8,19 @@
 
   interface Props {
     title:   string;
-    value:   string | number;
+    /** The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. */
+    value:   string | number | null;
+    /** `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. */
+    format?: 'number' | 'currency' | 'percent';
+    /** ISO 4217 code for `format="currency"`. Default `'BRL'`. */
+    currency?: string;
+    /** A new number counts from the old one (350 ms), off under reduced motion. Default true. */
+    animate?: boolean;
     unit?:   string;
-    /** Secondary caption below the value ("Down from 2.4%"). */
+    /**
+     * One line of context under the number ("4 deals · 0 new in 14 days"). A number alone tells little:
+     * give a `hint` or a `trend`, or `hint=""` when it really stands alone (otherwise dev builds warn).
+     */
     hint?:   string;
     trend?:  number;
     /** Which direction of `trend` is good news: `'positive-up'` (default colouring), `'positive-down'` (churn, cost, latency) or `'neutral'`. See Stat. */
@@ -35,12 +46,20 @@
     class?:  string;
   }
 
-  let { title, value, unit, hint, trend, trendTone, icon: Icon, iconStyle = 'corner', tone = 'brand', chart, skeleton = false, class: className = '' }: Props = $props();
+  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon: Icon, iconStyle = 'corner', tone = 'brand', chart, skeleton = false, class: className = '' }: Props = $props();
 
   // Stat renders the `.ca-kpi__*` classes apps target while it sits inside a KpiCard.
   setContext(KPI_CONTEXT, true);
 
   const tile = $derived(iconStyle === 'tile');
+
+  $effect(() => {
+    if (!skeleton && trend === undefined && hint === undefined)
+      devWarn(
+        'kpi-no-context',
+        `<KpiCard title="${title}"> has no \`hint\` and no \`trend\`: a number alone does not say whether it is good. Add one line of context, or pass \`hint=""\` when it really stands alone.`
+      );
+  });
 </script>
 
 <!-- A KpiCard is a Stat inside a Card: the label, number and trend typography come from Stat. -->
@@ -51,7 +70,7 @@
         <Icon size={20} stroke-width={1.75} />
       </span>
     {/if}
-    <Stat label={title} {value} {unit} {hint} {trend} {trendTone} size={tile ? 'lg' : undefined} />
+    <Stat label={title} {value} {format} {currency} {animate} {unit} {hint} {trend} {trendTone} size={tile ? 'lg' : undefined} />
     {#if Icon && !tile}
       <span class="ca-kpi__icon" aria-hidden="true">
         <Icon size={16} stroke-width={1.75} />

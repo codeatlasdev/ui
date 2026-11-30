@@ -40,7 +40,10 @@ The same knobs are tokens, set on the stat or any ancestor (a whole strip, or a 
 
 <Props rows={[
   { name: "label", type: "string", description: "What is measured. One line, truncates with an ellipsis." },
-  { name: "value", type: "string | number", description: "The number. Tabular numerals, never wraps. A space between a currency symbol and the number (`R$ 1.234`, `1 234 €`) renders as a no-break space." },
+  { name: "value", type: "string | number | null", description: "The number. Tabular numerals, never wraps. A space between a currency symbol and the number (`R$ 1.234`, `1 234 €`) renders as a no-break space. `null` reads \"No data\" (\"Sem dados\") in the box a number fills, so the height does not change when data arrives." },
+  { name: "format", type: "'number' | 'currency' | 'percent'", description: "Writes a number in the app locale: grouping, a currency (see `currency`) or percent points (`18.4` is \"18.4%\"). Without it a number is written as is." },
+  { name: "currency", type: "string", default: "'BRL'", description: "ISO 4217 code for `format=\"currency\"`." },
+  { name: "animate", type: "boolean", default: "true", description: "A new number counts from the old one in 350 ms (ease-out). Off under `prefers-reduced-motion`; the first render never animates; a screen reader reads the final value at once." },
   { name: "unit", type: "string", description: "Unit shown after the value (`%`, `ms`, `users`)." },
   { name: "hint", type: "string", description: "Secondary caption below the value." },
   { name: "trend", type: "number", description: "Relative percent change, already computed: `12.5` renders `+12.5%` and `-2.4` renders `-2.4%` (one decimal). It is not an absolute difference, so pass `(now - before) / before * 100`, not `now - before`. The arrow follows the sign (up, down, none for zero). Announced as \"Trend: +12.5%\"." },

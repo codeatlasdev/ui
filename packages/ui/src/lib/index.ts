@@ -61,6 +61,7 @@ export { default as AuthLayout } from "./components/AuthLayout/AuthLayout.svelte
 export { default as Avatar } from "./components/Avatar/Avatar.svelte";
 export { default as AvatarGroup } from "./components/Avatar/AvatarGroup.svelte";
 export { default as Badge } from "./components/Badge/Badge.svelte";
+export { default as BetaBadge } from "./components/BetaBadge/BetaBadge.svelte";
 // ── GLASS SURFACES ────────────────────────────────────────────────────────────
 export { default as Box } from "./components/Box/Box.svelte";
 export type { BreadcrumbItem } from "./components/Breadcrumb/Breadcrumb.svelte";
@@ -179,6 +180,7 @@ export { default as Heading } from "./components/Heading/Heading.svelte";
 export { default as Highlight } from "./components/Highlight/Highlight.svelte";
 export { default as HoverCard } from "./components/HoverCard/HoverCard.svelte";
 export { default as Image } from "./components/Image/Image.svelte";
+export { default as InfoTip } from "./components/InfoTip/InfoTip.svelte";
 export { default as InputGroup } from "./components/InputGroup/InputGroup.svelte";
 export { default as InstallPrompt } from "./components/InstallPrompt/InstallPrompt.svelte";
 export type {
@@ -190,6 +192,7 @@ export { default as Kanban } from "./components/Kanban/Kanban.svelte";
 export { default as Kbd } from "./components/Kbd/Kbd.svelte";
 export { default as KpiCard } from "./components/KpiCard/KpiCard.svelte";
 export { default as KpiGrid } from "./components/KpiGrid/KpiGrid.svelte";
+export { default as KpiSkeleton } from "./components/KpiGrid/KpiSkeleton.svelte";
 export type {
 	Align,
 	Columns,
@@ -302,6 +305,7 @@ export { default as Toolbar } from "./components/Toolbar/Toolbar.svelte";
 export { default as Tooltip } from "./components/Tooltip/Tooltip.svelte";
 export { default as Tour, type TourStep } from "./components/Tour/Tour.svelte";
 export { default as TreeView, type TreeNode } from "./components/TreeView/TreeView.svelte";
+export { default as TrendBadge } from "./components/TrendBadge/TrendBadge.svelte";
 // Form sections and items
 export { default as FormSection } from "./components/templates/FormSection.svelte";
 export { default as VirtualList } from "./components/VirtualList/VirtualList.svelte";

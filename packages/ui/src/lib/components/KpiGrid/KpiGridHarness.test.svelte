@@ -9,7 +9,16 @@
 		recipe = false,
 		width,
 		dense = false,
-	}: { count: number; recipe?: boolean; width?: string; dense?: boolean } = $props();
+		variant = "cards",
+		hint,
+	}: {
+		count: number;
+		recipe?: boolean;
+		width?: string;
+		dense?: boolean;
+		variant?: "cards" | "strip";
+		hint?: string;
+	} = $props();
 	const cards = $derived(Array.from({ length: count }, (_, i) => i));
 </script>
 
@@ -19,8 +28,8 @@
 			{#each cards as i (i)}<KpiCard title={`Metric ${i + 1}`} value={i + 1} />{/each}
 		</Grid>
 	{:else}
-		<KpiGrid {dense}>
-			{#each cards as i (i)}<KpiCard title={`Metric ${i + 1}`} value={i + 1} />{/each}
+		<KpiGrid {dense} {variant}>
+			{#each cards as i (i)}<KpiCard title={`Metric ${i + 1}`} value={i + 1} {hint} />{/each}
 		</KpiGrid>
 	{/if}
 </div>

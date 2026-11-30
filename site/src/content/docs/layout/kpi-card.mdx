@@ -45,11 +45,16 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
 
 `chart` is a snippet, usually `<Sparkline data={...} />` from `@codeatlasdev/ui/charts` (it needs the `echarts` peer). It is not a data prop because the charts subpath stays out of the core entry. The sparkline colour comes from its own `trend` (`"up"` is green), independent of `trendTone`: for a falling churn give the `Sparkline` `trend="up"`. Do not compose `Card` + `Stat` + `Sparkline` for this tile.
 
+**Context by default.** A number alone does not say whether it is good: give every card a `hint` or a `trend`. Dev builds warn once per title when a card has neither (silence it with `hint=""`). **Counting.** When `value` changes the number counts from the old one to the new in 350 ms with tabular numerals, so the width does not jump; the first render, `animate={false}` and `prefers-reduced-motion` skip it, and a screen reader hears the final value at once. **No data.** `value={null}` shows "No data" (`Sem dados` in pt-BR) in a card exactly as tall as one with a number. For a placeholder while loading see `KpiSkeleton` in [KpiGrid](/docs/layout/kpi-grid/).
+
 <Props rows={[
   { name: "title", type: "string", description: "Metric name." },
-  { name: "value", type: "string | number", description: "Main value. One line, never wraps; a currency symbol stays glued to its number (`R$ 1.234` renders with a no-break space). `KpiGrid` picks its columns from its own width, not the viewport." },
+  { name: "value", type: "string | number | null", description: "Main value. One line, never wraps; a currency symbol stays glued to its number (`R$ 1.234` renders with a no-break space). `null` reads \"No data\" in a card as tall as one with a number. `KpiGrid` picks its columns from its own width, not the viewport." },
+  { name: "format", type: "'number' | 'currency' | 'percent'", description: "Writes a number in the app locale (`percent` takes percent points). See Stat." },
+  { name: "currency", type: "string", default: "'BRL'", description: "ISO 4217 code for `format=\"currency\"`." },
+  { name: "animate", type: "boolean", default: "true", description: "A new number counts from the old one in 350 ms, off under `prefers-reduced-motion`. The first render never animates." },
   { name: "unit", type: "string", description: "Unit shown after the value (%, s, users)." },
-  { name: "hint", type: "string", description: "Secondary caption below the value (\"Down from 2.4%\")." },
+  { name: "hint", type: "string", description: "One line of context under the number (\"4 deals · 0 new in 14 days\"). A card with neither `hint` nor `trend` warns in dev builds (`[ca-ui]`): pass `hint=\"\"` when the number really stands alone." },
   { name: "trend", type: "number", description: "Percentage change. The arrow follows the sign; by default a rise is green, a fall red, zero neutral." },
   { name: "trendTone", type: "'positive-up' | 'positive-down' | 'neutral'", description: "Which direction of `trend` is good news. `'positive-down'` makes a fall green (churn, cost, latency); `'neutral'` judges neither. Adds \"better\" or \"worse\" to the accessible label." },
   { name: "icon", type: "IconComponent", description: "Lucide icon. Size and color are managed by the card." },

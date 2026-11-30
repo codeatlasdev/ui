@@ -29,6 +29,8 @@ export const OVERLAY_CENSUS: Record<string, string> = {
 		"paints `--ca-overlay-bg` like Popover; mounting it needs a TanStack table",
 	"Tooltip/Tooltip.svelte":
 		"an inverse label (`--ca-tooltip-bg` with its own text pair), not a panel",
+	"InfoTip/InfoTip.svelte":
+		"the Tooltip label (`--ca-tooltip-bg` with its own text pair) opened by tap, hover or focus",
 	"Lightbox/Lightbox.svelte":
 		"a media viewer: light text on a near-black scrim, not a themed panel",
 	"MobilePane/MobilePane.svelte":

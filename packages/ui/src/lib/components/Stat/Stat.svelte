@@ -9,19 +9,36 @@
    *
    * Semantics are a description list: the label is the `<dt>`, the value the `<dd>`.
    */
-  import { getContext } from 'svelte';
+  import { getContext, untrack } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { KPI_CONTEXT } from './context.js';
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { kpiCard } from '../../i18n/groups/kpiCard.js';
   const t = useMessages(kpiCard);
+  const locale = useLocale();
 
   /** Other attributes go to the `<dl>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDListElement>, 'class' | 'children'> {
     /** What is measured. One line: truncates with an ellipsis when the container is narrow. */
     label: string;
-    /** The number (or short text). Tabular numerals, never wraps. */
-    value: string | number;
+    /**
+     * The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data"
+     * in the same box as a number, so the layout does not move when data arrives.
+     */
+    value: string | number | null;
+    /**
+     * How a number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`) or
+     * `'percent'` (the number is already in percent points: `18.4` is "18.4%"). Without it a number is written as is.
+     */
+    format?: 'number' | 'currency' | 'percent';
+    /** ISO 4217 code for `format="currency"`. Default `'BRL'`, as the money helpers. */
+    currency?: string;
+    /**
+     * A new number counts from the old one in 350 ms (ease-out, tabular numerals, no width jump). Off under
+     * `prefers-reduced-motion`; the first render never animates. Screen readers get the final value at once. Default true.
+     */
+    animate?: boolean;
     /** Unit shown after the value (`%`, `ms`, `users`). */
     unit?: string;
     /** Secondary caption below the value ("12 more than last week"). */
@@ -50,7 +67,7 @@
   }
 
   let {
-    label, value, unit, hint, trend, trendTone,
+    label, value, format, currency, animate = true, unit, hint, trend, trendTone,
     size = 'md',
     align = 'start',
     labelPlacement = 'above',
@@ -67,11 +84,51 @@
 
   // A currency symbol stays glued to its number ("R$ 1.234", "1 234 €"): the space between them is a
   // no-break space, so copied text, a reader's line break and a wrapping caller never split them (#1157).
+  const glued = (v: string) =>
+    v.replace(/(\p{Sc})[ \t]+(?=[-+\d])/gu, '$1\u00a0').replace(/(\d)[ \t]+(?=\p{Sc})/gu, '$1\u00a0');
+
+  // Counting: `tween` holds the number on screen while a change animates, null the rest of the time.
+  const target = $derived(typeof value === 'number' ? value : null);
+  const decimals = $derived(target === null ? 0 : Math.min(4, (String(target).split('.')[1] ?? '').length));
+  function write(n: number, exact: boolean): string {
+    const loc = locale();
+    if (format === 'currency') return new Intl.NumberFormat(loc, { style: 'currency', currency: currency ?? 'BRL' }).format(n);
+    if (!format) return exact ? String(n) : n.toFixed(decimals);
+    const digits = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+    return new Intl.NumberFormat(loc, format === 'percent' ? { ...digits, style: 'unit', unit: 'percent' } : digits).format(n);
+  }
   const shown = $derived(
-    typeof value === 'string'
-      ? value.replace(/(\p{Sc})[ \t]+(?=[-+\d])/gu, '$1\u00a0').replace(/(\d)[ \t]+(?=\p{Sc})/gu, '$1\u00a0')
-      : value,
+    value === null ? t().kpiCard.noData : typeof value === 'string' ? glued(value) : write(value, true)
   );
+
+  let tween = $state<number | null>(null);
+  let last: number | null = null;
+  const DURATION = 350;
+  $effect(() => reducedMotion.init());
+  $effect(() => {
+    const to = target;
+    const from = untrack(() => tween) ?? last;
+    last = to;
+    if (to === null || from === null || from === to || !animate || reducedMotion.value) {
+      tween = null;
+      return;
+    }
+    let raf = 0;
+    let t0: number | undefined;
+    const tick = (now: number) => {
+      t0 ??= now;
+      const p = Math.min(1, (now - t0) / DURATION);
+      if (p >= 1) {
+        tween = null;
+        return;
+      }
+      tween = from + (to - from) * (1 - (1 - p) ** 3);
+      raf = requestAnimationFrame(tick);
+    };
+    tween = from;
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  });
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);
   const trendLabel = $derived(
@@ -102,8 +159,8 @@
   aria-busy={skeleton ? 'true' : undefined}
 >
   <dt class="ca-stat__label{k('title')}">{label}</dt>
-  <dd class="ca-stat__value{k('value')}">
-    {shown}{#if unit}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}
+  <dd class="ca-stat__value{k('value')}" data-empty={value === null ? '' : undefined}>
+    {#if tween !== null}<span aria-hidden="true">{write(tween, false)}</span><span class="ca-sr-only">{shown}</span>{:else}{shown}{/if}{#if unit && value !== null}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}
   </dd>
   {#if trendLabel}
     <dd
@@ -175,6 +232,16 @@
     }
     .ca-stat[data-value-font='sans'] .ca-stat__value { font-family: var(--ca-stat-value-font, var(--ca-font-sans)); }
     .ca-stat[data-align='center'] .ca-stat__value { justify-content: center; }
+    /* No data: a quiet word in the box a number would fill, so the card does not change height. */
+    .ca-stat__value[data-empty] {
+      align-items: center;
+      min-height: var(--ca-stat-value-size);
+      font-family: var(--ca-font-sans);
+      font-size: var(--ca-font-size-body2);
+      font-weight: var(--ca-font-weight-regular);
+      letter-spacing: normal;
+      color: var(--ca-text-secondary);
+    }
 
     .ca-stat__unit {
       font-size: var(--ca-font-size-body2);

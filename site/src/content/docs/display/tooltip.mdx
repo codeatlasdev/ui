@@ -44,3 +44,24 @@ The blur behind the tooltip is `--ca-tooltip-blur` (default `var(--ca-blur-ultra
   { name: "children", type: "Snippet", default: "undefined", description: "Non-interactive trigger content, wrapped in the tooltip's own button." },
   { name: "triggerChild", type: "Snippet<[props]>", default: "undefined", description: "Interactive trigger. Receives the trigger `props` to spread onto a Button or IconButton." },
 ]} />
+
+## InfoTip
+
+`Tooltip` never opens on touch. For a term or a number that needs a short explanation on a phone too, use `InfoTip`: an (i) button where a tap opens the tip and a second tap, a tap elsewhere or Escape closes it. A keyboard user opens it with focus and a mouse user with hover. The button is named "More information" from the i18n catalog (`label` overrides it), is described by the tip while it is open, and is a 44px target on touch screens. The text is plain; never put essential information only in it.
+
+```svelte
+<script>
+  import { InfoTip } from "@codeatlasdev/ui";
+</script>
+
+<span>Conversion <InfoTip content="Won deals divided by closed deals." /></span>
+```
+
+<Props for="InfoTip" title="InfoTip props" rows={[
+  { name: "content", type: "string", description: "The explanation. Required." },
+  { name: "label", type: "string", description: "Accessible name of the button. Default \"More information\"." },
+  { name: "side", type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", description: "Preferred placement side." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the button." },
+]} />
+
+Other attributes (`id`, `data-*`, `aria-*`) are forwarded to the button.

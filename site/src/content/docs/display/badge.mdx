@@ -37,6 +37,34 @@ The inline pill is tunable without a selector: `--ca-badge-h` (height), `--ca-ba
 
 <Demo title="Inline pill" description={"`tone` + `subtle` + `dot` next to a title in a list row."} src={InlinePillSrc}><InlinePill /></Demo>
 
+**Trend: `TrendBadge`.** A signed percentage change as a pill. The tone says whether the change is good news: `goodWhen="up"` (default) makes a rise green and a fall red, `goodWhen="down"` flips it for churn, cost and latency, `goodWhen="neutral"` and a zero change judge nothing. The arrow is decorative; the accessible text ends with "better" or "worse", so the colour is never the only signal. Digits are tabular.
+
+```svelte
+<script>
+  import { TrendBadge, BetaBadge } from "@codeatlasdev/ui";
+</script>
+
+<TrendBadge value={-5} goodWhen="down" />
+<h2>Reports <BetaBadge /></h2>
+```
+
+<Props for="TrendBadge" title="TrendBadge props" rows={[
+  { name: "value", type: "number", description: "The change in percent points: `-5` is \"-5%\"." },
+  { name: "goodWhen", type: "'up' | 'down' | 'neutral'", default: "'up'", description: "Which direction is good news. `up` colours a rise green, `down` a fall; `neutral` and zero are neutral." },
+  { name: "unit", type: "string", default: "'%'", description: "Text after the number; `''` for a bare number." },
+  { name: "subtle", type: "boolean", description: "On by default here: a translucent tint; `false` is a solid fill." },
+  { name: "size", type: "'sm' | 'md'", default: "'sm'", description: "20px or 24px high, as the Badge pill." },
+]} />
+
+**Beta: `BetaBadge`.** The "new or unfinished" pill next to a title: a `Badge` with `tone="info"` and `subtle`, labelled "Beta" from the i18n catalog. Pass `label` for another word, `tone` or `subtle` to restyle it.
+
+<Props for="BetaBadge" title="BetaBadge props" rows={[
+  { name: "label", type: "string", description: "The pill text. Default \"Beta\" (\"Beta\" in pt-BR too)." },
+  { name: "tone", type: "'brand' | 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'custom'", default: "'info'", description: "As the Badge pill." },
+  { name: "subtle", type: "boolean", description: "On by default here: a translucent tint; `false` is a solid fill." },
+  { name: "size", type: "'sm' | 'md'", default: "'sm'", description: "20px or 24px high." },
+]} />
+
 <Props rows={[
   { name: "count", type: "number", default: "undefined", description: "Number to display. Hidden when 0 or undefined unless `dot` is set. Values above 99 render as `99+`." },
   { name: "dot", type: "boolean", default: "false", description: "Anchored: shows a dot instead of a number. With `tone`: a 6px leading dot inside the pill." },

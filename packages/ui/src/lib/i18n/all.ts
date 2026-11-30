@@ -14,6 +14,7 @@ import { audioPlayer } from "./groups/audioPlayer.js";
 import { avatar } from "./groups/avatar.js";
 import { avatarGroup } from "./groups/avatarGroup.js";
 import { badge } from "./groups/badge.js";
+import { betaBadge } from "./groups/betaBadge.js";
 import { breadcrumb } from "./groups/breadcrumb.js";
 import { button } from "./groups/button.js";
 import { calendar } from "./groups/calendar.js";
@@ -42,6 +43,7 @@ import { externalLink } from "./groups/externalLink.js";
 import { fieldCounter } from "./groups/fieldCounter.js";
 import { fileUpload } from "./groups/fileUpload.js";
 import { forms } from "./groups/forms.js";
+import { infoTip } from "./groups/infoTip.js";
 import { installPrompt } from "./groups/installPrompt.js";
 import { kanban } from "./groups/kanban.js";
 import { kit } from "./groups/kit.js";
@@ -81,6 +83,7 @@ import { timePicker } from "./groups/timePicker.js";
 import { toast } from "./groups/toast.js";
 import { toolbar } from "./groups/toolbar.js";
 import { tour } from "./groups/tour.js";
+import { trendBadge } from "./groups/trendBadge.js";
 import { turnstile } from "./groups/turnstile.js";
 import { virtualList } from "./groups/virtualList.js";
 
@@ -98,6 +101,9 @@ export const groups = {
 	button,
 	skipLink,
 	badge,
+	betaBadge,
+	infoTip,
+	trendBadge,
 	breadcrumb,
 	calendar,
 	dateRangePicker,
