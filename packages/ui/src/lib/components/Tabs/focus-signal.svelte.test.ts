@@ -14,7 +14,11 @@ function layers(el: HTMLElement) {
 	if (opaque(s.backgroundColor)) out.push("fill");
 	if (s.outlineStyle !== "none" && Number.parseFloat(s.outlineWidth) > 0) out.push("ring");
 	if (s.boxShadow !== "none") out.push("shadow");
-	if (after.content !== "none" && opaque(after.backgroundColor) && Number.parseFloat(after.height) > 0)
+	if (
+		after.content !== "none" &&
+		opaque(after.backgroundColor) &&
+		Number.parseFloat(after.height) > 0
+	)
 		out.push("underline");
 	return out;
 }
