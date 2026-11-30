@@ -418,6 +418,7 @@ describe("DropdownMenu submenu", () => {
 		// are CDP round trips, not page timers), advanced past it, so "still open" costs no wall time.
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		try {
+			// fake-clock-action: one mouse move leaves the sub-trigger and enters the submenu; nothing is "not yet".
 			await userEvent.hover(red);
 			await vi.advanceTimersByTimeAsync(1000);
 		} finally {

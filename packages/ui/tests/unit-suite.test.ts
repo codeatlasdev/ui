@@ -37,6 +37,36 @@ describe("unit suite", () => {
 		expect(offenders).toEqual([]);
 	});
 
+	// #1428: while a locator action (`hover`, `click`, `fill`…) is pending, Vitest's browser runner moves
+	// an installed fake clock 50 ms for every 50 real ms (`advanceFakeTimersWhilePending`), so a timer
+	// armed by the action can fire before the test advances the clock: "still closed after delay - 1"
+	// flaked under load. Arm it with `pointer(el, type)` from tests/pointer.ts (the event, no round trip)
+	// or restore real timers before the action. An action that is safe under the moving clock (it only
+	// fakes `Date`, or nothing waits on a deadline) carries `fake-clock-action:` and why on the line above.
+	it("no locator action runs under a fake clock", () => {
+		const root = join(import.meta.dir, "../src");
+		const ACTION =
+			/\.(hover|unhover|click|dblClick|tripleClick|fill|clear|selectOptions|dropTo|upload)\(/;
+		const offenders: string[] = [];
+		for (const file of new Bun.Glob("**/*.svelte.test.ts").scanSync(root)) {
+			const lines = readFileSync(join(root, file), "utf8").split("\n");
+			let fake = false;
+			lines.forEach((line, i) => {
+				if (/vi\.useFakeTimers\(/.test(line)) fake = true;
+				else if (/vi\.useRealTimers\(|^\s*(it|test)\(/.test(line)) fake = false;
+				else if (
+					fake &&
+					ACTION.test(line) &&
+					// `.element().click()` is a DOM call, no round trip.
+					!/\.element\(\)/.test(line) &&
+					!/fake-clock-action:/.test(lines[i - 1] ?? "")
+				)
+					offenders.push(`${file}:${i + 1}`);
+			});
+		}
+		expect(offenders).toEqual([]);
+	});
+
 	// #529: raw `mkdtempSync(join(tmpdir(), …))` left 51k directories in $TMPDIR. Use `tmpDir()` and
 	// `afterAll(cleanTmp)` from ./tmp, or remove the directory yourself with `rmSync`.
 	it("every test file that makes a temp directory removes it", () => {

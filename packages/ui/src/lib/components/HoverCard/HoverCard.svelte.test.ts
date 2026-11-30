@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { pointer } from "../../../../tests/pointer";
 import { settled } from "../../../../tests/settled";
 import Harness from "./HoverCard.test.svelte";
 
@@ -44,10 +45,11 @@ describe("HoverCard", () => {
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		const screen = await render(Harness, { openDelay: 250 });
 		const t = trigger(screen);
-		await t.hover();
+		// Events, not locator actions: the runner moves a fake clock while an action is pending (#1428).
+		pointer(t.element(), "pointermove");
 		await vi.advanceTimersByTimeAsync(249);
 		expect(card()).toBeNull();
-		await userEvent.unhover(t);
+		pointer(t.element(), "pointerleave");
 		await vi.advanceTimersByTimeAsync(1000);
 		expect(card()).toBeNull();
 		vi.useRealTimers();
@@ -64,11 +66,12 @@ describe("HoverCard", () => {
 		// round-trips below can take any time under load (#466).
 		vi.useFakeTimers();
 		try {
-			await userEvent.unhover(t);
-			await userEvent.hover(page.getByText("Ada Lovelace"));
+			// Events, not locator actions: the runner moves a fake clock while an action is pending (#1428).
+			pointer(t.element(), "pointerleave");
+			pointer(card() as HTMLElement, "pointerenter");
 			vi.advanceTimersByTime(1000);
 			expect(card()).not.toBeNull();
-			await userEvent.unhover(page.getByText("Ada Lovelace"));
+			pointer(card() as HTMLElement, "pointerleave");
 			vi.advanceTimersByTime(149);
 			expect(card()).not.toBeNull();
 			vi.advanceTimersByTime(1);
