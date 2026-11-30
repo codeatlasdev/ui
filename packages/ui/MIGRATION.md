@@ -119,6 +119,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `codeatlas-ui lint` adds `motion`: `transition: all` and a transition or finite animation over 300ms, so an app that passed before can fail on upgrade (#1003 R12).
 
+### `v5-solved-on-colours`
+
+- **Before** (behavior): --ca-brand-fill / --ca-brand-contrast
+- **After**: set colors.dark.brandFill and colors.dark.brandContrast (or colors.light.*) in the theme to keep a hand-picked pair; `codeatlas-ui theme check` measures it
+- **migrate**: no
+- **Why / notes**: The text on a generated brand fill now holds APCA |Lc| 60 as well as WCAG AA (ADR 0003). When neither white nor ink reaches it, the fill moves in lightness. In the dark scheme of amber, cyan, emerald, ocean and slate the fill is now a light tone with ink text (amber: oklch(0.805 0.206 55) with ink, was oklch(0.58 0.206 55) with white); a custom brand colour can move the same way (#829).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

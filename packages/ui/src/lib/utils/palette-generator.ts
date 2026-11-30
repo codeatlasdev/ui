@@ -118,67 +118,6 @@ const INK = "oklch(0.10 0 0)";
 /** WCAG AA for normal text. */
 const AA = 4.5;
 
-/** OKLCH → linear sRGB (clamped to gamut). */
-function oklchToLinear(L: number, C: number, H: number): [number, number, number] {
-	const hr = (H * Math.PI) / 180;
-	const a = C * Math.cos(hr);
-	const b = C * Math.sin(hr);
-	const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-	const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-	const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	return [
-		cl(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-		cl(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-		cl(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-	];
-}
-
-/** WCAG relative luminance of an OKLCH colour. */
-function luminance(L: number, C: number, H: number): number {
-	const [R, G, B] = oklchToLinear(L, C, H);
-	return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-}
-
-const INK_LUMINANCE = luminance(0.1, 0, 0);
-
-/** WCAG contrast ratio (1–21) of white or ink text on an OKLCH fill. */
-function contrastOn(L: number, C: number, H: number, text: "white" | "ink"): number {
-	const y = luminance(L, C, H);
-	const t = text === "white" ? 1 : INK_LUMINANCE;
-	return (Math.max(y, t) + 0.05) / (Math.min(y, t) + 0.05);
-}
-
-/** Largest lightness drop allowed when darkening a fill so white text reaches AA. */
-const MAX_FILL_DARKEN = 0.12;
-
-/**
- * Text colour and fill lightness for a brand-filled control. White text is
- * preferred: if it misses AA the fill is darkened (hue and chroma kept) by at
- * most `MAX_FILL_DARKEN`. Only when that still fails (very light brands such as
- * yellow) and ink reaches AA is ink used on the original fill. `hoverL` is the
- * hover/pressed fill, also AA against the chosen text.
- */
-function brandFillPair(
-	L: number,
-	C: number,
-	H: number
-): { fillL: number; hoverL: number; contrast: string } {
-	let fillL = L;
-	while (fillL > L - MAX_FILL_DARKEN && contrastOn(fillL, C, H, "white") < AA) {
-		fillL = r(fillL - 0.005);
-	}
-	const useInk = contrastOn(fillL, C, H, "white") < AA && contrastOn(L, C, H, "ink") >= AA;
-	if (useInk) fillL = L;
-	const text = useInk ? "ink" : "white";
-	// White text: hover darkens. Ink text: hover lightens. Back off if AA would be lost.
-	const dir = useInk ? 1 : -1;
-	let hoverL = r(cl(fillL + dir * 0.06));
-	while (contrastOn(hoverL, C, H, text) < AA && hoverL !== fillL) {
-		hoverL = r(hoverL - dir * 0.005);
-	}
-	return { fillL, hoverL, contrast: useInk ? INK : WHITE };
-}
-
 // ── Role solvers (WCAG 1.4.3 / 1.4.11) ───────────────────────────────────────
 // Tokens that must hold a ratio against known neighbours are solved, not guessed: the lightness
 // is walked until the real gamut-clipped sRGB ratio clears the target on every background.
@@ -208,6 +147,83 @@ const ACTION = {
 
 /** Safety margin over the WCAG floor, so rounding to 3 decimals never lands under it. */
 const MARGIN = 0.15;
+
+// ── On-colours (ADR 0003, #829) ──────────────────────────────────────────────
+// Text on a fill must hold WCAG AA (the legal floor) AND APCA |Lc| 60 (the comfort target for labels and
+// buttons). WCAG alone approves black on a mid-tone cyan (8.3:1) that APCA rates Lc 55: tiring to read.
+// APCA is a WCAG 3 draft, so its numbers live here, in one place, and a change of the draft is one edit.
+
+/** APCA-W3 0.0.98G constants. */
+const APCA = {
+	blkThrs: 0.022,
+	// biome-ignore lint/suspicious/noApproximativeNumericConstant: APCA's published constant is 1.414, not √2.
+	blkClmp: 1.414,
+	normBG: 0.56,
+	normTXT: 0.57,
+	revTXT: 0.62,
+	revBG: 0.65,
+	scale: 1.14,
+	offset: 0.027,
+	loClip: 0.1,
+	deltaYmin: 0.0005,
+};
+/** The APCA target for text on a fill (labels, buttons, chips, a message bubble's label-length text). */
+const LABEL_LC = 60;
+
+const apcaY = (c: RGB) => {
+	const y = 0.2126729 * c[0] ** 2.4 + 0.7151522 * c[1] ** 2.4 + 0.072175 * c[2] ** 2.4;
+	return y < APCA.blkThrs ? y + (APCA.blkThrs - y) ** APCA.blkClmp : y;
+};
+/** APCA Lc of `text` on `bg` (both encoded sRGB 0..1): positive for dark text on light, negative for light on dark. */
+function apcaOf(text: RGB, bg: RGB): number {
+	const yt = apcaY(text);
+	const yb = apcaY(bg);
+	if (Math.abs(yb - yt) < APCA.deltaYmin) return 0;
+	if (yb > yt) {
+		const sapc = (yb ** APCA.normBG - yt ** APCA.normTXT) * APCA.scale;
+		return sapc < APCA.loClip ? 0 : (sapc - APCA.offset) * 100;
+	}
+	const sapc = (yb ** APCA.revBG - yt ** APCA.revTXT) * APCA.scale;
+	return sapc > -APCA.loClip ? 0 : (sapc + APCA.offset) * 100;
+}
+
+const WHITE_RGB: RGB = [1, 1, 1];
+const inkRgb = (): RGB => encoded(0.1, 0, 0);
+/** Text reads on the fill: WCAG AA and APCA |Lc| 60, with a margin for rounding. */
+function reads(fill: RGB, text: RGB): boolean {
+	return ratioOf(fill, text) >= AA + 0.05 && Math.abs(apcaOf(text, fill)) >= LABEL_LC + 0.5;
+}
+
+/**
+ * Text colour and fill lightness for a brand-filled control (ADR 0003). The scheme's preferred text (white
+ * in light, ink in dark) is kept if it reads on the seed's fill, else the other one is; when neither does
+ * (a mid-tone: cyan, orange, teal), the FILL moves in lightness until the preferred text reads, never the
+ * text: darker under white in light, lighter under ink in dark. Hue and chroma are kept and the seed stays
+ * `--ca-brand-main` for accents. `hoverL` moves away from the text and reads too.
+ */
+function brandFillPair(
+	L: number,
+	C: number,
+	H: number,
+	scheme: "light" | "dark"
+): { fillL: number; hoverL: number; contrast: string } {
+	const ink = inkRgb();
+	const prefer = scheme === "light" ? "white" : "ink";
+	const rgbOf = (t: "white" | "ink") => (t === "white" ? WHITE_RGB : ink);
+	const ok = (l: number, t: "white" | "ink") => reads(encoded(l, C, H), rgbOf(t));
+	const other = prefer === "white" ? "ink" : "white";
+	let text: "white" | "ink" = prefer;
+	let fillL = L;
+	if (!ok(L, prefer)) {
+		if (ok(L, other)) text = other;
+		else fillL = lift(L, prefer === "white" ? -1 : 1, (l) => ok(l, prefer));
+	}
+	// Hover moves away from the text (darker under white, lighter under ink); back off if it stops reading.
+	const dir = text === "white" ? -1 : 1;
+	let hoverL = r(cl(fillL + dir * 0.06));
+	while (!ok(hoverL, text) && hoverL !== fillL) hoverL = r(hoverL - dir * 0.005);
+	return { fillL, hoverL, contrast: text === "white" ? WHITE : INK };
+}
 
 /**
  * Walk lightness from `from` toward `dir` (+1 lighter, -1 darker) until `pass(L)` holds.
@@ -302,11 +318,15 @@ function solveBrandText(
 	return `oklch(${L} ${c} ${h})`;
 }
 
-/** White or ink text on the error fill, whichever reads better (>= 4.5:1). */
+/**
+ * White or ink text on a fixed fill (the error fill): the one that reads (WCAG AA and APCA Lc 60), or,
+ * when both or neither do, the one with the larger APCA |Lc|.
+ */
 export function onFill(fillL: number, fillC: number, fillH: number): string {
-	return contrastOn(fillL, fillC, fillH, "white") >= contrastOn(fillL, fillC, fillH, "ink")
-		? WHITE
-		: INK;
+	const fill = encoded(fillL, fillC, fillH);
+	const [w, k] = [reads(fill, WHITE_RGB), reads(fill, inkRgb())];
+	if (w !== k) return w ? WHITE : INK;
+	return Math.abs(apcaOf(WHITE_RGB, fill)) >= Math.abs(apcaOf(inkRgb(), fill)) ? WHITE : INK;
 }
 
 /** `#rrggbb` or opaque `oklch(L C H)` → OKLCH, or null for any other syntax (var(), color-mix(), names). */
@@ -395,13 +415,13 @@ export function generatePreset(hue: number, chroma = 0.21, lightL = 0.54): Prese
 	const L = r(cl(lightL));
 
 	// ── Light-mode brand ────────────────────────────────────────
-	const lightFill = brandFillPair(L, c, h);
+	const lightFill = brandFillPair(L, c, h, "light");
 
 	// ── Dark-mode brand (brighter so it reads on dark bg) ───────
 	const darkL = r(cl(L + DARK_BRAND_LIFT));
 	const darkC = r(c * 0.98);
 	// Fill chroma matches brand-main; text on the fill is chosen by real WCAG contrast.
-	const darkFill = brandFillPair(darkL, darkC, h);
+	const darkFill = brandFillPair(darkL, darkC, h, "dark");
 
 	// Role colours solved against the surfaces they sit on (see "Role solvers").
 	const surfacesL = [

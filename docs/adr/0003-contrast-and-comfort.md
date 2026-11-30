@@ -1,6 +1,6 @@
 # ADR 0003: Contrast and comfort guaranteed by the theme, not by the consumer
 
-Status: proposed (2026-11-10)
+Status: accepted (2026-11-30). Implemented: pair registry and matrix (#1452), `contrast: "error"` and `codeatlas-ui theme check` (#1452, #1466), tonal sent bubble (#1466), solved on-colours (#829).
 
 ## Context
 

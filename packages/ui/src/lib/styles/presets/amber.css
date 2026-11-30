@@ -63,10 +63,10 @@
   --ca-brand-main: oklch(0.63 0.206 55);
   --ca-brand-light: oklch(0.72 0.183 55);
   --ca-brand-dark: oklch(0.52 0.204 55);
-  --ca-brand-contrast: oklch(1 0 0);
+  --ca-brand-contrast: oklch(0.10 0 0);
   --ca-brand-text: oklch(0.75 0.183 55);
-  --ca-brand-fill: oklch(0.58 0.206 55);
-  --ca-brand-fill-hover: oklch(0.52 0.204 55);
+  --ca-brand-fill: oklch(0.805 0.206 55);
+  --ca-brand-fill-hover: oklch(0.865 0.204 55);
   --ca-surface-sunken: oklch(0.115 0.002 55);
   --ca-surface-base: oklch(0.150 0.002 55);
   --ca-surface-raised: oklch(0.190 0.002 55);
