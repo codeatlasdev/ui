@@ -420,3 +420,4 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5031 | Soft limit and threshold | inputs/text-area | TextArea |
 | 5032 | Calendar that fills its container | inputs/date-picker | Calendar, RangeCalendar |
 | 5033 | Posts in a feed | display/clamped-text | Card, ClampedText |
+| 5034 | Three-step form | layout/wizard-form | Button, Card, Flex, Stack, Stepper, TextField |

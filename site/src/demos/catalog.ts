@@ -421,6 +421,7 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5031", path: "inputs/text-area/Counter" },
 	{ id: "5032", path: "inputs/date-picker/Fill" },
 	{ id: "5033", path: "display/clamped-text/Feed" },
+	{ id: "5034", path: "layout/wizard-form/Steps" },
 ];
 
 /**

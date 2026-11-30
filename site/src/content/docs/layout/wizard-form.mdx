@@ -1,0 +1,85 @@
+---
+title: Stepped form
+description: A form in steps with progress, one step at a time in one grid cell, focus on the step title and a no-JavaScript state written in CSS. A recipe built from Stepper, Button and your fields.
+group: Layout
+order: 100
+---
+import Demo from "~/components/docs/Demo.astro";
+import Steps from "~/demos/layout/wizard-form/Steps.svelte";
+import StepsSrc from "~/demos/layout/wizard-form/Steps.svelte?raw";
+import { Callout } from "@codeatlasdev/ui";
+
+There is no `WizardForm` component: the parts are `Stepper` for progress, your own `<form>` with one `<section>` per step, and `Button`. The recipe below is the part that goes wrong when it is written by hand, so copy it whole and change the fields. Open the demo at full size and press Next: the card does not move.
+
+<Demo title="Three-step form" description="Progress, one step at a time, focus on the step title. Tab to Next with the keyboard to see where focus lands." src={StepsSrc}><Steps client:visible /></Demo>
+
+## What the recipe guarantees
+
+| Behaviour | How |
+|---|---|
+| Progress | `Stepper` with `bind:current`. Its bubbles are buttons, so they go through the same `go()` as Next and Back. |
+| One step at a time | Inactive steps are `visibility: hidden`: out of the accessibility tree and the tab order, but still laid out. |
+| The card never changes height | Every step is `grid-area: 1 / 1` in one grid. The tallest step sets the height of the cell for all of them. Never use `display: none` for the inactive steps: the cell would then shrink to the active one and the card would jump. |
+| Focus on the step title | Each step title is a heading with `tabindex="-1"`. When the step changes, whatever moved it (Next, Back, a bubble), an effect focuses the new title. A screen reader announces the step and the next Tab reaches its first field. |
+| No step is skipped past an invalid field | `go()` checks `:invalid` on every step it would pass, shows the browser's own message and stays on that step. |
+| No JavaScript | Written in CSS, below. |
+
+## No JavaScript: `@media (scripting: none)`
+
+Without a script nothing can change the step, so every step must show, each under its section title, with the real submit button and without the controls that need a script (progress, Back, Next). That state is a media query in the component's CSS:
+
+```css
+@media (scripting: none) {
+  .step { grid-area: auto; visibility: visible; }
+  .js-only { display: none; }
+  .submit.off { display: block; }
+}
+```
+
+Never write it as `<noscript><style>` through `{@html}`. It works on a full page load and breaks on client navigation: Svelte mounts `{@html}` through a `<template>`, whose content is parsed with scripting off, so the `<noscript>` turns into real elements and the style applies with JavaScript running (every step shows and the page grows two screens). See [pitfall 19](/docs/getting-started/pitfalls/#19-a-screen-that-changes-with-the-way-you-reached-it). The demo has no `<noscript>` at all, and its test fails if one appears.
+
+<Callout type="note" title="The form posts without a script">
+  The `<form>` has a `method` and every field a `name`, so with scripting off the browser submits it as it is. In a SvelteKit app, put `use:enhance` on it for the scripted path and let the server handle the same POST for both.
+</Callout>
+
+## The test to write: two paths
+
+A screen that looks different depending on how you reached it is a defect, and the stepped form is where it happened. Test it twice and compare the measures:
+
+1. **Direct load:** `page.goto("/waiting-list")`.
+2. **Arrival by an internal link:** `page.goto("/")`, then click the link that leads there (client navigation, no reload).
+
+```ts
+import { expect, test } from "@playwright/test";
+
+const open = {
+  "direct load": async (page) => page.goto("/waiting-list"),
+  "internal link": async (page) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Join the waiting list" }).click();
+  },
+};
+
+for (const [path, go] of Object.entries(open)) {
+  test(`stepped form, ${path}`, async ({ page }) => {
+    await go(page);
+    const form = page.locator("form");
+    await expect(page.getByRole("heading", { name: "Account" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Workspace" })).toBeHidden(); // one step shown
+    const height = (await form.boundingBox())!.height;
+    await page.getByLabel("Full name").fill("Ana Lima");
+    await page.getByLabel("Email").fill("ana@example.com");
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.getByRole("heading", { name: "Workspace" })).toBeFocused();
+    expect((await form.boundingBox())!.height).toBe(height); // same cell, same height
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(page.getByRole("heading", { name: "Account" })).toBeFocused();
+  });
+}
+```
+
+The same assertions must hold on both paths. For the no-JavaScript state use a context with `javaScriptEnabled: false` and expect every step title and the submit button to be visible.
+
+<Callout type="note" title="What the package tests can and cannot prove">
+  Playwright's `emulateMedia` has no `scripting` feature, so the browser test of this demo cannot switch scripting off. It reads the `@media (scripting: none)` rule from the live stylesheet, requires it to exist, applies its declarations and measures the result (all steps visible, in the page flow, no script-only controls). Only the condition of the query is assumed; the end-to-end proof is the `javaScriptEnabled: false` context above, in your app.
+</Callout>
