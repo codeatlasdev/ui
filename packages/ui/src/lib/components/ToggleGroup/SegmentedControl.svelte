@@ -334,10 +334,6 @@
       color: var(--ca-brand-text);
     }
 
-    :global(.ca-seg__item:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
     /* Measured sizing scrolls sideways, and the scroller clips the outer ring (#1229): draw it inside. */
     :global(.ca-seg[data-sizing] .ca-seg__item:focus-visible) {
       outline-offset: calc(var(--ca-border-width-focus) * -1);

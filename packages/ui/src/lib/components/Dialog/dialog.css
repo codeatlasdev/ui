@@ -280,10 +280,6 @@
     outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
     outline-offset: calc(var(--ca-border-width-focus) * -1);
   }
-  .ca-layer-close:focus-visible {
-    outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-    outline-offset: var(--ca-focus-ring-offset);
-  }
   /* The close button is drawn 28px; a coarse pointer gets the invisible 44px hit area every small control gets
      (base.css "Touch hit area"), so Dialog, AlertDialog, Drawer, Sheet and their inline mode meet the target (#620). */
   @media (pointer: coarse) {

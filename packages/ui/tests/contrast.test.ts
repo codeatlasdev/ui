@@ -391,8 +391,11 @@ describe("--ca-focus-ring (#24)", () => {
 		// compares the ring with its adjacent pixels, which the 2px offset makes the surface.
 		const t = resolved(sources[0], "light");
 		expect(Number.parseFloat(resolve(t, "--ca-focus-ring-offset"))).toBeGreaterThanOrEqual(2);
+		// The one focus system (#1229): buttons take the base ring, which carries the offset.
+		const base = readFileSync(new URL("styles/base.css", LIB), "utf8");
+		expect(base.match(/\n:focus-visible\s*\{[^}]*\}/)![0]).toContain("--ca-focus-ring-offset");
 		const btn = readFileSync(new URL("components/Button/Button.svelte", LIB), "utf8");
-		expect(btn.match(/\.ca-btn:focus-visible\s*\{[^}]*\}/)![0]).toContain("--ca-focus-ring-offset");
+		expect(btn).not.toMatch(/\.ca-btn:focus-visible\s*\{[^}]*outline-offset/);
 	});
 
 	it("no component hard-codes --ca-brand-main inside a focus rule", () => {

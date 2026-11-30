@@ -60,10 +60,6 @@
       color: color-mix(in oklab, var(--ca-brand-main) 75%, var(--ca-text-primary));
     }
 
-    .ca-toggle-group__item:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
 
     .ca-toggle-group__item[disabled] {
       cursor: not-allowed;

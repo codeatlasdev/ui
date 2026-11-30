@@ -280,11 +280,6 @@
     }
     .ca-docs-actions > :global(a:hover),
     .ca-docs-actions > :global(button:hover) { color: var(--ca-text-primary); background: var(--ca-action-hover); }
-    .ca-docs-actions > :global(a:focus-visible),
-    .ca-docs-actions > :global(button:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
 
     :global(.ca-docs-theme.ca-rail-btn) {
       flex: 0 0 auto;

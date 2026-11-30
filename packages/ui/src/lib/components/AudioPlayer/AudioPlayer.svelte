@@ -428,10 +428,6 @@
       user-select: none;
       border-radius: var(--ca-radius-sm);
     }
-    .ca-audio__scrub:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
     .ca-audio__scrub[aria-disabled='true'] {
       cursor: not-allowed;
     }
@@ -471,10 +467,6 @@
     }
     .ca-audio__rate:hover:not(:disabled) {
       background: var(--ca-action-hover);
-    }
-    .ca-audio__rate:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
     }
     .ca-audio__rate:disabled {
       color: var(--ca-text-disabled);
