@@ -69,10 +69,9 @@ function libFiles(dir = LIB, out: string[] = []): string[] {
 const COMPOSED = new Set(["ca-kpi__title", "ca-kpi__value", "ca-kpi__unit", "ca-kpi__trend"]);
 
 /** Listed classes removed in a minor with no changelog note. Removing them from the list would
- * document a breaking change that already shipped, so they stay listed until a maintainer decides. */
-const REMOVED_UNANNOUNCED: Record<string, string> = {
-	"ca-table-wrap--cards": "SimpleTable wrapper, renamed `ca-table-root--cards` in 1.2.0 (#28)",
-};
+ * document a breaking change that already shipped, so they stay listed until a maintainer decides.
+ * Empty since #1311 restored `ca-table-wrap--cards` as an alias. */
+const REMOVED_UNANNOUNCED: Record<string, string> = {};
 
 describe("css-api.md drift (#1308)", () => {
 	it("lists every stable part in its section", () => {
