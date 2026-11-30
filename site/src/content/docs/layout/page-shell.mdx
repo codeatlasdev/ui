@@ -87,6 +87,8 @@ Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and cen
   { name: "count", type: "number | string", description: "A subtle `Badge` after the title. Part of the heading's accessible name (\"Deals, 128\"). `0` shows." },
   { name: "titleExtra", type: "Snippet", description: "Inline with the title, after the count (a status badge, a chip)." },
   { name: "description", type: "string", description: "Supporting text under the title." },
+  { name: "status", type: "Snippet", description: "A row of status chips under the title and description. It keeps one chip's height (`--ca-page-status-h`, 24px) even while it renders nothing, and never wraps: on a narrow column it scrolls sideways. Chips that arrive with slow data fill it without moving the page (#1068)." },
+  { name: "statusSkeleton", type: "number", default: "0", description: "While loading: this many skeleton chips in the status row instead of `status`. Pass the typical count (`statusSkeleton={loading ? 4 : 0}`)." },
   { name: "gap", type: "number", default: "undefined", description: "Vertical gap between the header and the content, in px. Omit for `--ca-space-7` (28px at the default density)." },
   { name: "maxWidth", type: "string", default: "undefined", description: "Maximum width of the whole column, title included, centred; any CSS length. Omit for `--ca-page-max` (default 80rem, 1280px at the default 4px spacing unit): set the token once in the theme. To narrow one page, prefer `contentMaxWidth`." },
   { name: "contentMaxWidth", type: "string", default: "undefined", description: "Caps the body only, at the start of the column under the title, so every page's title stays on the shell's axis (#1337)." },
