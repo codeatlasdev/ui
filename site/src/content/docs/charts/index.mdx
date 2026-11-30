@@ -48,3 +48,19 @@ A chart's box never changes height between loading, no data yet, and data: the s
 <LineChart series={series} categories={days} loading={pending} empty={!hasSales} emptyLabel="No sales yet" />
 ```
 
+## Colours
+
+Series take the active preset's palette, brand colour first. Every colour reads at least 3:1 on the card (`--ca-surface-raised`, WCAG 1.4.11): a palette colour that does not, such as amber on a light card, is darkened for that theme with its hue kept, so a line never needs a CSS `filter` to show.
+
+- **One colour per category, in every chart.** `assignChartColors(keys, { fixed })` gives each key the same colour wherever it appears, whatever the other categories are; `fixed` pins a key. Keys meaning "everything else" (`Other`, `Outros`…) share `--ca-chart-other`, and no other category gets that gray.
+- **Meanings.** `--ca-chart-positive`, `--ca-chart-negative`, `--ca-chart-neutral`, `--ca-chart-accent` and `--ca-chart-other` name what a series is, so an app never hand-picks one.
+- **Scales.** `chartScale("sequential" | "diverging", steps)` returns hex steps for a heatmap or ranked fill: sequential in the brand hue, diverging blue against orange around a neutral middle (it reads with red-green colour blindness, unlike red against green). Adjacent steps differ clearly in lightness, and the order follows the scheme.
+
+```ts
+import { assignChartColors, chartScale } from "@codeatlasdev/ui/charts";
+
+const colors = assignChartColors(methods, { fixed: { Pix: "#0ea5e9" } });
+const series = methods.map((m) => ({ name: m, data: totals[m], color: colors[m] }));
+const heat = chartScale("sequential", 5);
+```
+

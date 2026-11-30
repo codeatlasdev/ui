@@ -374,8 +374,9 @@ describe("chart theme scope", () => {
 		await expect.poll(() => probe("light").dataset.brand).toBeTruthy();
 		// Different presets and schemes in one page: a chart reading :root would see one value in both.
 		expect(probe("light").dataset.brand).not.toBe(probe("dark").dataset.brand);
-		// The palette follows the island's own preset (ocean vs violet lead colors).
-		expect(probe("light").dataset.palette).toBe("#0ea5e9");
+		// The palette follows the island's own preset (ocean vs violet lead colors). Ocean's #0ea5e9 is
+		// darkened to 3:1 on the light island's card (#1129); violet already passes on the dark one.
+		expect(probe("light").dataset.palette).toBe("#0098dc");
 		expect(probe("dark").dataset.palette).toBe("#8b5cf6");
 	});
 });

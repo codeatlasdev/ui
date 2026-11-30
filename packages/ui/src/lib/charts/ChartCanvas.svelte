@@ -136,6 +136,16 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+  	/* Chart roles (#1129), declared where charts live so the core stylesheet does not carry them. On
+  	 * every element that re-resolves theme tokens, so a dark island gets its own values. "Other" is the
+  	 * one gray of a chart; the rest name meanings. All >= 3:1 on the card. */
+  	:global(:root, [data-ca-tokens], [data-theme-scope], [data-preset]) {
+  		--ca-chart-other: var(--ca-text-secondary);
+  		--ca-chart-positive: var(--ca-semantic-success);
+  		--ca-chart-negative: var(--ca-semantic-error);
+  		--ca-chart-neutral: var(--ca-text-hint);
+  		--ca-chart-accent: var(--ca-brand-text);
+  	}
   	.ca-chart-wrap {
   		position: relative;
   		height: var(--chart-h, 300px);

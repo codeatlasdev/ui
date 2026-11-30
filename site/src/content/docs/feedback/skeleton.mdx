@@ -56,3 +56,7 @@ When slow data lands and the page jumps, the causes seen most often are a row th
 ]} />
 
 Other attributes (`data-testid`, `id`, `title`) are forwarded to the root: the bar, or the `.ca-skeleton-rows` wrapper when `rows > 1` (`class` stays on every bar). `aria-hidden` stays owned.
+
+## Charts
+
+A chart does not need a `Skeleton` of its own: `loading` on `Sparkline`, `LineChart` and `BarChart` draws one inside the chart's own box, so loading, no data yet and data all keep the same height. See [Loading and empty, in the same box](/docs/charts/#loading-and-empty-in-the-same-box).
