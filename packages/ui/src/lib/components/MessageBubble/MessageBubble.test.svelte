@@ -4,6 +4,7 @@
 	type Reaction = { emoji: string; count?: number; mine?: boolean };
 	interface Props {
 		direction?: "in" | "out";
+		variant?: "tonal" | "solid";
 		grouped?: "single" | "first" | "middle" | "last";
 		sender?: string;
 		withAvatar?: boolean;
@@ -25,6 +26,7 @@
 	}
 	let {
 		direction = "in",
+		variant,
 		grouped = "single",
 		sender,
 		withAvatar = false,
@@ -46,7 +48,8 @@
 
 {#snippet retryLabel()}Retry sending{/snippet}
 {#snippet bubble()}
-	<MessageBubble retry={withRetry ? retryLabel : undefined} {direction} {grouped} {sender} {reactions} {time} {status} {onretry} {onquoteclick} {quoteLabel}>
+	<MessageBubble
+		{variant} retry={withRetry ? retryLabel : undefined} {direction} {grouped} {sender} {reactions} {time} {status} {onretry} {onquoteclick} {quoteLabel}>
 		{#snippet avatar()}{#if withAvatar}<span data-testid="avatar">AB</span>{/if}{/snippet}
 		{#snippet quote()}{#if withQuote}<span data-testid="quote">Earlier text</span>{/if}{/snippet}
 		{#snippet footer()}

@@ -2619,6 +2619,7 @@ Data attributes: `data-disabled`, `data-state` (`open`)
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `direction?` | `'in' \| 'out'` | `'in'` | `in` aligns to the start (received), `out` to the end (sent). |
+| `variant?` | `'tonal' \| 'solid'` | `'tonal'` | Fill of an outgoing bubble (#829). `tonal` (default): a brand tint with the primary text colour, which reads comfortably on any brand, at any length. `solid`: the brand fill with its contrast colour, for short label-like messages; on a mid-tone brand no text colour is comfortable on it for long. |
 | `grouped?` | `'single' \| 'first' \| 'middle' \| 'last'` | `'single'` | Position inside a run from one sender; drives the tail, spacing, sender name and avatar. |
 | `sender?` | `string` |  | Sender name above the text. Incoming bubbles at the start of a run only. |
 | `onquoteclick?` | `() => void` |  | Makes the quote a button that jumps to the quoted message. Needs `quote`. |
@@ -2637,7 +2638,7 @@ Parts: `ca-bubble` `ca-bubble--in` `ca-bubble--out` `ca-bubble-row` `ca-bubble-r
 
 Variables: `--ca-audio-surface` `--ca-bubble-avatar` `--ca-bubble-radius` `--ca-bubble-tail`
 
-Data attributes: `data-grouped` (`last` `middle` `single`)
+Data attributes: `data-grouped` (`last` `middle` `single`), `data-variant` (`solid`)
 
 ## MethodBadge
 

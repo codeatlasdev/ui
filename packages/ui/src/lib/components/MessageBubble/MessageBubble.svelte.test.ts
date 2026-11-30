@@ -23,14 +23,15 @@ describe("MessageBubble", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("labels an outgoing bubble and uses the brand fill", async () => {
+	it("labels an outgoing bubble and sets it apart from incoming ones", async () => {
 		const screen = await render(Harness, { props: { direction: "out", time: "14:32" } });
 		const b = bubble(screen.container);
 		expect(b.getAttribute("aria-label")).toBe("Your message");
 		expect(row(screen.container).className).toContain("ca-bubble-row--out");
 		const incoming = await render(Harness, { props: { direction: "in" } });
-		expect(getComputedStyle(b).backgroundColor).not.toBe(
-			getComputedStyle(bubble(incoming.container)).backgroundColor
+		// Tonal by default (#829): a brand tint layered over the incoming bubble's surface.
+		expect(getComputedStyle(b).backgroundImage).not.toBe(
+			getComputedStyle(bubble(incoming.container)).backgroundImage
 		);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
