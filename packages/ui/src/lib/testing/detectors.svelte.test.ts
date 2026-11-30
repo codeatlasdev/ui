@@ -3,6 +3,8 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import DetectorsKit from "./DetectorsKit.test.svelte";
 import { DEFAULTS, DETECTORS, detect, observeShifts } from "./detectors.js";
+import FinishRecord from "./FinishRecord.test.svelte";
+import FinishSheet from "./FinishSheet.test.svelte";
 
 // #1290: every detector has a page that fails with a finding from that detector ONLY, and a fixed twin
 // that gives nothing. The pages are plain HTML, like the customer's apps the detectors run on. WebKit runs
@@ -165,6 +167,22 @@ const CASES: Case[] = [
 		fail: `<main><form style="display:grid;gap:12px;justify-items:start"><label>Funnel<br><input style="width:300px"></label><label>Owner<br><input style="width:240px"></label><label>Month<br><input style="width:300px"></label></form></main>`,
 		fixed: `<main><form style="display:grid;gap:12px"><label>Funnel<br><input style="width:100%"></label><label>Owner<br><input style="width:100%"></label><label>Month<br><input style="width:100%"></label></form></main>`,
 	},
+	{
+		// #1085: three fields glued together, 2px between them; the twin has 12px.
+		detector: "tight-stack",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><form style="display:grid;gap:2px"><label>Funnel<input style="width:100%"></label><label>Owner<input style="width:100%"></label><label>Month<input style="width:100%"></label></form></main>`,
+		fixed: `<main><form style="display:grid;gap:12px"><label>Funnel<input style="width:100%"></label><label>Owner<input style="width:100%"></label><label>Month<input style="width:100%"></label></form><form style="display:flex;gap:2px"><input style="width:50%" aria-label="Day"><input style="width:50%" aria-label="Year"></form></main>`,
+	},
+	{
+		// #1085: the status pill is as tall and as filled as the button beside it.
+		detector: "status-as-action",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><div style="display:flex;gap:8px;align-items:center"><button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:#06c;color:#fff">Run all</button><span class="badge" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:20px;background:#fdd;font-weight:600">stopped</span></div></main>`,
+		fixed: `<main><div style="display:flex;gap:8px;align-items:center"><button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:#06c;color:#fff">Run all</button><span class="badge" style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#fdd;font-size:12px">stopped</span></div><section><div style="display:flex;gap:8px"><span class="badge" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;background:#fdd">no button here</span></div></section></main>`,
+	},
 ];
 
 describe("detectors (#1290, #1003, #1085)", () => {
@@ -238,6 +256,34 @@ describe("clean pages give nothing", () => {
 			render(DetectorsKit);
 			expect(await detect(window)).toEqual([]);
 		});
+});
+
+describe("the recipes of the Finish page give nothing", () => {
+	const FINISH = [
+		"tight-stack",
+		"edge-mismatch",
+		"truncated-with-room",
+		"raw-text",
+		"action-hierarchy",
+		"status-as-action",
+		"sibling-overlap",
+		"gutter",
+	];
+	for (const [name, Recipe] of [
+		["filter sheet", FinishSheet],
+		["record header", FinishRecord],
+	] as const)
+		for (const [w, h] of [
+			[390, 844],
+			[1440, 900],
+		] as const)
+			it(`${name} at ${w}px`, async () => {
+				await page.viewport(w, h);
+				render(Recipe);
+				// An open modal on a bare page is an empty band behind it and closes on activation: the
+				// finish rules are what is checked here.
+				expect(await detect(window, { only: FINISH })).toEqual([]);
+			});
 });
 
 describe("detect()", () => {

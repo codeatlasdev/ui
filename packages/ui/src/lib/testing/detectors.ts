@@ -1,5 +1,5 @@
 /**
- * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Sixteen checks that run on ANY page
+ * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Eighteen checks that run on ANY page
  * (nothing here knows the kit's DOM), in Chromium and WebKit, from Playwright or from a DOM test:
  *
  * ```ts
@@ -44,6 +44,8 @@ export const DETECTORS = [
 	// #1085: finish ("done with care")
 	"truncated-with-room",
 	"edge-mismatch",
+	"tight-stack",
+	"status-as-action",
 ] as const;
 
 /** The name of a detector: a value of {@link DETECTORS}. */
@@ -91,6 +93,10 @@ export const DEFAULTS = {
 	truncRoomPx: 24,
 	/** `edge-mismatch`: the fewest stacked fields that make a group. */
 	edgeMinFields: 3,
+	/** `tight-stack`: the smallest gap, in px, between two stacked fields (with their labels). */
+	stackMinPx: 8,
+	/** `status-as-action`: a status as tall as this share of a button beside it reads as a button. */
+	statusActionShare: 0.9,
 };
 
 /** The thresholds of {@link DEFAULTS}. */
@@ -956,12 +962,22 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 	}
 
 	// ── edge-mismatch (#1085) ─────────────────────────────────────────────────────────────────────
-	// Heuristic: the fields (text inputs, selects, textareas) of one form, fieldset, group or dialog,
+	// Heuristic: the fields (text inputs, selects, textareas, custom select buttons) of one form, fieldset, group or dialog,
 	// when there are at least `edgeMinFields` and they are all stacked (none shares a row with
 	// another) must share left and right edge within `alignTolerancePx`: one column, one width.
+	// A field drawn inside a painted shell (a wrapper with the border and background, as in a
+	// text field with an icon or an addon) is measured by the shell: that is the edge people see.
 	if (want("edge-mismatch")) {
 		const FIELD =
-			"input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=submit]):not([type=button]):not([type=image]):not([type=file]),select,textarea";
+			"input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=submit]):not([type=button]):not([type=image]):not([type=file]),select,textarea,button[aria-haspopup=listbox],[role=combobox]";
+		const shell = (f: El): El => {
+			let best = f;
+			for (let n = f.parentElement, d = 0; n && d < 3; n = n.parentElement, d++) {
+				if (n.querySelectorAll(FIELD).length !== 1 || n.querySelector("label")) break;
+				if (paints(n)) best = n;
+			}
+			return best;
+		};
 		const groups = new Map<El, El[]>();
 		for (const f of document.body.querySelectorAll(FIELD)) {
 			const g = f.closest("form,fieldset,[role=group],[role=search],dialog,[role=dialog]");
@@ -969,7 +985,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 		}
 		for (const [g, fields] of groups) {
 			if (fields.length < o.edgeMinFields) continue;
-			const rects = fields.map((f) => f.getBoundingClientRect());
+			const rects = fields.map((f) => shell(f).getBoundingClientRect());
 			const rows = rects.some((a, i) =>
 				rects.some((b, j) => j > i && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2)
 			);
@@ -989,6 +1005,97 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 					fields[odd]
 				);
 			}
+		}
+	}
+
+	// ── tight-stack (#1085) ───────────────────────────────────────────────────────────────────────
+	// Heuristic: the fields (text inputs, selects, textareas, custom select buttons) of one form, fieldset, group or dialog,
+	// each taken with its label (the `label` around it or the `label[for]` of it), and two of them
+	// stacked (one over the other, sharing some width) with less than `stackMinPx` between: the
+	// fields are glued. Fields side by side share a row and are not stacked.
+	if (want("tight-stack")) {
+		const FIELD =
+			"input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=submit]):not([type=button]):not([type=image]):not([type=file]),select,textarea,button[aria-haspopup=listbox],[role=combobox]";
+		type Block = { el: El; top: number; bottom: number; left: number; right: number };
+		const groups = new Map<El, Block[]>();
+		for (const f of document.body.querySelectorAll(FIELD)) {
+			const g = f.closest("form,fieldset,[role=group],[role=search],dialog,[role=dialog]");
+			if (!g || !visible(f)) continue;
+			const rs = [f.getBoundingClientRect()];
+			const wrap = f.closest("label");
+			if (wrap && visible(wrap)) rs.push(wrap.getBoundingClientRect());
+			const id = (f as HTMLInputElement).id;
+			if (id) {
+				const lab = document.querySelector(`label[for="${CSS.escape(id)}"]`);
+				if (lab && visible(lab)) rs.push(lab.getBoundingClientRect());
+			}
+			groups.set(g, [
+				...(groups.get(g) ?? []),
+				{
+					el: f,
+					top: Math.min(...rs.map((r) => r.top)),
+					bottom: Math.max(...rs.map((r) => r.bottom)),
+					left: Math.min(...rs.map((r) => r.left)),
+					right: Math.max(...rs.map((r) => r.right)),
+				},
+			]);
+		}
+		for (const [g, blocks] of groups) {
+			let tight: { gap: number; below: Block } | null = null;
+			for (const a of blocks)
+				for (const b of blocks) {
+					const gap = b.top - a.bottom;
+					const shares = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0;
+					if (shares && gap >= -1 && gap < o.stackMinPx && (!tight || gap < tight.gap))
+						tight = { gap, below: b };
+				}
+			if (tight)
+				add(
+					"tight-stack",
+					"error",
+					`fields of ${sel(g)} are stacked ${num(Math.max(0, tight.gap))}px apart (at least ${o.stackMinPx}px): give each pair 12 to 16px`,
+					tight.below.el
+				);
+		}
+	}
+
+	// ── status-as-action (#1085) ──────────────────────────────────────────────────────────────────
+	// Heuristic: a status (`role=status`, or a class token `badge`, `chip`, `pill`, `tag`, `status`
+	// on something that is not itself a control) that is painted (fill or border) and at least
+	// `statusActionShare` as tall as a painted, enabled button in the same region (its parent, or
+	// the parent's parent when the parent holds no button) looks like one more button: a status
+	// is smaller and quieter than the actions beside it.
+	if (want("status-as-action")) {
+		const CTRL = "button,[role=button],input[type=submit],input[type=button]";
+		const STATUS = /(^|[-_])(badge|chip|pill|tag|status)($|[-_])/i;
+		const buttons = (root: El) =>
+			[...root.querySelectorAll(CTRL)].filter(
+				(b) =>
+					vis.includes(b) &&
+					!(b as HTMLButtonElement).disabled &&
+					b.getAttribute("aria-disabled") !== "true" &&
+					paints(b)
+			);
+		for (const el of vis) {
+			if (el.matches(`${CTRL},a,input,select,textarea,summary`) || el.closest("button,a")) continue;
+			if (!(el.getAttribute("role") === "status" || [...el.classList].some((c) => STATUS.test(c))))
+				continue;
+			if (!paints(el)) continue;
+			let region = el.parentElement;
+			let near = region ? buttons(region) : [];
+			if (!near.length && region?.parentElement && region.parentElement !== document.body) {
+				region = region.parentElement;
+				near = buttons(region);
+			}
+			const h = el.getBoundingClientRect().height;
+			const twin = near.find((b) => h >= o.statusActionShare * b.getBoundingClientRect().height);
+			if (twin)
+				add(
+					"status-as-action",
+					"error",
+					`the status "${text(el).slice(0, 30)}" is ${num(h)}px tall and filled like the button "${text(twin).slice(0, 30)}" beside it: make the status smaller and quieter than the actions`,
+					el
+				);
 		}
 	}
 
