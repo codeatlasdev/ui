@@ -4594,7 +4594,9 @@ Parts: `ca-user-cell` `ca-user-cell__email` `ca-user-cell__info` `ca-user-cell__
 |---|---|---|---|
 | `items` | `readonly T[]` |  | Rows, oldest first. Prepend older history to it; append new messages to it. |
 | `getKey` | `(item: T, index: number) => string \| number` |  | Stable key per row. Required: it anchors the scroll position when rows are prepended. |
-| `estimateSize?` | `number` | `56` | Height in px assumed for a row until it has been measured. |
+| `estimateSize?` | `number \| ((item: T, index: number) => number)` | `56` | Height in px assumed for a row until it has been measured: one number, or a function per row for mixed content (a day separator, a bubble, an image), so the content height is right before rows are measured and a scroll does not lose distance to re-measuring (#1046). |
+| `initialSizes?` | `ReadonlyMap<string \| number, number>` |  | Heights by key from an earlier mount at the same width (see `onsizes`): known at once, never re-measured into a jump. |
+| `onsizes?` | `(sizes: ReadonlyMap<string \| number, number>) => void` |  | Called with the measured heights by key after a batch of rows is measured: keep them to pass back as `initialSizes`. |
 | `overscan?` | `number` | `6` | Rows rendered beyond the viewport on each side. |
 | `height?` | `string` | `'24rem'` | Height of the scrolling area (any CSS length). |
 | `bordered?` | `boolean` | `false` | Draw a border and radius around the scroller. Off by default: the surrounding screen frames the list. |

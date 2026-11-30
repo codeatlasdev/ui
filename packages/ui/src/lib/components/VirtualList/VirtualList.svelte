@@ -32,8 +32,16 @@
     item: Snippet<[T, number]>;
     /** Stable key per row. Required: it anchors the scroll position when rows are prepended. */
     getKey: (item: T, index: number) => string | number;
-    /** Height in px assumed for a row until it has been measured. */
-    estimateSize?: number;
+    /**
+     * Height in px assumed for a row until it has been measured: one number, or a function per row
+     * for mixed content (a day separator, a bubble, an image), so the content height is right before
+     * rows are measured and a scroll does not lose distance to re-measuring (#1046).
+     */
+    estimateSize?: number | ((item: T, index: number) => number);
+    /** Heights by key from an earlier mount at the same width (see `onsizes`): known at once, never re-measured into a jump. */
+    initialSizes?: ReadonlyMap<string | number, number>;
+    /** Called with the measured heights by key after a batch of rows is measured: keep them to pass back as `initialSizes`. */
+    onsizes?: (sizes: ReadonlyMap<string | number, number>) => void;
     /** Rows rendered beyond the viewport on each side. */
     overscan?: number;
     /** Height of the scrolling area (any CSS length). */
@@ -62,6 +70,8 @@
     item,
     getKey,
     estimateSize = 56,
+    initialSizes,
+    onsizes,
     overscan = 6,
     height = '24rem',
     bordered = false,
@@ -88,7 +98,8 @@
   let atBottom = true;
 
   /** Measured heights by key. Not reactive on purpose: `sizeVersion` signals changes. */
-  const sizes = new Map<string | number, number>();
+  const sizes = new Map<string | number, number>(untrack(() => initialSizes) ?? []);
+  const estimate = (i: number) => (typeof estimateSize === 'function' ? estimateSize(items[i], i) : estimateSize);
   const observed = new Map<Element, string | number>();
 
   const keys = $derived(items.map((it, i) => getKey(it, i)));
@@ -103,7 +114,7 @@
     let y = headH;
     for (let i = 0; i < keys.length; i++) {
       out[i] = y;
-      y += sizes.get(keys[i]) ?? estimateSize;
+      y += sizes.get(keys[i]) ?? estimate(i);
     }
     out[keys.length] = y;
     return out;
@@ -154,6 +165,7 @@
       anchorBefore();
       sizeVersion++;
       void restoreAnchor();
+      onsizes?.(sizes);
     });
   }
   function observer() {
@@ -191,6 +203,9 @@
     const h = el.getBoundingClientRect().height;
     if (h > 0 && sizes.get(key) !== h) {
       sizes.set(key, h);
+      // Rows of the overscan are measured here and the observer then sees no change: without a
+      // flush the offsets learnt them only when they crossed the viewport edge, mid-gesture (#1046).
+      flush();
     }
     return () => {
       observer().unobserve(el);
@@ -328,6 +343,8 @@
       // fresh mount.
       if (!next.includes(before[0])) {
         sizes.clear();
+        // Heights the caller kept for this list (the same conversation reopened) stay known.
+        for (const [k, h] of untrack(() => initialSizes) ?? []) sizes.set(k, h);
         atBottom = true;
         pinnedAt = -1;
         selfScroll = false;
