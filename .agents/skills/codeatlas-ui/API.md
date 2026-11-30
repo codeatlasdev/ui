@@ -4419,9 +4419,9 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 
 Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--inline`
 
-Variables: `--ca-toaster-bottom`
+Variables: `--ca-toaster-bottom` `--ca-viewport-gap`
 
-Data attributes: `data-ca-shell` (`mobile`)
+Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 
 Tokens: `--ca-toaster-bottom`
 
