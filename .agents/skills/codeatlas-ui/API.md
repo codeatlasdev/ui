@@ -1195,7 +1195,7 @@ Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: F
 
 Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__skeleton` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
-Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w`
+Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w` `--ca-focus-offset`
 
 Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
 
