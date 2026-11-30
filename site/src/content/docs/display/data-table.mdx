@@ -47,6 +47,46 @@ Four options turn the table into a backlog or board in table form. They are inde
 - **Row reorder.** `onReorder` adds a drag grip to every row, built on the [drag and drop primitive](/docs/foundation/drag-and-drop/): mouse, touch (press and hold) and keyboard (Space lifts, arrows move, Enter drops, Escape cancels), announced to screen readers. Groups exchange rows. `DataTable` never changes `data`: the handler gets `{ id, from, to }` with `{ group, index }` positions inside a group and you apply them. Give rows stable ids with `rowId`.
 - **Interactive cells.** A cell can render any component (`renderComponent(Button, …)`, menus, inline editors). A click on a link, button, input or other control inside a cell does not reach `onRowClick`; mark any other element with `data-no-row-click` to opt it out too.
 
+## Scrolling, keyboard, loading and empty states
+
+- **Sticky header and pinned columns.** The header row sticks to the top of the table's own scroll region (`stickyHeader`, on by default; `false` lets it scroll away). `pinFirstColumn` keeps the first column (after the drag grip) at the left edge while the table scrolls sideways, and `rowActions` adds a last column, pinned to the right, whose cells never reach `onRowClick`. Pinned cells are opaque, so scrolled content passes under them. The region scrolls on its own only when something bounds its height: `maxHeight="max(24rem, 100dvh - 17rem)"` (any CSS length), or a parent of fixed height. Without either the table grows with its rows and adds no inner scroll.
+- **Keyboard and pointer.** With `onRowClick`, every row is a tab stop and Enter or Space opens it (Space does not scroll the page); a key pressed on a control inside the row stays with the control. `rowLabel` names the row for screen readers (`(row) => "Open " + row.name`). `onRowIntent` fires once each time the pointer enters a row, and on touch before the tap: use it to prefetch what the row opens. The scroll region is a named region that joins the tab order only while it overflows, so a keyboard user can scroll a wide table.
+- **Loading.** `isLoading` marks the table `aria-busy`. With no rows yet it renders one page of placeholder rows with the same box as the loaded rows (no layout shift); with rows already shown it keeps them and draws a thin bar over the top edge.
+- **Empty states.** A table with no records and no filter says "No records" (`labels.noRecords`, `labels.noRecordsSub`), not "no results". `onClearFilters` turns the empty state's button into "Clear filters": it clears the search and then calls your handler, where you reset your facets and `hasActiveFilters`. Without it the button clears only the search.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  import { Button } from "@codeatlasdev/ui";
+  type Client = { id: string; name: string };
+  let { clients, loading, open, preload }: {
+    clients: Client[];
+    loading: boolean;
+    open: (c: Client) => void;
+    preload: (c: Client) => void;
+  } = $props();
+
+  const col = createCaColumnHelper<Client>();
+  const columns = col.columns([col.accessor("name", { header: "Name", meta: { label: "Name" } })]);
+</script>
+
+{#snippet actions(c: Client)}
+  <Button size="sm" variant="outlined" onclick={() => open(c)}>Edit</Button>
+{/snippet}
+
+<DataTable
+  {columns}
+  data={clients}
+  isLoading={loading}
+  pinFirstColumn
+  rowActions={actions}
+  maxHeight="max(24rem, 100dvh - 17rem)"
+  onRowClick={open}
+  onRowIntent={preload}
+  rowLabel={(c) => `Open ${c.name}`}
+/>
+```
+
 Only the current page is in the DOM, so a table of thousands of rows stays fast: raise `pageSize` (simple mode) or page on the server (controlled mode).
 
 <Demo title="Groups" description={"Collapsible sprints, a resizable Task column, rows that move between sprints by drag or keyboard, and a Button inside a cell."} src={GroupsSrc}><Groups client:visible /></Demo>
@@ -61,18 +101,25 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast:
   { name: "onPaginationChange", type: "(v: Updater<PaginationState>) => void", default: "undefined", description: "Called when the page or page size changes." },
   { name: "sorting", type: "SortingState", default: "undefined", description: "Controlled sorting, `[{ id, desc }]`." },
   { name: "onSortingChange", type: "(v: Updater<SortingState>) => void", default: "undefined", description: "Called when the user clicks a column header." },
-  { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch? }", default: "undefined", description: "Overrides the strings of the no-results state." },
+  { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch?, noRecords?, noRecordsSub?, clearFilters?, actions? }", default: "undefined", description: "Overrides the strings of the empty states and of the actions column header." },
+  { name: "stickyHeader", type: "boolean", default: "true", description: "Keeps the header row at the top of the scroll region while the body scrolls." },
+  { name: "pinFirstColumn", type: "boolean", default: "false", description: "Pins the first column, after the drag grip, to the left while the table scrolls sideways." },
+  { name: "rowActions", type: "Snippet<[row: TData]>", default: "undefined", description: "Adds a last column pinned to the right. Clicks inside it never reach `onRowClick`." },
+  { name: "maxHeight", type: "string", default: "undefined", description: "CSS length that bounds the scroll region, such as `max(24rem, 100dvh - 17rem)`. Without it the table grows with its rows." },
+  { name: "onRowIntent", type: "(row: TData) => void", default: "undefined", description: "Called once each time the pointer enters a row, and before a tap on touch. Use it to prefetch." },
+  { name: "rowLabel", type: "(row: TData) => string", default: "undefined", description: "Accessible name of a clickable row, such as `Open Ana`." },
+  { name: "onClearFilters", type: "() => void", default: "undefined", description: "Makes the empty state's button a Clear filters button that clears the search and runs this handler." },
   { name: "searchPlaceholder", type: "string", default: "undefined", description: "Placeholder of the search input." },
-  { name: "isLoading", type: "boolean", default: "undefined", description: "Shows a loading indicator in the toolbar." },
+  { name: "isLoading", type: "boolean", default: "undefined", description: "Marks the table `aria-busy`. Placeholder rows when there are none, a bar over the old rows otherwise; also a spinner in the toolbar." },
   { name: "isExporting", type: "boolean", default: "undefined", description: "Shows the export button as busy." },
   { name: "onExport", type: "() => void", default: "undefined", description: "Enables the export button in the toolbar." },
-  { name: "onRowClick", type: "(row: TData) => void", default: "undefined", description: "Called when a row is clicked. Clicks on a control inside a cell (link, button, input, `data-no-row-click`) are ignored." },
+  { name: "onRowClick", type: "(row: TData) => void", default: "undefined", description: "Called when a row is clicked, or when Enter or Space is pressed on it; rows become tab stops. Clicks on a control inside a cell (link, button, input, `data-no-row-click`) are ignored." },
   { name: "rowId", type: "(row: TData) => string", default: "undefined", description: "Stable id of a row. Defaults to its index; set it when you use `onReorder`." },
   { name: "groupBy", type: "(row: TData) => string", default: "undefined", description: "Rows with the same key share a collapsible `<tbody>`, in first-appearance order." },
   { name: "groupLabel", type: "Snippet<[{ group: string; count: number }]>", default: "undefined", description: "Custom content of a group header button." },
   { name: "onReorder", type: "(e: DataTableReorderEvent) => void", default: "undefined", description: "Shows a drag grip on every row and reports `{ id, from, to }` with `{ group, index }` positions. You apply the move to `data`." },
   { name: "pageSize", type: "number", default: "10", description: "Rows per page in simple mode." },
-  { name: "hasActiveFilters", type: "boolean", default: "undefined", description: "Treats the table as filtered, which suppresses the empty state." },
+  { name: "hasActiveFilters", type: "boolean", default: "undefined", description: "Treats the table as filtered: the empty state reports no results instead of showing `emptyState`." },
   { name: "emptyState", type: "Snippet", default: "undefined", description: "Custom content shown when there is no data and no active filter." },
   { name: "children", type: "Snippet", default: "undefined", description: "Filter chips such as `DataTableFacetedFilter`, rendered in the toolbar." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },

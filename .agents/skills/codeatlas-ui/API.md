@@ -1173,6 +1173,11 @@ Tokens: `--ca-cf-gap`
 | `sorting?` | `SortingState` |  |  |
 | `onSortingChange?` | `(v: Updater<SortingState>) => void` |  |  |
 | `onRowClick?` | `(row: TData) => void` |  | Clicks on a link, button, input or other control inside a cell never reach this. |
+| `onRowIntent?` | `(row: TData) => void` |  | Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. |
+| `rowLabel?` | `(row: TData) => string` |  | Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. |
+| `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
+| `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
+| `maxHeight?` | `string` |  | CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. |
 | `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder`. |
 | `groupBy?` | `(row: TData) => string` |  | Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. |
 | `onReorder?` | `(e: DataTableReorderEvent) => void` |  | Shows a drag grip on every row and reports the move; apply it to `data` yourself. |
@@ -1182,14 +1187,17 @@ Tokens: `--ca-cf-gap`
 | `isExporting?` | `boolean` |  |  |
 | `onExport?` | `() => void` |  |  |
 | `hasActiveFilters?` | `boolean` |  |  |
+| `onClearFilters?` | `() => void` |  | Makes the clear button of the empty state a "Clear filters" that also runs this (reset your facets here); it clears the search itself. Without it the button only clears the search. |
 | `class?` | `string` | `''` |  |
-| `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; }` |  |  |
+| `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; noRecords?: string; noRecordsSub?: string; clearFilters?: string; actions?: string; }` |  |  |
 
-Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
+Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActions` (`Snippet<[row: TData]>`): Trailing actions column, pinned to the right. Its cells never reach `onRowClick`.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
 
-Parts: `ca-datatable` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__skeleton` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
-Variables: `--ca-col-w` `--ca-datatable-w`
+Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w`
+
+Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
 
 ## DataTableColumnHeader
 

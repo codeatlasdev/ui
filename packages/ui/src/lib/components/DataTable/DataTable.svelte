@@ -1,5 +1,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { dataTable } from '../../i18n/groups/dataTable.js';
+  import { table as tableGroup } from '../../i18n/groups/table.js';
+  import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { tableMessages } from './table-messages.js';
   import type { Snippet } from 'svelte';
@@ -11,7 +13,7 @@
     type Updater,
     type RowData,
   } from '@tanstack/svelte-table';
-  import { ChevronDown, GripVertical, SearchX } from '@lucide/svelte';
+  import { ChevronDown, GripVertical, Inbox, SearchX } from '@lucide/svelte';
   import { useDnd } from '../../primitives/dnd.svelte.js';
   import type { DndDropEvent } from '../../primitives/dnd.js';
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
@@ -19,7 +21,7 @@
   import DataTableColumnResize from './DataTableColumnResize.svelte';
   import DataTableToolbar from './DataTableToolbar.svelte';
   import DataTablePagination from './DataTablePagination.svelte';
-  const t = useMessages(dataTable);
+  const t = useMessages(dataTable, tableGroup);
   const locale = useLocale();
   const tm = $derived(tableMessages(locale()));
 
@@ -44,6 +46,18 @@
     children?:             Snippet;
     /** Clicks on a link, button, input or other control inside a cell never reach this. */
     onRowClick?:           (row: TData) => void;
+    /** Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. */
+    onRowIntent?:          (row: TData) => void;
+    /** Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. */
+    rowLabel?:             (row: TData) => string;
+    /** Keeps the header row in view while the body scrolls inside the table's region (default true). */
+    stickyHeader?:         boolean;
+    /** Pins the first column (after the drag grip) to the left while the table scrolls sideways. */
+    pinFirstColumn?:       boolean;
+    /** Trailing actions column, pinned to the right. Its cells never reach `onRowClick`. */
+    rowActions?:           Snippet<[row: TData]>;
+    /** CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. */
+    maxHeight?:            string;
     /** Stable id of a row (default: its index). Needed for `onReorder`. */
     rowId?:                (row: TData) => string;
     /** Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. */
@@ -59,6 +73,8 @@
     isExporting?:          boolean;
     onExport?:             () => void;
     hasActiveFilters?:     boolean;
+    /** Makes the clear button of the empty state a "Clear filters" that also runs this (reset your facets here); it clears the search itself. Without it the button only clears the search. */
+    onClearFilters?:       () => void;
     class?:                string;
 
     // ── i18n ─────────────────────────────────────────────────────────────────
@@ -66,6 +82,10 @@
       noResults?:    string;
       noResultsSub?: string;
       clearSearch?:  string;
+      noRecords?:    string;
+      noRecordsSub?: string;
+      clearFilters?: string;
+      actions?:      string;
     };
   }
 
@@ -82,6 +102,12 @@
     emptyState,
     children,
     onRowClick,
+    onRowIntent,
+    rowLabel,
+    stickyHeader = true,
+    pinFirstColumn = false,
+    rowActions,
+    maxHeight,
     rowId,
     groupBy,
     groupLabel,
@@ -92,6 +118,7 @@
     isExporting,
     onExport,
     hasActiveFilters,
+    onClearFilters,
     class: className = '',
     labels,
   }: Props = $props();
@@ -206,10 +233,12 @@
     return Array.from(map, ([key, list]) => ({ key: key as string | undefined, rows: list }));
   });
   let collapsed = $state<Record<string, boolean>>({});
-  const colCount = $derived(columns.length + (onReorder ? 1 : 0));
+  /** Width of the `rowActions` column when the table has a fixed layout (resizable columns). */
+  const ACTIONS_W = 96;
+  const colCount = $derived(table.getVisibleLeafColumns().length + (onReorder ? 1 : 0) + (rowActions ? 1 : 0));
   // A fixed layout is exactly as wide as its columns; `width: 100%` would stretch them past their size.
   const tableWidth = $derived(
-    table.getVisibleLeafColumns().reduce((sum, c) => sum + c.getSize(), 0) + (onReorder ? 44 : 0)
+    table.getVisibleLeafColumns().reduce((sum, c) => sum + c.getSize(), 0) + (onReorder ? 44 : 0) + (rowActions ? ACTIONS_W : 0)
   );
   const resizable = $derived(table.getAllLeafColumns().some((c) => c.columnDef.meta?.resizable));
 
@@ -236,6 +265,28 @@
     if (control && e.currentTarget instanceof Element && e.currentTarget.contains(control)) return;
     onRowClick?.(row);
   }
+
+  /** Enter and Space on the row itself (not on a control inside it) act like a click. */
+  function rowKey(e: KeyboardEvent, row: TData) {
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    onRowClick?.(row);
+  }
+
+  // One intent per entry: touch fires pointerenter and then pointerdown on the same row.
+  let intentRow: EventTarget | null = null;
+  function intend(e: PointerEvent, row: TData) {
+    if (intentRow === e.currentTarget) return;
+    intentRow = e.currentTarget;
+    onRowIntent?.(row);
+  }
+  function leave(e: PointerEvent) {
+    if (intentRow === e.currentTarget) intentRow = null;
+  }
+
+  // No rows yet: placeholder rows as tall as real ones (one page of them) instead of a flash of "no results".
+  const skeletonRows  = $derived(Array.from({ length: resolvedPagination.pageSize }, (_, i) => i));
+  const skeletonCells = $derived(Array.from({ length: colCount }, (_, i) => i));
 </script>
 
 <div class="ca-datatable {className}">
@@ -252,18 +303,33 @@
     {@render children?.()}
   </DataTableToolbar>
 
-  {#if isEmpty && !isFiltered && emptyState}
+  {#if isEmpty && !isFiltered && emptyState && !isLoading}
     <!-- Virgin empty: surface panel, no header row -->
     <div class="ca-datatable__empty-panel">
       {@render emptyState()}
     </div>
   {:else}
     <div class="ca-datatable__glass">
-      <div class="ca-datatable__scroll">
+      {#if isLoading && !isEmpty}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
+      <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div
+        class="ca-datatable__scroll"
+        class:ca-datatable__scroll--busy={isLoading && !isEmpty}
+        role="region"
+        aria-label={t().table.scrollRegion}
+        tabindex="0"
+        aria-busy={isLoading ? 'true' : undefined}
+        style:--ca-datatable-max-h={maxHeight}
+        use:scrollFocusable
+      >
         {#if onReorder}<DndLayer {dnd} />{/if}
         <table
           class="ca-datatable__table"
           class:ca-datatable__table--fixed={resizable}
+          class:ca-datatable__table--sticky={stickyHeader}
+          class:ca-datatable__table--pinned={pinFirstColumn}
+          class:ca-datatable__table--grip={!!onReorder}
           style:--ca-datatable-w={resizable ? `${tableWidth}px` : undefined}
         >
           {#if resizable}
@@ -272,16 +338,18 @@
               {#each table.getVisibleLeafColumns() as column (column.id)}
                 <col style:--ca-col-w="{column.getSize()}px" />
               {/each}
+              {#if rowActions}<col style:--ca-col-w="{ACTIONS_W}px" />{/if}
             </colgroup>
           {/if}
           <thead class="ca-datatable__thead">
             {#each headerGroups as hg (hg.id)}
               <tr>
                 {#if onReorder}<th class="ca-datatable__grip-cell" scope="col"><span class="ca-sr-only">{tm.reorder}</span></th>{/if}
-                {#each hg.headers as header (header.id)}
+                {#each hg.headers as header, hi (header.id)}
                   <th
                     scope="col"
                     class:ca-datatable__th--resizable={header.column.columnDef.meta?.resizable}
+                    class:ca-datatable__pin-start={pinFirstColumn && hi === 0}
                     aria-sort={header.column.getIsSorted() === 'asc'
                       ? 'ascending'
                       : header.column.getIsSorted() === 'desc'
@@ -299,24 +367,55 @@
                     {/if}
                   </th>
                 {/each}
+                {#if rowActions}
+                  <th class="ca-datatable__pin-end" scope="col"><span class="ca-sr-only">{labels?.actions ?? t().dataTable.actions}</span></th>
+                {/if}
               </tr>
             {/each}
           </thead>
-          {#if isEmpty}
+          {#if isEmpty && isLoading}
+            <tbody class="ca-datatable__tbody" aria-hidden="true">
+              {#each skeletonRows as n (n)}
+                <tr>
+                  {#each skeletonCells as c (c)}
+                    <td><span class="ca-datatable__skeleton">&nbsp;</span></td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          {:else if isEmpty}
             <tbody class="ca-datatable__tbody">
               <tr>
                 <td class="ca-datatable__no-results" colspan={colCount}>
                   <div class="ca-datatable__no-results-inner">
                     <div class="ca-datatable__no-results-icon">
-                      <SearchX size={20} stroke-width={1.5} />
+                      {#if isFiltered}
+                        <SearchX size={20} stroke-width={1.5} />
+                      {:else}
+                        <Inbox size={20} stroke-width={1.5} />
+                      {/if}
                     </div>
                     <p class="ca-datatable__no-results-title">
-                      {labels?.noResults ?? t().dataTable.noResults}
+                      {#if isFiltered}
+                        {labels?.noResults ?? t().dataTable.noResults}
+                      {:else}
+                        {labels?.noRecords ?? t().dataTable.noRecords}
+                      {/if}
                     </p>
                     <p class="ca-datatable__no-results-sub">
-                      {labels?.noResultsSub ?? t().dataTable.noResultsSub}
+                      {#if isFiltered}
+                        {labels?.noResultsSub ?? t().dataTable.noResultsSub}
+                      {:else}
+                        {labels?.noRecordsSub ?? t().dataTable.noRecordsSub}
+                      {/if}
                     </p>
-                    {#if resolvedFilter}
+                    {#if onClearFilters && isFiltered}
+                      <button
+                        class="ca-datatable__clear"
+                        onclick={() => { handleFilterChange(''); onClearFilters(); }}
+                        type="button"
+                      >{labels?.clearFilters ?? t().dataTable.clearFilters}</button>
+                    {:else if resolvedFilter}
                       <button
                         class="ca-datatable__clear"
                         onclick={() => handleFilterChange('')}
@@ -366,11 +465,18 @@
                 {/if}
                 {#if open}
                   {#each section.rows as row (row.id)}
+                    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
                     <tr
                       data-row
                       data-dnd-item={onReorder ? row.id : undefined}
                       class:ca-datatable__row--clickable={!!onRowClick}
+                      tabindex={onRowClick ? 0 : undefined}
+                      aria-label={onRowClick && rowLabel ? rowLabel(row.original) : undefined}
                       onclick={onRowClick ? (e) => rowClick(e, row.original) : undefined}
+                      onkeydown={onRowClick ? (e) => rowKey(e, row.original) : undefined}
+                      onpointerenter={onRowIntent ? (e) => intend(e, row.original) : undefined}
+                      onpointerdown={onRowIntent ? (e) => intend(e, row.original) : undefined}
+                      onpointerleave={onRowIntent ? leave : undefined}
                     >
                       {#if onReorder}
                         <td class="ca-datatable__grip-cell">
@@ -384,9 +490,12 @@
                           </button>
                         </td>
                       {/if}
-                      {#each row.getVisibleCells() as cell (cell.id)}
-                        <td><FlexRender {cell} /></td>
+                      {#each row.getVisibleCells() as cell, ci (cell.id)}
+                        <td class:ca-datatable__pin-start={pinFirstColumn && ci === 0}><FlexRender {cell} /></td>
                       {/each}
+                      {#if rowActions}
+                        <td class="ca-datatable__pin-end" data-no-row-click>{@render rowActions(row.original)}</td>
+                      {/if}
                     </tr>
                   {/each}
                 {/if}
@@ -415,16 +524,67 @@
 
     /* ── Surface container ────────────────────────────────────────────────── */
     .ca-datatable__glass {
+      position: relative;
+      display: flex;
+      flex-direction: column;
       flex: 1;
       min-height: 0;
       min-width: 0;
-      overflow: auto;
+      overflow: hidden;
       border-radius: var(--ca-radius-lg);
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
       background: var(--ca-surface-raised);
     }
 
-    .ca-datatable__scroll { width: 100%; overflow-x: auto; }
+    /* The one scroller of the table: the sticky header and pinned columns stick to it. It grows with
+       its rows (no inner scroll) until `maxHeight`, or the height of a parent that fixes it. */
+    .ca-datatable__scroll {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      overflow: auto;
+      max-height: var(--ca-datatable-max-h, none);
+      overscroll-behavior-x: contain;
+    }
+    .ca-datatable__scroll:focus-visible { outline-offset: calc(-1 * var(--ca-focus-ring-offset)); }
+
+    /* ── Loading: a thin bar over the old rows, placeholder rows when there are none ── */
+    .ca-datatable__busy {
+      position: absolute;
+      inset: 0 0 auto 0;
+      z-index: 4;
+      height: var(--ca-space-0-5);
+      overflow: hidden;
+      background: var(--ca-action-hover);
+      pointer-events: none;
+    }
+    .ca-datatable__busy::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--ca-brand-main);
+      transform: translateX(-100%);
+      animation: ca-shimmer var(--ca-duration-loop) var(--ca-ease-standard) infinite;
+    }
+    .ca-datatable__scroll--busy .ca-datatable__tbody { opacity: 0.7; }
+    .ca-datatable__skeleton {
+      display: block;
+      width: 60%;
+      border-radius: var(--ca-radius-sm);
+      background: var(--ca-action-hover);
+      color: transparent;
+      user-select: none;
+      animation: ca-skeleton-pulse var(--ca-duration-loop) var(--ca-ease-standard) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ca-datatable__busy::after { animation: none; transform: none; opacity: 0.5; }
+      .ca-datatable__skeleton { animation: none; }
+    }
+    @media (forced-colors: active) {
+      .ca-datatable__busy { background: CanvasText; }
+      .ca-datatable__skeleton { background: GrayText; }
+    }
 
     /* ── Table ────────────────────────────────────────────────────────────── */
     .ca-datatable__table {
@@ -463,6 +623,45 @@
     .ca-datatable__tbody tr:hover { background: var(--ca-action-hover); }
 
     .ca-datatable__row--clickable { cursor: pointer; }
+
+    /* ── Sticky header, pinned columns ────────────────────────────────────── */
+    /* Every sticky cell is opaque and keeps its hairline as an inset shadow: collapsed borders
+       scroll away with the row, shadows stay on the cell. */
+    .ca-datatable__table--sticky .ca-datatable__thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--ca-surface-raised);
+      box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle);
+    }
+    .ca-datatable__pin-end { width: var(--ca-touch-target); text-align: end; }
+    .ca-datatable__table--pinned .ca-datatable__grip-cell,
+    .ca-datatable__table--pinned .ca-datatable__pin-start,
+    .ca-datatable__pin-end {
+      position: sticky;
+      z-index: 1;
+    }
+    .ca-datatable__table--pinned .ca-datatable__grip-cell { inset-inline-start: 0; }
+    .ca-datatable__table--pinned .ca-datatable__pin-start { inset-inline-start: var(--ca-datatable-grip-w, 0); }
+    .ca-datatable__pin-end { inset-inline-end: 0; }
+    .ca-datatable__table--grip { --ca-datatable-grip-w: var(--ca-touch-target); }
+    /* Body cells paint the surface plus the row's hover tint as two layers: opaque, yet tinted. */
+    .ca-datatable__tbody :is(.ca-datatable__pin-start, .ca-datatable__pin-end, .ca-datatable__grip-cell) {
+      background: var(--ca-surface-raised);
+    }
+    .ca-datatable__tbody tr:hover :is(.ca-datatable__pin-start, .ca-datatable__pin-end, .ca-datatable__grip-cell) {
+      background: linear-gradient(var(--ca-action-hover), var(--ca-action-hover)), var(--ca-surface-raised);
+    }
+    .ca-datatable__table--pinned .ca-datatable__thead :is(.ca-datatable__pin-start, .ca-datatable__grip-cell),
+    .ca-datatable__thead th.ca-datatable__pin-end { z-index: 3; background: var(--ca-surface-raised); }
+    .ca-datatable__table--pinned .ca-datatable__pin-start { box-shadow: inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle); }
+    .ca-datatable__pin-end { box-shadow: inset var(--ca-border-width) 0 0 var(--ca-outline-subtle); }
+    .ca-datatable__table--sticky .ca-datatable__thead .ca-datatable__pin-start {
+      box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle), inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle);
+    }
+    .ca-datatable__table--sticky .ca-datatable__thead .ca-datatable__pin-end {
+      box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle), inset var(--ca-border-width) 0 0 var(--ca-outline-subtle);
+    }
 
     /* ── Row groups ───────────────────────────────────────────────────────── */
     .ca-datatable__group-row { background: var(--ca-surface-sunken, var(--ca-action-hover)); }
