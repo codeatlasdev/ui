@@ -47,7 +47,7 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
 
 <Props rows={[
   { name: "title", type: "string", description: "Metric name." },
-  { name: "value", type: "string | number", description: "Main value." },
+  { name: "value", type: "string | number", description: "Main value. One line, never wraps; a currency symbol stays glued to its number (`R$ 1.234` renders with a no-break space). `KpiGrid` picks its columns from its own width, not the viewport." },
   { name: "unit", type: "string", description: "Unit shown after the value (%, s, users)." },
   { name: "hint", type: "string", description: "Secondary caption below the value (\"Down from 2.4%\")." },
   { name: "trend", type: "number", description: "Percentage change. The arrow follows the sign; by default a rise is green, a fall red, zero neutral." },
