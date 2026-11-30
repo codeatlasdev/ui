@@ -95,8 +95,8 @@ export function tokenRgba(token: CaTokenName | (string & {}), alpha = 1): Rgba {
 }
 
 /**
- * Call `fn` after the scheme, preset or surface style of the page changes (the `class`,
- * `data-preset` and `data-style` attributes of `<html>`). Returns the unsubscribe function.
+ * Call `fn` after the scheme, preset, surface style or performance mode of the page changes (the
+ * `class`, `data-preset`, `data-style` and `data-ca-perf` attributes of `<html>`). Returns the unsubscribe function.
  * Server-side it does nothing. Svelte code usually reads `colorScheme` instead; this is for
  * canvas, map and chart code outside a component.
  */
@@ -105,7 +105,7 @@ export function onTokensChange(fn: () => void): () => void {
 	const observer = new MutationObserver(() => fn());
 	observer.observe(document.documentElement, {
 		attributes: true,
-		attributeFilter: ["class", "data-preset", "data-style"],
+		attributeFilter: ["class", "data-preset", "data-style", "data-ca-perf"],
 	});
 	return () => observer.disconnect();
 }

@@ -297,6 +297,61 @@ dialog.ca-overlay::backdrop {
 /* A disabled glass button is unavailable, not busy: a loading one keeps its blur. */
 :is(.ca-btn--glass:not(.ca-btn--loading), .ca-icon-btn--glass:not(.ca-icon-btn--loading)):is(:disabled, [aria-disabled="true"]) { --ca-blur-role: none; }
 
+/* ── Performance mode (#665): `data-ca-perf="low"` on <html> degrades everything at once ─────────
+ * For weak GPUs and software compositors (WebKitGTK, low-end WebView2): no backdrop-filter anywhere
+ * (elements, blur layers, the modal scrim), opaque fills, one hairline instead of large soft shadows,
+ * no page mesh. `auto` (`data-ca-perf-auto`, set by the init script and the `perf` store) does the same
+ * while the page holds live media (`data-ca-live-media` on a video tile or a canvas), the costly case:
+ * a blur over playing video re-rasterizes every frame. `data-ca-perf-safe` keeps a subtree unblurred
+ * whatever the mode. */
+:root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])),
+:root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) :is([data-style], [data-theme-scope]) {
+  /* The tokens too, not only the property: a chart tooltip paints its blur inline from them. */
+  --ca-blur-ultra-thin: none;
+  --ca-blur-thin:       none;
+  --ca-blur-regular:    none;
+  --ca-blur-thick:      none;
+  --ca-blur-chrome:     none;
+  --ca-glass-tint-ultra-thin: var(--ca-surface-raised);
+  --ca-glass-tint-thin:       var(--ca-surface-raised);
+  --ca-glass-tint:            var(--ca-surface-raised);
+  --ca-glass-tint-thick:      var(--ca-surface-overlay);
+  --ca-glass-tint-chrome:     var(--ca-surface-overlay);
+  --ca-glass-bg:              var(--ca-surface-overlay);
+  --ca-overlay-bg:            var(--ca-surface-floating, var(--ca-surface-overlay));
+  --ca-panel-bg:              var(--ca-surface-overlay);
+  --ca-chrome-bg:             var(--ca-surface-raised);
+  --ca-upload-bg:             var(--ca-surface-raised);
+  --ca-sheet-bg:              var(--ca-glass-tint-solid);
+  --ca-surface-glass-fill-1:  var(--ca-surface-raised);
+  --ca-surface-glass-fill-2:  var(--ca-surface-raised);
+  --ca-surface-glass-fill-3:  var(--ca-surface-raised);
+  --ca-surface-glass-fill-4:  var(--ca-surface-overlay);
+  --ca-surface-glass-fill-5:  var(--ca-surface-overlay);
+  --ca-shadow-lg: 0 0 0 1px var(--ca-outline-subtle);
+  --ca-shadow-xl: 0 0 0 1px var(--ca-outline-default);
+  --ca-elevation-4: 0 0 0 1px var(--ca-outline-subtle);
+  --ca-elevation-5: 0 0 0 1px var(--ca-outline-default);
+  --ca-overlay-shadow: 0 0 0 1px var(--ca-outline-default);
+  --ca-panel-shadow:   0 0 0 1px var(--ca-outline-default);
+  --ca-page-mesh: none;
+}
+:root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) .ca-surface:not([data-material="solid"]) {
+  --ca-surface-fill: var(--ca-glass-tint-solid);
+}
+/* Pseudo-elements spelled out: `:is()` drops them (the blur layer is a ::before, the scrim a ::backdrop). */
+:root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) *,
+:root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) *::before,
+:root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) *::after,
+:root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) *::backdrop,
+[data-ca-perf-safe],
+[data-ca-perf-safe]::before,
+[data-ca-perf-safe] *,
+[data-ca-perf-safe] *::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* ── Reduced transparency: translucent fills become opaque ────────────────────── */
 @media (prefers-reduced-transparency: reduce) {
   .ca-surface[data-material="frosted"],

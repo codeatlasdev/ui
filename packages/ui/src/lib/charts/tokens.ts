@@ -4,6 +4,7 @@
 
 import { getContext, setContext } from "svelte";
 import { colorScheme } from "../stores/color-scheme.svelte.js";
+import { perf } from "../stores/perf.svelte.js";
 
 // ─── Theme scope ──────────────────────────────────────────────────────────────
 // Charts are canvas: they cannot use CSS variables, so tokens are read once per option build with
@@ -31,12 +32,13 @@ export function useChartScope(): ChartScopeRef {
 
 /**
  * CSS vars aren't reactive. Reading the scheme here makes any `$derived` that builds a chart
- * option re-run on theme/preset/style changes (the store updates the DOM synchronously first).
+ * option re-run on theme/preset/style/performance changes (the stores update the DOM synchronously first).
  */
 export function trackTheme(): void {
 	void colorScheme.resolved;
 	void colorScheme.preset;
 	void colorScheme.style;
+	void perf.mode;
 }
 
 function v(name: string, fallback: string, scope: Element | null): string {
