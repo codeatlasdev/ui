@@ -19,6 +19,7 @@ const CLEAN = [
 	"Settings page",
 	"Auth pages",
 	"Dashboard",
+	"Dashboard with little data",
 	"Map page",
 	"Landing page",
 	"Standalone page",
