@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { render } from "vitest-browser-svelte";
+import { checkA11y } from "../../../tests/a11y";
+import { settled } from "../../../tests/settled";
 import { auditAlive } from "./alive.js";
+import { auditLayout } from "./layout-audit.js";
+import SparseDashboard from "./SparseDashboard.test.svelte";
 
 // #1003: one call for "alive UI": the DOM-measurable rules (R1, R4, R5, R7, R8, R9, R14 through the
 // detectors) plus R2 (no empty area over a third of the first desktop screen) and R10 (a page of at
@@ -81,4 +86,29 @@ describe("auditAlive (#1003)", () => {
 		);
 		expect(of(await auditAlive(window), "lonely-kpi").length).toBeGreaterThan(0);
 	});
+});
+
+// #1003 acceptance: a dashboard made only of the kit, with sparse data and no app CSS beyond the recipe's
+// grid, passes `auditAlive` at 360, 1280 and 1920. The page is the docs recipe "Dashboard with little data".
+describe("auditAlive: sparse dashboard recipe", () => {
+	afterEach(async () => {
+		await page.viewport(1280, 720);
+	});
+	for (const [w, h] of [
+		[360, 740],
+		[1280, 800],
+		[1920, 1080],
+	] as const)
+		it(`passes at ${w}px`, async () => {
+			await page.viewport(w, h);
+			const screen = await render(SparseDashboard, {});
+			await settled();
+			const out = await auditAlive(window);
+			expect(out, out.map((f) => `${f.detector}: ${f.message}`).join("\n")).toEqual([]);
+			// Touch targets are the global coarse-pointer rule (not emulated here): the layout part only.
+			const lay = auditLayout();
+			expect(lay, lay.join("\n")).toEqual([]);
+			expect(await checkA11y(screen.container)).toHaveNoViolations();
+			screen.unmount();
+		});
 });

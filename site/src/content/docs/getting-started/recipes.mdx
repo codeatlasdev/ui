@@ -23,6 +23,7 @@ Every example is a SvelteKit route file with its imports, its data shape and its
 | Sign in, sign up, password reset | [Auth pages](#auth-pages) | `AuthLayout` (`panelSide`, `panelBleed`, `header`), `AuthCard`, `TextField` (`revealable`, `below`), `Button` |
 | One screen with no shell: a single dashboard, board or map tool | [Standalone page](#standalone-page) | `SkipLink`, `<main id="main" tabindex="-1">`, `PageShell` |
 | An overview with numbers and a chart | [Dashboard](#dashboard) | `PageShell`, `KpiGrid`, `KpiCard` (`chart`), `Sparkline`, `Card`, `Grid`, `BarChart`, `PieChart`, `LineChart`, `SimpleTable` |
+| An overview while the data is still small (a new account, a quiet week) | [Dashboard with little data](#dashboard-with-little-data) | `PageShell` (`fit`, `density="compact"`), `KpiGrid`, `KpiCard`, `Card`, `LineChart`, `Stepper`, `EmptyState` (`size="row"`) |
 | A map the pages float over | [Map page](#map-page) | `AppShellLayout` `stage`, `MapStage`, `MapControls`, `PageFrame`, `stageInsets`, `mapColors`, `rgbaCss` |
 | A public marketing page | [Landing page](#landing-page) | `SiteHeader`, `NavigationMenu`, `Drawer`, `LocaleSwitcher`, `I18nProvider`, `Heading`, `Highlight`, `ThemeIsland`, `Container`, `Section`, `Grid`, `Seo` |
 | A brand color, fonts and radius | [Theming](#theming) | `ThemeOptions`, `caThemePlugin`, `caThemeHandle`, `setRouteTheme`, `ThemeIsland` |
@@ -1131,6 +1132,90 @@ Rules:
 - Inside the app shell this page needs no extra wrapper. Without a shell, follow [Standalone page](#standalone-page). Charts render on the client, so SSR shows the card and the chart fills in after hydration.
 
 See also: [PageShell](/docs/layout/page-shell/), [KpiGrid](/docs/layout/kpi-grid/), [KpiCard](/docs/layout/kpi-card/), [Card](/docs/surfaces/card/), [Charts](/docs/charts/), [Sparklines](/docs/charts/sparklines/), [Pie](/docs/charts/pie/).
+
+## Dashboard with little data
+
+A dashboard built for a full account looks dead while the numbers are small: four tiles, a strip of chart and a wide screen with nothing below (63% of the first screen empty at 1280px in a measured case, 73% at 1920px). This recipe keeps the same screen alive (#1003): the page is a composed screen (`PageShell fit`), so the work area takes the rest of the screen and the chart grows into it; beside it goes what to do next while there is little to show; empty queues are one line, not a card each; every number has its context in the hint. It passes `auditAlive` at 360, 1280 and 1920px (the library's own test renders this recipe).
+
+```ts
+// src/lib/messages.ts (the keys this page reads)
+export const m = {
+  overview: {
+    title: "Overview",
+    openInbox: "Open inbox",
+    openChats: "Open chats",
+    waiting: "Waiting",
+    firstReply: "First reply",
+    contacts: "Contacts",
+    vsLastWeek: "vs last week",
+    longestWait: "longest wait today: 2 min",
+    medianWeek: "median, this week",
+    sinceMonday: "since Monday",
+    chatsThisWeek: "Chats this week",
+    chats: "Chats",
+    getSetUp: "Get set up",
+    queuesEmpty: "Nothing pending in Sales, Support and Billing",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    setup: [
+      { label: "Connect a number", description: "Messages start arriving here" },
+      { label: "Invite your team", description: "Two people can answer at once" },
+      { label: "Add a quick reply", description: "One tap for the answers you repeat" },
+      { label: "Turn on the assistant", description: "It answers outside office hours" },
+    ],
+  },
+} as const;
+```
+
+```svelte
+<!-- src/routes/(app)/+page.svelte -->
+<script lang="ts">
+  import { Button, Card, EmptyState, KpiCard, KpiGrid, PageShell, Stepper } from "@codeatlasdev/ui";
+  import { LineChart } from "@codeatlasdev/ui/charts";
+  import { ArrowUpRight, Inbox, MessageSquare, Timer, Users } from "@lucide/svelte";
+  import { m } from "#lib/messages.ts";
+
+  const o = m.overview;
+  const chats = [0, 2, 1, 4, 3, 5, 3];
+</script>
+
+<!-- Inside the app shell, which owns <main>. -->
+<PageShell title={o.title} density="compact" layout="dashboard" fit scroll={false}>
+  {#snippet actions()}
+    <Button size="sm" variant="ghost">{#snippet leading()}<ArrowUpRight size={16} />{/snippet}{o.openInbox}</Button>
+  {/snippet}
+  <KpiGrid>
+    <KpiCard title={o.openChats} value="3" trend={50} hint={o.vsLastWeek} icon={MessageSquare} />
+    <KpiCard title={o.waiting} value="0" hint={o.longestWait} icon={Inbox} />
+    <KpiCard title={o.firstReply} value="4 min" trend={-12} trendTone="positive-down" hint={o.medianWeek} icon={Timer} />
+    <KpiCard title={o.contacts} value="18" trend={6} hint={o.sinceMonday} icon={Users} />
+  </KpiGrid>
+  <div class="work">
+    <!-- gap makes the card a column, so the chart takes the card's height. -->
+    <Card title={o.chatsThisWeek} headingLevel={2} gap="md">
+      <div class="chart"><LineChart series={[{ name: o.chats, data: chats }]} categories={[...o.days]} area height="100%" /></div>
+    </Card>
+    <div class="side">
+      <Card title={o.getSetUp} headingLevel={2}>
+        <Stepper steps={[...o.setup]} current={1} orientation="vertical" />
+      </Card>
+      <!-- Empty queues are one line, not a card each. -->
+      <EmptyState size="row" title={o.queuesEmpty} />
+    </div>
+  </div>
+</PageShell>
+
+<style>
+  /* The work area takes the rest of the screen: the chart grows into it. One column on a phone. */
+  .work { flex: 1; display: grid; gap: var(--ca-space-4); grid-template-columns: minmax(0, 1fr); }
+  .chart { flex: 1; min-block-size: 15rem; }
+  .side { display: flex; flex-direction: column; gap: var(--ca-space-4); }
+  @media (min-width: 900px) {
+    .work { grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); }
+  }
+</style>
+```
+
+What each choice answers: without `fit` the chart keeps its fixed height and 48% of a 1920px screen stays empty below it; a fixed-height chart does the same; an empty card per queue is two empty states saying the same thing (`repeated-empty`); a "0" whose hint repeats it ("nobody waits") is a lone number, while "longest wait today: 2 min" gives it a reference. When the data grows, swap the setup card for the work it was teaching (a queue, the latest conversations) and keep the composition.
 
 ## Map page
 
