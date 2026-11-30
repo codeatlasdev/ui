@@ -6,7 +6,9 @@ import { dirname, join } from "node:path";
 // so nothing it reaches may import a Node builtin. What reads or writes files is `testing/audit/node`.
 
 const LIB = join(import.meta.dir, "../src/lib/testing");
-const IMPORT = /(?:import|export)\s[^;]*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
+// `from "x"`, a bare `import "x"`, and `import("x")`.
+const IMPORT =
+	/(?:import|export)\s[^;]*?from\s*["']([^"']+)["']|import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
 
 /** Every specifier reached from `entry`, following relative imports (`./x.js` is `./x.ts` in src). */
 function reach(entry: string): { file: string; spec: string }[] {
@@ -17,7 +19,7 @@ function reach(entry: string): { file: string; spec: string }[] {
 		seen.add(file);
 		const text = readFileSync(file, "utf8");
 		for (const m of text.matchAll(IMPORT)) {
-			const spec = m[1] ?? m[2];
+			const spec = m[1] ?? m[2] ?? m[3];
 			out.push({ file: file.replace(`${LIB}/`, ""), spec });
 			if (!spec.startsWith(".")) continue;
 			const base = join(dirname(file), spec.replace(/\.js$/, ""));
