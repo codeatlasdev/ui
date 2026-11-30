@@ -179,7 +179,8 @@
     .ca-auth__panel {
       flex: 0 0 44%;
       position: relative;
-      overflow: hidden;
+      /* clip, not hidden: hidden makes a scroll container, and the sticky content below would stick to it. */
+      overflow: clip;
       /* --ca-auth-panel-bg overrides the whole background (a color or a gradient). */
       background: var(--ca-auth-panel-bg, linear-gradient(
         145deg,
@@ -188,7 +189,9 @@
       ));
       --ca-auth-panel-fg: oklch(1 0 0);
       display: flex;
-      align-items: center;
+      /* Beside a form taller than the screen the content stays at the top and follows the scroll
+         (.ca-auth__panel-inner is sticky, one screen tall), never centred against the whole form (#1351). */
+      align-items: flex-start;
       justify-content: center;
     }
 
@@ -246,11 +249,15 @@
     .ca-auth--right .ca-auth__panel { order: 2; }
 
     .ca-auth__panel-inner {
-      position: relative;
+      position: sticky;
+      top: 0;
       z-index: 1;
+      box-sizing: border-box;
+      min-height: var(--ca-vh);
       padding: var(--ca-space-12);
       display: flex;
       flex-direction: column;
+      justify-content: center;
       gap: var(--ca-space-10);
       width: 100%;
       max-width: calc(var(--ca-space-unit) * 105);
