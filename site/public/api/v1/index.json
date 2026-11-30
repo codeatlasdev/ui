@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 415,
+	"count": 416,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 376,
+			"component": 377,
 			"motion": 39
 		},
 		"subtype": {
@@ -17,7 +17,7 @@
 			"component/feedback": 38,
 			"component/foundation": 19,
 			"component/input": 100,
-			"component/layout": 56,
+			"component/layout": 57,
 			"component/map": 1,
 			"component/navigation": 39,
 			"component/surface": 19,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 398,
+			"default": 399,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 106,
-			"subtle": 249
+			"subtle": 250
 		},
 		"interaction": {
 			"cursor": 12,
 			"drag": 35,
 			"hover": 79,
-			"keyboard": 291,
+			"keyboard": 292,
 			"none": 82,
-			"press": 246,
+			"press": 247,
 			"scroll": 22
 		},
 		"layout": {
@@ -60,26 +60,26 @@
 			"overlay": 50,
 			"single-column": 138,
 			"split": 18,
-			"stack": 154,
+			"stack": 155,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 413,
+			"both": 414,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 53,
-			"regular": 349
+			"regular": 350
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 415,
+			"css": 416,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 375,
+			"css": 376,
 			"js-light": 40
 		},
 		"component": {
@@ -101,11 +101,11 @@
 			"BarChart": 5,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 116,
+			"Button": 117,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
-			"Card": 71,
+			"Card": 72,
 			"CardGrid": 1,
 			"Carousel": 3,
 			"CarouselItem": 3,
@@ -155,7 +155,7 @@
 			"ExternalLink": 1,
 			"FileUpload": 3,
 			"FilterGroup": 3,
-			"Flex": 18,
+			"Flex": 19,
 			"FormSection": 5,
 			"GaugeChart": 5,
 			"GlassAppBar": 2,
@@ -236,10 +236,10 @@
 			"Sparkline": 5,
 			"Spinner": 2,
 			"SplashScreen": 1,
-			"Stack": 38,
+			"Stack": 39,
 			"Stat": 2,
 			"StatusChip": 3,
-			"Stepper": 2,
+			"Stepper": 3,
 			"Steps": 1,
 			"StickyActions": 3,
 			"StrikeThrough": 1,
@@ -256,7 +256,7 @@
 			"TabsTrigger": 7,
 			"Text": 1,
 			"TextArea": 6,
-			"TextField": 33,
+			"TextField": 34,
 			"ThemeIsland": 2,
 			"ThemeToggle": 1,
 			"TimeField": 2,
@@ -687,6 +687,7 @@
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["TextField"],"aliases":["character counter","char count","length limit","remaining characters"],"related":["056","058","5031"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-14","review":{"industry":"pending"},"id":"5030","path":"inputs/text-field/Counter","title":"Counter and warning tone","summary":"Two text fields with a character counter: a headline already in the warning tone and a promo code that warns earlier.","use":"Single-line fields with a length limit where the writer needs to see how much room is left.","tags":["text-field","counter","maxlength","character count","limit"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["TextArea"],"aliases":["character counter","char count","soft limit","composer"],"related":["054","055","5030"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-14","review":{"industry":"pending"},"id":"5031","path":"inputs/text-area/Counter","title":"Soft limit and threshold","summary":"Two text areas with a character counter: a post with a soft 280-character limit and a report whose count appears only from 400 characters.","use":"Composers and long-form fields where a length limit matters only near the end.","tags":["text-area","textarea","counter","maxlength","character count","limit"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Calendar","RangeCalendar"],"aliases":["full width calendar","fluid calendar","stretch calendar","responsive calendar"],"related":["015","018"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-14","review":{"industry":"pending"},"id":"5032","path":"inputs/date-picker/Fill","title":"Calendar that fills its container","summary":"A Calendar and a two-month RangeCalendar with `fill`, each as wide as its column, printing the chosen value below.","use":"A calendar that spans a card or a phone screen, such as booking a slot or a stay, instead of a fixed-size grid with empty space beside it.","tags":["calendar","range-calendar","fill","full-width","responsive","date"],"names":[]},
-		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","ClampedText"],"aliases":["read more","show more","line clamp","truncated text","expandable text"],"related":["073"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-15","review":{"industry":"pending"},"id":"5033","path":"display/clamped-text/Feed","title":"Posts in a feed","summary":"Two posts in Cards: a long one cut to 3 lines by ClampedText with a Show more button, and a short one that fits and shows no button.","use":"A feed, comment list or description where long text is cut to a few lines and opened on demand, with no button on text that already fits.","tags":["clamped-text","line-clamp","show-more","read-more","feed","post"],"names":[]}
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","ClampedText"],"aliases":["read more","show more","line clamp","truncated text","expandable text"],"related":["073"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-15","review":{"industry":"pending"},"id":"5033","path":"display/clamped-text/Feed","title":"Posts in a feed","summary":"Two posts in Cards: a long one cut to 3 lines by ClampedText with a Show more button, and a short one that fits and shows no button.","use":"A feed, comment list or description where long text is cut to a few lines and opened on demand, with no button on text that already fits.","tags":["clamped-text","line-clamp","show-more","read-more","feed","post"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","Card","Flex","Stack","Stepper","TextField"],"aliases":["wizard form","multi step form","stepped form","form wizard"],"related":["162","5017"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5034","path":"layout/wizard-form/Steps","title":"Three-step form","summary":"A three-step sign-up form in one card: a progress stepper, one step at a time stacked in a single grid cell so the card keeps its height, focus on the step title, and every step shown with its title when scripting is off.","use":"Onboarding, waiting lists and checkouts where a long form is split into steps and must still work for a person who arrives by an internal link or without JavaScript.","tags":["wizard","stepper","multi-step-form","no-javascript","progressive-enhancement","focus","form"],"names":[]}
 	]
 }

@@ -1,0 +1,16 @@
+Use @codeatlasdev/ui demo #5034 "Three-step form" (layout/wizard-form).
+What it shows: A three-step sign-up form in one card: a progress stepper, one step at a time stacked in a single grid cell so the card keeps its height, focus on the step title, and every step shown with its title when scripting is off. When to use: Onboarding, waiting lists and checkouts where a long form is split into steps and must still work for a person who arrives by an internal link or without JavaScript.
+Spec:
+- Wrapper is `<Card p="6" full>` holding a `<form` with `method="post"` in a `<Stack gap="6">`
+- `<Stepper {steps} bind:current={() => step, go} />` with 3 steps: Account, Workspace, Review
+- Each step is a `<section` with `class="step"` and a title with `tabindex="-1"`; all three sit in `grid-area: 1 / 1;` and the inactive ones are `visibility: hidden;`
+- `function go(to: number)` refuses to pass a step whose fields are `:invalid` and calls `reportValidity()` on it
+- An effect calls `titleEls[step]?.focus();` after Next, Back or a Stepper bubble
+- Back and Next sit in `js-only` wrappers; on the last step Next is replaced by `type="submit"` Finish
+- `@media (scripting: none)` puts every step in the page flow, visible, and hides `.js-only`; no `noscript` element is used
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5034 Three-step form → file, what changed, https://ui.codeatlas.com.br/docs/layout/wizard-form#three-step-form; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5034.txt   Components API: ca-ui-mcp get_component(Button)

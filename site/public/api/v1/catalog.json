@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 415,
+	"count": 416,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5027",
-			"count": 56
+			"last": "5034",
+			"count": 57
 		},
 		{
 			"slug": "charts",
@@ -36983,6 +36983,108 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/clamped-text#posts-in-a-feed",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5034",
+			"group": "layout",
+			"page": "wizard-form",
+			"variant": "Steps",
+			"slug": "three-step-form",
+			"title": "Three-step form",
+			"description": "Progress, one step at a time, focus on the step title. Tab to Next with the keyboard to see where focus lands.",
+			"summary": "A three-step sign-up form in one card: a progress stepper, one step at a time stacked in a single grid cell so the card keeps its height, focus on the step title, and every step shown with its title when scripting is off.",
+			"use": "Onboarding, waiting lists and checkouts where a long form is split into steps and must still work for a person who arrives by an internal link or without JavaScript.",
+			"spec": [
+				"Wrapper is `<Card p=\"6\" full>` holding a `<form` with `method=\"post\"` in a `<Stack gap=\"6\">`",
+				"`<Stepper {steps} bind:current={() => step, go} />` with 3 steps: Account, Workspace, Review",
+				"Each step is a `<section` with `class=\"step\"` and a title with `tabindex=\"-1\"`; all three sit in `grid-area: 1 / 1;` and the inactive ones are `visibility: hidden;`",
+				"`function go(to: number)` refuses to pass a step whose fields are `:invalid` and calls `reportValidity()` on it",
+				"An effect calls `titleEls[step]?.focus();` after Next, Back or a Stepper bubble",
+				"Back and Next sit in `js-only` wrappers; on the last step Next is replaced by `type=\"submit\"` Finish",
+				"`@media (scripting: none)` puts every step in the page flow, visible, and hides `.js-only`; no `noscript` element is used"
+			],
+			"tags": [
+				"wizard",
+				"stepper",
+				"multi-step-form",
+				"no-javascript",
+				"progressive-enhancement",
+				"focus",
+				"form"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"Card",
+					"Flex",
+					"Stack",
+					"Stepper",
+					"TextField"
+				],
+				"aliases": [
+					"wizard form",
+					"multi step form",
+					"stepped form",
+					"form wizard"
+				],
+				"related": [
+					"162",
+					"5017"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"Card",
+				"Flex",
+				"Stack",
+				"Stepper",
+				"TextField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"Card",
+						"Flex",
+						"Stack",
+						"Stepper",
+						"TextField"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/wizard-form#three-step-form",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]
