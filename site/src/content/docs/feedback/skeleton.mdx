@@ -40,7 +40,7 @@ The sweep is a gradient band. Under the plain surface styles (`defaultStyle: "fl
 
 ## Skeleton with the final shape
 
-A page that jumps when slow data lands has one of three causes: a row that only appears with the data, a panel that is mounted after the list, or a list that starts empty and grows. Each has the same answer: reserve now the space the data will take.
+When slow data lands and the page jumps, the causes seen most often are a row that only appears with the data, a panel that is mounted after the list, and a list that starts empty and grows. The answer is the same for each: reserve now the space the data will take.
 
 - **Reserve the height of what will come.** A status row goes in `PageShell`'s `status` snippet: the row keeps one chip's height while it is empty and never wraps, and `statusSkeleton={loading ? 4 : 0}` shows placeholder chips meanwhile.
 - **Same count as the typical case.** A list shows the number of placeholder rows it usually holds (a page of a table, the three or four cards of a column), not one bar.
