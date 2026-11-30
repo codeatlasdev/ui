@@ -151,7 +151,7 @@
     style:--ca-dialog-split-width={splitSize?.width}
     style:--ca-dialog-split-height={splitSize?.height}
     {@attach presence.ref}
-    {@attach modalLayer(() => ({ onDismiss: () => change(false), closing: !open, inline, history }))}
+    {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history }))}
   >
     {#if chromeless}
       {#if title}

@@ -53,7 +53,7 @@ import SplitConfiguredSrc from "~/demos/feedback/dialog/SplitConfigured.svelte?r
 </Dialog>
 ```
 
-The dialog renders a native modal `<dialog>` opened with `showModal()`: the page behind is inert, focus is trapped, scrolling is locked and Escape closes it. Clicking the overlay closes it too. For decisions that need an explicit answer use [AlertDialog](/docs/feedback/alert-dialog/). On phones, prefer [Sheet](/docs/feedback/sheet/) for bottom-anchored content.
+The dialog renders a native modal `<dialog>` opened with `showModal()`: the page behind is inert, focus is trapped, scrolling is locked and Escape closes it. It opens with focus on the panel, as `Sheet` and `Drawer` do: Tab reaches the close button first, a tap leaves no focus ring on it, and a field marked `use:autofocus` (or `autofocus`) takes focus instead. Clicking the overlay closes it too. For decisions that need an explicit answer use [AlertDialog](/docs/feedback/alert-dialog/). On phones, prefer [Sheet](/docs/feedback/sheet/) for bottom-anchored content.
 
 <Demo title="Confirmation" description="The destructive confirm and cancel pattern." src={ConfirmationSrc}><Confirmation client:visible /></Demo>
 <Demo title="Info" description="Informational content with a single action." src={InfoSrc}><Info client:visible /></Demo>
