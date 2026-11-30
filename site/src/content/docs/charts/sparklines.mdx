@@ -36,5 +36,8 @@ A sparkline has no axes, legend or tooltip. `trend` picks the color: success for
   { name: "trend", type: "'up' | 'down' | 'neutral'", description: "Colors the series: success, error or neutral." },
   { name: "color", type: "string", description: "Explicit hex or rgb color. Overrides trend. Use hex or rgb, not oklch." },
   { name: "height", type: "string", default: "'48px'", description: "CSS height of the chart." },
+  { name: "minPoints", type: "number", default: "4", description: "Fewer points than this, or a series that is all zero, is \"no data yet\": a dashed placeholder in the same box instead of a flat line that reads as a value." },
+  { name: "emptyLabel", type: "string", description: "Caption under the placeholder (\"Shows up after the first sale\"), also its accessible name. Default name: \"No data yet\"." },
+  { name: "loading", type: "boolean", default: "false", description: "Data is on its way: a skeleton in the same box, `aria-busy` on the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

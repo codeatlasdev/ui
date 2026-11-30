@@ -413,6 +413,9 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `stacked?` | `boolean` | `false` | Stack all series into one column per category. |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
+| `empty?` | `boolean` | `false` | No data yet (#1079): a dashed placeholder in the same box. A chart with no points at all is empty without it; a series of zeros is data. |
+| `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
 ## BottomNav
 
@@ -2368,6 +2371,9 @@ Data attributes: `data-state` (`closed` `open`)
 | `area?` | `boolean` | `false` | Fills the area under each line with a gradient down to transparent. |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
+| `empty?` | `boolean` | `false` | No data yet (#1079): a dashed placeholder in the same box. A chart with no points at all is empty without it; a series of zeros is data. |
+| `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
 ## LinkCard
 
@@ -3822,6 +3828,9 @@ Parts: `ca-sound-toggle` `ca-sound-toggle__btn` `ca-sound-toggle__volume`
 | `color?` | `string` |  |  |
 | `height?` | `string` | `"48px"` |  |
 | `class?` | `string` | `""` |  |
+| `minPoints?` | `number` | `4` | Fewer points than this, or a series that is all zero, is "no data yet" (#1079): a dashed placeholder in the same box instead of a flat line that reads as a value. Default 4. |
+| `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
 ## Spinner
 

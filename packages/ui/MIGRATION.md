@@ -77,6 +77,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: The theme init script tracks the input modality on `<html data-ca-focus>` (`pointer` after a press, `keyboard` after a key without Ctrl, Alt or Meta) in every app, and after a pointer press a focus moved by script draws no ring, also where WebKit reports `:focus-visible`. A key brings the ring back; text fields always show it. `nativeFeel()` no longer sets `data-kbd` and no longer hides the ring of a text field (#1229).
 
+### `v5-sparkline-empty`
+
+- **Before** (behavior): <Sparkline>
+- **After**: pass minPoints={2} to draw a series of two or three points; a series that is all zero shows the placeholder whatever minPoints is
+- **migrate**: no
+- **Why / notes**: A `Sparkline` with fewer than `minPoints` (default 4) points, or a series that is all zero, draws a dashed "no data yet" placeholder in the same box instead of a flat or partial line that reads as a value (#1079).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
