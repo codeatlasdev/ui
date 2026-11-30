@@ -21,7 +21,7 @@ import QuoteReactionsSrc from "~/demos/display/message-bubble/QuoteReactions.sve
 <MessageBubble direction="out" time="14:32" status="delivered">Sent it by email.</MessageBubble>
 ```
 
-`direction` picks the side and colors (`out` uses the brand fill). Consecutive messages from one person use `grouped`: `first`, `middle` and `last` flatten the joined corners, and only `single` and `last` keep the tail and show the `avatar` slot (the other positions reserve its width so the column stays aligned). The delivery ticks are decorative; the state is also written as visually hidden text after the time, so a screen reader hears "14:32, Delivered" once. The bubble has no live region: the list that appends messages decides what is announced.
+`direction` picks the side and colors. A sent bubble is `variant="tonal"` by default: a brand tint with the primary text colour, which reads comfortably on any brand at any length. `variant="solid"` paints the brand fill with its contrast colour; keep it for short, label-like messages, because on a mid-tone brand (a cyan, an amber) no text colour is comfortable on it for long (#829). Consecutive messages from one person use `grouped`: `first`, `middle` and `last` flatten the joined corners, and only `single` and `last` keep the tail and show the `avatar` slot (the other positions reserve its width so the column stays aligned). The delivery ticks are decorative; the state is also written as visually hidden text after the time, so a screen reader hears "14:32, Delivered" once. The bubble has no live region: the list that appends messages decides what is announced.
 
 `status="failed"` shows a warning chip in the error colour and the visually hidden text "Not sent" (localized in en and pt-BR). Pass `onretry` to add a "Retry" button after it (a real `<button>`, keyboard reachable); the `retry` snippet replaces its label. Pass `onquoteclick` to turn the quote into a real button for jumping to the quoted message: its accessible name is "Go to the quoted message." followed by the quote text, or `quoteLabel` when you set it. Without `onquoteclick` the quote stays a plain block.
 
@@ -31,6 +31,7 @@ import QuoteReactionsSrc from "~/demos/display/message-bubble/QuoteReactions.sve
 
 <Props for="MessageBubble" rows={[
   { name: "direction", type: "'in' | 'out'", default: "'in'", description: "Side and color." },
+  { name: "variant", type: "'tonal' | 'solid'", default: "'tonal'", description: "Fill of a sent bubble: a brand tint with the primary text (`tonal`), or the brand fill with its contrast colour (`solid`, short messages)." },
   { name: "grouped", type: "'single' | 'first' | 'middle' | 'last'", default: "'single'", description: "Position in a run of bubbles from one sender; controls the tail and spacing." },
   { name: "sender", type: "string", description: "Name above the text, for incoming single or first bubbles." },
   { name: "avatar", type: "Snippet", description: "Avatar slot beside incoming bubbles (single and last)." },

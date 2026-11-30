@@ -207,6 +207,8 @@ export const theme: ThemeOptions = {
 };
 ```
 
+The same check runs without a build: `bunx @codeatlasdev/ui theme check` loads `src/lib/theme.ts` (`--theme <file>` for another path), prints each pair under AA with its preset, scheme and ratio, and exits 1, so a CI step fails before a build does.
+
 <Callout type="caution">
   Contrast of your own combinations is your responsibility. Check custom `overrides`, `setTokens` values and text placed over images or gradients.
 </Callout>

@@ -29,6 +29,12 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** `in` aligns to the start (received), `out` to the end (sent). */
     direction?: Direction;
+    /**
+     * Fill of an outgoing bubble (#829). `tonal` (default): a brand tint with the primary text colour, which
+     * reads comfortably on any brand, at any length. `solid`: the brand fill with its contrast colour, for
+     * short label-like messages; on a mid-tone brand no text colour is comfortable on it for long.
+     */
+    variant?: 'tonal' | 'solid';
     /** Position inside a run from one sender; drives the tail, spacing, sender name and avatar. */
     grouped?: Grouped;
     /** Sender name above the text. Incoming bubbles at the start of a run only. */
@@ -60,6 +66,7 @@
   }
   let {
     direction = 'in',
+    variant = 'tonal',
     grouped = 'single',
     sender,
     avatar,
@@ -100,7 +107,7 @@
       {#if showAvatar}{@render avatar()}{/if}
     </div>
   {/if}
-  <article class="ca-bubble ca-bubble--{direction}" aria-label={label}>
+  <article class="ca-bubble ca-bubble--{direction}" data-variant={direction === 'out' ? variant : undefined} aria-label={label}>
     {#if quote}
       {#if onquoteclick}
         <button
@@ -195,15 +202,23 @@
       color: var(--ca-text-primary);
       box-shadow: inset 0 0 0 1px var(--ca-outline-subtle);
     }
+    /* Tonal (default, #829): the selected tint over the raised surface, the pair the contrast registry
+       measures (--ca-text-primary on --ca-action-selected over every surface). */
     .ca-bubble--out {
+      --ca-audio-surface: var(--ca-surface-raised);
+      background-color: var(--ca-surface-raised);
+      background-image: linear-gradient(var(--ca-action-selected), var(--ca-action-selected));
+      color: var(--ca-text-primary);
+    }
+    .ca-bubble--out[data-variant='solid'] {
       --ca-audio-surface: var(--ca-brand-fill);
       background: var(--ca-brand-fill);
       color: var(--ca-brand-contrast);
     }
-    .ca-bubble--out .ca-bubble__quote {
+    .ca-bubble--out[data-variant='solid'] .ca-bubble__quote {
       background: color-mix(in oklab, black 18%, transparent);
     }
-    .ca-bubble--out .ca-bubble__quote--button:hover {
+    .ca-bubble--out[data-variant='solid'] .ca-bubble__quote--button:hover {
       background: color-mix(in oklab, black 26%, transparent);
     }
 
@@ -265,7 +280,8 @@
       gap: var(--ca-space-1);
       font-size: var(--ca-font-size-caption);
     }
-    .ca-bubble--in .ca-bubble__meta { color: var(--ca-text-secondary); }
+    .ca-bubble--in .ca-bubble__meta,
+    .ca-bubble--out:not([data-variant='solid']) .ca-bubble__meta { color: var(--ca-text-secondary); }
     .ca-bubble__status { display: inline-flex; align-items: center; }
     .ca-bubble__status--read { color: var(--ca-semantic-info); }
     .ca-bubble__status--failed {

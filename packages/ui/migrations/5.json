@@ -137,6 +137,16 @@
 			"replacement": "give the box min-block-size and let it grow (PageShell fit for a composed screen), or let it scroll (overflow: auto); a ca-ui-workaround marker excuses one line",
 			"codemod": "no",
 			"note": "`codeatlas-ui lint` adds `clip-to-screen`: a `height`, `block-size` or `max-height` of a screen with `overflow: hidden` or `clip` in the same rule cuts content at 200% zoom, with large text or a phone turned sideways, so an app that passed before can fail on upgrade (#1347)."
+		},
+		{
+			"id": "v5-bubble-tonal",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "<MessageBubble direction=\"out\">",
+			"replacement": "pass variant=\"solid\" to keep the brand fill; an AudioPlayer tone=\"inherit\" inside it keeps working on either",
+			"detect": "direction=\"out\"",
+			"codemod": "no",
+			"note": "A sent `MessageBubble` is tonal by default: a brand tint (`--ca-action-selected` over the raised surface) with `--ca-text-primary`, instead of the saturated brand fill with `--ca-brand-contrast`. On a mid-tone brand no text colour reads comfortably on the fill for long (#829)."
 		}
 	]
 }

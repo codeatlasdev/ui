@@ -10,6 +10,7 @@
  *   bunx @codeatlasdev/ui compare <urlA> <urlB> [--selector <css,...>] [--viewport 390,1280] [--props <list>] [--tolerance <px>]
  *   bunx @codeatlasdev/ui tokens import <css|json> [--map <json>] [--out <file>] [--force] [--strict]
  *   bunx @codeatlasdev/ui brand [--theme <file>] [--mark <svg>] [--out <dir>] ...
+ *   bunx @codeatlasdev/ui theme check [--theme <file>] [--dir <path>]
  *   bunx @codeatlasdev/ui workarounds [--strict] [--pending] [paths...]
  *   bunx @codeatlasdev/ui pick [ids...] [--url <gallery>] [--timeout <seconds>]
  *
@@ -77,6 +78,7 @@ const HELP = `codeatlas-ui <command>
   lint     UI guard for the app: no hex colors or raw px, no inline styles, no :global(.ca-*) outside ui-guard.config.json, no literal text in templates, no word from its forbiddenTerms in template text (whole word, any case), no hard navigation (location.href = "/x", also in .ts/.js) to a route outside its reloadRoutes, and the layout rules (off-scale spacing and breakpoints, magic vh offsets, rows that cannot shrink, nested surfaces) and the mobile ones (a height in 100vh instead of var(--ca-vh), a fixed box offset from the bottom by a literal length, a fixed bottom bar without var(--ca-safe-bottom)); --rules a,b picks, bare --rules lists
   doctor   Check peers, theme wiring, viewport meta, root font size and markers; one-line fixes (--fix applies the safe ones)
   tokens   tokens import <css|json>: turn your design tokens into theme.ts, alpha flattened and every low-contrast pair listed
+  theme    theme check: the build's contrast check on src/lib/theme.ts (--theme <file>), exit 1 on a pair under WCAG AA
   brand    Render the brand icons and src/generated/brand.ts without a Vite run (type-check jobs)
   workarounds  List the ca-ui-workaround(#n) markers in src and which issues are closed, and the pending ones (ca-ui-workaround(pending: reason), no issue yet); flag .ca-* selectors that target non-stable parts (read-only)
   pick     Open the gallery, pick numbered demos, print their ids (e.g. #012 #045) for your AI
@@ -230,6 +232,15 @@ if (cmd === "init") {
 		process.stderr.write(`${(e as Error).message}\n`);
 		process.exit(1);
 	}
+} else if (cmd === "theme") {
+	if (args[0] !== "check") {
+		process.stderr.write("usage: codeatlas-ui theme check [--theme <file>] [--dir <path>]\n");
+		process.exit(1);
+	}
+	const { runThemeCheck } = await import("../src/cli/theme-check.ts");
+	process.exit(
+		await runThemeCheck(resolve(flag("dir") ?? process.cwd()), { theme: flag("theme") })
+	);
 } else if (cmd === "brand") {
 	const root = resolve(flag("dir") ?? process.cwd());
 	// Lazy: only `brand` needs the renderer (native resvg); init/migrate start without it.

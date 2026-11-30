@@ -105,6 +105,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `codeatlas-ui lint` adds `clip-to-screen`: a `height`, `block-size` or `max-height` of a screen with `overflow: hidden` or `clip` in the same rule cuts content at 200% zoom, with large text or a phone turned sideways, so an app that passed before can fail on upgrade (#1347).
 
+### `v5-bubble-tonal`
+
+- **Before** (behavior): <MessageBubble direction="out">
+- **After**: pass variant="solid" to keep the brand fill; an AudioPlayer tone="inherit" inside it keeps working on either
+- **migrate**: no
+- **Why / notes**: A sent `MessageBubble` is tonal by default: a brand tint (`--ca-action-selected` over the raised surface) with `--ca-text-primary`, instead of the saturated brand fill with `--ca-brand-contrast`. On a mid-tone brand no text colour reads comfortably on the fill for long (#829).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
