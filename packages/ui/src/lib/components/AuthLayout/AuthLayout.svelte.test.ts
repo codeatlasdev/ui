@@ -267,7 +267,8 @@ describe("AuthLayout layout options", () => {
 		).toBeTruthy();
 	});
 
-	// Geometry, not the keyword: Chromium 14x serializes `align-items: flex-start` as `flow-start` (#1395).
+	// Geometry, not the keyword: the Chromium of the Playwright bump in #1376 serializes `align-items:
+	// flex-start` as `flow-start` (#1395).
 	it("align=start left-aligns the form column; center is the default", async () => {
 		await page.viewport(1280, 800);
 		/** Left edge of a 100px box in the column, relative to the column's content box, and the free space. */
