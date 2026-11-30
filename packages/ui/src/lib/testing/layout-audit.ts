@@ -11,7 +11,30 @@ export interface LayoutAuditOptions {
 	 * Scrolls the page and puts it back.
 	 */
 	composition?: boolean;
+	/**
+	 * The screen type (#1347), checked at the current viewport; run it over `REFERENCE_VIEWPORTS`, short
+	 * heights included. `composed` (home, wizard step, login): the page and every scroll region in `main`
+	 * fit, nothing crosses the fold. `collection` (list, table, chat): the page fits, only regions inside it
+	 * scroll. `reading` (docs, changelog): the page scrolls, but no figure is cut by the fold of the first
+	 * screen. `sections` (landing): every `main section` fits one screen. Every type: no figure taller than
+	 * the screen.
+	 */
+	screen?: "composed" | "collection" | "reading" | "sections";
 }
+
+/**
+ * The viewports a screen is checked at (#1347): desktop and phone, with the short heights (768, 720, 640)
+ * where a composition breaks first.
+ */
+export const REFERENCE_VIEWPORTS = [
+	{ width: 1920, height: 1080 },
+	{ width: 1440, height: 900 },
+	{ width: 1366, height: 768 },
+	{ width: 1280, height: 720 },
+	{ width: 430, height: 932 },
+	{ width: 390, height: 844 },
+	{ width: 360, height: 640 },
+] as const;
 
 /**
  * Layout integrity of the current page, as a list of problems (empty when clean): the page never scrolls
@@ -249,6 +272,61 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 				}
 			}
 		}
+	}
+	if (options.screen) {
+		const main = document.querySelector("main");
+		const vh = window.innerHeight;
+		const startY = window.scrollY;
+		window.scrollTo(0, 0);
+		const pageOver = de.scrollHeight - vh;
+		const figures = main
+			? [
+					...main.querySelectorAll(
+						"figure, img, video, canvas, iframe, [role='img'], svg:not(svg svg):not(figure svg)"
+					),
+				].filter((e) => shown(e) && !e.closest("figure figure, [role='img'] *"))
+			: [];
+		for (const e of figures)
+			if (e.getBoundingClientRect().height > vh + 1)
+				issues.push(
+					`figure taller than the screen ${label(e)}: ${Math.round(e.getBoundingClientRect().height)}px in ${vh}px`
+				);
+		const crossing = (els: Element[]) =>
+			els.filter((e) => {
+				const r = e.getBoundingClientRect();
+				return r.top < vh - 1 && r.bottom > vh + 1 && r.height <= vh;
+			});
+		if (options.screen === "composed" || options.screen === "collection") {
+			if (pageOver > 1) issues.push(`screen does not fit: the page scrolls ${pageOver}px`);
+			if (options.screen === "composed" && main) {
+				for (const e of [main, ...main.querySelectorAll("*")]) {
+					const s = getComputedStyle(e);
+					if (!/auto|scroll/.test(s.overflowY) || !shown(e)) continue;
+					const over = e.scrollHeight - e.clientHeight;
+					if (over > 1)
+						issues.push(
+							`screen does not fit: ${e.tagName.toLowerCase()}${e.classList[0] ? `.${e.classList[0]}` : ""} scrolls ${over}px`
+						);
+				}
+				const leaves = [
+					...textLeaves.filter((x) => main.contains(x)),
+					...main.querySelectorAll("button, input, select, textarea, a[href]"),
+					...figures,
+				].filter((x) => shown(x) && !pinned(x));
+				for (const e of crossing(leaves).slice(0, 8)) issues.push(`cut at the fold ${label(e)}`);
+			}
+		}
+		if (options.screen === "reading")
+			for (const e of crossing(figures).slice(0, 8)) issues.push(`cut at the fold ${label(e)}`);
+		if (options.screen === "sections" && main)
+			for (const e of main.querySelectorAll("section:not(section section)")) {
+				const h = e.getBoundingClientRect().height;
+				if (h > vh + 1)
+					issues.push(
+						`section taller than the screen ${label(e.querySelector("h1, h2, h3") ?? e)}: ${Math.round(h)}px in ${vh}px`
+					);
+			}
+		window.scrollTo(0, startY);
 	}
 	return issues;
 }

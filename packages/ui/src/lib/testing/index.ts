@@ -13,7 +13,7 @@ import type { PresetId } from "../tokens/presets.js";
 
 import { describeElement, OPAQUE_SURFACE_MIN, surfaceAlpha } from "./opaque.js";
 
-export { auditLayout, type LayoutAuditOptions } from "./layout-audit.js";
+export { auditLayout, type LayoutAuditOptions, REFERENCE_VIEWPORTS } from "./layout-audit.js";
 export { colorAlpha, OPAQUE_SURFACE_MIN, surfaceAlpha } from "./opaque.js";
 export type { AxeResults, ElementContext, Result, RunOptions };
 

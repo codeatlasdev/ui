@@ -55,6 +55,7 @@ These are working rules, not findings about users: they keep screens built by di
 | `gutter` | `AppList`, `AppForm` or `AppSettings` inside a `PageShell` without `embedded`: the page gutter applied twice | `embedded` (one gutter per level) |
 | `viewport-unit` | `height`, `min-height` or `max-height` (or a `block-size` form) in `100vh`, `100dvh`, `100svh` or `100lvh`; a `var()` fallback and an `@supports` condition are not read | `var(--ca-vh)`, or `var(--ca-vh-min)` for a section that must fit with the browser bars shown ([Mobile](/docs/getting-started/mobile/#safe-areas-and-viewport-height)) |
 | `screen-floor` | `min-height` or `min-block-size` of a screen minus something (`calc(100dvh - var(--bar))`, `calc(var(--ca-vh) - var(--ca-shell-inset-top))`) or a fraction of a screen (`60vh`): it reserves blank space under short content (#1084) | let the content set the height; reserve space only for content that arrives on its own, in its final shape (a `skeleton`). A full-height frame (`min-height: var(--ca-vh)`) passes |
+| `clip-to-screen` | a `height`, `block-size` or `max-height` of a screen (`var(--ca-vh)`, `100dvh`, `90svh`, `var(--ca-screen-h)`) with `overflow: hidden` or `clip` in the same rule: content is cut at 200% zoom, with large text or a phone turned sideways (#1347) | `min-block-size` and let it grow (`PageShell fit`), or let the region scroll (`overflow: auto`) |
 | `fixed-bottom-offset` | a `position: fixed` box whose bottom (`bottom`, `inset-block-end`, `inset-block` or `inset`) is a written-out length with no token in it: `bottom: 64px`, `calc(100% - 4rem)` | an offset built from tokens: `calc(var(--ca-shell-inset-bottom, 0px) + var(--ca-space-4))` above the bottom navigation |
 | `safe-area-bottom` | a `position: fixed` bar on the bottom edge (bottom `0`, top unset or `auto`) whose rule never uses `var(--ca-safe-bottom)` or `env(safe-area-inset-bottom)` | `padding-bottom: calc(var(--ca-space-3) + var(--ca-safe-bottom))`, or `StickyActions` / `BottomNav`, which already do |
 | `safe-area-top` | a `position: fixed` bar on the top edge (top `0`, bottom unset or `auto`) whose rule never uses `var(--ca-safe-top)` or `env(safe-area-inset-top)`; a `sticky` header in a scroller is not read | `padding-top: var(--ca-safe-top)`, so the notch and the status bar never cover it |
@@ -76,6 +77,45 @@ Line-length research is about running text; it says nothing against a wide board
 | create or edit, with a preview | `form` |
 | a list or table with many columns | `table` |
 | a board, inbox, chat, map or master-detail | `fluid` |
+
+## Screen composition
+
+Declare the screen type before drawing it (#1347). The type says what must fit in one screen, and `auditLayout({ screen })` from `@codeatlasdev/ui/testing` checks it:
+
+| Type | Examples | Rule | `screen` |
+|---|---|---|---|
+| Composed | dashboard home, wizard step, sign-in, consent, a landing section | fits the screen whole, nothing scrolls, nothing crosses the fold | `"composed"` |
+| Collection | list, table, chat | the frame fits (title, filters, actions, pagination); only the collection scrolls, inside its own region | `"collection"` |
+| Long read | docs page, changelog, terms | scrolls; the first screen is complete and no figure is cut by the fold | `"reading"` |
+| Sections | landing, product page | each section fits one screen, from its title to its last element | `"sections"` |
+
+Every type also fails a figure taller than the screen: an illustration fits one screen.
+
+1. **Fits.** A composed screen does not scroll, neither the page nor a region in it, at every size of the reference matrix.
+2. **Nothing cut by the fold.** With the screen (or a section) at the top, no text, control, image or frame crosses the bottom edge; what does not fit starts whole on the next screen.
+3. **A section, a screen.** Scrolling one screen brings the next section in whole.
+4. **Fits by composition, not by shrinking.** Type, spacing and media scale with the width and the height available; running text stays at 16px, targets at 44px, contrast the same.
+5. **Never clipped to fit.** A screen takes `min-block-size`, never `height` with `overflow: hidden` (the `clip-to-screen` lint rule): at 200% zoom, with large text or a phone turned sideways, it grows and scrolls with nothing overlapping.
+6. **Full, not stretched.** A short section stretched to a screen is the blank space of the next section: give it real content or share the screen.
+7. **Heights, not only widths.** `REFERENCE_VIEWPORTS` (`@codeatlasdev/ui/testing`): 1920×1080, 1440×900, 1366×768, 1280×720, 430×932, 390×844, 360×640. The short heights (768, 720, 640) are where a composition breaks first.
+8. **Mobile browser bars.** A full-height section built on the dynamic viewport resizes when the address bar collapses. A section that must stay still takes `--ca-vh-min` (the small viewport, `100svh`); content that must reach the edge takes `--ca-vh` (the dynamic one).
+
+In the library: `PageShell fit` makes a page a composed screen (its body stretches to the visible height; a child with `flex: 1` takes the rest; taller content grows and scrolls), and inside a `PageShell` `--ca-screen-h` is the usable height of a screen, the small viewport minus the shell's bars and safe areas.
+
+```ts
+import { auditLayout, REFERENCE_VIEWPORTS } from "@codeatlasdev/ui/testing";
+import { expect, test } from "@playwright/test";
+
+test("home fits one screen", async ({ page }) => {
+	for (const size of REFERENCE_VIEWPORTS) {
+		await page.setViewportSize(size);
+		await page.goto("/");
+		expect(await page.evaluate(auditLayout, { screen: "composed" })).toEqual([]);
+	}
+});
+```
+
+Done, for a screen: declare its type and its states (connected, empty, offline, many items), capture each state at the reference sizes in light and dark, look at the captures and fix what you see at least twice, and keep the audit in the app's tests.
 
 ## Composition without blank space
 
