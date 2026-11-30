@@ -248,3 +248,36 @@ describe("EmptyState title leading (#1005)", () => {
 		);
 	});
 });
+
+describe("EmptyState hero actions (#1338)", () => {
+	const hero = async (column: number) => {
+		const screen = await render(EmptyState, {
+			title: "Voice is off",
+			variant: "hero",
+			icon: Inbox,
+			description: "Turn voice on in the session settings.",
+			actions: snip(`<button type="button" class="ca-btn">Go to sessions</button>`),
+		});
+		const root = screen.container.querySelector(".ca-empty") as HTMLElement;
+		(root.parentElement as HTMLElement).style.width = `${column}px`;
+		const w = (sel: string) =>
+			(root.querySelector(sel) as HTMLElement).getBoundingClientRect().width;
+		return {
+			button: w(".ca-empty__actions > button"),
+			text: Math.max(w(".ca-empty__title"), w(".ca-empty__description")),
+		};
+	};
+
+	it("sizes the action to its label in a page or card column", async () => {
+		for (const column of [480, 720, 1280]) {
+			const { button } = await hero(column);
+			// A one-line label, not a bar as wide as the text block.
+			expect(button, `${column}px`).toBeLessThan(200);
+		}
+	});
+
+	it("stacks it full width in a phone-wide slot", async () => {
+		const { button } = await hero(360);
+		expect(button).toBeGreaterThan(280);
+	});
+});

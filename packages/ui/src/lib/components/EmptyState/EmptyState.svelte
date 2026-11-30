@@ -16,8 +16,8 @@
     headingLevel?: HeadingLevel;
     /**
      * 'default' = compact inline empty state.
-     * 'hero'    = larger brand-tinted icon tile with glow, bigger title; `actions` stack
-     *             full-width on mobile (put the primary action first).
+     * 'hero'    = larger brand-tinted icon tile with glow, bigger title; `actions` keep their own
+     *             width and stack full-width only in a phone-wide slot (put the primary action first).
      */
     variant?:     'default' | 'hero';
     /**
@@ -247,10 +247,12 @@
       margin-top: var(--ca-space-4);
     }
 
-    /* Narrow slot (not narrow viewport): the empty state sits in cards and panes too.
+    /* Phone-wide slot (not narrow viewport): the empty state sits in cards and panes too.
        A container query cannot restyle its own container, so only descendants change here;
-       the root already fills its slot (width: 100%). */
-    @container (max-width: 599.98px) {
+       the root already fills its slot (width: 100%). The query reads the content box (the slot
+       minus the inline padding), so 400px stacks a slot under ~448px: a phone (430px at most),
+       never a page or card column, where a full-width bar would be wider than the text above it (#1338). */
+    @container (max-width: 399.98px) {
       .ca-empty--hero .ca-empty__actions {
         flex-direction: column;
         align-items: stretch;
