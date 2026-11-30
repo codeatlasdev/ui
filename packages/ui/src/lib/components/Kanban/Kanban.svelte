@@ -38,7 +38,7 @@
 </script>
 
 <script lang="ts" generics="T">
-  import { EllipsisVertical, GripVertical } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, EllipsisVertical, GripVertical } from '@lucide/svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { kanban } from '../../i18n/groups/kanban.js';
@@ -46,6 +46,7 @@
   import { useDnd } from '../../primitives/dnd.svelte.js';
   import type { HeadingLevel } from '../../types.js';
   import { announce } from '../../utils/announce.js';
+  import IconButton from '../Button/IconButton.svelte';
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
@@ -247,6 +248,29 @@
     const atStart = board.scrollLeft < 1;
     const atEnd = board.scrollLeft > max - 1;
     fade = max < 1 || mobile ? undefined : atStart ? 'end' : atEnd ? 'start' : 'both';
+    refocusArrow();
+  }
+
+  // Stage arrows (desktop): one on each side that has hidden columns, inside the fade.
+  const arrowPrev = $derived(fade === 'start' || fade === 'both');
+  const arrowNext = $derived(fade === 'end' || fade === 'both');
+  let pressed: 'prev' | 'next' | undefined;
+  function scrollStages(dir: 1 | -1) {
+    const col = board?.querySelector<HTMLElement>('[data-kanban-column]');
+    if (!board || !col) return;
+    pressed = dir > 0 ? 'next' : 'prev';
+    const gap = parseFloat(getComputedStyle(board).columnGap) || 0;
+    board.scrollBy({ left: dir * (col.getBoundingClientRect().width + gap), behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
+  // The pressed arrow leaves with the last hidden column of its side: hand the focus to the other one
+  // instead of dropping it on <body>.
+  async function refocusArrow() {
+    if (!pressed || (pressed === 'next' ? arrowNext : arrowPrev)) return;
+    const was = pressed;
+    pressed = undefined;
+    await tick();
+    if (document.activeElement && document.activeElement !== document.body) return;
+    root?.querySelector<HTMLElement>(`.ca-kanban__nav--${was === 'next' ? 'prev' : 'next'} button`)?.focus();
   }
 
   onMount(() => {
@@ -480,6 +504,14 @@
     {@render tablist()}
   {/if}
 
+  {#if arrowPrev}
+    <span class="ca-kanban__nav ca-kanban__nav--prev">
+      <IconButton size="sm" tone="neutral" aria-label={t().kanban.previousStages} onclick={() => scrollStages(-1)}>
+        <ChevronLeft aria-hidden="true" />
+      </IconButton>
+    </span>
+  {/if}
+
   <!-- Delegated arrow keys for the focusable card bodies inside; the board itself is not a control. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', disabled: mobile && !swipeStages }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown}>
@@ -627,6 +659,14 @@
     {/each}
   </div>
 
+  {#if arrowNext}
+    <span class="ca-kanban__nav ca-kanban__nav--next">
+      <IconButton size="sm" tone="neutral" aria-label={t().kanban.nextStages} onclick={() => scrollStages(1)}>
+        <ChevronRight aria-hidden="true" />
+      </IconButton>
+    </span>
+  {/if}
+
   {#if mobile}
     <Sheet bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages}>
       <ul class="ca-kanban__picker">
@@ -692,6 +732,16 @@
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-8), #000 calc(100% - var(--ca-space-8)), transparent);
     mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-8), #000 calc(100% - var(--ca-space-8)), transparent);
   }
+
+  /* Stage arrows: over the fade of the edge that has hidden columns, level with the column titles. */
+  .ca-kanban__nav {
+    position: absolute;
+    z-index: var(--ca-z-sticky);
+    inset-block-start: var(--ca-space-1);
+    display: flex;
+  }
+  .ca-kanban__nav--prev { inset-inline-start: var(--ca-space-1); }
+  .ca-kanban__nav--next { inset-inline-end: var(--ca-space-1); }
 
   /* ── Column ── */
   .ca-kanban__col {
