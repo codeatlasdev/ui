@@ -124,8 +124,8 @@
       font-size: var(--ca-input-font-size);
       font-family: var(--ca-font-sans);
       outline: none;
-      transition: border-color var(--ca-duration-fast) var(--ca-ease-standard),
-                  background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: border-color var(--ca-paint-fast) var(--ca-ease-standard),
+                  background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-dt-toolbar__input::placeholder {
@@ -178,7 +178,7 @@
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
       color: var(--ca-text-secondary);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-dt-toolbar__export:hover:not(:disabled) {

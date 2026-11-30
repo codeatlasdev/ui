@@ -112,4 +112,20 @@ describe("init script: performance (#665)", () => {
 		expect(html.getAttribute("data-ca-perf")).toBe("high");
 		expect(localStorage.getItem("ca-perf")).toBeNull();
 	});
+
+	it("auto applies the frame probe's earlier verdict before first paint; a forced choice ignores it", () => {
+		localStorage.setItem("ca-perf-probe", '"low"');
+		run("auto");
+		expect(html.getAttribute("data-ca-perf")).toBe("low");
+		localStorage.setItem("ca-perf-probe", '"high"');
+		run("auto");
+		expect(html.getAttribute("data-ca-perf")).toBe("high");
+		localStorage.setItem("ca-perf-probe", '"low"');
+		run("high");
+		expect(html.getAttribute("data-ca-perf")).toBe("high");
+		localStorage.setItem("ca-perf-probe", '"slow"');
+		run("auto");
+		expect(html.getAttribute("data-ca-perf")).toBe("high");
+		expect(localStorage.getItem("ca-perf-probe")).toBeNull();
+	});
 });

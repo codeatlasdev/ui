@@ -59,7 +59,7 @@ export function themeScript(options: ThemeOptions | ResolvedTheme = {}): string 
 	// `auto` runs the same verdict as the `perf` store (the function's own source).
 	const perfAttr = t.performance
 		? `var pf=g('ca-perf',${JSON.stringify(PERF_PREFERENCES)},${JSON.stringify(t.performance)});
-if(pf==='auto'){h.setAttribute('data-ca-perf-auto','');pf=(${lowPerformance.toString()})(navigator,function(q){return w.matchMedia(q).matches})?'low':'high'}
+if(pf==='auto'){h.setAttribute('data-ca-perf-auto','');pf=(${lowPerformance.toString()})(navigator,function(q){return w.matchMedia(q).matches})||g('ca-perf-probe',['low','high'],'')==='low'?'low':'high'}
 else h.removeAttribute('data-ca-perf-auto');
 h.setAttribute('data-ca-perf',pf);
 `

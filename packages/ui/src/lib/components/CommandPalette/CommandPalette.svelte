@@ -565,7 +565,7 @@
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
       text-align: left;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-cmd-item--active,

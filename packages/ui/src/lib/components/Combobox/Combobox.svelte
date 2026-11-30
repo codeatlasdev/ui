@@ -493,8 +493,8 @@
       font-family: inherit;
       text-align: left;
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-duration-fast) var(--ca-ease-standard);
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-combobox__trigger:hover) {
@@ -620,7 +620,7 @@
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
       outline: none;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-combobox__item[data-highlighted]) {

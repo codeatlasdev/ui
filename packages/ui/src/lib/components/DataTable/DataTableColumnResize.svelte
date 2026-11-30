@@ -111,7 +111,7 @@
       width: 2px;
       border-radius: var(--ca-radius-pill);
       background: var(--ca-outline-subtle);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-datatable__resize:hover::after,

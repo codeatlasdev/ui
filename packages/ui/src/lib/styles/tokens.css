@@ -218,6 +218,8 @@
   --ca-duration-fast:   calc(150ms * var(--ca-motion-scale));
   --ca-duration-base:   calc(240ms * var(--ca-motion-scale));
   --ca-duration-slow:   calc(320ms * var(--ca-motion-scale));
+  /* Duration of a transition of a non-composited property (color, background, shadow, size): the performance mode (#665) sets --ca-paint-scale to 0 so only opacity and transform move. */
+  --ca-paint-fast:      calc(var(--ca-duration-fast) * var(--ca-paint-scale, 1));
   --ca-enter-fast:      calc(var(--ca-duration-fast) * var(--ca-enter-scale));
   --ca-enter-base:      calc(var(--ca-duration-base) * var(--ca-enter-scale));
   --ca-enter-slow:      calc(var(--ca-duration-slow) * var(--ca-enter-scale));

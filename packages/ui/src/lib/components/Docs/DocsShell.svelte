@@ -223,7 +223,7 @@
       border-radius: var(--ca-radius-md);
       color: var(--ca-text-primary);
       text-decoration: none;
-      transition: border-color var(--ca-duration-fast) var(--ca-ease-standard), background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: border-color var(--ca-paint-fast) var(--ca-ease-standard), background var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-docs-pager__link--next { grid-column: 2; justify-content: flex-end; text-align: right; }
     .ca-docs-pager__link:hover { border-color: var(--ca-outline-default); background: var(--ca-action-hover); }

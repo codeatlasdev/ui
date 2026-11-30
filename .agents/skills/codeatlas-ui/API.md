@@ -2832,6 +2832,8 @@ Parts: `ca-nav-progress__bar`
 
 Internal (may change in any release): `ca-nav-progress`
 
+Data attributes: `data-ca-perf` (`low`)
+
 ## NavItemMenu
 
 `import { NavItemMenu } from "@codeatlasdev/ui"`
@@ -5665,6 +5667,7 @@ const perf: {
   readonly mode: PerfMode;
   readonly preference: PerfPreference;
   readonly deviceLow: boolean;
+  readonly measured: PerfMode | undefined;
   set: (p: PerfPreference) => void;
   init: () => () => void;
 }

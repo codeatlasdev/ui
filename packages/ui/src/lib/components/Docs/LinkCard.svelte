@@ -30,7 +30,7 @@
       background: var(--ca-surface-raised);
       text-decoration: none;
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
         transform var(--ca-duration-fast) var(--ca-ease-standard);
     }
 
@@ -52,7 +52,7 @@
       color: var(--ca-text-hint);
       transition:
         transform var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard);
+        color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-link-card:hover .ca-link-card__title :global(svg) {

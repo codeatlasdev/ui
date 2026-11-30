@@ -301,7 +301,7 @@
       background: var(--ca-surface-overlay);
       color: var(--ca-text-primary);
       cursor: pointer;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-carousel__nav:hover:not(:disabled),
     .ca-carousel__play:hover { background: var(--ca-state-hover); }
@@ -332,7 +332,7 @@
       translate: -50% -50%;
       border-radius: 50%;
       background: var(--ca-outline-strong, var(--ca-outline-default));
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard), scale var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard), scale var(--ca-duration-fast) var(--ca-ease-standard);
     }
     .ca-carousel__dot[aria-current='true']::after { background: var(--ca-brand-fill); scale: 1.25; }
     /* The dot is drawn with ::after, so the shared overlay of base.css cannot be used: the button grows. */

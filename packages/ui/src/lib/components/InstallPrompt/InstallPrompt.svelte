@@ -203,7 +203,7 @@
       cursor: pointer;
       opacity: 0.6;
       transition: opacity var(--ca-duration-fast) var(--ca-ease-standard),
-                  background var(--ca-duration-fast) var(--ca-ease-standard);
+                  background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-install__close:hover {

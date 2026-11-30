@@ -418,7 +418,7 @@
         height: var(--ca-frame-drag-h, 45%);
         border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
         padding-bottom: var(--ca-safe-bottom);
-        transition: height var(--ca-duration-base) var(--ca-ease-standard);
+        transition: height calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
       }
       .ca-page-frame[data-sheet][data-detent='peek'] .ca-page-frame__panel { height: var(--ca-frame-drag-h, calc(var(--ca-space-unit) * 28)); }
       .ca-page-frame[data-sheet][data-detent='full'] .ca-page-frame__panel { height: var(--ca-frame-drag-h, 100%); }

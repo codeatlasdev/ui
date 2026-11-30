@@ -175,8 +175,8 @@
       cursor: pointer;
       color: var(--ca-text-hint);
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color      var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color      var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-rail__icon > :global(svg) {

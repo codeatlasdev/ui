@@ -257,10 +257,10 @@
       text-decoration: none;
       white-space: nowrap;
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard),
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        box-shadow var(--ca-duration-fast) var(--ca-ease-standard),
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard),
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
         opacity var(--ca-duration-fast) var(--ca-ease-standard);
     }
 

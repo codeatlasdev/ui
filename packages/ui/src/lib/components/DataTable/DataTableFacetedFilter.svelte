@@ -129,8 +129,8 @@
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
       color: var(--ca-text-secondary);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard),
-                  border-color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard),
+                  border-color var(--ca-paint-fast) var(--ca-ease-standard);
       white-space: nowrap;
     }
 
@@ -190,7 +190,7 @@
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
       border-radius: var(--ca-radius-sm);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
       text-align: left;
     }
 
@@ -246,7 +246,7 @@
       color: var(--ca-text-secondary);
       text-align: center;
       border-radius: var(--ca-radius-sm);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-facet__clear:hover) {

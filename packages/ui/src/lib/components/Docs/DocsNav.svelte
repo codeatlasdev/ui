@@ -85,8 +85,8 @@
       color: var(--ca-text-secondary);
       text-decoration: none;
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-docs-nav__link:hover {

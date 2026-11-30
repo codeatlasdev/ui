@@ -112,7 +112,7 @@
       font-weight: var(--ca-font-weight-medium);
       color: var(--ca-text-primary);
       text-align: left;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-accordion[data-variant='flush'] > .ca-accordion-item > .ca-accordion-item__header > .ca-accordion-item__trigger) {
@@ -152,11 +152,11 @@
     }
 
     :global(.ca-accordion-item__content[data-state='closed']) {
-      animation: ca-accordion-up var(--ca-duration-base) var(--ca-ease-standard);
+      animation: ca-accordion-up calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
     }
 
     :global(.ca-accordion-item__content[data-state='open']) {
-      animation: ca-accordion-down var(--ca-duration-base) var(--ca-ease-standard);
+      animation: ca-accordion-down calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
     }
 
     :global(.ca-accordion-item__body) {

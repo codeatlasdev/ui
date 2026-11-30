@@ -52,8 +52,8 @@
       text-transform: uppercase;
       letter-spacing: var(--ca-overline-tracking);
       border-radius: var(--ca-radius-sm);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard),
-                  color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard),
+                  color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-col-header:hover {

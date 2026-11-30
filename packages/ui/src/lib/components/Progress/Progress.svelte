@@ -72,7 +72,7 @@
       height: 100%;
       background: var(--ca-progress-bar, var(--ca-brand-main));
       border-radius: var(--ca-radius-pill);
-      transition: width var(--ca-duration-base) var(--ca-ease-standard);
+      transition: width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
     }
 
     .ca-progress__indicator--indeterminate {

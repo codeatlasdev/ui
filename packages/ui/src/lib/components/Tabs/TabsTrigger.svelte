@@ -83,8 +83,8 @@
       cursor: pointer;
       white-space: nowrap;
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-tabs-trigger:hover:not([disabled])) {
@@ -119,7 +119,7 @@
       height: var(--ca-border-width-focus);
       border-radius: var(--ca-radius-pill);
       background: transparent;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
     :global(.ca-tabs-trigger[data-variant='line'][data-state='active']) {
       background: transparent;

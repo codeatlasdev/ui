@@ -279,7 +279,7 @@
       box-shadow: var(--ca-shadow-sm);
       cursor: grab;
       transition:
-        box-shadow var(--ca-duration-fast) var(--ca-ease-standard),
+        box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
         transform  var(--ca-duration-fast) var(--ca-ease-standard);
     }
 

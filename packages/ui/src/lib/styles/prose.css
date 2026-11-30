@@ -94,7 +94,7 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, var(--ca-brand-main) 35%, transparent);
   text-underline-offset: 3px;
-  transition: text-decoration-color var(--ca-duration-fast) var(--ca-ease-standard);
+  transition: text-decoration-color var(--ca-paint-fast) var(--ca-ease-standard);
 }
 
 .ca-prose :where(a:not(.ca-prose-anchor)):hover {

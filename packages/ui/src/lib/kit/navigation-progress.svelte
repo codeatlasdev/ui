@@ -75,6 +75,7 @@
     @media (prefers-reduced-motion: reduce) {
       .ca-nav-progress__bar { inline-size: 100%; inset-inline-start: 0; animation: none; opacity: 0.6; }
     }
+    :global(:root[data-ca-perf="low"]) .ca-nav-progress__bar { inline-size: 100%; inset-inline-start: 0; animation: none; opacity: 0.6; }
     @media (forced-colors: active) {
       .ca-nav-progress__bar { background: Highlight; }
     }

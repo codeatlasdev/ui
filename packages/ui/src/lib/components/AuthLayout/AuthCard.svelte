@@ -128,7 +128,7 @@
       background: transparent; border: none; padding: 0;
       color: var(--ca-text-hint); cursor: pointer; line-height: 0;
       border-radius: var(--ca-radius-sm);
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
     :global(.pass-btn:hover) { color: var(--ca-text-primary); }
 

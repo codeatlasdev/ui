@@ -188,7 +188,8 @@
 }
 .dark .ca-surface[data-grain]::after,
 [data-theme-scope="dark"] .ca-surface[data-grain]::after { mix-blend-mode: screen; }
-.ca-surface[data-grain="animated"]::after { animation: ca-grain-shift 0.8s steps(4) infinite; }
+/* Not in perf low: the animated grain repaints a full-size layer every step. */
+:root:not([data-ca-perf="low"]) .ca-surface[data-grain="animated"]::after { animation: ca-grain-shift 0.8s steps(4) infinite; }
 @keyframes ca-grain-shift {
   33% { background-position: -40px 25px; }
   66% { background-position: 30px -35px; }
@@ -214,8 +215,8 @@
   text-decoration: none;
   color: inherit;
   transition:
-    box-shadow var(--ca-duration-fast) var(--ca-ease-standard),
-    background-color var(--ca-duration-fast) var(--ca-ease-standard);
+    box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
+    background-color var(--ca-paint-fast) var(--ca-ease-standard);
 }
 .ca-surface[data-interactive]:hover {
   box-shadow: var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow), inset 0 0 0 999px var(--ca-action-hover);
@@ -303,6 +304,7 @@ dialog.ca-overlay::backdrop {
 :root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])),
 :root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) :is([data-style], [data-theme-scope]) {
   /* The tokens too, not only the property: a chart tooltip paints its blur inline from them. */
+  --ca-paint-scale: 0;
   --ca-blur-ultra-thin: none;
   --ca-blur-thin:       none;
   --ca-blur-regular:    none;
@@ -335,6 +337,10 @@ dialog.ca-overlay::backdrop {
 :root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) .ca-surface:not([data-material="solid"]) {
   --ca-surface-fill: var(--ca-glass-tint-solid);
 }
+/* Motion in low (and in auto over live media): only opacity and transform move. Every kit transition or
+ * animation of another property (color, background, shadow, size) takes its duration from `--ca-paint-fast`
+ * or scales it by `--ca-paint-scale`, which the first block zeroes; the animated grain and the navigation
+ * bar's slide have their own rule. A forced `high` keeps all of it. */
 /* Pseudo-elements spelled out: `:is()` drops them (the blur layer is a ::before, the scrim a ::backdrop). */
 :root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) *,
 :root:is([data-ca-perf="low"], [data-ca-perf-auto]:has([data-ca-live-media])) *::before,

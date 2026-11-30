@@ -260,7 +260,7 @@
       touch-action: none;
       padding: var(--ca-space-0-5);
       background: transparent;
-      transition: background var(--ca-duration-fast) var(--ca-ease-decelerate);
+      transition: background var(--ca-paint-fast) var(--ca-ease-decelerate);
     }
 
     :global(.ca-scroll-area__scrollbar[data-state='hidden']) {

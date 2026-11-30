@@ -52,7 +52,7 @@
 
     :global(.ca-table tbody tr) {
       border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-table tbody tr:hover) {

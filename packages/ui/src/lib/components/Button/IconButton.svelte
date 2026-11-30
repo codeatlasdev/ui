@@ -138,9 +138,9 @@
       font-weight: var(--ca-icon-btn-font-weight, inherit);
       letter-spacing: var(--ca-icon-btn-letter-spacing, inherit);
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard),
-        box-shadow var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard),
+        box-shadow var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
 

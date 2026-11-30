@@ -282,8 +282,8 @@
       background: none;
       cursor: pointer;
       color: var(--ca-text-secondary);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard),
-                  color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard),
+                  color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-notif-bell:hover) {
@@ -378,7 +378,7 @@
       cursor: pointer;
       text-align: left;
       font-family: inherit;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
       border-radius: var(--ca-radius-sm);
       outline: none;
     }
@@ -421,8 +421,8 @@
       background: none;
       color: var(--ca-text-secondary);
       cursor: pointer;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard),
-                  color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard),
+                  color var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-notif-item__read:hover,
     .ca-notif-item__read:focus-visible {

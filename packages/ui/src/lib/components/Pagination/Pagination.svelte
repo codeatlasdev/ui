@@ -157,8 +157,8 @@
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        border-color var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        border-color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-pagination__nav:hover),

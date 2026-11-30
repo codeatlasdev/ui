@@ -275,7 +275,7 @@
       transform: translateX(var(--seg-left));
       transition:
         transform var(--ca-duration-base) var(--ca-ease-spring),
-        width var(--ca-duration-base) var(--ca-ease-spring);
+        width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-spring);
     }
 
     :global(.ca-seg[data-no-motion] .ca-seg__thumb),
@@ -308,7 +308,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     /* Item tokens: --ca-seg-<sm|md>-item-* (one size) beat --ca-seg-item-* (both); unset, the sizes below. */

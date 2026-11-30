@@ -206,7 +206,7 @@ When the page goes to the background (another tab, a minimised window, a webview
 | `data-ca-perf` | What the kit paints |
 |---|---|
 | `high` (or no attribute) | the theme as designed |
-| `low` | no `backdrop-filter` anywhere (surfaces, blur layers, the modal scrim, the chart tooltip), opaque fills instead of translucent tints, one hairline instead of the large soft shadows (`--ca-shadow-lg/xl`, `--ca-elevation-4/5`, overlay and panel shadows), no page mesh |
+| `low` | no `backdrop-filter` anywhere (surfaces, blur layers, the modal scrim, the chart tooltip), opaque fills instead of translucent tints, one hairline instead of the large soft shadows (`--ca-shadow-lg/xl`, `--ca-elevation-4/5`, overlay and panel shadows), no page mesh, and only `opacity` and `transform` move: transitions and animations of color, background, shadow, size and position are instant |
 
 Set `performance` in the theme so the init script applies it before the first paint, with no flash:
 
@@ -221,11 +221,22 @@ export const theme: ThemeOptions = {
 ```
 
 - **`auto`** decides per device with `lowPerformance`: low on reduced transparency or reduced data asked for, data saver or a 2G connection, 2 CPU cores or fewer, 2 GB of memory or less, or a WebKitGTK user agent. A signal the browser does not expose (Safari has no `deviceMemory`) counts as no signal. In `auto` the blur also goes while the page holds an element marked `data-ca-live-media`: put it on a video tile or a canvas that animates, and remove it when the media stops.
+- **`auto` also measures.** After the page loads, the `perf` store (started by `perf.init()`) samples about 60 frames with `requestAnimationFrame`, skips the first 8 (hydration and first layout are slow everywhere) and takes the median frame time. Above 40 ms (under 25 fps) the mode turns `low` without a reload; at or under it stays `high`. The median ignores one long frame; 40 ms is far from a 60 Hz frame (16.7 ms) and from a 30 Hz power-saving cap (33.3 ms), so a throttled laptop is not mistaken for a weak GPU. The probe never counts a frame while the page is hidden (it uses `pageVisibility`, so the window restarts when the tab returns), treats a gap over one second as a pause, and decides once: the verdict is stored (`localStorage` key `ca-perf-probe`, read by the init script before the next first paint) and the mode never flips back. It does not run when the device already says `low`, nor under a forced `high` or `low`. `perf.measured` is the verdict (`"low"`, `"high"`, or `undefined` before it decides); `perf.set("auto")` forgets it and measures again.
 - **The user's choice wins.** `perf.set("low")` (from `@codeatlasdev/ui`) stores it and writes the attribute at once; `perf.mode` is the resolved `high` or `low`; call `perf.init()` in the root layout to follow changes while the page is open (a connection that switches to data saver, say).
 - **`data-ca-perf-safe`** on an element keeps it and its subtree unblurred in every mode, for a surface over live content that must never blur.
 - **Same verdict for scripts.** A WebGL scene or a decorative canvas reads `perf.mode` (or calls `lowPerformance(navigator, (q) => matchMedia(q).matches)`) and shows a static fallback instead of loading its chunk.
 
-Without `performance` in the theme nothing changes and the init script carries no code for it. The mode removes blur and heavy shadows; it does not touch transitions or animation, which follow `prefers-reduced-motion`.
+Without `performance` in the theme nothing changes and the init script carries no code for it. In `low` the kit's own transitions and animations keep `opacity` and `transform` and drop the rest (the animated grain and the navigation bar's slide included): a kit rule that animates another property takes its duration from `--ca-paint-fast` (or multiplies it by `--ca-paint-scale`), and the mode sets that scale to 0. Do the same in your own CSS to follow the mode:
+
+```css
+.my-card {
+  transition: box-shadow calc(200ms * var(--ca-paint-scale, 1)) ease, transform 200ms ease;
+}
+```
+
+Reduced motion (`prefers-reduced-motion`) still applies on its own.
+
+Per-engine frame-time and compositing numbers for WebKitGTK, WebView2 and WKWebView are not published yet: they need Linux and Windows hardware.
 
 ## Checklist
 

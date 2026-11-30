@@ -211,7 +211,7 @@
       border: none;
       cursor: pointer;
       color: var(--ca-text-secondary);
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
       padding: 0 var(--ca-space-0-5);
       -webkit-tap-highlight-color: transparent;
     }

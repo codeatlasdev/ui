@@ -289,8 +289,8 @@
       text-align: left;
       width: 100%;
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color      var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color      var(--ca-paint-fast) var(--ca-ease-standard);
       position: relative;
       line-height: var(--ca-line-height-snug);
     }

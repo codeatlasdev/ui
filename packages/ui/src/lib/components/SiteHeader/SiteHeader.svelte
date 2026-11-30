@@ -143,8 +143,8 @@
       cursor: pointer;
       flex-shrink: 0;
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-site-header__toggle:hover {
       background: var(--ca-action-hover);
@@ -194,7 +194,7 @@
     }
     .ca-site-header__breadcrumb a {
       color: var(--ca-text-secondary);
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-site-header__breadcrumb a:hover { color: var(--ca-text-primary); }
     .ca-site-header__breadcrumb span[aria-current] {
