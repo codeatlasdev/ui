@@ -193,7 +193,7 @@
       overflow: hidden;
     }
 
-    .ca-ta__wrap--focused {
+    .ca-ta__wrap:focus-within {
       border-color: var(--ca-focus-ring);
       box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
     }
@@ -201,6 +201,16 @@
     .ca-ta__wrap--error {
       border-color: var(--ca-semantic-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
+    }
+
+    /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
+    .ca-ta__wrap--error:focus-within {
+      border-color: var(--ca-semantic-error);
+      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
+    }
+
+    @media (forced-colors: active) {
+      .ca-ta__wrap:focus-within { outline: 2px solid Highlight; }
     }
 
     .ca-ta--disabled .ca-ta__wrap {
