@@ -1,0 +1,60 @@
+{
+	"inline/light": {
+		"button": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"icon-button": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0 0 0 / 0.06) 0px 2px 8px 0px",
+		"shell-brand": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"link-card": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=11.2px borderBottomRightRadius=11.2px boxShadow=none",
+		"date-trigger": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"date-clear": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"cal-nav": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"cal-day": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"seg-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=6px borderBottomRightRadius=6px boxShadow=none",
+		"toggle-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=6px borderBottomRightRadius=6px boxShadow=none",
+		"audio-scrub": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"audio-rate": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"surface-interactive": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=11.2px borderBottomRightRadius=11.2px boxShadow=oklch(0 0 0 / 0.06) 0px 2px 8px 0px, oklch(0 0 0 / 0.08) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+	},
+	"inline/dark": {
+		"button": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"icon-button": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0 0 0 / 0.35) 0px 4px 16px 0px",
+		"shell-brand": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"link-card": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=11.2px borderBottomRightRadius=11.2px boxShadow=none",
+		"date-trigger": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"date-clear": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"cal-nav": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"cal-day": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"seg-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=6px borderBottomRightRadius=6px boxShadow=none",
+		"toggle-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=6px borderBottomRightRadius=6px boxShadow=none",
+		"audio-scrub": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"audio-rate": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"surface-interactive": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=11.2px borderBottomRightRadius=11.2px boxShadow=oklch(0 0 0 / 0.06) 0px 2px 8px 0px, oklch(1 0 0 / 0.08) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+	},
+	"dialog/light": {
+		"layer-close": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"dialog/dark": {
+		"layer-close": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"range/light": {
+		"date-preset": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"range/dark": {
+		"date-preset": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"month/light": {
+		"month-cell": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"month/dark": {
+		"month-cell": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"docs/light": {
+		"docs-pager-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"docs-action-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"docs-action-button": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"docs/dark": {
+		"docs-pager-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"docs-action-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"docs-action-button": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	}
+}
