@@ -7459,6 +7459,16 @@ A design style recipe with your overrides on top, ready for `defineTheme`/`caThe
 function designStyle(id: DesignStyleId, overrides?: Partial<ThemeDefinition>): Partial<ThemeDefinition>
 ```
 
+### firstPaintGuardHead
+
+`import { firstPaintGuardHead } from "@codeatlasdev/ui/astro"`
+
+Marks `<html data-ca-loading>` until two animation frames have run, with transitions and entrance animations off while it is set, so the first paint never animates from a default state (a theme or a stored preference applied after the first frame, a component entering on mount).
+
+```ts
+function firstPaintGuardHead(): string
+```
+
 ### mergeTheme
 
 `import { mergeTheme } from "@codeatlasdev/ui/astro"`
@@ -7467,6 +7477,16 @@ Merge partial themes: `b` wins; the nested option groups merge key by key.
 
 ```ts
 function mergeTheme(a: Partial<ThemeDefinition>, b: Partial<ThemeDefinition>): Partial<ThemeDefinition>
+```
+
+### scrollRestoreHead
+
+`import { scrollRestoreHead } from "@codeatlasdev/ui/astro"`
+
+Restores the scroll position of a reload or a back/forward navigation before the first paint, on a full document load (in-app navigation is the router's job). A fresh navigation (a link, the address bar) always starts at the top.
+
+```ts
+function scrollRestoreHead(options?: ScrollRestoreOptions): string
 ```
 
 Types:
@@ -7479,6 +7499,7 @@ Types:
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `SchemeColors` | `interface SchemeColors { brand?: `#${string}`; brandFill?: ColorValue; brandFillHover?: ColorValue; brandContrast?: ColorValue; background?: ColorValue; sunken?: ColorValue; surface?: ColorValue; overlay?: ColorValue; text?: ColorValue; textSecondary?: ColorValue; textHint?: ColorValue; textDisabled?: ColorValue; borderSubtle?: ColorValue; border?: ColorValue; borderStrong?: ColorValue; borderControl?: ColorValue; brandText?: ColorValue; focusRing?: ColorValue; hover?: ColorValue; selected?: ColorValue; floating?: ColorValue; success?: ColorValue; warning?: ColorValue; info?: ColorValue; error?: ColorValue; errorFill?: ColorValue; errorContrast?: ColorValue; successMuted?: ColorValue; successFg?: ColorValue; warningMuted?: ColorValue; warningFg?: ColorValue; infoMuted?: ColorValue; infoFg?: ColorValue; errorMuted?: ColorValue; errorFg?: ColorValue; neutralMuted?: ColorValue; neutralFg?: ColorValue; }` | Hand-picked colors for one scheme of a preset, by role. Every role is optional: unset roles keep the generated value. Use it to port an existing palette (a terminal or editor theme) without touching raw `--ca-*` tokens. A role is any CSS color (`#rrggbb`, `oklch(1 0 0 / 0.62)`, `rgb()`, `color-mix()`) or `{ color, alpha }`; a translucent role follows the surface behind it, and the build measures text roles after compositing it (see `presetContrastIssues`). |
+| `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
 #### CaUIAstroOptions
@@ -7545,6 +7566,12 @@ Types:
 | `errorFg?` | `ColorValue` | Text on `errorMuted` (--ca-semantic-error-fg). |
 | `neutralMuted?` | `ColorValue` | Muted background of the neutral Badge (--ca-semantic-neutral-muted); see `successMuted`. |
 | `neutralFg?` | `ColorValue` | Text on `neutralMuted` (--ca-semantic-neutral-fg). |
+
+#### ScrollRestoreOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `end?` | `string` | `id` of an element at the very end of `<body>`. On Chromium the first paint waits for it (`<link rel=expect blocking=render>`) so the restored position is the first frame. Without such an element the browser waits for the end of parsing, which is the same moment. @default "ca-scroll-end" |
 
 ## @codeatlasdev/ui/charts
 
@@ -7886,6 +7913,16 @@ Design knobs → root custom properties. Only values that differ from the styles
 function designTokens(t: Pick< ResolvedTheme, | "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle" >): Record<string, string>
 ```
 
+### firstPaintGuardHead
+
+`import { firstPaintGuardHead } from "@codeatlasdev/ui/kit"`
+
+Marks `<html data-ca-loading>` until two animation frames have run, with transitions and entrance animations off while it is set, so the first paint never animates from a default state (a theme or a stored preference applied after the first frame, a component entering on mount).
+
+```ts
+function firstPaintGuardHead(): string
+```
+
 ### kitUrl
 
 `import { kitUrl } from "@codeatlasdev/ui/kit"`
@@ -7924,6 +7961,16 @@ Attachment for `<a>`: while SvelteKit navigates to this link's `href`, it carrie
 
 ```ts
 function pendingLink(): Attachment<HTMLAnchorElement>
+```
+
+### scrollRestoreHead
+
+`import { scrollRestoreHead } from "@codeatlasdev/ui/kit"`
+
+Restores the scroll position of a reload or a back/forward navigation before the first paint, on a full document load (in-app navigation is the router's job). A fresh navigation (a link, the address bar) always starts at the top.
+
+```ts
+function scrollRestoreHead(options?: ScrollRestoreOptions): string
 ```
 
 ### setRouteTheme
@@ -7989,6 +8036,7 @@ Types:
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
+| `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
 | `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
@@ -8050,6 +8098,12 @@ Types:
 |---|---|---|
 | `known` | `string[]` | Every valid `data-preset` value: built-ins + brand presets. |
 | `themeColor` | `Record<string, { light: string; dark: string }>` | Hex of --ca-surface-base per preset and scheme, for `<meta name="theme-color">`. |
+
+#### ScrollRestoreOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `end?` | `string` | `id` of an element at the very end of `<body>`. On Chromium the first paint waits for it (`<link rel=expect blocking=render>`) so the restored position is the first frame. Without such an element the browser waits for the end of parsing, which is the same moment. @default "ca-scroll-end" |
 
 #### ThemeDefinition
 

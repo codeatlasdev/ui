@@ -137,6 +137,48 @@ document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
 
 Always gate non-essential motion on `reducedMotion` from the package (or `@media (prefers-reduced-motion: reduce)`). The package's own components already do.
 
+## First paint: scroll position and animations
+
+Two string helpers for `<head>`, like `themeHead` and `seoHead`. Both are inline scripts of a few hundred bytes, so they never wait on a bundle.
+
+| Helper | What it does |
+|---|---|
+| `scrollRestoreHead({ end? })` | A reload or back/forward navigation opens at the scroll position it left, before the first paint. A fresh navigation (a link, the address bar) always opens at the top. |
+| `firstPaintGuardHead()` | `<html data-ca-loading>` until two animation frames have run, with transitions and entrance animations off while it is set. A theme or preference applied after the first frame, or a component entering on mount, no longer animates from its default state. |
+
+`scrollRestoreHead` sets `history.scrollRestoration = "manual"`, saves `scrollY` on `pagehide` per `pathname + search` in `sessionStorage`, and restores it when parsing ends (once more on `load` if late content made the page shorter than the saved position). It only runs on a full document load: in-app navigation stays with the router. Chromium holds the first paint with `<link rel="expect" blocking="render">` until then, so no frame shows the top. Engines without `rel=expect` (WebKit) hide the page with `html[data-ca-restoring] { visibility: hidden }`, and only when there is a position to restore. Put `<span id="ca-scroll-end"></span>` (or any id, passed as `end`) at the end of `<body>` to release the first paint as soon as it is parsed; without it the browser waits for the end of the document.
+
+`firstPaintGuardHead` gives animations a zero duration instead of `animation: none`: they finish at once and do not start again when the class goes away.
+
+SvelteKit, next to `caThemeHandle`:
+
+```ts
+// src/hooks.server.ts
+import { sequence } from "@sveltejs/kit/hooks";
+import { caThemeHandle, firstPaintGuardHead, scrollRestoreHead } from "@codeatlasdev/ui/kit";
+
+const firstPaint = scrollRestoreHead() + firstPaintGuardHead();
+
+export const handle = sequence(
+  caThemeHandle({ defaultPreset: "ocean" }),
+  ({ event, resolve }) =>
+    resolve(event, {
+      transformPageChunk: ({ html }) => html.replace("<head>", `<head>${firstPaint}`),
+    }),
+);
+```
+
+Astro, through the `head` option of `caUI`, which keeps it ahead of every stylesheet:
+
+```js
+// astro.config.mjs
+import { caUI, firstPaintGuardHead, scrollRestoreHead } from "@codeatlasdev/ui/astro";
+
+export default defineConfig({
+  integrations: [svelte(), caUI(theme, { head: scrollRestoreHead() + firstPaintGuardHead() })],
+});
+```
+
 ## Performance mode: no blur on weak devices
 
 `backdrop-filter` is the most expensive thing the `glass` and `frosted` styles paint: the area behind every blurred surface is sampled again whenever anything under it moves. On a software compositor (WebKitGTK, so Tauri and Epiphany on Linux), on a weak GPU, or over playing video, that cost lands on every frame. One attribute on `<html>` turns it off everywhere:
@@ -174,4 +216,5 @@ Without `performance` in the theme nothing changes and the init script carries n
 | Fonts self-hosted, above-the-fold font preloaded, fallback metrics set | [Fonts](#fonts) |
 | No `will-change` on a blurred surface (`glass`, `frosted`), no literal `100vh` | `bun run --cwd packages/ui lint:tokens` guards this in the package; follow the same rules in app CSS |
 | Heavy features imported from subpaths | [JavaScript budget](#javascript-budget) |
+| A reload or back navigation opens where it was, and the first paint does not animate | [First paint](#first-paint-scroll-position-and-animations) |
 | A blurred style on weak devices or over video sets `performance: "auto"` | [Performance mode](#performance-mode-no-blur-on-weak-devices) |
