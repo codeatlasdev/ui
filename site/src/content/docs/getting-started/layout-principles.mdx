@@ -79,6 +79,61 @@ Line-length research is about running text; it says nothing against a wide board
 | a list or table with many columns | `table` |
 | a board, inbox, chat, map or master-detail | `fluid` |
 
+## Width left over becomes an aside
+
+A form, a wizard, a detail or a settings page capped at a reading measure leaves half of a wide screen empty, which reads as an unfinished screen (#1055). The width left over goes to a companion column, never to a stretched field: every page layout (`PageShell`, `AppForm`, `AppSettings`, `PageFrame mode="page"`) takes an `aside` snippet, beside the content when its own container is wide enough and after it below that (one DOM order, nothing rendered twice). `asideKind` sets the proportion by what the column holds:
+
+| `asideKind` | Holds | Width |
+|---|---|---|
+| `preview` | how the thing being created will look, a summary, what is missing | 2/5 of the split, 26 to 44rem |
+| `properties` | the fields of a record, always in view next to its tabs | 20rem |
+| `help` | help, status, a checklist | 18rem |
+
+`stickyOffset` keeps it under a fixed bar (`0` inside the page's own scroller) and bounds it to the screen, so a tall aside scrolls inside instead of running off the bottom. Lists, boards and dashboards take the whole width instead, with grids that add columns (`CardGrid`, `Grid columns`).
+
+```svelte
+<script lang="ts">
+  import { AppForm, Button, Card, FormSection, TextField } from "@codeatlasdev/ui";
+  let name = $state("");
+  let discount = $state("10");
+</script>
+
+<AppForm title="New coupon" asideKind="preview" asideLabel="Coupon preview" stickyOffset="0">
+  <FormSection title="Coupon">
+    <TextField label="Name" bind:value={name} />
+    <TextField label="Discount (%)" bind:value={discount} />
+  </FormSection>
+  {#snippet aside()}
+    <Card title="What the customer sees">
+      <p>{name || "Coupon name"}: {discount}% off</p>
+    </Card>
+  {/snippet}
+  {#snippet footer()}
+    <Button variant="filled">Create coupon</Button>
+  {/snippet}
+</AppForm>
+```
+
+A detail page keeps its properties beside the tabs:
+
+```svelte
+<script lang="ts">
+  import { Card, PageShell } from "@codeatlasdev/ui";
+</script>
+
+<PageShell title="Partner" asideKind="properties" asideLabel="Partner details" stickyOffset="0">
+  <p>Activity, promotions and payouts go here, in tabs.</p>
+  {#snippet aside()}
+    <Card title="Details">
+      <dl>
+        <dt>Tax ID</dt><dd>12.345.678/0001-90</dd>
+        <dt>Since</dt><dd>March 2025</dd>
+      </dl>
+    </Card>
+  {/snippet}
+</PageShell>
+```
+
 ## Screen composition
 
 Declare the screen type before drawing it (#1347). The type says what must fit in one screen, and `auditLayout({ screen })` from `@codeatlasdev/ui/testing` checks it:

@@ -84,6 +84,8 @@ With `sheet`, `mode="map"` below 900px is a bottom sheet, not a `Sheet`: it is *
   { name: "aside", type: "Snippet", description: "`mode=\"page\"` only. Companion column rendered as `<aside>`: beside the content (sticky at the top, `asideWidth` wide) on a 1280px page, after the content below that." },
   { name: "asideLabel", type: "string", default: "'Page sidebar'", description: "Accessible name of the `<aside>` landmark (localized default)." },
   { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside column, any CSS length." },
+  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem (#1055). `asideWidth` wins." },
+  { name: "stickyOffset", type: "string", default: "undefined", description: "Sticks the aside this far from the top (under a fixed bar; `0` inside the page's own scroller) and bounds it to the screen: a taller aside scrolls inside." },
   { name: "children", type: "Snippet", description: "Scrolling body." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />
