@@ -300,7 +300,7 @@ To test whole pages (landmarks, heading order, `region`), run axe on your routes
 
 ### UI detectors
 
-`@codeatlasdev/ui/testing/detectors` runs sixteen layout and behaviour checks on any page, kit or not, in Chromium and WebKit (the engine of Safari and of the iPhone). It is self-contained: nothing in it reads the kit's DOM, so it also runs on a customer's app. Every detector is a heuristic that favours a missed finding over a false one, written down in the source next to it; each has a failing and a fixed fixture in the library's tests, and an ordinary page of kit components and a marketing page that must stay clean.
+`@codeatlasdev/ui/testing/detectors` runs eighteen layout and behaviour checks on any page, kit or not, in Chromium and WebKit (the engine of Safari and of the iPhone). It is self-contained: nothing in it reads the kit's DOM, so it also runs on a customer's app. Every detector is a heuristic that favours a missed finding over a false one, written down in the source next to it; each has a failing and a fixed fixture in the library's tests, and an ordinary page of kit components and a marketing page that must stay clean.
 
 ```ts
 import { expect, test } from "@playwright/test";
@@ -334,5 +334,7 @@ test("the home page has no detector findings on a phone", async ({ page }) => {
 | `proportional-digits` (`warn`) | A number of two digits or more without `font-variant-numeric: tabular-nums` | none | #1003 R14 |
 | `truncated-with-room` | A text cut with an ellipsis, or a field value cut, with room free beside it | 24px (`truncRoomPx`) | #1085 |
 | `edge-mismatch` | The stacked fields of one form that do not share a left and right edge | 2px (`alignTolerancePx`), 3 fields (`edgeMinFields`) | #1085 |
+| `tight-stack` | Stacked fields of one form (each with its label) less than the gap apart | 8px (`stackMinPx`) | #1085 |
+| `status-as-action` | A painted status (`role=status`, or a `badge`, `chip`, `pill`, `tag` or `status` class) at least 90% as tall as a painted button in its row | 90% (`statusActionShare`) | #1085 |
 
 `cls` works in both engines: Chromium reports `layout-shift` entries, and WebKit has none, so `observeShifts` measures the moved boxes by hand once per frame, in document coordinates (scrolling shifts nothing), scored like the spec. A clean page does not move; a late image without `width` and `height` pushes the block below it and scores about 0.28 on both. `focus-after-tap` activates with the keyboard and not a pointer press, because Safari and WebKit blur the active element on a press and never focus a `button`: what is judged is what the page does on activation. Inside Vitest browser mode (Chromium), call `detect(window)` after `render`.

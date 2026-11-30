@@ -1,0 +1,149 @@
+---
+title: Finish
+description: The care that makes a screen look finished and not rushed - a filter sheet and a record header, before and after, the spacing and alignment rules, and the detectors that check them.
+group: Getting started
+order: 23
+---
+
+A screen can pass every test and still look made in a hurry: labels glued to fields of different widths, a record titled with an id, three buttons that all shout. These rules come from two real screens on a 393px phone. They are examples of one pattern, not a closed list: every screen you build gets the same care, for every audience, including people over 50 who read slowly and tap with a thumb.
+
+Nothing on this page is a new component. Each recipe composes components that already exist, and each rule has a check in [UI detectors](/docs/getting-started/accessibility/#ui-detectors).
+
+## Filter sheet
+
+Before: a small title floating away from the close button; each field with its label on the left and a control of its own width on the right, glued to the next row, the value cut ("Visto Americ…"), and no way to apply or clear.
+
+After:
+
+| Part | Rule |
+|---|---|
+| Header | Title and close button on one line (`Sheet` does this: pass `title`). |
+| Label | Above the field on a phone. Side by side only from 600px, with a label column of one fixed width. |
+| Field | Full width, one width for all of them (`width="full"`). A value is never cut while there is room beside it. |
+| Between fields | 12 to 16px (`--ca-space-3` to `--ca-space-4`), never under 8px. Use one `gap` on the form, no margins on the fields. |
+| Footer | Pinned: `Clear` (outlined) and `Apply` or `Show 24 results` (filled, the one primary action). Leave it out only when the filter applies as you pick. |
+
+```svelte
+<script lang="ts">
+  import { Button, Select, Sheet, TextField } from "@codeatlasdev/ui";
+
+  let { count, onapply }: { count: number; onapply: (f: { funnel: string; owner: string; month: string }) => void } = $props();
+
+  let open = $state(false);
+  let funnel = $state("");
+  let owner = $state("");
+  let month = $state("");
+
+  const funnels = [
+    { value: "us-visa", label: "US visa, renewal and consular interview" },
+    { value: "eu-visa", label: "Schengen visa" },
+  ];
+  const owners = [
+    { value: "ana", label: "Ana Souza" },
+    { value: "bruno", label: "Bruno Lima" },
+  ];
+
+  function clear() {
+    funnel = owner = month = "";
+  }
+  function apply() {
+    onapply({ funnel, owner, month });
+    open = false;
+  }
+</script>
+
+<Button variant="outlined" onclick={() => (open = true)}>Filters</Button>
+
+<Sheet bind:open title="Filters">
+  <form id="filters" style="display: grid; gap: var(--ca-space-4)" onsubmit={(e) => { e.preventDefault(); apply(); }}>
+    <Select label="Funnel" width="full" placeholder="All funnels" options={funnels} bind:value={funnel} />
+    <Select label="Owner" width="full" placeholder="Anyone" options={owners} bind:value={owner} />
+    <TextField label="Month" width="full" type="month" bind:value={month} />
+  </form>
+  {#snippet footer()}
+    <div style="display: flex; gap: var(--ca-space-3)">
+      <Button variant="outlined" onclick={clear}>Clear</Button>
+      <Button onclick={apply}>Show {count} results</Button>
+    </div>
+  {/snippet}
+</Sheet>
+```
+
+`Select` and `TextField` put the label above the control and take the width of the form, so the three fields share both edges. Side by side on a wide screen, wrap the form in a grid of `minmax(16rem, 1fr)` columns, not a label column that you size by eye.
+
+## Record header
+
+Before: the title is a raw id (`d1f21275`), a badge and a slug (`visto-americano`) form the subtitle, two secondary actions of the same weight sit side by side, and the pill tabs look like more buttons.
+
+After:
+
+| Part | Rule |
+|---|---|
+| Title | What it is and who it is for ("Ana Souza, US visa"). Never an id, a slug or a column name. |
+| Metadata | The id as discreet, copyable text (`CopyButton`, `ghost`), with the status in a `StatusChip` in the `status` row, smaller than a button. |
+| Actions | One primary (`data-priority="primary"`, filled). The others are `outlined`, or in a More menu: `PageShell` moves them there when the row is too narrow. |
+| Tabs | `variant="line"`: bare text and an underline, never heavier than the actions. The active one has no filled background. |
+
+```svelte
+<script lang="ts">
+  import { Button, CopyButton, PageShell, StatusChip, Tabs, TabsContent, TabsList, TabsTrigger } from "@codeatlasdev/ui";
+
+  let { id, name, onsend, onarchive }: { id: string; name: string; onsend: () => void; onarchive: () => void } = $props();
+
+  let tab = $state("overview");
+</script>
+
+<PageShell title={name} layout="record">
+  {#snippet status()}
+    <StatusChip status="warning" label="Waiting for documents" />
+    <CopyButton value={id} label={`ID ${id}`} size="sm" variant="ghost" tone="neutral" />
+  {/snippet}
+  {#snippet actions()}
+    <Button size="sm" variant="outlined" onclick={onarchive}>Archive</Button>
+    <Button size="sm" data-priority="primary" onclick={onsend}>Send checklist</Button>
+  {/snippet}
+  <Tabs bind:value={tab} variant="line" fill>
+    <TabsList>
+      <TabsTrigger value="overview">Overview</TabsTrigger>
+      <TabsTrigger value="documents">Documents</TabsTrigger>
+      <TabsTrigger value="history">History</TabsTrigger>
+    </TabsList>
+    <TabsContent value="overview"><p>Summary of the process.</p></TabsContent>
+    <TabsContent value="documents"><p>Documents sent and missing.</p></TabsContent>
+    <TabsContent value="history"><p>Every step, newest first.</p></TabsContent>
+  </Tabs>
+</PageShell>
+```
+
+On a phone the header reads in this order: title on the left on the first line, the status and the id on the line under it, then the actions, one filled and the rest quieter. A status that is as tall and as filled as the buttons beside it reads as an action ("what do I tap?"): that is why `StatusChip` is shorter than a `Button` and has no button look.
+
+## Rules behind both
+
+- **Vertical rhythm.** Spacing only from tokens, with a pair for each relation: label to field, field to field, section to section. Fields stacked closer than 8px fail.
+- **Alignment.** The controls of one list share one width and both edges.
+- **Truncation.** A value or label cut with an ellipsis while the row has room is a bug: give it the room.
+- **Human text.** Ids, slugs, column names and internal keys are never the main content of a heading, button or label.
+- **Action hierarchy.** At most one primary action per region. Status is not an action.
+- **Look at it.** A change to a component or recipe comes with a capture on a phone (WebKit), in light and dark, empty and full.
+
+## Checks to run
+
+`detect(page)` from `@codeatlasdev/ui/testing/detectors` at 390 and 1440px gives no findings. These are the ones that guard this page:
+
+| Detector | Fails when |
+|---|---|
+| `tight-stack` | Stacked fields are less than 8px apart. |
+| `edge-mismatch` | The stacked fields of a form do not share a left and right edge. |
+| `truncated-with-room` | A text or a field value is cut while there is room beside it. |
+| `raw-text` | A heading, button or label reads like an id, a slug or `snake_case`. |
+| `action-hierarchy` | More than one primary action in one group. |
+| `status-as-action` | A status is as tall and as filled as the button beside it. |
+
+```ts
+import { detect } from "@codeatlasdev/ui/testing/detectors";
+
+// After opening the sheet or the record, at 390px:
+expect(await detect(page, { only: ["tight-stack", "edge-mismatch", "truncated-with-room", "raw-text", "action-hierarchy", "status-as-action"] })).toEqual([]);
+```
+
+The detectors read the DOM; they do not judge taste. They catch the mistakes above and leave the rest to the capture.
