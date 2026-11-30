@@ -2,7 +2,7 @@
 // One registry of "this foreground on that background holds this ratio, in every preset and scheme".
 // `tests/contrast.test.ts` measures every row against the shipped CSS of every built-in preset and a brand
 // preset, light and dark, and fails when a public colour token is in no row (and not in `DECORATIVE_TOKENS`).
-// The docs table (accessibility.mdx) is generated from these rows (`bun run manifest`). Plain data: no import
+// The docs table (accessibility.mdx) is generated from these rows (`bun packages/ui/scripts/contrast-table.ts`). Plain data: no import
 // from the colour code, so a tool can read it without evaluating a colour.
 
 /** Stands for each surface step a pair is measured over (`SURFACE_TOKENS`). */
