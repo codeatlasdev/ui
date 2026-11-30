@@ -6075,11 +6075,11 @@ const toast: {
   pause: (id: string) => void;
   resume: (id: string) => void;
   setPageHidden: (hidden: boolean) => void;
-  show: (message: string, o?: ToastOptions) => string;
-  success: (message: string, o?: number | ToastOptions) => string;
-  error: (message: string, o?: number | ToastOptions) => string;
-  warning: (message: string, o?: number | ToastOptions) => string;
-  info: (message: string, o?: number | ToastOptions) => string;
+  show: (message: string, o?: ToastOptions | undefined) => string;
+  success: (message: string, o?: number | ToastOptions | undefined) => string;
+  error: (message: string, o?: number | ToastOptions | undefined) => string;
+  warning: (message: string, o?: number | ToastOptions | undefined) => string;
+  info: (message: string, o?: number | ToastOptions | undefined) => string;
 }
 ```
 
@@ -10185,7 +10185,7 @@ function oklchToHex(color: string): string
 
 `import { onFill } from "@codeatlasdev/ui/utils/palette-generator"`
 
-White or ink text on a fixed fill (the error fill): the one that reads (WCAG AA and APCA Lc 60), or, when both or neither do, the one with the larger APCA |Lc|.
+White or ink text on a fixed fill (a semantic fill a theme sets): the one that reads (WCAG AA and APCA Lc 60); when both or neither do, the one that holds WCAG AA, the legal floor (#1478); then the larger APCA |Lc|.
 
 ```ts
 function onFill(fillL: number, fillC: number, fillH: number): string
