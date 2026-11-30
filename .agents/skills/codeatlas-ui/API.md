@@ -2755,6 +2755,7 @@ Parts: `ca-motion-stage` `ca-motion-stage__bar` `ca-motion-stage__canvas`
 | `class?` | `string` | `''` |  |
 | `openDelay?` | `number` | `150` | Milliseconds the pointer must rest on an item's button before its panel opens. Moving between items while one is open switches at once. |
 | `closeDelay?` | `number` | `250` | Milliseconds a panel stays open after the pointer leaves, so it can cross into it. |
+| `focusOnOpen?` | `'trigger' \| 'first'` | `'trigger'` | Where a panel opened from the keyboard (Enter, Space) puts focus: on its button (default, the disclosure pattern) or on its first link. ArrowDown always goes to the first link. |
 
 Snippets: `children`: `NavigationMenuItem`s (a button with a panel) and `NavigationMenuLink`s (a plain link).
 
