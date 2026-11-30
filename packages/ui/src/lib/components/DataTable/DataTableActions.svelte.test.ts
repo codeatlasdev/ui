@@ -351,19 +351,32 @@ describe("Phone cards", () => {
 		await vi.waitFor(() => expect(cardsOf(screen.container)).toHaveLength(1));
 		const card = cardsOf(screen.container)[0];
 		const rect = card.getBoundingClientRect();
-		// The clock is faked before any press arms its timer, and the presses are synchronous.
-		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-		try {
+		const control = screen.container.querySelector('input[role="switch"]') as Element;
+		// Each press runs alone on a fake clock installed before it arms its timer; a press that wrongly
+		// armed one would open the sheet once the clock passes the long-press delay.
+		const alone = async (press: () => void) => {
+			vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+			try {
+				press();
+				vi.advanceTimersByTime(1000);
+			} finally {
+				vi.useRealTimers();
+			}
+			// A sheet that was opened renders after the timer callback: give Svelte and the layer a few frames.
+			await frame();
+			await frame();
+			await frame();
+			expect(document.querySelector('[role="dialog"]')).toBeNull();
+		};
+		await alone(() => {
 			touch(card, "pointerdown");
 			touch(card, "pointerup");
+		});
+		await alone(() => {
 			touch(card, "pointerdown");
 			touch(card, "pointermove", { clientX: rect.left + 20, clientY: rect.top + 80 });
-			touch(screen.container.querySelector('input[role="switch"]') as Element, "pointerdown");
-			vi.advanceTimersByTime(1000);
-		} finally {
-			vi.useRealTimers();
-		}
-		expect(document.querySelector('[role="dialog"]')).toBeNull();
+		});
+		await alone(() => touch(control, "pointerdown"));
 	});
 });
 
