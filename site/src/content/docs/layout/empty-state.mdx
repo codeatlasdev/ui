@@ -37,6 +37,26 @@ import DenseCrmSrc from "~/demos/layout/empty-state/DenseCrm.svelte?raw";
 <Demo title="No icon" description="A minimal version without an icon." src={NoIconSrc}><NoIcon /></Demo>
 <Demo title="Dense CRM with component tokens" description="Six components restyled by tokens on one wrapper." src={DenseCrmSrc}><DenseCrm client:visible /></Demo>
 
+## Not set up yet: the action and the guide
+
+An empty state is one of four different states, and each has its own next step: **loading** shows a skeleton and never says "empty"; **empty** offers to create the first item; **not set up** says in one sentence what the feature gives, offers the primary action on the same screen and, with `guide`, links the how-to; **error** says what failed and offers to retry (see [Product screens](/docs/getting-started/product-screens/#the-four-states)). `guide={{ label, href }}` draws the link under the actions. It opens in a new tab (an [ExternalLink](/docs/display/external-link/)), so the action stays the one thing to do here.
+
+```svelte
+<script lang="ts">
+  import { Button, EmptyState } from "@codeatlasdev/ui";
+  import { Server } from "@lucide/svelte";
+</script>
+
+<EmptyState
+  icon={Server}
+  title="No crew server paired"
+  description="A crew server keeps your agents running while this computer sleeps."
+  guide={{ label: "How to install a crew server", href: "https://example.com/docs/crew-server" }}
+>
+  {#snippet actions()}<Button>Pair a crew server</Button>{/snippet}
+</EmptyState>
+```
+
 ## In a list or a grid of cards
 
 `size="row"` draws the empty state as one line: a 16 px icon, the text and an optional action, about one control high. Use it for an empty slot inside a list, a card or a grid, where the stacked block would push the content that does exist out of view. A row's title is text, not a heading (five empty rows would add five headings to the page outline), and it stays a `role="status"` named by its title. `variant`, `display`, `actionsFill` and `headingLevel` only apply to the stacked layout.
@@ -83,6 +103,7 @@ import DenseCrmSrc from "~/demos/layout/empty-state/DenseCrm.svelte?raw";
   { name: "size", type: "'default' | 'row'", default: "'default'", description: "'row' puts a 16 px icon, the text and the actions on one line for an empty slot in a list or a grid; the title is text, not a heading, and `variant`, `display`, `actionsFill` and `headingLevel` are ignored. Class `ca-empty--row`." },
   { name: "description", type: "string", description: "Supporting text." },
   { name: "actions", type: "Snippet", description: "Call-to-action buttons." },
+  { name: "guide", type: "{ label: string; href: string }", description: "A help link under the actions, opened in a new tab (an `ExternalLink`, so the new-tab hint is announced). Class `ca-empty__guide`." },
   { name: "children", type: "Snippet", description: "Extra content below the description." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

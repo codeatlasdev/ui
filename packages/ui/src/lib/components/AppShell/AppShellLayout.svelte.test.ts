@@ -463,3 +463,41 @@ describe("AppShellLayout: main landmark", () => {
 		expect(q(".ca-shell__content")?.id).toBe("content");
 	});
 });
+
+// #1330: the first run belongs to the shell, not to a tab: no navigation over Continue and Skip.
+describe("AppShellLayout: fullscreen (first run)", () => {
+	const chrome = [".ca-rail", ".ca-panel", ".ca-bottom-nav", ".ca-mobile-header"];
+
+	for (const name of ["desktop", "mobile"] as const)
+		it(`renders no navigation and the page fills the viewport (${name})`, async () => {
+			const [w, h] = VIEWPORTS[name];
+			await page.viewport(w, h);
+			const screen = await render(Harness, { pathname: "/app/dashboard", fullscreen: true });
+			await expect.element(screen.getByRole("heading", { name: "Page content" })).toBeVisible();
+			for (const sel of chrome) expect(q(sel), sel).toBeNull();
+			expect(page.getByRole("navigation").elements()).toHaveLength(0);
+			const content = (q(".ca-shell__content") as HTMLElement).getBoundingClientRect();
+			expect(content.left).toBe(0);
+			expect(content.right).toBe(innerWidth);
+			expect(content.top).toBe(0);
+			expect(content.bottom).toBe(innerHeight);
+			// Contract: a primary button is never under a bar. Its centre hit-tests to itself.
+			const button = q("#continue") as HTMLElement;
+			const r = button.getBoundingClientRect();
+			expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)).toBe(button);
+			expect(r.bottom).toBeLessThanOrEqual(innerHeight);
+			expect(await checkA11y(screen.container)).toHaveNoViolations();
+		});
+
+	it("keeps the page mounted when the first run ends, so it can load underneath", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const screen = await render(Harness, { pathname: "/app/dashboard", fullscreen: true });
+		const h1 = screen.getByRole("heading", { name: "Page content" }).element();
+		expect(q(".ca-bottom-nav")).toBeNull();
+		await screen.rerender({ pathname: "/app/dashboard", fullscreen: false });
+		await expect.poll(() => q(".ca-bottom-nav")).not.toBeNull();
+		expect(screen.getByRole("heading", { name: "Page content" }).element()).toBe(h1);
+		expect(visible(q(".ca-bottom-nav"))).toBe(true);
+		expect(visible(q(".ca-mobile-header"))).toBe(true);
+	});
+});

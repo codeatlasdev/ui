@@ -25,9 +25,11 @@
 		resizablePanel?: boolean;
 		/** Width in px the shell switches to the mobile layout below (#1172). */
 		mobileBreakpoint?: number;
+		/** First-run mode (#1330): no navigation chrome, the page fills the viewport. */
+		fullscreen?: boolean;
 	}
 
-	let { pathname = "/app/dashboard", onNavigate, full = false, single = false, ownMain = false, mainId = "main", persist = false, root = false, panelWidth, resizablePanel = false, mobileBreakpoint }: Props = $props();
+	let { pathname = "/app/dashboard", onNavigate, full = false, single = false, ownMain = false, mainId = "main", persist = false, root = false, panelWidth, resizablePanel = false, mobileBreakpoint, fullscreen = false }: Props = $props();
 
 	const modules: NavModule[] = [
 		{
@@ -100,13 +102,16 @@
 		{/if}
 	</AppShellLayout>
 {:else}
-	<AppShellLayout modules={mods} {pathname} {onNavigate} persistPanel={persist} {panelWidth} {resizablePanel} {mobileBreakpoint} mainId={ownMain ? null : mainId}>
+	<AppShellLayout modules={mods} {pathname} {onNavigate} persistPanel={persist} {panelWidth} {resizablePanel} {mobileBreakpoint} {fullscreen} mainId={ownMain ? null : mainId}>
 		{#if ownMain}
 			<main id="main" tabindex="-1">
 				<h1>Page content</h1>
 			</main>
 		{:else}
 			<h1>Page content</h1>
+			{#if fullscreen}
+				<div style="margin-top: auto; padding: 16px"><button type="button" id="continue" style="width: 100%; height: 48px">Continue</button></div>
+			{/if}
 		{/if}
 	</AppShellLayout>
 {/if}

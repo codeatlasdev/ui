@@ -281,3 +281,50 @@ describe("EmptyState hero actions (#1338)", () => {
 		expect(button).toBeGreaterThan(280);
 	});
 });
+
+// #1330: an unconfigured feature explains itself, offers the action and points to the guide.
+describe("EmptyState guide (#1330)", () => {
+	const props = {
+		icon: Inbox,
+		title: "No crew server paired",
+		description: "A crew server runs your agents while you are away.",
+		actions: snip(`<button type="button">Pair a crew server</button>`),
+		guide: { label: "How to install a crew server", href: "https://example.com/guide" },
+	};
+
+	it("renders the guide as an external link after the action, naming the new tab", async () => {
+		const screen = await render(EmptyState, props);
+		const link = screen.getByRole("link", { name: /How to install a crew server/ });
+		await expect.element(link).toBeVisible();
+		await expect.element(link).toHaveAttribute("href", "https://example.com/guide");
+		await expect.element(link).toHaveAttribute("target", "_blank");
+		await expect.element(link).toHaveAttribute("rel", "noopener noreferrer");
+		expect(link.element().textContent).toContain("(opens in a new tab)");
+		const root = q(screen.container, ".ca-empty");
+		const action = q(root, ".ca-empty__actions");
+		const guide = q(root, ".ca-empty__guide");
+		expect(action.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(guide.contains(link.element())).toBe(true);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("renders nothing without a guide, and works without actions", async () => {
+		const none = await render(EmptyState, { title: "Empty" });
+		expect(none.container.querySelector(".ca-empty__guide")).toBeNull();
+		none.unmount();
+		const only = await render(EmptyState, { title: "Empty", guide: props.guide });
+		await expect.element(only.getByRole("link", { name: /How to install/ })).toBeVisible();
+		expect(await checkA11y(only.container)).toHaveNoViolations();
+	});
+
+	it("sits under the actions in the hero variant and stays on the row's line", async () => {
+		const hero = await render(EmptyState, { ...props, variant: "hero" });
+		const g = q(hero.container, ".ca-empty__guide").getBoundingClientRect();
+		const a = q(hero.container, ".ca-empty__actions").getBoundingClientRect();
+		expect(g.top).toBeGreaterThanOrEqual(a.bottom - 1);
+		hero.unmount();
+		const row = await render(EmptyState, { ...props, size: "row" });
+		await expect.element(row.getByRole("link", { name: /How to install/ })).toBeVisible();
+		expect(await checkA11y(row.container)).toHaveNoViolations();
+	});
+});
