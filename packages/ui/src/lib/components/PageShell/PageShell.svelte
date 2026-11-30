@@ -260,7 +260,7 @@
     .ca-page-shell[data-layout='fluid'] { max-width: var(--ps-max, none); }
 
     /* The usable height of a screen: the small viewport minus the shell's bars and safe areas (#1347). */
-    .ca-page-shell { --ca-screen-h: calc(var(--ca-vh-min, 100vh) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px)); }
+    .ca-page-shell { --ca-screen-h: calc(var(--ca-vh-min) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px)); }
 
     /* fit: a composed screen. The column fills the scroller (or a screen, in flow), the body stretches to it;
        a child with flex: 1 takes the rest. min-block-size only: taller content grows and scrolls. */
