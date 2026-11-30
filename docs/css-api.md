@@ -28,7 +28,7 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-acc
 
 ## AppList
 
-`.ca-app-list` `.ca-app-list--embedded` `.ca-app-list__actions` `.ca-app-list__body` `.ca-app-list__clear` `.ca-app-list__desc` `.ca-app-list__empty` `.ca-app-list__empty-msg` `.ca-app-list__footer` `.ca-app-list__header` `.ca-app-list__meta` `.ca-app-list__sel-label` `.ca-app-list__spacer` `.ca-app-list__title` `.ca-app-list__toolbar` `.ca-app-list__toolbar-sep` `.ca-page-info` `.ca-search-field` `.ca-shell__content`
+`.ca-app-list` `.ca-app-list--embedded` `.ca-app-list__actions` `.ca-app-list__body` `.ca-app-list__clear` `.ca-app-list__desc` `.ca-app-list__empty` `.ca-app-list__empty-msg` `.ca-app-list__footer` `.ca-app-list__header` `.ca-app-list__meta` `.ca-app-list__search` `.ca-app-list__sel-label` `.ca-app-list__spacer` `.ca-app-list__title` `.ca-app-list__toolbar` `.ca-app-list__toolbar-sep` `.ca-page-info` `.ca-search-field` `.ca-shell__content`
 
 ## AppSettings
 

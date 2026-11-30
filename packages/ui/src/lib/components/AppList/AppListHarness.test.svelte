@@ -15,12 +15,14 @@
 		/** Omit `searchKeys`, so the list searches its default fields. */
 		allFields?: boolean;
 		data?: User[];
+		search?: "field" | "expand";
 	}
 
 	let {
 		perPage = 3,
 		withEmpty = false,
 		allFields = false,
+		search,
 		data = [
 			{ id: 1, name: "Ana", role: "Admin" },
 			{ id: 2, name: "Bruno", role: "User" },
@@ -38,6 +40,7 @@
 		{perPage}
 		searchKeys={allFields ? undefined : ["name"]}
 		searchPlaceholder="Search…"
+		{search}
 	>
 		{#snippet actions()}
 			<button type="button">New</button>

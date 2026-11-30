@@ -144,6 +144,7 @@ AppList: fullscreen CRUD/list layout.
 | `description?` | `string` |  |  |
 | `data?` | `T[]` |  | Full dataset. When provided, AppList manages search/filter/pagination internally. |
 | `searchKeys?` | `NoInfer<keyof T>[]` |  | Fields to include in text search, which ignores case and accents ("joao" finds "João"). Default: every string and number field of the row; booleans, `Date` objects and nested objects are not searched. |
+| `search?` | `'field' \| 'expand'` | `'field'` | The auto-rendered search (#1044): `field` (default) a visible field; `expand` one icon button on the toolbar that opens into the field, also with "/" from anywhere outside a field, and closes again on Escape while the field is empty. |
 | `perPage?` | `number` | `20` | Rows per page. Default: 20. |
 | `idKey?` | `NoInfer<keyof T>` |  | Row identifier field. Default: 'id'. |
 | `searchPlaceholder?` | `string` |  | Placeholder for the auto-rendered search input. Default: 'Search…' |
