@@ -47,7 +47,8 @@ describe("VirtualList sizes (#1046)", () => {
 		});
 		await frame();
 		const el = scroller();
-		for (let y = 0; y < TRUE_TOTAL; y += 500) {
+		// 800px a step stays inside the mounted window (600px + 6 overscan rows of at least 49px each).
+		for (let y = 0; y < TRUE_TOTAL; y += 800) {
 			el.scrollTop = y;
 			await frame();
 		}
@@ -57,5 +58,33 @@ describe("VirtualList sizes (#1046)", () => {
 		await render(Harness, { initialSizes: seen });
 		await frame();
 		expect(Math.round(scroller().scrollHeight)).toBe(TRUE_TOTAL);
+	});
+
+	// One single estimate (72px against rows of 49 to 405px): measuring ahead while the list is idle
+	// makes the rows around the viewport known before the gesture, so the gesture keeps its distance.
+	it("measureAhead: with one estimate, a 6000px scroll after an idle moment moves 6000px", async () => {
+		await render(Harness, { measureAhead: 12 });
+		await frame();
+		const el = scroller();
+		el.scrollTop = 20000;
+		// Idle: wait until the content height has stopped changing for 20 frames.
+		let last = -1;
+		let still = 0;
+		for (let f = 0; f < 600 && still < 20; f++) {
+			await frame();
+			still = el.scrollHeight === last ? still + 1 : 0;
+			last = el.scrollHeight;
+		}
+		const start = el.scrollTop;
+		const height = el.scrollHeight;
+		for (let i = 0; i < 60; i++) {
+			el.scrollTop -= 100;
+			await frame();
+		}
+		await frame();
+		expect(Math.round(start - el.scrollTop)).toBe(6000);
+		expect(el.scrollHeight).toBe(height);
+		// The warm-up window shrinks back once the band is measured: only a screenful stays mounted.
+		expect(el.querySelectorAll(".probe-row").length).toBeLessThan(40);
 	});
 });
