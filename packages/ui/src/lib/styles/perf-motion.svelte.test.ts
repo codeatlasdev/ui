@@ -76,7 +76,8 @@ describe("perf low motion (#665)", () => {
 		s.dataset.grain = "animated";
 		expect(getComputedStyle(s, "::after").animationName).toBe("ca-grain-shift");
 		html.setAttribute("data-ca-perf", "low");
-		expect(getComputedStyle(s, "::after").animationName).toBe("none");
+		// Stopped: the grain's duration scales by --ca-paint-scale, which low sets to 0.
+		expect(Number.parseFloat(getComputedStyle(s, "::after").animationDuration)).toBe(0);
 	});
 
 	it("high keeps every transition, auto until live media shows", () => {

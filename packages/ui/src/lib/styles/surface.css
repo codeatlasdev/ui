@@ -188,8 +188,9 @@
 }
 .dark .ca-surface[data-grain]::after,
 [data-theme-scope="dark"] .ca-surface[data-grain]::after { mix-blend-mode: screen; }
-/* Not in perf low: the animated grain repaints a full-size layer every step. */
-:root:not([data-ca-perf="low"]) .ca-surface[data-grain="animated"]::after { animation: ca-grain-shift 0.8s steps(4) infinite; }
+/* Still in perf low (the animated grain repaints a full-size layer every step): --ca-paint-scale is 0
+   there. Same specificity as the reduced-motion rule below, which wins by order. */
+.ca-surface[data-grain="animated"]::after { animation: ca-grain-shift calc(0.8s * var(--ca-paint-scale, 1)) steps(4) infinite; }
 @keyframes ca-grain-shift {
   33% { background-position: -40px 25px; }
   66% { background-position: 30px -35px; }
