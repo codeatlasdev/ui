@@ -20,6 +20,8 @@ export const kanban = defineGroup("kanban", {
 		loadingMore: "Loading more cards",
 		/** Name of the mobile column strip. */
 		stages: "Stages",
+		/** "+N" button beside the mobile strip that lists the hidden stages. */
+		moreStages: (count: number) => `${count} more ${count === 1 ? "stage" : "stages"}`,
 		/** Text shown in an empty column. */
 		empty: "No cards",
 	},
@@ -33,6 +35,7 @@ export const kanban = defineGroup("kanban", {
 		loadMore: (remaining) => `Carregar mais (${remaining})`,
 		loadingMore: "Carregando mais cartões",
 		stages: "Etapas",
+		moreStages: (count) => `Mais ${count} ${count === 1 ? "etapa" : "etapas"}`,
 		empty: "Sem cartões",
 	},
 });

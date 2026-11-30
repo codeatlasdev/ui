@@ -16,6 +16,12 @@
     loading?: boolean;
     /** A next page is loading: skeleton cards after the last card. */
     loadingMore?: boolean;
+    /**
+     * Compact layout only: the stage stays out of the tab strip and the swipe track (a long funnel with
+     * many empty stages) but is still a "Move to…" destination, and a "+N" button lists it with its count.
+     * Picking it there shows it. The desktop board shows every column.
+     */
+    hidden?: boolean;
   }
 
   export interface KanbanMove<T> {
@@ -33,7 +39,7 @@
 
 <script lang="ts" generics="T">
   import { EllipsisVertical, GripVertical } from '@lucide/svelte';
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { kanban } from '../../i18n/groups/kanban.js';
   import { rovingFocus } from '../../primitives/index.js';
@@ -44,6 +50,7 @@
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   import DropdownMenuLabel from '../DropdownMenu/DropdownMenuLabel.svelte';
+  import Sheet from '../Sheet/Sheet.svelte';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
 
   interface Props {
@@ -164,9 +171,18 @@
   $effect.pre(() => {
     if (value !== undefined) selected = value;
   });
+  // Compact: a `hidden` stage stays out of the strip and the track until it is picked from "+N" or set
+  // as `value`; once picked it stays, so a swipe away never pulls a column out from under the track.
+  let revealed = $state<string[]>([]);
+  const shown = $derived(
+    mobile ? columns.filter((c) => !c.hidden || revealed.includes(c.id) || c.id === value) : columns,
+  );
+  const tucked = $derived(mobile ? columns.filter((c) => !shown.includes(c)) : []);
+  // One key per set of shown stages: the swipe track re-attaches only when the set changes.
+  const shownKey = $derived(shown.map((c) => c.id).join('\n'));
   // No stage chosen: open on the first one with cards, not on an empty first stage (#1064).
   const current = $derived(
-    columns.find((c) => c.id === selected) ?? columns.find((c) => total(c) > 0) ?? columns[0],
+    columns.find((c) => c.id === selected) ?? shown.find((c) => total(c) > 0) ?? shown[0],
   );
   // The active tab is always inside the strip, after a tap, a swipe or a controlled `value`.
   $effect(() => {
@@ -206,6 +222,22 @@
     const name = cardName(cardId);
     commit(cardId, column.id, 0);
     announce(t().kanban.moved(name, column.label));
+  }
+
+  // Compact: "Move to…" and the "+N" stage list are one bottom sheet (#1064), not a menu by the button.
+  let sheetOpen = $state(false);
+  /** The card being moved; undefined while the sheet lists the hidden stages. */
+  let sheetCard = $state<string>();
+  function openSheet(cardId?: string) {
+    sheetCard = cardId;
+    sheetOpen = true;
+  }
+  async function pick(column: KanbanColumn<T>) {
+    sheetOpen = false;
+    if (sheetCard !== undefined) return moveTo(sheetCard, column);
+    if (!revealed.includes(column.id)) revealed = [...revealed, column.id];
+    await tick();
+    selectTab(column.id);
   }
 
   // ── Board: measure width and edge fade ────────────────────────────────────
@@ -391,7 +423,7 @@
     // Read once, untracked: a tracked read re-ran this attachment on every stage change, recreating the
     // observer mid-scroll, which reported the previous column and undid the change.
     const start = untrack(() => current?.id);
-    if (start !== undefined && start !== untrack(() => columns[0]?.id))
+    if (start !== undefined && start !== untrack(() => shown[0]?.id))
       node.querySelector<HTMLElement>(`[data-kanban-column="${CSS.escape(start)}"]`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' });
     for (const col of node.querySelectorAll('[data-kanban-column]')) io.observe(col);
     return () => io.disconnect();
@@ -412,9 +444,9 @@
 >
   <DndLayer {dnd} />
 
-  {#if mobile}
+  {#snippet tablist()}
     <div class="ca-kanban__tabs" role="tablist" aria-label={t().kanban.stages} {@attach tabsRoving}>
-      {#each columns as c (c.id)}
+      {#each shown as c (c.id)}
         <button
           type="button"
           role="tab"
@@ -432,12 +464,26 @@
         </button>
       {/each}
     </div>
+  {/snippet}
+  {#if mobile && tucked.length}
+    <div class="ca-kanban__strip">
+      {@render tablist()}
+      <button
+        type="button"
+        class="ca-kanban__tab ca-kanban__stages-more"
+        aria-label={t().kanban.moreStages(tucked.length)}
+        aria-haspopup="dialog"
+        onclick={() => openSheet()}
+      >+{tucked.length}</button>
+    </div>
+  {:else if mobile}
+    {@render tablist()}
   {/if}
 
   <!-- Delegated arrow keys for the focusable card bodies inside; the board itself is not a control. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', disabled: mobile && !swipeStages }))} {@attach (node) => (swipe ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown}>
-    {#each columns as c (c.id)}
+  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', disabled: mobile && !swipeStages }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown}>
+    {#each shown as c (c.id)}
       <section
         class="ca-kanban__col"
         data-kanban-column={c.id}
@@ -526,7 +572,17 @@
                     {@render card(item, { dragging: false, active: false })}
                   </div>
                 {/if}
-                {#if canMove}
+                {#if canMove && mobile}
+                  <button
+                    type="button"
+                    class="ca-kanban__move"
+                    aria-label={t().kanban.moveTo(cardName(id))}
+                    aria-haspopup="dialog"
+                    onclick={() => openSheet(id)}
+                  >
+                    <EllipsisVertical size={16} aria-hidden="true" />
+                  </button>
+                {:else if canMove}
                   <DropdownMenu side="bottom" align="end">
                     {#snippet triggerChild(props)}
                       <button
@@ -570,6 +626,23 @@
       </section>
     {/each}
   </div>
+
+  {#if mobile}
+    <Sheet bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages}>
+      <ul class="ca-kanban__picker">
+        {#each sheetCard !== undefined ? columns : tucked as o (o.id)}
+          {@const here = sheetCard !== undefined && byId(sheetCard)?.column.id === o.id}
+          <li>
+            <button type="button" class="ca-kanban__pick" disabled={here} aria-current={here ? 'true' : undefined} onclick={() => pick(o)}>
+              <span class="ca-kanban__dot" style:--ca-kanban-color={o.color} aria-hidden="true"></span>
+              <span class="ca-kanban__tab-label">{o.label}</span>
+              <span class="ca-kanban__count">{total(o)}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </Sheet>
+  {/if}
 </div>
 
 <style>
@@ -820,6 +893,30 @@
     border-radius: var(--ca-radius-pill);
     background: var(--ca-kanban-color, var(--ca-outline-strong));
   }
+  /* The strip with a "+N" for hidden stages beside the tablist (the button is not a tab). */
+  .ca-kanban__strip { display: flex; flex: none; align-items: center; gap: var(--ca-space-1); padding-inline-end: var(--ca-space-1); }
+  .ca-kanban__strip > .ca-kanban__tabs { flex: 1; min-width: 0; }
+  .ca-kanban__stages-more { justify-content: center; min-width: var(--ca-touch-target); }
+  .ca-kanban__stages-more:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
+  /* The stage list of the compact sheet ("Move to…" and "+N"). */
+  .ca-kanban__picker { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .ca-kanban__pick {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-3);
+    width: 100%;
+    min-height: var(--ca-touch-target);
+    padding: 0 var(--ca-space-3);
+    border-radius: var(--ca-radius-md);
+    color: var(--ca-text-primary);
+    cursor: pointer;
+  }
+  .ca-kanban__pick:hover:not(:disabled) { background: var(--ca-action-hover); }
+  .ca-kanban__pick:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
+  .ca-kanban__pick:disabled { color: var(--ca-text-disabled); cursor: default; }
+  .ca-kanban__pick .ca-kanban__count { margin-inline-start: auto; color: var(--ca-text-secondary); }
   /* Desktop snap: a swipe on a touch laptop or tablet lands on a column edge. */
   .ca-kanban--snap .ca-kanban__board { scroll-snap-type: x proximity; }
   .ca-kanban--snap .ca-kanban__col { scroll-snap-align: start; }
@@ -830,20 +927,29 @@
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .ca-kanban--mobile .ca-kanban__col { flex: 1; width: auto; min-width: 0; }
+  /* An empty stage is as tall as its content, a full one scrolls inside the board (#1064). While a card
+     is dragged every stage stretches again, so a drop low on a short empty stage still lands in it. */
+  .ca-kanban--mobile .ca-kanban__col { flex: 1; width: auto; min-width: 0; align-self: flex-start; max-height: 100%; }
+  .ca-kanban--mobile .ca-kanban__board[data-dragging] .ca-kanban__col { align-self: stretch; }
 
   /* Swipe track (after the rules above, same specificity): one column per screen, scroll-snapped, and
      the tab strip follows the swipe. */
   .ca-kanban--swipe .ca-kanban__board {
     overflow-x: auto;
-    gap: 0;
+    gap: var(--ca-space-2);
     padding: 0;
+    scroll-padding-inline: 0;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
   .ca-kanban--swipe .ca-kanban__board::-webkit-scrollbar { display: none; }
-  .ca-kanban--swipe .ca-kanban__col { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+  /* The next stage peeks in by --ca-kanban-peek (16px), the sign that the track goes on (#1064). */
+  .ca-kanban--swipe .ca-kanban__col {
+    flex: 0 0 calc(100% - var(--ca-kanban-peek, var(--ca-space-4)) - var(--ca-space-2));
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
   /* A drag at the edge scrolls the track by a few px a frame: snapping would pull it back every time. */
   .ca-kanban--swipe .ca-kanban__board[data-dragging],
   .ca-kanban--snap .ca-kanban__board[data-dragging] { scroll-snap-type: none; }
@@ -857,6 +963,7 @@
     .ca-kanban__col, .ca-kanban__card { border-color: CanvasText; }
     .ca-kanban__rail, .ca-kanban__dot { background: Highlight; forced-color-adjust: none; }
     .ca-kanban__tab[aria-selected='true'] { outline: 2px solid Highlight; }
+    .ca-kanban__pick:disabled { color: GrayText; }
     .ca-kanban__list[data-dnd-over] { outline-color: Highlight; }
   }
 }
