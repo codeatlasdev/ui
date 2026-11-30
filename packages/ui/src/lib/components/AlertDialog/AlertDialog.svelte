@@ -4,6 +4,7 @@
   import type { Snippet } from 'svelte';
   import { createIds, createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
+  import { fitActions } from '../Dialog/fit-actions.js';
   import Button from '../Button/Button.svelte';
   import '../Dialog/dialog.css';
   const t = useMessages(alertDialog);
@@ -154,7 +155,7 @@
       <div class="ca-dialog__body">{@render children()}</div>
     {/if}
 
-    <div class="ca-dialog__actions ca-alert-dialog__actions">
+    <div class="ca-dialog__actions ca-alert-dialog__actions" {@attach fitActions}>
       <Button {...cancelProps} variant={cancelVariant} disabled={isPending} onclick={cancel}>{cancelLabel ?? t().alertDialog.cancel}</Button>
       <Button
         {...confirmProps}

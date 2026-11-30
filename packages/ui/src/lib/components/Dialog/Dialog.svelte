@@ -9,6 +9,7 @@
   import { createPresence } from '../../primitives/index.js';
   import { createIds } from '../../primitives/index.js';
   import { modalLayer } from './modal-layer.svelte.js';
+  import { fitActions } from './fit-actions.js';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
   const t = useMessages(dialog);
 
@@ -179,7 +180,7 @@
       {/if}
 
       {#if actions}
-        <div class="ca-dialog__actions">{@render actions()}</div>
+        <div class="ca-dialog__actions" {@attach fitActions}>{@render actions()}</div>
       {/if}
     {/if}
   </dialog>
