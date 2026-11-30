@@ -231,7 +231,7 @@ State attributes on `dialog.ca-drawer`: `data-chromeless` (body padding 0, no he
 
 ## DropdownMenu
 
-`.ca-dropdown-content` `.ca-dropdown-group` `.ca-dropdown-in` `.ca-dropdown-item` `.ca-dropdown-item--destructive` `.ca-dropdown-item--selectable` `.ca-dropdown-item--sub-trigger` `.ca-dropdown-item__chevron` `.ca-dropdown-item__icon` `.ca-dropdown-item__indicator` `.ca-dropdown-item__label` `.ca-dropdown-label` `.ca-dropdown-out` `.ca-dropdown-sep` `.ca-dropdown-sub` `.ca-dropdown__point` `.ca-dropdown__trigger`
+`.ca-dropdown-content` `.ca-dropdown-group` `.ca-dropdown-in` `.ca-dropdown-item` `.ca-dropdown-item--destructive` `.ca-dropdown-item--selectable` `.ca-dropdown-item--sub-trigger` `.ca-dropdown-item__chevron` `.ca-dropdown-item__icon` `.ca-dropdown-item__indicator` `.ca-dropdown-item__label` `.ca-dropdown-item__shortcut` `.ca-dropdown-label` `.ca-dropdown-out` `.ca-dropdown-sep` `.ca-dropdown-sub` `.ca-dropdown__point` `.ca-dropdown__trigger`
 
 Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height together with the room beside the trigger; a longer menu scrolls inside `.ca-dropdown-content` and opens with its checked item in view.
 
@@ -420,7 +420,9 @@ State attributes on `.ca-motion-stage`: `data-playing`, `data-taken`, `data-redu
 
 ## NavigationMenu
 
-`.ca-navmenu` `.ca-navmenu-in` `.ca-navmenu-out` `.ca-navmenu-panel` `.ca-navmenu__chevron` `.ca-navmenu__desc` `.ca-navmenu__entry` `.ca-navmenu__link` `.ca-navmenu__list` `.ca-navmenu__title` `.ca-navmenu__trigger`
+`.ca-navmenu` `.ca-navmenu-in` `.ca-navmenu-out` `.ca-navmenu-panel` `.ca-navmenu__badge` `.ca-navmenu__block` `.ca-navmenu__chevron` `.ca-navmenu__desc` `.ca-navmenu__entry` `.ca-navmenu__icon` `.ca-navmenu__link` `.ca-navmenu__list` `.ca-navmenu__section` `.ca-navmenu__section-title` `.ca-navmenu__text` `.ca-navmenu__title` `.ca-navmenu__trigger`
+
+State hooks: `data-variant="default|pill"` on `.ca-navmenu`; `data-current` on `.ca-navmenu__trigger` and `.ca-navmenu__link` (the current group or page); `data-columns="1|2"` and `data-switch` on `.ca-navmenu-panel` (a panel that took the place of another has no entrance animation).
 
 ## NavigationProgress
 

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { Align, Side } from '../../primitives/index.js';
+  import type { Align, LayerPositioning, Side } from '../../primitives/index.js';
 
   export interface FloatingLayerProps {
     /** Element the layer is positioned against. */
@@ -38,6 +38,13 @@
     dismiss?: boolean;
     /** Keep focus where it is on close (the caller moves it). Default: focus goes back to the anchor. */
     restoreFocus?: boolean;
+    /**
+     * Force a positioning path. `js` centers a layer wider than its anchor and keeps it 8px inside the window;
+     * CSS anchor positioning (the default where supported) lets a wider layer start at the anchor's edge.
+     */
+    positioning?: LayerPositioning;
+    /** Extra attributes on the layer element (`data-*` hooks a surface styles on). */
+    attrs?: Record<string, string | undefined>;
     /** Render in place, `position: absolute` in the nearest positioned ancestor, outside the top layer and the layer stack. */
     inline?: boolean;
   }
@@ -65,6 +72,8 @@
     dismiss = true,
     restoreFocus,
     inline = false,
+    attrs,
+    positioning,
     children,
     ...rest
   }: FloatingLayerProps = $props();
@@ -86,6 +95,7 @@
       sameWidth,
       focusOutside,
       inline,
+      positioning,
       exclude,
       // Read live: once `open` turns false the exit animation plays, and Escape / presses belong to the layer below.
       // Untracked: the stack calls this from document listeners and from other layers' effects, and a
@@ -123,6 +133,7 @@
 {#if presence.present}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
+    {...attrs}
     bind:this={ref}
     {@attach presence.ref}
     class="ca-floating {inline ? 'ca-floating--inline' : ''} {className}"

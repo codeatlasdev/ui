@@ -25,6 +25,11 @@
      * Without `trigger`/`triggerChild` the menu has no button of its own.
      */
     anchor?: { x: number; y: number } | null;
+    /**
+     * An element the menu opens against when it has no trigger of its own (a "⋯" button elsewhere, set up by
+     * code with `open = true`). Escape and a selection return focus to it. Ignored with a `trigger` or an `anchor`.
+     */
+    anchorTo?: HTMLElement | null;
     side?:       'top' | 'right' | 'bottom' | 'left';
     align?:      'start' | 'center' | 'end';
     sideOffset?: number;
@@ -50,6 +55,7 @@
     open = $bindable(false),
     onOpenChange,
     anchor: point = null,
+    anchorTo = null,
     side       = 'bottom',
     align      = 'start',
     sideOffset,
@@ -63,7 +69,7 @@
   /** The trigger button, or the zero-size marker at `point` when the menu is opened at a point. */
   let triggerEl = $state<HTMLElement | null>(null);
   let marker = $state<HTMLElement | null>(null);
-  const anchorEl = $derived(point ? marker : triggerEl);
+  const anchorEl = $derived(point ? marker : (triggerEl ?? anchorTo));
   let menu = $state<HTMLElement | null>(null);
   /** What had focus when the menu opened without a trigger: Escape hands focus back to it. */
   let opener: HTMLElement | null = null;
@@ -89,7 +95,7 @@
   function close(restoreFocus = true) {
     setOpen(false);
     listbox.clear();
-    if (restoreFocus) (point ? opener : triggerEl)?.focus({ preventScroll: true });
+    if (restoreFocus) (point ? opener : (triggerEl ?? anchorTo))?.focus({ preventScroll: true });
   }
 
   setContext(MENU_CONTEXT, { close, closeAll: close });

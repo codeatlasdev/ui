@@ -71,6 +71,10 @@ A brand logo (a multi-color or fixed-color SVG) must not be recolored: set `bran
 </DropdownMenuItem>
 ```
 
+### Shortcut hints
+
+`shortcut` on `DropdownMenuItem` and `DropdownMenuCheckboxItem` puts a hint at the end of the row. Write it once, platform-neutral: `Mod+K`, `Mod+Shift+P`, `Alt+Enter`, `Delete`. `Mod` is Command on Apple platforms and Control elsewhere, so the hint reads `⌘⇧P` on a Mac and `Ctrl+Shift+P` on a PC (resolved after mount, so server render and hydration agree). The hint is a `kbd`: the keycap is hidden from assistive technology and a visually hidden text carries the keys in words ("Command Shift P"), translated through the `shortcut` message group. It is only a hint: bind the key in your app.
+
 <Demo title="Default" description="A button trigger with a label, items, a separator and a destructive item." src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Leading icons and brand logos" description="The icon slot gives every item the same box and gap. brandIcon keeps a logo's own colors, and SchemeAsset swaps a monochrome mark between light and dark." src={BrandIconsSrc}><BrandIcons client:visible /></Demo>
 <Demo title="Checkbox and radio items" description="Two toggles and a sort order. The menu stays open while options change; each item reports its state with aria-checked." src={SelectionSrc}><Selection client:visible /></Demo>
@@ -88,6 +92,7 @@ A brand logo (a multi-color or fixed-color SVG) must not be recolored: set `bran
   { name: "anchor", type: "{ x: number; y: number } | null", default: "null", description: "Viewport point the menu opens at (a context menu). Changing it while open moves the menu. Omit `trigger` when you use it." },
   { name: "side", type: "'top' | 'right' | 'bottom' | 'left'", default: "'bottom'", description: "Preferred side of the trigger." },
   { name: "align", type: "'start' | 'center' | 'end'", default: "'start'", description: "Alignment against the trigger." },
+  { name: "anchorTo", type: "HTMLElement | null", default: "null", description: "An element to open against when the menu has no trigger of its own (a button elsewhere, with `open = true`). Escape returns focus to it. `MenuHost` uses it for a menu opened from a button." },
   { name: "sideOffset", type: "number", default: "6", description: "Distance from the trigger in pixels (0 when opened at an `anchor` point)." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes on the content." },
 ]} />
@@ -97,6 +102,7 @@ A brand logo (a multi-color or fixed-color SVG) must not be recolored: set `bran
   { name: "variant", type: "'default' | 'destructive'", default: "'default'", description: "destructive colors the item with the error token." },
   { name: "disabled", type: "boolean", default: "false", description: "Prevents selection." },
   { name: "icon", type: "Snippet", description: "Leading icon in a fixed 14px box, `aria-hidden`. A plain icon follows the item's text color." },
+  { name: "shortcut", type: "string", description: "Shortcut hint at the end of the row, as a platform-neutral spec such as `Mod+K`, `Mod+Shift+P`, `Alt+Enter` or `Delete`. Renders a `kbd` with ⌘ on Apple platforms and Ctrl elsewhere; a screen reader hears the keys in words. A hint only: your app binds the key." },
   { name: "brandIcon", type: "boolean", default: "false", description: "The icon is a brand mark with its own colors: no highlighted, disabled or destructive color reaches it. Pair with `SchemeAsset` for light and dark assets." },
   { name: "children", type: "Snippet", description: "Item label." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
@@ -107,6 +113,7 @@ A brand logo (a multi-color or fixed-color SVG) must not be recolored: set `bran
   { name: "onCheckedChange", type: "(checked: boolean) => void", description: "Called with the new state when the user toggles the item." },
   { name: "disabled", type: "boolean", default: "false", description: "Prevents toggling; arrow keys skip the item." },
   { name: "closeOnSelect", type: "boolean", default: "false", description: "Close the menu after toggling." },
+  { name: "shortcut", type: "string", description: "Shortcut hint at the end of the row (see `DropdownMenuItem`)." },
   { name: "children", type: "Snippet", description: "Item label." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
 ]} />

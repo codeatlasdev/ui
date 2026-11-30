@@ -1,0 +1,43 @@
+{
+	"summary": "Three chat messages share one MenuHost: right-click, long-press or the ⋯ button opens Reply, Edit, Pinned, a Share submenu and Delete with icons and shortcut hints.",
+	"use": "Many context targets sharing one menu built from a data list, opened from the pointer, a touch long-press or an anchored button.",
+	"spec": [
+		"`createMenu()` makes the store and `<MenuHost {menu} />` renders it once",
+		"`oncontextmenu={(e) => menu.open(e, actions(m))}` opens at the pointer; the ⋯ button's click anchors the menu to the button",
+		"`onlongpress={(e) => menu.open(e.detail, actions(m))}` opens under the finger",
+		"Items carry `icon`, `shortcut`, a boolean `checked`, `children` for the Share submenu, `{ sep: true }` and `variant: 'destructive'`"
+	],
+	"tags": [
+		"context-menu",
+		"menu-host",
+		"create-menu",
+		"data-driven",
+		"shortcut",
+		"message-actions"
+	],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "navigation",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["cursor", "keyboard", "press"],
+		"layout": "overlay",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["MenuHost"],
+		"aliases": ["message actions", "imperative menu", "row actions"],
+		"related": ["942", "943"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

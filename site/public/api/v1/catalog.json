@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 416,
+	"count": 418,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -29,8 +29,8 @@
 		{
 			"slug": "navigation",
 			"first": "146",
-			"last": "947",
-			"count": 39
+			"last": "5036",
+			"count": 41
 		},
 		{
 			"slug": "layout",
@@ -37085,6 +37085,189 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/wizard-form#three-step-form",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5035",
+			"group": "navigation",
+			"page": "context-menu",
+			"variant": "Messages",
+			"slug": "message-actions",
+			"title": "Message actions",
+			"description": "One MenuHost for every message. Right-click or long-press a message, or use its ⋯ button: the same data items open at the pointer or under the button.",
+			"summary": "Three chat messages share one MenuHost: right-click, long-press or the ⋯ button opens Reply, Edit, Pinned, a Share submenu and Delete with icons and shortcut hints.",
+			"use": "Many context targets sharing one menu built from a data list, opened from the pointer, a touch long-press or an anchored button.",
+			"spec": [
+				"`createMenu()` makes the store and `<MenuHost {menu} />` renders it once",
+				"`oncontextmenu={(e) => menu.open(e, actions(m))}` opens at the pointer; the ⋯ button's click anchors the menu to the button",
+				"`onlongpress={(e) => menu.open(e.detail, actions(m))}` opens under the finger",
+				"Items carry `icon`, `shortcut`, a boolean `checked`, `children` for the Share submenu, `{ sep: true }` and `variant: 'destructive'`"
+			],
+			"tags": [
+				"context-menu",
+				"menu-host",
+				"create-menu",
+				"data-driven",
+				"shortcut",
+				"message-actions"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "navigation",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"cursor",
+					"keyboard",
+					"press"
+				],
+				"layout": "overlay",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"MenuHost"
+				],
+				"aliases": [
+					"message actions",
+					"imperative menu",
+					"row actions"
+				],
+				"related": [
+					"942",
+					"943"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"MenuHost"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"createMenu",
+						"MenuHost",
+						"MenuEntry"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/actions",
+					"names": [
+						"longpress"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/navigation/context-menu#message-actions",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5036",
+			"group": "navigation",
+			"page": "navigation-menu",
+			"variant": "Pill",
+			"slug": "pill-bar-with-sections",
+			"title": "Pill bar with sections",
+			"description": "Icons, a count, the current group, and panels with two titled sections centered under the bar.",
+			"summary": "A pill-shaped header bar with Home, Sales (current, filled in the brand color) and Support groups; each group opens a panel of titled sections with icon blocks, descriptions and a count, centered under the whole bar.",
+			"use": "The top navigation of an app: icon and label groups in one centered bar with wide panels in two columns that stay inside the window.",
+			"spec": [
+				"`<NavigationMenu aria-label=\"Main\" variant=\"pill\">` draws the list as one rounded, centered bar",
+				"`<NavigationMenuItem label=\"Sales\" icon={Store} current>` shows an icon, the current group and, on Support, a `badge` count on its button",
+				"`<NavigationMenuSection title=\"Funnel\">` groups links under a small-caps heading; two sections lay out in two columns",
+				"Panel links pass `icon`, `description` and `badge`; the current link fills its icon block"
+			],
+			"tags": [
+				"navigation-menu",
+				"pill",
+				"header",
+				"top-nav",
+				"sections",
+				"mega-menu"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "navigation",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"hover",
+					"keyboard",
+					"press"
+				],
+				"layout": "overlay",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"NavigationMenu",
+					"NavigationMenuItem",
+					"NavigationMenuLink",
+					"NavigationMenuSection"
+				],
+				"aliases": [
+					"mega menu",
+					"top bar",
+					"app header"
+				],
+				"related": [
+					"946",
+					"947"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"NavigationMenu",
+				"NavigationMenuItem",
+				"NavigationMenuLink",
+				"NavigationMenuSection"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"NavigationMenu",
+						"NavigationMenuItem",
+						"NavigationMenuLink",
+						"NavigationMenuSection"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/navigation/navigation-menu#pill-bar-with-sections",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

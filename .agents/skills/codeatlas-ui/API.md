@@ -1703,6 +1703,7 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 | `open?` | `boolean` | `false` | `bind:` Bindable. Whether the menu is open. |
 | `onOpenChange?` | `(open: boolean) => void` |  | Called when the user opens or closes the menu (not when the bound value is set from code). |
 | `anchor?` | `{ x: number; y: number } \| null` | `null` | Viewport point (`clientX`/`clientY`) the menu opens at, for a context menu. Set it together with `open = true`; changing it while the menu is open moves the menu instead of toggling it. Without `trigger`/`triggerChild` the menu has no button of its own. |
+| `anchorTo?` | `HTMLElement \| null` | `null` | An element the menu opens against when it has no trigger of its own (a "⋯" button elsewhere, set up by code with `open = true`). Escape and a selection return focus to it. Ignored with a `trigger` or an `anchor`. |
 | `side?` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` |  |
 | `align?` | `'start' \| 'center' \| 'end'` | `'start'` |  |
 | `sideOffset?` | `number` |  |  |
@@ -1732,12 +1733,13 @@ Data attributes: `data-align` (`end`), `data-side` (`top`), `data-state` (`close
 | `onCheckedChange?` | `(checked: boolean) => void` |  | Called with the new state when the user toggles the item. |
 | `disabled?` | `boolean` | `false` |  |
 | `closeOnSelect?` | `boolean` | `false` | Close the menu after toggling. Default false: the menu stays open so several options can be set (APG). |
+| `shortcut?` | `string` |  | Shortcut hint at the row's end (see `DropdownMenuItem`). |
 
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
-Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator`
+Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__shortcut`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
 
@@ -1752,12 +1754,13 @@ Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
 | `disabled?` | `boolean` | `false` |  |
 | `variant?` | `'default' \| 'destructive'` | `'default'` |  |
 | `brandIcon?` | `boolean` | `false` | The icon is a brand mark (fixed colors, not a `currentColor` glyph): it is never recolored by the highlighted, disabled or destructive state. Pair with `SchemeAsset` for light/dark variants. |
+| `shortcut?` | `string` |  | Shortcut hint at the row's end, as a platform-neutral spec: `Mod+K`, `Mod+Shift+P`, `Alt+Enter`, `Delete`. `Mod` shows ⌘ on Apple platforms and Ctrl elsewhere. It is a hint only: the app binds the key. |
 
 Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays the accessible name).; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
-Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator`
+Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__shortcut`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
 
@@ -1802,7 +1805,7 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
-Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator`
+Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__shortcut`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
 
@@ -1844,7 +1847,7 @@ Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
-Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item--sub-trigger` `ca-dropdown-item__chevron` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__label`
+Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item--sub-trigger` `ca-dropdown-item__chevron` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__label` `ca-dropdown-item__shortcut`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`, `data-state` (`open`)
 
@@ -2805,6 +2808,15 @@ Parts: `ca-menubar__item`
 
 Data attributes: `data-disabled`, `data-state` (`open`)
 
+## MenuHost
+
+`import { MenuHost } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `menu` | `Menu` |  | The store from `createMenu()`. |
+| `class?` | `string` | `''` | Class on the menu surface. |
+
 ## MessageBubble
 
 `import { MessageBubble } from "@codeatlasdev/ui"`
@@ -2976,12 +2988,15 @@ Parts: `ca-motion-stage` `ca-motion-stage__bar` `ca-motion-stage__canvas`
 | `openDelay?` | `number` | `150` | Milliseconds the pointer must rest on an item's button before its panel opens. Moving between items while one is open switches at once. |
 | `closeDelay?` | `number` | `250` | Milliseconds a panel stays open after the pointer leaves, so it can cross into it. |
 | `focusOnOpen?` | `'trigger' \| 'first'` | `'trigger'` | Where a panel opened from the keyboard (Enter, Space) puts focus: on its button (default, the disclosure pattern) or on its first link. ArrowDown always goes to the first link. |
+| `variant?` | `'default' \| 'pill'` | `'default'` | `pill` draws the list as one rounded bar centered in its container, and opens every panel centered under the whole bar (the same place for each group, always inside the window) instead of under its own button. |
 
 Snippets: `children`: `NavigationMenuItem`s (a button with a panel) and `NavigationMenuLink`s (a plain link).
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
 
-Parts: `ca-navmenu__list`
+Parts: `ca-navmenu` `ca-navmenu__list`
+
+Data attributes: `data-variant` (`pill`)
 
 ## NavigationMenuItem
 
@@ -2991,16 +3006,20 @@ Parts: `ca-navmenu__list`
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 | `label` | `string` |  | Text of the disclosure button. |
+| `icon?` | `IconComponent` |  | Icon before the label (decorative: the label stays the name). |
+| `current?` | `boolean` | `false` | This group holds the current page: the button is marked (`aria-current`, `data-current`) and, in the `pill`, filled with the brand color. |
+| `badge?` | `number \| string` |  | A count after the label (unread items). It is part of the button's name as a bare number. |
 | `panelClass?` | `string` | `''` | Class on the panel. |
-| `align?` | `'start' \| 'center' \| 'end'` | `'start'` |  |
+| `align?` | `'start' \| 'center' \| 'end'` | `'start'` | Alignment against the button. Ignored in the `pill` variant, whose panels are centered under the bar. |
+| `columns?` | `1 \| 2` |  | Columns of the panel. Default: two when it holds two or more sections, else one. |
 
-Snippets: `children`: Panel content: `NavigationMenuLink`s, or any links and text.
+Snippets: `children`: Panel content: `NavigationMenuSection`s, `NavigationMenuLink`s, or any links and text.
 
-Parts: `ca-navmenu-panel` `ca-navmenu__chevron` `ca-navmenu__trigger`
+Parts: `ca-navmenu` `ca-navmenu-panel` `ca-navmenu__badge` `ca-navmenu__chevron` `ca-navmenu__entry` `ca-navmenu__icon` `ca-navmenu__list` `ca-navmenu__section` `ca-navmenu__trigger`
 
 Internal (may change in any release): `ca-navmenu-in` `ca-navmenu-out`
 
-Data attributes: `data-state` (`closed` `open`)
+Data attributes: `data-columns` (`1` `2`), `data-current`, `data-state` (`closed` `open`), `data-switch`, `data-variant` (`pill`)
 
 ## NavigationMenuLink
 
@@ -3012,14 +3031,31 @@ Data attributes: `data-state` (`closed` `open`)
 | `href?` | `string` |  | Link target. |
 | `current?` | `boolean` | `false` | The link is the current page: sets `aria-current="page"`. |
 | `description?` | `string` |  | A second line under the title, part of the link's accessible name. Panel links only. |
+| `icon?` | `IconComponent` |  | Icon in a block before the title (decorative). The block is filled with the brand color on the current link. |
+| `badge?` | `number \| string` |  | A count after the title (unread items), part of the link's name as a bare number. |
 
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children'>`
 
-Parts: `ca-navmenu__desc` `ca-navmenu__link` `ca-navmenu__title`
+Parts: `ca-navmenu__block` `ca-navmenu__desc` `ca-navmenu__link` `ca-navmenu__text` `ca-navmenu__title`
 
 Data attributes: `data-current`
+
+## NavigationMenuSection
+
+`import { NavigationMenuSection } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `class?` | `string` | `''` |  |
+| `title` | `string` |  | Section heading, a small caps label above its links. It names the group for a screen reader. |
+
+Snippets: `children`: `NavigationMenuLink`s.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Parts: `ca-navmenu__section` `ca-navmenu__section-title`
 
 ## NavigationProgress
 
@@ -5142,8 +5178,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@319: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@321: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@327: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@329: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -5208,6 +5244,16 @@ Copies `text` with the Clipboard API, falling back to `execCommand("copy")`. Res
 
 ```ts
 function copyToClipboard(text: string): Promise<boolean>
+```
+
+### createMenu
+
+`import { createMenu } from "@codeatlasdev/ui"`
+
+The state of one imperative context menu. Render it once with `<MenuHost {menu} />` and open it from any number of targets with `menu.open(event, items)`.
+
+```ts
+function createMenu(): Menu
 ```
 
 ### darkMaterialTokens
@@ -6717,6 +6763,11 @@ Types:
 | `LayerKind` | `type LayerKind = "modal" \| "popover" \| "hint";` | The single layer stack. Every overlay (dialog, sheet, menu, popover, tooltip) goes through `openLayer`, so there is one place for the top layer, Escape / outside press / focus-out, focus restoration, scroll lock and the `layerchange` event hosts listen to. |
 | `LayoutProps` | `interface LayoutProps { gap?: Responsive<Space>; p?: Responsive<Space>; px?: Responsive<Space>; py?: Responsive<Space>; align?: Responsive<Align>; justify?: Responsive<Justify>; direction?: Responsive<Direction>; columns?: Responsive<Columns>; wrap?: Responsive<boolean>; }` | Props shared by every layout primitive. Each one also takes a responsive object. |
 | `Locale` | `type Locale = string;` | BCP 47 language tag. `en` and `pt-BR` are built in; add others with `registerLocale`. |
+| `Menu` | `interface Menu { readonly isOpen: boolean; readonly items: readonly MenuEntry[]; readonly point: { x: number; y: number } \| null; readonly anchor: HTMLElement \| null; open(target: MenuTarget, items: readonly MenuEntry[]): void; close(): void; }` |  |
+| `MenuEntry` | `type MenuEntry = MenuItemSpec \| MenuSeparatorSpec;` |  |
+| `MenuItemSpec` | `interface MenuItemSpec { label: string; icon?: IconComponent; shortcut?: string; variant?: "default" \| "destructive"; disabled?: boolean; checked?: boolean; children?: MenuEntry[]; onselect?: (checked?: boolean) => void; }` | One row of a data-driven menu. |
+| `MenuSeparatorSpec` | `interface MenuSeparatorSpec { sep: true; }` | A divider between groups of rows. |
+| `MenuTarget` | `type MenuTarget = MouseEvent \| HTMLElement \| { x: number; y: number };` | Where a menu opens: from an event, anchored to an element, or at a viewport point (a long press `detail`). |
 | `Messages` | `type Messages = { -readonly [K in keyof typeof groups]: GroupMessages<(typeof groups)[K]>; };` | Full message shape: every group's messages, keyed by group id. |
 | `MessagesOverride` | `type MessagesOverride = DeepPartial<Messages>;` | Partial, deep override accepted by `setLocale`, `registerLocale` and `I18nProvider`. |
 | `MotionCtx` | `interface MotionCtx { playing: boolean; reduced: boolean; takeover(): void; play(): void; pause(): void; cycle: number; }` | What a motion demo receives from `MotionStage`. Demos render from this and never run their own timers. |
@@ -7232,6 +7283,36 @@ Types:
 | `direction?` | `Responsive<Direction>` | `flex-direction` (Flex only; Stack is always a column). |
 | `columns?` | `Responsive<Columns>` | Equal grid tracks (Grid only). |
 | `wrap?` | `Responsive<boolean>` | `flex-wrap: wrap`. |
+
+#### Menu
+
+| Field | Type | Notes |
+|---|---|---|
+| `isOpen` | `boolean` | Whether the menu is showing. |
+| `items` | `readonly MenuEntry[]` | The rows of the last `open`. Kept while the menu animates out. |
+| `point` | `{ x: number; y: number } \| null` | Viewport point the menu is open at, or null when it is anchored to an element. |
+| `anchor` | `HTMLElement \| null` | The element the menu is anchored to, or null when it is open at a point. |
+| `open` | `(target: MenuTarget, items: readonly MenuEntry[]) => void` | Opens the menu with `items`; opening while open moves it and swaps the rows. |
+| `close` | `() => void` |  |
+
+#### MenuItemSpec
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `icon?` | `IconComponent` | Leading icon (a `@lucide/svelte` component or any `IconComponent`). Not shown on a checkable row. |
+| `shortcut?` | `string` | Shortcut hint at the row's end, platform-neutral: `Mod+K`, `Mod+Shift+P`, `Delete`. A hint only: the app binds the key. |
+| `variant?` | `"default" \| "destructive"` |  |
+| `disabled?` | `boolean` |  |
+| `checked?` | `boolean` | A boolean makes the row checkable: `onselect` gets the new state and the menu stays open. |
+| `children?` | `MenuEntry[]` | Rows of a submenu. The row then only opens it, so it has no `onselect`. |
+| `onselect?` | `(checked?: boolean) => void` | Runs when the row is chosen (click, Enter, Space); the menu closes after, except on a checkable row. |
+
+#### MenuSeparatorSpec
+
+| Field | Type | Notes |
+|---|---|---|
+| `sep` | `true` |  |
 
 #### MotionCtx
 
