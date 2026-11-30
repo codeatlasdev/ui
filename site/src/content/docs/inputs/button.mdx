@@ -69,6 +69,7 @@ Weight, tracking, line-height, gap, padding and size are component tokens: set t
   { name: "tone", type: "'brand' | 'neutral'", default: "'brand'", description: "`'neutral'` draws `outlined` and `ghost` with neutral label, border and hover fills (adds `ca-btn--neutral`). Other variants ignore it. `IconButton` has the same prop for its `outlined` variant (new, adds `ca-icon-btn--outlined`)." },
   { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Height, padding and font size." },
   { name: "disabled", type: "boolean", default: "false", description: "Prevents interaction." },
+  { name: "disabledReason", type: "string", description: "Why a `disabled` button is disabled. It stays focusable and tappable (`aria-disabled` instead of the native attribute), carries the reason as its accessible description, and refuses the action: a click, Enter, or the Enter in a field that would submit the form only speak the reason. Show the reason on screen too. Ignored while `loading`." },
   { name: "loading", type: "boolean", default: "false", description: "Shows a spinner in place of leading, sets aria-busy, blocks interaction and keeps the label. Adds ca-btn--loading. Screen readers hear \"Finished loading\" when it ends." },
   { name: "type", type: "'button' | 'submit' | 'reset' | string", default: "'button'", description: "Without href: the HTML button type (`submit` inside a `<form>` submits it). With href: the MIME type hint of the linked resource." },
   { name: "form", type: "string", description: "Without href, the `id` of the `<form>` this button submits, for a button outside it: the footer of a `Dialog` (`actions`) or a sticky action bar. `formaction`, `name` and `value` are forwarded the same way. A link rejects them." },
@@ -84,6 +85,19 @@ Weight, tracking, line-height, gap, padding and size are component tokens: set t
   { name: "aria-label", type: "string", description: "Accessible name for icon-only buttons." },
   { name: "class", type: "string", description: "Extra classes on the root element." },
 ]} />
+
+## Say why it is disabled
+
+A natively disabled button leaves the tab order and ignores a tap, so nobody can learn why it is off. Pass `disabledReason`: the button stays reachable, its accessible description is the reason, and every attempt to use it speaks the reason instead of acting. Put the same reason on screen beside the actions, so it reads without a tap.
+
+```svelte
+<p class="hint">Enter the CEP to look the address up.</p>
+<Button disabled={!cep} disabledReason="Enter the CEP to look the address up." onclick={lookup}>
+  Look up address
+</Button>
+```
+
+For a form, prefer not disabling Save at all: let the submit run, then show a [FormErrorSummary](/docs/inputs/use-form/#when-a-submit-fails) that lists what is missing.
 
 ## Danger tone
 
