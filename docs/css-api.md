@@ -332,9 +332,9 @@ Tokens: `--ca-kanban-col-width` (column width, default `clamp(15rem, 22vw, 20rem
 
 ## KpiGrid
 
-`.ca-kpi-grid` `.ca-kpi-grid--dense` `.ca-kpi-grid__grid`
+`.ca-kpi-grid` `.ca-kpi-grid--dense` `.ca-kpi-grid--strip` `.ca-kpi-grid__grid`
 
-`--dense` is the `dense` prop: an odd count keeps two columns on a narrow container and its last child spans the last row.
+`--strip` is `variant="strip"`: the root is a flush `Card` (one surface) and the cells lose their own fill, shadow and radius and keep a 1px `--ca-outline-default` divider on their top and start edges, clipped on the first row and column. `--dense` is the `dense` prop: an odd count keeps two columns on a narrow container and its last child spans the last row.
 
 ## KpiCard
 
@@ -573,6 +573,8 @@ State attribute on a row: `data-dragging`. Each row carries `data-dnd-item="<id>
 
 `.ca-stat` `.ca-stat__hint` `.ca-stat__label` `.ca-stat__trend` `.ca-stat__trend--down` `.ca-stat__trend--up` `.ca-stat__unit` `.ca-stat__value`
 
+`data-empty` on `.ca-stat__value` is `value={null}` ("No data"). While a number counts, the value holds an `aria-hidden` span with the running number and a `.ca-sr-only` one with the final value.
+
 `data-label-placement="above|below"` (default `above`) and `data-label-case="upper|sentence"` and `data-value-font="display|sans"` on `.ca-stat`. Tokens (set on `.ca-stat` or an ancestor): `--ca-stat-label-size`, `--ca-stat-label-weight`, `--ca-stat-value-font`, `--ca-stat-value-weight`, `--ca-stat-value-line-height`, `--ca-stat-gap`.
 
 `data-tone="good|bad|neutral"` on `.ca-stat__trend`: see KpiCard. The arrow and `--up`/`--down` follow the sign; the colour follows `trendTone`.
@@ -678,6 +680,32 @@ A `Toggle` is a one-item `ToggleGroup`: it wraps its button in `.ca-toggle-group
 ## Tooltip
 
 `.ca-tooltip-content` `.ca-tooltip-in` `.ca-tooltip-out` `.ca-tooltip__trigger`
+
+## InfoTip
+
+`.ca-info-tip` `.ca-info-tip-content`
+
+`data-state="open|closed"` on `.ca-info-tip`. Under a coarse pointer the button gets an invisible `--ca-touch-target` square (`::after`).
+
+## TrendBadge
+
+`.ca-trend-badge` is a `Badge` pill (`.ca-badge--inline`, tone `success`, `danger` or `neutral`, `--subtle`) with tabular numerals.
+
+## BetaBadge
+
+A `Badge` pill (`.ca-badge--inline.ca-badge--info.ca-badge--subtle` by default); no classes of its own.
+
+## RankedBar (`@codeatlasdev/ui/charts`)
+
+`.ca-ranked-bar` `.ca-ranked-bar__row` `.ca-ranked-bar__label` `.ca-ranked-bar__bar` `.ca-ranked-bar__value`
+
+A list of `label · bar · number` rows on one grid, the bar a `Progress`. The row sets `--ca-progress-bar` from the chart palette (brand by default), the fill is never thinner than 3% of the track, `data-empty` marks a zero row.
+
+## SegmentedBar (`@codeatlasdev/ui/charts`)
+
+`.ca-segmented-bar` `.ca-segmented-bar__bar` `.ca-segmented-bar__seg` `.ca-segmented-bar__list` `.ca-segmented-bar__item` `.ca-segmented-bar__swatch` `.ca-segmented-bar__name` `.ca-segmented-bar__value` `.ca-segmented-bar__pct`
+
+Segments take their colour from `--ca-seg-color` (the chart palette per label, or the item's `color`) and their width from `--ca-seg-grow`.
 
 ## Turnstile
 

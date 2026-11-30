@@ -1,0 +1,143 @@
+<script lang="ts">
+  /**
+   * InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it also works on touch:
+   * a tap opens it, a second tap or a tap elsewhere closes it. With a keyboard, focus opens it and
+   * Escape or blur closes it; with a mouse, hover opens it. The trigger is a 44px target on touch screens.
+   *
+   *   <span>Conversion <InfoTip content="Won deals divided by closed deals." /></span>
+   */
+  import { Info } from '@lucide/svelte';
+  import type { HTMLButtonAttributes } from 'svelte/elements';
+  import { modalBlocks } from '../../primitives/index.js';
+  import { uid } from '../../utils/index.js';
+  import { useMessages } from '../../i18n/state.svelte.js';
+  import { infoTip } from '../../i18n/groups/infoTip.js';
+  import FloatingLayer from '../Popover/FloatingLayer.svelte';
+  const t = useMessages(infoTip);
+
+  /** Other attributes go to the trigger `<button>`. */
+  interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'type'> {
+    /** The explanation. Plain text. */
+    content: string;
+    /** Accessible name of the button. Default: "More information" from the i18n catalog. */
+    label?: string;
+    side?: 'top' | 'bottom' | 'left' | 'right';
+    class?: string;
+  }
+
+  let { content, label, side = 'top', class: className = '', ...rest }: Props = $props();
+
+  const id = uid('info');
+  let open = $state(false);
+  let anchor = $state<HTMLButtonElement | null>(null);
+  // The pointer that last pressed the button: a tap toggles, a click from a mouse or the keyboard only opens.
+  let touch = false;
+
+  const onenter = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch' && anchor && !modalBlocks(anchor)) open = true;
+  };
+  const onleave = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch' && !anchor?.matches(':focus-visible')) open = false;
+  };
+  const onfocus = () => {
+    if (anchor?.matches(':focus-visible')) open = true;
+  };
+  const onclick = () => {
+    open = touch ? !open : true;
+    touch = false;
+  };
+</script>
+
+<button
+  {...rest}
+  bind:this={anchor}
+  type="button"
+  class="ca-info-tip {className}"
+  aria-label={label ?? t().infoTip.label}
+  aria-describedby={open ? id : undefined}
+  data-state={open ? 'open' : 'closed'}
+  onpointerdown={(e) => (touch = e.pointerType === 'touch')}
+  onpointerenter={onenter}
+  onpointerleave={onleave}
+  {onfocus}
+  onblur={() => (open = false)}
+  {onclick}
+>
+  <Info size={16} stroke-width={1.75} aria-hidden="true" />
+</button>
+
+<FloatingLayer
+  {anchor}
+  {open}
+  {side}
+  align="center"
+  sideOffset={6}
+  onDismiss={() => (open = false)}
+  {id}
+  role="tooltip"
+  class="ca-info-tip-content"
+  blur="tooltip"
+>
+  {content}
+</FloatingLayer>
+
+<style>
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-info-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: var(--ca-space-5);
+      height: var(--ca-space-5);
+      padding: 0;
+      border: none;
+      border-radius: var(--ca-radius-pill);
+      background: transparent;
+      color: var(--ca-text-secondary);
+      vertical-align: middle;
+    }
+    .ca-info-tip:hover,
+    .ca-info-tip[data-state='open'] { color: var(--ca-text-primary); }
+
+    /* A tap lands on the invisible 44px square, not on the 20px icon. */
+    @media (pointer: coarse) {
+      .ca-info-tip { position: relative; }
+      .ca-info-tip::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, var(--ca-touch-target));
+        height: max(100%, var(--ca-touch-target));
+        translate: -50% -50%;
+      }
+    }
+
+    /* Same surface as a Tooltip. */
+    :global(.ca-info-tip-content) {
+      background: var(--ca-tooltip-bg);
+      border: var(--ca-border-width) solid var(--ca-glass-border);
+      border-radius: var(--ca-radius-sm);
+      padding: var(--ca-space-1-5) var(--ca-space-2-5);
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-tooltip-fg);
+      max-width: 240px;
+      box-shadow: var(--ca-shadow-md);
+      line-height: var(--ca-line-height-body);
+      animation: ca-info-tip-in var(--ca-enter-fast) var(--ca-ease-decelerate);
+    }
+    :global(.ca-info-tip-content[data-state='closed']) {
+      animation: ca-info-tip-out var(--ca-enter-fast) var(--ca-ease-standard);
+    }
+    @keyframes ca-info-tip-in {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes ca-info-tip-out {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.94); }
+    }
+}
+</style>

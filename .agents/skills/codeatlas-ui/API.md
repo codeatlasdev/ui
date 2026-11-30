@@ -427,6 +427,19 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+## BetaBadge
+
+`import { BetaBadge } from "@codeatlasdev/ui"`
+
+BetaBadge: the "this feature is new or unfinished" pill. A Badge (`tone="info"`, `subtle`) whose label comes from the catalog ("Beta"); pass `label` for another word ("Preview", "Early access").
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `subtle?` | `boolean` | `true` | Translucent tint (default) or a solid fill. |
+| `label?` | `string` |  | The pill text. Default: "Beta" from the i18n catalog. |
+
+Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
+
 ## BottomNav
 
 `import { BottomNav } from "@codeatlasdev/ui"`
@@ -2211,6 +2224,27 @@ Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio`
 
 Variables: `--ca-aspect`
 
+## InfoTip
+
+`import { InfoTip } from "@codeatlasdev/ui"`
+
+InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it also works on touch: a tap opens it, a second tap or a tap elsewhere closes it. With a keyboard, focus opens it and Escape or blur closes it; with a mouse, hover opens it. The trigger is a 44px target on touch screens.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `content` | `string` |  | The explanation. Plain text. |
+| `label?` | `string` |  | Accessible name of the button. Default: "More information" from the i18n catalog. |
+| `side?` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |  |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
+
+Parts: `ca-info-tip` `ca-info-tip-content`
+
+Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
+
+Data attributes: `data-state` (`closed` `open`)
+
 ## InputGroup
 
 `import { InputGroup } from "@codeatlasdev/ui"`
@@ -2301,9 +2335,12 @@ Tokens: `--ca-kbd-font-size` `--ca-kbd-line-height` `--ca-kbd-size`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` |  |  |
-| `value` | `string \| number` |  |  |
+| `value` | `string \| number \| null` |  | The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. |
+| `format?` | `'number' \| 'currency' \| 'percent'` |  | `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. |
+| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
+| `animate?` | `boolean` | `true` | A new number counts from the old one (350 ms), off under reduced motion. Default true. |
 | `unit?` | `string` |  |  |
-| `hint?` | `string` |  | Secondary caption below the value ("Down from 2.4%"). |
+| `hint?` | `string` |  | One line of context under the number ("4 deals · 0 new in 14 days"). A number alone tells little: give a `hint` or a `trend`, or `hint=""` when it really stands alone (otherwise dev builds warn). |
 | `trend?` | `number` |  |  |
 | `trendTone?` | `'positive-up' \| 'positive-down' \| 'neutral'` |  | Which direction of `trend` is good news: `'positive-up'` (default colouring), `'positive-down'` (churn, cost, latency) or `'neutral'`. See Stat. |
 | `icon?` | `IconComponent` |  | Lucide icon component; size and color are managed by KpiCard |
@@ -2332,11 +2369,27 @@ KpiGrid: a row of KpiCards (or any equal-weight tiles) that never ends on a part
 |---|---|---|---|
 | `gap?` | `number \| string` |  |  |
 | `dense?` | `boolean` | `false` | Odd counts keep 2 columns on a narrow container; the last tile spans the last row (#1240). |
+| `variant?` | `'cards' \| 'strip'` | `'cards'` | `'cards'` (default) or `'strip'`: one surface, the cells separated by dividers. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
 
-Parts: `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid__grid`
+Parts: `ca-card` `ca-kpi` `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid--strip` `ca-kpi-grid__grid` `ca-stat`
+
+Variables: `--ca-card-radius` `--ca-card-shadow` `--ca-stat-gap` `--ca-stat-value-size`
+
+## KpiSkeleton
+
+`import { KpiSkeleton } from "@codeatlasdev/ui"`
+
+KpiSkeleton: the loading placeholder of a KpiGrid. It renders real KpiCards in `skeleton`, so each one is exactly as tall as the loaded card and nothing moves when the numbers arrive.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `count?` | `number` | `4` | How many placeholders. Default 4. |
+| `variant?` | `'cards' \| 'strip'` | `'cards'` | Same as `KpiGrid`. Default `'cards'`. |
+| `hint?` | `boolean` | `true` | Reserve the context line (`hint`) of the loaded cards. Default true. |
+| `gridClassName?` | `string` | `''` | Extra class names on the grid. |
 
 ## Label
 
@@ -3325,6 +3378,30 @@ Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outs
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
 
+## RankedBar
+
+`import { RankedBar } from "@codeatlasdev/ui/charts"`
+
+RankedBar: a ranking where every row is `label · bar · number`: the number is always written, the bar only compares. Rows keep their order (sort before passing them). Bars use the chart palette (`@codeatlasdev/ui/charts`) and each row stays on one line down to 360px, the label truncating first.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `RankedBarItem[]` |  |  |
+| `floor?` | `number` | `0` | Smallest value the full bar stands for. Four rows of `1` with `floor={5}` are 20% wide, not 100%. Default 0. |
+| `format?` | `(value: number) => string` |  | How a value is written. Default: the locale's number format. |
+| `colors?` | `'brand' \| 'series'` | `'brand'` | `'brand'` (default): every bar in the brand colour. `'series'`: one palette colour per label, as in the charts. |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` | Bar thickness, as `Progress`. Default `'md'`. |
+| `label?` | `string` |  | Accessible name of the list. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLOListElement>, 'class' \| 'children'>`
+
+Parts: `ca-ranked-bar` `ca-ranked-bar__label` `ca-ranked-bar__row` `ca-ranked-bar__value`
+
+Variables: `--ca-progress-bar`
+
+Data attributes: `data-empty`
+
 ## Rating
 
 `import { Rating } from "@codeatlasdev/ui"`
@@ -3570,6 +3647,26 @@ Data attributes: `data-lg-py`, `data-md-py`, `data-py`, `data-size` (`1` `3`), `
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-section` `ca-section__chevron` `ca-section__chevron--open` `ca-section__header` `ca-section__label` `ca-section__trigger`
+
+## SegmentedBar
+
+`import { SegmentedBar } from "@codeatlasdev/ui/charts"`
+
+SegmentedBar: one bar split into parts of a whole (payment methods, status mix), with a list under it that names every part, its value and its share. The shares are whole numbers that add up to exactly 100. The bar is decorative: the list is what assistive technology reads. Colours come from the chart palette.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `SegmentedBarItem[]` |  |  |
+| `format?` | `(value: number) => string` |  | How a value is written in the list. Default: the locale's number format. |
+| `percent?` | `boolean` | `true` | Show each part's share of the whole after its value. Default true. |
+| `label?` | `string` |  | Accessible name of the list. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-segmented-bar` `ca-segmented-bar__bar` `ca-segmented-bar__item` `ca-segmented-bar__list` `ca-segmented-bar__name` `ca-segmented-bar__pct` `ca-segmented-bar__seg` `ca-segmented-bar__swatch` `ca-segmented-bar__value`
+
+Variables: `--ca-seg-color` `--ca-seg-grow`
 
 ## SegmentedControl
 
@@ -3929,7 +4026,10 @@ Stat — a card-less statistic: label, big number, optional unit, trend and hint
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  | What is measured. One line: truncates with an ellipsis when the container is narrow. |
-| `value` | `string \| number` |  | The number (or short text). Tabular numerals, never wraps. |
+| `value` | `string \| number \| null` |  | The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data" in the same box as a number, so the layout does not move when data arrives. |
+| `format?` | `'number' \| 'currency' \| 'percent'` |  | How a number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`) or `'percent'` (the number is already in percent points: `18.4` is "18.4%"). Without it a number is written as is. |
+| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`, as the money helpers. |
+| `animate?` | `boolean` | `true` | A new number counts from the old one in 350 ms (ease-out, tabular numerals, no width jump). Off under `prefers-reduced-motion`; the first render never animates. Screen readers get the final value at once. Default true. |
 | `unit?` | `string` |  | Unit shown after the value (`%`, `ms`, `users`). |
 | `hint?` | `string` |  | Secondary caption below the value ("12 more than last week"). |
 | `trend?` | `number` |  | Percentage change. The arrow follows the sign (up, down, none for zero); the colour follows `trendTone`. |
@@ -3948,7 +4048,7 @@ Parts: `ca-stat` `ca-stat__hint` `ca-stat__label` `ca-stat__trend` `ca-stat__uni
 
 Variables: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-size` `--ca-stat-value-weight`
 
-Data attributes: `data-align` (`center`), `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
+Data attributes: `data-align` (`center`), `data-empty`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
 
 Tokens: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-weight`
 
@@ -4616,6 +4716,23 @@ Parts: `ca-tree` `ca-tree__group` `ca-tree__item` `ca-tree__label` `ca-tree__row
 Variables: `--ca-tree-depth` `--ca-tree-indent` `--ca-tree-row-h`
 
 Tokens: `--ca-tree-indent` `--ca-tree-row-h`
+
+## TrendBadge
+
+`import { TrendBadge } from "@codeatlasdev/ui"`
+
+TrendBadge: a signed percentage change as a Badge pill. The tone follows which direction is good news: `goodWhen="up"` (default: revenue, leads), `"down"` (churn, cost, latency) or `"neutral"` (no judgement). A zero change is always neutral. The arrow is decorative; a screen reader hears "better" or "worse".
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value` | `number` |  | The change, in percent points (`-5` is "−5%"). |
+| `goodWhen?` | `'up' \| 'down' \| 'neutral'` | `'up'` | Which direction of `value` is good news. Default `'up'`. |
+| `unit?` | `string` | `'%'` | Text after the number. Default `'%'`; pass `''` for a bare number. |
+| `subtle?` | `boolean` | `true` | Translucent tint (default) or a solid fill. |
+
+Also accepts: `Omit<ComponentProps<typeof Badge>, 'tone' \| 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
+
+Parts: `ca-badge--inline` `ca-trend-badge`
 
 ## Turnstile
 

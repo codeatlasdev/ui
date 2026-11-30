@@ -1,0 +1,40 @@
+---
+title: RankedBar and SegmentedBar
+description: Rankings and compositions as bars with the number always written, readable at 360px.
+group: Charts
+order: 90
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { RankedBar, SegmentedBar } from "@codeatlasdev/ui/charts";
+</script>
+
+<RankedBar label="Leads by source" items={[{ label: "Instagram", value: 120 }, { label: "Google", value: 40 }]} />
+<SegmentedBar label="Revenue by channel" items={[{ label: "Pix", value: 50 }, { label: "Card", value: 30 }, { label: "Boleto", value: 20 }]} />
+```
+
+Two small charts that are plain HTML, not canvas: they render on the server, wrap nothing and never need `client:visible`. Both take their colours from the chart palette of the active preset (`chartPalette`), so they match the other charts in the same card; an item's own `color` wins.
+
+**RankedBar** is a ranking: every row is `label · bar · number`. The number is always written, the bar only compares. Rows keep your order (sort first). The label column is as wide as the longest label up to 40% of the list and truncates beyond that, so five rows stay on one line each at 360px. `floor` is the smallest value a full bar stands for: four rows of `1` with `floor={5}` are 20% wide instead of four full bars. A value above zero is never thinner than 3% of the track. `colors="series"` gives each label its own palette colour, the same one it has in a pie or bar chart.
+
+**SegmentedBar** is a whole split into parts, with a list that names every part, its value and its share. The shares are whole numbers that add up to exactly 100 (largest remainder), a part of zero is listed at 0% and not drawn, and the bar is decorative: the list is what assistive technology reads.
+
+<Props for="RankedBar" title="RankedBar props" rows={[
+  { name: "items", type: "{ label: string; value: number; color?: string }[]", description: "The rows, in the order shown." },
+  { name: "floor", type: "number", default: "0", description: "Smallest value a full bar stands for." },
+  { name: "format", type: "(value: number) => string", description: "How a value is written. Default: the locale's number format." },
+  { name: "colors", type: "'brand' | 'series'", default: "'brand'", description: "One colour for every bar, or one palette colour per label." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Bar thickness, as Progress." },
+  { name: "label", type: "string", description: "Accessible name of the list." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="SegmentedBar" title="SegmentedBar props" rows={[
+  { name: "items", type: "{ label: string; value: number; color?: string }[]", description: "The parts of the whole." },
+  { name: "format", type: "(value: number) => string", description: "How a value is written in the list. Default: the locale's number format." },
+  { name: "percent", type: "boolean", default: "true", description: "Show each part's share after its value." },
+  { name: "label", type: "string", description: "Accessible name of the list." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

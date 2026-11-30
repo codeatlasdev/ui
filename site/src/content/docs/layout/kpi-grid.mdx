@@ -40,12 +40,28 @@ Tiles are at least 10rem wide. Above 12 children there is no useful even split, 
 
 `dense` trades the even rows for density on a narrow container: an odd count keeps two columns from 344px (21.5rem) and its last card takes the whole last row, so three cards are 2 + 1 and five are 2 + 2 + 1 instead of one card per row. A width where the count divides evenly still wins (three across from 528px, five from 896px). Use it for a list of small numbers (a queue, a waiting list) where five full-width tiles would push the content below the fold.
 
+**Strip: `variant="strip"`.** Three or four indicators do not need a tile each. The strip is one surface with the cells separated by dividers, each with a number, a label and one line of context (`hint`): about 90px high for four across at 1280px, and 2 x 2 on a phone, with no sideways scroll. An odd count keeps two columns and its last cell takes the whole last row.
+
+```svelte
+<script>
+  import { KpiCard, KpiGrid } from "@codeatlasdev/ui";
+</script>
+
+<KpiGrid variant="strip">
+  <KpiCard title="Open" value={0} format="currency" hint="4 deals · 0 new in 14 days" />
+  <KpiCard title="Conversion" value={0} unit="%" hint="No closed deals yet" />
+</KpiGrid>
+```
+
+**Loading: `KpiSkeleton`.** `<KpiSkeleton count={4} variant="strip" />` renders real `KpiCard`s in `skeleton`, so each placeholder is as tall as the loaded card and nothing moves when the numbers arrive. Props: `count` (default 4), `variant` (`cards` | `strip`), `hint` (reserve the context line, default true) and `gridClassName`.
+
 <Demo title="Three cards" description="One row when it fits, one column on a phone, never 2 + 1." src={OddSrc}><Odd /></Demo>
 <Demo title="Four cards" description="Four across, then 2 x 2, then one column." src={FourSrc}><Four /></Demo>
 
 <Props rows={[
   { name: "gap", type: "number | string", default: "var(--ca-space-3)", description: "Gap between cards. A number is pixels." },
   { name: "dense", type: "boolean", default: "false", description: "An odd count keeps 2 columns on a narrow container; the last card spans the last row (2 + 1, 2 + 2 + 1). Even splits still win where they fit." },
+  { name: "variant", type: "'cards' | 'strip'", default: "'cards'", description: "`cards`: a surface per tile. `strip`: one surface, the cells separated by dividers (`gap` and `dense` do not apply)." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
   { name: "children", type: "Snippet", description: "The KpiCards (or any equal-weight tiles)." },
 ]} />
