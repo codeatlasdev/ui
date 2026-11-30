@@ -12,6 +12,7 @@ export { default as NavigationProgress } from "./navigation-progress.svelte";
 export { default as OverlayHistory } from "./overlay-history.svelte";
 export { pendingLink } from "./pending-link.svelte.js";
 export { default as RouteAnnouncer } from "./route-announcer.svelte";
+export { kitUrl } from "./url-state.js";
 export { caThemeHandle } from "./theme-handle.js";
 export type { IslandTheme, RouteThemes, ThemeHandleOptions } from "./theme-route.js";
 export { setRouteTheme } from "./theme-route.js";

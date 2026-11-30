@@ -436,6 +436,11 @@ export type {
 	SearchKey,
 	UseListStateOptions,
 	UseListStateReturn,
+	UrlAdapter,
+	UrlParam,
+	UrlSchema,
+	UrlState,
+	UrlValues,
 	ValidationSchema,
 } from "./utils/index.js";
 export {
@@ -476,8 +481,13 @@ export {
 	toCsv,
 	toJson,
 	uid,
+	readUrlState,
+	historyUrl,
+	urlParam,
 	useForm,
 	useListState,
+	useUrlState,
+	writeUrlState,
 } from "./utils/index.js";
 export type { OverlayBridge, OverlayHistoryAdapter } from "./utils/overlay-history.js";
 export { bridgeOverlaysToHistory, overlayStep } from "./utils/overlay-history.js";

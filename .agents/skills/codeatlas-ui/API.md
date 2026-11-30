@@ -5353,6 +5353,16 @@ Vibrates a short pattern: `haptic("tap")`, `haptic("success")`, `haptic("error")
 const haptic: ((kind?: HapticKind) => boolean) & { readonly supported: boolean; readonly enabled: boolean; enable(on?: boolean): void; }
 ```
 
+### historyUrl
+
+`import { historyUrl } from "@codeatlasdev/ui"`
+
+The browser's History API: `pushState`/`replaceState`, back and forward through `popstate`. The URL is always read from `location`, so a `replaceState` by someone else is never shadowed by a copy.
+
+```ts
+const historyUrl: UrlAdapter
+```
+
 ### isItemActive
 
 `import { isItemActive } from "@codeatlasdev/ui"`
@@ -5652,6 +5662,16 @@ const radius: {
   xl: 20;
   pill: 999;
 }
+```
+
+### readUrlState
+
+`import { readUrlState } from "@codeatlasdev/ui"`
+
+The schema's values as the URL says (absent or invalid: the default).
+
+```ts
+function readUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams): UrlValues<S>
 ```
 
 ### reducedMotion
@@ -6031,6 +6051,24 @@ Short random id `"<prefix>-xxxxxxx"` for DOM ids and keys. Not cryptographically
 function uid(prefix?: string): string
 ```
 
+### urlParam
+
+`import { urlParam } from "@codeatlasdev/ui"`
+
+Typed params. `urlParam.choice("f", ["all", "mine"], "all")`.
+
+```ts
+const urlParam: {
+  text: (key: string, fallback?: string, opts?: Options) => UrlParam<string>;
+  choice: <const C extends readonly string[]>(key: string, options: C, fallback: C[number], opts?: Options) =…;
+  int: (key: string, fallback: number, opts?: Options & { min?: number; max?: number; }) => UrlParam<numbe…;
+  flag: (key: string, opts?: Options) => UrlParam<boolean>;
+  optional: (key: string, opts?: Options) => UrlParam<string | null>;
+  list: (key: string, opts?: Options) => UrlParam<string[]>;
+  date: (key: string, fallback?: string | null, opts?: Options) => UrlParam<string | null>;
+}
+```
+
 ### useDnd
 
 `import { useDnd } from "@codeatlasdev/ui"`
@@ -6079,6 +6117,16 @@ Full-catalog accessor for the component being initialised (provider first, clien
 function useT(): () => Messages
 ```
 
+### useUrlState
+
+`import { useUrlState } from "@codeatlasdev/ui"`
+
+Screen state in the URL (#1020): filter, search, sort, tab, page, the item open in a drawer. `const s = useUrlState({ f: urlParam.choice("f", ["all", "mine"], "all"), q: urlParam.text("q") })`. Call it during component init.
+
+```ts
+function useUrlState<S extends UrlSchema>(schema: S, opts?: { adapter?: UrlAdapter }): UrlState<S>
+```
+
 ### viewport
 
 `import { viewport } from "@codeatlasdev/ui"`
@@ -6104,6 +6152,16 @@ WCAG level a ratio reaches for normal text: AAA 7, AA 4.5, AA-large 3 (large tex
 
 ```ts
 function wcagLevel(ratio: number): WcagLevel
+```
+
+### writeUrlState
+
+`import { writeUrlState } from "@codeatlasdev/ui"`
+
+The params after `patch`, every other param kept as it was. `changed` is false when nothing moved; `replace` is true when every changed param asks to replace the history entry.
+
+```ts
+function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, patch: Partial<UrlValues<S>>): { params: URLSearchParams; changed: boolean; replace: boolean }
 ```
 
 ### zIndex
@@ -6268,6 +6326,11 @@ Types:
 | `TypeRoleSpec` | `interface TypeRoleSpec { size?: string; leading?: number \| string; tracking?: string; weight?: number; }` | One type role. Every part is optional: unset parts keep the default of the role. |
 | `TypeScale` | `type TypeScale = Partial<Record<TypeRole, TypeRoleSpec>>;` | The type scale by role: `title`, `heading`, `body`, `label`, `caption` and `num` (counts and times, with tabular digits). Library components that read `--ca-font-size-label`, `-body1` and `-caption` or `--ca-label-tracking` follow, so one entry restyles the app. |
 | `TypographyOptions` | `interface TypographyOptions { scale?: number; weights?: Partial<Record<"regular" \| "medium" \| "semibold" \| "bold" \| "heading", number>>; headingTracking?: string; headingCase?: "none" \| "uppercase"; displayTracking?: string; displayLeading?: number; displaySizes?: { 1?: string; 2?: string; 3?: string }; labelTracking?: string; labelCase?: "none" \| "uppercase"; lineHeight?: number; measure?: string; }` |  |
+| `UrlAdapter` | `interface UrlAdapter { url(): URL; navigate(url: URL, opts: { replace: boolean }): void \| Promise<unknown>; }` | Where the URL lives and how it changes. `historyUrl` (default) or `kitUrl` from `@codeatlasdev/ui/kit`. |
+| `UrlParam` | `interface UrlParam<T> { key: string; fallback: T; replace: boolean; parse(raw: string \| null): T; serialize(value: T): string \| null; }` | Typed URL search params for screen state (#1020): filter, search, sort, tab, page, open item. Pure functions, no router: the URL is the source of truth, a value equal to its default is left out of the URL (short links), an invalid one reads as the default, and params of other owners are never touched. |
+| `UrlSchema` | `type UrlSchema = Record<string, UrlParam<unknown>>;` |  |
+| `UrlState` | `interface UrlState<S extends UrlSchema> { readonly values: UrlValues<S>; set(patch: Partial<UrlValues<S>>): void; field<K extends keyof S & string>(key: K): { value: UrlValues<S>[K] }; }` |  |
+| `UrlValues` | `type UrlValues<S extends UrlSchema> = { [K in keyof S]: S[K] extends UrlParam<infer T> ? T : never; };` |  |
 | `UseDndOptions` | `interface UseDndOptions { messages?: Partial<DndMessages>; threshold?: number; holdMs?: number; edge?: number; id?: string; }` |  |
 | `UseListStateOptions` | `interface UseListStateOptions<T extends object> { data: T[]; perPage?: number; searchKeys?: (keyof T)[]; idKey?: keyof T; ofLabel?: string; }` | useListState — eliminates boilerplate state management in list/CRUD pages. |
 | `UseListStateReturn` | `interface UseListStateReturn<T> { get search(): string; set search(v: string); readonly filters: Record<string, string>; setFilter(key: string, value: string \| undefined): void; clearFilters(): void; readonly hasFilters: boolean; readonly filtered: T[]; readonly count: string; readonly rows: T[]; get page(): number; set page(v: number); readonly pageCount: number; readonly pageInfo: string; readonly selected: Set<T[keyof T]>; readonly allPageSelected: boolean; toggleAll(): void; toggleRow(id: T[keyof T]): void; clearSelection(): void; }` |  |
@@ -7128,6 +7191,31 @@ Types:
 | `lineHeight?` | `number` | Body line-height. @default 1.55 |
 | `measure?` | `string` | Max line length for prose, e.g. "65ch". |
 
+#### UrlAdapter
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | `() => URL` | The current URL; reactive (a read inside `$derived` follows navigation). |
+| `navigate` | `(url: URL, opts: { replace: boolean }) => void \| Promise<unknown>` | Go to `url`, adding a history entry or replacing the current one. |
+
+#### UrlParam
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | `string` | The search param's name. |
+| `fallback` | `T` | Value when the param is absent or invalid; never written to the URL. |
+| `replace` | `boolean` | A change to this param replaces the history entry instead of adding one (typing in a search). |
+| `parse` | `(raw: string \| null) => T` |  |
+| `serialize` | `(value: T) => string \| null` | `null` leaves the param out of the URL. |
+
+#### UrlState
+
+| Field | Type | Notes |
+|---|---|---|
+| `values` | `UrlValues<S>` | The values as the URL says, reactive. Back, forward, a reload and a shared link restore them. |
+| `set` | `(patch: Partial<UrlValues<S>>) => void` | Change some values. Calls in the same tick become one navigation; a default leaves the URL. |
+| `field` | `(key: K) => { value: UrlValues<S>[K] }` | A text field's value (`<TextField bind:value={state.field("q").value}>`): kept locally, so no keystroke is lost while the URL follows; it takes the URL's value again on back or forward. |
+
 #### UseDndOptions
 
 | Field | Type | Notes |
@@ -7706,6 +7794,16 @@ Design knobs → root custom properties. Only values that differ from the styles
 
 ```ts
 function designTokens(t: Pick< ResolvedTheme, | "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle" >): Record<string, string>
+```
+
+### kitUrl
+
+`import { kitUrl } from "@codeatlasdev/ui/kit"`
+
+`useUrlState` inside SvelteKit (#1020): reads `page.url` (reactive, also on the server render) and navigates with `goto`, so `load` functions see the new params. Focus and scroll stay where they are, and a `replace` change replaces the history entry.
+
+```ts
+const kitUrl: UrlAdapter
 ```
 
 ### mergeTheme
