@@ -30,6 +30,7 @@ These are working rules, not findings about users: they keep screens built by di
 
 - `auditLayout({ mobile: true })` from `@codeatlasdev/ui/testing` is empty at 360px, and `auditLayout()` at 1280 and 1920.
 - With `composition: true` it also reads the whole page scrolled to the end: no empty band over 160px on a phone (240px on a desktop) between content, no control left under a fixed bar or the unsafe area, and no text or control closer than 12px to the viewport side. Run it on every tab and state of a screen (empty, short, full), not only the default one.
+- `auditLayout({ headerBudget: true })`: the block before the content of a `PageShell` takes at most 15% of the screen (25% with `mobile`); a working screen uses `density="compact"`.
 - `bunx @codeatlasdev/ui lint src` is clean.
 - Keyboard only: every action reachable, focus visible, Escape closes what opened.
 - Light and dark both read.

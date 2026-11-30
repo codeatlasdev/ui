@@ -8,7 +8,11 @@
   import { warnNoMain } from '../../utils/warn-no-main.js';
   import type { IconComponent } from '../../types.js';
   import Badge from '../Badge/Badge.svelte';
-  import { Ellipsis } from '@lucide/svelte';
+  import { Ellipsis, ListFilter } from '@lucide/svelte';
+  import { devWarn } from '../../utils/dev-warn.js';
+  import Chip from '../Chip/Chip.svelte';
+  import Popover from '../Popover/Popover.svelte';
+  import Button from '../Button/Button.svelte';
   import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
   import IconButton from '../Button/IconButton.svelte';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
@@ -72,6 +76,21 @@
      * grows and scrolls, never clipped. With `scroll={false}` the floor is `--ca-screen-h`.
      */
     fit?: boolean;
+    /**
+     * `compact` (#1044): one header line of at most 48px. The icon is 16px inline (no tile), the title is
+     * smaller, the count is plain secondary text, and `description` becomes the title's tooltip and
+     * accessible description instead of a visible line. Keep one filled action. @default 'comfortable'
+     */
+    density?: 'comfortable' | 'compact';
+    /**
+     * Filter controls, shown in a popover behind a Filters button on the header line. The button counts
+     * `activeFilters`.
+     */
+    filters?: Snippet;
+    /** The filters in force: one removable chip each, in a row under the header that exists only while one is set. */
+    activeFilters?: { id: string; label: string; onremove: () => void }[];
+    /** View controls (a segmented Board/List, display options) at the end of the header line. */
+    view?: Snippet;
     actions?: Snippet;
     /** Renders the standard back link before the title. */
     backHref?: string;
@@ -90,13 +109,22 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
+  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
   const titleId = $props.id();
+  const compact = $derived(density === 'compact');
+  let filtersOpen = $state(false);
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
   provideSectionHeadingLevel();
 
   let root = $state<HTMLElement>();
   $effect(() => warnNoMain(root, 'PageShell'));
+  $effect(() => {
+    if (!compact) return;
+    if (description && description.length > 80)
+      devWarn('page-shell-compact-description', `<PageShell density="compact"> description is over 80 characters: it is the title's tooltip, keep it to one short line.`);
+    if (actionsEl && actionsEl.querySelectorAll('.ca-btn--filled').length > 1)
+      devWarn('page-shell-compact-filled', '<PageShell density="compact"> has more than one filled action: keep one filled action per header, the others ghost or in the More menu.');
+  });
 
   // Only caller-supplied values become inline vars; the defaults live in the stylesheet as tokens.
   const rootStyle = $derived(
@@ -160,6 +188,7 @@
   class="ca-page-shell {className}"
   style={rootStyle}
   data-layout={layout}
+  data-density={compact ? 'compact' : undefined}
   role={scroll || title ? 'region' : undefined}
   aria-labelledby={title ? titleId : undefined}
   tabindex={scroll ? 0 : undefined}
@@ -167,18 +196,18 @@
   class:ca-page-shell--fit={fit}
   use:scrollFocusable
 >
-  {#if title || description || actions || backHref || Icon || count !== undefined || status || statusSkeleton}
+  {#if title || description || actions || backHref || Icon || count !== undefined || status || statusSkeleton || filters || view}
     <div class="ca-page-shell__header">
       {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
       {#if Icon}
-        <span class="ca-page-shell__icon" aria-hidden="true"><Icon size={22} stroke-width={1.75} /></span>
+        <span class="ca-page-shell__icon" aria-hidden="true"><Icon size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
         {#if title}
           <div class="ca-page-shell__heading">
-            <h1 class="ca-page-shell__title ca-sr-only--shell" class:ca-page-shell__title--display={display} id={titleId} aria-label={count !== undefined ? `${title}, ${count}` : undefined}>{title}</h1>
+            <h1 class="ca-page-shell__title ca-sr-only--shell" class:ca-page-shell__title--display={display} id={titleId} aria-label={count !== undefined ? `${title}, ${count}` : undefined} title={compact ? description : undefined} aria-describedby={compact && description ? `${titleId}-d` : undefined}>{title}</h1>
             {#if count !== undefined}
-              <span class="ca-page-shell__count" aria-hidden="true"><Badge tone="brand" subtle>{count}</Badge></span>
+              <span class="ca-page-shell__count" aria-hidden="true">{#if compact}{count}{:else}<Badge tone="brand" subtle>{count}</Badge>{/if}</span>
             {/if}
             {#if titleExtra}
               <span class="ca-page-shell__extra">{@render titleExtra()}</span>
@@ -186,7 +215,7 @@
           </div>
         {/if}
         {#if description}
-          <p class="ca-page-shell__description">{description}</p>
+          <p class="ca-page-shell__description" class:ca-sr-only={compact} id={compact ? `${titleId}-d` : undefined}>{description}</p>
         {/if}
         {#if status || statusSkeleton}
           <div class="ca-page-shell__status" role="group" aria-label={t().pageShell.status} use:scrollFocusable>
@@ -217,7 +246,28 @@
           {/if}
         </div>
       {/if}
+      {#if filters || view}
+        <div class="ca-page-shell__tools">
+          {#if filters}
+            <Popover bind:open={filtersOpen} align="end">
+              {#snippet triggerChild(props)}
+                <Button {...props} variant="ghost" size="sm">
+                  {#snippet leading()}<ListFilter size={16} />{/snippet}
+                  {t().pageShell.filters}{#if activeFilters.length}<span class="ca-page-shell__filter-count"><span class="ca-sr-only">{', '}</span>{activeFilters.length}<span class="ca-sr-only">{` ${t().pageShell.active(activeFilters.length)}`}</span></span>{/if}
+                </Button>
+              {/snippet}
+              {@render filters()}
+            </Popover>
+          {/if}
+          {#if view}{@render view()}{/if}
+        </div>
+      {/if}
     </div>
+    {#if activeFilters.length}
+      <div class="ca-page-shell__filters" role="group" aria-label={t().pageShell.activeFilters}>
+        {#each activeFilters as f (f.id)}<Chip size="sm" label={f.label} deletable ondelete={f.onremove} />{/each}
+      </div>
+    {/if}
   {/if}
   <div class="ca-page-shell__frame">
     <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || layout === 'form' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside}>
@@ -341,6 +391,53 @@
       line-height: var(--ca-line-height-relaxed);
     }
 
+    /* Compact (#1044): one line of at most 48px; no tile, no visible description, count as text. */
+    .ca-page-shell[data-density='compact'] { --ps-gap: var(--ca-space-3); }
+    [data-density='compact'] > .ca-page-shell__header {
+      align-items: center;
+      min-block-size: var(--ca-space-10);
+      margin-bottom: var(--ca-space-3);
+    }
+    [data-density='compact'] .ca-page-shell__icon {
+      width: auto;
+      height: auto;
+      background: none;
+      color: var(--ca-text-secondary);
+    }
+    [data-density='compact'] .ca-page-shell__heading { margin: 0; flex-wrap: nowrap; min-width: 0; }
+    [data-density='compact'] .ca-page-shell__title {
+      font-size: var(--ca-font-size-h6);
+      font-weight: var(--ca-font-weight-medium);
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    [data-density='compact'] .ca-page-shell__count {
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-text-secondary);
+    }
+    [data-density='compact'] .ca-page-shell__meta { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
+    [data-density='compact'] .ca-page-shell__status { margin-top: 0; }
+
+    .ca-page-shell__tools { display: flex; align-items: center; gap: var(--ca-space-2); flex-shrink: 0; }
+    .ca-page-shell__filter-count {
+      margin-inline-start: var(--ca-space-1);
+      color: var(--ca-brand-text);
+      font-variant-numeric: tabular-nums;
+    }
+    /* Only while a filter is set: one line of removable chips; scrolls sideways rather than wrapping. */
+    .ca-page-shell__filters {
+      display: flex;
+      align-items: center;
+      gap: var(--ca-space-2);
+      min-block-size: var(--ca-space-8);
+      margin: calc(var(--ca-space-1) - var(--ps-gap, var(--ca-space-7))) 0 var(--ps-gap, var(--ca-space-7));
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
     /* Status chips: one line, its height kept before the data arrives (#1068). */
     .ca-page-shell__status {
       display: flex;
@@ -442,6 +539,14 @@
         align-items: stretch;
         gap: var(--ca-space-3);
       }
+      /* Compact stays one line on a phone: the title shrinks, the actions keep their size. */
+      [data-density='compact'] > .ca-page-shell__header {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--ca-space-2);
+      }
+      [data-density='compact'] .ca-page-shell__actions { width: auto; flex-wrap: nowrap; }
+      [data-density='compact'] .ca-page-shell__actions > :global(.ca-btn) { flex: none; }
       .ca-page-shell__actions {
         flex-shrink: 1;
         flex-wrap: wrap;
