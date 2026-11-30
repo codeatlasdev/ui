@@ -7463,7 +7463,7 @@ function designStyle(id: DesignStyleId, overrides?: Partial<ThemeDefinition>): P
 
 `import { firstPaintGuardHead } from "@codeatlasdev/ui/astro"`
 
-Marks `<html class="is-loading">` until two animation frames have run, with transitions and entrance animations off while it is set, so the first paint never animates from a default state (a theme or a stored preference applied after the first frame, a component entering on mount).
+Marks `<html data-ca-loading>` until two animation frames have run, with transitions and entrance animations off while it is set, so the first paint never animates from a default state (a theme or a stored preference applied after the first frame, a component entering on mount).
 
 ```ts
 function firstPaintGuardHead(): string
@@ -7917,7 +7917,7 @@ function designTokens(t: Pick< ResolvedTheme, | "radius" | "controlRadius" | "de
 
 `import { firstPaintGuardHead } from "@codeatlasdev/ui/kit"`
 
-Marks `<html class="is-loading">` until two animation frames have run, with transitions and entrance animations off while it is set, so the first paint never animates from a default state (a theme or a stored preference applied after the first frame, a component entering on mount).
+Marks `<html data-ca-loading>` until two animation frames have run, with transitions and entrance animations off while it is set, so the first paint never animates from a default state (a theme or a stored preference applied after the first frame, a component entering on mount).
 
 ```ts
 function firstPaintGuardHead(): string
