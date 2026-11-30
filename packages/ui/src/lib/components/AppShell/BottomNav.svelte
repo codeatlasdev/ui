@@ -47,6 +47,9 @@
   const uid = $props.id();
   const moreTitleId = `${uid}-more`;
   const name = (mod: NavModule) => moduleName(mod, { unread: t().appShell.unread, fresh: t().appShell.new });
+  /** The tab shows `shortLabel` (#1339): the name says what is visible, the title the full name. */
+  const tab = (mod: NavModule): NavModule => (mod.shortLabel ? { ...mod, label: mod.shortLabel } : mod);
+  const full = (mod: NavModule) => mod.fullLabel ?? mod.label;
 
   /** showModal() on mount; the opener gets focus back when the dialog closes. */
   function modal(dialog: HTMLElement) {
@@ -71,8 +74,8 @@
       class="ca-bottom-nav__btn"
       class:ca-bottom-nav__btn--active={i === activeIndex}
       type="button"
-      aria-label={name(mod)}
-      title={mod.fullLabel && mod.fullLabel !== mod.label ? mod.fullLabel : undefined}
+      aria-label={name(tab(mod))}
+      title={full(mod) !== tab(mod).label ? full(mod) : undefined}
       aria-current={i === activeIndex ? 'page' : undefined}
       onclick={() => onSelect(i)}
     >
@@ -80,7 +83,7 @@
         <mod.icon size={22} stroke-width={i === activeIndex ? 2 : 1.5} />
         <NavModuleBadge module={mod} />
       </span>
-      <span class="ca-bottom-nav__label">{mod.label}</span>
+      <span class="ca-bottom-nav__label">{tab(mod).label}</span>
     </button>
   {/each}
   {#if overflowing}

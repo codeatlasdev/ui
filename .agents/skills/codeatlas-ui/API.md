@@ -6162,7 +6162,7 @@ Types:
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
 | `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
 | `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
-| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; icon: IconComponent; basePath: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
+| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
 | `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; rest: NavModule[]; visibleCount: number; activeIndex: number; overflow?: Snippet; onPick: (index: number) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
@@ -6696,6 +6696,7 @@ Types:
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `fullLabel?` | `string` | Full name when the visible `label` is an abbreviation ("CRM" for "Customer relationships"). It is the rail tooltip, the panel and mobile header title, and part of the accessible name. The accessible name stays the visible `label` (WCAG 2.5.3, label in name); the full label is the control's description (its `title`), read after the name. Defaults to `label`. |
+| `shortLabel?` | `string` | Caption of the module's tab in the `BottomNav` only ("Ajustes" for "Configurações"): a bar tab is a fifth of a phone, so a long label is cut. The rail, panel and "More" sheet keep `label`; the tab's accessible name is this caption and its description the full name. Defaults to `label`. |
 | `icon` | `IconComponent` |  |
 | `basePath` | `string` |  |
 | `pathPrefixes?` | `string[]` | Extra URL prefixes that also activate this module in the Rail |
