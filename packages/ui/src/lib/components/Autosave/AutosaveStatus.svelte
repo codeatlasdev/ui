@@ -13,7 +13,7 @@
   let { state, id, onretry }: Props = $props();
 </script>
 
-<p {id} role="status" class="ca-autosave" data-state={state}>{state === 'saving' ? t().autosave.saving : state === 'saved' ? t().autosave.saved : ''}</p>
+<p {id} role="status" class="ca-autosave" class:ca-sr-only={state === 'idle'} data-state={state}>{state === 'saving' ? t().autosave.saving : state === 'saved' ? t().autosave.saved : ''}</p>
 {#if state === 'error'}
   <p class="ca-autosave ca-autosave--error" role="alert">
     {t().autosave.error}
@@ -28,14 +28,6 @@
       margin: 0;
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-secondary);
-    }
-    /* The live region stays in the tree while idle (a change is only spoken in a region that exists), out of the flow. */
-    .ca-autosave:empty {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
     }
     .ca-autosave--error { color: var(--ca-semantic-error); }
     .ca-autosave__retry {

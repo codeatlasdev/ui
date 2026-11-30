@@ -5,6 +5,9 @@ import { checkA11y } from "../../../../tests/a11y";
 import { setLocale } from "../../i18n/index.js";
 import FilterBarHarness from "./FilterBarHarness.test.svelte";
 
+/** Two animation frames: `announce` writes its text on the next one, so a message that was going to come has come. */
+const frames = () =>
+	new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 const live = () => document.querySelector("[data-ca-announcer=polite]")?.textContent ?? "";
 
 beforeEach(() => history.replaceState(null, "", "/?tab=b"));
@@ -46,10 +49,11 @@ describe("FilterBar instant", () => {
 	});
 
 	it("announces the count once per change, not on open", async () => {
-		const screen = await render(FilterBarHarness, { mode: "instant", count: 12 });
-		await new Promise((r) => setTimeout(r, 60));
 		const region = document.querySelector("[data-ca-announcer=polite]");
 		if (region) region.textContent = "";
+		const screen = await render(FilterBarHarness, { mode: "instant", count: 12 });
+		await frames();
+		expect(live()).toBe("");
 		await screen.rerender({ count: 5 });
 		await expect.poll(live).toBe("5 results");
 		await screen.rerender({ count: 5 });

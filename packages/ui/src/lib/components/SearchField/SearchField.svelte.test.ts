@@ -5,6 +5,10 @@ import { checkA11y } from "../../../../tests/a11y";
 import { setLocale } from "../../i18n/index.js";
 import SearchField from "./SearchField.svelte";
 
+/** Two animation frames: `announce` writes its text on the next one, so a message that was going to come has come. */
+const frames = () =>
+	new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+
 const status = () => document.querySelector("[data-ca-announcer=polite]");
 
 afterEach(() => {
@@ -20,14 +24,23 @@ describe("SearchField", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("calls onsearch once after the debounce", async () => {
+	it("calls onsearch once, debounce ms after the last keystroke", async () => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		const onsearch = vi.fn();
 		const screen = await render(SearchField, { onsearch, debounce: 120 });
-		const box = screen.getByRole("searchbox");
-		await userEvent.type(box, "ana");
+		const box = screen.getByRole("searchbox").element() as HTMLInputElement;
+		const type = (text: string) => {
+			box.value = text;
+			box.dispatchEvent(new Event("input", { bubbles: true }));
+		};
+		type("an");
+		await vi.advanceTimersByTimeAsync(80);
+		type("ana");
+		await vi.advanceTimersByTimeAsync(119);
 		expect(onsearch).not.toHaveBeenCalled();
-		await expect.poll(() => onsearch.mock.calls).toEqual([["ana"]]);
-		await new Promise((r) => setTimeout(r, 250));
+		await vi.advanceTimersByTimeAsync(1);
+		expect(onsearch).toHaveBeenCalledExactlyOnceWith("ana");
+		await vi.advanceTimersByTimeAsync(1000);
 		expect(onsearch).toHaveBeenCalledTimes(1);
 	});
 
@@ -104,7 +117,7 @@ describe("SearchField", () => {
 		const region = status();
 		if (region) region.textContent = "";
 		await render(SearchField, { count: 0 });
-		await new Promise((r) => setTimeout(r, 100));
+		await frames();
 		expect(status()?.textContent ?? "").toBe("");
 	});
 });

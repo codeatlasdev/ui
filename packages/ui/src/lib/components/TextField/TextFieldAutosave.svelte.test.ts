@@ -14,6 +14,10 @@ function pending<T>() {
 	return { promise, done };
 }
 
+/** Two animation frames and a microtask flush: a late promise answer has been handled by then. */
+const settle = () =>
+	new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+
 afterEach(() => setLocale("en"));
 
 describe("TextField autosave", () => {
@@ -137,7 +141,7 @@ describe("TextField autosave", () => {
 		second.done(true);
 		await expect.element(screen.getByRole("status")).toHaveTextContent("Saved");
 		first.done(false);
-		await new Promise((r) => setTimeout(r, 50));
+		await settle();
 		await expect.element(screen.getByRole("status")).toHaveTextContent("Saved");
 		expect(screen.getByRole("alert").elements()).toHaveLength(0);
 	});
