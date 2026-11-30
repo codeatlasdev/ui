@@ -41,7 +41,7 @@ Parts: `ca-accordion` `ca-accordion-item` `ca-accordion-item__body` `ca-accordio
 
 Internal (may change in any release): `ca-accordion-down` `ca-accordion-up`
 
-Variables: `--ca-accordion-height`
+Variables: `--ca-accordion-height` `--ca-focus-offset`
 
 Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-variant` (`flush`)
 
@@ -430,6 +430,8 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 Snippets: `overflow`: Extra content in the "More" sheet under the modules (search, account, sign out).
 
 Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label`
+
+Variables: `--ca-focus-offset`
 
 Data attributes: `data-ca-shell` (`desktop` `mobile`)
 
@@ -1476,6 +1478,8 @@ Variables: `--ca-docs-header-h` `--ca-docs-max-w`
 
 Parts: `ca-docs-nav` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__title`
 
+Variables: `--ca-focus-offset`
+
 ## DocsSearch
 
 `import { DocsSearch } from "@codeatlasdev/ui"`
@@ -1887,6 +1891,8 @@ Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__errors` `ca-
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-filter-group` `ca-filter-group__item` `ca-filter-group__label`
+
+Variables: `--ca-focus-offset`
 
 ## Flex
 
@@ -2438,7 +2444,7 @@ Parts: `ca-loading-boundary` `ca-loading-boundary__content`
 
 Parts: `ca-locale` `ca-locale--compact` `ca-locale--sm` `ca-locale__code` `ca-locale__name`
 
-Variables: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `--ca-locale-height` `--ca-locale-icon-size` `--ca-locale-padding-x`
+Variables: `--ca-focus-offset` `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `--ca-locale-height` `--ca-locale-icon-size` `--ca-locale-padding-x`
 
 Tokens: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `--ca-locale-height` `--ca-locale-icon-size` `--ca-locale-padding-x`
 
@@ -3027,7 +3033,7 @@ Parts: `ca-panel` `ca-panel__header` `ca-panel__nav` `ca-panel__title`
 
 Parts: `ca-nav-item` `ca-nav-item--active` `ca-nav-item--grip` `ca-nav-item__actions` `ca-nav-item__badge` `ca-nav-item__color` `ca-nav-item__count` `ca-nav-item__dot` `ca-nav-item__grip` `ca-nav-item__icon` `ca-nav-item__label` `ca-nav-item__leading` `ca-nav-item__link` `ca-nav-item__pip`
 
-Variables: `--ca-nav-color` `--ca-semantic-warning-fill`
+Variables: `--ca-focus-offset` `--ca-nav-color` `--ca-semantic-warning-fill`
 
 Data attributes: `data-tone` (`error` `neutral` `warning`)
 
@@ -3242,7 +3248,7 @@ Snippets: `brand`: Brand mark at the top of the rail. Defaults to the "CA" wordm
 
 Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rail__icon` `ca-rail__icon--active` `ca-rail__icon--labeled` `ca-rail__label` `ca-rail__logo` `ca-rail__logo-mark` `ca-rail__pip` `ca-rail__sep` `ca-rail__top`
 
-Variables: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
+Variables: `--ca-focus-offset` `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
 
 Tokens: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
 
@@ -3686,6 +3692,8 @@ Tokens: `--ca-table-cell-color` `--ca-table-cell-px` `--ca-table-cell-py` `--ca-
 Snippets: `trailing`: The end of the bar: a `LocaleSwitcher`, a primary CTA, a user menu. Stays on the right and shrinks the breadcrumb first, so it fits at 390px. A `NavigationMenu` placed directly here is hidden below 600px (it never fits beside a CTA): give phones the same links in a menu of your own.
 
 Parts: `ca-site-header` `ca-site-header__bc-sep` `ca-site-header__breadcrumb` `ca-site-header__current--display` `ca-site-header__inner` `ca-site-header__left` `ca-site-header__sep` `ca-site-header__toggle` `ca-site-header__trailing`
+
+Variables: `--ca-focus-offset`
 
 ## Skeleton
 
