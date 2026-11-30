@@ -30,6 +30,7 @@ These layouts fill the content area of the [app shell](/docs/layout/app-shell/) 
   { name: "description", type: "string", description: "Subtitle. Derived from the list count when omitted in data mode." },
   { name: "data", type: "T[]", description: "Full dataset. When set, AppList manages search, filters and pagination." },
   { name: "searchKeys", type: "(keyof T)[]", description: "Fields included in text search, which ignores case and accents: \"joao\" finds \"João\" and \"ação\" finds \"Acao\". Defaults to every string and number field of the row; booleans, `Date` objects and nested objects are not searched." },
+  { name: "search", type: "'field' | 'expand'", default: "'field'", description: "`expand`: the search is one icon button on the toolbar that opens into the field (also with \"/\" from anywhere outside a field) and closes on Escape while empty, so the toolbar keeps one line (#1044)." },
   { name: "perPage", type: "number", default: "20", description: "Rows per page." },
   { name: "idKey", type: "keyof T", default: "'id'", description: "Row identifier field." },
   { name: "searchPlaceholder", type: "string", description: "Placeholder of the search input." },

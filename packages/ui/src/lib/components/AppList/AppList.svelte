@@ -43,6 +43,8 @@
   import TextField from '../TextField/TextField.svelte';
   import Pagination from '../Pagination/Pagination.svelte';
   import { Search } from '@lucide/svelte';
+  import { tick } from 'svelte';
+  import IconButton from '../Button/IconButton.svelte';
   const t = useMessages(appList);
 
   type ListCtx<T> = UseListStateReturn<T>;
@@ -56,6 +58,12 @@
     data?:        T[];
     /** Fields to include in text search, which ignores case and accents ("joao" finds "João"). Default: every string and number field of the row; booleans, `Date` objects and nested objects are not searched. */
     searchKeys?:  NoInfer<keyof T>[];
+    /**
+     * The auto-rendered search (#1044): `field` (default) a visible field; `expand` one icon button on
+     * the toolbar that opens into the field, also with "/" from anywhere outside a field, and closes
+     * again on Escape while the field is empty.
+     */
+    search?:      'field' | 'expand';
     /** Rows per page. Default: 20. */
     perPage?:     number;
     /** Row identifier field. Default: 'id'. */
@@ -95,6 +103,7 @@
     description,
     data,
     searchKeys,
+    search: searchMode = 'field',
     perPage      = 20,
     idKey,
     searchPlaceholder,
@@ -117,11 +126,37 @@
       : null,
   );
 
+  // search="expand": the field exists only while open; a query keeps it open.
+  let searchOpen = $state(false);
+  let searchInput = $state<HTMLInputElement | null>(null);
+  let searchButton = $state<HTMLElement | null>(null);
+  const showField = $derived(searchMode === 'field' || searchOpen || !!list?.search);
+  async function openSearch() {
+    searchOpen = true;
+    await tick();
+    searchInput?.focus();
+  }
+  async function closeSearch() {
+    if (list?.search) return;
+    searchOpen = false;
+    await tick();
+    searchButton?.querySelector('button')?.focus();
+  }
+  function onWindowKey(e: KeyboardEvent) {
+    if (e.key !== '/' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || searchMode !== 'expand' || !list) return;
+    const el = e.target as HTMLElement | null;
+    if (el?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    e.preventDefault();
+    openSearch();
+  }
+
   // Description auto-derived from list state when not provided manually
   const desc = $derived(
     description ?? (list ? list.count : undefined),
   );
 </script>
+
+<svelte:window onkeydown={onWindowKey} />
 
 <div class="ca-app-list {className}" class:ca-app-list--embedded={embedded} style={maxWidth ? `--al-max:${maxWidth}` : undefined}>
 
@@ -142,14 +177,22 @@
   {#if list}
     <!-- Data mode: auto search + filters snippet -->
     <div class="ca-app-list__toolbar">
-      <TextField
-        placeholder={searchPlaceholder ?? t().appList.searchPlaceholder}
-        bind:value={list.search}
-        class="ca-search-field"
-        size="sm"
-      >
-        {#snippet leading()}<Search size={13} />{/snippet}
-      </TextField>
+      {#if showField}
+        <TextField
+          placeholder={searchPlaceholder ?? t().appList.searchPlaceholder}
+          bind:value={list.search}
+          bind:ref={searchInput}
+          class="ca-search-field"
+          size="sm"
+          onkeydown={searchMode === 'expand' ? (e: KeyboardEvent) => { if (e.key === 'Escape' && !list?.search) { e.preventDefault(); closeSearch(); } } : undefined}
+        >
+          {#snippet leading()}<Search size={13} />{/snippet}
+        </TextField>
+      {:else}
+        <span class="ca-app-list__search" bind:this={searchButton}><IconButton variant="ghost" size="sm" aria-label={t().appList.search} aria-expanded="false" aria-keyshortcuts="/" onclick={openSearch}>
+          <Search size={16} />
+        </IconButton></span>
+      {/if}
 
       {#if filters}
         <div class="ca-app-list__toolbar-sep"></div>
