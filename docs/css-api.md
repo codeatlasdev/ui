@@ -257,6 +257,12 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `.ca-filter-group` `.ca-filter-group__item` `.ca-filter-group__label`
 
+## FormErrorSummary (`@codeatlasdev/ui/forms`)
+
+`.ca-form-errors` `.ca-form-errors__link` `.ca-form-errors__list`
+
+`.ca-form-errors` wraps the error `Alert` (`.ca-alert`, `tabindex="-1"`, the element `focus()` moves to); each problem is a `.ca-form-errors__link` in the `.ca-form-errors__list`.
+
 ## Flex
 
 

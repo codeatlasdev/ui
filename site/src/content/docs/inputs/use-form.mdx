@@ -56,3 +56,46 @@ Pass `arrays` for repeatable row groups, for example `useForm({ name: "" }, { ar
   { name: "validate", type: "() => boolean", description: "Validates all fields, marks them touched and returns true when all pass." },
   { name: "reset", type: "() => void", description: "Restores initial values and clears errors, touched state and submitting." },
 ]} />
+
+## When a submit fails
+
+A submit that fails must say so where the person is looking: a required field far down a long form must never block the save in silence. Keep the submit button enabled, validate on submit, then do one of these two:
+
+- **List the problems at the top.** `FormErrorSummary` (from `@codeatlasdev/ui/forms`) renders an error `Alert` with one link per problem; a link scrolls to its field and focuses it (by `id`, else by `name` inside the form). Call its `focus()` after the failed submit, so the summary is read first. It never takes focus by itself, so validation that runs while typing does not pull focus away.
+- **Go to the first problem.** `focusInvalid(form)` scrolls to the first control marked invalid (`aria-invalid="true"`, which every field sets with `error`, or the browser's `:invalid`) and focuses it, through nested scroll containers such as a `Dialog` body. The scroll is smooth unless the user asked for reduced motion.
+
+```svelte
+<script>
+  import { Button, TextField, useForm, focusInvalid } from "@codeatlasdev/ui";
+  import { FormErrorSummary } from "@codeatlasdev/ui/forms";
+
+  const form = useForm({ name: "", city: "" }, { schema: (d) => ({
+    ...(d.name ? {} : { name: "Enter the name" }),
+    ...(d.city ? {} : { city: "Enter the city" }),
+  }) });
+  let summary;
+  const errors = $derived(
+    Object.entries(form.fields).flatMap(([id, f]) => (f.error ? [{ for: id, message: f.error }] : [])),
+  );
+
+  function submit(e) {
+    e.preventDefault();
+    if (!form.validate()) return summary.focus(); // or: focusInvalid(e.currentTarget)
+    save();
+  }
+</script>
+
+<form onsubmit={submit} novalidate>
+  <FormErrorSummary bind:this={summary} {errors} />
+  <TextField id="name" label="Name" value={form.fields.name.value} error={form.fields.name.error} oninput={(v) => form.set("name", v)} />
+  <TextField id="city" label="City" value={form.fields.city.value} error={form.fields.city.error} oninput={(v) => form.set("city", v)} />
+  <Button type="submit">Save</Button>
+</form>
+```
+
+<Props for="FormErrorSummary" rows={[
+  { name: "errors", type: "{ for: string; message: string }[]", description: "The problems to list. `for` is the control's `id`, or its `name` inside the summary's form. Empty: nothing renders." },
+  { name: "title", type: "string", description: "Heading. Default: \"Fix N fields to continue\" (localized, `forms.errorSummary`)." },
+]} />
+
+`FormErrorSummary` has one method, `focus()` (through `bind:this`): it moves focus to the summary once the list has rendered. `focusInvalid(root?)` returns the field it focused, or `null`. `focusField(el)` does the scroll and focus for one element you already have.

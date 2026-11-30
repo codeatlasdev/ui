@@ -5,6 +5,7 @@ export { cn } from "./cn.js";
 export { debounce } from "./debounce.js";
 export type { CsvOptions, ExportColumn } from "./export.js";
 export { downloadFile, toCsv, toJson } from "./export.js";
+export { focusField, focusInvalid } from "./focus-invalid.js";
 export type {
 	BytesOptions,
 	CompactMoneyOptions,

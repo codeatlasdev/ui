@@ -1913,6 +1913,18 @@ Also accepts: `PolymorphicAttributes<T>`
 
 Parts: `ca-flex`
 
+## FormErrorSummary
+
+`import { FormErrorSummary } from "@codeatlasdev/ui/forms"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `errors` | `FormError[]` |  |  |
+| `title?` | `string` |  | Heading of the summary. Default: "Fix N fields to continue" (localized). |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-form-errors__link` `ca-form-errors__list`
+
 ## FormSection
 
 `import { FormSection } from "@codeatlasdev/ui"`
@@ -5025,6 +5037,26 @@ First navigable path inside a module (used by Rail/BottomNav on tap).
 
 ```ts
 function firstModulePath(mod: NavModule): string
+```
+
+### focusField
+
+`import { focusField } from "@codeatlasdev/ui"`
+
+Brings `el` into view (every scroll container up the tree, a Dialog body included) and focuses it.
+
+```ts
+function focusField(el: HTMLElement): void
+```
+
+### focusInvalid
+
+`import { focusInvalid } from "@codeatlasdev/ui"`
+
+Scrolls to and focuses the first invalid control inside `root`, in document order: a field the library marks (`aria-invalid="true"`, set by `TextField`, `Select`, `Combobox`… when they have an `error`) or one the browser marks (`:invalid`, from `required`, `pattern`…). Call it when a submit fails, so a required field far down a long form never blocks the save in silence (#835). Smooth scroll unless the user asked for reduced motion. Returns the field, or `null` when all are valid.
+
+```ts
+function focusInvalid(root?: ParentNode): HTMLElement | null
 ```
 
 ### foldText

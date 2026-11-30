@@ -443,6 +443,8 @@ export {
 	copyToClipboard,
 	debounce,
 	downloadFile,
+	focusField,
+	focusInvalid,
 	foldText,
 	formatBytes,
 	formatCompanyName,
