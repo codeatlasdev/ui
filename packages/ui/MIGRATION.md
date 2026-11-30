@@ -154,6 +154,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: The rail dock is one tab stop (roving tabindex) instead of one per module, as the WAI-ARIA toolbar and menu patterns ask, so ten modules no longer cost ten Tab presses to cross. The module that is current, or the last one focused, takes the stop (#820).
 
+### `v5-datatable-mobile-cards`
+
+- **Before** (behavior): DataTable mobileLayout
+- **After**: pass mobileLayout="table" to keep the scrolling table below 900px
+- **migrate**: no
+- **Why / notes**: `DataTable` (`@codeatlasdev/ui/table`) renders each row as a card below `md` (900px) by default, with every column on it (`meta.mobile` gives a column its role); it used to render the scrolling table at every width (#1196). `rowActions` is now `(row) => DataTableRowAction[]`; the custom cell snippet of #1193 is `rowActionsCell`.
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

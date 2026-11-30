@@ -2,8 +2,9 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import type { Snippet } from 'svelte';
-  import { Search, Download, Loader } from '@lucide/svelte';
+  import { Search, Download, Loader, Rows3 } from '@lucide/svelte';
   import type { CaTable } from './table-hook.svelte.js';
+  import type { DataTableDensity } from './table-persist.js';
   import type { RowData } from '@tanstack/svelte-table';
   import DataTableColumnToggle from './DataTableColumnToggle.svelte';
   const t = useMessages(dataTable);
@@ -17,6 +18,10 @@
     isLoading?:           boolean;
     isExporting?:         boolean;
     onExport?:            () => void;
+    /** Shows the density toggle. */
+    showDensity?:         boolean;
+    density?:             DataTableDensity;
+    onDensityChange?:     (v: DataTableDensity) => void;
     children?:            Snippet; // filter chips (DataTableFacetedFilter)
   }
 
@@ -28,6 +33,9 @@
     searchPlaceholder,
     isLoading,
     isExporting,
+    showDensity = false,
+    density = 'default',
+    onDensityChange,
     onExport,
     children,
   }: Props = $props();
@@ -72,6 +80,19 @@
           <Download size={14} />
         {/if}
         {t().dataTable.exportShort}
+      </button>
+    {/if}
+    {#if showDensity}
+      <!-- A fixed name with `aria-pressed` for the state: the label never flips with the toggle. -->
+      <button
+        class="ca-dt-toolbar__export ca-dt-toolbar__density"
+        type="button"
+        aria-pressed={density === 'compact'}
+        title={t().dataTable.compactRows}
+        onclick={() => onDensityChange?.(density === 'compact' ? 'default' : 'compact')}
+      >
+        <Rows3 size={14} aria-hidden="true" />
+        <span class="ca-sr-only">{t().dataTable.compactRows}</span>
       </button>
     {/if}
     <DataTableColumnToggle {table} />
@@ -195,6 +216,11 @@
       .ca-dt-toolbar__left,
       .ca-dt-toolbar__search,
       .ca-dt-toolbar__input { width: 100%; }
+    }
+
+    .ca-dt-toolbar__density[aria-pressed='true'] {
+      background: var(--ca-action-selected, var(--ca-action-hover));
+      color: var(--ca-text-primary);
     }
 }
 </style>

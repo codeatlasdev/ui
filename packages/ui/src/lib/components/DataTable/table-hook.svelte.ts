@@ -7,6 +7,7 @@
  * Usage in every table component:
  *   import { createCaTable, createCaColumnHelper } from '@codeatlas/ui'
  */
+
 import {
 	type Column,
 	type ColumnDef,
@@ -21,6 +22,7 @@ import {
 	type SvelteTable,
 	tableFeatures,
 } from "@tanstack/svelte-table";
+import type { IconComponent } from "../../types.js";
 
 // ── Column meta ────────────────────────────────────────────────────────────────
 export interface CaColumnMeta {
@@ -28,6 +30,12 @@ export interface CaColumnMeta {
 	label?: string;
 	/** Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. */
 	resizable?: boolean;
+	/**
+	 * What the column is in the card a row becomes below `md`: `title` (the card's heading; default for the first column),
+	 * `subtitle` (a line under it), `meta` (a labelled value; default for every other column) or `hidden` (left out).
+	 * Metas beyond the first three move into a "more" disclosure on the card: no column is ever dropped but `hidden`.
+	 */
+	mobile?: "title" | "subtitle" | "meta" | "hidden";
 }
 
 // ── Shared feature set ─────────────────────────────────────────────────────────
@@ -76,4 +84,18 @@ export interface DataTableReorderEvent {
 	id: string;
 	from: { group?: string; index: number };
 	to: { group?: string; index: number };
+}
+
+/** One action of a row, from `DataTable`'s `rowActions`. */
+export interface DataTableRowAction {
+	label: string;
+	icon?: IconComponent;
+	/** Also a shortcut next to the menu: on row hover and keyboard focus in the table, always on a card. */
+	primary?: boolean;
+	destructive?: boolean;
+	/** Leaves the action out of the menu and the shortcuts (the user may not do it on this row). */
+	hidden?: boolean;
+	/** Asks first, in one dialog shared by the whole table; cancelling runs nothing. */
+	confirm?: { title: string; description: string; confirmLabel?: string };
+	onSelect: () => void | Promise<void>;
 }

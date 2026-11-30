@@ -22,7 +22,7 @@
 		rows?: number;
 		/** A long notes column makes the table wider than its region. */
 		wide?: boolean;
-		/** Passes `rowActions` (an Edit button per row). */
+		/** Passes `rowActionsCell` (an Edit button per row). */
 		actions?: boolean;
 		/** Passes `onClearFilters`, which also drops the facet below. */
 		clearable?: boolean;
@@ -62,7 +62,7 @@
 	rowId={(t) => t.id}
 	pageSize={100}
 	searchPlaceholder="Search tasks"
-	rowActions={actions ? editButton : undefined}
+	rowActionsCell={actions ? editButton : undefined}
 	hasActiveFilters={onlyDone}
 	onClearFilters={clearable ? () => (onlyDone = false) : undefined}
 	emptyState={empty}

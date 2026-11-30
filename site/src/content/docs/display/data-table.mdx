@@ -49,20 +49,23 @@ Four options turn the table into a backlog or board in table form. They are inde
 
 ## Scrolling, keyboard, loading and empty states
 
-- **Sticky header and pinned columns.** The header row sticks to the top of the table's own scroll region (`stickyHeader`, on by default; `false` lets it scroll away). `pinFirstColumn` keeps the first column (after the drag grip) at the left edge while the table scrolls sideways, and `rowActions` adds a last column, pinned to the right, whose cells never reach `onRowClick`. Pinned cells are opaque, so scrolled content passes under them. The region scrolls on its own only when something bounds its height: `maxHeight="max(24rem, 100dvh - 17rem)"` (any CSS length), or a parent of fixed height. Without either the table grows with its rows and adds no inner scroll.
+- **Sticky header and pinned columns.** The header row sticks to the top of the table's own scroll region (`stickyHeader`, on by default; `false` lets it scroll away). `pinFirstColumn` keeps the first column (after the drag grip) at the left edge while the table scrolls sideways, and `rowActions` (below) adds a last column, pinned to the right, whose cells never reach `onRowClick`. Pinned cells are opaque, so scrolled content passes under them. The region scrolls on its own only when something bounds its height: `maxHeight="max(24rem, 100dvh - 17rem)"` (any CSS length), or a parent of fixed height. Without either the table grows with its rows and adds no inner scroll.
 - **Keyboard and pointer.** With `onRowClick`, every row is a tab stop and Enter or Space opens it (Space does not scroll the page); a key pressed on a control inside the row stays with the control. `rowLabel` names the row for screen readers (`(row) => "Open " + row.name`). `onRowIntent` fires once each time the pointer enters a row, and on touch before the tap: use it to prefetch what the row opens. The scroll region is a named region that joins the tab order only while it overflows, so a keyboard user can scroll a wide table.
+- **Row actions.** `rowActions={(row) => actions}` returns `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }` per row. Every visible action is in a menu button that is always shown (the menu scrolls inside its panel when it is long); `primary` ones are also shortcuts that appear on row hover and keyboard focus, and are always visible on touch screens and cards. `hidden` leaves an action out of both, so you can decide per row. An action with `confirm: { title, description, confirmLabel? }` opens one confirmation dialog shared by the whole table; cancelling runs nothing. `rowActionsCell` renders your own content in the same column, before the menu.
+- **Phones.** Below `md` (900px) each row is a card instead of a table row, and every column is on it: no cell is clipped and the page never scrolls sideways. A column's `meta.mobile` is its role: `title` (the heading; the first column by default), `subtitle` (a line under it), `meta` (a value labelled with its column header; the default) or `hidden`. Up to three metas show on the card; the rest are in a "more" disclosure on the same card, never dropped. A switch, button or link inside a cell works without opening the row, a tap elsewhere calls `onRowClick`, and a long press opens a sheet with the row's actions. A select replaces the header row for sorting. `mobileLayout="table"` keeps the scrolling table. The first render, on the server too, is the table; the cards replace it after mount.
+- **Density and remembered columns.** `density="compact"` (bindable) tightens the rows and adds a toggle to the toolbar. `persistKey="clients"` stores the density and the hidden columns of that table in `localStorage` (`ca.datatable.clients`, restored after mount so the server markup never differs); the key must be unique per table. Without `persistKey` nothing is written. When storage is blocked the change lasts until the page reloads and nothing throws.
 - **Loading.** `isLoading` marks the table `aria-busy`. With no rows yet it renders one page of placeholder rows with the same box as the loaded rows (no layout shift); with rows already shown it keeps them and draws a thin bar over the top edge.
 - **Empty states.** A table with no records and no filter says "No records" (`labels.noRecords`, `labels.noRecordsSub`), not "no results". `onClearFilters` turns the empty state's button into "Clear filters": it clears the search and then calls your handler, where you reset your facets and `hasActiveFilters`. Without it the button clears only the search.
 
 ```svelte
 <script lang="ts">
   import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  import { Button } from "@codeatlasdev/ui";
   type Client = { id: string; name: string };
-  let { clients, loading, open, preload }: {
+  let { clients, loading, open, remove, preload }: {
     clients: Client[];
     loading: boolean;
     open: (c: Client) => void;
+    remove: (c: Client) => void;
     preload: (c: Client) => void;
   } = $props();
 
@@ -70,16 +73,21 @@ Four options turn the table into a backlog or board in table form. They are inde
   const columns = col.columns([col.accessor("name", { header: "Name", meta: { label: "Name" } })]);
 </script>
 
-{#snippet actions(c: Client)}
-  <Button size="sm" variant="outlined" onclick={() => open(c)}>Edit</Button>
-{/snippet}
-
 <DataTable
   {columns}
   data={clients}
   isLoading={loading}
   pinFirstColumn
-  rowActions={actions}
+  rowActions={(c) => [
+    { label: "Edit", primary: true, onSelect: () => open(c) },
+    {
+      label: "Delete",
+      destructive: true,
+      confirm: { title: `Delete ${c.name}?`, description: "This cannot be undone." },
+      onSelect: () => remove(c),
+    },
+  ]}
+  persistKey="clients"
   maxHeight="max(24rem, 100dvh - 17rem)"
   onRowClick={open}
   onRowIntent={preload}
@@ -104,7 +112,11 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast:
   { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch?, noRecords?, noRecordsSub?, clearFilters?, actions? }", default: "undefined", description: "Overrides the strings of the empty states and of the actions column header." },
   { name: "stickyHeader", type: "boolean", default: "true", description: "Keeps the header row at the top of the scroll region while the body scrolls." },
   { name: "pinFirstColumn", type: "boolean", default: "false", description: "Pins the first column, after the drag grip, to the left while the table scrolls sideways." },
-  { name: "rowActions", type: "Snippet<[row: TData]>", default: "undefined", description: "Adds a last column pinned to the right. Clicks inside it never reach `onRowClick`." },
+  { name: "rowActions", type: "(row: TData) => DataTableRowAction[]", default: "undefined", description: "Actions of a row: `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }`. Adds a pinned last column with a menu button, hover and focus shortcuts for `primary` ones, and one shared confirmation dialog. Clicks inside it never reach `onRowClick`." },
+  { name: "rowActionsCell", type: "Snippet<[row: TData]>", default: "undefined", description: "Your own content in the actions column, before the menu." },
+  { name: "density", type: "'default' | 'compact'", default: "undefined", description: "Row height, bindable. Setting it (or `persistKey`) adds a density toggle to the toolbar." },
+  { name: "persistKey", type: "string", default: "undefined", description: "Remembers the density and the hidden columns of this table in `localStorage`. Unique per table; without it nothing is stored; blocked storage is ignored." },
+  { name: "mobileLayout", type: "'cards' | 'table'", default: "'cards'", description: "Below `md` a row is a card with every column (see `meta.mobile`); `'table'` keeps the scrolling table." },
   { name: "maxHeight", type: "string", default: "undefined", description: "CSS length that bounds the scroll region, such as `max(24rem, 100dvh - 17rem)`. Without it the table grows with its rows." },
   { name: "onRowIntent", type: "(row: TData) => void", default: "undefined", description: "Called once each time the pointer enters a row, and before a tap on touch. Use it to prefetch." },
   { name: "rowLabel", type: "(row: TData) => string", default: "undefined", description: "Accessible name of a clickable row, such as `Open Ana`." },
@@ -146,7 +158,7 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast:
 </script>
 ```
 
-`createCaColumnHelper`, `createCaTable`, `caTableFeatures` and the `CaColumn`, `CaColumnDef`, `CaColumnMeta`, `CaTable` and `CaTableFeatures` types are exported from the same entry point. `meta.label` is the name shown in the column visibility menu.
+`createCaColumnHelper`, `createCaTable`, `caTableFeatures` and the `CaColumn`, `CaColumnDef`, `CaColumnMeta`, `CaTable`, `CaTableFeatures`, `DataTableRowAction` and `DataTableDensity` types are exported from the same entry point. `meta.label` is the name shown in the column visibility menu and the label of a value on a phone card (without it the plain-text header, then the column id).
 
 <Props for="DataTableToolbar" title="DataTableToolbar props" rows={[
   { name: "table", type: "CaTable<TData>", description: "Table instance from `createCaTable`. Required." },
@@ -157,6 +169,9 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast:
   { name: "isLoading", type: "boolean", default: "undefined", description: "Shows a spinner." },
   { name: "isExporting", type: "boolean", default: "undefined", description: "Disables the export button and shows a spinner in it." },
   { name: "onExport", type: "() => void", default: "undefined", description: "Renders the export button. It is disabled while `total` is 0." },
+  { name: "showDensity", type: "boolean", default: "false", description: "Shows the compact-rows toggle." },
+  { name: "density", type: "'default' | 'compact'", default: "'default'", description: "Current density, for the toggle's pressed state." },
+  { name: "onDensityChange", type: "(v: 'default' | 'compact') => void", default: "undefined", description: "Called when the toggle is pressed." },
   { name: "children", type: "Snippet", default: "undefined", description: "Filter controls rendered next to the search box." },
 ]} />
 
