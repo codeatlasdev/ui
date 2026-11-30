@@ -3670,6 +3670,8 @@ Also accepts: `Omit<ComponentProps<typeof TextField>, 'value' \| 'type' \| 'labe
 
 Parts: `ca-search` `ca-search__clear`
 
+Variables: `--ca-focus-offset`
+
 ## Section
 
 `import { Section } from "@codeatlasdev/ui"`
