@@ -2,7 +2,9 @@
   import { getContext, setContext } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
-  import type { NavItem, NavModule, NavSection } from './types.js';
+  import type { NavItem, NavModule, NavSection, PanelOverride, PanelSlotContext } from './types.js';
+  import type { Snippet } from 'svelte';
+  import { X } from '@lucide/svelte';
   import { findActiveItem, isNavSection } from './types.js';
   import NavList from './NavList.svelte';
   import SectionGroup from './SectionGroup.svelte';
@@ -25,10 +27,17 @@
     onResizing?:       (resizing: boolean) => void;
     /** Open state of a section that sets no `defaultOpen` (`AppShellLayout` passes its `sectionsDefaultOpen`). */
     sectionsDefaultOpen?: boolean;
+    /** Replaces the title of the module header. */
+    header?:           Snippet<[PanelSlotContext]>;
+    /** Pinned under the list, at the end of the panel. */
+    footer?:           Snippet<[PanelSlotContext]>;
+    /** Replaces header, list and footer until `onCloseOverride`. */
+    override?:         PanelOverride | null;
+    onCloseOverride?:  () => void;
     class?:            string;
   }
 
-  let { modules, activeModuleIndex, pathname, show, panelW, resizable = false, width = panelW, onResize, onCommit, onResizing, sectionsDefaultOpen = true, class: className = '' }: Props = $props();
+  let { modules, activeModuleIndex, pathname, show, panelW, resizable = false, width = panelW, onResize, onCommit, onResizing, sectionsDefaultOpen = true, header, footer, override = null, onCloseOverride, class: className = '' }: Props = $props();
 
   // Sections the user opened or closed while this panel is mounted, by `sectionKey`. The list below
   // is keyed by module, so a module switch remounts its sections: this keeps their choices without
@@ -94,9 +103,25 @@
     aria-label={t().appShell.sectionNavigation}
     style="--panel-w:{panelW}px; --panel-opacity:{panelW < 20 ? panelW / 20 : 1}"
   >
+    {#if override}
+      <!-- Override: its own header with a close button, then its content; Escape closes it too. -->
+      <div class="ca-panel__header" onkeydown={(e) => { if (e.key === 'Escape') onCloseOverride?.(); }} role="presentation">
+        <span class="ca-panel__title">{override.label}</span>
+        <button type="button" class="ca-panel__close" aria-label={t().appShell.closePanel(override.label)} onclick={() => onCloseOverride?.()}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div class="ca-panel__override" role="presentation" onkeydown={(e) => { if (e.key === 'Escape') onCloseOverride?.(); }}>
+        {@render override.content({ close: () => onCloseOverride?.() })}
+      </div>
+    {:else}
     <!-- Module header -->
     <div class="ca-panel__header">
-      <span class="ca-panel__title">{activeModule?.fullLabel ?? activeModule?.label ?? ''}</span>
+      {#if header && activeModule}
+        {@render header({ module: activeModule })}
+      {:else}
+        <span class="ca-panel__title">{activeModule?.fullLabel ?? activeModule?.label ?? ''}</span>
+      {/if}
     </div>
 
     <!-- Nav items with top/bottom fade mask -->
@@ -112,6 +137,10 @@
         {/each}
       {/if}
     </nav>
+    {#if footer && activeModule}
+      <div class="ca-panel__footer">{@render footer({ module: activeModule })}</div>
+    {/if}
+    {/if}
     {#if resizable}
       <PanelResizeHandle {width} onResize={(w) => onResize?.(w)} onCommit={(w) => onCommit?.(w)} onDragChange={(v) => onResizing?.(v)} />
     {/if}
@@ -153,6 +182,38 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .ca-panel__close {
+      margin-inline-start: auto;
+      flex: none;
+      width: var(--ca-space-7);
+      height: var(--ca-space-7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: none;
+      border-radius: var(--ca-radius-sm);
+      background: transparent;
+      color: var(--ca-text-secondary);
+      cursor: pointer;
+    }
+    .ca-panel__close:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
+
+    .ca-panel__override {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--ca-space-3);
+    }
+
+    /* Pinned to the end of the panel: the list above it scrolls, the footer does not. */
+    .ca-panel__footer {
+      flex: none;
+      margin-top: auto;
+      padding: var(--ca-space-2) var(--ca-space-3) var(--ca-space-3);
+      box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
     }
 
     .ca-panel__nav {

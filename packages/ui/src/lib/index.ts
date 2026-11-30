@@ -32,6 +32,7 @@ export { default as NavReorder } from "./components/AppShell/NavReorder.svelte";
 export { default as Panel } from "./components/AppShell/Panel.svelte";
 export { default as PanelNavItem } from "./components/AppShell/PanelNavItem.svelte";
 export { default as Rail } from "./components/AppShell/Rail.svelte";
+export { default as RailMore } from "./components/AppShell/RailMore.svelte";
 export { default as SectionGroup } from "./components/AppShell/SectionGroup.svelte";
 export type {
 	NavBadgeTone,
@@ -42,6 +43,9 @@ export type {
 	NavReorderEvent,
 	NavReorderProps,
 	NavSection,
+	PanelOverride,
+	PanelSlotContext,
+	RailMoreProps,
 } from "./components/AppShell/types.js";
 export {
 	collectPaths,

@@ -63,6 +63,13 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "resizablePanel", type: "boolean", default: "false", description: "Adds a drag handle on the panel's trailing edge. It is a keyboard-operable separator: Arrow keys move it by 8px, Shift by 32px, Home and End jump to the bounds. With `persistPanel` the chosen width is kept like the open state and restored before the first paint; `panelWidth` is the width used until the user picks one." },
   { name: "collapseShortPanel", type: "boolean", default: "false", description: "Collapses the panel to the rail for a module with 2 destinations or fewer, so a short list does not reserve a 200px column. A module with a single destination never shows a panel either way; with three or more it stays open." },
   { name: "sectionsDefaultOpen", type: "boolean", default: "true", description: "Open state of a panel section that sets no `defaultOpen` of its own. `false` starts those sections closed, for a long panel that should show only its section titles. The section holding the current page still opens, and so does a closed one when the user navigates to a page inside it. A section's own `defaultOpen` and the user's stored choice win over it." },
+  { name: "railOverflow", type: "Component", description: "What a rail too short for every module does. Unset, the dock scrolls with an edge fade, a chevron button where more lies beyond and the active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go to a trailing More menu (label, badge, shortcut), so none is unreachable. Opt-in so the measuring and the menu are only bundled by apps that use them. Either way the dock is one tab stop with ArrowUp, ArrowDown, Home and End." },
+  { name: "navigateOnSelect", type: "boolean", default: "true", description: "`false` makes a click on a module in the rail only select it: the panel shows its items and `onNavigate` is not called until an item is clicked. A module whose panel would not open (a single destination without `panelForSingleItem`) still navigates, or it could not be reached." },
+  { name: "panelForSingleItem", type: "boolean", default: "false", description: "Opens the panel for a module with a single destination, with its title and the one item. By default that panel is skipped." },
+  { name: "autoCollapseBelow", type: "number", description: "Window width in px under which a session starts with the panel closed. It sets the initial state only and writes nothing to storage, so the stored preference survives and applies again on a wider window; opening or closing the panel stores the choice as usual." },
+  { name: "panelHeader", type: "Snippet<[{ module: NavModule }]>", description: "Replaces the panel title with your own header, such as a greeting or a workspace switcher." },
+  { name: "panelFooter", type: "Snippet<[{ module: NavModule }]>", description: "Content pinned to the end of the panel under the list: shortcuts, quick actions." },
+  { name: "panelOverride", type: "PanelOverride | null", default: "null", description: "Bindable. Replaces the whole panel (header, list, footer) with `{ id, label, icon?, content }` without a route change, such as an account panel opened from `railBottom`. The close button, Escape and a click on a module in the rail set it back to `null`. It opens the panel when it was closed." },
   { name: "reorder", type: "Component", description: "Pass the exported `NavReorder` to enable `onReorder` on sections and modules. Opt-in so the drag engine is only bundled by apps that reorder." },
   { name: "itemMenu", type: "Component", description: "Pass the exported `NavItemMenu` to render `NavItem.actions` as a \"…\" menu. Opt-in so the dropdown menu is only bundled by apps that use it." },
   { name: "filterModules", type: "(module: NavModule) => boolean", description: "Hides modules the user may not see (role, plan, flag). Rail, panel, bottom navigation and the active-module logic all use the filtered list, so a hidden module never shifts the indexes. Return `true` to keep one." },
@@ -133,6 +140,56 @@ The marker itself is decorative; the count is never announced separately from th
 `filterModules` is for role-based navigation: keep one module list and filter it. Because the shell resolves the active module, the panel and the bottom navigation against the filtered list, hiding an earlier module cannot make the wrong rail icon active. When the URL belongs to a hidden module, the first visible module is selected.
 
 <Demo title="Labels, search slot, badges and More" description="railLabels, railTop, module badges, bottomNavOverflow and filterModules. Narrow the viewport below 900px to see the More sheet." src={RailLabelsSrc} stage><RailLabels client:visible /></Demo>
+
+## Rail overflow, groups and panel modes
+
+A rail that is too short for its modules (ten of them in a 600px window) never hides one without a sign. By default the dock scrolls: an edge fade and a chevron button appear on the side where more lies beyond, and the active module is scrolled into view. With `railOverflow={RailMore}` (the exported component, opt-in like `NavMoreSheet`) the modules that fit stay and the rest go to a trailing More menu that opens beside the rail with each module's label, badge and `shortcut` (display only: the shell registers no key). The More button is current when the active module is inside it. The dock is one tab stop: Tab enters it once, ArrowUp and ArrowDown move focus, Home and End jump to the ends.
+
+`NavModule.group` draws a hairline between runs of modules with a different `group`, in the rail and in the More lists of the bottom navigation. Set it on every module of a group; the order of `modules` is the order of the groups.
+
+The panel takes a `panelHeader` and a `panelFooter` snippet, each given the module the panel shows. The footer stays at the end of the panel while the list above it scrolls. `panelOverride` swaps the whole panel for your content, for an account panel opened from the avatar in `railBottom`, with no route change: bind it, set it to open and the shell clears it on the close button, Escape or a click on a module in the rail.
+
+`navigateOnSelect={false}` makes a click on a module in the rail select it only (the panel lists its items; `onNavigate` waits for an item). `panelForSingleItem` opens the panel for a module with one destination. `autoCollapseBelow={1280}` starts a narrower session with the panel closed without writing the storage: the stored preference stays, so a wider window opens it again.
+
+```svelte
+<script lang="ts">
+  import { AppShellLayout, Button, RailMore, type NavModule, type PanelOverride } from "@codeatlasdev/ui";
+  import { Home, User } from "@lucide/svelte";
+
+  let { pathname }: { pathname: string } = $props();
+
+  const modules: NavModule[] = [
+    { id: "home", label: "Home", icon: Home, basePath: "/home", group: "Work", shortcut: "G H",
+      items: [{ id: "start", label: "Start", icon: Home, path: "/home/start" }] },
+  ];
+
+  let panelOverride = $state<PanelOverride | null>(null);
+  const account: PanelOverride = { id: "account", label: "Account", icon: User, content: accountBody };
+</script>
+
+{#snippet accountBody({ close }: { close: () => void })}
+  <p>Signed in as Ana</p>
+  <Button onclick={close}>Done</Button>
+{/snippet}
+
+<AppShellLayout
+  {modules}
+  {pathname}
+  railOverflow={RailMore}
+  navigateOnSelect={false}
+  panelForSingleItem
+  autoCollapseBelow={1280}
+  bind:panelOverride
+>
+  {#snippet panelFooter({ module })}
+    <small>Shortcuts of {module.label}</small>
+  {/snippet}
+  {#snippet railBottom()}
+    <button type="button" onclick={() => (panelOverride = account)}>Account</button>
+  {/snippet}
+  <p>Page</p>
+</AppShellLayout>
+```
 
 ## Fitting the shell to your design
 

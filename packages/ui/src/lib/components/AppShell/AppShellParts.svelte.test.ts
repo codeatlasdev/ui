@@ -66,8 +66,9 @@ describe("Rail", () => {
 	it("is operable with the keyboard", async () => {
 		const onSelect = vi.fn();
 		const screen = await render(Rail, { modules, activeIndex: 0, onSelect });
+		// One tab stop for the dock: the arrow keys move between the modules (#820).
 		screen.getByRole("button", { name: "Application" }).element().focus();
-		await userEvent.keyboard("{Tab}");
+		await userEvent.keyboard("{ArrowDown}");
 		await userEvent.keyboard("{Enter}");
 		expect(onSelect).toHaveBeenCalledExactlyOnceWith(1);
 	});

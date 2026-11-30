@@ -136,7 +136,9 @@ export function saveShellScroll(moduleId: string, top: number): void {
  * 2. when the shell has a resizable panel (`resize`), sets `--ca-panel-w-stored` on `<html>` to the
  *    stored panel width (clamped to `min`..`max`) so the panel and the content offset paint at
  *    that width before hydration;
- * 3. restores the scroll of `.ca-panel__nav` (the node is already parsed: the script sits right
+ * 3. with `autoCollapseBelow`, paints the panel closed when the window is narrower (the stored
+ *    preference stays as it is);
+ * 4. restores the scroll of `.ca-panel__nav` (the node is already parsed: the script sits right
  *    after the sidebar markup) for the stored module.
  * The script does not know the shell's modules (they may differ between the server and the
  * client, and the `{@html}` text must not): the stored module is written unvalidated and the
@@ -145,7 +147,8 @@ export function saveShellScroll(moduleId: string, top: number): void {
 export function restoreShell(
 	keys: [string, string, string],
 	nav: Element | null,
-	resize: [number, number] | null
+	resize: [number, number] | null,
+	below: number | null = null
 ): void {
 	try {
 		const h = document.documentElement;
@@ -174,6 +177,8 @@ export function restoreShell(
 				if (legacy === "true" || legacy === "false") panel = legacy === "true";
 			}
 		} catch {}
+		// `autoCollapseBelow`: narrower than the breakpoint the session starts closed; storage is not touched.
+		if (below && innerWidth < below) panel = false;
 		h.setAttribute("data-ca-panel", panel ? "open" : "closed");
 		if (mod) h.setAttribute("data-ca-module", mod);
 		else h.removeAttribute("data-ca-module");
@@ -198,9 +203,9 @@ export function restoreShell(
  * component's markup: Vite's dependency scan would read a `<script>` there as a script block
  * (tests/svelte-script-tags.test.ts).
  */
-export function shellScript(resizable = false): string {
+export function shellScript(resizable = false, collapseBelow?: number): string {
 	const keys = [SHELL_KEY, SHELL_SCROLL_KEY, LEGACY_PANEL_KEY];
 	const resize = resizable ? [PANEL_MIN_WIDTH, PANEL_MAX_WIDTH] : null;
 	const nav = `document.currentScript.previousElementSibling.querySelector(".ca-panel__nav")`;
-	return `<script>(${restoreShell})(${JSON.stringify(keys)},${nav},${JSON.stringify(resize)})</script>`;
+	return `<script>(${restoreShell})(${JSON.stringify(keys)},${nav},${JSON.stringify(resize)},${JSON.stringify(collapseBelow ?? null)})</script>`;
 }

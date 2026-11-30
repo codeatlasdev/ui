@@ -119,6 +119,18 @@ export interface NavModule {
 	shortLabel?: string;
 	icon: IconComponent;
 	basePath: string;
+	/**
+	 * Name of the group the module belongs to. Neighbouring modules with the same `group` stay
+	 * together and a hairline separates one group from the next in the rail, the bottom navigation
+	 * "More" list and the rail "More" menu. Set it on every module of the group; the order of
+	 * `modules` is the order of the groups.
+	 */
+	group?: string;
+	/**
+	 * Keyboard shortcut shown beside the module in the rail "More" menu (`"G I"`). Display only: the
+	 * shell registers no key.
+	 */
+	shortcut?: string;
 	/** Extra URL prefixes that also activate this module in the Rail */
 	pathPrefixes?: string[];
 	items: (NavItem | NavSection)[];
@@ -142,6 +154,47 @@ export interface NavModule {
 	 * total. Colour is not the only signal: say it in `badgeLabel` ("3 overdue").
 	 */
 	badgeTone?: NavBadgeTone;
+}
+
+/**
+ * Panel content that replaces the module's header, list and footer (`AppShellLayout.panelOverride`):
+ * an account panel, a profile, settings. It opens and closes without changing the route.
+ */
+export interface PanelOverride {
+	id: string;
+	icon?: IconComponent;
+	/** Title of the panel header and name of its close button. */
+	label: string;
+	/** Body of the panel; `close` returns to the active module. */
+	content: Snippet<[{ close: () => void }]>;
+}
+
+/** Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). */
+export interface RailMoreProps {
+	/** `id` of the menu: the More button's `aria-controls` and `popovertarget`. */
+	id: string;
+	modules: NavModule[];
+	/** The rail dock, measured to decide how many modules fit. */
+	dock: HTMLElement | null;
+	/** The More button, which the menu is laid out beside and gets focus back. */
+	anchor: HTMLElement | null;
+	/** How many modules fit (`Infinity` while measuring); written by the component. */
+	fitting?: number;
+	/** The menu is open; written by the component. */
+	open?: boolean;
+	activeIndex: number;
+	labels: boolean;
+	onSelect: (index: number) => void;
+}
+
+/** What `panelHeader` and `panelFooter` receive: the module the panel is showing. */
+export interface PanelSlotContext {
+	module: NavModule;
+}
+
+/** True when module `i` starts a new group: its `group` differs from the previous module's. */
+export function startsGroup(modules: NavModule[], i: number): boolean {
+	return i > 0 && modules[i].group !== modules[i - 1].group;
 }
 
 /** Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). */

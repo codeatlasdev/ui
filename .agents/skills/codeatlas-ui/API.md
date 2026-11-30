@@ -45,18 +45,6 @@ Variables: `--ca-accordion-height` `--ca-focus-offset`
 
 Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-variant` (`flush`)
 
-## ActiveFilterChips
-
-`import { ActiveFilterChips } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `filters` | `ActiveFilter[]` |  | One chip each; `activeFilters()` builds them from a spec list. |
-| `onclear?` | `() => void` |  | Adds the "Clear all" button. |
-| `class?` | `string` | `''` |  |
-
-Parts: `ca-filter-chips`
-
 ## Alert
 
 `import { Alert } from "@codeatlasdev/ui"`
@@ -219,6 +207,11 @@ Data attributes: `data-aside-bounded`
 | `resizablePanel?` | `boolean` | `false` | Adds a drag handle (a keyboard-operable separator) on the panel's trailing edge. The width the user picks is kept with `persistPanel`, like the open state, and restored before paint. |
 | `collapseShortPanel?` | `boolean` | `false` | Collapses the panel to the rail for a module with 2 destinations or fewer, so a short list does not reserve a whole column of empty background. Off by default: a 2-item panel stays open (a single-destination module never shows one either way). Opening the panel for a longer module still works. |
 | `sectionsDefaultOpen?` | `boolean` | `true` | Open state of a panel section that sets no `defaultOpen` of its own. `false` starts those sections closed; the section holding the current page still opens, also when the user navigates into it. A section's own `defaultOpen` and the user's last choice win over it. |
+| `navigateOnSelect?` | `boolean` | `true` | `false` makes a click on a module in the rail only select it: the panel shows its items and the page changes when one is clicked. By default a click also goes to the module's first page (`onNavigate`). A module whose panel would not open (see `panelForSingleItem`) still navigates, or it could not be reached. |
+| `panelForSingleItem?` | `boolean` | `false` | Opens the panel for a module with a single destination (title and the one item). By default such a panel is skipped: it would only repeat the rail icon and the page title. |
+| `autoCollapseBelow?` | `number` |  | Window width in px under which a session starts with the panel closed. It only sets the initial state: nothing is written to storage, so the stored preference survives and applies again on a wider window; opening or closing the panel stores the choice as usual. Resizing the window later does not move the panel. |
+| `panelOverride?` | `PanelOverride \| null` | `null` | `bind:` Replaces the whole panel (header, list and footer) with `content`, without a route change: an account panel opened from `railBottom`. Bind it (`bind:panelOverride`) and set it to open; the panel's close button, Escape and a click on a module in the rail set it back to `null`, which shows the active module again. It opens the panel when it was closed. |
+| `railOverflow?` | `Component<RailMoreProps>` |  | What a rail too short for every module does. Unset it scrolls: an edge fade, a chevron button and the active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go to a trailing "More" menu (label, badge, shortcut). Opt-in so the measuring and the menu are only bundled by apps that use them. |
 | `reorder?` | `NavExtras['reorder']` |  | Enables `onReorder` on sections and modules: pass the exported `NavReorder` component. Opt-in so the drag engine is only bundled by apps that reorder. |
 | `itemMenu?` | `NavExtras['itemMenu']` |  | Renders `NavItem.actions` as a "…" menu: pass the exported `NavItemMenu` component. Opt-in so DropdownMenu is only bundled by apps that use per-item menus. |
 | `stageVisible?` | `boolean` | `true` | `false` hides the stage (`visibility: hidden`, `inert`) and tells it to pause, without unmounting it: for a full-page route that covers it. A page can also set `data-ca-stage="hidden"` on `<html>` (what `PageFrame mode="page"` does). |
@@ -235,7 +228,7 @@ Data attributes: `data-aside-bounded`
 | `skipLink?` | `boolean` | `true` | Render the "Skip to content" link. Turn it off when the shell is embedded in a page that already has one (a framed demo, a preview), so the page does not get two. |
 | `fullscreen?` | `boolean` | `false` | First-run mode: no rail, panel, headers or bottom navigation; the page fills the viewport, so a Continue or Skip button is never under a bar. The first run belongs to the shell, not to a tab. The page snippet stays mounted, so flipping this to `false` when the flow ends reveals the navigation over a page that has been loading all along. Decide it with one rule (nothing paired yet), derived from state, not written from the page. |
 
-Snippets: `stage` (`Snippet<[{ hidden: boolean }]>`): A persistent background layer (map, canvas, video, 3D scene) rendered ONCE, full-bleed under the content and beside the Rail / above the BottomNav, so it keeps its state (camera, GPU context, selection) while the pages change. The snippet receives `{ hidden }`: pause rendering while it is true. The content region passes pointer events through to the stage; give a page's panels `class="ca-stage-panel"` (or `pointer-events: auto`) to keep them interactive. The shell paints nothing behind the content when a stage is set, so the stage shows.; `header`; `brand`: Brand mark (logo) shown at the top of the Rail and in the mobile header.; `railBottom`: Items pinned to the bottom of the Rail (avatar, notifications…); `railTop`: Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger.; `bottomNavOverflow`: Extra content in the "More" dialog under the modules (search, account, sign out).; `mobileHeaderActions`: Compact controls rendered at the trailing edge of the single mobile header (session/workspace switcher, account menu…). In the mobile layout the desktop `header` snippet is hidden, so put anything that must stay reachable here.; `mobileTitle`: Replaces the plain page-title text in the mobile header, e.g. a tappable session title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.; `banner`: A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at the top of the content region in the page column, so it starts on the same edge as a default `PageShell` title and body, and scrolls with the page (#1337).; `children`
+Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel title with your own header (a greeting, a workspace switcher). It receives the module the panel is showing.; `panelFooter` (`Snippet<[PanelSlotContext]>`): Content pinned to the end of the panel under the list (shortcuts, quick actions).; `stage` (`Snippet<[{ hidden: boolean }]>`): A persistent background layer (map, canvas, video, 3D scene) rendered ONCE, full-bleed under the content and beside the Rail / above the BottomNav, so it keeps its state (camera, GPU context, selection) while the pages change. The snippet receives `{ hidden }`: pause rendering while it is true. The content region passes pointer events through to the stage; give a page's panels `class="ca-stage-panel"` (or `pointer-events: auto`) to keep them interactive. The shell paints nothing behind the content when a stage is set, so the stage shows.; `header`; `brand`: Brand mark (logo) shown at the top of the Rail and in the mobile header.; `railBottom`: Items pinned to the bottom of the Rail (avatar, notifications…); `railTop`: Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger.; `bottomNavOverflow`: Extra content in the "More" dialog under the modules (search, account, sign out).; `mobileHeaderActions`: Compact controls rendered at the trailing edge of the single mobile header (session/workspace switcher, account menu…). In the mobile layout the desktop `header` snippet is hidden, so put anything that must stay reachable here.; `mobileTitle`: Replaces the plain page-title text in the mobile header, e.g. a tappable session title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.; `banner`: A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at the top of the content region in the page column, so it starts on the same edge as a default `PageShell` title and body, and scrolls with the page (#1337).; `children`
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
@@ -439,19 +432,6 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
-## BetaBadge
-
-`import { BetaBadge } from "@codeatlasdev/ui"`
-
-BetaBadge: the "this feature is new or unfinished" pill. A Badge (`tone="info"`, `subtle`) whose label comes from the catalog ("Beta"); pass `label` for another word ("Preview", "Early access").
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `subtle?` | `boolean` | `true` | Translucent tint (default) or a solid fill. |
-| `label?` | `string` |  | The pill text. Default: "Beta" from the i18n catalog. |
-
-Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
-
 ## BottomNav
 
 `import { BottomNav } from "@codeatlasdev/ui"`
@@ -467,7 +447,7 @@ Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \|
 
 Snippets: `overflow`: Extra content in the "More" sheet under the modules (search, account, sign out).
 
-Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label`
+Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
 
 Variables: `--ca-focus-offset`
 
@@ -1198,11 +1178,6 @@ Tokens: `--ca-cf-gap`
 | `sorting?` | `SortingState` |  |  |
 | `onSortingChange?` | `(v: Updater<SortingState>) => void` |  |  |
 | `onRowClick?` | `(row: TData) => void` |  | Clicks on a link, button, input or other control inside a cell never reach this. |
-| `onRowIntent?` | `(row: TData) => void` |  | Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. |
-| `rowLabel?` | `(row: TData) => string` |  | Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. |
-| `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
-| `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
-| `maxHeight?` | `string` |  | CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. |
 | `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder`. |
 | `groupBy?` | `(row: TData) => string` |  | Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. |
 | `onReorder?` | `(e: DataTableReorderEvent) => void` |  | Shows a drag grip on every row and reports the move; apply it to `data` yourself. |
@@ -1212,17 +1187,14 @@ Tokens: `--ca-cf-gap`
 | `isExporting?` | `boolean` |  |  |
 | `onExport?` | `() => void` |  |  |
 | `hasActiveFilters?` | `boolean` |  |  |
-| `onClearFilters?` | `() => void` |  | Makes the clear button of the empty state a "Clear filters" that also runs this (reset your facets here); it clears the search itself. Without it the button only clears the search. |
 | `class?` | `string` | `''` |  |
-| `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; noRecords?: string; noRecordsSub?: string; clearFilters?: string; actions?: string; }` |  |  |
+| `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; }` |  |  |
 
-Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActions` (`Snippet<[row: TData]>`): Trailing actions column, pinned to the right. Its cells never reach `onRowClick`.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
+Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
 
-Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__skeleton` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-datatable` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__tbody` `ca-datatable__thead`
 
-Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w` `--ca-focus-offset`
-
-Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
+Variables: `--ca-col-w` `--ca-datatable-w`
 
 ## DataTableColumnHeader
 
@@ -1789,20 +1761,6 @@ Variables: `--ca-field-min`
 
 Data attributes: `data-open`
 
-## EmptyResults
-
-`import { EmptyResults } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `filters` | `ActiveFilter[]` |  |  |
-| `onclear?` | `() => void` |  | Clears every filter. Without it the "Clear filters" button is left out. |
-| `title?` | `string` |  |  |
-| `description?` | `string` |  |  |
-| `class?` | `string` | `''` |  |
-
-Parts: `ca-empty-results` `ca-empty-results__actions`
-
 ## EmptyState
 
 `import { EmptyState } from "@codeatlasdev/ui"`
@@ -1941,22 +1899,6 @@ Snippets: `children`
 Also accepts: `Omit<HTMLInputAttributes, 'type' \| 'value' \| 'files' \| 'class' \| 'children' \| 'onchange' \| 'list'>`
 
 Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__errors` `ca-file-upload__file` `ca-file-upload__file-icon` `ca-file-upload__file-name` `ca-file-upload__file-size` `ca-file-upload__hint` `ca-file-upload__icon` `ca-file-upload__input` `ca-file-upload__label` `ca-file-upload__list` `ca-file-upload__remove` `ca-file-upload__zone` `ca-file-upload__zone--dragging`
-
-## FilterBar
-
-`import { FilterBar } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `filters` | `FilterSpec[]` |  |  |
-| `value?` | `FilterValues` | `{}` | `bind:` The filters in force, by `id`. Keys it has no spec for are ignored. |
-| `onchange?` | `(next: FilterValues) => void` |  | The new values, for the filter ids only: pass them to `useUrlState().set()` and the other params (tab, period) stay as they are. |
-| `mode?` | `'instant' \| 'apply'` |  |  |
-| `count?` | `number` |  | Total results now. Spoken once per change in a polite live region. Leave it out to say nothing. |
-| `previewCount?` | `(draft: FilterValues) => number \| Promise<number>` |  | Results the draft would give, for "Show N results" in `apply` mode. A newer draft wins over an older, slower answer. |
-| `class?` | `string` | `''` |  |
-
-Parts: `ca-filter-bar` `ca-filter-bar__controls` `ca-filter-bar__count` `ca-filter-bar__footer` `ca-filter-bar__sheet`
 
 ## FilterGroup
 
@@ -2266,27 +2208,6 @@ Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio`
 
 Variables: `--ca-aspect`
 
-## InfoTip
-
-`import { InfoTip } from "@codeatlasdev/ui"`
-
-InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it also works on touch: a tap opens it, a second tap or a tap elsewhere closes it. With a keyboard, focus opens it and Escape or blur closes it; with a mouse, hover opens it. The trigger is a 44px target on touch screens.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `content` | `string` |  | The explanation. Plain text. |
-| `label?` | `string` |  | Accessible name of the button. Default: "More information" from the i18n catalog. |
-| `side?` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |  |
-| `class?` | `string` | `''` |  |
-
-Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
-
-Parts: `ca-info-tip` `ca-info-tip-content`
-
-Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
-
-Data attributes: `data-state` (`closed` `open`)
-
 ## InputGroup
 
 `import { InputGroup } from "@codeatlasdev/ui"`
@@ -2377,12 +2298,9 @@ Tokens: `--ca-kbd-font-size` `--ca-kbd-line-height` `--ca-kbd-size`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` |  |  |
-| `value` | `string \| number \| null` |  | The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. |
-| `format?` | `'number' \| 'currency' \| 'percent'` |  | `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. |
-| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
-| `animate?` | `boolean` | `true` | A new number counts from the old one (350 ms), off under reduced motion. Default true. |
+| `value` | `string \| number` |  |  |
 | `unit?` | `string` |  |  |
-| `hint?` | `string` |  | One line of context under the number ("4 deals · 0 new in 14 days"). A number alone tells little: give a `hint` or a `trend`, or `hint=""` when it really stands alone (otherwise dev builds warn). |
+| `hint?` | `string` |  | Secondary caption below the value ("Down from 2.4%"). |
 | `trend?` | `number` |  |  |
 | `trendTone?` | `'positive-up' \| 'positive-down' \| 'neutral'` |  | Which direction of `trend` is good news: `'positive-up'` (default colouring), `'positive-down'` (churn, cost, latency) or `'neutral'`. See Stat. |
 | `icon?` | `IconComponent` |  | Lucide icon component; size and color are managed by KpiCard |
@@ -2411,27 +2329,11 @@ KpiGrid: a row of KpiCards (or any equal-weight tiles) that never ends on a part
 |---|---|---|---|
 | `gap?` | `number \| string` |  |  |
 | `dense?` | `boolean` | `false` | Odd counts keep 2 columns on a narrow container; the last tile spans the last row (#1240). |
-| `variant?` | `'cards' \| 'strip'` | `'cards'` | `'cards'` (default) or `'strip'`: one surface, the cells separated by dividers. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
 
-Parts: `ca-card` `ca-kpi` `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid--strip` `ca-kpi-grid__grid` `ca-stat`
-
-Variables: `--ca-card-radius` `--ca-card-shadow` `--ca-stat-gap` `--ca-stat-value-size`
-
-## KpiSkeleton
-
-`import { KpiSkeleton } from "@codeatlasdev/ui"`
-
-KpiSkeleton: the loading placeholder of a KpiGrid. It renders real KpiCards in `skeleton`, so each one is exactly as tall as the loaded card and nothing moves when the numbers arrive.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `count?` | `number` | `4` | How many placeholders. Default 4. |
-| `variant?` | `'cards' \| 'strip'` | `'cards'` | Same as `KpiGrid`. Default `'cards'`. |
-| `hint?` | `boolean` | `true` | Reserve the context line (`hint`) of the loaded cards. Default true. |
-| `gridClassName?` | `string` | `''` | Extra class names on the grid. |
+Parts: `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid__grid`
 
 ## Label
 
@@ -2972,7 +2874,7 @@ Snippets: `actions`
 
 Snippets: `overflow`
 
-Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label`
+Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label` `ca-bottom-nav__more-li--group-start`
 
 ## NavReorder
 
@@ -3149,9 +3051,13 @@ Parts: `ca-pagination` `ca-pagination__ellipsis` `ca-pagination__nav` `ca-pagina
 | `onCommit?` | `(width: number) => void` |  |  |
 | `onResizing?` | `(resizing: boolean) => void` |  |  |
 | `sectionsDefaultOpen?` | `boolean` | `true` | Open state of a section that sets no `defaultOpen` (`AppShellLayout` passes its `sectionsDefaultOpen`). |
+| `override?` | `PanelOverride \| null` | `null` | Replaces header, list and footer until `onCloseOverride`. |
+| `onCloseOverride?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-panel` `ca-panel__header` `ca-panel__nav` `ca-panel__title`
+Snippets: `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
+
+Parts: `ca-panel` `ca-panel__close` `ca-panel__footer` `ca-panel__header` `ca-panel__nav` `ca-panel__override` `ca-panel__title`
 
 ## PanelNavItem
 
@@ -3377,15 +3283,30 @@ Data attributes: `data-columns` (`2` `3`), `data-disabled`, `data-state` (`check
 | `onSelect` | `(index: number) => void` |  |  |
 | `labels?` | `boolean` | `false` | Shows the module label under each icon (small caption). The button's name is the same either way. |
 | `separators?` | `boolean` | `true` | The hairline under the brand and the one above the bottom slot. |
+| `overflow?` | `Component<RailMoreProps>` |  | What a dock too short for every module does. Unset it scrolls, with an edge fade and a chevron button where more lies beyond. Pass the exported `RailMore` to keep the modules that fit and move the rest into a trailing "More" menu. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `brand`: Brand mark at the top of the rail. Defaults to the "CA" wordmark.; `top`: Control between the brand and the modules, e.g. a search / ⌘K trigger.; `bottom`: Items pinned to the bottom of the rail (avatar, notifications, etc.)
 
-Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rail__icon` `ca-rail__icon--active` `ca-rail__icon--labeled` `ca-rail__label` `ca-rail__logo` `ca-rail__logo-mark` `ca-rail__pip` `ca-rail__sep` `ca-rail__top`
+Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rail__dock--down` `ca-rail__dock--up` `ca-rail__dock-wrap` `ca-rail__icon` `ca-rail__icon--active` `ca-rail__icon--labeled` `ca-rail__label` `ca-rail__li--group-start` `ca-rail__logo` `ca-rail__logo-mark` `ca-rail__pip` `ca-rail__scroll` `ca-rail__scroll--down` `ca-rail__scroll--up` `ca-rail__sep` `ca-rail__top`
 
 Variables: `--ca-focus-offset` `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
 
+Data attributes: `data-ca-overflow` (`scroll`)
+
 Tokens: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
+
+## RailMore
+
+`import { RailMore } from "@codeatlasdev/ui"`
+
+Parts: `ca-rail__menu` `ca-rail__menu-item` `ca-rail__menu-item--active` `ca-rail__menu-label`
+
+Variables: `--ca-focus-offset` `--ca-rail-menu-b` `--ca-rail-menu-x`
+
+Data attributes: `data-shortcut`
+
+Tokens: `--ca-rail-menu-b` `--ca-rail-menu-x`
 
 ## RangeCalendar
 
@@ -3419,30 +3340,6 @@ Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-da
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
-
-## RankedBar
-
-`import { RankedBar } from "@codeatlasdev/ui/charts"`
-
-RankedBar: a ranking where every row is `label · bar · number`: the number is always written, the bar only compares. Rows keep their order (sort before passing them). Bars use the chart palette (`@codeatlasdev/ui/charts`) and each row stays on one line down to 360px, the label truncating first.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `items` | `RankedBarItem[]` |  |  |
-| `floor?` | `number` | `0` | Smallest value the full bar stands for. Four rows of `1` with `floor={5}` are 20% wide, not 100%. Default 0. |
-| `format?` | `(value: number) => string` |  | How a value is written. Default: the locale's number format. |
-| `colors?` | `'brand' \| 'series'` | `'brand'` | `'brand'` (default): every bar in the brand colour. `'series'`: one palette colour per label, as in the charts. |
-| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` | Bar thickness, as `Progress`. Default `'md'`. |
-| `label?` | `string` |  | Accessible name of the list. |
-| `class?` | `string` | `''` |  |
-
-Also accepts: `Omit<HTMLAttributes<HTMLOListElement>, 'class' \| 'children'>`
-
-Parts: `ca-ranked-bar` `ca-ranked-bar__label` `ca-ranked-bar__row` `ca-ranked-bar__value`
-
-Variables: `--ca-progress-bar`
-
-Data attributes: `data-empty`
 
 ## Rating
 
@@ -3653,25 +3550,6 @@ Variables: `--ca-glass-tint-regular`
 
 Data attributes: `data-scroll-area-content`, `data-state` (`hidden`)
 
-## SearchField
-
-`import { SearchField } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label?` | `string` |  | Name of the box, kept for assistive tech only (a search sits in a toolbar). Default: "Search". |
-| `showLabel?` | `boolean` | `false` | Show `label` instead of hiding it. |
-| `value?` | `string` | `''` | `bind:` |
-| `debounce?` | `number` | `250` | Milliseconds after the last keystroke before `onsearch` runs. `0` searches on every keystroke. Default 250. |
-| `onsearch?` | `(query: string) => void` |  | The query to run: after the debounce, on Enter, and `""` when the box is cleared. Never twice in a row with the same text. |
-| `count?` | `number` |  | Results of the last search: announced once, as "3 results" or "No results". Leave it out to say nothing. |
-
-Also accepts: `Omit<ComponentProps<typeof TextField>, 'value' \| 'type' \| 'label' \| 'hideLabel' \| 'leading' \| 'trailing' \| 'revealable' \| 'oninput' \| 'onchange' \| 'error' \| 'required' \| 'optional' \| 'counter' \| 'prefix' \| 'suffix' \| 'below'>`
-
-Parts: `ca-search` `ca-search__clear`
-
-Variables: `--ca-focus-offset`
-
 ## Section
 
 `import { Section } from "@codeatlasdev/ui"`
@@ -3708,26 +3586,6 @@ Data attributes: `data-lg-py`, `data-md-py`, `data-py`, `data-size` (`1` `3`), `
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-section` `ca-section__chevron` `ca-section__chevron--open` `ca-section__header` `ca-section__label` `ca-section__trigger`
-
-## SegmentedBar
-
-`import { SegmentedBar } from "@codeatlasdev/ui/charts"`
-
-SegmentedBar: one bar split into parts of a whole (payment methods, status mix), with a list under it that names every part, its value and its share. The shares are whole numbers that add up to exactly 100. The bar is decorative: the list is what assistive technology reads. Colours come from the chart palette.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `items` | `SegmentedBarItem[]` |  |  |
-| `format?` | `(value: number) => string` |  | How a value is written in the list. Default: the locale's number format. |
-| `percent?` | `boolean` | `true` | Show each part's share of the whole after its value. Default true. |
-| `label?` | `string` |  | Accessible name of the list. |
-| `class?` | `string` | `''` |  |
-
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
-
-Parts: `ca-segmented-bar` `ca-segmented-bar__bar` `ca-segmented-bar__item` `ca-segmented-bar__list` `ca-segmented-bar__name` `ca-segmented-bar__pct` `ca-segmented-bar__seg` `ca-segmented-bar__swatch` `ca-segmented-bar__value`
-
-Variables: `--ca-seg-color` `--ca-seg-grow`
 
 ## SegmentedControl
 
@@ -3777,7 +3635,6 @@ Tokens: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--
 | `aria-labelledby?` | `string` |  | Id(s) of the element(s) naming the select when there is no visible `label` (followed by the current value, like `aria-label`). |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: string) => void` |  |  |
-| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it. |
 
 Also accepts: `Omit<HTMLButtonAttributes, 'value' \| 'class' \| 'children' \| 'type' \| 'name' \| 'disabled' \| 'onchange' \| 'onclick' \| 'onkeydown' \| 'aria-label' \| 'aria-labelledby' \| 'aria-haspopup' \| 'aria-expanded' \| 'aria-controls' \| 'aria-invalid'>`
 
@@ -4088,10 +3945,7 @@ Stat — a card-less statistic: label, big number, optional unit, trend and hint
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  | What is measured. One line: truncates with an ellipsis when the container is narrow. |
-| `value` | `string \| number \| null` |  | The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data" in the same box as a number, so the layout does not move when data arrives. |
-| `format?` | `'number' \| 'currency' \| 'percent'` |  | How a number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`) or `'percent'` (the number is already in percent points: `18.4` is "18.4%"). Without it a number is written as is. |
-| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`, as the money helpers. |
-| `animate?` | `boolean` | `true` | A new number counts from the old one in 350 ms (ease-out, tabular numerals, no width jump). Off under `prefers-reduced-motion`; the first render never animates. Screen readers get the final value at once. Default true. |
+| `value` | `string \| number` |  | The number (or short text). Tabular numerals, never wraps. |
 | `unit?` | `string` |  | Unit shown after the value (`%`, `ms`, `users`). |
 | `hint?` | `string` |  | Secondary caption below the value ("12 more than last week"). |
 | `trend?` | `number` |  | Percentage change. The arrow follows the sign (up, down, none for zero); the colour follows `trendTone`. |
@@ -4110,7 +3964,7 @@ Parts: `ca-stat` `ca-stat__hint` `ca-stat__label` `ca-stat__trend` `ca-stat__uni
 
 Variables: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-size` `--ca-stat-value-weight`
 
-Data attributes: `data-align` (`center`), `data-empty`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
+Data attributes: `data-align` (`center`), `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
 
 Tokens: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-weight`
 
@@ -4264,7 +4118,6 @@ Tokens: `--ca-swatch-color`
 | `aria-labelledby?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(checked: boolean) => void` |  |  |
-| `onsave?` | `OnSave<boolean>` |  | Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it. |
 | `sound?` | `SoundProp` |  | Plays `toggle-on` / `toggle-off` on a user change (a cue name plays that cue both ways) when `@codeatlasdev/ui/sound` is on. |
 
 Also accepts: `Omit<HTMLInputAttributes, 'checked' \| 'class' \| 'children' \| 'onchange' \| 'type' \| 'value' \| 'group' \| 'size' \| 'role' \| 'aria-checked' \| 'aria-label' \| 'aria-labelledby'>`
@@ -4500,8 +4353,6 @@ Tokens: `--ca-ta-gap` `--ca-ta-label-line-height` `--ca-ta-min-height`
 | `width?` | `FieldWidth` |  | `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded field, disabled, announced as busy. |
-| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves the value on blur or Enter, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the typed text when the save fails. Resolve `false` (or throw) to refuse the value. Esc on a changed field puts the last saved value back without calling it. A newer save aborts the previous one through `signal`, so answers never land out of order. |
-| `autosaveDelay?` | `number` | `0` | With `onsave`: also save this many milliseconds after the last keystroke. Default: only on blur and Enter. |
 | `class?` | `string` | `''` |  |
 | `name?` | `string` |  |  |
 | `id?` | `string \| null` |  | The input's `id`, generated when absent. The label's `for` and the hint, error, counter and text-addon ids derive from it (`<id>-hint`, `<id>-err`, `<id>-count`, `<id>-pre`, `<id>-suf`). |
@@ -4782,23 +4633,6 @@ Variables: `--ca-tree-depth` `--ca-tree-indent` `--ca-tree-row-h`
 
 Tokens: `--ca-tree-indent` `--ca-tree-row-h`
 
-## TrendBadge
-
-`import { TrendBadge } from "@codeatlasdev/ui"`
-
-TrendBadge: a signed percentage change as a Badge pill. The tone follows which direction is good news: `goodWhen="up"` (default: revenue, leads), `"down"` (churn, cost, latency) or `"neutral"` (no judgement). A zero change is always neutral. The arrow is decorative; a screen reader hears "better" or "worse".
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `value` | `number` |  | The change, in percent points (`-5` is "−5%"). |
-| `goodWhen?` | `'up' \| 'down' \| 'neutral'` | `'up'` | Which direction of `value` is good news. Default `'up'`. |
-| `unit?` | `string` | `'%'` | Text after the number. Default `'%'`; pass `''` for a bare number. |
-| `subtle?` | `boolean` | `true` | Translucent tint (default) or a solid fill. |
-
-Also accepts: `Omit<ComponentProps<typeof Badge>, 'tone' \| 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
-
-Parts: `ca-badge--inline` `ca-trend-badge`
-
 ## Turnstile
 
 `import { Turnstile } from "@codeatlasdev/ui/forms"`
@@ -4904,16 +4738,6 @@ const actionLight: {
 }
 ```
 
-### activeFilters
-
-`import { activeFilters } from "@codeatlasdev/ui"`
-
-The filters in force as removable items: `Status: Open`, one per facet not at its default.
-
-```ts
-function activeFilters(specs: FilterSpec[], values: FilterValues, onchange: (next: FilterValues) => void): ActiveFilter[]
-```
-
 ### announce
 
 `import { announce } from "@codeatlasdev/ui"`
@@ -4988,19 +4812,9 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@311: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@313: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@306: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@308: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
-```
-
-### clearedFilters
-
-`import { clearedFilters } from "@codeatlasdev/ui"`
-
-Every filter at its default: the "Clear all" value. Other keys of a URL (tab, period) are not in it.
-
-```ts
-function clearedFilters(specs: FilterSpec[]): FilterValues
 ```
 
 ### collectPaths
@@ -6491,7 +6305,6 @@ Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
@@ -6544,8 +6357,6 @@ Types:
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
 | `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style. `outlined` is the style's own field. |
-| `FilterSpec` | `interface FilterSpec { id: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; }` | One facet of a list: a labelled single choice with an implicit "all". |
-| `FilterValues` | `type FilterValues = Record<string, string>;` | Filter id to chosen value. A filter at its `defaultValue` is not in force. |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontFallbackMetrics` | `interface FontFallbackMetrics { sizeAdjust?: string \| number; ascent?: string; descent?: string; lineGap?: string; }` | Metrics of the fallback face, from the font's own tables, so the swap does not shift layout. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
@@ -6571,7 +6382,7 @@ Types:
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
 | `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
 | `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
-| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
+| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; shortcut?: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
 | `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; rest: NavModule[]; visibleCount: number; activeIndex: number; overflow?: Snippet; onPick: (index: number) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
@@ -6582,6 +6393,8 @@ Types:
 | `OverlayBridge` | `interface OverlayBridge { (): void; entries(): number; unwind(): Promise<void>; }` | Returned by `bridgeOverlaysToHistory`: call it to stop the bridge. |
 | `OverlayHistoryAdapter` | `interface OverlayHistoryAdapter { push(n: number): void \| Promise<void>; isStaleEntry(): boolean; }` |  |
 | `PaletteColor` | `interface PaletteColor { hex: string; oklch: Oklch; share: number; }` |  |
+| `PanelOverride` | `interface PanelOverride { id: string; icon?: IconComponent; label: string; content: Snippet<[{ close: () => void }]>; }` | Panel content that replaces the module's header, list and footer (`AppShellLayout.panelOverride`): an account panel, a profile, settings. It opens and closes without changing the route. |
+| `PanelSlotContext` | `interface PanelSlotContext { module: NavModule; }` | What `panelHeader` and `panelFooter` receive: the module the panel is showing. |
 | `Paper` | `type Paper = "mesh" \| "plain" \| "grid" \| "dots" \| "lines";` | Page background pattern. mesh = brand glow gradients (drawn by the glass and frosted materials); the rest are flat paper. |
 | `PasswordScore` | `type PasswordScore = 0 \| 1 \| 2 \| 3;` | 0 = empty, 1 = weak, 2 = fair, 3 = strong. |
 | `PercentOptions` | `interface PercentOptions extends FormatOptions { maximumFractionDigits?: number; signDisplay?: Intl.NumberFormatOptions["signDisplay"]; }` | Options of `formatPercent`. |
@@ -6597,6 +6410,7 @@ Types:
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
+| `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `Responsive` | `type Responsive<T> = T \| ({ base?: T } & { [B in Breakpoint]?: T });` | A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. |
@@ -6646,14 +6460,6 @@ Types:
 | `VibrancyLevel` | `type VibrancyLevel = "label" \| "secondary" \| "tertiary" \| "fill" \| "separator";` |  |
 | `WcagLevel` | `type WcagLevel = "AAA" \| "AA" \| "AA-large" \| "fail";` |  |
 | `ZIndexKey` | `type ZIndexKey = keyof typeof zIndex;` |  |
-
-#### ActiveFilter
-
-| Field | Type | Notes |
-|---|---|---|
-| `id` | `string` |  |
-| `label` | `string` |  |
-| `onremove` | `() => void` |  |
 
 #### AvatarTokens
 
@@ -6964,15 +6770,6 @@ Types:
 | `letterSpacing?` | `CssValue` | `--ca-<prefix>-letter-spacing` (`--ca-input-letter-spacing` on `components.field`): the text typed in the control. @default `normal` |
 | `lineHeight?` | `CssValue` | `--ca-<prefix>-line-height` (`--ca-input-line-height` on `components.field`): the text typed in the control. @default 1 |
 
-#### FilterSpec
-
-| Field | Type | Notes |
-|---|---|---|
-| `id` | `string` | The key in the values record (and, with `useUrlState`, the schema key). |
-| `label` | `string` |  |
-| `options` | `{ value: string; label: string }[]` |  |
-| `defaultValue?` | `string` | The value that means "no filter" (the param's fallback). Default `""`. |
-
 #### FontDescriptor
 
 | Field | Type | Notes |
@@ -7133,6 +6930,8 @@ Types:
 | `shortLabel?` | `string` | Caption of the module's tab in the `BottomNav` only ("Ajustes" for "Configurações"): a bar tab is a fifth of a phone, so a long label is cut. The rail, panel and "More" sheet keep `label`; the tab's accessible name is this caption and its description the full name. Defaults to `label`. |
 | `icon` | `IconComponent` |  |
 | `basePath` | `string` |  |
+| `group?` | `string` | Name of the group the module belongs to. Neighbouring modules with the same `group` stay together and a hairline separates one group from the next in the rail, the bottom navigation "More" list and the rail "More" menu. Set it on every module of the group; the order of `modules` is the order of the groups. |
+| `shortcut?` | `string` | Keyboard shortcut shown beside the module in the rail "More" menu (`"G I"`). Display only: the shell registers no key. |
 | `pathPrefixes?` | `string[]` | Extra URL prefixes that also activate this module in the Rail |
 | `items` | `(NavItem \| NavSection)[]` |  |
 | `onReorder?` | `(e: NavReorderEvent) => void` | Same as `NavSection.onReorder`, for the items that sit directly in `items` (outside any section). |
@@ -7228,6 +7027,21 @@ Types:
 | `oklch` | `Oklch` |  |
 | `share` | `number` | Share of the sampled pixels in this cluster, 0 to 1. |
 
+#### PanelOverride
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `icon?` | `IconComponent` |  |
+| `label` | `string` | Title of the panel header and name of its close button. |
+| `content` | `Snippet<[{ close: () => void }]>` | Body of the panel; `close` returns to the active module. |
+
+#### PanelSlotContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `module` | `NavModule` |  |
+
 #### PercentOptions
 
 | Field | Type | Notes |
@@ -7270,6 +7084,20 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `inputFontSize?` | `string` | Text-entry font size (--ca-input-font-size), e.g. `"0.875rem"`. Touch and narrow screens still get `max(16px, …)` so iOS Safari does not zoom into focused fields. |
+
+#### RailMoreProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | `id` of the menu: the More button's `aria-controls` and `popovertarget`. |
+| `modules` | `NavModule[]` |  |
+| `dock` | `HTMLElement \| null` | The rail dock, measured to decide how many modules fit. |
+| `anchor` | `HTMLElement \| null` | The More button, which the menu is laid out beside and gets focus back. |
+| `fitting?` | `number` | How many modules fit (`Infinity` while measuring); written by the component. |
+| `open?` | `boolean` | The menu is open; written by the component. |
+| `activeIndex` | `number` |  |
+| `labels` | `boolean` |  |
+| `onSelect` | `(index: number) => void` |  |
 
 #### RelativeTimeShortOptions
 

@@ -7,7 +7,7 @@
   import { appShell } from '../../i18n/groups/appShell.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
   import type { NavModule } from './types.js';
-  import { moduleName } from './types.js';
+  import { moduleName, startsGroup } from './types.js';
   const t = useMessages(appShell);
 
   interface Props {
@@ -30,7 +30,7 @@
   <ul class="ca-bottom-nav__more" role="list">
     {#each rest as mod, j}
       {@const i = visibleCount + j}
-      <li>
+      <li class:ca-bottom-nav__more-li--group-start={startsGroup(rest, j)}>
         <button
           class="ca-bottom-nav__more-btn"
           class:ca-bottom-nav__more-btn--active={i === activeIndex}
@@ -65,6 +65,13 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--ca-space-2);
+    }
+
+    /* A group of the "More" list starts on its own row, under a hairline. */
+    .ca-bottom-nav__more-li--group-start {
+      grid-column-start: 1;
+      padding-top: var(--ca-space-2);
+      box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
     }
 
     .ca-bottom-nav__more-btn {
