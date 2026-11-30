@@ -21,7 +21,7 @@
 				<td>https://hooks.example.com/orders</td>
 				<td data-cell={multi ? "multi" : undefined}>
 					<div class="chips">
-						<Chip>order.paid</Chip><Chip>order.sent</Chip><Chip>refund</Chip><Chip>+2</Chip>
+						<Chip label="order.paid" /><Chip label="order.sent" /><Chip label="refund" /><Chip label="+2" />
 					</div>
 				</td>
 				<td>3</td>

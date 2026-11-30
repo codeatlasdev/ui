@@ -32,7 +32,7 @@ SimpleTable styles plain `thead` and `tbody` markup inside a focusable, horizont
 A card has three kinds of field. A short scalar sits beside its caption. Mark a cell that holds several values (chips, tags) with `data-cell="multi"`: its caption takes a line of its own and the values wrap at the card's full width under it. Mark the row's actions with `data-cell="actions"`: they move into the card header, beside the first cell, with no caption and no row of their own. A column whose header is visually hidden (`<th><span class="ca-sr-only">Actions</span></th>`) is an actions column without the attribute, and never shows its hidden header as a caption.
 
 ```svelte
-<td data-cell="multi"><div class="chips">{#each events as e}<Chip>{e}</Chip>{/each}</div></td>
+<td data-cell="multi"><div class="chips">{#each events as e}<Chip label={e} />{/each}</div></td>
 <td data-cell="actions"><IconButton aria-label="Edit">…</IconButton></td>
 ```
 
