@@ -49,6 +49,11 @@
     :global(body:has([data-ca-shell='mobile'])) .ca-toaster {
       bottom: var(--ca-toaster-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom) + var(--ca-space-3)));
     }
+    /* Keyboard open: iOS keeps the layout viewport full height, so the bottom of the screen (and the
+       BottomNav) is behind the keyboard. Stack above it: the gap the viewport store publishes (#1108). */
+    :global(:root[data-ca-keyboard]) .ca-toaster:not(.ca-toaster--inline) {
+      bottom: calc(var(--ca-viewport-gap, 0px) + var(--ca-space-3));
+    }
     .ca-toaster.ca-toaster--inline {
       position: absolute;
       width: calc(100% - 2 * var(--ca-space-6));
