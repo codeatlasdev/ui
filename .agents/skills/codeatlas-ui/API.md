@@ -10185,7 +10185,7 @@ function oklchToHex(color: string): string
 
 `import { onFill } from "@codeatlasdev/ui/utils/palette-generator"`
 
-White or ink text on the error fill, whichever reads better (>= 4.5:1).
+White or ink text on a fixed fill (the error fill): the one that reads (WCAG AA and APCA Lc 60), or, when both or neither do, the one with the larger APCA |Lc|.
 
 ```ts
 function onFill(fillL: number, fillC: number, fillH: number): string
