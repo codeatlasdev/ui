@@ -45,6 +45,18 @@ Variables: `--ca-accordion-height` `--ca-focus-offset`
 
 Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-variant` (`flush`)
 
+## ActiveFilterChips
+
+`import { ActiveFilterChips } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `filters` | `ActiveFilter[]` |  | One chip each; `activeFilters()` builds them from a spec list. |
+| `onclear?` | `() => void` |  | Adds the "Clear all" button. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-filter-chips`
+
 ## Alert
 
 `import { Alert } from "@codeatlasdev/ui"`
@@ -431,6 +443,19 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `empty?` | `boolean` | `false` | No data yet (#1079): a dashed placeholder in the same box. A chart with no points at all is empty without it; a series of zeros is data. |
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
+
+## BetaBadge
+
+`import { BetaBadge } from "@codeatlasdev/ui"`
+
+BetaBadge: the "this feature is new or unfinished" pill. A Badge (`tone="info"`, `subtle`) whose label comes from the catalog ("Beta"); pass `label` for another word ("Preview", "Early access").
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `subtle?` | `boolean` | `true` | Translucent tint (default) or a solid fill. |
+| `label?` | `string` |  | The pill text. Default: "Beta" from the i18n catalog. |
+
+Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
 
 ## BottomNav
 
@@ -1178,6 +1203,11 @@ Tokens: `--ca-cf-gap`
 | `sorting?` | `SortingState` |  |  |
 | `onSortingChange?` | `(v: Updater<SortingState>) => void` |  |  |
 | `onRowClick?` | `(row: TData) => void` |  | Clicks on a link, button, input or other control inside a cell never reach this. |
+| `onRowIntent?` | `(row: TData) => void` |  | Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. |
+| `rowLabel?` | `(row: TData) => string` |  | Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. |
+| `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
+| `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
+| `maxHeight?` | `string` |  | CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. |
 | `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder`. |
 | `groupBy?` | `(row: TData) => string` |  | Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. |
 | `onReorder?` | `(e: DataTableReorderEvent) => void` |  | Shows a drag grip on every row and reports the move; apply it to `data` yourself. |
@@ -1187,14 +1217,17 @@ Tokens: `--ca-cf-gap`
 | `isExporting?` | `boolean` |  |  |
 | `onExport?` | `() => void` |  |  |
 | `hasActiveFilters?` | `boolean` |  |  |
+| `onClearFilters?` | `() => void` |  | Makes the clear button of the empty state a "Clear filters" that also runs this (reset your facets here); it clears the search itself. Without it the button only clears the search. |
 | `class?` | `string` | `''` |  |
-| `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; }` |  |  |
+| `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; noRecords?: string; noRecordsSub?: string; clearFilters?: string; actions?: string; }` |  |  |
 
-Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
+Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActions` (`Snippet<[row: TData]>`): Trailing actions column, pinned to the right. Its cells never reach `onRowClick`.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
 
-Parts: `ca-datatable` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__skeleton` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
-Variables: `--ca-col-w` `--ca-datatable-w`
+Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w` `--ca-focus-offset`
+
+Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
 
 ## DataTableColumnHeader
 
@@ -1761,6 +1794,20 @@ Variables: `--ca-field-min`
 
 Data attributes: `data-open`
 
+## EmptyResults
+
+`import { EmptyResults } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `filters` | `ActiveFilter[]` |  |  |
+| `onclear?` | `() => void` |  | Clears every filter. Without it the "Clear filters" button is left out. |
+| `title?` | `string` |  |  |
+| `description?` | `string` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-empty-results` `ca-empty-results__actions`
+
 ## EmptyState
 
 `import { EmptyState } from "@codeatlasdev/ui"`
@@ -1899,6 +1946,22 @@ Snippets: `children`
 Also accepts: `Omit<HTMLInputAttributes, 'type' \| 'value' \| 'files' \| 'class' \| 'children' \| 'onchange' \| 'list'>`
 
 Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__errors` `ca-file-upload__file` `ca-file-upload__file-icon` `ca-file-upload__file-name` `ca-file-upload__file-size` `ca-file-upload__hint` `ca-file-upload__icon` `ca-file-upload__input` `ca-file-upload__label` `ca-file-upload__list` `ca-file-upload__remove` `ca-file-upload__zone` `ca-file-upload__zone--dragging`
+
+## FilterBar
+
+`import { FilterBar } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `filters` | `FilterSpec[]` |  |  |
+| `value?` | `FilterValues` | `{}` | `bind:` The filters in force, by `id`. Keys it has no spec for are ignored. |
+| `onchange?` | `(next: FilterValues) => void` |  | The new values, for the filter ids only: pass them to `useUrlState().set()` and the other params (tab, period) stay as they are. |
+| `mode?` | `'instant' \| 'apply'` |  |  |
+| `count?` | `number` |  | Total results now. Spoken once per change in a polite live region. Leave it out to say nothing. |
+| `previewCount?` | `(draft: FilterValues) => number \| Promise<number>` |  | Results the draft would give, for "Show N results" in `apply` mode. A newer draft wins over an older, slower answer. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-filter-bar` `ca-filter-bar__controls` `ca-filter-bar__count` `ca-filter-bar__footer` `ca-filter-bar__sheet`
 
 ## FilterGroup
 
@@ -2208,6 +2271,27 @@ Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio`
 
 Variables: `--ca-aspect`
 
+## InfoTip
+
+`import { InfoTip } from "@codeatlasdev/ui"`
+
+InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it also works on touch: a tap opens it, a second tap or a tap elsewhere closes it. With a keyboard, focus opens it and Escape or blur closes it; with a mouse, hover opens it. The trigger is a 44px target on touch screens.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `content` | `string` |  | The explanation. Plain text. |
+| `label?` | `string` |  | Accessible name of the button. Default: "More information" from the i18n catalog. |
+| `side?` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |  |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
+
+Parts: `ca-info-tip` `ca-info-tip-content`
+
+Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
+
+Data attributes: `data-state` (`closed` `open`)
+
 ## InputGroup
 
 `import { InputGroup } from "@codeatlasdev/ui"`
@@ -2298,9 +2382,12 @@ Tokens: `--ca-kbd-font-size` `--ca-kbd-line-height` `--ca-kbd-size`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` |  |  |
-| `value` | `string \| number` |  |  |
+| `value` | `string \| number \| null` |  | The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. |
+| `format?` | `'number' \| 'currency' \| 'percent'` |  | `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. |
+| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
+| `animate?` | `boolean` | `true` | A new number counts from the old one (350 ms), off under reduced motion. Default true. |
 | `unit?` | `string` |  |  |
-| `hint?` | `string` |  | Secondary caption below the value ("Down from 2.4%"). |
+| `hint?` | `string` |  | One line of context under the number ("4 deals · 0 new in 14 days"). A number alone tells little: give a `hint` or a `trend`, or `hint=""` when it really stands alone (otherwise dev builds warn). |
 | `trend?` | `number` |  |  |
 | `trendTone?` | `'positive-up' \| 'positive-down' \| 'neutral'` |  | Which direction of `trend` is good news: `'positive-up'` (default colouring), `'positive-down'` (churn, cost, latency) or `'neutral'`. See Stat. |
 | `icon?` | `IconComponent` |  | Lucide icon component; size and color are managed by KpiCard |
@@ -2329,11 +2416,27 @@ KpiGrid: a row of KpiCards (or any equal-weight tiles) that never ends on a part
 |---|---|---|---|
 | `gap?` | `number \| string` |  |  |
 | `dense?` | `boolean` | `false` | Odd counts keep 2 columns on a narrow container; the last tile spans the last row (#1240). |
+| `variant?` | `'cards' \| 'strip'` | `'cards'` | `'cards'` (default) or `'strip'`: one surface, the cells separated by dividers. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
 
-Parts: `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid__grid`
+Parts: `ca-card` `ca-kpi` `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid--strip` `ca-kpi-grid__grid` `ca-stat`
+
+Variables: `--ca-card-radius` `--ca-card-shadow` `--ca-stat-gap` `--ca-stat-value-size`
+
+## KpiSkeleton
+
+`import { KpiSkeleton } from "@codeatlasdev/ui"`
+
+KpiSkeleton: the loading placeholder of a KpiGrid. It renders real KpiCards in `skeleton`, so each one is exactly as tall as the loaded card and nothing moves when the numbers arrive.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `count?` | `number` | `4` | How many placeholders. Default 4. |
+| `variant?` | `'cards' \| 'strip'` | `'cards'` | Same as `KpiGrid`. Default `'cards'`. |
+| `hint?` | `boolean` | `true` | Reserve the context line (`hint`) of the loaded cards. Default true. |
+| `gridClassName?` | `string` | `''` | Extra class names on the grid. |
 
 ## Label
 
@@ -3341,6 +3444,30 @@ Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outs
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
 
+## RankedBar
+
+`import { RankedBar } from "@codeatlasdev/ui/charts"`
+
+RankedBar: a ranking where every row is `label · bar · number`: the number is always written, the bar only compares. Rows keep their order (sort before passing them). Bars use the chart palette (`@codeatlasdev/ui/charts`) and each row stays on one line down to 360px, the label truncating first.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `RankedBarItem[]` |  |  |
+| `floor?` | `number` | `0` | Smallest value the full bar stands for. Four rows of `1` with `floor={5}` are 20% wide, not 100%. Default 0. |
+| `format?` | `(value: number) => string` |  | How a value is written. Default: the locale's number format. |
+| `colors?` | `'brand' \| 'series'` | `'brand'` | `'brand'` (default): every bar in the brand colour. `'series'`: one palette colour per label, as in the charts. |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` | Bar thickness, as `Progress`. Default `'md'`. |
+| `label?` | `string` |  | Accessible name of the list. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLOListElement>, 'class' \| 'children'>`
+
+Parts: `ca-ranked-bar` `ca-ranked-bar__label` `ca-ranked-bar__row` `ca-ranked-bar__value`
+
+Variables: `--ca-progress-bar`
+
+Data attributes: `data-empty`
+
 ## Rating
 
 `import { Rating } from "@codeatlasdev/ui"`
@@ -3550,6 +3677,25 @@ Variables: `--ca-glass-tint-regular`
 
 Data attributes: `data-scroll-area-content`, `data-state` (`hidden`)
 
+## SearchField
+
+`import { SearchField } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label?` | `string` |  | Name of the box, kept for assistive tech only (a search sits in a toolbar). Default: "Search". |
+| `showLabel?` | `boolean` | `false` | Show `label` instead of hiding it. |
+| `value?` | `string` | `''` | `bind:` |
+| `debounce?` | `number` | `250` | Milliseconds after the last keystroke before `onsearch` runs. `0` searches on every keystroke. Default 250. |
+| `onsearch?` | `(query: string) => void` |  | The query to run: after the debounce, on Enter, and `""` when the box is cleared. Never twice in a row with the same text. |
+| `count?` | `number` |  | Results of the last search: announced once, as "3 results" or "No results". Leave it out to say nothing. |
+
+Also accepts: `Omit<ComponentProps<typeof TextField>, 'value' \| 'type' \| 'label' \| 'hideLabel' \| 'leading' \| 'trailing' \| 'revealable' \| 'oninput' \| 'onchange' \| 'error' \| 'required' \| 'optional' \| 'counter' \| 'prefix' \| 'suffix' \| 'below'>`
+
+Parts: `ca-search` `ca-search__clear`
+
+Variables: `--ca-focus-offset`
+
 ## Section
 
 `import { Section } from "@codeatlasdev/ui"`
@@ -3586,6 +3732,26 @@ Data attributes: `data-lg-py`, `data-md-py`, `data-py`, `data-size` (`1` `3`), `
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-section` `ca-section__chevron` `ca-section__chevron--open` `ca-section__header` `ca-section__label` `ca-section__trigger`
+
+## SegmentedBar
+
+`import { SegmentedBar } from "@codeatlasdev/ui/charts"`
+
+SegmentedBar: one bar split into parts of a whole (payment methods, status mix), with a list under it that names every part, its value and its share. The shares are whole numbers that add up to exactly 100. The bar is decorative: the list is what assistive technology reads. Colours come from the chart palette.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `SegmentedBarItem[]` |  |  |
+| `format?` | `(value: number) => string` |  | How a value is written in the list. Default: the locale's number format. |
+| `percent?` | `boolean` | `true` | Show each part's share of the whole after its value. Default true. |
+| `label?` | `string` |  | Accessible name of the list. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-segmented-bar` `ca-segmented-bar__bar` `ca-segmented-bar__item` `ca-segmented-bar__list` `ca-segmented-bar__name` `ca-segmented-bar__pct` `ca-segmented-bar__seg` `ca-segmented-bar__swatch` `ca-segmented-bar__value`
+
+Variables: `--ca-seg-color` `--ca-seg-grow`
 
 ## SegmentedControl
 
@@ -3635,6 +3801,7 @@ Tokens: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--
 | `aria-labelledby?` | `string` |  | Id(s) of the element(s) naming the select when there is no visible `label` (followed by the current value, like `aria-label`). |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: string) => void` |  |  |
+| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it. |
 
 Also accepts: `Omit<HTMLButtonAttributes, 'value' \| 'class' \| 'children' \| 'type' \| 'name' \| 'disabled' \| 'onchange' \| 'onclick' \| 'onkeydown' \| 'aria-label' \| 'aria-labelledby' \| 'aria-haspopup' \| 'aria-expanded' \| 'aria-controls' \| 'aria-invalid'>`
 
@@ -3945,7 +4112,10 @@ Stat — a card-less statistic: label, big number, optional unit, trend and hint
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  | What is measured. One line: truncates with an ellipsis when the container is narrow. |
-| `value` | `string \| number` |  | The number (or short text). Tabular numerals, never wraps. |
+| `value` | `string \| number \| null` |  | The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data" in the same box as a number, so the layout does not move when data arrives. |
+| `format?` | `'number' \| 'currency' \| 'percent'` |  | How a number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`) or `'percent'` (the number is already in percent points: `18.4` is "18.4%"). Without it a number is written as is. |
+| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`, as the money helpers. |
+| `animate?` | `boolean` | `true` | A new number counts from the old one in 350 ms (ease-out, tabular numerals, no width jump). Off under `prefers-reduced-motion`; the first render never animates. Screen readers get the final value at once. Default true. |
 | `unit?` | `string` |  | Unit shown after the value (`%`, `ms`, `users`). |
 | `hint?` | `string` |  | Secondary caption below the value ("12 more than last week"). |
 | `trend?` | `number` |  | Percentage change. The arrow follows the sign (up, down, none for zero); the colour follows `trendTone`. |
@@ -3964,7 +4134,7 @@ Parts: `ca-stat` `ca-stat__hint` `ca-stat__label` `ca-stat__trend` `ca-stat__uni
 
 Variables: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-size` `--ca-stat-value-weight`
 
-Data attributes: `data-align` (`center`), `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
+Data attributes: `data-align` (`center`), `data-empty`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
 
 Tokens: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-weight`
 
@@ -4118,6 +4288,7 @@ Tokens: `--ca-swatch-color`
 | `aria-labelledby?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(checked: boolean) => void` |  |  |
+| `onsave?` | `OnSave<boolean>` |  | Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it. |
 | `sound?` | `SoundProp` |  | Plays `toggle-on` / `toggle-off` on a user change (a cue name plays that cue both ways) when `@codeatlasdev/ui/sound` is on. |
 
 Also accepts: `Omit<HTMLInputAttributes, 'checked' \| 'class' \| 'children' \| 'onchange' \| 'type' \| 'value' \| 'group' \| 'size' \| 'role' \| 'aria-checked' \| 'aria-label' \| 'aria-labelledby'>`
@@ -4353,6 +4524,8 @@ Tokens: `--ca-ta-gap` `--ca-ta-label-line-height` `--ca-ta-min-height`
 | `width?` | `FieldWidth` |  | `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded field, disabled, announced as busy. |
+| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves the value on blur or Enter, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the typed text when the save fails. Resolve `false` (or throw) to refuse the value. Esc on a changed field puts the last saved value back without calling it. A newer save aborts the previous one through `signal`, so answers never land out of order. |
+| `autosaveDelay?` | `number` | `0` | With `onsave`: also save this many milliseconds after the last keystroke. Default: only on blur and Enter. |
 | `class?` | `string` | `''` |  |
 | `name?` | `string` |  |  |
 | `id?` | `string \| null` |  | The input's `id`, generated when absent. The label's `for` and the hint, error, counter and text-addon ids derive from it (`<id>-hint`, `<id>-err`, `<id>-count`, `<id>-pre`, `<id>-suf`). |
@@ -4633,6 +4806,23 @@ Variables: `--ca-tree-depth` `--ca-tree-indent` `--ca-tree-row-h`
 
 Tokens: `--ca-tree-indent` `--ca-tree-row-h`
 
+## TrendBadge
+
+`import { TrendBadge } from "@codeatlasdev/ui"`
+
+TrendBadge: a signed percentage change as a Badge pill. The tone follows which direction is good news: `goodWhen="up"` (default: revenue, leads), `"down"` (churn, cost, latency) or `"neutral"` (no judgement). A zero change is always neutral. The arrow is decorative; a screen reader hears "better" or "worse".
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value` | `number` |  | The change, in percent points (`-5` is "−5%"). |
+| `goodWhen?` | `'up' \| 'down' \| 'neutral'` | `'up'` | Which direction of `value` is good news. Default `'up'`. |
+| `unit?` | `string` | `'%'` | Text after the number. Default `'%'`; pass `''` for a bare number. |
+| `subtle?` | `boolean` | `true` | Translucent tint (default) or a solid fill. |
+
+Also accepts: `Omit<ComponentProps<typeof Badge>, 'tone' \| 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
+
+Parts: `ca-badge--inline` `ca-trend-badge`
+
 ## Turnstile
 
 `import { Turnstile } from "@codeatlasdev/ui/forms"`
@@ -4738,6 +4928,16 @@ const actionLight: {
 }
 ```
 
+### activeFilters
+
+`import { activeFilters } from "@codeatlasdev/ui"`
+
+The filters in force as removable items: `Status: Open`, one per facet not at its default.
+
+```ts
+function activeFilters(specs: FilterSpec[], values: FilterValues, onchange: (next: FilterValues) => void): ActiveFilter[]
+```
+
 ### announce
 
 `import { announce } from "@codeatlasdev/ui"`
@@ -4812,9 +5012,19 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@306: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@308: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@314: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@316: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
+```
+
+### clearedFilters
+
+`import { clearedFilters } from "@codeatlasdev/ui"`
+
+Every filter at its default: the "Clear all" value. Other keys of a URL (tab, period) are not in it.
+
+```ts
+function clearedFilters(specs: FilterSpec[]): FilterValues
 ```
 
 ### collectPaths
@@ -6305,6 +6515,7 @@ Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
@@ -6357,6 +6568,8 @@ Types:
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
 | `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style. `outlined` is the style's own field. |
+| `FilterSpec` | `interface FilterSpec { id: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; }` | One facet of a list: a labelled single choice with an implicit "all". |
+| `FilterValues` | `type FilterValues = Record<string, string>;` | Filter id to chosen value. A filter at its `defaultValue` is not in force. |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontFallbackMetrics` | `interface FontFallbackMetrics { sizeAdjust?: string \| number; ascent?: string; descent?: string; lineGap?: string; }` | Metrics of the fallback face, from the font's own tables, so the swap does not shift layout. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
@@ -6460,6 +6673,14 @@ Types:
 | `VibrancyLevel` | `type VibrancyLevel = "label" \| "secondary" \| "tertiary" \| "fill" \| "separator";` |  |
 | `WcagLevel` | `type WcagLevel = "AAA" \| "AA" \| "AA-large" \| "fail";` |  |
 | `ZIndexKey` | `type ZIndexKey = keyof typeof zIndex;` |  |
+
+#### ActiveFilter
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `onremove` | `() => void` |  |
 
 #### AvatarTokens
 
@@ -6769,6 +6990,15 @@ Types:
 | `hintTracking?` | `CssValue` | `--ca-<prefix>-hint-tracking`. @default inherited |
 | `letterSpacing?` | `CssValue` | `--ca-<prefix>-letter-spacing` (`--ca-input-letter-spacing` on `components.field`): the text typed in the control. @default `normal` |
 | `lineHeight?` | `CssValue` | `--ca-<prefix>-line-height` (`--ca-input-line-height` on `components.field`): the text typed in the control. @default 1 |
+
+#### FilterSpec
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | The key in the values record (and, with `useUrlState`, the schema key). |
+| `label` | `string` |  |
+| `options` | `{ value: string; label: string }[]` |  |
+| `defaultValue?` | `string` | The value that means "no filter" (the param's fallback). Default `""`. |
 
 #### FontDescriptor
 
