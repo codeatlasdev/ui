@@ -5548,6 +5548,16 @@ Merge partial themes: `b` wins; the nested option groups merge key by key.
 function mergeTheme(a: Partial<ThemeDefinition>, b: Partial<ThemeDefinition>): Partial<ThemeDefinition>
 ```
 
+### missingAliases
+
+`import { missingAliases } from "@codeatlasdev/ui"`
+
+The colour roles a theme provides (the brand and every `ROLE_TOKENS` token) that `aliases` leaves unmapped, so a half-mapped design system does not silently keep the preset's colours. Empty when no colour role is aliased: a map that only sets radius or fonts is complete.
+
+```ts
+function missingAliases(aliases: Record<string, string>): string[]
+```
+
 ### monthLabels
 
 `import { monthLabels } from "@codeatlasdev/ui"`
@@ -6374,7 +6384,7 @@ Types:
 | `SwitchTokens` | `interface SwitchTokens extends SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; borderWidth?: CssValue; thumbSize?: CssValue; thumbBackground?: CssValue; thumbShadow?: CssValue; onBackground?: CssValue; sm?: SwitchSizeTokens; }` |  |
 | `TextAreaTokens` | `interface TextAreaTokens extends FieldTokens { minHeight?: CssValue; }` |  |
 | `TextColors` | `interface TextColors { primary: string; secondary: string; disabled: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 | `ThemePreset` | `interface ThemePreset { id: BuiltinPresetId; label: string; swatchColor: string; hue: number; brandLight: BrandColors; brandDark: BrandColors; ramp: NeutralRamp; semanticLight: SemanticColors; semanticDark: SemanticColors; }` |  |
 | `Thickness` | `type Thickness = "ultra-thin" \| "thin" \| "regular" \| "thick" \| "chrome";` |  |
@@ -7197,6 +7207,7 @@ Types:
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
+| `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 
 #### ThemePreset
@@ -8048,7 +8059,7 @@ Types:
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
 | `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
@@ -8138,6 +8149,7 @@ Types:
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
+| `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 
 #### ThemeHandleOptions
@@ -10435,7 +10447,7 @@ Types:
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `ResolvedBrand` | `interface ResolvedBrand { light: BrandColors; dark: BrandColors; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
 #### BrandAssets
@@ -10581,4 +10593,5 @@ Types:
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
+| `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |

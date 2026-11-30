@@ -22,6 +22,7 @@ import {
 	type PresetTokenGroups,
 	roleColor,
 } from "./preset-tokens.js";
+import { PUBLIC_TOKEN_LIST } from "./public-tokens.js";
 
 export type {
 	AvatarTokens,
@@ -366,6 +367,13 @@ export interface ThemeDefinition {
 	 * component keeps its default look. Applied before `overrides`.
 	 */
 	components: ComponentTokens;
+	/**
+	 * Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted
+	 * on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every
+	 * scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it.
+	 * Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`.
+	 */
+	aliases: Record<string, string>;
 	/** Raw token overrides per scheme. Applied last. */
 	overrides: { light?: TokenMap; dark?: TokenMap };
 }
@@ -375,6 +383,38 @@ export interface ResolvedTheme extends ThemeDefinition {
 	known: string[];
 	/** Hex of --ca-surface-base per preset and scheme, for `<meta name="theme-color">`. */
 	themeColor: Record<string, { light: string; dark: string }>;
+}
+
+/** The scopes the kit declares tokens on: one alias block over all of them beats a preset rule on any. */
+const ALIAS_SELECTOR = ":root,\n[data-preset],\n[data-theme-scope],\n[data-ca-tokens]";
+/** An alias value is one declaration value: no `;`, braces or tag openers that could leave the block. */
+const ALIAS_VALUE = /^[^;{}<]+$/;
+
+/** Reject an alias map with a key that is not a public token, or a value that could close the declaration. */
+function checkAliases(aliases: Record<string, string>): void {
+	const entries = Object.entries(aliases);
+	if (!entries.length) return;
+	const known = new Set(PUBLIC_TOKEN_LIST.split(/\s+/).map((n) => `--ca-${n}`));
+	for (const [key, value] of entries) {
+		if (!known.has(key))
+			throw new Error(
+				`[codeatlasdev/ui] aliases: "${key}" is not a public --ca-* token (see @codeatlasdev/ui/tokens.json, entries with "public": true)`
+			);
+		if (typeof value !== "string" || !ALIAS_VALUE.test(value.trim()))
+			throw new Error(
+				`[codeatlasdev/ui] aliases["${key}"]: ${JSON.stringify(value)} must be one CSS value like "var(--acme-primary)", without ";", "{", "}" or "<"`
+			);
+	}
+}
+
+/**
+ * The colour roles a theme provides (the brand and every `ROLE_TOKENS` token) that `aliases` leaves unmapped,
+ * so a half-mapped design system does not silently keep the preset's colours. Empty when no colour role is
+ * aliased: a map that only sets radius or fonts is complete.
+ */
+export function missingAliases(aliases: Record<string, string>): string[] {
+	const roles = ["--ca-brand-main", ...Object.values(ROLE_TOKENS)];
+	return roles.some((r) => r in aliases) ? roles.filter((r) => !(r in aliases)) : [];
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -591,6 +631,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 				`[codeatlasdev/ui] preset "${p.id}": sizes.inputFontSize must be a CSS length like "0.875rem" or "14px"`
 			);
 	}
+	checkAliases(def.aliases ?? {});
 	const known = [...BUILTIN_IDS, ...presets.map((p) => p.id)];
 	const defaultPreset = def.defaultPreset ?? "amber";
 	if (!known.includes(defaultPreset))
@@ -627,6 +668,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 		paper: def.paper ?? "plain",
 		performance: def.performance,
 		components: def.components ?? {},
+		aliases: def.aliases ?? {},
 		overrides: def.overrides ?? {},
 		known,
 		themeColor,
@@ -896,6 +938,7 @@ export function themeCSS(t: ResolvedTheme): string {
 	if (t.fonts.mono) root["--ca-font-mono"] = fontStack(t.fonts.mono);
 	if (t.fonts.display) root["--ca-font-display"] = fontStack(t.fonts.display);
 	Object.assign(root, designTokens(t), componentTokens(t.components));
+	if (Object.keys(t.aliases).length) out.push(cssBlock(ALIAS_SELECTOR, t.aliases));
 	Object.assign(root, withSemanticContrast(t.overrides.light));
 	if (Object.keys(root).length) out.push(cssBlock(':root,\n[data-theme-scope="light"]', root));
 	if (t.density === "auto")

@@ -38,7 +38,7 @@ Pass the same object to `caThemeHandle` and `caThemePlugin` (SvelteKit), `caUI` 
 | `defaultScheme` | `"dark"` | `"light"`, `"dark"` or `"system"`. `bunx @codeatlasdev/ui init` scaffolds `"system"`. |
 | `defaultStyle` | `"solid"` | Surface material: `"solid"`, `"flat"`, `"frosted"`, `"glass"`, `"outlined"`, `"neumorphic"`, `"clay"`, `"tonal"` or `"chrome"`. Solid is the sober default; glass is the opt-in [`liquid`](#the-liquid-recipe) look. |
 | `fonts` | `{}` | `body`, `mono` and `display`. Each is a font stack string or a self-hosted font descriptor (`@font-face`, preload, metric-matched fallback), see [Performance](/docs/getting-started/performance/#fonts). They set `--ca-font-sans`, `--ca-font-mono` and `--ca-font-display`. |
-| `radius` | `0.8` | Multiplier applied to the `--ca-radius-xs` to `--ca-radius-xl` scale (`0.8` makes `--ca-radius-md` 8px) and to `--ca-radius-round`, so `0` also squares swatches, active pips, dots and chips. |
+| `radius` | `0.8` | Multiplier applied to the `--ca-radius-xs` to `--ca-radius-xl` scale (`0.8` makes `--ca-radius-md` 8px) and to `--ca-radius-round`, so `0` also squares swatches, active pips, dots and chips. The scale itself derives from one base, [`--ca-radius-base`](#one-radius-for-the-whole-scale). |
 | `density` | `"comfortable"` | `"compact"` (0.75), `"comfortable"` (1), `"airy"` (1.25), `"auto"` or a number. Scales the `--ca-space-*` tokens, so padding, gaps and page spacing follow. `"auto"` stays comfortable under a coarse pointer and turns compact under a fine one (mouse, trackpad): spacing 0.75, control heights 32/26/38px, body text 14px, for desktop apps that also run on touch. |
 | `paper` | `"plain"` | Page background: `"plain"`, `"mesh"` (brand glow, drawn by the `glass` and `frosted` styles), `"grid"`, `"dots"` or `"lines"`. Flat patterns are drawn in `--ca-outline-subtle`, so they follow the preset and scheme. |
 | `iconStroke` | `1.75` | Lucide stroke width. |
@@ -50,9 +50,10 @@ Pass the same object to `caThemeHandle` and `caThemePlugin` (SvelteKit), `caUI` 
 | `motion` | `{}` | `scale` (multiplier on every duration), `easing` (`"standard"`, `"emphasized"`, `"spring"`, `"linear"` or `"steps"`) and `enter` (`"default"` or `"none"`). `enter: "none"` makes dialogs, drawers, sheets, menus, popovers, tooltips and toasts appear and leave in place while hover and focus color transitions keep `scale` (it sets `--ca-enter-scale: 0`); `MotionStage` demos render their final state. |
 | `noise` | `0` | Film-grain over the page background, from `0` to `0.12`. |
 | `components` | `{}` | [Component tokens](#component-tokens) of `button`, `iconButton`, `kbd`, `avatar`, `field`, `textArea`, `card`, `segmented`, `emptyState`, `passwordStrength` and `localeSwitcher`. |
+| `aliases` | `{}` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. See [Theming from an existing design system](#theming-from-an-existing-design-system). |
 | `overrides` | `{}` | Raw `--ca-*` token overrides, per scheme (`light`, `dark`). Prefer preset role colors (below) for palettes. |
 
-`defineTheme(options)` resolves the options (defaults, validation) and `themeCSS(resolved)` returns the CSS string. You rarely call them yourself; the integrations do. Invalid input fails the build: a preset `id` that clashes with a built-in, a color that is not `#rrggbb`, or a `defaultPreset` that does not exist.
+`defineTheme(options)` resolves the options (defaults, validation) and `themeCSS(resolved)` returns the CSS string. You rarely call them yourself; the integrations do. Invalid input fails the build: a preset `id` that clashes with a built-in, a color that is not `#rrggbb`, a `defaultPreset` that does not exist, or an `aliases` key that is not a public token.
 
 ## Presets
 
@@ -117,6 +118,63 @@ app textSecondary on background: 2.98:1, below 4.5:1
 ```
 
 `--map <json>` maps roles to token names (default: the shadcn names), `--out` refuses to overwrite without `--force`, `--strict` exits 1 on a failing pair. A role the source lacks is listed as `missing` and keeps the generated value; `var()` and `color-mix()` are listed as `unresolved`. A Tailwind config is JavaScript: export its colors to CSS or JSON first.
+
+### Theming from an existing design system
+
+An app that already has its tokens (`--acme-primary`, `--acme-bg`, one `--radius`) should not repeat 80 `--ca-*` declarations by hand. Map them with `aliases`:
+
+```ts
+// theme.ts
+export const theme = {
+  aliases: {
+    // colour roles: the foreign variable follows its own light and dark
+    "--ca-brand-main": "var(--acme-primary)",
+    "--ca-brand-fill": "var(--acme-primary)",
+    "--ca-brand-contrast": "var(--acme-on-primary)",
+    "--ca-surface-base": "var(--acme-bg)",
+    "--ca-surface-raised": "var(--acme-card)",
+    "--ca-text-primary": "var(--acme-fg)",
+    "--ca-text-secondary": "var(--acme-fg-muted)",
+    "--ca-outline-default": "var(--acme-border)",
+    "--ca-focus-ring": "var(--acme-ring)",
+    "--ca-semantic-error": "var(--acme-danger)",
+    // shape and type: one radius, one family
+    "--ca-radius-base": "var(--acme-radius)",
+    "--ca-font-sans": "var(--acme-font)",
+  },
+};
+```
+
+Pass it to `caThemePlugin`, `caThemeHandle` or `caUI` like any other option. `themeCSS` emits one block on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it applies on the page, in every preset and inside theme islands without repeating the selector list, and it comes before `overrides`, which still win:
+
+```css
+:root,
+[data-preset],
+[data-theme-scope],
+[data-ca-tokens] {
+  --ca-brand-main: var(--acme-primary);
+  /* ... */
+}
+```
+
+What is checked, at build:
+
+- **Keys must be public tokens.** `"--ca-brand-mian"` throws and names the key. A token is public when `tokens.json` marks it `"public": true` (`search_tokens` in the MCP server lists only those): the `--ca-*` the core stylesheets declare and every token `defineTheme` writes. The per-material and per-component locals (`--ca-chip-bg`, `--ca-btn-*`) are internal: a style switch rewrites them, so set component tokens through [`components`](#component-tokens).
+- **A half-mapped palette is reported.** When `aliases` maps some colour roles (the brand, surfaces, text, outlines, focus ring, status tones), `caThemePlugin` and `caUI` print the roles it leaves to the preset, so the preset's colours do not show next to yours by accident. A map that only sets radius or fonts is complete.
+- **Values are one CSS value.** `;`, `{`, `}` and `<` are rejected, so a mapping cannot leave its declaration.
+- **Contrast stays yours.** `tokens.json` gives each colour role its pair (`--ca-text-primary`: 4.5:1 on any surface; `--ca-outline-control` and `--ca-focus-ring`: 3:1; `--ca-brand-contrast`: 4.5:1 on `--ca-brand-fill`). The kit cannot measure a `var()` at build, so check the foreign palette against these pairs.
+
+A brand preset of your own is emitted unlayered and, in its own scope, wins over an alias of the same token in dark mode: map a token with `aliases` or with a preset role, not both.
+
+#### One radius for the whole scale
+
+`--ca-radius-base` (default `10px`, the `md` step; px or rem) is the one knob the scale reads: `xs`, `sm`, `md`, `lg` and `xl` are 0.4, 0.6, 1, 1.4 and 2 times the base, times `--ca-radius-scale`. An app with a single `--radius` maps it once and keeps the kit's proportions:
+
+```css
+:root { --ca-radius-base: var(--radius); }
+```
+
+The defaults compute to the same pixels as before (`--ca-radius-md` is 8px at the default scale). `--ca-radius-control` follows `--ca-radius-md`, `--ca-radius-pill` stays `999px`, and `defineTheme({ radius })` still multiplies the scale.
 
 ### Brand-colored buttons and field size
 

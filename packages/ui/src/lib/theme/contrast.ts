@@ -6,7 +6,7 @@
 import type { ParsedColor } from "../utils/css-color.js";
 import { compositeOver, evalColor } from "../utils/css-color-mix.js";
 import { contrastRatio } from "../utils/palette-generator.js";
-import { presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
+import { missingAliases, presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
 
 export interface PresetContrastIssue {
 	preset: string;
@@ -82,6 +82,24 @@ function rgbRatio(a: [number, number, number], b: [number, number, number]): num
 		0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 	const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
 	return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+}
+
+/**
+ * The pair each colour role is measured against, by token: what a theme that maps its own colours onto the kit
+ * must satisfy (`tokens.json` carries it as `contrast`). Derived from the tables the build measures with.
+ */
+export function contrastFloors(): Record<string, string> {
+	const surfaces = "any --ca-surface-* step";
+	const out: Record<string, string> = {};
+	for (const { role, min } of MEASURED_ROLES)
+		out[ROLE_TOKENS[role]] = `${min}:1 on ${surfaces}, alpha composited`;
+	for (const { fill, label } of FILL_PAIRS)
+		out[ROLE_TOKENS[label]] = `${AA}:1 on ${ROLE_TOKENS[fill]}`;
+	for (const { muted, fg } of STATUS_PAIRS)
+		out[ROLE_TOKENS[fg]] = `${AA}:1 on ${ROLE_TOKENS[muted]}, over any surface`;
+	for (const role of FILL_ROLES)
+		out[ROLE_TOKENS[role]] = `--ca-text-primary ${AA}:1 on it, over any surface`;
+	return out;
 }
 
 /**
@@ -185,8 +203,19 @@ export function presetContrastIssues(t: Pick<ResolvedTheme, "presets">): PresetC
 	return issues;
 }
 
-/** Print `presetContrastIssues` once per finding. Build tooling (`caThemePlugin`, `caUI`) calls it with the app's theme. */
-export function warnPresetContrast(t: Pick<ResolvedTheme, "presets">, tool: string): void {
+/**
+ * Print `presetContrastIssues` once per finding, and the colour roles a partial `aliases` map leaves to the
+ * preset. Build tooling (`caThemePlugin`, `caUI`) calls it with the app's theme.
+ */
+export function warnPresetContrast(
+	t: Pick<ResolvedTheme, "presets" | "aliases">,
+	tool: string
+): void {
 	for (const issue of presetContrastIssues(t))
 		console.warn(`\n[codeatlasdev/ui] ${tool}: ${issue.message}\n`);
+	const missing = missingAliases(t.aliases);
+	if (missing.length)
+		console.warn(
+			`\n[codeatlasdev/ui] ${tool}: aliases maps some colour roles but leaves ${missing.length} to the preset (${missing.join(", ")}). Map them too, or the preset's colours show next to yours.\n`
+		);
 }
