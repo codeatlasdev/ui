@@ -111,6 +111,12 @@ export interface NavModule {
 	 * control's description (its `title`), read after the name. Defaults to `label`.
 	 */
 	fullLabel?: string;
+	/**
+	 * Caption of the module's tab in the `BottomNav` only ("Ajustes" for "Configurações"): a bar tab is
+	 * a fifth of a phone, so a long label is cut. The rail, panel and "More" sheet keep `label`; the
+	 * tab's accessible name is this caption and its description the full name. Defaults to `label`.
+	 */
+	shortLabel?: string;
 	icon: IconComponent;
 	basePath: string;
 	/** Extra URL prefixes that also activate this module in the Rail */
