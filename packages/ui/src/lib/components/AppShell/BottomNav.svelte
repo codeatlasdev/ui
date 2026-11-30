@@ -6,39 +6,85 @@
   import NavModuleBadge from './NavModuleBadge.svelte';
   import type { Component } from 'svelte';
   import { X } from '@lucide/svelte';
-  import type { NavModule, NavMoreSheetProps } from './types.js';
-  import { hasModuleBadge, moduleName, startsGroup } from './types.js';
+  import type { NavDestination, NavModule, NavMoreGroup, NavMoreSheetProps } from './types.js';
+  import { findActiveHrefIndex, hasModuleBadge, isPlainClick, moduleName, startsGroup } from './types.js';
   const t = useMessages(appShell);
 
   interface Props {
-    modules: NavModule[];
-    activeIndex: number;
-    onSelect: (index: number) => void;
+    /** The modules of the shell. Ignored when `destinations` is set. */
+    modules?: NavModule[];
+    activeIndex?: number;
+    onSelect?: (index: number) => void;
+    /**
+     * Route destinations instead of modules: every tab is a link to its `href`, active on that path
+     * and below it (`activeHref`), and the rest go to "More" the same way. Plain clicks go to
+     * `onNavigate` when it is set; a modified click or a missing `onNavigate` leaves the browser to navigate.
+     */
+    destinations?: NavDestination[];
+    /** Current route, for the active destination and the `aria-current` row of the "More" groups. */
+    activeHref?: string;
+    /** Routes a plain click on a destination or a row of `groups`. */
+    onNavigate?: (href: string) => void;
+    /** Called on `pointerdown` on a destination tab, so the app can preload its route before the click lands. */
+    onPreload?: (href: string) => void;
     /**
      * Most tabs on the bar. With more modules than this, the first `primary - 1` stay and the last
      * tab is "More", a sheet with the rest. Default 5 (4 modules + More once there are 6 or more).
      */
     primary?: number;
     /**
+     * Ids of the modules (`href` of the destinations) that are tabs, in bar order. Every other one goes to "More",
+     * which shows only when something is left. Replaces `primary`; an unknown id is skipped.
+     */
+    tabs?: string[];
+    /**
      * Swap the built-in "More" dialog for another component, e.g. the exported `NavMoreSheet`
      * (a full `Sheet` with swipe-to-dismiss and an exit animation). Opt-in because `Sheet` adds
      * about 10 kB gzip to the shell; the built-in dialog needs nothing the shell does not bundle.
      */
     moreSheet?: Component<NavMoreSheetProps>;
+    /** Grouped link rows for the "More" sheet, in place of the grid of the modules that did not fit. Rendered by `NavMoreSheet` only. */
+    groups?: NavMoreGroup[];
     /** Extra content in the "More" sheet under the modules (search, account, sign out). */
     overflow?: Snippet;
     class?: string;
   }
 
-  let { modules, activeIndex, onSelect, primary = 5, moreSheet, overflow, class: className = '' }: Props = $props();
+  let {
+    modules = [],
+    activeIndex = -1,
+    onSelect,
+    destinations,
+    activeHref,
+    onNavigate,
+    onPreload,
+    primary = 5,
+    tabs,
+    moreSheet,
+    groups,
+    overflow,
+    class: className = '',
+  }: Props = $props();
 
+  // Destinations are drawn as modules (same tab, same badge, same "More" rules); the link is read back from `destinations`.
+  type LinkModule = NavModule & { href?: string };
+  let items = $derived<LinkModule[]>(
+    destinations
+      ? destinations.map((d) => ({ ...d, id: d.href, basePath: d.href, items: [] }))
+      : modules
+  );
+  let current = $derived(destinations ? findActiveHrefIndex(items.map((m) => m.href ?? ''), activeHref ?? '') : activeIndex);
   let cap = $derived(Math.max(2, Math.floor(primary)));
-  let overflowing = $derived(modules.length > cap);
-  let visibleCount = $derived(overflowing ? cap - 1 : modules.length);
-  let visible = $derived(modules.slice(0, visibleCount));
-  let rest = $derived(modules.slice(visibleCount));
+  let visibleIdx = $derived.by(() => {
+    if (tabs) return tabs.map((id) => items.findIndex((m) => m.id === id)).filter((i) => i >= 0);
+    return Array.from({ length: items.length > cap ? cap - 1 : items.length }, (_, i) => i);
+  });
+  let restIdx = $derived(items.map((_, i) => i).filter((i) => !visibleIdx.includes(i)));
+  let overflowing = $derived(restIdx.length > 0);
+  let visibleCount = $derived(visibleIdx.length);
+  let rest = $derived(restIdx.map((i) => items[i]));
   // The More tab is current when the active module lives in the sheet.
-  let moreActive = $derived(overflowing && activeIndex >= visibleCount);
+  let moreActive = $derived(restIdx.includes(current));
   // The More dot wears the tone of the first hidden module that has a badge (not of `rest[0]`, which may have none).
   let moreMarker = $derived(rest.find((m) => hasModuleBadge(m)));
   let moreBadge = $derived(!!moreMarker);
@@ -50,6 +96,7 @@
   /** The tab shows `shortLabel` (#1339): the name says what is visible, the title the full name. */
   const tab = (mod: NavModule): NavModule => (mod.shortLabel ? { ...mod, label: mod.shortLabel } : mod);
   const full = (mod: NavModule) => mod.fullLabel ?? mod.label;
+  const hrefOf = (i: number): string | undefined => (items[i] as LinkModule).href;
 
   /** showModal() on mount; the opener gets focus back when the dialog closes. */
   function modal(dialog: HTMLElement) {
@@ -62,29 +109,51 @@
     };
   }
 
-  function pick(i: number) {
-    moreOpen = false;
-    onSelect(i);
+  /** A module tab selects; a destination is a link: a plain click goes to the router, anything else is the browser's. */
+  function act(e: MouseEvent | undefined, i: number, closing = false) {
+    if (closing) moreOpen = false;
+    const href = hrefOf(i);
+    if (href === undefined) onSelect?.(i);
+    else if (onNavigate && (!e || isPlainClick(e))) {
+      e?.preventDefault();
+      onNavigate(href);
+    }
   }
 </script>
 
+{#snippet tabBody(mod: NavModule, i: number)}
+  <span class="ca-bottom-nav__icon">
+    <mod.icon size={22} stroke-width={i === current ? 2 : 1.5} />
+    <NavModuleBadge module={mod} />
+  </span>
+  <span class="ca-bottom-nav__label">{tab(mod).label}</span>
+{/snippet}
+
+{#snippet moreBody(mod: NavModule, i: number)}
+  <span class="ca-bottom-nav__more-icon">
+    <mod.icon size={22} stroke-width={i === current ? 2 : 1.5} />
+    <NavModuleBadge module={mod} />
+  </span>
+  <span class="ca-bottom-nav__more-label">{mod.label}</span>
+{/snippet}
+
 <nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation}>
-  {#each visible as mod, i}
-    <button
+  {#each visibleIdx as i}
+    {@const mod = items[i]}
+    {@const href = hrefOf(i)}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <svelte:element
+      this={href === undefined ? 'button' : 'a'}
       class="ca-bottom-nav__btn"
-      class:ca-bottom-nav__btn--active={i === activeIndex}
-      type="button"
+      class:ca-bottom-nav__btn--active={i === current}
+      type={href === undefined ? 'button' : undefined}
+      {href}
       aria-label={name(tab(mod))}
       title={full(mod) !== tab(mod).label ? full(mod) : undefined}
-      aria-current={i === activeIndex ? 'page' : undefined}
-      onclick={() => onSelect(i)}
-    >
-      <span class="ca-bottom-nav__icon">
-        <mod.icon size={22} stroke-width={i === activeIndex ? 2 : 1.5} />
-        <NavModuleBadge module={mod} />
-      </span>
-      <span class="ca-bottom-nav__label">{tab(mod).label}</span>
-    </button>
+      aria-current={i === current ? 'page' : undefined}
+      onpointerdown={() => href !== undefined && onPreload?.(href)}
+      onclick={(e: MouseEvent) => act(e, i)}
+    >{@render tabBody(mod, i)}</svelte:element>
   {/each}
   {#if overflowing}
     <button
@@ -110,11 +179,16 @@
   <Sheet
     bind:open={moreOpen}
     title={t().appShell.more}
+    modules={items}
     {rest}
     {visibleCount}
-    {activeIndex}
+    activeIndex={current}
+    close={() => (moreOpen = false)}
+    {groups}
+    {activeHref}
+    {onNavigate}
     {overflow}
-    onPick={pick}
+    onPick={(i, e) => act(e, i, true)}
   />
 {:else if overflowing && moreOpen}
   <!-- Built-in "More": a plain native modal <dialog>. The browser supplies the top layer, the inert
@@ -136,22 +210,20 @@
     </div>
     <ul class="ca-bottom-nav__more" role="list">
       {#each rest as mod, j}
-        {@const i = visibleCount + j}
+        {@const i = restIdx[j]}
+        {@const href = hrefOf(i)}
         <li class:ca-bottom-nav__more-li--group-start={startsGroup(rest, j)}>
-          <button
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <svelte:element
+            this={href === undefined ? 'button' : 'a'}
             class="ca-bottom-nav__more-btn"
-            class:ca-bottom-nav__more-btn--active={i === activeIndex}
-            type="button"
+            class:ca-bottom-nav__more-btn--active={i === current}
+            type={href === undefined ? 'button' : undefined}
+            {href}
             aria-label={name(mod)}
-            aria-current={i === activeIndex ? 'page' : undefined}
-            onclick={() => pick(i)}
-          >
-            <span class="ca-bottom-nav__more-icon">
-              <mod.icon size={22} stroke-width={i === activeIndex ? 2 : 1.5} />
-              <NavModuleBadge module={mod} />
-            </span>
-            <span class="ca-bottom-nav__more-label">{mod.label}</span>
-          </button>
+            aria-current={i === current ? 'page' : undefined}
+            onclick={(e: MouseEvent) => act(e, i, true)}
+          >{@render moreBody(mod, i)}</svelte:element>
         </li>
       {/each}
     </ul>
@@ -209,6 +281,7 @@
       gap: var(--ca-space-1);
       background: transparent;
       border: none;
+      text-decoration: none;
       cursor: pointer;
       color: var(--ca-text-secondary);
       transition: color var(--ca-paint-fast) var(--ca-ease-standard);

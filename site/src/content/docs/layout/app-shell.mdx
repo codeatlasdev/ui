@@ -80,6 +80,8 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "mobileHeader", type: "boolean", default: "true", description: "`false` renders no header in the mobile layout and sets `--ca-shell-inset-top` to 0." },
   { name: "railTop", type: "Snippet", description: "Control between the brand and the modules in the rail, such as a search or ⌘K trigger that opens a `CommandPalette`." },
   { name: "bottomNavPrimary", type: "number", default: "5", description: "Most tabs on the mobile bottom navigation. With more modules, the first `bottomNavPrimary - 1` stay and the last tab is More, a dialog with the rest, so no module is ever unreachable. The More tab is current when the active module is inside it." },
+  { name: "bottomNavTabs", type: "string[]", description: "Ids of the modules that are tabs on the mobile bottom navigation, in bar order. Every other module goes to More, which shows only when something is left there. Replaces `bottomNavPrimary`; an unknown id is skipped." },
+  { name: "bottomNavGroups", type: "NavMoreGroup[]", description: "Link rows for the More sheet instead of the grid of the modules that did not fit: `{ title?, rows: { label, href, icon?, external?, tone?, badge?, badgeLabel?, badgeTone? }[] }[]`. The row of the current route gets `aria-current=page`, a click calls `onNavigate` and closes the sheet, and an `external` row opens a new tab. Needs `moreSheet={NavMoreSheet}`." },
   { name: "moreSheet", type: "Component", description: "Replaces the built-in More dialog. Pass the exported `NavMoreSheet` for a full `Sheet` with swipe to dismiss and an exit animation. Opt-in because `Sheet` adds about 10 kB gzip to the shell; the built-in dialog costs about 1 kB." },
   { name: "bottomNavOverflow", type: "Snippet", description: "Extra content in the More dialog under the modules: search, account, sign out." },
   { name: "stage", type: "Snippet<[{ hidden: boolean }]>", description: "A persistent background layer (map, canvas, video, 3D) rendered once, full-bleed under the content, beside the rail and above the bottom navigation. It survives route changes. The snippet gets `{ hidden }`: pause rendering while it is true. Content passes pointer events through; mark panels with `class=\"ca-stage-panel\"`." },
@@ -186,6 +188,55 @@ The panel takes a `panelHeader` and a `panelFooter` snippet, each given the modu
   {/snippet}
   {#snippet railBottom()}
     <button type="button" onclick={() => (panelOverride = account)}>Account</button>
+  {/snippet}
+  <p>Page</p>
+</AppShellLayout>
+```
+
+## Mobile tabs, a More map and the account menu
+
+`bottomNavTabs={["home", "orders", "inbox", "reports"]}` picks which modules are tabs, in that order; every other module goes to More. `moreSheet` (`NavMoreSheet`) receives the complete list and a `close` function, so a custom sheet can show every module (`modules`, `rest`, `activeIndex`, `close`, `onPick`).
+
+For an app with more than about ten routes, `bottomNavGroups` turns More into a map: titled groups of 56px rows with an icon, a label, a badge and a chevron. The current route's row has `aria-current="page"` (longest matching `href`), a click on an internal row goes to `onNavigate` and closes the sheet, and an `external` row opens in a new tab and says so in its name. Put the account in `bottomNavOverflow`.
+
+`BottomNav` also works on its own with route destinations: `destinations` are links (`href`), active by route prefix (`activeHref`, so `/proposals/12` marks `/proposals`), a badge above 99 reads `99+`, `onPreload(href)` runs on `pointerdown` so the next route can load before the click lands, and a modified click still opens its own tab.
+
+`AccountMenu` is the avatar menu: name and email, your `items`, a Light / Dark / System picker for the theme store (System follows `prefers-color-scheme`), and a destructive Sign out. It is a dropdown from 900px and a bottom sheet below. `confirmSignOut` asks first; `onSignOut` runs only when it is confirmed.
+
+```svelte
+<script lang="ts">
+  import { AccountMenu, AppShellLayout, NavMoreSheet, type NavModule, type NavMoreGroup } from "@codeatlasdev/ui";
+  import { BookOpen, Home, Inbox, LifeBuoy, Settings } from "@lucide/svelte";
+
+  let { pathname, navigate }: { pathname: string; navigate: (path: string) => void } = $props();
+
+  const modules: NavModule[] = [
+    { id: "home", label: "Home", icon: Home, basePath: "/home", items: [{ id: "start", label: "Start", icon: Home, path: "/home/start" }] },
+    { id: "inbox", label: "Inbox", icon: Inbox, basePath: "/inbox", items: [{ id: "all", label: "All", icon: Inbox, path: "/inbox/all" }] },
+    { id: "docs", label: "Docs", icon: BookOpen, basePath: "/docs", items: [{ id: "guide", label: "Guide", icon: BookOpen, path: "/docs/guide" }] },
+  ];
+  const groups: NavMoreGroup[] = [
+    { title: "Help", rows: [{ label: "Documentation", href: "https://example.com/docs", icon: LifeBuoy, external: true }] },
+  ];
+</script>
+
+<AppShellLayout
+  {modules}
+  {pathname}
+  onNavigate={navigate}
+  bottomNavTabs={["home", "inbox"]}
+  bottomNavGroups={groups}
+  moreSheet={NavMoreSheet}
+>
+  {#snippet bottomNavOverflow()}
+    <AccountMenu
+      name="Ana Lima"
+      email="ana@example.com"
+      items={[{ label: "Settings", icon: Settings, href: "/settings" }]}
+      onNavigate={navigate}
+      onSignOut={() => navigate("/logout")}
+      confirmSignOut
+    />
   {/snippet}
   <p>Page</p>
 </AppShellLayout>
