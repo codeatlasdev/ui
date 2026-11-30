@@ -19,7 +19,10 @@
 //   text-disabled    `color: var(--ca-text-disabled)` belongs to disabled controls only; de-emphasised
 //                    information uses --ca-text-hint (prose.css list markers are decorative and allowed).
 //   focus-ring       a focus rule must read var(--ca-focus-ring), not a literal --ca-brand-main.
-import { readdirSync, readFileSync } from "node:fs";
+//   focus ratchet    (#1229) one focus system: a package rule that draws its own focus edge, or an
+//                    `outline: none`, is debt counted per file; scripts/focus-ratchet.json holds the
+//                    ceiling, which only goes down (`--update-focus` lowers it, never raises it).
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BREAKPOINTS } from "../src/lib/components/Layout/layout.ts";
@@ -207,6 +210,56 @@ export function lintSource(file: string, source: string): Violation[] {
 	return v;
 }
 
+/** Focus debt of one file: rules with a `:focus*` selector that draw an edge, and `outline: none`. */
+export interface FocusDebt {
+	focus: number;
+	outlineNone: number;
+}
+
+export function focusDebt(file: string, source: string): FocusDebt {
+	const d: FocusDebt = { focus: 0, outlineNone: 0 };
+	for (const r of cssRegions(file, source.replace(COMMENT, "")))
+		for (const rule of r.text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+			const body = rule[2] ?? "";
+			if (
+				/:focus(-visible|-within)?\b/.test(rule[1] ?? "") &&
+				/(^|[;\s])(outline(-[\w-]+)?|box-shadow|border(-[\w-]+)?-color)\s*:/.test(body)
+			)
+				d.focus++;
+			d.outlineNone += [...body.matchAll(/(^|[;\s])outline\s*:\s*(none|0)\b/g)].length;
+		}
+	return d;
+}
+
+const LOWER = "lower scripts/focus-ratchet.json (bun scripts/lint-tokens.ts --update-focus)";
+
+/** Messages for every file above its ceiling (or new), and for every ceiling left above the count. */
+export function checkFocusRatchet(
+	now: Record<string, FocusDebt>,
+	ceiling: Record<string, FocusDebt>
+): string[] {
+	const out: string[] = [];
+	for (const [file, d] of Object.entries(now)) {
+		const max = ceiling[file] ?? { focus: 0, outlineNone: 0 };
+		if (d.focus > max.focus)
+			out.push(
+				`${file}: ${d.focus} focus rules drawing their own edge, ceiling ${max.focus} (one focus system, #1229)`
+			);
+		if (d.outlineNone > max.outlineNone)
+			out.push(
+				`${file}: ${d.outlineNone} outline: none, ceiling ${max.outlineNone} (one focus system, #1229)`
+			);
+	}
+	for (const [file, max] of Object.entries(ceiling)) {
+		const d = now[file] ?? { focus: 0, outlineNone: 0 };
+		if (d.focus < max.focus)
+			out.push(`${file}: ${d.focus} focus rules, ceiling ${max.focus}: ${LOWER}`);
+		if (d.outlineNone < max.outlineNone)
+			out.push(`${file}: ${d.outlineNone} outline: none, ceiling ${max.outlineNone}: ${LOWER}`);
+	}
+	return out;
+}
+
 function* walk(dir: string): Generator<string> {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
 		const p = join(dir, e.name);
@@ -219,14 +272,43 @@ function* walk(dir: string): Generator<string> {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const here = dirname(fileURLToPath(import.meta.url));
 	// The package and the docs site share the contract.
-	const roots = [join(here, "../src/lib"), join(here, "../../../site/src")];
+	const lib = join(here, "../src/lib");
+	const roots = [lib, join(here, "../../../site/src")];
 	const all: Violation[] = [];
 	for (const root of roots)
 		for (const f of walk(root))
 			all.push(...lintSource(relative(join(here, "../../.."), f), readFileSync(f, "utf8")));
 	for (const x of all) console.error(`${x.file}:${x.line}  [${x.rule}] ${x.message}`);
-	if (all.length) {
-		console.error(`\n${all.length} token lint violation(s)`);
+
+	// Focus ratchet: package files only; base.css is the one focus system.
+	const ratchetFile = join(here, "focus-ratchet.json");
+	const now: Record<string, FocusDebt> = {};
+	for (const f of walk(lib)) {
+		const rel = relative(lib, f).split("\\").join("/");
+		if (!/\.(svelte|css)$/.test(rel) || rel.includes(".test.") || rel === "styles/base.css")
+			continue;
+		const d = focusDebt(rel, readFileSync(f, "utf8"));
+		if (d.focus || d.outlineNone) now[rel] = d;
+	}
+	const ceiling: Record<string, FocusDebt> = JSON.parse(readFileSync(ratchetFile, "utf8"));
+	if (process.argv.includes("--update-focus")) {
+		const lowered: Record<string, FocusDebt> = {};
+		for (const [file, max] of Object.entries(ceiling)) {
+			const d = now[file];
+			if (!d) continue;
+			lowered[file] = {
+				focus: Math.min(max.focus, d.focus),
+				outlineNone: Math.min(max.outlineNone, d.outlineNone),
+			};
+		}
+		writeFileSync(ratchetFile, `${JSON.stringify(lowered, null, "\t")}\n`);
+		console.log("focus ratchet: lowered to the current counts (never raised)");
+	}
+	const ratchet = checkFocusRatchet(now, JSON.parse(readFileSync(ratchetFile, "utf8")));
+	for (const m of ratchet) console.error(`[focus ratchet] ${m}`);
+
+	if (all.length || ratchet.length) {
+		console.error(`\n${all.length + ratchet.length} token lint violation(s)`);
 		process.exit(1);
 	}
 	console.log("lint-tokens: ok");

@@ -1,0 +1,326 @@
+{
+	"components/Accordion/AccordionItem.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Alert/Alert.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/AppShell/BottomNav.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/AppShell/NavMoreSheet.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/AppShell/PanelNavItem.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/AppShell/PanelResizeHandle.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/AppShell/Rail.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/AppShell/ShellBrand.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/AudioPlayer/AudioPlayer.svelte": {
+		"focus": 4,
+		"outlineNone": 0
+	},
+	"components/AuthLayout/AuthLayout.svelte": {
+		"focus": 1,
+		"outlineNone": 1
+	},
+	"components/Button/Button.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Button/IconButton.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Carousel/Carousel.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Checkbox/Checkbox.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Chip/Chip.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/Chip/ChipRow.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/ChipGroup/ChipGroup.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/ColorField/ColorField.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/ColorPicker/ColorPicker.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Combobox/Combobox.svelte": {
+		"focus": 4,
+		"outlineNone": 4
+	},
+	"components/CommandPalette/CommandPalette.svelte": {
+		"focus": 0,
+		"outlineNone": 2
+	},
+	"components/ConversationItem/ConversationItem.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/CopyField/CopyField.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/DataTable/DataTable.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/DataTable/DataTableColumnToggle.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/DataTable/DataTableFacetedFilter.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/DataTable/DataTableToolbar.svelte": {
+		"focus": 1,
+		"outlineNone": 1
+	},
+	"components/Date/date.css": {
+		"focus": 10,
+		"outlineNone": 8
+	},
+	"components/Dialog/dialog.css": {
+		"focus": 2,
+		"outlineNone": 1
+	},
+	"components/Docs/CodeTabs.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Docs/DocsHeader.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/Docs/DocsNav.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Docs/DocsSearch.svelte": {
+		"focus": 1,
+		"outlineNone": 2
+	},
+	"components/Docs/DocsShell.svelte": {
+		"focus": 2,
+		"outlineNone": 1
+	},
+	"components/Docs/LinkCard.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Docs/TableOfContents.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/Drawer/Drawer.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/DropdownMenu/DropdownMenu.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/DropdownMenu/dropdown-item.css": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/EditableRow/EditableRow.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/FileUpload/FileUpload.svelte": {
+		"focus": 1,
+		"outlineNone": 1
+	},
+	"components/FilterGroup/FilterGroup.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/HoverCard/HoverCard.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/InstallPrompt/InstallPrompt.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Kanban/Kanban.svelte": {
+		"focus": 6,
+		"outlineNone": 0
+	},
+	"components/Lightbox/Lightbox.svelte": {
+		"focus": 1,
+		"outlineNone": 1
+	},
+	"components/LocaleSwitcher/LocaleSwitcher.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/MasterDetail/MasterDetail.svelte": {
+		"focus": 1,
+		"outlineNone": 2
+	},
+	"components/MediaGrid/MediaGrid.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/MessageBubble/MessageBubble.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/MobilePane/MobilePane.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/NavigationMenu/NavigationMenuItem.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/NotificationBell/NotificationBell.svelte": {
+		"focus": 0,
+		"outlineNone": 2
+	},
+	"components/NumberField/NumberField.svelte": {
+		"focus": 3,
+		"outlineNone": 1
+	},
+	"components/PageFrame/PageFrame.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/PageShell/PageShell.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/PinInput/PinInput.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/Popover/Popover.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/PreviewStage/PreviewStage.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/RadioGroup/RadioGroup.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/Rating/Rating.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/ResizablePanels/ResizableHandle.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Select/Select.svelte": {
+		"focus": 3,
+		"outlineNone": 3
+	},
+	"components/Sheet/Sheet.svelte": {
+		"focus": 0,
+		"outlineNone": 1
+	},
+	"components/SiteHeader/SiteHeader.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Slider/Slider.svelte": {
+		"focus": 1,
+		"outlineNone": 1
+	},
+	"components/SortableList/SortableList.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/SwatchGroup/SwatchGroup.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Switch/Switch.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/Table/Table.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/Tabs/TabsContent.svelte": {
+		"focus": 1,
+		"outlineNone": 1
+	},
+	"components/Tabs/TabsTrigger.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/TextArea/TextArea.svelte": {
+		"focus": 3,
+		"outlineNone": 1
+	},
+	"components/TextField/TextField.svelte": {
+		"focus": 4,
+		"outlineNone": 1
+	},
+	"components/ToggleGroup/SegmentedControl.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"components/ToggleGroup/toggle-group.css": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"components/TreeView/TreeView.svelte": {
+		"focus": 1,
+		"outlineNone": 1
+	},
+	"components/VirtualList/VirtualList.svelte": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"forms/MoneyInput.svelte": {
+		"focus": 1,
+		"outlineNone": 0
+	},
+	"styles/prose.css": {
+		"focus": 2,
+		"outlineNone": 0
+	},
+	"styles/surface.css": {
+		"focus": 2,
+		"outlineNone": 0
+	}
+}

@@ -21,6 +21,19 @@ describe("modal initial focus (#1229)", () => {
 			expect(document.activeElement).not.toBe(dialog());
 		});
 
+		it(`${kind}: Escape hands focus back while the exit plays (AC13)`, async () => {
+			await render(Harness, { kind });
+			const open = page.getByRole("button", { name: "Open" });
+			await open.click();
+			await expect.poll(() => document.activeElement).toBe(dialog());
+			const panel = dialog();
+			await userEvent.keyboard("{Escape}");
+			// Still mounted for its exit animation, yet focus is already on the trigger: the page answers
+			// at once, not when the animation ends (#1056 item 2).
+			expect(panel.isConnected).toBe(true);
+			expect(document.activeElement).toBe(open.element());
+		});
+
 		it(`${kind}: use:autofocus and the autofocus attribute still win`, async () => {
 			for (const field of ["action", "attr"] as const) {
 				const screen = await render(Harness, { kind, field });
