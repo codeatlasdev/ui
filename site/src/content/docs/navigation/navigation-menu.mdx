@@ -10,6 +10,8 @@ import Header from "~/demos/navigation/navigation-menu/Header.svelte";
 import HeaderSrc from "~/demos/navigation/navigation-menu/Header.svelte?raw";
 import Delays from "~/demos/navigation/navigation-menu/Delays.svelte";
 import DelaysSrc from "~/demos/navigation/navigation-menu/Delays.svelte?raw";
+import Pill from "~/demos/navigation/navigation-menu/Pill.svelte";
+import PillSrc from "~/demos/navigation/navigation-menu/Pill.svelte?raw";
 
 ```svelte
 <script>
@@ -32,12 +34,20 @@ The top level is one tab stop with arrow keys: Left and Right (and Home and End)
 With a pointer, resting on a button for `openDelay` (150 ms) opens its panel, moving to another button while one is open switches at once, and leaving closes after `closeDelay` (250 ms) so the pointer can cross into the panel. A panel opened by hover is provisional; a click on it, whenever it comes, **pins** it, so a habitual click after a hover never closes what just opened. A pinned panel (also one opened by a click, a tap or a key) stays open when the pointer leaves and closes on a click on its button, a press outside, Escape or a link. On the way from a button to its panel the pointer may travel diagonally, over a neighbour button: while it stays inside the triangle between where it left the button and the panel's near corners, nothing closes and the neighbour does not take over. Enter and Space open a panel with focus on its button, the disclosure pattern; `focusOnOpen="first"` moves focus to its first link instead, and Down always does. A `description` on a panel link adds a second line that is part of the link's accessible name. Mark the current page with `current` (`aria-current="page"`). Build a mobile version of the header with [Drawer](/docs/feedback/drawer/); this component is the desktop bar.
 
 <Demo title="Marketing header" description="Products and Resources open panels of links, Pricing is the current page. Try hover, click, Tab, Down and Escape." src={HeaderSrc}><Header client:visible /></Demo>
+### Bar items and wide panels
+
+For the header of an app, a group button takes an `icon`, a `badge` count and `current` (the group of the page you are on: `aria-current="true"`, `data-current`). Inside the panel, `NavigationMenuSection title="..."` names a group of links with a small-caps heading; two or more sections lay out in two columns (`columns` on the item sets 1 or 2). A panel link takes an `icon` (shown in a block, filled with the brand color on the current link), a `badge` and a `description`.
+
+`variant="pill"` draws the list as one rounded bar, centered in its container, with the current group filled in the brand color. Every panel then opens centered under the whole bar, the same place for each group, and stays inside the window near its edges; moving from one group to another with a panel open swaps the content without replaying the entrance animation. Escape closes the panel and returns focus to the button of the group that was open. The bar is one tab stop with arrow keys, as before.
+
+<Demo title="Pill bar with sections" description="Icons, a count, the current group, and panels with two titled sections centered under the bar." src={PillSrc}><Pill client:visible /></Demo>
 <Demo title="Delays and alignment" description="Opens on hover at once, stays open 400 ms after leaving, and each panel aligns to the start or end of its button." src={DelaysSrc}><Delays client:visible /></Demo>
 
 <Props for="NavigationMenu" rows={[
   { name: "children", type: "Snippet", description: "`NavigationMenuItem`s (a button with a panel) and `NavigationMenuLink`s (a plain link)." },
   { name: "openDelay", type: "number", default: "150", description: "Milliseconds the pointer must rest on a button before its panel opens. Switching between items while one is open is immediate." },
   { name: "closeDelay", type: "number", default: "250", description: "Milliseconds a panel opened by hover stays open after the pointer leaves (a pinned panel does not close on leave)." },
+  { name: "variant", type: "'default' | 'pill'", default: "'default'", description: "`pill` draws the list as one centered rounded bar and opens every panel centered under the whole bar, inside the window." },
   { name: "focusOnOpen", type: "'trigger' | 'first'", default: "'trigger'", description: "Where a panel opened with Enter or Space puts focus: its button (the disclosure pattern) or its first link. Down always goes to the first link." },
   { name: "aria-label", type: "string", description: "Accessible name of the nav landmark." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes on the `nav`." },
@@ -45,6 +55,10 @@ With a pointer, resting on a button for `openDelay` (150 ms) opens its panel, mo
 
 <Props for="NavigationMenuItem" rows={[
   { name: "label", type: "string", description: "Text of the disclosure button." },
+  { name: "icon", type: "IconComponent", description: "Icon before the label, decorative." },
+  { name: "current", type: "boolean", default: "false", description: "This group holds the current page: sets `aria-current=\"true\"` and `data-current` on the button (filled with the brand color in the `pill`)." },
+  { name: "badge", type: "number | string", description: "A count after the label, part of the button's name as a bare number." },
+  { name: "columns", type: "1 | 2", description: "Columns of the panel. Default: two when it holds two or more sections, else one." },
   { name: "children", type: "Snippet", description: "Panel content: `NavigationMenuLink`s, or any links and text." },
   { name: "align", type: "'start' | 'center' | 'end'", default: "'start'", description: "Alignment of the panel against its button." },
   { name: "panelClass", type: "string", default: "''", description: "Extra CSS classes on the panel." },
@@ -55,6 +69,14 @@ With a pointer, resting on a button for `openDelay` (150 ms) opens its panel, mo
   { name: "href", type: "string", description: "Link target. Every other anchor attribute is forwarded." },
   { name: "current", type: "boolean", default: "false", description: "The link is the current page: sets `aria-current=\"page\"`." },
   { name: "description", type: "string", description: "A second line under the title, part of the accessible name. Use it on panel links." },
+  { name: "icon", type: "IconComponent", description: "Icon in a block before the title, decorative; the block is filled with the brand color when the link is current." },
+  { name: "badge", type: "number | string", description: "A count after the title (unread items), part of the link's name as a bare number." },
   { name: "children", type: "Snippet", description: "The link title." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes on the link." },
+]} />
+
+<Props for="NavigationMenuSection" rows={[
+  { name: "title", type: "string", description: "Heading of the group, shown in small caps; it names the group for screen readers." },
+  { name: "children", type: "Snippet", description: "`NavigationMenuLink`s." },
+  { name: "class", type: "string", default: "''", description: "Extra CSS classes on the section." },
 ]} />

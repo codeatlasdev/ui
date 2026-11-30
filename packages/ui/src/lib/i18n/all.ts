@@ -73,6 +73,7 @@ import { resizablePanels } from "./groups/resizablePanels.js";
 import { searchField } from "./groups/searchField.js";
 import { select } from "./groups/select.js";
 import { sheet } from "./groups/sheet.js";
+import { shortcut } from "./groups/shortcut.js";
 import { skipLink } from "./groups/skipLink.js";
 import { slider } from "./groups/slider.js";
 import { sortableList } from "./groups/sortableList.js";
@@ -105,6 +106,7 @@ export const groups = {
 	avatar,
 	avatarGroup,
 	button,
+	shortcut,
 	skipLink,
 	badge,
 	betaBadge,

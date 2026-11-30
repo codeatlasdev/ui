@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import { getContext } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
+  import type { IconComponent } from '../../types.js';
   import { NAVMENU_CONTEXT, NAVMENU_PANEL_CONTEXT, type NavMenuContext } from './navmenu-context.js';
 
   interface Props extends Omit<HTMLAnchorAttributes, 'class' | 'children'> {
@@ -12,10 +13,24 @@
     current?: boolean;
     /** A second line under the title, part of the link's accessible name. Panel links only. */
     description?: string;
+    /** Icon in a block before the title (decorative). The block is filled with the brand color on the current link. */
+    icon?: IconComponent;
+    /** A count after the title (unread items), part of the link's name as a bare number. */
+    badge?: number | string;
     children?: Snippet;
   }
 
-  let { class: className = '', href, current = false, description, children, onclick, ...rest }: Props = $props();
+  let {
+    class: className = '',
+    href,
+    current = false,
+    description,
+    icon: Icon,
+    badge,
+    children,
+    onclick,
+    ...rest
+  }: Props = $props();
 
   const nav = getContext<NavMenuContext | undefined>(NAVMENU_CONTEXT);
   /** A link inside a panel (the panel is in the top layer, outside the list) is not a top-level roving item. */
@@ -35,8 +50,12 @@
       nav?.set(null);
     }}
   >
-    <span class="ca-navmenu__title">{@render children?.()}</span>
-    {#if description}<span class="ca-navmenu__desc">{description}</span>{/if}
+    {#if Icon}<span class="ca-navmenu__block" aria-hidden="true"><Icon size={16} /></span>{/if}
+    <span class="ca-navmenu__text">
+      <span class="ca-navmenu__title">{@render children?.()}</span>
+      {#if description}<span class="ca-navmenu__desc">{description}</span>{/if}
+    </span>
+    {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge">{badge}</span>{/if}
   </a>
 {/snippet}
 
@@ -51,8 +70,8 @@
 @layer ca.components {
     :global(.ca-navmenu__link) {
       display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-0-5, 2px);
+      align-items: center;
+      gap: var(--ca-space-3);
       padding: var(--ca-space-2) var(--ca-space-3);
       border-radius: var(--ca-radius-sm);
       color: var(--ca-text-primary);
@@ -65,6 +84,29 @@
     :global(.ca-navmenu__link[data-current]) {
       color: var(--ca-brand-text);
       font-weight: 600;
+    }
+    :global(.ca-navmenu__text) {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--ca-space-0-5, 2px);
+      min-inline-size: 0;
+    }
+    /* The icon block: a tinted square, filled with the brand pair on the current link. */
+    :global(.ca-navmenu__block) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      inline-size: var(--ca-space-8);
+      block-size: var(--ca-space-8);
+      border-radius: var(--ca-radius-sm);
+      background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
+      color: var(--ca-brand-text);
+    }
+    :global(.ca-navmenu__link[data-current] .ca-navmenu__block) {
+      background: var(--ca-brand-fill);
+      color: var(--ca-brand-contrast);
     }
     :global(.ca-navmenu__title) {
       font-weight: 500;

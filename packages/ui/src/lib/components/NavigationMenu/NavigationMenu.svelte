@@ -18,14 +18,28 @@
      * disclosure pattern) or on its first link. ArrowDown always goes to the first link.
      */
     focusOnOpen?: 'trigger' | 'first';
+    /**
+     * `pill` draws the list as one rounded bar centered in its container, and opens every panel centered under
+     * the whole bar (the same place for each group, always inside the window) instead of under its own button.
+     */
+    variant?: 'default' | 'pill';
   }
 
-  let { class: className = '', children, openDelay = 150, closeDelay = 250, focusOnOpen = 'trigger', ...rest }: Props = $props();
+  let {
+    class: className = '',
+    children,
+    openDelay = 150,
+    closeDelay = 250,
+    focusOnOpen = 'trigger',
+    variant = 'default',
+    ...rest
+  }: Props = $props();
 
   // Three states, no clock (#1078): closed, open by hover (provisional: leaving closes it) and pinned
   // (a click, a tap or a key: only a click on its button, a press outside, Escape or a link closes it).
   let openId = $state<string | null>(null);
   let pinned = $state(false);
+  let switching = $state(false);
   let list = $state<HTMLElement | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -56,6 +70,8 @@
   function set(id: string | null, pin = false) {
     clearTimeout(timer);
     stopAim();
+    // Confirming the open panel (a click after a hover) keeps what it was: a switch stays a switch.
+    if (id !== openId) switching = openId !== null && id !== null;
     openId = id;
     pinned = id !== null && pin;
   }
@@ -78,6 +94,15 @@
     },
     get focusOnOpen() {
       return focusOnOpen;
+    },
+    get variant() {
+      return variant;
+    },
+    get panelAnchor() {
+      return variant === 'pill' ? list : null;
+    },
+    get switching() {
+      return switching;
     },
     set,
     enter(id, at) {
@@ -110,7 +135,7 @@
   });
 </script>
 
-<nav {...rest} class="ca-navmenu {className}">
+<nav {...rest} class="ca-navmenu {className}" data-variant={variant}>
   <ul bind:this={list} class="ca-navmenu__list">
     {@render children?.()}
   </ul>
@@ -127,6 +152,18 @@
       list-style: none;
       margin: 0;
       padding: 0;
+    }
+    /* The pill: one rounded bar, centered in the space it is given. */
+    :global(.ca-navmenu[data-variant='pill']) {
+      display: flex;
+      justify-content: center;
+    }
+    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list) {
+      flex-wrap: nowrap;
+      padding: var(--ca-space-1);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-surface-overlay);
+      box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
     }
 }
 </style>

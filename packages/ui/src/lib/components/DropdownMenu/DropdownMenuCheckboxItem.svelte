@@ -4,6 +4,7 @@
   import { Check } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import './dropdown-item.css';
+  import DropdownMenuShortcut from './DropdownMenuShortcut.svelte';
   import { MENU_CONTEXT, type MenuContext } from './menu-context.js';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onclick' | 'role' | 'tabindex'> {
@@ -15,6 +16,8 @@
     disabled?: boolean;
     /** Close the menu after toggling. Default false: the menu stays open so several options can be set (APG). */
     closeOnSelect?: boolean;
+    /** Shortcut hint at the row's end (see `DropdownMenuItem`). */
+    shortcut?: string;
     children?: Snippet;
   }
 
@@ -24,6 +27,7 @@
     onCheckedChange,
     disabled = false,
     closeOnSelect = false,
+    shortcut,
     children,
     ...rest
   }: Props = $props();
@@ -60,4 +64,5 @@
 >
   <span class="ca-dropdown-item__indicator" aria-hidden="true">{#if checked}<Check size={14} />{/if}</span>
   {@render children?.()}
+  {#if shortcut}<DropdownMenuShortcut keys={shortcut} />{/if}
 </div>

@@ -4,6 +4,7 @@
   import { ChevronDown } from '@lucide/svelte';
   import { createAttachmentKey } from 'svelte/attachments';
   import { focusables, modalBlocks } from '../../primitives/index.js';
+  import type { IconComponent } from '../../types.js';
   import { uid } from '../../utils/index.js';
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
   import { NAVMENU_CONTEXT, NAVMENU_PANEL_CONTEXT, type NavMenuContext } from './navmenu-context.js';
@@ -12,14 +13,33 @@
     class?: string;
     /** Text of the disclosure button. */
     label: string;
-    /** Panel content: `NavigationMenuLink`s, or any links and text. */
+    /** Icon before the label (decorative: the label stays the name). */
+    icon?: IconComponent;
+    /** This group holds the current page: the button is marked (`aria-current`, `data-current`) and, in the `pill`, filled with the brand color. */
+    current?: boolean;
+    /** A count after the label (unread items). It is part of the button's name as a bare number. */
+    badge?: number | string;
+    /** Panel content: `NavigationMenuSection`s, `NavigationMenuLink`s, or any links and text. */
     children?: Snippet;
     /** Class on the panel. */
     panelClass?: string;
+    /** Alignment against the button. Ignored in the `pill` variant, whose panels are centered under the bar. */
     align?: 'start' | 'center' | 'end';
+    /** Columns of the panel. Default: two when it holds two or more sections, else one. */
+    columns?: 1 | 2;
   }
 
-  let { class: className = '', label, children, panelClass = '', align = 'start' }: Props = $props();
+  let {
+    class: className = '',
+    label,
+    icon: Icon,
+    current = false,
+    badge,
+    children,
+    panelClass = '',
+    align = 'start',
+    columns,
+  }: Props = $props();
 
   const nav = getContext<NavMenuContext | undefined>(NAVMENU_CONTEXT);
   if (!nav) throw new Error('NavigationMenuItem must be used inside a NavigationMenu');
@@ -88,6 +108,8 @@
     id: `${id}-button`,
     'aria-expanded': open,
     'aria-controls': open ? `${id}-panel` : undefined,
+    'aria-current': current ? ('true' as const) : undefined,
+    'data-current': current ? '' : undefined,
     'data-state': open ? 'open' : 'closed',
     'data-ca-navmenu-item': '',
     [key]: attach,
@@ -137,22 +159,26 @@
       if (open && panel) nav.aim(last ?? { x: e.clientX, y: e.clientY }, panel.getBoundingClientRect());
     }}
   >
+    {#if Icon}<span class="ca-navmenu__icon" aria-hidden="true"><Icon size={16} /></span>{/if}
     {label}
+    {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge">{badge}</span>{/if}
     <ChevronDown class="ca-navmenu__chevron" size={14} aria-hidden="true" />
   </button>
 </li>
 
 <FloatingLayer
-  anchor={button}
+  anchor={nav.panelAnchor ?? button}
   {open}
   side="bottom"
-  {align}
-  sideOffset={6}
+  align={nav.panelAnchor ? 'center' : align}
+  sideOffset={nav.panelAnchor ? 10 : 6}
+  positioning={nav.panelAnchor ? 'js' : undefined}
   bind:ref={panel}
   id="{id}-panel"
   role="group"
   aria-labelledby="{id}-button"
   class="ca-navmenu-panel glass-overlay {panelClass}"
+  attrs={{ 'data-columns': columns === undefined ? undefined : String(columns), 'data-switch': nav.switching ? '' : undefined }}
   exclude={() => (button ? [button] : [])}
   onDismiss={(reason) => {
     nav?.set(null);
@@ -188,6 +214,33 @@
     :global(.ca-navmenu__trigger[data-state='open']) {
       background: var(--ca-action-hover);
     }
+    :global(.ca-navmenu__icon) {
+      display: inline-flex;
+      flex: none;
+    }
+    /* The current group in a pill: filled with the brand pair, so the page's section reads at a glance. */
+    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list > .ca-navmenu__entry > [data-current]) {
+      background: var(--ca-brand-fill);
+      color: var(--ca-brand-contrast);
+    }
+    :global(.ca-navmenu__badge) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      min-inline-size: var(--ca-space-4);
+      block-size: var(--ca-space-4);
+      padding: 0 var(--ca-space-1);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-brand-fill);
+      color: var(--ca-brand-contrast);
+      font-size: var(--ca-font-size-nano);
+      font-weight: var(--ca-font-weight-semibold);
+    }
+    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list > .ca-navmenu__entry > [data-current] .ca-navmenu__badge) {
+      background: var(--ca-brand-contrast);
+      color: var(--ca-brand-fill);
+    }
     :global(.ca-navmenu__chevron) {
       transition: transform var(--ca-duration-fast) var(--ca-ease-standard);
     }
@@ -205,6 +258,23 @@
     }
     :global(.ca-navmenu-panel[data-state='closed']) {
       animation: ca-navmenu-out var(--ca-enter-fast) var(--ca-ease-standard);
+    }
+    /* Sections in columns: two or more sections default to two columns; `columns` says it outright. */
+    :global(.ca-navmenu-panel:where(:has(> .ca-navmenu__section + .ca-navmenu__section))),
+    :global(.ca-navmenu-panel[data-columns='2']) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(14rem, 1fr));
+      gap: var(--ca-space-2) var(--ca-space-4);
+      min-inline-size: 30rem;
+    }
+    :global(.ca-navmenu-panel[data-columns='1']) {
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 14rem;
+    }
+    /* A group handing over to another: same place, no entrance or exit, only the content changes. */
+    :global(.ca-navmenu-panel[data-switch]) {
+      animation: none;
     }
     @keyframes ca-navmenu-in {
       from { opacity: 0; transform: translateY(-4px); }

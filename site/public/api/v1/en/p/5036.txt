@@ -1,0 +1,13 @@
+Use @codeatlasdev/ui demo #5036 "Pill bar with sections" (navigation/navigation-menu).
+What it shows: A pill-shaped header bar with Home, Sales (current, filled in the brand color) and Support groups; each group opens a panel of titled sections with icon blocks, descriptions and a count, centered under the whole bar. When to use: The top navigation of an app: icon and label groups in one centered bar with wide panels in two columns that stay inside the window.
+Spec:
+- `<NavigationMenu aria-label="Main" variant="pill">` draws the list as one rounded, centered bar
+- `<NavigationMenuItem label="Sales" icon={Store} current>` shows an icon, the current group and, on Support, a `badge` count on its button
+- `<NavigationMenuSection title="Funnel">` groups links under a small-caps heading; two sections lay out in two columns
+- Panel links pass `icon`, `description` and `badge`; the current link fills its icon block
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5036 Pill bar with sections → file, what changed, https://ui.codeatlas.com.br/docs/navigation/navigation-menu#pill-bar-with-sections; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5036.txt   Components API: ca-ui-mcp get_component(NavigationMenu)

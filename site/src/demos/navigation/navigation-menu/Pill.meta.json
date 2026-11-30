@@ -1,0 +1,41 @@
+{
+	"summary": "A pill-shaped header bar with Home, Sales (current, filled in the brand color) and Support groups; each group opens a panel of titled sections with icon blocks, descriptions and a count, centered under the whole bar.",
+	"use": "The top navigation of an app: icon and label groups in one centered bar with wide panels in two columns that stay inside the window.",
+	"spec": [
+		"`<NavigationMenu aria-label=\"Main\" variant=\"pill\">` draws the list as one rounded, centered bar",
+		"`<NavigationMenuItem label=\"Sales\" icon={Store} current>` shows an icon, the current group and, on Support, a `badge` count on its button",
+		"`<NavigationMenuSection title=\"Funnel\">` groups links under a small-caps heading; two sections lay out in two columns",
+		"Panel links pass `icon`, `description` and `badge`; the current link fills its icon block"
+	],
+	"tags": ["navigation-menu", "pill", "header", "top-nav", "sections", "mega-menu"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "navigation",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["hover", "keyboard", "press"],
+		"layout": "overlay",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [
+			"NavigationMenu",
+			"NavigationMenuItem",
+			"NavigationMenuLink",
+			"NavigationMenuSection"
+		],
+		"aliases": ["mega menu", "top bar", "app header"],
+		"related": ["946", "947"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

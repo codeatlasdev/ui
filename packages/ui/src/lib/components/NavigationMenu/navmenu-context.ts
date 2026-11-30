@@ -15,6 +15,12 @@ export interface NavMenuContext {
 	readonly pinned: boolean;
 	/** Where a panel opened from the keyboard puts focus: its button (default) or its first link. */
 	readonly focusOnOpen: "trigger" | "first";
+	/** `pill`: the list is one rounded bar and every panel is centered under it. */
+	readonly variant: "default" | "pill";
+	/** The element panels are placed against: the list in `pill`, null in `default` (each panel uses its own button). */
+	readonly panelAnchor: HTMLElement | null;
+	/** A panel opened while another was open: it takes the other's place without an entrance animation. */
+	readonly switching: boolean;
 	/** Opens `id` now (closing any other), pinned or provisional, or closes everything with null. */
 	set(id: string | null, pin?: boolean): void;
 	/**

@@ -1,0 +1,38 @@
+import { defineGroup } from "../catalog.js";
+
+export const shortcut = defineGroup("shortcut", {
+	en: {
+		command: "Command",
+		control: "Control",
+		shift: "Shift",
+		option: "Option",
+		alt: "Alt",
+		enter: "Enter",
+		escape: "Escape",
+		backspace: "Backspace",
+		delete: "Delete",
+		tab: "Tab",
+		space: "Space",
+		up: "Up arrow",
+		down: "Down arrow",
+		left: "Left arrow",
+		right: "Right arrow",
+	},
+	"pt-BR": {
+		command: "Command",
+		control: "Control",
+		shift: "Shift",
+		option: "Option",
+		alt: "Alt",
+		enter: "Enter",
+		escape: "Esc",
+		backspace: "Backspace",
+		delete: "Delete",
+		tab: "Tab",
+		space: "Espaço",
+		up: "Seta para cima",
+		down: "Seta para baixo",
+		left: "Seta para a esquerda",
+		right: "Seta para a direita",
+	},
+});

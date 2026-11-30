@@ -57,6 +57,18 @@
     block-size: var(--ca-space-3-5);
     color: var(--ca-brand-text);
   }
+  /* The shortcut hint closes the row: pushed to the end, never compressing the label. */
+  .ca-dropdown-item .ca-dropdown-item__shortcut {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--ca-space-4);
+    border: 0;
+    background: transparent;
+    color: var(--ca-text-secondary);
+  }
+  .ca-dropdown-item[data-highlighted] .ca-dropdown-item__shortcut {
+    color: inherit;
+  }
   .ca-dropdown-item--destructive {
     color: var(--ca-semantic-error);
   }

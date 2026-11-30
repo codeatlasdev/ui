@@ -10,6 +10,8 @@ import Files from "~/demos/navigation/context-menu/Files.svelte";
 import FilesSrc from "~/demos/navigation/context-menu/Files.svelte?raw";
 import Rows from "~/demos/navigation/context-menu/Rows.svelte";
 import RowsSrc from "~/demos/navigation/context-menu/Rows.svelte?raw";
+import Messages from "~/demos/navigation/context-menu/Messages.svelte";
+import MessagesSrc from "~/demos/navigation/context-menu/Messages.svelte?raw";
 
 ```svelte
 <script>
@@ -36,6 +38,50 @@ Text fields (`input`, `textarea`, `select`, editable content) keep the browser's
 
 <Demo title="File menu" description="Right-click, long-press or Shift+F10. Checkbox items keep the menu open, Move to opens a submenu, and Delete is destructive." src={FilesSrc}><Files client:visible /></Demo>
 <Demo title="One menu per row" description="Each row is its own region. Tab to a row and press Shift+F10, or long-press on touch." src={RowsSrc}><Rows client:visible /></Demo>
+
+## Imperative, data-driven menus
+
+When many targets share one menu (message rows, user avatars, tiles), declaring a `ContextMenu` per target is the wrong shape. `createMenu()` makes a store, `<MenuHost {menu} />` renders it once, and `menu.open(target, items)` opens it from any handler with a plain item list.
+
+```svelte
+<script>
+  import { createMenu, MenuHost } from "@codeatlasdev/ui";
+  import { Pencil, Trash2 } from "@lucide/svelte";
+
+  const menu = createMenu();
+  const actions = (m) => [
+    { label: "Edit", icon: Pencil, shortcut: "Mod+E", onselect: () => edit(m) },
+    { label: "Pinned", checked: m.pinned, onselect: (on) => pin(m, on) },
+    { label: "Share", children: [{ label: "Copy link", onselect: () => copy(m) }] },
+    { sep: true },
+    { label: "Delete", icon: Trash2, shortcut: "Delete", variant: "destructive", onselect: () => remove(m) },
+  ];
+</script>
+
+<li oncontextmenu={(e) => menu.open(e, actions(m))}>
+  {m.text}
+  <button onclick={(e) => menu.open(e, actions(m))} aria-label="Message actions">⋯</button>
+</li>
+<MenuHost {menu} />
+```
+
+`menu.open(target, items)` takes the target as an event or a place. A `contextmenu` event opens at the pointer and cancels the browser's menu; any other event (a button `click`, a keyboard activation too) anchors the menu to `event.currentTarget`, opens below it and flips above near the edge, and a second click on the same button closes it; an element anchors the same way; `{ x, y }` opens at a viewport point, which is what the `longpress` action's `event.detail` is, so a touch long-press is one line (`onlongpress={(e) => menu.open(e.detail, items)}`). Opening while open moves the menu and swaps the rows.
+
+Each item is `{ label, icon?, shortcut?, variant?, disabled?, checked?, children?, onselect? }` or `{ sep: true }`. `variant: "destructive"` colors the row with the error token; `shortcut` renders the platform hint of [DropdownMenuItem](/docs/navigation/menu/); a boolean `checked` makes a checkable row whose `onselect` receives the new state and which keeps the menu open; `children` is a submenu. When any row of a level has an icon, every row of that level reserves the icon column so labels line up. The menu is the same one `DropdownMenu` draws, so focus goes to the first item, arrows, Home, End and typeahead move, Escape closes and returns focus to where it came from (the button, or what had focus before a right-click), and a press outside, a page scroll, a window resize or the window losing focus close it.
+
+<Demo title="Message actions" description="One MenuHost for every message. Right-click or long-press a message, or use its ⋯ button: the same data items open at the pointer or under the button." src={MessagesSrc}><Messages client:visible /></Demo>
+
+<Props for="none" title="Menu (createMenu)" rows={[
+  { name: "open", type: "(target, items) => void", description: "Opens the menu. `target` is a `contextmenu` event (at the pointer), another event (anchored to `currentTarget`), an `HTMLElement` or `{ x, y }`." },
+  { name: "close", type: "() => void", description: "Closes the menu." },
+  { name: "isOpen", type: "boolean", description: "Whether the menu is showing (reactive)." },
+  { name: "items", type: "MenuEntry[]", description: "The rows of the last `open` (reactive)." },
+]} />
+
+<Props for="MenuHost" rows={[
+  { name: "menu", type: "Menu", description: "The store from `createMenu()`." },
+  { name: "class", type: "string", default: "''", description: "Extra CSS classes on the menu surface." },
+]} />
 
 <Props for="ContextMenu" rows={[
   { name: "children", type: "Snippet", description: "The region content. Right-click, long-press and Shift+F10 inside it open the menu." },

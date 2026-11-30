@@ -105,6 +105,15 @@ export { default as CommandPaletteTrigger } from "./components/CommandPalette/Co
 export { default as Container } from "./components/Container/Container.svelte";
 export { default as ContentLoader } from "./components/ContentLoader/ContentLoader.svelte";
 export { default as ContextMenu } from "./components/ContextMenu/ContextMenu.svelte";
+export { default as MenuHost } from "./components/ContextMenu/MenuHost.svelte";
+export type {
+	Menu,
+	MenuEntry,
+	MenuItemSpec,
+	MenuSeparatorSpec,
+	MenuTarget,
+} from "./components/ContextMenu/menu.svelte.js";
+export { createMenu } from "./components/ContextMenu/menu.svelte.js";
 export { default as ConversationItem } from "./components/ConversationItem/ConversationItem.svelte";
 export { default as CopyButton } from "./components/CopyButton/CopyButton.svelte";
 export { default as CopyField } from "./components/CopyField/CopyField.svelte";
@@ -243,6 +252,7 @@ export type { MotionCtx } from "./components/MotionStage/stage.svelte.js";
 export { default as NavigationMenu } from "./components/NavigationMenu/NavigationMenu.svelte";
 export { default as NavigationMenuItem } from "./components/NavigationMenu/NavigationMenuItem.svelte";
 export { default as NavigationMenuLink } from "./components/NavigationMenu/NavigationMenuLink.svelte";
+export { default as NavigationMenuSection } from "./components/NavigationMenu/NavigationMenuSection.svelte";
 export type { NotificationItem } from "./components/NotificationBell/NotificationBell.svelte";
 export { default as NotificationBell } from "./components/NotificationBell/NotificationBell.svelte";
 export { default as NumberField } from "./components/NumberField/NumberField.svelte";

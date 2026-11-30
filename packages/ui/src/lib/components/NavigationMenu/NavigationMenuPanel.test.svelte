@@ -1,0 +1,42 @@
+<script lang="ts">
+	import { Home, Inbox, Store } from "@lucide/svelte";
+	import NavigationMenu from "./NavigationMenu.svelte";
+	import NavigationMenuItem from "./NavigationMenuItem.svelte";
+	import NavigationMenuLink from "./NavigationMenuLink.svelte";
+	import NavigationMenuSection from "./NavigationMenuSection.svelte";
+
+	interface Props {
+		variant?: "default" | "pill";
+		/** Push the bar to the right edge of the window. */
+		edge?: boolean;
+		columns?: 1 | 2;
+	}
+	let { variant = "pill", edge = false, columns }: Props = $props();
+</script>
+
+<div class="bar" class:edge>
+	<NavigationMenu aria-label="Main" {variant} openDelay={0} closeDelay={0}>
+		<NavigationMenuItem label="Sales" icon={Store} current badge={4} {columns}>
+			<NavigationMenuSection title="Funnel">
+				<NavigationMenuLink href="#deals" icon={Store} description="Stages and proposals" current>Deals</NavigationMenuLink>
+				<NavigationMenuLink href="#inbox" icon={Inbox} description="Conversations" badge={7}>Inbox</NavigationMenuLink>
+			</NavigationMenuSection>
+			<NavigationMenuSection title="Offers">
+				<NavigationMenuLink href="#plans" icon={Store} description="Plans and prices">Plans</NavigationMenuLink>
+				<NavigationMenuLink href="#coupons" icon={Store} description="Discount codes">Coupons</NavigationMenuLink>
+			</NavigationMenuSection>
+		</NavigationMenuItem>
+		<NavigationMenuItem label="Support" icon={Inbox}>
+			<NavigationMenuSection title="Care">
+				<NavigationMenuLink href="#tickets" icon={Inbox} description="Open tickets">Tickets</NavigationMenuLink>
+			</NavigationMenuSection>
+		</NavigationMenuItem>
+		<NavigationMenuLink href="#home" icon={Home}>Home</NavigationMenuLink>
+	</NavigationMenu>
+</div>
+<button type="button">After</button>
+
+<style>
+	.bar { margin-block: 20px; }
+	.bar.edge { display: flex; justify-content: flex-end; }
+</style>
