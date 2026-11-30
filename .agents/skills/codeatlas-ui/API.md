@@ -7205,6 +7205,16 @@ Fires a `longpress` CustomEvent after the pointer is held still for `duration` m
 const longpress: Action<HTMLElement, number | LongpressOptions | undefined, { onlongpress?: (e: CustomEvent<LongpressDetail>) => void; }>
 ```
 
+### pressable
+
+`import { pressable } from "@codeatlasdev/ui/actions"`
+
+Press feedback for a tappable element that is not a `Button` (a mood picker, a message action): on a touch screen (`hover: none`) it shrinks to `scale` while pressed and returns on release, like `Button` does. With a hovering pointer or `prefers-reduced-motion: reduce` it never touches the transform. The scale is the argument, else `--ca-press-scale` on the element, else 0.97 (Button's). For a smooth press give the element `transition: scale var(--ca-duration-press)`.
+
+```ts
+function pressable(node: HTMLElement, scale?: number): { update(next?: number): void; destroy(): void; }
+```
+
 ### primeKeyboard
 
 `import { primeKeyboard } from "@codeatlasdev/ui/actions"`

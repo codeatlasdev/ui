@@ -144,6 +144,7 @@ Import from the subpath, never copy the logic. Every export:
 | `clickOutside` | `use:clickOutside={() => close()}` for custom popovers |
 | `clipboard` | `use:clipboard={text}` copies on click and fires `copy` (prefer `CopyButton`) |
 | `longpress` | `use:longpress={500}` fires `longpress` after the pointer is held for that many ms |
+| `pressable` | `use:pressable` on a tappable non-Button: shrinks while pressed on touch (`--ca-press-scale`, default 0.97), never with a mouse or reduced motion |
 | `scrollFocusable` | `use:scrollFocusable` on a scroll container: tab stop only while it overflows |
 
 ## Pick a demo by number
