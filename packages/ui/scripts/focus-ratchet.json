@@ -27,25 +27,13 @@
 		"focus": 1,
 		"outlineNone": 0
 	},
-	"components/AppShell/ShellBrand.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/AudioPlayer/AudioPlayer.svelte": {
-		"focus": 4,
+		"focus": 2,
 		"outlineNone": 0
 	},
 	"components/AuthLayout/AuthLayout.svelte": {
 		"focus": 1,
 		"outlineNone": 1
-	},
-	"components/Button/Button.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/Button/IconButton.svelte": {
-		"focus": 1,
-		"outlineNone": 0
 	},
 	"components/Carousel/Carousel.svelte": {
 		"focus": 1,
@@ -112,7 +100,7 @@
 		"outlineNone": 8
 	},
 	"components/Dialog/dialog.css": {
-		"focus": 2,
+		"focus": 1,
 		"outlineNone": 1
 	},
 	"components/Docs/CodeTabs.svelte": {
@@ -120,7 +108,7 @@
 		"outlineNone": 0
 	},
 	"components/Docs/DocsHeader.svelte": {
-		"focus": 2,
+		"focus": 1,
 		"outlineNone": 0
 	},
 	"components/Docs/DocsNav.svelte": {
@@ -132,12 +120,8 @@
 		"outlineNone": 2
 	},
 	"components/Docs/DocsShell.svelte": {
-		"focus": 2,
-		"outlineNone": 1
-	},
-	"components/Docs/LinkCard.svelte": {
 		"focus": 1,
-		"outlineNone": 0
+		"outlineNone": 1
 	},
 	"components/Docs/TableOfContents.svelte": {
 		"focus": 2,
@@ -296,10 +280,6 @@
 		"outlineNone": 1
 	},
 	"components/ToggleGroup/SegmentedControl.svelte": {
-		"focus": 2,
-		"outlineNone": 0
-	},
-	"components/ToggleGroup/toggle-group.css": {
 		"focus": 1,
 		"outlineNone": 0
 	},
@@ -320,7 +300,7 @@
 		"outlineNone": 0
 	},
 	"styles/surface.css": {
-		"focus": 2,
+		"focus": 1,
 		"outlineNone": 0
 	}
 }

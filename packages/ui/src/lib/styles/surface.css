@@ -223,10 +223,6 @@
 .ca-surface[data-interactive]:active {
   box-shadow: var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow), inset 0 0 0 999px var(--ca-action-selected);
 }
-.ca-surface[data-interactive]:focus-visible {
-  outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-  outline-offset: var(--ca-focus-ring-offset);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .ca-surface[data-interactive] { transition: none; }

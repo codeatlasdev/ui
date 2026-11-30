@@ -145,7 +145,7 @@ p {
 
 /* ── Focus ───────────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--ca-focus-ring);
+  outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
   outline-offset: var(--ca-focus-ring-offset);
   border-radius: var(--ca-radius-sm);
 }

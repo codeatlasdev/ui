@@ -227,7 +227,6 @@
     }
     .ca-docs-pager__link--next { grid-column: 2; justify-content: flex-end; text-align: right; }
     .ca-docs-pager__link:hover { border-color: var(--ca-outline-default); background: var(--ca-action-hover); }
-    .ca-docs-pager__link:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
     .ca-docs-pager__text { display: grid; gap: var(--ca-space-0-5); min-width: 0; }
     .ca-docs-pager small { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
     .ca-docs-pager__title { font-weight: var(--ca-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

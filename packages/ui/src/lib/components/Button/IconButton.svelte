@@ -143,10 +143,6 @@
         box-shadow var(--ca-duration-fast) var(--ca-ease-standard);
     }
 
-    .ca-icon-btn:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
 
     .ca-icon-btn:disabled,
     .ca-icon-btn[aria-disabled='true'] {

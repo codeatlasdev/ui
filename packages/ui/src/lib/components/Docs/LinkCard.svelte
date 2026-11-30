@@ -37,10 +37,6 @@
     .ca-link-card:hover { border-color: var(--ca-brand-main); }
     .ca-link-card:active { transform: scale(0.995); }
 
-    .ca-link-card:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
 
     .ca-link-card__title {
       display: flex;

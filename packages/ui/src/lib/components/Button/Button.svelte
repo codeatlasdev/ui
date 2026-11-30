@@ -239,10 +239,6 @@
         opacity var(--ca-duration-fast) var(--ca-ease-standard);
     }
 
-    .ca-btn:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
 
     /* Disabled is drawn from tokens, never from opacity: the label keeps a defined contrast
        (--ca-text-disabled is >= 3:1 on every surface and on the disabled fill). Each variant

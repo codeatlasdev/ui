@@ -29,10 +29,6 @@
       border-radius: var(--ca-radius-control);
     }
 
-    .ca-shell-brand:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-    }
 
     @media (pointer: coarse) {
       .ca-shell-brand { position: relative; }
