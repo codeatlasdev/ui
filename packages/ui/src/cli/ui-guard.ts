@@ -24,6 +24,8 @@
  *   screen-floor   a minimum height of a screen minus something (`calc(100dvh - var(--bar))`) or a fraction
  *                  of a screen (`min-height: 60vh`): it reserves empty space under short content (#1084);
  *                  a full-height frame (`min-height: var(--ca-vh)`) is fine
+ *   motion         `transition: all`, or a transition or a finite animation longer than 300ms (#1003 R12):
+ *                  name what moves, keep a UI response short; an endless loader is fine
  *   clip-to-screen a box of a screen's height (`height`, `block-size`, `max-height`) that hides its overflow:
  *                  content is cut at 200% zoom, with large text or a phone turned sideways (#1347); a
  *                  composed screen takes a minimum and grows, or the region scrolls
@@ -67,6 +69,7 @@ export const GUARD_RULES = [
 	"viewport-unit",
 	"screen-floor",
 	"clip-to-screen",
+	"motion",
 	"fixed-bottom-offset",
 	"safe-area-bottom",
 	"safe-area-top",
@@ -584,6 +587,33 @@ export function guardSource(
 					offset + (decl.index ?? 0),
 					"screen-floor",
 					`${decl[1]}: ${v.trim()}: a floor of a screen leaves blank space under short content (#1084); let the content set the height, or reserve the shape of content that arrives on its own`
+				);
+		}
+		// #1003 R12: motion names what moves and stays short.
+		for (const m of values.matchAll(
+			/(?<![\w-])(transition(?:-property)?|transition-duration|animation(?:-duration)?)\s*:\s*([^;{}]+)/g
+		)) {
+			const [, prop, value] = m;
+			const at = offset + (m.index ?? 0);
+			if (/^transition(?:-property)?$/.test(prop) && /(?:^|[\s,])all\b/.test(value)) {
+				add(
+					at,
+					"motion",
+					`${prop}: ${value.trim()}: name the properties that move (opacity, transform…), not all (#1003)`
+				);
+				continue;
+			}
+			if (prop.startsWith("animation") && /\binfinite\b/.test(value)) continue;
+			const slow = [
+				...value.replace(/var\([^)]*\)/g, "").matchAll(/(?<![\w.-])(\d*\.?\d+)(ms|s)\b/g),
+			]
+				.map(([, n, u]) => Number(n) * (u === "s" ? 1000 : 1))
+				.find((ms) => ms > 300);
+			if (slow !== undefined)
+				add(
+					at,
+					"motion",
+					`${prop}: ${value.trim()}: ${slow}ms is slow for a UI response; keep it at 300ms or less, or use the --ca-duration-* tokens (#1003)`
 				);
 		}
 		// #1347: a screen-high box that hides what does not fit.

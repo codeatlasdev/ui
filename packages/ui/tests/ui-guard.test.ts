@@ -769,3 +769,35 @@ describe("ui guard: clip-to-screen (#1347)", () => {
 		expect(v[0]?.message).toMatch(/#1347/);
 	});
 });
+
+// #1003 R12: motion is short and names what moves. `transition: all` animates every property a later rule
+// changes (layout included); over 300ms a UI response feels slow.
+describe("ui guard: motion (#1003)", () => {
+	const motion = (src: string) =>
+		guardSource("app.css", src, { rules: ["motion"] }).map((v) => `${v.rule}:${v.line}`);
+	it("flags transition: all and a UI transition or animation over 300ms", () => {
+		const src = [
+			".a { transition: all 0.2s ease; }",
+			".b { transition-property: all; }",
+			".c { transition: opacity 450ms ease-out; }",
+			".d { animation: spin 0.8s linear; }",
+			".e { transition-duration: 1s; }",
+		].join("\n");
+		expect(motion(src)).toEqual([1, 2, 3, 4, 5].map((l) => `motion:${l}`));
+	});
+	it("leaves named short transitions, tokens and endless loaders", () => {
+		const src = [
+			".a { transition: opacity 150ms ease-out, transform 200ms ease-out; }",
+			".b { transition: background var(--ca-duration-base) var(--ca-ease-standard); }",
+			".c { animation: spin 1s linear infinite; }",
+			".d { transition-duration: 300ms; }",
+		].join("\n");
+		expect(motion(src)).toEqual([]);
+	});
+	it("names the rule in the message", () => {
+		const v = guardSource("A.svelte", "<style>\n.x { transition: all 1s; }\n</style>", {
+			rules: ["motion"],
+		});
+		expect(v[0]?.message).toMatch(/#1003/);
+	});
+});
