@@ -543,16 +543,6 @@
       width: var(--ca-panel-w-stored) !important;
     }
 
-    /* First run (#1330): the chrome is not rendered, so nothing reserves its space. */
-    .ca-shell--fullscreen {
-      --ca-shell-inset-top: 0px !important;
-      --ca-shell-inset-bottom: 0px !important;
-    }
-    .ca-shell--fullscreen .ca-main {
-      margin-left: 0 !important;
-      padding-bottom: 0 !important;
-    }
-
     .ca-shell__desktop-header {
       display: block;
     }
@@ -684,6 +674,17 @@
 
     .ca-shell[data-ca-shell='mobile'] .ca-shell__mobile-header {
       display: flex !important;
+    }
+    /* First run (#1330): the chrome is not rendered, so nothing reserves its space. Last in the sheet so it
+       beats the desktop and mobile shell rules by order; only margin-left needs !important, against the
+       pre-hydration panel rules above. */
+    .ca-shell.ca-shell--fullscreen {
+      --ca-shell-inset-top: 0px;
+      --ca-shell-inset-bottom: 0px;
+    }
+    .ca-shell.ca-shell--fullscreen .ca-main {
+      margin-left: 0 !important;
+      padding-bottom: 0;
     }
 }
 </style>
