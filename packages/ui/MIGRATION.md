@@ -91,6 +91,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `codeatlas-ui lint` adds `screen-floor`: a `min-height`/`min-block-size` of a screen minus something or a fraction of a screen reserves blank space under short content, so an app that passed before can fail on upgrade (#1084).
 
+### `v5-measure-52ch`
+
+- **Before** (behavior): --ca-measure
+- **After**: set typography.measure (or --ca-measure on :root) to "68ch" to keep the old length; with a font other than the default sans, check the longest line and set the value that gives at most ~75 characters
+- **migrate**: no
+- **Why / notes**: `--ca-measure` goes from 68ch to 52ch. A ch is the width of the font's "0", and about 1.4 letters of running text fit in one: 68ch gave lines of up to ~95 characters in the default sans, 52ch gives at most ~75. `.ca-measure` (`styles/text.css`) is its first reader in the library (#1080).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

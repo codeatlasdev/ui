@@ -61,6 +61,22 @@ These are working rules, not findings about users: they keep screens built by di
 | `glass-border` | a glass edge drawn as a border: `border-[var(--glass-border)]` in a `class`, or `border: … var(--ca-glass-border)` in CSS | the edge as an inset shadow: `box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-glass-border)`, or a `Surface` |
 | `inline-backdrop` | a literal `backdrop-filter` (or `-webkit-backdrop-filter`) in a `style` attribute or in CSS | `data-ca-blur="regular"` (or another role), so the theme's style drives the blur. A file listed in `allow` in `ui-guard.config.json` may define the app's own glass: its glass findings print as `allowed:` and are not counted |
 
+## Page width by recipe, line length by text
+
+Line-length research is about running text; it says nothing against a wide board, table or inbox. So two caps, never one (#1080):
+
+- **The page** takes the width of what it is: `PageShell layout="record"` (or `dashboard`, `settings`) centred at 90rem, `form` with a 56rem column beside a preview, `table` at 120rem anchored to the start, `fluid` with no cap for a board, inbox or master-detail. One cap on every page leaves dead areas beside lists on a big screen and cuts a wide tab strip on a small one.
+- **Running text** (help, notes, descriptions, prose) takes `.ca-measure` (`@codeatlasdev/ui/styles/text.css`): `max-inline-size: var(--ca-measure)`, 52ch, at most about 75 characters a line in the default sans (WCAG 1.4.8 asks for 80 at most). Put it on the element that carries the font size, or on a `.ca-prose` wrapper: a ch is the width of that font's "0", and about 1.4 letters of running text fit in one, so 75ch would give lines of over 100 characters. With another family, check the longest line and set `typography.measure` in the theme.
+
+| Screen | Recipe |
+|---|---|
+| a record, its tabs and timeline | `record` |
+| KPIs and charts | `dashboard` |
+| settings sections | `settings` |
+| create or edit, with a preview | `form` |
+| a list or table with many columns | `table` |
+| a board, inbox, chat, map or master-detail | `fluid` |
+
 ## Composition without blank space
 
 No screen keeps empty space that says nothing (#1084). Measured on a phone: a record page gave its tab panel `min-block-size: 100vh - bar` so switching tabs would not pull the timeline up, and a tab with one line left about 490px of blank page before the timeline, which then sat under the browser's floating bar. A layout shift caused by the user's own action (switching a tab) does not count as CLS (`hadRecentInput`), so that floor solved nothing and broke every short tab.

@@ -306,7 +306,7 @@ export interface TypographyOptions {
 	labelCase?: "none" | "uppercase";
 	/** Body line-height. @default 1.55 */
 	lineHeight?: number;
-	/** Max line length for prose, e.g. "65ch". */
+	/** Max line length of running text (`--ca-measure`, read by `.ca-measure`), e.g. "60ch". A ch is the width of the font's "0": in a proportional sans about 1.4 letters fit in one. @default "52ch" (~75 characters a line in the default sans) */
 	measure?: string;
 }
 
@@ -915,7 +915,7 @@ export function designDefaults(): Record<string, string> {
 		"--ca-label-case": "none",
 		"--ca-line-height-body": "1.55",
 		"--ca-line-height-prose": "1.6",
-		"--ca-measure": "68ch",
+		"--ca-measure": "52ch",
 		"--ca-motion-scale": "1",
 		"--ca-enter-scale": "1",
 		"--ca-ease-standard": EASING.standard,

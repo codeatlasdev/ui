@@ -39,3 +39,58 @@ describe("text utilities (#724)", () => {
 		).toBeCloseTo(40, 0);
 	});
 });
+
+describe(".ca-measure (#1080)", () => {
+	afterEach(async () => {
+		await page.viewport(1280, 720);
+	});
+	const TEXT =
+		"Line length research is about running text and says nothing against a wide board, table or inbox. An app that puts one cap on every screen gets it wrong twice: help lines far too long on a big monitor, and dead areas beside lists and dashboards, while a short cap cuts a wide tab strip. ".repeat(
+			2
+		);
+	// Longest rendered line, in characters (a ch is the width of "0", not of an average letter).
+	function longestLine(p: HTMLElement) {
+		const node = p.firstChild as Text;
+		const r = document.createRange();
+		let top = Number.NaN;
+		let count = 0;
+		let max = 0;
+		for (let i = 0; i < node.length; i++) {
+			r.setStart(node, i);
+			r.setEnd(node, i + 1);
+			const t = Math.round(r.getBoundingClientRect().top);
+			if (t !== top) {
+				top = t;
+				count = 0;
+			}
+			max = Math.max(max, ++count);
+		}
+		return max;
+	}
+
+	it("caps running text at most 75 characters a line at 2560px; without it, unchanged", async () => {
+		await page.viewport(2560, 900);
+		host.innerHTML = `<p class="ca-measure" data-m>${TEXT}</p><p data-u>${TEXT}</p>`;
+		document.body.append(host);
+		const m = host.querySelector("[data-m]") as HTMLElement;
+		const u = host.querySelector("[data-u]") as HTMLElement;
+		const ch = (() => {
+			const z = document.createElement("span");
+			z.textContent = "0".repeat(100);
+			m.append(z);
+			const w = z.getBoundingClientRect().width / 100;
+			z.remove();
+			return w;
+		})();
+		expect(m.getBoundingClientRect().width).toBeLessThanOrEqual(75 * ch + 1);
+		expect(longestLine(m)).toBeLessThanOrEqual(75);
+		expect(longestLine(m)).toBeGreaterThan(50);
+		expect(u.getBoundingClientRect().width).toBeGreaterThan(2000);
+	});
+
+	it("follows --ca-measure", async () => {
+		host.innerHTML = `<p class="ca-measure" style="--ca-measure: 20ch" data-m>${TEXT}</p>`;
+		document.body.append(host);
+		expect(longestLine(host.querySelector("[data-m]") as HTMLElement)).toBeLessThan(35);
+	});
+});

@@ -58,6 +58,14 @@
      * sits next to it.
      */
     width?: 'reading' | 'wide';
+    /**
+     * Page width by layout recipe (#1080), instead of a size. `record`, `dashboard` and `settings`:
+     * centred, capped at `--ca-page-max-record` (90rem). `form`: the same page, with the content column
+     * at `--ca-page-max-form` (56rem) under the title and room for an `aside` preview. `table`: capped
+     * at `--ca-page-max-table` (120rem) and anchored to the start. `fluid` (board, inbox, master-detail):
+     * no cap. Unset: `--ca-page-max`. `maxWidth` and `contentMaxWidth` still win.
+     */
+    layout?: 'record' | 'dashboard' | 'settings' | 'form' | 'table' | 'fluid';
     actions?: Snippet;
     /** Renders the standard back link before the title. */
     backHref?: string;
@@ -76,7 +84,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
+  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
   const titleId = $props.id();
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
   provideSectionHeadingLevel();
@@ -145,6 +153,7 @@
   bind:this={root}
   class="ca-page-shell {className}"
   style={rootStyle}
+  data-layout={layout}
   role={scroll || title ? 'region' : undefined}
   aria-labelledby={title ? titleId : undefined}
   tabindex={scroll ? 0 : undefined}
@@ -204,7 +213,7 @@
     </div>
   {/if}
   <div class="ca-page-shell__frame">
-    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside}>
+    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || layout === 'form' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside}>
       <div class="ca-page-shell__main ca-page-shell__body">
         {@render children?.()}
       </div>
@@ -231,6 +240,17 @@
       padding: var(--ca-page-pt) var(--ca-page-px) var(--ca-space-12);
       box-sizing: border-box;
     }
+
+    /* Layout recipes (#1080): the page width follows what the page is, not a size. */
+    .ca-page-shell:is([data-layout='record'], [data-layout='dashboard'], [data-layout='settings'], [data-layout='form']) {
+      max-width: var(--ps-max, var(--ca-page-max-record, 90rem));
+    }
+    .ca-page-shell[data-layout='form'] { --ca-reading-width: var(--ca-page-max-form, 56rem); }
+    .ca-page-shell[data-layout='table'] {
+      max-width: var(--ps-max, var(--ca-page-max-table, 120rem));
+      margin-inline: 0 auto;
+    }
+    .ca-page-shell[data-layout='fluid'] { max-width: var(--ps-max, none); }
 
     /* scroll={false}: the window (or an outer shell) scrolls; clear what the shell pins at the bottom (#935). */
     .ca-page-shell--flow {

@@ -1,6 +1,7 @@
 /* @codeatlasdev/ui — text utilities (#724). Opt-in (not in global.css, whose size budget is spent):
  *   import "@codeatlasdev/ui/styles/text.css";
- *   <span class="ca-truncate">…</span>  <p class="ca-clamp" style="--ca-clamp: 3">…</p> */
+ *   <span class="ca-truncate">…</span>  <p class="ca-clamp" style="--ca-clamp: 3">…</p>
+ *   <p class="ca-measure">…</p> */
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.utilities {
   /* One line with an ellipsis. min-width: 0 lets it shrink as a flex or grid child (the usual cause of
@@ -22,4 +23,9 @@
     line-clamp: var(--ca-clamp, 2);
     overflow: hidden;
   }
+
+  /* Running text at a readable length (#1080), on the element that carries the font size (a ch is
+     the width of that font's "0"). --ca-measure is 52ch: at most ~75 characters a line in the kit's
+     sans; caps a help line or a note whatever the page's own width is. */
+  .ca-measure { max-inline-size: var(--ca-measure, 52ch); }
 }

@@ -432,6 +432,8 @@ State attributes on `.ca-motion-stage`: `data-playing`, `data-taken`, `data-redu
 
 `.ca-page-shell__actions` is a right-aligned wrapping flex row (`flex: 0 1 auto`, `min-width: 0`), so many actions wrap instead of being clipped; the title column keeps `min-width: min(12rem, 100%)`. With a `data-priority="primary"` action in it the row gets `data-collapse` (one line, children `flex: none`): `.ca-page-shell__more` wraps the "More" `IconButton` (`ca-icon-btn`) and is shown (`data-shown`) only while an action is hidden; a hidden action carries `data-overflowed` and `display: none` (it stays in the DOM, and its menu entry clicks it). `data-overflow="Label"` names an action's menu entry. The same mechanics as `.ca-toolbar__more`.
 
+`.ca-page-shell[data-layout="record|dashboard|settings|form|table|fluid"]` is the `layout` recipe (#1080). Tokens, read with a fallback (not declared in the core): `--ca-page-max-record` (90rem), `--ca-page-max-form` (56rem, the content column of `form`), `--ca-page-max-table` (120rem).
+
 `.ca-page-shell__status` is the `status` snippet's row (`role="group"`): one line (`flex-wrap` off, scrolls sideways), `min-block-size: var(--ca-page-status-h, var(--ca-space-6))` so it keeps its height before its chips arrive (#1068), `contain: layout`.
 
 Header: `.ca-page-shell__icon` is the decorative tile (`icon`), `.ca-page-shell__heading` holds the `<h1>`, `.ca-page-shell__count` (`count`) and `.ca-page-shell__extra` (`titleExtra`). Tokens: `--ca-page-icon-size` (default `var(--ca-space-10)`), `--ca-page-icon-bg` (default `color-mix(in oklab, var(--ca-brand-main) 14%, transparent)`).
@@ -722,7 +724,7 @@ Surface and layout CSS variables (`--ca-surface-*`, `--ca-elevation-*`, `--ca-bl
 
 ## Text utilities
 
-`.ca-truncate` (one line, ellipsis, `min-width: 0`) and `.ca-clamp` (`--ca-clamp` lines, default 2), in `ca.utilities`, opt-in via `@codeatlasdev/ui/styles/text.css` (#724).
+`.ca-truncate` (one line, ellipsis, `min-width: 0`) and `.ca-clamp` (`--ca-clamp` lines, default 2), in `ca.utilities`, opt-in via `@codeatlasdev/ui/styles/text.css` (#724). `.ca-measure` caps running text at `max-inline-size: var(--ca-measure, 52ch)` (#1080).
 
 ---
 
