@@ -145,6 +145,10 @@
 			"types": "./dist/testing/audit.d.ts",
 			"default": "./dist/testing/audit.js"
 		},
+		"./testing/audit/node": {
+			"types": "./dist/testing/audit-node.d.ts",
+			"default": "./dist/testing/audit-node.js"
+		},
 		"./components.json": "./dist/components.json",
 		"./tokens.json": "./dist/tokens.json",
 		"./surfaces.json": "./dist/surfaces.json",

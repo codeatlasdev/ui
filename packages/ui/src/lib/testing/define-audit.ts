@@ -8,6 +8,8 @@
  *
  * ```ts
  * // tests/audit/audit.ts
+ * import { cls, focus, themeFlash } from "@codeatlasdev/ui/testing/audit";
+ * import { defineAudit } from "@codeatlasdev/ui/testing/audit/node";
  * export const audit = defineAudit<Page>({
  *   scenes: [{ name: "home", path: "/" }],
  *   dynamic: [{ source: "/api/orders/ids", load: loadIds, scene: (id) => ({ name: `order/${id}`, path: `/orders/${id}` }) }],

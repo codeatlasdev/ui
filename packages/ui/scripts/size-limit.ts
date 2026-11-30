@@ -53,12 +53,18 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./testing/detectors.js";`,
 		requires: "testing/detectors.js",
 	},
-	// Self-contained too (verdict, defineAudit, calibrated detectors, reload check; imports only ./detectors).
+	// Self-contained too (verdict, calibrated detectors, slow API, reload check; imports only ./detectors).
+	// No Node builtin: a browser bundle imports it (tests/audit-browser-safe.test.ts).
 	{
 		name: "./testing/audit",
 		js: `export * from "./testing/audit.js";`,
 		requires: "testing/audit.js",
-		// defineAudit writes result files: Node builtins are the runner's, not bytes shipped.
+	},
+	// defineAudit: the Node harness. The Node builtins are the runner's, not bytes shipped.
+	{
+		name: "./testing/audit/node",
+		js: `export * from "./testing/audit-node.js";`,
+		requires: "testing/audit-node.js",
 		external: ["node:fs", "node:path"],
 	},
 	// Pure bigint arithmetic, no Svelte: a server or a worker imports it alone.

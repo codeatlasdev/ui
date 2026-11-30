@@ -289,12 +289,13 @@ Run it only in the phone cells. The library already sets 16px for its own contro
 
 ## Wiring it in Playwright
 
-`defineAudit` from `@codeatlasdev/ui/testing/audit` generates the harness: the Playwright config (the matrix as projects, `retries: 0`, an explicit `BASE_URL`, client headers per project), one test per scene, the shards, the expected list and the report. The verdict behaviours below are the default, not options. It is for Node (the runner): it reads and writes result files.
+`defineAudit` from `@codeatlasdev/ui/testing/audit/node` generates the harness: the Playwright config (the matrix as projects, `retries: 0`, an explicit `BASE_URL`, client headers per project), one test per scene, the shards, the expected list and the report. The verdict behaviours below are the default, not options. It is for Node (the runner): it reads and writes result files, so it lives in its own entry. `@codeatlasdev/ui/testing/audit` (the verdict, the detectors, `slowApi`, `reloadStability`) imports no Node builtin and can be bundled for a browser.
 
 ```ts
 // tests/audit/audit.ts
 import type { Page } from "@playwright/test";
-import { cls, defineAudit, focus, themeFlash, fromMessages } from "@codeatlasdev/ui/testing/audit";
+import { cls, focus, themeFlash, fromMessages } from "@codeatlasdev/ui/testing/audit";
+import { defineAudit } from "@codeatlasdev/ui/testing/audit/node";
 import { WAIVERS } from "./waivers";
 import { axe, overflowX, textProblems, smallTargets, nestedInteractive, scrollOwners } from "./detectors"; // the snippets above
 
@@ -369,7 +370,7 @@ Environment, all read by `defineAudit`:
 | `AUDIT_ONLY=orders` | Only scenes whose name contains one of these; a value that matches nothing throws |
 | `AUDIT_SHARD=2/4` | This machine runs and judges the second of four parts; the visits are split by a hash, so adding a scene does not move the others |
 
-The matrix is `AUDIT_MATRIX` (1440 and 1920 desktop, 390 and 360 phone, light and dark, touch on the phones); pass `projects` to change it.
+The matrix is `AUDIT_MATRIX` (also from `/node`) (1440 and 1920 desktop, 390 and 360 phone, light and dark, touch on the phones); pass `projects` to change it.
 
 Guidelines for the harness:
 
