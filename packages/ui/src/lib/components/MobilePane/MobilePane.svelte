@@ -100,17 +100,20 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    /* A modal <dialog> in the top layer: reset the UA box (margin, border, max size, padding). */
+    /* A modal <dialog> in the top layer: reset the UA box (margin, border, max size, padding).
+       The pane is the visual viewport box (iOS keeps the layout viewport full height under the
+       keyboard), so keyboardAware's inset padding is zeroed here: the box already ends on the keyboard. */
     .ca-mobile-pane {
+      --ca-kb-inset: 0px;
       position: fixed;
-      inset: 0;
+      inset: var(--ca-app-top, 0px) 0 auto 0;
       margin: 0;
       padding: 0;
       border: 0;
       width: 100%;
       max-width: none;
       max-height: none;
-      height: var(--ca-vh);
+      height: var(--ca-app-h);
       color: inherit;
       background: var(--ca-surface-base);
       outline: none;

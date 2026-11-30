@@ -170,10 +170,10 @@
       border-left: none;
     }
     :global(dialog.ca-drawer--bottom) {
-      bottom: 0; left: 0; right: 0;
+      bottom: var(--ca-viewport-gap, 0px); left: 0; right: 0;
       width: 100%;
       height: auto;
-      max-height: calc(var(--ca-vh) * 0.85);
+      max-height: calc(var(--ca-app-h) * 0.85);
       border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
       border-bottom: none;
     }
@@ -255,7 +255,9 @@
       :global(dialog.ca-drawer[data-full-bleed='sm']:is(.ca-drawer--left, .ca-drawer--right)) {
         width: 100%;
         max-width: none;
-        height: var(--ca-vh);
+        top: var(--ca-app-top, 0px);
+        bottom: auto;
+        height: var(--ca-app-h);
         border-radius: 0;
         border: none;
         padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
@@ -266,7 +268,9 @@
       :global(dialog.ca-drawer[data-full-bleed='md']:is(.ca-drawer--left, .ca-drawer--right)) {
         width: 100%;
         max-width: none;
-        height: var(--ca-vh);
+        top: var(--ca-app-top, 0px);
+        bottom: auto;
+        height: var(--ca-app-h);
         border-radius: 0;
         border: none;
         padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
@@ -277,7 +281,9 @@
       :global(dialog.ca-drawer[data-full-bleed='lg']:is(.ca-drawer--left, .ca-drawer--right)) {
         width: 100%;
         max-width: none;
-        height: var(--ca-vh);
+        top: var(--ca-app-top, 0px);
+        bottom: auto;
+        height: var(--ca-app-h);
         border-radius: 0;
         border: none;
         padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);

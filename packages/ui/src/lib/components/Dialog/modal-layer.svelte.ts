@@ -1,5 +1,6 @@
 import { untrack } from "svelte";
 import { type LayerDismissReason, openLayer } from "../../primitives/index.js";
+import { viewport } from "../../stores/viewport.svelte.js";
 
 export interface ModalLayerOptions {
 	/** Called for Escape (`cancel`) and, unless `outside` is false, for a click on the scrim. */
@@ -31,6 +32,8 @@ export function modalLayer(options: () => ModalLayerOptions) {
 		// Attach-time reads are untracked: the attachment must not re-run (closing the layer and removing
 		// the dialog mid-exit) when the owner's reactive state, such as `open` for `closing`, changes.
 		const { initial, onOpen, outside, inline, history } = untrack(options);
+		// Full-screen and bottom layers size from the visual viewport box (--ca-app-h, --ca-viewport-gap).
+		viewport.init();
 		const layer = openLayer(dialog, {
 			kind: "modal",
 			inline,

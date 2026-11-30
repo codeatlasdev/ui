@@ -216,15 +216,15 @@
     max-height: calc(var(--ca-vh) - var(--ca-dialog-top-offset, var(--ca-space-24, 6rem)) - var(--ca-space-4));
   }
 
-  /* ── fullscreenBelow: any size, edge to edge under the breakpoint ─ */
+  /* ── fullscreenBelow: any size, edge to edge under the breakpoint; the box is the visual viewport ─ */
   @media (max-width: 599.98px) {
     dialog.ca-dialog[data-fullscreen-below='sm'] {
-      inset: 0;
+      inset: var(--ca-app-top, 0px) 0 auto 0;
       margin-block: 0;
       width: 100vw;
       max-width: none;
-      height: var(--ca-vh);
-      max-height: var(--ca-vh);
+      height: var(--ca-app-h);
+      max-height: var(--ca-app-h);
       border-radius: 0;
       border-inline-width: 0;
       padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
@@ -233,12 +233,12 @@
   }
   @media (max-width: 899.98px) {
     dialog.ca-dialog[data-fullscreen-below='md'] {
-      inset: 0;
+      inset: var(--ca-app-top, 0px) 0 auto 0;
       margin-block: 0;
       width: 100vw;
       max-width: none;
-      height: var(--ca-vh);
-      max-height: var(--ca-vh);
+      height: var(--ca-app-h);
+      max-height: var(--ca-app-h);
       border-radius: 0;
       border-inline-width: 0;
       padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);

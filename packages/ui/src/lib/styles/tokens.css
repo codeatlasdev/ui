@@ -122,7 +122,10 @@
   /* Minimum height for full-screen sections: the SMALL viewport (URL bar shown), so a hero
      never hides its call to action behind the browser UI. Falls back to vh. */
   --ca-vh-min: 100vh;
-  /* Written by the viewport store while a virtual keyboard covers the page. */
+  /* Visual viewport height, written by the viewport store; this default is its value with no
+     keyboard, so the first paint does not jump. --ca-app-top and --ca-viewport-gap (read with a
+     0px fallback) are written by the store only. */
+  --ca-app-h: var(--ca-vh);
   --ca-kb-inset: 0px;
   --ca-bottom-nav-h: 56px;
   /* Text-entry controls. iOS Safari zooms into focused fields under 16px (see media query below). */
@@ -252,6 +255,8 @@
 @supports (height: 100svh) {
   :root { --ca-vh-min: 100svh; }
 }
+/* The home indicator is behind an open keyboard. */
+[data-ca-keyboard] { --ca-safe-bottom: 0px; }
 
 @media (pointer: coarse), (max-width: 899.98px) {
   :root,
