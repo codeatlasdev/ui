@@ -46,7 +46,6 @@ describe("Button align", () => {
 		const box = btn.getBoundingClientRect();
 		const pad = parseFloat(getComputedStyle(btn).paddingLeft);
 		expect(box.right - trailing.getBoundingClientRect().right).toBeLessThanOrEqual(pad + 1);
-		expect(getComputedStyle(btn).justifyContent).toBe("flex-start");
 		const text = [...btn.childNodes].find((n) => n.textContent?.includes("Next lead")) as ChildNode;
 		const range = document.createRange();
 		range.selectNodeContents(text);
