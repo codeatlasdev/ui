@@ -16,9 +16,31 @@
 		color?: string;
 		height?: string;
 		class?: string;
+		/**
+		 * Fewer points than this, or a series that is all zero, is "no data yet" (#1079): a dashed
+		 * placeholder in the same box instead of a flat line that reads as a value. Default 4.
+		 */
+		minPoints?: number;
+		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
+		emptyLabel?: string;
+		/** Data is on its way: a skeleton in the same box. */
+		loading?: boolean;
 	}
 
-	let { data, variant = "line", trend, color, height = "48px", class: className = "" }: Props = $props();
+	let {
+		data,
+		variant = "line",
+		trend,
+		color,
+		height = "48px",
+		class: className = "",
+		minPoints = 4,
+		emptyLabel,
+		loading = false,
+	}: Props = $props();
+	const status = $derived(
+		loading ? "loading" : data.length < minPoints || data.every((v) => v === 0) ? "empty" : "ready"
+	);
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
 
@@ -55,4 +77,4 @@
 	});
 </script>
 
-<ChartCanvas {option} {height} class={className} />
+<ChartCanvas {option} {height} class={className} {status} ghost={variant} {emptyLabel} />

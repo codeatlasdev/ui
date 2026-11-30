@@ -21,9 +21,18 @@
 		area?: boolean;
 		height?: string;
 		class?: string;
+		/** No data yet (#1079): a dashed placeholder in the same box. A chart with no points at all is empty without it; a series of zeros is data. */
+		empty?: boolean;
+		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
+		emptyLabel?: string;
+		/** Data is on its way: a skeleton in the same box. */
+		loading?: boolean;
 	}
 
-	let { series, categories, valueFormatter, area = false, height = "320px", class: className = "" }: Props = $props();
+	let { series, categories, valueFormatter, area = false, height = "320px", class: className = "", empty = false, emptyLabel, loading = false }: Props = $props();
+	const status = $derived(
+		loading ? "loading" : empty || series.every((s) => !s.data.length) ? "empty" : "ready"
+	);
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
 
@@ -51,4 +60,4 @@
 	const gradientSeries = $derived(area ? series.map((_, i) => i) : []);
 </script>
 
-<ChartCanvas {option} {height} class={className} {gradientSeries} />
+<ChartCanvas {option} {height} class={className} {gradientSeries} {status} ghost="line" {emptyLabel} />

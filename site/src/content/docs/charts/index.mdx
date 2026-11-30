@@ -38,3 +38,13 @@ All chart components also accept `height` (CSS length, each chart has its own de
   { name: "height", type: "string", description: "CSS height of the chart. Defaults differ per chart (320px for line, bar and scatter; 300px for pie; 340px for radar; 280px for gauge; 240px for heatmap; 48px for sparkline)." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the chart container." },
 ]} />
+
+## Loading and empty, in the same box
+
+A chart's box never changes height between loading, no data yet, and data: the skeleton (`loading`) and the dashed placeholder (`empty`, or a `Sparkline` under `minPoints`) are drawn inside it, so nothing below moves when the data arrives. The placeholder is outline only, with no values, in `--ca-text-secondary` (at least 3:1 on every surface), so it never passes for a real series; `emptyLabel` adds a caption such as "Shows up after the first sale".
+
+```svelte
+<Sparkline data={sales} loading={!sales} emptyLabel="Shows up after the first sale" />
+<LineChart series={series} categories={days} loading={pending} empty={!hasSales} emptyLabel="No sales yet" />
+```
+

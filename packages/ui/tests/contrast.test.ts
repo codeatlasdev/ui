@@ -688,3 +688,24 @@ describe("preset borderControl (#695)", () => {
 			expect(ratio(rgb(oklchToHex(edge)), surfaceRgb(t, s)), s).toBeGreaterThanOrEqual(3);
 	});
 });
+
+describe("chart placeholder stroke (#1079)", () => {
+	// The dashed "no data yet" placeholder is a graphic the user must make out (WCAG 1.4.11): its stroke,
+	// read from ChartCanvas.svelte so the test follows the component, is >= 3:1 on every surface.
+	const canvas = read("charts/ChartCanvas.svelte");
+	const m = /stroke:\s*color-mix\(in oklab, var\((--[\w-]+)\) (\d+)%, transparent\)/.exec(canvas);
+	it("the stroke is a text token mixed with transparency", () => {
+		expect(m?.[1]).toBe("--ca-text-secondary");
+	});
+	for (const src of sources)
+		for (const scheme of ["light", "dark"] as const)
+			it(`${src.id} ${scheme}: >= 3:1 on every surface`, () => {
+				const t = resolved(src, scheme);
+				const parts = /oklch\(([^)/]+)/.exec(resolve(t, m![1]))![1];
+				for (const s of SURFACES) {
+					const bg = surfaceRgb(t, s);
+					const stroke = over(`oklch(${parts} / ${Number(m![2]) / 100})`, bg);
+					expect(ratio(stroke, bg), s).toBeGreaterThanOrEqual(3);
+				}
+			});
+});

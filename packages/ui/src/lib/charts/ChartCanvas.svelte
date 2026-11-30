@@ -9,6 +9,8 @@
 	import { chartGradient } from "./gradient.js";
 	import { chartPalette } from "./palette.js";
 	import { useChartScope } from "./tokens.js";
+	import { charts } from "../i18n/groups/charts.js";
+	import { useMessages } from "../i18n/state.svelte.js";
 
 	interface Props {
 		option: EChartsOption;
@@ -22,9 +24,31 @@
 		gradientSeries?: number[];
 		/** pointer-events:none overlay slot (e.g. center KPI label in a donut). */
 		overlay?: Snippet;
+		/**
+		 * Not ready yet (#1079): `loading` draws a skeleton, `empty` a dashed placeholder that cannot pass
+		 * for data (outline only, no values). Both fill the chart's own box, so nothing moves when the
+		 * data arrives; the canvas stays mounted underneath.
+		 */
+		status?: "ready" | "loading" | "empty";
+		/** Shape of the placeholder. */
+		ghost?: "line" | "bar";
+		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
+		emptyLabel?: string;
 	}
 
-	let { option, height = "320px", class: className = "", gradientSeries = [], overlay }: Props = $props();
+	let {
+		option,
+		height = "320px",
+		class: className = "",
+		gradientSeries = [],
+		overlay,
+		status = "ready",
+		ghost = "line",
+		emptyLabel,
+	}: Props = $props();
+	const msg = useMessages(charts);
+	/** Bar heights of the bar placeholder, a fixed shape: never a value. */
+	const GHOST_BARS = [40, 62, 48, 78, 56, 88];
 
 	const scope = useChartScope();
 	let container = $state<HTMLDivElement | null>(null);
@@ -84,8 +108,24 @@
 	});
 </script>
 
-<div class="ca-chart-wrap {className}" style="--chart-h:{height}">
-	<div bind:this={container} class="ca-chart-container"></div>
+<div class="ca-chart-wrap {className}" style="--chart-h:{height}" aria-busy={status === "loading" || undefined}>
+	<div bind:this={container} class="ca-chart-container" class:ca-x-chart-hidden={status !== "ready"}></div>
+	{#if status === "loading"}
+		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
+	{:else if status === "empty"}
+		<div class="ca-chart-state ca-chart-empty" data-ca-chart-state="empty" role="img" aria-label={emptyLabel ?? msg().charts.empty}>
+			<svg class="ca-chart-ghost" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+				{#if ghost === "bar"}
+					{#each GHOST_BARS as h, i (i)}
+						<rect data-ca-ghost-mark x={4 + i * 16} y={40 - h * 0.38} width="10" height={h * 0.38} rx="1" />
+					{/each}
+				{:else}
+					<path data-ca-ghost-mark d="M0 30 C 12 26, 20 14, 32 18 S 52 30, 64 20 S 84 6, 100 10" />
+				{/if}
+			</svg>
+			{#if emptyLabel}<span class="ca-chart-empty__label" aria-hidden="true">{emptyLabel}</span>{/if}
+		</div>
+	{/if}
 	{#if overlay}
 		<div class="ca-chart-overlay">
 			{@render overlay()}
@@ -106,6 +146,41 @@
   	.ca-chart-container {
   		width: 100%;
   		height: 100%;
+  	}
+  	.ca-x-chart-hidden {
+  		visibility: hidden;
+  	}
+  	.ca-chart-state {
+  		position: absolute;
+  		inset: 0;
+  		display: flex;
+  		flex-direction: column;
+  		align-items: center;
+  		justify-content: center;
+  		gap: var(--ca-space-1);
+  	}
+  	.ca-chart-skeleton {
+  		background: var(--ca-skeleton-bg, var(--ca-action-hover));
+  		border-radius: inherit;
+  	}
+  	.ca-chart-ghost {
+  		flex: 1;
+  		width: 100%;
+  		min-height: 0;
+  		overflow: visible;
+  	}
+  	/* Outline only, dashed, in the secondary text colour: >= 3:1 on every surface, and never read as a value. */
+  	.ca-chart-ghost [data-ca-ghost-mark] {
+  		fill: none;
+  		stroke: color-mix(in oklab, var(--ca-text-secondary) 85%, transparent);
+  		stroke-width: 1.5;
+  		stroke-dasharray: 4 3;
+  		vector-effect: non-scaling-stroke;
+  	}
+  	.ca-chart-empty__label {
+  		font-size: var(--ca-font-size-caption);
+  		color: var(--ca-text-secondary);
+  		text-align: center;
   	}
   	.ca-chart-overlay {
   		position: absolute;

@@ -38,5 +38,8 @@ import StreamSrc from "~/demos/charts/line/Stream.svelte?raw";
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats y-axis ticks and tooltip values." },
   { name: "area", type: "boolean", default: "false", description: "Fills the area under each line with a gradient." },
   { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },
+  { name: "empty", type: "boolean", default: "false", description: "No data yet: a dashed placeholder in the same box. A chart with no points at all shows it on its own; a series of zeros is data, so only the app can say it is \"not yet\"." },
+  { name: "emptyLabel", type: "string", description: "Caption under the placeholder, also its accessible name. Default name: \"No data yet\"." },
+  { name: "loading", type: "boolean", default: "false", description: "Data is on its way: a skeleton in the same box, `aria-busy` on the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />
