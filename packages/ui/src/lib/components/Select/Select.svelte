@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte';
+  import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
+  import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { select } from '../../i18n/groups/select.js';
   import { uid } from '../../utils/index.js';
@@ -54,6 +57,8 @@
     'aria-labelledby'?: string;
     class?:        string;
     onchange?:     (value: string) => void;
+    /** Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it. */
+    onsave?:       OnSave<string>;
   }
 
   let {
@@ -75,6 +80,7 @@
     'aria-labelledby': ariaLabelledby,
     class: className = '',
     onchange,
+    onsave,
     id: idProp,
     'aria-describedby': ariaDescribedby,
     ...rest
@@ -82,8 +88,15 @@
 
   const generatedId = uid('sel');
   const id = $derived(idProp ?? generatedId);
+  const auto = new Autosave<string | undefined>(untrack(() => value), () => onsave as OnSave<string | undefined> | undefined);
+  onDestroy(() => auto.destroy());
+  // A value set from outside while no save is pending (data that loaded, a reset) is the new saved value.
+  $effect(() => {
+    const v = value;
+    untrack(() => { if (auto.state !== 'saving') auto.saved = v; });
+  });
   const describedBy = $derived(
-    [error ? `${id}-err` : description ? `${id}-hint` : '', ariaDescribedby ?? ''].filter(Boolean).join(' ') || undefined
+    [error ? `${id}-err` : description ? `${id}-hint` : '', onsave ? `${id}-save` : '', ariaDescribedby ?? ''].filter(Boolean).join(' ') || undefined
   );
 
   // Consecutive options with the same `group` form one section; `i` stays the index into `options`,
@@ -124,6 +137,7 @@
   function choose(option: Option | undefined) {
     if (!option || option.disabled) return;
     value = option.value;
+    if (onsave) void auto.save(option.value);
     onchange?.(option.value);
     close();
   }
@@ -159,7 +173,7 @@
   }
 </script>
 
-<div class="ca-sel {className}" class:ca-sel--sm={size === 'sm'} class:ca-sel--error={!!error} class:ca-sel--disabled={disabled} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant}>
+<div class="ca-sel {className}" class:ca-sel--sm={size === 'sm'} class:ca-sel--error={!!error} class:ca-sel--disabled={disabled} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
     <label for={id} class="ca-sel__label" class:ca-sr-only={hideLabel}>
       {label}{#if required}<span class="ca-sel__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().select.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
@@ -274,6 +288,9 @@
     <p id="{id}-err" class="ca-sel__hint ca-sel__hint--error" role="alert">{error}</p>
   {:else if description}
     <p id="{id}-hint" class="ca-sel__hint">{description}</p>
+  {/if}
+  {#if onsave}
+    <AutosaveStatus id="{id}-save" state={auto.state} onretry={() => void auto.save(value, true)} />
   {/if}
 </div>
 

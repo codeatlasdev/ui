@@ -45,6 +45,18 @@ Variables: `--ca-accordion-height` `--ca-focus-offset`
 
 Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-variant` (`flush`)
 
+## ActiveFilterChips
+
+`import { ActiveFilterChips } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `filters` | `ActiveFilter[]` |  | One chip each; `activeFilters()` builds them from a spec list. |
+| `onclear?` | `() => void` |  | Adds the "Clear all" button. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-filter-chips`
+
 ## Alert
 
 `import { Alert } from "@codeatlasdev/ui"`
@@ -1777,6 +1789,20 @@ Variables: `--ca-field-min`
 
 Data attributes: `data-open`
 
+## EmptyResults
+
+`import { EmptyResults } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `filters` | `ActiveFilter[]` |  |  |
+| `onclear?` | `() => void` |  | Clears every filter. Without it the "Clear filters" button is left out. |
+| `title?` | `string` |  |  |
+| `description?` | `string` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-empty-results` `ca-empty-results__actions`
+
 ## EmptyState
 
 `import { EmptyState } from "@codeatlasdev/ui"`
@@ -1915,6 +1941,22 @@ Snippets: `children`
 Also accepts: `Omit<HTMLInputAttributes, 'type' \| 'value' \| 'files' \| 'class' \| 'children' \| 'onchange' \| 'list'>`
 
 Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__errors` `ca-file-upload__file` `ca-file-upload__file-icon` `ca-file-upload__file-name` `ca-file-upload__file-size` `ca-file-upload__hint` `ca-file-upload__icon` `ca-file-upload__input` `ca-file-upload__label` `ca-file-upload__list` `ca-file-upload__remove` `ca-file-upload__zone` `ca-file-upload__zone--dragging`
+
+## FilterBar
+
+`import { FilterBar } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `filters` | `FilterSpec[]` |  |  |
+| `value?` | `FilterValues` | `{}` | `bind:` The filters in force, by `id`. Keys it has no spec for are ignored. |
+| `onchange?` | `(next: FilterValues) => void` |  | The new values, for the filter ids only: pass them to `useUrlState().set()` and the other params (tab, period) stay as they are. |
+| `mode?` | `'instant' \| 'apply'` |  |  |
+| `count?` | `number` |  | Total results now. Spoken once per change in a polite live region. Leave it out to say nothing. |
+| `previewCount?` | `(draft: FilterValues) => number \| Promise<number>` |  | Results the draft would give, for "Show N results" in `apply` mode. A newer draft wins over an older, slower answer. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-filter-bar` `ca-filter-bar__controls` `ca-filter-bar__count` `ca-filter-bar__footer` `ca-filter-bar__sheet`
 
 ## FilterGroup
 
@@ -3611,6 +3653,23 @@ Variables: `--ca-glass-tint-regular`
 
 Data attributes: `data-scroll-area-content`, `data-state` (`hidden`)
 
+## SearchField
+
+`import { SearchField } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label?` | `string` |  | Name of the box, kept for assistive tech only (a search sits in a toolbar). Default: "Search". |
+| `showLabel?` | `boolean` | `false` | Show `label` instead of hiding it. |
+| `value?` | `string` | `''` | `bind:` |
+| `debounce?` | `number` | `250` | Milliseconds after the last keystroke before `onsearch` runs. `0` searches on every keystroke. Default 250. |
+| `onsearch?` | `(query: string) => void` |  | The query to run: after the debounce, on Enter, and `""` when the box is cleared. Never twice in a row with the same text. |
+| `count?` | `number` |  | Results of the last search: announced once, as "3 results" or "No results". Leave it out to say nothing. |
+
+Also accepts: `Omit<ComponentProps<typeof TextField>, 'value' \| 'type' \| 'label' \| 'hideLabel' \| 'leading' \| 'trailing' \| 'revealable' \| 'oninput' \| 'onchange' \| 'error' \| 'required' \| 'optional' \| 'counter' \| 'prefix' \| 'suffix' \| 'below'>`
+
+Parts: `ca-search` `ca-search__clear`
+
 ## Section
 
 `import { Section } from "@codeatlasdev/ui"`
@@ -3716,6 +3775,7 @@ Tokens: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--
 | `aria-labelledby?` | `string` |  | Id(s) of the element(s) naming the select when there is no visible `label` (followed by the current value, like `aria-label`). |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: string) => void` |  |  |
+| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it. |
 
 Also accepts: `Omit<HTMLButtonAttributes, 'value' \| 'class' \| 'children' \| 'type' \| 'name' \| 'disabled' \| 'onchange' \| 'onclick' \| 'onkeydown' \| 'aria-label' \| 'aria-labelledby' \| 'aria-haspopup' \| 'aria-expanded' \| 'aria-controls' \| 'aria-invalid'>`
 
@@ -4202,6 +4262,7 @@ Tokens: `--ca-swatch-color`
 | `aria-labelledby?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(checked: boolean) => void` |  |  |
+| `onsave?` | `OnSave<boolean>` |  | Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it. |
 | `sound?` | `SoundProp` |  | Plays `toggle-on` / `toggle-off` on a user change (a cue name plays that cue both ways) when `@codeatlasdev/ui/sound` is on. |
 
 Also accepts: `Omit<HTMLInputAttributes, 'checked' \| 'class' \| 'children' \| 'onchange' \| 'type' \| 'value' \| 'group' \| 'size' \| 'role' \| 'aria-checked' \| 'aria-label' \| 'aria-labelledby'>`
@@ -4437,6 +4498,8 @@ Tokens: `--ca-ta-gap` `--ca-ta-label-line-height` `--ca-ta-min-height`
 | `width?` | `FieldWidth` |  | `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded field, disabled, announced as busy. |
+| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves the value on blur or Enter, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the typed text when the save fails. Resolve `false` (or throw) to refuse the value. Esc on a changed field puts the last saved value back without calling it. A newer save aborts the previous one through `signal`, so answers never land out of order. |
+| `autosaveDelay?` | `number` | `0` | With `onsave`: also save this many milliseconds after the last keystroke. Default: only on blur and Enter. |
 | `class?` | `string` | `''` |  |
 | `name?` | `string` |  |  |
 | `id?` | `string \| null` |  | The input's `id`, generated when absent. The label's `for` and the hint, error, counter and text-addon ids derive from it (`<id>-hint`, `<id>-err`, `<id>-count`, `<id>-pre`, `<id>-suf`). |
@@ -4839,6 +4902,16 @@ const actionLight: {
 }
 ```
 
+### activeFilters
+
+`import { activeFilters } from "@codeatlasdev/ui"`
+
+The filters in force as removable items: `Status: Open`, one per facet not at its default.
+
+```ts
+function activeFilters(specs: FilterSpec[], values: FilterValues, onchange: (next: FilterValues) => void): ActiveFilter[]
+```
+
 ### announce
 
 `import { announce } from "@codeatlasdev/ui"`
@@ -4913,9 +4986,19 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@303: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@305: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@311: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@313: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
+```
+
+### clearedFilters
+
+`import { clearedFilters } from "@codeatlasdev/ui"`
+
+Every filter at its default: the "Clear all" value. Other keys of a URL (tab, period) are not in it.
+
+```ts
+function clearedFilters(specs: FilterSpec[]): FilterValues
 ```
 
 ### collectPaths
@@ -6406,6 +6489,7 @@ Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
@@ -6458,6 +6542,8 @@ Types:
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
 | `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style. `outlined` is the style's own field. |
+| `FilterSpec` | `interface FilterSpec { id: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; }` | One facet of a list: a labelled single choice with an implicit "all". |
+| `FilterValues` | `type FilterValues = Record<string, string>;` | Filter id to chosen value. A filter at its `defaultValue` is not in force. |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontFallbackMetrics` | `interface FontFallbackMetrics { sizeAdjust?: string \| number; ascent?: string; descent?: string; lineGap?: string; }` | Metrics of the fallback face, from the font's own tables, so the swap does not shift layout. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
@@ -6558,6 +6644,14 @@ Types:
 | `VibrancyLevel` | `type VibrancyLevel = "label" \| "secondary" \| "tertiary" \| "fill" \| "separator";` |  |
 | `WcagLevel` | `type WcagLevel = "AAA" \| "AA" \| "AA-large" \| "fail";` |  |
 | `ZIndexKey` | `type ZIndexKey = keyof typeof zIndex;` |  |
+
+#### ActiveFilter
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `onremove` | `() => void` |  |
 
 #### AvatarTokens
 
@@ -6867,6 +6961,15 @@ Types:
 | `hintTracking?` | `CssValue` | `--ca-<prefix>-hint-tracking`. @default inherited |
 | `letterSpacing?` | `CssValue` | `--ca-<prefix>-letter-spacing` (`--ca-input-letter-spacing` on `components.field`): the text typed in the control. @default `normal` |
 | `lineHeight?` | `CssValue` | `--ca-<prefix>-line-height` (`--ca-input-line-height` on `components.field`): the text typed in the control. @default 1 |
+
+#### FilterSpec
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | The key in the values record (and, with `useUrlState`, the schema key). |
+| `label` | `string` |  |
+| `options` | `{ value: string; label: string }[]` |  |
+| `defaultValue?` | `string` | The value that means "no filter" (the param's fallback). Default `""`. |
 
 #### FontDescriptor
 

@@ -253,6 +253,10 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `.ca-file-upload` `.ca-file-upload--disabled` `.ca-file-upload__errors` `.ca-file-upload__file` `.ca-file-upload__file-icon` `.ca-file-upload__file-name` `.ca-file-upload__file-size` `.ca-file-upload__hint` `.ca-file-upload__icon` `.ca-file-upload__input` `.ca-file-upload__label` `.ca-file-upload__list` `.ca-file-upload__remove` `.ca-file-upload__zone` `.ca-file-upload__zone--dragging`
 
+## FilterBar
+
+`.ca-filter-bar` `.ca-filter-bar__controls` `.ca-filter-bar__count` `.ca-filter-bar__footer` `.ca-filter-bar__sheet` `.ca-filter-chips` `.ca-empty-results` `.ca-empty-results__actions`
+
 ## FilterGroup
 
 `.ca-filter-group` `.ca-filter-group__item` `.ca-filter-group__label`
@@ -512,6 +516,14 @@ Re-flow: the list is a size container (`container-type: inline-size`), rows stac
 
 
 `.ca-layout-section`
+
+## SearchField
+
+`.ca-search` `.ca-search__clear`
+
+## Autosave (shared by TextField, Select and Switch)
+
+`.ca-autosave` `.ca-autosave--error` `.ca-autosave__retry`. The root of the field carries `data-autosave="idle | saving | saved | error"` while `onsave` is set.
 
 ## Select
 

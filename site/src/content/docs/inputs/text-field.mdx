@@ -42,6 +42,31 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
 <Demo title="Counter and warning tone" description={"`counter` with `maxlength`: the headline is past 90% of its limit, the promo code warns from `warnAt: 0.75`."} src={CounterSrc}><Counter client:visible /></Demo>
 <Demo title="Hidden label" description="hideLabel keeps the label for assistive tech only; maxlength and ref reach the native input." src={HiddenLabelSrc}><HiddenLabel client:visible /></Demo>
 
+## Autosave
+
+`onsave` turns the field into one that saves itself (#1211): on blur and on Enter, and also `autosaveDelay` ms after the last keystroke when that is set. While it runs a polite status reads "Saving…", then "Saved" for two seconds; the root carries `data-autosave="idle | saving | saved | error"`.
+
+```svelte
+<script>
+  import { TextField } from "@codeatlasdev/ui";
+
+  let name = $state("Ana");
+  async function save(value, signal) {
+    const res = await fetch("/api/name", { method: "PUT", body: value, signal });
+    return res.ok;
+  }
+</script>
+
+<TextField label="Display name" bind:value={name} onsave={save} />
+```
+
+- **Resolve `false`, or throw, to refuse the value.** The typed text stays, the field is `aria-invalid`, and an alert says it could not be saved, with a "Try again" button that saves the kept text again.
+- **Esc undoes.** On a field that changed (or whose save is pending or refused) it puts the last saved value back without calling `onsave`, and the key goes no further, so a dialog behind it stays open. On an unchanged field Esc passes through.
+- **Answers never land out of order.** A newer save aborts the previous one (`signal`) and its late answer is ignored. A value that equals the last saved one is not sent.
+- A value set from outside while nobody is editing (data that finished loading, a reset) becomes the saved value.
+
+`Select` and `Switch` take the same `onsave` and save each change at once; a refused choice stays chosen and shows the same error and retry.
+
 ## Character counter
 
 `counter` shows `n/max` under the field, at the end of the row the description or error sits on, and updates on every keystroke. With `counter` alone it counts against `maxlength`; the object form takes `max` (a soft limit when there is no `maxlength`: typing goes on past it and the count turns to the error tone, so block the submit yourself), `from` (no count below that many characters, for a limit that matters only near the end) and `warnAt` (the fraction of the limit where the warning tone starts, default `0.9`). The count is part of the field's accessible description ("37 of 40 characters", localized from the catalog), and crossing `warnAt` or the limit is announced once, politely, through the shared `announce()` region: never on every keystroke, and not when the value changes while the field is not focused. Classes: `.ca-field-foot` (the row), `.ca-field-counter`, `--warn`, `--over`.
@@ -88,6 +113,8 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
   { name: "counter", type: "boolean | { max?: number; from?: number; warnAt?: number }", description: "Character counter `n/max` beside the hint, against `maxlength` or `max` (soft limit). `from` hides it below that count; `warnAt` (default 0.9) starts the warning tone and one polite announcement. See Character counter." },
   { name: "below", type: "Snippet", description: "Content under the field and its hint or error: a link such as Forgot password, or a strength meter." },
   { name: "skeleton", type: "boolean", default: "false", description: "Loading placeholder with the exact size of the loaded field (disabled, `aria-busy`). See Skeleton." },
+  { name: "onsave", type: "(value: string, signal: AbortSignal) => Promise<boolean | void>", description: "Autosave: saves on blur and Enter and shows Saving, Saved or an error with Try again. See Autosave below." },
+  { name: "autosaveDelay", type: "number", default: "0", description: "With `onsave`: also save this many ms after the last keystroke." },
   { name: "class", type: "string", description: "Extra classes on the root." },
   { name: "ref", type: "HTMLInputElement | null", description: "Bindable native input element." },
   { name: "oninput", type: "(value: string) => void", description: "Called on every keystroke with the new value." },

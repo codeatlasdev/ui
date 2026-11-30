@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte';
+  import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
+  import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
   import type { HTMLInputAttributes } from 'svelte/elements';
 
@@ -22,6 +25,8 @@
     'aria-labelledby'?: string;
     class?: string;
     onchange?: (checked: boolean) => void;
+    /** Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it. */
+    onsave?: OnSave<boolean>;
     /** Plays `toggle-on` / `toggle-off` on a user change (a cue name plays that cue both ways) when `@codeatlasdev/ui/sound` is on. */
     sound?: SoundProp;
   }
@@ -37,6 +42,7 @@
     'aria-labelledby': ariaLabelledby,
     class: className = '',
     onchange,
+    onsave,
     sound,
     id,
     ...rest
@@ -44,9 +50,16 @@
 
   const generatedId = $props.id();
   const switchId = $derived(id ?? generatedId);
+  const auto = new Autosave<boolean>(untrack(() => checked), () => onsave);
+  onDestroy(() => auto.destroy());
+  // A value set from outside while no save is pending (data that loaded, a reset) is the new saved value.
+  $effect(() => {
+    const v = checked;
+    untrack(() => { if (auto.state !== 'saving') auto.saved = v; });
+  });
 </script>
 
-<div class="ca-switch-wrapper {className}">
+<div class="ca-switch-wrapper {className}" data-autosave={onsave ? auto.state : undefined}>
   <!-- Native checkbox with role="switch" is the control (keyboard, form, label association);
        the track and thumb around it only paint. -->
   <span class="ca-switch" data-size={size === 'sm' ? 'sm' : undefined} data-state={checked ? 'checked' : 'unchecked'} data-disabled={disabled ? '' : undefined}>
@@ -62,10 +75,12 @@
       aria-checked={checked}
       aria-label={label ? undefined : ariaLabel}
       aria-labelledby={label ? undefined : ariaLabelledby}
+      aria-describedby={onsave ? [rest['aria-describedby'], `${switchId}-save`].filter(Boolean).join(' ') : rest['aria-describedby']}
       onchange={(e) => {
         checked = e.currentTarget.checked;
         const cue = cueFor(sound, checked ? 'toggle-on' : 'toggle-off');
         if (cue) soundBus.emit(cue);
+        if (onsave) void auto.save(checked);
         onchange?.(checked);
       }}
       onkeydown={(e) => {
@@ -83,6 +98,9 @@
     <label for={switchId} class="ca-switch__label" class:ca-switch__label--disabled={disabled} class:ca-sr-only={hideLabel}>
       {label}
     </label>
+  {/if}
+  {#if onsave}
+    <AutosaveStatus id="{switchId}-save" state={auto.state} onretry={() => void auto.save(checked, true)} />
   {/if}
 </div>
 

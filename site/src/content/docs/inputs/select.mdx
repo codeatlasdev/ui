@@ -51,6 +51,7 @@ Spacing, label and hint typography and the typed text come from the shared field
   { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Trigger height." },
   { name: "class", type: "string", description: "Extra classes on the root." },
   { name: "onchange", type: "(value: string) => void", description: "Called when the selection changes." },
+  { name: "onsave", type: "(value: string, signal: AbortSignal) => Promise<boolean | void>", description: "Autosave: saves each choice, shows Saving, Saved or an error with Try again, keeps the choice when refused. See Autosave on TextField." },
 ]} />
 
 Other attributes (`data-testid`, `id`, `title`, `aria-describedby`, `onfocus`, `onblur`) are forwarded to the trigger `<button>`, the element that takes focus, and `class` to the wrapper. An `id` replaces the generated one (the label follows it); `aria-describedby` is added to the hint or error reference.
