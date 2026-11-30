@@ -444,6 +444,8 @@ export {
 	debounce,
 	downloadFile,
 	foldText,
+	focusField,
+	focusInvalid,
 	formatBytes,
 	formatCompanyName,
 	formatCopy,

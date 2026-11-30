@@ -266,6 +266,8 @@ describe("docs code samples", () => {
 				for (const a of attrs) {
 					if (
 						NATIVE.test(a) ||
+						// `bind:this` is a Svelte directive on every component (the instance), not a prop.
+						a === "bind:this" ||
 						(/^(on[a-z]+|bind:.+|use:.+|class:.+|style:.+|transition:.+)$/.test(a) && c.extends)
 					)
 						continue;

@@ -1,6 +1,8 @@
 // ─── @codeatlasdev/ui/forms ───────────────────────────────────────────────────
 
 export { default as CepField } from "./CepField.svelte";
+export type { FormError } from "./FormErrorSummary.svelte";
+export { default as FormErrorSummary } from "./FormErrorSummary.svelte";
 export { default as MaskedField } from "./MaskedField.svelte";
 export { default as MoneyInput } from "./MoneyInput.svelte";
 export { mask } from "./mask.js";

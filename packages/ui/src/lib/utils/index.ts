@@ -45,6 +45,7 @@ export { foldText, searchItems, searchScore, slugify } from "./search.js";
 export { throttle } from "./throttle.js";
 export { uid } from "./uid.js";
 export type { FieldState, FormState, ValidationSchema } from "./use-form.svelte.js";
+export { focusField, focusInvalid } from "./focus-invalid.js";
 export { useForm } from "./use-form.svelte.js";
 export type { UseListStateOptions, UseListStateReturn } from "./use-list-state.svelte.js";
 export { useListState } from "./use-list-state.svelte.js";
