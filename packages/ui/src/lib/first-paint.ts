@@ -1,0 +1,54 @@
+// ─── Head helpers for the first paint (#973) ─────────────────────────────────
+// String helpers like `themeHead`/`seoHead`: put them in `<head>` (SvelteKit `transformPageChunk`,
+// Astro `caUI(theme, { head })`). Critical-path bytes, so the scripts stay tiny and dependency free.
+
+export interface ScrollRestoreOptions {
+	/**
+	 * `id` of an element at the very end of `<body>`. On Chromium the first paint waits for it
+	 * (`<link rel=expect blocking=render>`) so the restored position is the first frame. Without such an element
+	 * the browser waits for the end of parsing, which is the same moment. @default "ca-scroll-end"
+	 */
+	end?: string;
+}
+
+/**
+ * Restores the scroll position of a reload or a back/forward navigation before the first paint, on a
+ * full document load (in-app navigation is the router's job). A fresh navigation (a link, the address bar)
+ * always starts at the top.
+ *
+ * - `history.scrollRestoration = "manual"`: the browser's own restore happens after first paint and
+ *   fights this one.
+ * - The position is saved on `pagehide`, per `pathname + search`, in `sessionStorage`.
+ * - It is restored when parsing ends (`DOMContentLoaded`) and once more on `load` when the page was
+ *   still shorter than the saved position (late content).
+ * - Chromium: `<link rel=expect blocking=render>` holds the first paint until then, so no frame
+ *   shows the top. Engines without `rel=expect` (WebKit): `html.is-restoring` hides the page, and
+ *   only when there is a position to restore, so a normal visit never flashes blank.
+ */
+export function scrollRestoreHead({ end = "ca-scroll-end" }: ScrollRestoreOptions = {}): string {
+	const script = /* js */ `(function(h,k,y,n){
+n=performance.getEntriesByType("navigation")[0];
+history.scrollRestoration="manual";
+k="ca-scroll:"+location.pathname+location.search;
+addEventListener("pagehide",function(){try{sessionStorage.setItem(k,scrollY)}catch(e){}});
+try{y=+sessionStorage.getItem(k)}catch(e){}
+if(!y||!n||!/^(reload|back_forward)$/.test(n.type))return;
+if(!document.createElement("link").relList?.supports?.("expect"))h.classList.add("is-restoring");
+function go(e){scrollTo(0,y);
+if(e.type=="load"||h.scrollHeight-innerHeight>=y){h.classList.remove("is-restoring");removeEventListener("load",go);document.removeEventListener("DOMContentLoaded",go)}}
+document.addEventListener("DOMContentLoaded",go);addEventListener("load",go)
+})(document.documentElement)`.replace(/\n/g, "");
+	return `<link rel="expect" href="#${encodeURIComponent(end)}" blocking="render"><style>html.is-restoring{visibility:hidden}</style><script>${script}</script>`;
+}
+
+/**
+ * Marks `<html class="is-loading">` until two animation frames have run, with transitions and entrance
+ * animations off while it is set, so the first paint never animates from a default state (a theme
+ * or a stored preference applied after the first frame, a component entering on mount).
+ *
+ * Animations get a zero duration instead of `animation: none`: they finish at once and do not start
+ * again when the class goes away. Infinite loops keep running.
+ */
+export function firstPaintGuardHead(): string {
+	return `<style>html.is-loading *,html.is-loading *::before,html.is-loading *::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}</style><script>(function(h,r){h.classList.add("is-loading");r=requestAnimationFrame;r(function(){r(function(){h.classList.remove("is-loading")})})})(document.documentElement)</script>`;
+}

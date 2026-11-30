@@ -112,6 +112,8 @@ export function caUI(
 	};
 }
 
+export type { ScrollRestoreOptions } from "./first-paint.js";
+export { firstPaintGuardHead, scrollRestoreHead } from "./first-paint.js";
 export type { Paper, PresetDefinition, PresetSizes, SchemeColors } from "./theme/define.js";
 export type { DesignStyleId } from "./theme/styles.js";
 // Recipes are plain data: safe to import from astro.config (no Svelte runes on this path).
