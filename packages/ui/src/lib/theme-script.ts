@@ -34,7 +34,9 @@ export interface ThemeRuntime {
  * style before any CSS/JS loads, so the page never flashes the wrong theme.
  * Stored values that are not valid for this theme are discarded. It also sets
  * `<meta name="theme-color">`, follows the OS scheme while `system` is active
- * (until the colorScheme store takes over) and replays runtime tokens. Those are written as
+ * (until the colorScheme store takes over), tracks the input modality on `<html data-ca-focus>`
+ * (`pointer` after a press, `keyboard` after a key without a modifier: base.css hides a scripted
+ * focus ring after a pointer, #1229) and replays runtime tokens. Those are written as
  * `:root:root:root{…}` (specificity 0,3,0): a brand preset's dark block is `.dark[data-preset]`
  * (0,2,0), so a plain `:root{…}` lost to it whatever the source order, and the tokens silently did
  * nothing in dark mode. Keep this in step with `RUNTIME_TOKENS_SELECTOR` in color-scheme.svelte.ts.
@@ -92,6 +94,9 @@ try{var x=JSON.parse(rd('ca-runtime-tokens')),c='';
   for(var k in x)if(/^--ca-[\\w-]+$/.test(k)&&!/[{}<;]/.test(x[k]))c+=k+':'+x[k]+';';
   if(c){var s=document.createElement('style');s.id='ca-runtime-tokens';s.textContent=':root:root:root{'+c+'}';document.head.appendChild(s)}
 }catch(e){}
+function fm(v){h.setAttribute('data-ca-focus',v)}
+w.addEventListener('pointerdown',function(){fm('pointer')},!0);
+w.addEventListener('keydown',function(e){e.metaKey||e.ctrlKey||e.altKey||fm('keyboard')},!0);
 requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('ca-init')})});
 }catch(e){}})();`;
 }

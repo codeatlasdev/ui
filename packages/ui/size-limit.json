@@ -2,13 +2,13 @@
 	"floor: Divider only": 22215,
 	"root: Button only": 25709,
 	"root: AppShellLayout": 40360,
-	"styles/core.css": 14980,
-	"styles/global.css": 17995,
+	"styles/core.css": 15005,
+	"styles/global.css": 18015,
 	"./seo": 32190,
 	"./map": 34977,
 	"./sound": 31700,
 	"./sound (own code, Svelte external)": 4096,
-	"inline: theme init script (default theme)": 1000,
+	"inline: theme init script (default theme)": 1050,
 	"./utils/money": 1244,
 	"./utils/format": 2663
 }

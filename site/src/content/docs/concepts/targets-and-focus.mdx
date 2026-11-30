@@ -72,7 +72,7 @@ In a modal dialog focus moves in on open, Tab and Shift+Tab stay inside, and Esc
 |---|---|
 | 44px touch size | `--ca-touch-target` (44px). Under `(pointer: coarse)` control heights grow to it, and small controls (switch, checkbox, radio, icon buttons, pagers, chips) get an invisible 44 by 44 hit area centred on them. |
 | Do not write an override | The coarse-pointer rules are global; an app does not add its own. |
-| Focus ring | `:focus-visible` with `--ca-focus-ring` and `--ca-focus-ring-offset`; in `nativeFeel()` shells it shows only while the person navigates by keyboard (`html[data-kbd]`). |
+| Focus ring | `:focus-visible` with `--ca-focus-ring` and `--ca-focus-ring-offset`; after a pointer press (`html[data-ca-focus="pointer"]`, from the theme init script) a focus moved by script draws no ring in any engine; a key brings it back, and text fields always show it. |
 | Focus never under sticky UI | `scroll-padding-block` on `:root` reserves `--ca-sticky-top` (default the header height) plus the safe area at the top and `--ca-sticky-bottom` plus the safe area at the bottom. An app with taller chrome sets those two variables. |
 | Modal dialogs | Native dialog overlays portaled to the body, with the page behind made inert; focus moves in, Tab stays inside and Escape closes. See [Dialog](/docs/feedback/dialog/). |
 | Keyboard with a pinned bar | [StickyActions](/docs/layout/sticky-actions/) and [MobilePane](/docs/layout/mobile-pane/) add safe-area padding and keyboard awareness. |
