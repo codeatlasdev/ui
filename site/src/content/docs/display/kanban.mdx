@@ -182,6 +182,8 @@ export const m = {
   { name: "cardChrome", type: "'box' | 'none'", default: "'box'", description: "`none` removes the card's border and background: the `card` snippet owns its chrome." },
   { name: "cardHref", type: "(card: T) => string | undefined", default: "undefined", description: "Link target of a card: its body becomes an `<a href>`. Enter follows the link, Space lifts." },
   { name: "swipeStages", type: "boolean", default: "true", description: "Mobile: the stages are a swipeable, scroll-snapped track and the tabs follow it. `false`: one column at a time." },
+  { name: "value", type: "string", default: "undefined", description: "Mobile: the stage shown. Without it the board opens on the first stage with cards, not on an empty first stage. The active tab is always scrolled into the strip." },
+  { name: "onvaluechange", type: "(id: string) => void", default: "undefined", description: "Mobile: the person tapped a tab or swiped to another stage." },
   { name: "dragHandle", type: "'auto' | 'always' | 'none'", default: "'auto'", description: "A grip that starts a touch drag at once. `auto`: under a coarse pointer." },
   { name: "snap", type: "'columns' | 'none'", default: "'none'", description: "Desktop: scroll-snap the board to columns." },
   { name: "compact", type: "boolean", default: "undefined", description: "Force the mobile tab layout. Default: automatic below 600px of the board's width." },
