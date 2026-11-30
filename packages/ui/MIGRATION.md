@@ -28,6 +28,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: Below 900px the `DocsShell` pager stays the last block of the page by default (it was a fixed bottom bar over the text being read). Below 1200px the page index is a strip docked at the top of the content instead of a card (#1346, #1348).
 
+### `v5-pageshell-reading-start`
+
+- **Before** (behavior): <PageShell width="reading">
+- **After**: the capped body now starts under the title; wrap the children in your own centred box to keep the old centring
+- **migrate**: no
+- **Why / notes**: `PageShell width="reading"` puts the 46rem body at the start of the column, under the title (it was centred, so the title and the body sat on two different left edges). A notice in `AppShellLayout`'s new `banner` snippet shares the same edge (#1337).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

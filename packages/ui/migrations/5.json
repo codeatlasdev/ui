@@ -32,6 +32,16 @@
 			"detect": "<DocsShell\\b",
 			"codemod": "no",
 			"note": "Below 900px the `DocsShell` pager stays the last block of the page by default (it was a fixed bottom bar over the text being read). Below 1200px the page index is a strip docked at the top of the content instead of a card (#1346, #1348)."
+		},
+		{
+			"id": "v5-pageshell-reading-start",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "<PageShell width=\"reading\">",
+			"replacement": "the capped body now starts under the title; wrap the children in your own centred box to keep the old centring",
+			"detect": "<PageShell[^>]*width=[\"']reading[\"']",
+			"codemod": "no",
+			"note": "`PageShell width=\"reading\"` puts the 46rem body at the start of the column, under the title (it was centred, so the title and the body sat on two different left edges). A notice in `AppShellLayout`'s new `banner` snippet shares the same edge (#1337)."
 		}
 	]
 }
