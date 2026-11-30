@@ -417,9 +417,9 @@ The 44px touch targets stay unless you set `--ca-btn-touch-height` or `--ca-icon
 
 `.ca-overlay` is the modal `<dialog>` itself, so a rule on it paints the panel; the scrim is `dialog.ca-overlay::backdrop`. Style the scrim with `--ca-scrim-color` (set per preset and scheme) and `--ca-scrim-blur` (`none` drops the blur on every modal). Moving 1.x `.ca-overlay` rules: see [Upgrading](/docs/getting-started/upgrading/#the-modal-dom-of-200).
 
-### Sheet role: Dialog, AlertDialog, Drawer
+### Sheet role: Dialog, AlertDialog, Drawer, Sheet, DocsSearch
 
-Like the `overlay`, `panel` and `chrome` roles, they read `--ca-sheet-bg` (`--ca-surface-floating`), `--ca-sheet-blur` (`none`), `--ca-sheet-border` (`--ca-outline-subtle`) and `--ca-sheet-shadow` (`--ca-shadow-xl`). On `:root` they turn all three glass, no selector:
+Like the `overlay`, `panel` and `chrome` roles, they read `--ca-sheet-bg` (`--ca-surface-floating`), `--ca-sheet-blur` (`none`), `--ca-sheet-border` (`--ca-outline-subtle`) and `--ca-sheet-shadow` (`--ca-shadow-xl`). On `:root` they turn every modal panel glass, no selector:
 
 ```css
 :root {

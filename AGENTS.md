@@ -732,7 +732,7 @@ Never write loose spring numbers in an app: pick a preset, and when `nearestSpri
 --ca-semantic-<error|success|warning|info>-fill / -contrast   (pairs, like brand-fill / brand-contrast; a solid semantic fill takes its own -contrast, never --ca-on-semantic)
 --ca-action-hover / selected / disabled / disabled-bg   (disabled controls use tokens, never opacity)
 --ca-overlay-bg / --ca-panel-bg   (near-opaque by default; --ca-overlay-bg-glass / --ca-panel-bg-glass are the see-through tints)
---ca-sheet-bg / -blur / -border / -shadow   (Dialog, AlertDialog, Drawer: solid by default; the four on :root make all three glass)
+--ca-sheet-bg / -blur / -border / -shadow   (Dialog, AlertDialog, Drawer, Sheet: solid by default; the four on :root make them all glass)
 
 /* Spacing (base 4px) */
 --ca-space-1 (4px) .. --ca-space-16 (64px)
