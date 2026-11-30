@@ -1,6 +1,6 @@
 ---
 title: Release audit
-description: "A per-screen audit matrix (desktop and phone, light and dark) and the detectors that run on every cell: axe, overflow, text overlap, layout shift, tap targets, hover-only actions, popovers off-screen, focus return, nested buttons, scroll owners and console and network errors. Generic Playwright snippets."
+description: "A per-screen audit matrix (desktop and phone, light and dark) and the detectors that run on every cell: axe, overflow, text overlap, layout shift, tap targets, hover-only actions, popovers off-screen, focus return, nested buttons, scroll owners and console and network errors; and the verdict, exceptions, slow-API mode and reload check from @codeatlasdev/ui/testing/audit."
 group: Concepts
 order: 7
 ---
@@ -289,82 +289,184 @@ Run it only in the phone cells. The library already sets 16px for its own contro
 
 ## Wiring it in Playwright
 
-Put the matrix in the config as projects, the inventory in one file, and the detectors in a shared module. Every cell then becomes one test, and one failure names the screen, the viewport, the scheme and the finding.
+`defineAudit` from `@codeatlasdev/ui/testing/audit/node` generates the harness: the Playwright config (the matrix as projects, `retries: 0`, an explicit `BASE_URL`, client headers per project), one test per scene, the shards, the expected list and the report. The verdict behaviours below are the default, not options. It is for Node (the runner): it reads and writes result files, so it lives in its own entry. `@codeatlasdev/ui/testing/audit` (the verdict, the detectors, `slowApi`, `reloadStability`) imports no Node builtin and can be bundled for a browser.
 
 ```ts
-// playwright.config.ts
-import { defineConfig, devices } from "@playwright/test";
+// tests/audit/audit.ts
+import type { Page } from "@playwright/test";
+import { cls, focus, themeFlash, fromMessages } from "@codeatlasdev/ui/testing/audit";
+import { defineAudit } from "@codeatlasdev/ui/testing/audit/node";
+import { WAIVERS } from "./waivers";
+import { axe, overflowX, textProblems, smallTargets, nestedInteractive, scrollOwners } from "./detectors"; // the snippets above
 
-const schemes = ["light", "dark"] as const;
-const cells = [
-	{ name: "desktop-1440", viewport: { width: 1440, height: 900 }, touch: false },
-	{ name: "desktop-1920", viewport: { width: 1920, height: 1080 }, touch: false },
-	{ name: "phone-390", viewport: { width: 390, height: 844 }, touch: true },
-	{ name: "phone-360", viewport: { width: 360, height: 800 }, touch: true },
-];
-
-export default defineConfig({
-	testDir: "./tests/audit",
-	fullyParallel: true,
-	retries: 0, // a flaky audit hides real findings
-	projects: cells.flatMap((c) =>
-		schemes.map((colorScheme) => ({
-			name: `${c.name}-${colorScheme}`,
-			use: {
-				...devices["Desktop Chrome"],
-				viewport: c.viewport,
-				colorScheme,
-				hasTouch: c.touch,
-				isMobile: c.touch,
-				reducedMotion: "reduce" as const,
+export const audit = defineAudit<Page>({
+	scenes: [
+		{ name: "home", path: "/", ready: (page) => page.locator("main h1").waitFor() },
+		{ name: "orders", path: "/orders", ready: (page) => page.locator("[data-row]").first().waitFor() },
+	],
+	// Dynamic records: the ids come from an API. A failing API fails the run; an empty list only removes scenes.
+	dynamic: [
+		{
+			source: "/api/orders/ids",
+			load: async () => {
+				const r = await fetch(`${process.env.BASE_URL}/api/orders/ids`, { headers: { "X-Forwarded-For": "10.77.0.1" } });
+				if (!r.ok) throw new Error(`HTTP ${r.status}`);
+				return r.json();
 			},
-		}))
-	),
+			scene: (id) => ({ name: `order/${id}`, path: `/orders/${id}` }),
+		},
+	],
+	detectors: {
+		axe: async ({ page }) => fromMessages("axe", await axe(page)),
+		overflow: async ({ page }) => fromMessages("overflow-x", await overflowX(page)),
+		text: async ({ page }) => fromMessages("text", await textProblems(page)),
+		tap: async ({ page, project }) => fromMessages("tap-target", await smallTargets(page, project.touch ? 44 : 24)),
+		nested: async ({ page }) => fromMessages("nested-interactive", await nestedInteractive(page)),
+		scroll: async ({ page }) => fromMessages("scroll-owner", await scrollOwners(page)),
+		cls: ({ page }) => cls(page), // observeShifts is registered for you
+		themeFlash: ({ page }) => themeFlash(page), // so is observeTheme
+		focus: ({ page }) => focus(page),
+	},
+	waivers: WAIVERS,
 });
 ```
 
 ```ts
-// tests/audit/screens.spec.ts
-import { test, expect } from "@playwright/test";
-import { SCREENS } from "./inventory";
-import { axe, overflowX, textProblems, smallTargets, nestedInteractive, scrollOwners, smallInputs, trackShift, cls, watchErrors } from "./detectors";
+// playwright.config.ts
+import { defineConfig, devices } from "@playwright/test";
+import { audit } from "./tests/audit/audit";
 
-for (const screen of SCREENS) {
-	test(screen.name, async ({ page }, info) => {
-		const touch = info.project.use.hasTouch;
-		const errors = watchErrors(page);
-		await trackShift(page);
-		await page.goto(screen.path);
-		await page.waitForLoadState("networkidle");
-		await screen.ready?.(page); // wait for the data, not a timeout
-
-		const findings = [
-			...(await axe(page)),
-			...(await overflowX(page)),
-			...(await textProblems(page)),
-			...(await smallTargets(page, touch ? 44 : 24)),
-			...(await nestedInteractive(page)),
-			...(await scrollOwners(page)),
-			...(touch ? await smallInputs(page) : []),
-			...errors.filter((e) => !screen.allow?.some((a) => e.includes(a))),
-		];
-		const shift = await cls(page);
-		if (shift > 0.1) findings.push(`layout shift ${shift.toFixed(3)} > 0.1`);
-
-		await info.attach("findings.json", { body: JSON.stringify(findings, null, 2), contentType: "application/json" });
-		expect(findings, findings.join("\n")).toEqual([]);
-	});
-}
+export default defineConfig(audit.config({ testDir: "./tests/audit", use: devices["Desktop Chrome"] }));
 ```
+
+```ts
+// tests/audit/audit.spec.ts
+import { test } from "@playwright/test";
+import { audit } from "./audit";
+
+audit.register(test); // one test per scene in the expected list; it writes a file and never asserts
+```
+
+```ts
+// tests/audit/run.ts: bun tests/audit/run.ts (BASE_URL=http://localhost:4321)
+import { audit } from "./audit";
+
+await audit.prepare(); // discovers the dynamic scenes, clears the last run, writes expected-scenes.json
+const run = Bun.spawnSync(["bunx", "playwright", "test"], { stdio: ["inherit", "inherit", "inherit"] });
+const verdict = await audit.finish(); // reads every result file; writes report.json and report.md
+console.log(await Bun.file("audit-results/report.md").text());
+process.exit(verdict.ok ? 0 : 1); // a Playwright run that crashed leaves visits missing, and the verdict says so
+```
+
+A detector returns `{ rule, severity, selector?, message? }[]`, with `severity` one of `serious`, `moderate` or `minor` (map axe's `critical` impact to `serious`). `fromMessages` turns the strings the snippets above return into findings; `fromDetect` does the same for `detect()` and `auditAlive`. The spec writes a file and never asserts: the verdict is decided once, over all the files, by the step that runs after the matrix. A test that asserts per visit cannot tell a visit that passed from a visit that never ran.
+
+Environment, all read by `defineAudit`:
+
+| Variable | Effect |
+|---|---|
+| `BASE_URL` | Required. The server of the tree under test; the config throws without it |
+| `AUDIT_SLOW_API=1` | [Slow network](#slow-network) on every visit |
+| `AUDIT_PROJECTS=phone-360-light,phone-360-dark` | Only these projects (exact names); an unknown name throws |
+| `AUDIT_ONLY=orders` | Only scenes whose name contains one of these; a value that matches nothing throws |
+| `AUDIT_SHARD=2/4` | This machine runs and judges the second of four parts; the visits are split by a hash, so adding a scene does not move the others |
+
+The matrix is `AUDIT_MATRIX` (also from `/node`) (1440 and 1920 desktop, 390 and 360 phone, light and dark, touch on the phones); pass `projects` to change it.
 
 Guidelines for the harness:
 
 - **Inventory, not crawl.** List the routes in a file with the data each needs. A test that fails when a route in the router is missing from the inventory keeps it honest.
-- **Wait for data, not time.** A `ready` hook per screen waits for a real element. A fixed `waitForTimeout` makes the audit slow and flaky.
-- **Allow-lists carry a reason.** An exception names the screen, the detector and why, and is reviewed when the screen changes.
+- **Wait for data, not time.** A `ready` hook per scene waits for a real element. A fixed `waitForTimeout` makes the audit slow and flaky.
+- **Exceptions are narrow, capped and owned.** See [Exceptions with a ceiling](#exceptions-with-a-ceiling).
 - **No retries.** A finding that appears one run in three is still a finding.
-- **Save the output.** Write each cell's findings to a file and attach a screenshot, so a reviewer can read the result without rerunning it.
+- **Save the output.** `defineAudit` writes each visit to `audit-results/visits/` and the report next to it; attach a screenshot as well, so a reviewer can read the result without rerunning it.
 - **Run it against the build you will ship,** with the seed data, in CI, before the release is tagged.
+
+## The verdict
+
+A clean report is only worth something if it covers everything the run was supposed to cover. `auditVerdict` (called by `audit.finish()`) fails the run in four ways, and only one of them is a finding:
+
+| Fails when | Why it must fail |
+|---|---|
+| A `serious` finding has no exception (or is above its ceiling) | The ordinary case |
+| Any detector threw | The visit may be incomplete: a detector that crashed on the page found nothing, which is not the same as passing |
+| An expected visit has no result file | A scene removed from the inventory, a worker that died or a shard that never ran looks identical to a pass if you only read the findings. The expected list is written by `prepare()` before the run |
+| Discovery failed | The API that lists the ids of dynamic records answered an error: the run stops instead of quietly auditing fewer scenes. Only an empty list removes scenes |
+
+An audit that expected zero visits also fails. The first line of the report is always `N of M visits`, so a run that covered 3 of 4 cells says so before anything else. Without `defineAudit`, call `expectedVisits`, `auditVisit`, `discover`, `auditVerdict` and `formatReport` yourself.
+
+## Exceptions with a ceiling
+
+Some findings have a cause outside the repository: a vendor widget, a browser bug. The rule for an exception is strict, because a loose one hides the next real finding:
+
+- It waives only `serious` findings, and only those whose cause is outside the repository, with an **open issue** that tracks the cause.
+- It matches by **detector + scene + rule + a part of the selector**. An exception for a whole rule or a whole screen is not accepted.
+- It has a **ceiling**: the number of findings measured when you recorded it. Findings above it fail, so a regression next to the old problem is not absorbed.
+- An exception that matches nothing is reported as **expired**: remove it.
+
+```ts
+// tests/audit/waivers.ts
+import type { Waiver } from "@codeatlasdev/ui/testing/audit";
+
+export const WAIVERS: Waiver[] = [
+	{
+		detector: "overflow",
+		scene: "orders",
+		rule: "overflow-x",
+		selector: "table.vendor-grid",
+		ceiling: 2, // measured on 2026-11-30: phone-360 light and dark
+		issue: 1234,
+		reason: "vendor grid ignores its container width; fix upstream",
+	},
+];
+```
+
+`auditVerdict` throws on an exception with no issue, no reason, no ceiling or no selector part. The report lists each exception as `findings / ceiling`, for example `2 / 2`; `3 / 2` marks it above the ceiling.
+
+## Slow network
+
+With an API on the same machine, data arrives in a few milliseconds, before the first paint, and a card that arrives late and pushes the screen (layout shift) shows up only by luck. `slowApi` holds every request that matches `**/api/**` back by 300 to 1500 ms, chosen by a hash of the URL, so the same request always waits the same time and a failure reproduces:
+
+```ts
+import { slowApi, slowApiEnabled } from "@codeatlasdev/ui/testing/audit";
+
+if (slowApiEnabled(process.env)) await slowApi(page); // AUDIT_SLOW_API=1; before page.goto
+// or: await slowApi(page, { min: 500, max: 3000, seed: "run-2", match: "**/graphql" });
+```
+
+Run the audit twice, once as it is and once with `AUDIT_SLOW_API=1`. Layout shift that appears only in the second run is a skeleton or a reserved space that does not match the data that arrives late. Chromium reports layout shift natively; WebKit does not expose `layout-shift`, and `observeShifts` of `@codeatlasdev/ui/testing/detectors` measures it by hand there, so confirm a shift that matters in Chromium.
+
+## Which server and which client
+
+A `baseURL` with no `webServer` points at whatever is listening: the dev server of **another** worktree, so a release branch is audited against the wrong code. `requireBaseUrl(process.env)` returns `BASE_URL` as an origin and throws when it is missing or not an http(s) URL. Start the server from the tree you test and pass its address.
+
+Behind a proxy, a build run with `ADDRESS_HEADER=X-Forwarded-For` answers 500 to every request without that header. Every Playwright context needs it, including the setup, the config and the discovery fetch, not only the tests. `clientHeaders(project, projects)` returns `{ "X-Forwarded-For": ip }` with a different address per project, so routes limited per IP do not throttle the matrix against itself:
+
+```ts
+use: { extraHTTPHeaders: clientHeaders(project.id, allProjectIds) }
+```
+
+## Calibrating the detectors
+
+Three lessons from running a matrix of 456 visits, each of which produced false findings until it was written down. They are pure functions over measured data (`themeFlashFindings`, `focusFindings`, `clsFindings`), with `themeFlash`, `focus` and `cls` as the ready-made detectors for `defineAudit`:
+
+- **Theme flash.** The reference is the background of `html` at the first paint, not the first frame, which is transparent: comparing with it produced 108 false findings. Frames before the first paint are not on screen and are ignored; a transparent reference waits for the first opaque frame. Needs `observeTheme`, which `defineAudit` registers.
+- **Focus.** Tab along the page. A "skip to content" link parked off screen until it has focus is not a finding (an in-page anchor that is first in the order or named like a skip link); any other stop outside the viewport is, and so is an on-screen stop with neither an outline nor a box-shadow ring.
+- **Layout shift.** Chromium reports `layout-shift` itself, so above 0.1 is serious there. WebKit has no such entry; `observeShifts` of `@codeatlasdev/ui/testing/detectors` estimates it by hand, and an estimate is only a moderate note: confirm a shift that matters in Chromium.
+
+## Reload stability
+
+A page that is right on the first visit can still jump when it is reloaded scrolled down: a font that swaps late, an image with no reserved size, a banner that arrives after the first paint, a flash of the other theme. `reloadStability` reloads the page scrolled to `scrollY` px, records the layout shift and a screencast (Chrome DevTools Protocol) of every frame painted, and fails when any frame after the first changes more than 0.5% of the pixels of the frame before it, or when the shift is above 0.1:
+
+```ts
+import { reloadStability } from "@codeatlasdev/ui/testing/audit";
+
+await page.goto("/docs/concepts/release-audit/");
+const r = await reloadStability(page, { scrollY: 1800 });
+expect(r.failures, r.failures.join("\n")).toEqual([]);
+// r.cls, r.frames, r.changes (share of each frame), r.maxChange
+```
+
+It needs Chromium (the screencast is CDP), throws when the page cannot scroll to `scrollY`, and takes `maxFrameChange`, `maxCls`, `ready` (wait for the data before the quiet window) and `quietMs` as options. Use it on a long landing or documentation page and on a screen with a list, scrolled past the first screen.
 
 ## Measuring instead of passing
 
@@ -387,7 +489,10 @@ A probe becomes a gate when the number is stable and the budget is agreed: the d
 | `waitForTimeout(2000)` before measuring | Slow, and still measures before the data lands | A per-screen `ready` hook |
 | A blanket `ignore` for console errors | The next real error hides in it | An allow-list by URL and status with a reason |
 | Relying on axe alone | It covers part of WCAG and none of composition | axe plus the detectors above plus a keyboard and device pass |
-| Testing a release worktree against the dev server of another branch | The audit passes or fails on the wrong code | Start the server from the tree you test, and pass its URL |
+| Testing a release worktree against the dev server of another branch | The audit passes or fails on the wrong code | Start the server from the tree you test, and pass `BASE_URL` (`requireBaseUrl`) |
+| Reading only the findings | A missing visit, a detector that threw or a failed discovery all look like a pass | `auditVerdict`: it fails on what is missing, and the report starts with `N of M visits` |
+| An exception for a whole rule, with no issue | It hides the next real finding of that rule | Detector, scene, rule and selector part, a ceiling and an open issue |
+| Measuring layout shift only with a fast local API | Data that arrives late shifts the screen only on a slow link | A second run with `AUDIT_SLOW_API=1` |
 
 ## Checklist
 
@@ -402,6 +507,10 @@ A probe becomes a gate when the number is stable and the budget is agreed: the d
 - No interactive element nested in another; one scroll owner per full-height screen.
 - Console errors and failed or 4xx and 5xx requests fail the cell unless allow-listed with a reason.
 - The findings of every cell are saved to a file.
+- The verdict fails on a missing visit, a detector that threw and a failed discovery, and says `N of M visits` first.
+- Every exception has an issue, a ceiling and a selector part, and an expired one is removed.
+- The audit runs once more with `AUDIT_SLOW_API=1`, against a server given by `BASE_URL`.
+- A long page reloaded scrolled down keeps every frame within 0.5% of the one before.
 
 ## Prompt for your AI
 
