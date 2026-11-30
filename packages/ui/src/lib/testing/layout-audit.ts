@@ -4,6 +4,13 @@ export interface LayoutAuditOptions {
 	mobile?: boolean;
 	/** Elements that overlap by design (avatar stacks, badges on an anchor), skipped by the overlap check. */
 	intentional?: string;
+	/**
+	 * Whole-page composition (#1084), off by default: no empty band in the content of `main` scrolled to the
+	 * end (over 160px with `mobile`, 240px otherwise), no control left under a fixed bar or the unsafe area at
+	 * either end of the scroll, and no text or control within 12px of the viewport edge (plus the safe area).
+	 * Scrolls the page and puts it back.
+	 */
+	composition?: boolean;
 }
 
 /**
@@ -150,6 +157,98 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 				return `touch target < ${min}px: ${e.tagName.toLowerCase()}.${e.classList[0] ?? ""} ${Math.round(w)}×${Math.round(h)}`;
 			});
 		issues.push(...small);
+	}
+
+	if (options.composition) {
+		const main = document.querySelector("main");
+		if (main) {
+			const probe = document.createElement("div");
+			probe.style.cssText =
+				"position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+			document.body.append(probe);
+			const ps = getComputedStyle(probe);
+			const safe = {
+				t: Number.parseFloat(ps.paddingTop) || 0,
+				r: Number.parseFloat(ps.paddingRight) || 0,
+				b: Number.parseFloat(ps.paddingBottom) || 0,
+				l: Number.parseFloat(ps.paddingLeft) || 0,
+			};
+			probe.remove();
+			const startY = window.scrollY;
+			const content = [
+				...textLeaves.filter((e) => main.contains(e)),
+				...main.querySelectorAll(
+					"img, svg, canvas, video, iframe, input, select, textarea, button, [role='img'], [role='button']"
+				),
+			].filter((e) => shown(e) && !pinned(e) && !e.closest("svg *"));
+
+			// 1. Empty bands: the vertical spans no content covers, between the first and last content.
+			const limit = options.mobile ? 160 : 240;
+			const spans = content
+				.map((e) => {
+					const r = e.getBoundingClientRect();
+					return [r.top + window.scrollY, r.bottom + window.scrollY] as const;
+				})
+				.sort((a, b) => a[0] - b[0]);
+			let reach = spans[0]?.[1] ?? 0;
+			for (const [top, bottom] of spans.slice(1)) {
+				if (top - reach > limit)
+					issues.push(
+						`empty band ${Math.round(top - reach)}px at y=${Math.round(reach)} (over ${limit}px)`
+					);
+				reach = Math.max(reach, bottom);
+			}
+
+			// 2. Covered: at each end of the scroll, a control whose centre the hit test does not reach,
+			//    or that sits in the unsafe area at the bottom.
+			const controls = [
+				...main.querySelectorAll(
+					"a[href], button, input:not([type=hidden]), select, textarea, [role='button']"
+				),
+			].filter((e) => shown(e) && !pinned(e));
+			const covered = new Set<Element>();
+			const end = document.documentElement.scrollHeight - window.innerHeight;
+			for (const y of [0, end]) {
+				window.scrollTo(0, y);
+				for (const e of controls) {
+					const r = e.getBoundingClientRect();
+					const cx = r.left + r.width / 2;
+					const cy = r.top + r.height / 2;
+					if (cy < 0 || cy > window.innerHeight) continue;
+					const top = document.elementFromPoint(cx, cy);
+					if (
+						cy > window.innerHeight - safe.b ||
+						(top && top !== e && !e.contains(top) && !top.contains(e))
+					)
+						covered.add(e);
+				}
+			}
+			// Covered at one end but reachable at the other is fine only if it is visible somewhere.
+			for (const e of covered) {
+				const r = e.getBoundingClientRect();
+				const cy = r.top + r.height / 2;
+				const top =
+					cy >= 0 && cy <= window.innerHeight
+						? document.elementFromPoint(r.left + r.width / 2, cy)
+						: null;
+				if (top && (top === e || e.contains(top))) covered.delete(e);
+			}
+			window.scrollTo(0, startY);
+			for (const e of [...covered].slice(0, 8))
+				issues.push(`covered ${label(e)}: under a fixed bar or the unsafe area`);
+
+			// 3. Edge gutter: text and controls keep 12px (plus the safe area) from the viewport sides.
+			const edge = 12;
+			for (const e of [...new Set([...textLeaves.filter((x) => main.contains(x)), ...controls])]) {
+				if (!shown(e) || e.closest("svg *")) continue;
+				for (const b of visibleRects(e)) {
+					if (b.l < edge + safe.l - 0.5 || b.r > window.innerWidth - edge - safe.r + 0.5) {
+						issues.push(`at the edge ${label(e)}: closer than ${edge}px to the viewport side`);
+						break;
+					}
+				}
+			}
+		}
 	}
 	return issues;
 }

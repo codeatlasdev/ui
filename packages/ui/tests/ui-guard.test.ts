@@ -702,3 +702,35 @@ describe("codeatlas-ui lint: glass rules (#1227)", () => {
 		expect(GUARD_RULES).toContain("inline-backdrop");
 	});
 });
+
+// #1084: a minimum height of "a screen minus the bars" reserves empty space below short content (a tab with
+// one line left 490px of blank page on a phone). A full-height frame (shell, login) is fine.
+describe("ui guard: screen-floor (#1084)", () => {
+	const floor = (src: string) =>
+		guardSource("app.css", src, { rules: ["screen-floor"] }).map((v) => `${v.rule}:${v.line}`);
+	it("flags a minimum of a screen minus something, or a fraction of a screen", () => {
+		const src = [
+			".a { min-block-size: calc(100dvh - var(--bar-h)); }",
+			".b { min-height: calc(var(--ca-vh) - var(--ca-shell-inset-top)); }",
+			".c { min-height: 60vh; }",
+			".d { min-block-size: calc(var(--ca-app-h) - 64px); }",
+		].join("\n");
+		expect(floor(src)).toEqual([1, 2, 3, 4].map((l) => `screen-floor:${l}`));
+	});
+	it("leaves a full-height frame, a fixed height and a literal --ca-vh offset (vh-offset owns it)", () => {
+		const src = [
+			".shell { min-height: var(--ca-vh); }",
+			".login { min-block-size: var(--ca-vh-min); }",
+			".hero { height: calc(var(--ca-vh) - var(--bar)); }",
+			".x { min-height: calc(var(--ca-vh) - 4rem); }",
+			".y { min-height: 12rem; }",
+		].join("\n");
+		expect(floor(src)).toEqual([]);
+	});
+	it("names the rule in the message", () => {
+		const v = guardSource("A.svelte", "<style>\n.tab { min-height: 70svh; }\n</style>", {
+			rules: ["screen-floor"],
+		});
+		expect(v[0]?.message).toMatch(/#1084/);
+	});
+});

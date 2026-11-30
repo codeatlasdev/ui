@@ -84,6 +84,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: A `Sparkline` with fewer than `minPoints` (default 4) points, or a series that is all zero, draws a dashed "no data yet" placeholder in the same box instead of a flat or partial line that reads as a value (#1079).
 
+### `v5-lint-screen-floor`
+
+- **Before** (behavior): codeatlas-ui lint
+- **After**: let the content set the height (drop the floor), or reserve the final shape of content that arrives on its own; a full-height frame keeps min-height: var(--ca-vh); a ca-ui-workaround marker excuses one line
+- **migrate**: no
+- **Why / notes**: `codeatlas-ui lint` adds `screen-floor`: a `min-height`/`min-block-size` of a screen minus something or a fraction of a screen reserves blank space under short content, so an app that passed before can fail on upgrade (#1084).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
