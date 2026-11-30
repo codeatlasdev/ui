@@ -45,9 +45,13 @@
     .ca-chip-row--sm { --ca-chip-row-h: var(--ca-space-5); }
     .ca-chip-row::-webkit-scrollbar { display: none; }
     .ca-chip-row > :global(*) { flex-shrink: 0; }
-    /* The scroller clips on every side: an outer ring on the first chip (or on any chip at a fine
-       pointer, with no padding-block) was cut, so it goes inside the chip (#1229). */
-    .ca-chip-row:not(.ca-chip-row--wrap) > :global(.ca-chip:focus-visible) { outline-offset: calc(var(--ca-border-width-focus) * -1); }
+    /* The scroller clips on every side, so the ring is drawn inside the chip (#1229). Inside, it would
+       touch the chip's own fill, which carries no contrast guarantee: a surface-coloured inset band
+       (a two-tone ring, WCAG technique C40) keeps it against the surface it was solved for. */
+    .ca-chip-row:not(.ca-chip-row--wrap) > :global(.ca-chip:focus-visible) {
+      outline-offset: calc(var(--ca-border-width-focus) * -1);
+      box-shadow: inset 0 0 0 calc(var(--ca-border-width-focus) * 2) var(--ca-surface-base);
+    }
 
     .ca-chip-row--wrap { flex-wrap: wrap; overflow: visible; }
 
