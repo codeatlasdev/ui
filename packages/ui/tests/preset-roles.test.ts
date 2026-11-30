@@ -2,7 +2,12 @@ import { describe, expect, it, spyOn } from "bun:test";
 import { readFileSync } from "node:fs";
 import { caUI } from "../src/lib/astro.js";
 import { presetContrastIssues } from "../src/lib/theme/contrast.js";
-import { defineTheme, presetTokens, themeCSS } from "../src/lib/theme/define.js";
+import {
+	defineTheme,
+	presetTokens,
+	type ThemeDefinition,
+	themeCSS,
+} from "../src/lib/theme/define.js";
 import { contrastRatio, hexToOklch } from "../src/lib/utils/palette-generator.js";
 import { caThemePlugin } from "../src/lib/vite-plugin.js";
 
@@ -112,7 +117,7 @@ describe("brandContrast on brandFill warns under 4.5:1 (#354)", () => {
 
 // #829: `contrast: "error"` turns the same findings into a build failure naming the pair and the ratio.
 describe('contrast: "error" fails the build below AA (#829)', () => {
-	const bad = {
+	const bad: Partial<ThemeDefinition> = {
 		presets: [
 			{
 				id: "night",
@@ -121,7 +126,7 @@ describe('contrast: "error" fails the build below AA (#829)', () => {
 			},
 		],
 	};
-	const good = {
+	const good: Partial<ThemeDefinition> = {
 		presets: [
 			{
 				id: "night",
@@ -158,7 +163,7 @@ describe('contrast: "error" fails the build below AA (#829)', () => {
 
 	it("passes when every pair holds, and reports every failing pair at once", () => {
 		expect(() => caThemePlugin({ ...good, contrast: "error" })).not.toThrow();
-		const two = {
+		const two: Partial<ThemeDefinition> = {
 			presets: [
 				{
 					id: "night",
