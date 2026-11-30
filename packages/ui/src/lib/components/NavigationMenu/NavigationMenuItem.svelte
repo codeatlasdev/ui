@@ -41,10 +41,10 @@
       e.stopPropagation();
       nav?.set(null);
     } else if (e.key === 'ArrowDown') {
-      // Open and step into the panel: a disclosure is not a menu, but Down is the usual way in.
+      // Open (pinned: a key) and step into the panel: a disclosure is not a menu, but Down is the usual way in.
       e.preventDefault();
       e.stopPropagation();
-      nav?.set(id);
+      nav?.set(id, true);
       requestAnimationFrame(() => (panel ? focusables(panel)[0]?.focus() : undefined));
     } else if (e.key === 'Tab' && !e.shiftKey && open && panel) {
       // The panel is portaled to the top layer, so natural Tab order would skip it.
@@ -95,17 +95,23 @@
 
   // Hover opens only on real pointer movement: a panel that mounts under a resting cursor stays shut. Touch uses the click.
   let armed = true;
-  // A pointer click that lands right after hover opened this panel confirms it instead of toggling it shut.
-  // A keyboard activation (Enter/Space synthesize a click with `detail` 0) always toggles: it never
-  // follows a hover, and swallowing it leaves a keyboard user unable to close the panel.
-  let hoverOpenedAt = 0;
-  const HOVER_CLICK_GRACE_MS = 600;
+  /** The pointer's last position over the button: the apex of the safe triangle when it leaves. */
+  let last: { x: number; y: number } | undefined;
+  // No clock (#1078): a pointer click on a panel the hover opened pins it, whenever it comes; a click
+  // on a pinned panel closes it; a click on a closed one opens it pinned. A key (Enter/Space
+  // synthesize a click with `detail` 0) never follows a hover, so it toggles: a keyboard user can
+  // always close what is open, and a panel it opens is pinned.
   function onclick(e: MouseEvent) {
-    if (e.detail > 0 && open && performance.now() - hoverOpenedAt < HOVER_CLICK_GRACE_MS) {
-      hoverOpenedAt = 0;
+    if (!nav) return;
+    if (e.detail > 0) {
+      if (open && nav.pinned) nav.set(null);
+      else nav.set(id, true);
       return;
     }
-    nav?.set(open ? null : id);
+    if (open) return nav.set(null);
+    nav.set(id, true);
+    if (nav.focusOnOpen === 'first')
+      requestAnimationFrame(() => (panel ? focusables(panel)[0]?.focus() : undefined));
   }
 </script>
 
@@ -117,14 +123,18 @@
     {onclick}
     {onkeydown}
     onpointermove={(e) => {
+      last = { x: e.clientX, y: e.clientY };
       if (e.pointerType === 'touch' || !armed || modalBlocks(button)) return;
-      armed = false;
-      if (!open) hoverOpenedAt = performance.now();
-      nav.enter(id);
+      // Disarm only when the menu took it: a crossing ignored on the way to an open panel asks again.
+      armed = !nav.enter(id, { x: e.clientX, y: e.clientY });
     }}
     onpointerleave={(e) => {
       armed = true;
-      if (e.pointerType !== 'touch') nav.leave();
+      if (e.pointerType === 'touch') return;
+      nav.leave();
+      // Heading for the panel: hold the close while the pointer stays in the triangle toward it. The
+      // apex is the last point inside the button: `pointerleave` already carries the point outside.
+      if (open && panel) nav.aim(last ?? { x: e.clientX, y: e.clientY }, panel.getBoundingClientRect());
     }}
   >
     {label}
