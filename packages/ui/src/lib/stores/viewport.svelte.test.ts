@@ -83,7 +83,9 @@ describe("full-screen layers follow the visual viewport (#1352, #1333)", () => {
 		// Keyboard up, not panned: the pane ends where the keyboard starts and is not padded again.
 		await visual(layout - 336);
 		expect(rect(".ca-mobile-pane").bottom).toBe(layout - 336);
-		expect(getComputedStyle(document.querySelector(".ca-mobile-pane") as Element).paddingBottom).toBe("0px");
+		expect(
+			getComputedStyle(document.querySelector(".ca-mobile-pane") as Element).paddingBottom
+		).toBe("0px");
 		// Panned to the keyboard edge: the pane moves with the visual viewport.
 		await visual(layout - 336, 200);
 		expect(rect(".ca-mobile-pane").top).toBe(200);
