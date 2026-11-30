@@ -112,6 +112,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: A sent `MessageBubble` is tonal by default: a brand tint (`--ca-action-selected` over the raised surface) with `--ca-text-primary`, instead of the saturated brand fill with `--ca-brand-contrast`. On a mid-tone brand no text colour reads comfortably on the fill for long (#829).
 
+### `v5-lint-motion`
+
+- **Before** (behavior): codeatlas-ui lint
+- **After**: name the properties that move instead of all, and keep a transition or finite animation at 300ms or less (or read the --ca-duration-* tokens); a ca-ui-workaround marker excuses one line
+- **migrate**: no
+- **Why / notes**: `codeatlas-ui lint` adds `motion`: `transition: all` and a transition or finite animation over 300ms, so an app that passed before can fail on upgrade (#1003 R12).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

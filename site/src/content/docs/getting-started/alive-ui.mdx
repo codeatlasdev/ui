@@ -1,0 +1,47 @@
+---
+title: Alive UI
+description: The working rules that keep a screen built only with the library from looking empty or mechanical, and the checks that measure them (auditAlive, detectors, lint).
+group: Getting started
+order: 23
+---
+
+A screen made only of library components comes out aligned and accessible; these rules keep it from coming out lifeless: cards stretched by a neighbour, a corner of content on a wide screen, numbers without context, five empty states saying the same thing. They are working rules, not findings about users, and each one names the check that measures it (#1003).
+
+| Rule | What it asks | Checked by |
+|---|---|---|
+| R1 | Sibling cards are not stretched to the tallest one | `stretched-card` detector |
+| R2 | No empty area over a third of the first desktop screen | `auditAlive` (`dead-area`) |
+| R3 | A list on a dashboard shows 5 to 7 items and a "See all (N)" | review |
+| R4 | A KPI never stands alone: a delta, a goal, a period or a trend | `lonely-kpi` detector |
+| R5 | Repeated empty states become one line | `repeated-empty` detector |
+| R6 | An empty state says why and offers the next action | `EmptyState` (`action`, `guide`) |
+| R7 | A label wraps at a readable measure, never one word a line | `label-measure` detector |
+| R8 | A connector is shorter than what it connects | `long-connector` detector |
+| R9 | Title and description rows keep one alignment | `row-alignment` detector |
+| R10 | A page is at most 2.5 screens tall | `auditAlive` (`long-page`) |
+| R11 | Every control answers hover, press and focus | the kit's controls |
+| R12 | Motion names what moves and stays at 300ms or less | `codeatlas-ui lint` (`motion`) |
+| R13 | Loading never shifts the layout | `cls` detector |
+| R14 | Numbers are tabular | `proportional-digits` detector |
+| R15 | One accent colour, with a meaning | theme (`--ca-brand-*`) |
+| R16 | Safe on a phone: no sideways scroll, safe areas, one scroller | `auditLayout({ mobile: true, composition: true })` |
+
+`auditAlive` from `@codeatlasdev/ui/testing` runs the detectors of R1, R4, R5, R7, R8, R9 and R14 (and `empty-band`) with R2 and R10, on a Playwright page or the current window:
+
+```ts
+import { auditAlive } from "@codeatlasdev/ui/testing";
+import { expect, test } from "@playwright/test";
+
+test("the dashboard is alive with sparse data", async ({ page }) => {
+	for (const size of [
+		{ width: 1440, height: 900 },
+		{ width: 390, height: 844 },
+	]) {
+		await page.setViewportSize(size);
+		await page.goto("/");
+		expect(await auditAlive(page)).toEqual([]);
+	}
+});
+```
+
+R2 cuts the first screen into 8px cells and marks the cells under text, controls, images and icons; a painted box with nothing in it is still empty. It is a desktop rule: on a phone a short screen is R10's and composition's business. The thresholds are options: `auditAlive(page, { deadAreaShare: 0.25, maxScreens: 3 })`.
