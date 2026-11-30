@@ -148,6 +148,12 @@
      */
     mobileTitle?: Snippet;
     /**
+     * A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at
+     * the top of the content region in the page column, so it starts on the same edge as a default
+     * `PageShell` title and body, and scrolls with the page (#1337).
+     */
+    banner?: Snippet;
+    /**
      * `id` given to the content region, the target of the skip link. By default the region is the
      * page's `<main id tabindex="-1">` landmark. Pass `null` when your own
      * `<main id="main" tabindex="-1">` is the target: the region then renders as a plain `div`
@@ -193,6 +199,7 @@
     bottomNavOverflow,
     mobileHeaderActions,
     mobileTitle,
+    banner,
     mainId = 'main',
     skipLink = true,
     children,
@@ -433,13 +440,17 @@
     {/if}
     <!-- Page content. Default: the <main> landmark and skip target (focus is programmatic only).
          mainId={null}: a plain div, the page owns <main>. -->
+    {#snippet content()}
+      {#if banner}<div class="ca-shell__banner">{@render banner()}</div>{/if}
+      {@render children?.()}
+    {/snippet}
     {#if mainId}
       <main class="ca-shell__content" id={mainId} tabindex="-1">
-        {@render children?.()}
+        {@render content()}
       </main>
     {:else}
       <div class="ca-shell__content">
-        {@render children?.()}
+        {@render content()}
       </div>
     {/if}
     </div>
@@ -571,6 +582,18 @@
        AppForm, AppSettings) keep overflow:hidden. */
     .ca-shell__content:has(> :global(.ca-page-shell)) { overflow-y: auto; }
     .ca-shell__content > :global(.ca-page-shell) { flex: 1 0 auto; overflow: visible; }
+    /* The banner sits in the PageShell column: same cap and gutter, so it shares the title's edge. */
+    .ca-shell__banner {
+      flex: none;
+      width: 100%;
+      max-width: var(--ca-page-max, calc(var(--ca-space-unit) * 320));
+      margin-inline: auto;
+      padding: var(--ca-page-pt) var(--ca-page-px) 0;
+      box-sizing: border-box;
+    }
+    @media (max-width: 599.98px) {
+      .ca-shell__banner { padding-inline: var(--ca-page-px-sm); }
+    }
 
     /*
      * The mobile layout: no sidebar, the mobile header and the bottom nav, the insets on top and

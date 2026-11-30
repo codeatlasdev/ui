@@ -35,11 +35,19 @@
     display?: boolean;
     description?: string;
     gap?: number;
+    /**
+     * Caps the whole column, title included, and centres it: pages with different values put their
+     * titles at different x. To keep every title on the shell's axis, cap the body with
+     * `contentMaxWidth` instead.
+     */
     maxWidth?: string;
+    /** Caps the body only (any CSS length), at the start of the column under the title (#1337). */
+    contentMaxWidth?: string;
     /**
      * Caps the content column. `reading` is ~46rem (forms, settings: readable line length, inputs
-     * that do not stretch edge to edge); `wide` (default) uses the full shell width. With an
-     * `aside` the cap applies to the content column and the aside sits next to it.
+     * that do not stretch edge to edge), at the start of the column under the title; `wide` (default)
+     * uses the full shell width. With an `aside` the cap applies to the content column and the aside
+     * sits next to it.
      */
     width?: 'reading' | 'wide';
     actions?: Snippet;
@@ -60,7 +68,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, gap, maxWidth, width = 'wide', actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
+  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, gap, maxWidth, contentMaxWidth, width = 'wide', actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
   const titleId = $props.id();
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
   provideSectionHeadingLevel();
@@ -70,7 +78,7 @@
 
   // Only caller-supplied values become inline vars; the defaults live in the stylesheet as tokens.
   const rootStyle = $derived(
-    [maxWidth ? `--ps-max:${maxWidth}` : '', gap !== undefined ? `--ps-gap:${gap}px` : ''].filter(Boolean).join(';') || undefined,
+    [maxWidth ? `--ps-max:${maxWidth}` : '', contentMaxWidth ? `--ca-reading-width:${contentMaxWidth}` : '', gap !== undefined ? `--ps-gap:${gap}px` : ''].filter(Boolean).join(';') || undefined,
   );
 
   // Actions: a `data-priority="primary"` child never leaves the row; the others move into a More menu
@@ -179,7 +187,7 @@
     </div>
   {/if}
   <div class="ca-page-shell__frame">
-    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading'} class:ca-page-shell__layout--aside={!!aside}>
+    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside}>
       <div class="ca-page-shell__main ca-page-shell__body">
         {@render children?.()}
       </div>
@@ -327,7 +335,8 @@
       align-items: start;
     }
 
-    .ca-page-shell__layout--reading { grid-template-columns: minmax(0, var(--ca-reading-width, 46rem)); justify-content: center; }
+    /* Start-aligned: the capped body sits under the title, one left edge for the page (#1337). */
+    .ca-page-shell__layout--reading { grid-template-columns: minmax(0, var(--ca-reading-width, 46rem)); justify-content: start; }
 
     .ca-page-shell__aside {
       min-width: 0;
