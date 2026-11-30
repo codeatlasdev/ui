@@ -7,7 +7,7 @@
   import type { Component } from 'svelte';
   import { X } from '@lucide/svelte';
   import type { NavModule, NavMoreSheetProps } from './types.js';
-  import { hasModuleBadge, moduleName } from './types.js';
+  import { hasModuleBadge, moduleName, startsGroup } from './types.js';
   const t = useMessages(appShell);
 
   interface Props {
@@ -137,7 +137,7 @@
     <ul class="ca-bottom-nav__more" role="list">
       {#each rest as mod, j}
         {@const i = visibleCount + j}
-        <li>
+        <li class:ca-bottom-nav__more-li--group-start={startsGroup(rest, j)}>
           <button
             class="ca-bottom-nav__more-btn"
             class:ca-bottom-nav__more-btn--active={i === activeIndex}
@@ -218,6 +218,13 @@
 
     .ca-bottom-nav__btn--active {
       color: var(--ca-brand-text);
+    }
+
+    /* A group of the "More" list starts on its own row, under a hairline. */
+    .ca-bottom-nav__more-li--group-start {
+      grid-column-start: 1;
+      padding-top: var(--ca-space-2);
+      box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
     }
 
     .ca-bottom-nav__btn { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }

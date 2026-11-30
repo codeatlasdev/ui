@@ -147,6 +147,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `DataTable` (`@codeatlasdev/ui/table`) keeps its header row stuck to the top of its scroll region by default (`stickyHeader`, default `true`); it used to scroll away with the rows (#1193).
 
+### `v5-rail-one-tab-stop`
+
+- **Before** (behavior): AppShellLayout Rail (Tab order)
+- **After**: the arrow keys ↑ ↓ Home End move focus along the rail dock; Tab enters it once and leaves it once, so a test or a script that tabbed from module to module presses the arrows instead
+- **migrate**: no
+- **Why / notes**: The rail dock is one tab stop (roving tabindex) instead of one per module, as the WAI-ARIA toolbar and menu patterns ask, so ten modules no longer cost ten Tab presses to cross. The module that is current, or the last one focused, takes the stop (#820).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

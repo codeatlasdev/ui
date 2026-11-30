@@ -192,6 +192,15 @@
 			"replacement": "pass stickyHeader={false} to keep the header scrolling with the rows",
 			"codemod": "no",
 			"note": "`DataTable` (`@codeatlasdev/ui/table`) keeps its header row stuck to the top of its scroll region by default (`stickyHeader`, default `true`); it used to scroll away with the rows (#1193)."
+		},
+		{
+			"id": "v5-rail-one-tab-stop",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "AppShellLayout Rail (Tab order)",
+			"replacement": "the arrow keys ↑ ↓ Home End move focus along the rail dock; Tab enters it once and leaves it once, so a test or a script that tabbed from module to module presses the arrows instead",
+			"codemod": "no",
+			"note": "The rail dock is one tab stop (roving tabindex) instead of one per module, as the WAI-ARIA toolbar and menu patterns ask, so ten modules no longer cost ten Tab presses to cross. The module that is current, or the last one focused, takes the stop (#820)."
 		}
 	]
 }

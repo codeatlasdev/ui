@@ -219,6 +219,11 @@ Data attributes: `data-aside-bounded`
 | `resizablePanel?` | `boolean` | `false` | Adds a drag handle (a keyboard-operable separator) on the panel's trailing edge. The width the user picks is kept with `persistPanel`, like the open state, and restored before paint. |
 | `collapseShortPanel?` | `boolean` | `false` | Collapses the panel to the rail for a module with 2 destinations or fewer, so a short list does not reserve a whole column of empty background. Off by default: a 2-item panel stays open (a single-destination module never shows one either way). Opening the panel for a longer module still works. |
 | `sectionsDefaultOpen?` | `boolean` | `true` | Open state of a panel section that sets no `defaultOpen` of its own. `false` starts those sections closed; the section holding the current page still opens, also when the user navigates into it. A section's own `defaultOpen` and the user's last choice win over it. |
+| `navigateOnSelect?` | `boolean` | `true` | `false` makes a click on a module in the rail only select it: the panel shows its items and the page changes when one is clicked. By default a click also goes to the module's first page (`onNavigate`). A module whose panel would not open (see `panelForSingleItem`) still navigates, or it could not be reached. |
+| `panelForSingleItem?` | `boolean` | `false` | Opens the panel for a module with a single destination (title and the one item). By default such a panel is skipped: it would only repeat the rail icon and the page title. |
+| `autoCollapseBelow?` | `number` |  | Window width in px under which a session starts with the panel closed. It only sets the initial state: nothing is written to storage, so the stored preference survives and applies again on a wider window; opening or closing the panel stores the choice as usual. Resizing the window later does not move the panel. |
+| `panelOverride?` | `PanelOverride \| null` | `null` | `bind:` Replaces the whole panel (header, list and footer) with `content`, without a route change: an account panel opened from `railBottom`. Bind it (`bind:panelOverride`) and set it to open; the panel's close button, Escape and a click on a module in the rail set it back to `null`, which shows the active module again. It opens the panel when it was closed. |
+| `railOverflow?` | `Component<RailMoreProps>` |  | What a rail too short for every module does. Unset it scrolls: an edge fade, a chevron button and the active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go to a trailing "More" menu (label, badge, shortcut). Opt-in so the measuring and the menu are only bundled by apps that use them. |
 | `reorder?` | `NavExtras['reorder']` |  | Enables `onReorder` on sections and modules: pass the exported `NavReorder` component. Opt-in so the drag engine is only bundled by apps that reorder. |
 | `itemMenu?` | `NavExtras['itemMenu']` |  | Renders `NavItem.actions` as a "…" menu: pass the exported `NavItemMenu` component. Opt-in so DropdownMenu is only bundled by apps that use per-item menus. |
 | `stageVisible?` | `boolean` | `true` | `false` hides the stage (`visibility: hidden`, `inert`) and tells it to pause, without unmounting it: for a full-page route that covers it. A page can also set `data-ca-stage="hidden"` on `<html>` (what `PageFrame mode="page"` does). |
@@ -235,7 +240,7 @@ Data attributes: `data-aside-bounded`
 | `skipLink?` | `boolean` | `true` | Render the "Skip to content" link. Turn it off when the shell is embedded in a page that already has one (a framed demo, a preview), so the page does not get two. |
 | `fullscreen?` | `boolean` | `false` | First-run mode: no rail, panel, headers or bottom navigation; the page fills the viewport, so a Continue or Skip button is never under a bar. The first run belongs to the shell, not to a tab. The page snippet stays mounted, so flipping this to `false` when the flow ends reveals the navigation over a page that has been loading all along. Decide it with one rule (nothing paired yet), derived from state, not written from the page. |
 
-Snippets: `stage` (`Snippet<[{ hidden: boolean }]>`): A persistent background layer (map, canvas, video, 3D scene) rendered ONCE, full-bleed under the content and beside the Rail / above the BottomNav, so it keeps its state (camera, GPU context, selection) while the pages change. The snippet receives `{ hidden }`: pause rendering while it is true. The content region passes pointer events through to the stage; give a page's panels `class="ca-stage-panel"` (or `pointer-events: auto`) to keep them interactive. The shell paints nothing behind the content when a stage is set, so the stage shows.; `header`; `brand`: Brand mark (logo) shown at the top of the Rail and in the mobile header.; `railBottom`: Items pinned to the bottom of the Rail (avatar, notifications…); `railTop`: Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger.; `bottomNavOverflow`: Extra content in the "More" dialog under the modules (search, account, sign out).; `mobileHeaderActions`: Compact controls rendered at the trailing edge of the single mobile header (session/workspace switcher, account menu…). In the mobile layout the desktop `header` snippet is hidden, so put anything that must stay reachable here.; `mobileTitle`: Replaces the plain page-title text in the mobile header, e.g. a tappable session title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.; `banner`: A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at the top of the content region in the page column, so it starts on the same edge as a default `PageShell` title and body, and scrolls with the page (#1337).; `children`
+Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel title with your own header (a greeting, a workspace switcher). It receives the module the panel is showing.; `panelFooter` (`Snippet<[PanelSlotContext]>`): Content pinned to the end of the panel under the list (shortcuts, quick actions).; `stage` (`Snippet<[{ hidden: boolean }]>`): A persistent background layer (map, canvas, video, 3D scene) rendered ONCE, full-bleed under the content and beside the Rail / above the BottomNav, so it keeps its state (camera, GPU context, selection) while the pages change. The snippet receives `{ hidden }`: pause rendering while it is true. The content region passes pointer events through to the stage; give a page's panels `class="ca-stage-panel"` (or `pointer-events: auto`) to keep them interactive. The shell paints nothing behind the content when a stage is set, so the stage shows.; `header`; `brand`: Brand mark (logo) shown at the top of the Rail and in the mobile header.; `railBottom`: Items pinned to the bottom of the Rail (avatar, notifications…); `railTop`: Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger.; `bottomNavOverflow`: Extra content in the "More" dialog under the modules (search, account, sign out).; `mobileHeaderActions`: Compact controls rendered at the trailing edge of the single mobile header (session/workspace switcher, account menu…). In the mobile layout the desktop `header` snippet is hidden, so put anything that must stay reachable here.; `mobileTitle`: Replaces the plain page-title text in the mobile header, e.g. a tappable session title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.; `banner`: A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at the top of the content region in the page column, so it starts on the same edge as a default `PageShell` title and body, and scrolls with the page (#1337).; `children`
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
@@ -467,7 +472,7 @@ Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \|
 
 Snippets: `overflow`: Extra content in the "More" sheet under the modules (search, account, sign out).
 
-Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label`
+Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
 
 Variables: `--ca-focus-offset`
 
@@ -2972,7 +2977,7 @@ Snippets: `actions`
 
 Snippets: `overflow`
 
-Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label`
+Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label` `ca-bottom-nav__more-li--group-start`
 
 ## NavReorder
 
@@ -3149,9 +3154,13 @@ Parts: `ca-pagination` `ca-pagination__ellipsis` `ca-pagination__nav` `ca-pagina
 | `onCommit?` | `(width: number) => void` |  |  |
 | `onResizing?` | `(resizing: boolean) => void` |  |  |
 | `sectionsDefaultOpen?` | `boolean` | `true` | Open state of a section that sets no `defaultOpen` (`AppShellLayout` passes its `sectionsDefaultOpen`). |
+| `override?` | `PanelOverride \| null` | `null` | Replaces header, list and footer until `onCloseOverride`. |
+| `onCloseOverride?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-panel` `ca-panel__header` `ca-panel__nav` `ca-panel__title`
+Snippets: `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
+
+Parts: `ca-panel` `ca-panel__close` `ca-panel__footer` `ca-panel__header` `ca-panel__nav` `ca-panel__override` `ca-panel__title`
 
 ## PanelNavItem
 
@@ -3377,15 +3386,30 @@ Data attributes: `data-columns` (`2` `3`), `data-disabled`, `data-state` (`check
 | `onSelect` | `(index: number) => void` |  |  |
 | `labels?` | `boolean` | `false` | Shows the module label under each icon (small caption). The button's name is the same either way. |
 | `separators?` | `boolean` | `true` | The hairline under the brand and the one above the bottom slot. |
+| `overflow?` | `Component<RailMoreProps>` |  | What a dock too short for every module does. Unset it scrolls, with an edge fade and a chevron button where more lies beyond. Pass the exported `RailMore` to keep the modules that fit and move the rest into a trailing "More" menu. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `brand`: Brand mark at the top of the rail. Defaults to the "CA" wordmark.; `top`: Control between the brand and the modules, e.g. a search / ⌘K trigger.; `bottom`: Items pinned to the bottom of the rail (avatar, notifications, etc.)
 
-Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rail__icon` `ca-rail__icon--active` `ca-rail__icon--labeled` `ca-rail__label` `ca-rail__logo` `ca-rail__logo-mark` `ca-rail__pip` `ca-rail__sep` `ca-rail__top`
+Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rail__dock--down` `ca-rail__dock--up` `ca-rail__dock-wrap` `ca-rail__icon` `ca-rail__icon--active` `ca-rail__icon--labeled` `ca-rail__label` `ca-rail__li--group-start` `ca-rail__logo` `ca-rail__logo-mark` `ca-rail__pip` `ca-rail__scroll` `ca-rail__scroll--down` `ca-rail__scroll--up` `ca-rail__sep` `ca-rail__top`
 
 Variables: `--ca-focus-offset` `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
 
+Data attributes: `data-ca-overflow` (`scroll`)
+
 Tokens: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
+
+## RailMore
+
+`import { RailMore } from "@codeatlasdev/ui"`
+
+Parts: `ca-rail__menu` `ca-rail__menu-item` `ca-rail__menu-item--active` `ca-rail__menu-label`
+
+Variables: `--ca-focus-offset` `--ca-rail-menu-b` `--ca-rail-menu-x`
+
+Data attributes: `data-shortcut`
+
+Tokens: `--ca-rail-menu-b` `--ca-rail-menu-x`
 
 ## RangeCalendar
 
@@ -4988,8 +5012,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@311: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@313: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@314: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@316: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -6571,7 +6595,7 @@ Types:
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
 | `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
 | `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
-| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
+| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; shortcut?: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
 | `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; rest: NavModule[]; visibleCount: number; activeIndex: number; overflow?: Snippet; onPick: (index: number) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
@@ -6582,6 +6606,8 @@ Types:
 | `OverlayBridge` | `interface OverlayBridge { (): void; entries(): number; unwind(): Promise<void>; }` | Returned by `bridgeOverlaysToHistory`: call it to stop the bridge. |
 | `OverlayHistoryAdapter` | `interface OverlayHistoryAdapter { push(n: number): void \| Promise<void>; isStaleEntry(): boolean; }` |  |
 | `PaletteColor` | `interface PaletteColor { hex: string; oklch: Oklch; share: number; }` |  |
+| `PanelOverride` | `interface PanelOverride { id: string; icon?: IconComponent; label: string; content: Snippet<[{ close: () => void }]>; }` | Panel content that replaces the module's header, list and footer (`AppShellLayout.panelOverride`): an account panel, a profile, settings. It opens and closes without changing the route. |
+| `PanelSlotContext` | `interface PanelSlotContext { module: NavModule; }` | What `panelHeader` and `panelFooter` receive: the module the panel is showing. |
 | `Paper` | `type Paper = "mesh" \| "plain" \| "grid" \| "dots" \| "lines";` | Page background pattern. mesh = brand glow gradients (drawn by the glass and frosted materials); the rest are flat paper. |
 | `PasswordScore` | `type PasswordScore = 0 \| 1 \| 2 \| 3;` | 0 = empty, 1 = weak, 2 = fair, 3 = strong. |
 | `PercentOptions` | `interface PercentOptions extends FormatOptions { maximumFractionDigits?: number; signDisplay?: Intl.NumberFormatOptions["signDisplay"]; }` | Options of `formatPercent`. |
@@ -6597,6 +6623,7 @@ Types:
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
+| `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `Responsive` | `type Responsive<T> = T \| ({ base?: T } & { [B in Breakpoint]?: T });` | A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. |
@@ -7133,6 +7160,8 @@ Types:
 | `shortLabel?` | `string` | Caption of the module's tab in the `BottomNav` only ("Ajustes" for "Configurações"): a bar tab is a fifth of a phone, so a long label is cut. The rail, panel and "More" sheet keep `label`; the tab's accessible name is this caption and its description the full name. Defaults to `label`. |
 | `icon` | `IconComponent` |  |
 | `basePath` | `string` |  |
+| `group?` | `string` | Name of the group the module belongs to. Neighbouring modules with the same `group` stay together and a hairline separates one group from the next in the rail, the bottom navigation "More" list and the rail "More" menu. Set it on every module of the group; the order of `modules` is the order of the groups. |
+| `shortcut?` | `string` | Keyboard shortcut shown beside the module in the rail "More" menu (`"G I"`). Display only: the shell registers no key. |
 | `pathPrefixes?` | `string[]` | Extra URL prefixes that also activate this module in the Rail |
 | `items` | `(NavItem \| NavSection)[]` |  |
 | `onReorder?` | `(e: NavReorderEvent) => void` | Same as `NavSection.onReorder`, for the items that sit directly in `items` (outside any section). |
@@ -7228,6 +7257,21 @@ Types:
 | `oklch` | `Oklch` |  |
 | `share` | `number` | Share of the sampled pixels in this cluster, 0 to 1. |
 
+#### PanelOverride
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `icon?` | `IconComponent` |  |
+| `label` | `string` | Title of the panel header and name of its close button. |
+| `content` | `Snippet<[{ close: () => void }]>` | Body of the panel; `close` returns to the active module. |
+
+#### PanelSlotContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `module` | `NavModule` |  |
+
 #### PercentOptions
 
 | Field | Type | Notes |
@@ -7270,6 +7314,20 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `inputFontSize?` | `string` | Text-entry font size (--ca-input-font-size), e.g. `"0.875rem"`. Touch and narrow screens still get `max(16px, …)` so iOS Safari does not zoom into focused fields. |
+
+#### RailMoreProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | `id` of the menu: the More button's `aria-controls` and `popovertarget`. |
+| `modules` | `NavModule[]` |  |
+| `dock` | `HTMLElement \| null` | The rail dock, measured to decide how many modules fit. |
+| `anchor` | `HTMLElement \| null` | The More button, which the menu is laid out beside and gets focus back. |
+| `fitting?` | `number` | How many modules fit (`Infinity` while measuring); written by the component. |
+| `open?` | `boolean` | The menu is open; written by the component. |
+| `activeIndex` | `number` |  |
+| `labels` | `boolean` |  |
+| `onSelect` | `(index: number) => void` |  |
 
 #### RelativeTimeShortOptions
 

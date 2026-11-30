@@ -1,10 +1,15 @@
 <script lang="ts">
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
+  import { onMount, tick } from 'svelte';
   import type { Snippet } from 'svelte';
-  import type { NavModule } from './types.js';
-  import { moduleName } from './types.js';
+  import { Ellipsis } from '@lucide/svelte';
+  import type { Component } from 'svelte';
+  import { roving } from './rail-keys.js';
+  import type { NavModule, RailMoreProps } from './types.js';
+  import { hasModuleBadge, moduleName, startsGroup } from './types.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
+  import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(appShell);
 
   interface Props {
@@ -21,16 +26,77 @@
     labels?:     boolean;
     /** The hairline under the brand and the one above the bottom slot. */
     separators?: boolean;
+    /**
+     * What a dock too short for every module does. Unset it scrolls, with an edge fade and a chevron button
+     * where more lies beyond. Pass the exported `RailMore` to keep the modules that fit and move the rest
+     * into a trailing "More" menu.
+     */
+    overflow?:   Component<RailMoreProps>;
     class?:      string;
   }
 
-  let { modules, activeIndex, onSelect, brand, top, bottom, labels = false, separators = true, class: className = '' }: Props = $props();
+  let { modules, activeIndex, onSelect, brand, top, bottom, labels = false, separators = true, overflow, class: className = '' }: Props = $props();
 
   // Dock magnification: track mouseY, scale the glyph near the cursor. The button keeps its
   // box (a scaled button would cover the active neighbour), and the amount follows
   // --ca-motion-scale in CSS: 0 (motion.scale: 0, prefers-reduced-motion) turns it off.
   let mouseY  = $state(Infinity);
   let iconEls = $state<(HTMLElement | null)[]>([]);
+
+  const uid = $props.id();
+  const menuId = `${uid}-more`;
+  const name = (mod: NavModule) => moduleName(mod, { unread: t().appShell.unread, fresh: t().appShell.new });
+
+  let dock = $state<HTMLElement | null>(null);
+  let moreBtn = $state<HTMLElement | null>(null);
+  let menuOpen = $state(false);
+
+  // With an `overflow` component (RailMore) the dock holds as many modules as fit and the rest go to its
+  // menu: it measures and writes `shown`. `Infinity` renders every module so there is something to measure.
+  let fitting = $state(Infinity);
+  let shown = $derived(Math.min(fitting, modules.length));
+  let moreMode = $derived(!!overflow && shown < modules.length);
+  let rest = $derived(modules.slice(shown));
+  let moreActive = $derived(moreMode && activeIndex >= shown);
+  let moreMarker = $derived(rest.find((m) => hasModuleBadge(m)));
+
+  // ── Scroll mode (no `overflow`): where more lies beyond the visible part of the dock.
+  let canUp = $state(false);
+  let canDown = $state(false);
+  function measureScroll() {
+    if (!dock) return;
+    canUp = !overflow && dock.scrollTop > 1;
+    canDown = !overflow && dock.scrollTop + dock.clientHeight < dock.scrollHeight - 1;
+  }
+  function scrollDock(dir: 1 | -1) {
+    dock?.scrollBy({ top: dir * dock.clientHeight * 0.8, behavior: reducedMotion.value ? 'auto' : 'smooth' });
+  }
+
+  onMount(() => {
+    const ro = new ResizeObserver(measureScroll);
+    if (dock) ro.observe(dock);
+    return () => ro.disconnect();
+  });
+  $effect(() => {
+    void [modules, labels, overflow];
+    tick().then(measureScroll);
+  });
+  // The current module stays in view when the dock scrolls. Moves the dock's own scroll only:
+  // `scrollIntoView` would also move the page's tab starting point.
+  $effect(() => {
+    const el = overflow ? null : iconEls[activeIndex];
+    if (!el || !dock) return;
+    const d = dock.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (r.top < d.top) dock.scrollTop += r.top - d.top;
+    else if (r.bottom > d.bottom) dock.scrollTop += r.bottom - d.bottom;
+  });
+
+  // ── One tab stop for the whole dock (roving tabindex): the module the user last focused, else the
+  // current one. Index `shown` is the More button.
+  let stop = $state<number | null>(null);
+  $effect(() => { void activeIndex; stop = null; });
+  let tabStop = $derived(Math.min(stop ?? activeIndex, moreMode ? shown : shown - 1));
 
   function scaleFor(i: number): number {
     const el = iconEls[i];
@@ -67,33 +133,82 @@
   {/if}
 
   <!-- Module icons: flex:1 so they push bottom items down -->
-  <ul class="ca-rail__dock" role="list">
-    {#each modules as mod, i}
-      {@const Icon   = mod.icon}
-      {@const active = i === activeIndex}
-      <li>
-        <button
-          class="ca-rail__icon"
-          class:ca-rail__icon--active={active}
-          class:ca-rail__icon--labeled={labels}
-          aria-label={moduleName(mod, { unread: t().appShell.unread, fresh: t().appShell.new })}
-          aria-current={active ? 'page' : undefined}
-          title={mod.fullLabel ?? mod.label}
-          type="button"
-          bind:this={iconEls[i]}
-          style="--rail-scale:{scaleFor(i)}"
-          onclick={() => onSelect(i)}
-        >
-          {#if active}
-            <span class="ca-rail__pip" aria-hidden="true"></span>
-          {/if}
-          <Icon size={18} stroke-width={active ? 2 : 1.6} />
-          {#if labels}<span class="ca-rail__label" aria-hidden="true">{mod.label}</span>{/if}
-          <NavModuleBadge module={mod} />
-        </button>
-      </li>
-    {/each}
-  </ul>
+  <div class="ca-rail__dock-wrap">
+    {#if canUp}
+      <button type="button" class="ca-rail__scroll ca-rail__scroll--up" tabindex="-1" aria-hidden="true" onclick={() => scrollDock(-1)}></button>
+    {/if}
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <ul
+      class="ca-rail__dock"
+      data-ca-overflow={overflow ? 'more' : 'scroll'}
+      class:ca-rail__dock--up={canUp}
+      class:ca-rail__dock--down={canDown}
+      role="list"
+      bind:this={dock}
+      onscroll={measureScroll}
+      onfocusin={(e) => { const i = (e.target as HTMLElement).dataset.caI; if (i !== undefined) stop = +i; }}
+      onkeydown={(e) => roving(e, dock, '.ca-rail__icon')}
+    >
+      {#each modules.slice(0, shown) as mod, i}
+        {@const Icon   = mod.icon}
+        {@const active = i === activeIndex}
+        <li class:ca-rail__li--group-start={startsGroup(modules, i)}>
+          <button
+            class="ca-rail__icon"
+            class:ca-rail__icon--active={active}
+            class:ca-rail__icon--labeled={labels}
+            aria-label={name(mod)}
+            aria-current={active ? 'page' : undefined}
+            title={mod.fullLabel ?? mod.label}
+            type="button"
+            data-ca-i={i}
+            tabindex={i === tabStop ? 0 : -1}
+            bind:this={iconEls[i]}
+            style="--rail-scale:{scaleFor(i)}"
+            onclick={() => onSelect(i)}
+          >
+            {#if active}
+              <span class="ca-rail__pip" aria-hidden="true"></span>
+            {/if}
+            <Icon size={18} stroke-width={active ? 2 : 1.6} />
+            {#if labels}<span class="ca-rail__label" aria-hidden="true">{mod.label}</span>{/if}
+            <NavModuleBadge module={mod} />
+          </button>
+        </li>
+      {/each}
+      {#if moreMode}
+        <li class="ca-rail__more">
+          <button
+            class="ca-rail__icon"
+            class:ca-rail__icon--active={moreActive}
+            class:ca-rail__icon--labeled={labels}
+            type="button"
+            aria-label={moreMarker ? `${t().appShell.more}, ${t().appShell.new}` : t().appShell.more}
+            aria-current={moreActive ? 'page' : undefined}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            popovertarget={menuId}
+            data-ca-i={shown}
+            tabindex={shown === tabStop ? 0 : -1}
+            bind:this={moreBtn}
+          >
+            {#if moreActive}<span class="ca-rail__pip" aria-hidden="true"></span>{/if}
+            <Ellipsis size={18} stroke-width={moreActive ? 2 : 1.6} />
+            {#if labels}<span class="ca-rail__label" aria-hidden="true">{t().appShell.more}</span>{/if}
+            {#if moreMarker}<NavModuleBadge module={{ ...moreMarker, badge: 'dot' }} />{/if}
+          </button>
+        </li>
+      {/if}
+    </ul>
+    {#if canDown}
+      <button type="button" class="ca-rail__scroll ca-rail__scroll--down" tabindex="-1" aria-hidden="true" onclick={() => scrollDock(1)}></button>
+    {/if}
+    {#if overflow}
+      {@const More = overflow}
+      <More id={menuId} {modules} {dock} anchor={moreBtn} bind:fitting bind:open={menuOpen} {activeIndex} {labels} {onSelect} />
+    {/if}
+  </div>
 
   <!-- Bottom slot: avatar, notifications, logout… -->
   {#if bottom}
@@ -146,6 +261,16 @@
     }
 
     /* ── Module dock ─────────────────────────────────────────────── */
+    /* flex:1 pushes the bottom slot to the bottom of the rail; the wrapper anchors the scroll chevrons. */
+    .ca-rail__dock-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
     .ca-rail__dock {
       list-style: none;
       margin: 0;
@@ -154,10 +279,64 @@
       flex-direction: column;
       align-items: center;
       gap: var(--ca-space-0-5);
-      /* flex:1 pushes the bottom slot to the bottom of the rail */
       flex: 1;
+      min-height: 0;
       width: 100%;
       overflow: hidden;
+    }
+
+    /* A dock too short for its modules scrolls: no bar, an edge fade and a chevron where more lies beyond. */
+    .ca-rail__dock[data-ca-overflow='scroll'] {
+      overflow-y: auto;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, black var(--rail-fade-t, 0px), black calc(100% - var(--rail-fade-b, 0px)), transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, black var(--rail-fade-t, 0px), black calc(100% - var(--rail-fade-b, 0px)), transparent 100%);
+    }
+    .ca-rail__dock[data-ca-overflow='scroll']::-webkit-scrollbar { display: none; }
+    .ca-rail__dock--up   { --rail-fade-t: var(--ca-space-8); }
+    .ca-rail__dock--down { --rail-fade-b: var(--ca-space-8); }
+
+    .ca-rail__scroll {
+      position: absolute;
+      inset-inline: var(--ca-space-1-5);
+      z-index: 1;
+      height: var(--ca-space-5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: none;
+      border-radius: var(--ca-radius-sm);
+      background: transparent;
+      color: var(--ca-text-secondary);
+      cursor: pointer;
+    }
+    .ca-rail__scroll:hover { color: var(--ca-text-primary); }
+    /* The chevron is drawn, not an icon component: the shell's bundle pays for every glyph it imports. */
+    .ca-rail__scroll::before {
+      content: '';
+      width: var(--ca-space-1-5);
+      height: var(--ca-space-1-5);
+      border: solid currentColor;
+      border-width: 0 var(--ca-border-width-focus) var(--ca-border-width-focus) 0;
+      transform: translateY(-25%) rotate(45deg);
+    }
+    .ca-rail__scroll--up::before { transform: translateY(25%) rotate(-135deg); }
+    .ca-rail__scroll--up   { top: 0; }
+    .ca-rail__scroll--down { bottom: 0; }
+
+    /* A group starts after a hairline in the gap above its first item. */
+    .ca-rail__li--group-start {
+      position: relative;
+      margin-top: var(--ca-space-2);
+    }
+    .ca-rail__li--group-start::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--ca-space-1) * -1);
+      inset-inline: var(--ca-space-2);
+      height: var(--ca-border-width);
+      background: var(--ca-outline-subtle);
     }
 
     .ca-rail__dock li { width: 100%; }

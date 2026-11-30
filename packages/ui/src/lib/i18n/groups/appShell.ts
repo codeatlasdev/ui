@@ -13,6 +13,8 @@ export const appShell = defineGroup("appShell", {
 		openNavigation: "Open navigation",
 		closeNavigation: "Close navigation",
 		resizePanel: "Resize navigation panel",
+		/** Name of the close button of a `panelOverride`; `label` is its title. */
+		closePanel: (label: string) => `Close ${label}`,
 		/** Name of the "…" button of a panel item; `label` is the item label. */
 		itemActions: (label: string) => `Actions for ${label}`,
 		/** Name of the drag handle of a panel item when the list can be reordered. */
@@ -28,6 +30,7 @@ export const appShell = defineGroup("appShell", {
 		openNavigation: "Abrir navegação",
 		closeNavigation: "Fechar navegação",
 		resizePanel: "Redimensionar painel de navegação",
+		closePanel: (label) => `Fechar ${label}`,
 		itemActions: (label) => `Ações de ${label}`,
 		moveItem: (label) => `Mover ${label}`,
 	},

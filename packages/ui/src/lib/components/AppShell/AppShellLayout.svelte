@@ -3,7 +3,7 @@
   import { setContext } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import type { NavExtras, NavModule, NavMoreSheetProps } from './types.js';
+  import type { NavExtras, NavModule, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps } from './types.js';
   import { clampPanelWidth, findActiveItem, firstModulePath, isNavSection, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
   import ShellBrand from './ShellBrand.svelte';
@@ -55,6 +55,46 @@
      * navigates into it. A section's own `defaultOpen` and the user's last choice win over it.
      */
     sectionsDefaultOpen?: boolean;
+    /**
+     * `false` makes a click on a module in the rail only select it: the panel shows its items and the
+     * page changes when one is clicked. By default a click also goes to the module's first page
+     * (`onNavigate`). A module whose panel would not open (see `panelForSingleItem`) still navigates,
+     * or it could not be reached.
+     */
+    navigateOnSelect?: boolean;
+    /**
+     * Opens the panel for a module with a single destination (title and the one item). By default such a
+     * panel is skipped: it would only repeat the rail icon and the page title.
+     */
+    panelForSingleItem?: boolean;
+    /**
+     * Window width in px under which a session starts with the panel closed. It only sets the initial
+     * state: nothing is written to storage, so the stored preference survives and applies again on a
+     * wider window; opening or closing the panel stores the choice as usual. Resizing the window later
+     * does not move the panel.
+     */
+    autoCollapseBelow?: number;
+    /**
+     * Replaces the panel title with your own header (a greeting, a workspace switcher). It receives the
+     * module the panel is showing.
+     */
+    panelHeader?: Snippet<[PanelSlotContext]>;
+    /** Content pinned to the end of the panel under the list (shortcuts, quick actions). */
+    panelFooter?: Snippet<[PanelSlotContext]>;
+    /**
+     * Replaces the whole panel (header, list and footer) with `content`, without a route change: an
+     * account panel opened from `railBottom`. Bind it (`bind:panelOverride`) and set it to open; the
+     * panel's close button, Escape and a click on a module in the rail set it back to `null`, which shows
+     * the active module again. It opens the panel when it was closed.
+     */
+    panelOverride?: PanelOverride | null;
+    /**
+     * What a rail too short for every module does. Unset it scrolls: an edge fade, a chevron button and the
+     * active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go
+     * to a trailing "More" menu (label, badge, shortcut). Opt-in so the measuring and the menu are only
+     * bundled by apps that use them.
+     */
+    railOverflow?: Component<RailMoreProps>;
     /**
      * Enables `onReorder` on sections and modules: pass the exported `NavReorder` component.
      * Opt-in so the drag engine is only bundled by apps that reorder.
@@ -187,6 +227,13 @@
     resizablePanel = false,
     collapseShortPanel = false,
     sectionsDefaultOpen = true,
+    navigateOnSelect = true,
+    panelForSingleItem = false,
+    autoCollapseBelow,
+    panelHeader,
+    panelFooter,
+    panelOverride = $bindable(null),
+    railOverflow,
     reorder,
     itemMenu,
     stage,
@@ -236,7 +283,9 @@
     return saved >= 0 ? saved : Math.max(0, Math.min(defaultModule, modules.length - 1));
   }
 
-  let panelOpen = $state(stored?.panel ?? true);
+  // `autoCollapseBelow` decides the session's first state only; the stored preference is left alone.
+  // svelte-ignore state_referenced_locally
+  let panelOpen = $state(autoCollapseBelow && typeof innerWidth === 'number' && innerWidth < autoCollapseBelow ? false : (stored?.panel ?? true));
 
   // The width the user dragged to wins over the `panelWidth` default, and only for a resizable
   // panel: on a fixed one the prop is the contract, whatever an earlier version stored.
@@ -266,14 +315,14 @@
   // A panel listing a single destination only repeats the rail icon and the
   // page title, so it is skipped for modules with fewer than two leaves
   // (fewer than three with `collapseShortPanel`).
-  let selectedHasChoices = $derived.by(() => {
-    const mod = modules[selectedIndex];
+  function hasChoices(mod: NavModule | undefined): boolean {
     if (!mod) return false;
     let leaves = 0;
     for (const entry of mod.items) leaves += isNavSection(entry) ? entry.items.length : 1;
-    return leaves > (collapseShortPanel ? 2 : 1);
-  });
-  let panelVisible = $derived(panelOpen && selectedHasChoices);
+    return leaves > (collapseShortPanel ? 2 : 1) || (panelForSingleItem && leaves === 1);
+  }
+  let selectedHasChoices = $derived(hasChoices(modules[selectedIndex]));
+  let panelVisible = $derived((panelOpen && selectedHasChoices) || !!panelOverride);
 
   // One spring drives the panel width and the main margin so they stay in lock-step.
   // precision 0.5px: a layout pixel is the smallest visible step, and the Spring snaps to
@@ -399,11 +448,13 @@
       labels={railLabels}
       separators={railSeparators}
       bottom={railBottom}
+      overflow={railOverflow}
       onSelect={(i) => {
+        panelOverride = null;
         if (i !== selectedIndex) {
           selectedIndex = i;
           if (persistPanel) writeShellState({ module: modules[i].id });
-          onNavigate?.(firstModulePath(modules[i]));
+          if (navigateOnSelect || !hasChoices(modules[i])) onNavigate?.(firstModulePath(modules[i]));
         }
         if (!panelOpen) setPanelOpen(true);
       }}
@@ -420,10 +471,14 @@
       onCommit={commitWidth}
       onResizing={(v) => (resizing = v)}
       {sectionsDefaultOpen}
+      header={panelHeader}
+      footer={panelFooter}
+      override={panelOverride}
+      onCloseOverride={() => (panelOverride = null)}
     />
   </div>
   {/if}
-  {#if persistPanel}{@html shellScript(resizablePanel)}{/if}
+  {#if persistPanel}{@html shellScript(resizablePanel, autoCollapseBelow)}{/if}
 
   <!-- Main area -->
   <div
