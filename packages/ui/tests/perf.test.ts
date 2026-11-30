@@ -60,11 +60,18 @@ describe("init script: performance (#665)", () => {
 	let reduceTransparency = false;
 	const run = (performance?: "auto" | "high" | "low") =>
 		new Function(themeScript(performance ? { performance } : {}))();
+	/** The script reads the real `navigator`: pin it, or the verdict follows the host (#1431: happy-dom's
+	 * UA carries the host OS, and on the Linux CI runner it reads as WebKitGTK). */
+	const device = (signals: PerfSignals) => {
+		for (const [k, v] of Object.entries({ hardwareConcurrency: 8, deviceMemory: 8, ...signals }))
+			Object.defineProperty(navigator, k, { configurable: true, value: v });
+	};
 
 	beforeEach(() => {
 		localStorage.clear();
 		for (const a of [...html.attributes]) html.removeAttribute(a.name);
 		reduceTransparency = false;
+		device(STRONG);
 		window.matchMedia = ((q: string) => ({
 			get matches() {
 				return q.includes("reduced-transparency") && reduceTransparency;
@@ -87,6 +94,12 @@ describe("init script: performance (#665)", () => {
 		reduceTransparency = false;
 		run("auto");
 		expect(html.getAttribute("data-ca-perf")).toBe("high");
+	});
+
+	it("auto reads the device itself: a WebKitGTK shell starts low", () => {
+		device({ userAgent: WEBKITGTK });
+		run("auto");
+		expect(html.getAttribute("data-ca-perf")).toBe("low");
 	});
 
 	it("the user's stored choice wins over the theme default; an unknown one is dropped", () => {
