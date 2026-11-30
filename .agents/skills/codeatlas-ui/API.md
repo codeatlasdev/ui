@@ -4600,6 +4600,7 @@ Parts: `ca-user-cell` `ca-user-cell__email` `ca-user-cell__info` `ca-user-cell__
 | `initialSizes?` | `ReadonlyMap<string \| number, number>` |  | Heights by key from an earlier mount at the same width (see `onsizes`): known at once, never re-measured into a jump. |
 | `onsizes?` | `(sizes: ReadonlyMap<string \| number, number>) => void` |  | Called with the measured heights by key after a batch of rows is measured: keep them to pass back as `initialSizes`. |
 | `overscan?` | `number` | `6` | Rows rendered beyond the viewport on each side. |
+| `measureAhead?` | `number` | `0` | While the list is idle (no scroll for 150 ms, and after mount), measure every row within this many viewport heights above and below, a slice of rows per frame, then let them unmount: their heights stay known, so the next gesture never re-measures into lost distance, even with one `estimateSize` for mixed content (#1046). Any scroll pauses it. Default 0 (off): mounting rows ahead loads their images and embeds, so the app opts in. |
 | `height?` | `string` | `'24rem'` | Height of the scrolling area (any CSS length). |
 | `bordered?` | `boolean` | `false` | Draw a border and radius around the scroller. Off by default: the surrounding screen frames the list. |
 | `label` | `string` |  | Accessible name of the scrolling region (required). |

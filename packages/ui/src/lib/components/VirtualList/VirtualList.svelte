@@ -44,6 +44,14 @@
     onsizes?: (sizes: ReadonlyMap<string | number, number>) => void;
     /** Rows rendered beyond the viewport on each side. */
     overscan?: number;
+    /**
+     * While the list is idle (no scroll for 150 ms, and after mount), measure every row within this
+     * many viewport heights above and below, a slice of rows per frame, then let them unmount: their
+     * heights stay known, so the next gesture never re-measures into lost distance, even with one
+     * `estimateSize` for mixed content (#1046). Any scroll pauses it. Default 0 (off): mounting rows
+     * ahead loads their images and embeds, so the app opts in.
+     */
+    measureAhead?: number;
     /** Height of the scrolling area (any CSS length). */
     height?: string;
     /** Draw a border and radius around the scroller. Off by default: the surrounding screen frames the list. */
@@ -73,6 +81,7 @@
     initialSizes,
     onsizes,
     overscan = 6,
+    measureAhead = 0,
     height = '24rem',
     bordered = false,
     label,
@@ -141,8 +150,8 @@
     const first = indexAt(scrollTop, offsets);
     const last = indexAt(scrollTop + vh, offsets);
     return {
-      start: Math.max(0, first - overscan),
-      end: Math.min(n, last + 1 + overscan),
+      start: Math.max(0, first - overscan - ahead),
+      end: Math.min(n, last + 1 + overscan + ahead),
     };
   });
 
@@ -152,6 +161,44 @@
       return { i, key: keys[i], it: items[i], top: offsets[i] - headH };
     })
   );
+
+  // ── Measure ahead while idle (#1046) ──────────────────────────────────────
+  /** Extra rows mounted on each side while warming; back to 0 once the band is measured. */
+  let ahead = $state(0);
+  const SLICE = 24;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let warming = 0;
+  /** Unmeasured rows exist between `a` and `b` (inclusive). */
+  const unmeasured = (a: number, b: number) => {
+    for (let i = a; i <= b; i++) if (!sizes.has(keys[i])) return true;
+    return false;
+  };
+  function warm(run: number) {
+    if (run !== warming || !scroller || keys.length === 0) return;
+    const vh = viewport || 600;
+    const top = scroller.scrollTop;
+    const a = indexAt(Math.max(0, top - measureAhead * vh), offsets);
+    const b = indexAt(top + vh + measureAhead * vh, offsets);
+    const first = indexAt(top, offsets);
+    const last = indexAt(top + vh, offsets);
+    const need = Math.max(0, first - overscan - a, b - last - overscan);
+    // Done, or the window already covers the band and some row there never got a height (hidden):
+    // stop and let the window shrink back, the heights stay in the cache.
+    if (!unmeasured(a, b) || ahead >= need) {
+      ahead = 0;
+      return;
+    }
+    ahead = Math.min(need, ahead + SLICE);
+    // The rows mount and measure this frame; their batch flushes (one `sizeVersion++` with the anchor
+    // restored) before the next slice is decided.
+    requestAnimationFrame(() => requestAnimationFrame(() => warm(run)));
+  }
+  function scheduleWarm() {
+    if (measureAhead <= 0) return;
+    clearTimeout(idleTimer);
+    warming++;
+    idleTimer = setTimeout(() => warm(warming), 150);
+  }
 
   // One observer for all rows; sizes are cached by key. Layout-affecting work is flushed in a
   // frame of its own so the observer callback never changes layout (no "loop" errors).
@@ -268,6 +315,7 @@
     selfScroll = false;
     if (!(echo && nearBottom())) atBottom = nearBottom();
     maybeLoad();
+    scheduleWarm();
   }
 
   function maybeLoad() {
@@ -319,6 +367,7 @@
     started = true;
     queueMicrotask(pin);
     requestAnimationFrame(pin);
+    scheduleWarm();
   });
 
   // Items changed: detect prepend (previous first key now at k > 0) and append, before paint.
@@ -422,6 +471,8 @@
 
   onDestroy(() => {
     clearTimeout(timer);
+    clearTimeout(idleTimer);
+    warming++;
     ro?.disconnect();
   });
 </script>
