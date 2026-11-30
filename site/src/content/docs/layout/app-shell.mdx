@@ -87,6 +87,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "banner", type: "Snippet", description: "A notice above every page (lost connection, unlinked account, plan limit). It sits at the top of the content region in the `PageShell` column (`--ca-page-max`, `--ca-page-px`), so it starts on the page title's edge, and scrolls with the page. Class `ca-shell__banner`." },
   { name: "mainId", type: "string | null", default: "'main'", description: "`id` of the content region, which is the page `<main tabindex=\"-1\">` landmark and the skip link target. Pass `null` when your page renders its own `<main id=\"main\" tabindex=\"-1\">`: the region becomes a plain `div`." },
   { name: "skipLink", type: "boolean", default: "true", description: "Renders the SkipLink. Turn it off when the shell is embedded in a page that already has one." },
+  { name: "fullscreen", type: "boolean", default: "false", description: "First-run mode: no rail, panel, headers or bottom navigation, and the page fills the viewport, so Continue and Skip are never under a bar. The page stays mounted: set it back to `false` when the flow ends and the navigation appears over a page that was loading all along. See [First run](#first-run)." },
   { name: "children", type: "Snippet", description: "Page content." },
 ]} />
 
@@ -155,6 +156,28 @@ The rail width, its item metrics and the mobile header are props or tokens: no s
 `railWidth` and `--ca-rail-width` are the same knob: the content offset, `--ca-shell-inset-left` and the stage inset read the token, so a value set in CSS, also after mount, moves them. `mobileHeader={false}` drops the 48px header (and its safe-area top) and sets `--ca-shell-inset-top` to 0: keep the title in the page and the account entry in `bottomNavOverflow`.
 
 With `data-style="solid"` (the default) or `"flat"` the rail, the panel and `PageFrame` are opaque from the style alone: never re-declare `--ca-glass-bg`, `--ca-glass-tint-thick` or `--ca-mat-thick-fill`.
+
+## First run
+
+A first-run flow (welcome, pairing, a permission request) belongs to the shell, not to a tab: inside a tab, the bottom navigation covers Continue and Skip and offers destinations that have nothing to show yet. `fullscreen` removes the rail, the panel, both headers and the bottom navigation and lets the page fill the viewport (the insets and the content offset go to 0). The page snippet stays mounted, so the real screen is already loading when the flow ends.
+
+```svelte
+<script lang="ts">
+  import { AppShellLayout, type NavModule } from "@codeatlasdev/ui";
+  import { page } from "$app/state";
+
+  let { data, children }: { data: { modules: NavModule[]; pairedDevices: number }; children: import("svelte").Snippet } = $props();
+  const modules = data.modules;
+  // One rule decides it, derived from state: never written from a page's render.
+  const firstRun = $derived(data.pairedDevices === 0);
+</script>
+
+<AppShellLayout {modules} pathname={page.url.pathname} fullscreen={firstRun}>
+  {@render children()}
+</AppShellLayout>
+```
+
+The onboarding is the route the page renders while `firstRun` is true (a `+layout.svelte` branch or a redirect in `load`), with its own Continue and Skip buttons.
 
 ## A stage behind the pages
 

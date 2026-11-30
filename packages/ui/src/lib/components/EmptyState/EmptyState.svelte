@@ -3,6 +3,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import type { HeadingLevel, IconComponent } from '../../types.js';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
+  import ExternalLink from '../ExternalLink/ExternalLink.svelte';
 
   /** Other attributes go to the root `<div>`; a `role` or `aria-label` replaces the default `status` named by `title`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'title'> {
@@ -35,11 +36,16 @@
     /** Stacks `actions` full-width at every width (one wide button, an invite form). `variant="hero"` already does it in a narrow slot. */
     actionsFill?: boolean;
     actions?:     Snippet;
+    /**
+     * A help link under the actions, for a feature that is not set up yet ("How to install a
+     * crew server"). It opens in a new tab, so the action stays the one thing to do on the screen.
+     */
+    guide?:       { label: string; href: string };
     class?:       string;
     children?:    Snippet;
   }
 
-  let { icon: Icon, title, headingLevel, variant = 'default', size = 'default', description, display = false, bare = false, actionsFill = false, actions, children, class: className = '', ...rest }: Props = $props();
+  let { icon: Icon, title, headingLevel, variant = 'default', size = 'default', description, display = false, bare = false, actionsFill = false, actions, guide, children, class: className = '', ...rest }: Props = $props();
 
   // Read once at init: context lookups are only valid during component initialisation.
   const inheritedLevel = sectionHeadingLevel(5);
@@ -65,6 +71,9 @@
   {/if}
   {#if actions}
     <div class="ca-empty__actions">{@render actions()}</div>
+  {/if}
+  {#if guide}
+    <p class="ca-empty__guide"><ExternalLink href={guide.href}>{guide.label}</ExternalLink></p>
   {/if}
 </div>
 
@@ -130,6 +139,12 @@
       flex-wrap: wrap;
       justify-content: center;
       margin-top: var(--ca-empty-actions-margin, var(--ca-space-1));
+    }
+
+    .ca-empty__guide {
+      margin: 0;
+      font-size: var(--ca-font-size-body2);
+      line-height: var(--ca-line-height-body);
     }
 
     /* ── Hero ──────────────────────────────────────────────────── */
@@ -210,6 +225,10 @@
 
     .ca-empty--row .ca-empty__title + .ca-empty__description {
       margin-top: 0;
+    }
+
+    .ca-empty--row .ca-empty__guide {
+      flex: none;
     }
 
     .ca-empty--row .ca-empty__actions {

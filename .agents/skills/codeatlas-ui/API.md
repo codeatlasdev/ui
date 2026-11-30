@@ -212,10 +212,11 @@ Variables: `--ca-aside-width`
 | `moreSheet?` | `Component<NavMoreSheetProps>` |  | Replaces the built-in "More" dialog with another component: pass the exported `NavMoreSheet` for a full `Sheet` (swipe to dismiss, exit animation). Opt-in because `Sheet` adds about 10 kB gzip to the shell; the built-in dialog is a plain native `<dialog>` and costs about 1 kB. |
 | `mainId?` | `string \| null` | `'main'` | `id` given to the content region, the target of the skip link. By default the region is the page's `<main id tabindex="-1">` landmark. Pass `null` when your own `<main id="main" tabindex="-1">` is the target: the region then renders as a plain `div` so the page never gets two landmarks. |
 | `skipLink?` | `boolean` | `true` | Render the "Skip to content" link. Turn it off when the shell is embedded in a page that already has one (a framed demo, a preview), so the page does not get two. |
+| `fullscreen?` | `boolean` | `false` | First-run mode: no rail, panel, headers or bottom navigation; the page fills the viewport, so a Continue or Skip button is never under a bar. The first run belongs to the shell, not to a tab. The page snippet stays mounted, so flipping this to `false` when the flow ends reveals the navigation over a page that has been loading all along. Decide it with one rule (nothing paired yet), derived from state, not written from the page. |
 
 Snippets: `stage` (`Snippet<[{ hidden: boolean }]>`): A persistent background layer (map, canvas, video, 3D scene) rendered ONCE, full-bleed under the content and beside the Rail / above the BottomNav, so it keeps its state (camera, GPU context, selection) while the pages change. The snippet receives `{ hidden }`: pause rendering while it is true. The content region passes pointer events through to the stage; give a page's panels `class="ca-stage-panel"` (or `pointer-events: auto`) to keep them interactive. The shell paints nothing behind the content when a stage is set, so the stage shows.; `header`; `brand`: Brand mark (logo) shown at the top of the Rail and in the mobile header.; `railBottom`: Items pinned to the bottom of the Rail (avatar, notifications…); `railTop`: Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger.; `bottomNavOverflow`: Extra content in the "More" dialog under the modules (search, account, sign out).; `mobileHeaderActions`: Compact controls rendered at the trailing edge of the single mobile header (session/workspace switcher, account menu…). In the mobile layout the desktop `header` snippet is hidden, so put anything that must stay reachable here.; `mobileTitle`: Replaces the plain page-title text in the mobile header, e.g. a tappable session title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.; `banner`: A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at the top of the content region in the page column, so it starts on the same edge as a default `PageShell` title and body, and scrolls with the page (#1337).; `children`
 
-Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
+Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
 Variables: `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top`
 
@@ -1761,13 +1762,14 @@ Data attributes: `data-open`
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
 | `bare?` | `boolean` | `false` | No padding: an empty state inside a Card, a table or a pane that already insets its content. |
 | `actionsFill?` | `boolean` | `false` | Stacks `actions` full-width at every width (one wide button, an invite form). `variant="hero"` already does it in a narrow slot. |
+| `guide?` | `{ label: string; href: string }` |  | A help link under the actions, for a feature that is not set up yet ("How to install a crew server"). It opens in a new tab, so the action stays the one thing to do on the screen. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `actions`; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'title'>`
 
-Parts: `ca-empty` `ca-empty--bare` `ca-empty--fill` `ca-empty--hero` `ca-empty--row` `ca-empty__actions` `ca-empty__description` `ca-empty__icon` `ca-empty__title` `ca-empty__title--display`
+Parts: `ca-empty` `ca-empty--bare` `ca-empty--fill` `ca-empty--hero` `ca-empty--row` `ca-empty__actions` `ca-empty__description` `ca-empty__guide` `ca-empty__icon` `ca-empty__title` `ca-empty__title--display`
 
 Variables: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
 

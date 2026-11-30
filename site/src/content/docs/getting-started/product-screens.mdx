@@ -1,0 +1,602 @@
+---
+title: Product screens
+description: Recipes for the finish a product screen needs and a component library does not draw for you - the four states, grouped lists, errors for people, status panels, devices and pairing.
+group: Getting started
+order: 22
+---
+import { Callout } from "@codeatlasdev/ui";
+
+These recipes come from two product reviews of real apps (a phone app and a desktop settings screen). What the owner flagged was never a framework bug: a button floating loose, a banner over the content, an empty state that only informs, a number that scrolls sideways. Each section names the defect, the rule that fixed it and the components that already carry it. Nothing here is a new component: copy the snippet and keep the rule.
+
+| I am building | Recipe | Main components |
+|---|---|---|
+| A first-run flow with no tab bar over it | [First run](#first-run) | `AppShellLayout` `fullscreen` |
+| An empty, unset, failed or loading screen | [The four states](#the-four-states) | `EmptyState` (`guide`, `actions`), `Skeleton`, `Alert` |
+| A screen title with its controls on one line | [Screen title](#screen-title) | `PageShell` (`title`, `actions`, `data-priority`) |
+| A settings list in the style of a phone's settings | [Grouped list](#grouped-list) | `Card`, `Divider`, `Switch`, `ExternalLink` |
+| An error a person can act on | [Error for people](#error-for-people) | `Alert`, `Collapsible` `flush`, `CodeSnippet` (`/code`), `CopyButton` |
+| A state, its one action and its numbers | [Status panel](#status-panel) | `Card`, `Button`, `Stat`, `Flex` |
+| Data that arrives later without moving the page | [No layout jump](#no-layout-jump) | `Skeleton`, `Progress` |
+| One place for outside links | [Product links](#product-links) | `ExternalLink` |
+| A device list, its permissions and pairing | [Device settings screens](#device-settings-screens) | `Card`, `StatusChip`, `DropdownMenu`, `AlertDialog`, `Collapsible` `flush`, `SettingItem`, `Progress`, `CopyButton` |
+
+## First run
+
+The first run belongs to the shell, not to a tab. Inside a tab, the bottom navigation lands on top of Continue and Skip and offers destinations that have nothing to show yet. `AppShellLayout` has `fullscreen` for it: no rail, panel, header or bottom navigation, the page fills the viewport and stays mounted, so the real screen is already loading when the flow ends. See [First run](/docs/layout/app-shell/#first-run) for the route file.
+
+One rule decides it (for example, nothing paired yet), derived from state. Never write that state from inside a page's render.
+
+## The four states
+
+Empty, not set up, failed and loading are four different screens, and each one has a next step. A single "No items" for all of them is the defect.
+
+| State | Says | Offers |
+|---|---|---|
+| Loading | A skeleton with the shape of the content. Never "empty". | Nothing: it resolves by itself. |
+| Not set up | One sentence on what the feature gives. | The primary action on the same screen, and a guide link (`guide`). |
+| Empty | What will appear here. | The action that creates the first item. |
+| Error | What failed, in words (see [Error for people](#error-for-people)). | Try again, and the details. |
+
+```svelte
+<script lang="ts">
+  import { Alert, Button, EmptyState, Skeleton } from "@codeatlasdev/ui";
+  import { Server, Users } from "@lucide/svelte";
+
+  type Crew =
+    | { status: "loading" }
+    | { status: "unset" }
+    | { status: "error"; message: string }
+    | { status: "ready"; members: string[] };
+
+  let { crew, pair, recruit, retry }: { crew: Crew; pair: () => void; recruit: () => void; retry: () => void } = $props();
+</script>
+
+{#if crew.status === "loading"}
+  <Skeleton rows={3} />
+{:else if crew.status === "unset"}
+  <EmptyState
+    icon={Server}
+    title="No crew server paired"
+    description="A crew server runs your agents while this phone is locked."
+    guide={{ label: "How to install a crew server", href: "https://example.com/docs/crew-server" }}
+  >
+    {#snippet actions()}<Button onclick={pair}>Pair a crew server</Button>{/snippet}
+  </EmptyState>
+{:else if crew.status === "error"}
+  <Alert severity="error" title="Can't load the crew">
+    {crew.message}
+    <Button variant="outlined" size="sm" onclick={retry}>Try again</Button>
+  </Alert>
+{:else if crew.members.length === 0}
+  <EmptyState icon={Users} title="No crew yet" description="Recruit an agent to start a task.">
+    {#snippet actions()}<Button onclick={recruit}>Recruit</Button>{/snippet}
+  </EmptyState>
+{/if}
+```
+
+Rules:
+
+- `loading` is its own branch. Render the empty state only after the data arrived and is empty, or a slow connection flashes "No crew yet".
+- The action of an unset feature sits on the same screen as the sentence that explains it. A guide opens in a new tab through `guide`, so it never competes with the action.
+- Inside a list or a card use `size="row"`, see [EmptyState](/docs/layout/empty-state/#in-a-list-or-a-grid-of-cards).
+
+## Screen title
+
+A screen title is the `PageShell` header: the `<h1>` on the left and the screen's actions on the right, one row, never loose controls under the title. Mark the action that must always be reachable with `data-priority="primary"`; the others fold into a More menu when the row is too narrow. With several entities (several servers), add a row named by entity under the title instead of a second page title.
+
+```svelte
+<script lang="ts">
+  import { Button, PageShell, StatusChip } from "@codeatlasdev/ui";
+
+  let { pauseAll, recruit }: { pauseAll: () => void; recruit: () => void } = $props();
+</script>
+
+<PageShell title="Crew" description="Agents running on your servers.">
+  {#snippet actions()}
+    <Button size="sm" variant="outlined" onclick={pauseAll}>Pause all</Button>
+    <Button size="sm" data-priority="primary" onclick={recruit}>Recruit</Button>
+  {/snippet}
+  <StatusChip status="success" label="2 servers online" />
+</PageShell>
+```
+
+See [PageShell](/docs/layout/page-shell/#action-priority).
+
+## Grouped list
+
+A settings list reads as groups: a muted title above each group, an optional footer with the reason in one sentence, and rows with an icon in a 32 px tinted tile, a title and a subtitle, at least 56 px tall, with a divider that starts at the text, not at the edge. The end of a row says what it does: a chevron navigates, an arrow opens outside the app (a real link), a value is information with no action, and a control (a switch, a menu) takes the chevron's place.
+
+```svelte
+<script lang="ts">
+  import { Card, Switch } from "@codeatlasdev/ui";
+  import { ArrowUpRight, ChevronRight, Shield, Smartphone } from "@lucide/svelte";
+
+  let shareUsage = $state(true);
+</script>
+
+<section class="group" aria-labelledby="g-account">
+  <h2 id="g-account" class="group__title">Account</h2>
+  <Card padding="none">
+    <ul class="rows">
+      <li>
+        <a class="row" href="/settings/devices">
+          <span class="row__tile" aria-hidden="true"><Smartphone size={18} /></span>
+          <span class="row__text"><span class="row__title">Devices</span><span class="row__sub">2 phones paired</span></span>
+          <ChevronRight class="row__end" size={18} aria-hidden="true" />
+        </a>
+      </li>
+      <li>
+        <a class="row" href="https://example.com/privacy" target="_blank" rel="noopener noreferrer">
+          <span class="row__tile" aria-hidden="true"><Shield size={18} /></span>
+          <span class="row__text"><span class="row__title">Privacy policy</span><span class="row__sub">Opens in your browser</span></span>
+          <ArrowUpRight class="row__end" size={18} aria-hidden="true" />
+        </a>
+      </li>
+      <li>
+        <label class="row">
+          <span class="row__tile" aria-hidden="true"><Shield size={18} /></span>
+          <span class="row__text"><span class="row__title">Share usage data</span><span class="row__sub">Anonymous, never your code</span></span>
+          <Switch bind:checked={shareUsage} hideLabel label="Share usage data" />
+        </label>
+      </li>
+    </ul>
+  </Card>
+  <p class="group__footer">Nothing leaves this device unless you turn it on.</p>
+</section>
+
+<style>
+  .group__title {
+    margin: 0 0 var(--ca-space-2) var(--ca-space-4);
+    font-size: var(--ca-font-size-caption);
+    font-weight: var(--ca-font-weight-semibold);
+    color: var(--ca-text-secondary);
+  }
+  .group__footer {
+    margin: var(--ca-space-2) var(--ca-space-4) 0;
+    font-size: var(--ca-font-size-caption);
+    color: var(--ca-text-secondary);
+  }
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-3);
+    min-height: calc(var(--ca-space-unit) * 14);
+    padding: var(--ca-space-2) var(--ca-space-4);
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The divider starts at the text (padding + tile + gap), not at the edge. */
+  .rows > li + li .row { box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle); }
+  .rows > li + li { position: relative; }
+  .row__tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--ca-space-unit) * 8);
+    height: calc(var(--ca-space-unit) * 8);
+    border-radius: var(--ca-radius-md);
+    background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
+    color: var(--ca-brand-text);
+  }
+  .row__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .row__title { font-weight: var(--ca-font-weight-medium); }
+  .row__sub { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  :global(.row__end) { flex: none; color: var(--ca-text-secondary); }
+</style>
+```
+
+Rules:
+
+- Tell the end of the row by its icon and semantics: an outside link is an `<a target="_blank">` (use [ExternalLink](/docs/display/external-link/) when the arrow is the only mark), a navigation is an `<a>` to a route, a toggle is the `<label>` around the `Switch`.
+- When the end is a control, keep its trailing padding the same as the chevron's, so the icons align down the list.
+- A status row puts a state dot before the subtitle (`StatusChip` or a coloured dot with the state in words).
+
+## Error for people
+
+Never show the server's raw text ("forbidden", a stack trace) as the message. A problem has a stable title by kind, one sentence, numbered steps (a command in backticks is a code chip), and the raw text collapsed under Details, where it can be copied. The actions wrap, so "Try again" and "Details" do not overflow at 320 px.
+
+```svelte
+<script lang="ts">
+  import { Alert, Button, Collapsible, CopyButton, Flex } from "@codeatlasdev/ui";
+  import { CodeSnippet } from "@codeatlasdev/ui/code";
+
+  type Problem = {
+    kind: "offline" | "outdated" | "forbidden" | "timeout";
+    target: string;
+    steps: string[];
+    raw: string;
+  };
+
+  const titles = {
+    offline: (p: Problem) => `Can't reach ${p.target}`,
+    outdated: (p: Problem) => `Atlas on ${p.target} is out of date`,
+    forbidden: () => "This phone isn't allowed to do that",
+    timeout: (p: Problem) => `${p.target} took too long to answer`,
+  } as const;
+
+  let { problem, retry }: { problem: Problem; retry: () => void } = $props();
+</script>
+
+<Alert severity="error" title={titles[problem.kind](problem)}>
+  <ol>
+    {#each problem.steps as step}<li>{step}</li>{/each}
+  </ol>
+  <Flex wrap gap="2" align="center">
+    <Button size="sm" variant="outlined" onclick={retry}>Try again</Button>
+    <CopyButton value={problem.raw} label="Copy details" />
+  </Flex>
+  <Collapsible variant="flush" title="Details">
+    <CodeSnippet code={problem.raw} />
+  </Collapsible>
+</Alert>
+```
+
+Rules:
+
+- Classify once (`offline`, `outdated`, `forbidden`, `timeout`, then a generic one) and keep the titles stable: a title is a promise the support page and the tests can name.
+- Keep the actions in one `wrap` row. Test the screen at 320 px with the text at 200 %: an action that leaves the screen is a defect.
+- The detector for raw server text in the UI is tracked in [#1290](https://github.com/codeatlasdev/ui/issues/1290).
+
+## Status panel
+
+A state is a word, its action is one button and its numbers are a block, all in one panel. A pill and a large button side by side above a card of numbers read as three loose objects.
+
+- The state in words: "Stopped · 6 services, none running", "Running · up 1 h 20 m". Its one action sits beside it and becomes "Starting…" disabled while in flight.
+- Stopped is not an alarm: "0/6 running" stays neutral, and the memory and CPU of nothing are "—", not "0 MB". Colour appears only when there is something to do.
+- Numbers never scroll sideways: each keeps its natural width, spread with `justify="between"` and wrapping when they do not fit. Equal columns glued "646 MB18%" together.
+
+```svelte
+<script lang="ts">
+  import { Button, Card, Divider, Flex, Stat } from "@codeatlasdev/ui";
+
+  type Project = { running: boolean; starting: boolean; services: number; up: number; memory?: string; cpu?: string };
+
+  let { project, start }: { project: Project; start: () => void } = $props();
+  const dash = "—";
+</script>
+
+<Card>
+  <Flex align="center" justify="between" gap="3" wrap>
+    <p class="state">
+      {project.running ? `Running · ${project.up} services up` : `Stopped · ${project.services} services, none running`}
+    </p>
+    {#if !project.running}
+      <Button size="sm" loading={project.starting} disabled={project.starting} onclick={start}>
+        {project.starting ? "Starting…" : "Start"}
+      </Button>
+    {/if}
+  </Flex>
+  <Divider />
+  <Flex justify="between" wrap gap="4">
+    <Stat size="sm" label="Running" value="{project.up}/{project.services}" />
+    <Stat size="sm" label="Memory" value={project.memory ?? dash} />
+    <Stat size="sm" label="CPU" value={project.cpu ?? dash} />
+  </Flex>
+</Card>
+
+<style>
+  .state { margin: 0; font-weight: var(--ca-font-weight-medium); }
+</style>
+```
+
+See [Stat](/docs/layout/stat/) and [KpiGrid](/docs/layout/kpi-grid/) for a grid of cards.
+
+## No layout jump
+
+Nothing changes height while the data arrives. Three rules, each found by a frame test on a real device:
+
+- A live status line is one line with an ellipsis. "Connected · Atlas 1.0.0" broke in two when the version arrived and pushed the page.
+- Content that enters opens its space with an animation (one step with reduced motion), never at once. The `grid-template-rows` trick animates from 0 to the content's own height without measuring it.
+- The placeholder is the same markup as the content, hidden, not a magic height. A fixed 64 px placeholder never matched the real row, and it fails at any other text scale.
+
+```svelte
+<script lang="ts">
+  import { Skeleton } from "@codeatlasdev/ui";
+
+  type Device = { name: string; version?: string };
+
+  let { device }: { device: Device | undefined } = $props();
+</script>
+
+<p class="status">Connected · {device?.version ? `Atlas ${device.version}` : ""}</p>
+
+<div class="grow" class:grow--open={!!device}>
+  <div class="grow__inner">
+    {#if device}<p>Notifications for {device.name}</p>{/if}
+  </div>
+</div>
+
+<!-- The skeleton stacks over the real row, which keeps the height and is invisible until it loads. -->
+<div class="stack">
+  <div class="stack__real" aria-hidden={device ? undefined : "true"} class:stack__real--hidden={!device}>
+    <strong>{device?.name ?? "Device name"}</strong>
+    <span>Last seen 3 min ago</span>
+  </div>
+  {#if !device}<div class="stack__skeleton"><Skeleton rows={2} /></div>{/if}
+</div>
+
+<style>
+  .status { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .grow {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--ca-duration-base) var(--ca-ease-standard);
+  }
+  .grow--open { grid-template-rows: 1fr; }
+  .grow__inner { overflow: hidden; }
+  .stack { display: grid; }
+  .stack > * { grid-area: 1 / 1; }
+  .stack__real--hidden { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    .grow { transition-duration: 0.01ms; }
+  }
+</style>
+```
+
+Rules:
+
+- Keep the placeholder and the content in one grid cell (`grid-area: 1 / 1`): the cell is as tall as the taller of the two at any text size.
+- `Skeleton` takes the shape of the content (`rows`, `variant`); a skeleton of another height is the defect to test for.
+- Tracked: [#1197](https://github.com/codeatlasdev/ui/issues/1197) for the `DataTable` skeleton.
+
+## Ground
+
+Every overlay needs something solid under it. With a decorated page background (mesh, grain, a shared glow) and transparent screens, a sheet or a route with no background of its own shows the window behind it: white in a screenshot test, black on the device.
+
+The kit already has the two layers: `html` carries a solid `--ca-surface-base` (the ground; browsers paint their chrome and the overscroll from it), and the decoration is drawn above it by the page background. `Dialog`, `Sheet` and `Drawer` paint their own `--ca-sheet-bg`. A custom full-screen layer you add (a route that covers the shell, a lightbox) gives itself `background: var(--ca-surface-base)` and never `transparent`.
+
+## Product links
+
+Outside links live in one module: the site, the docs by page and anchor, the privacy policy, the source. A policy that points at GitHub while the site has the page comes from URLs scattered across screens. Every link opens through the same component.
+
+```svelte
+<script lang="ts">
+  import { ExternalLink } from "@codeatlasdev/ui";
+
+  const SITE = "https://example.com";
+  const links = {
+    site: SITE,
+    docs: (page: string, anchor?: string) => `${SITE}/docs/${page}/${anchor ? `#${anchor}` : ""}`,
+    privacy: `${SITE}/privacy/`,
+    source: "https://github.com/example/app",
+  } as const;
+</script>
+
+<ExternalLink href={links.privacy}>Privacy policy</ExternalLink>
+<ExternalLink href={links.docs("crew-server", "install")}>How to install a crew server</ExternalLink>
+```
+
+`ExternalLink` sets `rel`, adds the icon and announces "opens in a new tab". The `guide` of `EmptyState` and the outside row of a [grouped list](#grouped-list) read from the same `links` object.
+
+## Device settings screens
+
+The settings screen of a paired-devices feature (phones paired to a desktop app) is five patterns in a row. The examples share this file:
+
+```ts
+// src/lib/devices.ts
+export type Device = {
+  id: string;
+  name: string;
+  connected: boolean;
+  lastSeen: number | null;
+  pairedAt: number;
+  permissions: Record<PermissionKey, boolean>;
+};
+
+export type PermissionKey = "view" | "terminals" | "control" | "type" | "answer";
+
+export const STORES = { ios: "https://example.com/app/ios", android: "https://example.com/app/android" } as const;
+
+/** Connected first, then the most recently seen. */
+export const byPresence = (a: Device, b: Device): number =>
+  Number(b.connected) - Number(a.connected) || (b.lastSeen ?? 0) - (a.lastSeen ?? 0);
+```
+
+### Device list
+
+Each device is identifiable and shows its live state. The name is given by the user, else the model and system the phone sent, else a prefix of its key. The state line says "Connected now", "Last seen 3 min ago" or "Not connected yet", with the date in the locale; the sort puts the connected ones first, then the last seen. A shared tick (one interval, not one per row) keeps the relative times live.
+
+The actions of an item (Rename, Activity, Unpair) live in the item's header, aligned to the right, and the destructive one asks for confirmation with the item's name. An action of a field stays in the field: a lone "Revoke" floating at the height of the third switch reads as that permission's action.
+
+```svelte
+<script lang="ts">
+  import { AlertDialog, Card, DropdownMenu, DropdownMenuItem, Flex, IconButton, StatusChip, formatDate, formatRelativeTime } from "@codeatlasdev/ui";
+  import { Ellipsis } from "@lucide/svelte";
+  import { byPresence, type Device } from "#lib/devices.ts";
+
+  let { devices, rename, unpair }: { devices: Device[]; rename: (d: Device) => void; unpair: (d: Device) => Promise<void> } = $props();
+
+  // One tick for every row.
+  let now = $state(Date.now());
+  $effect(() => {
+    const id = setInterval(() => (now = Date.now()), 30_000);
+    return () => clearInterval(id);
+  });
+
+  const sorted = $derived([...devices].sort(byPresence));
+  // `_tick` is only there so a row re-renders when the shared clock moves.
+  const stateLine = (d: Device, _tick: number) =>
+    d.connected ? "Connected now" : d.lastSeen ? `Last seen ${formatRelativeTime(d.lastSeen)}` : "Not connected yet";
+
+  let confirming = $state<Device | null>(null);
+</script>
+
+{#each sorted as d (d.id)}
+  <Card title={d.name}>
+    {#snippet headerActions()}
+      <StatusChip status={d.connected ? "success" : "neutral"} label={stateLine(d, now)} />
+      <DropdownMenu>
+        {#snippet trigger()}<IconButton aria-label="Actions for {d.name}" variant="ghost"><Ellipsis size={18} /></IconButton>{/snippet}
+        <DropdownMenuItem onclick={() => rename(d)}>Rename</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onclick={() => (confirming = d)}>Unpair</DropdownMenuItem>
+      </DropdownMenu>
+    {/snippet}
+    <Flex gap="2" wrap>
+      <span>Paired {formatDate(d.pairedAt)}</span>
+    </Flex>
+  </Card>
+{/each}
+
+<AlertDialog
+  open={confirming !== null}
+  title="Unpair {confirming?.name ?? ''}?"
+  description="This phone loses access until you pair it again."
+  confirmLabel="Unpair"
+  destructive
+  onconfirm={async () => { if (confirming) await unpair(confirming); confirming = null; }}
+  oncancel={() => (confirming = null)}
+/>
+```
+
+`Card` takes `headerActions` for the right side of an item's header. Two phones both called "Atlas Mobile · Paired 21/10/2026" are the defect: an identity (name, model) and a live state are what tell them apart.
+
+### Permissions
+
+Five large switches per device are a wall. Show a one-word summary (Full access, View only, Custom: 3 of 5, No access) and fold the editing under "Edit permissions", grouped by intent (View: projects, logs, agents, terminals; Control: restart, actions, prompts, typing, answering permissions), each with a plain-language risk line. A toggle applies at once. `SettingItem` carries label and risk, and names the switch: no `aria-label`.
+
+```svelte
+<script lang="ts">
+  import { Collapsible, Divider, SettingItem, Switch } from "@codeatlasdev/ui";
+  import type { Device, PermissionKey } from "#lib/devices.ts";
+
+  let { device, set }: { device: Device; set: (key: PermissionKey, on: boolean) => void } = $props();
+
+  const groups: { title: string; items: { key: PermissionKey; label: string; risk: string }[] }[] = [
+    {
+      title: "View",
+      items: [
+        { key: "view", label: "Projects, logs and agents", risk: "Sees what is running. Cannot change anything." },
+        { key: "terminals", label: "Terminals", risk: "Reads terminal output, which can include secrets." },
+      ],
+    },
+    {
+      title: "Control",
+      items: [
+        { key: "control", label: "Restart and run actions", risk: "Can stop your services." },
+        { key: "type", label: "Type in terminals", risk: "Can run any command on this computer." },
+        { key: "answer", label: "Answer permission prompts", risk: "Can approve what an agent asks for." },
+      ],
+    },
+  ];
+
+  const all = Object.keys(device.permissions) as PermissionKey[];
+  const on = $derived(all.filter((k) => device.permissions[k]).length);
+  const summary = $derived(
+    on === all.length ? "Full access" : on === 0 ? "No access" : on === 1 && device.permissions.view ? "View only" : `Custom: ${on} of ${all.length}`
+  );
+</script>
+
+<p><strong>{summary}</strong></p>
+<Collapsible variant="flush" title="Edit permissions">
+  {#each groups as g (g.title)}
+    <h3 class="group">{g.title}</h3>
+    {#each g.items as item, i (item.key)}
+      {#if i > 0}<Divider />{/if}
+      <SettingItem label={item.label} description={item.risk}>
+        <Switch checked={device.permissions[item.key]} onchange={(v) => set(item.key, v)} />
+      </SettingItem>
+    {/each}
+  {/each}
+</Collapsible>
+
+<style>
+  .group { margin: var(--ca-space-4) 0 var(--ca-space-1); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+</style>
+```
+
+A `Collapsible` inside a card is `variant="flush"` (no box inside a box).
+
+### Pairing card
+
+The pairing card explains the whole flow: three numbered steps with the text the app really shows (download, open, scan), the code grouped as `012 345`, "Expires in m:ss" with a bar, "Waiting for your phone…", an expired state with "New code", an error with its cause, and, when the phone pairs, "Phone X is paired" while the new item appears in the live list. A collapsed "Didn't work?" holds the relay, keep-awake and VPN advice. The store links are one constant (`STORES`).
+
+The QR image and the countdown ring are tracked as [QrCode (#1136)](https://github.com/codeatlasdev/ui/issues/1136) and [CountdownRing (#1125)](https://github.com/codeatlasdev/ui/issues/1125); until they ship, show the QR your backend renders and the `Progress` bar below.
+
+```svelte
+<script lang="ts">
+  import { Alert, Button, Card, Collapsible, ExternalLink, Progress } from "@codeatlasdev/ui";
+  import { STORES } from "#lib/devices.ts";
+
+  type Pairing =
+    | { state: "idle" }
+    | { state: "waiting"; code: string; qr: string; expiresAt: number; ttl: number }
+    | { state: "expired" }
+    | { state: "error"; cause: string }
+    | { state: "paired"; name: string };
+
+  let { pairing, newCode }: { pairing: Pairing; newCode: () => void } = $props();
+
+  let now = $state(Date.now());
+  $effect(() => {
+    const id = setInterval(() => (now = Date.now()), 1000);
+    return () => clearInterval(id);
+  });
+
+  const left = $derived(pairing.state === "waiting" ? Math.max(0, Math.ceil((pairing.expiresAt - now) / 1000)) : 0);
+  const clock = $derived(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
+  const grouped = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
+</script>
+
+<Card title="Pair a phone">
+  <ol>
+    <li>Download Atlas Mobile for <ExternalLink href={STORES.ios}>iPhone</ExternalLink> or <ExternalLink href={STORES.android}>Android</ExternalLink>.</li>
+    <li>Open it and tap <strong>Pair a crew server</strong>.</li>
+    <li>Scan the code, or type the six digits.</li>
+  </ol>
+
+  {#if pairing.state === "idle"}
+    <Button onclick={newCode}>Show pairing code</Button>
+  {:else if pairing.state === "waiting"}
+    <img src={pairing.qr} alt="Pairing QR code" width="160" height="160" />
+    <p class="code" aria-label="Pairing code {pairing.code}">{grouped(pairing.code)}</p>
+    <Progress value={left} max={pairing.ttl} label="Time left for this code" size="sm" />
+    <p>Expires in {clock}</p>
+    <p role="status">Waiting for your phone…</p>
+  {:else if pairing.state === "expired"}
+    <Alert severity="warning" title="This code expired">
+      <Button size="sm" onclick={newCode}>New code</Button>
+    </Alert>
+  {:else if pairing.state === "error"}
+    <Alert severity="error" title="Couldn't create a code">{pairing.cause}</Alert>
+    <Button variant="outlined" onclick={newCode}>Try again</Button>
+  {:else}
+    <Alert severity="success" title="Phone {pairing.name} is paired" />
+  {/if}
+
+  <Collapsible variant="flush" divided title="Didn't work?">
+    <ul>
+      <li>Keep this computer awake while you pair.</li>
+      <li>Phone and computer must reach each other: turn the VPN off or use the relay.</li>
+      <li>Ask for a new code if the old one expired.</li>
+    </ul>
+  </Collapsible>
+</Card>
+
+<style>
+  .code { margin: 0; font-family: var(--ca-font-mono); font-size: var(--ca-font-size-h4); letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
+</style>
+```
+
+### An empty list that teaches
+
+"No paired phones" and nothing else is the defect. Say what the feature gives and point to the action on the same screen:
+
+```svelte
+<script lang="ts">
+  import { Button, EmptyState } from "@codeatlasdev/ui";
+  import { Smartphone } from "@lucide/svelte";
+
+  let { showCode }: { showCode: () => void } = $props();
+</script>
+
+<EmptyState icon={Smartphone} title="No paired phones" description="Pair a phone to watch your agents and answer their prompts from anywhere.">
+  {#snippet actions()}<Button onclick={showCode}>Show pairing code</Button>{/snippet}
+</EmptyState>
+```
+
+## Testing the finish
+
+What caught these defects was a harness, not a look at each screen: every screen at 320 × 568, 360 × 640 and 393 × 852 with the text at 1× and 2×, failing on overflow; a frame probe that fails when a named part jumps; and a new test is accepted only after you have seen it fail with the bug put back. The detector package (empty strips, gutters, overlap, raw text, action hierarchy, layout shift with its source, focus after touch) is tracked in [#1290](https://github.com/codeatlasdev/ui/issues/1290). A consumer's test double of the kit is part of the same issue: until it ships, mock the components your screen renders, not the module.
+
+See also: [App copy](/docs/getting-started/app-copy/), [Mobile](/docs/getting-started/mobile/), [Recipes](/docs/getting-started/recipes/), [EmptyState](/docs/layout/empty-state/), [AppShellLayout](/docs/layout/app-shell/).

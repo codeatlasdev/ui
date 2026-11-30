@@ -165,6 +165,14 @@
      * that already has one (a framed demo, a preview), so the page does not get two.
      */
     skipLink?:      boolean;
+    /**
+     * First-run mode: no rail, panel, headers or bottom navigation; the page fills the viewport, so
+     * a Continue or Skip button is never under a bar. The first run belongs to the shell, not to a
+     * tab. The page snippet stays mounted, so flipping this to `false` when the flow ends reveals
+     * the navigation over a page that has been loading all along. Decide it with one rule (nothing
+     * paired yet), derived from state, not written from the page.
+     */
+    fullscreen?:    boolean;
     children?:      Snippet;
   }
 
@@ -202,6 +210,7 @@
     banner,
     mainId = 'main',
     skipLink = true,
+    fullscreen = false,
     children,
   }: Props = $props();
 
@@ -375,9 +384,11 @@
   class="ca-shell"
   class:ca-shell--stage={!!stage}
   class:ca-shell--no-mobile-header={!mobileHeader}
+  class:ca-shell--fullscreen={fullscreen}
   data-ca-shell={shellMode}
   style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}"
 >
+  {#if !fullscreen}
   <!-- Desktop only sidebar -->
   <div class="ca-sidebar">
     <Rail
@@ -411,6 +422,7 @@
       {sectionsDefaultOpen}
     />
   </div>
+  {/if}
   {#if persistPanel}{@html shellScript(resizablePanel)}{/if}
 
   <!-- Main area -->
@@ -419,16 +431,18 @@
     style="--ca-main-ml: calc(var(--ca-rail-width) + {panelW.current}px)"
   >
     <!-- Desktop header, only rendered when header snippet is provided -->
-    {#if header}
-      <div class="ca-shell__desktop-header">
-        {@render header()}
-      </div>
-    {/if}
-    <!-- Mobile header -->
-    {#if mobileHeader}
-      <div class="ca-shell__mobile-header">
-        <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle} trailing={mobileHeaderActions} />
-      </div>
+    {#if !fullscreen}
+      {#if header}
+        <div class="ca-shell__desktop-header">
+          {@render header()}
+        </div>
+      {/if}
+      <!-- Mobile header -->
+      {#if mobileHeader}
+        <div class="ca-shell__mobile-header">
+          <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle} trailing={mobileHeaderActions} />
+        </div>
+      {/if}
     {/if}
     <div class="ca-shell__body">
     {#if stage}
@@ -457,6 +471,7 @@
   </div>
 
   <!-- Mobile bottom nav -->
+  {#if !fullscreen}
   <BottomNav
     {modules}
     primary={bottomNavPrimary}
@@ -468,6 +483,7 @@
       onNavigate?.(firstModulePath(modules[i]));
     }}
   />
+  {/if}
 </div>
 
 <style>
@@ -658,6 +674,17 @@
 
     .ca-shell[data-ca-shell='mobile'] .ca-shell__mobile-header {
       display: flex !important;
+    }
+    /* First run (#1330): the chrome is not rendered, so nothing reserves its space. Last in the sheet so it
+       beats the desktop and mobile shell rules by order; only margin-left needs !important, against the
+       pre-hydration panel rules above. */
+    .ca-shell.ca-shell--fullscreen {
+      --ca-shell-inset-top: 0px;
+      --ca-shell-inset-bottom: 0px;
+    }
+    .ca-shell.ca-shell--fullscreen .ca-main {
+      margin-left: 0 !important;
+      padding-bottom: 0;
     }
 }
 </style>
