@@ -229,6 +229,21 @@ describe("solid semantic fill/contrast pairs (#749)", () => {
 					expect(ratio(fg, fill)).toBeGreaterThanOrEqual(4.5);
 				});
 
+	// #1128: the two other Badge tones, `brand` (the accent) and `neutral`, keep the same contract: the
+	// solid pill's label reads >= 4.5:1 on its fill, in every preset and scheme.
+	const PAIRS = {
+		brand: ["--ca-brand-fill", "--ca-brand-contrast"],
+		neutral: ["--ca-text-secondary", "--ca-surface-base"],
+	} as const;
+	for (const src of sources)
+		for (const scheme of ["light", "dark"] as const)
+			for (const [tone, [fill, on]] of Object.entries(PAIRS))
+				it(`${src.id} ${scheme}: ${tone} label >= 4.5:1 on its fill`, () => {
+					const t = resolved(src, scheme);
+					const fg = rgb(oklchToHex(resolve(t, on)));
+					expect(ratio(fg, surfaceRgb(t, fill))).toBeGreaterThanOrEqual(4.5);
+				});
+
 	it("--ca-on-semantic stays, as the error contrast", () => {
 		expect(tokensCss).toMatch(/--ca-on-semantic:\s*var\(--ca-semantic-error-contrast\)/);
 	});
