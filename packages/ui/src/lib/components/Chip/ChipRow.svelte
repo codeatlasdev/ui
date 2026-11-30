@@ -45,6 +45,9 @@
     .ca-chip-row--sm { --ca-chip-row-h: var(--ca-space-5); }
     .ca-chip-row::-webkit-scrollbar { display: none; }
     .ca-chip-row > :global(*) { flex-shrink: 0; }
+    /* The scroller clips on every side: an outer ring on the first chip (or on any chip at a fine
+       pointer, with no padding-block) was cut, so it goes inside the chip (#1229). */
+    .ca-chip-row:not(.ca-chip-row--wrap) > :global(.ca-chip:focus-visible) { outline-offset: calc(var(--ca-border-width-focus) * -1); }
 
     .ca-chip-row--wrap { flex-wrap: wrap; overflow: visible; }
 
