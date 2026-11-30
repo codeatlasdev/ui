@@ -126,6 +126,20 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: The text on a generated brand fill now holds APCA |Lc| 60 as well as WCAG AA (ADR 0003). When neither white nor ink reaches it, the fill moves in lightness. In the dark scheme of amber, cyan, emerald, ocean and slate the fill is now a light tone with ink text (amber: oklch(0.805 0.206 55) with ink, was oklch(0.58 0.206 55) with white); a custom brand colour can move the same way (#829).
 
+### `v5-lint-mixed-pair`
+
+- **Before** (behavior): codeatlas-ui lint
+- **After**: use the pair the message names (--ca-brand-contrast on --ca-brand-fill, --ca-text-* on a surface); a ca-ui-workaround marker excuses one line
+- **migrate**: no
+- **Why / notes**: `codeatlas-ui lint` adds `mixed-pair`: `color` and `background` in one rule that read `--ca-*` tokens of two different contrast pairs, so an app that passed before can fail on upgrade (#829).
+
+### `v5-dark-success-error`
+
+- **Before** (behavior): --ca-semantic-success / --ca-semantic-error (dark)
+- **After**: set colors.dark.success / colors.dark.error in the theme to keep the old tones
+- **migrate**: no
+- **Why / notes**: In the dark scheme `--ca-semantic-success` goes from oklch(0.73 0.165 150) to oklch(0.86 0.165 150) and `--ca-semantic-error` from oklch(0.78 0.190 22) to oklch(0.77 0.190 22): under deuteranopia they were 0.02 apart in lightness, now at least 0.1 (#829).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

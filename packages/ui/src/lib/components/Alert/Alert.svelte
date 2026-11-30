@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { devContrast } from '../../utils/dev-contrast.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { alert } from '../../i18n/groups/alert.js';
   import type { Snippet } from 'svelte';
@@ -33,7 +34,7 @@
   let Icon = $derived(icons[severity]);
 </script>
 
-<div role="alert" aria-live="polite" {...rest} class="ca-alert ca-alert--{severity} {className}" class:ca-alert--banner={variant === 'banner'}>
+<div role="alert" aria-live="polite" {...rest} class="ca-alert ca-alert--{severity} {className}" {@attach devContrast('Alert')} class:ca-alert--banner={variant === 'banner'}>
   <div class="ca-alert__bar" aria-hidden="true"></div>
   <span class="ca-alert__icon" aria-hidden="true">
     <Icon size={18} stroke-width={2} />

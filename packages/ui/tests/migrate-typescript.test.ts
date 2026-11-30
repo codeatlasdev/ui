@@ -26,6 +26,12 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 		join(pkgRoot, "src/lib/components/Layout/layout.ts"),
 		join(cli, "src/lib/components/Layout/layout.ts")
 	);
+	// `lint` (mixed-pair) reads the contrast pair registry: plain data, no imports.
+	mkdirSync(join(cli, "src/lib/theme"), { recursive: true });
+	cpSync(
+		join(pkgRoot, "src/lib/theme/contrast-pairs.ts"),
+		join(cli, "src/lib/theme/contrast-pairs.ts")
+	);
 	cpSync(join(pkgRoot, "bin/codeatlas-ui.ts"), join(cli, "bin/codeatlas-ui.ts"));
 	// The published bundle inlines magic-string and keeps svelte as a peer: only typescript is absent.
 	// A junction on Windows (a symlink needs a privilege there); the type is ignored elsewhere.

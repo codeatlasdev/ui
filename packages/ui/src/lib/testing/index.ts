@@ -14,6 +14,7 @@ import type { PresetId } from "../tokens/presets.js";
 import { describeElement, OPAQUE_SURFACE_MIN, surfaceAlpha } from "./opaque.js";
 
 export { ALIVE_DETECTORS, type AliveOptions, auditAlive } from "./alive.js";
+export { type CvdType, simulateCvd } from "./cvd.js";
 export { auditLayout, type LayoutAuditOptions, REFERENCE_VIEWPORTS } from "./layout-audit.js";
 export { colorAlpha, OPAQUE_SURFACE_MIN, surfaceAlpha } from "./opaque.js";
 export type { AxeResults, ElementContext, Result, RunOptions };
