@@ -184,14 +184,15 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-  	/* Mobile: bottom sheet */
+  	/* Mobile: bottom sheet, resting on the visual viewport's bottom edge (a floating browser bar or
+  	   the keyboard covers the layout viewport's) */
   	:global(dialog.ca-sheet) {
-  		inset: auto 0 0 0;
+  		inset: auto 0 var(--ca-viewport-gap, 0px) 0;
   		margin: 0;
   		width: 100%;
   		display: flex;
   		flex-direction: column;
-  		max-height: min(calc(var(--ca-vh) * 0.88), 720px);
+  		max-height: min(calc(var(--ca-app-h) * 0.88), 720px);
   		background: var(--ca-surface-overlay);
   		border: var(--ca-border-width) solid var(--ca-outline-subtle);
   		border-bottom: none;
