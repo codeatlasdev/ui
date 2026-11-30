@@ -250,8 +250,10 @@ html[data-ca-native] .ca-selectable * {
   :root {
     --ca-focus-ring: var(--ca-text-primary);
   }
+  /* !important: a component that still draws its own ring (#1229 ratchet) sets outline in a later layer;
+     a layered !important in ca.base wins over it, so every ring is 3px here (AC5). */
   :focus-visible {
-    outline-width: 3px;
+    outline-width: 3px !important;
   }
 }
 
