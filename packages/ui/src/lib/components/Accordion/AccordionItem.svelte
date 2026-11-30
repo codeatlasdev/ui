@@ -125,10 +125,7 @@
       background: var(--ca-action-hover);
     }
 
-    :global(.ca-accordion-item__trigger:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(-1 * var(--ca-border-width-focus));
-    }
+    :global(.ca-accordion-item__trigger) { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     :global(.ca-accordion-item__trigger[data-state='open'] .ca-accordion-item__chevron) {
       transform: rotate(180deg);

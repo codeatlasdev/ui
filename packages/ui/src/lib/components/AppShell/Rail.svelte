@@ -198,10 +198,7 @@
       color: var(--ca-brand-text);
     }
 
-    .ca-rail__icon:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    .ca-rail__icon { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     /* Labeled rail: glyph with a caption under it. The name never depends on the caption. */
     .ca-rail__icon--labeled {

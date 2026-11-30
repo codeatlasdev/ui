@@ -168,3 +168,21 @@ for (const [part, spec] of Object.entries(PARTS))
 				expect(got).toEqual(want);
 			});
 		});
+
+describe("focus geometry (#1229)", () => {
+	it("--ca-focus-offset moves the element's own ring and does not reach a focusable inside it", async () => {
+		const box = document.createElement("div");
+		box.innerHTML = `<a href="#x" id="outer" style="--ca-focus-offset: -2px; display: block">Row <button type="button" id="inner">Act</button></a>`;
+		document.body.append(box);
+		try {
+			const outer = document.getElementById("outer") as HTMLElement;
+			const inner = document.getElementById("inner") as HTMLElement;
+			await keyboardFocus(outer, "outer");
+			expect(getComputedStyle(outer).outlineOffset).toBe("-2px");
+			await keyboardFocus(inner, "inner");
+			expect(getComputedStyle(inner).outlineOffset).toBe("2px");
+		} finally {
+			box.remove();
+		}
+	});
+});

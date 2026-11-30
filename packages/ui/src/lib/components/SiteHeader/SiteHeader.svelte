@@ -150,10 +150,7 @@
       background: var(--ca-action-hover);
       color: var(--ca-text-primary);
     }
-    .ca-site-header__toggle:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    .ca-site-header__toggle { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     /* Vertical separator */
     .ca-site-header__sep {
