@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { BREAKPOINT_WIDTHS, lintSource } from "../scripts/lint-tokens.ts";
+import {
+	BREAKPOINT_WIDTHS,
+	checkFocusRatchet,
+	focusDebt,
+	lintSource,
+} from "../scripts/lint-tokens.ts";
 import { BREAKPOINTS } from "../src/lib/components/Layout/layout.ts";
 
 const rules = (file: string, src: string) => lintSource(file, src).map((v) => v.rule);
@@ -181,5 +186,55 @@ describe("lint-tokens", () => {
 			[]
 		);
 		expect(rules("a.css", ".a:hover { border-color: var(--ca-brand-main); }")).toEqual([]);
+	});
+});
+
+// #1229 (AC10): one focus system. Every component rule that draws its own focus edge, and every
+// `outline: none`, is debt counted per file; the ceiling in scripts/focus-ratchet.json only goes down.
+describe("focus ratchet (#1229)", () => {
+	it("counts focus rules that draw an edge and outline: none, not comments or other rules", () => {
+		const svelte = `<style>
+			/* .x:focus-visible { outline: 2px solid red; } */
+			.a:focus-visible { outline: 2px solid var(--ca-focus-ring); }
+			.b:focus-within { box-shadow: 0 0 0 2px var(--ca-focus-ring); }
+			.c:focus { border-color: var(--ca-focus-ring); }
+			.d:focus-visible { color: red; }
+			.e { outline: none; }
+			.f:hover { border-color: red; }
+		</style>`;
+		expect(focusDebt("components/X/X.svelte", svelte)).toEqual({ focus: 3, outlineNone: 1 });
+		expect(focusDebt("components/X/x.css", ".a:focus { outline: 0; }")).toEqual({
+			focus: 1,
+			outlineNone: 1,
+		});
+	});
+
+	it("fails above the ceiling, on a new file, and when a file drops below without lowering it", () => {
+		const ceiling = { "a.svelte": { focus: 2, outlineNone: 1 } };
+		expect(checkFocusRatchet({ "a.svelte": { focus: 2, outlineNone: 1 } }, ceiling)).toEqual([]);
+		expect(checkFocusRatchet({ "a.svelte": { focus: 3, outlineNone: 1 } }, ceiling)).toEqual([
+			"a.svelte: 3 focus rules drawing their own edge, ceiling 2 (one focus system, #1229)",
+		]);
+		expect(checkFocusRatchet({ "b.svelte": { focus: 1, outlineNone: 0 } }, ceiling)).toEqual([
+			"b.svelte: 1 focus rules drawing their own edge, ceiling 0 (one focus system, #1229)",
+			"a.svelte: 0 focus rules, ceiling 2: lower scripts/focus-ratchet.json (bun scripts/lint-tokens.ts --update-focus)",
+			"a.svelte: 0 outline: none, ceiling 1: lower scripts/focus-ratchet.json (bun scripts/lint-tokens.ts --update-focus)",
+		]);
+	});
+
+	it("the package matches its ceiling exactly", async () => {
+		const { readFileSync } = await import("node:fs");
+		const { join } = await import("node:path");
+		const root = join(import.meta.dir, "../src/lib");
+		const now: Record<string, { focus: number; outlineNone: number }> = {};
+		for (const f of new Bun.Glob("**/*.{svelte,css}").scanSync(root)) {
+			if (f.includes(".test.") || f === "styles/base.css") continue;
+			const d = focusDebt(f, readFileSync(join(root, f), "utf8"));
+			if (d.focus || d.outlineNone) now[f] = d;
+		}
+		const ceiling = JSON.parse(
+			readFileSync(join(import.meta.dir, "../scripts/focus-ratchet.json"), "utf8")
+		);
+		expect(checkFocusRatchet(now, ceiling)).toEqual([]);
 	});
 });
