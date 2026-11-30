@@ -164,6 +164,8 @@ export function mdxToMarkdown(mdx: string, sources: Record<string, string> = {})
 			limitsReviewed = "";
 			continue;
 		}
+		// An MDX comment on its own line (`{/* … */}`) is for editors, not readers.
+		if (/^\{\/\*.*\*\/\}$/.test(line)) continue;
 		// Any other JSX tag (<Steps>, </Callout>, <LinkCard ... />, <CodeGroup .../>) is layout only.
 		// A tag that does not end on its own line (multi-line props) is skipped until its closing `>`.
 		if (/^<\/?[A-Z]/.test(line)) {

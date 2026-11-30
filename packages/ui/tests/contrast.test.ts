@@ -1,6 +1,15 @@
 import { describe, expect, it } from "bun:test";
 import { BUILTIN_PRESETS } from "../src/lib/theme/builtins.js";
-import { presetCSS } from "../src/lib/theme/define.js";
+import {
+	CONTRAST_PAIRS,
+	type ContrastPair,
+	DECORATIVE_TOKENS,
+	SURFACES as ON_SURFACES,
+	pairedTokens,
+	SURFACE_TOKENS,
+} from "../src/lib/theme/contrast-pairs.js";
+import { presetCSS, ROLE_TOKENS } from "../src/lib/theme/define.js";
+import { evalColor } from "../src/lib/utils/css-color-mix.js";
 import { oklchToHex } from "../src/lib/utils/palette-generator.js";
 
 // WCAG 2 contrast on gamut-clipped sRGB, same conversion the package uses for chrome.
@@ -708,4 +717,97 @@ describe("chart placeholder stroke (#1079)", () => {
 					expect(ratio(stroke, bg), s).toBeGreaterThanOrEqual(3);
 				}
 			});
+});
+
+// ── The pair registry (#829) ─────────────────────────────────────────────────
+// Every row of CONTRAST_PAIRS (src/lib/theme/contrast-pairs.ts) is measured here, in every built-in preset and a
+// brand preset, light and dark, from the shipped CSS. A public colour token that is in no row, and not listed as
+// decorative with a reason, fails the last test: a new token cannot be forgotten.
+describe("contrast pair registry (#829)", () => {
+	/** `var(--x)` replaced by the token's value (its own `var()` fallback when unset), until none is left. */
+	const subst = (tokens: Record<string, string>, expression: string): string => {
+		let v = expression;
+		for (let i = 0; i < 8 && v.includes("var("); i++)
+			v = v.replace(/var\((--[\w-]+)(?:,\s*((?:[^()]|\([^()]*\))+))?\)/g, (_, name, fb) => {
+				const t = tokens[name] ?? fb;
+				if (t === undefined) throw new Error(`token ${name} missing`);
+				return t;
+			});
+		return v;
+	};
+	const color = (tokens: Record<string, string>, name: string, fallback?: string) => {
+		const raw = tokens[name]?.trim() ? tokens[name] : fallback;
+		if (!raw) return null;
+		const c = evalColor(subst(tokens, raw));
+		if (!c) throw new Error(`${name}: cannot evaluate ${raw}`);
+		return c;
+	};
+	/** Worst ratio of `fg` on `on` over every surface (translucent sides composited over it), or null when the theme sets neither side. */
+	const worst = (tokens: Record<string, string>, pair: ContrastPair) => {
+		const surfaces = SURFACE_TOKENS.map((s) =>
+			color(tokens, s, s === SURFACE_TOKENS[4] ? tokens["--ca-surface-overlay"] : undefined)
+		)
+			.filter((c): c is NonNullable<typeof c> => c !== null)
+			.map((c) => blend(c, [1, 1, 1]));
+		const fg = color(tokens, pair.fg, pair.fgOr);
+		if (!fg) throw new Error(`${pair.fg} is not declared`);
+		let min = Number.POSITIVE_INFINITY;
+		const onColor = pair.on === ON_SURFACES ? null : color(tokens, pair.on, pair.onOr);
+		if (pair.on !== ON_SURFACES && !onColor) throw new Error(`${pair.on} is not declared`);
+		for (const s of surfaces) {
+			const bg = onColor ? blend(onColor, s) : s;
+			min = Math.min(min, ratio(blend(fg, bg), bg));
+		}
+		return min;
+	};
+	const blend = (c: { rgb: number[]; alpha: number }, bg: number[]) =>
+		c.rgb.map((v, i) => v * c.alpha + (bg[i] as number) * (1 - c.alpha));
+
+	for (const src of sources)
+		for (const scheme of ["light", "dark"] as const) {
+			const base = resolved(src, scheme);
+			const css = presetCSS(src, "hue" in src ? "builtin" : "brand");
+			const more = { ...base, ...contrastTokens(css, scheme) };
+			for (const pair of CONTRAST_PAIRS) {
+				const label = `${pair.fg} on ${pair.on === ON_SURFACES ? "every surface" : pair.on}`;
+				if (pair.min !== undefined)
+					it(`${src.id} ${scheme}: ${label} >= ${pair.min}:1`, () => {
+						expect(worst(base, pair)).toBeGreaterThanOrEqual(pair.min as number);
+					});
+				if (pair.more !== undefined)
+					it(`${src.id} ${scheme}: ${label} >= ${pair.more}:1 under prefers-contrast: more`, () => {
+						expect(worst(more, pair)).toBeGreaterThanOrEqual(pair.more as number);
+					});
+			}
+		}
+
+	it("every public colour token is in a pair or listed as decorative", async () => {
+		const { buildTokens } = await import("../scripts/manifest/tokens.ts");
+		const roles = new Set<string>(Object.values(ROLE_TOKENS));
+		const paired = pairedTokens();
+		const colours = buildTokens().filter(
+			(t) =>
+				t.public &&
+				(roles.has(t.name) ||
+					evalColor(t.value) !== null ||
+					evalColor(t.dark ?? "") !== null ||
+					/^color-mix\(/.test(t.value))
+		);
+		const loose = colours
+			.map((t) => t.name)
+			.filter((n) => !paired.has(n) && !(n in DECORATIVE_TOKENS));
+		expect(loose, "add a CONTRAST_PAIRS row, or DECORATIVE_TOKENS with the reason").toEqual([]);
+		const stale = Object.keys(DECORATIVE_TOKENS).filter(
+			(n) => paired.has(n) || !colours.some((t) => t.name === n)
+		);
+		expect(stale, "listed as decorative but paired, or no longer a public colour token").toEqual(
+			[]
+		);
+	});
+
+	it("accessibility.mdx lists the registry rows (bun packages/ui/scripts/contrast-table.ts rewrites it)", async () => {
+		const { ACCESSIBILITY_MDX, withContrastPairs } = await import("../scripts/contrast-table.ts");
+		const mdx = readFileSync(ACCESSIBILITY_MDX, "utf8");
+		expect(mdx).toBe(withContrastPairs(mdx));
+	});
 });

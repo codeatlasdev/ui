@@ -204,15 +204,20 @@ export function presetContrastIssues(t: Pick<ResolvedTheme, "presets">): PresetC
 }
 
 /**
- * Print `presetContrastIssues` once per finding, and the colour roles a partial `aliases` map leaves to the
- * preset. Build tooling (`caThemePlugin`, `caUI`) calls it with the app's theme.
+ * Report `presetContrastIssues`, and the colour roles a partial `aliases` map leaves to the preset. Build tooling
+ * (`caThemePlugin`, `caUI`) calls it with the app's theme: `contrast: "warn"` (default) prints once per finding,
+ * `contrast: "error"` throws one error listing them all, so a build below AA fails.
  */
 export function warnPresetContrast(
-	t: Pick<ResolvedTheme, "presets" | "aliases">,
+	t: Pick<ResolvedTheme, "presets" | "aliases" | "contrast">,
 	tool: string
 ): void {
-	for (const issue of presetContrastIssues(t))
-		console.warn(`\n[codeatlasdev/ui] ${tool}: ${issue.message}\n`);
+	const issues = presetContrastIssues(t);
+	if (t.contrast === "error" && issues.length)
+		throw new Error(
+			`[codeatlasdev/ui] ${tool}: ${issues.length} contrast pair${issues.length === 1 ? "" : "s"} under WCAG AA (theme option contrast: "error"):\n${issues.map((i) => `- ${i.message}`).join("\n")}`
+		);
+	for (const issue of issues) console.warn(`\n[codeatlasdev/ui] ${tool}: ${issue.message}\n`);
 	const missing = missingAliases(t.aliases);
 	if (missing.length)
 		console.warn(
