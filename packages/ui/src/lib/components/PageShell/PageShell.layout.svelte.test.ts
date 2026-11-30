@@ -65,3 +65,70 @@ describe("PageShell aside and width (#342)", () => {
 		expect(rect(main).width).toBeGreaterThan(rect(shell).width - 100);
 	});
 });
+
+describe("PageShell layout recipes (#1080)", () => {
+	afterEach(async () => {
+		await page.viewport(1280, 720);
+	});
+	const gaps = (shell: HTMLElement) => {
+		const r = rect(shell);
+		return { start: r.left, end: window.innerWidth - r.right };
+	};
+
+	for (const vw of [1920, 2560]) {
+		it(`record at ${vw}px: capped at 90rem and centred`, async () => {
+			const { shell } = await mount({ layout: "record" }, vw);
+			expect(rect(shell).width).toBeLessThanOrEqual(90 * rem() + 0.5);
+			expect(rect(shell).width).toBeGreaterThan(89 * rem());
+			const g = gaps(shell);
+			expect(Math.abs(g.start - g.end)).toBeLessThan(1);
+		});
+	}
+
+	it("dashboard and settings take the record width", async () => {
+		for (const layout of ["dashboard", "settings"] as const) {
+			const { screen, shell } = await mount({ layout }, 2560);
+			expect(Math.round(rect(shell).width)).toBe(90 * rem());
+			screen.unmount();
+		}
+	});
+
+	it("table at 2560px: capped at 120rem and anchored to the start", async () => {
+		const { shell } = await mount({ layout: "table" }, 2560);
+		expect(Math.round(rect(shell).width)).toBe(120 * rem());
+		expect(rect(shell).left).toBe(0);
+	});
+
+	it("fluid at 2560px: no cap", async () => {
+		const { shell } = await mount({ layout: "fluid" }, 2560);
+		expect(Math.round(rect(shell).width)).toBe(2560);
+	});
+
+	it("form: the content column is 56rem, under the title, with the aside beside it", async () => {
+		const { screen, shell, main, aside } = await mount({ layout: "form", withAside: true }, 2560);
+		expect(Math.round(rect(main).width)).toBe(56 * rem());
+		const title = screen.getByRole("heading", { level: 1 }).element();
+		expect(Math.abs(rect(main).left - rect(title).left)).toBeLessThan(1);
+		expect(rect(aside).left).toBeGreaterThanOrEqual(rect(main).right);
+		expect(rect(shell).width).toBeLessThanOrEqual(90 * rem() + 0.5);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("maxWidth still wins over the recipe", async () => {
+		const { shell } = await mount({ layout: "table", maxWidth: "600px" }, 2560);
+		expect(Math.round(rect(shell).width)).toBe(600);
+	});
+
+	it("record at 772px keeps a wide tab strip whole: it scrolls, the page does not", async () => {
+		const { screen } = await mount({ layout: "record", withTabs: true }, 772);
+		const list = screen.getByRole("tablist").element() as HTMLElement;
+		const scroller = (list.closest(".ca-tabs__scroll") ?? list) as HTMLElement;
+		expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+		expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+		const last = screen.getByRole("tab", { name: "Advanced settings" }).element();
+		last.scrollIntoView({ inline: "end", block: "nearest" });
+		await settled();
+		expect(rect(last).right).toBeLessThanOrEqual(window.innerWidth);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});

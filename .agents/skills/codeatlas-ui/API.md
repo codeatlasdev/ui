@@ -2977,6 +2977,7 @@ Data attributes: `data-aside`, `data-bordered`, `data-detent` (`full` `peek`), `
 | `maxWidth?` | `string` |  | Caps the whole column, title included, and centres it: pages with different values put their titles at different x. To keep every title on the shell's axis, cap the body with `contentMaxWidth` instead. |
 | `contentMaxWidth?` | `string` |  | Caps the body only (any CSS length), at the start of the column under the title (#1337). |
 | `width?` | `'reading' \| 'wide'` | `'wide'` | Caps the content column. `reading` is ~46rem (forms, settings: readable line length, inputs that do not stretch edge to edge), at the start of the column under the title; `wide` (default) uses the full shell width. With an `aside` the cap applies to the content column and the aside sits next to it. |
+| `layout?` | `'record' \| 'dashboard' \| 'settings' \| 'form' \| 'table' \| 'fluid'` |  | Page width by layout recipe (#1080), instead of a size. `record`, `dashboard` and `settings`: centred, capped at `--ca-page-max-record` (90rem). `form`: the same page, with the content column at `--ca-page-max-form` (56rem) under the title and room for an `aside` preview. `table`: capped at `--ca-page-max-table` (120rem) and anchored to the start. `fluid` (board, inbox, master-detail): no cap. Unset: `--ca-page-max`. `maxWidth` and `contentMaxWidth` still win. |
 | `backHref?` | `string` |  | Renders the standard back link before the title. |
 | `backLabel?` | `string` |  | Accessible name of the back link. Default: 'Back' (localized). |
 | `onback?` | `(e: MouseEvent) => void` |  | Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over. |
@@ -2987,9 +2988,9 @@ Snippets: `titleExtra`: Anything else inline with the title, after the count (a 
 
 Parts: `ca-page-shell` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__title` `ca-page-shell__title--display`
 
-Variables: `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-status-h` `--ca-reading-width` `--ca-shell-inset-bottom`
+Variables: `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-reading-width` `--ca-shell-inset-bottom`
 
-Data attributes: `data-collapse`, `data-measuring`, `data-overflowed`, `data-shown`
+Data attributes: `data-collapse`, `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`
 
 ## Pagination
 
@@ -7271,7 +7272,7 @@ Types:
 | `labelTracking?` | `string` |  |
 | `labelCase?` | `"none" \| "uppercase"` |  |
 | `lineHeight?` | `number` | Body line-height. @default 1.55 |
-| `measure?` | `string` | Max line length for prose, e.g. "65ch". |
+| `measure?` | `string` | Max line length of running text (`--ca-measure`, read by `.ca-measure`), e.g. "60ch". A ch is the width of the font's "0": in a proportional sans about 1.4 letters fit in one. @default "52ch" (~75 characters a line in the default sans) |
 
 #### UrlAdapter
 

@@ -77,6 +77,17 @@ Pass an `aside` snippet for a companion column (in-page index, summary, help, pr
 
 `width="reading"` caps the content column at 46rem so forms and settings keep a readable line length instead of stretching to `maxWidth`. The capped body starts under the title, on the same left edge (it was centred, so title and body sat on two axes). `contentMaxWidth="720px"` caps the body at any length the same way. `width="wide"` (default) fills the column.
 
+`layout` picks the page width by what the page is instead of by a size (#1080):
+
+| `layout` | Width | Alignment |
+|---|---|---|
+| `record`, `dashboard`, `settings` | `--ca-page-max-record` (90rem) | centred |
+| `form` | the same page; the content column at `--ca-page-max-form` (56rem), with room for an `aside` preview | content under the title |
+| `table` | `--ca-page-max-table` (120rem) | anchored to the start |
+| `fluid` (board, inbox, master-detail) | no cap | n/a |
+
+Without `layout` the page keeps `--ca-page-max`. Override the three tokens on `:root` to change a recipe for the whole app; `maxWidth` and `contentMaxWidth` still win on one page. A wide tab strip in a `record` page scrolls inside its list instead of being cut. The page width says nothing about line length: cap running text (help, notes, descriptions) with `.ca-measure` from `@codeatlasdev/ui/styles/text.css`.
+
 Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and centres the whole column, title included, so pages with different values put their titles at different places and the title moves between routes. A notice above every page goes in `AppShellLayout`'s `banner` snippet, which sits in the same column.
 
 <Demo title="Reading width with an aside" description="width=&quot;reading&quot; plus an aside snippet holding a section index." src={AsideReadingSrc} stage><AsideReading client:visible /></Demo>
@@ -93,6 +104,7 @@ Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and cen
   { name: "maxWidth", type: "string", default: "undefined", description: "Maximum width of the whole column, title included, centred; any CSS length. Omit for `--ca-page-max` (default 80rem, 1280px at the default 4px spacing unit): set the token once in the theme. To narrow one page, prefer `contentMaxWidth`." },
   { name: "contentMaxWidth", type: "string", default: "undefined", description: "Caps the body only, at the start of the column under the title, so every page's title stays on the shell's axis (#1337)." },
   { name: "scroll", type: "boolean", default: "true", description: "`false` when the window or your own shell scrolls: no nested scroller and no tab stop, and the bottom clears `--ca-shell-inset-bottom` (a fixed bottom bar). Inside AppShellLayout keep the default." },
+  { name: "layout", type: "'record' | 'dashboard' | 'settings' | 'form' | 'table' | 'fluid'", default: "undefined", description: "Page width by layout recipe: `record`/`dashboard`/`settings` centred at 90rem, `form` with a 56rem content column, `table` at 120rem anchored to the start, `fluid` with no cap (#1080). Unset: `--ca-page-max`." },
   { name: "width", type: "'reading' | 'wide'", default: "'wide'", description: "`reading` caps the body at 46rem (forms, settings), under the title. `wide` fills the shell up to `maxWidth`." },
   { name: "actions", type: "Snippet", description: "Right side of the page header. Mark the ones that must stay visible with `data-priority=\"primary\"`: the rest collapse into a More menu when the row is too narrow (see Action priority)." },
   { name: "backHref", type: "string", description: "Renders the standard back link before the title." },

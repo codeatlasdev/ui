@@ -42,7 +42,7 @@
   --ca-line-height-prose:    1.6;
   --ca-line-height-snug:     1.4;
   --ca-line-height-relaxed:  1.5;
-  --ca-measure:              68ch;
+  --ca-measure:              52ch;
 
   /* ── Shape ───────────────────────────────────────────────────────────────
    * One base radius (the md step) from which xs..xl derive, times --ca-radius-scale (0 = square,
