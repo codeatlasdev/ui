@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { asideColumn, type AsideKind } from '../../utils/aside.js';
+  import { scrollFocusable as asideScroll } from '../../actions/scroll-focusable.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appForm } from '../../i18n/groups/appForm.js';
   /**
@@ -65,6 +67,16 @@
     asideLabel?:  string;
     /** Width of the aside column (any CSS length). Default `20rem`. */
     asideWidth?:  string;
+    /**
+     * What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split,
+     * 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins.
+     */
+    asideKind?:   AsideKind;
+    /**
+     * Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and
+     * bounds it to the screen: an aside taller than that scrolls inside.
+     */
+    stickyOffset?: string;
     children?:    Snippet;
   }
 
@@ -83,7 +95,7 @@
     embedded = false,
     aside,
     asideLabel,
-    asideWidth,
+    asideWidth, asideKind, stickyOffset,
     class: className = '',
     children,
   }: Props = $props();
@@ -121,11 +133,11 @@
   <!-- Body: the only scrollable block -->
   <div class="ca-app-form__body">
     {#if aside}
-      <div class="ca-x-aside-split" style:--ca-aside-width={asideWidth}>
+      <div class="ca-x-aside-split" style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={stickyOffset} data-aside-bounded={stickyOffset !== undefined ? '' : undefined}>
         <div class="ca-app-form__inner">
           {@render children?.()}
         </div>
-        <aside class="ca-app-form__aside" aria-label={asideLabel ?? t().appForm.aside}>{@render aside()}</aside>
+        <aside class="ca-app-form__aside" aria-label={asideLabel ?? t().appForm.aside} use:asideScroll>{@render aside()}</aside>
       </div>
     {:else}
       <div class="ca-app-form__inner">
@@ -249,6 +261,13 @@
         top: 0;
         padding: var(--ca-space-6) var(--ca-page-px) 0 0;
       }
+    /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
+    [data-aside-bounded] > .ca-app-form__aside {
+      top: var(--ca-aside-top);
+      max-block-size: calc(var(--ca-vh) - var(--ca-aside-top) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     }
     @media (max-width: 599.98px) {
       .ca-app-form__aside { padding-inline: var(--ca-page-px-sm); }

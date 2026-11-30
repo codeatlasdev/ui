@@ -2,6 +2,7 @@
   import PageBack from './PageBack.svelte';
   import { untrack, type Snippet } from 'svelte';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
+  import { asideColumn, type AsideKind } from '../../utils/aside.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { pageShell } from '../../i18n/groups/pageShell.js';
   import { provideSectionHeadingLevel } from './heading-context.js';
@@ -105,11 +106,23 @@
     aside?: Snippet;
     /** Accessible name of the `<aside>` landmark. Defaults to "Page sidebar" (localized). */
     asideLabel?: string;
+    /** Width of the aside column (any CSS length). Default `17rem` (`--ca-aside-width`). */
+    asideWidth?: string;
+    /**
+     * What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split,
+     * 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins.
+     */
+    asideKind?: AsideKind;
+    /**
+     * Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and
+     * bounds it to the screen: an aside taller than that scrolls inside.
+     */
+    stickyOffset?: string;
     class?: string;
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
+  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, asideWidth, asideKind, stickyOffset, class: className = '', children }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   let filtersOpen = $state(false);
@@ -270,12 +283,12 @@
     {/if}
   {/if}
   <div class="ca-page-shell__frame">
-    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || layout === 'form' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside}>
+    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || layout === 'form' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside} style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={stickyOffset} data-aside-bounded={stickyOffset !== undefined ? '' : undefined}>
       <div class="ca-page-shell__main ca-page-shell__body">
         {@render children?.()}
       </div>
       {#if aside}
-        <aside class="ca-page-shell__aside" aria-label={asideLabel ?? t().pageShell.aside}>
+        <aside class="ca-page-shell__aside" aria-label={asideLabel ?? t().pageShell.aside} use:scrollFocusable>
           {@render aside()}
         </aside>
       {/if}
@@ -520,6 +533,13 @@
       .ca-page-shell__aside {
         position: sticky;
         top: 0;
+      }
+      /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
+      [data-aside-bounded] > .ca-page-shell__aside {
+        top: var(--ca-aside-top);
+        max-block-size: calc(var(--ca-vh) - var(--ca-aside-top) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
     }
 

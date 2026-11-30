@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { asideColumn, type AsideKind } from '../../utils/aside.js';
+  import { scrollFocusable as asideScroll } from '../../actions/scroll-focusable.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appSettings } from '../../i18n/groups/appSettings.js';
   import PageBack from '../PageShell/PageBack.svelte';
@@ -89,6 +91,16 @@
     asideLabel?:   string;
     /** Width of the aside column (any CSS length). Default `20rem`. */
     asideWidth?:   string;
+    /**
+     * What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split,
+     * 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins.
+     */
+    asideKind?:   AsideKind;
+    /**
+     * Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and
+     * bounds it to the screen: an aside taller than that scrolls inside.
+     */
+    stickyOffset?: string;
     class?:        string;
     /** Receives the active tab value as its first argument */
     children?:     Snippet<[string]>;
@@ -108,7 +120,7 @@
     embedded = false,
     aside,
     asideLabel,
-    asideWidth,
+    asideWidth, asideKind, stickyOffset,
     class: className = '',
     children,
   }: Props = $props();
@@ -170,9 +182,9 @@
     <!-- Right-hand content: the only block that scrolls -->
     <div class="ca-app-settings__content" role="tabpanel" aria-label={t().appSettings.content}>
       {#if aside}
-        <div class="ca-x-aside-split" style:--ca-aside-width={asideWidth}>
+        <div class="ca-x-aside-split" style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={stickyOffset} data-aside-bounded={stickyOffset !== undefined ? '' : undefined}>
           <div class="ca-x-aside-main">{@render children?.(activeTab)}</div>
-          <aside class="ca-app-settings__aside" aria-label={asideLabel ?? t().appSettings.aside}>{@render aside()}</aside>
+          <aside class="ca-app-settings__aside" aria-label={asideLabel ?? t().appSettings.aside} use:asideScroll>{@render aside()}</aside>
         </div>
       {:else}
         {@render children?.(activeTab)}
@@ -396,6 +408,13 @@
     @container (min-width: 64rem) {
       .ca-x-aside-split { grid-template-columns: minmax(0, 1fr) var(--ca-aside-width, 20rem); }
       .ca-app-settings__aside { position: sticky; top: 0; }
+    /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
+    [data-aside-bounded] > .ca-app-settings__aside {
+      top: var(--ca-aside-top);
+      max-block-size: calc(var(--ca-vh) - var(--ca-aside-top) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     }
 
     /* ── Mobile (<= 768px) ───────────────────────────────────────── */
