@@ -350,6 +350,16 @@
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
     }
 
+    /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
+    :global(.ca-sel__trigger[aria-invalid='true']:focus-visible),
+    :global(.ca-sel__trigger[aria-invalid='true'][data-state='open']) {
+      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
+    }
+
+    @media (forced-colors: active) {
+      :global(.ca-sel__trigger:focus-visible) { outline: 2px solid Highlight; }
+    }
+
     :global(.ca-sel__trigger:disabled) {
       background: var(--ca-action-disabled-bg);
       border-color: var(--ca-outline-default);

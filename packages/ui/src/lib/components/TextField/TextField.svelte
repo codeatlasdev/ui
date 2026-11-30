@@ -294,7 +294,9 @@
         box-shadow   var(--ca-duration-fast) var(--ca-ease-standard);
     }
 
-    .ca-tf__wrap--focused,
+    /* Focus follows the real focus (:has), not the JS `--focused` class: WebKit keeps focus in the
+       input after an Enter submit while the class drops (#1349). */
+    .ca-tf__wrap:has(.ca-tf__input:focus),
     .ca-tf__wrap--addons:focus-within {
       border-color: var(--ca-focus-ring);
       box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
@@ -303,6 +305,20 @@
     .ca-tf__wrap--error {
       border-color: var(--ca-semantic-error);
       box-shadow: var(--ca-tf-error-ring, 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent));
+    }
+
+    /* One edge per control: focus on a field in error keeps the error border and turns its halo
+       solid, never a second stroke of another colour (#1349). */
+    .ca-tf__wrap--error:has(.ca-tf__input:focus),
+    .ca-tf__wrap--error.ca-tf__wrap--addons:focus-within {
+      border-color: var(--ca-semantic-error);
+      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
+    }
+
+    /* forced-colors drops box-shadow: the focus is an outline in the system colour. */
+    @media (forced-colors: active) {
+      .ca-tf__wrap:has(.ca-tf__input:focus),
+      .ca-tf__wrap--addons:focus-within { outline: 2px solid Highlight; }
     }
 
     .ca-tf--disabled .ca-tf__wrap {

@@ -303,7 +303,7 @@
         box-shadow   var(--ca-duration-fast) var(--ca-ease-standard);
     }
 
-    .ca-nf__wrap--focused {
+    .ca-nf__wrap:has(.ca-nf__input:focus) {
       border-color: var(--ca-focus-ring);
       box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
     }
@@ -311,6 +311,16 @@
     .ca-nf__wrap--error {
       border-color: var(--ca-semantic-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
+    }
+
+    /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
+    .ca-nf__wrap--error:has(.ca-nf__input:focus) {
+      border-color: var(--ca-semantic-error);
+      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
+    }
+
+    @media (forced-colors: active) {
+      .ca-nf__wrap:has(.ca-nf__input:focus) { outline: 2px solid Highlight; }
     }
 
     .ca-nf--disabled .ca-nf__wrap {

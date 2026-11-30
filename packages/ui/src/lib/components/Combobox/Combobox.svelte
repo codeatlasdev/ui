@@ -501,7 +501,11 @@
       border-color: var(--ca-outline-strong);
     }
 
+    /* The trigger draws focus on its own border like the other fields, not the page's outline
+       around it (two strokes on a field in error, #1349). */
+    :global(.ca-combobox__trigger:focus-visible),
     :global(.ca-combobox__trigger[data-state="open"]) {
+      outline: none;
       border-color: var(--ca-focus-ring);
       box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
     }
@@ -509,6 +513,11 @@
     :global(.ca-combobox--error .ca-combobox__trigger) {
       border-color: var(--ca-semantic-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
+    }
+
+    :global(.ca-combobox--error .ca-combobox__trigger:focus-visible),
+    :global(.ca-combobox--error .ca-combobox__trigger[data-state="open"]) {
+      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
     }
 
     :global(.ca-combobox__trigger-label) {
@@ -660,6 +669,7 @@
     @media (forced-colors: active) {
       :global(.ca-combobox__chips) { gap: var(--ca-space-1); }
       :global(.ca-combobox__chip)  { border-color: CanvasText; }
+      :global(.ca-combobox__trigger:focus-visible) { outline: 2px solid Highlight; }
     }
 }
 </style>

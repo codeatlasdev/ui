@@ -235,8 +235,9 @@
       border-color: var(--ca-semantic-error);
     }
 
+    /* One edge per control: the focused cell in error keeps the error border, halo solid (#1349). */
     .ca-pin--error :global(.ca-pin__cell[data-active]) {
-      box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
+      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
     }
 
     .ca-pin--disabled {
