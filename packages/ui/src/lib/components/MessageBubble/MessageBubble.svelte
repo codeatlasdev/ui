@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { devContrast } from '../../utils/dev-contrast.js';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { Check, CheckCheck, Clock, TriangleAlert } from '@lucide/svelte';
@@ -107,7 +108,7 @@
       {#if showAvatar}{@render avatar()}{/if}
     </div>
   {/if}
-  <article class="ca-bubble ca-bubble--{direction}" data-variant={direction === 'out' ? variant : undefined} aria-label={label}>
+  <article class="ca-bubble ca-bubble--{direction}" data-variant={direction === 'out' ? variant : undefined} aria-label={label} {@attach devContrast('MessageBubble')}>
     {#if quote}
       {#if onquoteclick}
         <button

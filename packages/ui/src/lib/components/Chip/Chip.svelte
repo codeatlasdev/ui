@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { devContrast } from '../../utils/dev-contrast.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chip } from '../../i18n/groups/chip.js';
   import type { IconComponent as IconType } from '../../types.js';
@@ -41,6 +42,7 @@
 <span
   {...rest}
   class="ca-chip {className}"
+  {@attach devContrast('Chip')}
   data-ca-blur="thin"
   class:ca-chip--selected={selected}
   class:ca-chip--interactive={!!onclick}

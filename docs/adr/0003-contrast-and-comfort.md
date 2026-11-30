@@ -1,6 +1,6 @@
 # ADR 0003: Contrast and comfort guaranteed by the theme, not by the consumer
 
-Status: accepted (2026-11-30). Implemented: pair registry and matrix (#1452), `contrast: "error"` and `codeatlas-ui theme check` (#1452, #1466), tonal sent bubble (#1466), solved on-colours (#829).
+Status: accepted (2026-11-30). Implemented: pair registry and matrix (#1452), `contrast: "error"` and `codeatlas-ui theme check` (#1452, #1466), tonal sent bubble (#1466), solved on-colours (#1470), the `mixed-pair` lint, the dev contrast warning and the colour-vision check (#829). Amended: the success/error lightness gap of §3 "Meaning" holds in the dark scheme only; in light, AA caps both text tones under L ~0.53, so the meaning rides on icon and label there (WCAG 1.4.1). The 12-step tonal scale stays guidance, not a gate.
 
 ## Context
 

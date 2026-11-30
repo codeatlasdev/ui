@@ -341,10 +341,10 @@
 
   /* Semantic */
   --ca-semantic-secondary: oklch(0.250 0.005 88);
-  --ca-semantic-success:   oklch(0.73 0.165 150);
+  --ca-semantic-success:   oklch(0.86 0.165 150);
   --ca-semantic-warning:   oklch(0.86 0.155 88);
   --ca-semantic-info:      oklch(0.74 0.145 235);
-  --ca-semantic-error:     oklch(0.78 0.190 22);
+  --ca-semantic-error:     oklch(0.77 0.190 22);
   --ca-semantic-error-fill: oklch(0.52 0.200 22);
   /* The dark tones are light colours: ink labels. */
   --ca-semantic-success-contrast: oklch(0.10 0 0);

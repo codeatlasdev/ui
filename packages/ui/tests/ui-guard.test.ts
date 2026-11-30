@@ -801,3 +801,41 @@ describe("ui guard: motion (#1003)", () => {
 		expect(v[0]?.message).toMatch(/#1003/);
 	});
 });
+
+// #829 (ADR 0003): text and its background come from one guaranteed pair. Mixing tokens of two pairs
+// (brand text on the brand fill, primary text on the raw seed) is a combination nothing measures.
+describe("ui guard: mixed-pair (#829)", () => {
+	const mixed = (src: string) =>
+		guardSource("app.css", src, { rules: ["mixed-pair"] }).map((v) => `${v.rule}:${v.line}`);
+	it("flags text and background from different pairs, and the raw seed behind text", () => {
+		const src = [
+			".a { color: var(--ca-brand-text); background: var(--ca-brand-fill); }",
+			".b { background-color: var(--ca-brand-main); color: var(--ca-text-primary); }",
+			".c { color: var(--ca-brand-contrast); background: var(--ca-surface-raised); }",
+			".d { color: var(--ca-text-primary); background: var(--ca-semantic-success-fill); }",
+		].join("\n");
+		expect(mixed(src)).toEqual([1, 2, 3, 4].map((l) => `mixed-pair:${l}`));
+	});
+	it("leaves registered pairs, one side alone and app tokens", () => {
+		const src = [
+			".a { color: var(--ca-brand-contrast); background: var(--ca-brand-fill); }",
+			".b { color: var(--ca-text-secondary); background: var(--ca-surface-base); }",
+			".c { color: var(--ca-semantic-error-fg); background-color: var(--ca-semantic-error-muted); }",
+			".d { color: var(--ca-text-primary); }",
+			".e { color: var(--acme-ink); background: var(--acme-paper); }",
+			".f { color: var(--ca-text-primary); background: var(--ca-action-selected); }",
+		].join("\n");
+		expect(mixed(src)).toEqual([]);
+	});
+	it("names the pair to use", () => {
+		const v = guardSource(
+			"A.svelte",
+			"<style>\n.x { color: var(--ca-brand-text); background: var(--ca-brand-fill); }\n</style>",
+			{
+				rules: ["mixed-pair"],
+			}
+		);
+		expect(v[0]?.message).toMatch(/--ca-brand-contrast/);
+		expect(v[0]?.message).toMatch(/#829/);
+	});
+});

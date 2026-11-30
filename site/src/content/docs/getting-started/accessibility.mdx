@@ -210,6 +210,24 @@ export const theme: ThemeOptions = {
 
 The same check runs without a build: `bunx @codeatlasdev/ui theme check` loads `src/lib/theme.ts` (`--theme <file>` for another path), prints each pair under AA with its preset, scheme and ratio, and exits 1, so a CI step fails before a build does.
 
+### Pairs in your CSS and in dev
+
+`codeatlas-ui lint` reports a rule whose `color` and `background` read `--ca-*` tokens that are not a guaranteed pair (`mixed-pair`): brand text on the brand fill, body text on the raw seed `--ca-brand-main`, the brand label on a surface. The message names the token to use on that background.
+
+In development, `Badge`, `Chip`, `Alert` and `MessageBubble` measure their text against what is painted behind them (translucent layers composited) once they render, and warn `[ca-ui]` once per pair under 4.5:1, with both colours and the ratio. It catches what a build cannot see: a `var()` from your own palette, a `setTokens` value, a surface you painted. Nothing runs in a production build.
+
+### Colour vision
+
+Success and error are the pair a red-green colour vision deficiency (about 8% of men and 0.5% of women of Northern European descent) confuses. In the dark scheme the two tones keep a lightness gap of at least 0.1 (OKLab L) under the Machado 2009 protanopia and deuteranopia simulations, so they stay apart even when their hues merge. In the light scheme they cannot: WCAG AA on a near-white surface keeps both text tones darker than about L 0.53, and the gap would need an error red near L 0.33, close to brown. There the meaning rides on shape and words, as WCAG 1.4.1 asks of every status: each `Alert` severity draws its own icon, and `StatusChip` and `Badge` carry a label. Do the same in your own UI: never a coloured dot alone.
+
+`simulateCvd(hex, "protan" | "deutan" | "tritan")` from `@codeatlasdev/ui/testing` returns the colour as it is seen with the deficiency, to check your own pairs:
+
+```ts
+import { simulateCvd } from "@codeatlasdev/ui/testing";
+
+const seen = simulateCvd("#16a34a", "deutan"); // the green, as a deuteranope sees it
+```
+
 <Callout type="caution">
   Contrast of your own combinations is your responsibility. Check custom `overrides`, `setTokens` values and text placed over images or gradients.
 </Callout>

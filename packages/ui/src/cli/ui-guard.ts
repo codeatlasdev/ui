@@ -24,6 +24,8 @@
  *   screen-floor   a minimum height of a screen minus something (`calc(100dvh - var(--bar))`) or a fraction
  *                  of a screen (`min-height: 60vh`): it reserves empty space under short content (#1084);
  *                  a full-height frame (`min-height: var(--ca-vh)`) is fine
+ *   mixed-pair     `color` and `background` in one rule read `--ca-*` tokens that are not a guaranteed pair
+ *                  of the contrast registry (#829): brand text on the brand fill, text on the raw seed
  *   motion         `transition: all`, or a transition or a finite animation longer than 300ms (#1003 R12):
  *                  name what moves, keep a UI response short; an endless loader is fine
  *   clip-to-screen a box of a screen's height (`height`, `block-size`, `max-height`) that hides its overflow:
@@ -49,6 +51,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "svelte/compiler";
 import { BREAKPOINTS } from "../lib/components/Layout/layout.ts";
+import {
+	CONTRAST_PAIRS,
+	SURFACES as ON_SURFACES,
+	SURFACE_TOKENS,
+} from "../lib/theme/contrast-pairs.ts";
 import { WORKAROUND_MARKER } from "./markers.ts";
 import { relPosix } from "./paths.ts";
 
@@ -70,6 +77,7 @@ export const GUARD_RULES = [
 	"screen-floor",
 	"clip-to-screen",
 	"motion",
+	"mixed-pair",
 	"fixed-bottom-offset",
 	"safe-area-bottom",
 	"safe-area-top",
@@ -588,6 +596,30 @@ export function guardSource(
 					"screen-floor",
 					`${decl[1]}: ${v.trim()}: a floor of a screen leaves blank space under short content (#1084); let the content set the height, or reserve the shape of content that arrives on its own`
 				);
+		}
+		// #829: text and background from one guaranteed pair.
+		for (const block of values.matchAll(/\{([^{}]*)\}/g)) {
+			const body = block[1] ?? "";
+			const fg = /(?<![\w-])color\s*:\s*var\(\s*(--ca-[\w-]+)/.exec(body);
+			const bg = /(?<![\w-])background(?:-color)?\s*:\s*var\(\s*(--ca-[\w-]+)/.exec(body);
+			if (!fg || !bg) continue;
+			const [f, b] = [fg[1], bg[1]];
+			const onSurface = (SURFACE_TOKENS as readonly string[]).includes(b);
+			const paired = CONTRAST_PAIRS.some(
+				(p) => p.fg === f && (p.on === b || (p.on === ON_SURFACES && onSurface))
+			);
+			if (paired) continue;
+			const use = CONTRAST_PAIRS.filter((p) => p.on === b).map((p) => p.fg);
+			const hint = use.length
+				? `on ${b} use ${[...new Set(use)].join(" or ")}`
+				: onSurface
+					? "on a surface use --ca-text-* or --ca-brand-text"
+					: `${b} carries no text: put text on a fill that has a pair (--ca-brand-fill with --ca-brand-contrast)`;
+			add(
+				offset + (block.index ?? 0) + 1 + (bg.index ?? 0),
+				"mixed-pair",
+				`${f} on ${b} is not a guaranteed pair (#829): ${hint}`
+			);
 		}
 		// #1003 R12: motion names what moves and stays short.
 		for (const m of values.matchAll(

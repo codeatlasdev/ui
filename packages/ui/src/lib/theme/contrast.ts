@@ -48,10 +48,10 @@ const STATUS_TONES = {
 		"--ca-semantic-error": "oklch(0.52 0.200 22)",
 	},
 	dark: {
-		"--ca-semantic-success": "oklch(0.73 0.165 150)",
+		"--ca-semantic-success": "oklch(0.86 0.165 150)",
 		"--ca-semantic-warning": "oklch(0.86 0.155 88)",
 		"--ca-semantic-info": "oklch(0.74 0.145 235)",
-		"--ca-semantic-error": "oklch(0.78 0.190 22)",
+		"--ca-semantic-error": "oklch(0.77 0.190 22)",
 	},
 } as const;
 

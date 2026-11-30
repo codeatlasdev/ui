@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { devContrast } from '../../utils/dev-contrast.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { badge } from '../../i18n/groups/badge.js';
   import type { Snippet } from 'svelte';
@@ -65,6 +66,7 @@
     style={tone === 'custom' ? `--ca-badge-custom: ${color};${style ?? ''}` : style}
     data-skeleton={skeleton ? '' : undefined}
     aria-busy={skeleton ? 'true' : undefined}
+    {@attach devContrast('Badge')}
   >
     {#if dot}<span class="ca-badge__dot" aria-hidden="true"></span>{/if}
     {@render children?.()}
