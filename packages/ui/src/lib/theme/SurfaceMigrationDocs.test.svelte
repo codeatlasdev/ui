@@ -10,6 +10,7 @@
 		active="guide"
 		groups={[{ label: "Start", items: [{ href: "/guide/intro", title: "Intro" }] }]}
 		pathname="/guide/intro"
+		pagerPlacement="bar"
 		headings={[]}
 		searchIndex={[]}
 		onnavigate={() => {}}
