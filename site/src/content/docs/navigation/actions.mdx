@@ -19,7 +19,7 @@ import LongpressSrc from "~/demos/navigation/actions/Longpress.svelte?raw";
 
 ```svelte
 <script>
-  import { clickOutside, focusTrap, autofocus, clipboard, longpress, scrollFocusable, keyboardAware, primeKeyboard, focusTextField } from "@codeatlasdev/ui/actions";
+  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField } from "@codeatlasdev/ui/actions";
 </script>
 
 <div use:clickOutside={() => (open = false)}>...</div>
@@ -39,6 +39,7 @@ Actions attach behavior to a plain element with `use:`. They are exported from `
   { name: "autofocus", type: "Action<HTMLElement, { touch?: boolean } | undefined>", description: "Focuses the element on mount without scrolling. On touch devices it only focuses when primeKeyboard() ran in the opening gesture; pass { touch: true } to focus anyway." },
   { name: "clipboard", type: "Action<HTMLElement, string>", description: "Copies the text to the clipboard on click and, once the copy succeeded, dispatches a copy CustomEvent with the text as detail. Nothing is dispatched when the Clipboard API is unavailable, for example on a non-HTTPS page." },
   { name: "longpress", type: "Action<HTMLElement, number | { duration?, slop?, pointerTypes?, preventClick? }>", description: "Dispatches a longpress CustomEvent after the pointer is held still for `duration` ms (a number is the duration; default 500). Releasing, leaving, `pointercancel` (the browser took the gesture to scroll) or moving more than `slop` px (default 10) cancels it. Touch and pen only by default (`pointerTypes`; a mouse has the context menu). `event.detail` is `{ x, y, pointerType }`. The click that follows a fired press is swallowed once (`preventClick`, default true). `ContextMenu` uses it." },
+  { name: "pressable", type: "Action<HTMLElement, number | undefined>", description: "Press feedback for a tappable element that is not a `Button` (a mood picker, a message action): on a touch screen (`hover: none`) it shrinks while pressed and returns on release, leave or `pointercancel`. The scale is the argument, else `--ca-press-scale` on the element, else 0.97 (Button's). A hovering pointer or `prefers-reduced-motion: reduce` leaves the transform alone. Add `transition: scale var(--ca-duration-press)` for a smooth press." },
   { name: "scrollFocusable", type: "Action<HTMLElement>", description: "Makes a scroll container keyboard-reachable only while it overflows: sets tabindex=\"0\" when the content is wider or taller than the box and removes it otherwise. SimpleTable and ScrollArea use it." },
   { name: "keyboardAware", type: "Action<HTMLElement>", description: "Pads the element's bottom by --ca-kb-inset and scrolls the focused field into view when the on-screen keyboard opens. Use on composers and sticky action bars." },
   { name: "primeKeyboard", type: "() => void", description: "Helper, not an action. Call synchronously in the tap handler that opens a view with an autofocused field so iOS and Android open the on-screen keyboard. No-op with a fine pointer." },
