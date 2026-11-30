@@ -25,6 +25,9 @@ These are working rules, not findings about users: they keep screens built by di
    | `xl` | 1536px | `--ca-xl` | 1535.98px | `--ca-below-xl` |
 8. **Flat by default.** Gradient, glow and glass are an exception with a reason.
 9. **`--ca-radius-control` is for one-line elements** (button, field, chip), never a container with several rows.
+10. **Empty space with no job is a defect, and so is crowding.** An empty band inside a section, a card that does not hug its content, a gap between blocks of one column; equally, controls packed with no room between them ([Composition without blank space](#composition-without-blank-space)).
+11. **Nothing breaks oddly.** No button label on two lines, no orphan button alone on a row, no chip row or filter group wider than a 390px screen: a `FilterGroup` of seven options becomes a `Select` there.
+12. **On a phone a list is a grouped list, not a stack of cards.** Rows separated by a hairline inside one frame; a highlighted row (a popular plan, a failed item) gets a light fill, not a card of its own.
 
 ## Before you ship a screen
 
@@ -34,6 +37,8 @@ These are working rules, not findings about users: they keep screens built by di
 - `bunx @codeatlasdev/ui lint src` is clean.
 - Keyboard only: every action reachable, focus visible, Escape closes what opened.
 - Light and dark both read.
+- The screen looks the same however you get there: by a direct load, by a link inside the app (client navigation), with JavaScript off, and coming from a page in the other theme.
+- Screenshots are compared per component and per landing and template page (`bun run test:vrt`); browser gates stay out of CI until 6.0.0, so look at captures of each recipe at 360, 1280 and 1920 before release.
 
 ## Lint rules
 
