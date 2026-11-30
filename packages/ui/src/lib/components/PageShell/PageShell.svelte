@@ -66,6 +66,12 @@
      * no cap. Unset: `--ca-page-max`. `maxWidth` and `contentMaxWidth` still win.
      */
     layout?: 'record' | 'dashboard' | 'settings' | 'form' | 'table' | 'fluid';
+    /**
+     * A composed screen (#1347: home, wizard step, consent): the body fills the visible height, so a child
+     * with `flex: 1` takes what is left and the screen fits without scrolling. Content that does not fit
+     * grows and scrolls, never clipped. With `scroll={false}` the floor is `--ca-screen-h`.
+     */
+    fit?: boolean;
     actions?: Snippet;
     /** Renders the standard back link before the title. */
     backHref?: string;
@@ -84,7 +90,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
+  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
   const titleId = $props.id();
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
   provideSectionHeadingLevel();
@@ -158,6 +164,7 @@
   aria-labelledby={title ? titleId : undefined}
   tabindex={scroll ? 0 : undefined}
   class:ca-page-shell--flow={!scroll}
+  class:ca-page-shell--fit={fit}
   use:scrollFocusable
 >
   {#if title || description || actions || backHref || Icon || count !== undefined || status || statusSkeleton}
@@ -251,6 +258,16 @@
       margin-inline: 0 auto;
     }
     .ca-page-shell[data-layout='fluid'] { max-width: var(--ps-max, none); }
+
+    /* The usable height of a screen: the small viewport minus the shell's bars and safe areas (#1347). */
+    .ca-page-shell { --ca-screen-h: calc(var(--ca-vh-min, 100vh) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px)); }
+
+    /* fit: a composed screen. The column fills the scroller (or a screen, in flow), the body stretches to it;
+       a child with flex: 1 takes the rest. min-block-size only: taller content grows and scrolls. */
+    .ca-page-shell--fit { display: flex; flex-direction: column; }
+    .ca-page-shell--fit.ca-page-shell--flow { min-block-size: var(--ca-screen-h); }
+    .ca-page-shell--fit > .ca-page-shell__frame { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .ca-page-shell--fit .ca-page-shell__layout { flex: 1 0 auto; align-items: stretch; }
 
     /* scroll={false}: the window (or an outer shell) scrolls; clear what the shell pins at the bottom (#935). */
     .ca-page-shell--flow {

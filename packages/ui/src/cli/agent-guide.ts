@@ -47,7 +47,8 @@ Docs entry point for agents: ${SITE}/llms.txt (recipes for app shell, list, form
 6. Svelte 5 runes only. Import from \`@codeatlasdev/ui\`; charts, DataTable and CodeSnippet come from the \`/charts\`, \`/table\` and \`/code\` subpaths. Interface sound is opt-in: \`sound\` props on components do nothing until the app imports \`@codeatlasdev/ui/sound\` and shows \`SoundToggle\`; never use sound as the only signal.
 7. One \`ThemeOptions\` object in \`src/lib/theme.ts\`, passed to the Vite plugin and the server hook (\`bunx @codeatlasdev/ui init --write\`). Override tokens by declaring \`--ca-*\` on \`:root\`.
 8. Mobile: heights use \`var(--ca-vh)\`, never \`100vh\`; the 44px touch target is global.
-9. If the library blocks you: write \`// ca-ui-workaround(#<issue>): <why>\` and call \`report_issue\` with neutral names only.
+9. Declare each screen's type before drawing it (composed, collection, long read, sections) and check it at every \`REFERENCE_VIEWPORTS\` size, short heights included, with \`auditLayout({ screen })\` from \`@codeatlasdev/ui/testing\`: a composed screen (\`PageShell fit\`) fits without scrolling. Look at a capture of every state, light and dark, before calling a screen done.
+10. If the library blocks you: write \`// ca-ui-workaround(#<issue>): <why>\` and call \`report_issue\` with neutral names only.
 `;
 
 /** Markers around the block \`init\` owns in the app's AGENTS.md: rerunning replaces what is between them. */

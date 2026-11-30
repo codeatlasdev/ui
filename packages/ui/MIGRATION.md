@@ -98,6 +98,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `--ca-measure` goes from 68ch to 52ch. A ch is the width of the font's "0", and about 1.4 letters of running text fit in one: 68ch gave lines of up to ~95 characters in the default sans, 52ch gives at most ~75. `.ca-measure` (`styles/text.css`) is its first reader in the library (#1080).
 
+### `v5-lint-clip-to-screen`
+
+- **Before** (behavior): codeatlas-ui lint
+- **After**: give the box min-block-size and let it grow (PageShell fit for a composed screen), or let it scroll (overflow: auto); a ca-ui-workaround marker excuses one line
+- **migrate**: no
+- **Why / notes**: `codeatlas-ui lint` adds `clip-to-screen`: a `height`, `block-size` or `max-height` of a screen with `overflow: hidden` or `clip` in the same rule cuts content at 200% zoom, with large text or a phone turned sideways, so an app that passed before can fail on upgrade (#1347).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

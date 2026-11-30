@@ -24,6 +24,9 @@
  *   screen-floor   a minimum height of a screen minus something (`calc(100dvh - var(--bar))`) or a fraction
  *                  of a screen (`min-height: 60vh`): it reserves empty space under short content (#1084);
  *                  a full-height frame (`min-height: var(--ca-vh)`) is fine
+ *   clip-to-screen a box of a screen's height (`height`, `block-size`, `max-height`) that hides its overflow:
+ *                  content is cut at 200% zoom, with large text or a phone turned sideways (#1347); a
+ *                  composed screen takes a minimum and grows, or the region scrolls
  *   fixed-bottom-offset a `position: fixed` box whose bottom is a literal length (`bottom: 64px`):
  *                  build it from tokens (--ca-shell-inset-bottom, --ca-safe-bottom, --ca-space-*)
  *   safe-area-bottom a fixed bar on the bottom edge (`bottom: 0`, top unset) that never adds
@@ -63,6 +66,7 @@ export const GUARD_RULES = [
 	"gutter",
 	"viewport-unit",
 	"screen-floor",
+	"clip-to-screen",
 	"fixed-bottom-offset",
 	"safe-area-bottom",
 	"safe-area-top",
@@ -581,6 +585,21 @@ export function guardSource(
 					"screen-floor",
 					`${decl[1]}: ${v.trim()}: a floor of a screen leaves blank space under short content (#1084); let the content set the height, or reserve the shape of content that arrives on its own`
 				);
+		}
+		// #1347: a screen-high box that hides what does not fit.
+		for (const block of values.matchAll(/\{([^{}]*)\}/g)) {
+			const body = block[1] ?? "";
+			if (!/overflow(?:-y|-block)?\s*:\s*(?:hidden|clip)\b/.test(body)) continue;
+			for (const decl of body.matchAll(HEIGHT_DECL)) {
+				if (decl[1].startsWith("min-")) continue;
+				const v = decl[2] ?? "";
+				if (/\d*\.?\d+(?:vh|dvh|svh|lvh)\b|var\(\s*--ca-(?:vh|vh-min|app-h|screen-h)\b/.test(v))
+					add(
+						offset + (block.index ?? 0) + 1 + (decl.index ?? 0),
+						"clip-to-screen",
+						`${decl[1]}: ${v.trim()} with overflow hidden cuts content at 200% zoom, large text or a phone sideways (#1347): use min-block-size and let it grow, or let the region scroll`
+					);
+			}
 		}
 		for (const block of text.matchAll(/\{([^{}]*)\}/g)) {
 			const body = block[1] ?? "";

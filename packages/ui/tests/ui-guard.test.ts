@@ -734,3 +734,38 @@ describe("ui guard: screen-floor (#1084)", () => {
 		expect(v[0]?.message).toMatch(/#1084/);
 	});
 });
+
+// #1347: a screen-high box that hides what does not fit cuts content at 200% zoom, with large text or a phone
+// turned sideways; a composed screen uses a minimum and grows instead.
+describe("ui guard: clip-to-screen (#1347)", () => {
+	const clip = (src: string) =>
+		guardSource("app.css", src, { rules: ["clip-to-screen"] }).map((v) => `${v.rule}:${v.line}`);
+	it("flags a screen height that hides its overflow", () => {
+		const src = [
+			".a { height: var(--ca-vh); overflow: hidden; }",
+			".b { block-size: 100dvh; overflow-y: clip; }",
+			".c { height: calc(var(--ca-vh-min) - var(--bar)); overflow: hidden; }",
+			".d { max-height: 90svh; overflow: hidden; }",
+		].join("\n");
+		expect(clip(src)).toEqual([1, 2, 3, 4].map((l) => `clip-to-screen:${l}`));
+	});
+	it("leaves a scroller, a minimum, a fixed height and a non-screen box", () => {
+		const src = [
+			".shell { height: var(--ca-vh); overflow: auto; }",
+			".screen { min-block-size: var(--ca-vh-min); overflow: hidden; }",
+			".thumb { height: 12rem; overflow: hidden; }",
+			".app { height: var(--ca-vh); }",
+		].join("\n");
+		expect(clip(src)).toEqual([]);
+	});
+	it("names the rule in the message", () => {
+		const v = guardSource(
+			"A.svelte",
+			"<style>\n.hero { height: var(--ca-vh); overflow: hidden; }\n</style>",
+			{
+				rules: ["clip-to-screen"],
+			}
+		);
+		expect(v[0]?.message).toMatch(/#1347/);
+	});
+});
