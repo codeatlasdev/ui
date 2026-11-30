@@ -63,18 +63,22 @@ describe("HoverCard", () => {
 		await t.hover();
 		await expect.element(page.getByText("Ada Lovelace")).toBeVisible();
 		// Fake timers: the close timer only runs when the test advances it, so the two pointer
-		// round-trips below can take any time under load (#466).
-		vi.useFakeTimers();
+		// round-trips below can take any time under load (#466). Timers only: the exit animation must run on
+		// the real frame clock once the close lands (#1434).
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		try {
 			// Events, not locator actions: the runner moves a fake clock while an action is pending (#1428).
 			pointer(t.element(), "pointerleave");
 			pointer(card() as HTMLElement, "pointerenter");
-			vi.advanceTimersByTime(1000);
-			expect(card()).not.toBeNull();
+			await vi.advanceTimersByTimeAsync(1000);
+			// The open state, not DOM presence: a closed card stays mounted through its exit animation; the async
+			// advance flushes the update, so a close that comes too early shows (#1434).
+			expect(card()?.dataset.state).toBe("open");
 			pointer(card() as HTMLElement, "pointerleave");
-			vi.advanceTimersByTime(149);
-			expect(card()).not.toBeNull();
-			vi.advanceTimersByTime(1);
+			await vi.advanceTimersByTimeAsync(149);
+			expect(card()?.dataset.state).toBe("open");
+			await vi.advanceTimersByTimeAsync(1);
+			expect(card()?.dataset.state).not.toBe("open");
 		} finally {
 			vi.useRealTimers();
 		}
