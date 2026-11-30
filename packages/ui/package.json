@@ -137,6 +137,10 @@
 			"types": "./dist/testing/index.d.ts",
 			"default": "./dist/testing/index.js"
 		},
+		"./testing/detectors": {
+			"types": "./dist/testing/detectors.d.ts",
+			"default": "./dist/testing/detectors.js"
+		},
 		"./components.json": "./dist/components.json",
 		"./tokens.json": "./dist/tokens.json",
 		"./surfaces.json": "./dist/surfaces.json",

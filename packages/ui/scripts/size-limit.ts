@@ -47,6 +47,12 @@ const ENTRIES: Entry[] = [
 		requires: "sound/index.js",
 		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
 	},
+	// Self-contained (no Svelte, no package imports): a Playwright runner imports it alone.
+	{
+		name: "./testing/detectors",
+		js: `export * from "./testing/detectors.js";`,
+		requires: "testing/detectors.js",
+	},
 	// Pure bigint arithmetic, no Svelte: a server or a worker imports it alone.
 	{ name: "./utils/money", js: `export * from "./utils/money.js";`, requires: "utils/money.js" },
 	// Intl formatters with pt-BR / America/Sao_Paulo defaults, no Svelte: a server imports them alone.
