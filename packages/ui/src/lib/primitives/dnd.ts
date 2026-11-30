@@ -586,16 +586,20 @@ export function createDnd(options: DndOptions = {}): DndController {
 			for (const sc of scrollers) {
 				if (sc.options.disabled) continue;
 				const r = sc.node.getBoundingClientRect();
-				// Inside the board's box only (the vertical position is free: the pointer may be over a column).
-				if (s.lastY < r.top || s.lastY > r.bottom || s.lastX < r.left || s.lastX > r.right)
-					continue;
-				const zone = sc.options.edge ?? edge;
 				const vertical = sc.options.axis === "y";
+				// Within the board's span across its scroll axis (the pointer may be over a column). Along
+				// the axis the pointer may be past the box: the board sits inside the page gutter, so a
+				// pointer pushed to the screen edge leaves it exactly where the person pushes (#1049).
+				const cross = vertical
+					? s.lastX < r.left || s.lastX > r.right
+					: s.lastY < r.top || s.lastY > r.bottom;
+				if (cross) continue;
+				const zone = sc.options.edge ?? edge;
 				const p = vertical ? s.lastY : s.lastX;
 				const lo = vertical ? r.top : r.left;
 				const hi = vertical ? r.bottom : r.right;
 				const top = sc.options.maxSpeed ?? 24;
-				// Proximity 0 at the zone's inner edge, 1 at the very edge; speed grows with its square.
+				// Proximity 0 at the zone's inner edge, 1 at the very edge and past it; speed grows with its square.
 				const near =
 					p < lo + zone ? (lo + zone - p) / zone : p > hi - zone ? -(p - (hi - zone)) / zone : 0;
 				if (!near) continue;
