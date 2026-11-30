@@ -107,7 +107,7 @@
       right: 0;
       width: 2px;
       background: transparent;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-panel__resize:hover::after,
     .ca-panel__resize--active::after {

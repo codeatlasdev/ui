@@ -30,9 +30,9 @@
    * which causes backdrop-filter to capture transparent content instead of the
    * real page backdrop, silently killing blur/tint on every glass surface. */
   transition:
-    border-radius 280ms cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 200ms ease,
-    box-shadow 200ms ease;
+    border-radius calc(280ms * var(--ca-paint-scale, 1)) cubic-bezier(0.4, 0, 0.2, 1),
+    background-color calc(200ms * var(--ca-paint-scale, 1)) ease,
+    box-shadow calc(200ms * var(--ca-paint-scale, 1)) ease;
 }
 
 /* ── Material tiers ─────────────────────────────────────────────────────────

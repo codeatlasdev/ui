@@ -188,8 +188,8 @@
       border: var(--ca-border-width) solid var(--ca-field-border-color);
       box-shadow: var(--ca-field-shadow);
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-duration-fast) var(--ca-ease-standard);
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
       overflow: hidden;
     }
 

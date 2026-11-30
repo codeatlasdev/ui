@@ -93,7 +93,7 @@
       height: var(--ca-space-1-5);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-pwstrength-empty-bg, var(--ca-outline-default));
-      transition: background-color calc(var(--ca-duration-base) * var(--ca-motion-scale)) var(--ca-ease-standard);
+      transition: background-color calc(calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) * var(--ca-motion-scale)) var(--ca-ease-standard);
     }
     .ca-pwstrength__seg[data-on] { background: var(--_c); }
 

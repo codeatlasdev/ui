@@ -213,7 +213,7 @@
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
       text-decoration: none;
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-docs-section:hover { color: var(--ca-text-primary); }
@@ -240,7 +240,7 @@
       font: inherit;
       font-size: var(--ca-font-size-body2);
       cursor: pointer;
-      transition: border-color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: border-color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-docs-search-btn:hover { border-color: var(--ca-outline-strong); }

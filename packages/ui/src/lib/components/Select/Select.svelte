@@ -324,8 +324,8 @@
       width: 100%;
       outline: none;
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-duration-fast) var(--ca-ease-standard);
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     @media (pointer: coarse) {

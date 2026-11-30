@@ -299,8 +299,8 @@
       overflow: hidden;
       height: var(--ca-control-height);
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-duration-fast) var(--ca-ease-standard);
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-nf__wrap:has(.ca-nf__input:focus) {
@@ -359,8 +359,8 @@
       cursor: pointer;
       color: var(--ca-text-secondary);
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color      var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color      var(--ca-paint-fast) var(--ca-ease-standard);
       flex-shrink: 0;
     }
 

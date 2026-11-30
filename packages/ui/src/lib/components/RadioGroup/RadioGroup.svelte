@@ -157,7 +157,7 @@
   		align-items: center;
   		justify-content: center;
   		flex-shrink: 0;
-  		transition: border-color var(--ca-duration-fast) var(--ca-ease-standard);
+  		transition: border-color var(--ca-paint-fast) var(--ca-ease-standard);
   	}
 
   	:global(.ca-radio-input[data-state="checked"]) {
@@ -264,8 +264,8 @@
   		text-align: start;
   		cursor: pointer;
   		transition:
-  			border-color var(--ca-duration-fast) var(--ca-ease-standard),
-  			background var(--ca-duration-fast) var(--ca-ease-standard);
+  			border-color var(--ca-paint-fast) var(--ca-ease-standard),
+  			background var(--ca-paint-fast) var(--ca-ease-standard);
   	}
   	:global(.ca-radio-card:hover:not([data-disabled])) { border-color: var(--ca-outline-default); }
   	:global(.ca-radio-card[data-state='checked']) {

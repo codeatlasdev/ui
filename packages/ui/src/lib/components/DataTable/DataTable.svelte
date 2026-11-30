@@ -447,7 +447,7 @@
 
     .ca-datatable__tbody tr {
       border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-datatable__tbody tr:last-child { border-bottom: none; }
@@ -583,7 +583,7 @@
       cursor: pointer;
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-secondary);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-datatable__clear:hover { background: var(--ca-action-hover); }

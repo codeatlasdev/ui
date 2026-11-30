@@ -109,7 +109,7 @@
       color: var(--ca-text-primary);
       font-family: inherit;
       text-align: left;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     /* The trigger is a glass surface only under the glass and frosted styles; elsewhere it is transparent. */
@@ -147,11 +147,11 @@
     }
 
     :global(.ca-collapsible__content[data-state="open"]) {
-      animation: ca-slide-down var(--ca-duration-base) var(--ca-ease-decelerate);
+      animation: ca-slide-down calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-decelerate);
     }
 
     :global(.ca-collapsible__content[data-state="closed"]) {
-      animation: ca-slide-up var(--ca-duration-base) var(--ca-ease-accelerate);
+      animation: ca-slide-up calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-accelerate);
     }
 
     :global(.ca-collapsible__body) {

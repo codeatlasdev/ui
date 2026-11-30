@@ -191,8 +191,8 @@
       cursor: pointer;
       text-align: center;
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        background var(--ca-duration-fast) var(--ca-ease-standard);
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        background var(--ca-paint-fast) var(--ca-ease-standard);
       outline: none;
     }
 
@@ -309,7 +309,7 @@
       color: var(--ca-text-hint);
       padding: var(--ca-space-0-5);
       border-radius: var(--ca-radius-xs);
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-file-upload__remove:hover {

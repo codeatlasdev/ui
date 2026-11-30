@@ -110,8 +110,8 @@
   		flex-shrink: 0;
   		padding: 0;
   		transition:
-  			background var(--ca-duration-fast) var(--ca-ease-standard),
-  			border-color var(--ca-duration-fast) var(--ca-ease-standard);
+  			background var(--ca-paint-fast) var(--ca-ease-standard),
+  			border-color var(--ca-paint-fast) var(--ca-ease-standard);
   	}
 
   	:global(.ca-checkbox[data-state="checked"]),

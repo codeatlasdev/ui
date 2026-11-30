@@ -306,7 +306,7 @@
       padding: var(--ca-space-0-5) var(--ca-space-1);
       border-radius: var(--ca-radius-sm);
       font-family: inherit;
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
       flex-shrink: 0;
     }
     .ca-app-list__clear:hover { color: var(--ca-text-primary); }

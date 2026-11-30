@@ -199,7 +199,7 @@
     font: inherit;
     font-size: var(--ca-font-size-body1);
     line-height: 1;
-    transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+    transition: color var(--ca-paint-fast) var(--ca-ease-standard);
   }
   .ca-money__sign:hover,
   .ca-money__sign[aria-pressed='true'] { color: var(--ca-text-primary); }

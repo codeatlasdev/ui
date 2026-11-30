@@ -94,8 +94,8 @@
       border: var(--ca-border-width) solid var(--ca-chip-border-color);
       box-shadow: var(--ca-chip-shadow);
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard);
       user-select: none;
       /* A single-line pill like StatusChip (#1232, #1340): never wraps out of its fixed height. In a cell narrower
          than the label it shrinks to the cell and ends the label with an ellipsis. */
@@ -177,7 +177,7 @@
       margin-right: calc(-1 * var(--ca-space-1-5));
       padding: 0;
       transition: opacity var(--ca-duration-fast) var(--ca-ease-standard),
-                  background var(--ca-duration-fast) var(--ca-ease-standard);
+                  background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     /* The circle stays 16px; its hit area is 24px (WCAG 2.5.8) and the touch target under a coarse pointer (#1086). */

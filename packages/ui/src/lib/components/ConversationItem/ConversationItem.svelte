@@ -155,7 +155,7 @@
       text-align: start;
       text-decoration: none;
       cursor: pointer;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-conversation:hover { background: var(--ca-action-hover); }
     .ca-conversation--active,

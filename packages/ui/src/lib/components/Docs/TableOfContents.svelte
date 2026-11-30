@@ -100,7 +100,7 @@
       line-height: var(--ca-line-height-relaxed);
       color: var(--ca-text-secondary);
       text-decoration: none;
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-toc a:hover { color: var(--ca-text-primary); }

@@ -125,8 +125,8 @@
       font-weight: var(--ca-locale-font-weight, var(--ca-font-weight-medium));
       cursor: pointer;
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard);
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-locale:hover:not(:disabled) {
       background: var(--ca-action-hover);

@@ -108,7 +108,7 @@
       cursor: pointer;
       padding: var(--ca-space-0-5) var(--ca-space-1-5);
       border-radius: var(--ca-radius-xs);
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-code-snippet__copy:hover {

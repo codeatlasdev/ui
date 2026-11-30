@@ -211,8 +211,8 @@
       cursor: pointer;
       user-select: none;
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        background var(--ca-duration-fast) var(--ca-ease-standard);
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     /* Compact: a 28px pill. Not --ca-control-height-sm, which is 44px on coarse pointers. */

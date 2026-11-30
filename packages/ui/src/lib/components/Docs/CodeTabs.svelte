@@ -219,8 +219,8 @@
       cursor: pointer;
       white-space: nowrap;
       transition:
-        color var(--ca-duration-fast) var(--ca-ease-standard),
-        border-color var(--ca-duration-fast) var(--ca-ease-standard);
+        color var(--ca-paint-fast) var(--ca-ease-standard),
+        border-color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-codetabs__tab:hover { color: var(--ca-text-primary); }
@@ -252,7 +252,7 @@
       font-size: var(--ca-font-size-caption);
       font-weight: var(--ca-font-weight-medium);
       cursor: pointer;
-      transition: color var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-codetabs__copy:hover { color: var(--ca-text-primary); }

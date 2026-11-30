@@ -222,8 +222,8 @@
       font-weight: var(--ca-font-weight-semibold);
       font-variant-numeric: tabular-nums;
       transition:
-        border-color var(--ca-duration-fast) var(--ca-ease-standard),
-        box-shadow var(--ca-duration-fast) var(--ca-ease-standard);
+        border-color var(--ca-paint-fast) var(--ca-ease-standard),
+        box-shadow var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     :global(.ca-pin__cell[data-active]) {

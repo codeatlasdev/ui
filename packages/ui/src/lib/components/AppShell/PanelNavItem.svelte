@@ -115,8 +115,8 @@
       white-space: nowrap;
       overflow: hidden;
       transition:
-        background var(--ca-duration-fast) var(--ca-ease-standard),
-        color var(--ca-duration-fast) var(--ca-ease-standard),
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard),
         transform var(--ca-duration-fast) var(--ca-ease-standard);
     }
     .ca-nav-item:hover:not(.ca-nav-item--active) {

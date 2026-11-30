@@ -115,7 +115,7 @@
       cursor: pointer;
       padding: var(--_pad);
       flex-shrink: 0;
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
       position: relative;
     }
 

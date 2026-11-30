@@ -130,7 +130,7 @@
       background: transparent;
       cursor: pointer;
       color: var(--ca-text-secondary);
-      transition: background var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-dt-pagination__btn:hover:not(:disabled) {

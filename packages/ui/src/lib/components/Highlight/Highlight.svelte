@@ -38,7 +38,7 @@
     }
 
     .ca-highlight--animated {
-      animation: ca-highlight-sweep calc(var(--ca-duration-slow) * 3) var(--ca-ease-out-expo) both;
+      animation: ca-highlight-sweep calc(calc(var(--ca-duration-slow) * var(--ca-paint-scale, 1)) * 3) var(--ca-ease-out-expo) both;
     }
 
     @keyframes ca-highlight-sweep {

@@ -105,7 +105,7 @@
       color: var(--ca-brand-contrast);
       cursor: pointer;
       box-shadow: 0 0 0 var(--ca-border-width) var(--ca-outline-default);
-      transition: box-shadow var(--ca-duration-fast) var(--ca-ease-standard);
+      transition: box-shadow var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     /* A custom color has no preset to take a contrast color from. A white check with a dark halo

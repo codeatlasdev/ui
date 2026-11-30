@@ -31,6 +31,21 @@ afterEach(() => {
 });
 
 describe("NavigationProgress", () => {
+	it("perf low: the bar stops sliding (it animates inset-inline-start) and stays a full bar", async () => {
+		await render(NavigationProgress, { props: { delay: 20 } });
+		start("/slow");
+		await expect.poll(() => bar()?.hidden).toBe(false);
+		const fill = document.querySelector<HTMLElement>(".ca-nav-progress__bar") as HTMLElement;
+		expect(getComputedStyle(fill).animationName).not.toBe("none");
+		document.documentElement.setAttribute("data-ca-perf", "low");
+		try {
+			expect(getComputedStyle(fill).animationName).toBe("none");
+			expect(getComputedStyle(fill).insetInlineStart).toBe("0px");
+		} finally {
+			document.documentElement.removeAttribute("data-ca-perf");
+		}
+	});
+
 	it("stays hidden for a navigation that ends before `delay`", async () => {
 		// The bar appears from a plain setTimeout(delay): a fake clock installed BEFORE render owns it, so
 		// the navigation ends at exactly 119 of 120 ms whatever the load, and the bar must never show.
