@@ -28,6 +28,14 @@
     disabled?: boolean;
     /** Shows a spinner in place of `leading`, sets `aria-busy` and blocks interaction. Label is kept. */
     loading?: boolean;
+    /**
+     * Why the button is `disabled` (#835). The button stays focusable and tappable (`aria-disabled`
+     * instead of the native attribute, which drops it from the tab order and ignores a tap), carries the
+     * reason as its accessible description and refuses the action: a click, Enter, or the Enter in a
+     * field that would submit its form only speak the reason. Show it on screen too, next to the
+     * actions; ignored while `loading`.
+     */
+    disabledReason?: string;
     fullWidth?: boolean;
     /** Renders an `<a>` styled as a button. Its attributes (`download`, `rel`, `hreflang`, `ping`, `referrerpolicy`) are then accepted. */
     href?: string;
@@ -98,6 +106,7 @@
     size = 'md',
     disabled = false,
     loading = false,
+    disabledReason,
     type,
     fullWidth = false,
     href,
@@ -122,6 +131,16 @@
   const look = $derived(variant === 'text' ? 'ghost' : variant);
 
   const isDisabled = $derived(disabled || loading);
+  // A disabled button with a reason stays reachable: `aria-disabled` only, the click refused here.
+  const reasoned = $derived(disabled && !loading && !!disabledReason);
+  const reasonId = $props.id();
+  const describedBy = $derived(
+    reasoned ? `${rest['aria-describedby'] ?? ''} ${reasonId}`.trim() : rest['aria-describedby']
+  );
+  function refuse(e: MouseEvent) {
+    e.preventDefault();
+    announce(disabledReason ?? '', 'assertive');
+  }
   const neutral = $derived(tone === 'neutral' && (look === 'outlined' || look === 'ghost'));
   const danger = $derived(tone === 'danger' && (look === 'outlined' || look === 'ghost'));
 
@@ -175,9 +194,11 @@
     class:ca-btn--loading={loading}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}
-    tabindex={isDisabled ? -1 : undefined}
+    tabindex={isDisabled && !reasoned ? -1 : undefined}
     aria-label={ariaLabel}
-    onclick={isDisabled ? (e) => e.preventDefault() : onclick}
+    aria-describedby={describedBy}
+    data-ca-reason={reasoned || undefined}
+    onclick={reasoned ? refuse : isDisabled ? (e) => e.preventDefault() : onclick}
     onpointerdown={down}
     onpointerup={up}
   >
@@ -187,11 +208,12 @@
       <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
     {/if}
   </a>
+  {#if reasoned}<span id={reasonId} hidden>{disabledReason}</span>{/if}
 {:else}
   <button
     {...rest}
     type={(type as 'button' | 'submit' | 'reset' | undefined) ?? 'button'}
-    disabled={isDisabled}
+    disabled={isDisabled && !reasoned}
     class="ca-btn ca-btn--{look} ca-btn--{size} {className}"
     class:ca-btn--neutral={neutral}
     class:ca-btn--danger={danger}
@@ -201,8 +223,10 @@
     class:ca-btn--loading={loading}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}
-    {onclick}
+    onclick={reasoned ? refuse : onclick}
     aria-label={ariaLabel}
+    aria-describedby={describedBy}
+    data-ca-reason={reasoned || undefined}
     onpointerdown={down}
     onpointerup={up}
   >
@@ -212,6 +236,7 @@
       <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
     {/if}
   </button>
+  {#if reasoned}<span id={reasonId} hidden>{disabledReason}</span>{/if}
 {/if}
 
 <style>
@@ -248,6 +273,10 @@
     .ca-btn[aria-disabled='true'] {
       cursor: not-allowed;
       pointer-events: none;
+    }
+    /* A disabled button with a reason takes the tap, so it can say why (#835). */
+    .ca-btn[data-ca-reason] {
+      pointer-events: auto;
     }
 
     /* Sizes: md aligns with TextField/Select height (--ca-control-height). Every value reads a
@@ -287,7 +316,7 @@
     /* Native-feeling press on touch devices. */
     @media (hover: none) and (prefers-reduced-motion: no-preference) {
       .ca-btn { transition-property: background, color, border-color, box-shadow, opacity, scale; }
-      .ca-btn:active:not(:disabled) { scale: 0.97; transition-duration: var(--ca-duration-press); }
+      .ca-btn:active:not(:disabled, [aria-disabled='true']) { scale: 0.97; transition-duration: var(--ca-duration-press); }
     }
 
     /* Filled */

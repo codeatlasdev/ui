@@ -705,6 +705,7 @@ These attributes are part of the public contract too (an app can restyle one axi
 | `data-ca-perf-auto` | present or absent | `<html>`, in `auto`: the blur also goes while an element with `data-ca-live-media` is in the page |
 | `data-ca-live-media` | present or absent | a video tile or animated canvas the app marks while it plays |
 | `data-ca-perf-safe` | present or absent | an element whose subtree never blurs, in any mode |
+| `data-ca-reason` | present or absent | a `.ca-btn` that is disabled with a `disabledReason`: it keeps taking pointer events (so a tap can speak the reason) and `cursor: not-allowed` shows (#835) |
 | `data-gap`, `data-p`, `data-px`, `data-py` | spacing steps `0` `0.5` ... `24` (`--ca-space-<step>`) | layout primitives |
 | `data-align`, `data-justify`, `data-direction`, `data-wrap`, `data-columns` | see Layout primitives docs | layout primitives |
 | `data-<bp>-<prop>` | the same, from `sm` (600) `md` (900) `lg` (1200) `xl` (1536) px up | layout primitives |
