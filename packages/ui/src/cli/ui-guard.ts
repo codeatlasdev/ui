@@ -21,6 +21,9 @@
  *   gutter         AppList, AppForm or AppSettings inside a PageShell without `embedded`: the page
  *                  gutter applied twice (layout-principles rule 1, #1318)
  *   viewport-unit  a height in 100vh / 100dvh / 100svh / 100lvh: use var(--ca-vh) (#1154)
+ *   screen-floor   a minimum height of a screen minus something (`calc(100dvh - var(--bar))`) or a fraction
+ *                  of a screen (`min-height: 60vh`): it reserves empty space under short content (#1084);
+ *                  a full-height frame (`min-height: var(--ca-vh)`) is fine
  *   fixed-bottom-offset a `position: fixed` box whose bottom is a literal length (`bottom: 64px`):
  *                  build it from tokens (--ca-shell-inset-bottom, --ca-safe-bottom, --ca-space-*)
  *   safe-area-bottom a fixed bar on the bottom edge (`bottom: 0`, top unset) that never adds
@@ -59,6 +62,7 @@ export const GUARD_RULES = [
 	"nested-surface",
 	"gutter",
 	"viewport-unit",
+	"screen-floor",
 	"fixed-bottom-offset",
 	"safe-area-bottom",
 	"safe-area-top",
@@ -558,6 +562,24 @@ export function guardSource(
 					offset + (decl.index ?? 0),
 					"viewport-unit",
 					`${decl[1]}: ${raw}: use var(--ca-vh) (the dynamic viewport, 100vh where unsupported), or var(--ca-vh-min) for a section that must fit with the browser bars shown`
+				);
+		}
+		// #1084: a floor of "a screen minus the bars" leaves a blank screen under short content.
+		for (const decl of values.matchAll(HEIGHT_DECL)) {
+			if (!decl[1].startsWith("min-")) continue;
+			const v = decl[2] ?? "";
+			const screen = /\d*\.?\d+(?:vh|dvh|svh|lvh)\b|var\(\s*--ca-(?:vh|vh-min|app-h)\b/;
+			const minus = /calc\([^;]*-\s/.test(v) && screen.test(v);
+			const fraction = (v
+				.replace(/var\([^)]*\)/g, "")
+				.match(/(?<![\w.-])(\d*\.?\d+)(?:vh|dvh|svh|lvh)\b/) ?? [])[1];
+			// A literal offset from --ca-vh is vh-offset's finding; do not report it twice.
+			const vhOffset = /calc\(\s*var\(--ca-vh\)\s*-\s*[\d.]+(?:rem|px|em)/.test(v);
+			if ((minus && !vhOffset) || (fraction !== undefined && Number(fraction) < 100))
+				add(
+					offset + (decl.index ?? 0),
+					"screen-floor",
+					`${decl[1]}: ${v.trim()}: a floor of a screen leaves blank space under short content (#1084); let the content set the height, or reserve the shape of content that arrives on its own`
 				);
 		}
 		for (const block of text.matchAll(/\{([^{}]*)\}/g)) {

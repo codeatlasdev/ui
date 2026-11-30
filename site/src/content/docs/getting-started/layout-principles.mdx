@@ -29,6 +29,7 @@ These are working rules, not findings about users: they keep screens built by di
 ## Before you ship a screen
 
 - `auditLayout({ mobile: true })` from `@codeatlasdev/ui/testing` is empty at 360px, and `auditLayout()` at 1280 and 1920.
+- With `composition: true` it also reads the whole page scrolled to the end: no empty band over 160px on a phone (240px on a desktop) between content, no control left under a fixed bar or the unsafe area, and no text or control closer than 12px to the viewport side. Run it on every tab and state of a screen (empty, short, full), not only the default one.
 - `bunx @codeatlasdev/ui lint src` is clean.
 - Keyboard only: every action reachable, focus visible, Escape closes what opened.
 - Light and dark both read.
@@ -53,8 +54,19 @@ These are working rules, not findings about users: they keep screens built by di
 | `nested-surface` | a `Card` or `Surface` directly inside another, or a `Card` anywhere inside a `Card` (through a wrapper, after other content); a page layout in between (`PageShell`, `AppList`…) is a page shown in a frame and passes | a divider or spacing inside one surface |
 | `gutter` | `AppList`, `AppForm` or `AppSettings` inside a `PageShell` without `embedded`: the page gutter applied twice | `embedded` (one gutter per level) |
 | `viewport-unit` | `height`, `min-height` or `max-height` (or a `block-size` form) in `100vh`, `100dvh`, `100svh` or `100lvh`; a `var()` fallback and an `@supports` condition are not read | `var(--ca-vh)`, or `var(--ca-vh-min)` for a section that must fit with the browser bars shown ([Mobile](/docs/getting-started/mobile/#safe-areas-and-viewport-height)) |
+| `screen-floor` | `min-height` or `min-block-size` of a screen minus something (`calc(100dvh - var(--bar))`, `calc(var(--ca-vh) - var(--ca-shell-inset-top))`) or a fraction of a screen (`60vh`): it reserves blank space under short content (#1084) | let the content set the height; reserve space only for content that arrives on its own, in its final shape (a `skeleton`). A full-height frame (`min-height: var(--ca-vh)`) passes |
 | `fixed-bottom-offset` | a `position: fixed` box whose bottom (`bottom`, `inset-block-end`, `inset-block` or `inset`) is a written-out length with no token in it: `bottom: 64px`, `calc(100% - 4rem)` | an offset built from tokens: `calc(var(--ca-shell-inset-bottom, 0px) + var(--ca-space-4))` above the bottom navigation |
 | `safe-area-bottom` | a `position: fixed` bar on the bottom edge (bottom `0`, top unset or `auto`) whose rule never uses `var(--ca-safe-bottom)` or `env(safe-area-inset-bottom)` | `padding-bottom: calc(var(--ca-space-3) + var(--ca-safe-bottom))`, or `StickyActions` / `BottomNav`, which already do |
 | `safe-area-top` | a `position: fixed` bar on the top edge (top `0`, bottom unset or `auto`) whose rule never uses `var(--ca-safe-top)` or `env(safe-area-inset-top)`; a `sticky` header in a scroller is not read | `padding-top: var(--ca-safe-top)`, so the notch and the status bar never cover it |
 | `glass-border` | a glass edge drawn as a border: `border-[var(--glass-border)]` in a `class`, or `border: … var(--ca-glass-border)` in CSS | the edge as an inset shadow: `box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-glass-border)`, or a `Surface` |
 | `inline-backdrop` | a literal `backdrop-filter` (or `-webkit-backdrop-filter`) in a `style` attribute or in CSS | `data-ca-blur="regular"` (or another role), so the theme's style drives the blur. A file listed in `allow` in `ui-guard.config.json` may define the app's own glass: its glass findings print as `allowed:` and are not counted |
+
+## Composition without blank space
+
+No screen keeps empty space that says nothing (#1084). Measured on a phone: a record page gave its tab panel `min-block-size: 100vh - bar` so switching tabs would not pull the timeline up, and a tab with one line left about 490px of blank page before the timeline, which then sat under the browser's floating bar. A layout shift caused by the user's own action (switching a tab) does not count as CLS (`hadRecentInput`), so that floor solved nothing and broke every short tab.
+
+- Never reserve a screen of height against a shift the user caused. Reserve space only for content that arrives on its own (data, images), in its final shape: a `skeleton`, a chart's `loading`.
+- Blank space is fine when it says something (an empty state with its action) or is the spacing scale; a band of nothing between sections is a defect.
+- Stacked on a phone, the order answers "where am I and what comes next" without scrolling: sections have visible titles, and no control or typing area ends under a fixed bar or the home indicator.
+- Check it: `auditLayout({ composition: true })` on every tab in its empty and full state, and `codeatlas-ui lint` (`screen-floor`) for the CSS.
+
