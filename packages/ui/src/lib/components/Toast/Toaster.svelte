@@ -2,6 +2,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { toast as toastMessages } from '../../i18n/groups/toast.js';
   import { toast } from '../../stores/toast.svelte.js';
+  import { pageVisibility } from '../../stores/visibility.svelte.js';
   import ToastItem from './ToastItem.svelte';
   const t = useMessages(toastMessages);
 
@@ -10,6 +11,9 @@
     inline?: boolean;
   }
   let { inline = false }: Props = $props();
+  // A toast does not run out while the page is in the background (#662).
+  $effect(() => pageVisibility.init());
+  $effect(() => toast.setPageHidden(!pageVisibility.visible));
 </script>
 
 <div class="ca-toaster" class:ca-toaster--inline={inline} role="region" aria-live="polite" aria-label={t().toast.region}>

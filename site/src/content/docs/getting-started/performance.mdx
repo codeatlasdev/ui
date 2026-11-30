@@ -179,6 +179,26 @@ export default defineConfig({
 });
 ```
 
+## In the background: no wasted time, no catch-up
+
+When the page goes to the background (another tab, a minimised window, a webview behind another view), the kit stops spending time: a toast's timer stops counting, so it never runs out unread, and a carousel does not autoplay. When the page comes back, what was animating lands on its end state instead of replaying in a burst; an endless animation such as a spinner keeps running.
+
+`pageVisibility` from `@codeatlasdev/ui` is the shared signal: `pageVisibility.visible` is false while the page is hidden, and `<html data-ca-hidden>` marks it. `Toaster` and `Carousel` start it; call `pageVisibility.init()` (it returns a cleanup) to use it for your own work, such as pausing a poll or a live stream:
+
+```svelte
+<script>
+  import { onMount } from "svelte";
+  import { pageVisibility } from "@codeatlasdev/ui";
+  const refresh = () => fetch("/api/feed");
+  onMount(() => pageVisibility.init());
+  $effect(() => {
+    if (!pageVisibility.visible) return;
+    const id = setInterval(refresh, 30_000);
+    return () => clearInterval(id);
+  });
+</script>
+```
+
 ## Performance mode: no blur on weak devices
 
 `backdrop-filter` is the most expensive thing the `glass` and `frosted` styles paint: the area behind every blurred surface is sampled again whenever anything under it moves. On a software compositor (WebKitGTK, so Tauri and Epiphany on Linux), on a weak GPU, or over playing video, that cost lands on every frame. One attribute on `<html>` turns it off everywhere:

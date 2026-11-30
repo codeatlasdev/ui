@@ -342,6 +342,7 @@ export { stageInsets } from "./stores/stage-insets.svelte.js";
 export type { ToastItem, ToastOptions, ToastVariant } from "./stores/toast.svelte.js";
 export { toast } from "./stores/toast.svelte.js";
 export { viewport } from "./stores/viewport.svelte.js";
+export { pageVisibility } from "./stores/visibility.svelte.js";
 export type { BuiltinPresetSource } from "./theme/builtins.js";
 export { BUILTIN_PRESETS } from "./theme/builtins.js";
 export type { PresetContrastIssue } from "./theme/contrast.js";

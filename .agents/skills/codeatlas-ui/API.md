@@ -5608,6 +5608,16 @@ What the bridge has to do to bring the history entries in line with the open lay
 function overlayStep(open: number, entries: number): "push" | "pop" | "idle"
 ```
 
+### pageVisibility
+
+`import { pageVisibility } from "@codeatlasdev/ui"`
+
+Whether the page is in the foreground, shared by the kit's timers and the app (#662).
+
+```ts
+const pageVisibility: { readonly visible: boolean; init(): () => void; }
+```
+
 ### parseColorInput
 
 `import { parseColorInput } from "@codeatlasdev/ui"`
@@ -6030,6 +6040,7 @@ const toast: {
   remove: (id: string) => void;
   pause: (id: string) => void;
   resume: (id: string) => void;
+  setPageHidden: (hidden: boolean) => void;
   show: (message: string, o?: ToastOptions) => string;
   success: (message: string, o?: number | ToastOptions) => string;
   error: (message: string, o?: number | ToastOptions) => string;

@@ -50,6 +50,9 @@ function createToastStore() {
 	// Pointer/focus pause (WCAG 2.2.1): the time left per paused toast, and the deadline of running ones.
 	const paused = new Map<string, number>();
 	const deadlines = new Map<string, number>();
+	// Page in the background (#662): no toast runs out unread; the time left per toast while hidden.
+	let pageHidden = false;
+	const held = new Map<string, number>();
 
 	function disarm(id: string) {
 		clearTimeout(timers.get(id));
@@ -63,6 +66,10 @@ function createToastStore() {
 			paused.set(id, duration);
 			return;
 		}
+		if (pageHidden) {
+			held.set(id, duration);
+			return;
+		}
 		if (duration > 0) {
 			deadlines.set(id, Date.now() + duration);
 			timers.set(id, Number(setTimeout(() => remove(id), duration)));
@@ -72,6 +79,7 @@ function createToastStore() {
 	function remove(id: string) {
 		disarm(id);
 		paused.delete(id);
+		held.delete(id);
 		items = items.filter((t) => t.id !== id);
 	}
 
@@ -85,6 +93,22 @@ function createToastStore() {
 			return;
 		paused.set(id, deadline === undefined ? 0 : Math.max(deadline - Date.now(), 0));
 		disarm(id);
+	}
+
+	/** The page went to the background or came back (#662): hold every running timer, then restart it. */
+	function setPageHidden(hidden: boolean) {
+		if (hidden === pageHidden) return;
+		pageHidden = hidden;
+		if (hidden) {
+			for (const [id, deadline] of deadlines) {
+				held.set(id, Math.max(deadline - Date.now(), 0));
+				disarm(id);
+			}
+			return;
+		}
+		const back = [...held];
+		held.clear();
+		for (const [id, left] of back) arm(id, left);
 	}
 
 	/** Restarts the timer with the time that was left when it was paused. */
@@ -145,6 +169,8 @@ function createToastStore() {
 		remove,
 		pause,
 		resume,
+		/** Internal: the Toaster tells the queue when the page goes to the background (#662). */
+		setPageHidden,
 		show: (message: string, o?: ToastOptions) => add(message, o?.variant ?? "default", o),
 		success: shortcut("success"),
 		error: shortcut("error"),
