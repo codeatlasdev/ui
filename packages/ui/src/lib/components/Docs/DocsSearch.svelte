@@ -200,6 +200,8 @@
       height: 100%;
       flex-direction: column;
       outline: none;
+      /* The `sheet` role (#1299): without it the dialog showed the UA Canvas, not the theme. */
+      background: var(--ca-sheet-bg);
     }
 
     :global(dialog.ca-docs-search[open]) {

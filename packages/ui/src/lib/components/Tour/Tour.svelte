@@ -105,6 +105,11 @@
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-2);
+      /* The overlay role, like Popover (#1299): without it the panel showed the UA popover Canvas. */
+      background: var(--ca-overlay-bg);
+      border: var(--ca-border-width) solid var(--ca-overlay-border);
+      border-radius: var(--ca-radius-lg);
+      box-shadow: var(--ca-overlay-shadow);
     }
     .ca-tour__head { display: flex; align-items: start; justify-content: space-between; gap: var(--ca-space-2); }
     .ca-tour__title { margin: 0; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }

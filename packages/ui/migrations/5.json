@@ -51,6 +51,15 @@
 			"replacement": "draw a glass edge as an inset box-shadow and set data-ca-blur instead of a literal backdrop-filter; list a file that defines the app's own glass in `allow` (ui-guard.config.json) to report it as allowed",
 			"codemod": "no",
 			"note": "`codeatlas-ui lint` adds `glass-border` (a glass edge drawn as a `border`) and `inline-backdrop` (a literal `backdrop-filter`), so an app that passed before can fail on upgrade. `--rules` narrows a run to the rules you want while you migrate (#1227)."
+		},
+		{
+			"id": "v5-sheet-role-tokens",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "--ca-sheet-bg / --ca-sheet-border / --ca-sheet-shadow / --ca-sheet-blur",
+			"replacement": "scope the override to `dialog.ca-dialog, dialog.ca-drawer` if the bottom Sheet and the docs search must stay as they were",
+			"codemod": "no",
+			"note": "`Sheet` and `DocsSearch` read the `sheet` role like Dialog, AlertDialog and Drawer: a `--ca-sheet-*` override on `:root` now reaches them (Sheet painted `--ca-surface-overlay`, DocsSearch the browser's `Canvas`). With no override, and a theme with no `floating` surface, they look the same (#1299)."
 		}
 	]
 }

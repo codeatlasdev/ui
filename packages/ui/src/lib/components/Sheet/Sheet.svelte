@@ -140,6 +140,7 @@
 		aria-labelledby={ariaLabelledby ?? (ariaLabel || !title ? undefined : ids.part("title"))}
 		aria-describedby={[description ? ids.part("description") : "", ariaDescribedby ?? ""].filter(Boolean).join(" ") || undefined}
 		data-state={open ? "open" : "closed"}
+		data-ca-blur="sheet"
 		data-inline={inline ? "" : undefined}
 		style={offset.current > 0 ? `translate: 0 ${offset.current}px;${style ?? ""}` : style}
 		{@attach presence.ref}
@@ -193,11 +194,12 @@
   		display: flex;
   		flex-direction: column;
   		max-height: min(calc(var(--ca-app-h) * 0.88), 720px);
-  		background: var(--ca-surface-overlay);
-  		border: var(--ca-border-width) solid var(--ca-outline-subtle);
+  		/* The `sheet` role, like Dialog and Drawer (#1299): the four --ca-sheet-* tokens reach it too. */
+  		background: var(--ca-sheet-bg);
+  		border: var(--ca-border-width) solid var(--ca-sheet-border);
   		border-bottom: none;
   		border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
-  		box-shadow: var(--ca-shadow-xl);
+  		box-shadow: var(--ca-sheet-shadow);
   		overflow: hidden;
   		outline: none;
   	}

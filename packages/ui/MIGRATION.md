@@ -42,6 +42,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `codeatlas-ui lint` adds `glass-border` (a glass edge drawn as a `border`) and `inline-backdrop` (a literal `backdrop-filter`), so an app that passed before can fail on upgrade. `--rules` narrows a run to the rules you want while you migrate (#1227).
 
+### `v5-sheet-role-tokens`
+
+- **Before** (behavior): --ca-sheet-bg / --ca-sheet-border / --ca-sheet-shadow / --ca-sheet-blur
+- **After**: scope the override to `dialog.ca-dialog, dialog.ca-drawer` if the bottom Sheet and the docs search must stay as they were
+- **migrate**: no
+- **Why / notes**: `Sheet` and `DocsSearch` read the `sheet` role like Dialog, AlertDialog and Drawer: a `--ca-sheet-*` override on `:root` now reaches them (Sheet painted `--ca-surface-overlay`, DocsSearch the browser's `Canvas`). With no override, and a theme with no `floating` surface, they look the same (#1299).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
