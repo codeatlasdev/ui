@@ -26,8 +26,14 @@ export function createPresence(getOpen: () => boolean): Presence {
 	// and back) just because its exit started.
 	const present = $derived(getOpen() || exiting || (armed && node !== null));
 
+	/** The animations an exit waits for: running and finite. An endless one (a spinner inside the
+	 * content) never settles, and waiting on it kept a closed dialog mounted for good (#1334). */
 	function runningAnimations(el: HTMLElement): Animation[] {
-		return el.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+		return el
+			.getAnimations({ subtree: true })
+			.filter(
+				(a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity
+			);
 	}
 
 	$effect.pre(() => {
