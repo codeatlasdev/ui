@@ -241,9 +241,17 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `.ca-empty--row` (prop `size="row"`, #992): icon, title, description and actions on one line for an empty slot in a list or a grid; the title is a `<p>`, not a heading, and the variant class is not emitted. Token `--ca-empty-row-padding` (default `--ca-space-2 --ca-space-3`; `.ca-empty--bare` wins); the stacked tokens do not apply to a row.
 
+## ContentLoader
+
+`.ca-content-loader` `.ca-content-loader__brand` `.ca-content-loader__caption` `.ca-content-loader__content` `.ca-content-loader__mark` `.ca-content-loader__pulse`
+
+`data-state="waiting|visible|ready"` on the root; `aria-busy` while loading. Token: `--ca-content-loader-min` (height kept, set from `minHeight`). `LoadingBoundary mode="brand"` renders the same `__brand`, `__mark`, `__caption` and `__pulse` inside its pending region.
+
 ## ErrorPage
 
 `.ca-error-page` `.ca-error-page__actions` `.ca-error-page__bubble` `.ca-error-page__hint` `.ca-error-page__inner` `.ca-error-page__status` `.ca-error-page__title`
+
+`data-status` (the HTTP status) and `data-inline` on `.ca-error-page`. Token: `--ca-error-page-min` (height kept, set from `minHeight`).
 
 ## ExternalLink
 
@@ -417,6 +425,8 @@ State attributes on `.ca-motion-stage`: `data-playing`, `data-taken`, `data-redu
 ## NavigationProgress
 
 `.ca-nav-progress` `.ca-nav-progress__bar`
+
+`data-mode="indeterminate|determinate"` on `.ca-nav-progress`; in determinate mode `data-phase="idle|trickle|done|fade"`. Tokens: `--ca-nav-progress-value` (0 to 1), `--ca-nav-progress-fade` (from `fadeMs`).
 
 ## NotificationBell
 

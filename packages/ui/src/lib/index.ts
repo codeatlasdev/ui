@@ -97,6 +97,7 @@ export type {
 export { default as CommandPalette } from "./components/CommandPalette/CommandPalette.svelte";
 export { default as CommandPaletteTrigger } from "./components/CommandPalette/CommandPaletteTrigger.svelte";
 export { default as Container } from "./components/Container/Container.svelte";
+export { default as ContentLoader } from "./components/ContentLoader/ContentLoader.svelte";
 export { default as ContextMenu } from "./components/ContextMenu/ContextMenu.svelte";
 export { default as ConversationItem } from "./components/ConversationItem/ConversationItem.svelte";
 export { default as CopyButton } from "./components/CopyButton/CopyButton.svelte";
@@ -166,7 +167,11 @@ export { default as DropdownMenuSub } from "./components/DropdownMenu/DropdownMe
 export { default as DropdownMenuSubTrigger } from "./components/DropdownMenu/DropdownMenuSubTrigger.svelte";
 export { default as EditableRow } from "./components/EditableRow/EditableRow.svelte";
 export { default as EmptyState } from "./components/EmptyState/EmptyState.svelte";
+export { default as AccessDenied } from "./components/ErrorPage/AccessDenied.svelte";
 export { default as ErrorPage } from "./components/ErrorPage/ErrorPage.svelte";
+export { default as QueryError } from "./components/ErrorPage/QueryError.svelte";
+export { default as RequirePermission } from "./components/ErrorPage/RequirePermission.svelte";
+export { default as RouteError } from "./components/ErrorPage/RouteError.svelte";
 export { default as ExportMenu } from "./components/ExportMenu/ExportMenu.svelte";
 export { default as ExternalLink } from "./components/ExternalLink/ExternalLink.svelte";
 export { default as Field, type FieldControlProps } from "./components/Field/Field.svelte";

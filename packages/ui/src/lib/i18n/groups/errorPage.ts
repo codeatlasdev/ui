@@ -19,6 +19,11 @@ export const errorPage = defineGroup("errorPage", {
 		},
 		goBack: "Go back",
 		home: "Home",
+		retry: "Try again",
+		queryTitle: "Couldn't load this",
+		queryHint: "Check your connection and try again.",
+		noAccessTitle: "No access",
+		noAccessHint: "You don't have permission to view this. Ask an owner for access.",
 	},
 	"pt-BR": {
 		defaultMessage: "Ocorreu um erro inesperado.",
@@ -38,5 +43,10 @@ export const errorPage = defineGroup("errorPage", {
 		},
 		goBack: "Voltar",
 		home: "Início",
+		retry: "Tentar de novo",
+		queryTitle: "Não foi possível carregar",
+		queryHint: "Verifique sua conexão e tente de novo.",
+		noAccessTitle: "Sem acesso",
+		noAccessHint: "Você não tem permissão para ver isto. Peça acesso a um responsável.",
 	},
 });
