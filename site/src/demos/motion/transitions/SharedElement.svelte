@@ -58,9 +58,9 @@
         <ul class="se__view se__list">
           {#each plans as p (p.id)}
             <li>
-              <button type="button" class="se__tile" aria-label={`Open ${p.name}`} onclick={() => go(p.id, !m.reduced)}>
+              <button type="button" class="se__tile" onclick={() => go(p.id, !m.reduced)}>
                 <span class="se__cover" class:se__cover--shared={p.id === 'atlas'} style="--h:{p.hue}"></span>
-                <span class="se__name">{p.name}</span>
+                <span class="se__name"><span class="ca-sr-only">Open </span>{p.name}</span>
                 <span class="se__price">{p.price}</span>
               </button>
             </li>

@@ -60,16 +60,16 @@ test.describe("motion transitions: takeover", () => {
 	test("Shared element: opening a plan shows its detail", async ({ page }, testInfo) => {
 		const stage = await take(page, /^Shared element:/);
 		await stage
-			.getByRole("button", { name: /^Open (Orbit Team|Atlas Pro)$/ })
+			.getByRole("button", { name: /^Open (Orbit Team|Atlas Pro)\b/ })
 			.first()
 			.waitFor();
 		await stage
-			.getByRole("button", { name: "Open Orbit Team" })
+			.getByRole("button", { name: /^Open Orbit Team\b/ })
 			.click()
 			.catch(async () => {
 				// The loop may already show the detail: go back first, then open.
 				await stage.getByRole("button", { name: "Back to plans" }).click();
-				await stage.getByRole("button", { name: "Open Orbit Team" }).click();
+				await stage.getByRole("button", { name: /^Open Orbit Team\b/ }).click();
 			});
 		await expect(stage).toHaveAttribute("data-taken", "true");
 		await expect(stage.getByText("5 seats, shared inbox")).toBeVisible();
@@ -77,7 +77,7 @@ test.describe("motion transitions: takeover", () => {
 		await settle(page);
 		await expectNoViolations(await makeAxe(page).analyze(), testInfo, "shared taken");
 		await stage.getByRole("button", { name: "Back to plans" }).click();
-		await expect(stage.getByRole("button", { name: "Open Orbit Team" })).toBeVisible();
+		await expect(stage.getByRole("button", { name: /^Open Orbit Team\b/ })).toBeVisible();
 	});
 
 	test("FLIP reorder: picking a sort reorders the rows", async ({ page }, testInfo) => {

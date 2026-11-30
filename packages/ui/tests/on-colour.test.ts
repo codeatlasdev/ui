@@ -1,6 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { BUILTIN_PRESETS } from "../src/lib/theme/builtins.js";
-import { generatePreset, hexToOklch, oklchToHex } from "../src/lib/utils/palette-generator.js";
+import {
+	generatePreset,
+	hexToOklch,
+	oklchToHex,
+	onFill,
+} from "../src/lib/utils/palette-generator.js";
 
 // #829, ADR 0003: the text on a brand fill is solved, not picked. Every generated fill holds WCAG AA (the
 // legal floor) AND APCA |Lc| 60 (the comfort target for labels), in light and dark, for the built-in presets
@@ -88,5 +93,15 @@ describe("solved on-colours (#829)", () => {
 	it("the error fill's text holds AA and Lc 60", () => {
 		const t = generatePreset(55);
 		holds("oklch(0.52 0.2 22)", t.semanticErrorContrast, "error");
+	});
+});
+
+// #1478: a hand-set fill where neither text reaches the APCA target still keeps WCAG AA, the legal floor:
+// a light error pink (#f7768e) took white at ~2.5:1 because white had the larger APCA |Lc|.
+describe("onFill keeps the WCAG floor (#1478)", () => {
+	it("a light pink error fill gets ink, at AA", () => {
+		const o = hexToOklch("#f7768e");
+		const text = hex(onFill(o.l, o.c, o.h));
+		expect(wcag(text, "#f7768e")).toBeGreaterThanOrEqual(4.5);
 	});
 });

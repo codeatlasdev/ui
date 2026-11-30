@@ -1,4 +1,5 @@
 // ─── Toast store ──────────────────────────────────────────────────────────────
+import { untrack } from "svelte";
 import { uid } from "../utils/index.js";
 import type { SoundProp } from "../utils/sound-bus.js";
 export type ToastVariant = "default" | "success" | "error" | "warning" | "info";
@@ -159,19 +160,27 @@ function createToastStore() {
 		return id;
 	}
 
-	const shortcut = (variant: ToastVariant) => (message: string, o?: number | ToastOptions) =>
-		add(message, variant, typeof o === "number" ? { duration: o } : o);
+	// Commands, not reads (#1478): called inside an `$effect` (a toast on mount, removed by the cleanup),
+	// reading the list they rewrite would make the effect depend on it and loop.
+	const command =
+		<A extends unknown[], R>(fn: (...args: A) => R) =>
+		(...args: A): R =>
+			untrack(() => fn(...args));
+	const shortcut = (variant: ToastVariant) =>
+		command((message: string, o?: number | ToastOptions) =>
+			add(message, variant, typeof o === "number" ? { duration: o } : o)
+		);
 
 	return {
 		get items() {
 			return items;
 		},
-		remove,
-		pause,
-		resume,
+		remove: command(remove),
+		pause: command(pause),
+		resume: command(resume),
 		/** Internal: the Toaster tells the queue when the page goes to the background (#662). */
-		setPageHidden,
-		show: (message: string, o?: ToastOptions) => add(message, o?.variant ?? "default", o),
+		setPageHidden: command(setPageHidden),
+		show: command((message: string, o?: ToastOptions) => add(message, o?.variant ?? "default", o)),
 		success: shortcut("success"),
 		error: shortcut("error"),
 		warning: shortcut("warning"),
