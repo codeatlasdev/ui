@@ -11,6 +11,7 @@ import { appList } from "./groups/appList.js";
 import { appSettings } from "./groups/appSettings.js";
 import { appShell } from "./groups/appShell.js";
 import { audioPlayer } from "./groups/audioPlayer.js";
+import { autosave } from "./groups/autosave.js";
 import { avatar } from "./groups/avatar.js";
 import { avatarGroup } from "./groups/avatarGroup.js";
 import { badge } from "./groups/badge.js";
@@ -42,6 +43,7 @@ import { exportMenu } from "./groups/exportMenu.js";
 import { externalLink } from "./groups/externalLink.js";
 import { fieldCounter } from "./groups/fieldCounter.js";
 import { fileUpload } from "./groups/fileUpload.js";
+import { filterBar } from "./groups/filterBar.js";
 import { forms } from "./groups/forms.js";
 import { infoTip } from "./groups/infoTip.js";
 import { installPrompt } from "./groups/installPrompt.js";
@@ -67,6 +69,7 @@ import { passwordStrength } from "./groups/passwordStrength.js";
 import { previewStage } from "./groups/previewStage.js";
 import { rating } from "./groups/rating.js";
 import { resizablePanels } from "./groups/resizablePanels.js";
+import { searchField } from "./groups/searchField.js";
 import { select } from "./groups/select.js";
 import { sheet } from "./groups/sheet.js";
 import { skipLink } from "./groups/skipLink.js";
@@ -90,6 +93,7 @@ import { virtualList } from "./groups/virtualList.js";
 export const groups = {
 	common,
 	alert,
+	autosave,
 	alertDialog,
 	appForm,
 	kpiCard,
@@ -131,6 +135,7 @@ export const groups = {
 	errorPage,
 	fieldCounter,
 	fileUpload,
+	filterBar,
 	forms,
 	installPrompt,
 	lightbox,
@@ -147,6 +152,7 @@ export const groups = {
 	table,
 	soundToggle,
 	resizablePanels,
+	searchField,
 	select,
 	sheet,
 	slider,

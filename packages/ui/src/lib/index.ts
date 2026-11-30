@@ -169,6 +169,11 @@ export { default as Field, type FieldControlProps } from "./components/Field/Fie
 export { default as Fieldset } from "./components/Field/Fieldset.svelte";
 export { default as Label } from "./components/Field/Label.svelte";
 export { default as FileUpload } from "./components/FileUpload/FileUpload.svelte";
+export { default as ActiveFilterChips } from "./components/FilterBar/ActiveFilterChips.svelte";
+export { default as EmptyResults } from "./components/FilterBar/EmptyResults.svelte";
+export { default as FilterBar } from "./components/FilterBar/FilterBar.svelte";
+export type { ActiveFilter, FilterSpec, FilterValues } from "./components/FilterBar/filters.js";
+export { activeFilters, clearedFilters } from "./components/FilterBar/filters.js";
 export { default as FilterGroup } from "./components/FilterGroup/FilterGroup.svelte";
 export { default as Flex } from "./components/Flex/Flex.svelte";
 export { default as GlassAppBar } from "./components/GlassAppBar/GlassAppBar.svelte";
@@ -248,6 +253,7 @@ export { default as ResizablePanels } from "./components/ResizablePanels/Resizab
 export { default as Row } from "./components/Row/Row.svelte";
 export { default as SchemeAsset } from "./components/SchemeAsset/SchemeAsset.svelte";
 export { default as ScrollArea } from "./components/ScrollArea/ScrollArea.svelte";
+export { default as SearchField } from "./components/SearchField/SearchField.svelte";
 export { default as Section } from "./components/Section/Section.svelte";
 export { default as Select } from "./components/Select/Select.svelte";
 export { default as SettingItem } from "./components/SettingItem/SettingItem.svelte";

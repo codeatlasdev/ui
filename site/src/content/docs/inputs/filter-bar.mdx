@@ -1,0 +1,67 @@
+---
+title: FilterBar
+description: List filters that apply at once or with a button, removable chips of the filters in force, Clear all and a useful empty result.
+group: Inputs
+order: 23
+---
+import Props from "~/components/docs/Props.astro";
+
+The filter UX of a list screen (#1192): the filters, the ones in force as removable chips next to the results, Clear all, a result count that is announced, and an empty result that offers a way out. It is made of `FilterBar`, `ActiveFilterChips` and `EmptyResults`, which work alone too.
+
+```svelte
+<script>
+  import { FilterBar, EmptyResults, activeFilters, clearedFilters, urlParam, useUrlState } from "@codeatlasdev/ui";
+
+  const specs = [
+    { id: "status", label: "Status", defaultValue: "all", options: [{ value: "open", label: "Open" }, { value: "done", label: "Done" }] },
+  ];
+  const state = useUrlState({
+    status: urlParam.choice("status", ["all", "open", "done"], "all", { replace: true }),
+    tab: urlParam.choice("tab", ["list", "board"], "list"),
+  });
+  const values = $derived({ status: state.values.status });
+  let total = $state(12);
+</script>
+
+<FilterBar filters={specs} value={values} onchange={(next) => state.set(next)} count={total} />
+
+{#if total === 0}
+  <EmptyResults
+    filters={activeFilters(specs, values, (next) => state.set(next))}
+    onclear={() => state.set(clearedFilters(specs))}
+  />
+{/if}
+```
+
+## Instant or Apply
+
+- **`instant`** (default from 768 px): every choice calls `onchange` at once and the focus stays on the control. With `useUrlState` and `{ replace: true }` the URL changes without filling the history.
+- **`apply`** (default below 768 px): one "Filters" button opens a sheet with a draft. Nothing changes until "Show N results" (`previewCount` gives N; without it the button says "Show results"); closing the sheet drops the draft; "Clear" in it resets the draft only.
+
+Pass `mode` to force one. Exploring and cheap queries suit `instant`; many facets or an expensive query suit `apply`.
+
+## Values and the URL
+
+A filter is a labelled single choice with an implicit "All" (`defaultValue`, the param's fallback, default `""`). `onchange` receives a record with every filter id, so `state.set(next)` writes only those keys and a tab or a period in the same URL stays. Clear all sets every filter to its default; a chip sets only its own.
+
+## Chips and the count
+
+`ActiveFilterChips` shows one chip per filter in force (`Status: Open`) and, with `onclear`, a "Clear all" button; it renders nothing while no filter is set. `activeFilters(specs, values, onchange)` builds the items, in the same shape `PageShell` takes in `activeFilters`. `count` is spoken once per change through the shared polite region ("12 results", "No results"); the page opening is not announced.
+
+## EmptyResults
+
+The empty state of a filtered list: the filters in force as chips, "Remove last filter" and "Clear filters" (when `onclear` is given). With no filter in force it is a plain empty state.
+
+`.ca-filter-bar`, `.ca-filter-bar__controls`, `.ca-filter-bar__count`, `.ca-filter-bar__sheet`, `.ca-filter-bar__footer`, `.ca-filter-chips`, `.ca-empty-results` and `.ca-empty-results__actions` are the classes.
+
+<Props rows={[
+  { name: "filters", type: "FilterSpec[]", description: "`{ id, label, options: { value, label }[], defaultValue? }`. Required." },
+  { name: "value", type: "Record<string, string>", default: "{}", description: "The filters in force by id. Bindable." },
+  { name: "onchange", type: "(next: Record<string, string>) => void", description: "The new values of the filter ids." },
+  { name: "mode", type: "'instant' | 'apply'", default: "by viewport", description: "`instant` from 768 px up, `apply` below." },
+  { name: "count", type: "number", description: "Total results now, spoken once per change." },
+  { name: "previewCount", type: "(draft) => number | Promise<number>", description: "Results the sheet draft would give, for the apply button. A newer draft wins over a slower answer." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />
+
+`ActiveFilterChips` takes `filters: { id, label, onremove }[]` and `onclear`. `EmptyResults` takes `filters`, `onclear`, `title` and `description` (localized defaults).

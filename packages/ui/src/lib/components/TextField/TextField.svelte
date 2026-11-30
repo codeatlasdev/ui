@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { onDestroy, untrack, type Snippet } from 'svelte';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { Eye, EyeOff } from '@lucide/svelte';
   import { uid } from '../../utils/index.js';
@@ -12,6 +12,8 @@
   import '../field-optional.css';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
+  import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
+  import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   const t = useMessages(textField, common);
 
   interface Props
@@ -62,6 +64,15 @@
     variant?:         FieldVariant;
     /** Loading placeholder: same size as the loaded field, disabled, announced as busy. */
     skeleton?:     boolean;
+    /**
+     * Autosave (#1211): saves the value on blur or Enter, shows "Saving…", "Saved" or an error with "Try again"
+     * under the field, and keeps the typed text when the save fails. Resolve `false` (or throw) to refuse the
+     * value. Esc on a changed field puts the last saved value back without calling it. A newer save aborts
+     * the previous one through `signal`, so answers never land out of order.
+     */
+    onsave?:       OnSave<string>;
+    /** With `onsave`: also save this many milliseconds after the last keystroke. Default: only on blur and Enter. */
+    autosaveDelay?: number;
     class?:        string;
     name?:         string;
     /** The input's `id`, generated when absent. The label's `for` and the hint, error, counter and text-addon ids derive from it (`<id>-hint`, `<id>-err`, `<id>-count`, `<id>-pre`, `<id>-suf`). */
@@ -102,6 +113,8 @@
     width,
     variant,
     skeleton     = false,
+    onsave,
+    autosaveDelay = 0,
     class: className = '',
     name,
     id: idProp,
@@ -120,6 +133,7 @@
   const id    = $derived(idProp || generatedId);
   const count = useFieldCounter(() => ({ counter, maxlength: rest.maxlength, value, focused }));
   const hint  = $derived(description ?? helperText);
+  const saveId = $derived(`${id}-save`);
   // Text addons describe the field ("https://", ".com"), so they join the accessible description.
   const prefixId = $derived(`${id}-pre`);
   const suffixId = $derived(`${id}-suf`);
@@ -130,10 +144,30 @@
       typeof prefix === 'string' && prefix ? prefixId : '',
       typeof suffix === 'string' && suffix ? suffixId : '',
       error ? `${id}-err` : hint ? `${id}-hint` : '',
+      onsave ? saveId : '',
       count.visible ? `${id}-count` : '',
       ariaDescribedby,
     ].filter(Boolean).join(' ') || undefined
   );
+
+  const auto = new Autosave<string>(untrack(() => value), () => onsave);
+  onDestroy(() => auto.destroy());
+  // A value set from outside while nobody is editing (data that loaded, a reset) is the new saved value.
+  $effect(() => {
+    const v = value;
+    untrack(() => { if (!focused && auto.state !== 'saving') auto.saved = v; });
+  });
+  function keydown(e: KeyboardEvent) {
+    rest.onkeydown?.(e as KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement });
+    if (!onsave || e.defaultPrevented) return;
+    if (e.key === 'Enter') void auto.save(value);
+    else if (e.key === 'Escape' && (value !== auto.saved || auto.state === 'saving' || auto.state === 'error')) {
+      // Esc undoes the edit first; only an unchanged field lets the key reach a dialog behind it.
+      e.preventDefault();
+      e.stopPropagation();
+      value = auto.revert();
+    }
+  }
 
   /** A click on a text addon is a click on the field: focus the input, like a label would. */
   function focusInput(e: MouseEvent) {
@@ -152,7 +186,7 @@
   const inputType = $derived(canReveal && revealed ? 'text' : type);
 </script>
 
-<div class="ca-tf {className}" style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} class:ca-tf--sm={size === 'sm'} class:ca-tf--error={!!error} class:ca-tf--disabled={disabled}>
+<div class="ca-tf {className}" style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} data-autosave={onsave ? auto.state : undefined} class:ca-tf--sm={size === 'sm'} class:ca-tf--error={!!error} class:ca-tf--disabled={disabled}>
   {#if label}
     <label for={id} class="ca-tf__label" class:ca-sr-only={hideLabel}>
       {label}{#if required && requiredIndicator}<span class="ca-tf__req" aria-hidden="true"> *</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
@@ -189,10 +223,15 @@
       bind:value
       class="ca-tf__input"
       aria-describedby={describedBy}
-      aria-invalid={error ? 'true' : undefined}
+      aria-invalid={error || auto.state === 'error' ? 'true' : undefined}
       onfocus={(e) => { focused = true; onfocus?.(e); }}
-      onblur={(e) => { focused = false; onblur?.(e); }}
-      oninput={(e) => oninput?.((e.target as HTMLInputElement).value)}
+      onblur={(e) => { focused = false; onblur?.(e); if (onsave) void auto.save(value); }}
+      oninput={(e) => {
+        const v = (e.target as HTMLInputElement).value;
+        if (onsave && autosaveDelay > 0) auto.schedule(v, autosaveDelay);
+        oninput?.(v);
+      }}
+      onkeydown={keydown}
       onchange={(e) => onchange?.((e.target as HTMLInputElement).value)}
     />
 
@@ -244,6 +283,10 @@
     </div>
   {:else}
     {@render message()}
+  {/if}
+
+  {#if onsave}
+    <AutosaveStatus id={saveId} state={auto.state} onretry={() => void auto.save(value, true)} />
   {/if}
 
   {#if below}

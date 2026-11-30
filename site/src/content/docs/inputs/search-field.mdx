@@ -1,0 +1,45 @@
+---
+title: SearchField
+description: A search box with debounce, a clear button, Esc to clear, a search landmark and a spoken result count.
+group: Inputs
+order: 21
+---
+import Props from "~/components/docs/Props.astro";
+
+A free-text search for a toolbar, a map or a picker (#1212). It is a `TextField type="search"` in a `role="search"` landmark.
+
+```svelte
+<script>
+  import { SearchField } from "@codeatlasdev/ui";
+
+  let query = $state("");
+  let results = $state(undefined);
+
+  function search(q) {
+    results = q ? ["Ana", "Ari"].filter((n) => n.toLowerCase().includes(q.toLowerCase())).length : undefined;
+  }
+</script>
+
+<SearchField bind:value={query} onsearch={search} count={results} />
+```
+
+- **`onsearch(query)`** runs once, `debounce` ms (250) after the last keystroke, and at once on Enter; `debounce={0}` runs it on every keystroke. It never runs twice in a row with the same text.
+- **Clear.** A button appears while there is text. It is named "Clear search" (localized), has a 44 px target under a coarse pointer, empties the box, calls `onsearch("")` and gives the focus back to the input. **Esc** with text does the same and stops there, so a dialog around the field stays open; on an empty box Esc passes through.
+- **Name.** The box is named by `label` (default "Search"), shown only to assistive tech unless `showLabel`.
+- **Results.** Pass `count` (the number of results of the last search) and it is spoken once through the shared polite region: "3 results", "No results" for zero. Nothing is spoken while the box is empty. Show the visible empty state yourself, for example with [EmptyResults](/docs/inputs/filter-bar/#emptyresults).
+
+`.ca-search` is the landmark wrapper and `.ca-search__clear` the clear button.
+
+<Props rows={[
+  { name: "value", type: "string", default: "''", description: "Bindable text." },
+  { name: "onsearch", type: "(query: string) => void", description: "The query to run: after the debounce, on Enter, and `''` when cleared." },
+  { name: "debounce", type: "number", default: "250", description: "Milliseconds after the last keystroke. `0` searches on every keystroke." },
+  { name: "count", type: "number", description: "Results of the last search, spoken once as `3 results` or `No results`." },
+  { name: "label", type: "string", default: "'Search' (localized)", description: "Name of the box." },
+  { name: "showLabel", type: "boolean", default: "false", description: "Shows the label instead of keeping it for assistive tech." },
+  { name: "placeholder", type: "string", description: "Placeholder text. Defaults to the localized word for Search." },
+  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Field height." },
+  { name: "ref", type: "HTMLInputElement | null", description: "Bindable native input." },
+]} />
+
+Other `TextField` props (`name`, `disabled`, `width`, `variant`, `autocomplete`) and native attributes pass through.
