@@ -3630,7 +3630,7 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
-| `responsive?` | `'scroll' \| 'cards'` | `'scroll'` | `scroll` (default): regular table. `cards`: when its own width is below the `sm` breakpoint (600px) each row becomes a card. Each cell's caption is its column header; set `data-label` on a `<td>` only to override it. |
+| `responsive?` | `'scroll' \| 'cards'` | `'scroll'` | `scroll` (default): regular table. `cards`: when its own width is below the `sm` breakpoint (600px) each row becomes a card. Each cell's caption is its column header; set `data-label` on a `<td>` only to override it. `data-cell="multi"` on a `<td>` (chips, tags) puts the value under its caption at the card's full width; `data-cell="actions"` moves the cell into the card header, without a caption. A column whose header is visually hidden (`.ca-sr-only`) is an actions column. |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: the table keeps its exact box (rows stay laid out, hidden) and is announced as busy. Pass the same rows you will show, or placeholder rows, so the height matches. |
 | `density?` | `'default' \| 'compact'` | `'default'` | `compact`: rows of at most 40px (spreadsheet-like, thousands of rows). `default` keeps the roomy rows. |
 | `frame?` | `boolean` | `true` | `false` drops the table's own border and radius, for a table inside an already framed panel. |
@@ -3645,7 +3645,7 @@ Parts: `ca-table` `ca-table--bare` `ca-table--cards` `ca-table--compact` `ca-tab
 
 Variables: `--ca-pin-1` `--ca-pin-2` `--ca-pin-3` `--ca-pin-4` `--ca-pin-5` `--ca-pin-6` `--ca-table-cell-color` `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-group-accent` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-weight` `--ca-table-row-bg` `--ca-table-row-h`
 
-Data attributes: `data-accent`, `data-label`, `data-pin` (`1` `2` `3` `4` `5` `6`)
+Data attributes: `data-accent`, `data-cell` (`actions` `multi`), `data-label`, `data-pin` (`1` `2` `3` `4` `5` `6`)
 
 Tokens: `--ca-table-cell-color` `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-weight` `--ca-table-row-h`
 

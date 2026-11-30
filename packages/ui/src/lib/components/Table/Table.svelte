@@ -10,7 +10,9 @@
     /**
      * `scroll` (default): regular table. `cards`: when its own width is below the `sm` breakpoint (600px)
      * each row becomes a card. Each cell's caption is its column header; set `data-label` on a
-     * `<td>` only to override it.
+     * `<td>` only to override it. `data-cell="multi"` on a `<td>` (chips, tags) puts the value under
+     * its caption at the card's full width; `data-cell="actions"` moves the cell into the card header,
+     * without a caption. A column whose header is visually hidden (`.ca-sr-only`) is an actions column.
      */
     responsive?: 'scroll' | 'cards';
     /** Loading placeholder: the table keeps its exact box (rows stay laid out, hidden) and is announced as busy. Pass the same rows you will show, or placeholder rows, so the height matches. */
@@ -80,11 +82,18 @@
   function headerLabels(table: HTMLTableElement) {
     if (responsive !== 'cards') return;
     const label = () => {
-      const heads = [...table.querySelectorAll('thead tr:last-child th')].map((th) => th.textContent?.trim() ?? '');
+      const ths = [...table.querySelectorAll('thead tr:last-child th')];
+      const heads = ths.map((th) => th.textContent?.trim() ?? '');
+      // A header nobody sees (only `.ca-sr-only` text) names an actions column: no visible caption.
+      const hidden = ths.map(
+        (th, i) => !!heads[i] && (th.classList.contains('ca-sr-only') || th.querySelector('.ca-sr-only')?.textContent?.trim() === heads[i])
+      );
       for (const row of table.querySelectorAll('tbody tr')) {
         [...row.children].forEach((cell, i) => {
-          if (cell instanceof HTMLTableCellElement && !cell.hasAttribute('data-label') && heads[i])
-            cell.dataset.label = heads[i];
+          if (!(cell instanceof HTMLTableCellElement)) return;
+          if (hidden[i]) {
+            if (i > 0 && !cell.hasAttribute('data-cell')) cell.dataset.cell = 'actions';
+          } else if (!cell.hasAttribute('data-label') && heads[i]) cell.dataset.label = heads[i];
         });
       }
     };
@@ -103,6 +112,7 @@
   <div
     class="ca-table-root ca-table-root--static {className}"
     class:ca-table-root--cards={responsive === 'cards'}
+    class:ca-table-wrap--cards={responsive === 'cards'}
     aria-busy={skeleton ? 'true' : undefined}
   >
     {@render grid()}
@@ -112,6 +122,7 @@
   <div
     class="ca-table-root {className}"
     class:ca-table-root--cards={responsive === 'cards'}
+    class:ca-table-wrap--cards={responsive === 'cards'}
     role="region"
     aria-label={t().table.scrollRegion}
     tabindex="0"
@@ -419,6 +430,41 @@
         grid-template-columns: 1fr;
         grid-column: 1 / -1;
       }
+
+      /* A multi-value cell (chips, tags): the caption on its own line, the value under it at the
+         card's full width, wrapping as a flow instead of one chip per line beside a wide caption. */
+      .ca-table--cards :global(tbody td[data-cell='multi']) {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        row-gap: var(--ca-space-1);
+      }
+      .ca-table--cards :global(tbody td[data-cell='multi'] > *) { justify-self: stretch; }
+
+      /* The actions cell joins the card header, beside the identifying first cell: a third track
+         on that row's grid, no caption, no row of its own. */
+      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions'])) {
+        grid-template-columns: max-content minmax(0, 1fr) auto;
+      }
+      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions']) > td:first-child) {
+        grid-column: 1 / 3;
+        grid-row: 1;
+      }
+      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions']) > td > *) { grid-column: 2 / -1; }
+      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions']) > td:is(:first-child, [data-cell]) > *) {
+        grid-column: auto;
+      }
+      .ca-table--cards :global(tbody td[data-cell='actions']) {
+        display: flex;
+        grid-column: 3;
+        grid-row: 1;
+        align-items: start;
+        justify-content: end;
+        gap: var(--ca-space-1);
+        padding-bottom: var(--ca-space-3);
+        margin-bottom: var(--ca-space-2);
+        border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+      }
+      .ca-table--cards :global(tbody td[data-cell='actions'])::before { display: none; }
 
       .ca-table--cards :global(tbody tr:hover td) { background: transparent; }
       .ca-table--cards:not(.ca-table--no-hover) :global(tbody tr:hover) {

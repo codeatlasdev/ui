@@ -29,6 +29,13 @@ SimpleTable styles plain `thead` and `tbody` markup inside a focusable, horizont
 <Demo title="Default (scroll)" description={"A regular table at every width."} src={ScrollSrc}><Scroll /></Demo>
 <Demo title="Cards on narrow containers" description={"When the table's own container is narrower than 600px each row becomes a card. Every cell is captioned with its column header; `data-label` only overrides that. Resize the window to see it."} src={CardsSrc}><Cards /></Demo>
 
+A card has three kinds of field. A short scalar sits beside its caption. Mark a cell that holds several values (chips, tags) with `data-cell="multi"`: its caption takes a line of its own and the values wrap at the card's full width under it. Mark the row's actions with `data-cell="actions"`: they move into the card header, beside the first cell, with no caption and no row of their own. A column whose header is visually hidden (`<th><span class="ca-sr-only">Actions</span></th>`) is an actions column without the attribute, and never shows its hidden header as a caption.
+
+```svelte
+<td data-cell="multi"><div class="chips">{#each events as e}<Chip label={e} />{/each}</div></td>
+<td data-cell="actions"><IconButton aria-label="Edit">…</IconButton></td>
+```
+
 <Demo title="Dense, pinned and grouped" description={"`density=\"compact\"`, `frame={false}`, `scroll=\"none\"` and `stickyColumns={2}` inside a panel that owns the scrolling, with collapsible group rows, a sortable header and interactive rows. Scroll the panel sideways: the checkbox and name columns stay put."} src={DenseSrc}><Dense /></Demo>
 
 ## Dense records screens
@@ -59,7 +66,7 @@ For a CRM-style list (thousands of rows, ~10 columns) set `density="compact"` (r
 ]} />
 
 <Props for="SimpleTable" rows={[
-  { name: "responsive", type: "'scroll' | 'cards'", default: "'scroll'", description: "`scroll` keeps a regular table. `cards` turns each row into a card when the table's own width is below the `sm` breakpoint (600px). Cell captions come from the `thead` headers automatically." },
+  { name: "responsive", type: "'scroll' | 'cards'", default: "'scroll'", description: "`scroll` keeps a regular table. `cards` turns each row into a card when the table's own width is below the `sm` breakpoint (600px). Cell captions come from the `thead` headers automatically; `data-cell=\"multi\"` and `data-cell=\"actions\"` on a `<td>` set the field kind." },
   { name: "skeleton", type: "boolean", default: "false", description: "Loading placeholder: rows keep their layout but are hidden, so the table has the exact loaded size. Render placeholder rows so the height matches. See Skeleton." },
   { name: "density", type: "'default' | 'compact'", default: "'default'", description: "`compact` renders rows of at most 40px." },
   { name: "frame", type: "boolean", default: "true", description: "`false` drops the table's own border and radius, for a table inside a framed panel." },
