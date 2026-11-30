@@ -16,7 +16,8 @@ const tiles = (n: number) =>
 		(_, i) =>
 			`<div style="${card};height:200px"><p>Queue ${i + 1}</p><p>12 waiting, 3 late</p><svg width="100%" height="80" role="img" aria-label="Trend"></svg></div>`
 	).join("");
-const of = (out: { detector: string; message: string }[], d: string) => out.filter((f) => f.detector === d);
+const of = (out: { detector: string; message: string }[], d: string) =>
+	out.filter((f) => f.detector === d);
 afterEach(async () => {
 	document.body.innerHTML = "";
 	window.scrollTo(0, 0);
