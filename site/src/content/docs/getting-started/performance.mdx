@@ -150,6 +150,8 @@ Set `performance` in the theme so the init script applies it before the first pa
 
 ```ts
 // src/lib/theme.ts
+import type { ThemeOptions } from "@codeatlasdev/ui/vite";
+
 export const theme: ThemeOptions = {
   defaultStyle: "glass",
   performance: "auto", // or "high" | "low"
