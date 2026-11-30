@@ -144,7 +144,7 @@
 		data-inline={inline ? "" : undefined}
 		style={offset.current > 0 ? `translate: 0 ${offset.current}px;${style ?? ""}` : style}
 		{@attach presence.ref}
-		{@attach modalLayer(() => ({ onDismiss: dismiss, closing: !open, inline, history }))}
+		{@attach modalLayer(() => ({ onDismiss: dismiss, initial: 'container', closing: !open, inline, history }))}
 	>
 		<!-- Pointer-only gesture surface; keyboard users dismiss with Escape or the close button. -->
 		<div

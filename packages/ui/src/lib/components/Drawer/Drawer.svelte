@@ -102,7 +102,7 @@
     data-inline={inline ? '' : undefined}
     style="--drawer-w:{width};{style ?? ''}"
     {@attach presence.ref}
-    {@attach modalLayer(() => ({ onDismiss: () => change(false), closing: !open, inline, history }))}
+    {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history }))}
   >
     {#if chromeless}
       {#if title}

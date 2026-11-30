@@ -56,6 +56,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: In the compact layout (below 600px of the board, or `compact`) "Move to…" is a bottom sheet listing every stage with its count instead of a menu by the button, the next stage peeks 16px in at the right edge, and an empty stage is as tall as its content instead of the whole board. The desktop board is unchanged (#1064).
 
+### `v5-modal-focus-panel`
+
+- **Before** (behavior): <Dialog> / <Sheet> / <Drawer>
+- **After**: mark the field that should take focus with use:autofocus (or the autofocus attribute); a test that expected the close button focused on open now finds the <dialog> focused and the close button one Tab away
+- **migrate**: no
+- **Why / notes**: `Dialog`, `Sheet` and `Drawer` open with focus on the panel (the `<dialog>`), like `AlertDialog`, `Lightbox` and `MobilePane`, instead of on their first focusable, the close button. WebKit drew `:focus-visible` on that button after a tap or a click. A field with `use:autofocus` or `autofocus` still gets focus (#1229).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

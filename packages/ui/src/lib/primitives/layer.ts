@@ -592,7 +592,11 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 		};
 		cleanups.push(unlock, untrap);
 		if (!dialog.open) dialog.showModal();
-		if (initialFocus === "container" || initialFocus === false)
+		// `showModal()` already focused an `[autofocus]` descendant: the app asked for that field, so the
+		// container does not take it back (#1229).
+		const autofocused =
+			dialog.contains(document.activeElement) && document.activeElement?.hasAttribute("autofocus");
+		if ((initialFocus === "container" || initialFocus === false) && !autofocused)
 			dialog.focus({ preventScroll: true });
 		else if (initialFocus instanceof HTMLElement) initialFocus.focus({ preventScroll: true });
 		onOpen?.(dialog);

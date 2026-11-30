@@ -4180,7 +4180,7 @@ Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'value' \| 'type' \| 'role'>`
 
-Parts: `ca-tabs-trigger` `ca-tabs-trigger__icon`
+Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon`
 
 Variables: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 

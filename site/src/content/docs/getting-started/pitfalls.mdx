@@ -8,20 +8,9 @@ import { Callout } from "@codeatlasdev/ui";
 
 Each entry says what goes wrong, what to do today and which issue tracks the library side. Open items are marked; when the issue closes, the recipe moves into the component page. Parent issue: [#1072](https://github.com/codeatlasdev/ui/issues/1072).
 
-## 1. A sheet opened by touch lights up its close button
+## 1. A sheet opened by touch lit up its close button (fixed in 5.0.0)
 
-`Sheet`, `Dialog` and `Drawer` are native modal `<dialog>` elements, so focus lands on the first focusable control when they open. Opened by a tap, that is the close button, drawn with `:focus-visible`. The layer engine can place focus on the panel (`initialFocus: 'container'`, used by `AlertDialog`, `Lightbox` and `MobilePane`), but `Sheet`, `Dialog` and `Drawer` do not expose it yet.
-
-Today, put a non-interactive focus target first in the content:
-
-```svelte
-<Sheet bind:open title="Status">
-  <!-- svelte-ignore a11y_autofocus -->
-  <div tabindex="-1" autofocus>…content…</div>
-</Sheet>
-```
-
-Tracked: [#1056](https://github.com/codeatlasdev/ui/issues/1056) (focus on open), [#1059](https://github.com/codeatlasdev/ui/issues/1059) (the panel itself takes Tab in WebKit).
+Since 5.0.0 `Sheet`, `Dialog` and `Drawer` open with focus on the panel itself, like `AlertDialog`, `Lightbox` and `MobilePane`: nothing is drawn with `:focus-visible` after a tap (WebKit drew the ring on the close button), Tab reaches the close button, and a field marked with `use:autofocus` or the `autofocus` attribute still gets focus. Drop the `<div tabindex="-1" autofocus>` placed first in the content as a workaround. Issue: [#1229](https://github.com/codeatlasdev/ui/issues/1229).
 
 ## 2. An attribute you pass is not in the DOM
 
