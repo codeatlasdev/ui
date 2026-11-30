@@ -67,5 +67,8 @@
 		"lefthook": "2.2.4",
 		"lighthouse": "13.6.0",
 		"typescript": "6.0.3"
+	},
+	"overrides": {
+		"@emnapi/runtime": "1.11.3"
 	}
 }
