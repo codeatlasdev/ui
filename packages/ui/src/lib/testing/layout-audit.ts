@@ -20,6 +20,12 @@ export interface LayoutAuditOptions {
 	 * the screen.
 	 */
 	screen?: "composed" | "collection" | "reading" | "sections";
+	/**
+	 * Height budget of the block before the content (#1044): in each `PageShell`, from its top to its body
+	 * (padding, title, description, status, filter chips), at most this share of the viewport height. `true`:
+	 * 15%, or 25% with `mobile`.
+	 */
+	headerBudget?: boolean | number;
 }
 
 /**
@@ -271,6 +277,24 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 					}
 				}
 			}
+		}
+	}
+	if (options.headerBudget) {
+		const max =
+			typeof options.headerBudget === "number"
+				? options.headerBudget
+				: options.mobile
+					? 0.25
+					: 0.15;
+		for (const shell of document.querySelectorAll(".ca-page-shell")) {
+			const frame = shell.querySelector(":scope > .ca-page-shell__frame");
+			if (!frame || !shown(shell)) continue;
+			const block = frame.getBoundingClientRect().top - shell.getBoundingClientRect().top;
+			const share = block / window.innerHeight;
+			if (share > max + 0.001)
+				issues.push(
+					`header takes ${Math.round(share * 100)}% of the screen before the content (${Math.round(block)}px, over ${Math.round(max * 100)}%)`
+				);
 		}
 	}
 	if (options.screen) {
