@@ -292,7 +292,7 @@ export function docsRepresentatives(impact: RouteImpact): string[] {
  * first file that does, so a diff of a stylesheet and an MDX page reports `all` and loses the page; the land gate thins
  * a full sweep to representatives and must still audit the page that changed.
  */
-export function ownRoutes(changed: string[], impact = buildImpact()): string[] {
+export function ownRoutes(changed: string[], impact = currentImpact()): string[] {
 	const out = new Set<string>();
 	for (const f of changed) {
 		const one = select([f], impact);
@@ -300,6 +300,12 @@ export function ownRoutes(changed: string[], impact = buildImpact()): string[] {
 	}
 	return [...out].sort();
 }
+
+// The map scans the site's sources (~90 ms); a process asks for it many times (widenedBecause, resolveBudget, one
+// select per changed file) over files that do not change while it runs. Under load the rebuilds added up past a
+// unit test's 5 s timeout (#1453). `buildImpact()` still reads the tree afresh.
+let cachedImpact: RouteImpact | undefined;
+const currentImpact = () => (cachedImpact ??= buildImpact());
 
 export function buildImpact(): RouteImpact {
 	const symbols = new Map<string, Set<string>>();
@@ -455,7 +461,7 @@ export interface Selection {
  * component the site shell renders on every page, or a file the map does not recognise selects ALL
  * routes, and says which file and why.
  */
-export function select(changed: string[], impact = buildImpact()): Selection {
+export function select(changed: string[], impact = currentImpact()): Selection {
 	const why = new Map<string, string>();
 	const folders = new Set<string>();
 	const pick = (routes: string[], file: string) => {
