@@ -1,0 +1,75 @@
+<!-- @codeatlasdev/ui demo #5039 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/editable-list#pipeline-stages-24-rows -->
+Element: #5039 Pipeline stages, 24 rows (layout/editable-list)
+What it shows: A settings list of 24 pipeline stages with Add in the header, search from 16 items, a drag handle plus Move to position, a row menu for Edit, Add below and Delete, a side panel or bottom sheet for the fields, and a delete that asks where the deals go.
+When to use: Settings screens that edit an ordered list at scale (stages, tags, loss reasons, services) where Add, reorder and delete must stay reachable at 100 rows and on a phone.
+Spec:
+- `<EditableList` with `label="Pipeline stages"` and `addLabel="New stage"` puts the primary add button in the header
+- `const onreorder = (ids: string[]) =>` receives the whole new order, from the handle, the keyboard or Move to position
+- `removeBlockedReason="Every pipeline needs a stage"` is the reason shown on the disabled Delete of the last row
+- `{#snippet deleteBody(s)}` asks where the dependents go before the confirmed delete
+Tags: editable-list, sortable-list, settings, reorder, search, delete, stages
+Needs: @codeatlasdev/ui@4.6.0
+Components: EditableList, Select, TextField, Toaster
+Live demo: https://ui.codeatlas.com.br/docs/layout/editable-list#pipeline-stages-24-rows
+
+<script lang="ts">
+  import { EditableList, Select, TextField, Toaster } from '@codeatlasdev/ui';
+
+  type Stage = { id: string; name: string; kind: string; deals: number };
+  const KINDS: Record<string, string> = { open: 'Open', won: 'Won', lost: 'Lost' };
+  let stages = $state<Stage[]>(
+    Array.from({ length: 24 }, (_, i) => ({
+      id: `s${i + 1}`,
+      name: i === 0 ? 'New' : i === 23 ? 'Lost' : `Stage ${i + 1}`,
+      kind: i === 23 ? 'lost' : 'open',
+      deals: (i * 7) % 13,
+    }))
+  );
+  let moveTo = $state('s1');
+  let seq = 100;
+
+  function onadd(afterId?: string) {
+    const id = `n${seq++}`;
+    const at = afterId ? stages.findIndex((s) => s.id === afterId) + 1 : stages.length;
+    stages = [...stages.slice(0, at), { id, name: 'New stage', kind: 'open', deals: 0 }, ...stages.slice(at)];
+    return id;
+  }
+  const onreorder = (ids: string[]) => (stages = ids.map((id) => stages.find((s) => s.id === id) as Stage));
+  let removed: Stage | undefined;
+  const onremove = (s: Stage) => {
+    removed = s;
+    stages = stages.filter((x) => x.id !== s.id);
+  };
+</script>
+
+<div class="stages">
+  <EditableList
+    items={stages}
+    getId={(s) => s.id}
+    getLabel={(s) => s.name}
+    label="Pipeline stages"
+    addLabel="New stage"
+    {onadd}
+    {onreorder}
+    {onremove}
+    needsConfirm={(s) => s.deals > 0}
+    onundo={() => removed && (stages = [...stages, removed])}
+    canRemove={() => stages.length > 1}
+    removeBlockedReason="Every pipeline needs a stage"
+  >
+    {#snippet tag(s)}{KINDS[s.kind]}{/snippet}
+    {#snippet meta(s)}{s.deals} deals{/snippet}
+    {#snippet detail(s)}
+      <TextField label="Name" bind:value={s.name} />
+      <Select label="Kind" options={Object.entries(KINDS).map(([value, label]) => ({ value, label }))} bind:value={s.kind} />
+    {/snippet}
+    {#snippet deleteBody(s)}
+      <Select label="Move {s.deals} deals to" options={stages.filter((x) => x.id !== s.id).map((x) => ({ value: x.id, label: x.name }))} bind:value={moveTo} />
+    {/snippet}
+  </EditableList>
+  <Toaster />
+</div>
+
+<style>
+  .stages { width: 100%; max-width: 36rem; }
+</style>

@@ -1,0 +1,13 @@
+Use @codeatlasdev/ui demo #5038 "Contact section" (inputs/editable-section).
+What it shows: A contact section that reads as a list of the filled fields, becomes a form on Edit with a draft, a Save that sends only what changed, Esc to cancel, Ctrl+Enter to save and a Discard changes dialog when leaving. When to use: A record detail tab split into sections, so a person reads the data first and edits one section at a time instead of facing a wall of fields.
+Spec:
+- `<EditableSection` with `title="Contact"` shows the filled fields as a list and an Edit button named after the section
+- `async function onsave(patch: Record<string, unknown>)` receives only the keys that changed and returns `true` to go back to reading
+- `const guard = createDirtyGuard(() => dirty, { onstay: () => section?.focus() });` guards leaving with unsaved changes
+- `<DirtyGuardDialog {guard} />` is the Discard unsaved changes? confirmation
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5038 Contact section → file, what changed, https://ui.codeatlas.com.br/docs/inputs/editable-section#contact-section; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5038.txt   Components API: ca-ui-mcp get_component(DirtyGuardDialog)

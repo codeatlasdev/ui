@@ -1,0 +1,50 @@
+---
+title: EditableSection
+description: "A section that reads as text and becomes a form: a draft, Save that sends only what changed, Esc, Ctrl+Enter and a guard for leaving with unsaved changes."
+group: Inputs
+order: 60
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Contact from "~/demos/inputs/editable-section/Contact.svelte";
+import ContactSrc from "~/demos/inputs/editable-section/Contact.svelte?raw";
+
+```svelte
+<script>
+  import { EditableSection, TextField } from "@codeatlasdev/ui";
+</script>
+
+<EditableSection title="Contact" {values} fields={[{ key: "name", label: "Name" }]} onsave={(patch) => api.save(patch)} bind:dirty>
+  {#snippet edit({ draft })}<TextField label="Name" bind:value={draft.name} />{/snippet}
+</EditableSection>
+```
+
+A record with thirty fields is a wall of boxes when every field is always open. `EditableSection` reads as text by default and opens one section at a time.
+
+<Demo title="Contact section" description="Press Edit, change a field, then Ctrl+Enter to save or Esc to cancel. Change something and press Go to another tab to see the guard." src={ContactSrc}><Contact client:visible /></Demo>
+
+- **Reading.** A `<dl>` of the filled fields only, no inputs. The only way in is the Edit button, named "Edit Contact". Nothing filled in shows "Nothing filled in yet" and Fill in. Pass `read` (and `empty`) for your own read view.
+- **Editing.** Every field opens, the empty ones too. The section gets a different fill and the word "Editing" (two signs of the mode), the first field takes focus, Save is disabled until something changed. Fields bind to `draft`.
+- **Draft.** It is copied from `values` when editing starts and dropped when it ends. New data from the API never rewrites it.
+- **Keys.** Esc cancels and Ctrl or Cmd+Enter saves, only while focus is inside the section. A field that handles its own Esc (an open listbox) goes first.
+- **`onsave(patch)`** receives only the keys that changed. Resolve `true` to return to reading; resolve `false` or throw and the draft stays with an error. A second save while one runs is ignored. "Saved" is spoken without moving focus.
+- **`bind:dirty`** is true only while editing and different from `values`.
+
+## Leaving with unsaved changes
+
+`createDirtyGuard(() => dirty, { onstay })` is for a tab switch, an in-app navigation or a closing panel. `guard.leave(go)` runs `go` at once when nothing is unsaved; otherwise it opens "Discard unsaved changes?" (render `<DirtyGuardDialog {guard} />` once) and runs `go` only on Discard. Keep editing closes it and calls `onstay`, for example `section.focus()`. While dirty the browser's own `beforeunload` prompt is on too.
+
+<Props for="EditableSection" rows={[
+  { name: "title", type: "string", description: "Heading and the name of the Edit button." },
+  { name: "values", type: "Record<string, unknown>", description: "The saved data." },
+  { name: "fields", type: "{ key, label, format? }[]", description: "Fields of the default read view." },
+  { name: "read", type: "Snippet", description: "Replaces the default read view." },
+  { name: "empty", type: "boolean", description: "With read: nothing is filled in." },
+  { name: "edit", type: "Snippet<[{ draft }]>", description: "The fields, bound to the draft." },
+  { name: "onsave", type: "(patch) => Promise<boolean | void>", description: "Saves the changed keys. false or a throw keeps the draft." },
+  { name: "dirty", type: "boolean", description: "Bindable. Editing and different from values." },
+  { name: "editing", type: "boolean", description: "Bindable. The section is a form." },
+  { name: "level", type: "2 | 3 | 4 | 5 | 6", default: "3", description: "Heading level of the title." },
+]} />
+
+`.ca-editable-section` (`data-editing` while editing), `__header`, `__title`, `__mode`, `__read`, `__item`, `__form`, `__fields`, `__actions`, `__error`, `__empty`.

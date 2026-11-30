@@ -424,6 +424,9 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5034", path: "layout/wizard-form/Steps" },
 	{ id: "5035", path: "navigation/context-menu/Messages" },
 	{ id: "5036", path: "navigation/navigation-menu/Pill" },
+	{ id: "5037", path: "display/property-list/Panel" },
+	{ id: "5038", path: "inputs/editable-section/Contact" },
+	{ id: "5039", path: "layout/editable-list/Stages" },
 ];
 
 /**

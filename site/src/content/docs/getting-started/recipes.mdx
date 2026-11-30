@@ -792,6 +792,14 @@ export const m = {
 See also: [SortableList and EditableRow](/docs/layout/sortable-list/).
 
 
+### Editable list at scale
+
+A settings list that must work with 100 rows and on a phone is [`EditableList`](/docs/layout/editable-list/), not `SortableList` plus a hand-made header: Add stays in the header, reorder has a handle and "Move to position…", Delete is only in the row menu, search shows from 16 items.
+
+### Detail panel
+
+The side panel of a record is [`PropertyList`](/docs/display/property-list/) with `PropertyRow`s (label beside the value, edited in place), not a `Stack` of `Text caption` and `Select`. A tab people mostly read is [`EditableSection`](/docs/inputs/editable-section/).
+
 ## Auth pages
 
 Use it for sign in, sign up and password reset: a brand panel on one side and a card with the form on the other. For a single narrow card with no panel (a sign in that is just the card, an invite, an OAuth consent screen, a notice) use [`CenteredPage`](/docs/layout/centered-page/); see [Invite or consent page](#invite-or-consent-page).

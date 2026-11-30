@@ -334,6 +334,24 @@ The modifier is the look (`size`, default the `level`), independent of the `h1`-
 
 State attribute on the root: `data-open` (fields open while collapsed). The row is a container (`ca-editable-row`): it switches layout at 36rem of its own width. Token: `--ca-field-min` (minimum field width in the wide layout, default 10rem).
 
+## PropertyList
+
+`.ca-property-list` `.ca-property-list__actions` `.ca-property-list__count` `.ca-property-list__header` `.ca-property-list__rows` `.ca-property-list__text` `.ca-property-list__title` `.ca-property-list__toggle` `.ca-property-row` `.ca-property-row__actions` `.ca-property-row__button` `.ca-property-row__inline` `.ca-property-row__label` `.ca-property-row__text` `.ca-property-row__text--empty` `.ca-property-row__value`
+
+State attributes: `data-density` on the list, `data-pending` on a row while `onsave` runs. Token: `--ca-property-row-height` (32px compact, 36px comfortable, 44px under a coarse pointer).
+
+## EditableSection
+
+`.ca-editable-section` `.ca-editable-section__actions` `.ca-editable-section__edit` `.ca-editable-section__empty` `.ca-editable-section__error` `.ca-editable-section__fields` `.ca-editable-section__form` `.ca-editable-section__header` `.ca-editable-section__item` `.ca-editable-section__mode` `.ca-editable-section__read` `.ca-editable-section__title`
+
+State attribute on the root: `data-editing`.
+
+## EditableList
+
+`.ca-editable-list` `.ca-editable-list__empty` `.ca-editable-list__count` `.ca-editable-list__header` `.ca-editable-list__leading` `.ca-editable-list__meta` `.ca-editable-list__name` `.ca-editable-list__panel` `.ca-editable-list__reason` `.ca-editable-list__row` `.ca-editable-list__scroll` `.ca-editable-list__search` `.ca-editable-list__tag` `.ca-editable-list__title` `.ca-editable-list__error`
+
+The list is a container (`ca-editable-list`): the tag hides under 480px of its own width. Token: `--ca-editable-list-max-height` (the scroll region, default `min(70dvh, 40rem)`). `SortableList` takes `data-variant="rows"` (flat 44px rows).
+
 ## Kbd
 
 `.ca-kbd`

@@ -1,0 +1,44 @@
+{
+	"summary": "A 340px detail panel of label-value rows with inline editing: text, money, single and multiple choice, an empty row that invites, a read-only dash, a copy action on hover and a collapsible section with its count.",
+	"use": "The side panel or drawer of a record (deal, contact, ticket) where every property is edited in place and the values stay text at rest.",
+	"spec": [
+		"`<PropertyList label=\"Deal\" density=\"compact\" count={5} collapsible bind:open>` is the section with a 32px row, a count and a collapse toggle",
+		"`<PropertyRow label=\"Stage\" onsave={save(() => {})} onerror={fail}>` opens its `editor` in a popover and saves optimistically",
+		"`<PropertyRow label=\"Amount\" inline onsave={save(() => {})} onerror={fail}>` edits in the row itself: Enter saves, Esc cancels",
+		"`<PropertyRow label=\"Created by\" />` has no editor, so it is read-only and empty shows a dash"
+	],
+	"tags": ["property-list", "property-row", "detail-panel", "inline-edit", "key-value", "drawer"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard", "hover"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "compact",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [
+			"Chip",
+			"IconButton",
+			"NumberField",
+			"PropertyList",
+			"PropertyRow",
+			"Select",
+			"TextField"
+		],
+		"aliases": ["properties panel", "label value list", "description list", "detail panel"],
+		"related": ["996"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

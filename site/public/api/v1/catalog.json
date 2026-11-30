@@ -1,12 +1,12 @@
 {
 	"version": "4.6.0",
-	"count": 418,
+	"count": 421,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5032",
-			"count": 100
+			"last": "5038",
+			"count": 101
 		},
 		{
 			"slug": "surfaces",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5033",
-			"count": 69
+			"last": "5037",
+			"count": 70
 		},
 		{
 			"slug": "navigation",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5034",
-			"count": 57
+			"last": "5039",
+			"count": 58
 		},
 		{
 			"slug": "charts",
@@ -37268,6 +37268,300 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/navigation-menu#pill-bar-with-sections",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5037",
+			"group": "display",
+			"page": "property-list",
+			"variant": "Panel",
+			"slug": "deal-panel",
+			"title": "Deal panel",
+			"description": "Click a value to edit it: Stage opens a popover, Amount and Owner edit in the row (Enter saves, Esc cancels), Email is empty and invites. Hover Owner for the copy action.",
+			"summary": "A 340px detail panel of label-value rows with inline editing: text, money, single and multiple choice, an empty row that invites, a read-only dash, a copy action on hover and a collapsible section with its count.",
+			"use": "The side panel or drawer of a record (deal, contact, ticket) where every property is edited in place and the values stay text at rest.",
+			"spec": [
+				"`<PropertyList label=\"Deal\" density=\"compact\" count={5} collapsible bind:open>` is the section with a 32px row, a count and a collapse toggle",
+				"`<PropertyRow label=\"Stage\" onsave={save(() => {})} onerror={fail}>` opens its `editor` in a popover and saves optimistically",
+				"`<PropertyRow label=\"Amount\" inline onsave={save(() => {})} onerror={fail}>` edits in the row itself: Enter saves, Esc cancels",
+				"`<PropertyRow label=\"Created by\" />` has no editor, so it is read-only and empty shows a dash"
+			],
+			"tags": [
+				"property-list",
+				"property-row",
+				"detail-panel",
+				"inline-edit",
+				"key-value",
+				"drawer"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard",
+					"hover"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Chip",
+					"IconButton",
+					"NumberField",
+					"PropertyList",
+					"PropertyRow",
+					"Select",
+					"TextField"
+				],
+				"aliases": [
+					"properties panel",
+					"label value list",
+					"description list",
+					"detail panel"
+				],
+				"related": [
+					"996"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Chip",
+				"IconButton",
+				"NumberField",
+				"PropertyList",
+				"PropertyRow",
+				"Select",
+				"TextField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Chip",
+						"IconButton",
+						"NumberField",
+						"PropertyList",
+						"PropertyRow",
+						"Select",
+						"TextField",
+						"toast"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/property-list#deal-panel",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5038",
+			"group": "inputs",
+			"page": "editable-section",
+			"variant": "Contact",
+			"slug": "contact-section",
+			"title": "Contact section",
+			"description": "Press Edit, change a field, then Ctrl+Enter to save or Esc to cancel. Change something and press Go to another tab to see the guard.",
+			"summary": "A contact section that reads as a list of the filled fields, becomes a form on Edit with a draft, a Save that sends only what changed, Esc to cancel, Ctrl+Enter to save and a Discard changes dialog when leaving.",
+			"use": "A record detail tab split into sections, so a person reads the data first and edits one section at a time instead of facing a wall of fields.",
+			"spec": [
+				"`<EditableSection` with `title=\"Contact\"` shows the filled fields as a list and an Edit button named after the section",
+				"`async function onsave(patch: Record<string, unknown>)` receives only the keys that changed and returns `true` to go back to reading",
+				"`const guard = createDirtyGuard(() => dirty, { onstay: () => section?.focus() });` guards leaving with unsaved changes",
+				"`<DirtyGuardDialog {guard} />` is the Discard unsaved changes? confirmation"
+			],
+			"tags": [
+				"editable-section",
+				"draft",
+				"dirty",
+				"form",
+				"unsaved-changes",
+				"read-edit"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"DirtyGuardDialog",
+					"EditableSection",
+					"Select",
+					"TextField",
+					"Toaster"
+				],
+				"aliases": [
+					"edit in place",
+					"read edit form",
+					"section form",
+					"unsaved changes guard"
+				],
+				"related": [
+					"5026"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"DirtyGuardDialog",
+				"Button",
+				"EditableSection",
+				"Select",
+				"TextField",
+				"Toaster"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"DirtyGuardDialog",
+						"createDirtyGuard",
+						"Button",
+						"EditableSection",
+						"Select",
+						"TextField",
+						"Toaster"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/editable-section#contact-section",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5039",
+			"group": "layout",
+			"page": "editable-list",
+			"variant": "Stages",
+			"slug": "pipeline-stages-24-rows",
+			"title": "Pipeline stages, 24 rows",
+			"description": "Search shows from 16 rows. Open the menu of a row for Edit, Add below, Move to position and Delete. Deleting a row with deals asks where they go.",
+			"summary": "A settings list of 24 pipeline stages with Add in the header, search from 16 items, a drag handle plus Move to position, a row menu for Edit, Add below and Delete, a side panel or bottom sheet for the fields, and a delete that asks where the deals go.",
+			"use": "Settings screens that edit an ordered list at scale (stages, tags, loss reasons, services) where Add, reorder and delete must stay reachable at 100 rows and on a phone.",
+			"spec": [
+				"`<EditableList` with `label=\"Pipeline stages\"` and `addLabel=\"New stage\"` puts the primary add button in the header",
+				"`const onreorder = (ids: string[]) =>` receives the whole new order, from the handle, the keyboard or Move to position",
+				"`removeBlockedReason=\"Every pipeline needs a stage\"` is the reason shown on the disabled Delete of the last row",
+				"`{#snippet deleteBody(s)}` asks where the dependents go before the confirmed delete"
+			],
+			"tags": [
+				"editable-list",
+				"sortable-list",
+				"settings",
+				"reorder",
+				"search",
+				"delete",
+				"stages"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"drag",
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"EditableList",
+					"Select",
+					"TextField",
+					"Toaster"
+				],
+				"aliases": [
+					"settings list",
+					"stage editor",
+					"reorderable list editor",
+					"list at scale"
+				],
+				"related": [
+					"997",
+					"5026"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"EditableList",
+				"Select",
+				"TextField",
+				"Toaster"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"EditableList",
+						"Select",
+						"TextField",
+						"Toaster"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/editable-list#pipeline-stages-24-rows",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

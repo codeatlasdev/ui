@@ -32,6 +32,8 @@
     mobile?:     'popover' | 'sheet';
     /** Title of the sheet in `mobile="sheet"` (its accessible name). */
     title?:      string;
+    /** Accessible name of the panel. Without it the panel is named by its trigger's text. */
+    label?:      string;
   }
 
   let {
@@ -48,6 +50,7 @@
     density    = 'default',
     mobile     = 'popover',
     title,
+    label,
   }: Props = $props();
 
   // The sheet takes over below 900px. Server and first render are the popover (closed: nothing to
@@ -109,7 +112,8 @@
   id="{id}-content"
   role="dialog"
   tabindex={-1}
-  aria-labelledby="{id}-trigger"
+  aria-label={label}
+  aria-labelledby={label ? undefined : `${id}-trigger`}
   class="ca-popover-content glass-overlay {density === 'compact' ? 'ca-popover-content--compact' : ''} {className}"
   onDismiss={(reason) => close(reason === 'escape')}
 >

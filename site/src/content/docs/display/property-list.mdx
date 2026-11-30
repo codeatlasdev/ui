@@ -1,0 +1,71 @@
+---
+title: PropertyList
+description: "Label-value rows for a detail panel: the value is text at rest and edits in place, an empty value invites, actions show on hover and touch."
+group: Display
+order: 40
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Panel from "~/demos/display/property-list/Panel.svelte";
+import PanelSrc from "~/demos/display/property-list/Panel.svelte?raw";
+
+```svelte
+<script>
+  import { PropertyList, PropertyRow, Select } from "@codeatlasdev/ui";
+</script>
+
+<PropertyList label="Deal" density="compact" count={2}>
+  <PropertyRow label="Stage" onsave={save} onerror={revert}>
+    {#snippet value()}Meeting booked{/snippet}
+    {#snippet editor({ save })}<Select label="Stage" hideLabel options={stages} onchange={save} />{/snippet}
+  </PropertyRow>
+  <PropertyRow label="Amount" empty="Add" />
+</PropertyList>
+```
+
+A side panel or drawer that shows a record is a list of properties, not a form. `PropertyList` is the section (title, count, optional collapse) and `PropertyRow` one property: the label on the left (about 35%, one line), the value on the right, no form box at rest. A 340px panel with seven properties fits without scrolling.
+
+<Demo title="Deal panel" description="Click a value to edit it: Stage opens a popover, Amount and Owner edit in the row (Enter saves, Esc cancels), Email is empty and invites. Hover Owner for the copy action." src={PanelSrc}><Panel client:visible /></Demo>
+
+## Editing
+
+A row with an `editor` snippet is a button named "label value" (the label is part of the name, WCAG 2.5.3). Enter, Space or a click opens the editor; Esc closes it and gives the focus back to the row.
+
+- **Popover** (default): the editor is a `role="dialog"` named by the row label, for a choice (stage, owner, labels). Call `save(value)` to close it and save.
+- **`inline`**: the editor takes the place of the value, for text and money. It takes focus when it opens; Esc cancels. Call `save(value)` on Enter or blur.
+- **`save(value)`** closes the editor and runs `onsave(value)` at once, so the UI is optimistic: update your data first. While `onsave` runs the row is `aria-busy` and dimmed; if it resolves `false` or throws, `onerror` runs and you put the old value back and tell the user.
+
+## Empty and read-only
+
+An editable row with no `value` shows a short muted invitation ("Add", or `empty`), never a sentence such as "No email". A row with no `editor` is read-only: with no value it shows a dash, spoken as "No value".
+
+## Actions
+
+The `actions` snippet (copy, call, open) shows on hover and on focus within the row, and always under `hover: none`. Nothing depends on hover to be reachable. With `prefers-reduced-motion` there is no fade.
+
+## Density and touch
+
+`density="compact"` is a 32px row, `comfortable` (default) 36px. Set `--ca-property-row-height` to tune it. Under `pointer: coarse` rows and the section toggle are 44px.
+
+<Props for="PropertyList" rows={[
+  { name: "label", type: "string", description: "The section title, which names the list." },
+  { name: "count", type: "number", description: "number after the title, tabular." },
+  { name: "density", type: "'compact' | 'comfortable'", default: "'comfortable'", description: "row height 32 or 36 px." },
+  { name: "collapsible", type: "boolean", default: "false", description: "the title toggles the rows with aria-expanded." },
+  { name: "open", type: "boolean", default: "true", description: "bindable, with collapsible." },
+  { name: "actions", type: "Snippet", description: "An icon button or link at the right of the header." },
+]} />
+
+<Props for="PropertyRow" rows={[
+  { name: "label", type: "string", description: "Name of the property; part of the row's accessible name." },
+  { name: "actions", type: "Snippet", description: "Per-row actions (copy, call, open)." },
+  { name: "value", type: "Snippet", description: "The value. Leave it out when empty." },
+  { name: "editor", type: "Snippet<[{ close, save }]>", description: "Makes the row editable." },
+  { name: "inline", type: "boolean", default: "false", description: "Edit in the row instead of a popover." },
+  { name: "empty", type: "string", default: "'Add' (localized)", description: "The invitation of an editable row with no value." },
+  { name: "onsave", type: "(value) => Promise<boolean | void>", description: "Called by save(value). Resolve false or throw to refuse." },
+  { name: "onerror", type: "(error) => void", description: "onsave refused or threw." },
+  { name: "open", type: "boolean", default: "false", description: "Bindable. The editor is open." },
+]} />
+
+`.ca-property-list`, `.ca-property-row`, `.ca-property-row__label`, `.ca-property-row__value`, `.ca-property-row__actions`.
