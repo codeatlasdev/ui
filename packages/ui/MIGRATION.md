@@ -70,6 +70,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `codeatlas-ui lint` adds `gutter` and `safe-area-top`, and `nested-surface` now reports a `Card` anywhere inside a `Card` (not only as the first child), so an app that passed before can fail on upgrade (#1318).
 
+### `v5-focus-modality`
+
+- **Before** (behavior): html[data-kbd] / nativeFeel()
+- **After**: target html[data-ca-focus="keyboard"] (or "pointer") instead of html[data-kbd]; a test that pressed the pointer and then expected a ring on a button focused by script now finds none, and a text field keeps its ring after a pointer press
+- **migrate**: no
+- **Why / notes**: The theme init script tracks the input modality on `<html data-ca-focus>` (`pointer` after a press, `keyboard` after a key without Ctrl, Alt or Meta) in every app, and after a pointer press a focus moved by script draws no ring, also where WebKit reports `:focus-visible`. A key brings the ring back; text fields always show it. `nativeFeel()` no longer sets `data-kbd` and no longer hides the ring of a text field (#1229).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

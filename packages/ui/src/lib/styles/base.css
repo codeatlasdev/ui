@@ -150,6 +150,16 @@ p {
   border-radius: var(--ca-radius-sm);
 }
 
+/* Focus modality (#1229): one policy for every engine. After a pointer press (`data-ca-focus="pointer"`,
+   written by the theme init script) a focus moved by script draws no ring: WebKit reports
+   `:focus-visible` for every programmatic focus, so a menu or a layer that hands focus on lit a ring
+   after a tap. A key brings the ring back. A text field always shows it (typing needs the caret's
+   place, and the virtual keyboard opens on it). !important: it must beat component focus rules, and a
+   layered !important outranks unlayered ones. */
+html[data-ca-focus="pointer"] :focus-visible:not(:is(input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable]:not([contenteditable="false"]))) {
+  outline-style: none !important;
+}
+
 /* Skip-link and route-announcer targets (<main id="main" tabindex="-1">) take focus only
    programmatically; a ring around the whole page body is noise, not a cue. */
 :where(main, [role="main"])[tabindex="-1"]:focus {
@@ -189,13 +199,7 @@ p {
   }
 }
 
-/* ── nativeFeel() (kit): app-like focus and selection ─────────────────────
- * !important: these must beat unlayered component focus styles, and a layered
- * !important declaration outranks unlayered ones. */
-html[data-ca-native]:not([data-kbd]) :focus,
-html[data-ca-native]:not([data-kbd]) :focus-visible {
-  outline: none !important;
-}
+/* ── nativeFeel() (kit): app-like selection (focus follows the core modality above) ── */
 html[data-ca-native] {
   overscroll-behavior: none;
 }

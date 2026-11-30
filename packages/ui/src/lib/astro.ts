@@ -45,7 +45,7 @@ if(isl){var ad=h.getAttribute('data-ca-app-dark'),ap=h.getAttribute('data-ca-app
 if(nextIsl){r.setAttribute('data-ca-app-dark',d?'1':'0');if(p!==null)r.setAttribute('data-ca-app-preset',p)}
 else{r.classList.toggle('dark',d);if(p===null)r.removeAttribute('data-preset');else r.setAttribute('data-preset',p)}
 r.classList.toggle('ca-init',h.classList.contains('ca-init'));
-['data-style','data-ca-scheme','data-ca-style','data-ca-live','data-ca-perf','data-ca-perf-auto'].forEach(function(a){
+['data-style','data-ca-scheme','data-ca-style','data-ca-live','data-ca-perf','data-ca-perf-auto','data-ca-focus'].forEach(function(a){
   var v=h.getAttribute(a);
   if(v===null)r.removeAttribute(a);else r.setAttribute(a,v)})
 })})();`;
