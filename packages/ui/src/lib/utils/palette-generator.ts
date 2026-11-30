@@ -319,14 +319,18 @@ function solveBrandText(
 }
 
 /**
- * White or ink text on a fixed fill (the error fill): the one that reads (WCAG AA and APCA Lc 60), or,
- * when both or neither do, the one with the larger APCA |Lc|.
+ * White or ink text on a fixed fill (a semantic fill a theme sets): the one that reads (WCAG AA and APCA
+ * Lc 60); when both or neither do, the one that holds WCAG AA, the legal floor (#1478); then the larger
+ * APCA |Lc|.
  */
 export function onFill(fillL: number, fillC: number, fillH: number): string {
 	const fill = encoded(fillL, fillC, fillH);
-	const [w, k] = [reads(fill, WHITE_RGB), reads(fill, inkRgb())];
+	const ink = inkRgb();
+	const [w, k] = [reads(fill, WHITE_RGB), reads(fill, ink)];
 	if (w !== k) return w ? WHITE : INK;
-	return Math.abs(apcaOf(WHITE_RGB, fill)) >= Math.abs(apcaOf(inkRgb(), fill)) ? WHITE : INK;
+	const [wAA, kAA] = [ratioOf(fill, WHITE_RGB) >= AA, ratioOf(fill, ink) >= AA];
+	if (wAA !== kAA) return wAA ? WHITE : INK;
+	return Math.abs(apcaOf(WHITE_RGB, fill)) >= Math.abs(apcaOf(ink, fill)) ? WHITE : INK;
 }
 
 /** `#rrggbb` or opaque `oklch(L C H)` → OKLCH, or null for any other syntax (var(), color-mix(), names). */
