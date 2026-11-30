@@ -333,6 +333,18 @@ Every component stylesheet is wrapped in `@layer ca.components`, the last kit la
 
 Give a clickable tile `role="button"` (or make it a `<button>`) rather than a bare `div` with `onclick`: it gets the pointer, the keyboard contract and the right role at once.
 
+`font` is a shorthand: it resets `line-height`, `font-size`, `font-weight` and the other font longhands written before it in the same rule. In a compact row of fixed-height items that mixes a `<button>` and a `<span>` (an editor status bar), write `font: inherit` first and `line-height` after. Otherwise both items fall back to the row's line-height, the button centres its text in its box while the span puts it at the top, and the two labels sit 3.25px apart at 18px and 11.5px. Centring each item with `display: inline-flex; align-items: center` also makes the order harmless:
+
+```css
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  font: inherit;      /* first: the shorthand resets line-height */
+  line-height: 18px;  /* then the longhands */
+}
+```
+
 If your own CSS lives in a layer (for example Tailwind's `@layer components`), declare it after the kit's order statement so it ranks higher: `@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components, app;`.
 
 <Callout type="caution" title="Important beats layers, in reverse">
