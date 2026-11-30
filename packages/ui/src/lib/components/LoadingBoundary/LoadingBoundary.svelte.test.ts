@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
 import Harness from "./LoadingBoundary.test.svelte";
@@ -9,26 +9,32 @@ const skeleton = (c: Element) => c.querySelector(".ca-loading-boundary__pending 
 const content = (c: Element) => c.querySelector("[data-testid=content]");
 
 describe("LoadingBoundary brand mode", () => {
+	afterEach(() => vi.useRealTimers());
+
 	it("shows the brand mark instead of the skeleton, then the late caption", async () => {
+		// delay and caption are plain timers: a fake clock installed BEFORE render owns them, so the
+		// boundaries (19/20 ms, 799/800 ms) are exact whatever the load.
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		const screen = await render(Harness, {
 			props: { delay: 20, minDuration: 0, mode: "brand", captionAfterMs: 800 },
 		});
-		await expect
-			.poll(() =>
-				screen.container.querySelector(".ca-loading-boundary__pending .ca-content-loader__mark")
-			)
-			.not.toBeNull();
+		const mark = () =>
+			screen.container.querySelector(".ca-loading-boundary__pending .ca-content-loader__mark");
+		const caption = () => screen.container.querySelector(".ca-content-loader__caption");
+		await vi.advanceTimersByTimeAsync(19);
+		expect(mark()).toBeNull();
+		await vi.advanceTimersByTimeAsync(1);
+		expect(mark()).not.toBeNull();
 		expect(skeleton(screen.container)).toBeNull();
-		expect(screen.container.querySelector(".ca-content-loader__caption")).toBeNull();
-		await expect
-			.poll(() => screen.container.querySelector(".ca-content-loader__caption")?.textContent, {
-				timeout: 4000,
-			})
-			.toBe("Still loading…");
+		await vi.advanceTimersByTimeAsync(779);
+		expect(caption()).toBeNull();
+		await vi.advanceTimersByTimeAsync(1);
+		expect(caption()?.textContent).toBe("Still loading…");
+		vi.useRealTimers();
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 		release(screen);
 		await expect.poll(() => content(screen.container)?.textContent).toBe("Loaded");
-		expect(screen.container.querySelector(".ca-content-loader__mark")).toBeNull();
+		expect(mark()).toBeNull();
 	});
 });
 
