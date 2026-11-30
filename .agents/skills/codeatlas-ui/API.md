@@ -60,6 +60,31 @@ Variables: `--ca-accordion-height` `--ca-focus-offset`
 
 Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-variant` (`flush`)
 
+## AccountMenu
+
+`import { AccountMenu } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `name` | `string` |  | The person: shown in the menu header and as the name of the avatar button. |
+| `email?` | `string` |  |  |
+| `src?` | `string` |  | Avatar image; the initials of `name` show without it. |
+| `items?` | `AccountMenuItem[]` | `[]` |  |
+| `theme?` | `boolean` | `true` | A Light / Dark / System picker bound to the theme store (`colorScheme`). Default true. |
+| `onSignOut?` | `() => void \| Promise<void>` |  | Adds a destructive "Sign out" entry that calls this. Without it there is none. |
+| `confirmSignOut?` | `boolean` | `false` | Asks before signing out: a dialog opens, and `onSignOut` runs only when it is confirmed. Default false. |
+| `onNavigate?` | `(href: string) => void` |  | Routes `href` entries; without it the browser navigates. |
+| `layout?` | `'auto' \| 'menu' \| 'sheet'` | `'auto'` | `menu`: a dropdown under the avatar. `sheet`: a bottom sheet. `auto` (default): the sheet below 900px, the dropdown from there up, like the shell's own switch. |
+| `side?` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Where the dropdown opens relative to the avatar. Default `bottom` / `end`. |
+| `align?` | `'start' \| 'center' \| 'end'` | `'end'` |  |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`: Extra rows of the menu or sheet, above the theme picker.
+
+Parts: `ca-account-menu__email` `ca-account-menu__head` `ca-account-menu__identity` `ca-account-menu__initials` `ca-account-menu__list` `ca-account-menu__name` `ca-account-menu__row` `ca-account-menu__sheet` `ca-account-menu__theme` `ca-account-menu__theme-title` `ca-account-menu__trigger` `ca-account-menu__who`
+
+Variables: `--ca-focus-offset`
+
 ## ActiveFilterChips
 
 `import { ActiveFilterChips } from "@codeatlasdev/ui"`
@@ -250,6 +275,8 @@ Data attributes: `data-aside-bounded`
 | `mobileBreakpoint?` | `number` |  | Width in px from which the rail and panel show; below it the mobile header and the bottom navigation take over. Unset, the switch is the static 900px media query, painted before any JS. Set, the shell follows a `matchMedia` at this width and marks its root `data-ca-shell="mobile\|desktop"` (a media query cannot read a prop); a server-rendered page shows the 900px layout until it hydrates. |
 | `mobileHeader?` | `boolean` | `true` | Renders the header (brand, page title, `mobileHeaderActions`) in the mobile layout. `false` renders none and sets `--ca-shell-inset-top: 0`: for a design that puts the page title inside the page itself. Without a header the brand and `mobileHeaderActions` are not shown on mobile, so keep an account entry point elsewhere (`bottomNavOverflow`). |
 | `bottomNavPrimary?` | `number` |  | Most tabs on the mobile bottom navigation. With more modules the first `bottomNavPrimary - 1` stay and the last tab is "More", a dialog with the rest. Default 5. |
+| `bottomNavTabs?` | `string[]` |  | Ids of the modules that are tabs on the mobile bottom navigation, in bar order. Every other module goes to "More" (the tab shows only when something is left there). Replaces `bottomNavPrimary`; an unknown id is skipped. |
+| `bottomNavGroups?` | `NavMoreGroup[]` |  | Link rows for the "More" sheet, in place of the grid of the modules that did not fit: a map of the app with a title per group, internal routes (`aria-current` on the current one, `onNavigate` on a click, the sheet closes) and external links. Needs `moreSheet={NavMoreSheet}`. |
 | `moreSheet?` | `Component<NavMoreSheetProps>` |  | Replaces the built-in "More" dialog with another component: pass the exported `NavMoreSheet` for a full `Sheet` (swipe to dismiss, exit animation). Opt-in because `Sheet` adds about 10 kB gzip to the shell; the built-in dialog is a plain native `<dialog>` and costs about 1 kB. |
 | `mainId?` | `string \| null` | `'main'` | `id` given to the content region, the target of the skip link. By default the region is the page's `<main id tabindex="-1">` landmark. Pass `null` when your own `<main id="main" tabindex="-1">` is the target: the region then renders as a plain `div` so the page never gets two landmarks. |
 | `skipLink?` | `boolean` | `true` | Render the "Skip to content" link. Turn it off when the shell is embedded in a page that already has one (a framed demo, a preview), so the page does not get two. |
@@ -478,11 +505,17 @@ Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \|
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `modules` | `NavModule[]` |  |  |
-| `activeIndex` | `number` |  |  |
-| `onSelect` | `(index: number) => void` |  |  |
+| `modules?` | `NavModule[]` | `[]` | The modules of the shell. Ignored when `destinations` is set. |
+| `activeIndex?` | `number` | `-1` |  |
+| `onSelect?` | `(index: number) => void` |  |  |
+| `destinations?` | `NavDestination[]` |  | Route destinations instead of modules: every tab is a link to its `href`, active on that path and below it (`activeHref`), and the rest go to "More" the same way. Plain clicks go to `onNavigate` when it is set; a modified click or a missing `onNavigate` leaves the browser to navigate. |
+| `activeHref?` | `string` |  | Current route, for the active destination and the `aria-current` row of the "More" groups. |
+| `onNavigate?` | `(href: string) => void` |  | Routes a plain click on a destination or a row of `groups`. |
+| `onPreload?` | `(href: string) => void` |  | Called on `pointerdown` on a destination tab, so the app can preload its route before the click lands. |
 | `primary?` | `number` | `5` | Most tabs on the bar. With more modules than this, the first `primary - 1` stay and the last tab is "More", a sheet with the rest. Default 5 (4 modules + More once there are 6 or more). |
+| `tabs?` | `string[]` |  | Ids of the modules (`href` of the destinations) that are tabs, in bar order. Every other one goes to "More", which shows only when something is left. Replaces `primary`; an unknown id is skipped. |
 | `moreSheet?` | `Component<NavMoreSheetProps>` |  | Swap the built-in "More" dialog for another component, e.g. the exported `NavMoreSheet` (a full `Sheet` with swipe-to-dismiss and an exit animation). Opt-in because `Sheet` adds about 10 kB gzip to the shell; the built-in dialog needs nothing the shell does not bundle. |
+| `groups?` | `NavMoreGroup[]` |  | Grouped link rows for the "More" sheet, in place of the grid of the modules that did not fit. Rendered by `NavMoreSheet` only. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `overflow`: Extra content in the "More" sheet under the modules (search, account, sign out).
@@ -3027,18 +3060,11 @@ Snippets: `actions`
 
 `import { NavMoreSheet } from "@codeatlasdev/ui"`
 
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `open` | `boolean` | `false` | `bind:` |
-| `title` | `string` |  |  |
-| `rest` | `NavModule[]` |  | Modules that did not fit on the bar. |
-| `visibleCount` | `number` |  | Index of `rest[0]` inside the full module list. |
-| `activeIndex` | `number` |  |  |
-| `onPick` | `(index: number) => void` |  |  |
+Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label` `ca-bottom-nav__more-li--group-start` `ca-nav-more` `ca-nav-more__badge` `ca-nav-more__chevron` `ca-nav-more__end` `ca-nav-more__icon` `ca-nav-more__label` `ca-nav-more__list` `ca-nav-more__row` `ca-nav-more__title`
 
-Snippets: `overflow`
+Variables: `--ca-focus-offset` `--ca-semantic-warning-fill`
 
-Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label` `ca-bottom-nav__more-li--group-start`
+Data attributes: `data-tone` (`brand` `error` `info` `neutral` `success` `warning`)
 
 ## NavReorder
 
@@ -5116,8 +5142,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@314: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@316: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@319: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@321: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -6697,10 +6723,14 @@ Types:
 | `MotionOptions` | `interface MotionOptions { scale?: number; easing?: "standard" \| "emphasized" \| "spring" \| "linear" \| "steps"; enter?: "default" \| "none"; }` |  |
 | `NameOptions` | `interface NameOptions extends FormatOptions { particles?: readonly string[]; }` | Options of `formatName` and `getInitials`. |
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
+| `NavDestination` | `interface NavDestination { label: string; href: string; icon: IconComponent; shortLabel?: string; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | A destination of the bottom bar that is a route: a real link, active by route prefix (`BottomNav.destinations`). |
 | `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
 | `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
 | `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; shortcut?: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
-| `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; rest: NavModule[]; visibleCount: number; activeIndex: number; overflow?: Snippet; onPick: (index: number) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
+| `NavMoreGroup` | `interface NavMoreGroup { title?: string; rows: NavMoreRow[]; }` | A titled list of rows in the "More" sheet (`BottomNav.groups`). |
+| `NavMoreRow` | `interface NavMoreRow { label: string; href: string; icon?: IconComponent; external?: boolean; tone?: NavMoreRowTone; badge?: number \| string; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. |
+| `NavMoreRowTone` | `type NavMoreRowTone = "brand" \| "success" \| "warning" \| "error" \| "info";` | Tint of a `NavMoreRow` icon. |
+| `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; modules: NavModule[]; rest: NavModule[]; visibleCount: number; activeIndex: number; close: () => void; overflow?: Snippet; groups?: NavMoreGroup[]; activeHref?: string; onNavigate?: (href: string) => void; onPick: (index: number, event?: MouseEvent) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
 | `NavSection` | `interface NavSection { label?: string; collapsible?: boolean; defaultOpen?: boolean; items: NavItem[]; onReorder?: (e: NavReorderEvent) => void; }` |  |
@@ -7228,6 +7258,18 @@ Types:
 |---|---|---|
 | `particles?` | `readonly string[]` | Words kept in lowercase after the first word, in any case. Default: the Portuguese `da`, `das`, `de`, `do`, `dos` and `e`. |
 
+#### NavDestination
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `href` | `string` | Where the tab goes. The tab is active on this path and on every path below it. |
+| `icon` | `IconComponent` |  |
+| `shortLabel?` | `string` | Caption of the tab only, when `label` is too long for a fifth of a phone. |
+| `badge?` | `number \| "dot"` | Marker on the tab: a number (capped at 99+) or `'dot'`. |
+| `badgeLabel?` | `string` | Accessible text for `badge`, in place of "N unread" or "New". |
+| `badgeTone?` | `NavBadgeTone` | Colour of `badge`; a tone other than `'brand'` needs a `badgeLabel`. |
+
 #### NavExtras
 
 | Field | Type | Notes |
@@ -7273,17 +7315,42 @@ Types:
 | `badgeLabel?` | `string` | Accessible text for `badge`, appended to the module label ("Map, Search running"). Needed for a `'dot'` that should say more than "New", and for a count that is not "unread" ("3 tasks pending"). Translate it yourself: the shell cannot. |
 | `badgeTone?` | `NavBadgeTone` | Colour of the `badge`: `'brand'` (default) for something pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Colour is not the only signal: say it in `badgeLabel` ("3 overdue"). |
 
+#### NavMoreGroup
+
+| Field | Type | Notes |
+|---|---|---|
+| `title?` | `string` | Heading of the group; the list is named by it. |
+| `rows` | `NavMoreRow[]` |  |
+
+#### NavMoreRow
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `href` | `string` |  |
+| `icon?` | `IconComponent` |  |
+| `external?` | `boolean` | Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`) and says so in its name; the sheet never calls `onNavigate` for it. |
+| `tone?` | `NavMoreRowTone` | Tints the icon. Default: the text colour. |
+| `badge?` | `number \| string` | Text or count at the end of the row; a number is capped at 99+. |
+| `badgeLabel?` | `string` | Accessible text for `badge`, in place of "N unread" (a number) or the text itself. Needed with a `badgeTone` other than `'brand'`. |
+| `badgeTone?` | `NavBadgeTone` | Colour of `badge`. Default `'brand'`. |
+
 #### NavMoreSheetProps
 
 | Field | Type | Notes |
 |---|---|---|
 | `open` | `boolean` |  |
 | `title` | `string` |  |
+| `modules` | `NavModule[]` | Every module (or destination) of the shell, in order, tabs included. |
 | `rest` | `NavModule[]` | Modules that did not fit on the bar. |
-| `visibleCount` | `number` | Index of `rest[0]` inside the full module list. |
+| `visibleCount` | `number` | How many tabs the bar shows. |
 | `activeIndex` | `number` |  |
-| `overflow?` | `Snippet` |  |
-| `onPick` | `(index: number) => void` |  |
+| `close` | `() => void` | Closes the sheet. |
+| `overflow?` | `Snippet` | Content under the list (account, sign out). |
+| `groups?` | `NavMoreGroup[]` | Grouped rows instead of the grid of `rest`: the sheet lists exactly these. |
+| `activeHref?` | `string` | Route that is current, for the row (or destination) that gets `aria-current="page"`. |
+| `onNavigate?` | `(href: string) => void` | Called with a row's `href` on a plain click; without it the link navigates natively. |
+| `onPick` | `(index: number, event?: MouseEvent) => void` | `event` is set for a destination link: the shell lets a modified click open its tab. |
 
 #### NavReorderEvent
 

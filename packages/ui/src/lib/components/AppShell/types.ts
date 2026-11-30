@@ -27,7 +27,7 @@ export type NavBadgeTone = "brand" | "error" | "warning" | "neutral";
  * `badgeTone` other than `'brand'` and no `badgeLabel`. Called by `PanelNavItem` and `NavModuleBadge`.
  */
 export function warnToneLabel(
-	kind: "NavItem" | "NavModule",
+	kind: "NavItem" | "NavModule" | "NavMoreRow",
 	b: { label: string; badgeTone?: NavBadgeTone; badgeLabel?: string }
 ): void {
 	if (b.badgeTone && b.badgeTone !== "brand" && !b.badgeLabel?.trim())
@@ -205,17 +205,99 @@ export interface NavReorderProps {
 	isActive: (item: NavItem) => boolean;
 }
 
+/** A destination of the bottom bar that is a route: a real link, active by route prefix (`BottomNav.destinations`). */
+export interface NavDestination {
+	label: string;
+	/** Where the tab goes. The tab is active on this path and on every path below it. */
+	href: string;
+	icon: IconComponent;
+	/** Caption of the tab only, when `label` is too long for a fifth of a phone. */
+	shortLabel?: string;
+	/** Marker on the tab: a number (capped at 99+) or `'dot'`. */
+	badge?: number | "dot";
+	/** Accessible text for `badge`, in place of "N unread" or "New". */
+	badgeLabel?: string;
+	/** Colour of `badge`; a tone other than `'brand'` needs a `badgeLabel`. */
+	badgeTone?: NavBadgeTone;
+}
+
+/** Tint of a `NavMoreRow` icon. */
+export type NavMoreRowTone = "brand" | "success" | "warning" | "error" | "info";
+
+/** One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. */
+export interface NavMoreRow {
+	label: string;
+	href: string;
+	icon?: IconComponent;
+	/** Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`) and says so in its name; the sheet never calls `onNavigate` for it. */
+	external?: boolean;
+	/** Tints the icon. Default: the text colour. */
+	tone?: NavMoreRowTone;
+	/** Text or count at the end of the row; a number is capped at 99+. */
+	badge?: number | string;
+	/** Accessible text for `badge`, in place of "N unread" (a number) or the text itself. Needed with a `badgeTone` other than `'brand'`. */
+	badgeLabel?: string;
+	/** Colour of `badge`. Default `'brand'`. */
+	badgeTone?: NavBadgeTone;
+}
+
+/** A titled list of rows in the "More" sheet (`BottomNav.groups`). */
+export interface NavMoreGroup {
+	/** Heading of the group; the list is named by it. */
+	title?: string;
+	rows: NavMoreRow[];
+}
+
 /** Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). */
 export interface NavMoreSheetProps {
 	open: boolean;
 	title: string;
+	/** Every module (or destination) of the shell, in order, tabs included. */
+	modules: NavModule[];
 	/** Modules that did not fit on the bar. */
 	rest: NavModule[];
-	/** Index of `rest[0]` inside the full module list. */
+	/** How many tabs the bar shows. */
 	visibleCount: number;
 	activeIndex: number;
+	/** Closes the sheet. */
+	close: () => void;
+	/** Content under the list (account, sign out). */
 	overflow?: Snippet;
-	onPick: (index: number) => void;
+	/** Grouped rows instead of the grid of `rest`: the sheet lists exactly these. */
+	groups?: NavMoreGroup[];
+	/** Route that is current, for the row (or destination) that gets `aria-current="page"`. */
+	activeHref?: string;
+	/** Called with a row's `href` on a plain click; without it the link navigates natively. */
+	onNavigate?: (href: string) => void;
+	/** `event` is set for a destination link: the shell lets a modified click open its tab. */
+	onPick: (index: number, event?: MouseEvent) => void;
+}
+
+/** True for a click the app should route itself: primary button, no modifier key. */
+export function isPlainClick(e: MouseEvent): boolean {
+	return (
+		!e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+	);
+}
+
+/**
+ * Index of the `href` that is current for `pathname`: the longest one that equals it or sits above
+ * it, on whole segments (`/propostas` is current on `/propostas/12`); `-1` when none is. `"/"` is
+ * current on `"/"` only. Absolute URLs never match.
+ */
+export function findActiveHrefIndex(hrefs: readonly string[], pathname: string): number {
+	let best = -1;
+	let bestLength = -1;
+	hrefs.forEach((href, index) => {
+		if (!href.startsWith("/")) return;
+		const length = trimmed(href).length;
+		const hit = length === 0 ? trimmed(pathname) === "" : underPath(pathname, href);
+		if (hit && length > bestLength) {
+			best = index;
+			bestLength = length;
+		}
+	});
+	return best;
 }
 
 /** Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. */

@@ -3,7 +3,7 @@
   import { setContext } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import type { NavExtras, NavModule, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps } from './types.js';
+  import type { NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps } from './types.js';
   import { clampPanelWidth, findActiveItem, firstModulePath, isNavSection, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
   import ShellBrand from './ShellBrand.svelte';
@@ -169,6 +169,18 @@
      */
     bottomNavPrimary?: number;
     /**
+     * Ids of the modules that are tabs on the mobile bottom navigation, in bar order. Every other
+     * module goes to "More" (the tab shows only when something is left there). Replaces
+     * `bottomNavPrimary`; an unknown id is skipped.
+     */
+    bottomNavTabs?: string[];
+    /**
+     * Link rows for the "More" sheet, in place of the grid of the modules that did not fit: a map of
+     * the app with a title per group, internal routes (`aria-current` on the current one, `onNavigate`
+     * on a click, the sheet closes) and external links. Needs `moreSheet={NavMoreSheet}`.
+     */
+    bottomNavGroups?: NavMoreGroup[];
+    /**
      * Replaces the built-in "More" dialog with another component: pass the exported `NavMoreSheet`
      * for a full `Sheet` (swipe to dismiss, exit animation). Opt-in because `Sheet` adds about 10 kB
      * gzip to the shell; the built-in dialog is a plain native `<dialog>` and costs about 1 kB.
@@ -250,6 +262,8 @@
     mobileBreakpoint,
     mobileHeader = true,
     bottomNavPrimary,
+    bottomNavTabs,
+    bottomNavGroups,
     moreSheet,
     bottomNavOverflow,
     mobileHeaderActions,
@@ -530,6 +544,10 @@
   <BottomNav
     {modules}
     primary={bottomNavPrimary}
+    tabs={bottomNavTabs}
+    groups={bottomNavGroups}
+    activeHref={pathname}
+    {onNavigate}
     {moreSheet}
     overflow={bottomNavOverflow}
     activeIndex={selectedIndex}

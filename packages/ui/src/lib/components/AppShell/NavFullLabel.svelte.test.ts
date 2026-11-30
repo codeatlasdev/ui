@@ -68,9 +68,11 @@ describe("NavModule.fullLabel (#715)", () => {
 		const screen = await render(NavMoreSheet, {
 			open: true,
 			title: "More",
+			modules,
 			rest: modules,
 			visibleCount: 0,
 			activeIndex: 0,
+			close: () => {},
 			onPick: () => {},
 		});
 		void screen;

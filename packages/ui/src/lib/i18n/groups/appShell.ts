@@ -10,6 +10,8 @@ export const appShell = defineGroup("appShell", {
 		more: "More",
 		/** Name of the close button of the built-in "More" dialog. */
 		closeMore: "Close",
+		/** Appended (visually hidden) to a "More" row that opens in a new tab. */
+		newTab: "opens in a new tab",
 		openNavigation: "Open navigation",
 		closeNavigation: "Close navigation",
 		resizePanel: "Resize navigation panel",
@@ -27,6 +29,7 @@ export const appShell = defineGroup("appShell", {
 		new: "Novo",
 		more: "Mais",
 		closeMore: "Fechar",
+		newTab: "abre em uma nova aba",
 		openNavigation: "Abrir navegação",
 		closeNavigation: "Fechar navegação",
 		resizePanel: "Redimensionar painel de navegação",

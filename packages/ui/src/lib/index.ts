@@ -16,6 +16,8 @@
 
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
 export { default as AccordionItem } from "./components/Accordion/AccordionItem.svelte";
+export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelte";
+export { default as AccountMenu } from "./components/AccountMenu/AccountMenu.svelte";
 export { default as Alert } from "./components/Alert/Alert.svelte";
 export { default as AlertDialog } from "./components/AlertDialog/AlertDialog.svelte";
 export { default as AppForm } from "./components/AppForm/AppForm.svelte";
@@ -36,9 +38,13 @@ export { default as RailMore } from "./components/AppShell/RailMore.svelte";
 export { default as SectionGroup } from "./components/AppShell/SectionGroup.svelte";
 export type {
 	NavBadgeTone,
+	NavDestination,
 	NavExtras,
 	NavItem,
 	NavModule,
+	NavMoreGroup,
+	NavMoreRow,
+	NavMoreRowTone,
 	NavMoreSheetProps,
 	NavReorderEvent,
 	NavReorderProps,
