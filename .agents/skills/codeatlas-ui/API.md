@@ -2944,6 +2944,7 @@ Data attributes: `data-aside`, `data-bordered`, `data-detent` (`full` `peek`), `
 | `count?` | `number \| string` |  | A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice. |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
 | `description?` | `string` |  |  |
+| `statusSkeleton?` | `number` | `0` | While loading: this many skeleton chips in the status row instead of `status`. |
 | `gap?` | `number` |  |  |
 | `maxWidth?` | `string` |  | Caps the whole column, title included, and centres it: pages with different values put their titles at different x. To keep every title on the shell's axis, cap the body with `contentMaxWidth` instead. |
 | `contentMaxWidth?` | `string` |  | Caps the body only (any CSS length), at the start of the column under the title (#1337). |
@@ -2954,11 +2955,11 @@ Data attributes: `data-aside`, `data-bordered`, `data-detent` (`full` `peek`), `
 | `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Defaults to "Page sidebar" (localized). |
 | `class?` | `string` | `''` |  |
 
-Snippets: `titleExtra`: Anything else inline with the title, after the count (a status badge, a filter chip).; `actions`; `aside`: Companion column (in-page index, summary, help, preview). Next to the content (sticky) when the shell is wide enough, after the content below that. Rendered as `<aside>`.; `children`
+Snippets: `titleExtra`: Anything else inline with the title, after the count (a status badge, a filter chip).; `status`: A row of status chips under the title and description (plan, health, overdue…). The row keeps one chip's height (`--ca-page-status-h`) even while the snippet renders nothing, and never wraps: it scrolls sideways on a narrow column. Data that arrives late fills it without moving the page (#1068).; `actions`; `aside`: Companion column (in-page index, summary, help, preview). Next to the content (sticky) when the shell is wide enough, after the content below that. Rendered as `<aside>`.; `children`
 
-Parts: `ca-page-shell` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__title` `ca-page-shell__title--display`
+Parts: `ca-page-shell` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__title` `ca-page-shell__title--display`
 
-Variables: `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-reading-width` `--ca-shell-inset-bottom`
+Variables: `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-status-h` `--ca-reading-width` `--ca-shell-inset-bottom`
 
 Data attributes: `data-collapse`, `data-measuring`, `data-overflowed`, `data-shown`
 

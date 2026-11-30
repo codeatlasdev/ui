@@ -34,6 +34,14 @@
     /** Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. */
     display?: boolean;
     description?: string;
+    /**
+     * A row of status chips under the title and description (plan, health, overdue…). The row keeps
+     * one chip's height (`--ca-page-status-h`) even while the snippet renders nothing, and never wraps:
+     * it scrolls sideways on a narrow column. Data that arrives late fills it without moving the page (#1068).
+     */
+    status?: Snippet;
+    /** While loading: this many skeleton chips in the status row instead of `status`. */
+    statusSkeleton?: number;
     gap?: number;
     /**
      * Caps the whole column, title included, and centres it: pages with different values put their
@@ -68,7 +76,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, gap, maxWidth, contentMaxWidth, width = 'wide', actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
+  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', actions, backHref, backLabel, onback, aside, asideLabel, class: className = '', children }: Props = $props();
   const titleId = $props.id();
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
   provideSectionHeadingLevel();
@@ -143,7 +151,7 @@
   class:ca-page-shell--flow={!scroll}
   use:scrollFocusable
 >
-  {#if title || description || actions || backHref || Icon || count !== undefined}
+  {#if title || description || actions || backHref || Icon || count !== undefined || status || statusSkeleton}
     <div class="ca-page-shell__header">
       {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
       {#if Icon}
@@ -163,6 +171,15 @@
         {/if}
         {#if description}
           <p class="ca-page-shell__description">{description}</p>
+        {/if}
+        {#if status || statusSkeleton}
+          <div class="ca-page-shell__status" role="group" aria-label={t().pageShell.status} use:scrollFocusable>
+            {#if statusSkeleton > 0}
+              {#each { length: statusSkeleton } as _, i (i)}<Badge tone="neutral" size="md" skeleton>{'\u2007'.repeat(10)}</Badge>{/each}
+            {:else}
+              {@render status?.()}
+            {/if}
+          </div>
         {/if}
       </div>
       {#if actions}
@@ -286,6 +303,20 @@
       margin: 0;
       line-height: var(--ca-line-height-relaxed);
     }
+
+    /* Status chips: one line, its height kept before the data arrives (#1068). */
+    .ca-page-shell__status {
+      display: flex;
+      align-items: center;
+      gap: var(--ca-space-2);
+      min-block-size: var(--ca-page-status-h, var(--ca-space-6));
+      margin-top: var(--ca-space-2);
+      overflow-x: auto;
+      scrollbar-width: none;
+      contain: layout;
+    }
+    .ca-page-shell__status > :global(*) { flex: none; }
+    .ca-page-shell__status:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: 2px; }
 
     /* The actions never take a width that squeezes the title: they shrink and wrap onto more lines,
        right-aligned, and the title column keeps at least 12rem. */

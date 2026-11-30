@@ -29,7 +29,7 @@ Skeletons are `aria-hidden`. Announce the loading state on the container, for ex
 
 ## Keeping the layout
 
-`Avatar`, `KpiCard`, `TextField`, `Table`, `Card` and `GlassCard` take `skeleton`. The component keeps its real DOM, so the placeholder has exactly the loaded size (no layout shift): content is laid out but hidden, the host paints the same shimmer as `<Skeleton>`, and it is announced with `aria-busy="true"`. A skeleton `TextField` is disabled and an `Avatar` makes no image request. For `Table`, render placeholder rows so the height matches. Under `prefers-reduced-motion` the sweep stops and the placeholder is dimmed.
+`Avatar`, `KpiCard`, `TextField`, `Table`, `Card`, `GlassCard`, and the pills `Badge` (with `tone`), `StatusChip` and `Chip` take `skeleton`. The component keeps its real DOM, so the placeholder has exactly the loaded size (no layout shift): content is laid out but hidden, the host paints the same shimmer as `<Skeleton>`, and it is announced with `aria-busy="true"`. A skeleton `TextField` is disabled and an `Avatar` makes no image request. For `Table`, render placeholder rows so the height matches. Under `prefers-reduced-motion` the sweep stops and the placeholder is dimmed.
 
 The sweep is a gradient band. Under the plain surface styles (`defaultStyle: "flat"`, `"solid"` or `"outlined"`, or `data-style` on `<html>`) no gradient is drawn: `<Skeleton>` and the `skeleton` prop pulse their opacity on a flat block instead. Glass, frosted, neumorphic, clay, chrome and tonal keep the sweep.
 
@@ -37,6 +37,15 @@ The sweep is a gradient band. Under the plain surface styles (`defaultStyle: "fl
 <Demo title="Card layout" src={CardLayoutSrc}><CardLayout /></Demo>
 <Demo title="The skeleton prop" description="One flag on the real component keeps its size while data loads." src={SkeletonPropSrc}><SkeletonProp client:visible /></Demo>
 <Demo title="Image placeholder" src={ImageSrc}><Image /></Demo>
+
+## Skeleton with the final shape
+
+A page that jumps when slow data lands has one of three causes: a row that only appears with the data, a panel that is mounted after the list, or a list that starts empty and grows. Each has the same answer: reserve now the space the data will take.
+
+- **Reserve the height of what will come.** A status row goes in `PageShell`'s `status` snippet: the row keeps one chip's height while it is empty and never wraps, and `statusSkeleton={loading ? 4 : 0}` shows placeholder chips meanwhile.
+- **Same count as the typical case.** A list shows the number of placeholder rows it usually holds (a page of a table, the three or four cards of a column), not one bar.
+- **Never remove the space with `{#if}`.** Render the component with `skeleton` instead of leaving it out: a `Card skeleton` in the `aside` is the panel at its loaded height, in its final place (beside the content on a wide screen, after it on a phone), so the panel never mounts after the list and never moves.
+- **Test with a slow API.** Delay every call (300 to 1500 ms) and measure `layout-shift` entries with a `PerformanceObserver`, or compare `getBoundingClientRect().top` of the rows below before and after the data, at 360 and 390px. With a fast local API the shift is 0 and proves nothing.
 
 <Props for="Skeleton" rows={[
   { name: "variant", type: "'text' | 'circular' | 'rectangular' | 'rounded'", default: "'text'", description: "Shape of the placeholder." },
