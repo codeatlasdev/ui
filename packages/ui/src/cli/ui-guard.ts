@@ -16,12 +16,17 @@
  *   breakpoint     a @media width off the 600 / 900 / 1200 / 1536 scale (a @container may use any)
  *   vh-offset      calc(var(--ca-vh) - <length>): a magic offset; use the shell's inset tokens
  *   fixed-width-row a growing (flex: 1) nowrap item without min-width: 0, so it cannot shrink
- *   nested-surface a Card or Surface directly inside another: one frame per group
+ *   nested-surface a Card or Surface directly inside another, or a Card anywhere inside a Card (a page
+ *                  layout in between is a page inside a frame, not nesting): one frame per group (#1318)
+ *   gutter         AppList, AppForm or AppSettings inside a PageShell without `embedded`: the page
+ *                  gutter applied twice (layout-principles rule 1, #1318)
  *   viewport-unit  a height in 100vh / 100dvh / 100svh / 100lvh: use var(--ca-vh) (#1154)
  *   fixed-bottom-offset a `position: fixed` box whose bottom is a literal length (`bottom: 64px`):
  *                  build it from tokens (--ca-shell-inset-bottom, --ca-safe-bottom, --ca-space-*)
  *   safe-area-bottom a fixed bar on the bottom edge (`bottom: 0`, top unset) that never adds
  *                  var(--ca-safe-bottom) or env(safe-area-inset-bottom): the home indicator covers it
+ *   safe-area-top  a fixed bar on the top edge (`top: 0`, bottom unset) that never adds
+ *                  var(--ca-safe-top) or env(safe-area-inset-top): the notch covers it (#1318)
  *   glass-border   a glass edge drawn as a `border` (`border-[var(--glass-border)]`, `border: … var(--ca-glass-border)`):
  *                  draw it as an inset `box-shadow`, the glass recipe (#1227)
  *   inline-backdrop a literal `backdrop-filter` (style attribute or CSS): set `data-ca-blur="<role>"` so the
@@ -52,9 +57,11 @@ export const GUARD_RULES = [
 	"vh-offset",
 	"fixed-width-row",
 	"nested-surface",
+	"gutter",
 	"viewport-unit",
 	"fixed-bottom-offset",
 	"safe-area-bottom",
+	"safe-area-top",
 	"glass-border",
 	"inline-backdrop",
 ] as const;
@@ -339,27 +346,50 @@ function templateText(src: string): TemplateText[] {
 
 const SURFACES = new Set(["Card", "Surface"]);
 
-/** Offsets of a Card/Surface whose first child is another Card/Surface (`<Card skeleton />` has none). */
-function nestedSurfaces(src: string): number[] {
-	const out: number[] = [];
-	const walk = (node: unknown) => {
+/** Page layouts: a Card holding one is a page shown in a frame (a demo, a preview), not nesting. */
+const PAGE_LAYOUTS = new Set(["PageShell", "PageFrame", "AppList", "AppForm", "AppSettings"]);
+/** Page layouts that pad the page themselves, so inside a PageShell they need `embedded`. */
+const PADDED_PAGES = new Set(["AppList", "AppForm", "AppSettings"]);
+
+/**
+ * Template findings that need the tree: a surface directly inside another, a Card anywhere inside a
+ * Card with no page layout between them, and a padded page layout inside a PageShell without
+ * `embedded`. Positions are the offending component's start.
+ */
+function templateLayout(src: string): { nested: number[]; gutter: number[] } {
+	const nested = new Set<number>();
+	const gutter: number[] = [];
+	const walk = (node: unknown, inCard: boolean, inShell: boolean) => {
 		if (!node || typeof node !== "object") return;
-		if (Array.isArray(node)) return void node.forEach(walk);
+		if (Array.isArray(node)) {
+			for (const c of node) walk(c, inCard, inShell);
+			return;
+		}
 		const n = node as TemplateNode;
-		if (n.type === "Component" && SURFACES.has(n.name ?? "")) {
-			const first = (n.fragment as { nodes: TemplateNode[] }).nodes.find(
-				(c) => c.type !== "Text" || c.data?.trim()
-			);
-			if (first?.type === "Component" && SURFACES.has(first.name ?? "")) out.push(first.start);
+		let card = inCard;
+		let shell = inShell;
+		if (n.type === "Component") {
+			const name = n.name ?? "";
+			if (SURFACES.has(name)) {
+				const first = (n.fragment as { nodes: TemplateNode[] }).nodes.find(
+					(c) => c.type !== "Text" || c.data?.trim()
+				);
+				if (first?.type === "Component" && SURFACES.has(first.name ?? "")) nested.add(first.start);
+			}
+			if (name === "Card" && inCard) nested.add(n.start);
+			if (PADDED_PAGES.has(name) && inShell && !n.attributes?.some((a) => a.name === "embedded"))
+				gutter.push(n.start);
+			card = name === "Card" ? true : PAGE_LAYOUTS.has(name) ? false : inCard;
+			shell = name === "PageShell" ? true : PADDED_PAGES.has(name) ? false : inShell;
 		}
 		for (const key of Object.keys(n)) {
 			if (key === "parent" || key === "expression" || key === "attributes") continue;
 			const v = n[key];
-			if (v && typeof v === "object") walk(v);
+			if (v && typeof v === "object") walk(v, card, shell);
 		}
 	};
-	walk(parse(src, { modern: true }).fragment);
-	return out;
+	walk(parse(src, { modern: true }).fragment, false, false);
+	return { nested: [...nested].sort((a, b) => a - b), gutter };
 }
 
 const scale: number[] = Object.values(BREAKPOINTS);
@@ -370,6 +400,8 @@ const RAW_VIEWPORT = /(?<![\w.-])100(?:vh|dvh|svh|lvh)\b/;
 const HEIGHT_DECL = /(?<![\w-])((?:min-|max-)?(?:height|block-size))\s*:\s*([^;{}]+)/g;
 /** What clears the home indicator: the token or the env() it reads. */
 const SAFE_BOTTOM = /var\(\s*--ca-safe-bottom\b|env\(\s*safe-area-inset-bottom\b/;
+/** What clears the notch and the status bar: the token or the env() it reads. */
+const SAFE_TOP = /var\(\s*--ca-safe-top\b|env\(\s*safe-area-inset-top\b/;
 const GLASS_BORDER = "glass edge as a border: draw it as an inset box-shadow (the glass recipe)";
 const INLINE_BACKDROP =
 	'literal backdrop-filter: set data-ca-blur="<role>" so the theme drives the blur';
@@ -531,6 +563,17 @@ export function guardSource(
 		for (const block of text.matchAll(/\{([^{}]*)\}/g)) {
 			const body = block[1] ?? "";
 			const box = fixedBox(body);
+			if (
+				box?.top &&
+				isZero(box.top.value) &&
+				(!box.bottom || box.bottom.value === "auto") &&
+				!SAFE_TOP.test(body)
+			)
+				add(
+					offset + (block.index ?? 0) + 1 + box.top.index,
+					"safe-area-top",
+					"fixed bar on the top edge without the safe area: add var(--ca-safe-top) to its padding-top (or top), or the notch covers it"
+				);
 			if (!box?.bottom) continue;
 			const at = offset + (block.index ?? 0) + 1 + box.bottom.index;
 			if (isLiteralLength(box.bottom.value))
@@ -589,9 +632,10 @@ export function guardSource(
 				glass(m.index ?? 0, "glass-border", GLASS_BORDER);
 		// .astro has no Svelte AST: an opening tag, minus `=>` in attributes, not self-closing.
 		let nested: number[] = [];
+		let gutter: number[] = [];
 		if (file.endsWith(".svelte"))
 			try {
-				nested = nestedSurfaces(src);
+				({ nested, gutter } = templateLayout(src));
 			} catch {
 				// A file svelte cannot parse is the compiler's error to report, not the guard's.
 			}
@@ -604,6 +648,12 @@ export function guardSource(
 				index,
 				"nested-surface",
 				"a surface directly inside another: separate with a divider or spacing, one frame per group"
+			);
+		for (const index of gutter)
+			add(
+				index,
+				"gutter",
+				"a page layout inside a PageShell pads the page a second time: pass `embedded` (one gutter per level)"
 			);
 	}
 	if (file.endsWith(".svelte")) {

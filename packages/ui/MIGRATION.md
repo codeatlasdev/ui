@@ -63,6 +63,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `Dialog`, `Sheet` and `Drawer` open with focus on the panel (the `<dialog>`), like `AlertDialog`, `Lightbox` and `MobilePane`, instead of on their first focusable, the close button. WebKit drew `:focus-visible` on that button after a tap or a click. A field with `use:autofocus` or `autofocus` still gets focus (#1229).
 
+### `v5-lint-layout-rules`
+
+- **Before** (behavior): codeatlas-ui lint
+- **After**: pass `embedded` to an AppList/AppForm/AppSettings inside a PageShell, add var(--ca-safe-top) to a fixed top bar, and keep one frame per group; `--rules` narrows a run while you migrate, and a `ca-ui-workaround` marker excuses one line
+- **migrate**: no
+- **Why / notes**: `codeatlas-ui lint` adds `gutter` and `safe-area-top`, and `nested-surface` now reports a `Card` anywhere inside a `Card` (not only as the first child), so an app that passed before can fail on upgrade (#1318).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

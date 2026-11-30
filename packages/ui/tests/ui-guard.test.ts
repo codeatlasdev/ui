@@ -389,6 +389,48 @@ describe("ui guard: layout rules (#920)", () => {
 		]);
 	});
 
+	// #1318: Card always draws a frame, so a Card anywhere inside another is a second frame, also
+	// through a wrapper or after other content. A page layout in between is a page shown inside a
+	// frame (a demo, a preview), not nesting. Surface keeps the first-child rule: a tinted Surface
+	// further down a Card is a tonal block, not a frame.
+	it("nested-surface: a Card at any depth inside a Card, unless a page sits between", () => {
+		const deep = "<Card>\n  <p>{t.a}</p>\n  <div>\n    <Card>x</Card>\n  </div>\n</Card>";
+		expect(rules("A.svelte", deep).filter((r) => r.startsWith("nested-surface"))).toEqual([
+			"nested-surface:4",
+		]);
+		const page = "<Card>\n  <PageShell title={t.a}>\n    <Card>x</Card>\n  </PageShell>\n</Card>";
+		expect(rules("A.svelte", page).filter((r) => r.startsWith("nested-surface"))).toEqual([]);
+		const tonal = '<Card>\n  <p>{t.a}</p>\n  <Surface tone="brand">x</Surface>\n</Card>';
+		expect(rules("A.svelte", tonal).filter((r) => r.startsWith("nested-surface"))).toEqual([]);
+	});
+
+	// #1318: one gutter per level (layout-principles rule 1). AppList, AppForm and AppSettings pad the
+	// page themselves; inside a PageShell they must be `embedded` or the gutter is applied twice.
+	it("gutter: a page layout inside a PageShell without embedded", () => {
+		const twice =
+			"<PageShell title={t.a}>\n  <div>\n    <AppList title={t.b} />\n  </div>\n</PageShell>";
+		expect(rules("A.svelte", twice)).toEqual(["gutter:3"]);
+		const once = "<PageShell title={t.a}>\n  <AppForm title={t.b} embedded />\n</PageShell>";
+		expect(rules("A.svelte", once)).toEqual([]);
+		expect(rules("A.svelte", "<AppSettings title={t.a} />")).toEqual([]);
+	});
+
+	// #1318: the top edge mirror of safe-area-bottom: a fixed bar against the top of the screen sits
+	// under the notch or the status bar unless it adds the safe area.
+	it("safe-area-top: a fixed bar on the top edge without the safe area", () => {
+		expect(rules("app.css", ".bar { position: fixed; top: 0; left: 0; right: 0; }")).toEqual([
+			"safe-area-top:1",
+		]);
+		for (const ok of [
+			".bar { position: fixed; top: 0; padding-top: var(--ca-safe-top); }",
+			".bar { position: fixed; top: 0; padding-top: env(safe-area-inset-top); }",
+			".bar { position: sticky; top: 0; }",
+			".sheet { position: fixed; top: 0; bottom: 0; }",
+			".bar { position: fixed; top: var(--ca-space-4); }",
+		])
+			expect(rules("app.css", ok), ok).toEqual([]);
+	});
+
 	it("rules can be chosen", () => {
 		const src = ".a { padding: 1.3rem; height: calc(var(--ca-vh) - 2rem); }";
 		expect(guardSource("app.css", src, { rules: ["vh-offset"] }).map((v) => v.rule)).toEqual([

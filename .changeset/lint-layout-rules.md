@@ -1,5 +1,7 @@
 ---
-"@codeatlasdev/ui": minor
+"@codeatlasdev/ui": major
 ---
 
-`codeatlas-ui lint` adds layout rules: `layout-css` (spacing off the scale), `breakpoint` (a media width off 600/900/1200/1536), `vh-offset`, `fixed-width-row` and `nested-surface`. `--rules` picks or lists them. New Layout principles page.
+`codeatlas-ui lint` (#1318): two new rules and a wider one. `gutter` reports `AppList`, `AppForm` or `AppSettings` inside a `PageShell` without `embedded` (the page gutter twice); `safe-area-top` reports a fixed bar on the top edge that never adds `--ca-safe-top`; `nested-surface` now also reports a `Card` anywhere inside a `Card` (through a wrapper, after other content), unless a page layout sits between.
+
+Migration: v5-lint-layout-rules
