@@ -400,6 +400,39 @@ describe("dnd scroller (board edge auto-scroll)", () => {
 		expect(fast).toBeGreaterThan(slow);
 		pointer("pointerup", br.right - 4, br.top + 20);
 	});
+
+	// #1049 defect 3: the board sits inside the page gutter, so a pointer pushed to the screen edge
+	// leaves the board's box exactly where the person pushes. Past the edge is proximity 1.
+	it("keeps scrolling at full speed with the pointer past the board's edge", async () => {
+		const screen = await render(Harness, {
+			props: { scroller: true, initial: { a: ["a1", "a2"], b: ["b1"], c: ["c1"], d: ["d1"] } },
+		});
+		const c = screen.container;
+		const board = c.querySelector("[data-testid=board]") as HTMLElement;
+		const br = board.getBoundingClientRect();
+		const [x, y] = center(grip(c, "a1"));
+		pointer("pointerdown", x, y, "mouse", grip(c, "a1"));
+		pointer("pointermove", x, y + 6);
+		// Distance over the same frames, not a wall-clock speed: the poll interval would dominate.
+		const max = board.scrollWidth - board.clientWidth;
+		const travel = async (px: number, start: number) => {
+			board.scrollLeft = start;
+			pointer("pointermove", px, br.top + 20);
+			await frame();
+			const from = board.scrollLeft;
+			for (let i = 0; i < 3; i++) await frame();
+			return Math.abs(board.scrollLeft - from);
+		};
+		expect(max).toBeGreaterThan(200);
+		const edge = await travel(br.right - 1, 0);
+		const past = await travel(br.right + 28, 0);
+		expect(edge).toBeGreaterThan(0);
+		// Past the edge is the top speed, never slower than at the edge.
+		expect(past).toBeGreaterThanOrEqual(edge);
+		// And back towards the start, past the left edge.
+		expect(await travel(br.left - 28, max)).toBeGreaterThanOrEqual(edge);
+		pointer("pointerup", br.right + 28, br.top + 20);
+	});
 });
 
 describe("dnd keyboard across columns", () => {
