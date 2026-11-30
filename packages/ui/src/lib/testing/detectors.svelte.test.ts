@@ -1,0 +1,328 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+import { render } from "vitest-browser-svelte";
+import DetectorsKit from "./DetectorsKit.test.svelte";
+import { DEFAULTS, DETECTORS, detect, observeShifts } from "./detectors.js";
+
+// #1290: every detector has a page that fails with a finding from that detector ONLY, and a fixed twin
+// that gives nothing. The pages are plain HTML, like the customer's apps the detectors run on. WebKit runs
+// the same pages in Atlas's runner (Vitest browser mode here is Chromium).
+
+const BASE = `<style>*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,sans-serif;color:#111;background:#fff}main{padding:16px}h1{margin:0 0 12px;font-size:22px}p{margin:0 0 12px}ul,ol{list-style:none;margin:0;padding:0}</style>`;
+const mount = (html: string) => {
+	document.body.innerHTML = BASE + html;
+};
+afterEach(() => {
+	document.body.innerHTML = "";
+	window.scrollTo(0, 0);
+});
+
+type Case = {
+	detector: (typeof DETECTORS)[number];
+	viewport: [number, number];
+	severity: "error" | "warn";
+	fail: string;
+	fixed: string;
+	opts?: Parameters<typeof detect>[1];
+};
+
+const lines = (n: number, what: string) =>
+	Array.from({ length: n }, (_, i) => `<p>${what} ${i + 1}</p>`).join("");
+const card = "border:1px solid #ccc;padding:16px;background:#f7f7f7";
+
+const CASES: Case[] = [
+	{
+		// The 490px band of codeatlasdev/atlas#215.
+		detector: "empty-band",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><h1>Plans</h1><p>Choose a plan for your team.</p></main><div style="height:490px" data-testid="hole"></div><main><h2>Billing</h2><p>Invoices appear here.</p></main>`,
+		fixed: `<main><h1>Plans</h1><p>Choose a plan for your team.</p></main><div style="height:48px"></div><main><h2>Billing</h2><p>Invoices appear here.</p></main>`,
+	},
+	{
+		detector: "gutter",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<h1 style="padding:0 16px">Settings</h1><p style="padding:0 4px">This paragraph is glued to the left edge of the phone.</p><main><p>Fine content.</p></main>`,
+		fixed: `<h1 style="padding:0 16px">Settings</h1><p style="padding:0 16px">This paragraph keeps its gutter on the phone.</p><main><p>Fine content.</p></main>`,
+	},
+	{
+		detector: "sibling-overlap",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><h1>Cart</h1><div style="display:flex;flex-direction:column"><div style="height:60px;background:#def;padding:8px">Item A, 2 x 9.90</div><div style="height:60px;background:#fed;padding:8px;margin-top:-30px">Item B, 1 x 19.90</div></div></main>`,
+		fixed: `<main><h1>Cart</h1><div style="display:flex;flex-direction:column"><div style="height:60px;background:#def;padding:8px">Item A, 2 x 9.90</div><div style="height:60px;background:#fed;padding:8px;margin-top:8px">Item B, 1 x 19.90</div></div><div role="tooltip" style="position:absolute;top:90px;left:40px;background:#000;color:#fff;padding:4px">An overlay may cover siblings</div></main>`,
+	},
+	{
+		detector: "raw-text",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><h1>user_profile_settings</h1><label for="n">billing-address-line</label><input id="n"><button>550e8400-e29b-41d4-a716-446655440000</button></main>`,
+		fixed: `<main><h1>Profile settings</h1><label for="n">Billing address</label><input id="n"><button>Save changes</button><p>The id user_profile_settings in a paragraph is prose, not a title.</p></main>`,
+	},
+	{
+		detector: "action-hierarchy",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><h1>Checkout</h1><div class="actions"><button data-variant="primary">Pay now</button><button class="btn-primary">Save for later</button></div></main>`,
+		fixed: `<main><h1>Checkout</h1><div class="actions"><button data-variant="primary">Pay now</button><button data-variant="secondary">Save for later</button></div><div class="actions"><button class="btn-primary">Other group, own primary</button></div></main>`,
+	},
+	{
+		// The control blurs itself when activated: the focus falls to the body.
+		detector: "focus-after-tap",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><h1>Filters</h1><button id="f" onclick="this.blur()">Open filters</button></main>`,
+		fixed: `<main><h1>Filters</h1><button id="f" onclick="this.focus()">Open filters</button></main>`,
+	},
+	{
+		// R1: the feed sets the height of its row, the queue beside it is a box of wallpaper.
+		detector: "stretched-card",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><h1>Home</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><section style="${card}"><h2>Feed</h2>${lines(8, "Message from customer")}</section><section style="${card}"><h2>Queue</h2><p>One item</p></section></div></main>`,
+		fixed: `<main><h1>Home</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start"><section style="${card}"><h2>Feed</h2>${lines(8, "Message from customer")}</section><section style="${card}"><h2>Queue</h2><p>One item</p></section></div></main>`,
+	},
+	{
+		// R4: a number and its label, nothing to compare it with.
+		detector: "lonely-kpi",
+		viewport: [1280, 800],
+		severity: "warn",
+		fail: `<main><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${[
+			"1,284|Open chats",
+			"940|Resolved",
+			"37|Waiting",
+		]
+			.map(
+				(t) =>
+					`<div style="${card}"><div style="font-size:32px;font-variant-numeric:tabular-nums">${t.split("|")[0]}</div><div>${t.split("|")[1]}</div></div>`
+			)
+			.join("")}</div></main>`,
+		fixed: `<main><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${[
+			"1,284|Open chats|+12% vs last week",
+			"940|Resolved|-3% vs last week",
+			"37|Waiting|since 9:00",
+		]
+			.map(
+				(t) =>
+					`<div style="${card}"><div style="font-size:32px;font-variant-numeric:tabular-nums">${t.split("|")[0]}</div><div>${t.split("|")[1]}</div><div>${t.split("|")[2]}</div></div>`
+			)
+			.join("")}</div></main>`,
+	},
+	{
+		// R5: three queue cards, two of them say "nobody here".
+		detector: "repeated-empty",
+		viewport: [1280, 800],
+		severity: "warn",
+		fail: `<main><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start"><div style="${card}"><h3>Open</h3><p>Ana, 9:41</p><p>Bruno, 9:52</p></div><div style="${card}"><h3>Reactivate</h3><p>Nobody in this queue right now</p></div><div style="${card}"><h3>Referrals</h3><p>Nobody in this queue right now</p></div></div></main>`,
+		fixed: `<main><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start"><div style="${card}"><h3>Open</h3><p>Ana, 9:41</p><p>Bruno, 9:52</p></div></div><p>Nothing pending in Reactivate and Referrals.</p></main>`,
+	},
+	{
+		// R7: a step label in a column of eight characters, three lines of one or two words.
+		detector: "label-measure",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><ol style="display:flex"><li class="step" style="width:90px"><span>Confirm your billing address now</span></li><li class="step" style="width:90px"><span>Choose your plan today</span></li></ol></main>`,
+		fixed: `<main><ol><li class="step"><span>Confirm your billing address now</span></li><li class="step"><span>Choose your plan today</span></li></ol></main>`,
+	},
+	{
+		// R8: the line between two steps is a hundred times longer than what it joins.
+		detector: "long-connector",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><ol style="display:flex;align-items:center"><li><span>Account</span></li><li class="stepper__line" aria-hidden="true" style="flex:1;height:2px;background:#999"></li><li><span>Plan</span></li></ol></main>`,
+		fixed: `<main><ol style="display:flex;align-items:center"><li><span>Account</span></li><li class="stepper__line" aria-hidden="true" style="flex:0 1 32px;height:2px;background:#999"></li><li><span>Plan</span></li></ol></main>`,
+	},
+	{
+		// R9: the description is beside the title in the first row and below it in the others.
+		detector: "row-alignment",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><ul><li style="display:flex;gap:8px"><b>Ana Souza</b><span class="d">Waiting since 9:41</span></li><li><b>Bruno Lima</b><div class="d">Waiting since 9:52</div></li><li><b>Carla Dias</b><div class="d">Waiting since 10:03</div></li></ul></main>`,
+		fixed: `<main><ul><li><b>Ana Souza</b><div class="d">Waiting since 9:41</div></li><li><b>Bruno Lima</b><div class="d">Waiting since 9:52</div></li><li><b>Carla Dias</b><div class="d">Waiting since 10:03</div></li></ul></main>`,
+	},
+	{
+		// R14: a column of numbers in proportional digits.
+		detector: "proportional-digits",
+		viewport: [1280, 800],
+		severity: "warn",
+		fail: `<main><table><tr><th>Month</th><th>Total</th></tr><tr><td>May</td><td>1,284</td></tr><tr><td>June</td><td>2,310</td></tr></table></main>`,
+		fixed: `<main><table><tr><th>Month</th><th>Total</th></tr><tr><td>May</td><td style="font-variant-numeric:tabular-nums">1,284</td></tr><tr><td>June</td><td style="font-variant-numeric:tabular-nums">2,310</td></tr></table></main>`,
+	},
+	{
+		// #1085: the value is cut with ellipsis while most of the row is free.
+		detector: "truncated-with-room",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><div style="display:flex;width:100%"><span style="display:block;width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Visto Americano, renovação do visto e entrevista consular</span></div></main>`,
+		fixed: `<main><div style="display:flex;width:100%"><span style="display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Visto Americano, renovação do visto e entrevista consular</span></div></main>`,
+	},
+	{
+		// #1085: a stack of fields of different widths.
+		detector: "edge-mismatch",
+		viewport: [390, 844],
+		severity: "error",
+		fail: `<main><form style="display:grid;gap:12px;justify-items:start"><label>Funnel<br><input style="width:300px"></label><label>Owner<br><input style="width:240px"></label><label>Month<br><input style="width:300px"></label></form></main>`,
+		fixed: `<main><form style="display:grid;gap:12px"><label>Funnel<br><input style="width:100%"></label><label>Owner<br><input style="width:100%"></label><label>Month<br><input style="width:100%"></label></form></main>`,
+	},
+];
+
+describe("detectors (#1290, #1003, #1085)", () => {
+	it("has a case for every detector but cls", () => {
+		expect(CASES.map((c) => c.detector).sort()).toEqual(
+			DETECTORS.filter((d) => d !== "cls").sort()
+		);
+	});
+
+	for (const c of CASES) {
+		it(`${c.detector}: the failing page is reported by it alone, the fixed one is clean`, async () => {
+			await page.viewport(...c.viewport);
+			mount(c.fail);
+			const found = await detect(window, c.opts);
+			expect(found.map((f) => `${f.detector}:${f.severity}`)).toEqual(
+				found.map(() => `${c.detector}:${c.severity}`)
+			);
+			expect(found.length).toBeGreaterThan(0);
+			expect(found[0].message.length).toBeGreaterThan(10);
+			// `only` runs just that detector and gives the same findings.
+			expect(await detect(window, { ...c.opts, only: [c.detector] })).toEqual(found);
+			mount(c.fixed);
+			expect(await detect(window, c.opts)).toEqual([]);
+		});
+	}
+
+	it("empty-band: the 490px band fails and the limit is an option", async () => {
+		await page.viewport(390, 844);
+		mount(CASES[0].fail);
+		const [f] = await detect(window);
+		expect(f.rect?.height).toBeGreaterThanOrEqual(490);
+		expect(f.rect?.y).toBeGreaterThan(50);
+		expect(await detect(window, { emptyBandPx: 600 })).toEqual([]);
+	});
+
+	it("an element is named by its selector and rect", async () => {
+		await page.viewport(390, 844);
+		mount(CASES[3].fail);
+		const f = await detect(window, { only: ["raw-text"] });
+		expect(f.map((x) => x.selector)).toContain(
+			"body:nth-of-type(1) > main:nth-of-type(1) > h1:nth-of-type(1)"
+		);
+		expect(f[0].rect?.width).toBeGreaterThan(0);
+	});
+});
+
+describe("clean pages give nothing", () => {
+	const CLEAN = `<style>header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #ddd}nav a{margin-left:12px}.hero{padding:48px 16px;background:#eef}.hero h1{margin:0 0 8px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:16px}.card{border:1px solid #ccc;border-radius:8px;padding:16px}form{padding:16px;display:grid;gap:12px;max-width:480px}.actions{display:flex;gap:8px}.btn-primary{background:#06c;color:#fff;border:0;padding:8px 16px}footer{padding:24px 16px;background:#222;color:#eee}.img{display:block;width:100%;height:160px;background:#ccd}</style>
+<header><strong>Acme</strong><nav><a href="#a">Docs</a><a href="#b">Pricing</a></nav></header>
+<section class="hero"><h1>Ship faster</h1><p>Everything your team needs.</p><button class="btn-primary">Get started</button> <button>Learn more</button></section>
+<div class="cards"><div class="card"><div class="img"></div><h3>Fast</h3><p>Quick builds.</p></div><div class="card"><div class="img"></div><h3>Safe</h3><p>Checked.</p></div><div class="card"><div class="img"></div><h3>Simple</h3><p>Boring.</p></div></div>
+<form><label>Email <input type="email"></label><label>Message <textarea></textarea></label><div class="actions"><button class="btn-primary" type="submit">Send</button><button type="button">Cancel</button></div></form>
+<footer><p>© Acme</p></footer>`;
+
+	for (const [w, h] of [
+		[390, 844],
+		[1440, 900],
+	] as const)
+		it(`a realistic marketing page at ${w}px`, async () => {
+			await page.viewport(w, h);
+			mount(CLEAN);
+			expect(await detect(window)).toEqual([]);
+		});
+
+	for (const [w, h] of [
+		[390, 844],
+		[1440, 900],
+	] as const)
+		it(`a page of kit components at ${w}px`, async () => {
+			await page.viewport(w, h);
+			render(DetectorsKit);
+			expect(await detect(window)).toEqual([]);
+		});
+});
+
+describe("detect()", () => {
+	it("rejects a detector it does not know", async () => {
+		await expect(detect(window, { only: ["nope"] })).rejects.toThrow("unknown detector: nope");
+	});
+
+	it("takes a Playwright-like page: anything with evaluate and a keyboard", async () => {
+		await page.viewport(390, 844);
+		mount(CASES[0].fail);
+		const pressed: string[] = [];
+		const fake = {
+			evaluate: (fn: (a: never) => unknown, arg?: unknown) => Promise.resolve(fn(arg as never)),
+			keyboard: { press: async (k: string) => void pressed.push(k) },
+		};
+		expect(await detect(fake)).toEqual(await detect(window));
+		mount(CASES[5].fail);
+		await detect(fake, { only: ["focus-after-tap"] });
+		expect(pressed).toEqual(["Enter"]);
+	});
+
+	it("leaves no marker behind", async () => {
+		await page.viewport(390, 844);
+		mount(CASES[5].fail);
+		await detect(window);
+		expect(document.querySelector("[data-ca-tap]")).toBeNull();
+	});
+
+	it("thresholds are options", async () => {
+		await page.viewport(390, 844);
+		mount(CASES[1].fail);
+		expect(await detect(window, { gutterPx: 2 })).toEqual([]);
+		expect(DEFAULTS.gutterPx).toBe(12);
+	});
+});
+
+describe("cls (observeShifts)", () => {
+	const w = window as unknown as { __caShifts?: unknown };
+	afterEach(() => {
+		w.__caShifts = undefined;
+	});
+	// Frames, not a clock: the observer's entries for a frame arrive within a few frames.
+	const frames = async (n = 4) => {
+		for (let i = 0; i < n; i++) {
+			const { promise, resolve } = Promise.withResolvers<void>();
+			requestAnimationFrame(() => resolve());
+			await promise;
+		}
+	};
+	const feed = (top: string) =>
+		`<main><h1>Feed</h1></main><div id="slot">${top}</div><article data-testid="article" style="background:#eef;padding:16px;height:520px"><h2>Today</h2><p>The article fills most of the first screen.</p></article>`;
+
+	it("a block that arrives late and pushes the article is an error that names it", async () => {
+		await page.viewport(390, 844);
+		observeShifts();
+		mount(feed(""));
+		await frames();
+		(document.getElementById("slot") as HTMLElement).innerHTML =
+			`<div style="height:260px;background:#fc0"></div>`;
+		await expect.poll(() => detect(window, { only: ["cls"] }).then((f) => f.length)).toBe(1);
+		const found = await detect(window, { only: ["cls"] });
+		expect(found.map((f) => f.severity)).toEqual(["error"]);
+		expect(found[0].selector).toContain("article");
+		expect(found[0].message).toContain("layout shifted");
+	});
+
+	it("space reserved for it gives nothing", async () => {
+		await page.viewport(390, 844);
+		observeShifts();
+		mount(feed(`<div style="height:260px"></div>`));
+		await frames();
+		(document.getElementById("slot") as HTMLElement).innerHTML =
+			`<div style="height:260px;background:#fc0"></div>`;
+		await frames();
+		expect(await detect(window, { only: ["cls"] })).toEqual([]);
+	});
+
+	it("without observeShifts there is nothing to read", async () => {
+		await page.viewport(390, 844);
+		mount(feed(""));
+		expect(await detect(window, { only: ["cls"] })).toEqual([]);
+	});
+
+	it("observeShifts runs from its own source, as page.addInitScript ships it", () => {
+		const shipped = new Function(`return (${observeShifts.toString()})`)() as typeof observeShifts;
+		expect(() => shipped()).not.toThrow();
+	});
+});

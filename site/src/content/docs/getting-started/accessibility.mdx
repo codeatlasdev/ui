@@ -295,3 +295,42 @@ test("the home page holds at 390px", async ({ page }) => {
 ```
 
 To test whole pages (landmarks, heading order, `region`), run axe on your routes in light, dark and `forcedColors: "active"` with Playwright and `@axe-core/playwright`. Also test with a keyboard only and with a screen reader on at least one platform.
+
+### UI detectors
+
+`@codeatlasdev/ui/testing/detectors` runs sixteen layout and behaviour checks on any page, kit or not, in Chromium and WebKit (the engine of Safari and of the iPhone). It is self-contained: nothing in it reads the kit's DOM, so it also runs on a customer's app. Every detector is a heuristic that favours a missed finding over a false one, written down in the source next to it; each has a failing and a fixed fixture in the library's tests, and an ordinary page of kit components and a marketing page that must stay clean.
+
+```ts
+import { expect, test } from "@playwright/test";
+import { detect, observeShifts } from "@codeatlasdev/ui/testing/detectors";
+
+test("the home page has no detector findings on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(observeShifts); // before navigation: `cls` reads what it records
+  await page.goto("/");
+  expect(await detect(page)).toEqual([]);
+});
+```
+
+`detect(target, { only?, ...thresholds })` returns `Finding[]` (`{ detector, severity: "error" | "warn", message, rect?, selector? }`, errors first, `rect` in document coordinates). `target` is a Playwright `Page` (anything with `evaluate` and a `keyboard`) or a `Window`, for Vitest browser mode. `only` takes names from the table and an unknown name throws. Run it after the screenshot: it scrolls to the top and `focus-after-tap` focuses and activates up to `tapMax` controls. Register `observeShifts` before `goto`, with `page.addInitScript`; `page.setContent` replaces the document and loses it.
+
+| Detector | Finds | Default threshold (option) | From |
+|---|---|---|---|
+| `empty-band` | A stretch of the page with no text, media or control | 490px on a phone, 60% of the screen above 500px (`emptyBandPx`, `emptyBandScreens`) | #1290, #1084 |
+| `gutter` | Text, a control or media closer to the screen side than the gutter, on a phone | 12px, phones up to 500px (`gutterPx`, `mobileMaxWidth`) | #1290, #1154 |
+| `sibling-overlap` | Two in-flow siblings that cover each other (not an overlay or a positioned box) | 16px² and 15% of the smaller (`overlapMinPx2`, `overlapMinShare`) | #1290 |
+| `raw-text` | A heading, button, label, tab or table head that reads `snake_case`, `kebab-case`, a UUID or a hex id | none | #1290, #1085 |
+| `action-hierarchy` | More than one primary action (`data-variant="primary"`, a `primary` or `cta` class, or a submit button) in one form, toolbar, dialog, footer or section | none | #1290, #1085 |
+| `cls` | Layout shift without input, with the element that moved; `error` from the limit, `warn` from the other | 0.1 and 0.02 (`clsError`, `clsWarn`) | #1290, #1068, #974 |
+| `focus-after-tap` | Focus on the `body` after activating a control with Enter | 6 controls (`tapMax`) | #1290, #1229 |
+| `stretched-card` | A painted card in a grid or flex row whose content fills under 40% of its box, beside a full one | 40%, 160px (`stretchFill`, `stretchMinPx`) | #1003 R1 |
+| `lonely-kpi` (`warn`) | A big number and its label with no delta, period, target or trend | 20px number (`kpiMinFontPx`) | #1003 R4 |
+| `repeated-empty` (`warn`) | Two or more empty states in one grid or list, or one filling a whole card | none | #1003 R5 |
+| `label-measure` | A step or field label in a column under 20 characters, over three lines, or cut by an edge | 20ch, 3 lines (`labelMinCh`, `labelMaxLines`) | #1003 R7 |
+| `long-connector` | A line between steps longer than four labels or a quarter of its row | 4x, 25% (`connectorMaxRatio`, `connectorMaxShare`) | #1003 R8 |
+| `row-alignment` | In a list, a description beside its title in some rows and below in others, or at another left | 2px (`alignTolerancePx`), 3 rows (`rowMinRows`) | #1003 R9 |
+| `proportional-digits` (`warn`) | A number of two digits or more without `font-variant-numeric: tabular-nums` | none | #1003 R14 |
+| `truncated-with-room` | A text cut with an ellipsis, or a field value cut, with room free beside it | 24px (`truncRoomPx`) | #1085 |
+| `edge-mismatch` | The stacked fields of one form that do not share a left and right edge | 2px (`alignTolerancePx`), 3 fields (`edgeMinFields`) | #1085 |
+
+`cls` works in both engines: Chromium reports `layout-shift` entries, and WebKit has none, so `observeShifts` measures the moved boxes by hand once per frame, in document coordinates (scrolling shifts nothing), scored like the spec. A clean page does not move; a late image without `width` and `height` pushes the block below it and scores about 0.28 on both. `focus-after-tap` activates with the keyboard and not a pointer press, because Safari and WebKit blur the active element on a press and never focus a `button`: what is judged is what the page does on activation. Inside Vitest browser mode (Chromium), call `detect(window)` after `render`.
