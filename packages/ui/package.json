@@ -177,7 +177,7 @@
 	"dependencies": {
 		"@floating-ui/dom": "1.8.0",
 		"@internationalized/date": "3.12.4",
-		"@lucide/svelte": "1.81.0",
+		"@lucide/svelte": "1.82.0",
 		"clsx": "2.1.1",
 		"esm-env": "1.2.2"
 	},
@@ -207,7 +207,7 @@
 		"esbuild": "0.28.2",
 		"happy-dom": "21.0.4",
 		"magic-string": "1.4.5",
-		"maplibre-gl": "6.19.0",
+		"maplibre-gl": "6.20.0",
 		"playwright": "1.65.1",
 		"png-to-ico": "3.0.2",
 		"shiki": "4.6.0",
