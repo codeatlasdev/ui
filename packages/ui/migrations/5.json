@@ -183,6 +183,15 @@
 			"replacement": "set colors.dark.success / colors.dark.error in the theme to keep the old tones",
 			"codemod": "no",
 			"note": "In the dark scheme `--ca-semantic-success` goes from oklch(0.73 0.165 150) to oklch(0.86 0.165 150) and `--ca-semantic-error` from oklch(0.78 0.190 22) to oklch(0.77 0.190 22): under deuteranopia they were 0.02 apart in lightness, now at least 0.1 (#829)."
+		},
+		{
+			"id": "v5-datatable-sticky-header",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "DataTable stickyHeader",
+			"replacement": "pass stickyHeader={false} to keep the header scrolling with the rows",
+			"codemod": "no",
+			"note": "`DataTable` (`@codeatlasdev/ui/table`) keeps its header row stuck to the top of its scroll region by default (`stickyHeader`, default `true`); it used to scroll away with the rows (#1193)."
 		}
 	]
 }

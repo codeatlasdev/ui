@@ -140,6 +140,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: In the dark scheme `--ca-semantic-success` goes from oklch(0.73 0.165 150) to oklch(0.86 0.165 150) and `--ca-semantic-error` from oklch(0.78 0.190 22) to oklch(0.77 0.190 22): under deuteranopia they were 0.02 apart in lightness, now at least 0.1 (#829).
 
+### `v5-datatable-sticky-header`
+
+- **Before** (behavior): DataTable stickyHeader
+- **After**: pass stickyHeader={false} to keep the header scrolling with the rows
+- **migrate**: no
+- **Why / notes**: `DataTable` (`@codeatlasdev/ui/table`) keeps its header row stuck to the top of its scroll region by default (`stickyHeader`, default `true`); it used to scroll away with the rows (#1193).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
