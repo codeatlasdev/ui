@@ -267,14 +267,29 @@ describe("AuthLayout layout options", () => {
 		).toBeTruthy();
 	});
 
+	// Geometry, not the keyword: Chromium 14x serializes `align-items: flex-start` as `flow-start` (#1395).
 	it("align=start left-aligns the form column; center is the default", async () => {
 		await page.viewport(1280, 800);
-		const start = await render(AuthLayout, { align: "start" });
-		const center = await render(AuthLayout, {});
-		const items = (s: typeof start) =>
-			getComputedStyle(s.container.querySelector(".ca-auth__col") as HTMLElement).alignItems;
-		expect(items(start)).toBe("flex-start");
-		expect(items(center)).toBe("center");
+		/** Left edge of a 100px box in the column, relative to the column's content box, and the free space. */
+		const place = async (props: Record<string, unknown>) => {
+			const s = await render(AuthLayout, props);
+			const col = s.container.querySelector(".ca-auth__col") as HTMLElement;
+			const box = document.createElement("div");
+			box.style.cssText = "width: 100px; height: 10px; flex: none";
+			col.append(box);
+			const c = col.getBoundingClientRect();
+			const cs = getComputedStyle(col);
+			const start =
+				c.left + Number.parseFloat(cs.paddingLeft) + Number.parseFloat(cs.borderLeftWidth);
+			const free =
+				c.width - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight) - 100;
+			return { offset: box.getBoundingClientRect().left - start, free };
+		};
+		const start = await place({ align: "start" });
+		expect(start.offset).toBeCloseTo(0, 0);
+		const center = await place({});
+		expect(center.free).toBeGreaterThan(100);
+		expect(center.offset).toBeCloseTo(center.free / 2, 0);
 	});
 
 	it("the divider between columns is the subtle hairline, not a strong border", async () => {
