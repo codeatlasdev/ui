@@ -33,13 +33,13 @@ const PROPS = [
 ] as const;
 
 interface Part {
-	harness: Component<never>;
+	harness: Component;
 	props?: Record<string, unknown>;
 	/** Width x height; the phone layouts render other controls. */
 	viewport?: [number, number];
 	targets: Record<string, string>;
 }
-const own = (part: string) => ({ harness: Harness as Component<never>, props: { part } });
+const own = (part: string) => ({ harness: Harness as unknown as Component, props: { part } });
 const PARTS: Record<string, Part> = {
 	inline: {
 		...own("inline"),
@@ -71,7 +71,7 @@ const PARTS: Record<string, Part> = {
 		},
 	},
 	kanban: {
-		harness: Kanban as Component<never>,
+		harness: Kanban as unknown as Component,
 		props: { compact: true, more: true },
 		viewport: [390, 800],
 		targets: {
@@ -81,24 +81,24 @@ const PARTS: Record<string, Part> = {
 		},
 	},
 	shell: {
-		harness: Shell as Component<never>,
+		harness: Shell as unknown as Component,
 		targets: { "nav-item-link": ".ca-nav-item__link", "rail-icon": ".ca-rail__icon" },
 	},
 	"shell-phone": {
-		harness: Shell as Component<never>,
+		harness: Shell as unknown as Component,
 		viewport: [390, 800],
 		targets: { "bottom-nav-btn": ".ca-bottom-nav__btn" },
 	},
 	sortable: {
-		harness: Sortable as Component<never>,
+		harness: Sortable as unknown as Component,
 		targets: { "sortable-grip": ".ca-sortable__grip", "sortable-menu": ".ca-sortable__menu" },
 	},
 	editable: {
-		harness: EditableRow as Component<never>,
+		harness: EditableRow as unknown as Component,
 		targets: { "editable-toggle": ".ca-editable-row__toggle" },
 	},
 	locale: {
-		harness: Locale as Component<never>,
+		harness: Locale as unknown as Component,
 		props: {
 			options: [
 				{ value: "en", label: "English" },
@@ -108,20 +108,20 @@ const PARTS: Record<string, Part> = {
 		targets: { locale: ".ca-locale" },
 	},
 	"docs-nav": {
-		harness: DocsNav as Component<never>,
+		harness: DocsNav as unknown as Component,
 		targets: { "docs-nav-link": ".ca-docs-nav__link" },
 	},
 	"site-header": {
-		harness: SiteHeader as Component<never>,
+		harness: SiteHeader as unknown as Component,
 		viewport: [390, 800],
 		targets: { "site-header-toggle": ".ca-site-header__toggle" },
 	},
 	filter: {
-		harness: FilterGroup as Component<never>,
+		harness: FilterGroup as unknown as Component,
 		targets: { "filter-item": ".ca-filter-group__item" },
 	},
 	accordion: {
-		harness: Accordion as Component<never>,
+		harness: Accordion as unknown as Component,
 		targets: { "accordion-trigger": ".ca-accordion-item__trigger" },
 	},
 };
