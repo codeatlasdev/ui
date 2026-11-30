@@ -75,11 +75,11 @@ import DenseCrmSrc from "~/demos/layout/empty-state/DenseCrm.svelte?raw";
 
 <Props rows={[
   { name: "bare", type: "boolean", default: "false", description: "No padding: an empty state inside a Card, a table or a pane that already insets its content." },
-  { name: "actionsFill", type: "boolean", default: "false", description: "Stacks `actions` full-width at every width (one wide button, an invite form). `variant=\"hero\"` already does it in a narrow slot." },
+  { name: "actionsFill", type: "boolean", default: "false", description: "Stacks `actions` full-width at every width (one wide button, an invite form). `variant=\"hero\"` already does it in a phone-wide slot (content under 400px)." },
   { name: "icon", type: "IconComponent", description: "Lucide icon. Size and color are managed by the component." },
   { name: "title", type: "string", description: "Main title." },
   { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "2 inside PageShell/AppSettings/AppForm, 5 elsewhere", description: "Heading level of the title. Only the tag changes; the look stays on `.ca-empty__title`. Keeps the outline valid under the page's `<h1>`." },
-  { name: "variant", type: "'default' | 'hero'", default: "'default'", description: "'default' is a compact inline state. 'hero' adds a larger brand-tinted icon tile with a glow and bigger title." },
+  { name: "variant", type: "'default' | 'hero'", default: "'default'", description: "'default' is a compact inline state. 'hero' adds a larger brand-tinted icon tile with a glow and bigger title. Its actions keep their own width and stack full-width only in a phone-wide slot; do not pass `fullWidth` to them." },
   { name: "size", type: "'default' | 'row'", default: "'default'", description: "'row' puts a 16 px icon, the text and the actions on one line for an empty slot in a list or a grid; the title is text, not a heading, and `variant`, `display`, `actionsFill` and `headingLevel` are ignored. Class `ca-empty--row`." },
   { name: "description", type: "string", description: "Supporting text." },
   { name: "actions", type: "Snippet", description: "Call-to-action buttons." },

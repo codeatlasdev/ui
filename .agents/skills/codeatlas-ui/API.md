@@ -1741,7 +1741,7 @@ Data attributes: `data-open`
 | `icon?` | `IconComponent` |  | Lucide icon component |
 | `title` | `string` |  |  |
 | `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Heading level of the title (2–6). Only the tag changes, never the look. Defaults to 2 inside a `PageShell` (under its `<h1>`), 5 elsewhere. |
-| `variant?` | `'default' \| 'hero'` | `'default'` | 'default' = compact inline empty state. 'hero'    = larger brand-tinted icon tile with glow, bigger title; `actions` stack full-width on mobile (put the primary action first). |
+| `variant?` | `'default' \| 'hero'` | `'default'` | 'default' = compact inline empty state. 'hero'    = larger brand-tinted icon tile with glow, bigger title; `actions` keep their own width and stack full-width only in a phone-wide slot (put the primary action first). |
 | `size?` | `'default' \| 'row'` | `'default'` | 'default' = the stacked block. 'row'     = one line (16px icon, text, actions) for an empty slot inside a list, a card or a grid of sibling cards. The title is text, not a heading; `variant`, `display`, `actionsFill` and `headingLevel` apply to the stacked block only. |
 | `description?` | `string` |  |  |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
