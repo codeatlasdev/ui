@@ -2,7 +2,9 @@
  * Builds the machine-readable API bundle consumed by the MCP server and the agent skill:
  *   dist/components.json  every exported component (props, snippets, public `ca-*` classes) and every
  *                         other runtime/type export of every entry point (`exports`: signature + summary)
- *   dist/tokens.json      every `--ca-*` custom property (tokens.css + built-in presets + brand)
+ *   dist/tokens.json      every `--ca-*` custom property (core sheets + the other stylesheets), each marked
+ *                         `public` (a consumer may set it) or internal, with the contrast pair of a colour role
+ *   src/lib/theme/public-tokens.ts  the public names, the list `defineTheme({ aliases })` validates against
  *   dist/surfaces.json    every `<html data-style>` surface style, from materials.css (offline `list_surfaces`)
  *   dist/guides.json      the docs site pages as markdown (offline `get_guide`)
  *   dist/atlas.json       the design atlas as one markdown text per term + the verified references (offline
@@ -33,7 +35,7 @@ import { buildManifest } from "./manifest/components.ts";
 import { buildDemos, checkCatalog } from "./manifest/demos.ts";
 import { buildGuides, buildRecipes } from "./manifest/guides.ts";
 import { API_DIR, DEMOS_DIR, ROOT } from "./manifest/paths.ts";
-import { buildSurfaces, buildTokens } from "./manifest/tokens.ts";
+import { buildSurfaces, buildTokens, publicTokensModule } from "./manifest/tokens.ts";
 import { buildParts, demosMarkdown, skillMarkdown } from "./manifest/writers.ts";
 import { buildStyleFile } from "./styles-markdown.ts";
 
@@ -54,12 +56,19 @@ export {
 	extractStyling,
 } from "./manifest/styling.ts";
 export type { ManifestSurface, ManifestToken } from "./manifest/tokens.ts";
-export { buildSurfaces, buildTokens, extractSurfaces, extractTokens } from "./manifest/tokens.ts";
+export {
+	buildSurfaces,
+	buildTokens,
+	extractSurfaces,
+	extractTokens,
+	publicTokensModule,
+} from "./manifest/tokens.ts";
 export type { PartsFile } from "./manifest/writers.ts";
 export { buildParts, demosMarkdown, partsMarkdown, skillMarkdown } from "./manifest/writers.ts";
 
 const SKILL_API = resolve(ROOT, "../../.agents/skills/codeatlas-ui/API.md");
 const MIGRATION_MD = resolve(ROOT, "MIGRATION.md");
+const PUBLIC_TOKENS = resolve(ROOT, "src/lib/theme/public-tokens.ts");
 const SKILL_DEMOS = resolve(ROOT, "../../.agents/skills/codeatlas-ui/DEMOS.md");
 
 /**
@@ -71,6 +80,7 @@ export const TREE_OUTPUTS = [
 	relPosix(resolve(ROOT, "../.."), SKILL_API),
 	relPosix(resolve(ROOT, "../.."), SKILL_DEMOS),
 	relPosix(resolve(ROOT, "../.."), MIGRATION_MD),
+	relPosix(resolve(ROOT, "../.."), PUBLIC_TOKENS),
 	`site/public/${API_DIR}/`,
 	"site/public/gallery/",
 ];
@@ -101,6 +111,7 @@ if (import.meta.main) {
 			writeFileSync(join(dist, name), `${JSON.stringify(data, null, "\t")}\n`);
 		write("components.json", manifest);
 		write("tokens.json", { name: manifest.name, version: manifest.version, tokens });
+		writeFileSync(PUBLIC_TOKENS, publicTokensModule(tokens));
 		write("parts.json", buildParts(manifest));
 		const migrations = loadMigrations();
 		write("migrations.json", { name: manifest.name, version: manifest.version, migrations });

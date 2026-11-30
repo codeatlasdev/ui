@@ -20,11 +20,13 @@ const cssVar = (name: string) => css.match(new RegExp(`--ca-${name}:\\s*([^;]+);
 
 describe("tokens ↔ tokens.css parity", () => {
 	it.each(Object.entries(radius))("radius.%s", (k, v) => {
-		// Steps are scaled by --ca-radius-scale; the base px must match the TS scale.
+		// Steps are --ca-radius-base times a ratio times --ca-radius-scale; base px times ratio must match the TS scale.
 		const css = cssVar(`radius-${k}`) ?? "";
-		expect(
-			k === "pill" ? css : css.replace(/calc\((\d+)px \* var\(--ca-radius-scale\)\)/, "$1px")
-		).toBe(`${v}px`);
+		const step = css.match(
+			/^calc\(var\(--ca-radius-base\) (?:\* ([\d.]+) )?\* var\(--ca-radius-scale\)\)$/
+		);
+		const base = Number.parseFloat(cssVar("radius-base") ?? "");
+		expect(k === "pill" ? css : `${+(base * Number(step?.[1] ?? 1)).toFixed(6)}px`).toBe(`${v}px`);
 	});
 
 	it.each(Object.entries(zIndex).filter(([k]) => k !== "base" && k !== "raised"))(

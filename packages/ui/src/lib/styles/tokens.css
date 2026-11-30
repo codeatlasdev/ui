@@ -45,7 +45,9 @@
   --ca-measure:              68ch;
 
   /* ── Shape ───────────────────────────────────────────────────────────────
-   * Radius scale times --ca-radius-scale (0 = square, Swiss/Brutalism; 2 = soft, Clay). */
+   * One base radius (the md step) from which xs..xl derive, times --ca-radius-scale (0 = square,
+   * Swiss/Brutalism; 2 = soft, Clay). An app with a single --radius sets --ca-radius-base to it (px or rem). */
+  --ca-radius-base: 10px;
   --ca-radius-scale: 0.8;
   /* Controls (buttons, fields, chips) pick their radius from this role, not a step. */
 
@@ -202,12 +204,12 @@
   --ca-font-size-dialog:  calc(1rem * var(--ca-font-scale));       /* 16px: dialog/drawer titles */
   --ca-font-size-lg:      calc(1.125rem * var(--ca-font-scale));   /* 18px: logo names, large UI labels */
   --ca-font-size-xl:      calc(1.375rem * var(--ca-font-scale));   /* 22px: auth headings, quote text */
-  --ca-radius-xs:   calc(4px * var(--ca-radius-scale));
-  --ca-radius-sm:   calc(6px * var(--ca-radius-scale));
-  --ca-radius-md:   calc(10px * var(--ca-radius-scale));
-  --ca-radius-lg:   calc(14px * var(--ca-radius-scale));
+  --ca-radius-xs:   calc(var(--ca-radius-base) * 0.4 * var(--ca-radius-scale));
+  --ca-radius-sm:   calc(var(--ca-radius-base) * 0.6 * var(--ca-radius-scale));
+  --ca-radius-md:   calc(var(--ca-radius-base) * var(--ca-radius-scale));
+  --ca-radius-lg:   calc(var(--ca-radius-base) * 1.4 * var(--ca-radius-scale));
   --ca-radius-pill: 999px;
-  --ca-radius-xl:   calc(20px * var(--ca-radius-scale));
+  --ca-radius-xl:   calc(var(--ca-radius-base) * 2 * var(--ca-radius-scale));
   --ca-radius-control: var(--ca-radius-md);
   /* "Fully rounded at the current scale": pill/circle decorations (swatches, pips, dots, tags). 0 when a recipe sets radius 0 (square identity). Functional shapes (switch, slider, progress) keep --ca-radius-pill. */
   --ca-radius-round: calc(999px * var(--ca-radius-scale));

@@ -383,6 +383,7 @@ export {
 	defineTheme,
 	designDefaults,
 	designTokens,
+	missingAliases,
 	presetTokens,
 	themeCSS,
 } from "./theme/define.js";

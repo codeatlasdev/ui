@@ -5,6 +5,7 @@
 export const isGenerated = (path: string): boolean =>
 	path === "bun.lock" ||
 	path === "packages/ui/MIGRATION.md" ||
+	path === "packages/ui/src/lib/theme/public-tokens.ts" ||
 	path.endsWith("/API.md") ||
 	path.endsWith("/DEMOS.md") ||
 	path.endsWith("/components.json") ||

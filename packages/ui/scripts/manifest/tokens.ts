@@ -1,7 +1,15 @@
 /** Design tokens (`--ca-*` custom properties) and surface styles (`[data-style]` blocks of materials.css). */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { STYLES, type SurfaceStyle } from "../../src/lib/theme/define.ts";
+import { contrastFloors } from "../../src/lib/theme/contrast.ts";
+import {
+	defineTheme,
+	designDefaults,
+	designTokens,
+	ROLE_TOKENS,
+	STYLES,
+	type SurfaceStyle,
+} from "../../src/lib/theme/define.ts";
 import { DESIGN_STYLES } from "../../src/lib/theme/styles.ts";
 import { LIB } from "./paths.ts";
 
@@ -13,21 +21,35 @@ export interface ManifestToken {
 	value: string;
 	/** Value under `.dark`, when it differs. */
 	dark?: string;
-	/** Where it is defined: `tokens.css`, `springs.css` (opt-in sheet) or `presets/<id>.css`. */
+	/** Where it is defined: `tokens.css`, `springs.css` (opt-in sheet), `presets/amber.css` or another stylesheet. */
 	source: string;
+	/**
+	 * A consumer may set it (`defineTheme({ aliases })`, `overrides`, their own CSS) and the kit keeps it stable:
+	 * declared in the core sheets or written by `defineTheme`. `false`: a per-material or per-component local
+	 * the stylesheets compute, which a style switch rewrites.
+	 */
+	public: boolean;
+	/** The pair a colour role must satisfy, e.g. "4.5:1 on --ca-surface-base". Public colour roles only. */
+	contrast?: string;
 	/** Nearest preceding section comment, e.g. "Spacing scale". */
 	group?: string;
 	/** Comment immediately above the declaration: what the token is for and its guarantees. */
 	description?: string;
 }
 
+/** A token as the stylesheets declare it; `buildTokens` adds `public` and `contrast`. */
+type RawToken = Omit<ManifestToken, "public" | "contrast">;
+
 /** `── Spacing scale (base 4 px) ──` section dividers inside CSS comments. */
 const SECTION = /^\s*──\s*([^─(\n*]+?)\s*(?:\(|─|\*|$)/m;
 
 /** Parse `--ca-*: value;` declarations per rule, keeping `:root` and `.dark` values apart. */
-export function extractTokens(css: string, source: string, out: Map<string, ManifestToken>) {
+export function extractTokens(css: string, source: string, out: Map<string, RawToken>) {
 	let group: string | undefined;
-	for (const rule of css.matchAll(/(?:\/\*[\s\S]*?\*\/\s*)*([^{}/]+)\{([^{}]*)\}/g)) {
+	// A body may hold comments with braces (`defineTheme({ typography })`), which are not rule delimiters.
+	for (const rule of css.matchAll(
+		/(?:\/\*[\s\S]*?\*\/\s*)*([^{}/]+)\{((?:\/\*[\s\S]*?\*\/|[^{}])*)\}/g
+	)) {
 		const selector = rule[1].trim();
 		// `.dark` rules (also `.dark[data-preset=..]`, `.dark [data-preset=..]`) fill the dark value.
 		const isDark = /\.dark\b|data-theme-scope="dark"/.test(selector);
@@ -50,7 +72,7 @@ export function extractTokens(css: string, source: string, out: Map<string, Mani
 				.replace(/\s*\/\*[\s\S]*?\*\//g, "");
 			const prev = out.get(name);
 			if (!prev) {
-				const t0: ManifestToken = isDark
+				const t0: RawToken = isDark
 					? { name, value: "", dark: value, source, group }
 					: { name, value, source, group };
 				if (description) t0.description = description;
@@ -64,16 +86,106 @@ export function extractTokens(css: string, source: string, out: Map<string, Mani
 	}
 }
 
+/** Stylesheets whose declarations are the kit's public surface; `presets/amber.css` is the canonical preset. */
+const CORE_SHEETS = ["tokens.css", "springs.css", "presets/amber.css"];
+
+/**
+ * The public tokens: every `--ca-*` the core sheets declare, plus every one `defineTheme` can write (design knobs
+ * at their widest, the colour roles, the type scale), wherever its stylesheet lives. Component tokens
+ * (`--ca-btn-*`) are documented per component and left out.
+ */
+export function publicTokenNames(core: Iterable<string>): string[] {
+	const wide = defineTheme({
+		radius: 1,
+		controlRadius: "lg",
+		density: 0.9,
+		border: { width: 2, strong: 3 },
+		typography: {
+			scale: 1.1,
+			weights: { regular: 1, medium: 1, semibold: 1, bold: 1, heading: 1 },
+			headingTracking: "0",
+			headingCase: "none",
+			displayTracking: "0",
+			displayLeading: 1,
+			displaySizes: { 1: "1px", 2: "1px", 3: "1px" },
+			labelTracking: "0",
+			labelCase: "none",
+			lineHeight: 1.5,
+			measure: "1ch",
+		},
+		type: Object.fromEntries(
+			["title", "heading", "body", "label", "caption", "num"].map((r) => [
+				r,
+				{ size: "1px", leading: 1, tracking: "0", weight: 400 },
+			])
+		),
+		elevation: "hard",
+		motion: { scale: 2, enter: "none", easing: "spring" },
+		iconStroke: 2,
+		noise: 0.1,
+		paper: "grid",
+	});
+	return [
+		...new Set([
+			...core,
+			...Object.values(ROLE_TOKENS),
+			...Object.keys(designDefaults()),
+			...Object.keys(designTokens(wide)),
+		]),
+	].sort();
+}
+
 export function buildTokens(): ManifestToken[] {
-	const out = new Map<string, ManifestToken>();
+	const out = new Map<string, RawToken>();
 	const styles = join(LIB, "styles");
-	extractTokens(readFileSync(join(styles, "tokens.css"), "utf8"), "tokens.css", out);
-	// Opt-in sheet (`@codeatlasdev/ui/styles/springs.css`): listed so search_tokens finds the springs.
-	extractTokens(readFileSync(join(styles, "springs.css"), "utf8"), "springs.css", out);
-	// Built-ins repeat the same names per preset; the amber file (`:root` default) is the canonical value.
-	const presets = join(styles, "presets");
-	extractTokens(readFileSync(join(presets, "amber.css"), "utf8"), "presets/amber.css", out);
-	return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+	// Core sheets first, so a name's value, group and source are the canonical ones. Built-ins repeat the same
+	// names per preset; the amber file (`:root` default) stands for all of them. springs.css is the opt-in sheet:
+	// listed so search_tokens finds the springs.
+	const core = new Set<string>();
+	for (const sheet of CORE_SHEETS) {
+		extractTokens(readFileSync(join(styles, sheet), "utf8"), sheet, out);
+		for (const name of out.keys()) core.add(name);
+	}
+	for (const sheet of readdirSync(styles)
+		.filter((f) => f.endsWith(".css"))
+		.sort())
+		if (!CORE_SHEETS.includes(sheet))
+			extractTokens(readFileSync(join(styles, sheet), "utf8"), sheet, out);
+	const isPublic = new Set(publicTokenNames(core));
+	// A role `defineTheme` writes but no stylesheet declares (the sheets read it with a fallback): public, no default.
+	for (const name of isPublic)
+		if (!out.has(name)) out.set(name, { name, value: "", source: "defineTheme" });
+	const floors = contrastFloors();
+	return [...out.values()]
+		.map((t) => ({
+			...t,
+			public: isPublic.has(t.name),
+			...(floors[t.name] ? { contrast: floors[t.name] } : {}),
+		}))
+		.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The checked-in list `defineTheme({ aliases })` validates against (`src/lib/theme/public-tokens.ts`). */
+export function publicTokensModule(tokens: readonly ManifestToken[]): string {
+	const lines: string[] = [];
+	let line = "";
+	for (const t of tokens)
+		if (t.public) {
+			const name = t.name.replace(/^--ca-/, "");
+			if (line && line.length + name.length + 1 > 96) {
+				lines.push(line);
+				line = "";
+			}
+			line += line ? ` ${name}` : name;
+		}
+	lines.push(line);
+	return `// Generated by scripts/build-manifest.ts (bun run manifest): do not edit.
+// The public \`--ca-*\` tokens (without the prefix): the keys \`defineTheme({ aliases })\` accepts. A test fails
+// when a core stylesheet declares a token that is missing here (#677).
+export const PUBLIC_TOKEN_LIST = \`
+${lines.join("\n")}
+\`;
+`;
 }
 
 // ── surfaces ──────────────────────────────────────────────────────────────────
