@@ -599,3 +599,64 @@ describe("codeatlas-ui lint: ui-guard.config.json", () => {
 		expect(r.err).toContain("reloadRoutes[1]");
 	});
 });
+
+describe("codeatlas-ui lint: glass rules (#1227)", () => {
+	const glass = (file: string, src: string) =>
+		guardSource(file, src, { rules: ["glass-border", "inline-backdrop"] as never }).map(
+			(v) => `${v.rule}:${v.line}`
+		);
+
+	it("glass-border: a glass edge drawn as a border, in markup and in CSS", () => {
+		expect(
+			glass(
+				"src/a.svelte",
+				'<p>x</p>\n<div class="border border-[var(--glass-border)] bg-[var(--glass-bg)]"></div>\n'
+			)
+		).toEqual(["glass-border:2"]);
+		expect(
+			glass("src/a.css", ".panel {\n  border: 1px solid var(--ca-glass-border);\n}\n")
+		).toEqual(["glass-border:2"]);
+		// The recipe: the edge as an inset shadow.
+		expect(
+			glass("src/a.css", ".panel { box-shadow: inset 0 0 0 1px var(--ca-glass-border); }\n")
+		).toEqual([]);
+	});
+
+	it("inline-backdrop: a literal backdrop-filter, not the data-ca-blur roles", () => {
+		expect(glass("src/a.svelte", '<div style="backdrop-filter: blur(24px)"></div>\n')).toEqual([
+			"inline-backdrop:1",
+		]);
+		expect(glass("src/a.css", ".bar {\n  -webkit-backdrop-filter: blur(8px);\n}\n")).toEqual([
+			"inline-backdrop:2",
+		]);
+		expect(glass("src/a.svelte", '<div data-ca-blur="regular"></div>\n')).toEqual([]);
+	});
+
+	it("exits 1 on the fixture, 0 once fixed, and an allowed file is reported, not counted", () => {
+		const dir = tmpDir("ca-guard-glass-");
+		mkdirSync(join(dir, "src"), { recursive: true });
+		const file = join(dir, "src/a.svelte");
+		writeFileSync(file, '<div class="border border-[var(--glass-border)]"></div>\n');
+		const log: string[] = [];
+		const only = ["glass-border", "inline-backdrop"] as never;
+		expect(runGuard(["src"], { cwd: dir, log: (l) => log.push(l), rules: only })).toBe(1);
+		expect(log.join("\n")).toContain("src/a.svelte:1 glass-border");
+		const allowed: string[] = [];
+		expect(
+			runGuard(["src"], {
+				cwd: dir,
+				log: (l) => allowed.push(l),
+				rules: only,
+				allow: ["src/a.svelte"],
+			})
+		).toBe(0);
+		expect(allowed.join("\n")).toContain("allowed: src/a.svelte:1 glass-border");
+		writeFileSync(file, '<div data-ca-blur="regular"></div>\n');
+		expect(runGuard(["src"], { cwd: dir, log: () => {}, rules: only })).toBe(0);
+	});
+
+	it("lists the rules", () => {
+		expect(GUARD_RULES).toContain("glass-border");
+		expect(GUARD_RULES).toContain("inline-backdrop");
+	});
+});

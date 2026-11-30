@@ -35,6 +35,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `PageShell width="reading"` puts the 46rem body at the start of the column, under the title (it was centred, so the title and the body sat on two different left edges). A notice in `AppShellLayout`'s new `banner` snippet shares the same edge (#1337).
 
+### `v5-lint-glass-rules`
+
+- **Before** (behavior): codeatlas-ui lint
+- **After**: draw a glass edge as an inset box-shadow and set data-ca-blur instead of a literal backdrop-filter; list a file that defines the app's own glass in `allow` (ui-guard.config.json) to report it as allowed
+- **migrate**: no
+- **Why / notes**: `codeatlas-ui lint` adds `glass-border` (a glass edge drawn as a `border`) and `inline-backdrop` (a literal `backdrop-filter`), so an app that passed before can fail on upgrade. `--rules` narrows a run to the rules you want while you migrate (#1227).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
