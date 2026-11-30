@@ -6,6 +6,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { carousel } from '../../i18n/groups/carousel.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
+  import { pageVisibility } from '../../stores/visibility.svelte.js';
   import { CAROUSEL_KEY, type CarouselContext } from './carousel-context.js';
   const t = useMessages(carousel);
 
@@ -66,7 +67,8 @@
   const total = $derived(items.length);
   const last = $derived(Math.max(0, total - perView));
   const auto = $derived(autoplay !== undefined && autoplay > 0 && !reducedMotion.value);
-  const live = $derived(auto && playing && !inside);
+  // Not while the page is in the background either (#662): no burst of slides when it comes back.
+  const live = $derived(auto && playing && !inside && pageVisibility.visible);
   const pages = $derived(Array.from({ length: last + 1 }, (_, i) => i));
   const clamped = (i: number) => Math.min(last, Math.max(0, i));
 
@@ -165,8 +167,10 @@
   });
 
   onMount(() => {
+    const stopVisibility = pageVisibility.init();
     const stopMedia = reducedMotion.init();
     return () => {
+      stopVisibility();
       clearTimeout(timer);
       stopMedia();
     };
