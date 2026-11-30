@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Server } from "bun";
 import { type Browser, chromium, type Page } from "playwright";
+import { cls, focus, observeTheme, themeFlash } from "../src/lib/testing/audit-detectors.ts";
+import { defineAudit } from "../src/lib/testing/define-audit.ts";
 import { observeShifts } from "../src/lib/testing/detectors.ts";
 import { slowApi } from "../src/lib/testing/release-audit.ts";
 import { diffFrames, reloadStability } from "../src/lib/testing/reload-stability.ts";
@@ -25,6 +30,12 @@ const PAGES: Record<string, string> = {
 	// local API answers before the render, so the card is born in place; a slow one answers after it and pushes
 	// the list down.
 	"/profile": `${HEAD}<div id="slot"></div><div id="list"></div><script>let name;const render=()=>{document.getElementById("list").innerHTML=${JSON.stringify(ROWS)};if(name)card()};const card=()=>{const c=document.createElement("div");c.id="card";c.textContent=name;document.getElementById("slot").append(c)};setTimeout(()=>{rendered=true;render()},150);let rendered=false;fetch("/api/profile").then(r=>r.json()).then(p=>{name=p.name;if(rendered)card()})</script>`,
+	// The theme changes 300ms after the first paint: a flash of the other theme.
+	"/theme-flash": `${HEAD}<style>html{background:#121218}</style><p>Hello</p><script>setTimeout(()=>{document.documentElement.style.background="#ffffff"},300)</script>`,
+	"/theme-stable": `${HEAD}<style>html{background:#121218}</style><p>Hello</p>`,
+	// A skip link parked off screen until focused, then a button with a visible ring.
+	"/focus-ok": `${HEAD}<style>.skip{position:absolute;left:-9999px}.skip:focus{left:8px}button:focus-visible{outline:2px solid #2563eb}</style><a class="skip" href="#main">Skip to content</a><main id="main"><button>One</button><button>Two</button></main>`,
+	"/focus-bad": `${HEAD}<style>button{outline:none}.gone{position:absolute;left:-9999px}</style><a class="skip" href="#main">Skip to content</a><main id="main"><button>One</button><button class="gone">Hidden</button></main>`,
 };
 
 let server: Server<undefined>;
@@ -139,5 +150,88 @@ describe("diffFrames", () => {
 		expect(shares[0]).toBeCloseTo(0.01, 5);
 		expect(shares[1]).toBeCloseTo(0.0025, 5);
 		expect(shares[2]).toBe(0);
+	});
+});
+
+describe("calibrated detectors in Chromium", () => {
+	const detect = async (path: string, fn: (page: Page) => Promise<{ rule: string }[]>) => {
+		const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+		const page = await ctx.newPage();
+		await page.addInitScript(observeTheme);
+		await page.goto(base + path);
+		await page.waitForTimeout(700);
+		try {
+			return (await fn(page)).map((f) => f.rule);
+		} finally {
+			await ctx.close();
+		}
+	};
+
+	it("theme flash: a background that changes after the first paint is found, a stable one is not", async () => {
+		expect(await detect("/theme-flash", themeFlash)).toEqual(["theme-flash"]);
+		expect(await detect("/theme-stable", themeFlash)).toEqual([]);
+	});
+
+	it("focus: the parked skip link is ignored; a ring-less button and an off-screen stop are found", async () => {
+		const ok = async (page: Page) => {
+			await page.keyboard.press("Tab"); // the Tab order must start from the top of the page
+			return focus(page);
+		};
+		expect(await detect("/focus-ok", ok)).toEqual([]);
+		expect((await detect("/focus-bad", focus)).sort()).toEqual([
+			"focus-indicator",
+			"focus-offscreen",
+		]);
+	});
+});
+
+describe("defineAudit in Chromium", () => {
+	let dir: string;
+	beforeAll(() => {
+		dir = mkdtempSync(join(tmpdir(), "audit-e2e-"));
+	});
+	afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+	// The acceptance run of #1071: a scene whose card arrives late fails on layout shift with the slow API, and passes without it.
+	const run = async (env: Record<string, string>, scenes: string[]) => {
+		const audit = defineAudit<Page>({
+			scenes: scenes.map((name) => ({
+				name,
+				path: `/${name}`,
+				ready: async (page) => {
+					await page.waitForSelector("#card");
+					await page.waitForTimeout(100);
+				},
+			})),
+			projects: [
+				{
+					name: "phone-390-light",
+					viewport: { width: 390, height: 844 },
+					colorScheme: "light",
+					touch: true,
+				},
+			],
+			detectors: { cls: ({ page }) => cls(page) },
+			outDir: join(dir, JSON.stringify(env) + scenes.join()),
+			env: { BASE_URL: base, ...env },
+		});
+		const { expected } = await audit.prepare();
+		for (const v of expected) {
+			const ctx = await browser.newContext({
+				baseURL: base,
+				viewport: { width: 390, height: 844 },
+			});
+			await audit.visit(await ctx.newPage(), v.scene, v.project);
+			await ctx.close();
+		}
+		return audit.finish();
+	};
+
+	it("the late card fails with AUDIT_SLOW_API=1 and passes without it", async () => {
+		const fast = await run({}, ["profile"]);
+		expect(fast.failures).toEqual([]);
+		const slow = await run({ AUDIT_SLOW_API: "1" }, ["profile"]);
+		expect(slow.ok).toBe(false);
+		expect(slow.failures.join("\n")).toContain("serious cls/cls on phone-390-light / profile");
 	});
 });

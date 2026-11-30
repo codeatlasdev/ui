@@ -269,16 +269,21 @@ export interface SlowApiOptions {
 	sleep?: (ms: number) => Promise<void>;
 }
 
-/** FNV-1a over seed + URL: the same URL always waits the same time, so a failing run reproduces. */
+/** FNV-1a: a stable 32-bit hash, so what depends on it (a delay, a shard) reproduces. */
+export function hash(text: string): number {
+	let h = 0x811c9dc5;
+	for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+	return h;
+}
+
+/** The same URL always waits the same time (hash of seed + URL), so a failing run reproduces. */
 export function slowDelay(
 	url: string,
 	o: Pick<SlowApiOptions, "min" | "max" | "seed"> = {}
 ): number {
 	const { min = 300, max = 1500, seed = "" } = o;
 	if (!(min <= max)) throw new Error(`slow API: min ${min} is above max ${max}`);
-	let h = 0x811c9dc5;
-	for (const c of seed + url) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
-	return min + (h % (max - min + 1));
+	return min + (hash(seed + url) % (max - min + 1));
 }
 
 /** True when the run asked for the slow-API mode (`AUDIT_SLOW_API=1`). */

@@ -53,11 +53,13 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./testing/detectors.js";`,
 		requires: "testing/detectors.js",
 	},
-	// Self-contained too (pure verdict, slow-API route, reload check; imports only ./detectors).
+	// Self-contained too (verdict, defineAudit, calibrated detectors, reload check; imports only ./detectors).
 	{
 		name: "./testing/audit",
 		js: `export * from "./testing/audit.js";`,
 		requires: "testing/audit.js",
+		// defineAudit writes result files: Node builtins are the runner's, not bytes shipped.
+		external: ["node:fs", "node:path"],
 	},
 	// Pure bigint arithmetic, no Svelte: a server or a worker imports it alone.
 	{ name: "./utils/money", js: `export * from "./utils/money.js";`, requires: "utils/money.js" },
