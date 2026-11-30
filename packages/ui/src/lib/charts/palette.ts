@@ -3,6 +3,8 @@
 // One 8-color ramp per preset, brand color always first.
 
 import type { BuiltinPresetId } from "../tokens/presets.js";
+import { hexToOklch } from "../utils/palette-generator.js";
+import { type AssignOptions, assignColors, scaleColors, withContrast } from "./colors.js";
 import { trackTheme } from "./tokens.js";
 
 const PRESET_PALETTES: Record<BuiltinPresetId, string[]> = {
@@ -19,7 +21,25 @@ const PRESET_PALETTES: Record<BuiltinPresetId, string[]> = {
 /** Secondary series for brand presets: the built-in ramp minus a brand slot. */
 const BRAND_REST = ["#f59e0b", "#22c55e", "#ef4444", "#a78bfa", "#06b6d4", "#f97316", "#84cc16"];
 
-/** 8-color hex palette for the active preset: series colors, gradients, visualMap stops. */
+/** `--ca-*` colour token of `el` as `#rrggbb` (tokens are oklch; canvas needs hex), or null. */
+function tokenHex(el: Element, name: string): string | null {
+	const v = getComputedStyle(el).getPropertyValue(name).trim();
+	if (!v) return null;
+	const m = canvasColor(v).match(/[\d.]+/g);
+	if (!m || m.length < 3) return null;
+	return `#${m
+		.slice(0, 3)
+		.map((n) => Math.round(Number(n)).toString(16).padStart(2, "0"))
+		.join("")}`;
+}
+
+const contrastCache = new Map<string, string[]>();
+
+/**
+ * 8-color hex palette for the active preset: series colors, gradients, visualMap stops. Every colour reads
+ * >= 3:1 on the card (`--ca-surface-raised`, WCAG 1.4.11): a ramp colour that does not is moved in
+ * lightness (hue kept) for this theme, so a light card never gets a 2:1 amber line (#1129).
+ */
 export function chartPalette(scope: Element | null = null): string[] {
 	if (typeof document === "undefined") return PRESET_PALETTES.amber;
 	trackTheme();
@@ -27,10 +47,53 @@ export function chartPalette(scope: Element | null = null): string[] {
 	// The nearest `data-preset` wins, like the CSS: an island's own preset, else the page's.
 	const preset = el.closest("[data-preset]")?.getAttribute("data-preset") ?? "";
 	const builtin = PRESET_PALETTES[preset as BuiltinPresetId];
-	if (builtin) return builtin;
 	// Brand presets (ThemeOptions.presets) publish their hex as --ca-chart-brand.
-	const brand = getComputedStyle(el).getPropertyValue("--ca-chart-brand").trim();
-	return brand ? [brand, ...BRAND_REST] : PRESET_PALETTES.amber;
+	const brand = builtin ? "" : getComputedStyle(el).getPropertyValue("--ca-chart-brand").trim();
+	const ramp = builtin ?? (brand ? [brand, ...BRAND_REST] : PRESET_PALETTES.amber);
+	const card = tokenHex(el, "--ca-surface-raised");
+	if (!card) return ramp;
+	const key = `${ramp.join()}|${card}`;
+	let out = contrastCache.get(key);
+	if (!out) {
+		out = ramp.map((c) => withContrast(c, card));
+		contrastCache.set(key, out);
+	}
+	return out;
+}
+
+/**
+ * A colour per category, stable across charts: "Pix" is the same colour in every chart of the theme
+ * whatever the other categories are; "Other" keys (other, outros…) share `--ca-chart-other` and nobody
+ * else gets it; `fixed` pins a key. Returns `{ key: "#rrggbb" }` for ECharts `itemStyle.color`.
+ */
+export function assignChartColors(
+	keys: readonly string[],
+	options: Pick<AssignOptions, "fixed" | "otherKeys"> & { scope?: Element | null } = {}
+): Record<string, string> {
+	const palette = chartPalette(options.scope ?? null);
+	const el = typeof document === "undefined" ? null : (options.scope ?? document.documentElement);
+	// --ca-chart-other lives in the chart stylesheet; before any chart renders, its source token.
+	const other =
+		(el && (tokenHex(el, "--ca-chart-other") ?? tokenHex(el, "--ca-text-secondary"))) ?? "#737373";
+	return assignColors(keys, { palette, other, fixed: options.fixed, otherKeys: options.otherKeys });
+}
+
+/**
+ * Hex steps for a heatmap, choropleth or ranked fill: `sequential` in the brand hue (low → high value),
+ * `diverging` blue ↔ orange around a neutral middle (readable with red-green colour blindness). Light
+ * steps on a light card, the reverse on a dark one; adjacent steps differ in lightness by >= 0.06.
+ */
+export function chartScale(
+	kind: "sequential" | "diverging",
+	steps = 5,
+	scope: Element | null = null
+): string[] {
+	if (typeof document === "undefined") return scaleColors(kind, steps, { hue: 55 });
+	trackTheme();
+	const el = scope ?? document.documentElement;
+	const [first] = chartPalette(scope);
+	const card = tokenHex(el, "--ca-surface-raised") ?? "#ffffff";
+	return scaleColors(kind, steps, { hue: hexToOklch(first).h, dark: hexToOklch(card).l < 0.5 });
 }
 
 /** Add alpha to hex (#rrggbb) or rgb(...). oklch/color-mix returned as-is (canvas can't use them anyway). */

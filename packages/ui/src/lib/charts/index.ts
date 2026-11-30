@@ -5,6 +5,7 @@ export { default as GaugeChart } from "./GaugeChart.svelte";
 export { default as HeatmapChart } from "./HeatmapChart.svelte";
 export { default as LineChart } from "./LineChart.svelte";
 export { default as PieChart } from "./PieChart.svelte";
+export { assignChartColors, chartPalette, chartScale } from "./palette.js";
 export { default as RadarChart } from "./RadarChart.svelte";
 export { default as ScatterChart } from "./ScatterChart.svelte";
 export { default as Sparkline } from "./Sparkline.svelte";

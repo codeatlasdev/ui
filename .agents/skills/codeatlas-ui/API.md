@@ -7548,6 +7548,36 @@ Types:
 
 ## @codeatlasdev/ui/charts
 
+### assignChartColors
+
+`import { assignChartColors } from "@codeatlasdev/ui/charts"`
+
+A colour per category, stable across charts: "Pix" is the same colour in every chart of the theme whatever the other categories are; "Other" keys (other, outros…) share `--ca-chart-other` and nobody else gets it; `fixed` pins a key. Returns `{ key: "#rrggbb" }` for ECharts `itemStyle.color`.
+
+```ts
+function assignChartColors(keys: readonly string[], options?: Pick<AssignOptions, "fixed" | "otherKeys"> & { scope?: Element | null }): Record<string, string>
+```
+
+### chartPalette
+
+`import { chartPalette } from "@codeatlasdev/ui/charts"`
+
+8-color hex palette for the active preset: series colors, gradients, visualMap stops. Every colour reads >= 3:1 on the card (`--ca-surface-raised`, WCAG 1.4.11): a ramp colour that does not is moved in lightness (hue kept) for this theme, so a light card never gets a 2:1 amber line (#1129).
+
+```ts
+function chartPalette(scope?: Element | null): string[]
+```
+
+### chartScale
+
+`import { chartScale } from "@codeatlasdev/ui/charts"`
+
+Hex steps for a heatmap, choropleth or ranked fill: `sequential` in the brand hue (low → high value), `diverging` blue ↔ orange around a neutral middle (readable with red-green colour blindness). Light steps on a light card, the reverse on a dark one; adjacent steps differ in lightness by >= 0.06.
+
+```ts
+function chartScale(kind: "sequential" | "diverging", steps?: number, scope?: Element | null): string[]
+```
+
 Types:
 
 | Type | Declaration | Notes |
