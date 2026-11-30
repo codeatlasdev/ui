@@ -33,7 +33,7 @@
 
 <script lang="ts" generics="T">
   import { EllipsisVertical, GripVertical } from '@lucide/svelte';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { kanban } from '../../i18n/groups/kanban.js';
   import { rovingFocus } from '../../primitives/index.js';
@@ -81,6 +81,10 @@
      * to change stage.
      */
     swipeStages?: boolean;
+    /** Compact (phone) layout: the stage shown. Default: the first stage with cards (#1064). */
+    value?: string;
+    /** Compact layout: the person picked or swiped to another stage. */
+    onvaluechange?: (id: string) => void;
     /**
      * A grip on each card that starts a drag at once (no press and hold). `auto` (default): shown under a
      * coarse pointer. `always`: always. `none`: never (touch keeps the press and hold).
@@ -126,6 +130,8 @@
     cardChrome = 'box',
     cardHref,
     swipeStages = true,
+    value,
+    onvaluechange,
     dragHandle = 'auto',
     snap = 'none',
     label,
@@ -153,11 +159,23 @@
   // `auto` shows the grip under a coarse pointer, which only the browser can tell: follow the media query.
   let coarse = $state(false);
   const showGrip = $derived(canMove && (dragHandle === 'always' || (dragHandle === 'auto' && coarse)));
-  let selected = $state<string>();
-  const current = $derived(columns.find((c) => c.id === selected) ?? columns[0]);
+  const total = (c: KanbanColumn<T>) => c.total ?? c.items.length;
+  let selected = $state<string | undefined>(untrack(() => value));
+  $effect.pre(() => {
+    if (value !== undefined) selected = value;
+  });
+  // No stage chosen: open on the first one with cards, not on an empty first stage (#1064).
+  const current = $derived(
+    columns.find((c) => c.id === selected) ?? columns.find((c) => total(c) > 0) ?? columns[0],
+  );
+  // The active tab is always inside the strip, after a tap, a swipe or a controlled `value`.
+  $effect(() => {
+    const id = current?.id;
+    if (!mobile || id === undefined) return;
+    document.getElementById(`${uid}-tab-${id}`)?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  });
   let fade = $state<'start' | 'end' | 'both' | undefined>();
 
-  const total = (c: KanbanColumn<T>) => c.total ?? c.items.length;
   const byId = (id: string) => {
     for (const c of columns) {
       const i = c.items.findIndex((x) => getId(x) === id);
@@ -343,6 +361,7 @@
     return rovingFocus(node, { selector: '[role="tab"]', orientation: 'horizontal' });
   }
   function selectTab(id: string) {
+    if (id !== current?.id) onvaluechange?.(id);
     selected = id;
     if (swipe && !syncing) {
       // The tab drives the track; the observer below drives the tab while the user swipes.
@@ -360,12 +379,20 @@
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         const id = (hit?.target as HTMLElement | undefined)?.dataset.kanbanColumn;
         if (!id || id === selected) return;
+        const changed = id !== current?.id;
         syncing = true;
         selected = id;
+        if (changed) onvaluechange?.(id);
         syncing = false;
       },
       { root: node, threshold: 0.6 },
     );
+    // Open on the current stage (the first with cards, or `value`), not on the track's first column.
+    // Read once, untracked: a tracked read re-ran this attachment on every stage change, recreating the
+    // observer mid-scroll, which reported the previous column and undid the change.
+    const start = untrack(() => current?.id);
+    if (start !== undefined && start !== untrack(() => columns[0]?.id))
+      node.querySelector<HTMLElement>(`[data-kanban-column="${CSS.escape(start)}"]`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' });
     for (const col of node.querySelectorAll('[data-kanban-column]')) io.observe(col);
     return () => io.disconnect();
   }

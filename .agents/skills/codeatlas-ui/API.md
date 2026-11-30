@@ -2214,6 +2214,8 @@ Parts: `ca-install` `ca-install__body` `ca-install__close` `ca-install__glyph` `
 | `cardChrome?` | `'box' \| 'none'` | `'box'` | `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. |
 | `cardHref?` | `(card: T) => string \| undefined` |  | Link target of a card. With it the card body is an `<a href>` (Enter follows the link, Space lifts the card) instead of `div[role=button]`, so a card that is a link has no nested interactive control. |
 | `swipeStages?` | `boolean` | `true` | Mobile only. `true` (default): the stages are one horizontal swipe track (scroll-snap, one column per screen) and the tab strip follows it. `false`: one column at a time, the tab strip is the only way to change stage. |
+| `value?` | `string` |  | Compact (phone) layout: the stage shown. Default: the first stage with cards (#1064). |
+| `onvaluechange?` | `(id: string) => void` |  | Compact layout: the person picked or swiped to another stage. |
 | `dragHandle?` | `'auto' \| 'always' \| 'none'` | `'auto'` | A grip on each card that starts a drag at once (no press and hold). `auto` (default): shown under a coarse pointer. `always`: always. `none`: never (touch keeps the press and hold). |
 | `snap?` | `'columns' \| 'none'` | `'none'` | `columns`: the desktop board snaps to columns when scrolled. Default `none`. |
 | `label?` | `string` |  | Accessible name of the board. |
