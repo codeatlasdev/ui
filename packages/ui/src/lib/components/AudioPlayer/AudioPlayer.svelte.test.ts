@@ -183,19 +183,22 @@ describe("AudioPlayer", () => {
 			s.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 			await frame();
 		};
-		audio.currentTime = 0;
+		// Steps count from the player's own position: rewind through it, never by writing the element's
+		// currentTime, which the player reads back only on the async `seeked` (#1467).
+		await key("Home");
+		expect(audio.currentTime).toBe(0);
 		await key("ArrowRight");
-		expect(audio.currentTime).toBeCloseTo(5, 1);
+		expect(audio.currentTime).toBe(5);
 		await key("ArrowUp");
-		expect(audio.currentTime).toBeCloseTo(10, 1);
+		expect(audio.currentTime).toBe(10);
 		await key("PageUp");
-		expect(audio.currentTime).toBeCloseTo(20, 1);
+		expect(audio.currentTime).toBe(20);
 		await key("ArrowLeft");
-		expect(audio.currentTime).toBeCloseTo(15, 1);
+		expect(audio.currentTime).toBe(15);
 		await key("ArrowDown");
-		expect(audio.currentTime).toBeCloseTo(10, 1);
+		expect(audio.currentTime).toBe(10);
 		await key("PageDown");
-		expect(audio.currentTime).toBeCloseTo(0, 1);
+		expect(audio.currentTime).toBe(0);
 		await key("End");
 		expect(audio.currentTime).toBeCloseTo(40, 0);
 		await key("Home");
