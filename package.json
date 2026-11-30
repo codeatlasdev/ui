@@ -55,8 +55,8 @@
 		"test:history": "bun scripts/test-run.ts --history"
 	},
 	"dependencies": {
-		"@lucide/svelte": "1.81.0",
-		"svelte": "5.57.2"
+		"@lucide/svelte": "1.82.0",
+		"svelte": "5.57.3"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
