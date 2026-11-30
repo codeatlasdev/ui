@@ -547,7 +547,8 @@
       max-height: var(--ca-datatable-max-h, none);
       overscroll-behavior-x: contain;
     }
-    .ca-datatable__scroll:focus-visible { outline-offset: calc(-1 * var(--ca-focus-ring-offset)); }
+    /* The base focus ring, drawn inside: the region is as wide as its card. */
+    .ca-datatable__scroll { --ca-focus-offset: calc(-1 * var(--ca-focus-ring-offset)); }
 
     /* ── Loading: a thin bar over the old rows, placeholder rows when there are none ── */
     .ca-datatable__busy {
