@@ -3441,9 +3441,11 @@ Tokens: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `locate?` | `boolean` | `false` | Show the geolocate button (asks for the location permission on click). |
+| `position?` | `'top-right' \| 'bottom-right' \| 'bottom-left' \| 'top-left'` | `'top-right'` | Corner of the map the column sits in. Default `'top-right'`. |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Button size, for dense products. Default `'lg'`. |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-map-controls` `ca-map-controls__needle`
+Parts: `ca-map-controls` `ca-map-controls--bottom-left` `ca-map-controls--bottom-right` `ca-map-controls--top-left` `ca-map-controls--top-right` `ca-map-controls__needle`
 
 Variables: `--ca-map-bearing`
 
@@ -3457,7 +3459,15 @@ Variables: `--ca-map-bearing`
 | `engineModule?` | `EngineLoader` |  | Your own import of the engine package, required for `engine="mapbox"`: `engineModule={() => import("mapbox-gl")}`. Written in your app, so your bundler includes the package; the library cannot import an optional peer by name for you. Also pins a specific build of `maplibre-gl`. |
 | `accessToken?` | `string` |  | Mapbox access token. Required for `engine="mapbox"`. |
 | `styles` | `MapStyles` |  | Basemap style per color scheme. The map switches style when `colorScheme.resolved` changes, without being recreated. |
-| `layers?` | `unknown[]` |  | deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. |
+| `layers?` | `unknown[]` |  | deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. An entry may be a promise (the layers of `@codeatlasdev/ui/map/layers`): the stage waits for it and drops it when it resolves to `null`. |
+| `onlayerhover?` | `(info: MapPickInfo \| null) => void` |  | The pointer moved over a `pickable` layer (the picked object) or left it (`null`). |
+| `onlayerclick?` | `(info: MapPickInfo) => void` |  | A click on an object of a `pickable` layer. A click on it is not a map click and adds no vertex. |
+| `onmapclick?` | `(point: MapPoint) => void` |  | A click on the map, not on a pickable object: the longitude and latitude under the pointer. Also while drawing. |
+| `drawMode?` | `DrawMode \| null` |  | Turns clicks into the vertices of a polygon: crosshair, no double-click zoom, Escape cancels, Backspace removes the last vertex, Enter adds one at the center, Shift+Enter finishes. |
+| `draft?` | `DraftPoint[]` | `[]` | `bind:` The vertices drawn so far as `[lng, lat]`. Bind it to read, edit or clear them; the stage draws it as a preview with a handle per vertex. |
+| `onvertexadd?` | `(vertex: MapVertex) => void` |  | A vertex was added by a click or by Enter. |
+| `ondrawcancel?` | `() => void` |  | Escape was pressed while drawing; `draft` is cleared. |
+| `ondrawfinish?` | `(vertices: DraftPoint[]) => void` |  | The polygon was finished (Shift+Enter, or a click on the first vertex) with at least `minVertices` vertices. `draft` is kept. |
 | `fit?` | `MapBounds` |  | Bounds to fit, with `padding`. Changing it fits again. |
 | `padding?` | `Partial<MapPadding>` |  | Pixels covered by UI on each side (a sidebar, a bottom sheet), kept clear when fitting. Each side defaults to the active `PageFrame`'s `stageInsets`, or 0 without one. |
 | `center?` | `[number, number]` |  |  |
@@ -3467,9 +3477,15 @@ Variables: `--ca-map-bearing`
 | `onmapready?` | `(map: MapInstance) => void` |  | Called once with the engine's map object after the first style loads. |
 | `mapOptions?` | `Record<string, unknown>` |  | Extra constructor options passed to the engine's `Map` (for example `maxZoom`, `projection`). |
 
-Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
+Snippets: `tooltip` (`Snippet<[MapPickInfo]>`): Content shown next to the pointer while it is over an object of a `pickable` layer.; `children`: Overlay content: `<MapControls />`, legends, attribution.
 
-Parts: `ca-map` `ca-map__canvas` `ca-map__overlay`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-map` `ca-map__canvas` `ca-map__engine` `ca-map__overlay` `ca-map__tooltip`
+
+Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke` `--ca-map-tip-x` `--ca-map-tip-y`
+
+Data attributes: `data-flip-x`, `data-flip-y`
 
 ## Markdown
 
@@ -12182,14 +12198,26 @@ Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `DraftPoint` | `type DraftPoint = [number, number];` | `[lng, lat]`. |
+| `DrawMode` | `interface DrawMode { shape: "polygon"; minVertices?: number; }` | Turns clicks into the vertices of a polygon. |
 | `EngineLoader` | `type EngineLoader = () => Promise<unknown>;` | The app's own import of the engine, for example `() => import("mapbox-gl")`. The library cannot name an optional peer for the bundler (apps without it would fail to build), and hiding the import from Vite left a bare specifier in the client chunk that browsers cannot resolve (#712). A loader written in the app is bundled by the app's bundler. |
 | `MapBounds` | `type MapBounds = [[number, number], [number, number]];` | `[[west, south], [east, north]]` in lng/lat. |
 | `MapColors` | `interface MapColors { brand: Rgba; brandMuted: Rgba; surface: Rgba; text: Rgba; textMuted: Rgba; outline: Rgba; success: Rgba; warning: Rgba; error: Rgba; info: Rgba; }` | Semantic map colors as `[r, g, b, a]`, resolved from the live `--ca-*` tokens. |
 | `MapInstance` | `type MapInstance = import("maplibre-gl").Map;` | The map object of the engine in use (`maplibre-gl` `Map` or `mapbox-gl` `Map`). Both share the methods this entry uses: `setStyle`, `jumpTo`, `flyTo`, `fitBounds`, `zoomIn`, `zoomOut`, `resetNorth`, `getBearing`, `on`/`off`, `addControl`. |
 | `MapPadding` | `interface MapPadding { top: number; right: number; bottom: number; left: number; }` | Pixels the map keeps clear on each side when fitting (UI that covers the stage). |
+| `MapPickInfo` | `interface MapPickInfo { x: number; y: number; object: unknown; index: number; layerId: string \| null; coordinate?: [number, number]; }` | What a pointer is over in a pickable deck.gl layer (`MapStage` `tooltip`, `onlayerhover`, `onlayerclick`). |
+| `MapPoint` | `interface MapPoint { lng: number; lat: number; }` | A point on the map, from `onmapclick` and `onvertexadd`. |
 | `MapStyles` | `interface MapStyles<S = string \| object> { light: S; dark: S; }` | A style URL or an inline style object, for the light and dark scheme. |
 | `MapTheme` | `interface MapTheme { readonly scheme: "light" \| "dark"; readonly colors: MapColors; color: (token: string, alpha?: number) => Rgba; }` | Which basemap style to show and the matching palette. `scheme` is `"light"` or `"dark"`. |
+| `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
 | `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). |
+
+#### DrawMode
+
+| Field | Type | Notes |
+|---|---|---|
+| `shape` | `"polygon"` |  |
+| `minVertices?` | `number` | Vertices needed before the polygon can be finished. Default and floor: 3. |
 
 #### MapColors
 
@@ -12215,6 +12243,24 @@ Types:
 | `bottom` | `number` |  |
 | `left` | `number` |  |
 
+#### MapPickInfo
+
+| Field | Type | Notes |
+|---|---|---|
+| `x` | `number` | Pointer position in pixels, from the top-left of the stage. |
+| `y` | `number` |  |
+| `object` | `unknown` | The datum of the layer under the pointer. |
+| `index` | `number` | Index of `object` in the layer's data. |
+| `layerId` | `string \| null` | `id` of the layer that was hit. |
+| `coordinate?` | `[number, number]` | `[lng, lat]` under the pointer, when the layer knows it. |
+
+#### MapPoint
+
+| Field | Type | Notes |
+|---|---|---|
+| `lng` | `number` |  |
+| `lat` | `number` |  |
+
 #### MapStyles
 
 | Field | Type | Notes |
@@ -12229,6 +12275,138 @@ Types:
 | `scheme` | `"light" \| "dark"` |  |
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
+
+#### MapVertex
+
+| Field | Type | Notes |
+|---|---|---|
+| `index` | `number` |  |
+
+## @codeatlasdev/ui/map/layers
+
+### aggregateCells
+
+`import { aggregateCells } from "@codeatlasdev/ui/map/layers"`
+
+Groups `data` by H3 cell and averages the value of each group. Cells keep first-seen order.
+
+```ts
+function aggregateCells<T>(data: Iterable<T>, cell: (d: T) => string, value: (d: T) => number): HexCell[]
+```
+
+### heatLayer
+
+`import { heatLayer } from "@codeatlasdev/ui/map/layers"`
+
+A kernel-density heatmap in the color of `token`: transparent where nothing is, solid where points pile up. Needs `@deck.gl/aggregation-layers`.
+
+```ts
+function heatLayer<T>(options: HeatLayerOptions<T>): Promise<unknown | null>
+```
+
+### hexLayer
+
+`import { hexLayer } from "@codeatlasdev/ui/map/layers"`
+
+H3 cells filled by the mean `value` of the points inside, faint at the lowest mean and solid at the highest. Needs `h3-js` and `@deck.gl/layers`. The picked object is `{ cell, value, count, polygon }`.
+
+```ts
+function hexLayer<T>(options: HexLayerOptions<T>): Promise<unknown | null>
+```
+
+### pathProgress
+
+`import { pathProgress } from "@codeatlasdev/ui/map/layers"`
+
+The part of `path` already travelled when `progress` (0-1) of its length is done: the points up to there plus the interpolated end. Fewer than two points while nothing has moved.
+
+```ts
+function pathProgress(path: readonly LngLat[], progress: number): LngLat[]
+```
+
+### tripsLayer
+
+`import { tripsLayer } from "@codeatlasdev/ui/map/layers"`
+
+Routes drawn only as far as `currentTime` (0-1 of their length). With reduced motion the whole route shows, whatever `currentTime` says. Needs `@deck.gl/layers`. The picked object is `{ trip, path }`.
+
+```ts
+function tripsLayer<T>(options: TripsLayerOptions<T>): Promise<unknown | null>
+```
+
+### voronoiCells
+
+`import { voronoiCells } from "@codeatlasdev/ui/map/layers"`
+
+The Voronoi cell of every site in the plane of the coordinates (lng/lat as x/y), cut to `clip`. Result `i` belongs to `sites[i]`; it is empty when the cell lies wholly outside `clip` (or the site repeats an earlier one). Each cell starts as `clip` and is trimmed by the bisector against the other sites, nearest first, stopping once no farther site can reach it, so a cell is never larger than `clip` and no vertex falls outside it. Without `clip` the box of the sites plus 10 %.
+
+```ts
+function voronoiCells(sites: readonly LngLat[], clip?: Ring): Ring[]
+```
+
+### voronoiLayer
+
+`import { voronoiLayer } from "@codeatlasdev/ui/map/layers"`
+
+The area nearest to each site, cut to `clip`: no cell leaves it. Cells are computed in the plane of lng/lat, which suits a country or a city, not a hemisphere. Needs `@deck.gl/layers`. The picked object is `{ site, polygon }`.
+
+```ts
+function voronoiLayer<T>(options: VoronoiLayerOptions<T>): Promise<unknown | null>
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `HeatLayerOptions` | `interface HeatLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; weight?: (d: T) => number; radius?: number; intensity?: number; }` |  |
+| `HexCell` | `interface HexCell { cell: string; value: number; count: number; }` | One H3 cell with the mean of the values that fell into it. |
+| `HexLayerOptions` | `interface HexLayerOptions<T> extends Base<T> { position?: (d: T) => LngLat; cell?: (d: T) => string; value?: (d: T) => number; resolution?: number; }` |  |
+| `LngLat` | `type LngLat = [number, number];` | `[lng, lat]`. |
+| `Ring` | `type Ring = LngLat[];` | A polygon boundary as an open ring (the first point is not repeated at the end). |
+| `TripsLayerOptions` | `interface TripsLayerOptions<T> extends Base<T> { path: (d: T) => LngLat[]; currentTime?: number; reducedMotion?: boolean; width?: number; }` |  |
+| `VoronoiLayerOptions` | `interface VoronoiLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; clip?: Ring; }` |  |
+
+#### HeatLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position` | `(d: T) => LngLat` | Position of a point as `[lng, lat]`. |
+| `weight?` | `(d: T) => number` | Weight of a point. Default 1. |
+| `radius?` | `number` | Radius of influence of a point in pixels. Default 30. |
+| `intensity?` | `number` | Multiplies the weights. Default 1. |
+
+#### HexCell
+
+| Field | Type | Notes |
+|---|---|---|
+| `cell` | `string` |  |
+| `value` | `number` | Mean of the values of the points in the cell. |
+| `count` | `number` | How many points fell into the cell. |
+
+#### HexLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position?` | `(d: T) => LngLat` | Position of a point as `[lng, lat]`. |
+| `cell?` | `(d: T) => string` | H3 index of a point that already has one. Wins over `position`. |
+| `value?` | `(d: T) => number` | What to average per cell. Default 1 (the mean is then 1: use `count` from the pick info for density). |
+| `resolution?` | `number` | H3 resolution of the cells made from `position`, 0-15. Default 7 (about 5 km² cells). |
+
+#### TripsLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `path` | `(d: T) => LngLat[]` | The route of a trip as `[lng, lat]` points. |
+| `currentTime?` | `number` | How much of every route is drawn, 0 to 1 of its length. Animate it for a trip that moves. Default 1. |
+| `reducedMotion?` | `boolean` | Draw the whole route with no animation. Default: the user's reduced-motion setting. |
+| `width?` | `number` | Line width in pixels. Default 3. |
+
+#### VoronoiLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position` | `(d: T) => LngLat` | Position of a site as `[lng, lat]`. |
+| `clip?` | `Ring` | Boundary the cells are cut to (for example the outline of a country). Default: the box of the sites plus 10 %. |
 
 ## @codeatlasdev/ui/markdown
 

@@ -21,3 +21,36 @@ export interface MapStyles<S = string | object> {
  * `resetNorth`, `getBearing`, `on`/`off`, `addControl`.
  */
 export type MapInstance = import("maplibre-gl").Map;
+
+/** What a pointer is over in a pickable deck.gl layer (`MapStage` `tooltip`, `onlayerhover`, `onlayerclick`). */
+export interface MapPickInfo {
+	/** Pointer position in pixels, from the top-left of the stage. */
+	x: number;
+	y: number;
+	/** The datum of the layer under the pointer. */
+	object: unknown;
+	/** Index of `object` in the layer's data. */
+	index: number;
+	/** `id` of the layer that was hit. */
+	layerId: string | null;
+	/** `[lng, lat]` under the pointer, when the layer knows it. */
+	coordinate?: [number, number];
+}
+
+/** A point on the map, from `onmapclick` and `onvertexadd`. */
+export interface MapPoint {
+	lng: number;
+	lat: number;
+}
+
+/** A vertex added to the draft polygon; `index` is its place in `draft`. */
+export interface MapVertex extends MapPoint {
+	index: number;
+}
+
+/** Turns clicks into the vertices of a polygon. */
+export interface DrawMode {
+	shape: "polygon";
+	/** Vertices needed before the polygon can be finished. Default and floor: 3. */
+	minVertices?: number;
+}

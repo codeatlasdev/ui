@@ -43,9 +43,26 @@ export async function loadEngine(
 	}
 }
 
+/** The deck.gl picking result the overlay reports (the fields `MapStage` reads). */
+export interface DeckPick {
+	x: number;
+	y: number;
+	object?: unknown;
+	index: number;
+	layer?: { id: string } | null;
+	coordinate?: number[];
+}
+
+export interface DeckOverlayProps {
+	layers: unknown[];
+	onHover?: (info: DeckPick) => void;
+}
+
 export interface DeckOverlay {
 	/** A deck.gl overlay is also the map `IControl` that `addControl` takes. */
-	setProps(props: { layers: unknown[] }): void;
+	setProps(props: Partial<DeckOverlayProps>): void;
+	/** The topmost pickable object within `radius` pixels of `x`, `y`; null when there is none. */
+	pickObject(params: { x: number; y: number; radius?: number }): DeckPick | null;
 	finalize(): void;
 }
 
@@ -55,12 +72,12 @@ export interface DeckOverlay {
  * supports for maplibre-gl 4.5.1, 5 and 6; `MapboxOverlay` stays for mapbox-gl.
  */
 export async function loadDeckOverlay(
-	layers: unknown[],
+	overlayProps: DeckOverlayProps,
 	engine: "maplibre" | "mapbox" = "maplibre"
 ): Promise<DeckOverlay> {
 	const pkg = engine === "mapbox" ? "@deck.gl/mapbox" : "@deck.gl/maplibre";
 	try {
-		const props = { interleaved: true, layers: layers as never };
+		const props = { interleaved: true, ...overlayProps } as never;
 		if (engine === "mapbox") {
 			const { MapboxOverlay } = await import("@deck.gl/mapbox");
 			return new MapboxOverlay(props) as unknown as DeckOverlay;
