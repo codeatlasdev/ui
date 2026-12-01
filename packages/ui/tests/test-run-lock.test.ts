@@ -91,17 +91,48 @@ describe("test-run lock", () => {
 		expect(out, `stderr:\n${err}`).toContain("took-over");
 	}, 20_000);
 
-	it("takes over an old lock directory that never got a holder file", async () => {
-		const dir = join(tmpDir("ca-lock-"), "lock");
-		mkdirSync(dir);
-		const old = new Date(Date.now() - 60_000);
-		utimesSync(dir, old, old);
-		const p = run(dir, ["sh", "-c", "echo took-over"]);
-		const code = await p.exited;
-		const [out, err] = [await new Response(p.stdout).text(), await new Response(p.stderr).text()];
-		expect(code, `exit ${code}\nstdout:\n${out}\nstderr:\n${err}`).toBe(0);
-		expect(out, `stderr:\n${err}`).toContain("took-over");
-	}, 20_000);
+	// #952: `writeFileSync` creates holder.json EMPTY and then fills it, and these tests move on as soon as the file
+	// exists. A run that reads it in between saw no holder, took the live lock for abandoned, deleted it and ran at
+	// once: no "waiting" message, `--status` saying "free". Reproduced here without timing: the half-written file is
+	// made by hand and stays that way.
+	it.each([
+		["empty", ""],
+		["cut short", '{"pid":'],
+	])(
+		"does not take a fresh lock whose holder file is %s",
+		async (_, content) => {
+			const dir = join(tmpDir("ca-lock-"), "lock");
+			mkdirSync(dir);
+			writeFileSync(join(dir, "holder.json"), content);
+			const p = run(dir, ["sh", "-c", "echo took-over"]);
+			await Promise.race([p.exited, Bun.sleep(800)]); // old code: gone within ~300 ms
+			const why = `exit ${p.exitCode}, the lock ${existsSync(dir) ? "is still there" : "was deleted"}`;
+			expect(p.exitCode, why).toBeNull();
+			expect(existsSync(dir), why).toBe(true);
+			p.kill();
+		},
+		20_000
+	);
+
+	it.each([
+		["never got one", undefined],
+		["has an empty one", ""],
+	])(
+		"takes over an old lock directory that %s",
+		async (_, content) => {
+			const dir = join(tmpDir("ca-lock-"), "lock");
+			mkdirSync(dir);
+			if (content !== undefined) writeFileSync(join(dir, "holder.json"), content);
+			const old = new Date(Date.now() - 60_000);
+			utimesSync(dir, old, old);
+			const p = run(dir, ["sh", "-c", "echo took-over"]);
+			const code = await p.exited;
+			const [out, err] = [await new Response(p.stdout).text(), await new Response(p.stderr).text()];
+			expect(code, `exit ${code}\nstdout:\n${out}\nstderr:\n${err}`).toBe(0);
+			expect(out, `stderr:\n${err}`).toContain("took-over");
+		},
+		20_000
+	);
 
 	it("--status reports the holder, --reap never waits for it", async () => {
 		const dir = join(tmpDir("ca-lock-"), "lock");

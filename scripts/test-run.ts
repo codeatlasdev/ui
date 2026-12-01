@@ -217,12 +217,12 @@ export async function acquireLock(me: Holder, poll = 2_000): Promise<void> {
 	}
 }
 
-/** A lock directory with no readable holder is not a lock being given up (release moves the whole directory away, and
- * a lock is published with its holder inside), so it is leftover from a crash, and stale once it is old. Not told
- * apart from a lock that was released a moment ago, which a waiter would otherwise delete under the next holder. */
+/** A lock whose holder file is missing, empty or cut short is stale only once it is old: a fresh one may be a lock
+ * being written (the file is created empty, then filled: a waiter that read it in between deleted a LIVE lock and ran
+ * at once, #952) or one released a moment ago, which a waiter would otherwise delete under the next holder. */
 function holderless(): boolean {
 	try {
-		return !existsSync(holderFile) && Date.now() - statSync(lockDir).mtimeMs > 10_000;
+		return Date.now() - statSync(lockDir).mtimeMs > 10_000;
 	} catch {
 		return false;
 	}
