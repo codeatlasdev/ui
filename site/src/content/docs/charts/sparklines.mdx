@@ -30,8 +30,16 @@ A sparkline has no axes, legend or tooltip. `trend` picks the color: success for
 <Demo title="Bar sparklines" description="variant bar draws narrow columns instead of a line." src={BarsSrc}><Bars client:visible /></Demo>
 <Demo title="Live streaming micro charts" src={LiveSrc}><Live client:visible /></Demo>
 
+## Gaps
+
+A `null` (or `NaN`) in `data` is an hour, a day or a sample nobody measured. The line **breaks** there instead of joining its neighbours, and the bar variant leaves an empty column, so a hole in the data never reads as a drop to zero. A value with no neighbour (between two gaps) has no line to belong to, so it is drawn as a dot. Gaps do not count toward `minPoints`: a series that is mostly holes is "no data yet".
+
+```svelte
+<Sparkline data={[12, 15, null, null, 22, 30]} trend="up" />
+```
+
 <Props for="Sparkline" rows={[
-  { name: "data", type: "number[]", description: "Values to plot." },
+  { name: "data", type: "(number | null)[]", description: "Values to plot, left to right. A null or NaN is a gap: the line breaks there." },
   { name: "variant", type: "'line' | 'bar'", default: "'line'", description: "Line with a soft area, or narrow bars." },
   { name: "trend", type: "'up' | 'down' | 'neutral'", description: "Colors the series: success, error or neutral." },
   { name: "color", type: "string", description: "Explicit hex or rgb color. Overrides trend. Use hex or rgb, not oklch." },

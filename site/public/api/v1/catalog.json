@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 430,
+	"count": 434,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -17,8 +17,8 @@
 		{
 			"slug": "feedback",
 			"first": "080",
-			"last": "5040",
-			"count": 39
+			"last": "5052",
+			"count": 40
 		},
 		{
 			"slug": "display",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5042",
-			"count": 60
+			"last": "5051",
+			"count": 63
 		},
 		{
 			"slug": "charts",
@@ -20890,7 +20890,7 @@
 			"variant": "IosInstructions",
 			"slug": "ios-instructions",
 			"title": "iOS instructions",
-			"description": "What Safari on iPhone and iPad gets: the two steps, no button.",
+			"description": "What Safari on iPhone and iPad gets: the steps as a carousel, no button.",
 			"summary": "The install prompt in iOS mode, showing add to home screen instructions inside a reserved stage box.",
 			"use": "Prompting Safari on iPhone users, who have no native install event, to install the app to their home screen.",
 			"spec": [
@@ -38398,6 +38398,343 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/message-row#a-flat-thread",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5049",
+			"group": "layout",
+			"page": "admin-list",
+			"variant": "LivePieces",
+			"slug": "status-card",
+			"title": "Status card",
+			"description": "A live dot, the availability bar with a stretch of no data, a sparkline that breaks at missing hours and a time in a fixed zone.",
+			"summary": "A status card with a pulsing live dot, an availability bar for the last 24 hours with a stretch of no data, a sparkline that breaks at missing hours, and a time written in a fixed zone.",
+			"use": "The head of an admin page or a status board: say at a glance whether a service is up, for how long, and where nobody measured.",
+			"spec": [
+				"`<PulseDot status=\"success\" label=\"Live\" />` beside the service name",
+				"`<AvailabilityBar label=\"API availability, last 24 hours\" {intervals} {from} {to} />` with up, down and degraded intervals and one hole drawn as no data",
+				"`<Sparkline data={requests} trend=\"up\"` where `null` values are gaps, not zeros",
+				"`formatTimeInZone(hour(21) + 10 * 60_000, { locale: 'en-US', timeZone: 'America/Sao_Paulo' })` for the last check, the same text on the server and the browser"
+			],
+			"tags": [
+				"admin",
+				"status",
+				"availability",
+				"sparkline",
+				"pulse",
+				"recipe"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"none"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"AvailabilityBar",
+					"Card",
+					"Flex",
+					"PulseDot",
+					"Stack",
+					"Sparkline"
+				],
+				"aliases": [
+					"status card",
+					"uptime bar",
+					"live indicator"
+				],
+				"related": [
+					"5041"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": false
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"AvailabilityBar",
+				"Card",
+				"Flex",
+				"PulseDot",
+				"Stack",
+				"Sparkline"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"AvailabilityBar",
+						"Card",
+						"Flex",
+						"PulseDot",
+						"Stack",
+						"formatTimeInZone"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/charts",
+					"names": [
+						"Sparkline"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/admin-list#status-card",
+			"needs": "@codeatlasdev/ui@4.6.0 + echarts"
+		},
+		{
+			"id": "5050",
+			"group": "layout",
+			"page": "empty-state",
+			"variant": "Scenes",
+			"slug": "all-ten-scenes",
+			"title": "All ten scenes",
+			"description": "One for each subject.",
+			"summary": "Every empty-state scene by subject (list, search, inbox, calendar, chat, chart, file, error, offline, permission) in a grid, drawn with theme tokens only.",
+			"use": "Picking the drawing for an empty state and checking it in light and dark.",
+			"spec": [
+				"`<EmptyScene {name} />` for each of `EMPTY_SCENES`, in a grid of 96px boxes",
+				"Decorative: each scene is hidden from assistive tech; strokes use the control-edge token, fills the raised surface and the brand colour at 38%"
+			],
+			"tags": [
+				"empty-state",
+				"illustration",
+				"scene",
+				"tokens"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"none"
+				],
+				"layout": "grid",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"EmptyScene"
+				],
+				"aliases": [
+					"empty state illustration",
+					"empty illustration"
+				],
+				"related": [
+					"5043"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": false
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"EmptyScene"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"EMPTY_SCENES",
+						"EmptyScene"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#all-ten-scenes",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5051",
+			"group": "layout",
+			"page": "empty-state",
+			"variant": "SceneSizes",
+			"slug": "sizes",
+			"title": "Sizes",
+			"description": "sm inside a card, md on a page, lg for a whole screen.",
+			"summary": "An EmptyState with a scene in its three sizes: sm inside a card, md on a page, lg for a whole screen.",
+			"use": "Choosing the scene size for the slot an empty state sits in.",
+			"spec": [
+				"`<EmptyState bare scene=\"inbox\" sceneSize=\"sm\"` inside a flush `Card`",
+				"`<EmptyState scene=\"search\"` at the default md size with an outlined action",
+				"`<EmptyState scene=\"offline\" sceneSize=\"lg\"` with a primary action"
+			],
+			"tags": [
+				"empty-state",
+				"illustration",
+				"scene",
+				"size"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"Card",
+					"EmptyState"
+				],
+				"aliases": [
+					"empty state scene size"
+				],
+				"related": [
+					"5043"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"Card",
+				"EmptyState"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"Card",
+						"EmptyState"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#sizes",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5052",
+			"group": "feedback",
+			"page": "install-prompt",
+			"variant": "Guide",
+			"slug": "steps-by-browser-and-system",
+			"title": "Steps by browser and system",
+			"description": "Switch between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS: each shows its own steps and its own screen.",
+			"summary": "The install steps of one browser and system as a carousel with a drawing of each screen, switched between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS.",
+			"use": "An install help page or the iOS banner: show the steps of the browser the visitor has, never those of another system.",
+			"spec": [
+				"`<InstallGuide env={target.env} />` re-created per choice with `{#key picked}`",
+				"A select picks Safari on iPhone, Chrome on Android, Edge on Windows or Safari on macOS",
+				"Each slide names the browser and system, draws its screen (bar, menu or dialog) and writes the step"
+			],
+			"tags": [
+				"install-prompt",
+				"pwa",
+				"guide",
+				"carousel",
+				"install"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "feedback",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"InstallGuide"
+				],
+				"aliases": [
+					"add to home screen steps",
+					"install steps"
+				],
+				"related": [
+					"243",
+					"244"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"InstallGuide"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"InstallGuide"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/feedback/install-prompt#steps-by-browser-and-system",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

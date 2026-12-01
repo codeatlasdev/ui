@@ -31,8 +31,11 @@ export function formatCurrency(
 }
 
 /**
- * Format a Date or timestamp as a localized date string.
+ * Format a Date or timestamp as a localized date string, in the zone of the machine that runs it. On
+ * a server that is usually UTC, so the same instant can be a different day (or hour) than in the
+ * browser: pass `timeZone` in `options`, or use `formatDateInZone` / `formatTimeInZone`.
  * @example formatDate(new Date()) // 'Sep 16, 2026'
+ * @example formatDate(iso, 'pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' })
  */
 export function formatDate(
 	value: Date | number | string,
@@ -245,6 +248,25 @@ export function formatDateTimeInZone(
 	}: DateTimeInZoneOptions = {}
 ): string {
 	return inZone(value, locale, timeZone, { dateStyle, timeStyle }) ?? empty;
+}
+
+/**
+ * The hour of an instant in a fixed zone: `formatTimeInZone("2026-03-15T12:10:00Z")` is `"09:10"` in São
+ * Paulo and `"12:10"` with `timeZone: "UTC"`. A server renders in its own zone, usually UTC, so a time
+ * written without one reads 12:10 on the server and 09:10 in the browser and hydration rewrites it: pass
+ * the zone every time. A `YYYY-MM-DD` string is a calendar day with no hour and is the `empty` text.
+ */
+export function formatTimeInZone(
+	value: Date | number | string | null | undefined,
+	{
+		locale = "pt-BR",
+		timeZone = TIME_ZONE,
+		timeStyle = "short",
+		empty = EMPTY,
+	}: Omit<DateTimeInZoneOptions, "dateStyle"> = {}
+): string {
+	if (typeof value === "string" && DAY_ONLY.test(value.trim())) return empty;
+	return inZone(value, locale, timeZone, { timeStyle }) ?? empty;
 }
 
 /** Options of `formatRelativeTimeShort`. */

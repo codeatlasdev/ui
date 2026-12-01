@@ -155,3 +155,44 @@ describe("Container and Section", () => {
 		expect(Number.parseFloat(getComputedStyle(el).paddingTop)).toBeGreaterThan(0);
 	});
 });
+
+// #1015: a long page skips the layout and paint of the sections far below the fold.
+describe("Section lazy (#1015)", () => {
+	const style = (el: Element) => getComputedStyle(el);
+
+	it("without lazy a section is painted as ever", async () => {
+		const screen = await render(Section, { children: kids });
+		expect(root(screen.container).hasAttribute("data-lazy")).toBe(false);
+		expect(style(root(screen.container)).contentVisibility).toBe("visible");
+	});
+
+	it("lazy is content-visibility: auto with a remembered intrinsic block size", async () => {
+		const screen = await render(Section, { lazy: true, children: kids });
+		const s = style(root(screen.container));
+		expect(s.contentVisibility).toBe("auto");
+		expect(s.containIntrinsicBlockSize).toBe("auto 600px");
+		expect(root(screen.container).hasAttribute("style")).toBe(false);
+	});
+
+	it("sm, md and lg are 400, 600 and 900px of estimate", async () => {
+		const sizes: string[] = [];
+		for (const lazy of ["sm", "md", "lg"] as const) {
+			const screen = await render(Section, { lazy, children: kids });
+			sizes.push(style(root(screen.container)).containIntrinsicBlockSize);
+			screen.unmount();
+		}
+		expect(sizes).toEqual(["auto 400px", "auto 600px", "auto 900px"]);
+	});
+
+	it("--ca-section-intrinsic-size overrides the estimate", async () => {
+		const screen = await render(Section, { lazy: "sm", children: kids });
+		root(screen.container).style.setProperty("--ca-section-intrinsic-size", "123px");
+		expect(style(root(screen.container)).containIntrinsicBlockSize).toBe("auto 123px");
+	});
+
+	it("a section below the fold keeps its content in the tree and in the accessibility tree", async () => {
+		const screen = await render(Section, { lazy: true, children: kids });
+		await expect.element(screen.getByText("a")).toBeInTheDocument();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});

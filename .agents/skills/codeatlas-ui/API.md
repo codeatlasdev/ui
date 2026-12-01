@@ -471,6 +471,31 @@ Data attributes: `data-panel-hidden` (`lg`), `data-panel-tone` (`auto` `flat`), 
 
 Tokens: `--ca-auth-panel-bg`
 
+## AvailabilityBar
+
+`import { AvailabilityBar } from "@codeatlasdev/ui"`
+
+AvailabilityBar: one bar for a stretch of time, cut by interval into available, degraded and unavailable, with the hours nobody measured drawn as "no data" and never as available. It is a single named image: the name carries the share of each status, so the colour is never the only signal. Plain HTML and CSS, no chart library; it fills the width of its parent.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `intervals` | `AvailabilityInterval[]` |  | Who was available when. Any order; where two overlap the later one wins; what no interval covers is "no data". |
+| `from?` | `Date \| number \| string` |  | Start of the stretch shown (`Date`, timestamp or ISO string). Default: the first interval's start. |
+| `to?` | `Date \| number \| string` |  | End of the stretch shown. Default: the last interval's end. |
+| `label?` | `string` |  | Accessible name. Default: "Availability". |
+| `height?` | `string` |  | A fixed CSS height. Default: 0.75rem. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Parts: `ca-availability` `ca-availability__seg`
+
+Variables: `--ca-availability-height` `--ca-availability-share`
+
+Data attributes: `data-status` (`degraded` `down` `gap` `up`)
+
+Tokens: `--ca-availability-height`
+
 ## Avatar
 
 `import { Avatar } from "@codeatlasdev/ui"`
@@ -2488,6 +2513,29 @@ Variables: `--ca-emoji-cell` `--ca-emoji-head`
 
 Parts: `ca-empty-results` `ca-empty-results__actions`
 
+## EmptyScene
+
+`import { EmptyScene } from "@codeatlasdev/ui"`
+
+EmptyScene: a small line drawing for an empty state, by subject, drawn only with theme tokens (light, dark and every preset, no file). Decorative by default; `label` makes it an image. It fills the width of its parent as a square (`EmptyState` sizes it); one slow float on the accent, off when `still` and under `prefers-reduced-motion`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `name` | `EmptySceneName` |  |  |
+| `label?` | `string` |  | Names the drawing and makes it an image; without it the drawing is hidden from assistive tech. |
+| `still?` | `boolean` | `false` | No movement at all, e.g. inside a list or a table. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class' \| 'children'>`
+
+Parts: `ca-empty-scene`
+
+Internal (may change in any release): `ca-empty-scene-float`
+
+Variables: `--ca-scene-accent`
+
+Data attributes: `data-scene` (`error`), `data-still`
+
 ## EmptyState
 
 `import { EmptyState } from "@codeatlasdev/ui"`
@@ -2496,6 +2544,9 @@ Parts: `ca-empty-results` `ca-empty-results__actions`
 |---|---|---|---|
 | `icon?` | `IconComponent` |  | Lucide icon component |
 | `title` | `string` |  |  |
+| `scene?` | `EmptySceneName \| Snippet` |  | A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`, `chat`, `chart`, `file`, `error`, `offline`, `permission`) or a snippet of your own. It is decorative (the title and description carry the message) unless `sceneLabel` is set. A `size="row"` has no room for it and keeps the icon. Without `scene` or `art` nothing changes. |
+| `sceneSize?` | `'sm' \| 'md' \| 'lg'` | `'md'` | `sm` 64px (inside a card or a table, with `bare`), `md` 120px (a page), `lg` 180px (a whole screen). One step smaller below 600px. Override with `--ca-empty-scene-size`. |
+| `sceneLabel?` | `string` |  | Names the drawing (`role="img"`) when it carries meaning of its own. Default: hidden from assistive tech. |
 | `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Heading level of the title (2–6). Only the tag changes, never the look. Defaults to 2 inside a `PageShell` (under its `<h1>`), 5 elsewhere. |
 | `variant?` | `'default' \| 'hero'` | `'default'` | 'default' = compact inline empty state. 'hero'    = larger brand-tinted icon tile with glow, bigger title; `actions` keep their own width and stack full-width only in a phone-wide slot (put the primary action first). |
 | `size?` | `'default' \| 'row'` | `'default'` | 'default' = the stacked block. 'row'     = one line (16px icon, text, actions) for an empty slot inside a list, a card or a grid of sibling cards. The title is text, not a heading; `variant`, `display`, `actionsFill` and `headingLevel` apply to the stacked block only. |
@@ -2506,15 +2557,17 @@ Parts: `ca-empty-results` `ca-empty-results__actions`
 | `guide?` | `{ label: string; href: string }` |  | A help link under the actions, for a feature that is not set up yet ("How to install a crew server"). It opens in a new tab, so the action stays the one thing to do on the screen. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `actions`; `children`
+Snippets: `art`: Your own drawing, same slot and rules as a `scene` snippet; wins over `scene`.; `actions`; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'title'>`
 
-Parts: `ca-empty` `ca-empty--bare` `ca-empty--fill` `ca-empty--hero` `ca-empty--row` `ca-empty__actions` `ca-empty__description` `ca-empty__guide` `ca-empty__icon` `ca-empty__title` `ca-empty__title--display`
+Parts: `ca-empty` `ca-empty--bare` `ca-empty--fill` `ca-empty--hero` `ca-empty--row` `ca-empty__actions` `ca-empty__description` `ca-empty__guide` `ca-empty__icon` `ca-empty__scene` `ca-empty__title` `ca-empty__title--display`
 
-Variables: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
+Variables: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-scene-size` `--ca-empty-scene-step` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
 
-Tokens: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
+Data attributes: `data-size` (`lg` `md` `sm`)
+
+Tokens: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-scene-size` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
 
 ## EnvBanner
 
@@ -3174,6 +3227,33 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'ro
 
 Parts: `ca-btn` `ca-icon-btn` `ca-input-group`
 
+## InstalledWelcome
+
+`import { InstalledWelcome } from "@codeatlasdev/ui"`
+
+InstalledWelcome: a one-time card for the first time the installed app is opened (from the home screen or the launcher). It shows only in an installed window (`display-mode: standalone`, the iOS Home Screen, an Android app), once per `storageKey`, and says nothing in a browser tab.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `storageKey?` | `string` | `'ca-install-welcomed'` | `localStorage` key that remembers it was shown. |
+| `onclose?` | `() => void` |  | Called when the user closes the card. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-install-welcome` `ca-install-welcome__body` `ca-install-welcome__icon` `ca-install-welcome__text` `ca-install-welcome__title`
+
+## InstallGuide
+
+`import { InstallGuide } from "@codeatlasdev/ui"`
+
+InstallGuide: the steps that install the app in the browser and system this page runs in, one slide each with a drawing of that browser's own screen (Safari's toolbar on an iPhone, Chrome's address bar on Windows) and the name of the browser and the system above it. A browser that cannot install a web app shows nothing. Pure `installGuide(env)` from `@codeatlasdev/ui/pwa` picks the steps.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `env?` | `Pick<Env, 'platform' \| 'browser'>` |  | The browser and system to show the steps of. Default: this page's, from `detectEnv()`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-install-guide` `ca-install-guide__step` `ca-install-guide__text` `ca-install-guide__where` `ca-install__glyph` `ca-install__steps`
+
 ## InstallPrompt
 
 `import { InstallPrompt } from "@codeatlasdev/ui"`
@@ -3189,7 +3269,7 @@ Parts: `ca-btn` `ca-icon-btn` `ca-input-group`
 | `ondismiss?` | `() => void` |  | Called when the user closes the banner with the close button. |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-install` `ca-install__actions` `ca-install__body` `ca-install__close` `ca-install__error` `ca-install__glyph` `ca-install__icon` `ca-install__steps` `ca-install__text` `ca-install__title`
+Parts: `ca-install` `ca-install__actions` `ca-install__body` `ca-install__close` `ca-install__error` `ca-install__icon` `ca-install__text` `ca-install__title`
 
 Variables: `--ca-error-main`
 
@@ -4731,6 +4811,32 @@ Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
 
 Data attributes: `data-ready`
 
+## PulseDot
+
+`import { PulseDot } from "@codeatlasdev/ui"`
+
+PulseDot: a status dot whose ring pulses to say "live". The pulse runs only while the dot is on screen and never under `prefers-reduced-motion`; the dot itself is the same box either way, so a row never shifts. A named image ("Live", "Down"), unless `decorative` (the status is written beside it).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `status?` | `'success' \| 'warning' \| 'error' \| 'info' \| 'neutral'` | `'success'` |  |
+| `label?` | `string` |  | Accessible name; ignored when `decorative`. |
+| `decorative?` | `boolean` | `false` | Hide it from assistive tech: the status is written beside it. |
+| `pulse?` | `boolean` | `true` | Pulse the ring. Off draws the plain dot. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
+
+Parts: `ca-pulse-dot`
+
+Internal (may change in any release): `ca-pulse-ring`
+
+Variables: `--ca-pulse-color` `--ca-pulse-dot-size` `--ca-pulse-duration`
+
+Data attributes: `data-pulse`, `data-status` (`error` `info` `neutral` `warning`)
+
+Tokens: `--ca-pulse-dot-size`
+
 ## PushPrompt
 
 `import { PushPrompt } from "@codeatlasdev/ui/offline"`
@@ -5446,6 +5552,7 @@ Section — a page band with the fluid vertical rhythm (`--ca-section-gap`). A r
 | `px?` | `Responsive<Space>` |  | Horizontal padding. |
 | `py?` | `Responsive<Space>` |  | Vertical padding. |
 | `size?` | `'1' \| '2' \| '3'` | `'2'` | Vertical padding: 1 compact, 2 default (the section rhythm), 3 airy. A `py` token overrides it. |
+| `lazy?` | `boolean \| 'sm' \| 'md' \| 'lg'` | `false` | Skip the work of a section that is off screen. Never on the first screen. |
 | `as?` | `string` | `'section'` | Element to render. |
 | `class?` | `string` | `''` |  |
 
@@ -5455,7 +5562,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
 
 Parts: `ca-layout-section`
 
-Data attributes: `data-lg-py`, `data-md-py`, `data-py`, `data-size` (`1` `3`), `data-sm-py`, `data-xl-py`
+Variables: `--ca-section-intrinsic-size`
+
+Data attributes: `data-lazy` (`lg` `sm`), `data-lg-py`, `data-md-py`, `data-py`, `data-size` (`1` `3`), `data-sm-py`, `data-xl-py`
 
 ## SectionGroup
 
@@ -5864,7 +5973,7 @@ Parts: `ca-sources` `ca-sources__body` `ca-sources__host` `ca-sources__item` `ca
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `data` | `number[]` |  |  |
+| `data` | `(number \| null)[]` |  | The values, left to right. A `null` (or `NaN`) is a gap: the line breaks there instead of joining its neighbours (#1462). |
 | `variant?` | `"line" \| "bar"` | `"line"` |  |
 | `trend?` | `"up" \| "down" \| "neutral"` |  |  |
 | `color?` | `string` |  |  |
@@ -7191,8 +7300,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@469: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@471: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@475: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@477: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7784,7 +7893,7 @@ function formatCurrency(value: number, currency?: string, locale?: string, optio
 
 `import { formatDate } from "@codeatlasdev/ui"`
 
-Format a Date or timestamp as a localized date string.
+Format a Date or timestamp as a localized date string, in the zone of the machine that runs it. On a server that is usually UTC, so the same instant can be a different day (or hour) than in the browser: pass `timeZone` in `options`, or use `formatDateInZone` / `formatTimeInZone`.
 
 ```ts
 function formatDate(value: Date | number | string, locale?: string, options?: Intl.DateTimeFormatOptions): string
@@ -7908,6 +8017,16 @@ Turns a platform-neutral shortcut (`"Mod+Shift+P"`, `"Alt+Enter"`, `"Delete"`) i
 
 ```ts
 function formatShortcut(spec: string, apple: boolean, names: ShortcutNames): FormattedShortcut
+```
+
+### formatTimeInZone
+
+`import { formatTimeInZone } from "@codeatlasdev/ui"`
+
+The hour of an instant in a fixed zone: `formatTimeInZone("2026-03-15T12:10:00Z")` is `"09:10"` in São Paulo and `"12:10"` with `timeZone: "UTC"`. A server renders in its own zone, usually UTC, so a time written without one reads 12:10 on the server and 09:10 in the browser and hydration rewrites it: pass the zone every time. A `YYYY-MM-DD` string is a calendar day with no hour and is the `empty` text.
+
+```ts
+function formatTimeInZone(value: Date | number | string | null | undefined, options?: Omit<DateTimeInZoneOptions, "dateStyle">): string
 ```
 
 ### getInitials
@@ -9150,6 +9269,9 @@ Types:
 | `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
 | `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; readonly pending: readonly string[]; }` |  |
+| `AvailabilityInterval` | `interface AvailabilityInterval { from: Date \| number \| string; to: Date \| number \| string; status: AvailabilityStatus; }` |  |
+| `AvailabilitySegment` | `interface AvailabilitySegment { status: AvailabilityStatus \| "gap"; from: number; to: number; share: number; }` |  |
+| `AvailabilityStatus` | `type AvailabilityStatus = "up" \| "degraded" \| "down";` |  |
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BackAction` | `type BackAction = \| { kind: "overlay" } \| { kind: "history" } \| { kind: "parent"; to: string } \| { kind: "none" };` |  |
 | `BackState` | `interface BackState { overlay: boolean; depth: number; parent?: string; }` | What the app knows when Back is pressed. |
@@ -9395,6 +9517,23 @@ Types:
 | `approve` | `(callId: string) => void` |  |
 | `deny` | `(callId: string) => void` |  |
 | `pending` | `readonly string[]` | Calls that wait for an answer now. |
+
+#### AvailabilityInterval
+
+| Field | Type | Notes |
+|---|---|---|
+| `from` | `Date \| number \| string` |  |
+| `to` | `Date \| number \| string` |  |
+| `status` | `AvailabilityStatus` |  |
+
+#### AvailabilitySegment
+
+| Field | Type | Notes |
+|---|---|---|
+| `status` | `AvailabilityStatus \| "gap"` | `gap` is a stretch no interval covers: no data, not "up". |
+| `from` | `number` | Milliseconds since the epoch. |
+| `to` | `number` |  |
+| `share` | `number` | Share of the whole range, 0 to 100. |
 
 #### AvatarTokens
 
@@ -13050,6 +13189,26 @@ Cascades the children of the element: each fades in and up 40 ms after the one b
 function stagger(node: HTMLElement, options?: StaggerOptions): { destroy(): void; } | undefined
 ```
 
+### viewTransition
+
+`import { viewTransition } from "@codeatlasdev/ui/motion"`
+
+Runs `update` (the change that swaps the page) inside `document.startViewTransition`, and resolves when the transition has finished. It only runs `update`, with no transition, under `prefers-reduced-motion: reduce`, with `skip`, and where the browser has no View Transitions API. A rejection of `update` rejects the promise either way.
+
+```ts
+function viewTransition(update: () => void | Promise<void>, options?: ViewTransitionOptions): Promise<void>
+```
+
+### vtName
+
+`import { vtName } from "@codeatlasdev/ui/motion"`
+
+The `style` declaration that names an element for a view transition, checked: the same name on the old and the new page is what morphs it (a cover in a list into the cover of its detail). A name CSS would drop (a space, a digit first, `none`) throws instead of silently doing nothing. Never name a bar that stays on every page: the browser then cross-fades two frozen pictures of it.
+
+```ts
+function vtName(name: string): string
+```
+
 Types:
 
 | Type | Declaration | Notes |
@@ -13058,6 +13217,8 @@ Types:
 | `EntranceOptions` | `interface EntranceOptions { y?: number; duration?: string; }` |  |
 | `RevealOptions` | `interface RevealOptions extends EntranceOptions { threshold?: number; }` |  |
 | `StaggerOptions` | `interface StaggerOptions extends EntranceOptions { step?: number; on?: "mount" \| "view"; }` |  |
+| `TransitionType` | `type TransitionType = "push" \| "pop" \| "tab" \| (string & {});` | What a navigation is, so the CSS can pick a direction: `push` forward, `pop` back, `tab` sideways. Any string works. |
+| `ViewTransitionOptions` | `interface ViewTransitionOptions { types?: TransitionType[]; skip?: boolean; }` |  |
 
 #### CelebrateOptions
 
@@ -13089,6 +13250,13 @@ Types:
 |---|---|---|
 | `step?` | `number` | Delay in ms between one child and the next. Default 40. |
 | `on?` | `"mount" \| "view"` | `'mount'` (default) plays at once; `'view'` waits until the parent is 15% in view, once. |
+
+#### ViewTransitionOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `types?` | `TransitionType[]` | The kinds of this transition. They reach the CSS as `:active-view-transition-type(push)` and as `<html data-ca-vt="push">` while it runs. |
+| `skip?` | `boolean` | Run the update with no transition (a wide screen, a change that only moves the search or the hash). |
 
 ## @codeatlasdev/ui/offline
 
@@ -13834,6 +14002,16 @@ The in-app browser that hosts the page, from the user agent; `null` in a real br
 function inAppBrowser(ua?: string): InAppBrowser | null
 ```
 
+### installGuide
+
+`import { installGuide } from "@codeatlasdev/ui/pwa"`
+
+The install steps for a browser and a system, from `detectEnv()`: pure, so a server, a test or a help page can feed it any user agent. `null` where the browser cannot install a web app (Firefox on a computer, an unknown system): show nothing instead of the steps of another one.
+
+```ts
+function installGuide(options: Pick<Env, "platform" | "browser">): InstallGuide | null
+```
+
 ### installRules
 
 `import { installRules } from "@codeatlasdev/ui/pwa"`
@@ -13883,6 +14061,7 @@ Types:
 | `EnvInput` | `interface EnvInput { userAgent?: string; maxTouchPoints?: number; referrer?: string; displayModeStandalone?: boolean; navigatorStandalone?: boolean; }` | What detection reads from the page. Every field is optional: a server, or a test, passes what it has. |
 | `InAppBrowser` | `type InAppBrowser = \| "instagram" \| "facebook" \| "messenger" \| "tiktok" \| "twitter" \| "linkedin" \| "snapchat" \| "pinterest" \| "line" \| "wechat" \| "webview";` | The app that hosts the page, or `webview` for a WebView with no known host. |
 | `InstallEvent` | `interface InstallEvent { type: "shown" \| "accepted" \| "dismissed" \| "later" \| "never" \| "installed" \| "standalone-open"; }` | What `InstallPrompt` reports through `onevent`, one per step of the install funnel. |
+| `InstallGuide` | `interface InstallGuide { device: "ios" \| "android" \| "desktop"; steps: string[]; }` | The steps that install the app in the detected browser and system. |
 | `InstallRules` | `interface InstallRules { wait(): number \| null; valueMoment(): void; snooze(): void; never(): void; installed(): void; subscribe(fn: () => void): () => void; }` |  |
 | `InstallRulesOptions` | `interface InstallRulesOptions { dwellMs?: number; sessions?: number; snoozeDays?: number; reinstallDays?: number; storageKey?: string; now?: () => number; elapsed?: () => number; }` |  |
 | `OpenInBrowserOptions` | `interface OpenInBrowserOptions { platform?: Platform; navigate?: (href: string) => void; copy?: (text: string) => Promise<boolean>; }` |  |
@@ -13915,6 +14094,13 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `type` | `"shown" \| "accepted" \| "dismissed" \| "later" \| "never" \| "installed" \| "standalone-open"` | `shown`: the banner appeared (once per mount). `accepted` / `dismissed`: the answer in the browser's install dialog. `later`: Not now or the close button. `never`: Don't show again. `installed`: the browser fired `appinstalled`. `standalone-open`: the installed app was opened (once per browser session). |
+
+#### InstallGuide
+
+| Field | Type | Notes |
+|---|---|---|
+| `device` | `"ios" \| "android" \| "desktop"` | Which kind of device the steps are for; the mocks draw this device. |
+| `steps` | `string[]` | Step ids in order. Each one has its text and its mock in `InstallGuide`; ids are stable. |
 
 #### InstallRules
 
@@ -16539,7 +16725,7 @@ function formatCurrency(value: number, currency?: string, locale?: string, optio
 
 `import { formatDate } from "@codeatlasdev/ui/utils/format"`
 
-Format a Date or timestamp as a localized date string.
+Format a Date or timestamp as a localized date string, in the zone of the machine that runs it. On a server that is usually UTC, so the same instant can be a different day (or hour) than in the browser: pass `timeZone` in `options`, or use `formatDateInZone` / `formatTimeInZone`.
 
 ```ts
 function formatDate(value: Date | number | string, locale?: string, options?: Intl.DateTimeFormatOptions): string
@@ -16643,6 +16829,16 @@ How long ago or ahead, in the abbreviated words of `Intl.RelativeTimeFormat`, wi
 
 ```ts
 function formatRelativeTimeShort(value: Date | number | string | null | undefined, options?: RelativeTimeShortOptions): string
+```
+
+### formatTimeInZone
+
+`import { formatTimeInZone } from "@codeatlasdev/ui/utils/format"`
+
+The hour of an instant in a fixed zone: `formatTimeInZone("2026-03-15T12:10:00Z")` is `"09:10"` in São Paulo and `"12:10"` with `timeZone: "UTC"`. A server renders in its own zone, usually UTC, so a time written without one reads 12:10 on the server and 09:10 in the browser and hydration rewrites it: pass the zone every time. A `YYYY-MM-DD` string is a calendar day with no hour and is the `empty` text.
+
+```ts
+function formatTimeInZone(value: Date | number | string | null | undefined, options?: Omit<DateTimeInZoneOptions, "dateStyle">): string
 ```
 
 ### getInitials

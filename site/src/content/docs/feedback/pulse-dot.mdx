@@ -1,0 +1,34 @@
+---
+title: PulseDot
+description: "A status dot whose ring pulses to say live, only while it is on screen and never under reduced motion."
+group: Feedback
+order: 55
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import LivePieces from "~/demos/layout/admin-list/LivePieces.svelte";
+import LivePiecesSrc from "~/demos/layout/admin-list/LivePieces.svelte?raw";
+
+```svelte
+<script>
+  import { PulseDot } from "@codeatlasdev/ui";
+</script>
+
+<PulseDot status="success" label="Live" />
+```
+
+The dot is the same box with the pulse on or off, so a row never shifts. The pulse is one slow loop of a ring (2 seconds, `transform` and `opacity` only). It runs **only while the dot is on screen** (an `IntersectionObserver` starts and stops it) and **never under `prefers-reduced-motion: reduce`**, where the dot stays plain. `pulse={false}` draws the plain dot. For who is around (online, away, offline) use [PresenceDot](/docs/display/presence/).
+
+The dot is an image named by `label`; give it `decorative` when the status is written beside it.
+
+<Demo title="Status card" description="A live dot beside the service name, over an availability bar and a sparkline." src={LivePiecesSrc}><LivePieces client:visible /></Demo>
+
+<Props for="PulseDot" rows={[
+  { name: "status", type: "'success' | 'warning' | 'error' | 'info' | 'neutral'", default: "'success'", description: "Colour of the dot and its ring." },
+  { name: "label", type: "string", description: "Accessible name. Ignored when `decorative`." },
+  { name: "decorative", type: "boolean", default: "false", description: "Hide it from assistive tech: the status is written beside it." },
+  { name: "pulse", type: "boolean", default: "true", description: "Pulse the ring while on screen." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+Set `--ca-pulse-dot-size` (default 0.625rem) and `--ca-pulse-duration` (default 2s) on the dot or a parent.

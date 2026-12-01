@@ -10,6 +10,8 @@ import NativePrompt from "~/demos/feedback/install-prompt/NativePrompt.svelte";
 import NativePromptSrc from "~/demos/feedback/install-prompt/NativePrompt.svelte?raw";
 import IosInstructions from "~/demos/feedback/install-prompt/IosInstructions.svelte";
 import IosInstructionsSrc from "~/demos/feedback/install-prompt/IosInstructions.svelte?raw";
+import Guide from "~/demos/feedback/install-prompt/Guide.svelte";
+import GuideSrc from "~/demos/feedback/install-prompt/Guide.svelte?raw";
 
 ```svelte
 <script>
@@ -22,7 +24,7 @@ import IosInstructionsSrc from "~/demos/feedback/install-prompt/IosInstructions.
 Render it once, in the root layout. It shows nothing until there is something to offer:
 
 - **Chromium (Android, desktop)**: it keeps the `beforeinstallprompt` event, so the browser's own mini-infobar does not appear, and shows an **Install** button that opens the native dialog. The browser only fires the event when the app is installable: a manifest with `display: "standalone"` and 192 and 512 icons, and a service worker (see [PWA](/docs/getting-started/pwa/)).
-- **iOS Safari** (iPhone, and iPad, which reports a Mac user agent): Safari has no install API, so it shows the two steps, Share then Add to Home Screen.
+- **iOS** (iPhone, and iPad, which reports a Mac user agent): Safari has no install API, so it shows the steps of [`InstallGuide`](#the-steps-for-this-browser-and-system): Share, Add to Home Screen, Add.
 - **Already installed** (`display-mode: standalone`, or `navigator.standalone`): nothing.
 - **Dismissed**: nothing for `dismissDays`, remembered in `localStorage`.
 - **Installed from an Android app** (the page was opened by a Trusted Web Activity, `document.referrer` starts with `android-app://`): nothing.
@@ -70,8 +72,33 @@ The state lives in `localStorage` (`storageKey`, default `ca-install-rules`); vi
 
 If the browser rejects the install call (the `beforeinstallprompt` event can be used once), the button is enabled again and the banner says "Could not start the installation."
 
+## The steps for this browser and system
+
+`InstallGuide` shows how to install in the browser and system the page runs in: one slide per step (a [Carousel](/docs/display/carousel/)), each with the browser and system named above it ("Safari on iPhone"), a drawing of that browser's own screen (a toolbar, a menu, a dialog) with the control to use highlighted, and the step written out. The iOS banner uses it; use it on its own for a help page.
+
+```svelte
+<InstallGuide />
+<InstallGuide env={{ platform: "android", browser: "samsung" }} />
+```
+
+| Where | Steps |
+|---|---|
+| Safari on iPhone and iPad | Share in the toolbar, Add to Home Screen, Add |
+| Another browser on iOS | Share next to the address bar or in the menu, Add to Home Screen, Add |
+| Android (Chrome, Samsung Internet, Firefox, Edge) | the menu, Install app, Install |
+| Chrome, Edge or Opera on a computer | the install icon in the address bar, Install |
+| Safari on a Mac | Share, Add to Dock |
+| Firefox on a computer, or an unknown system | nothing: no steps rather than the steps of another system |
+
+`installGuide(env)` from `@codeatlasdev/ui/pwa` is the same choice as a pure function: it takes what `detectEnv()` returns, so a server or a test can feed it any user agent.
+
+## The first time the app opens
+
+`InstalledWelcome` is a one-time card for the first launch of the installed app (a standalone window, the iOS Home Screen, an Android app): it says the install worked and closes for good (`localStorage`, `storageKey`, default `ca-install-welcomed`). In a browser tab it renders nothing. Mount it once in the root layout next to `InstallPrompt`, and report the close with `onclose`.
+
+<Demo title="Steps by browser and system" description="Switch between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS: each shows its own steps and its own screen." src={GuideSrc}><Guide client:visible /></Demo>
 <Demo title="Native prompt" description="The Chromium flow: Install opens the browser's install dialog. This demo fires a stand-in event so the banner shows in any browser." src={NativePromptSrc}><NativePrompt client:visible /></Demo>
-<Demo title="iOS instructions" description="What Safari on iPhone and iPad gets: the two steps, no button." src={IosInstructionsSrc}><IosInstructions client:visible /></Demo>
+<Demo title="iOS instructions" description="What Safari on iPhone and iPad gets: the steps as a carousel, no button." src={IosInstructionsSrc}><IosInstructions client:visible /></Demo>
 
 <Props for="InstallPrompt" rows={[
   { name: "mode", type: "'auto' | 'native' | 'ios'", default: "'auto'", description: "`auto` picks from the browser. Force `native` or `ios` to document or test one flow." },
@@ -83,5 +110,7 @@ If the browser rejects the install call (the `beforeinstallprompt` event can be 
   { name: "ondismiss", type: "() => void", description: "The user closed the banner with the close button." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
 ]} />
+
+`InstallGuide` takes `env` (`{ platform, browser }`, default the page's own) and `class`; `InstalledWelcome` takes `storageKey`, `onclose` and `class`.
 
 Strings come from the `installPrompt` group of the i18n catalog (`en` and `pt-BR` built in).

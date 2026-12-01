@@ -40,6 +40,28 @@ Say the name, or the number. `Use #360 for the plan cards` and `Use a shared ele
 
 <Demo title="Filter list" description={"An animated filter (list exit animation): rows that no longer match shrink and fade in 240ms, survivors slide into the gap in 320ms, and the total counts to its new value in 420ms. Use it for catalogs and task lists so the user sees what disappeared. Ask: \"Use #366\" or \"an animated filter\"."} src={FilterListSrc}><FilterList client:visible /></Demo>
 
+## Starting a view transition
+
+`viewTransition(update, { types, skip })` and `vtName(name)` from `@codeatlasdev/ui/motion` are the one place a page starts a transition. `viewTransition` runs `update` (the change that swaps the page) inside `document.startViewTransition`, and resolves when it finishes. It only runs `update`, with no transition, **under `prefers-reduced-motion: reduce`**, with `skip` (a wide screen, a change that only moves the search or the hash) and in a browser without the View Transitions API. `types` (`push` forward, `pop` back, `tab` sideways, or your own) reach the CSS as `:active-view-transition-type(push)` and as `<html data-ca-vt="push">` while it runs, so a direction works in every browser.
+
+```ts
+import { viewTransition, vtName } from "@codeatlasdev/ui/motion";
+import { onNavigate } from "$app/navigation";
+
+onNavigate((nav) => {
+  if (innerWidth > 768) return;
+  return new Promise((resolve) => {
+    viewTransition(async () => { resolve(); await nav.complete; }, { types: [nav.type === "popstate" ? "pop" : "push"] });
+  });
+});
+```
+
+```svelte
+<img src={plan.cover} alt="" style={vtName(`plan-${plan.id}`)} />
+```
+
+`vtName` returns `view-transition-name: plan-3` and throws on a name CSS would drop (a space, a digit first, `none`), so a typo is an error and not a morph that silently never happens. Name the cover in the list and the cover in the detail the same way. **Never name a persistent bar** (the header or the tab bar, which stay on every page): the browser then cross-fades two frozen pictures of it ([App navigation](/docs/navigation/app-navigation/#view-transitions)).
+
 ## Named springs
 
 A spring is described by three physical numbers: `damping` (friction against speed), `stiffness` (pull toward the target) and `mass`. The package names three of them once, in `springs` (exported by `@codeatlasdev/ui` and `@codeatlasdev/ui/tokens`), and mirrors each as a CSS easing and duration, so a panel, a sheet and a picker that should move alike share one name instead of three sets of loose numbers.

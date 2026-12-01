@@ -7,6 +7,7 @@ import {
 	formatBytes,
 	formatCompanyName,
 	formatCopy,
+	formatDate,
 	formatDateInZone,
 	formatDateTimeInZone,
 	formatMoneyAxis,
@@ -15,6 +16,7 @@ import {
 	formatPercent,
 	formatPhone,
 	formatRelativeTimeShort,
+	formatTimeInZone,
 	getInitials,
 	monthLabels,
 	phoneDigits,
@@ -151,6 +153,38 @@ describe("formatDateInZone / formatDateTimeInZone", () => {
 		expect(formatDateInZone(instant, { locale: "en-US" })).toBe("3/14/26");
 		expect(formatDateInZone(instant, { dateStyle: "long" })).toBe("14 de março de 2026");
 		expect(formatDateTimeInZone(instant, { timeStyle: "medium" })).toBe("14/03/2026, 23:00:00");
+	});
+});
+
+describe("formatTimeInZone (#1462)", () => {
+	// A server in UTC renders the hour of the instant in UTC: 12:10 where the viewer in São Paulo
+	// reads 09:10, and hydration then rewrites the text. The zone is an argument, never the machine's.
+	const instant = "2026-03-15T12:10:00Z";
+	test("the zone decides the hour: 09:10 in São Paulo, 12:10 in UTC", () => {
+		expect(formatTimeInZone(instant)).toBe("09:10");
+		expect(formatTimeInZone(instant, { timeZone: "UTC" })).toBe("12:10");
+		expect(formatTimeInZone(instant, { timeZone: "Asia/Tokyo" })).toBe("21:10");
+	});
+	test("locale and style", () => {
+		expect(formatTimeInZone(instant, { locale: "en-US", timeZone: "UTC" })).toMatch(/^12:10\sPM$/);
+		expect(formatTimeInZone(instant, { timeStyle: "medium" })).toBe("09:10:00");
+	});
+	test("a missing value, an invalid date and a calendar day have no hour", () => {
+		expect(formatTimeInZone(null)).toBe(DASH);
+		expect(formatTimeInZone("nope")).toBe(DASH);
+		expect(formatTimeInZone("2026-03-15")).toBe(DASH);
+		expect(formatTimeInZone(null, { empty: "sem hora" })).toBe("sem hora");
+	});
+});
+
+describe("formatDate with a time zone (#1462)", () => {
+	const instant = "2026-03-15T02:00:00Z";
+	test("`timeZone` in the options pins the day whatever the machine's zone", () => {
+		const opts = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
+		expect(formatDate(instant, "pt-BR", { ...opts, timeZone: "America/Sao_Paulo" })).toBe(
+			"14/03/2026"
+		);
+		expect(formatDate(instant, "pt-BR", { ...opts, timeZone: "UTC" })).toBe("15/03/2026");
 	});
 });
 

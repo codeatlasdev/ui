@@ -33,6 +33,7 @@ export {
 	formatPhone,
 	formatRelativeTime,
 	formatRelativeTimeShort,
+	formatTimeInZone,
 	getInitials,
 	monthLabels,
 	phoneDigits,

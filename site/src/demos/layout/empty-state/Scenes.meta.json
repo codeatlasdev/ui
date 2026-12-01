@@ -1,0 +1,34 @@
+{
+	"summary": "Every empty-state scene by subject (list, search, inbox, calendar, chat, chart, file, error, offline, permission) in a grid, drawn with theme tokens only.",
+	"use": "Picking the drawing for an empty state and checking it in light and dark.",
+	"spec": [
+		"`<EmptyScene {name} />` for each of `EMPTY_SCENES`, in a grid of 96px boxes",
+		"Decorative: each scene is hidden from assistive tech; strokes use the control-edge token, fills the raised surface and the brand colour at 38%"
+	],
+	"tags": ["empty-state", "illustration", "scene", "tokens"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["none"],
+		"layout": "grid",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["EmptyScene"],
+		"aliases": ["empty state illustration", "empty illustration"],
+		"related": ["5043"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": false
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

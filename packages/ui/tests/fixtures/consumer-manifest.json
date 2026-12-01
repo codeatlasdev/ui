@@ -1,0 +1,32 @@
+{
+	"id": "/?source=pwa",
+	"start_url": "/?source=pwa",
+	"scope": "/",
+	"display": "standalone",
+	"display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+	"launch_handler": { "client_mode": "focus-existing" },
+	"handle_links": "preferred",
+	"categories": ["shopping", "social"],
+	"shortcuts": [
+		{ "name": "Orders", "short_name": "Orders", "url": "/orders?source=pwa" },
+		{ "name": "Cart", "short_name": "Cart", "url": "/cart?source=pwa" },
+		{ "name": "Messages", "short_name": "Chat", "url": "/messages?source=pwa" },
+		{ "name": "Account", "short_name": "Me", "url": "/account?source=pwa" }
+	],
+	"screenshots": [
+		{
+			"src": "/screenshots/narrow.png",
+			"sizes": "540x960",
+			"type": "image/png",
+			"form_factor": "narrow",
+			"label": "Home"
+		},
+		{
+			"src": "/screenshots/wide.png",
+			"sizes": "1280x720",
+			"type": "image/png",
+			"form_factor": "wide",
+			"label": "Home on desktop"
+		}
+	]
+}

@@ -35,11 +35,19 @@ Every primitive renders any element (`as`) and forwards `class` and other attrib
 | `Stack` | a Flex column | `gap`, `p`, `px`, `py`, `align`, `justify` |
 | `Grid` | `display: grid`, equal tracks | `columns`, `gap`, `p`, `px`, `py`, `align` |
 | `Container` | centered, width-capped, fluid gutter | `size` (`sm` `md` `default` `wide` `full`; `lg` and `xl` are aliases of `default` and `wide`), `px`, `py` |
-| `Section` | a `<section>` with the page rhythm | `size` (`1` `2` `3`), `px`, `py` |
+| `Section` | a `<section>` with the page rhythm | `size` (`1` `2` `3`), `px`, `py`, `lazy` |
 
 Spacing values are steps of the spacing scale as strings (`"4"` is `--ca-space-4`, 16px at the default density; `"0.5"` is 2px). The scale is `0 0.5 1 1.5 2 2.5 3 3.5 4 4.5 5 6 7 8 10 11 12 16 20 24`. A value off the scale logs a `[ca-ui]` warning in development and renders unstyled: for a one-off value add a class.
 
 `align` is `start | center | end | stretch | baseline`, `justify` is `start | center | end | between | around | evenly`, `direction` is `row | column | row-reverse | column-reverse`, and `columns` is 1 to 12 equal tracks. For a template like `2fr 1fr` or `repeat(auto-fill, minmax(200px, 1fr))` write `grid-template-columns` in a class.
+
+## Long pages: `lazy`
+
+`<Section lazy>` lets the browser skip the layout and paint of a section that is far below the fold (`content-visibility: auto`). It reserves an estimate of the section's height until the section has rendered once (`lazy="sm"` 400 px, `"md"` 600 px, `"lg"` 900 px; `true` is `md`; or set `--ca-section-intrinsic-size`), then remembers the real height, so the scroll bar does not jump. The content stays in the document: find-in-page, anchors and screen readers still reach it. Use it on the sections of a long marketing or docs page, never on the first screen.
+
+```svelte
+<Section lazy="lg" aria-labelledby="pricing">…</Section>
+```
 
 ## Page width
 
@@ -62,6 +70,7 @@ Pass an object instead of a value. `base` applies everywhere, and each breakpoin
   { name: "direction", type: "'row' | 'column' | 'row-reverse' | 'column-reverse' | responsive", default: "'row'", description: "Flex only." },
   { name: "wrap", type: "boolean | responsive", default: "false", description: "Flex only: `flex-wrap: wrap`." },
   { name: "columns", type: "1–12 | responsive", default: "undefined", description: "Grid only: equal tracks." },
+  { name: "lazy", type: "boolean | 'sm' | 'md' | 'lg'", default: "false", description: "Section only: skip the work of the section while it is off screen, with an estimated height (sm 400, md 600, lg 900 px)." },
 ]} />
 
 ## Migrating from Stack, Grid and Row

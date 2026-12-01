@@ -4,13 +4,15 @@
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { lineSeries } from "./series/line.js";
 	import { barSeries } from "./series/bar.js";
+	import { sparkGaps } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
 	import { chartTokens } from "./tokens.js";
 	import type { SparklineTrend } from "./types.js";
 
 	interface Props {
-		data: number[];
+		/** The values, left to right. A `null` (or `NaN`) is a gap: the line breaks there instead of joining its neighbours (#1462). */
+		data: (number | null)[];
 		variant?: "line" | "bar";
 		trend?: SparklineTrend;
 		color?: string;
@@ -38,8 +40,9 @@
 		emptyLabel,
 		loading = false,
 	}: Props = $props();
+	const gaps = $derived(sparkGaps(data));
 	const status = $derived(
-		loading ? "loading" : data.length < minPoints || data.every((v) => v === 0) ? "empty" : "ready"
+		loading ? "loading" : gaps.count < minPoints || gaps.allZero ? "empty" : "ready"
 	);
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
@@ -52,14 +55,18 @@
 		const series =
 			variant === "bar"
 				? barSeries({
-						data,
+						data: gaps.values,
 						itemStyle: { color: resolvedColor, borderRadius: [2, 2, 0, 0] },
 						barMaxWidth: 6,
 						animationDuration: 500,
 					})
 				: lineSeries({
-						data,
-						showSymbol: false,
+						data: gaps.values,
+						// A line breaks at a gap (`connectNulls` off); a value between two gaps is a dot.
+						connectNulls: false,
+						showSymbol: true,
+						symbolSize: (_v: unknown, p: { dataIndex: number }) => (gaps.isolated[p.dataIndex] ? 5 : 0),
+						itemStyle: { color: resolvedColor },
 						lineStyle: { color: resolvedColor, width: 2 },
 						areaStyle: { color: resolvedColor, opacity: 0.12 },
 						animationDuration: 600,

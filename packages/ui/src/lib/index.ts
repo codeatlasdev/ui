@@ -82,6 +82,12 @@ export { default as AudioPlayer } from "./components/AudioPlayer/AudioPlayer.sve
 export { default as AuthCard } from "./components/AuthLayout/AuthCard.svelte";
 // ── AUTH LAYOUTS ───────────────────────────────────────────────────────────────
 export { default as AuthLayout } from "./components/AuthLayout/AuthLayout.svelte";
+export { default as AvailabilityBar } from "./components/AvailabilityBar/AvailabilityBar.svelte";
+export type {
+	AvailabilityInterval,
+	AvailabilitySegment,
+	AvailabilityStatus,
+} from "./components/AvailabilityBar/segments.js";
 // ── DISPLAY ───────────────────────────────────────────────────────────────────
 export { default as Avatar } from "./components/Avatar/Avatar.svelte";
 export { default as AvatarGroup } from "./components/Avatar/AvatarGroup.svelte";
@@ -280,6 +286,8 @@ export type { EditableSectionField } from "./components/EditableSection/Editable
 export { default as EditableSection } from "./components/EditableSection/EditableSection.svelte";
 export { default as EmojiButton } from "./components/EmojiPicker/EmojiButton.svelte";
 export { default as EmojiPicker } from "./components/EmojiPicker/EmojiPicker.svelte";
+export type { EmptySceneName } from "./components/EmptyState/EmptyScene.svelte";
+export { default as EmptyScene, EMPTY_SCENES } from "./components/EmptyState/EmptyScene.svelte";
 export { default as EmptyState } from "./components/EmptyState/EmptyState.svelte";
 export { default as EnvBanner } from "./components/EnvBanner/EnvBanner.svelte";
 export { default as TestAccountBanner } from "./components/EnvBanner/TestAccountBanner.svelte";
@@ -313,6 +321,8 @@ export { default as HoverCard } from "./components/HoverCard/HoverCard.svelte";
 export { default as Image } from "./components/Image/Image.svelte";
 export { default as InfoTip } from "./components/InfoTip/InfoTip.svelte";
 export { default as InputGroup } from "./components/InputGroup/InputGroup.svelte";
+export { default as InstalledWelcome } from "./components/InstallPrompt/InstalledWelcome.svelte";
+export { default as InstallGuide } from "./components/InstallPrompt/InstallGuide.svelte";
 export { default as InstallPrompt } from "./components/InstallPrompt/InstallPrompt.svelte";
 export { default as CardChip } from "./components/Kanban/CardChip.svelte";
 export { default as CardMeta } from "./components/Kanban/CardMeta.svelte";
@@ -390,6 +400,7 @@ export { default as Progress } from "./components/Progress/Progress.svelte";
 export { default as PropertyList } from "./components/PropertyList/PropertyList.svelte";
 export { default as PropertyRow } from "./components/PropertyList/PropertyRow.svelte";
 export { default as PullToRefresh } from "./components/PullToRefresh/PullToRefresh.svelte";
+export { default as PulseDot } from "./components/PulseDot/PulseDot.svelte";
 export { default as QuietHoursField } from "./components/QuietHoursField/QuietHoursField.svelte";
 export type { RadioItem } from "./components/RadioGroup/RadioGroup.svelte";
 export { default as RadioGroup } from "./components/RadioGroup/RadioGroup.svelte";
@@ -682,6 +693,7 @@ export {
 	formatPhone,
 	formatRelativeTime,
 	formatRelativeTimeShort,
+	formatTimeInZone,
 	getInitials,
 	historyUrl,
 	monthLabels,

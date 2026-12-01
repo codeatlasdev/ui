@@ -4,12 +4,26 @@
   import type { HeadingLevel, IconComponent } from '../../types.js';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
   import ExternalLink from '../ExternalLink/ExternalLink.svelte';
+  import EmptyScene, { type EmptySceneName } from './EmptyScene.svelte';
 
   /** Other attributes go to the root `<div>`; a `role` or `aria-label` replaces the default `status` named by `title`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'title'> {
     /** Lucide icon component */
     icon?:        IconComponent;
     title:        string;
+    /**
+     * A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`,
+     * `chat`, `chart`, `file`, `error`, `offline`, `permission`) or a snippet of your own. It is
+     * decorative (the title and description carry the message) unless `sceneLabel` is set. A `size="row"`
+     * has no room for it and keeps the icon. Without `scene` or `art` nothing changes.
+     */
+    scene?:       EmptySceneName | Snippet;
+    /** Your own drawing, same slot and rules as a `scene` snippet; wins over `scene`. */
+    art?:         Snippet;
+    /** `sm` 64px (inside a card or a table, with `bare`), `md` 120px (a page), `lg` 180px (a whole screen). One step smaller below 600px. Override with `--ca-empty-scene-size`. @default "md" */
+    sceneSize?:   'sm' | 'md' | 'lg';
+    /** Names the drawing (`role="img"`) when it carries meaning of its own. Default: hidden from assistive tech. */
+    sceneLabel?:  string;
     /**
      * Heading level of the title (2–6). Only the tag changes, never the look.
      * Defaults to 2 inside a `PageShell` (under its `<h1>`), 5 elsewhere.
@@ -45,7 +59,7 @@
     children?:    Snippet;
   }
 
-  let { icon: Icon, title, headingLevel, variant = 'default', size = 'default', description, display = false, bare = false, actionsFill = false, actions, guide, children, class: className = '', ...rest }: Props = $props();
+  let { icon: Icon, title, scene, art, sceneSize = 'md', sceneLabel, headingLevel, variant = 'default', size = 'default', description, display = false, bare = false, actionsFill = false, actions, guide, children, class: className = '', ...rest }: Props = $props();
 
   // Read once at init: context lookups are only valid during component initialisation.
   const inheritedLevel = sectionHeadingLevel(5);
@@ -54,11 +68,23 @@
   // add five headings to the outline, so its title is a paragraph.
   const row = $derived(size === 'row');
   const modifier = $derived(row ? 'row' : variant);
+  // A row is one line: it keeps its icon. Otherwise a scene or art takes the place of the icon.
+  const picture = $derived(!row && (art || scene) ? true : false);
   const iconSize = $derived(row ? 16 : variant === 'hero' ? 32 : 24);
 </script>
 
 <div role="status" aria-label={title} {...rest} class="ca-empty ca-empty--{modifier} {className}" class:ca-empty--bare={bare} class:ca-empty--fill={actionsFill && !row}>
-  {#if Icon}
+  {#if picture}
+    <div class="ca-empty__scene" data-size={sceneSize}>
+      {#if art}
+        {@render art()}
+      {:else if typeof scene === 'function'}
+        {@render scene()}
+      {:else if scene}
+        <EmptyScene name={scene} label={sceneLabel} still={sceneSize === 'sm'} />
+      {/if}
+    </div>
+  {:else if Icon}
     <div class="ca-empty__icon" aria-hidden="true">
       <Icon size={iconSize} stroke-width={row ? 2 : 1.5} />
     </div>
@@ -106,6 +132,22 @@
       color: var(--ca-text-secondary);
       flex-shrink: 0;
     }
+
+    /* A drawing in place of the icon (#1060). The size is a token, one step down in a slot under 600px. */
+    .ca-empty__scene {
+      --ca-empty-scene-step: calc(var(--ca-space-unit) * 30);
+      inline-size: var(--ca-empty-scene-size, var(--ca-empty-scene-step));
+      max-inline-size: 100%;
+      flex-shrink: 0;
+    }
+    .ca-empty__scene[data-size="sm"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 16); }
+    .ca-empty__scene[data-size="lg"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 45); }
+    @container (max-width: 599.98px) {
+      .ca-empty__scene[data-size="md"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 24); }
+      .ca-empty__scene[data-size="lg"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 30); }
+    }
+    /* A snippet's own drawing sits centred in the slot, with the scene's box. */
+    .ca-empty__scene > :global(svg) { display: block; inline-size: 100%; block-size: auto; }
 
     .ca-empty__title {
       font-family: var(--ca-font-display);

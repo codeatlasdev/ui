@@ -1,5 +1,11 @@
 import { describe, expect, it } from "bun:test";
-import { candleRows, funnelRows, sankeyNodes, treemapLeaves } from "../src/lib/charts/shapes.js";
+import {
+	candleRows,
+	funnelRows,
+	sankeyNodes,
+	sparkGaps,
+	treemapLeaves,
+} from "../src/lib/charts/shapes.js";
 
 // #776: the text alternative of each canvas chart is derived from the same data as the picture, so
 // these shapes are what a screen reader gets. They must not drift from what the chart draws.
@@ -84,5 +90,40 @@ describe("candleRows (#776)", () => {
 			{ label: "Tue", change: -4, up: false },
 			{ label: "Wed", change: 0, up: true },
 		]);
+	});
+});
+
+// #1462: a sparkline with gaps keeps the hole where a value is missing (a null, a NaN) instead of
+// joining its neighbours, and a point with no neighbour is drawn as a dot, because a line cannot.
+describe("sparkGaps (#1462)", () => {
+	it("a missing value is a gap: null stays null, NaN and Infinity become null", () => {
+		expect(sparkGaps([1, null, Number.NaN, 4, Number.POSITIVE_INFINITY]).values).toEqual([
+			1,
+			null,
+			null,
+			4,
+			null,
+		]);
+	});
+
+	it("a point between two gaps (or at an end beside one) is isolated; a run of two is not", () => {
+		expect(sparkGaps([1, null, 3, null, 5, 6, null]).isolated).toEqual([
+			true,
+			false,
+			true,
+			false,
+			false,
+			false,
+			false,
+		]);
+		expect(sparkGaps([1, 2, 3]).isolated).toEqual([false, false, false]);
+		expect(sparkGaps([7]).isolated).toEqual([true]);
+	});
+
+	it("counts only the values that are there, so a mostly empty series is 'no data yet'", () => {
+		expect(sparkGaps([1, null, null, null, 2]).count).toBe(2);
+		expect(sparkGaps([]).count).toBe(0);
+		expect(sparkGaps([0, null, 0]).allZero).toBe(true);
+		expect(sparkGaps([0, null, 1]).allZero).toBe(false);
 	});
 });

@@ -179,6 +179,35 @@ export default defineConfig({
 });
 ```
 
+## Long pages: skip what is off screen
+
+`<Section lazy>` ([layout primitives](/docs/layout/layout-primitives/#long-pages-lazy)) sets `content-visibility: auto` with a `contain-intrinsic-block-size` estimate, so the browser lays out and paints a section only when it nears the viewport. On a long landing page this takes the work of everything below the fold out of the first paint. The content stays in the document for find-in-page, anchors and screen readers. Never on the first screen.
+
+## Image placeholder
+
+`Image` already paints a box before the file arrives, so a slot never flashes empty: `placeholder` takes a dominant colour (`placeholder="#d9dee7"`) or a tiny blurred image (a `data:` URL of a 16-pixel-wide copy, about 300 bytes), covers the box in its final shape and gives way to the file when it is decoded ([Image](/docs/display/image/#formats-and-placeholder)). Generate the tiny copy in the build (sharp, an image CDN) and inline it in the page data.
+
+## Early Hints and `_headers` on Cloudflare Pages
+
+The fonts and the CSS are on the critical path, and the browser only learns about them after it has the HTML. Tell it earlier with a `Link` header, which Cloudflare also turns into an `103 Early Hints` response while the HTML is still being built. For a static site, `public/_headers`:
+
+```text
+/*
+  Link: </fonts/inter-latin-400.woff2>; rel=preload; as=font; type=font/woff2; crossorigin
+  Link: </_astro/global.css>; rel=preload; as=style
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+```
+
+- Preload only what the first screen uses: one or two fonts and the main stylesheet. Each extra preload competes with the HTML and the image that is the LCP.
+- A font preload needs `crossorigin`, even from your own origin, or the browser fetches it twice.
+- Use the real hashed file name of your build (read it from the build output) and keep the `immutable` cache for hashed files only.
+- On Cloudflare Pages `Link` headers from `_headers` are sent as Early Hints without a setting; on a zone of your own turn Early Hints on (Speed, Optimization). Without Early Hints the same header still works as a preload on the HTML response.
+- `theme-color` is not part of this: the init script writes it from the active preset, so a dark hero cannot set its own value on the page ([Astro](/docs/getting-started/astro/#head-order-and-theme-color)).
+
 ## In the background: no wasted time, no catch-up
 
 When the page goes to the background (another tab, a minimised window, a webview behind another view), the kit stops spending time: a toast's timer stops counting, so it never runs out unread, and a carousel does not autoplay. When the page comes back, what was animating lands on its end state instead of replaying in a burst; an endless animation such as a spinner keeps running.
