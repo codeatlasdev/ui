@@ -307,6 +307,12 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `.ca-empty--row` (prop `size="row"`, #992): icon, title, description and actions on one line for an empty slot in a list or a grid; the title is a `<p>`, not a heading, and the variant class is not emitted. Token `--ca-empty-row-padding` (default `--ca-space-2 --ca-space-3`; `.ca-empty--bare` wins); the stacked tokens do not apply to a row.
 
+## CollectionGroup
+
+`.ca-collection-group__empty` `.ca-collection-group__name`.
+
+`.ca-collection-group__empty` (#992) is the one line of empty collections: an `EmptyState size="row"` (`.ca-empty--row`) with `role="group"` that spans the parent grid row (`grid-column: 1 / -1`); it reads `--ca-empty-row-padding`. `.ca-collection-group__name` is each name in it: an `<a>` (prop `href`), a `<button>` (prop `onselect`) or a `<span>`.
+
 ## ContentLoader
 
 `.ca-content-loader` `.ca-content-loader__brand` `.ca-content-loader__caption` `.ca-content-loader__content` `.ca-content-loader__mark` `.ca-content-loader__pulse`

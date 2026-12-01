@@ -31,6 +31,7 @@ import { checkoutSteps } from "./groups/checkoutSteps.js";
 import { chip } from "./groups/chip.js";
 import { clampedText } from "./groups/clampedText.js";
 import { codeSnippet } from "./groups/codeSnippet.js";
+import { collectionGroup } from "./groups/collectionGroup.js";
 import { colorField } from "./groups/colorField.js";
 import { colorPicker } from "./groups/colorPicker.js";
 import { combobox } from "./groups/combobox.js";
@@ -208,6 +209,7 @@ export const groups = {
 	countdownRing,
 	envBanner,
 	checkoutSteps,
+	collectionGroup,
 	commerce,
 	qrCode,
 	policyGate,
