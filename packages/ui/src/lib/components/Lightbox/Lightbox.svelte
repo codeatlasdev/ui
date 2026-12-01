@@ -231,6 +231,8 @@
   		margin: 0;
   		border: 0;
   		background: oklch(0 0 0 / 0.88);
+  		/* The ring on the dark stage is white, whatever the theme. */
+  		--ca-edge-focus: oklch(1 0 0);
   		/* Native <dialog> inherits from where it is declared: start from the base text roles. */
   		color: var(--ca-text-primary);
   		font: var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
@@ -336,13 +338,6 @@
   	:global(.ca-lightbox__action:hover),
   	:global(.ca-lightbox__nav:hover:not([aria-disabled="true"])) {
   		background: oklch(0 0 0 / 0.75);
-  	}
-
-  	:global(.ca-lightbox__close:focus-visible),
-  	:global(.ca-lightbox__action:focus-visible),
-  	:global(.ca-lightbox__nav:focus-visible) {
-  		outline: var(--ca-border-width-focus) solid oklch(1 0 0);
-  		outline-offset: var(--ca-focus-ring-offset);
   	}
 
   	:global(.ca-lightbox__nav) {

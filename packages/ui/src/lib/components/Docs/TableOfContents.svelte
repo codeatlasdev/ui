@@ -100,17 +100,12 @@
       line-height: var(--ca-line-height-relaxed);
       color: var(--ca-text-secondary);
       text-decoration: none;
+      border-radius: var(--ca-radius-xs);
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
       transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-toc a:hover { color: var(--ca-text-primary); }
-
-    .ca-toc a:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-      border-radius: var(--ca-radius-xs);
-    }
-
     .ca-toc a[aria-current='location'] { color: var(--ca-brand-text); }
 
     .ca-toc__sub a { padding-left: var(--ca-space-7); }
@@ -141,18 +136,14 @@
       gap: var(--ca-space-2-5);
       min-height: var(--ca-touch-target);
       padding: 0 var(--ca-space-3-5);
+      border-radius: var(--ca-radius-lg);
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
       cursor: pointer;
       list-style: none;
       font-size: var(--ca-font-size-body2);
     }
 
     .ca-toc--inline summary::-webkit-details-marker { display: none; }
-
-    .ca-toc--inline summary:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-      border-radius: var(--ca-radius-lg);
-    }
 
     .ca-toc__summary-label {
       flex-shrink: 0;

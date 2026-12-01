@@ -1,210 +1,52 @@
 {
-	"components/Alert/Alert.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/AppShell/NavMoreSheet.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/AppShell/PanelResizeHandle.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/AudioPlayer/AudioPlayer.svelte": {
-		"focus": 2,
-		"outlineNone": 0
-	},
-	"components/AuthLayout/AuthLayout.svelte": {
-		"focus": 1,
-		"outlineNone": 1
-	},
 	"components/Chip/ChipRow.svelte": {
 		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/ColorPicker/ColorPicker.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/Combobox/Combobox.svelte": {
-		"focus": 4,
-		"outlineNone": 4
+		"outlineNone": 0,
+		"why": "A chip in a scrolling row (`ChipRow`) draws the ring inside and adds a surface-coloured inset band: a two-tone ring (WCAG C40), because inside the chip the ring would touch the chip's own fill, which carries no contrast guarantee. The one rule that needs `box-shadow` on focus."
 	},
 	"components/CommandPalette/CommandPalette.svelte": {
 		"focus": 0,
-		"outlineNone": 2
-	},
-	"components/DataTable/DataTable.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/DataTable/DataTableColumnToggle.svelte": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/DataTable/DataTableFacetedFilter.svelte": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/DataTable/DataTableToolbar.svelte": {
-		"focus": 1,
-		"outlineNone": 1
-	},
-	"components/Date/date.css": {
-		"focus": 3,
-		"outlineNone": 2
-	},
-	"components/Dialog/dialog.css": {
-		"focus": 1,
-		"outlineNone": 1
-	},
-	"components/Docs/CodeTabs.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/Docs/DocsHeader.svelte": {
-		"focus": 1,
-		"outlineNone": 0
+		"outlineNone": 1,
+		"why": "The search input is the whole header row of the palette, with no box of its own: the caret and the list that follows are the cue, and a ring around a borderless row inside a dialog is noise."
 	},
 	"components/Docs/DocsSearch.svelte": {
-		"focus": 1,
-		"outlineNone": 2
-	},
-	"components/Docs/DocsShell.svelte": {
-		"focus": 1,
-		"outlineNone": 1
-	},
-	"components/Docs/TableOfContents.svelte": {
-		"focus": 2,
-		"outlineNone": 0
-	},
-	"components/Drawer/Drawer.svelte": {
 		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/DropdownMenu/DropdownMenu.svelte": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/DropdownMenu/dropdown-item.css": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/FileUpload/FileUpload.svelte": {
-		"focus": 1,
-		"outlineNone": 1
-	},
-	"components/HoverCard/HoverCard.svelte": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/InstallPrompt/InstallPrompt.svelte": {
-		"focus": 1,
-		"outlineNone": 0
+		"outlineNone": 1,
+		"why": "The search input is the whole header row of the full-screen search, with no box of its own: same as the command palette."
 	},
 	"components/Lightbox/Lightbox.svelte": {
-		"focus": 1,
-		"outlineNone": 1
+		"focus": 0,
+		"outlineNone": 1,
+		"why": "The dialog is the full-screen stage and takes focus on open (`initial: container`): a ring around the viewport at every keyboard open is noise. Its controls keep the ring, recoloured white with a scoped `--ca-edge-focus`."
 	},
 	"components/MasterDetail/MasterDetail.svelte": {
 		"focus": 1,
-		"outlineNone": 2
-	},
-	"components/MediaGrid/MediaGrid.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/MessageBubble/MessageBubble.svelte": {
-		"focus": 2,
-		"outlineNone": 0
+		"outlineNone": 2,
+		"why": "Two cues that are not a ring: the modal and drawer layers take focus on open (the ring belongs to what is inside), and the split handle shows keyboard focus as a 3px bar over its hairline (`::after`), because an outline around a 1px line is invisible."
 	},
 	"components/MobilePane/MobilePane.svelte": {
 		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/NavigationMenu/NavigationMenuItem.svelte": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/NotificationBell/NotificationBell.svelte": {
-		"focus": 0,
-		"outlineNone": 2
-	},
-	"components/NumberField/NumberField.svelte": {
-		"focus": 3,
-		"outlineNone": 1
-	},
-	"components/PageFrame/PageFrame.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/PageShell/PageShell.svelte": {
-		"focus": 1,
-		"outlineNone": 0
+		"outlineNone": 1,
+		"why": "The pane is a full-screen layer that takes focus on open (`initial: container`): a ring around the viewport at every keyboard open is noise. Controls inside it keep the ring."
 	},
 	"components/PinInput/PinInput.svelte": {
 		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/Popover/Popover.svelte": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/PreviewStage/PreviewStage.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/ResizablePanels/ResizableHandle.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/Select/Select.svelte": {
-		"focus": 3,
-		"outlineNone": 3
-	},
-	"components/Sheet/Sheet.svelte": {
-		"focus": 0,
-		"outlineNone": 1
-	},
-	"components/Slider/Slider.svelte": {
-		"focus": 1,
-		"outlineNone": 1
-	},
-	"components/Table/Table.svelte": {
-		"focus": 2,
-		"outlineNone": 0
-	},
-	"components/Tabs/TabsContent.svelte": {
-		"focus": 1,
-		"outlineNone": 1
-	},
-	"components/TextArea/TextArea.svelte": {
-		"focus": 3,
-		"outlineNone": 1
-	},
-	"components/TextField/TextField.svelte": {
-		"focus": 4,
-		"outlineNone": 1
-	},
-	"components/ToggleGroup/SegmentedControl.svelte": {
-		"focus": 1,
-		"outlineNone": 0
+		"outlineNone": 1,
+		"why": "The real input is an invisible overlay stretched over the cells; the cells draw the focus (the active cell), so the overlay must not draw a second one."
 	},
 	"components/TreeView/TreeView.svelte": {
 		"focus": 1,
-		"outlineNone": 1
+		"outlineNone": 1,
+		"why": "The focus target is the `li` (roving tabindex) but the ring belongs on its row, a child that carries the indent and the selection fill: the base ring cannot be drawn on a descendant of the focused element."
 	},
-	"forms/MoneyInput.svelte": {
+	"components/field-ring.css": {
+		"focus": 3,
+		"outlineNone": 1,
+		"why": "The one definition of a field's focus (TextField, TextArea, NumberField, Select, Combobox, date fields): the border takes the ring colour and a ring-wide halo turns on (the error colour in error, `--ca-field-ring`), the page ring is dropped on the control inside the box, and forced colors draws an outline because it drops `box-shadow`. Three rules, shared; before, every field repeated them."
+	},
+	"components/Popover/floating-layer.css": {
 		"focus": 1,
-		"outlineNone": 0
-	},
-	"styles/prose.css": {
-		"focus": 2,
-		"outlineNone": 0
-	},
-	"styles/surface.css": {
-		"focus": 1,
-		"outlineNone": 0
+		"outlineNone": 1,
+		"why": "The one opt-out of the ring for anchored layers: the layer box (`tabindex=-1`) and the rows of a menu or listbox (roving focus) take focus from the layer engine and show it with a highlight fill, not a ring around the panel. Controls inside a layer keep the ring."
 	}
 }

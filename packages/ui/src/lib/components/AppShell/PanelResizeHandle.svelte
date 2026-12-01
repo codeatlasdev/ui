@@ -98,6 +98,7 @@
       z-index: 1;
       cursor: col-resize;
       touch-action: none;
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     }
     .ca-panel__resize::after {
       content: '';
@@ -112,10 +113,6 @@
     .ca-panel__resize:hover::after,
     .ca-panel__resize--active::after {
       background: var(--ca-brand-fill);
-    }
-    .ca-panel__resize:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
     }
 
     @media (forced-colors: active) {

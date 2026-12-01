@@ -272,13 +272,10 @@
       text-align: start;
       cursor: pointer;
       display: block;
+      --ca-edge-focus: currentColor;
     }
     .ca-bubble__quote--button:hover {
       background: color-mix(in oklab, currentColor 18%, transparent);
-    }
-    .ca-bubble__quote--button:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 2px;
     }
 
     .ca-bubble__meta {
@@ -314,10 +311,7 @@
       text-decoration: underline;
       cursor: pointer;
       border-radius: var(--ca-radius-xs);
-    }
-    .ca-bubble__retry:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 2px;
+      --ca-edge-focus: currentColor;
     }
 
     .ca-bubble__reactions {

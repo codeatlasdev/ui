@@ -188,15 +188,6 @@
       white-space: nowrap;
     }
 
-    .ca-docs-brand:focus-visible,
-    .ca-docs-section:focus-visible,
-    .ca-docs-icon:focus-visible,
-    .ca-docs-search-btn:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
-      border-radius: var(--ca-radius-md);
-    }
-
     .ca-docs-sections {
       display: flex;
       gap: var(--ca-space-1);

@@ -147,7 +147,6 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: var(--ca-sheet-shadow);
-      outline: none;
     }
     :global(dialog.ca-drawer:not([open])) {
       display: none;

@@ -131,6 +131,8 @@
       width: var(--ca-space-7);
       height: var(--ca-space-7);
       border-radius: var(--ca-radius-sm);
+      --ca-edge-focus: currentColor;
+      --ca-focus-offset: var(--ca-border-width);
       border: none;
       background: transparent;
       cursor: pointer;
@@ -144,11 +146,7 @@
       background: var(--ca-action-hover);
     }
 
-    .ca-alert__close:focus-visible {
-      outline: var(--ca-border-width-focus) solid currentColor;
-      outline-offset: var(--ca-border-width);
-      opacity: 1;
-    }
+    .ca-alert__close:focus-visible { opacity: 1; }
 
     /* Success */
     .ca-alert--success {

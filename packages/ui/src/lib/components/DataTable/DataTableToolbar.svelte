@@ -144,7 +144,6 @@
       color: var(--ca-text-primary);
       font-size: var(--ca-input-font-size);
       font-family: var(--ca-font-sans);
-      outline: none;
       transition: border-color var(--ca-paint-fast) var(--ca-ease-standard),
                   background var(--ca-paint-fast) var(--ca-ease-standard);
     }
@@ -153,10 +152,7 @@
       color: var(--ca-text-hint);
     }
 
-    .ca-dt-toolbar__input:focus {
-      border-color: var(--ca-focus-ring);
-      background: var(--ca-surface-overlay);
-    }
+    .ca-dt-toolbar__input:focus { background: var(--ca-surface-overlay); }
 
     .ca-dt-toolbar__input::-webkit-search-cancel-button {
       -webkit-appearance: none;

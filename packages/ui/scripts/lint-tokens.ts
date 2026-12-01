@@ -216,6 +216,11 @@ export interface FocusDebt {
 	outlineNone: number;
 }
 
+/** A ceiling is the debt plus the reason the file genuinely needs its own rule (#1464). */
+export interface FocusCeiling extends FocusDebt {
+	why: string;
+}
+
 export function focusDebt(file: string, source: string): FocusDebt {
 	const d: FocusDebt = { focus: 0, outlineNone: 0 };
 	for (const r of cssRegions(file, source.replace(COMMENT, "")))
@@ -236,11 +241,11 @@ const LOWER = "lower scripts/focus-ratchet.json (bun scripts/lint-tokens.ts --up
 /** Messages for every file above its ceiling (or new), and for every ceiling left above the count. */
 export function checkFocusRatchet(
 	now: Record<string, FocusDebt>,
-	ceiling: Record<string, FocusDebt>
+	ceiling: Record<string, FocusCeiling>
 ): string[] {
 	const out: string[] = [];
 	for (const [file, d] of Object.entries(now)) {
-		const max = ceiling[file] ?? { focus: 0, outlineNone: 0 };
+		const max = ceiling[file] ?? { focus: 0, outlineNone: 0, why: "" };
 		if (d.focus > max.focus)
 			out.push(
 				`${file}: ${d.focus} focus rules drawing their own edge, ceiling ${max.focus} (one focus system, #1229)`
@@ -256,6 +261,8 @@ export function checkFocusRatchet(
 			out.push(`${file}: ${d.focus} focus rules, ceiling ${max.focus}: ${LOWER}`);
 		if (d.outlineNone < max.outlineNone)
 			out.push(`${file}: ${d.outlineNone} outline: none, ceiling ${max.outlineNone}: ${LOWER}`);
+		if (!max.why?.trim())
+			out.push(`${file}: a file that keeps its own focus rule says why in \`why\` (#1464)`);
 	}
 	return out;
 }
@@ -290,15 +297,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const d = focusDebt(rel, readFileSync(f, "utf8"));
 		if (d.focus || d.outlineNone) now[rel] = d;
 	}
-	const ceiling: Record<string, FocusDebt> = JSON.parse(readFileSync(ratchetFile, "utf8"));
+	const ceiling: Record<string, FocusCeiling> = JSON.parse(readFileSync(ratchetFile, "utf8"));
 	if (process.argv.includes("--update-focus")) {
-		const lowered: Record<string, FocusDebt> = {};
+		const lowered: Record<string, FocusCeiling> = {};
 		for (const [file, max] of Object.entries(ceiling)) {
 			const d = now[file];
 			if (!d) continue;
 			lowered[file] = {
 				focus: Math.min(max.focus, d.focus),
 				outlineNone: Math.min(max.outlineNone, d.outlineNone),
+				why: max.why,
 			};
 		}
 		writeFileSync(ratchetFile, `${JSON.stringify(lowered, null, "\t")}\n`);

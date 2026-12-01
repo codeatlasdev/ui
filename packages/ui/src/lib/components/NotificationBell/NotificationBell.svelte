@@ -299,7 +299,6 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      outline: none;
     }
 
     .ca-notif-header {
@@ -380,7 +379,7 @@
       font-family: inherit;
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);
       border-radius: var(--ca-radius-sm);
-      outline: none;
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     }
 
     .ca-notif-item__btn:hover,

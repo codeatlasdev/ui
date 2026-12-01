@@ -948,7 +948,7 @@
       cursor: pointer;
       text-align: left;
     }
-    .ca-datatable__group-toggle:focus-visible { outline-offset: -2px; }
+    .ca-datatable__group-toggle { --ca-focus-offset: -2px; }
     .ca-datatable__group-toggle :global(.ca-datatable__group-chevron) {
       transition: transform var(--ca-duration-fast) var(--ca-ease-standard);
     }

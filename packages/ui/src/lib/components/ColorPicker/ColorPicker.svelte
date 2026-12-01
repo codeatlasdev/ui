@@ -370,6 +370,7 @@
       inset-inline-start: var(--ca-color-picker-pos, var(--ca-color-picker-x));
       inset-block-start: var(--ca-color-picker-top, var(--ca-color-picker-y));
       cursor: grab;
+      --ca-focus-offset: var(--ca-space-0-5);
     }
     :global(.ca-color-picker__thumb::before) {
       content: "";
@@ -383,10 +384,6 @@
     }
     :global(.ca-color-picker__track .ca-color-picker__thumb) {
       --ca-color-picker-top: 50%;
-    }
-    :global(.ca-color-picker__thumb:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-space-0-5);
     }
     :global(.ca-color-picker__area[data-dragging] .ca-color-picker__thumb) {
       cursor: grabbing;

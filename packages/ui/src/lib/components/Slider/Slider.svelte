@@ -288,6 +288,7 @@
       border: var(--ca-border-width-strong) solid var(--ca-state-indicator);
       box-shadow: var(--ca-shadow-sm);
       cursor: grab;
+      --ca-focus-offset: var(--ca-space-0-5);
       transition:
         box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
         transform  var(--ca-duration-fast) var(--ca-ease-standard);
@@ -319,14 +320,6 @@
     :global(.ca-slider__thumb:active) {
       cursor: grabbing;
       transform: scale(1.15);
-    }
-
-    :global(.ca-slider__thumb:focus-visible) {
-      outline: none;
-      box-shadow:
-        var(--ca-shadow-sm),
-        0 0 0 var(--ca-space-0-5) var(--ca-surface-base),
-        0 0 0 calc(var(--ca-space-0-5) + var(--ca-border-width-focus)) var(--ca-focus-ring);
     }
 }
 </style>

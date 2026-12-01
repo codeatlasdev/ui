@@ -176,7 +176,6 @@
       border-radius: var(--ca-radius-sm);
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);
       text-align: left;
-      outline: none;
     }
 
     :global(.ca-col-toggle__item:hover),

@@ -10,6 +10,7 @@
   import DateSegments from './DateSegments.svelte';
   import type { FieldVariant } from '../../theme/components.js';
   import '../field-variant.css';
+  import '../field-ring.css';
   import type { FieldState } from './field-state.svelte.js';
 
   interface Props {
@@ -103,6 +104,7 @@
 
     <div
       class="ca-date__wrap"
+      data-ca-field-ring
       role="group"
       bind:this={wrap}
       aria-label={range ? label : undefined}

@@ -12,6 +12,9 @@
      CommandPalette). The scrim is its ::backdrop, so it fades independently of the panel and the
      panel is the only `role="dialog"` element. Panel classes (.ca-dialog, .ca-drawer, …) place it. */
   dialog.ca-overlay {
+    /* A panel takes the ring only when keyboard focus lands on it (no focusable child, a script, #1059): inset, so
+       the panel's `overflow: hidden` and the screen edge keep it. */
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     position: fixed;
     margin: 0;
     padding: 0;
@@ -106,7 +109,6 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    outline: none;
   }
   /* `display: flex` above would override the UA `dialog:not([open]) { display: none }`. */
   dialog.ca-dialog:not([open]) {
@@ -272,13 +274,6 @@
   .ca-layer-close:hover {
     background: var(--ca-action-hover);
     color: var(--ca-text-primary);
-  }
-  /* A panel is no Tab stop (`tabindex="-1"` on the <dialog>: WebKit otherwise stops on it after a blur),
-     but keyboard focus can still land on it (no focusable child, `initialFocus: "container"`, a script).
-     Then it draws the ring every control draws, inset so the panel's `overflow: hidden` keeps it (#1059). */
-  dialog.ca-overlay:focus-visible {
-    outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-    outline-offset: calc(var(--ca-border-width-focus) * -1);
   }
   /* The close button is drawn 28px; a coarse pointer gets the invisible 44px hit area every small control gets
      (base.css "Touch hit area"), so Dialog, AlertDialog, Drawer, Sheet and their inline mode meet the target (#620). */

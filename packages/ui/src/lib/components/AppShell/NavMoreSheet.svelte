@@ -161,16 +161,12 @@
       background: transparent;
       color: var(--ca-text-secondary);
       cursor: pointer;
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     }
 
     .ca-bottom-nav__more-btn--active {
       background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
       color: var(--ca-brand-text);
-    }
-
-    .ca-bottom-nav__more-btn:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
     }
 
     .ca-bottom-nav__more-label {

@@ -253,7 +253,6 @@
       min-inline-size: 14rem;
       padding: var(--ca-space-2);
       border-radius: var(--ca-radius-lg);
-      outline: none;
       animation: ca-navmenu-in var(--ca-enter-fast) var(--ca-ease-decelerate);
     }
     :global(.ca-navmenu-panel[data-state='closed']) {

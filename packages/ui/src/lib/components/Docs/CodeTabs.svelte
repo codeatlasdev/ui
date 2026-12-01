@@ -217,6 +217,7 @@
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
       cursor: pointer;
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
       white-space: nowrap;
       transition:
         color var(--ca-paint-fast) var(--ca-ease-standard),
@@ -228,13 +229,6 @@
     .ca-codetabs__tab[aria-selected='true'] {
       color: var(--ca-text-primary);
       border-bottom-color: var(--ca-brand-main);
-    }
-
-    .ca-codetabs__tab:focus-visible,
-    .ca-codetabs__copy:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-      border-radius: var(--ca-radius-sm);
     }
 
     .ca-codetabs__copy {
@@ -252,6 +246,7 @@
       font-size: var(--ca-font-size-caption);
       font-weight: var(--ca-font-weight-medium);
       cursor: pointer;
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
       transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
 

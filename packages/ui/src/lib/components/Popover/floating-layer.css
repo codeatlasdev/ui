@@ -20,4 +20,12 @@
     z-index: var(--ca-z-dropdown);
     max-width: calc(100% - 2 * var(--ca-space-2));
   }
+  /* The one place an anchored layer opts out of the focus ring (#1464). The layer box itself takes focus from the
+     engine (`tabindex="-1"`: a menu, a listbox, a popover) and so do the rows of a menu (roving focus): the row's
+     highlight is the cue, and a ring around the whole panel on every keyboard open is noise. Controls INSIDE a
+     layer (a button, a field, a time slot) keep the ring. */
+  .ca-floating:focus,
+  .ca-floating :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):focus {
+    outline: none;
+  }
 }

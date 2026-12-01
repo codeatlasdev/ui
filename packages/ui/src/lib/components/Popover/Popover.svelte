@@ -139,7 +139,6 @@
       padding: var(--ca-popover-padding, var(--ca-space-4));
       max-width: var(--ca-popover-max-width, 320px);
       background-color: var(--ca-popover-bg, var(--ca-overlay-bg));
-      outline: none;
       animation: ca-popover-in var(--ca-enter-fast) var(--ca-ease-decelerate);
     }
 

@@ -381,6 +381,5 @@ dialog.ca-overlay::backdrop {
     color: CanvasText;
   }
   .ca-surface[data-variant="ghost"] { border-color: transparent; }
-  .ca-surface[data-interactive]:focus-visible { outline-color: Highlight; }
   [data-ca-blur-layer], [data-ca-blur="sheet"] { --ca-blur-role: none; }
 }

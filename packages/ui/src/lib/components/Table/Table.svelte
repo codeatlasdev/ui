@@ -309,7 +309,7 @@
       font: inherit;
       cursor: pointer;
     }
-    .ca-table :global(.ca-table-group__toggle:focus-visible) { outline-offset: calc(-1 * var(--ca-focus-ring-offset)); }
+    .ca-table :global(.ca-table-group__toggle) { --ca-focus-offset: calc(-1 * var(--ca-focus-ring-offset)); }
     .ca-table :global(.ca-table-group__chevron) { transition: transform var(--ca-duration-fast) var(--ca-ease-standard); }
     .ca-table :global(.ca-table-group__toggle[aria-expanded='false'] .ca-table-group__chevron) { transform: rotate(-90deg); }
     .ca-table :global(tr.ca-table-group:hover > th) { background: var(--ca-surface-sunken, var(--ca-surface-base)); }
@@ -318,11 +318,10 @@
        The pin background below is an opaque base; hover/selected/focus tint it with a color-mix so a
        pinned cell never turns transparent over scrolled content. */
     .ca-table { --ca-table-row-bg: var(--ca-surface-base); }
-    .ca-table :global(tr.ca-table-row--interactive) { cursor: pointer; }
-    .ca-table :global(tr.ca-table-row--interactive:focus-visible) {
-      outline: 2px solid var(--ca-focus-ring);
-      outline-offset: -2px;
+    .ca-table :global(tr.ca-table-row--interactive) {
+      cursor: pointer;
       border-radius: 0;
+      --ca-focus-offset: -2px;
     }
     .ca-table:not(.ca-table--no-hover) :global(tbody tr:hover) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 4%, var(--ca-surface-base)); }
     .ca-table :global(tbody tr[aria-selected='true']) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 10%, var(--ca-surface-base)); }

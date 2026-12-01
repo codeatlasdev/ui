@@ -335,9 +335,7 @@
     }
 
     /* Measured sizing scrolls sideways, and the scroller clips the outer ring (#1229): draw it inside. */
-    :global(.ca-seg[data-sizing] .ca-seg__item:focus-visible) {
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    :global(.ca-seg[data-sizing] .ca-seg__item) { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     :global(.ca-seg__item[disabled]),
     :global(.ca-seg__item[disabled][data-state='on']) {

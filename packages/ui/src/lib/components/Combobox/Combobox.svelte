@@ -16,6 +16,7 @@
   import { fold, rankMatches, splitMatch } from './match.js';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
+  import '../field-ring.css';
   const t = useMessages(combobox, common);
 
   export interface ComboboxOption {
@@ -488,6 +489,7 @@
     bind:this={trigger}
     id={triggerId}
     class="ca-combobox__trigger"
+    data-ca-field-ring
     {disabled}
     aria-haspopup="listbox"
     aria-expanded={open}
@@ -735,23 +737,10 @@
       border-color: var(--ca-outline-strong);
     }
 
-    /* The trigger draws focus on its own border like the other fields, not the page's outline
-       around it (two strokes on a field in error, #1349). */
-    :global(.ca-combobox__trigger:focus-visible),
-    :global(.ca-combobox__trigger[data-state="open"]) {
-      outline: none;
-      border-color: var(--ca-focus-ring);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
-    }
-
     :global(.ca-combobox--error .ca-combobox__trigger) {
+      --ca-field-ring: var(--ca-edge-error);
       border-color: var(--ca-semantic-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-    }
-
-    :global(.ca-combobox--error .ca-combobox__trigger:focus-visible),
-    :global(.ca-combobox--error .ca-combobox__trigger[data-state="open"]) {
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
     }
 
     :global(.ca-combobox__trigger-label) {
@@ -805,7 +794,6 @@
       box-shadow: var(--ca-shadow-lg);
       overflow: hidden;
       min-width: var(--ca-anchor-width, 200px);
-      outline: none;
     }
 
     .ca-combobox__search-wrap {
@@ -822,12 +810,7 @@
       font-size: var(--ca-input-font-size);
       color: var(--ca-text-primary);
       font-family: inherit;
-      outline: none;
       box-sizing: border-box;
-    }
-
-    :global(.ca-combobox__input:focus) {
-      border-color: var(--ca-focus-ring);
     }
 
     :global(.ca-combobox__viewport) {
@@ -853,7 +836,6 @@
       cursor: pointer;
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
-      outline: none;
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
@@ -959,7 +941,6 @@
     @media (forced-colors: active) {
       :global(.ca-combobox__chips) { gap: var(--ca-space-1); }
       :global(.ca-combobox__chip)  { border-color: CanvasText; }
-      :global(.ca-combobox__trigger:focus-visible) { outline: 2px solid Highlight; }
     }
 }
 </style>

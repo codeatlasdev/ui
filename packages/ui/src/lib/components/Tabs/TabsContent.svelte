@@ -36,13 +36,7 @@
 @layer ca.components {
     :global(.ca-tabs-content) {
       flex: 1;
-      outline: none;
-    }
-
-    :global(.ca-tabs-content:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-border-width-focus);
-      border-radius: var(--ca-radius-sm);
+      --ca-focus-offset: var(--ca-border-width-focus);
     }
 }
 </style>

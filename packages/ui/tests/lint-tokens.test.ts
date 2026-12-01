@@ -210,7 +210,7 @@ describe("focus ratchet (#1229)", () => {
 	});
 
 	it("fails above the ceiling, on a new file, and when a file drops below without lowering it", () => {
-		const ceiling = { "a.svelte": { focus: 2, outlineNone: 1 } };
+		const ceiling = { "a.svelte": { focus: 2, outlineNone: 1, why: "two-tone ring" } };
 		expect(checkFocusRatchet({ "a.svelte": { focus: 2, outlineNone: 1 } }, ceiling)).toEqual([]);
 		expect(checkFocusRatchet({ "a.svelte": { focus: 3, outlineNone: 1 } }, ceiling)).toEqual([
 			"a.svelte: 3 focus rules drawing their own edge, ceiling 2 (one focus system, #1229)",
@@ -220,6 +220,20 @@ describe("focus ratchet (#1229)", () => {
 			"a.svelte: 0 focus rules, ceiling 2: lower scripts/focus-ratchet.json (bun scripts/lint-tokens.ts --update-focus)",
 			"a.svelte: 0 outline: none, ceiling 1: lower scripts/focus-ratchet.json (bun scripts/lint-tokens.ts --update-focus)",
 		]);
+	});
+
+	it("a file that keeps its own focus rule must say why", () => {
+		const now = { "a.svelte": { focus: 1, outlineNone: 0 } };
+		const msg = "a.svelte: a file that keeps its own focus rule says why in `why` (#1464)";
+		expect(checkFocusRatchet(now, { "a.svelte": { focus: 1, outlineNone: 0, why: "" } })).toEqual([
+			msg,
+		]);
+		expect(checkFocusRatchet(now, { "a.svelte": { focus: 1, outlineNone: 0, why: "  " } })).toEqual(
+			[msg]
+		);
+		expect(
+			checkFocusRatchet(now, { "a.svelte": { focus: 1, outlineNone: 0, why: "two-tone ring" } })
+		).toEqual([]);
 	});
 
 	it("the package matches its ceiling exactly", async () => {
