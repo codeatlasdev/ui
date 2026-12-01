@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 438,
+	"count": 439,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -17,8 +17,8 @@
 		{
 			"slug": "feedback",
 			"first": "080",
-			"last": "5052",
-			"count": 40
+			"last": "5056",
+			"count": 41
 		},
 		{
 			"slug": "display",
@@ -35,7 +35,7 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5056",
+			"last": "5057",
 			"count": 65
 		},
 		{
@@ -39010,6 +39010,102 @@
 		},
 		{
 			"id": "5056",
+			"group": "feedback",
+			"page": "boundary",
+			"variant": "Invoices",
+			"slug": "rows-nothing-failure",
+			"title": "Rows, nothing, failure",
+			"description": "Each button answers after 1.5 s. The skeleton appears after one second and has the size of the rows.",
+			"summary": "A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error.",
+			"use": "Any screen that loads a list or a record from an API and must not shift or leave a state undrawn.",
+			"spec": [
+				"`createResource<string[]>((signal) =>` from `@codeatlasdev/ui/resource`, loaded from a 1.5 s timer that `signal` cancels",
+				"`<Boundary resource={invoices} shape=\"list:4\" label=\"Loading invoices\">` with an `{#snippet empty()}` and an `{#snippet children(rows)}`",
+				"Row height and gap read `--ca-boundary-row` and `--ca-boundary-gap`, the same variables the skeleton uses, so both have one box",
+				"Three buttons answer with rows, nothing or a failure; each calls `invoices.reload()`, which aborts the load in flight"
+			],
+			"tags": [
+				"loading",
+				"skeleton",
+				"empty-state",
+				"error",
+				"resource",
+				"data"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "feedback",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Boundary",
+					"Button",
+					"EmptyState",
+					"Stack"
+				],
+				"aliases": [
+					"data loading states",
+					"loading empty error",
+					"slow api"
+				],
+				"related": [
+					"5055"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Boundary",
+				"Button",
+				"EmptyState",
+				"Stack"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Boundary",
+						"Button",
+						"EmptyState",
+						"Stack"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/feedback/boundary#rows-nothing-failure",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5057",
 			"group": "layout",
 			"page": "screen",
 			"variant": "Deal",

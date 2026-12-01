@@ -1,50 +1,63 @@
-<!-- @codeatlasdev/ui demo #5056 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen#a-deal -->
-Element: #5056 A deal (layout/screen)
-What it shows: A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips.
-When to use: The header of a record, list or settings screen where the actions must stay ordered at any width.
+<!-- @codeatlasdev/ui demo #5056 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/boundary#rows-nothing-failure -->
+Element: #5056 Rows, nothing, failure (feedback/boundary)
+What it shows: A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error.
+When to use: Any screen that loads a list or a record from an API and must not shift or leave a state undrawn.
 Spec:
-- `kind="record"` with `id: 'd1f21275'` as metadata beside the title, one `primary`, three `secondary` actions and a `destructive` one with `confirm`
-- `ondecisions={(d) => (decisions = d)}` reads where each action went; `container-width` is a secondary the header could not hold
-Tags: screen, actions, header, overflow, confirmation, status
+- `createResource<string[]>((signal) =>` from `@codeatlasdev/ui/resource`, loaded from a 1.5 s timer that `signal` cancels
+- `<Boundary resource={invoices} shape="list:4" label="Loading invoices">` with an `{#snippet empty()}` and an `{#snippet children(rows)}`
+- Row height and gap read `--ca-boundary-row` and `--ca-boundary-gap`, the same variables the skeleton uses, so both have one box
+- Three buttons answer with rows, nothing or a failure; each calls `invoices.reload()`, which aborts the load in flight
+Tags: loading, skeleton, empty-state, error, resource, data
 Needs: @codeatlasdev/ui@4.6.0
-Components: Card, Screen
-Live demo: https://ui.codeatlas.com.br/docs/layout/screen#a-deal
+Components: Boundary, Button, EmptyState, Stack
+Live demo: https://ui.codeatlas.com.br/docs/feedback/boundary#rows-nothing-failure
 
 <script lang="ts">
-  import { Card, Screen, type ScreenDecision } from '@codeatlasdev/ui';
-  import { Copy, Download, Share2, Trash2 } from '@lucide/svelte';
+  import { Boundary, Button, EmptyState, Stack } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
 
-  let done = $state('');
-  let decisions = $state<ScreenDecision[]>([]);
-  const act = (label: string) => () => {
-    done = label;
-  };
-  const moved = $derived(decisions.filter((d) => d.reason === 'container-width').map((d) => d.action));
+  type Answer = 'rows' | 'none' | 'fail';
+  let answer = $state<Answer>('rows');
+
+  // A slow API: 1.5 s, then rows, nothing, or a failure. `signal` cancels the wait when a reload replaces it.
+  const invoices = createResource<string[]>((signal) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (answer === 'fail') reject(new Error('offline'));
+        else resolve(answer === 'none' ? [] : ['Invoice 1042', 'Invoice 1043', 'Invoice 1044', 'Invoice 1045']);
+      }, 1500);
+      signal.addEventListener('abort', () => {
+        clearTimeout(timer);
+        reject(new DOMException('aborted', 'AbortError'));
+      });
+    })
+  );
+
+  function ask(next: Answer) {
+    answer = next;
+    void invoices.reload();
+  }
 </script>
 
-<Card flush full>
-  <Screen
-    kind="record"
-    entity={{ title: 'Renewal of Acme Corp', id: 'd1f21275', type: 'Deal' }}
-    primary={{ id: 'send', label: 'Send proposal', run: act('Proposal sent') }}
-    secondary={[
-      { id: 'export', label: 'Export', icon: Download, run: act('Exported') },
-      { id: 'duplicate', label: 'Duplicate', icon: Copy, run: act('Duplicated') },
-      { id: 'share', label: 'Share', icon: Share2, run: act('Shared') },
-    ]}
-    destructive={[{ id: 'delete', label: 'Delete deal', icon: Trash2, run: act('Deleted'), confirm: { title: 'Delete this deal?', description: 'The proposal and its history are removed for everyone.', confirmLabel: 'Delete deal' } }]}
-    status={[
-      { tone: 'warning', label: 'Overdue invoice' },
-      { tone: 'info', label: 'Renewal in 30 days' },
-    ]}
-    ondecisions={(d) => (decisions = d)}
-  >
-    <p class="deal__note">Owner: Ana Souza. Stage: negotiation. Next step: send the revised proposal.</p>
-    <p class="deal__note" aria-live="polite">{done ? `Done: ${done}.` : 'Choose an action.'}</p>
-    <p class="deal__note">{moved.length ? `In the menu because the header is narrow: ${moved.join(', ')}.` : 'Every secondary action fits in the header.'}</p>
-  </Screen>
-</Card>
+<Stack gap="4">
+  <Stack direction="row" gap="2" wrap>
+    <Button variant="outlined" size="sm" onclick={() => ask('rows')}>Load rows</Button>
+    <Button variant="outlined" size="sm" onclick={() => ask('none')}>Load nothing</Button>
+    <Button variant="outlined" size="sm" onclick={() => ask('fail')}>Fail</Button>
+  </Stack>
+  <Boundary resource={invoices} shape="list:4" label="Loading invoices">
+    {#snippet empty()}
+      <EmptyState title="No invoices yet" description="They appear here once a customer is billed." />
+    {/snippet}
+    {#snippet children(rows)}
+      <ul class="invoices">
+        {#each rows as row (row)}<li class="invoices__row">{row}</li>{/each}
+      </ul>
+    {/snippet}
+  </Boundary>
+</Stack>
 
 <style>
-  .deal__note { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+  .invoices { display: grid; gap: var(--ca-boundary-gap, var(--ca-space-2)); margin: 0; padding: 0; list-style: none; }
+  .invoices__row { display: flex; align-items: center; block-size: var(--ca-boundary-row, 3rem); padding-inline: var(--ca-space-3); border-radius: var(--ca-radius-md); background: var(--ca-action-hover); }
 </style>

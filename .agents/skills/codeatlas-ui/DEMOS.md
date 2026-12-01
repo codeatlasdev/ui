@@ -442,4 +442,5 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5053 | Journey | display/canvas | Background, Canvas, CanvasPanel, Controls, Minimap |
 | 5054 | Launch board | display/whiteboard | Whiteboard |
 | 5055 | One full queue, four empty | layout/collection-group | Card, CollectionGroup |
-| 5056 | A deal | layout/screen | Card, Screen |
+| 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Stack |
+| 5057 | A deal | layout/screen | Card, Screen |

@@ -1,11 +1,13 @@
-Use @codeatlasdev/ui demo #5056 "A deal" (layout/screen).
-What it shows: A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips. When to use: The header of a record, list or settings screen where the actions must stay ordered at any width.
+Use @codeatlasdev/ui demo #5056 "Rows, nothing, failure" (feedback/boundary).
+What it shows: A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error. When to use: Any screen that loads a list or a record from an API and must not shift or leave a state undrawn.
 Spec:
-- `kind="record"` with `id: 'd1f21275'` as metadata beside the title, one `primary`, three `secondary` actions and a `destructive` one with `confirm`
-- `ondecisions={(d) => (decisions = d)}` reads where each action went; `container-width` is a secondary the header could not hold
+- `createResource<string[]>((signal) =>` from `@codeatlasdev/ui/resource`, loaded from a 1.5 s timer that `signal` cancels
+- `<Boundary resource={invoices} shape="list:4" label="Loading invoices">` with an `{#snippet empty()}` and an `{#snippet children(rows)}`
+- Row height and gap read `--ca-boundary-row` and `--ca-boundary-gap`, the same variables the skeleton uses, so both have one box
+- Three buttons answer with rows, nothing or a failure; each calls `invoices.reload()`, which aborts the load in flight
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
-Report: #5056 A deal → file, what changed, https://ui.codeatlas.com.br/docs/layout/screen#a-deal; what you could not check (light/dark, 375px, keyboard, reduced motion).
-Reference: https://ui.codeatlas.com.br/api/v1/en/e/5056.txt   Components API: ca-ui-mcp get_component(Card)
+Report: #5056 Rows, nothing, failure → file, what changed, https://ui.codeatlas.com.br/docs/feedback/boundary#rows-nothing-failure; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5056.txt   Components API: ca-ui-mcp get_component(Boundary)
