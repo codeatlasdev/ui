@@ -4,6 +4,7 @@
  *
  *   bunx @codeatlasdev/ui init [--write] [--dir <path>] [--with lint,e2e,pwa]
  *   bunx @codeatlasdev/ui lint [paths...]
+ *   bunx @codeatlasdev/ui check [files...] [--changed] [--format text|json|agent] [--emit claude|codex|cursor|gemini|copilot|omp]
  *   bunx @codeatlasdev/ui migrate [--from <major> --to <major>] [--report json|md] [--write] [--strict] [paths...]
  *   bunx @codeatlasdev/ui migrate-react [--write] [paths...]
  *   bunx @codeatlasdev/ui doctor [--fix] [--dir <path>]
@@ -22,6 +23,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadCatalog } from "../src/cli/check/catalog.ts";
+import { check, spillTo } from "../src/cli/check/command.ts";
 import { runCompare } from "../src/cli/compare.ts";
 import { runDoctor } from "../src/cli/doctor.ts";
 import { init } from "../src/cli/init.ts";
@@ -65,6 +68,7 @@ const valueFlags = [
 	"name",
 	"short-name",
 	"format",
+	"emit",
 	"url",
 	"timeout",
 ];
@@ -78,6 +82,7 @@ const HELP = `codeatlas-ui <command>
   compare  compare <urlA> <urlB>: diff boxes, computed styles and pixels of the same elements at 390 and 1280px, sorted by deviation
   migrate-react  List the shadcn/Radix/Base UI/MUI imports of a React app with their replacement; fix React props in ported .svelte files
   lint     UI guard for the app: no hex colors or raw px, no inline styles, no :global(.ca-*) outside ui-guard.config.json, no literal text in templates, no word from its forbiddenTerms in template text (whole word, any case), no hard navigation (location.href = "/x", also in .ts/.js) to a route outside its reloadRoutes, and the layout rules (off-scale spacing and breakpoints, magic vh offsets, rows that cannot shrink, nested surfaces) and the mobile ones (a height in 100vh instead of var(--ca-vh), a fixed box offset from the bottom by a literal length, a fixed bottom bar without var(--ca-safe-bottom)); --rules a,b picks, bare --rules lists
+  check    Static check of .svelte files against the library, no browser: unknown components and props (with the nearest real name), deep imports, parts that are not stable, plus the lint rules; exit 0 clean, 2 findings, 1 could not check (--changed: files changed since HEAD; --emit <agent>: a hook envelope)
   doctor   Check peers, theme wiring, viewport meta, root font size and markers; one-line fixes (--fix applies the safe ones)
   tokens   tokens import <css|json>: turn your design tokens into theme.ts, alpha flattened and every low-contrast pair listed; tokens export --format dart: the theme and the brand as Dart for Flutter (--check fails when the file is out of date)
   theme    theme check: the build's contrast check on src/lib/theme.ts (--theme <file>), exit 1 on a pair under WCAG AA
@@ -96,8 +101,10 @@ Options:
   --map <f>    tokens import: JSON of role -> token name (default: the shadcn names)
   --with <l>   init: also write lint, e2e and/or pwa (manifest, service worker, offline, robots, sitemap) (comma separated)
   --force      tokens import: overwrite --out
-  --format <f> tokens export: dart (the only one)
   --check      tokens export: write nothing, exit 1 when --out is missing or out of date
+  --changed    check: the files changed against git HEAD plus the untracked ones
+  --emit <a>   check: print the hook envelope of an agent (claude, codex, cursor, gemini, copilot, omp; add -stop for its before-it-stops hook) and exit 0
+  --format <f> check: text (default), json or agent; tokens export: dart (the only one)
   --fix        doctor: apply the safe fixes (TODO(lib#n) to ca-ui-workaround(#n))
   --dir <p>    project directory (init, brand, doctor; default: cwd)
   --url <u>    pick: gallery page to open (default: https://ui.codeatlas.com.br/gallery/)
@@ -185,6 +192,27 @@ if (cmd === "init") {
 		process.exit(2);
 	}
 	process.exit(runGuard(args.length ? args : ["src"], { ...config, rules }));
+} else if (cmd === "check") {
+	// Built to dist/bin/codeatlas-ui.js; components.json and parts.json sit one level up in dist/.
+	const dist = join(dirname(fileURLToPath(import.meta.url)), "..");
+	process.exit(
+		await check(
+			{
+				targets: args,
+				changed: rest.includes("--changed"),
+				format: flag("format"),
+				emit: flag("emit"),
+			},
+			{
+				cwd: process.cwd(),
+				catalog: () => loadCatalog(dist),
+				out: (t) => process.stdout.write(`${t}\n`),
+				err: (t) => process.stderr.write(`${t}\n`),
+				readStdin: readStdin,
+				spill: spillTo(process.cwd()),
+			}
+		)
+	);
 } else if (cmd === "tokens") {
 	const [sub, input] = args;
 	if (sub === "export") {
@@ -277,6 +305,21 @@ if (cmd === "init") {
 } else {
 	process.stdout.write(HELP);
 	process.exit(cmd === "--help" || cmd === "-h" || !cmd ? 0 : 1);
+}
+
+/** The hook input an agent pipes in; nothing when run by hand in a terminal, and never longer than a second. */
+function readStdin(): Promise<string> {
+	if (process.stdin.isTTY) return Promise.resolve("");
+	return new Promise((done) => {
+		let data = "";
+		const finish = () => done(data);
+		setTimeout(finish, 1000).unref();
+		process.stdin.setEncoding("utf8");
+		process.stdin.on("data", (c) => {
+			data += c;
+		});
+		process.stdin.on("end", finish);
+	});
 }
 
 function collect(path: string, pattern = /\.(svelte|ts|js|astro|mdx|css)$/): string[] {

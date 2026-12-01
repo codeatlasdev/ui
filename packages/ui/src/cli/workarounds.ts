@@ -44,6 +44,8 @@ export interface WorkaroundsOptions {
 
 export interface Selector {
 	line: number;
+	/** 1-based column of the `.` of the class. */
+	column: number;
 	name: string;
 }
 
@@ -88,7 +90,12 @@ export function findSelectors(src: string, file: string): Selector[] {
 		for (const rule of css.matchAll(/([^{};]+)\{/g))
 			for (const c of rule[1].matchAll(/\.(ca-[A-Za-z0-9_-]+)/g)) {
 				const at = start + (rule.index ?? 0) + (c.index ?? 0);
-				out.push({ line: bare.slice(0, at).split("\n").length, name: c[1] });
+				const before = bare.slice(0, at);
+				out.push({
+					line: before.split("\n").length,
+					column: at - before.lastIndexOf("\n"),
+					name: c[1],
+				});
 			}
 	}
 	return out;
@@ -174,23 +181,31 @@ function reportPending(pending: Found[], log: (line: string) => void) {
 	);
 }
 
+/** The `.ca-*` names the library documents as stable parts (`dist/parts.json`). */
+export const stablePartNames = (data: PartsData): Set<string> =>
+	new Set(data.components.flatMap((c) => c.parts.filter((p) => p.stable).map((p) => p.name)));
+
+/** Selectors of `src` on `.ca-*` names that are not in `stable`, minus the ones a marker excuses. */
+export function unstableSelectors(
+	src: string,
+	file: string,
+	stable: ReadonlySet<string>
+): Selector[] {
+	const lines = src.split("\n");
+	return findSelectors(src, file).filter(
+		(s) =>
+			!stable.has(s.name) &&
+			![lines[s.line - 1], lines[s.line - 2]].some((l) => l && WORKAROUND_MARKER.test(l))
+	);
+}
+
 /** Selectors on `.ca-*` names the library does not document as stable, minus the ones a marker excuses. */
 function scanSelectors(files: string[], data: PartsData, cwd: string) {
-	const stable = new Set(
-		data.components.flatMap((c) => c.parts.filter((p) => p.stable).map((p) => p.name))
-	);
+	const stable = stablePartNames(data);
 	const out: { file: string; line: number; name: string }[] = [];
-	for (const file of files.filter((p) => STYLE_FILE.test(p))) {
-		const src = readFileSync(file, "utf8");
-		const lines = src.split("\n");
-		for (const s of findSelectors(src, file)) {
-			if (stable.has(s.name)) continue;
-			const excused = [lines[s.line - 1], lines[s.line - 2]].some(
-				(l) => l && WORKAROUND_MARKER.test(l)
-			);
-			if (!excused) out.push({ file: relPosix(cwd, file), ...s });
-		}
-	}
+	for (const file of files.filter((p) => STYLE_FILE.test(p)))
+		for (const s of unstableSelectors(readFileSync(file, "utf8"), file, stable))
+			out.push({ file: relPosix(cwd, file), line: s.line, name: s.name });
 	return out;
 }
 

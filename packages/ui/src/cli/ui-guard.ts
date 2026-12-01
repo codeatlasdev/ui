@@ -97,6 +97,8 @@ export type GuardRule = (typeof GUARD_RULES)[number];
 export interface GuardViolation {
 	file: string;
 	line: number;
+	/** 1-based column of the match when the rule reads an offset (absent for a rule that reads a whole line). */
+	column?: number;
 	rule: GuardRule;
 	message: string;
 	/** A glass finding in an `allow`-listed file: reported, not counted. */
@@ -285,6 +287,7 @@ function hardNavigations(code: string): { index: number; literal: string; target
 
 const MARKER = WORKAROUND_MARKER;
 const lineOf = (s: string, i: number) => s.slice(0, i).split("\n").length;
+const columnOf = (s: string, i: number) => i - s.lastIndexOf("\n", i - 1);
 const newlines = (s: string) => s.split("\n").length - 1;
 /** Blank comments but keep newlines, so offsets and line numbers stay those of the file. */
 const blank = (s: string) =>
@@ -496,18 +499,26 @@ export function guardSource(
 	const lines = src.split("\n");
 	const excused = (line: number) =>
 		[lines[line - 1], lines[line - 2]].some((l) => l !== undefined && MARKER.test(l));
-	const report = (line: number, rule: GuardRule, message: string) => {
+	const report = (line: number, rule: GuardRule, message: string, column?: number) => {
 		if (rules && !rules.includes(rule)) return;
-		if (!excused(line)) out.push({ file, line, rule, message });
+		if (!excused(line)) out.push({ file, line, rule, message, ...(column ? { column } : {}) });
 	};
 	// Glass findings in an `allow`-listed file are kept, marked allowed: reported, not counted (#1227).
 	const glass = (index: number, rule: GuardRule, message: string) => {
 		const line = lineOf(src, index);
 		if ((rules && !rules.includes(rule)) || excused(line)) return;
-		out.push({ file, line, rule, message, ...(allow.includes(file) ? { allowed: true } : {}) });
+		const column = columnOf(src, index);
+		out.push({
+			file,
+			line,
+			column,
+			rule,
+			message,
+			...(allow.includes(file) ? { allowed: true } : {}),
+		});
 	};
 	const add = (index: number, rule: GuardRule, message: string) =>
-		report(lineOf(src, index), rule, message);
+		report(lineOf(src, index), rule, message, columnOf(src, index));
 
 	const bare = blank(src);
 	for (const { text, offset } of cssRegions(file, bare)) {

@@ -16,6 +16,8 @@ await build({
 	bundle: true,
 	platform: "node",
 	format: "esm",
+	// The static check imports the Svelte compiler (a peer): a chunk loaded on first use keeps `ca-ui-mcp` starting without it.
+	splitting: true,
 	target: "node22",
 	external: ["svelte", "svelte/*", "typescript", "@resvg/resvg-js", "png-to-ico", "vite"],
 	// Bundled CJS deps (typescript, zod internals) call require(); give them one in ESM output.

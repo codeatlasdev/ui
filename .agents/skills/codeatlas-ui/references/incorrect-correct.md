@@ -353,4 +353,8 @@ const fullName = $derived(`${first} ${last}`);
 | `outline-none` | The focus ring is moved, not removed | Move the ring with `--ca-focus-offset`; the core draws it with `--ca-focus-ring`. |
 | `focus-ring-token` | A focus rule reads the ring token | Use `outline: ... var(--ca-focus-ring)`. |
 | `focus-ratchet` | One focus system | Delete the rule so the core's ring applies; where a file really needs its own, record why in `focus-ratchet.json`. |
+| `unknown-component` | Imports name only what the package exports | Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one. |
+| `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them all with their types). |
+| `internal-import` | The package is imported through its entry points | Import the name from its entry point (`get_export` gives it), e.g. `import { Button } from "@codeatlasdev/ui"`. |
+| `part-override` | App CSS selects stable parts only | Select a stable part, set a component `--ca-*` variable, or use a `data-*` hook; if none can do it, file the gap and mark the workaround `ca-ui-workaround(#n)`. |
 | `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |
