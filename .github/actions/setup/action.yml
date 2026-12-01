@@ -10,9 +10,14 @@ inputs:
 runs:
   using: composite
   steps:
+    # The bun binary download is the runner's network, not our work: the budget step subtracts it (#1521).
+    - run: echo "CI_TOOLCHAIN_START=$(date +%s)" >> "$GITHUB_ENV"
+      shell: bash
     - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       with:
         bun-version-file: package.json
+    - run: echo "CI_TOOLCHAIN_S=$(( $(date +%s) - CI_TOOLCHAIN_START ))" >> "$GITHUB_ENV"
+      shell: bash
     # Restore only: saving is a post step that cost 12 s on every PR job. main saves it once per lockfile (below).
     - id: bun-cache
       if: inputs.bun-cache == 'true'

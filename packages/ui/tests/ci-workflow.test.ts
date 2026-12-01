@@ -68,3 +68,42 @@ describe("CI workflow stays the 30-second gate (#1354)", () => {
 		]);
 	});
 });
+
+// The budget counts our work, not the runner's network: the bun binary download (setup-bun) is timed by the
+// setup action and taken out; `bun install` and the tests stay inside the 30 s (#1521).
+describe("CI budget excludes only the toolchain download (#1521)", () => {
+	const ACTIONS = join(import.meta.dir, "../../../.github/actions");
+	const budget = Bun.YAML.parse(readFileSync(join(ACTIONS, "budget/action.yml"), "utf8")) as {
+		runs: { steps: Step[] };
+	};
+	const script = budget.runs.steps.map((s) => s.run ?? "").join("\n");
+	const run = (env: Record<string, string>) => {
+		const p = Bun.spawnSync(["bash", "-c", script], {
+			env: { PATH: process.env.PATH ?? "", ...env },
+		});
+		return { code: p.exitCode, out: p.stdout.toString() };
+	};
+	const now = () => Math.floor(Date.now() / 1000);
+
+	it("passes 38 s of job time when 19 s of it was the toolchain download", () => {
+		const r = run({ CI_JOB_START: String(now() - 38), CI_TOOLCHAIN_S: "19" });
+		expect(r.code).toBe(0);
+		expect(r.out).toContain("toolchain download 19s");
+	});
+
+	it("still fails a job whose own work is over 30 s", () => {
+		expect(run({ CI_JOB_START: String(now() - 38) }).code).toBe(1);
+		expect(run({ CI_JOB_START: String(now() - 52), CI_TOOLCHAIN_S: "19" }).code).toBe(1);
+	});
+
+	it("the setup action times exactly the setup-bun step", () => {
+		const setup = Bun.YAML.parse(readFileSync(join(ACTIONS, "setup/action.yml"), "utf8")) as {
+			runs: { steps: Step[] };
+		};
+		const steps = setup.runs.steps;
+		const at = steps.findIndex((s) => s.uses?.startsWith("oven-sh/setup-bun"));
+		expect(steps[at - 1]?.run).toContain("CI_TOOLCHAIN_START");
+		expect(steps[at + 1]?.run).toContain("CI_TOOLCHAIN_S=");
+		expect(steps[at + 1]?.run).not.toContain("install");
+	});
+});
