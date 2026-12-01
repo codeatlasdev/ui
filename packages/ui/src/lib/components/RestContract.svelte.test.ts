@@ -18,6 +18,8 @@ import RestContract from "./RestContract.test.svelte";
 
 /** Components with no single root element to forward to, each with the reason. */
 const NO_REST: Record<string, string> = {
+	CollectionGroup:
+		"renders the caller's cards and one optional line into the parent grid: no element of its own",
 	AccountMenu: "a trigger snippet and a floating layer: no element of its own to forward to",
 	AppMenu: "a trigger snippet and a floating layer: no element of its own to forward to",
 	DisplayOptions: "a trigger snippet and a floating layer: no element of its own to forward to",
