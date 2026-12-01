@@ -1,0 +1,91 @@
+---
+title: Canvas
+description: "A surface you pan and zoom with nodes and edges on it: one camera, a keyboard model with one tab stop, touch and trackpad input, a minimap and controls. In the @codeatlasdev/ui/canvas subpath."
+group: Display
+order: 43
+---
+import Props from "~/components/docs/Props.astro";
+
+`Canvas` lives in its own subpath, so an app that never draws a graph pays nothing for it. The document is data, `{ nodes, edges }`, immutable: a move, a delete or a connection replaces it in the bound value, and only the nodes that changed render again. The document is JSON Canvas 1.0 compatible (`toJSONCanvas`, `fromJSONCanvas`); your own node types travel as `caType`.
+
+```svelte
+<script lang="ts">
+  import { Canvas, Background, Controls, Minimap, CanvasPanel, addEdge, type CanvasDoc } from "@codeatlasdev/ui/canvas";
+
+  let doc = $state.raw<CanvasDoc>({
+    nodes: [
+      { id: "a", x: 0, y: 0, width: 200, height: 64, data: { title: "Start" } },
+      { id: "b", x: 320, y: 0, width: 200, height: 64, data: { title: "Reply" } },
+    ],
+    edges: [],
+  });
+  let selected = $state<string[]>([]);
+</script>
+
+<Canvas bind:doc bind:selected label="Journey" grid={8} onconnect={(from, to) => (doc = addEdge(doc, { id: crypto.randomUUID(), fromNode: from.node, fromPort: from.port, toNode: to.node, toPort: to.port }))}>
+  {#snippet node(n)}<strong>{n.data?.title}</strong>{/snippet}
+  <Background variant="dots" />
+  <CanvasPanel position="bottom-end"><Minimap /><Controls /></CanvasPanel>
+</Canvas>
+```
+
+Give the canvas a parent with a height: it fills it. Nodes are `{ id, x, y, width, height }` in world units; `type`, `data` and any other field are yours.
+
+## Keyboard and screen readers
+
+The canvas is one tab stop (`role="group"` named "canvas", with its instructions as the description). Inside, one node holds the tab stop and moves with the arrows.
+
+| Key | Does |
+|---|---|
+| Arrows | Focus the nearest node in that direction; the node and its place (3 of 12) are announced |
+| Home, End, PageUp, PageDown | First, last, previous, next node in reading order |
+| Space | Select (Shift or Ctrl adds) |
+| Enter | `onopen` |
+| Alt + arrows | Move by the `grid` (Shift: 10 steps); the new position is announced |
+| Delete, Backspace | Remove; focus goes to the nearest node, or to the canvas, never to `<body>` |
+| C | Connect from the focused node: Left and Right choose the target among the valid ones, Up and Down change the output, Enter connects, Escape cancels |
+| + - 0 F | Zoom in, out, to 100%, fit everything |
+| Ctrl or Cmd + Z, Shift + Z, A | Undo, redo, select all |
+
+Keys typed in a field inside a node are never shortcuts. Every node is named by `nodeLabel` (default `label`, `data.title`, `text`, then the id), and says what it connects to. A `readonly` canvas pans and zooms and still moves focus; it never edits.
+
+## Touch and pointer
+
+One finger on the background pans, two fingers pinch and pan together, a long press calls `oncontextmenu` on the node under the finger. A mouse wheel notch zooms one step (`wheelMode="pan"` makes it pan), a trackpad scroll pans, a pinch (Ctrl and wheel, or Safari's gesture events) zooms smoothly. Hold Space and drag, or use the middle button, to pan over dense nodes. Shift and drag draws a selection box (`selectionOnDrag` makes it the default). Handles keep a 44px hit area under `(pointer: coarse)`. Put `data-nodrag` on anything inside a node that must keep its own pointer, and `data-nowheel` where the wheel must scroll.
+
+## Fixed stage
+
+`stage={{ x: 0, y: 0, width: 1200, height: 800 }}` draws a sheet and keeps the camera on it: zoom, pan and a stage smaller than the view centred. Use it for a poster or a layout editor.
+
+## Parts
+
+`Background` (`dots`, `lines`, `cross`), `Controls` (zoom out, the percentage, zoom in, fit, the minimap switch), `Minimap` (hidden by default under 1280px; the choice is remembered), `CanvasPanel` (a corner or edge). `useCanvas()` gives the state (`zoomIn`, `fit`, `viewCenter`, `focusNode`) to a component inside. The camera, the spatial index, the history and the routing are plain functions, exported for your own tools: `zoomAt`, `fitBounds`, `buildIndex`, `History`, `assignLanes`, `orthogonalPath`, `layeredLayout`, `snapRect`.
+
+Edges are orthogonal with a lane per edge, chosen so legs overlap and cross as little as the space allows. Tokens: `--ca-canvas-bg`, `--ca-canvas-grid`, `--ca-canvas-node-bg`, `--ca-canvas-node-border`, `--ca-canvas-node-radius`, `--ca-canvas-node-shadow`, `--ca-canvas-edge`, `--ca-canvas-edge-active`, `--ca-canvas-port`, `--ca-canvas-selection`, `--ca-canvas-guide`, `--ca-canvas-error`, `--ca-canvas-minimap-w`, `--ca-canvas-minimap-h`. Forced colors use `CanvasText` and `Highlight`.
+
+<Props for="Canvas" rows={[
+  { name: "doc", type: "{ nodes, edges }", description: "Bindable. Immutable: every change replaces it." },
+  { name: "selected", type: "string[]", default: "[]", description: "Bindable. Ids of selected nodes and edges." },
+  { name: "camera", type: "{ x, y, z }", default: "{ x: 0, y: 0, z: 1 }", description: "Bindable. Screen = world * z + (x, y)." },
+  { name: "label", type: "string", description: "Accessible name." },
+  { name: "minZoom / maxZoom", type: "number", default: "0.1 / 4", description: "Zoom limits." },
+  { name: "grid", type: "number", default: "0", description: "Snap and keyboard step, in world units." },
+  { name: "snapObjects", type: "boolean", default: "true", description: "Snap a dragged node to the edges and centres of its neighbours, with guides." },
+  { name: "readonly", type: "boolean", default: "false", description: "Pan and zoom only." },
+  { name: "stage", type: "Rect", description: "A fixed sheet the camera cannot leave." },
+  { name: "panOnDrag / selectionOnDrag", type: "boolean", default: "true / false", description: "What a drag on the background does." },
+  { name: "marqueeMode", type: "touch | contain", default: "'touch'", description: "What the selection box takes." },
+  { name: "wheelMode", type: "zoom | pan", default: "'zoom'", description: "What a mouse wheel notch does." },
+  { name: "ports", type: "(node) => PortDef[]", description: "Where handles are drawn and edges attach. Default one input on the left, one output on the right." },
+  { name: "canConnect", type: "(from, to) => Rejection | undefined", description: "Why a connection is refused; the reason is announced." },
+  { name: "nodeLabel", type: "(node) => string", description: "The spoken and listed name of a node." },
+  { name: "highlight", type: "string[]", description: "Ids drawn highlighted; an edge lights when both ends are in it." },
+  { name: "errors", type: "Record<string, string>", description: "Node id to message: a red border, read with the node." },
+  { name: "initialView", type: "'all' | { rect, minZoom? } | false", default: "'all'", description: "Where the camera starts." },
+  { name: "history", type: "History<CanvasDoc>", description: "Share one undo history with a list view or a toolbar." },
+  { name: "onconnect", type: "(from: Endpoint, to: Endpoint) => void", description: "A connection was made by pointer or keyboard: add the edge." },
+  { name: "onopen", type: "(node) => void", description: "Enter or a double click on a node." },
+  { name: "onchange", type: "(doc, previous) => void", description: "The document changed." },
+  { name: "oncontextmenu", type: "({ x, y, node? }) => void", description: "Right click, the menu key or a long press." },
+  { name: "node", type: "Snippet<[CanvasNode, NodeInfo]>", description: "The content of a node; the canvas draws the box, the handles and the focus." },
+]} />

@@ -1,0 +1,55 @@
+---
+title: WorkspaceFrame
+description: "The whole page as one work area for editors: a thin bar, a rail, a side panel, floating controls and notices as chips. No page padding, no card edge, no page scroll."
+group: Layout
+order: 43
+---
+import Props from "~/components/docs/Props.astro";
+
+`PageShell`, `AppList` and `AppForm` are made for pages that scroll: padding, a page header, tabs, notice strips and a bordered card stack up before the work area. `WorkspaceFrame` is the other mode, for a flow map, a board, a layout or a spreadsheet: it fills the viewport under the global bar and gives everything to the surface.
+
+```svelte
+<script lang="ts">
+  import { WorkspaceFrame, Breadcrumb, Button } from "@codeatlasdev/ui";
+  import { Canvas } from "@codeatlasdev/ui/canvas";
+  let sideOpen = $state(false);
+</script>
+
+<WorkspaceFrame label="Journey editor" bind:sideOpen onexit={() => history.back()} statusChips={[{ label: "Test mode", tone: "warning", href: "/settings/testing", description: "Messages are not sent." }]}>
+  {#snippet barCenter()}<strong>Welcome journey</strong>{/snippet}
+  {#snippet barEnd()}<Button size="sm" variant="filled">Publish</Button>{/snippet}
+  {#snippet rail()}<!-- tools -->{/snippet}
+  {#snippet side()}<!-- properties -->{/snippet}
+  <Canvas label="Journey" {node} />
+</WorkspaceFrame>
+```
+
+Measured on a flow editor at 1440 by 900: the canvas was 613px high (68%) under a 62px bar, 80px of page padding and tabs, a 48px notice strip and a 49px toolbar in a bordered card. With a 45px bar, a 48px rail and the notice as a chip it is 793px (88%) and 1392px wide; at 1280 by 800 it goes from 513px to 693px.
+
+| Slot | What |
+|---|---|
+| `barStart`, `barCenter`, `barEnd` | The bar's three zones, a single thin row. The back button (when `onexit` is set) comes first in the start zone |
+| `statusChips` | Notices as compact chips: a link or a button that leads to where it is resolved, the full text in a tooltip. Never a full-width strip |
+| `rail` | A tools column; a row under the bar below 900px |
+| `side`, `sideOpen`, `sideMode` | A side panel that pushes the surface (`push`) or covers it (`overlay`); a `Sheet` below 900px |
+| `overlay` | Floating controls over the surface: give each child `data-corner="top-start"`, `top-center`, `top-end`, `bottom-start`, `bottom-center` or `bottom-end` |
+| children | The surface. It gets the rest and never scrolls the page |
+
+The height is `--ca-vh` less the shell's top and bottom inset, so it sits under the global bar and above a bottom navigation, with a floor of 24rem (`--ca-wsf-min-h`) for short windows. If your app's chrome is not the shell's, set `--ca-wsf-top`. The frame hides its overflow; scrolling happens inside the slots.
+
+## Leaving and focus
+
+Entering moves focus to the surface (a `tabindex="-1"` container) and leaving puts it back where it was. With `onexit`, a back button and the Escape key leave, unless a dialog, menu or list inside is open and takes the Escape first.
+
+Tokens: `--ca-wsf-bar-h`, `--ca-wsf-rail-w`, `--ca-wsf-side-w`, `--ca-wsf-min-h`, `--ca-wsf-top`.
+
+<Props for="WorkspaceFrame" rows={[
+  { name: "label", type: "string", description: "Accessible name of the region." },
+  { name: "barStart / barCenter / barEnd", type: "Snippet", description: "The zones of the bar." },
+  { name: "statusChips", type: "{ label, tone?, href?, onclick?, description? }[]", default: "[]", description: "Notices as chips in the end zone." },
+  { name: "rail / railLabel", type: "Snippet / string", description: "A tools column." },
+  { name: "side / sideOpen / sideLabel / sideMode", type: "Snippet / boolean / string / push | overlay", default: "false / push", description: "The side panel. sideOpen is bindable." },
+  { name: "overlay", type: "Snippet", description: "Floating controls placed with data-corner." },
+  { name: "onexit / exitLabel", type: "() => void / string", description: "A back button and Escape." },
+  { name: "focusOnEnter", type: "boolean", default: "true", description: "Focus the surface when the frame appears." },
+]} />

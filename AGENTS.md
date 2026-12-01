@@ -641,7 +641,17 @@ Charts, DataTable and CodeSnippet are NOT in the root import. Each subpath requi
 | `@codeatlasdev/ui/table` | `@tanstack/svelte-table` |
 | `@codeatlasdev/ui/code` | `shiki` |
 | `@codeatlasdev/ui/forms` | none (Brazilian masks, `MoneyInput`, ready-made fields) |
+| `@codeatlasdev/ui/canvas` | none (`Canvas`, `Background`, `Controls`, `Minimap`, `CanvasPanel`, camera, R-tree, history, routing, JSON Canvas) |
+| `@codeatlasdev/ui/canvas/flow` | none (`FlowEditor`, `defineBlocks`; an auto-layout library such as dagre is the app's, passed to `layout`) |
 | `@codeatlasdev/ui/testing` | `axe-core` (test-only: `expectNoA11yViolations`, `checkA11y`) |
+
+### `@codeatlasdev/ui/canvas`: infinite canvas, `canvas/flow`: FlowEditor, `WorkspaceFrame`
+
+- A surface you pan and zoom with nodes and edges on it. Core is plain TypeScript (`canvas/core/*`: camera, wheel, R-tree, history, doc, routing, snapping, JSON Canvas): add behaviour there with a `bun:test` in `tests/canvas-*.test.ts`, never in a component. The document is immutable (`{ nodes, edges }`); every operation returns a new one and shares what it did not touch, which is what keeps a drag to one node's render (`Canvas.svelte.test.ts` counts renders).
+- Keyboard and screen readers are part of the contract, not an add-on: one tab stop (the focused node, roving), arrows move spatially, Alt+arrows move the node and announce it, `C` connects by keyboard, Delete never drops focus to `<body>`. A new interaction that has only a pointer form is incomplete.
+- `Canvas` is a `role="group"` with `aria-roledescription="canvas"` (ADR 0002 §8), not `role="application"`.
+- `FlowEditor`: under 900px the list is the default and a full editor, the map reads only. The palette's drag is pointer-only; the click is the keyboard and touch way to add.
+- `WorkspaceFrame` (`@codeatlasdev/ui`): the page as a work area for an editor (thin bar, rail, side panel, overlay corners, notices as chips). Use it instead of `PageShell` when the surface needs the whole area.
 
 ### `@codeatlasdev/ui/forms`: Brazilian fields
 ```ts

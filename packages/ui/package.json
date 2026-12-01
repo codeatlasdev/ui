@@ -127,6 +127,16 @@
 			"svelte": "./dist/calendar/index.js",
 			"default": "./dist/calendar/index.js"
 		},
+		"./canvas": {
+			"types": "./dist/canvas/index.d.ts",
+			"svelte": "./dist/canvas/index.js",
+			"default": "./dist/canvas/index.js"
+		},
+		"./canvas/flow": {
+			"types": "./dist/canvas/flow/index.d.ts",
+			"svelte": "./dist/canvas/flow/index.js",
+			"default": "./dist/canvas/flow/index.js"
+		},
 		"./media": {
 			"types": "./dist/media/index.d.ts",
 			"svelte": "./dist/media/index.js",

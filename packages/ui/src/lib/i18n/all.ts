@@ -23,6 +23,7 @@ import { betaBadge } from "./groups/betaBadge.js";
 import { breadcrumb } from "./groups/breadcrumb.js";
 import { button } from "./groups/button.js";
 import { calendar } from "./groups/calendar.js";
+import { canvas } from "./groups/canvas.js";
 import { carousel } from "./groups/carousel.js";
 import { charts } from "./groups/charts.js";
 import { chat } from "./groups/chat.js";
@@ -65,6 +66,7 @@ import { feedList } from "./groups/feedList.js";
 import { fieldCounter } from "./groups/fieldCounter.js";
 import { fileUpload } from "./groups/fileUpload.js";
 import { filterBar } from "./groups/filterBar.js";
+import { flowEditor } from "./groups/flowEditor.js";
 import { forms } from "./groups/forms.js";
 import { gestures } from "./groups/gestures.js";
 import { helpOffer } from "./groups/helpOffer.js";
@@ -134,6 +136,7 @@ import { turnstile } from "./groups/turnstile.js";
 import { videoPlayer } from "./groups/videoPlayer.js";
 import { virtualKeyboard } from "./groups/virtualKeyboard.js";
 import { virtualList } from "./groups/virtualList.js";
+import { workspaceFrame } from "./groups/workspaceFrame.js";
 
 export const groups = {
 	common,
@@ -161,6 +164,9 @@ export const groups = {
 	trendBadge,
 	breadcrumb,
 	calendar,
+	canvas,
+	flowEditor,
+	workspaceFrame,
 	dateRangePicker,
 	timePicker,
 	monthPicker,

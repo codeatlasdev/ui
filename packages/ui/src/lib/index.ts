@@ -494,6 +494,8 @@ export type {
 	VirtualListHandle,
 } from "./components/VirtualList/VirtualList.svelte";
 export { default as VirtualList } from "./components/VirtualList/VirtualList.svelte";
+export type { FrameChip } from "./components/WorkspaceFrame/WorkspaceFrame.svelte";
+export { default as WorkspaceFrame } from "./components/WorkspaceFrame/WorkspaceFrame.svelte";
 export {
 	emojiData,
 	emojiLocale,
