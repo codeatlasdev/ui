@@ -6,13 +6,16 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { RECIPE_PAGES } from "../scripts/ai-entry.ts";
 import { buildManifest } from "../scripts/build-manifest.ts";
 import { extractSamples } from "../scripts/check-docs-samples.ts";
 
 const DOCS = join(import.meta.dir, "../../../site/src/content/docs/getting-started");
 const page = (name: string) => readFileSync(join(DOCS, `${name}.mdx`), "utf8");
+const recipePages = RECIPE_PAGES.map((slug) => page(slug.replace("getting-started/", "")));
 const pages = {
-	recipes: page("recipes"),
+	// The recipes are one body for this checklist, wherever a recipe page lives (#1502).
+	recipes: recipePages.join("\n"),
 	choosing: page("choosing"),
 	workarounds: page("workarounds"),
 };
@@ -210,9 +213,13 @@ describe("every svelte example of the AI pages is compiled (#415)", () => {
 	const samples = extractSamples();
 	for (const name of ["recipes", "choosing", "workarounds"] as const) {
 		it(`${name}: no svelte fence is skipped by the compile check`, () => {
-			const fences = [...pages[name].matchAll(/^```svelte\n/gm)].length;
-			const checked = samples.filter((s) => s.page === `getting-started/${name}.mdx`).length;
-			expect(checked).toBe(fences);
+			const slugs = name === "recipes" ? RECIPE_PAGES : [`getting-started/${name}`];
+			for (const slug of slugs) {
+				const fences = [...page(slug.replace("getting-started/", "")).matchAll(/^```svelte\n/gm)]
+					.length;
+				const checked = samples.filter((s) => s.page === `${slug}.mdx`).length;
+				expect(checked, slug).toBe(fences);
+			}
 		});
 	}
 

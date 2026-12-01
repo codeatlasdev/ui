@@ -1,7 +1,7 @@
 /** The docs site pages as markdown (offline `get_guide`), and the recipes parsed out of the Recipes page. */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { ENTRY_PAGES, parseRecipes, type Recipe } from "../ai-entry.ts";
+import { collectRecipes, type Recipe } from "../ai-entry.ts";
 import { demoSources, mdxToMarkdown } from "../mdx-to-markdown.ts";
 import { DEMOS_DIR, DOCS_DIR } from "./paths.ts";
 
@@ -53,8 +53,7 @@ export function buildGuides(): ManifestGuide[] {
 		.sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-/** Recipes of the "Recipes" docs page (one per `## ` section with an example), for the offline `get_recipe`. */
+/** Recipes of the recipe pages (one per `## ` section with an example), for the offline `get_recipe`. */
 export function buildRecipes(guides = buildGuides()): Recipe[] {
-	const page = guides.find((g) => g.slug === ENTRY_PAGES.recipes);
-	return page ? parseRecipes(page.markdown) : [];
+	return collectRecipes((slug) => guides.find((g) => g.slug === slug)?.markdown);
 }

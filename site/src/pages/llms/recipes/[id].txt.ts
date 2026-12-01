@@ -3,19 +3,20 @@ import { demoSource } from "~/lib/demo-source";
 import { loadDocs } from "~/lib/docs";
 import {
 	buildLlmsRecipe,
-	ENTRY_PAGES,
-	parseRecipes,
+	collectRecipes,
 	type Recipe,
 } from "../../../../../packages/ui/scripts/ai-entry";
 import { demoSources, mdxToMarkdown } from "../../../../../packages/ui/scripts/mdx-to-markdown";
 
 const SITE = "https://ui.codeatlas.com.br";
 
-/** `/llms/recipes/<id>.txt`: one section of the recipes page, so an agent can fetch it without anchors. */
+/** `/llms/recipes/<id>.txt`: one section of a recipe page, so an agent can fetch it without anchors. */
 export const getStaticPaths = (async () => {
 	const { entries } = await loadDocs();
-	const body = entries.find((e) => e.id === ENTRY_PAGES.recipes)?.body ?? "";
-	const recipes = parseRecipes(mdxToMarkdown(body, demoSources(body, demoSource)));
+	const recipes = collectRecipes((slug) => {
+		const body = entries.find((e) => e.id === slug)?.body;
+		return body === undefined ? undefined : mdxToMarkdown(body, demoSources(body, demoSource));
+	});
 	return recipes.map((recipe) => ({ params: { id: recipe.id }, props: { recipe } }));
 }) satisfies GetStaticPaths;
 

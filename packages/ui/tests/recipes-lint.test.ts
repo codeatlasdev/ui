@@ -26,7 +26,11 @@ const CLEAN = [
 	"Invite or consent page",
 ];
 const PENDING: string[] = [];
-const RECIPES = join(import.meta.dir, "../../../site/src/content/docs/getting-started/recipes.mdx");
+const DOCS = join(import.meta.dir, "../../../site/src/content/docs/getting-started");
+const RECIPES = join(DOCS, "recipes.mdx");
+const LANDING = join(DOCS, "landing-page-recipe.mdx");
+// The niche recipes live on their own pages (#1502) and stay under the same lint.
+const RECIPE_FILES = [RECIPES, join(DOCS, "map-page-recipe.mdx"), LANDING];
 
 interface Block {
 	id: string;
@@ -57,13 +61,13 @@ function svelteBlocks(markdown: string): Block[] {
 	return out;
 }
 
-const blocks = svelteBlocks(readFileSync(RECIPES, "utf8"));
+const blocks = RECIPE_FILES.flatMap((f) => svelteBlocks(readFileSync(f, "utf8")));
 const findings = (b: Block) =>
 	guardSource("recipe.svelte", b.src, { allow: [] }).map(
 		(v) => `${v.rule} line ${v.line}: ${v.message}`
 	);
 
-describe("recipes.mdx code blocks pass the UI guard (#474)", () => {
+describe("recipe page code blocks pass the UI guard (#474)", () => {
 	it("finds the svelte blocks of every recipe", () => {
 		expect(blocks.length).toBeGreaterThanOrEqual(8);
 	});
@@ -103,8 +107,7 @@ describe("landing recipe links (#517, #526)", () => {
 	// created fails `vite build` with a 404 "linked from /". Copied ALONE it must still build, so
 	// every internal link is an in-page anchor; the only route is the one `signUp`/`signIn`
 	// constant, which a reader points at the Auth pages recipe's routes on purpose.
-	const doc = readFileSync(RECIPES, "utf8");
-	const section = doc.slice(doc.indexOf("\n## Landing page"), doc.indexOf("\n## Standalone page"));
+	const section = readFileSync(LANDING, "utf8");
 	const fences = [...section.matchAll(/```(?:svelte|ts)\n([\s\S]*?)```/g)]
 		.map((m) => m[1])
 		.join("\n");

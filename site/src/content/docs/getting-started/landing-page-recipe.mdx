@@ -1,0 +1,318 @@
+---
+title: Landing page recipe
+description: "A public marketing page outside the app shell: sticky header with navigation, hero, feature cards, pricing, FAQ, footer and the metadata crawlers read."
+group: Getting started
+order: 26
+---
+
+## Landing page
+
+Use it for a public page: a sticky header with navigation, a hero, a grid of feature cards, pricing cards, an FAQ, a footer and the metadata crawlers read. It lives outside the app shell. `init` writes a default `<Seo>` in the root layout: delete it when you add the page's own (see the rules below).
+
+```ts
+// src/lib/landing.ts (the landing copy: one table per language, kept apart from the app's messages.ts)
+export const messages = {
+  en: {
+    brand: "Acme",
+    metaDescription: "The boring parts of your product, shipped in a day.",
+    navLabel: "Main",
+    navProduct: "Product",
+    navPricing: "Pricing",
+    navFaq: "FAQ",
+    menu: "Menu",
+    menuTitle: "Navigation",
+    signIn: "Sign in",
+    getStarted: "Get started",
+    introduction: "Introduction",
+    headline: "Ship the boring parts in a",
+    headlineWord: "day",
+    leadBefore: "Stop writing",
+    leadStruck: "auth, billing and settings",
+    leadAfter: "from scratch: Acme gives your team all three.",
+    startFree: "Start free",
+    seePricing: "See pricing",
+    featuresTitle: "Everything in the box",
+    features: [
+      { title: "Fast by default", body: "Server-rendered pages that paint on the first frame." },
+      { title: "Themed in one file", body: "One brand color becomes light and dark tokens." },
+      { title: "Accessible", body: "Keyboard, focus and contrast handled in the components." },
+    ],
+    pricingTitle: "Pricing",
+    plans: [
+      { name: "Free", price: "$0", period: "/month", features: ["1 project", "Community support"], cta: "Start free", featured: false },
+      { name: "Pro", price: "$29", period: "/month", features: ["Unlimited projects", "Email support", "Custom domain"], cta: "Choose Pro", featured: true },
+      { name: "Team", price: "$99", period: "/month", features: ["Everything in Pro", "SSO", "Audit log"], cta: "Contact sales", featured: false },
+    ],
+    popular: "Most popular",
+    faqTitle: "Questions",
+    faq: [
+      { question: "Can I cancel any time?", answer: "Yes. The plan ends at the close of the billing period." },
+      { question: "Is there a free plan?", answer: "Yes, one project with community support, no card needed." },
+    ],
+    footerLabel: "Site",
+    footerLinks: "Company",
+    footerAbout: "About",
+    footerPrivacy: "Privacy",
+    footerTerms: "Terms",
+    copyright: "© 2026 Acme Inc.",
+  },
+  "pt-BR": {
+    brand: "Acme",
+    metaDescription: "As partes chatas do seu produto, prontas em um dia.",
+    navLabel: "Principal",
+    navProduct: "Produto",
+    navPricing: "Preços",
+    navFaq: "Perguntas",
+    menu: "Menu",
+    menuTitle: "Navegação",
+    signIn: "Entrar",
+    getStarted: "Começar",
+    introduction: "Introdução",
+    headline: "Entregue as partes chatas em um",
+    headlineWord: "dia",
+    leadBefore: "Pare de escrever",
+    leadStruck: "login, cobrança e configurações",
+    leadAfter: "do zero: a Acme entrega os três ao seu time.",
+    startFree: "Começar grátis",
+    seePricing: "Ver preços",
+    featuresTitle: "Tudo na caixa",
+    features: [
+      { title: "Rápido por padrão", body: "Páginas renderizadas no servidor que aparecem no primeiro quadro." },
+      { title: "Tema em um arquivo", body: "Uma cor de marca vira tokens claros e escuros." },
+      { title: "Acessível", body: "Teclado, foco e contraste resolvidos nos componentes." },
+    ],
+    pricingTitle: "Preços",
+    plans: [
+      { name: "Grátis", price: "R$ 0", period: "/mês", features: ["1 projeto", "Suporte da comunidade"], cta: "Começar grátis", featured: false },
+      { name: "Pro", price: "R$ 149", period: "/mês", features: ["Projetos ilimitados", "Suporte por email", "Domínio próprio"], cta: "Escolher Pro", featured: true },
+      { name: "Time", price: "R$ 499", period: "/mês", features: ["Tudo do Pro", "SSO", "Log de auditoria"], cta: "Falar com vendas", featured: false },
+    ],
+    popular: "Mais popular",
+    faqTitle: "Perguntas",
+    faq: [
+      { question: "Posso cancelar quando quiser?", answer: "Sim. O plano termina no fim do período de cobrança." },
+      { question: "Existe plano grátis?", answer: "Sim, um projeto com suporte da comunidade, sem cartão." },
+    ],
+    footerLabel: "Site",
+    footerLinks: "Empresa",
+    footerAbout: "Sobre",
+    footerPrivacy: "Privacidade",
+    footerTerms: "Termos",
+    copyright: "© 2026 Acme Ltda.",
+  },
+} as const;
+
+export type Locale = keyof typeof messages;
+```
+
+```svelte
+<!-- src/routes/(marketing)/+page.svelte -->
+<script lang="ts">
+  import {
+    Accordion,
+    AccordionItem,
+    Badge,
+    Button,
+    Card,
+    Container,
+    Divider,
+    Drawer,
+    Flex,
+    Grid,
+    Heading,
+    Highlight,
+    I18nProvider,
+    IconButton,
+    LocaleSwitcher,
+    NavigationMenu,
+    NavigationMenuLink,
+    Section,
+    SiteHeader,
+    Stack,
+    StrikeThrough,
+    ThemeIsland,
+  } from "@codeatlasdev/ui";
+  import { faqPage, Seo } from "@codeatlasdev/ui/seo";
+  import { Menu } from "@lucide/svelte";
+  import { page } from "$app/state";
+  import { messages, type Locale } from "#lib/landing.ts";
+
+  const origin = "https://acme.com";
+
+  // Where the sign-up and sign-in buttons go. They are anchors here so this page prerenders on
+  // its own (a link to a route that does not exist yet fails `vite build` with a 404). Once the
+  // Auth pages recipe is in the app, set them to "/sign-up" and "/sign-in".
+  const signUp = "#pricing";
+  const signIn = "#pricing";
+
+  const locales = [
+    { value: "en", label: "English" },
+    { value: "pt-BR", label: "Português", short: "PT" },
+  ];
+
+  // In-page switching: `locale` is state, `m` follows it, and I18nProvider re-renders the
+  // package's own strings (aria-labels, the switcher) in the same language.
+  let locale = $state<Locale>("en");
+  const m = $derived(messages[locale]);
+  // The one language the server renders and the first paint show: the page's own `lang`.
+  const lang = $derived(locale);
+
+  let menuOpen = $state(false);
+</script>
+
+<!-- `lang` keeps <html lang> in step with the in-page switch; `jsonLd` carries the FAQ the page shows. -->
+<Seo
+  title={m.brand}
+  description={m.metaDescription}
+  canonical={origin + page.url.pathname}
+  {lang}
+  jsonLd={faqPage([...m.faq])}
+/>
+
+<!-- A light page inside a dark app. `document` also paints <html>, so overscroll and the browser bar match. -->
+<ThemeIsland scheme="light" document>
+  <I18nProvider {locale}>
+    <SiteHeader>
+      {#snippet trailing()}
+        <!-- Desktop navigation. It must be a direct child of `trailing`: below 600px the header hides it. -->
+        <NavigationMenu aria-label={m.navLabel}>
+          <NavigationMenuLink href="#features">{m.navProduct}</NavigationMenuLink>
+          <NavigationMenuLink href="#pricing">{m.navPricing}</NavigationMenuLink>
+          <NavigationMenuLink href="#faq">{m.navFaq}</NavigationMenuLink>
+        </NavigationMenu>
+        <!-- Phones: the same links in a Drawer, opened from a button that only exists below 600px. -->
+        <span class="mobile-menu">
+          <IconButton aria-label={m.menu} onclick={() => (menuOpen = true)}>
+            <Menu size={18} />
+          </IconButton>
+        </span>
+        <LocaleSwitcher options={locales} bind:value={locale} compact />
+        <Button variant="filled" size="sm" href={signUp}>{m.getStarted}</Button>
+      {/snippet}
+    </SiteHeader>
+
+    <Drawer bind:open={menuOpen} side="left" title={m.menuTitle}>
+      <Stack as="ul" gap="2">
+        <li><Button variant="ghost" tone="neutral" fullWidth href="#features" onclick={() => (menuOpen = false)}>{m.navProduct}</Button></li>
+        <li><Button variant="ghost" tone="neutral" fullWidth href="#pricing" onclick={() => (menuOpen = false)}>{m.navPricing}</Button></li>
+        <li><Button variant="ghost" tone="neutral" fullWidth href="#faq" onclick={() => (menuOpen = false)}>{m.navFaq}</Button></li>
+        <li><Button variant="outlined" tone="neutral" fullWidth href={signIn}>{m.signIn}</Button></li>
+      </Stack>
+    </Drawer>
+
+    <main id="main" tabindex="-1">
+      <Container size="lg">
+        <Section size="3" aria-label={m.introduction}>
+          <Stack gap="5" align="start">
+            <Heading level={1} size="display">
+              {m.headline} <Highlight animated>{m.headlineWord}</Highlight>
+            </Heading>
+            <p>{m.leadBefore} <StrikeThrough animated>{m.leadStruck}</StrikeThrough> {m.leadAfter}</p>
+            <Flex gap="3" wrap>
+              <Button variant="filled" href={signUp}>{m.startFree}</Button>
+              <Button variant="outlined" tone="neutral" href="#pricing">{m.seePricing}</Button>
+            </Flex>
+          </Stack>
+        </Section>
+
+        <Section id="features" aria-labelledby="features-title">
+          <Stack gap="6">
+            <h2 id="features-title">{m.featuresTitle}</h2>
+            <Grid columns={{ base: 1, md: 3 }} gap="4">
+              {#each m.features as feature (feature.title)}
+                <Card title={feature.title} headingLevel={3}>{feature.body}</Card>
+              {/each}
+            </Grid>
+          </Stack>
+        </Section>
+
+        <Section id="pricing" aria-labelledby="pricing-title">
+          <Stack gap="6">
+            <h2 id="pricing-title">{m.pricingTitle}</h2>
+            <Grid columns={{ base: 1, md: 3 }} gap="4">
+              {#each m.plans as plan (plan.name)}
+                <Card title={plan.name} headingLevel={3} full>
+                  {#snippet headerActions()}
+                    {#if plan.featured}<Badge tone="brand" subtle>{m.popular}</Badge>{/if}
+                  {/snippet}
+                  <Stack gap="4">
+                    <Heading level={4} size="display-3">{plan.price}<small>{plan.period}</small></Heading>
+                    <Stack as="ul" gap="2">
+                      {#each plan.features as feature (feature)}<li>{feature}</li>{/each}
+                    </Stack>
+                    <Button
+                      class="ca-pricing-cta"
+                      variant={plan.featured ? "filled" : "outlined"}
+                      tone={plan.featured ? undefined : "neutral"}
+                      href={signUp}
+                    >
+                      {plan.cta}
+                    </Button>
+                  </Stack>
+                </Card>
+              {/each}
+            </Grid>
+          </Stack>
+        </Section>
+
+        <Section id="faq" aria-labelledby="faq-title" size="1">
+          <Stack gap="6">
+            <h2 id="faq-title">{m.faqTitle}</h2>
+            <Accordion type="single">
+              {#each m.faq as item, i (item.question)}
+                <AccordionItem value={String(i)} title={item.question}>{item.answer}</AccordionItem>
+              {/each}
+            </Accordion>
+          </Stack>
+        </Section>
+      </Container>
+    </main>
+
+    <footer aria-label={m.footerLabel}>
+      <Container size="lg">
+        <Divider />
+        <Section size="1">
+          <Flex gap="4" wrap justify="between" align="center">
+            <strong>{m.brand}</strong>
+            <Stack as="nav" aria-label={m.footerLinks}>
+              <Flex as="ul" gap="4" wrap>
+                <li><a href="#features">{m.navProduct}</a></li>
+                <li><a href="#pricing">{m.navPricing}</a></li>
+                <li><a href="#faq">{m.faqTitle}</a></li>
+              </Flex>
+            </Stack>
+            <small>{m.copyright}</small>
+          </Flex>
+        </Section>
+      </Container>
+    </footer>
+  </I18nProvider>
+</ThemeIsland>
+
+<style>
+  .mobile-menu {
+    display: contents;
+  }
+  @media (min-width: 600px) {
+    .mobile-menu {
+      display: none;
+    }
+  }
+</style>
+```
+
+Rules:
+
+- Delete the `<Seo>` that `init` put in `src/routes/+layout.svelte` when the page has its own: every `<Seo>` writes its tags into `<head>`, and only the `<title>` of the page replaces the layout's. The layout's `description`, `canonical` and `og:*` tags would stay next to the page's, so a crawler reads two. One `<Seo>` per page (SEO page: [the Seo component](/docs/getting-started/seo/#the-seo-component)), in the page or in the layout, never both. A layout `<Seo>` is only right when every route shares it unchanged.
+- A landing page is not an app page: no `AppShellLayout`. Put it in the root route or a `(marketing)` group, with its own `<main id="main" tabindex="-1">`. The `SkipLink` is yours too: put one before `SiteHeader` when the header is not inside a shell.
+- Build the page from `Container` (width and gutter), `Section` (vertical rhythm, a real `<section>`: give it `aria-labelledby`) and `Stack`, `Flex`, `Grid` for arrangement. `Grid` takes `columns` (1 to 12, or a responsive object) and a step `gap`; for a template like `2fr 1fr`, write the `grid-template-columns` in a class. A pricing table has no component of its own, and the recipe shows it: a `Grid columns={{ base: 1, md: 3 }}` of `Card`s, the price in `Heading size="display-3"`, the features in `Stack as="ul"`, `class="ca-pricing-cta"` on each `Button` (it pins the button to the bottom of the card), and a `Badge tone="brand" subtle` in `headerActions` for the highlighted plan. There is no footer component either: a `<footer aria-label>` with a `Container`, a `Divider` and plain links.
+- `SiteHeader` is a sticky bar with a breadcrumb that is empty outside an app shell; the site navigation goes in its `trailing` snippet, which stays on the right. Put the `NavigationMenu` there as a direct child (not wrapped in a `div`): below 600px the header hides it, and a phone gets the same links from a `Drawer` opened by an `IconButton` that you show only below 600px. Keep at most the `LocaleSwitcher` and one CTA beside it in the bar: at 390px a second button does not fit. `LocaleSwitcher compact` always shows the short code.
+- A glass header must not hold the blur on itself when it also contains a `position: fixed` menu: `backdrop-filter` makes the header the containing block of the fixed panel, which then collapses to the header height. `SiteHeader` and `GlassAppBar` already blur through `data-ca-blur-layer` (a `::before` layer). In your own header use the same attribute, or open the phone menu in a `Drawer`/`Sheet` (top layer).
+- Switching language inside the page needs no navigation: bind `LocaleSwitcher` to a `$state` locale, derive your copy from it (`messages[locale]`) and pass the same value to `I18nProvider locale={locale}`, which is reactive, so the package's own strings follow. To give each language its own URL, use ``onselect={(next) => goto(`/${next}`)}`` instead (it may return a promise; `value` changes once it settles) and read the locale from the route.
+- CTAs are `Button` with `href`: it renders a link, so no `onclick` navigation. One `filled` per view, the rest `outlined` or `ghost`; add `tone="neutral"` to an `outlined` or `ghost` button that sits beside the brand one. A tag on a card (a plan name, "New") is `Badge tone="brand" subtle`, not a `Chip`.
+- The hero headline is `Heading size="display"`, never a styled `h1`. `level` sets the tag and `size` the look. `Heading` takes no `id` (see [Heading](/docs/display/heading/)), so the title that names a `Section` is a plain `<h2 id="features-title">` with `aria-labelledby` on the `Section`, as above; the hero names itself with `aria-label`. `Highlight` and `StrikeThrough` take `animated` to play on mount; under reduced motion they render fully drawn.
+- `ThemeIsland` keeps this page in its own scheme (and `preset`) inside a dark app. Add `document` for a full page so `<html>` follows it and is restored on leaving, and set `setRouteTheme` on the server (see [Theming](/docs/getting-started/recipes/#theming)) so the first paint is already right.
+- Put `Seo` on every public page with `title`, `description` and an absolute `canonical`. With in-page language switching the page has one URL, so keep one canonical; use `alternates` only when each language has its own. The FAQ is an `Accordion type="single"` (one answer open at a time) and the same questions feed `faqPage(...)` into `jsonLd`, so the markup crawlers read is the text people see. Pass `lang` with an in-page language switch: `Seo` keeps `<html lang>` in step on the client and sets `og:locale`, which the `LocaleSwitcher` alone does not do. The `<html lang>` the server writes still belongs in `app.html`. Use `noindex` on app and auth pages.
+- Static hosting (`adapter-static`): set `export const prerender = true;` in the root `+layout.ts` so `/` is built. The recipe links only to in-page anchors (`#features`, `#pricing`, `#faq`): the sign-up and sign-in buttons use the `signUp` and `signIn` constants at the top of the page, which are anchors so the page prerenders on its own. Point them at `/sign-up` and `/sign-in` once the Auth pages recipe is in the app. SvelteKit fails the build when a prerendered page links to a route that does not exist yet (a `/pricing` or `/docs` you add to the nav): create the routes, or set `prerender: { handleHttpError: "warn" }` in the `sveltekit({ ... })` options until they exist. `adapter-static@4` needs Kit 3, so a Kit 2 app installs `@sveltejs/adapter-static@3`.
+
+See also: [Layout primitives](/docs/layout/layout-primitives/), [Card](/docs/surfaces/card/), [Accordion](/docs/surfaces/accordion/), [Heading](/docs/display/heading/), [Button](/docs/inputs/button/), [NavigationMenu](/docs/navigation/navigation-menu/), [Drawer](/docs/feedback/drawer/), [i18n](/docs/getting-started/i18n/), [SEO](/docs/getting-started/seo/).
