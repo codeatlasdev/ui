@@ -22,16 +22,23 @@ describe("modal initial focus (#1229)", () => {
 		});
 
 		it(`${kind}: Escape hands focus back while the exit plays (AC13)`, async () => {
-			await render(Harness, { kind });
-			const open = page.getByRole("button", { name: "Open" });
-			await open.click();
-			await expect.poll(() => document.activeElement).toBe(dialog());
-			const panel = dialog();
-			await userEvent.keyboard("{Escape}");
-			// Still mounted for its exit animation, yet focus is already on the trigger: the page answers
-			// at once, not when the animation ends (#1056 item 2).
-			expect(panel.isConnected).toBe(true);
-			expect(document.activeElement).toBe(open.element());
+			// A long exit: under load the Escape round trip (CDP) outlasted the 150 ms one, and the panel was gone
+			// before the next line ran (#1560). Focus must still move at once, not when the exit ends.
+			document.documentElement.style.setProperty("--ca-enter-scale", "100");
+			try {
+				await render(Harness, { kind });
+				const open = page.getByRole("button", { name: "Open" });
+				await open.click();
+				await expect.poll(() => document.activeElement).toBe(dialog());
+				const panel = dialog();
+				await userEvent.keyboard("{Escape}");
+				// Still mounted for its exit animation, yet focus is already on the trigger: the page answers
+				// at once, not when the animation ends (#1056 item 2).
+				expect(panel.isConnected).toBe(true);
+				expect(document.activeElement).toBe(open.element());
+			} finally {
+				document.documentElement.style.removeProperty("--ca-enter-scale");
+			}
 		});
 
 		it(`${kind}: use:autofocus and the autofocus attribute still win`, async () => {
