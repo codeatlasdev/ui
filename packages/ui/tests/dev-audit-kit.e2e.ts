@@ -95,7 +95,9 @@ describe("dev audit overlay in a SvelteKit app (#1584)", () => {
 			line: 1,
 		});
 		// The page API, the pill and the panel are there.
-		expect(await pg.evaluate(() => window.__caAudit?.findings().length)).toBe(1);
+		const audited = () =>
+			(window as unknown as { __caAudit?: { findings(): unknown[] } }).__caAudit?.findings().length;
+		expect(await pg.evaluate(audited)).toBe(1);
 		await pg.goto(`${url}/fixed`);
 		const ok = await poll(() => report("/fixed"), "the report of /fixed");
 		expect(ok.findings).toEqual([]);
