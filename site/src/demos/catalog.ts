@@ -430,6 +430,8 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5040", path: "feedback/consent-banner/Choice" },
 	{ id: "5041", path: "layout/admin-list/Wide" },
 	{ id: "5042", path: "layout/admin-list/Phone" },
+	{ id: "5043", path: "display/data-table/Large" },
+	{ id: "5044", path: "display/spreadsheet-grid/PriceTable" },
 ];
 
 /**

@@ -1,0 +1,37 @@
+{
+	"summary": "A price table edited like a spreadsheet: arrows move the active cell, Enter edits, Tab advances, a TSV block pastes into many cells.",
+	"use": "Price lists, rate cards and any grid of numbers that people fill from another sheet.",
+	"spec": [
+		"Arrows, Home, End and Page keys move the active cell; Shift extends the selection",
+		"Enter or F2 edits, Escape cancels, Tab saves and moves right",
+		"Pasting tab-separated text fills cells from the active one; Ctrl+C copies the selection",
+		"`onChange` gets every cell a gesture changed; the grid never changes `rows` itself"
+	],
+	"tags": ["spreadsheet", "grid", "keyboard", "paste"],
+	"names": ["Spreadsheet grid", "Price table", "Grade de planilha", "Tabela de preços"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["e-commerce"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["SpreadsheetGrid"],
+		"aliases": ["cell grid", "editable grid", "excel table"],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

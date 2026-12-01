@@ -1436,6 +1436,8 @@ Tokens: `--ca-cf-gap`
 | `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder`. |
 | `groupBy?` | `(row: TData) => string` |  | Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. |
 | `onReorder?` | `(e: DataTableReorderEvent) => void` |  | Shows a drag grip on every row and reports the move; apply it to `data` yourself. |
+| `virtualize?` | `boolean` | `false` | Renders only the rows in view, with every row's place kept by spacers: thousands of rows stay fast. Rows must keep one height (cells do not wrap). Simple mode drops the pages and scrolls all rows; controlled mode keeps paging the server's pages. Ignored with `groupBy`, `onReorder` and on phone cards. The region is bounded (`maxHeight`, default `min(32rem, 70dvh)`). |
+| `onCellEdit?` | `(e: DataTableCellEdit<TData>) => void \| string \| Promise<void \| string>` |  | Columns with `meta.editable` become editable in place: a button on the cell (Enter, Space or click) turns it into an input; Enter or leaving the field saves, Escape cancels. Called with the new value; `DataTable` never changes `data`, so apply it. Return a string (or resolve one) to refuse it with that message: the field stays open. Rows of phone cards are read-only. |
 | `pageSize?` | `number` | `10` | Rows per page in simple mode (default 10). |
 | `searchPlaceholder?` | `string` |  |  |
 | `isLoading?` | `boolean` |  |  |
@@ -1451,9 +1453,9 @@ Tokens: `--ca-cf-gap`
 
 Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActionsCell` (`Snippet<[row: TData]>`): Custom content of the actions column, before the menu.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
 
-Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__card-list` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__sheet` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__card-list` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__sheet` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__spacer` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
-Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w` `--ca-focus-offset`
+Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-spacer` `--ca-datatable-w` `--ca-focus-offset`
 
 Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
 
@@ -4747,6 +4749,26 @@ Snippets: `logo`: Brand mark shown in the middle.
 Parts: `ca-splash` `ca-splash__logo`
 
 Internal (may change in any release): `ca-splash-in` `ca-splash-pulse`
+
+## SpreadsheetGrid
+
+`import { SpreadsheetGrid } from "@codeatlasdev/ui/table"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `columns` | `SpreadsheetColumn[]` |  |  |
+| `rows` | `readonly SpreadsheetRow[]` |  |  |
+| `onChange?` | `(changes: SpreadsheetChange[]) => void` |  | The cells one gesture changed (an edit is one, a paste or a clear many). `SpreadsheetGrid` never changes `rows`: apply them. |
+| `label` | `string` |  | Accessible name of the grid (required). |
+| `readonly?` | `boolean` | `false` | No cell can be edited; the keyboard still moves and copies. |
+| `rowNumbers?` | `boolean` | `true` | A first column with row numbers (default true). |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-spreadsheet` `ca-spreadsheet__cell` `ca-spreadsheet__cell--readonly` `ca-spreadsheet__error` `ca-spreadsheet__grid` `ca-spreadsheet__input` `ca-spreadsheet__num` `ca-spreadsheet__rownum`
+
+Variables: `--ca-focus-offset`
+
+Data attributes: `data-active`
 
 ## Stack
 
@@ -11601,9 +11623,10 @@ Types:
 |---|---|---|
 | `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column< CaTableFeatures, TData, TValue >;` | Use in column-header components. |
 | `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef< CaTableFeatures, TData, TValue >;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
-| `CaColumnMeta` | `interface CaColumnMeta { label?: string; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; }` |  |
+| `CaColumnMeta` | `interface CaColumnMeta { label?: string; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
 | `CaTable` | `type CaTable<TData extends RowData> = SvelteTable<CaTableFeatures, TData>;` | Use when a component receives a table instance. |
 | `CaTableFeatures` | `type CaTableFeatures = typeof caTableFeatures;` |  |
+| `DataTableCellEdit` | `interface DataTableCellEdit<TData> { row: TData; rowId: string; column: string; value: string \| number \| null; previous: unknown; }` | A cell edit reported by `DataTable`'s `onCellEdit`: apply it to `data` yourself. |
 | `DataTableDensity` | `type DataTableDensity = "default" \| "compact";` |  |
 | `DataTableReorderEvent` | `interface DataTableReorderEvent { id: string; from: { group?: string; index: number }; to: { group?: string; index: number }; }` | A row move reported by `DataTable`'s `onReorder`: `from` and `to` are positions inside a group (`group` is undefined without `groupBy`). |
 | `DataTableRowAction` | `interface DataTableRowAction { label: string; icon?: IconComponent; primary?: boolean; destructive?: boolean; hidden?: boolean; confirm?: { title: string; description: string; confirmLabel?: string }; onSelect: () => void \| Promise<void>; }` | One action of a row, from `DataTable`'s `rowActions`. |
@@ -11615,6 +11638,17 @@ Types:
 | `label?` | `string` | Human-readable label shown in the column-visibility toggle. |
 | `resizable?` | `boolean` | Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. |
 | `mobile?` | `"title" \| "subtitle" \| "meta" \| "hidden"` | What the column is in the card a row becomes below `md`: `title` (the card's heading; default for the first column), `subtitle` (a line under it), `meta` (a labelled value; default for every other column) or `hidden` (left out). Metas beyond the first three move into a "more" disclosure on the card: no column is ever dropped but `hidden`. |
+| `editable?` | `"text" \| "number"` | With `onCellEdit` on the table, the cell is edited in place: a button (Enter, Space or click) swaps its text for an input of this type. The column's `cell` should render plain text. Phone cards are read-only. |
+
+#### DataTableCellEdit
+
+| Field | Type | Notes |
+|---|---|---|
+| `row` | `TData` |  |
+| `rowId` | `string` | `rowId(row)`, or the row's index without `rowId`. |
+| `column` | `string` | Id of the column. |
+| `value` | `string \| number \| null` | What was typed: text as it is; a number, or null when a number cell was emptied. |
+| `previous` | `unknown` | What the cell held. |
 
 #### DataTableReorderEvent
 

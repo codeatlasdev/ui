@@ -429,3 +429,5 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5040 | Choose | feedback/consent-banner | Button, ConsentBanner |
 | 5041 | Wide | layout/admin-list | Button, Card, Drawer, EmptyState, FilterBar, PageShell, Pagination, RecordCell, RecordList, RecordRow, SearchField |
 | 5042 | Phone | layout/admin-list |  |
+| 5043 | 5,000 rows, editable | display/data-table | DataTable |
+| 5044 | Price table | display/spreadsheet-grid | SpreadsheetGrid |

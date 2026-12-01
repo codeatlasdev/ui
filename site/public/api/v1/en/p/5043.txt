@@ -1,0 +1,13 @@
+Use @codeatlasdev/ui demo #5043 "5,000 rows, editable" (display/data-table).
+What it shows: A DataTable of 5,000 parts that renders only the rows in view, with the Name and Stock cells edited in place. When to use: Long inventories and logs where every row must stay searchable and a few fields need a quick fix without a form.
+Spec:
+- `virtualize` renders the rows in view plus a few more; the scroll height and the sticky header stay exact
+- `editable: 'text'` and `editable: 'number'` in a column's `meta` turn its cells into a button that swaps for an input
+- `onCellEdit` receives the edit with the row id, column, new value and previous value; returning a string refuses the value and keeps the field open
+Names: Large table | Editable table | Tabela grande | Tabla grande
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5043 5,000 rows, editable → file, what changed, https://ui.codeatlas.com.br/docs/display/data-table#5-000-rows-editable; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5043.txt   Components API: ca-ui-mcp get_component(DataTable)

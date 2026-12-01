@@ -36,6 +36,8 @@ export interface CaColumnMeta {
 	 * Metas beyond the first three move into a "more" disclosure on the card: no column is ever dropped but `hidden`.
 	 */
 	mobile?: "title" | "subtitle" | "meta" | "hidden";
+	/** With `onCellEdit` on the table, the cell is edited in place: a button (Enter, Space or click) swaps its text for an input of this type. The column's `cell` should render plain text. Phone cards are read-only. */
+	editable?: "text" | "number";
 }
 
 // ── Shared feature set ─────────────────────────────────────────────────────────
@@ -84,6 +86,19 @@ export interface DataTableReorderEvent {
 	id: string;
 	from: { group?: string; index: number };
 	to: { group?: string; index: number };
+}
+
+/** A cell edit reported by `DataTable`'s `onCellEdit`: apply it to `data` yourself. */
+export interface DataTableCellEdit<TData> {
+	row: TData;
+	/** `rowId(row)`, or the row's index without `rowId`. */
+	rowId: string;
+	/** Id of the column. */
+	column: string;
+	/** What was typed: text as it is; a number, or null when a number cell was emptied. */
+	value: string | number | null;
+	/** What the cell held. */
+	previous: unknown;
 }
 
 /** One action of a row, from `DataTable`'s `rowActions`. */

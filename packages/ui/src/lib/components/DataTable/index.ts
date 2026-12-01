@@ -7,6 +7,12 @@ export { default as DataTableColumnToggle } from "./DataTableColumnToggle.svelte
 export { default as DataTableFacetedFilter } from "./DataTableFacetedFilter.svelte";
 export { default as DataTablePagination } from "./DataTablePagination.svelte";
 export { default as DataTableToolbar } from "./DataTableToolbar.svelte";
+export type {
+	SpreadsheetChange,
+	SpreadsheetColumn,
+	SpreadsheetRow,
+} from "./SpreadsheetGrid.svelte";
+export { default as SpreadsheetGrid } from "./SpreadsheetGrid.svelte";
 export { default as Table } from "./Table.svelte";
 export type {
 	CaColumn,
@@ -14,6 +20,7 @@ export type {
 	CaColumnMeta,
 	CaTable,
 	CaTableFeatures,
+	DataTableCellEdit,
 	DataTableReorderEvent,
 	DataTableRowAction,
 } from "./table-hook.svelte.js";

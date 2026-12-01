@@ -1,0 +1,51 @@
+<!-- @codeatlasdev/ui demo #5043 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/data-table#5-000-rows-editable -->
+Element: #5043 5,000 rows, editable (display/data-table)
+What it shows: A DataTable of 5,000 parts that renders only the rows in view, with the Name and Stock cells edited in place.
+When to use: Long inventories and logs where every row must stay searchable and a few fields need a quick fix without a form.
+Spec:
+- `virtualize` renders the rows in view plus a few more; the scroll height and the sticky header stay exact
+- `editable: 'text'` and `editable: 'number'` in a column's `meta` turn its cells into a button that swaps for an input
+- `onCellEdit` receives the edit with the row id, column, new value and previous value; returning a string refuses the value and keeps the field open
+Names: Large table | Editable table | Tabela grande | Tabla grande
+Tags: data-table, virtualization, inline-edit
+Needs: @codeatlasdev/ui@4.6.0 + @tanstack/svelte-table
+Components: DataTable
+Live demo: https://ui.codeatlas.com.br/docs/display/data-table#5-000-rows-editable
+
+<script lang="ts">
+  import { DataTable, createCaColumnHelper, type DataTableCellEdit } from '@codeatlasdev/ui/table';
+
+  interface Part {
+    sku: string;
+    name: string;
+    stock: number;
+  }
+
+  let parts = $state<Part[]>(
+    Array.from({ length: 5000 }, (_, i) => ({
+      sku: `P-${String(i + 1).padStart(4, '0')}`,
+      name: `Part ${i + 1}`,
+      stock: (i * 7) % 90,
+    }))
+  );
+
+  const col = createCaColumnHelper<Part>();
+  const columns = col.columns([
+    col.accessor('sku', { header: 'SKU', meta: { label: 'SKU' } }),
+    col.accessor('name', { header: 'Name', meta: { label: 'Name', editable: 'text' } }),
+    col.accessor('stock', { header: 'Stock', meta: { label: 'Stock', editable: 'number' } }),
+  ]);
+
+  function edit(e: DataTableCellEdit<Part>) {
+    if (e.column === 'name' && e.value === '') return 'A name is required';
+    parts = parts.map((p) => (p.sku === e.rowId ? { ...p, [e.column]: e.value } : p));
+  }
+</script>
+
+<div class="wrap">
+  <DataTable {columns} data={parts} rowId={(p) => p.sku} virtualize maxHeight="22rem" onCellEdit={edit} searchPlaceholder="Search 5,000 parts" />
+</div>
+
+<style>
+  .wrap { width: 100%; min-width: 0; }
+</style>
