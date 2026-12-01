@@ -296,7 +296,7 @@ Data attributes: `data-aside-bounded`
 | `railWidth?` | `number` |  | Width of the rail in px (default 52). Sets `--ca-rail-width` on the shell; the content offset, `--ca-shell-inset-left` and the stage inset all follow it. Setting `--ca-rail-width` in CSS (on `:root` or an ancestor) does the same, with no prop. |
 | `railSeparators?` | `boolean` | `true` | Draws the hairlines under the brand and above `railBottom`. `false` removes them, for a rail whose design separates the groups by spacing alone. |
 | `mobileBreakpoint?` | `number` |  | Width in px from which the rail and panel show; below it the mobile header and the bottom navigation take over. Unset, the switch is the static 900px media query, painted before any JS. Set, the shell follows a `matchMedia` at this width and marks its root `data-ca-shell="mobile\|desktop"` (a media query cannot read a prop); a server-rendered page shows the 900px layout until it hydrates. |
-| `mobileHeader?` | `boolean` | `true` | Renders the header (brand, page title, `mobileHeaderActions`) in the mobile layout. `false` renders none and sets `--ca-shell-inset-top: 0`: for a design that puts the page title inside the page itself. Without a header the brand and `mobileHeaderActions` are not shown on mobile, so keep an account entry point elsewhere (`bottomNavOverflow`). |
+| `mobileHeader?` | `boolean \| Snippet` | `true` | Renders the header (brand, page title, `mobileHeaderActions`) in the mobile layout. `false` renders none and sets `--ca-shell-inset-top: 0`: for a design that puts the page title inside the page itself. Without a header the brand and `mobileHeaderActions` are not shown on mobile, so keep an account entry point elsewhere (`bottomNavOverflow`). A snippet replaces the header with your own: pass the opt-in `RouteHeader` for a Back button, the route's title and its "+" from a `defineRoutes` registry (opt-in, so none of it weighs on the shell). |
 | `bottomNavPrimary?` | `number` |  | Most tabs on the mobile bottom navigation. With more modules the first `bottomNavPrimary - 1` stay and the last tab is "More", a dialog with the rest. Default 5. |
 | `bottomNavTabs?` | `string[]` |  | Ids of the modules that are tabs on the mobile bottom navigation, in bar order. Every other module goes to "More" (the tab shows only when something is left there). Replaces `bottomNavPrimary`; an unknown id is skipped. |
 | `bottomNavGroups?` | `NavMoreGroup[]` |  | Link rows for the "More" sheet, in place of the grid of the modules that did not fit: a map of the app with a title per group, internal routes (`aria-current` on the current one, `onNavigate` on a click, the sheet closes) and external links. Needs `moreSheet={NavMoreSheet}`. |
@@ -4028,6 +4028,25 @@ RouteError: the error page of a route (`+error.svelte`, an `errorComponent`). Th
 | `retryLabel?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 
+## RouteHeader
+
+`import { RouteHeader } from "@codeatlasdev/ui"`
+
+The mobile header driven by a route registry (`defineRoutes`): the route's `title`, a Back button (44 x 44, in place of the brand) on a route that has a parent and is not a tab root, and a "+" link for the route's `create` while its `can` is true. Opt-in through `AppShellLayout`'s `mobileHeader` (a snippet replaces the default header), so none of it is in the shell's bundle unless used. It reads the current path and the router hook from the shell:
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `routes` | `Routes` |  |  |
+| `pathname?` | `string` |  | Current path; defaults to the one of the enclosing `AppShellLayout`. |
+| `onBack?` | `() => void` |  | What Back does: `useAppBack(routes).back` from `@codeatlasdev/ui/kit`. Without it the button is not shown. |
+| `backLabel?` | `string` |  | Name of the Back button; default is the translated "Back". |
+| `onNavigate?` | `(path: string) => void` |  | A plain click on the "+" goes here; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
+| `title?` | `string` |  | Shown when the path has no entry in `routes`. |
+
+Snippets: `leading`: Brand mark, shown where there is no Back button (give the one you give the shell's `brand`).; `titleSlot`; `trailing`
+
+Parts: `ca-route-header__back` `ca-route-header__create`
+
 ## Row
 
 `import { Row } from "@codeatlasdev/ui"`
@@ -5576,6 +5595,16 @@ The state of one imperative context menu. Render it once with `<MenuHost {menu} 
 function createMenu(): Menu
 ```
 
+### createTabMemory
+
+`import { createTabMemory } from "@codeatlasdev/ui"`
+
+Per-tab memory for the mobile bottom navigation: switching tabs returns to where the tab was left (route and scroll), tapping the tab you are on goes to its root, and tapping it at the root scrolls to the top. Opt-in: nothing of it is bundled unless you import it.
+
+```ts
+function createTabMemory(options: TabMemoryOptions): TabMemory
+```
+
 ### darkMaterialTokens
 
 `import { darkMaterialTokens } from "@codeatlasdev/ui"`
@@ -5624,6 +5653,26 @@ Returns a function that calls `fn` once `delay` ms after its last invocation; ea
 function debounce<T extends (...args: unknown[]) => unknown>(fn: T, delay: number): (...args: Parameters<T>) => void
 ```
 
+### decideBack
+
+`import { decideBack } from "@codeatlasdev/ui"`
+
+The one decision behind Back: close the overlay (the URL does not change), else step back through the app's own history, else go to the declared parent (a deep link, a reload), else nothing.
+
+```ts
+function decideBack(options: BackState): BackAction
+```
+
+### decideTab
+
+`import { decideTab } from "@codeatlasdev/ui"`
+
+The decision behind tab memory. A tap is a navigation to a tab root: from another tab it returns to the last screen of that tab (leaving the current one remembered, scroll included); on the tab it is in it goes to the root, and at the root it scrolls to the top. Any other navigation passes through. Updates `mem`.
+
+```ts
+function decideTab(mem: TabStacks, roots: readonly string[], from: string, to: string, scroll: number): TabMove
+```
+
 ### defaultBrand
 
 `import { defaultBrand } from "@codeatlasdev/ui"`
@@ -5637,6 +5686,16 @@ const defaultBrand: {
   dark: "oklch(0.52 0.230 31.4)";
   contrast: "oklch(1 0 0)";
 }
+```
+
+### defineRoutes
+
+`import { defineRoutes } from "@codeatlasdev/ui"`
+
+One table for what the app says about each screen: title, logical parent, tab root, mode and the "+" action. The mobile header (`AppShellLayout` `routes` + `RouteHeader`), `useBreadcrumbs(routes)`, the palette (`routes.commands`), Back (`appBack`) and tab memory read it, so a title changes once.
+
+```ts
+function defineRoutes<Mode extends string = string>(map: RouteMap<Mode>): Routes<Mode>
 ```
 
 ### defineTheme
@@ -6802,6 +6861,16 @@ JSON-stringifies `value` into `localStorage[key]`; no-op on the server and where
 function storageSet<T>(key: string, value: T): void
 ```
 
+### tabOf
+
+`import { tabOf } from "@codeatlasdev/ui"`
+
+The tab `path` lives under: the longest root that is the path or a parent of it. The "/" tab is only "/".
+
+```ts
+function tabOf(roots: readonly string[], path: string): string | undefined
+```
+
 ### THEME_PRESETS
 
 `import { THEME_PRESETS } from "@codeatlasdev/ui"`
@@ -7065,6 +7134,8 @@ Types:
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
 | `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; readonly pending: readonly string[]; }` |  |
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
+| `BackAction` | `type BackAction = \| { kind: "overlay" } \| { kind: "history" } \| { kind: "parent"; to: string } \| { kind: "none" };` |  |
+| `BackState` | `interface BackState { overlay: boolean; depth: number; parent?: string; }` | What the app knows when Back is pressed. |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
 | `Breakpoint` | `type Breakpoint = "xs" \| keyof typeof SCALE;` |  |
 | `BuiltinPresetId` | `type BuiltinPresetId = (typeof BUILTIN_PRESETS)[number]["id"];` | Presets shipped in global.css: the ids of `BUILTIN_PRESETS` (theme/builtins.ts). |
@@ -7187,9 +7258,15 @@ Types:
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
+| `ResolvedRoute` | `interface ResolvedRoute<Mode extends string = string> { path: string; pattern: string; params: Readonly<Record<string, string>>; title: string; parent?: string; tab: boolean; mode?: Mode; create?: { label: string; href: string }; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `Responsive` | `type Responsive<T> = T \| ({ base?: T } & { [B in Breakpoint]?: T });` | A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. |
 | `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). |
+| `RouteCommand` | `interface RouteCommand { id: string; label: string; run: () => void; }` | A palette command (`CommandPalette` `commands`) for a route. |
+| `RouteCreate` | `interface RouteCreate { label: string; href: string; can?: boolean \| (() => boolean); }` | The "+" of a route: a link to the screen that creates one. |
+| `RouteEntry` | `interface RouteEntry<Mode extends string = string> { title: string \| ((params: Readonly<Record<string, string>>) => string); parent?: string; tab?: boolean; mode?: Mode; create?: RouteCreate; }` |  |
+| `RouteMap` | `type RouteMap<Mode extends string = string> = Record<string, RouteEntry<Mode>>;` |  |
+| `Routes` | `interface Routes<Mode extends string = string> { at(path: string): ResolvedRoute<Mode> \| undefined; title(path: string): string \| undefined; parent(path: string): string \| undefined; mode(path: string): Mode \| undefined; create(path: string): { label: string; href: string } \| undefined; tabs(): string[]; tabRoot(path: string): string \| undefined; showsBack(path: string): boolean; trail(path: string): { path: string; title: string }[]; commands(go: (path: string) => void): RouteCommand[]; }` |  |
 | `SchemeColors` | `interface SchemeColors { brand?: `#${string}`; brandFill?: ColorValue; brandFillHover?: ColorValue; brandContrast?: ColorValue; background?: ColorValue; sunken?: ColorValue; surface?: ColorValue; overlay?: ColorValue; text?: ColorValue; textSecondary?: ColorValue; textHint?: ColorValue; textDisabled?: ColorValue; borderSubtle?: ColorValue; border?: ColorValue; borderStrong?: ColorValue; borderControl?: ColorValue; brandText?: ColorValue; focusRing?: ColorValue; hover?: ColorValue; selected?: ColorValue; floating?: ColorValue; success?: ColorValue; warning?: ColorValue; info?: ColorValue; error?: ColorValue; errorFill?: ColorValue; errorContrast?: ColorValue; successMuted?: ColorValue; successFg?: ColorValue; warningMuted?: ColorValue; warningFg?: ColorValue; infoMuted?: ColorValue; infoFg?: ColorValue; errorMuted?: ColorValue; errorFg?: ColorValue; neutralMuted?: ColorValue; neutralFg?: ColorValue; }` | Hand-picked colors for one scheme of a preset, by role. Every role is optional: unset roles keep the generated value. Use it to port an existing palette (a terminal or editor theme) without touching raw `--ca-*` tokens. A role is any CSS color (`#rrggbb`, `oklch(1 0 0 / 0.62)`, `rgb()`, `color-mix()`) or `{ color, alpha }`; a translucent role follows the surface behind it, and the build measures text roles after compositing it (see `presetContrastIssues`). |
 | `SearchItemsOptions` | `interface SearchItemsOptions<T> { keys?: readonly SearchKey<T>[]; limit?: number; }` | Options of `searchItems`: which fields to read and how many results to keep. |
 | `SearchKey` | `type SearchKey<T> = keyof T \| ((item: T) => unknown);` | A field `searchItems` reads: a property name or a getter. |
@@ -7209,6 +7286,10 @@ Types:
 | `SurfaceStyle` | `type SurfaceStyle = \| "glass" \| "frosted" \| "solid" \| "flat" \| "outlined" \| "neumorphic" \| "clay" \| "tonal" \| "chrome";` | Surface material, the `defaultStyle` knob of the theme (default `solid`). glass/frosted blur the backdrop and are opt-in; the rest are opaque. |
 | `SwitchSizeTokens` | `interface SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; thumbSize?: CssValue; }` |  |
 | `SwitchTokens` | `interface SwitchTokens extends SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; borderWidth?: CssValue; thumbSize?: CssValue; thumbBackground?: CssValue; thumbShadow?: CssValue; onBackground?: CssValue; sm?: SwitchSizeTokens; }` |  |
+| `TabMemory` | `interface TabMemory { visit(from: string, to: string, go: (path: string) => void \| Promise<void>): Promise<void>; navigate( go: (path: string) => void \| Promise<void>, current: () => string ): (path: string) => Promise<void>; }` |  |
+| `TabMemoryOptions` | `interface TabMemoryOptions { roots: readonly string[] \| Routes; storage?: Pick<Storage, "getItem" \| "setItem"> \| null; key?: string; scroll?: { get(): number; set(y: number): void }; after?: (fn: () => void) => void; }` |  |
+| `TabMove` | `type TabMove = { to: string; scroll: number } \| { top: true };` | What a tap on a tab does: go to `to` (and put the scroll back to `scroll`), or scroll the page to the top. |
+| `TabStacks` | `type TabStacks = Record<string, { path: string; scroll: number }>;` | Where each tab was left: its last route and the scroll there. Keyed by tab root. |
 | `TextAreaTokens` | `interface TextAreaTokens extends FieldTokens { minHeight?: CssValue; }` |  |
 | `TextColors` | `interface TextColors { primary: string; secondary: string; disabled: string; }` |  |
 | `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; }` |  |
@@ -7266,6 +7347,14 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `size?` | `Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >` | One avatar size (`xs`, `sm`, `md`, `lg`, `xl`): `--ca-avatar-<size>-fallback-{size,weight}`. |
+
+#### BackState
+
+| Field | Type | Notes |
+|---|---|---|
+| `overlay` | `boolean` | A modal layer was open (and has just been asked to close). |
+| `depth` | `number` | In-app steps the user can go back (`navigationDepth()` in the kit). |
+| `parent?` | `string` | The declared parent of the current route. |
 
 #### BrandColors
 
@@ -8011,12 +8100,66 @@ Types:
 | `now?` | `Date \| number` | The moment the value is measured from. Default `Date.now()`; pass it to render the same text on the server and the client. |
 | `style?` | `"short" \| "narrow"` | `"short"` (`há 5 min.`) or `"narrow"` (the shortest the locale has: `5m ago` in English). Default `"short"`. |
 
+#### ResolvedRoute
+
+| Field | Type | Notes |
+|---|---|---|
+| `path` | `string` | The path as asked, without query, hash or trailing slash. |
+| `pattern` | `string` | The key of the map that matched. |
+| `params` | `Readonly<Record<string, string>>` |  |
+| `title` | `string` |  |
+| `parent?` | `string` |  |
+| `tab` | `boolean` |  |
+| `mode?` | `Mode` |  |
+| `create?` | `{ label: string; href: string }` | Only when `can` is true. |
+
 #### ResolvedTheme
 
 | Field | Type | Notes |
 |---|---|---|
 | `known` | `string[]` | Every valid `data-preset` value: built-ins + brand presets. |
 | `themeColor` | `Record<string, { light: string; dark: string }>` | Hex of --ca-surface-base per preset and scheme, for `<meta name="theme-color">`. |
+
+#### RouteCommand
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `run` | `() => void` |  |
+
+#### RouteCreate
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `href` | `string` |  |
+| `can?` | `boolean \| (() => boolean)` | Shows the action only while true (permission, plan, feature flag). A function is read on every call, so it can read `$state`. Default true. |
+
+#### RouteEntry
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string \| ((params: Readonly<Record<string, string>>) => string)` | Header, breadcrumb and palette label. A function receives the `:params` of the matched path. |
+| `parent?` | `string` | Logical parent: another key of the map (params allowed, filled from the matched path). Back goes here. |
+| `tab?` | `boolean` | Root of a bottom-nav tab: Back is never shown on it, and tab memory returns to it. |
+| `mode?` | `Mode` | The app's own classification of the screen (workspace, social, settings…). Read back with `routes.mode(path)`. |
+| `create?` | `RouteCreate` |  |
+
+#### Routes
+
+| Field | Type | Notes |
+|---|---|---|
+| `at` | `(path: string) => ResolvedRoute<Mode> \| undefined` | The route for `path`, or `undefined` (and a dev warning, once per path) when the map has no entry. |
+| `title` | `(path: string) => string \| undefined` |  |
+| `parent` | `(path: string) => string \| undefined` |  |
+| `mode` | `(path: string) => Mode \| undefined` |  |
+| `create` | `(path: string) => { label: string; href: string } \| undefined` | The "+" of the route, only while its `can` is true. |
+| `tabs` | `() => string[]` | Paths of the routes marked `tab`, in map order (static ones: a tab root has no params). |
+| `tabRoot` | `(path: string) => string \| undefined` | The tab root `path` lives under (itself, or the nearest ancestor marked `tab`). |
+| `showsBack` | `(path: string) => boolean` | Back belongs on every route that has a parent and is not a tab root. |
+| `trail` | `(path: string) => { path: string; title: string }[]` | Ancestors from the top down, ending with `path` itself: the items of a breadcrumb. |
+| `commands` | `(go: (path: string) => void) => RouteCommand[]` | Every static route as a palette command that calls `go(path)`. |
 
 #### SchemeColors
 
@@ -8157,6 +8300,23 @@ Types:
 | `thumbShadow?` | `CssValue` | `--ca-switch-thumb-shadow`: a `box-shadow`, `none` for flat. @default `--ca-shadow-sm` |
 | `onBackground?` | `CssValue` | `--ca-switch-on-bg`: the checked track. @default `--ca-state-indicator` |
 | `sm?` | `SwitchSizeTokens` | The compact step (`size="sm"`): its own geometry, same colours. Defaults 32x20, 2px padding, 14px thumb, 1px border. |
+
+#### TabMemory
+
+| Field | Type | Notes |
+|---|---|---|
+| `visit` | `(from: string, to: string, go: (path: string) => void \| Promise<void>) => Promise<void>` | A navigation to `to` made while on `from`: what a tap on a bottom-nav tab does (see `decideTab`). `go` is the router's navigate (`goto`); it is not called when the tap only scrolls to the top. |
+| `navigate` | `(go: (path: string) => void \| Promise<void>, current: () => string) => (path: string) => Promise<void>` | `visit` bound to the router: the `onNavigate` of the shell or of a `BottomNav`. `current` returns the route the user is on now (`() => page.url.pathname`). |
+
+#### TabMemoryOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `roots` | `readonly string[] \| Routes` | Tab root paths, or the route registry (its `tabs()`). Must be what the bottom bar navigates to. |
+| `storage?` | `Pick<Storage, "getItem" \| "setItem"> \| null` | Where the stacks live. Default `sessionStorage` (one tab session); `null` keeps them in memory only. |
+| `key?` | `string` |  |
+| `scroll?` | `{ get(): number; set(y: number): void }` | The scrolling element's position. Default: the shell's content region when it scrolls, else the window. |
+| `after?` | `(fn: () => void) => void` | Runs `fn` once the new route is on screen. Default `requestAnimationFrame`. |
 
 #### TextAreaTokens
 
@@ -9035,6 +9195,16 @@ Compile a resolved theme to CSS: brand presets, @font-face rules, design knobs a
 function themeCSS(t: ResolvedTheme): string
 ```
 
+### useAppBack
+
+`import { useAppBack } from "@codeatlasdev/ui/kit"`
+
+The Back of an installed-app header, decided in one place: an open overlay closes first (the URL does not change), else the app's own history steps back, else a deep link goes to the route's declared `parent`, else nothing. `shows` is false on a tab root and on a route with no parent.
+
+```ts
+function useAppBack(routes: Routes): { readonly shows: boolean; back(): BackAction; }
+```
+
 ### useBreadcrumbs
 
 `import { useBreadcrumbs } from "@codeatlasdev/ui/kit"`
@@ -9042,7 +9212,7 @@ function themeCSS(t: ResolvedTheme): string
 Returns a reactive `BreadcrumbItem[]` derived from the current SvelteKit route path. Mount `<Breadcrumb items={breadcrumbs} />` in your layout.
 
 ```ts
-function useBreadcrumbs(): Readable<BreadcrumbItem[]>
+function useBreadcrumbs(routes?: Routes): Readable<BreadcrumbItem[]>
 ```
 
 ### usePageTitle

@@ -77,7 +77,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "railWidth", type: "number", default: "52", description: "Rail width in px: sets `--ca-rail-width`, which the content offset and the insets follow." },
   { name: "railSeparators", type: "boolean", default: "true", description: "`false` removes the rail hairlines." },
   { name: "mobileBreakpoint", type: "number", description: "Width in px from which the rail and panel show; below it the mobile header and bottom navigation take over. Unset, the switch is the static 900px media query, painted before any JS. Set, the shell follows a `matchMedia` at that width and marks its root `data-ca-shell=\"mobile|desktop\"`; a server-rendered page shows the 900px layout until it hydrates." },
-  { name: "mobileHeader", type: "boolean", default: "true", description: "`false` renders no header in the mobile layout and sets `--ca-shell-inset-top` to 0." },
+  { name: "mobileHeader", type: "boolean | Snippet", default: "true", description: "`false` renders no header in the mobile layout and sets `--ca-shell-inset-top` to 0. A snippet replaces the default header with your own; pass `RouteHeader` for a Back button, the route title and a create action from a route registry." },
   { name: "railTop", type: "Snippet", description: "Control between the brand and the modules in the rail, such as a search or ⌘K trigger that opens a `CommandPalette`." },
   { name: "bottomNavPrimary", type: "number", default: "5", description: "Most tabs on the mobile bottom navigation. With more modules, the first `bottomNavPrimary - 1` stay and the last tab is More, a dialog with the rest, so no module is ever unreachable. The More tab is current when the active module is inside it." },
   { name: "bottomNavTabs", type: "string[]", description: "Ids of the modules that are tabs on the mobile bottom navigation, in bar order. Every other module goes to More, which shows only when something is left there. Replaces `bottomNavPrimary`; an unknown id is skipped." },
@@ -241,6 +241,70 @@ For an app with more than about ten routes, `bottomNavGroups` turns More into a 
   <p>Page</p>
 </AppShellLayout>
 ```
+
+## Routes, Back and tab memory
+
+`defineRoutes` is one table for what the app says about each screen. The mobile header, the breadcrumb, the palette, Back and tab memory all read it, so a title is changed in one place.
+
+```ts
+import { defineRoutes } from "@codeatlasdev/ui";
+
+export const routes = defineRoutes({
+  "/proposals": {
+    title: "Proposals",
+    tab: true,
+    mode: "workspace",
+    create: { label: "New proposal", href: "/proposals/new", can: () => canCreate() },
+  },
+  "/proposals/new": { title: "New proposal", parent: "/proposals" },
+  "/proposals/:id": { title: (p) => `Proposal ${p.id}`, parent: "/proposals" },
+});
+```
+
+A literal key wins over a `:param` key, query and hash are ignored, and a path with no entry warns once in development. `routes.title`, `parent`, `mode`, `create`, `tabs`, `tabRoot`, `showsBack`, `trail` and `commands` answer from the table. `create` is returned only while `can` is true, and `can` as a function is read on every call, so it can read `$state`.
+
+`RouteHeader` is the mobile header driven by the table: the route title, a 44px Back button in place of the brand on a route that has a `parent` and is not a `tab` root, and a "+" link for `create`. Pass it as the `mobileHeader` snippet. `useBreadcrumbs(routes)` returns the ancestors by their registered title, and `routes.commands(go)` turns every static route into a `CommandPalette` command.
+
+`useAppBack(routes)` from `@codeatlasdev/ui/kit` makes Back one decision: an open overlay closes first and the URL does not change, else the app steps back through its own history (`history.back()`), else a deep link goes to the declared `parent`, else nothing. Mount `OverlayHistory` once so the overlay and the in-app depth are tracked.
+
+`createTabMemory({ roots: routes })` gives each bottom-nav tab a memory kept in `sessionStorage`: switching tabs returns to the screen and the scroll where the tab was left, tapping the active tab goes to its root, and tapping it at the root scrolls to the top. Wrap the router: `onNavigate={tabs.navigate(goto, () => page.url.pathname)}`.
+
+```svelte
+<script lang="ts">
+  import { AppShellLayout, RouteHeader, createTabMemory, defineRoutes, type NavModule } from "@codeatlasdev/ui";
+  import { useAppBack } from "@codeatlasdev/ui/kit";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import { FileText } from "@lucide/svelte";
+
+  let { children } = $props();
+
+  const routes = defineRoutes({
+    "/proposals": { title: "Proposals", tab: true },
+    "/proposals/:id": { title: (p) => `Proposal ${p.id}`, parent: "/proposals" },
+  });
+  const modules: NavModule[] = [
+    { id: "proposals", label: "Proposals", icon: FileText, basePath: "/proposals", items: [{ id: "all", label: "All", icon: FileText, path: "/proposals" }] },
+  ];
+  const nav = useAppBack(routes);
+  const tabs = createTabMemory({ roots: routes });
+</script>
+
+{#snippet header()}
+  <RouteHeader {routes} onBack={nav.back} />
+{/snippet}
+
+<AppShellLayout
+  {modules}
+  pathname={page.url.pathname}
+  onNavigate={tabs.navigate(goto, () => page.url.pathname)}
+  mobileHeader={header}
+>
+  {@render children()}
+</AppShellLayout>
+```
+
+Everything here is opt-in: the shell's own bundle does not grow, `RouteHeader`, `useAppBack` and `createTabMemory` weigh only in the apps that import them.
 
 ## Fitting the shell to your design
 
