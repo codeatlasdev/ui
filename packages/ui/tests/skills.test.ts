@@ -414,7 +414,7 @@ describe("generated skill references are up to date (#1585)", () => {
 	it("pairs the rules' fixes with the code pairs in incorrect-correct.md", () => {
 		const md = readFileSync(join(root, "references/incorrect-correct.md"), "utf8");
 		expect(md).toContain("<!-- ✗ Manual flex wrapper -->");
-		expect(md).toContain("| `target-size-min` |");
+		expect(md).toContain("| `target-size` |");
 	});
 
 	it("leaves no mention of the removed API.md or the old companion file names in a skill", () => {
