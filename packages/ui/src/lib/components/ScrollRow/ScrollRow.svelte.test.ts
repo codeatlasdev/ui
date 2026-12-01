@@ -97,6 +97,22 @@ describe("ScrollRow (#1088)", () => {
 		}
 	});
 
+	it("the divider is a vertical separator between the groups, as tall as the items", async () => {
+		await page.viewport(390, 844);
+		const screen = await render(Harness);
+		const root = screen.container as HTMLElement;
+		const sep = q(root, ".ca-scroll-row [role='separator']");
+		expect(sep.getAttribute("aria-orientation")).toBe("vertical");
+		const [g1, g2] = boxes(root, ".ca-scroll-row-group");
+		const d = sep.getBoundingClientRect();
+		expect(d.left).toBeGreaterThanOrEqual(g1.right);
+		expect(d.right).toBeLessThanOrEqual(g2.left);
+		expect(d.width).toBeGreaterThan(0);
+		expect(d.height).toBe(q(root, ".ca-chip").getBoundingClientRect().height);
+		// It never shrinks, however narrow the strip.
+		expect(getComputedStyle(sep).flexShrink).toBe("0");
+	});
+
 	it("scrolls the item that becomes active into view, clear of the fade gutter", async () => {
 		await page.viewport(390, 844);
 		const screen = await render(Harness);
