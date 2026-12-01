@@ -127,6 +127,139 @@ describe("generated web app manifest (#206)", () => {
 	});
 });
 
+describe("manifest contract fields (#1187)", () => {
+	const SHORTCUTS = [
+		{ name: "Orders", short_name: "Orders", url: "/orders?source=pwa" },
+		{ name: "Cart", url: "/cart" },
+	];
+	const SCREENSHOTS = [
+		{
+			src: "/shots/narrow.png",
+			sizes: "540x960",
+			type: "image/png",
+			form_factor: "narrow" as const,
+		},
+		{ src: "/shots/wide.png", sizes: "1280x720", type: "image/png", form_factor: "wide" as const },
+	];
+	const full = {
+		id: "/app",
+		start_url: "/?source=pwa",
+		display_override: ["window-controls-overlay", "standalone"],
+		launch_handler: { client_mode: "focus-existing" as const },
+		handle_links: "preferred" as const,
+		categories: ["shopping"],
+		shortcuts: SHORTCUTS,
+		screenshots: SCREENSHOTS,
+	};
+	/** A project directory whose `static/` holds the listed files; `outDir` is `static/brand`. */
+	const site = (files: string[]) => {
+		const root = tmpDir("brand-site-");
+		for (const f of files) {
+			mkdirSync(dirname(join(root, "static", f)), { recursive: true });
+			writeFileSync(join(root, "static", f), "x");
+		}
+		return join(root, "static/brand");
+	};
+	const run = async (
+		manifest: Parameters<typeof generateBrand>[0]["manifest"],
+		outDir?: string
+	) => {
+		const dir = outDir ?? site(["shots/narrow.png", "shots/wide.png"]);
+		const assets = await generateBrand({ mark: MARK, theme, outDir: dir, name: "T", manifest });
+		return JSON.parse(readFileSync(join(dir, `manifest.${assets.hash}.webmanifest`), "utf8"));
+	};
+
+	it("writes every field of the contract, and keeps the installable defaults", async () => {
+		const m = await run(full);
+		expect(m).toMatchObject({
+			id: "/app",
+			start_url: "/?source=pwa",
+			scope: "/",
+			display: "standalone",
+			display_override: ["window-controls-overlay", "standalone"],
+			launch_handler: { client_mode: "focus-existing" },
+			handle_links: "preferred",
+			categories: ["shopping"],
+			shortcuts: SHORTCUTS,
+			screenshots: SCREENSHOTS,
+		});
+		expect(m.icons).toHaveLength(3);
+	});
+
+	it("without the option the manifest and the file names are what they were", async () => {
+		const o = { mark: MARK, theme, name: "T" };
+		expect(brandUrls({ ...o, manifest: undefined })).toEqual(brandUrls(o));
+		const m = await run(undefined, tmpDir("brand-"));
+		for (const key of [
+			"display_override",
+			"launch_handler",
+			"handle_links",
+			"shortcuts",
+			"screenshots",
+			"categories",
+		])
+			expect(m).not.toHaveProperty(key);
+		expect(m.id).toBe("/");
+	});
+
+	it("a changed manifest renames every file, so /brand can stay immutable", () => {
+		const o = { mark: MARK, theme, name: "T" };
+		expect(brandUrls({ ...o, manifest: full }).hash).not.toBe(brandUrls(o).hash);
+		expect(brandUrls({ ...o, manifest: full }).hash).toBe(
+			brandUrls({ ...o, manifest: { ...full } }).hash
+		);
+		expect(brandUrls({ ...o, manifest: { ...full, handle_links: "auto" } }).hash).not.toBe(
+			brandUrls({ ...o, manifest: full }).hash
+		);
+	});
+
+	it("rejects a shortcut outside the scope, on another origin or without a path", async () => {
+		const m = (url: string) =>
+			run({ scope: "/app/", shortcuts: [{ name: "X", url }] }, tmpDir("brand-"));
+		await expect(m("/other")).rejects.toThrow(/shortcut.*\/other.*scope/i);
+		await expect(m("https://evil.example/app/x")).rejects.toThrow(/shortcut/i);
+		await expect(m("/app/x")).resolves.toBeDefined();
+	});
+
+	it("checks each shortcut against the app's routes when they are given", async () => {
+		const routes = ["/", "/orders", "/cart"];
+		await expect(run({ routes, shortcuts: SHORTCUTS })).resolves.toBeDefined();
+		await expect(
+			run({ routes, shortcuts: [{ name: "Gone", url: "/missing?source=pwa" }] })
+		).rejects.toThrow(/shortcut.*\/missing.*route/i);
+	});
+
+	it("every screenshot must exist in the public directory", async () => {
+		await expect(run({ screenshots: SCREENSHOTS }, site(["shots/narrow.png"]))).rejects.toThrow(
+			/screenshot.*\/shots\/wide\.png/i
+		);
+		await expect(run({ screenshots: SCREENSHOTS }, site([]))).rejects.toThrow(/screenshot/i);
+	});
+
+	it("a screenshot inside outDir is refused: outDir is emptied first", async () => {
+		await expect(
+			run({ screenshots: [{ src: "/brand/a.png", sizes: "1x1" }] }, site(["brand/a.png"]))
+		).rejects.toThrow(/outDir|emptied/i);
+	});
+
+	it("caBrandPlugin passes the manifest option through", async () => {
+		const root = project({
+			"src/brand/mark.svg": MARK,
+			"static/shots/narrow.png": "x",
+			"static/shots/wide.png": "x",
+		});
+		const plugin = caBrandPlugin({ theme, name: "T", manifest: full });
+		(plugin.configResolved as (c: { root: string }) => void)({ root });
+		await (plugin.buildStart as () => Promise<void>)();
+		const file = readdirSync(join(root, "static/brand")).find((f) => f.endsWith(".webmanifest"));
+		expect(
+			JSON.parse(readFileSync(join(root, "static/brand", file ?? ""), "utf8")).launch_handler
+		).toEqual({
+			client_mode: "focus-existing",
+		});
+	});
+});
+
 describe("iconLinks / ogCard", () => {
 	it("links only what it is given and escapes attributes", () => {
 		const out = iconLinks({ favicon: '/a"b.svg', appleTouch: "/t.png" });

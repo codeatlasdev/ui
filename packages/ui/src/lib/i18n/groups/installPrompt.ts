@@ -8,6 +8,9 @@ export const installPrompt = defineGroup("installPrompt", {
 		dismiss: "Dismiss install prompt",
 		iosShare: "Tap Share in the browser toolbar.",
 		iosAdd: 'Choose "Add to Home Screen".',
+		notNow: "Not now",
+		never: "Don't show again",
+		installFailed: "Could not start the installation.",
 	},
 	"pt-BR": {
 		title: "Instalar este app",
@@ -16,5 +19,8 @@ export const installPrompt = defineGroup("installPrompt", {
 		dismiss: "Dispensar convite de instalação",
 		iosShare: "Toque em Compartilhar na barra do navegador.",
 		iosAdd: 'Escolha "Adicionar à Tela de Início".',
+		notNow: "Agora não",
+		never: "Não mostrar mais",
+		installFailed: "Não foi possível iniciar a instalação.",
 	},
 });

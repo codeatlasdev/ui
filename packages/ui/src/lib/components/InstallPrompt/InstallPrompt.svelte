@@ -3,6 +3,9 @@
   import { onMount } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { installPrompt } from '../../i18n/groups/installPrompt.js';
+  import { detectEnv } from '../../pwa/detect.js';
+  import { type InstallEvent, type InstallRules, oncePerSession } from '../../pwa/install-rules.js';
+  import { announce } from '../../utils/announce.js';
   import { storageGet, storageSet } from '../../utils/local-storage.js';
   import Button from '../Button/Button.svelte';
 
@@ -20,10 +23,22 @@
      * @default "auto"
      */
     mode?: 'auto' | 'native' | 'ios';
-    /** Days the prompt stays hidden after the user dismisses it. @default 14 */
+    /**
+     * When the banner may show: `installRules({ dwellMs, sessions, snoozeDays })` from
+     * `@codeatlasdev/ui/pwa`. With rules the banner also offers Not now (hides it for the rules'
+     * `snoozeDays`) and Don't show again (permanent), and `dismissDays` is not used. Without them it
+     * shows as soon as there is something to offer.
+     */
+    rules?: InstallRules;
+    /** Days the prompt stays hidden after the user dismisses it (without `rules`). @default 14 */
     dismissDays?: number;
     /** `localStorage` key of the dismissal. @default "ca-install-dismissed" */
     storageKey?: string;
+    /**
+     * Every step of the install funnel, for analytics: `shown`, `accepted`, `dismissed`, `later`,
+     * `never`, `installed` and `standalone-open`.
+     */
+    onevent?: (event: InstallEvent) => void;
     /** Called with the user's choice in the browser's install dialog. */
     onchoice?: (outcome: 'accepted' | 'dismissed') => void;
     /** Called when the user closes the banner with the close button. */
@@ -33,8 +48,10 @@
 
   let {
     mode = 'auto',
+    rules,
     dismissDays = 14,
     storageKey = 'ca-install-dismissed',
+    onevent,
     onchoice,
     ondismiss,
     class: className = '',
@@ -45,42 +62,77 @@
   let deferred = $state<BeforeInstallPromptEvent | null>(null);
   let ios = $state(false);
   let hidden = $state(true);
+  let failed = $state(false);
 
-  function installed(): boolean {
-    return (
-      matchMedia('(display-mode: standalone)').matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true
-    );
+  // Something to offer, the rules let it show, and the user has not closed it: all three show it.
+  let offered = false;
+  let allowed = false;
+  let closed = false;
+  let shown = false;
+
+  function reveal() {
+    if (!offered || !allowed || closed || shown) return;
+    shown = true;
+    hidden = false;
+    onevent?.({ type: 'shown' });
+  }
+
+  function close() {
+    closed = true;
+    hidden = true;
   }
 
   onMount(() => {
-    if (installed()) return;
+    const env = detectEnv();
+    if (env.installed) {
+      if (oncePerSession('ca-install-standalone')) onevent?.({ type: 'standalone-open' });
+      return;
+    }
     const until = storageGet<number>(storageKey, 0);
     if (until > Date.now()) return;
 
-    // iPadOS 13+ reports a Mac user agent: a touch-capable "Mac" is an iPad.
-    const apple =
-      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (mode === 'ios' || (mode === 'auto' && apple)) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Asks the rules again, now and whenever they change (a value moment, a snooze): `null` blocks
+    // the banner, a number is the time left of the dwell.
+    const schedule = () => {
+      clearTimeout(timer);
+      const wait = rules ? rules.wait() : 0;
+      allowed = wait === 0;
+      if (allowed) reveal();
+      else if (wait !== null) timer = setTimeout(schedule, wait);
+    };
+
+    if (mode === 'ios' || (mode === 'auto' && (env.platform === 'ios' || env.platform === 'ipados'))) {
       ios = true;
-      hidden = false;
-      return;
+      offered = true;
+      schedule();
+      const unsubscribe = rules?.subscribe(schedule);
+      return () => {
+        clearTimeout(timer);
+        unsubscribe?.();
+      };
     }
 
-    if (mode === 'native') hidden = false;
+    if (mode === 'native') offered = true;
     const onPrompt = (e: Event) => {
       e.preventDefault();
       deferred = e as BeforeInstallPromptEvent;
-      hidden = false;
+      offered = true;
+      reveal();
     };
     const onInstalled = () => {
       deferred = null;
-      hidden = true;
+      rules?.installed();
+      close();
+      onevent?.({ type: 'installed' });
     };
     addEventListener('beforeinstallprompt', onPrompt);
     addEventListener('appinstalled', onInstalled);
+    schedule();
+    const unsubscribe = rules?.subscribe(schedule);
     return () => {
+      clearTimeout(timer);
+      unsubscribe?.();
       removeEventListener('beforeinstallprompt', onPrompt);
       removeEventListener('appinstalled', onInstalled);
     };
@@ -89,18 +141,36 @@
   async function install() {
     if (!deferred) return;
     const event = deferred;
-    // The event can be used once: drop it whatever the user answers.
+    // The event can be used once: drop it while the dialog is open, whatever the user answers.
     deferred = null;
-    await event.prompt();
-    const { outcome } = await event.userChoice;
-    onchoice?.(outcome);
-    hidden = true;
+    failed = false;
+    try {
+      await event.prompt();
+      const { outcome } = await event.userChoice;
+      onevent?.({ type: outcome });
+      onchoice?.(outcome);
+      if (outcome === 'dismissed') rules?.snooze();
+      close();
+    } catch {
+      // `prompt()` throws when the event was already used: free the button and say so.
+      deferred = event;
+      failed = true;
+      announce(t().installPrompt.installFailed, 'assertive');
+    }
   }
 
   function dismiss() {
-    storageSet(storageKey, Date.now() + dismissDays * 86_400_000);
-    hidden = true;
+    if (rules) rules.snooze();
+    else storageSet(storageKey, Date.now() + dismissDays * 86_400_000);
+    close();
+    onevent?.({ type: 'later' });
     ondismiss?.();
+  }
+
+  function never() {
+    rules?.never();
+    close();
+    onevent?.({ type: 'never' });
   }
 </script>
 
@@ -124,6 +194,15 @@
         </ol>
       {:else}
         <p class="ca-install__text">{t().installPrompt.description}</p>
+      {/if}
+      {#if failed}
+        <p class="ca-install__error">{t().installPrompt.installFailed}</p>
+      {/if}
+      {#if rules}
+        <div class="ca-install__actions">
+          <Button size="sm" variant="ghost" onclick={dismiss}>{t().installPrompt.notNow}</Button>
+          <Button size="sm" variant="ghost" onclick={never}>{t().installPrompt.never}</Button>
+        </div>
       {/if}
     </div>
     {#if !ios}
@@ -177,6 +256,19 @@
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-secondary);
       line-height: var(--ca-line-height-relaxed);
+    }
+
+    .ca-install__error {
+      margin: var(--ca-space-1) 0 0;
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-error-main);
+    }
+
+    .ca-install__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ca-space-2);
+      margin-top: var(--ca-space-2);
     }
 
     .ca-install__steps {

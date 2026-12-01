@@ -1,7 +1,8 @@
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { type InstallEvent, installRules } from "../../pwa/index.js";
 import InstallPrompt from "./InstallPrompt.svelte";
 
 const KEY = "ca-install-dismissed";
@@ -14,8 +15,15 @@ function installEvent(outcome: "accepted" | "dismissed" = "accepted") {
 	return { event, prompt };
 }
 
-beforeEach(() => localStorage.removeItem(KEY));
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+	localStorage.removeItem(KEY);
+	localStorage.removeItem("ca-install-rules");
+	sessionStorage.clear();
+});
+afterEach(() => {
+	vi.useRealTimers();
+	vi.restoreAllMocks();
+});
 
 describe("InstallPrompt in Chromium", () => {
 	it("renders nothing until the browser says the app is installable", async () => {
@@ -127,5 +135,201 @@ describe("InstallPrompt on iOS", () => {
 		await screen.getByRole("button", { name: "Dismiss install prompt" }).click();
 		expect(screen.container.querySelector(".ca-install")).toBeNull();
 		expect(localStorage.getItem(KEY)).not.toBeNull();
+	});
+});
+
+const types = (fn: Mock) => (fn.mock.calls as [InstallEvent][]).map(([e]) => e.type);
+
+/** Rules that are open right away: the tests below close one gate at a time. */
+const open = (o: Parameters<typeof installRules>[0] = {}) =>
+	installRules({ dwellMs: 0, sessions: 1, ...o });
+
+describe("InstallPrompt funnel events (#1184)", () => {
+	it("shown fires once, however many times the browser offers the install", async () => {
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { onevent });
+		dispatchEvent(installEvent().event);
+		await expect
+			.element(screen.getByRole("button", { name: "Install", exact: true }))
+			.toBeVisible();
+		dispatchEvent(installEvent().event);
+		await tick();
+		expect(types(onevent)).toEqual(["shown"]);
+	});
+
+	it("reports the answer of the native dialog as accepted or dismissed", async () => {
+		for (const outcome of ["accepted", "dismissed"] as const) {
+			const onevent = vi.fn();
+			const screen = await render(InstallPrompt, { onevent });
+			dispatchEvent(installEvent(outcome).event);
+			await screen.getByRole("button", { name: "Install", exact: true }).click();
+			await vi.waitFor(() => expect(types(onevent)).toEqual(["shown", outcome]));
+			screen.unmount();
+		}
+	});
+
+	it("the close button is `later`", async () => {
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { onevent });
+		dispatchEvent(installEvent().event);
+		await screen.getByRole("button", { name: "Dismiss install prompt" }).click();
+		expect(types(onevent)).toEqual(["shown", "later"]);
+	});
+
+	it("appinstalled fires installed", async () => {
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { onevent });
+		dispatchEvent(installEvent().event);
+		await expect
+			.element(screen.getByRole("button", { name: "Install", exact: true }))
+			.toBeVisible();
+		dispatchEvent(new Event("appinstalled"));
+		await vi.waitFor(() => expect(types(onevent)).toEqual(["shown", "installed"]));
+	});
+
+	it("opening the installed app fires standalone-open once per session", async () => {
+		const real = window.matchMedia.bind(window);
+		vi.spyOn(window, "matchMedia").mockImplementation((q) =>
+			q === "(display-mode: standalone)"
+				? ({ ...real(q), matches: true } as MediaQueryList)
+				: real(q)
+		);
+		const onevent = vi.fn();
+		const first = await render(InstallPrompt, { onevent });
+		first.unmount();
+		await render(InstallPrompt, { onevent });
+		expect(types(onevent)).toEqual(["standalone-open"]);
+		sessionStorage.clear();
+		await render(InstallPrompt, { onevent });
+		expect(types(onevent)).toEqual(["standalone-open", "standalone-open"]);
+	});
+
+	it("an android-app:// referrer counts as installed: nothing shows", async () => {
+		vi.spyOn(document, "referrer", "get").mockReturnValue("android-app://com.acme.app/");
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { onevent });
+		dispatchEvent(installEvent().event);
+		await tick();
+		expect(screen.container.querySelector(".ca-install")).toBeNull();
+		expect(types(onevent)).toEqual(["standalone-open"]);
+	});
+});
+
+describe("InstallPrompt rules (#1113)", () => {
+	it("waits for the dwell time, then shows", async () => {
+		vi.useFakeTimers();
+		const start = Date.now();
+		const rules = open({ dwellMs: 45_000, elapsed: () => Date.now() - start });
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { rules, onevent });
+		dispatchEvent(installEvent().event);
+		await vi.advanceTimersByTimeAsync(44_000);
+		expect(screen.container.querySelector(".ca-install")).toBeNull();
+		await vi.advanceTimersByTimeAsync(1_000);
+		expect(screen.container.querySelector(".ca-install")).not.toBeNull();
+		expect(types(onevent)).toEqual(["shown"]);
+	});
+
+	it("stays hidden in the first session and shows in the second", async () => {
+		const first = await render(InstallPrompt, { rules: installRules({ dwellMs: 0 }) });
+		dispatchEvent(installEvent().event);
+		await tick();
+		expect(first.container.querySelector(".ca-install")).toBeNull();
+		first.unmount();
+		sessionStorage.clear();
+		const second = await render(InstallPrompt, { rules: installRules({ dwellMs: 0 }) });
+		dispatchEvent(installEvent().event);
+		await expect
+			.element(second.getByRole("button", { name: "Install", exact: true }))
+			.toBeVisible();
+	});
+
+	it("a value moment shows it in the first session", async () => {
+		const rules = installRules({ dwellMs: 0 });
+		const screen = await render(InstallPrompt, { rules });
+		dispatchEvent(installEvent().event);
+		await tick();
+		expect(screen.container.querySelector(".ca-install")).toBeNull();
+		rules.valueMoment();
+		await expect
+			.element(screen.getByRole("button", { name: "Install", exact: true }))
+			.toBeVisible();
+	});
+
+	it("Not now is `later` and hides it for 7 days", async () => {
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { rules: open(), onevent });
+		dispatchEvent(installEvent().event);
+		await screen.getByRole("button", { name: "Not now" }).click();
+		expect(screen.container.querySelector(".ca-install")).toBeNull();
+		expect(types(onevent)).toEqual(["shown", "later"]);
+		const again = await render(InstallPrompt, { rules: open() });
+		dispatchEvent(installEvent().event);
+		await tick();
+		expect(again.container.querySelector(".ca-install")).toBeNull();
+		const state = JSON.parse(localStorage.getItem("ca-install-rules") ?? "{}");
+		expect(state.snoozedUntil).toBeGreaterThan(Date.now() + 6.9 * 86_400_000);
+		expect(state.snoozedUntil).toBeLessThan(Date.now() + 7.1 * 86_400_000);
+	});
+
+	it("a dismissed native dialog snoozes the banner, an accepted one does not", async () => {
+		for (const [outcome, snoozed] of [
+			["dismissed", true],
+			["accepted", false],
+		] as const) {
+			localStorage.removeItem("ca-install-rules");
+			sessionStorage.clear();
+			const screen = await render(InstallPrompt, { rules: open() });
+			dispatchEvent(installEvent(outcome).event);
+			await screen.getByRole("button", { name: "Install", exact: true }).click();
+			await vi.waitFor(() => expect(screen.container.querySelector(".ca-install")).toBeNull());
+			const state = JSON.parse(localStorage.getItem("ca-install-rules") ?? "{}");
+			expect(state.snoozedUntil > Date.now()).toBe(snoozed);
+			screen.unmount();
+		}
+	});
+
+	it("Don't show again is `never` and permanent", async () => {
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { rules: open(), onevent });
+		dispatchEvent(installEvent().event);
+		await screen.getByRole("button", { name: "Don't show again" }).click();
+		expect(screen.container.querySelector(".ca-install")).toBeNull();
+		expect(types(onevent)).toEqual(["shown", "never"]);
+		expect(JSON.parse(localStorage.getItem("ca-install-rules") ?? "{}").never).toBe(true);
+	});
+
+	it("iOS steps follow the rules too, with the same two buttons and a clean axe run", async () => {
+		const onevent = vi.fn();
+		const screen = await render(InstallPrompt, { mode: "ios", rules: open(), onevent });
+		await expect.element(screen.getByText('Choose "Add to Home Screen".')).toBeVisible();
+		await expect.element(screen.getByRole("button", { name: "Not now" })).toBeVisible();
+		await expect.element(screen.getByRole("button", { name: "Don't show again" })).toBeVisible();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		await screen.getByRole("button", { name: "Not now" }).click();
+		expect(types(onevent)).toEqual(["shown", "later"]);
+	});
+
+	it("the banner with rules passes axe", async () => {
+		const screen = await render(InstallPrompt, { rules: open() });
+		dispatchEvent(installEvent().event);
+		await expect.element(screen.getByRole("button", { name: "Not now" })).toBeVisible();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});
+
+describe("InstallPrompt when the install call fails (#1113)", () => {
+	it("frees the button and says so, then a retry works", async () => {
+		const screen = await render(InstallPrompt, {});
+		const { event, prompt } = installEvent();
+		prompt.mockRejectedValueOnce(new DOMException("used", "InvalidStateError"));
+		dispatchEvent(event);
+		const button = screen.getByRole("button", { name: "Install", exact: true });
+		await button.click();
+		await expect.element(screen.getByText("Could not start the installation.")).toBeVisible();
+		await expect.element(button).toBeEnabled();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		await button.click();
+		await vi.waitFor(() => expect(prompt).toHaveBeenCalledTimes(2));
 	});
 });

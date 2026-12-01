@@ -2544,13 +2544,17 @@ Parts: `ca-btn` `ca-icon-btn` `ca-input-group`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `mode?` | `'auto' \| 'native' \| 'ios'` | `'auto'` | Which prompt to offer. `auto` picks from the browser: the native install button where `beforeinstallprompt` fires (Chromium), the Share-sheet instructions on iOS Safari (it has no install API). Pass `ios` or `native` to force one, e.g. to document or test it. |
-| `dismissDays?` | `number` | `14` | Days the prompt stays hidden after the user dismisses it. |
+| `rules?` | `InstallRules` |  | When the banner may show: `installRules({ dwellMs, sessions, snoozeDays })` from `@codeatlasdev/ui/pwa`. With rules the banner also offers Not now (hides it for the rules' `snoozeDays`) and Don't show again (permanent), and `dismissDays` is not used. Without them it shows as soon as there is something to offer. |
+| `dismissDays?` | `number` | `14` | Days the prompt stays hidden after the user dismisses it (without `rules`). |
 | `storageKey?` | `string` | `'ca-install-dismissed'` | `localStorage` key of the dismissal. |
+| `onevent?` | `(event: InstallEvent) => void` |  | Every step of the install funnel, for analytics: `shown`, `accepted`, `dismissed`, `later`, `never`, `installed` and `standalone-open`. |
 | `onchoice?` | `(outcome: 'accepted' \| 'dismissed') => void` |  | Called with the user's choice in the browser's install dialog. |
 | `ondismiss?` | `() => void` |  | Called when the user closes the banner with the close button. |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-install` `ca-install__body` `ca-install__close` `ca-install__glyph` `ca-install__icon` `ca-install__steps` `ca-install__text` `ca-install__title`
+Parts: `ca-install` `ca-install__actions` `ca-install__body` `ca-install__close` `ca-install__error` `ca-install__glyph` `ca-install__icon` `ca-install__steps` `ca-install__text` `ca-install__title`
+
+Variables: `--ca-error-main`
 
 ## Kanban
 
@@ -9433,6 +9437,171 @@ Types:
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
 
+## @codeatlasdev/ui/pwa
+
+### androidChromeIntent
+
+`import { androidChromeIntent } from "@codeatlasdev/ui/pwa"`
+
+The `intent:` URL that opens `url` in Chrome on Android, from an in-app browser. Host, path, query and the fragment are kept: a route like `/y#/r` arrives at the same screen. Throws on a scheme other than http and https.
+
+```ts
+function androidChromeIntent(url: string): string
+```
+
+### browser
+
+`import { browser } from "@codeatlasdev/ui/pwa"`
+
+The browser of this page: `chrome`, `edge`, `firefox`, `safari`, `samsung`, `opera` or `unknown`.
+
+```ts
+const browser: () => Browser
+```
+
+### copyLink
+
+`import { copyLink } from "@codeatlasdev/ui/pwa"`
+
+Copies `text` to the clipboard; `false` when the browser refuses (some in-app browsers have no Clipboard API, so it falls back to `execCommand`).
+
+```ts
+function copyLink(text: string): Promise<boolean>
+```
+
+### detectEnv
+
+`import { detectEnv } from "@codeatlasdev/ui/pwa"`
+
+The platform, browser and install state of a page, from plain inputs: pure, so a server, a test or an install guide can feed it any user agent. Without an argument it reads the current page. The one source of truth for `InstallPrompt` and for apps.
+
+```ts
+function detectEnv(input?: EnvInput): Env
+```
+
+### inAppBrowser
+
+`import { inAppBrowser } from "@codeatlasdev/ui/pwa"`
+
+The in-app browser that hosts the page, from the user agent; `null` in a real browser. Defaults to this page's user agent. An Android WebView (`; wv)`) or an iOS browser with no `Safari/` token and no known host is `webview`. Installing a PWA from one of these does not work: offer `openInBrowser()`.
+
+```ts
+function inAppBrowser(ua?: string): InAppBrowser | null
+```
+
+### installRules
+
+`import { installRules } from "@codeatlasdev/ui/pwa"`
+
+When `InstallPrompt` may ask, kept in `localStorage`: never in the first `dwellMs` of a page, only from the `sessions`-th visit or after a `valueMoment()`, Not now hides it for `snoozeDays`, Don't show again for good, and an installed app is not asked again for `reinstallDays`. Creating it counts the visit, once per browser session. Pass it as `rules`: `<InstallPrompt rules={installRules({ dwellMs: 45_000, sessions: 2 })} />`.
+
+```ts
+function installRules(o?: InstallRulesOptions): InstallRules
+```
+
+### isStandalone
+
+`import { isStandalone } from "@codeatlasdev/ui/pwa"`
+
+`true` when this page runs as the installed app: standalone window, iOS Home Screen or Android app (TWA).
+
+```ts
+const isStandalone: () => boolean
+```
+
+### openInBrowser
+
+`import { openInBrowser } from "@codeatlasdev/ui/pwa"`
+
+Gets `url` (default: this page) out of an in-app browser. On Android it navigates to the Chrome intent; everywhere else, iOS included, there is no way to open the system browser from a page, so it copies the link and the app shows "Link copied, paste it in Safari".
+
+```ts
+function openInBrowser(url?: string, o?: OpenInBrowserOptions): Promise<OpenInBrowserResult>
+```
+
+### platform
+
+`import { platform } from "@codeatlasdev/ui/pwa"`
+
+The system of this page: `ios`, `ipados`, `android`, `macos`, `windows`, `linux`, `chromeos` or `unknown`.
+
+```ts
+const platform: () => Platform
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `Browser` | `type Browser = "chrome" \| "edge" \| "firefox" \| "safari" \| "samsung" \| "opera" \| "unknown";` |  |
+| `Env` | `interface Env { platform: Platform; browser: Browser; standalone: boolean; twa: boolean; installed: boolean; inApp: InAppBrowser \| null; }` |  |
+| `EnvInput` | `interface EnvInput { userAgent?: string; maxTouchPoints?: number; referrer?: string; displayModeStandalone?: boolean; navigatorStandalone?: boolean; }` | What detection reads from the page. Every field is optional: a server, or a test, passes what it has. |
+| `InAppBrowser` | `type InAppBrowser = \| "instagram" \| "facebook" \| "messenger" \| "tiktok" \| "twitter" \| "linkedin" \| "snapchat" \| "pinterest" \| "line" \| "wechat" \| "webview";` | The app that hosts the page, or `webview` for a WebView with no known host. |
+| `InstallEvent` | `interface InstallEvent { type: "shown" \| "accepted" \| "dismissed" \| "later" \| "never" \| "installed" \| "standalone-open"; }` | What `InstallPrompt` reports through `onevent`, one per step of the install funnel. |
+| `InstallRules` | `interface InstallRules { wait(): number \| null; valueMoment(): void; snooze(): void; never(): void; installed(): void; subscribe(fn: () => void): () => void; }` |  |
+| `InstallRulesOptions` | `interface InstallRulesOptions { dwellMs?: number; sessions?: number; snoozeDays?: number; reinstallDays?: number; storageKey?: string; now?: () => number; elapsed?: () => number; }` |  |
+| `OpenInBrowserOptions` | `interface OpenInBrowserOptions { platform?: Platform; navigate?: (href: string) => void; copy?: (text: string) => Promise<boolean>; }` |  |
+| `OpenInBrowserResult` | `type OpenInBrowserResult = "intent" \| "copied" \| "failed";` | `intent`: handed over to Chrome. `copied`: no way to open it, the link is on the clipboard. `failed`: not even the copy worked. |
+| `Platform` | `type Platform = \| "ios" \| "ipados" \| "android" \| "macos" \| "windows" \| "linux" \| "chromeos" \| "unknown";` |  |
+
+#### Env
+
+| Field | Type | Notes |
+|---|---|---|
+| `platform` | `Platform` |  |
+| `browser` | `Browser` |  |
+| `standalone` | `boolean` | Opened from the home screen or the app launcher (`display-mode: standalone`, iOS Home Screen). |
+| `twa` | `boolean` | Opened by an Android app wrapping the site (referrer `android-app://`, a Trusted Web Activity). |
+| `installed` | `boolean` | `standalone` or `twa`: the app is installed and this is its window. |
+| `inApp` | `InAppBrowser \| null` | The app that hosts the page when it runs in an in-app browser or a WebView, else `null`. |
+
+#### EnvInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `userAgent?` | `string` |  |
+| `maxTouchPoints?` | `number` | `navigator.maxTouchPoints`: more than 1 on a "Macintosh" user agent means an iPad. |
+| `referrer?` | `string` | `document.referrer`: `android-app://<package>` when an Android app (TWA) opened the page. |
+| `displayModeStandalone?` | `boolean` | `matchMedia("(display-mode: standalone)").matches`. |
+| `navigatorStandalone?` | `boolean` | `navigator.standalone`: only iOS Safari sets it, `true` from the Home Screen. |
+
+#### InstallEvent
+
+| Field | Type | Notes |
+|---|---|---|
+| `type` | `"shown" \| "accepted" \| "dismissed" \| "later" \| "never" \| "installed" \| "standalone-open"` | `shown`: the banner appeared (once per mount). `accepted` / `dismissed`: the answer in the browser's install dialog. `later`: Not now or the close button. `never`: Don't show again. `installed`: the browser fired `appinstalled`. `standalone-open`: the installed app was opened (once per browser session). |
+
+#### InstallRules
+
+| Field | Type | Notes |
+|---|---|---|
+| `wait` | `() => number \| null` | Milliseconds until the prompt may show: `0` now, a positive wait for the rest of the dwell time, `null` while something blocks it (too few sessions and no value moment, snoozed, never, or just installed). A `null` can turn into a number when `valueMoment()` runs: `subscribe` to hear it. |
+| `valueMoment` | `() => void` | The user did something that proves the app is worth keeping (saved, bought, finished a task): opens the prompt before the session count does. Remembered. |
+| `snooze` | `() => void` | Not now: hides the prompt for `snoozeDays`. |
+| `never` | `() => void` | Don't show again: permanent. |
+| `installed` | `() => void` | The app was installed: hides the prompt for `reinstallDays`. |
+| `subscribe` | `(fn: () => void) => () => void` | Runs `fn` when the state changes; returns the unsubscribe. |
+
+#### InstallRulesOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `dwellMs?` | `number` | Milliseconds on the page before the prompt may show. @default 45000 |
+| `sessions?` | `number` | Visits (browser sessions) before the prompt may show, unless a value moment came first. @default 2 |
+| `snoozeDays?` | `number` | Days Not now hides the prompt. @default 7 |
+| `reinstallDays?` | `number` | Days after the app was installed before the prompt may come back (it may have been uninstalled). @default 30 |
+| `storageKey?` | `string` | `localStorage` key of the state. @default "ca-install-rules" |
+| `now?` | `() => number` | Epoch milliseconds. @default Date.now |
+| `elapsed?` | `() => number` | Milliseconds since the page loaded. @default performance.now |
+
+#### OpenInBrowserOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `platform?` | `Platform` |  |
+| `navigate?` | `(href: string) => void` | Leaves the page. @default `location.href = href` |
+| `copy?` | `(text: string) => Promise<boolean>` |  |
+
 ## @codeatlasdev/ui/seo
 
 ### AI_BOT_USER_AGENT
@@ -11462,7 +11631,7 @@ function brandHash(...parts: string[]): string
 The URLs `generateBrand` will write, computed from the inputs alone (no rasterizer, no files). Names depend on a hash of the inputs, so this is cheap and exact.
 
 ```ts
-function brandUrls(o: Pick<GenerateBrandOptions, "mark" | "theme" | "base" | "name" | "shortName" | "tint">): BrandAssets
+function brandUrls(o: Pick< GenerateBrandOptions, "mark" | "theme" | "base" | "name" | "shortName" | "tint" | "manifest" >): BrandAssets
 ```
 
 ### CA_THEME_MARKER
@@ -11632,12 +11801,12 @@ Types:
 | `BrandAssets` | `interface BrandAssets { favicon: string; ico: string; favicon32: string; appleTouch: string; icon192: string; icon512: string; maskable512: string; manifest: string; hash: string; }` | Public URLs of the generated assets. `og` is keyed by whatever the caller passed in `ogPages`. |
 | `BrandColors` | `interface BrandColors { ink: string; spark: string; surface: string; }` | Literal sRGB colors of one scheme. |
 | `BrowserLike` | `interface BrowserLike { newContext: (options: { deviceScaleFactor: number; viewport: { width: number; height: number }; }) => Promise<{ newPage: () => Promise<PageLike>; close: () => Promise<void> }>; }` | The subset of Playwright's `Browser` this module uses. |
-| `CaBrandPluginOptions` | `interface CaBrandPluginOptions { mark?: string; theme?: ThemeOptions; outDir?: string; base?: string; manifestFile?: string; name?: string; shortName?: string; devTint?: string; }` |  |
+| `CaBrandPluginOptions` | `interface CaBrandPluginOptions { mark?: string; theme?: ThemeOptions; outDir?: string; base?: string; manifestFile?: string; name?: string; shortName?: string; manifest?: BrandManifestOptions; devTint?: string; }` |  |
 | `CaErrorPluginOptions` | `interface CaErrorPluginOptions extends ErrorHtmlOptions { root?: string; routesDir?: string; scaffold?: boolean; scaffoldErrorHtml?: boolean; }` |  |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
-| `GenerateBrandOptions` | `interface GenerateBrandOptions { mark: string; theme: ThemeOptions; outDir: string; base?: string; name?: string; shortName?: string; tint?: string; }` |  |
+| `GenerateBrandOptions` | `interface GenerateBrandOptions { mark: string; theme: ThemeOptions; outDir: string; base?: string; name?: string; shortName?: string; tint?: string; manifest?: BrandManifestOptions; }` |  |
 | `OgCardOptions` | `interface OgCardOptions { title: string; description?: string; eyebrow?: string; siteName: string; mark: string; colors: { ink: string; spark: string; surface: string }; css?: string; fontFamily?: string; lang?: string; }` |  |
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
@@ -11685,6 +11854,7 @@ Types:
 | `manifestFile?` | `string` | Where the asset URLs are written as a TypeScript module. @default "src/generated/brand.ts" |
 | `name?` | `string` |  |
 | `shortName?` | `string` |  |
+| `manifest?` | `BrandManifestOptions` | More fields of the generated web app manifest: `id`, `shortcuts`, `screenshots`, `launch_handler`, `handle_links`, `display_override`, `categories`. See `BrandManifestOptions`. |
 | `devTint?` | `string` | `vite dev` only: draws the mark in this one color (`#rgb`, `#rrggbb` or `oklch(L C H)`) in the favicon and every icon, so apps open side by side in dev have tabs you can tell apart. `vite build`, `vite preview` and `codeatlas-ui brand` ignore it: their output is the untinted set, byte for byte. |
 
 #### CaErrorPluginOptions
@@ -11721,6 +11891,7 @@ Types:
 | `name?` | `string` | Web app manifest fields. |
 | `shortName?` | `string` |  |
 | `tint?` | `string` | Draws the whole mark (ink and spark) in this one color, in both schemes, in every icon: `#rgb`, `#rrggbb` or `oklch(L C H)`. Part of the hash, so every file is renamed. What `caBrandPlugin`'s `devTint` passes under `vite dev`; leave it out of production output. |
+| `manifest?` | `BrandManifestOptions` | More manifest fields: `id`, `shortcuts`, `screenshots`, `launch_handler`... Shortcut URLs are checked against `scope` (and `routes` when given) and screenshot files against the public directory (`outDir` without `base`) before anything is written; a failure throws. |
 
 #### OgCardOptions
 

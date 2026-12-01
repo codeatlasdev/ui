@@ -47,6 +47,8 @@ const ENTRIES: Entry[] = [
 		requires: "sound/index.js",
 		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
 	},
+	// Platform and install detection, in-app browsers, install rules: no Svelte, a server or a worker imports it alone.
+	{ name: "./pwa", js: `export * from "./pwa/index.js";`, requires: "pwa/index.js" },
 	// Self-contained (no Svelte, no package imports): a Playwright runner imports it alone.
 	{
 		name: "./testing/detectors",

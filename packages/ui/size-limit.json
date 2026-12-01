@@ -8,6 +8,7 @@
 	"./map": 39814,
 	"./sound": 36499,
 	"./sound (own code, Svelte external)": 4096,
+	"./pwa": 1820,
 	"inline: theme init script (default theme)": 1050,
 	"./utils/money": 1244,
 	"./utils/format": 2663,

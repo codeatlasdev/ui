@@ -332,7 +332,7 @@ The modifier is the look (`size`, default the `level`), independent of the `h1`-
 
 ## InstallPrompt
 
-`.ca-install` `.ca-install-dismissed` `.ca-install-title` `.ca-install__body` `.ca-install__close` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
+`.ca-install` `.ca-install-dismissed` `.ca-install-title` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
 
 ## EditableRow
 
