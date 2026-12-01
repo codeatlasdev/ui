@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 426,
+	"count": 430,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,15 +8,15 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 387,
+			"component": 391,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
-			"component/display": 77,
+			"component/display": 79,
 			"component/feedback": 39,
 			"component/foundation": 19,
-			"component/input": 101,
+			"component/input": 103,
 			"component/layout": 60,
 			"component/map": 1,
 			"component/navigation": 41,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 409,
+			"default": 413,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,16 +42,16 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 106,
-			"subtle": 260
+			"subtle": 264
 		},
 		"interaction": {
 			"cursor": 13,
-			"drag": 36,
-			"hover": 81,
-			"keyboard": 302,
+			"drag": 37,
+			"hover": 83,
+			"keyboard": 306,
 			"none": 82,
-			"press": 257,
-			"scroll": 23
+			"press": 261,
+			"scroll": 24
 		},
 		"layout": {
 			"carousel": 4,
@@ -60,26 +60,26 @@
 			"overlay": 52,
 			"single-column": 143,
 			"split": 18,
-			"stack": 158,
+			"stack": 162,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 424,
+			"both": 428,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
-			"compact": 58,
-			"regular": 355
+			"compact": 61,
+			"regular": 356
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 426,
+			"css": 430,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 386,
+			"css": 390,
 			"js-light": 40
 		},
 		"component": {
@@ -101,7 +101,7 @@
 			"BarChart": 5,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 120,
+			"Button": 121,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -123,6 +123,7 @@
 			"ColorField": 2,
 			"Combobox": 4,
 			"CommandPalette": 2,
+			"ComposerReply": 2,
 			"ConsentBanner": 1,
 			"Container": 1,
 			"ContextMenu": 2,
@@ -153,6 +154,7 @@
 			"EditableList": 1,
 			"EditableRow": 2,
 			"EditableSection": 1,
+			"EmojiButton": 4,
 			"EmptyState": 9,
 			"ErrorPage": 1,
 			"ExportMenu": 1,
@@ -169,7 +171,7 @@
 			"HeatmapChart": 4,
 			"Highlight": 2,
 			"HoverCard": 2,
-			"IconButton": 18,
+			"IconButton": 20,
 			"Image": 3,
 			"InstallPrompt": 2,
 			"Kanban": 3,
@@ -192,6 +194,8 @@
 			"MenubarMenu": 2,
 			"MenuHost": 1,
 			"MessageBubble": 4,
+			"MessageComposer": 2,
+			"MessageRow": 2,
 			"MethodBadge": 1,
 			"MobilePane": 1,
 			"MoneyInput": 3,
@@ -221,6 +225,7 @@
 			"RadioGroup": 4,
 			"RangeCalendar": 2,
 			"Rating": 1,
+			"ReactionBar": 1,
 			"RecordCell": 5,
 			"RecordList": 5,
 			"RecordRow": 5,
@@ -279,8 +284,9 @@
 			"Toolbar": 3,
 			"Tooltip": 4,
 			"Turnstile": 1,
+			"TypingIndicator": 2,
 			"UserCell": 1,
-			"VirtualList": 1
+			"VirtualList": 2
 		}
 	},
 	"entries": [
@@ -709,6 +715,10 @@
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","Card","Drawer","EmptyState","FilterBar","PageShell","Pagination","RecordCell","RecordList","RecordRow","SearchField"],"aliases":["admin list","back office list","records list with drawer"],"related":["245","5027"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5041","path":"layout/admin-list/Wide","title":"Wide","summary":"A back-office customer list: header with a primary action, search and filter bar, a RecordList, server-style paging and a detail drawer whose sections each carry their own empty state.","use":"Admin screens where an operator filters a long list, opens a record without leaving the page and must never see a blank panel.","tags":["admin","list","drawer","filter-bar","pagination","empty-state","recipe"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":[],"aliases":["admin list","back office list","records list with drawer"],"related":["245","5027"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5042","path":"layout/admin-list/Phone","title":"Phone","summary":"The admin list in a 360px slot: the rows stack to two lines and the filters collect in a single sheet.","use":"Checking an admin list on a phone before shipping it, without resizing the browser.","tags":["admin","list","phone","responsive","filter-bar","recipe"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press","scroll"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DataTable"],"aliases":["virtual rows","windowing","editable cells"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5043","path":"display/data-table/Large","title":"5,000 rows, editable","summary":"A DataTable of 5,000 parts that renders only the rows in view, with the Name and Stock cells edited in place.","use":"Long inventories and logs where every row must stay searchable and a few fields need a quick fix without a form.","tags":["data-table","virtualization","inline-edit"],"names":["Large table","Editable table","Tabela grande","Tabla grande"]},
-		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["SpreadsheetGrid"],"aliases":["cell grid","editable grid","excel table"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5044","path":"display/spreadsheet-grid/PriceTable","title":"Price table","summary":"A price table edited like a spreadsheet: arrows move the active cell, Enter edits, Tab advances, a TSV block pastes into many cells.","use":"Price lists, rate cards and any grid of numbers that people fill from another sheet.","tags":["spreadsheet","grid","keyboard","paste"],"names":["Spreadsheet grid","Price table","Grade de planilha","Tabela de preços"]}
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["SpreadsheetGrid"],"aliases":["cell grid","editable grid","excel table"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5044","path":"display/spreadsheet-grid/PriceTable","title":"Price table","summary":"A price table edited like a spreadsheet: arrows move the active cell, Enter edits, Tab advances, a TSV block pastes into many cells.","use":"Price lists, rate cards and any grid of numbers that people fill from another sheet.","tags":["spreadsheet","grid","keyboard","paste"],"names":["Spreadsheet grid","Price table","Grade de planilha","Tabela de preços"]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["scroll","press","keyboard","hover"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Button","ComposerReply","EmojiButton","IconButton","MessageComposer","MessageRow","TypingIndicator","VirtualList"],"aliases":["slack style chat","channel timeline","message list","jump to message","jump to present"],"related":["130","137","5048"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5045","path":"display/virtual-list/TeamChat","title":"Team channel, 10,000 messages","summary":"A team channel of 10,000 messages in a windowed list: sticky day headers, an unread divider, flat message rows with hover actions and reactions, jump to a quoted message, a jump-to-latest pill and a composer.","use":"Team chat, community and support timelines where the history is long and the reader jumps around it.","tags":["chat","timeline","virtual-list","message-row","team-chat","scroll-to-key","unread-divider"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["EmojiButton","ReactionBar"],"aliases":["emoji picker","react to message","emoji reactions","like button"],"related":["5045","5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5046","path":"inputs/emoji-picker/Reactions","title":"Reaction picker","summary":"Reaction chips under a message with a toggle on each chip and an add button that opens the emoji picker, plus a standalone EmojiButton in Portuguese.","use":"Reacting to a message or post, and inserting an emoji into a composer.","tags":["emoji","reactions","picker","reaction bar","skin tone","emoji button"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press","drag"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["ComposerReply","EmojiButton","MessageComposer","TypingIndicator"],"aliases":["message input","chat input","mention autocomplete","reply banner","draft"],"related":["5045","5046"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5047","path":"inputs/message-composer/Chat","title":"Chat composer","summary":"A chat composer with a reply banner, an attach button with type and size rules, @ mentions and / templates in a caret-anchored list, an emoji button, a counter and a typing indicator.","use":"Any chat, inbox or comment box where people write short messages and attach files.","tags":["composer","chat","mention","attachments","draft","emoji","typing indicator"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["hover","keyboard","press"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["EmojiButton","IconButton","MessageRow"],"aliases":["slack message","discord message","comment","flat message"],"related":["5045","5046"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5048","path":"display/message-row/Thread","title":"A flat thread","summary":"A flat message thread: the first message of a run shows avatar, name and time, the next ones are compact with their time in the gutter, with reactions, a pending and a failed message with Retry, and a hover toolbar.","use":"Slack-style channels, comment threads and activity logs that do not use chat bubbles.","tags":["message-row","thread","flat chat","compact","reactions","grouping"],"names":[]}
 	]
 }

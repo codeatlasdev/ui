@@ -1,12 +1,12 @@
 {
 	"version": "4.6.0",
-	"count": 426,
+	"count": 430,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5038",
-			"count": 101
+			"last": "5047",
+			"count": 103
 		},
 		{
 			"slug": "surfaces",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5044",
-			"count": 72
+			"last": "5048",
+			"count": 74
 		},
 		{
 			"slug": "navigation",
@@ -38011,6 +38011,394 @@
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#price-table",
 			"needs": "@codeatlasdev/ui@4.6.0 + @tanstack/svelte-table"
+		},
+		{
+			"id": "5045",
+			"group": "display",
+			"page": "virtual-list",
+			"variant": "TeamChat",
+			"slug": "team-channel-10-000-messages",
+			"title": "Team channel, 10,000 messages",
+			"description": "Sticky days, an unread divider, flat rows with hover actions, jump to a quote, a jump-to-latest pill and a composer.",
+			"summary": "A team channel of 10,000 messages in a windowed list: sticky day headers, an unread divider, flat message rows with hover actions and reactions, jump to a quoted message, a jump-to-latest pill and a composer.",
+			"use": "Team chat, community and support timelines where the history is long and the reader jumps around it.",
+			"spec": [
+				"`bind:this={list}` and `items={rows}` on the `VirtualList`, with `height=\"100%\"` fills a 32rem column, `stickySeparators` pins the day header and `onatbottomchange={onbottom}` feeds the pill",
+				"`groupMessages(messages, { author: (m) => m.author, time: (m) => m.at })` gives every row `compact` and `dayStart`; the separator snippet draws the day or `New messages`",
+				"`<MessageRow` takes `reactions={m.reactions}`, `onreact`, `onaddreaction` and `onreplyclick`, with an `actions` snippet: a reply button and an `EmojiButton`",
+				"A reply reference jumps with `list?.scrollToKey(original.id, { align: 'center', highlight: true })`",
+				"The pill calls `list?.scrollToBottom({ smooth: true })` while `!atBottom`, with a count of new messages",
+				"`<MessageComposer` below with `draftKey=\"demo-team-chat\"`, and a `ComposerReply` as the banner"
+			],
+			"tags": [
+				"chat",
+				"timeline",
+				"virtual-list",
+				"message-row",
+				"team-chat",
+				"scroll-to-key",
+				"unread-divider"
+			],
+			"shape": "tall",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"scroll",
+					"press",
+					"keyboard",
+					"hover"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"ComposerReply",
+					"EmojiButton",
+					"IconButton",
+					"MessageComposer",
+					"MessageRow",
+					"TypingIndicator",
+					"VirtualList"
+				],
+				"aliases": [
+					"slack style chat",
+					"channel timeline",
+					"message list",
+					"jump to message",
+					"jump to present"
+				],
+				"related": [
+					"130",
+					"137",
+					"5048"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"ComposerReply",
+				"EmojiButton",
+				"IconButton",
+				"MessageComposer",
+				"MessageRow",
+				"TypingIndicator",
+				"VirtualList"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"ComposerReply",
+						"EmojiButton",
+						"groupMessages",
+						"IconButton",
+						"MessageComposer",
+						"MessageRow",
+						"TypingIndicator",
+						"VirtualList",
+						"VirtualListHandle"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10-000-messages",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5046",
+			"group": "inputs",
+			"page": "emoji-picker",
+			"variant": "Reactions",
+			"slug": "reaction-picker",
+			"title": "Reaction picker",
+			"description": "Toggle a chip, add from the picker, and a standalone EmojiButton in Portuguese.",
+			"summary": "Reaction chips under a message with a toggle on each chip and an add button that opens the emoji picker, plus a standalone EmojiButton in Portuguese.",
+			"use": "Reacting to a message or post, and inserting an emoji into a composer.",
+			"spec": [
+				"`<ReactionBar {reactions} ontoggle={toggle} onadd={add} />`: chips with counts, `mine` highlighted, the last control opens `EmojiButton`",
+				"`<EmojiButton locale=\"pt-BR\" onpick={(pick) => (picked = pick.name)} />` opens a popover with search, categories, recents and skin tones",
+				"Searching coracao finds the red heart; arrows move through the grid, Enter picks, Escape returns focus to the button",
+				"Wrapper has `min-block-size: 22rem` so the popover has room"
+			],
+			"tags": [
+				"emoji",
+				"reactions",
+				"picker",
+				"reaction bar",
+				"skin tone",
+				"emoji button"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"EmojiButton",
+					"ReactionBar"
+				],
+				"aliases": [
+					"emoji picker",
+					"react to message",
+					"emoji reactions",
+					"like button"
+				],
+				"related": [
+					"5045",
+					"5047"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"EmojiButton",
+				"ReactionBar"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"EmojiButton",
+						"ReactionBar",
+						"EmojiPick"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/emoji-picker#reaction-picker",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5047",
+			"group": "inputs",
+			"page": "message-composer",
+			"variant": "Chat",
+			"slug": "chat-composer",
+			"title": "Chat composer",
+			"description": "Reply banner, attach with rules, @ mentions and / templates, an emoji button, a counter and a typing indicator.",
+			"summary": "A chat composer with a reply banner, an attach button with type and size rules, @ mentions and / templates in a caret-anchored list, an emoji button, a counter and a typing indicator.",
+			"use": "Any chat, inbox or comment box where people write short messages and attach files.",
+			"spec": [
+				"`<MessageComposer` with `bind:value`, `bind:files`, `attach`, `accept=\"image/*,.pdf\"`, `maxLength={500}` and `draftKey=\"demo-composer\"`",
+				"`triggers` for `@` (people) and `/` (templates, inserting the template text); Up, Down, Enter, Tab and Escape drive the list",
+				"`banner` is a `ComposerReply`; Escape in the field clears it through `onescape`",
+				"`trailing` holds an `EmojiButton`; the send button sits at the end of the same row",
+				"`<TypingIndicator names={['Bruno', 'Dani']} />` above it"
+			],
+			"tags": [
+				"composer",
+				"chat",
+				"mention",
+				"attachments",
+				"draft",
+				"emoji",
+				"typing indicator"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press",
+					"drag"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"ComposerReply",
+					"EmojiButton",
+					"MessageComposer",
+					"TypingIndicator"
+				],
+				"aliases": [
+					"message input",
+					"chat input",
+					"mention autocomplete",
+					"reply banner",
+					"draft"
+				],
+				"related": [
+					"5045",
+					"5046"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"ComposerReply",
+				"EmojiButton",
+				"MessageComposer",
+				"TypingIndicator"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"ComposerReply",
+						"EmojiButton",
+						"MessageComposer",
+						"TypingIndicator",
+						"ComposerSuggestion"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/message-composer#chat-composer",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5048",
+			"group": "display",
+			"page": "message-row",
+			"variant": "Thread",
+			"slug": "a-flat-thread",
+			"title": "A flat thread",
+			"description": "Compact continuations, reactions, a pending and a failed message, and the hover toolbar.",
+			"summary": "A flat message thread: the first message of a run shows avatar, name and time, the next ones are compact with their time in the gutter, with reactions, a pending and a failed message with Retry, and a hover toolbar.",
+			"use": "Slack-style channels, comment threads and activity logs that do not use chat bubbles.",
+			"spec": [
+				"`groupMessages(messages, { author: (m) => m.by, time: (m) => m.at })` returns `compact` for each row: same author, within 7 minutes, same day",
+				"`<MessageRow` takes `author`, `time`, `{compact}`, `reactions={m.reactions}`, `state={m.state}` and `onretry`, with an `avatar` snippet",
+				"`actions` snippet with a reply `IconButton` and an `EmojiButton`: shown on hover, on keyboard focus inside the row and by holding the row on touch",
+				"Row 4 has `state: 'pending' as const`, row 5 `state: 'failed' as const` with a Retry button"
+			],
+			"tags": [
+				"message-row",
+				"thread",
+				"flat chat",
+				"compact",
+				"reactions",
+				"grouping"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"hover",
+					"keyboard",
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"EmojiButton",
+					"IconButton",
+					"MessageRow"
+				],
+				"aliases": [
+					"slack message",
+					"discord message",
+					"comment",
+					"flat message"
+				],
+				"related": [
+					"5045",
+					"5046"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"EmojiButton",
+				"IconButton",
+				"MessageRow"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"EmojiButton",
+						"groupMessages",
+						"IconButton",
+						"MessageRow"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/message-row#a-flat-thread",
+			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]
 }

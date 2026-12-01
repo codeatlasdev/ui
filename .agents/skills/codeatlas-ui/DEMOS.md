@@ -431,3 +431,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5042 | Phone | layout/admin-list |  |
 | 5043 | 5,000 rows, editable | display/data-table | DataTable |
 | 5044 | Price table | display/spreadsheet-grid | SpreadsheetGrid |
+| 5045 | Team channel, 10,000 messages | display/virtual-list | Button, ComposerReply, EmojiButton, IconButton, MessageComposer, MessageRow, TypingIndicator, VirtualList |
+| 5046 | Reaction picker | inputs/emoji-picker | EmojiButton, ReactionBar |
+| 5047 | Chat composer | inputs/message-composer | ComposerReply, EmojiButton, MessageComposer, TypingIndicator |
+| 5048 | A flat thread | display/message-row | EmojiButton, IconButton, MessageRow |

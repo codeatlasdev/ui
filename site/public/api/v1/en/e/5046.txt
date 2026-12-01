@@ -1,55 +1,48 @@
-<!-- @codeatlasdev/ui demo #5046 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/message-row#a-flat-thread -->
-Element: #5046 A flat thread (display/message-row)
-What it shows: A flat message thread: the first message of a run shows avatar, name and time, the next ones are compact with their time in the gutter, with reactions, a pending and a failed message with Retry, and a hover toolbar.
-When to use: Slack-style channels, comment threads and activity logs that do not use chat bubbles.
+<!-- @codeatlasdev/ui demo #5046 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/emoji-picker#reaction-picker -->
+Element: #5046 Reaction picker (inputs/emoji-picker)
+What it shows: Reaction chips under a message with a toggle on each chip and an add button that opens the emoji picker, plus a standalone EmojiButton in Portuguese.
+When to use: Reacting to a message or post, and inserting an emoji into a composer.
 Spec:
-- `groupMessages(messages, { author: (m) => m.by, time: (m) => m.at })` returns `compact` for each row: same author, within 7 minutes, same day
-- `<MessageRow` takes `author`, `time`, `{compact}`, `reactions={m.reactions}`, `state={m.state}` and `onretry`, with an `avatar` snippet
-- `actions` snippet with a reply `IconButton` and an `EmojiButton`: shown on hover, on keyboard focus inside the row and by holding the row on touch
-- Row 4 has `state: 'pending' as const`, row 5 `state: 'failed' as const` with a Retry button
-Tags: message-row, thread, flat chat, compact, reactions, grouping
+- `<ReactionBar {reactions} ontoggle={toggle} onadd={add} />`: chips with counts, `mine` highlighted, the last control opens `EmojiButton`
+- `<EmojiButton locale="pt-BR" onpick={(pick) => (picked = pick.name)} />` opens a popover with search, categories, recents and skin tones
+- Searching coracao finds the red heart; arrows move through the grid, Enter picks, Escape returns focus to the button
+- Wrapper has `min-block-size: 22rem` so the popover has room
+Tags: emoji, reactions, picker, reaction bar, skin tone, emoji button
 Needs: @codeatlasdev/ui@4.6.0
-Components: EmojiButton, IconButton, MessageRow
-Live demo: https://ui.codeatlas.com.br/docs/display/message-row#a-flat-thread
+Components: EmojiButton, ReactionBar
+Live demo: https://ui.codeatlas.com.br/docs/inputs/emoji-picker#reaction-picker
 
 <script lang="ts">
-  import { EmojiButton, groupMessages, IconButton, MessageRow } from '@codeatlasdev/ui';
-  import { CornerUpLeft } from '@lucide/svelte';
+  import { EmojiButton, ReactionBar, type EmojiPick } from '@codeatlasdev/ui';
 
-  const base = Date.UTC(2026, 10, 30, 13, 0);
-  const min = (n: number) => base + n * 60_000;
-  const messages = [
-    { id: 1, by: 'Ana', at: min(0), text: 'Deploy is out, watching the dashboards.' },
-    { id: 2, by: 'Ana', at: min(2), text: 'Error rate is flat.' },
-    { id: 3, by: 'Bruno', at: min(5), text: 'Nice. Rolling the docs build next.', reactions: [{ emoji: '🎉', count: 2, mine: true }] },
-    { id: 4, by: 'Bruno', at: min(30), text: 'Docs are live.', state: 'pending' as const },
-    { id: 5, by: 'Caio', at: min(31), text: 'The changelog link is broken.', state: 'failed' as const },
-  ];
-  const rows = groupMessages(messages, { author: (m) => m.by, time: (m) => m.at });
-  const clock = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit' });
+  let reactions = $state([
+    { emoji: '👍', count: 3, mine: true },
+    { emoji: '🎉', count: 1, mine: false },
+  ]);
+  let picked = $state('');
+
+  function toggle(emoji: string, mine: boolean) {
+    reactions = reactions
+      .map((r) => (r.emoji === emoji ? { ...r, count: r.count + (mine ? -1 : 1), mine: !mine } : r))
+      .filter((r) => r.count > 0);
+  }
+  function add(pick: EmojiPick) {
+    picked = pick.name;
+    const have = reactions.find((r) => r.emoji === pick.emoji);
+    if (have) {
+      if (!have.mine) toggle(pick.emoji, false);
+    } else reactions = [...reactions, { emoji: pick.emoji, count: 1, mine: true }];
+  }
 </script>
 
-<div class="thread">
-  {#each rows as { item: m, compact } (m.id)}
-    <MessageRow
-      author={m.by}
-      time={clock.format(m.at)}
-      {compact}
-      reactions={m.reactions}
-      state={m.state}
-      onretry={() => {}}
-    >
-      {#snippet avatar()}<span class="avatar" aria-hidden="true">{m.by[0]}</span>{/snippet}
-      {#snippet actions()}
-        <IconButton aria-label="Reply" size="sm" variant="ghost" tone="neutral"><CornerUpLeft size={16} /></IconButton>
-        <EmojiButton size="sm" onpick={() => {}} />
-      {/snippet}
-      {m.text}
-    </MessageRow>
-  {/each}
+<div class="wrap">
+  <ReactionBar {reactions} ontoggle={toggle} onadd={add} />
+  <p class="note">{picked ? `Picked: ${picked}` : 'Press the smiley to react.'}</p>
+  <p class="row">Field button: <EmojiButton locale="pt-BR" onpick={(pick) => (picked = pick.name)} /></p>
 </div>
 
 <style>
-  .thread { max-inline-size: 36rem; padding-block-start: var(--ca-space-4); }
-  .avatar { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--ca-radius-pill); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-weight: 600; }
+  .wrap { display: flex; flex-direction: column; gap: var(--ca-space-3); min-block-size: 22rem; }
+  .note { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
+  .row { display: flex; align-items: center; gap: var(--ca-space-2); margin: 0; }
 </style>
