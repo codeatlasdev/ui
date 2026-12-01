@@ -2934,15 +2934,47 @@ Tokens: `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-wid
 | `priority?` | `boolean` | `false` | Above-the-fold (LCP) image: eager, `fetchpriority="high"` and a preload link in <head>. |
 | `ratio?` | `number` |  | Crop the image to a box of this width / height (`16 / 9`, `1`). Unset: the picture keeps its own ratio. |
 | `fit?` | `'cover' \| 'contain'` | `'cover'` | How the picture fills the `ratio` box: `cover` crops, `contain` letterboxes. |
+| `formats?` | `ImageFormat[]` |  | Modern formats to offer as `<source>`s, most efficient first. Renders a `<picture>`. |
+| `widths?` | `number[]` |  | Widths to generate a `srcset` for (the files must exist). With `formats` or `widths`, an unset `srcset` is generated. |
+| `variant?` | `ImageVariantUrl` | `imageVariantUrl` | Builds the URL of one resized file. |
+| `placeholder?` | `string` |  | Painted while the file loads: a CSS colour, or an image URL (a tiny blurred `data:` URL). Never shifts the layout. |
 | `loading?` | `'lazy' \| 'eager'` |  | Overrides the default (`lazy`, or `eager` with `priority`). |
 | `decoding?` | `'async' \| 'sync' \| 'auto'` | `'async'` |  |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLImgAttributes, 'src' \| 'alt' \| 'width' \| 'height' \| 'class' \| 'loading' \| 'decoding' \| 'fetchpriority'>`
 
-Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio`
+Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio` `ca-image-picture`
 
-Variables: `--ca-aspect`
+Variables: `--ca-aspect` `--ca-image-placeholder`
+
+Data attributes: `data-loaded`, `data-placeholder`
+
+## ImageCrop
+
+`import { ImageCrop } from "@codeatlasdev/ui/forms"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `src` | `string` |  | The picture to crop. |
+| `mime?` | `'image/jpeg' \| 'image/png'` | `'image/jpeg'` | File type to write. |
+| `aspect` | `{ w: number; h: number }` |  | The slot's width and height: its ratio sets the frame. |
+| `retina?` | `number` | `2` | Output scale over the slot. |
+| `longEdge?` | `number` |  | CSS pixels of the slot's long edge before `retina`. |
+| `quality?` | `number` | `0.92` | JPEG quality, 0 to 1. |
+| `focal?` | `CropFocal` | `{ x: 0.5, y: 0.5 }` | `bind:` Frame position, 0 to 1 per axis. |
+| `crossorigin?` | `'anonymous' \| 'use-credentials'` |  | Set `anonymous` for a picture served with CORS from another origin. |
+| `alt?` | `string` | `''` | Describes the picture for assistive tech. The frame is the control, so it is empty by default. |
+| `confirmLabel?` | `string` |  | Label of the crop button. Defaults to the localized "Crop". |
+| `keepLabel?` | `string` |  | Label of the keep button. Defaults to the localized "Keep and use focal point". |
+| `onconfirm?` | `(blob: Blob) => void` |  | The cropped file. |
+| `onkeepfocal?` | `(focal: CropFocal) => void` |  | Keep the picture whole and use this focal point (show it with `object-position`). Without this prop the button is not shown. |
+| `onerror?` | `(error: Error) => void` |  | The picture did not load, or the canvas could not be written. |
+| `class?` | `string` | `''` | Extra class on the root. |
+
+Parts: `ca-crop` `ca-crop__actions` `ca-crop__error` `ca-crop__frame` `ca-crop__hint` `ca-crop__img` `ca-crop__loading` `ca-crop__stage`
+
+Variables: `--ca-crop-ratio`
 
 ## InfoTip
 
@@ -6252,6 +6284,22 @@ Data attributes: `data-ca-tour-target`
 
 Tokens: `--ca-tour-width`
 
+## TrackPreview
+
+`import { TrackPreview } from "@codeatlasdev/ui/media"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `track` | `MediaStreamTrack \| null` |  | The video track to show, or `null` while nothing is captured. |
+| `region?` | `Region \| null` | `null` | `bind:` Rectangle in picture pixels. |
+| `size?` | `{ width: number; height: number }` | `{ width: 1920, height: 1080 }` | Size of the rectangle when `region` is unset. |
+| `label?` | `string` |  | Accessible name of the preview. Defaults to the localized "Screen preview". |
+| `class?` | `string` | `''` | Extra class on the root. |
+
+Parts: `ca-trackpreview` `ca-trackpreview__region` `ca-trackpreview__stage` `ca-trackpreview__video` `ca-trackpreview__wait`
+
+Variables: `--ca-trackpreview-ratio`
+
 ## TreemapChart
 
 `import { TreemapChart } from "@codeatlasdev/ui/charts"`
@@ -6367,6 +6415,65 @@ Parts: `ca-update-notice__actions` `ca-update-notice__text`
 | `size?` | `'sm' \| 'md'` | `'sm'` |  |
 
 Parts: `ca-user-cell` `ca-user-cell__email` `ca-user-cell__info` `ca-user-cell__name`
+
+## VideoCard
+
+`import { VideoCard } from "@codeatlasdev/ui/media"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `src` | `string` |  | Video URL, opened in the player. |
+| `title` | `string` |  | Name of the video: the card's title and the dialog's title. |
+| `poster?` | `string` |  | Thumbnail image URL, also the player's poster. |
+| `duration?` | `number` |  | Length in seconds, shown on the thumbnail. |
+| `aspect?` | `string` | `'16/9'` | `width/height` of the thumbnail and the picture. |
+| `tracks?` | `VideoTrack[]` |  | Caption files for the player. |
+| `chapters?` | `VideoChapter[]` |  | Chapters for the player. |
+| `onOpenChange?` | `(open: boolean) => void` |  | The dialog opened or closed. |
+| `onplay?` | `(e: Event) => void` |  | Player events (see `VideoPlayer`). |
+| `onprogress?` | `(percent: number) => void` |  |  |
+| `onended?` | `(e: Event) => void` |  |  |
+| `onerror?` | `(e: Event) => void` |  |  |
+| `class?` | `string` | `''` | Extra class on the button. |
+
+Parts: `ca-video-card` `ca-video-card__img` `ca-video-card__length` `ca-video-card__play` `ca-video-card__thumb` `ca-video-card__title`
+
+Variables: `--ca-video-aspect`
+
+## VideoPlayer
+
+`import { VideoPlayer } from "@codeatlasdev/ui/media"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `src` | `string` |  | Video URL. Not requested until the first interaction while `preload` is `none`. |
+| `poster?` | `string` |  | Poster image URL, shown before the first frame. |
+| `aspect?` | `string` | `'16/9'` | `width/height` of the picture: `16/9`, `9/16`, `4/3`, `1/1`, or a number. |
+| `tracks?` | `VideoTrack[]` | `[]` | Caption files (`.vtt`). |
+| `chapters?` | `VideoChapter[]` | `[]` | Named points of the video, in seconds. |
+| `duration?` | `number` |  | Length in seconds, shown before the metadata loads. Replaced by the real length once known. |
+| `rates?` | `number[]` | `[1, 1.25, 1.5]` | Playback speeds the rate button cycles through. |
+| `preload?` | `'none' \| 'metadata'` | `'none'` | `none` loads nothing until the first interaction; `metadata` reads the length at once. |
+| `autoplay?` | `boolean` | `false` | Starts by itself. Needs `muted`, and is ignored under `prefers-reduced-motion`. |
+| `muted?` | `boolean` | `false` | Starts muted. |
+| `loop?` | `boolean` | `false` | Starts over at the end. |
+| `immersive?` | `boolean` | `true` | Vertical video on a phone opens immersive on play. |
+| `label?` | `string` |  | Name of the player when there is no `title`. Defaults to the localized "Video". |
+| `title?` | `string` |  | Name of the video (accessible name of the player and the Media Session title). |
+| `onplay?` | `(e: Event) => void` |  |  |
+| `onpause?` | `(e: Event) => void` |  |  |
+| `onprogress?` | `(percent: number) => void` |  | Each time the played share moves to a new whole percent, 0 to 100. |
+| `onended?` | `(e: Event) => void` |  |  |
+| `onerror?` | `(e: Event) => void` |  | The video cannot be loaded or played. |
+| `class?` | `string` | `''` | Extra class on the root. |
+
+Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video__chapter` `ca-video__chapter-title` `ca-video__close` `ca-video__cue` `ca-video__error` `ca-video__fill` `ca-video__frame` `ca-video__lang` `ca-video__media` `ca-video__overlay` `ca-video__play` `ca-video__play-icon` `ca-video__row` `ca-video__scrub` `ca-video__spacer` `ca-video__track`
+
+Variables: `--ca-video-aspect` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
+
+Data attributes: `data-immersive`
+
+Tokens: `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
 
 ## VirtualList
 
@@ -6553,8 +6660,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@460: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@462: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@461: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@463: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7338,6 +7445,36 @@ The host of an absolute http(s) link, without `www.`.
 function hostOf(url: string | null | undefined): string | undefined
 ```
 
+### IMAGE_WIDTHS
+
+`import { IMAGE_WIDTHS } from "@codeatlasdev/ui"`
+
+The widths `Image` generates when you do not choose: phone, tablet, desktop.
+
+```ts
+const IMAGE_WIDTHS: readonly number[]
+```
+
+### imageSrcset
+
+`import { imageSrcset } from "@codeatlasdev/ui"`
+
+`srcset` for one source and a list of widths: `/a-320.avif 320w, /a-640.avif 640w, /a-960.avif 960w`. Widths are sorted, deduplicated and anything that is not a positive number is dropped.
+
+```ts
+function imageSrcset(src: string, widths?: readonly number[], format?: ImageFormat, variant?: ImageVariantUrl): string
+```
+
+### imageVariantUrl
+
+`import { imageVariantUrl } from "@codeatlasdev/ui"`
+
+The default file naming: the width goes before the extension and the format replaces it, so `/img/hero.jpg` at 640 wide in avif is `/img/hero-640.avif`. A query string and a hash are kept.
+
+```ts
+const imageVariantUrl: ImageVariantUrl
+```
+
 ### isItemActive
 
 `import { isItemActive } from "@codeatlasdev/ui"`
@@ -7647,6 +7784,16 @@ Pick the brand color of a palette: the most vivid cluster that is neither near-w
 
 ```ts
 function pickBrand(palette: PaletteColor[]): PaletteColor | null
+```
+
+### placeholderBackground
+
+`import { placeholderBackground } from "@codeatlasdev/ui"`
+
+The `background` shorthand for an `Image` placeholder: a CSS colour stays as it is and an image URL (`data:`, `blob:`, `http(s):`, or a path) covers the box.
+
+```ts
+function placeholderBackground(placeholder: string): string
 ```
 
 ### plural
@@ -8429,6 +8576,8 @@ Types:
 | `IconButtonTokens` | `interface IconButtonTokens { weight?: CssValue; size?: { sm?: CssValue; md?: CssValue; lg?: CssValue }; touchSize?: CssValue; tracking?: CssValue; }` |  |
 | `IconComponent` | `type IconComponent = Component<IconProps>;` | Any Svelte 5 icon component accepting {@link IconProps}. Structural, so `@lucide/svelte` icons (and compatible libraries) fit. |
 | `IconProps` | `type IconProps = { size?: number \| string; class?: string; "stroke-width"?: number \| string; };` | Props the library passes to icon components. |
+| `ImageFormat` | `type ImageFormat = "avif" \| "webp";` | Formats `Image` can offer as `<source>`s, most efficient first. |
+| `ImageVariantUrl` | `type ImageVariantUrl = (src: string, width: number, format?: ImageFormat) => string;` | Builds the URL of one resized file: `(source, width, format?)`. Without a format the source's own format stays. |
 | `Justify` | `type Justify = (typeof JUSTIFY)[number];` |  |
 | `KbdTokens` | `interface KbdTokens { size?: CssValue; fontSize?: CssValue; leading?: CssValue; }` |  |
 | `LayerChange` | `interface LayerChange { layers: LayerInfo[]; count: number; modal: boolean; }` | Detail of the `layerchange` event on `document`. |
@@ -10721,6 +10870,14 @@ A form of one question per screen; call it while a component initialises (it rea
 function createStepForm(options: StepFormOptions): StepForm
 ```
 
+### cropPlan
+
+`import { cropPlan } from "@codeatlasdev/ui/forms"`
+
+```ts
+function cropPlan(input: CropPlanInput): CropPlan
+```
+
 ### currencyDecimals
 
 `import { currencyDecimals } from "@codeatlasdev/ui/forms"`
@@ -10739,6 +10896,26 @@ The options whose label matches `query` ignoring accents and case, best match fi
 
 ```ts
 function filterOptions<T extends { label: string }>(options: readonly T[], query: string): T[]
+```
+
+### FOCAL_STEP
+
+`import { FOCAL_STEP } from "@codeatlasdev/ui/forms"`
+
+The step of one arrow key on the frame.
+
+```ts
+const FOCAL_STEP: 0.02
+```
+
+### focalFromCrop
+
+`import { focalFromCrop } from "@codeatlasdev/ui/forms"`
+
+The focal point that puts the frame where `crop` is: the inverse of `cropPlan`. An axis the frame fills reads `0.5`.
+
+```ts
+function focalFromCrop(src: { width: number; height: number }, crop: CropRect): CropFocal
 ```
 
 ### isEmptyAnswer
@@ -10881,6 +11058,16 @@ function maskRG(raw: string): string
 function maskTime(raw: string): string
 ```
 
+### moveFocal
+
+`import { moveFocal } from "@codeatlasdev/ui/forms"`
+
+Moves the focal point by whole steps (`1` is `FOCAL_STEP` to the right or down), kept inside 0..1.
+
+```ts
+function moveFocal(f: CropFocal, dx: number, dy: number, step?: number): CropFocal
+```
+
 ### parseAmountToCents
 
 `import { parseAmountToCents } from "@codeatlasdev/ui/forms"`
@@ -10921,6 +11108,16 @@ Seeds the form from outside (an AI agent, a link): the answers given are set, st
 function prefillStepForm(form: StepForm, answers: Record<string, unknown>): void
 ```
 
+### renderCrop
+
+`import { renderCrop } from "@codeatlasdev/ui/forms"`
+
+Draws the frame of `img` into a canvas of `plan.output` and encodes it. `quality` is for JPEG. The picture must be same-origin or served with CORS and loaded with `crossorigin`: a tainted canvas cannot be read, and this rejects with the browser's `SecurityError`.
+
+```ts
+function renderCrop(img: CanvasImageSource, plan: CropPlan, mime?: "image/jpeg" | "image/png", quality?: number): Promise<Blob>
+```
+
 ### searchEnterAction
 
 `import { searchEnterAction } from "@codeatlasdev/ui/forms"`
@@ -10946,6 +11143,10 @@ Types:
 | `CepAddress` | `interface CepAddress { logradouro: string; bairro: string; localidade: string; uf: string; }` | Address shape returned by a CEP lookup (ViaCEP field names). |
 | `ChoiceKeyAction` | `type ChoiceKeyAction = \| { kind: "highlight"; index: number } \| { kind: "pick"; index: number } \| { kind: "filter"; text: string } \| { kind: "none" };` |  |
 | `ChoiceKeyInput` | `interface ChoiceKeyInput { key: string; ctrl?: boolean; meta?: boolean; alt?: boolean; highlighted: number; enabled: readonly boolean[]; filter: string; filterable: boolean; }` | What a key press means in a choice list. |
+| `CropFocal` | `interface CropFocal { x: number; y: number; }` | Frame position on each axis, from 0 to 1. |
+| `CropPlan` | `interface CropPlan { crop: CropRect; output: { width: number; height: number }; retina: number; }` |  |
+| `CropPlanInput` | `interface CropPlanInput { src: { width: number; height: number }; aspect: { w: number; h: number }; focal?: CropFocal; retina?: number; longEdge?: number; }` |  |
+| `CropRect` | `interface CropRect { left: number; top: number; width: number; height: number; }` | A rectangle in source pixels. |
 | `MoneyOptions` | `interface MoneyOptions { currency?: string; locale?: string; }` |  |
 | `SearchEnterAction` | `type SearchEnterAction = \| { kind: "wait" } \| { kind: "use"; index: number } \| { kind: "create"; text: string } \| { kind: "none" };` |  |
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
@@ -10979,6 +11180,40 @@ Types:
 | `enabled` | `readonly boolean[]` | One flag per visible option: `false` for an unavailable one, which is never highlighted or picked. |
 | `filter` | `string` | The filter text typed so far. |
 | `filterable` | `boolean` | The list has a filter field (more options than fit a page). |
+
+#### CropFocal
+
+| Field | Type | Notes |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+
+#### CropPlan
+
+| Field | Type | Notes |
+|---|---|---|
+| `crop` | `CropRect` | The part of the source to read, in whole source pixels, always inside the source. |
+| `output` | `{ width: number; height: number }` | The file size to write: the slot at `longEdge` times `retina`. |
+| `retina` | `number` |  |
+
+#### CropPlanInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `src` | `{ width: number; height: number }` | Natural size of the picture. |
+| `aspect` | `{ w: number; h: number }` | The slot: only its ratio sets the frame, and `w`, `h` may be pixels (`1920`, `1080`) or the ratio (`16`, `9`). |
+| `focal?` | `CropFocal` | Frame position. @default { x: 0.5, y: 0.5 } |
+| `retina?` | `number` | Output scale: `2` writes twice the pixels of the slot. @default 2 |
+| `longEdge?` | `number` | CSS pixels of the slot's long edge before the retina scale. @default 1920 |
+
+#### CropRect
+
+| Field | Type | Notes |
+|---|---|---|
+| `left` | `number` |  |
+| `top` | `number` |  |
+| `width` | `number` |  |
+| `height` | `number` |  |
 
 #### MoneyOptions
 
@@ -11511,6 +11746,136 @@ const isExternalHref: (href: string) => boolean
 ```ts
 function markdownHref(url: string | null | undefined): string | undefined
 ```
+
+## @codeatlasdev/ui/media
+
+### chapterAt
+
+`import { chapterAt } from "@codeatlasdev/ui/media"`
+
+Index of the last chapter that began at or before `time` in a sorted list; `-1` before the first one.
+
+```ts
+function chapterAt(chapters: readonly Chapter[], time: number): number
+```
+
+### createScreenCapture
+
+`import { createScreenCapture } from "@codeatlasdev/ui/media"`
+
+Makes a capture: `const capture = createScreenCapture({ hint: "detail" }); await capture.start();`.
+
+```ts
+function createScreenCapture(options?: ScreenCaptureOptions): ScreenCapture
+```
+
+### cueAt
+
+`import { cueAt } from "@codeatlasdev/ui/media"`
+
+The cue showing at `time` (start inclusive, end exclusive).
+
+```ts
+function cueAt(cues: readonly Cue[], time: number): Cue | undefined
+```
+
+### formatTime
+
+`import { formatTime } from "@codeatlasdev/ui/media"`
+
+`m:ss`, or `h:mm:ss` from one hour.
+
+```ts
+function formatTime(value: number): string
+```
+
+### parseVtt
+
+`import { parseVtt } from "@codeatlasdev/ui/media"`
+
+Parses a WebVTT file into cues. Anything that is not WebVTT (no `WEBVTT` header, such as the HTML of a 404) gives no cues; a block that is a comment, a style or has a bad or backwards timing is skipped.
+
+```ts
+function parseVtt(text: string): Cue[]
+```
+
+### ScreenCapture
+
+`import { ScreenCapture } from "@codeatlasdev/ui/media"`
+
+Screen capture over `getDisplayMedia`, headless and reactive: read `state`, `stream` and `track` in a template. Everything the browser provides is injectable, so it runs under test without a picker.
+
+```ts
+class ScreenCapture
+```
+
+### sortChapters
+
+`import { sortChapters } from "@codeatlasdev/ui/media"`
+
+Chapters by start time. Does not change the input.
+
+```ts
+function sortChapters(chapters: readonly Chapter[]): Chapter[]
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CaptureControllerLike` | `interface CaptureControllerLike { setFocusBehavior(behavior: FocusBehavior): void; }` | What Chromium's `CaptureController` offers that this module uses. |
+| `CaptureState` | `type CaptureState = \| "idle" \| "requesting" \| "live" \| "denied" \| "unsupported" \| "ended" \| "error";` | Where a capture is. `denied` is a refusal (or a closed picker), `unsupported` a browser without the API. |
+| `CaptureStats` | `interface CaptureStats { width: number; height: number; frameRate: number; bytesSent: number; codec: string \| null; }` | What the outgoing video is doing right now. |
+| `Chapter` | `interface Chapter { start: number; title: string; }` | A named point of the media. |
+| `Cue` | `interface Cue { start: number; end: number; text: string; }` | One caption: seconds from the start of the media. |
+| `FocusBehavior` | `type FocusBehavior = \| "no-focus-change" \| "focus-capturing-application" \| "focus-captured-surface";` |  |
+| `ScreenCaptureOptions` | `interface ScreenCaptureOptions { hint?: "motion" \| "detail"; cursor?: boolean; maxSize?: { w: number; h: number }; audio?: boolean; getDisplayMedia?: ((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null; RTCPeerConnection?: new ( config?: RTCConfiguration ) => RTCPeerConnection; controller?: CaptureControllerLike \| null; focus?: FocusBehavior; preferH264?: boolean; debug?: (message: string, detail?: unknown) => void; }` |  |
+
+#### CaptureControllerLike
+
+| Field | Type | Notes |
+|---|---|---|
+| `setFocusBehavior` | `(behavior: FocusBehavior) => void` |  |
+
+#### CaptureStats
+
+| Field | Type | Notes |
+|---|---|---|
+| `width` | `number` |  |
+| `height` | `number` |  |
+| `frameRate` | `number` |  |
+| `bytesSent` | `number` |  |
+| `codec` | `string \| null` |  |
+
+#### Chapter
+
+| Field | Type | Notes |
+|---|---|---|
+| `start` | `number` |  |
+| `title` | `string` |  |
+
+#### Cue
+
+| Field | Type | Notes |
+|---|---|---|
+| `start` | `number` |  |
+| `end` | `number` |  |
+| `text` | `string` |  |
+
+#### ScreenCaptureOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `hint?` | `"motion" \| "detail"` | `motion` favours frame rate (video, animation), `detail` favours sharpness (text, slides). Sets `contentHint` and the frame rate. |
+| `cursor?` | `boolean` | Draw the pointer in the capture. @default true |
+| `maxSize?` | `{ w: number; h: number }` | Largest picture to ask for. @default { w: 1920, h: 1080 } |
+| `audio?` | `boolean` | Ask for the tab or system audio too. @default false |
+| `getDisplayMedia?` | `((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null` | Injected for tests or a wrapper. `null` means the API is missing. @default navigator.mediaDevices.getDisplayMedia |
+| `RTCPeerConnection?` | `new ( config?: RTCConfiguration ) => RTCPeerConnection` | Injected for tests. @default the global RTCPeerConnection |
+| `controller?` | `CaptureControllerLike \| null` | Chromium `CaptureController` (or a stand-in). `setFocusBehavior` runs only after `getDisplayMedia` returned, because the browser refuses it before. `null` uses none. @default a new CaptureController where it exists |
+| `focus?` | `FocusBehavior` | Focus behaviour to ask for after the capture starts. @default 'no-focus-change' |
+| `preferH264?` | `boolean` | Prefer H.264 when the peer connection is made (hardware decoders on TVs and boxes). @default false |
+| `debug?` | `(message: string, detail?: unknown) => void` | Where a non-fatal failure goes (a refused focus behaviour, a refused codec preference). @default console.debug |
 
 ## @codeatlasdev/ui/motion
 
