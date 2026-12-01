@@ -535,6 +535,7 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `series` | `ChartSeries[]` |  |  |
 | `categories` | `string[]` |  |  |
 | `valueFormatter?` | `(value: number) => string` |  |  |
+| `axisFormatter?` | `(value: number) => string` |  | Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
 | `horizontal?` | `boolean` | `false` | Render bars horizontally instead of vertically. |
 | `stacked?` | `boolean` | `false` | Stack all series into one column per category. |
 | `height?` | `string` | `"320px"` |  |
@@ -883,6 +884,31 @@ Data attributes: `data-surface` (`mesh`)
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
+
+## ChartCard
+
+`import { ChartCard } from "@codeatlasdev/ui/charts"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` |  | Card title. |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Renders the title as `<h2>`–`<h6>`. Omit for a plain paragraph. |
+| `series?` | `Pick<ChartSeries, "name" \| "color">[]` | `[]` | The series the chart draws: the same array you hand to the chart (`name`, optional `color`). Two or more need a legend. |
+| `legend?` | `boolean` |  | Show the dot legend. On by default from two series; `legend={false}` with two or more warns in dev. |
+| `status?` | `"ready" \| "loading" \| "empty" \| "error"` | `"ready"` | `ready` shows the chart (children); the others fill the same box with a placeholder. |
+| `height?` | `string` | `"320px"` | Height of the body box in every status. Charts inside fill it. |
+| `emptyLabel?` | `string` |  | Caption of the empty state, also its accessible name. |
+| `errorLabel?` | `string` |  | Message of the error state. |
+| `onretry?` | `() => void` |  | Shows a retry button in the error state. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `actions`: Actions aligned to the end of the header.; `children`: The chart.
+
+Parts: `ca-chart-card__body` `ca-chart-card__dot` `ca-chart-card__empty` `ca-chart-card__legend` `ca-chart-card__legend-item` `ca-chart-card__skeleton` `ca-chart-card__state`
+
+Variables: `--ca-chart-accent` `--ca-chart-card-dot` `--ca-chart-card-h` `--ca-skeleton-bg`
+
+Tokens: `--ca-chart-card-dot` `--ca-chart-card-h`
 
 ## ChartScope
 
@@ -2614,6 +2640,19 @@ Internal (may change in any release): `ca-hovercard-in` `ca-hovercard-out`
 
 Data attributes: `data-state` (`closed`)
 
+## HtmlContent
+
+`import { HtmlContent } from "@codeatlasdev/ui/markdown"`
+
+HtmlContent: renders HTML your own system wrote (a note, a CMS body, a legal text) with the prose typography. The HTML is TRUSTED: it goes to the page as is. Never pass text a user or a model wrote (use `Markdown` for that). Links that open a new tab get `rel="noopener noreferrer"`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `html` | `string` |  | Trusted HTML. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
 ## I18nProvider
 
 `import { I18nProvider } from "@codeatlasdev/ui"`
@@ -2947,6 +2986,7 @@ Data attributes: `data-state` (`closed` `open`)
 | `series` | `ChartSeries[]` |  | One or more named series sharing the same category axis. |
 | `categories` | `string[]` |  | X-axis labels, one per data point. |
 | `valueFormatter?` | `(value: number) => string` |  | Formats y-axis ticks and tooltip values, e.g. `(v) => \`$${v}k\`` |
+| `axisFormatter?` | `(value: number) => string` |  | Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
 | `area?` | `boolean` | `false` | Fills the area under each line with a gradient down to transparent. |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
@@ -3075,6 +3115,26 @@ Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
 
 Parts: `ca-map` `ca-map__canvas` `ca-map__overlay`
 
+## Markdown
+
+`import { Markdown } from "@codeatlasdev/ui/markdown"`
+
+Markdown: renders a Markdown source safely, also while it is still streaming in.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `source` | `string` |  | The Markdown text. |
+| `streaming?` | `boolean` | `false` | The source is still growing: close open blocks and mark the region busy. |
+| `headingStart?` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | Level of a `#` heading (the page already has its `h1`); deeper ones follow, capped at 6. Default 2. |
+| `size?` | `'default' \| 'compact'` | `'default'` | `compact` for a chat bubble: smaller headings, tighter spacing. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-markdown` `ca-table-wrap`
+
+Data attributes: `data-align` (`center` `left` `right`), `data-size` (`compact`)
+
 ## MaskedField
 
 `import { MaskedField } from "@codeatlasdev/ui/forms"`
@@ -3120,15 +3180,24 @@ Parts: `ca-masked`
 | `resizable?` | `boolean` | `false` | Wide only: a splitter between the columns (drag, or Left/Right arrow keys). |
 | `history?` | `boolean` | `true` | Give the narrow pane a browser-history entry under the overlay-history bridge. |
 | `masterLabel?` | `string` |  | Accessible name of the master region. |
+| `persist?` | `string` |  | `localStorage` key: the list width (px) a drag or key press leaves is saved there and restored on mount. Needs `resizable`. |
+| `onresize?` | `(px: number) => void` |  | Called with the list width in px when a drag or key press settles. |
+| `asideWidth?` | `string` | `'20rem'` | Width of the aside column when `three`, and of the drawer. Any CSS length. |
+| `detailMin?` | `string` | `'24rem'` | Smallest the detail may get before the aside leaves its column for a drawer. Any CSS length. |
+| `asideOpen?` | `boolean` |  | `bind:` `three`: the aside shows in its column unless this is `false`. `two` / `one`: the aside is a drawer that opens only while this is `true` (Escape, Back and the scrim set it to `false`). Bindable. |
+| `asideTitle?` | `string` | `''` | Header title and accessible name of the aside. |
+| `reserve?` | `boolean` | `true` | `three`: keep the aside column (blank) while it is closed or no row is selected, so nothing moves. |
+| `mode?` | `'three' \| 'two' \| 'one'` | `'two'` | `bind:` The layout in use: `three` (list, detail, aside), `two` (list, detail) or `one` (list, then a full-screen detail). Bindable, read-only. |
+| `onmodechange?` | `(mode: 'three' \| 'two' \| 'one') => void` |  | Called when `mode` changes (and once on mount with the measured mode). |
 | `class?` | `string` | `''` |  |
 
-Snippets: `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
+Snippets: `aside`: A context panel to the right of the detail, rendered only while a row is selected.; `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
 
-Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__split` `ca-md__title`
+Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
 
-Variables: `--ca-md-list`
+Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list`
 
-Data attributes: `data-state` (`modal`)
+Data attributes: `data-aside` (`column`), `data-state` (`drawer` `inline` `modal`)
 
 ## MediaGrid
 
@@ -4458,6 +4527,52 @@ Parts: `ca-scroll-area` `ca-scroll-area__scrollbar` `ca-scroll-area__scrollbar--
 Variables: `--ca-glass-tint-regular`
 
 Data attributes: `data-scroll-area-content`, `data-state` (`hidden`)
+
+## ScrollRow
+
+`import { ScrollRow } from "@codeatlasdev/ui"`
+
+ScrollRow: a horizontal strip that scrolls on its own, for pills, chips, saved views and filters. It owns the layout contract, so items cannot overlap by construction: the inner track is `width: max-content` and nothing inside it shrinks (every child and every `ScrollRowGroup` has `flex-shrink: 0`). Where more content is hidden the edge fades (`fade`, on by default), and the item marked `aria-pressed="true"` or `aria-current` is scrolled into view when it changes. Any interactive child keeps its whole 44px touch area on a coarse pointer, and its focus ring is not clipped.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Accessible name of the strip ("Saved views"). |
+| `fade?` | `boolean` | `true` | Fade the edge(s) that still have items to scroll to. On by default; it only shows while items are hidden. |
+| `size?` | `'sm' \| 'md'` | `'md'` | Height of the row's items, for the touch room: `md` is the md chip, `sm` the sm one. Override with `--ca-scroll-row-h`. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
+
+Parts: `ca-scroll-row` `ca-scroll-row__track`
+
+Variables: `--ca-scroll-row-fade` `--ca-scroll-row-h` `--ca-scroll-row-ring` `--ca-scroll-row-room`
+
+Data attributes: `data-fade` (`both` `end` `start`), `data-gutter`, `data-size` (`sm`)
+
+## ScrollRowDivider
+
+`import { ScrollRowDivider } from "@codeatlasdev/ui"`
+
+Parts: `ca-divider` `ca-scroll-row-divider`
+
+Variables: `--ca-scroll-row-h`
+
+## ScrollRowGroup
+
+`import { ScrollRowGroup } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label?` | `string` |  | Accessible name of the group ("Lists"). Without it the group is a plain wrapper. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
+
+Parts: `ca-scroll-row-group`
 
 ## SearchField
 
@@ -5967,8 +6082,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@443: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@445: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@447: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@449: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -9781,6 +9896,16 @@ Hex steps for a heatmap, choropleth or ranked fill: `sequential` in the brand hu
 function chartScale(kind: "sequential" | "diverging", steps?: number, scope?: Element | null): string[]
 ```
 
+### moneyAxis
+
+`import { moneyAxis } from "@codeatlasdev/ui/charts"`
+
+A chart axis formatter for amounts in minor units (cents): short at every size, no cents, so `moneyAxis()(150000)` is `"R$ 1,5 mil"` and `0` is `"R$ 0"`. Pass it as `axisFormatter` of `LineChart` and `BarChart`; keep the exact amount in `valueFormatter` (the tooltip).
+
+```ts
+function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
+```
+
 Types:
 
 | Type | Declaration | Notes |
@@ -10149,6 +10274,16 @@ Restores the scroll position of a reload or a back/forward navigation before the
 function scrollRestoreHead(options?: ScrollRestoreOptions): string
 ```
 
+### seededHead
+
+`import { seededHead } from "@codeatlasdev/ui/kit"`
+
+Marks `<html data-ca-seeded>` before the first paint when this device remembers a signed-in person from the last `maxAge` (24 hours): the app can open on their cached data (`createSeed`, `restoreUser` from `@codeatlasdev/ui/state`), so `SplashScreen` stays out of the way and no splash flashes before the first screen. Reads the key `restoreUser` and `startSession` write; with no session, or an old one, nothing is set.
+
+```ts
+function seededHead(options?: { maxAge?: number }): string
+```
+
 ### setRouteTheme
 
 `import { setRouteTheme } from "@codeatlasdev/ui/kit"`
@@ -10426,6 +10561,28 @@ Types:
 | `scheme` | `"light" \| "dark"` |  |
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
+
+## @codeatlasdev/ui/markdown
+
+### isExternalHref
+
+`import { isExternalHref } from "@codeatlasdev/ui/markdown"`
+
+An absolute (or protocol-relative) http(s) link: it leaves the app, so it opens in a new tab.
+
+```ts
+const isExternalHref: (href: string) => boolean
+```
+
+### markdownHref
+
+`import { markdownHref } from "@codeatlasdev/ui/markdown"`
+
+`url` when a Markdown link may use it: an http(s) or relative link (the `safeHref` of the Chat family) or a `mailto:`. Anything else (`javascript:`, `data:`, `vbscript:`…) is `undefined`, so no `href` is ever written for it.
+
+```ts
+function markdownHref(url: string | null | undefined): string | undefined
+```
 
 ## @codeatlasdev/ui/motion
 
@@ -11990,6 +12147,212 @@ Types:
 | `gain` | `number` | Peak gain of the profile, 0-1, before the master volume. |
 | `detune` | `number` | Cent offset between the two oscillators of a cue (0 = clean, more = chorused or detuned). |
 | `hover` | `boolean` | Whether hover cues are part of the character. |
+
+## @codeatlasdev/ui/state
+
+### clearScope
+
+`import { clearScope } from "@codeatlasdev/ui/state"`
+
+Removes the stored values of a scope, and empties the ones that are live. Call it on logout: `clearScope("user", userId)` for one user's data, `clearScope("user")` for everyone's (a shared device). Device-scoped values are not touched.
+
+```ts
+function clearScope(scope: "user", userId?: string): void
+```
+
+### createSeed
+
+`import { createSeed } from "@codeatlasdev/ui/state"`
+
+A per-user cache of what a screen needs to open instantly. Render `seed.value` first, then replace it with the network's answer and `save` it:
+
+```ts
+function createSeed<T>(key: string, options?: SeedOptions): Seed<T>
+```
+
+### Debounced
+
+`import { Debounced } from "@codeatlasdev/ui/state"`
+
+`current` is `source()` once it has not changed for `ms`: a search box that asks the server after the person stops typing. Create it while a component initialises (it owns an `$effect`).
+
+```ts
+class Debounced
+```
+
+### defineStore
+
+`import { defineStore } from "@codeatlasdev/ui/state"`
+
+A store with one instance per component tree. Returns `[getStore, setStore]`:
+
+```ts
+function defineStore<T extends object>(create: () => T, options?: DefineStoreOptions): [get: () => T, set: (instance?: T) => T]
+```
+
+### endSession
+
+`import { endSession } from "@codeatlasdev/ui/state"`
+
+Logout: removes this person's cache and drafts, forgets the device's session, puts every `defineStore` store back to its initial state. Device-scoped preferences stay.
+
+```ts
+function endSession(): void
+```
+
+### persisted
+
+`import { persisted } from "@codeatlasdev/ui/state"`
+
+State that survives a reload. Reading it never touches storage after it hydrates; writing it (assign `current`, or change it in place) stores `{ v, data }`. Keep the value plain data (it is cloned and JSON).
+
+```ts
+function persisted<T>(key: string, defaults: T, options?: PersistedOptions<T>): Persisted<T>
+```
+
+### resetAllStores
+
+`import { resetAllStores } from "@codeatlasdev/ui/state"`
+
+Puts every live store back to a fresh instance from its factory: state that holds what the signed-in person saw (a selection, a screen's text) must not survive a logout in a single-page app. Components keep the store they already hold; it now reads the new state.
+
+```ts
+function resetAllStores(): void
+```
+
+### restoreUser
+
+`import { restoreUser } from "@codeatlasdev/ui/state"`
+
+Boot, before the first render: the person who used the app within `maxAge`, or `null`. Their user-scoped values (`persisted(..., { scope: "user" })`, `createSeed`) are readable from now on, and `<html data-ca-seeded>` is set.
+
+```ts
+function restoreUser(options?: { maxAge?: number }): string | null
+```
+
+### SEED_MAX_AGE
+
+`import { SEED_MAX_AGE } from "@codeatlasdev/ui/state"`
+
+How long a remembered session and a cached value count as fresh: 24 hours.
+
+```ts
+const SEED_MAX_AGE: number
+```
+
+### SEEDED_ATTRIBUTE
+
+`import { SEEDED_ATTRIBUTE } from "@codeatlasdev/ui/state"`
+
+The `<html>` attribute that says the session was seeded from this device.
+
+```ts
+const SEEDED_ATTRIBUTE: "data-ca-seeded"
+```
+
+### SESSION_KEY
+
+`import { SESSION_KEY } from "@codeatlasdev/ui/state"`
+
+Device key of who was signed in last: `{ u, at }`.
+
+```ts
+const SESSION_KEY: "ca:session"
+```
+
+### setPersistedUser
+
+`import { setPersistedUser } from "@codeatlasdev/ui/state"`
+
+The signed-in user, for `scope: "user"`. Call it when the session is known (and with `null` on logout): every user-scoped value shows that user's stored data, never the previous user's.
+
+```ts
+function setPersistedUser(id: string | null): void
+```
+
+### startSession
+
+`import { startSession } from "@codeatlasdev/ui/state"`
+
+The real session is known. When it is another person than the one this device remembered, that person's cache and drafts are dropped first, so nothing of theirs is ever shown to this one.
+
+```ts
+function startSession(userId: string): void
+```
+
+### Throttled
+
+`import { Throttled } from "@codeatlasdev/ui/state"`
+
+`current` is `source()` at most once every `ms`; the last change always lands, at the end of the window.
+
+```ts
+class Throttled
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `DefineStoreOptions` | `interface DefineStoreOptions { name?: string; }` |  |
+| `Persisted` | `interface Persisted<T> { current: T; readonly hydrated: boolean; reset(): void; flush(): void; destroy(): void; }` |  |
+| `PersistedOptions` | `interface PersistedOptions<T> { version?: number; migrate?: (stored: unknown, from: number) => T; validate?: ((value: unknown) => boolean) \| PersistedSchema<T>; storage?: StorageKind; scope?: "device" \| "user"; sync?: "storage" \| "broadcast" \| false; throttle?: number; deep?: boolean; defer?: boolean; }` |  |
+| `PersistedSchema` | `interface PersistedSchema<T> { "~standard": { validate( value: unknown ): { value: T; issues?: undefined } \| { issues: readonly unknown[] } \| Promise<unknown>; }; }` | The part of a Standard Schema (https://standardschema.dev) `persisted` needs: a synchronous `validate`. |
+| `Seed` | `interface Seed<T> { readonly value: T \| undefined; readonly seeded: boolean; save(data: T): void; clear(): void; }` |  |
+| `SeedOptions` | `interface SeedOptions { maxAge?: number; throttle?: number; version?: number; }` |  |
+
+#### DefineStoreOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `name?` | `string` | Names the store in the error thrown when it is read outside its provider. @default "store" |
+
+#### Persisted
+
+| Field | Type | Notes |
+|---|---|---|
+| `current` | `T` | The value, reactive. Assign it, or change it in place (`prefs.current.density = "compact"`). |
+| `hydrated` | `boolean` | The stored value has been read. False on the server, and with `scope: "user"` while there is no user. |
+| `reset` | `() => void` | The default again, and the stored value forgotten (here and in other tabs). |
+| `flush` | `() => void` | Writes a change that is still waiting (a `throttle`) now. |
+| `destroy` | `() => void` | Stops listening to storage and other tabs. A module-level value never needs it. |
+
+#### PersistedOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `version?` | `number` | Bump it when the shape of the value changes. A value stored without a version is version 0. @default 1 |
+| `migrate?` | `(stored: unknown, from: number) => T` | Turns what an older version stored into the current shape. Without it an older value is dropped. |
+| `validate?` | `((value: unknown) => boolean) \| PersistedSchema<T>` | Rejects a stored value that is not a `T` (the default is used instead): a function, or a Standard Schema. |
+| `storage?` | `StorageKind` | `session` lasts for the tab. @default "local" |
+| `scope?` | `"device" \| "user"` | `device` is shared by everyone who uses this browser. `user` is kept under the key plus the signed-in user (`setPersistedUser`) and removed by `clearScope`: use it for drafts and anything personal. With no user set the value lives in memory only. @default "device" |
+| `sync?` | `"storage" \| "broadcast" \| false` | How another tab's change arrives: `storage` is the browser's `storage` event, `broadcast` a BroadcastChannel (falls back to `storage` where it is missing). `false` ignores other tabs. Only `local` storage is shared between tabs. @default "storage" |
+| `throttle?` | `number` | At most one write per this many ms (the last value always lands, and on `pagehide`). @default 0, every tick |
+| `deep?` | `boolean` | `false` keeps the value as a plain object (`$state.raw`) and `current` returns it as it is: assign to change it. For a large value that is replaced as a whole (a cached list). @default true |
+| `defer?` | `boolean` | Read the stored value in the next microtask instead of at once. Use it on a page rendered by the server so the first client render still matches the HTML; `hydrated` says when the stored value is in. @default false |
+
+#### PersistedSchema
+
+| Field | Type | Notes |
+|---|---|---|
+| `~standard` | `{ validate( value: unknown ): { value: T; issues?: undefined } \| { issues: readonly unknown[] } \| Promise<unknown>; }` |  |
+
+#### Seed
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `T \| undefined` | The cached value of the signed-in person, or `undefined` (none, too old, another person, no session yet; with no session a saved value stays in memory). |
+| `seeded` | `boolean` | The cache had a fresh value when this was created: the first frame can show it. |
+| `save` | `(data: T) => void` | Caches `data`, with the time. |
+| `clear` | `() => void` | Forgets the cached value. |
+
+#### SeedOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `maxAge?` | `number` | A cached value older than this is ignored. @default 24 hours |
+| `throttle?` | `number` | At most one write per this many ms; the last one lands. @default 1500 |
+| `version?` | `number` | Bump it when the shape of the data changes; an older cache is dropped. @default 1 |
 
 ## @codeatlasdev/ui/table
 
