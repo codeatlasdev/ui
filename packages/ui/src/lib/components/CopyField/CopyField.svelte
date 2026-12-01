@@ -152,10 +152,7 @@
 
     .ca-cf--multiline .ca-cf__value { white-space: pre-wrap; }
 
-    .ca-cf__value:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 0;
-    }
+    .ca-cf__value { --ca-focus-offset: 0px; }
 
     .ca-cf--sm .ca-cf__value { min-height: calc(var(--ca-control-height) - var(--ca-space-1-5)); }
 

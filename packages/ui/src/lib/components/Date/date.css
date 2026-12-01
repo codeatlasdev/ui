@@ -56,14 +56,14 @@
   }
 
   .ca-date--error .ca-date__wrap {
-    border-color: var(--ca-semantic-error);
+    border-color: var(--ca-edge-error);
     box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
   }
 
   /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
   .ca-date--error .ca-date__wrap:focus-within,
   .ca-date--error .ca-date__wrap[data-state='open'] {
-    border-color: var(--ca-semantic-error);
+    border-color: var(--ca-edge-error);
     box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
   }
 
@@ -144,11 +144,9 @@
     background: transparent;
     color: var(--ca-text-secondary);
     cursor: pointer;
-    outline: none;
   }
 
   .ca-date__trigger:hover:not(:disabled) { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-date__trigger:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   .ca-date__trigger:disabled { cursor: not-allowed; }
 
   /* Clear button of a `clearable` picker: before the trigger, the same box, a 44px hit area under a coarse
@@ -169,7 +167,6 @@
   }
   .ca-date__clear + .ca-date__trigger { margin-inline-start: 0; }
   .ca-date__clear:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-date__clear:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   @media (pointer: coarse) {
     .ca-date__clear { position: relative; }
     .ca-date__clear::after {
@@ -241,12 +238,10 @@
     color: var(--ca-text-primary);
     text-align: start;
     white-space: nowrap;
-    outline: none;
     transition: background var(--ca-paint-fast) var(--ca-ease-standard);
   }
 
   .ca-date__preset:hover:not(:disabled):not([aria-pressed='true']) { background: var(--ca-action-hover); }
-  .ca-date__preset:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   .ca-date__preset:disabled { color: var(--ca-text-disabled); }
   .ca-date__preset[aria-pressed='true'] {
     background: var(--ca-brand-fill);
@@ -342,11 +337,9 @@
     background: transparent;
     color: var(--ca-text-secondary);
     cursor: pointer;
-    outline: none;
   }
 
   .ca-cal__nav:hover:not([data-disabled]) { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-cal__nav:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   .ca-cal__nav[data-disabled] { color: var(--ca-text-disabled); cursor: not-allowed; }
 
   .ca-cal__months { display: flex; gap: var(--ca-space-4); flex-wrap: wrap; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
@@ -375,7 +368,6 @@
     font-size: var(--ca-font-size-body2);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    outline: none;
     border: var(--ca-border-width) solid transparent;
     transition: background var(--ca-paint-fast) var(--ca-ease-standard);
   }
@@ -389,7 +381,6 @@
 
 
   .ca-cal__day:hover:not([data-selected]):not([data-disabled]) { background: var(--ca-action-hover); }
-  .ca-cal__day:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   .ca-cal__day[data-today]:not([data-selected]) { border-color: var(--ca-brand-main); color: var(--ca-brand-text); font-weight: var(--ca-font-weight-semibold); }
   .ca-cal__day[data-outside-month] { color: var(--ca-text-hint); }
   .ca-cal__day[data-disabled],
@@ -441,12 +432,11 @@
     font-variant-numeric: tabular-nums;
     color: var(--ca-text-primary);
     user-select: none;
-    outline: none;
   }
 
   .ca-tp__item:hover:not([data-disabled]),
   .ca-tp__item:focus-visible { background: var(--ca-action-hover); }
-  .ca-tp__item:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: calc(-1 * var(--ca-border-width-focus)); }
+  .ca-tp__item { --ca-focus-offset: calc(-1 * var(--ca-border-width-focus)); }
   .ca-tp__item[data-disabled] { color: var(--ca-text-disabled); cursor: not-allowed; }
   .ca-tp__item[data-selected] {
     background: var(--ca-brand-fill);
@@ -487,12 +477,10 @@
     border: var(--ca-border-width) solid transparent;
     border-radius: var(--ca-radius-md);
     font-size: var(--ca-font-size-body2);
-    outline: none;
     transition: background var(--ca-paint-fast) var(--ca-ease-standard);
   }
 
   .ca-mp__month:hover:not([data-selected]):not([data-disabled]) { background: var(--ca-action-hover); }
-  .ca-mp__month:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   .ca-mp__month[data-current]:not([data-selected]) { border-color: var(--ca-brand-main); color: var(--ca-brand-text); font-weight: var(--ca-font-weight-semibold); }
   .ca-mp__month[data-disabled] { color: var(--ca-text-disabled); cursor: not-allowed; }
   .ca-mp__month[data-selected] {

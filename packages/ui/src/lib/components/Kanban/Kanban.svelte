@@ -1766,7 +1766,6 @@
     cursor: grab;
   }
   a.ca-kanban__body { display: block; color: inherit; text-decoration: none; }
-  .ca-kanban__body:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: 2px; }
   /* Grip: starts a drag at once on touch; it can never scroll or swipe, hence touch-action: none. */
   .ca-kanban__grip {
     all: unset;
@@ -1784,7 +1783,6 @@
     touch-action: none;
   }
   .ca-kanban__grip:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-kanban__grip:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
   .ca-kanban__move {
     all: unset;
     box-sizing: border-box;
@@ -1800,7 +1798,6 @@
     cursor: pointer;
   }
   .ca-kanban__move:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-kanban__move:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
   .ca-kanban__empty {
     display: grid;
     place-items: center;
@@ -1832,7 +1829,6 @@
     cursor: pointer;
   }
   .ca-kanban__more:hover:not(:disabled) { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-kanban__more:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
   .ca-kanban__more:disabled { cursor: progress; color: var(--ca-text-hint); }
 
   /* ── Mobile: tab strip + one column ── */
@@ -1859,7 +1855,6 @@
     cursor: pointer;
   }
   .ca-kanban__tab[aria-selected='true'] { background: var(--ca-action-selected); color: var(--ca-text-primary); }
-  .ca-kanban__tab:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
   .ca-kanban__dot {
     width: var(--ca-space-2);
     height: var(--ca-space-2);
@@ -1887,7 +1882,15 @@
     cursor: pointer;
   }
   .ca-kanban__pick:hover:not(:disabled) { background: var(--ca-action-hover); }
-  .ca-kanban__pick:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
+  /* `all: unset` clears the ring of ca.base: take it back with revert-layer, drawn inside the control so a
+     column that scrolls never clips it. */
+  .ca-kanban__fold, .ca-kanban__hbtn, .ca-kanban__select, .ca-kanban__selclear, .ca-kanban__grouphead,
+  .ca-kanban__hidden-btn, .ca-kanban__grip, .ca-kanban__move, .ca-kanban__more, .ca-kanban__tab, .ca-kanban__pick {
+    outline: revert-layer;
+    outline-offset: revert-layer;
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+  }
+  .ca-kanban__count--toggle { outline: revert-layer; outline-offset: revert-layer; }
   .ca-kanban__pick:disabled { color: var(--ca-text-disabled); cursor: default; }
   .ca-kanban__pick .ca-kanban__count { margin-inline-start: auto; color: var(--ca-text-secondary); }
   /* Desktop snap: a swipe on a touch laptop or tablet lands on a column edge. */

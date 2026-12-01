@@ -123,6 +123,7 @@
       {@const off = disabled || !!item.disabled}
       <label
         class="ca-chip-group__chip"
+        data-ca-ring
         data-state={checked ? 'checked' : 'unchecked'}
         data-disabled={off ? '' : undefined}
       >
@@ -264,11 +265,6 @@
         height: max(100%, var(--ca-touch-target));
         translate: -50% -50%;
       }
-    }
-
-    :global(.ca-chip-group__chip:has(.ca-chip-group__input:focus-visible)) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
     }
 
     :global(.ca-chip-group__chip[data-disabled]) {

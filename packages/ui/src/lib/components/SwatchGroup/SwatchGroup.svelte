@@ -123,10 +123,7 @@
         0 0 0 calc(var(--ca-space-0-5) + var(--ca-border-width-focus)) var(--ca-text-primary);
     }
 
-    :global(.ca-swatch:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-space-1);
-    }
+    :global(.ca-swatch) { --ca-focus-offset: var(--ca-space-1); }
 
     /* A disabled swatch drops its color for the neutral disabled fill: opacity would still look pickable. */
     :global(.ca-swatch[disabled]) {

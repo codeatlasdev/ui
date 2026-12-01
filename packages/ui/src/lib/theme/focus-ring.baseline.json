@@ -41,6 +41,30 @@
 	"range/dark": {
 		"date-preset": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	},
+	"time/light": {
+		"time-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"time/dark": {
+		"time-item": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"controls/light": {
+		"checkbox": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
+		"switch": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"radio-input": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none",
+		"radio-card": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0.54 0.21 55) 0px 0px 0px 1px inset",
+		"chip-group": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.54 0.21 55) 0px 0px 0px 1px inset",
+		"rating-option": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=1px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
+		"color-pick": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=oklch(0.58 0.008 55) 0px 0px 0px 1px"
+	},
+	"controls/dark": {
+		"checkbox": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
+		"switch": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"radio-input": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none",
+		"radio-card": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0.63 0.206 55) 0px 0px 0px 1px inset",
+		"chip-group": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.63 0.206 55) 0px 0px 0px 1px inset",
+		"rating-option": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=1px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
+		"color-pick": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=oklch(0.565 0.008 55) 0px 0px 0px 1px"
+	},
 	"month/light": {
 		"month-cell": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
 	},
@@ -66,6 +90,96 @@
 		"kanban-move": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
 		"kanban-more": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
 		"kanban-tab": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"kanban-board/light": {
+		"kanban-grip": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-move": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-more": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-body": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-count-toggle": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"kanban-hbtn": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"kanban-fold": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=0px borderBottomRightRadius=0px boxShadow=none",
+		"kanban-selclear": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"kanban-board/dark": {
+		"kanban-grip": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-move": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-more": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-body": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-count-toggle": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
+		"kanban-hbtn": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"kanban-fold": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=0px borderBottomRightRadius=0px boxShadow=none",
+		"kanban-selclear": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"kanban-hidden/light": {
+		"kanban-hidden-btn": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"kanban-hidden/dark": {
+		"kanban-hidden-btn": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"kanban-phone/light": {
+		"kanban-select": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=0px borderBottomRightRadius=0px boxShadow=none",
+		"kanban-grouphead": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-stages-more": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"kanban-phone/dark": {
+		"kanban-select": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=0px borderBottomRightRadius=0px boxShadow=none",
+		"kanban-grouphead": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",
+		"kanban-stages-more": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"kanban-sheet/light": {
+		"kanban-pick": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"kanban-sheet/dark": {
+		"kanban-pick": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"chip/light": {
+		"chip": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+		"chip-delete": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=1px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none"
+	},
+	"chip/dark": {
+		"chip": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+		"chip-delete": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=1px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none"
+	},
+	"carousel/light": {
+		"carousel-nav": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"carousel-play": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"carousel-dot": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"carousel/dark": {
+		"carousel-nav": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"carousel-play": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
+		"carousel-dot": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"conversation/light": {
+		"conversation": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"conversation/dark": {
+		"conversation": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"copy-field/light": {
+		"copy-value": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=0px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"copy-field/dark": {
+		"copy-value": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=0px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
+	},
+	"swatch/light": {
+		"swatch": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=4px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0 0 0 / 0.16) 0px 0px 0px 1px"
+	},
+	"swatch/dark": {
+		"swatch": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=4px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(1 0 0 / 0.14) 0px 0px 0px 1px"
+	},
+	"tabs/light": {
+		"tabs-trigger": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"tabs/dark": {
+		"tabs-trigger": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none"
+	},
+	"virtual/light": {
+		"virtual-scroller": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+	},
+	"virtual/dark": {
+		"virtual-scroller": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	},
 	"shell/light": {
 		"nav-item-link": "outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none",

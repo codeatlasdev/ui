@@ -146,10 +146,7 @@
       color: var(--ca-brand-text);
     }
 
-    .ca-chip:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-border-width-focus);
-    }
+    .ca-chip { --ca-focus-offset: var(--ca-border-width-focus); }
 
     .ca-chip__icon {
       display: flex;
@@ -206,10 +203,7 @@
       background: var(--ca-action-hover);
     }
 
-    .ca-chip__delete:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-border-width);
-    }
+    .ca-chip__delete { --ca-focus-offset: var(--ca-border-width); }
 
     /* Variant colours */
     .ca-chip--success { background: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)); color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, black)); border-color: color-mix(in oklab, var(--ca-semantic-success) 30%, transparent); }

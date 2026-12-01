@@ -62,7 +62,7 @@
 <div class="ca-switch-wrapper {className}" data-autosave={onsave ? auto.state : undefined}>
   <!-- Native checkbox with role="switch" is the control (keyboard, form, label association);
        the track and thumb around it only paint. -->
-  <span class="ca-switch" data-size={size === 'sm' ? 'sm' : undefined} data-state={checked ? 'checked' : 'unchecked'} data-disabled={disabled ? '' : undefined}>
+  <span class="ca-switch" data-ca-ring data-size={size === 'sm' ? 'sm' : undefined} data-state={checked ? 'checked' : 'unchecked'} data-disabled={disabled ? '' : undefined}>
     <input
       {...rest}
       id={switchId}
@@ -159,11 +159,6 @@
     :global(.ca-switch[data-disabled][data-state='checked']) {
       background: var(--ca-text-disabled);
       box-shadow: none;
-    }
-
-    :global(.ca-switch:has(.ca-switch__input:focus-visible)) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
     }
 
     :global(.ca-switch__input) {

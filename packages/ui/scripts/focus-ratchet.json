@@ -23,23 +23,11 @@
 		"focus": 1,
 		"outlineNone": 0
 	},
-	"components/Checkbox/Checkbox.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/Chip/Chip.svelte": {
 		"focus": 2,
 		"outlineNone": 0
 	},
 	"components/Chip/ChipRow.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/ChipGroup/ChipGroup.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/ColorField/ColorField.svelte": {
 		"focus": 1,
 		"outlineNone": 0
 	},
@@ -80,8 +68,8 @@
 		"outlineNone": 1
 	},
 	"components/Date/date.css": {
-		"focus": 10,
-		"outlineNone": 8
+		"focus": 3,
+		"outlineNone": 2
 	},
 	"components/Dialog/dialog.css": {
 		"focus": 1,
@@ -133,10 +121,6 @@
 	},
 	"components/InstallPrompt/InstallPrompt.svelte": {
 		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/Kanban/Kanban.svelte": {
-		"focus": 6,
 		"outlineNone": 0
 	},
 	"components/Lightbox/Lightbox.svelte": {
@@ -191,14 +175,6 @@
 		"focus": 1,
 		"outlineNone": 0
 	},
-	"components/RadioGroup/RadioGroup.svelte": {
-		"focus": 2,
-		"outlineNone": 0
-	},
-	"components/Rating/Rating.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/ResizablePanels/ResizableHandle.svelte": {
 		"focus": 1,
 		"outlineNone": 0
@@ -220,10 +196,6 @@
 		"outlineNone": 0
 	},
 	"components/SwatchGroup/SwatchGroup.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/Switch/Switch.svelte": {
 		"focus": 1,
 		"outlineNone": 0
 	},
