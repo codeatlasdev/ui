@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { parse } from "svelte/compiler";
 import { buildCatalog, CatalogError, loadCatalog } from "../src/cli/check/catalog.ts";
 import { check } from "../src/cli/check/command.ts";
 import { agentReport, jsonReport, textReport } from "../src/cli/check/format.ts";
@@ -9,6 +10,27 @@ import { changedFiles, runCheck } from "../src/cli/check/run.ts";
 import { checkSource, ParseError } from "../src/cli/check/source.ts";
 import { checkSvelte } from "../src/cli/check/tool.ts";
 import { cleanTmp, tmpDir } from "./tmp";
+
+/**
+ * The checker's time as a multiple of parsing the same file with `svelte/compiler`, the median of 7 runs taken in
+ * the same loop. A wall-clock bound measured the machine: under the land gate's load a 4 ms check took 500-900 ms.
+ * Both slow down together, so the ratio holds: 1.7-2.1 idle, up to 3.8 at load 16-27. A checker that re-walks the
+ * file per 10 lines measured 37 (the 700-line file) and 22 (the largest demo), so the bound of 10 sits between.
+ */
+function parses(file: string, src: string, run: () => unknown): number {
+	run();
+	parse(src, { modern: true, filename: file });
+	const ratios: number[] = [];
+	for (let i = 0; i < 7; i++) {
+		const a = performance.now();
+		parse(src, { modern: true, filename: file });
+		const b = performance.now();
+		run();
+		const c = performance.now();
+		ratios.push((c - b) / Math.max(b - a, 0.05));
+	}
+	return ratios.sort((x, y) => x - y)[3] as number;
+}
 
 afterAll(cleanTmp);
 
@@ -254,7 +276,7 @@ describe("check: stylesheets and the lint rules", () => {
 });
 
 describe("check: speed", () => {
-	it("checks a 700-line component in well under 50 ms", () => {
+	it("checks a 700-line component in a few parses of the same file", () => {
 		const body = Array.from(
 			{ length: 150 },
 			(_, i) =>
@@ -263,13 +285,10 @@ describe("check: speed", () => {
 		const src = `<script lang="ts">\n  import { Stack, Button, Badge } from "@codeatlasdev/ui";\n</script>\n${body}\n<style>\n${Array.from({ length: 150 }, (_, i) => `  .r${i} { padding: var(--ca-space-2); }`).join("\n")}\n</style>`;
 		expect(src.split("\n").length).toBeGreaterThan(300);
 		run(src);
-		const times: number[] = [];
-		for (let i = 0; i < 5; i++) {
-			const t = performance.now();
-			expect(checkSource("big.svelte", src, catalog)).toBeArray();
-			times.push(performance.now() - t);
-		}
-		expect(times.sort((a, b) => a - b)[2]).toBeLessThan(50);
+		expect(checkSource("big.svelte", src, catalog)).toBeArray();
+		expect(parses("big.svelte", src, () => checkSource("big.svelte", src, catalog))).toBeLessThan(
+			10
+		);
 	});
 });
 
@@ -310,19 +329,12 @@ describe.skipIf(!built)("check: the real manifest and the docs demos", () => {
 		]);
 	});
 
-	it("checks the largest demo in under 50 ms", () => {
+	it("checks the largest demo in a few parses of the same file", () => {
 		const biggest = demos.reduce((a, b) =>
 			readFileSync(join(ROOT, b)).length > readFileSync(join(ROOT, a)).length ? b : a
 		);
 		const src = readFileSync(join(ROOT, biggest), "utf8");
-		checkSource(biggest, src, real);
-		const times: number[] = [];
-		for (let i = 0; i < 5; i++) {
-			const t = performance.now();
-			checkSource(biggest, src, real);
-			times.push(performance.now() - t);
-		}
-		expect(times.sort((a, b) => a - b)[2]).toBeLessThan(50);
+		expect(parses(biggest, src, () => checkSource(biggest, src, real))).toBeLessThan(10);
 	});
 
 	it("reads the manifest of the package it is installed with", () => {
