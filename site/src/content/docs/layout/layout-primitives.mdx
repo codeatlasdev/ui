@@ -43,11 +43,7 @@ Spacing values are steps of the spacing scale as strings (`"4"` is `--ca-space-4
 
 ## Long pages: `lazy`
 
-`<Section lazy>` lets the browser skip the layout and paint of a section that is far below the fold (`content-visibility: auto`). It reserves an estimate of the section's height until the section has rendered once (`lazy="sm"` 400 px, `"md"` 600 px, `"lg"` 900 px; `true` is `md`; or set `--ca-section-intrinsic-size`), then remembers the real height, so the scroll bar does not jump. The content stays in the document: find-in-page, anchors and screen readers still reach it. Use it on the sections of a long marketing or docs page, never on the first screen.
-
-```svelte
-<Section lazy="lg" aria-labelledby="pricing">…</Section>
-```
+`<Section lazy>` (or `"sm"`, `"md"`, `"lg"`: a 400, 600 or 900 px height estimate) skips the layout and paint of a section far below the fold (`content-visibility: auto`) and remembers its real height once seen. The content stays reachable by find-in-page and screen readers. Never on the first screen; see [Performance](/docs/getting-started/performance/#long-pages-skip-what-is-off-screen).
 
 ## Page width
 
