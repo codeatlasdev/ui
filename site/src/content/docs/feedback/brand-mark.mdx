@@ -1,0 +1,89 @@
+---
+title: BrandMark
+description: "The brand as data: defineBrand, an animated BrandMark, a PrintMark loader and the icons, splash and startup images drawn from the same glyphs."
+group: Feedback
+order: 12
+---
+import Props from "~/components/docs/Props.astro";
+
+```ts
+// src/brand.ts
+import { defineBrand } from "@codeatlasdev/ui/brand";
+
+export const brand = defineBrand({
+  name: "Acme",
+  mark: {
+    viewBox: "380 350 2190 2130",
+    glyphs: [
+      { d: "M…", role: "letter", order: 0, fillRule: "evenodd" },
+      { d: "M…", role: "letter", order: 1 },
+      { d: "M…", role: "bar", order: 0 },
+      // … 5 bars
+    ],
+  },
+  canvas: { light: "#F4EDE2", dark: "#100E0C" },
+});
+```
+
+```svelte
+<script>
+  import { BrandMark, PrintMark } from "@codeatlasdev/ui";
+  import { brand } from "./brand";
+</script>
+
+<BrandMark {brand} mood="auto" size={48} label="Acme" />
+<PrintMark {brand} size={32} label="Loading orders" />
+```
+
+One declaration feeds every place the mark appears. `letter` glyphs are drawn with `--ca-text-primary`, `bar` glyphs with `--ca-brand-main` (`tone` overrides it); `order` ranks the glyphs of a role, which is what the animation staggers by. Each glyph reaches the DOM as a `<path>` with `data-role`, `data-order`, the declared `d` and the declared `fill-rule`. `checkBrandParity(brand, svg)` lists every path of an SVG (a hand-made logo, a generated icon) whose `d` or `fill-rule` differs from the declaration: run it in a test so a copy cannot drift.
+
+## Moods
+
+`BrandMark` animates by role with CSS only, so server-rendered markup with `mood="printing"` already moves before any script runs.
+
+| Mood | What moves |
+|---|---|
+| `printing` | the bars blink one after the other (1 s, alternate, 0.15 s apart) |
+| `scanning` | the last letter dims to 0.4 and a line runs down the mark (1 s) |
+| `breathing` | the mark scales to 1.06 (700 ms) |
+| `pulse` | the mark tilts by -2° (700 ms) |
+| `idle` | nothing (default); `still` forces it |
+| `auto` | starts on `printing`, then changes mood every 3 to 5 s (`interval`) with **one** timer, paused while the tab is hidden |
+
+Under `prefers-reduced-motion: reduce` every glyph has `transform: none` and `animation-name: none` and `auto` starts no timer. With `label` the SVG is `role="img"` with that name; without it, `aria-hidden`.
+
+## PrintMark
+
+The bars as a loader: each bar grows from the bottom (`scaleY` 0 to 1 by 40% of a 1.6 s cycle), holds until 72% and disappears, 0.12 s after the one before. CSS only (works with no JavaScript). Under reduced motion the finished mark is shown, still.
+
+## Icons, canvas and startup images
+
+```ts
+// vite.config.ts
+caBrandPlugin({
+  brand,
+  theme: { canvas: brand.canvas },
+  pwa: { startupImages: true, monochrome: true, rootAliases: true },
+});
+```
+
+`brand` replaces the mark SVG file: the favicon, the 192/512/maskable icons and the manifest are drawn from the same glyphs and `canvas` (its `light` and `dark`) fills them and sets `theme_color` and `background_color` for the default scheme. `defineTheme({ canvas })` makes the same two colors the `<meta name="theme-color">` of every preset and the background of `SplashScreen` (`--ca-canvas`). File names carry a hash of the geometry, the colors and the tile, so changing the brand renames every icon (`assets.hash`).
+
+`pwa` adds, each only when asked for: `startupImages`, one portrait iOS image per device (`IOS_STARTUP_SIZES`: 22 sizes, in light and dark, so 44 files) with the `media` that picks it (`assets.startup`; `iconLinks({ …brand, startup: brand.startup })` writes the `<link rel="apple-touch-startup-image">` tags); `monochrome`, a `purpose: "monochrome"` icon in the manifest; `rootAliases`, `/apple-touch-icon.png` and `/apple-touch-icon-precomposed.png` in the public directory, the paths iOS asks for when a page has no link (ignore them in git).
+
+<Props for="BrandMark" rows={[
+  { name: "brand", type: "BrandDefinition", default: "required", description: "The brand from `defineBrand`." },
+  { name: "mood", type: "'auto' | 'idle' | 'printing' | 'scanning' | 'breathing' | 'pulse'", default: "'idle'", description: "What animates." },
+  { name: "still", type: "boolean", default: "false", description: "Draw the mark at rest whatever the mood." },
+  { name: "size", type: "number | string", default: "32", description: "Width; a number is px. The height follows the mark." },
+  { name: "interval", type: "readonly [number, number]", default: "[3000, 5000]", description: "Ms range between moods in `auto`." },
+  { name: "label", type: "string", default: "undefined", description: "Accessible name; gives the SVG `role=\"img\"`. Without it the mark is `aria-hidden`." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="PrintMark" rows={[
+  { name: "brand", type: "BrandDefinition", default: "required", description: "The brand from `defineBrand`; its `bar` glyphs are drawn." },
+  { name: "size", type: "number | string", default: "32", description: "Width; a number is px." },
+  { name: "label", type: "string", default: "undefined", description: "Accessible name; gives the SVG `role=\"img\"`. Without it the loader is `aria-hidden`." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

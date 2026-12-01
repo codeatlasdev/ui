@@ -86,6 +86,7 @@ export { default as Badge } from "./components/Badge/Badge.svelte";
 export { default as BetaBadge } from "./components/BetaBadge/BetaBadge.svelte";
 // ── GLASS SURFACES ────────────────────────────────────────────────────────────
 export { default as Box } from "./components/Box/Box.svelte";
+export { default as BrandMark } from "./components/BrandMark/BrandMark.svelte";
 export type { BreadcrumbItem } from "./components/Breadcrumb/Breadcrumb.svelte";
 export { default as Breadcrumb } from "./components/Breadcrumb/Breadcrumb.svelte";
 // ── INPUTS ────────────────────────────────────────────────────────────────────
@@ -364,6 +365,7 @@ export { default as PresenceDot } from "./components/Presence/PresenceDot.svelte
 export type { PresencePerson } from "./components/Presence/PresenceList.svelte";
 export { default as PresenceList } from "./components/Presence/PresenceList.svelte";
 export { default as PreviewStage } from "./components/PreviewStage/PreviewStage.svelte";
+export { default as PrintMark } from "./components/PrintMark/PrintMark.svelte";
 export { default as Progress } from "./components/Progress/Progress.svelte";
 export { default as PropertyList } from "./components/PropertyList/PropertyList.svelte";
 export { default as PropertyRow } from "./components/PropertyList/PropertyRow.svelte";

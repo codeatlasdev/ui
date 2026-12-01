@@ -1,6 +1,6 @@
 ---
 title: SplashScreen
-description: A brand screen for the app boot, with a minimum duration, skipped under reduced motion.
+description: "A brand screen for the app boot: a minimum duration, a flight of the logo to the shell, a latch and a skip for a remembered session."
 group: Feedback
 ---
 import Demo from "~/components/docs/Demo.astro";
@@ -20,11 +20,27 @@ import BootSrc from "~/demos/feedback/splash-screen/Boot.svelte?raw";
 
 A `role="status"` region named "Loading…". It leaves once `ready` is true **and** it has shown for `minDuration`, so a fast boot never flashes it (`LoadingBoundary` does the same for content). Under `prefers-reduced-motion: reduce` it is skipped: nothing renders and `ondone` fires at once.
 
+## Flight to the shell logo
+
+```svelte
+<SplashScreen ready={session.loaded} routeReady={route.ready} target="[data-ca-mark-target]" seeded={session.remembered}>
+  {#snippet logo()}<BrandMark {brand} />{/snippet}
+</SplashScreen>
+```
+
+With `target` (a selector; put `data-ca-mark-target` on the logo of the shell), the logo flies to the **first visible** match over `flightMs` (420 ms, `cubic-bezier(.22,.9,.2,1)`, centre on centre) while the background fades. A match hidden by CSS is skipped. No visible target, or `prefers-reduced-motion: reduce`, and the splash fades in 180 ms with no transform; under reduced motion without a `target` it is skipped as before. It waits for `ready`, `routeReady` and `minDuration`, and once it is gone it stays gone: a route change or `ready` flipping back never brings it back, and the node is never remounted.
+
+`seeded`, or `<html data-ca-seeded>` (written before the first paint by `seededHead()` from `/kit` or `restoreUser()` from `/state`), means the session is remembered: nothing renders and `ondone` fires at once. With the prop the server renders no node either; with the attribute the server node stays and is removed after hydration (`seededHead()` also hides it from the first paint). The background is `--ca-canvas` when the theme sets `canvas`.
+
 <Demo title="Boot" description="At least 800 ms, then waits for the 1.2 s fake load." src={BootSrc}><Boot client:visible /></Demo>
 
 <Props for="SplashScreen" rows={[
   { name: "logo", type: "Snippet", default: "undefined", description: "Brand mark in the middle." },
   { name: "ready", type: "boolean", default: "true", description: "The app finished booting; the splash then waits out `minDuration`." },
+  { name: "routeReady", type: "boolean", default: "true", description: "The first route has its content; the splash waits for it as well." },
+  { name: "target", type: "string", default: "undefined", description: "Selector of the element the logo flies to; the first visible match. Unset: it vanishes." },
+  { name: "flightMs", type: "number", default: "420", description: "Duration of the flight to `target`." },
+  { name: "seeded", type: "boolean", default: "false", description: "The session is remembered: nothing renders and `ondone` fires at once." },
   { name: "minDuration", type: "number", default: "600", description: "Minimum ms on screen, from first show." },
   { name: "label", type: "string", default: "'Loading…' (localized)", description: "Accessible name." },
   { name: "ondone", type: "() => void", default: "undefined", description: "Called when it is gone or skipped." },

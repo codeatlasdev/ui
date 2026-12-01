@@ -44,6 +44,8 @@ import { CA_THEME_MARKER, THEME_SCRIPT, type ThemeOptions, themeHead } from "./t
 export type {
 	BrandAssets,
 	BrandColors,
+	BrandPwaOptions,
+	BrandStartupImage,
 	CaBrandPluginOptions,
 	GenerateBrandOptions,
 	ResolvedBrand,
@@ -54,6 +56,7 @@ export {
 	caBrandPlugin,
 	faviconSvg,
 	generateBrand,
+	IOS_STARTUP_SIZES,
 	renderMark,
 	resolveBrand,
 	runBrand,

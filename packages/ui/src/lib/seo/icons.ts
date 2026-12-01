@@ -8,6 +8,8 @@ export interface IconLinksInput {
 	appleTouch?: string;
 	/** Web app manifest URL. */
 	manifest?: string;
+	/** iOS startup images with their `media` (`assets.startup` of `generateBrand` with `pwa.startupImages`). */
+	startup?: readonly { href: string; media: string }[];
 }
 
 const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -23,6 +25,10 @@ export function iconLinks(a: IconLinksInput): string {
 		a.ico ? `<link rel="icon" href="${attr(a.ico)}" sizes="48x48" />` : "",
 		a.appleTouch ? `<link rel="apple-touch-icon" href="${attr(a.appleTouch)}" />` : "",
 		a.manifest ? `<link rel="manifest" href="${attr(a.manifest)}" />` : "",
+		...(a.startup ?? []).map(
+			(s) =>
+				`<link rel="apple-touch-startup-image" href="${attr(s.href)}" media="${attr(s.media)}" />`
+		),
 	]
 		.filter(Boolean)
 		.join("\n");
