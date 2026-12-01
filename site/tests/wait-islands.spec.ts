@@ -24,8 +24,8 @@ test.describe("waitIslands (#1035)", () => {
 			() => "",
 			(e: Error) => e.message
 		);
-		expect(error).toContain("/_astro/Stuck.js (client:visible)");
-		expect(error).toContain("/_astro/Boot.js (client:load)");
+		expect(error).toContain("/_astro/Stuck.js (client:visible, chunk: no response)");
+		expect(error).toContain("/_astro/Boot.js (client:load, chunk: no response)");
 		expect(error).not.toContain("Hidden.js");
 	});
 
@@ -37,6 +37,21 @@ test.describe("waitIslands (#1035)", () => {
 			() => "",
 			(e: Error) => e.message
 		);
-		expect(error).toMatch(/\/_astro\/Showcase\.[^ ]*\.js \(client:visible\)/);
+		expect(error).toMatch(/\/_astro\/Showcase\.[^ ]*\.js \(client:visible, chunk: no response\)/);
+	});
+
+	test("an island whose chunk answered says so, to tell a stall from a hydration failure", async ({
+		page,
+	}) => {
+		// The module is served but throws, on the retry (`?astro-retry=`) too: the chunk arrived, the island never hydrates.
+		await page.route(/\/_astro\/Showcase\.[^/]*\.js(\?.*)?$/, (route) =>
+			route.fulfill({ contentType: "text/javascript", body: "throw new Error('broken chunk')" })
+		);
+		await page.goto("/styles/swiss/");
+		const error = await waitIslands(page, "astro-island", 3_000).then(
+			() => "",
+			(e: Error) => e.message
+		);
+		expect(error).toMatch(/\/_astro\/Showcase\.[^ ]*\.js \(client:visible, chunk: loaded\)/);
 	});
 });

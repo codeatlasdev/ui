@@ -143,7 +143,8 @@ export async function expectNoViolations(results: AxeResults, testInfo: TestInfo
  * hydration that finished between two checks.
  *
  * The wait has a deadline (`timeout`, 15 s): an island that never hydrates (a chunk request that
- * stalls or fails, #1035) throws an error naming each pending island's `component-url` and `client`
+ * stalls or fails, #1035) throws an error naming each pending island's `component-url`, `client` and
+ * whether its chunk's response arrived (a stalled request from a hydration that failed after loading)
  * instead of holding the test until its own timeout with no hint of the culprit.
  */
 export async function waitIslands(page: Page, selector = "astro-island", timeout = 15_000) {
@@ -165,10 +166,16 @@ export async function waitIslands(page: Page, selector = "astro-island", timeout
 					if (performance.now() - t0 > ms)
 						throw new Error(
 							`${p.length} island(s) still not hydrated after ${ms} ms: ${p
-								.map(
-									(el) =>
-										`${el.getAttribute("component-url")} (client:${el.getAttribute("client")})`
-								)
+								.map((el) => {
+									const url = el.getAttribute("component-url") ?? "";
+									// A resource entry exists once the response ended: none means the request is still open.
+									const chunk = performance
+										.getEntriesByType("resource")
+										.some((r) => new URL(r.name).pathname === url)
+										? "loaded"
+										: "no response";
+									return `${url} (client:${el.getAttribute("client")}, chunk: ${chunk})`;
+								})
 								.join(", ")}`
 						);
 					const next = p.find((el) => el.getAttribute("client") === "visible");
