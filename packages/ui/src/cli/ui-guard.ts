@@ -41,6 +41,11 @@
  *                  draw it as an inset `box-shadow`, the glass recipe (#1227)
  *   inline-backdrop a literal `backdrop-filter` (style attribute or CSS): set `data-ca-blur="<role>"` so the
  *                  theme's style drives every blur (#1227)
+ *   own-edge       a `border*`, `outline*` or `box-shadow` that reads `--ca-outline-subtle|default|strong|control`
+ *                  directly: name the intent with `--ca-edge-boundary`, `--ca-edge-separator` or `--ca-edge-surface` (#1464)
+ *   outline-none   `outline: none|0` (or `outline-style: none`) outside `:not(:focus-visible)` and `[tabindex="-1"]`: the
+ *                  core draws one ring; move it with `--ca-focus-offset`, do not remove it (#1464)
+ *   edge-state     `:hover` or `:active` changing a `border*` or `outline*`: a state is a tonal layer, not a line (#1464)
  *
  * The layout rules follow /docs/getting-started/layout-principles/.
  * A `ca-ui-workaround(#n)` (or `ca-ui-workaround(pending: reason)`) marker on the line or the one above excuses it.
@@ -83,6 +88,9 @@ export const GUARD_RULES = [
 	"safe-area-top",
 	"glass-border",
 	"inline-backdrop",
+	"own-edge",
+	"outline-none",
+	"edge-state",
 ] as const;
 export type GuardRule = (typeof GUARD_RULES)[number];
 
@@ -647,6 +655,42 @@ export function guardSource(
 					"motion",
 					`${prop}: ${value.trim()}: ${slow}ms is slow for a UI response; keep it at 300ms or less, or use the --ca-duration-* tokens (#1003)`
 				);
+		}
+		// #1464: edges by intent, one focus ring, states as a layer.
+		for (const rule of values.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+			const sel = rule[1] ?? "";
+			const body = rule[2] ?? "";
+			const bodyAt = offset + (rule.index ?? 0) + sel.length + 1;
+			for (const decl of body.matchAll(
+				/(?<![\w-])(border(?:-[a-z-]+)?|outline(?:-color)?|box-shadow)\s*:\s*([^;]*)/g
+			)) {
+				const raw = /var\(\s*--ca-outline-(subtle|default|strong|control)\b/.exec(decl[2] ?? "");
+				if (raw)
+					add(
+						bodyAt + (decl.index ?? 0),
+						"own-edge",
+						`${decl[1]} reads the raw scale --ca-outline-${raw[1]}: name the intent, --ca-edge-boundary (a control nothing else marks), --ca-edge-separator (a divider) or --ca-edge-surface (a card or layer outline) (#1464)`
+					);
+			}
+			// A ring removed for the pointer (`:focus:not(:focus-visible)`) or a container only script focuses is fine.
+			if (!/:not\(\s*:focus-visible\s*\)|\[tabindex=["']?-1/.test(sel))
+				for (const decl of body.matchAll(
+					/(?<![\w-])outline(?:-style)?\s*:\s*(?:none|0)(?![\w.-])/g
+				))
+					add(
+						bodyAt + (decl.index ?? 0),
+						"outline-none",
+						"outline removed: the core draws one ring and shows it by modality; move it with --ca-focus-offset, colour it with --ca-focus-ring, or limit the reset to :focus:not(:focus-visible) (#1464)"
+					);
+			if (/:(?:hover|active)\b/.test(sel))
+				for (const decl of body.matchAll(
+					/(?<![\w-])(border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-(?:color|width|style))?|outline(?:-(?:color|width|style|offset))?)\s*:/g
+				))
+					add(
+						bodyAt + (decl.index ?? 0),
+						"edge-state",
+						`${decl[1]} changes on :hover/:active: a state is a tonal layer (--ca-action-hover, --ca-action-selected), not a line (#1464)`
+					);
 		}
 		// #1347: a screen-high box that hides what does not fit.
 		for (const block of values.matchAll(/\{([^{}]*)\}/g)) {

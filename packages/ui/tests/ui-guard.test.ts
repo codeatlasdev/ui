@@ -20,7 +20,7 @@ describe("ui guard: styles", () => {
 	it("flags a raw px size but not 0px, 1px hairlines, media queries or a token fallback", () => {
 		expect(rules("app.css", ".a { padding: 12px; }")).toEqual(["px:1"]);
 		expect(
-			rules("app.css", ".a { border: 1px solid var(--ca-outline-default); margin: 0px; }")
+			rules("app.css", ".a { border: 1px solid var(--ca-edge-separator); margin: 0px; }")
 		).toEqual([]);
 		expect(rules("app.css", "@media (min-width: 900px) { .a { color: red } }")).toEqual([]);
 		expect(rules("app.css", ".a { padding: var(--ca-space-3, 12px); }")).toEqual([]);
@@ -837,5 +837,90 @@ describe("ui guard: mixed-pair (#829)", () => {
 		);
 		expect(v[0]?.message).toMatch(/--ca-brand-contrast/);
 		expect(v[0]?.message).toMatch(/#829/);
+	});
+});
+
+// #1464 (#1229 §3.1 and §3.5): an edge is named by intent, the focus ring is the core's, and a state is
+// a tonal layer. The three rules read the app's CSS; a `ca-ui-workaround` marker excuses one line.
+describe("ui guard: edges by intent (#1464)", () => {
+	const lint = (file: string, src: string, rule: "own-edge" | "outline-none" | "edge-state") =>
+		guardSource(file, src, { rules: [rule] }).map((v) => `${v.rule}:${v.line}`);
+
+	it("own-edge: an edge that reads the raw --ca-outline-* scale", () => {
+		const src = [
+			".a { border: 1px solid var(--ca-outline-subtle); }",
+			".b { outline-color: var(--ca-outline-control); }",
+			".c { box-shadow: inset 0 0 0 1px var(--ca-outline-strong); }",
+			".d { border-bottom: var(--ca-border-width) solid var(--ca-outline-default); }",
+		].join("\n");
+		expect(lint("app.css", src, "own-edge")).toEqual([1, 2, 3, 4].map((l) => `own-edge:${l}`));
+	});
+	it("own-edge: leaves the intent tokens, other tokens and non-edge properties", () => {
+		const src = [
+			".a { border: 1px solid var(--ca-edge-separator); }",
+			".b { outline-color: var(--ca-edge-boundary); }",
+			".c { background: var(--ca-outline-subtle); }",
+			".d { border: 1px solid var(--acme-line); }",
+			"/* border: 1px solid var(--ca-outline-subtle) */",
+		].join("\n");
+		expect(lint("app.css", src, "own-edge")).toEqual([]);
+	});
+	it("own-edge names the intents", () => {
+		const v = guardSource(
+			"A.svelte",
+			"<style>\n.x { border: 1px solid var(--ca-outline-control); }\n</style>",
+			{
+				rules: ["own-edge"],
+			}
+		);
+		expect(v[0]?.line).toBe(2);
+		expect(v[0]?.message).toMatch(/--ca-edge-boundary/);
+		expect(v[0]?.message).toMatch(/--ca-edge-separator/);
+	});
+
+	it("outline-none: a ring removed", () => {
+		const src = [
+			".a:focus-visible { outline: none; }",
+			".b { outline: 0; }",
+			".c:focus { outline-style: none; }",
+		].join("\n");
+		expect(lint("app.css", src, "outline-none")).toEqual([1, 2, 3].map((l) => `outline-none:${l}`));
+	});
+	it("outline-none: leaves the pointer-only reset, a script-focused container and a ring that moves", () => {
+		const src = [
+			".a:focus:not(:focus-visible) { outline: none; }",
+			'[tabindex="-1"]:focus { outline: none; }',
+			".c:focus-visible { outline-offset: -2px; }",
+			".d { outline: 2px solid var(--ca-focus-ring); }",
+			".e { outline: none; } /* ca-ui-workaround(pending: legacy widget) */",
+		].join("\n");
+		expect(lint("app.css", src, "outline-none")).toEqual([]);
+	});
+
+	it("edge-state: :hover and :active that change an edge", () => {
+		const src = [
+			".a:hover { border-color: red; }",
+			".b:active { outline: 2px solid red; }",
+			".c:hover:not(:disabled) { border-bottom-width: 2px; }",
+			".d:hover { border: 0; }",
+		].join("\n");
+		expect(lint("app.css", src, "edge-state")).toEqual([1, 2, 3, 4].map((l) => `edge-state:${l}`));
+	});
+	it("edge-state: leaves a tonal state, a radius and a rule without the state", () => {
+		const src = [
+			".a:hover { background: var(--ca-action-hover); }",
+			".b:hover { border-radius: 8px; }",
+			".c { border-color: red; }",
+			".d:focus-visible { outline-offset: 2px; }",
+		].join("\n");
+		expect(lint("app.css", src, "edge-state")).toEqual([]);
+	});
+
+	it("the three rules are in the default set", () => {
+		for (const rule of ["own-edge", "outline-none", "edge-state"])
+			expect(GUARD_RULES).toContain(rule);
+		expect(guardSource("app.css", ".a:hover { border-color: red; }").map((v) => v.rule)).toContain(
+			"edge-state"
+		);
 	});
 });

@@ -71,6 +71,9 @@ These are working rules, not findings about users: they keep screens built by di
 | `safe-area-top` | a `position: fixed` bar on the top edge (top `0`, bottom unset or `auto`) whose rule never uses `var(--ca-safe-top)` or `env(safe-area-inset-top)`; a `sticky` header in a scroller is not read | `padding-top: var(--ca-safe-top)`, so the notch and the status bar never cover it |
 | `glass-border` | a glass edge drawn as a border: `border-[var(--glass-border)]` in a `class`, or `border: … var(--ca-glass-border)` in CSS | the edge as an inset shadow: `box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-glass-border)`, or a `Surface` |
 | `inline-backdrop` | a literal `backdrop-filter` (or `-webkit-backdrop-filter`) in a `style` attribute or in CSS | `data-ca-blur="regular"` (or another role), so the theme's style drives the blur. A file listed in `allow` in `ui-guard.config.json` may define the app's own glass: its glass findings print as `allowed:` and are not counted |
+| `own-edge` | a `border*`, `outline*` or `box-shadow` that reads `--ca-outline-subtle`, `-default`, `-strong` or `-control` directly (#1464) | the intent: `--ca-edge-boundary` (a control nothing else marks), `--ca-edge-separator` (a divider) or `--ca-edge-surface` (a card or layer outline) |
+| `outline-none` | `outline: none`, `outline: 0` or `outline-style: none`, except in a rule with `:not(:focus-visible)` or `[tabindex="-1"]` (#1464) | keep the core ring: move it with `--ca-focus-offset`, colour it with `--ca-focus-ring`, or limit the reset to `:focus:not(:focus-visible)` |
+| `edge-state` | `:hover` or `:active` that changes a `border*` or `outline*` (#1464) | a tonal layer (`--ca-action-hover`, `--ca-action-selected`), not a line |
 
 ## Page width by recipe, line length by text
 
