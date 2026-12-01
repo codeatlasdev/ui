@@ -1,0 +1,36 @@
+---
+title: ConsentBanner
+description: A privacy banner that records the visitor's consent, with Reject all as easy as Accept all, and the analytics gate behind it.
+group: Feedback
+order: 11
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Choice from "~/demos/feedback/consent-banner/Choice.svelte";
+import ChoiceSrc from "~/demos/feedback/consent-banner/Choice.svelte?raw";
+
+```svelte
+<script>
+  import { ConsentBanner } from "@codeatlasdev/ui";
+  import { consent } from "$lib/analytics"; // createConsent() from @codeatlasdev/ui/analytics
+</script>
+
+<ConsentBanner {consent} privacyHref="/privacy" />
+```
+
+Render it once, in the root layout. Until the visitor chooses, every category is denied and `createAnalytics` sends nothing (see [Consent and analytics](/docs/getting-started/seo/#consent-and-analytics)).
+
+- **Accept all** and **Reject all** have the same weight: refusing is as easy as accepting. Both are a decision, so the banner does not come back.
+- **Customize** lists Analytics and Marketing (Necessary is on and locked) and saves the draft.
+- The choice persists in `localStorage`. The banner renders nothing on the server and until it is mounted, so a returning visitor never sees it flash. Bump `version` in `createConsent({ version })` when the purposes change and everyone is asked again; `consent.reset()` withdraws a choice and the banner returns (link it from the footer).
+- English and Portuguese (pt-BR) built in; override the strings through the `consentBanner` i18n group.
+
+<Demo title="Choose" description="Nothing is sent until you choose; the log shows what the analytics gate did. Reset withdraws the choice." src={ChoiceSrc}><Choice client:visible /></Demo>
+
+<Props for="ConsentBanner" rows={[
+  { name: "consent", type: "Consent", description: "Required. `createConsent()` from `@codeatlasdev/ui/analytics`. The banner shows while it is undecided." },
+  { name: "privacyHref", type: "string", description: "Link to the privacy policy, shown in the banner." },
+  { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
+]} />
+
+Strings come from the `consentBanner` group of the i18n catalog (`en` and `pt-BR` built in).

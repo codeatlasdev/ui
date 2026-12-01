@@ -130,6 +130,7 @@ export type {
 } from "./components/CommandPalette/CommandPalette.svelte";
 export { default as CommandPalette } from "./components/CommandPalette/CommandPalette.svelte";
 export { default as CommandPaletteTrigger } from "./components/CommandPalette/CommandPaletteTrigger.svelte";
+export { default as ConsentBanner } from "./components/ConsentBanner/ConsentBanner.svelte";
 export { default as Container } from "./components/Container/Container.svelte";
 export { default as ContentLoader } from "./components/ContentLoader/ContentLoader.svelte";
 export { default as ContextMenu } from "./components/ContextMenu/ContextMenu.svelte";

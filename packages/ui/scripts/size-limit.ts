@@ -47,6 +47,15 @@ const ENTRIES: Entry[] = [
 		requires: "sound/index.js",
 		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
 	},
+	// Commerce feeds, social cards, answer-engine files and consent/analytics: no Svelte, a server imports each alone.
+	{ name: "./seo/feeds", js: `export * from "./seo/feeds.js";`, requires: "seo/feeds.js" },
+	{ name: "./seo/og", js: `export * from "./seo/og-satori.js";`, requires: "seo/og-satori.js" },
+	{ name: "./seo/aeo", js: `export * from "./seo/aeo.js";`, requires: "seo/aeo.js" },
+	{
+		name: "./analytics",
+		js: `export * from "./analytics/index.js";`,
+		requires: "analytics/index.js",
+	},
 	// Platform and install detection, in-app browsers, install rules: no Svelte, a server or a worker imports it alone.
 	{ name: "./pwa", js: `export * from "./pwa/index.js";`, requires: "pwa/index.js" },
 	// Opt-in motion: reveal, stagger, fadeIn, the sliding markers, liveFlash, AnimatedNumber and celebrate

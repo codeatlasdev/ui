@@ -25,6 +25,8 @@
     jsonLd?: SeoProps['jsonLd'];
     /** Link to the web app manifest, e.g. `"/manifest.webmanifest"`. */
     manifest?: SeoProps['manifest'];
+    /** URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. */
+    markdown?: SeoProps['markdown'];
     /** BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` and keeps `<html lang>` in sync on the client. */
     lang?: SeoProps['lang'];
   }

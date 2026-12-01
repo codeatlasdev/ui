@@ -1231,6 +1231,18 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 
 Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
 
+## ConsentBanner
+
+`import { ConsentBanner } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `consent` | `Consent` |  | The visitor's consent, from `createConsent()` in `@codeatlasdev/ui/analytics`. The banner shows while it is undecided. |
+| `privacyHref?` | `string` |  | Link to the privacy policy, shown inside the banner. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-consent` `ca-consent__actions` `ca-consent__hint` `ca-consent__link` `ca-consent__option` `ca-consent__options` `ca-consent__text` `ca-consent__title`
+
 ## Container
 
 `import { Container } from "@codeatlasdev/ui"`
@@ -4379,6 +4391,7 @@ Tokens: `--ca-sel-gap` `--ca-sel-hint-leading` `--ca-sel-hint-tracking` `--ca-se
 | `twitter?` | `SeoProps['twitter']` |  |  |
 | `jsonLd?` | `SeoProps['jsonLd']` |  | One node, an array, or a `graph()` document. |
 | `manifest?` | `SeoProps['manifest']` |  | Link to the web app manifest, e.g. `"/manifest.webmanifest"`. |
+| `markdown?` | `SeoProps['markdown']` |  | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `SeoProps['lang']` |  | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` and keeps `<html lang>` in sync on the client. |
 
 ## SettingItem
@@ -8837,6 +8850,152 @@ Types:
 | `duration?` | `number` | How long Undo stays on screen, in ms. Default 5000. |
 | `label?` | `string` | The button label. Default "Undo" in the active locale. |
 
+## @codeatlasdev/ui/analytics
+
+### consentBootstrap
+
+`import { consentBootstrap } from "@codeatlasdev/ui/analytics"`
+
+Script for the `<head>`, before Google Tag Manager or gtag.js: sets Consent Mode v2 to denied (`gtag("consent", "default", ...)`) and, for a returning visitor, right after it the stored choice (`"update"`), so tags never fire on a race between the default and the stored choice. In Astro: `<script is:inline set:html={consentBootstrap()} />`.
+
+```ts
+function consentBootstrap(o?: ConsentBootstrapOptions): string
+```
+
+### consentSignals
+
+`import { consentSignals } from "@codeatlasdev/ui/analytics"`
+
+Consent Mode v2 signals for `choices`: analytics drives `analytics_storage`, marketing the three ad signals.
+
+```ts
+function consentSignals(choices: Readonly<ConsentChoices>): ConsentSignals
+```
+
+### createAnalytics
+
+`import { createAnalytics } from "@codeatlasdev/ui/analytics"`
+
+Events from a fixed contract, sent only while `consent` allows analytics, never with an email or phone. Every consent change is forwarded to the transport as Consent Mode v2 signals.
+
+```ts
+function createAnalytics<const E extends AnalyticsEvents>(o: AnalyticsOptions<E>): Analytics<E>
+```
+
+### createConsent
+
+`import { createConsent } from "@codeatlasdev/ui/analytics"`
+
+The visitor's consent. Nothing is allowed until they choose; the choice persists in `localStorage` (in memory where storage is blocked, and denied on the server), so the banner does not return.
+
+```ts
+function createConsent(o?: ConsentOptions): Consent
+```
+
+### dataLayerTransport
+
+`import { dataLayerTransport } from "@codeatlasdev/ui/analytics"`
+
+Google Tag Manager / gtag.js: events as `{ event, ...params }`, consent as `gtag("consent", "update", signals)`.
+
+```ts
+function dataLayerTransport(win?: DataLayerWindow): AnalyticsTransport
+```
+
+### findPii
+
+`import { findPii } from "@codeatlasdev/ui/analytics"`
+
+Path of the first personal datum in `value` (`"items.1.note"`), or `undefined`. Strings are matched for emails, phone numbers, CPF and CNPJ; a key named `email`, `phone`, `telefone`, `cpf`... is flagged whatever its value. Numbers and booleans are never matched by value (prices, quantities, ids).
+
+```ts
+function findPii(value: unknown, path?: string): string | undefined
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `Analytics` | `interface Analytics<E extends AnalyticsEvents> { track<N extends keyof E & string>( name: N, params?: { [P in E[N][number]]?: unknown } ): TrackResult; }` |  |
+| `AnalyticsDrop` | `interface AnalyticsDrop { reason: Exclude<TrackResult, "sent">; name: string; detail?: string; }` |  |
+| `AnalyticsEvents` | `type AnalyticsEvents = Record<string, readonly string[]>;` | `name -> allowed param names`. |
+| `AnalyticsOptions` | `interface AnalyticsOptions<E extends AnalyticsEvents> { consent: Consent; events: E; transport?: AnalyticsTransport; ondrop?: (drop: AnalyticsDrop) => void; }` |  |
+| `AnalyticsTransport` | `interface AnalyticsTransport { event(name: string, params: Record<string, unknown>): void; consent(signals: ConsentSignals): void; }` | Where events and consent updates go. |
+| `Consent` | `interface Consent { readonly choices: Readonly<ConsentChoices>; readonly decided: boolean; has(category: ConsentCategory): boolean; accept(): void; reject(): void; save(choices: Partial<ConsentChoices>): void; reset(): void; subscribe(fn: (choices: Readonly<ConsentChoices>) => void): () => void; }` |  |
+| `ConsentBootstrapOptions` | `interface ConsentBootstrapOptions { storageKey?: string; version?: number; waitForUpdate?: number; }` |  |
+| `ConsentCategory` | `type ConsentCategory = "analytics" \| "marketing";` |  |
+| `ConsentChoices` | `type ConsentChoices = Record<ConsentCategory, boolean>;` |  |
+| `ConsentOptions` | `interface ConsentOptions { storageKey?: string; version?: number; }` |  |
+| `ConsentSignals` | `interface ConsentSignals { analytics_storage: "granted" \| "denied"; ad_storage: "granted" \| "denied"; ad_user_data: "granted" \| "denied"; ad_personalization: "granted" \| "denied"; }` | The four Consent Mode v2 signals. |
+| `TrackResult` | `type TrackResult = "sent" \| "no-consent" \| "unknown-event" \| "unknown-param" \| "pii";` | What `track` did. Anything but `"sent"` means the event went nowhere. |
+
+#### Analytics
+
+| Field | Type | Notes |
+|---|---|---|
+| `track` | `(name: N, params?: { [P in E[N][number]]?: unknown }) => TrackResult` | Sends `name` when analytics is allowed, the event and its params are in the contract and no param carries personal data. Otherwise nothing is sent and the reason comes back (and goes to `ondrop`). |
+
+#### AnalyticsDrop
+
+| Field | Type | Notes |
+|---|---|---|
+| `reason` | `Exclude<TrackResult, "sent">` |  |
+| `name` | `string` |  |
+| `detail?` | `string` | The param (`"items.0.note"`) behind `pii` and `unknown-param`. |
+
+#### AnalyticsOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `consent` | `Consent` |  |
+| `events` | `E` | The contract: every event and the params it may carry. `{ purchase: ["value", "currency", "items"] }` |
+| `transport?` | `AnalyticsTransport` |  |
+| `ondrop?` | `(drop: AnalyticsDrop) => void` | Called for every event that was not sent: log it in development, count it in a test. |
+
+#### AnalyticsTransport
+
+| Field | Type | Notes |
+|---|---|---|
+| `event` | `(name: string, params: Record<string, unknown>) => void` |  |
+| `consent` | `(signals: ConsentSignals) => void` |  |
+
+#### Consent
+
+| Field | Type | Notes |
+|---|---|---|
+| `choices` | `Readonly<ConsentChoices>` | What is allowed now: everything `false` until the visitor decides. A new object on each change. |
+| `decided` | `boolean` | `true` once the visitor chose (or a stored choice of this `version` was found). |
+| `has` | `(category: ConsentCategory) => boolean` |  |
+| `accept` | `() => void` | Allows every category. |
+| `reject` | `() => void` | Denies every category (still a decision: the banner stays away). |
+| `save` | `(choices: Partial<ConsentChoices>) => void` | Sets some categories and denies the rest that were never allowed. |
+| `reset` | `() => void` | Withdraws the choice: everything denied, the banner can ask again. |
+| `subscribe` | `(fn: (choices: Readonly<ConsentChoices>) => void) => () => void` | Called after each change, not on subscribe. Returns the unsubscribe. |
+
+#### ConsentBootstrapOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `storageKey?` | `string` | Same as `createConsent`. @default "ca-consent" |
+| `version?` | `number` | Same as `createConsent`. @default 1 |
+| `waitForUpdate?` | `number` | Milliseconds tags wait for the stored choice or the banner before using the default. @default 500 |
+
+#### ConsentOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `storageKey?` | `string` | `localStorage` key of the choice. @default "ca-consent" |
+| `version?` | `number` | Bump it when the purposes change: everyone is asked again. @default 1 |
+
+#### ConsentSignals
+
+| Field | Type | Notes |
+|---|---|---|
+| `analytics_storage` | `"granted" \| "denied"` |  |
+| `ad_storage` | `"granted" \| "denied"` |  |
+| `ad_user_data` | `"granted" \| "denied"` |  |
+| `ad_personalization` | `"granted" \| "denied"` |  |
+
 ## @codeatlasdev/ui/astro
 
 ### astroHead
@@ -8847,6 +9006,16 @@ Markup for the start of `<head>`: font preloads, the theme `<style>`, the init s
 
 ```ts
 function astroHead(options?: ThemeOptions): string
+```
+
+### caAeo
+
+`import { caAeo } from "@codeatlasdev/ui/astro"`
+
+Answer-engine discovery for an Astro site (`@codeatlasdev/ui/seo/aeo`):
+
+```ts
+function caAeo(options?: AeoOptions): AstroIntegration
 ```
 
 ### caUI
@@ -10184,7 +10353,7 @@ Types:
 | `RenderOgOptions` | `interface RenderOgOptions { format?: "jpeg" \| "png"; quality?: number; }` |  |
 | `RobotsOptions` | `interface RobotsOptions { sitemap?: string \| string[]; disallow?: string[]; allow?: string[]; }` |  |
 | `SeoOpenGraph` | `interface SeoOpenGraph { type?: string; image?: string; defaultImage?: string; imageAlt?: string; imageType?: string; imageWidth?: number; imageHeight?: number; locale?: string; localeAlternates?: string[]; siteName?: string; }` |  |
-| `SeoProps` | `interface SeoProps { title: string; titleTemplate?: string; description?: string; canonical?: string; robots?: string; noindex?: boolean; alternates?: { hreflang: string; href: string }[]; og?: SeoOpenGraph; twitter?: SeoTwitter; jsonLd?: object \| object[]; manifest?: string; lang?: string; }` |  |
+| `SeoProps` | `interface SeoProps { title: string; titleTemplate?: string; description?: string; canonical?: string; robots?: string; noindex?: boolean; alternates?: { hreflang: string; href: string }[]; og?: SeoOpenGraph; twitter?: SeoTwitter; jsonLd?: object \| object[]; manifest?: string; markdown?: string; lang?: string; }` |  |
 | `SeoTag` | `interface SeoTag { tag: "meta" \| "link"; attrs: Record<string, string>; }` | A `<meta>` or `<link>` of the head, as data. |
 | `SeoTags` | `interface SeoTags { title: string; tags: SeoTag[]; jsonLd?: string; indexable: boolean; }` |  |
 | `SeoTwitter` | `interface SeoTwitter { card?: "summary" \| "summary_large_image"; site?: string; }` |  |
@@ -10405,6 +10574,7 @@ Types:
 | `twitter?` | `SeoTwitter` |  |
 | `jsonLd?` | `object \| object[]` | One node, an array, or a `graph()` document. |
 | `manifest?` | `string` | Link to the web app manifest, e.g. `"/manifest.webmanifest"`. |
+| `markdown?` | `string` | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `string` | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` (`pt_BR`) when `og.locale` is not given and keeps `<html lang>` in sync on the client. The server-rendered `<html lang>` belongs in `app.html` (SvelteKit) or the layout's `<html lang>` (Astro). |
 
 #### SeoTag
@@ -10464,6 +10634,321 @@ Types:
 | `publisher?` | `JsonLdRef` |  |
 | `searchUrlTemplate?` | `string` | Sitelinks search box. `{query}` in the template is the search term placeholder, e.g. `https://example.com/search?q={query}`. |
 | `extra?` | `Extra` |  |
+
+## @codeatlasdev/ui/seo/aeo
+
+### aeoAssets
+
+`import { aeoAssets } from "@codeatlasdev/ui/seo/aeo"`
+
+Every static file the options produce, by URL path: the `llms.txt` files and the `.md` twins.
+
+```ts
+function aeoAssets(o: AeoOptions): Record<string, { body: string; type: string }>
+```
+
+### aeoHandle
+
+`import { aeoHandle } from "@codeatlasdev/ui/seo/aeo"`
+
+Request handler behind `caAeo`: serves the `llms.txt` files, answers `Accept: text/markdown` (and AI bots) with the page's twin, and adds the discovery link to the HTML of pages that have one.
+
+```ts
+function aeoHandle(o: AeoOptions): (ctx: Ctx, next: () => Promise<Response>) => Promise<Response>
+```
+
+### llmsFiles
+
+`import { llmsFiles } from "@codeatlasdev/ui/seo/aeo"`
+
+`{ "/llms.txt": site index, "/<slug>/llms.txt": one file per section }`. The site file links to the sections' files.
+
+```ts
+function llmsFiles(i: AeoLlmsInput): Record<string, string>
+```
+
+### markdownTwinHref
+
+`import { markdownTwinHref } from "@codeatlasdev/ui/seo/aeo"`
+
+Where a page's Markdown twin lives: `/` is `/index.md`, `/a/b/` is `/a/b.md`.
+
+```ts
+function markdownTwinHref(pathname: string): string
+```
+
+### withMarkdownAlternate
+
+`import { withMarkdownAlternate } from "@codeatlasdev/ui/seo/aeo"`
+
+Adds `<link rel="alternate" type="text/markdown">` before `</head>`. Idempotent; leaves fragments alone.
+
+```ts
+function withMarkdownAlternate(html: string, href: string): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `AeoLlmsInput` | `interface AeoLlmsInput { title: string; summary: string; intro?: string[]; site?: string; sections: AeoSection[]; }` |  |
+| `AeoOptions` | `interface AeoOptions { llms?: AeoLlmsInput; twins?: Record<string, string>; }` |  |
+| `AeoSection` | `interface AeoSection extends LlmsSection { slug: string; summary?: string; }` |  |
+
+#### AeoLlmsInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` |  |
+| `summary` | `string` |  |
+| `intro?` | `string[]` |  |
+| `site?` | `string` | Origin put before every path of the `llms.txt` files (`"https://acme.test"`): llms.txt links should be absolute. |
+| `sections` | `AeoSection[]` |  |
+
+#### AeoOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `llms?` | `AeoLlmsInput` |  |
+| `twins?` | `Record<string, string>` | Markdown of each page by pathname (`"/produtos"`, `"/"`). Pages listed here get a `.md` twin and the discovery link. |
+
+#### AeoSection
+
+| Field | Type | Notes |
+|---|---|---|
+| `slug` | `string` | Path of the section without slashes at the ends, e.g. `"produtos"` or `"blog/guias"`. Its file is `/<slug>/llms.txt`. |
+| `summary?` | `string` | Blockquote of the section's file and its description in the site's. @default the site's summary (file only) |
+
+## @codeatlasdev/ui/seo/feeds
+
+### indexNow
+
+`import { indexNow } from "@codeatlasdev/ui/seo/feeds"`
+
+Tells IndexNow search engines about changed URLs. Validates the key and that every URL is absolute and on `host` before sending anything; sends batches of at most 10,000 URLs.
+
+```ts
+function indexNow(c: IndexNowConfig, urls: string[]): Promise<IndexNowResult>
+```
+
+### merchantFeed
+
+`import { merchantFeed } from "@codeatlasdev/ui/seo/feeds"`
+
+Builds a Google Merchant Center product feed (RSS 2.0 with the `g:` namespace). Validates every product against the product data specification (required attributes, enums, lengths, price format, GTIN check digit) and throws naming the product, so a bad row fails the build instead of the Merchant Center upload. Products without `gtin` and `mpn` get `identifier_exists` = `no`.
+
+```ts
+function merchantFeed(products: MerchantProduct[], o: MerchantFeedOptions): string
+```
+
+### sitemap
+
+`import { sitemap } from "@codeatlasdev/ui/seo/feeds"`
+
+`sitemapXml` for any number of entries: up to `limit` URLs go in one file (`name.xml`); more are split into `name-1.xml`, `name-2.xml`... Feed every file to `sitemapIndex`.
+
+```ts
+function sitemap(entries: SitemapEntry[], o: SitemapOptions): SitemapFile[]
+```
+
+### sitemapIndex
+
+`import { sitemapIndex } from "@codeatlasdev/ui/seo/feeds"`
+
+Builds a `<sitemapindex>` listing segmented sitemaps (the `SitemapFile`s of `sitemap()` fit as they are).
+
+```ts
+function sitemapIndex(sitemaps: { loc: string; lastmod?: string | Date }[]): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `IndexNowConfig` | `interface IndexNowConfig { host: string; key: string; keyLocation?: string; endpoint?: string; fetch?: (url: string, init: RequestInit) => Promise<Response>; }` |  |
+| `IndexNowResult` | `interface IndexNowResult { submitted: number; requests: number; ok: boolean; status: number; }` |  |
+| `MerchantFeedOptions` | `interface MerchantFeedOptions { title: string; link: string; description: string; }` |  |
+| `MerchantPrice` | `interface MerchantPrice { amount: number \| string; currency: string; }` |  |
+| `MerchantProduct` | `interface MerchantProduct { id: string; title: string; description: string; link: string; imageLink: string; additionalImageLinks?: string[]; availability: (typeof AVAILABILITY)[number]; price: MerchantPrice; salePrice?: MerchantPrice; condition?: (typeof CONDITION)[number]; brand?: string; gtin?: string; mpn?: string; googleProductCategory?: string; productType?: string; itemGroupId?: string; color?: string; size?: string; gender?: (typeof GENDER)[number]; ageGroup?: (typeof AGE_GROUP)[number]; material?: string; pattern?: string; }` | One product of a Google Merchant Center feed (product data specification). |
+| `SitemapFile` | `interface SitemapFile { file: string; loc: string; lastmod?: string; xml: string; }` | One generated sitemap file: write `xml` as `file`, list `loc` in the index. |
+| `SitemapOptions` | `interface SitemapOptions { name: string; site: string; limit?: number; }` |  |
+
+#### IndexNowConfig
+
+| Field | Type | Notes |
+|---|---|---|
+| `host` | `string` | Host the URLs belong to, e.g. `"acme.test"`. |
+| `key` | `string` | 8 to 128 characters of `a-z A-Z 0-9 -`. Serve it as `/<key>.txt` (the file's text is the key). |
+| `keyLocation?` | `string` | Where the key file is served. @default `https://<host>/<key>.txt` |
+| `endpoint?` | `string` |  |
+| `fetch?` | `(url: string, init: RequestInit) => Promise<Response>` |  |
+
+#### IndexNowResult
+
+| Field | Type | Notes |
+|---|---|---|
+| `submitted` | `number` | URLs sent. |
+| `requests` | `number` | HTTP requests made (batches of 10,000). |
+| `ok` | `boolean` | `false` when a batch was not accepted (HTTP 200 and 202 are). |
+| `status` | `number` | Status of the first rejected batch, else of the last one (200 when nothing was sent). |
+
+#### MerchantFeedOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` | Channel title, usually the store name. |
+| `link` | `string` | Absolute URL of the store. |
+| `description` | `string` |  |
+
+#### MerchantPrice
+
+| Field | Type | Notes |
+|---|---|---|
+| `amount` | `number \| string` | Decimal amount: `79.9` or `"79.90"`. |
+| `currency` | `string` | ISO 4217 code, e.g. `"BRL"`. |
+
+#### MerchantProduct
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Unique and stable, up to 50 characters. |
+| `title` | `string` | Up to 150 characters. |
+| `description` | `string` | Up to 5,000 characters. |
+| `link` | `string` | Absolute URL of the product page. |
+| `imageLink` | `string` | Absolute URL of the main image. |
+| `additionalImageLinks?` | `string[]` | Up to 10 more images. |
+| `availability` | `(typeof AVAILABILITY)[number]` |  |
+| `price` | `MerchantPrice` |  |
+| `salePrice?` | `MerchantPrice` | Must not exceed `price`, same currency. |
+| `condition?` | `(typeof CONDITION)[number]` |  |
+| `brand?` | `string` |  |
+| `gtin?` | `string` | 8, 12, 13 or 14 digits with a valid GS1 check digit. |
+| `mpn?` | `string` |  |
+| `googleProductCategory?` | `string` |  |
+| `productType?` | `string` |  |
+| `itemGroupId?` | `string` |  |
+| `color?` | `string` |  |
+| `size?` | `string` |  |
+| `gender?` | `(typeof GENDER)[number]` |  |
+| `ageGroup?` | `(typeof AGE_GROUP)[number]` |  |
+| `material?` | `string` |  |
+| `pattern?` | `string` |  |
+
+#### SitemapFile
+
+| Field | Type | Notes |
+|---|---|---|
+| `file` | `string` |  |
+| `loc` | `string` | Absolute URL of the file. |
+| `lastmod?` | `string` | Newest `lastmod` of its entries, when any has one. |
+| `xml` | `string` |  |
+
+#### SitemapOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` | File name without `.xml`, e.g. `"sitemap-products"`. Numbered (`-1`, `-2`) when the entries are split. |
+| `site` | `string` | Origin the files are served from, e.g. `"https://acme.test"`. |
+| `limit?` | `number` | URLs per file. @default 50000 (the protocol's maximum) |
+
+## @codeatlasdev/ui/seo/og
+
+### h
+
+`import { h } from "@codeatlasdev/ui/seo/og"`
+
+Builds an `OgNode` without a JSX runtime: `h("div", { style }, "text", h("span", null, "more"))`.
+
+```ts
+function h(type: string, props: Omit<OgNode["props"], "children"> | null, ...children: unknown[]): OgNode
+```
+
+### ogCardTemplate
+
+`import { ogCardTemplate } from "@codeatlasdev/ui/seo/og"`
+
+A ready social-card template. Title and description are clamped (2 and 3 lines, ending in an ellipsis), so any length stays inside the card.
+
+```ts
+function ogCardTemplate(o: OgCardTemplateOptions): OgNode
+```
+
+### ogTags
+
+`import { ogTags } from "@codeatlasdev/ui/seo/og"`
+
+The `og` prop of `<Seo>` / `seoTags` for a card: `<Seo og={ogTags({ url })} />` emits `og:image` and `twitter:image`. Throws unless `url` is an absolute `https://` URL, which crawlers require.
+
+```ts
+function ogTags(c: OgTagsInput): SeoOpenGraph
+```
+
+### renderOgCard
+
+`import { renderOgCard } from "@codeatlasdev/ui/seo/og"`
+
+Renders `template` to a PNG (1200x630 unless `width`/`height` say otherwise).
+
+```ts
+function renderOgCard(o: RenderOgCardOptions): Promise<Uint8Array>
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `OgCardTemplateOptions` | `interface OgCardTemplateOptions { title: string; description?: string; eyebrow?: string; siteName: string; colors: { ink: string; spark: string; surface: string }; fontFamily?: string; }` |  |
+| `OgFont` | `interface OgFont { name: string; data: ArrayBuffer \| Uint8Array; weight?: 100 \| 200 \| 300 \| 400 \| 500 \| 600 \| 700 \| 800 \| 900; style?: "normal" \| "italic"; }` | A font to embed: TTF, OTF or WOFF bytes (not WOFF2). |
+| `OgNode` | `interface OgNode { type: string; props: { style?: Record<string, string \| number>; children?: unknown; [prop: string]: unknown }; }` | A node of the template: `{ type: "div", props: { style, children } }`, the shape JSX produces. |
+| `OgTagsInput` | `interface OgTagsInput { url: string; alt?: string; width?: number; height?: number; type?: string; }` |  |
+| `RenderOgCardOptions` | `interface RenderOgCardOptions { template: OgNode; fonts: OgFont[]; width?: number; height?: number; load?: (name: string) => Promise<unknown>; }` |  |
+
+#### OgCardTemplateOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` |  |
+| `description?` | `string` |  |
+| `eyebrow?` | `string` | Small label above the title. |
+| `siteName` | `string` |  |
+| `colors` | `{ ink: string; spark: string; surface: string }` | Literal `#rrggbb` colors, usually `resolveBrand(theme).dark`. |
+| `fontFamily?` | `string` | `fontFamily` of the embedded font. @default "Inter" |
+
+#### OgFont
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` | The `fontFamily` the template uses. |
+| `data` | `ArrayBuffer \| Uint8Array` |  |
+| `weight?` | `100 \| 200 \| 300 \| 400 \| 500 \| 600 \| 700 \| 800 \| 900` |  |
+| `style?` | `"normal" \| "italic"` |  |
+
+#### OgNode
+
+| Field | Type | Notes |
+|---|---|---|
+| `type` | `string` |  |
+| `props` | `{ style?: Record<string, string \| number>; children?: unknown; [prop: string]: unknown }` |  |
+
+#### OgTagsInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | `string` | Absolute `https://` URL of the rendered card. |
+| `alt?` | `string` |  |
+| `width?` | `number` |  |
+| `height?` | `number` |  |
+| `type?` | `string` |  |
+
+#### RenderOgCardOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `template` | `OgNode` |  |
+| `fonts` | `OgFont[]` | At least one: there is no system-font fallback. |
+| `width?` | `number` |  |
+| `height?` | `number` |  |
+| `load?` | `(name: string) => Promise<unknown>` | Loads a peer by package name. @default `(name) => import(name)`. Pass your own where a bundler cannot resolve a computed dynamic import (`(n) => n === "satori" ? import("satori") : import("@resvg/resvg-js")`). |
 
 ## @codeatlasdev/ui/sound
 
