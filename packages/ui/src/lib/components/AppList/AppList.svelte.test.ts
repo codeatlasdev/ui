@@ -144,3 +144,14 @@ describe("AppList manual mode", () => {
 		expect(root.style.getPropertyValue("--al-max")).toBe("640px");
 	});
 });
+
+describe("AppList row properties (#1041)", () => {
+	it("children gets visible(key): all on without properties, the set when given", async () => {
+		const a = await render(Harness, { showRole: true });
+		expect(document.querySelectorAll("[data-prop=role]")).toHaveLength(3);
+		a.unmount();
+		await render(Harness, { showRole: true, properties: { role: false } });
+		expect(document.querySelectorAll("[data-prop=role]")).toHaveLength(0);
+		expect(document.querySelectorAll("[aria-label=Results] li")).toHaveLength(3);
+	});
+});

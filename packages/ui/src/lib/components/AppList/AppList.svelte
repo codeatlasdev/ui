@@ -44,6 +44,7 @@
   import Pagination from '../Pagination/Pagination.svelte';
   import { Search } from '@lucide/svelte';
   import { tick } from 'svelte';
+  import { propertyVisible, type DisplayProperties, type PropertyVisible } from '../DisplayOptions/properties.js';
   import IconButton from '../Button/IconButton.svelte';
   const t = useMessages(appList);
 
@@ -77,7 +78,13 @@
     /** Extra filter controls rendered after the search input. Receives list context. */
     filters?:     Snippet<[ListCtx<T>]>;
     /** Table/grid content. Receives list context when `data` is provided. */
-    children?:    Snippet<[ListCtx<T>]> | Snippet;
+    children?:    Snippet<[ListCtx<T>, PropertyVisible]> | Snippet;
+    /**
+     * The row properties the view shows (the `chips` value of a `DisplayOptions`: a `Set`, a list of keys, or
+     * `{ key: boolean }`). `children` gets `visible(key)` as its second argument, so the row can hide what is off.
+     * Without it every key is visible.
+     */
+    properties?:  DisplayProperties;
 
     // ── Snippets (always available) ───────────────────────────────
     /** Top-right: primary CTA, export, etc. */
@@ -114,10 +121,13 @@
     empty,
     footer,
     children,
+    properties,
     maxWidth,
     embedded = false,
     class: className = '',
   }: Props = $props();
+
+  const visible = $derived(propertyVisible(properties));
 
   // Internal list state, only active when `data` prop is provided
   const list = $derived(
@@ -234,7 +244,7 @@
           {/if}
         </div>
       {:else if children}
-        {@render (children as Snippet<[ListCtx<any>]>)(list)}
+        {@render (children as Snippet<[ListCtx<any>, PropertyVisible]>)(list, visible)}
       {/if}
     {:else if children}
       {@render (children as Snippet)()}

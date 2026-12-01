@@ -161,6 +161,34 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `DataTable` (`@codeatlasdev/ui/table`) renders each row as a card below `md` (900px) by default, with every column on it (`meta.mobile` gives a column its role); it used to render the scrolling table at every width (#1196). `rowActions` is now `(row) => DataTableRowAction[]`; the custom cell snippet of #1193 is `rowActionsCell`.
 
+### `v5-kanban-empty-columns-collapse`
+
+- **Before** (behavior): <Kanban> (empty columns)
+- **After**: pass emptyColumns="show" to keep every empty column as a full-width column with its text
+- **migrate**: no
+- **Why / notes**: On the desktop board a column with no cards is now a narrow strip (`emptyColumns="collapse"`, was always the full column with a dashed "No cards" box); it opens while a card is dragged and still takes the drop. An expanded empty column shows no text until a drag, unless you render the `empty` snippet. The compact layout lists empty stages last in the tab strip (#1039).
+
+### `v5-kanban-wheel-native`
+
+- **Before** (behavior): <Kanban> (vertical wheel)
+- **After**: pass wheelPan="horizontal" to keep a vertical wheel over the gaps and empty lists panning the board sideways
+- **migrate**: no
+- **Why / notes**: `wheelPan` defaults to `native`: only deltaX, Shift+wheel and a drag of the background pan the board, a vertical wheel over the background does nothing. The board edge also no longer fades unless `edgeFade` is set, a mouse drag starts after 5px (was 4) and a touch drag after a 250ms hold (was 350ms), and the held card is a fixed clone at full opacity without the large shadow (#1043).
+
+### `v5-kanban-peek-space`
+
+- **Before** (behavior): <Kanban peek={...}>
+- **After**: lift with Enter (a link card with drag or "Move to…"), Space opens the preview
+- **migrate**: no
+- **Why / notes**: Only when you pass `peek`: Space opens the preview instead of lifting the card (#1043).
+
+### `v5-dnd-scroller-speed`
+
+- **Before** (renamed): dnd.scroller({ maxSpeed })
+- **After**: use speed, in px per second (maxSpeed was px per frame: 24 per frame is about 1440 per second; the default is now 900)
+- **migrate**: no
+- **Why / notes**: `ScrollerOptions.maxSpeed` is `speed`, frame rate independent (#1043).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

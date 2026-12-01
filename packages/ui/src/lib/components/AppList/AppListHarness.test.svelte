@@ -16,6 +16,8 @@
 		allFields?: boolean;
 		data?: User[];
 		search?: "field" | "expand";
+		properties?: Record<string, boolean>;
+		showRole?: boolean;
 	}
 
 	let {
@@ -23,6 +25,8 @@
 		withEmpty = false,
 		allFields = false,
 		search,
+		properties = undefined,
+		showRole = false,
 		data = [
 			{ id: 1, name: "Ana", role: "Admin" },
 			{ id: 2, name: "Bruno", role: "User" },
@@ -41,6 +45,7 @@
 		searchKeys={allFields ? undefined : ["name"]}
 		searchPlaceholder="Search…"
 		{search}
+		{properties}
 	>
 		{#snippet actions()}
 			<button type="button">New</button>
@@ -51,10 +56,10 @@
 		{#snippet empty()}
 			{#if withEmpty}<p>Nothing here</p>{/if}
 		{/snippet}
-		{#snippet children(list)}
+		{#snippet children(list, visible)}
 			<ul aria-label="Results">
 				{#each list.rows as u (u.id)}
-					<li>{u.name}</li>
+					<li>{u.name}{#if showRole && visible('role')} <span data-prop="role">{u.role}</span>{/if}</li>
 				{/each}
 			</ul>
 		{/snippet}

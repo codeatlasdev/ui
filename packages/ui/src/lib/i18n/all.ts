@@ -37,6 +37,7 @@ import { copyField } from "./groups/copyField.js";
 import { dataTable } from "./groups/dataTable.js";
 import { dateRangePicker } from "./groups/dateRangePicker.js";
 import { dialog } from "./groups/dialog.js";
+import { displayOptions } from "./groups/displayOptions.js";
 import { docs } from "./groups/docs.js";
 import { drawer } from "./groups/drawer.js";
 import { editableList } from "./groups/editableList.js";
@@ -138,6 +139,7 @@ export const groups = {
 	exportMenu,
 	liveList,
 	kanban,
+	displayOptions,
 	dataTable,
 	dialog,
 	docs,
