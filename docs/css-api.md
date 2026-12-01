@@ -508,6 +508,14 @@ Header: `.ca-page-shell__icon` is the decorative tile (`icon`), `.ca-page-shell_
 
 `.ca-popover-content` `.ca-popover-content--compact` `.ca-popover-in` `.ca-popover-out` `.ca-popover__trigger`
 
+## PullToRefresh
+
+`.ca-ptr` `.ca-ptr__action` `.ca-ptr__indicator` `.ca-ptr__pane`. State is on `data-state` of the root (`idle`, `pulling`, `ready`, `refreshing`; `aria-busy` while refreshing). The root is the scroll container: give it a height. On a touch screen the Refresh button sits in a `.ca-sr-only--focusable` wrapper and shows when it takes focus.
+
+## Gesture actions
+
+`swipeAction` (`@codeatlasdev/ui/actions`) sets `data-ca-swiping` and `--ca-swipe-progress` (0 to 1) on the row while it is dragged, and moves it with `translate`; the equivalent button inside the row carries `data-ca-swipe-fallback`. `edgeSwipeBack` appends `[data-ca-edge-swipe]` (a fixed 20px strip along the start edge, `touch-action: pan-y`) to the element it is on and sets `data-ca-swiping-back` and `--ca-swipe-progress` on it while the strip is dragged.
+
 ## PreviewStage
 
 `.ca-pstage` `.ca-pstage__bar` `.ca-pstage__canvas` `.ca-pstage__content` `.ca-pstage__frame` `.ca-pstage__handle` `.ca-pstage__iframe` `.ca-pstage__island` `.ca-pstage__loading` `.ca-pstage__readout` `.ca-pstage__viewport`

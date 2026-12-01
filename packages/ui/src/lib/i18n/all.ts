@@ -49,6 +49,7 @@ import { fieldCounter } from "./groups/fieldCounter.js";
 import { fileUpload } from "./groups/fileUpload.js";
 import { filterBar } from "./groups/filterBar.js";
 import { forms } from "./groups/forms.js";
+import { gestures } from "./groups/gestures.js";
 import { infoTip } from "./groups/infoTip.js";
 import { installPrompt } from "./groups/installPrompt.js";
 import { kanban } from "./groups/kanban.js";
@@ -146,6 +147,7 @@ export const groups = {
 	fileUpload,
 	filterBar,
 	forms,
+	gestures,
 	installPrompt,
 	lightbox,
 	masterDetail,

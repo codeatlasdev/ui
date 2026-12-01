@@ -144,8 +144,14 @@ Import from the subpath, never copy the logic. Every export:
 | `clickOutside` | `use:clickOutside={() => close()}` for custom popovers |
 | `clipboard` | `use:clipboard={text}` copies on click and fires `copy` (prefer `CopyButton`) |
 | `longpress` | `use:longpress={500}` fires `longpress` after the pointer is held for that many ms |
+| `swipeAction` | `use:swipeAction` fires `swipeaction` on a 96px left swipe (24px drift max); a `data-ca-swipe-fallback` button inside the row fires it too |
+| `undoable` | `undoable("Archived", restore)` shows the 5 s Undo toast |
+| `edgeSwipeBack` | `use:edgeSwipeBack` goes back on a left-edge drag, standalone apps only |
 | `pressable` | `use:pressable` on a tappable non-Button: shrinks while pressed on touch (`--ca-press-scale`, default 0.97), never with a mouse or reduced motion |
 | `scrollFocusable` | `use:scrollFocusable` on a scroll container: tab stop only while it overflows |
+| `swipeAction` | `use:swipeAction` fires `swipeaction` on a 96px left swipe (24px drift max); a `data-ca-swipe-fallback` button inside the row fires it too |
+| `undoable` | `undoable("Archived", restore)` shows the 5 s Undo toast |
+| `edgeSwipeBack` | `use:edgeSwipeBack` goes back on a left-edge drag, standalone apps only |
 
 ## Pick a demo by number
 

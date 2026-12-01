@@ -3,6 +3,7 @@
   import { sheet } from '../../i18n/groups/sheet.js';
 	import { X } from "@lucide/svelte";
 	import { createIds, createPresence } from "../../primitives/index.js";
+	import { commits, createVelocity } from "../../primitives/gesture.js";
 	import { modalLayer } from "../Dialog/modal-layer.svelte.js";
 	import type { Snippet } from "svelte";
 	import type { HTMLDialogAttributes } from "svelte/elements";
@@ -75,8 +76,7 @@
 	let panel = $state<HTMLElement | null>(null);
 	let startY = 0;
 	let lastY = 0;
-	let lastT = 0;
-	let velocity = 0;
+	const velocity = createVelocity();
 
 	const canSwipe = $derived(swipeToDismiss && !reducedMotion.value);
 
@@ -96,17 +96,14 @@
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		dragging = true;
 		startY = lastY = e.clientY;
-		lastT = e.timeStamp;
-		velocity = 0;
+		velocity.reset(e.clientX, e.clientY, e.timeStamp);
 		offset.set(0, { instant: true });
 	}
 
 	function onDragMove(e: PointerEvent) {
 		if (!dragging) return;
-		const dt = e.timeStamp - lastT;
-		if (dt > 0) velocity = (e.clientY - lastY) / dt;
+		velocity.push(e.clientX, e.clientY, e.timeStamp);
 		lastY = e.clientY;
-		lastT = e.timeStamp;
 		offset.set(Math.max(0, e.clientY - startY), { instant: true });
 	}
 
@@ -116,9 +113,7 @@
 		(e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
 		const height = panel?.getBoundingClientRect().height ?? 0;
 		// Distance comes from the pointer, not `offset.current`: the Spring only advances on the next frame.
-		if (lastY - startY > height * DISMISS_RATIO || velocity > DISMISS_VELOCITY) {
-			dismiss();
-		}
+		if (commits(lastY - startY, height * DISMISS_RATIO, velocity.y, DISMISS_VELOCITY)) dismiss();
 		offset.target = 0;
 	}
 

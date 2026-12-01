@@ -1,0 +1,38 @@
+---
+title: PullToRefresh
+description: A scrolling list that refreshes when a finger pulls it down from the top, with a Refresh button for every other pointer.
+group: Layout
+order: 11
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { PullToRefresh } from "@codeatlasdev/ui";
+
+  async function reload() {
+    await fetch("/api/notices");
+  }
+</script>
+
+<PullToRefresh onrefresh={reload} class="notices">
+  <ul>…</ul>
+</PullToRefresh>
+```
+
+The component is the scroll container, so give it a height (a fixed one, or a flex or grid slot). A touch or pen pull of `threshold` px (80) at the top of the list calls `onrefresh`. A shorter pull springs back. It does nothing while the list (or the page) is scrolled away from the top, while the on-screen keyboard is open, with a mouse, or when `disabled`.
+
+When `onrefresh` returns a promise the indicator stays, and the list is `aria-busy`, until the promise settles. Pulling again meanwhile is ignored. A rejected promise ends the indicator too and is left to your error handling.
+
+The gesture is never the only way. With a fine pointer a Refresh button sits above the list. On a touch screen it is hidden until a keyboard or screen reader focuses it, and then it appears. The list itself is a keyboard-focusable scroll region while it overflows. The button announces "Refreshing…" and "Loaded". Rename it with `label`; the text follows the locale (`gestures.refresh`).
+
+Pulling follows the finger and is not a decorative animation, so it still works under reduced motion; the spring-back is then instant.
+
+<Props rows={[
+  { name: "onrefresh", type: "() => void | Promise<void>", description: "Runs on a pull past threshold and on the Refresh button. Return a promise to keep the indicator until it settles." },
+  { name: "threshold", type: "number", default: "80", description: "Pull distance that refreshes, in px." },
+  { name: "disabled", type: "boolean", default: "false", description: "Turns the gesture and the button off." },
+  { name: "label", type: "string", description: "Accessible name and text of the Refresh button. Default from the active locale." },
+  { name: "class", type: "string", default: "''", description: "Extra class names; use it to give the list its height." },
+  { name: "children", type: "Snippet", description: "The scrolling content." },
+]} />
