@@ -156,10 +156,6 @@
 		"title": "Charts: Treemap, Sankey, Funnel, Candlestick"
 	},
 	{
-		"number": 801,
-		"title": "Infinite canvas foundation (@codeatlasdev/ui/canvas): engine, renderers, primitives, FlowEditor and Whiteboard kits"
-	},
-	{
 		"number": 811,
 		"title": "Button align=\"start\", Timeline item meta/icon, NumberField unit companion and grouped options (gaps from a node-graph editor)"
 	},

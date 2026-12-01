@@ -40,5 +40,8 @@
 	"./testing/audit": 5989,
 	"./testing/audit/node": 5090,
 	"./map/layers": 24209,
-	"./map/interact": 32899
+	"./map/interact": 32899,
+	"./canvas": 53457,
+	"./canvas (own code, Svelte external)": 20708,
+	"./canvas/flow": 84508
 }

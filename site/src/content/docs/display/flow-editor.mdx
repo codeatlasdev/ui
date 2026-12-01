@@ -1,0 +1,77 @@
+---
+title: FlowEditor
+description: "A flow editor on the canvas: a palette rail, typed ports with validation, auto-layout, error badges, a side panel, and a list view that is a full editor. In the @codeatlasdev/ui/canvas/flow subpath."
+group: Display
+order: 44
+---
+import Props from "~/components/docs/Props.astro";
+
+`FlowEditor` is the kit for a node-and-arrow editor (a journey, a pipeline, an automation) built on [Canvas](/docs/display/canvas/). It lives in `@codeatlasdev/ui/canvas/flow`; the canvas itself is `@codeatlasdev/ui/canvas`, and each is measured on its own.
+
+```svelte
+<script lang="ts">
+  import { Bot, GitBranch, Zap } from "@lucide/svelte";
+  import { FlowEditor, defineBlocks, type CanvasDoc } from "@codeatlasdev/ui/canvas/flow";
+
+  const blocks = defineBlocks({
+    trigger: { label: "Trigger", icon: Zap, description: "Starts the flow", ports: { out: { kind: "source", type: "flow" } } },
+    message: { label: "Message", icon: Bot, ports: { in: { kind: "target", accepts: ["flow"] }, out: { kind: "source", type: "flow" } } },
+    decision: {
+      label: "Decision",
+      icon: GitBranch,
+      ports: {
+        in: { kind: "target", accepts: ["flow"] },
+        yes: { kind: "source", type: "flow", label: "Yes" },
+        no: { kind: "source", type: "flow", label: "No", max: 1 },
+      },
+    },
+  });
+
+  let flow = $state.raw<CanvasDoc>({ nodes: [], edges: [] });
+  let selected = $state<string | null>(null);
+  const validate = (f: CanvasDoc) => f.nodes.filter((n) => n.type === "decision" && !f.edges.some((e) => e.fromNode === n.id)).map((n) => ({ nodeId: n.id, message: "A decision needs an exit" }));
+</script>
+
+<FlowEditor bind:flow bind:selected {blocks} layout="layered" {validate} label="Customer journey">
+  {#snippet panel(node)}<p>Editing {node.id}</p>{/snippet}
+</FlowEditor>
+```
+
+Give it a parent with a height. The flow is the canvas document, so it round-trips through JSON Canvas.
+
+## Blocks and ports
+
+A block declares its ports. A `source` leaves from the right, a `target` enters on the left; each output has its own handle, centred on its label. A target takes the `type`s listed in `accepts`; a source can limit its edges with `max`. A connection is refused with a reason (unknown, self, direction, type, duplicate, full, custom), spoken to screen readers and used to dim the targets that do not fit; `isValidConnection(from, to, flow)` refuses more. `checkConnection` and `validTargets` are exported for your own forms.
+
+## Palette
+
+A 48px rail of icons, each with a tooltip (label and `description`); the button at the top opens it to names, and the choice is remembered. A click adds the block at the centre of what is visible, on a free spot, selected and announced: that is the way from a keyboard or a finger, and dragging a block onto the map is only an extra for a pointer.
+
+## Reading the map
+
+The first view is the start of the flow (the first block and the next three) at a zoom of at least 0.7, not everything: 120 blocks fit only as dots. Corner controls, the minimap and the zoom percentage share one panel. The minimap is off under 1280px until it is turned on. Edges run in one lane each so legs overlap and cross as little as the space allows; `layout="layered"` arranges blocks left to right in the order of their outputs, and `layout` also takes a function `(flow, sizes) => positions` so dagre or elk, loaded by your app, can do it. Cards are 240px by 80px by default; set `width` and `height` on a block to change them, and use the same size in your own layout.
+
+## Problems
+
+`validate(flow)` returns `{ nodeId, message }[]`. Each block gets a badge and a red border and its message is read with it; the top bar counts them, and activating the count walks through them, selecting and focusing each block.
+
+## Small screens
+
+Under 900px the list is the default and a full editor: blocks in flow order, each with its outputs, its connections as links with a remove button, a select of the valid targets for "Connect to…", add and remove, undo and redo. The map is still there and reads only: pan and pinch, no dragging, connecting or deleting, and no palette. The list and the map show the same blocks and edges. Selecting a block opens `panel` in a `Sheet` there, and in a column beside the map above 900px. `view="map"` or `"list"` fixes the choice.
+
+<Props for="FlowEditor" rows={[
+  { name: "flow", type: "{ nodes, edges }", description: "Bindable. The canvas document." },
+  { name: "selected", type: "string | null", default: "null", description: "Bindable. The selected block; it opens the panel." },
+  { name: "blocks", type: "Blocks", description: "From defineBlocks." },
+  { name: "layout", type: "'layered' | false | (flow, sizes) => positions", default: "false", description: "The auto-layout button." },
+  { name: "validate", type: "(flow) => { nodeId, message }[]", description: "Problems, as badges and a counter." },
+  { name: "highlight", type: "string[]", description: "Ids lit as the path of a test run." },
+  { name: "isValidConnection", type: "(from, to, flow) => boolean", description: "Refuses a connection the types allow." },
+  { name: "view", type: "auto | map | list", default: "'auto'", description: "Bindable. Auto is the list under 900px." },
+  { name: "readonly", type: "boolean", default: "false", description: "No editing anywhere." },
+  { name: "label", type: "string", description: "Accessible name." },
+  { name: "onchange", type: "(flow) => void", description: "The flow changed." },
+  { name: "toolbar", type: "Snippet", description: "Extra buttons in the top corner." },
+  { name: "panel", type: "Snippet<[CanvasNode]>", description: "The editor of the selected block." },
+  { name: "card", type: "Snippet<[CanvasNode, NodeInfo]>", description: "The inside of a card." },
+]} />

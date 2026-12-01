@@ -1,0 +1,5 @@
+---
+"@codeatlasdev/ui": minor
+---
+
+New `@codeatlasdev/ui/canvas` subpath (#801): `Canvas`, `Background`, `Controls`, `Minimap` and `Panel` over an immutable `{ nodes, edges }` document that is JSON Canvas 1.0 compatible. One camera with wheel, trackpad, Safari gesture and two-finger input; a packed R-tree and culling so a drag renders one node; undo with coalescing; grid and object snapping with guides; a fixed `stage` mode; orthogonal edges with one lane each. Keyboard and screen reader access is the contract: one tab stop with spatial arrows, Alt+arrows to move with the position announced, `C` to connect, focus that never falls to `<body>` after a delete. `@codeatlasdev/ui/canvas/flow` adds `FlowEditor` (typed ports and validation, a 48px palette rail, error badges, a side panel in a `Sheet`, a list view that is a full editor and the default under 900px, a read-only map there, the first view on the start of the flow). New `WorkspaceFrame` in the root (#1047): the whole page as a work area with a thin bar, rail, side panel, floating corner controls, notices as chips and Escape to leave (#1048).

@@ -112,6 +112,21 @@ const ENTRIES: Entry[] = [
 		requires: "editor/index.js",
 		external: ["lexical", "@lexical/rich-text", "@lexical/history"],
 	},
+	// Canvas: camera and input math, R-tree, history, routing, JSON Canvas, and the Canvas, Controls, Minimap primitives.
+	{ name: "./canvas", js: `export * from "./canvas/index.js";`, requires: "canvas/index.js" },
+	// The ADR budget (28 kB) is for our own bytes: the Svelte runtime and icons every Svelte entry pays are external here.
+	{
+		name: "./canvas (own code, Svelte external)",
+		js: `export * from "./canvas/index.js";`,
+		requires: "canvas/index.js",
+		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
+	},
+	// FlowEditor kit: palette rail, typed ports, list view, auto-layout hook (the canvas itself is a separate entry).
+	{
+		name: "./canvas/flow",
+		js: `export * from "./canvas/flow/index.js";`,
+		requires: "canvas/flow/index.js",
+	},
 	// Persisted state, per-tree stores, Debounced/Throttled and instant reopen: Svelte runes, no component.
 	{ name: "./state", js: `export * from "./state/index.js";`, requires: "state/index.js" },
 	{
@@ -178,7 +193,7 @@ const limits: Record<string, number> = existsSync(limitsFile)
 	? JSON.parse(readFileSync(limitsFile, "utf8"))
 	: {};
 const next: Record<string, number> = { ...limits };
-const kb = (n: number) => `${(n / 1024).toFixed(2)} kB`;
+const kb = (n: number) => `$(n / 1024).toFixed(2)kB`;
 let failed = 0;
 
 /**
@@ -195,7 +210,7 @@ const INLINE = [
 
 for (const e of INLINE) {
 	if (!existsSync(join(dist, e.requires))) {
-		console.log(`skip   ${e.name} (not built)`);
+		console.log(`skip   $e.name(not built)`);
 		continue;
 	}
 	const size = gzipSync(await e.script(), { level: 9 }).length;

@@ -1,0 +1,264 @@
+/* Canvas (`@codeatlasdev/ui/canvas`). Public classes: `ca-canvas*`.
+   Tokens: --ca-canvas-bg, --ca-canvas-grid, --ca-canvas-node-bg, --ca-canvas-node-border,
+   --ca-canvas-node-radius, --ca-canvas-node-shadow, --ca-canvas-edge, --ca-canvas-edge-active,
+   --ca-canvas-port, --ca-canvas-selection, --ca-canvas-guide, --ca-canvas-error,
+   --ca-canvas-minimap-w, --ca-canvas-minimap-h. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-canvas {
+    --ca-canvas-bg: var(--ca-bg-default, Canvas);
+    --ca-canvas-grid: color-mix(in oklab, var(--ca-outline-default) 70%, transparent);
+    --ca-canvas-node-bg: var(--ca-surface-base);
+    --ca-canvas-node-border: var(--ca-outline-default);
+    --ca-canvas-node-radius: var(--ca-radius-md);
+    --ca-canvas-node-shadow: var(--ca-shadow-sm);
+    --ca-canvas-edge: var(--ca-outline-strong);
+    --ca-canvas-edge-active: var(--ca-brand-main);
+    --ca-canvas-port: var(--ca-outline-strong);
+    --ca-canvas-selection: var(--ca-brand-main);
+    --ca-canvas-guide: var(--ca-semantic-secondary);
+    --ca-canvas-error: var(--ca-semantic-error);
+    --ca-canvas-minimap-w: calc(var(--ca-space-unit) * 40);
+    --ca-canvas-minimap-h: calc(var(--ca-space-unit) * 28);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--ca-canvas-bg);
+    color: var(--ca-text-primary);
+    font-family: var(--ca-font-sans);
+    /* The viewport owns every touch gesture; panels and node content keep native scrolling where they opt in. */
+    touch-action: none;
+    overscroll-behavior: contain;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ca-canvas[data-panning] { cursor: grabbing; }
+  .ca-canvas[data-dragging] { cursor: grabbing; }
+
+  /* The world is one layer with one transform: panning never touches a node. */
+  .ca-canvas__world {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transform-origin: 0 0;
+    transform: translate(var(--ca-canvas-x), var(--ca-canvas-y)) scale(var(--ca-canvas-z));
+  }
+
+  .ca-canvas__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-position: var(--ca-bg-x) var(--ca-bg-y);
+    background-size: var(--ca-bg-step) var(--ca-bg-step);
+  }
+  .ca-canvas__bg[data-variant='dots'] { background-image: radial-gradient(circle, var(--ca-canvas-grid) 1px, transparent 1.5px); }
+  .ca-canvas__bg[data-variant='lines'] {
+    background-image:
+      linear-gradient(to right, var(--ca-canvas-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--ca-canvas-grid) 1px, transparent 1px);
+  }
+  .ca-canvas__bg[data-variant='cross'] {
+    background-image:
+      linear-gradient(to right, transparent calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+  .ca-canvas__bg[data-dense] { opacity: 0; }
+
+  .ca-canvas__stage {
+    position: absolute;
+    left: var(--ca-stage-x);
+    top: var(--ca-stage-y);
+    width: var(--ca-stage-w);
+    height: var(--ca-stage-h);
+    background: var(--ca-surface-base);
+    box-shadow: var(--ca-shadow-md);
+    pointer-events: none;
+  }
+
+  /* ── nodes ─────────────────────────────────────────────────── */
+  .ca-canvas__node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    width: var(--ca-node-w);
+    height: var(--ca-node-h);
+    transform: translate(var(--ca-node-x), var(--ca-node-y));
+    contain: layout style;
+    border: var(--ca-border-width) solid var(--ca-canvas-node-border);
+    border-radius: var(--ca-canvas-node-radius);
+    background: var(--ca-canvas-node-bg);
+    box-shadow: var(--ca-canvas-node-shadow);
+    font-size: var(--ca-font-size-body2);
+    /* A node moves with the pointer: a text selection must not start. */
+    user-select: none;
+  }
+  .ca-canvas__node { border-inline-start-color: var(--ca-node-color, var(--ca-canvas-node-border)); }
+  .ca-canvas__node[data-selected] {
+    outline: var(--ca-border-width-strong) solid var(--ca-canvas-selection);
+    outline-offset: 1px;
+  }
+  .ca-canvas__node[data-error] { border-color: var(--ca-canvas-error); }
+  .ca-canvas__node[data-highlight] { box-shadow: 0 0 0 var(--ca-border-width-strong) var(--ca-canvas-edge-active); }
+  .ca-canvas__node[data-connect-from] { box-shadow: 0 0 0 var(--ca-border-width-strong) var(--ca-canvas-selection); }
+  .ca-canvas__node[data-connect-target] { outline: var(--ca-border-width-strong) dashed var(--ca-canvas-selection); outline-offset: 3px; }
+  .ca-canvas[data-readonly] .ca-canvas__node { cursor: default; }
+
+  /* ── ports ─────────────────────────────────────────────────── */
+  .ca-canvas__port {
+    position: absolute;
+    box-sizing: border-box;
+    width: calc(var(--ca-space-unit) * 3);
+    height: calc(var(--ca-space-unit) * 3);
+    border: var(--ca-border-width-strong) solid var(--ca-canvas-node-bg);
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-canvas-port);
+    translate: -50% -50%;
+  }
+  .ca-canvas__port[data-side='left'] { left: 0; top: var(--ca-port-t); }
+  .ca-canvas__port[data-side='right'] { left: 100%; top: var(--ca-port-t); }
+  .ca-canvas__port[data-side='top'] { top: 0; left: var(--ca-port-t); }
+  .ca-canvas__port[data-side='bottom'] { top: 100%; left: var(--ca-port-t); }
+  .ca-canvas__port[data-target] { background: var(--ca-canvas-selection); scale: 1.4; }
+  /* The visible handle is 12px; the target a pointer can hit is 28px, and 44px for a finger. */
+  .ca-canvas__port::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--ca-space-unit) * -2.5);
+    border-radius: var(--ca-radius-pill);
+  }
+  @media (pointer: coarse) {
+    .ca-canvas__port::after { inset: calc((var(--ca-space-unit) * 3 - var(--ca-touch-target)) / 2); }
+  }
+  .ca-canvas__port-label {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0 var(--ca-space-1-5);
+    border-radius: var(--ca-radius-pill);
+    background: color-mix(in oklab, var(--ca-canvas-port) 16%, var(--ca-canvas-node-bg));
+    color: var(--ca-text-primary);
+    font-size: max(var(--ca-font-size-caption), 0.8125rem);
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .ca-canvas__port[data-side='right'] .ca-canvas__port-label { right: calc(var(--ca-space-unit) * 2.5); }
+  .ca-canvas__port[data-side='left'] .ca-canvas__port-label { left: calc(var(--ca-space-unit) * 2.5); }
+
+  /* ── edges ─────────────────────────────────────────────────── */
+  .ca-canvas__edges {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ca-canvas__edge { --ca-edge-color: var(--ca-canvas-edge); }
+  .ca-canvas__edge-line {
+    fill: none;
+    stroke: var(--ca-edge-color, var(--ca-canvas-edge));
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .ca-canvas__edge-line[data-preview] { stroke: var(--ca-canvas-selection); stroke-dasharray: 6 4; }
+  .ca-canvas__edge-hit { fill: none; stroke: transparent; stroke-width: 16px; pointer-events: stroke; }
+  .ca-canvas__edge[data-selected] .ca-canvas__edge-line { stroke: var(--ca-canvas-selection); stroke-width: 3px; }
+  .ca-canvas__edge[data-highlight] .ca-canvas__edge-line { stroke: var(--ca-canvas-edge-active); stroke-width: 3px; }
+  .ca-canvas__edge-label {
+    fill: var(--ca-text-secondary);
+    font-size: 0.8125rem;
+    paint-order: stroke;
+    stroke: var(--ca-canvas-bg);
+    stroke-width: 4px;
+  }
+  .ca-canvas__guide { stroke: var(--ca-canvas-guide); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+
+  .ca-canvas__marquee {
+    position: absolute;
+    z-index: 2;
+    left: var(--ca-m-x);
+    top: var(--ca-m-y);
+    width: var(--ca-m-w);
+    height: var(--ca-m-h);
+    border: var(--ca-border-width) solid var(--ca-canvas-selection);
+    background: color-mix(in oklab, var(--ca-canvas-selection) 12%, transparent);
+    pointer-events: none;
+  }
+
+  /* ── panels, controls, minimap ─────────────────────────────── */
+  .ca-canvas__panel {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-2);
+    padding: var(--ca-space-3);
+    max-width: 100%;
+    box-sizing: border-box;
+    pointer-events: none;
+    user-select: auto;
+  }
+  .ca-canvas__panel > * { pointer-events: auto; }
+  .ca-canvas__panel[data-position^='top'] { top: 0; }
+  .ca-canvas__panel[data-position^='bottom'] { bottom: 0; padding-bottom: calc(var(--ca-space-3) + var(--ca-safe-bottom, 0px)); justify-content: flex-end; }
+  .ca-canvas__panel[data-position$='start'] { inset-inline-start: 0; align-items: flex-start; }
+  .ca-canvas__panel[data-position$='end'] { inset-inline-end: 0; align-items: flex-end; }
+  .ca-canvas__panel[data-position$='center'] { left: 50%; translate: -50% 0; align-items: center; }
+
+  .ca-canvas__controls,
+  .ca-canvas__minimap {
+    border-radius: var(--ca-radius-md);
+    background: var(--ca-surface-base);
+    box-shadow: var(--ca-shadow-sm), inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+  }
+  .ca-canvas__controls { display: flex; align-items: center; gap: var(--ca-space-0-5); padding: var(--ca-space-1); }
+  .ca-canvas__zoom {
+    min-width: calc(var(--ca-space-unit) * 11);
+    min-height: var(--ca-space-8);
+    padding: 0 var(--ca-space-1-5);
+    border: 0;
+    border-radius: var(--ca-radius-control);
+    background: transparent;
+    color: var(--ca-text-primary);
+    font: inherit;
+    font-size: var(--ca-font-size-body2);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (pointer: coarse) {
+    .ca-canvas__zoom { min-height: var(--ca-touch-target); min-width: var(--ca-touch-target); }
+  }
+  .ca-canvas__zoom:hover { background: color-mix(in oklab, var(--ca-text-primary) 8%, transparent); }
+  .ca-canvas__minimap { width: var(--ca-canvas-minimap-w); height: var(--ca-canvas-minimap-h); overflow: hidden; }
+  .ca-canvas__minimap svg { width: 100%; height: 100%; display: block; touch-action: none; }
+  .ca-canvas__minimap-node { fill: var(--ca-canvas-port); opacity: 0.55; }
+  .ca-canvas__minimap-node[data-selected] { fill: var(--ca-canvas-selection); opacity: 1; }
+  .ca-canvas__minimap-view {
+    fill: color-mix(in oklab, var(--ca-canvas-selection) 10%, transparent);
+    stroke: var(--ca-canvas-selection);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (forced-colors: active) {
+    .ca-canvas__node { border-color: CanvasText; }
+    .ca-canvas__node[data-selected] { outline-color: Highlight; }
+    .ca-canvas__node[data-error] { border-style: dashed; }
+    .ca-canvas__edge-line { stroke: CanvasText; }
+    .ca-canvas__edge[data-selected] .ca-canvas__edge-line,
+    .ca-canvas__edge[data-highlight] .ca-canvas__edge-line { stroke: Highlight; }
+    .ca-canvas__port { background: CanvasText; border-color: Canvas; }
+    .ca-canvas__minimap-node { fill: CanvasText; }
+    .ca-canvas__minimap-view { stroke: Highlight; fill: none; }
+    .ca-canvas__controls, .ca-canvas__minimap { border: var(--ca-border-width) solid CanvasText; }
+  }
+}
