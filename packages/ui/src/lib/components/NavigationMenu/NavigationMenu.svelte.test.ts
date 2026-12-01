@@ -181,7 +181,7 @@ describe("NavigationMenu", () => {
 		await expect.element(link("Automation")).not.toBeInTheDocument();
 		await trigger("Products").click();
 		await expect.element(link("Analytics")).toBeVisible();
-		await page.getByRole("button", { name: "After" }).click({ force: true });
+		await page.getByRole("button", { name: "After" }).click();
 		await expect.element(link("Analytics")).not.toBeInTheDocument();
 	});
 
