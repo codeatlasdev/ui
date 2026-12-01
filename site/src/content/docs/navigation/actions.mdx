@@ -1,6 +1,6 @@
 ---
 title: Actions
-description: Svelte actions from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard and long press.
+description: Svelte actions from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard, long press, swipe actions and edge swipe back.
 group: Navigation
 order: 9
 ---
@@ -19,7 +19,7 @@ import LongpressSrc from "~/demos/navigation/actions/Longpress.svelte?raw";
 
 ```svelte
 <script>
-  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField } from "@codeatlasdev/ui/actions";
+  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack } from "@codeatlasdev/ui/actions";
 </script>
 
 <div use:clickOutside={() => (open = false)}>...</div>
@@ -33,6 +33,38 @@ Actions attach behavior to a plain element with `use:`. They are exported from `
 <Demo title="clipboard" description="Copies the given text on click and dispatches a copy event (listen with `oncopy`) once the copy succeeded." src={ClipboardSrc}><Clipboard client:visible /></Demo>
 <Demo title="longpress" description="Dispatches a longpress event (listen with `onlongpress`) after a touch or pen is held still for the given duration. A scroll, a drag beyond `slop` or `pointercancel` cancels it; `detail` is `{ x, y, pointerType }`." src={LongpressSrc}><Longpress client:visible /></Demo>
 
+## Swipe a row, then undo
+
+```svelte
+<script>
+  import { swipeAction, undoable } from "@codeatlasdev/ui/actions";
+
+  function archive(e) {
+    hide(notice.id);
+    undoable("Notice archived", () => show(notice.id));
+  }
+</script>
+
+<li use:swipeAction onswipeaction={archive}>
+  {notice.title}
+  <button data-ca-swipe-fallback>Archive</button>
+</li>
+```
+
+`swipeAction` fires `swipeaction` when the row is dragged 96px against the reading direction with at most 24px of vertical drift (`threshold`, `maxDrift`). The row follows the finger and springs back (instantly under reduced motion), whether it fired or not. A vertical drift beyond the limit cancels and the page keeps scrolling. A swipe is never the only way: the button marked `data-ca-swipe-fallback` inside the row fires the same event with `detail.source === "button"`, so keyboard and screen reader users use the same handler (a dev warning names a row without one). `undoable` shows the toast with an Undo button for 5 seconds (`duration`); Undo runs the callback you pass.
+
+## Edge swipe back
+
+```svelte
+<script>
+  import { edgeSwipeBack } from "@codeatlasdev/ui/actions";
+</script>
+
+<div class="app" use:edgeSwipeBack>…</div>
+```
+
+An installed app (home-screen iOS, a PWA window) has no browser Back. In that display mode, a drag from the start edge (the first 20px) across a third of the width calls `onback`, by default `history.back()`, which closes an open Sheet through the overlay history. A vertical drag is a scroll and does not go back. In a normal tab it adds nothing. The edge is a fixed strip (`[data-ca-edge-swipe]`, `touch-action: pan-y`), so keep tap targets off those 20px. Keyboard and screen reader users keep the Back button (`PageBack`).
+
 <Props for="none" title="Actions" rows={[
   { name: "clickOutside", type: "Action<HTMLElement, () => void>", description: "Calls the handler when a click lands outside the element." },
   { name: "focusTrap", type: "Action<HTMLElement, boolean>", description: "Traps Tab focus inside the element while the parameter is true." },
@@ -40,6 +72,9 @@ Actions attach behavior to a plain element with `use:`. They are exported from `
   { name: "clipboard", type: "Action<HTMLElement, string>", description: "Copies the text to the clipboard on click and, once the copy succeeded, dispatches a copy CustomEvent with the text as detail. Nothing is dispatched when the Clipboard API is unavailable, for example on a non-HTTPS page." },
   { name: "longpress", type: "Action<HTMLElement, number | { duration?, slop?, pointerTypes?, preventClick? }>", description: "Dispatches a longpress CustomEvent after the pointer is held still for `duration` ms (a number is the duration; default 500). Releasing, leaving, `pointercancel` (the browser took the gesture to scroll) or moving more than `slop` px (default 10) cancels it. Touch and pen only by default (`pointerTypes`; a mouse has the context menu). `event.detail` is `{ x, y, pointerType }`. The click that follows a fired press is swallowed once (`preventClick`, default true). `ContextMenu` uses it." },
   { name: "pressable", type: "Action<HTMLElement, number | undefined>", description: "Press feedback for a tappable element that is not a `Button` (a mood picker, a message action): on a touch screen (`hover: none`) it shrinks while pressed and returns on release, leave or `pointercancel`. The scale is the argument, else `--ca-press-scale` on the element, else 0.97 (Button's). A hovering pointer or `prefers-reduced-motion: reduce` leaves the transform alone. Add `transition: scale var(--ca-duration-press)` for a smooth press." },
+  { name: "swipeAction", type: "Action<HTMLElement, { threshold?, maxDrift?, pointerTypes? }>", description: "Fires a swipeaction CustomEvent (listen with `onswipeaction`; `detail.source` is swipe or button) when a touch or pen drags the row threshold px (default 96) against the reading direction with at most maxDrift px (default 24) of vertical drift. The row follows the finger (translate, --ca-swipe-progress) and springs back. A descendant with data-ca-swipe-fallback fires the same event on click: the keyboard path." },
+  { name: "undoable", type: "(message: string, onUndo: () => void, opts?: { duration?, label? }) => string", description: "Helper, not an action. Shows a toast with one Undo button (5000 ms by default; the label follows the locale) and returns its id. Undo runs onUndo." },
+  { name: "edgeSwipeBack", type: "Action<HTMLElement, { onback?, edge?, fraction? }>", description: "In standalone display mode only: a drag from the start edge (edge px, default 20) across fraction of the width (default 1/3), mostly sideways, calls onback (default history.back()). Appends a fixed [data-ca-edge-swipe] strip; sets data-ca-swiping-back and --ca-swipe-progress on the element while dragging. Touch and pen only." },
   { name: "scrollFocusable", type: "Action<HTMLElement>", description: "Makes a scroll container keyboard-reachable only while it overflows: sets tabindex=\"0\" when the content is wider or taller than the box and removes it otherwise. SimpleTable and ScrollArea use it." },
   { name: "keyboardAware", type: "Action<HTMLElement>", description: "Pads the element's bottom by --ca-kb-inset and scrolls the focused field into view when the on-screen keyboard opens. Use on composers and sticky action bars." },
   { name: "primeKeyboard", type: "() => void", description: "Helper, not an action. Call synchronously in the tap handler that opens a view with an autofocused field so iOS and Android open the on-screen keyboard. No-op with a fine pointer." },

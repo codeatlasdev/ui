@@ -1,8 +1,14 @@
 export { autofocus, focusTextField, primeKeyboard } from "./autofocus.js";
 export { clickOutside } from "./click-outside.js";
 export { clipboard } from "./clipboard.js";
+export type { EdgeSwipeBackOptions } from "./edge-swipe-back.js";
+export { edgeSwipeBack } from "./edge-swipe-back.js";
 export { focusTrap } from "./focus-trap.js";
 export { keyboardAware } from "./keyboard-aware.js";
 export { longpress } from "./longpress.js";
 export { pressable } from "./pressable.js";
 export { scrollFocusable } from "./scroll-focusable.js";
+export type { SwipeActionDetail, SwipeActionOptions } from "./swipe-action.js";
+export { swipeAction } from "./swipe-action.js";
+export type { UndoableOptions } from "./undoable.js";
+export { undoable } from "./undoable.js";

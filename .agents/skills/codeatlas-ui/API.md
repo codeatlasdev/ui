@@ -3690,6 +3690,26 @@ Data attributes: `data-pending`
 
 Tokens: `--ca-property-row-height`
 
+## PullToRefresh
+
+`import { PullToRefresh } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onrefresh` | `() => void \| Promise<void>` |  | Runs on a pull past `threshold`, and on the Refresh button. Return a promise to keep the indicator until it settles. |
+| `threshold?` | `number` | `80` | Pull distance that refreshes, in px. Default 80. |
+| `disabled?` | `boolean` | `false` | Turns the gesture and the button off. Default false. |
+| `label?` | `string` |  | Name of the Refresh button. Default from the active locale. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "children" \| "class" \| "onrefresh">`
+
+Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
+
+Data attributes: `data-ready`
+
 ## QueryError
 
 `import { QueryError } from "@codeatlasdev/ui"`
@@ -8543,6 +8563,16 @@ Copies `text` to clipboard on click; fires 'copy' custom event.
 const clipboard: Action<HTMLElement, string, { oncopy: (e: CustomEvent<string>) => void; }>
 ```
 
+### edgeSwipeBack
+
+`import { edgeSwipeBack } from "@codeatlasdev/ui/actions"`
+
+Back by dragging from the start edge, for an app installed to the home screen: there is no browser Back there (iOS draws none), so the gesture the browser would give is brought in. Put it on the app root. Only runs in standalone display mode (a PWA window or iOS home-screen app); in a normal tab it adds nothing.
+
+```ts
+const edgeSwipeBack: Action<HTMLElement, EdgeSwipeBackOptions | undefined, Record<never, any>>
+```
+
 ### focusTextField
 
 `import { focusTextField } from "@codeatlasdev/ui/actions"`
@@ -8612,6 +8642,64 @@ Makes a scroll container keyboard-reachable only while it actually overflows (WC
 ```ts
 const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>
 ```
+
+### swipeAction
+
+`import { swipeAction } from "@codeatlasdev/ui/actions"`
+
+Swipe a list row to run its action (archive, delete): fires a `swipeaction` CustomEvent when the row is dragged `threshold` px against the reading direction with at most `maxDrift` px of vertical drift. The row follows the finger (`translate`, plus `--ca-swipe-progress` 0 to 1 for a backdrop) and springs back on release, whether it fired or not: the handler removes or marks the row. Touch and pen only.
+
+```ts
+const swipeAction: Action<HTMLElement, SwipeActionOptions | undefined, { onswipeaction?: (e: CustomEvent<SwipeActionDetail>) => void; }>
+```
+
+### undoable
+
+`import { undoable } from "@codeatlasdev/ui/actions"`
+
+The toast that follows a destructive action (an archive by swipe, a delete): `message` and one Undo button for `duration` ms. Undo runs `onUndo` and dismisses the toast; the action itself is already done, so `onUndo` puts it back. Returns the toast id.
+
+```ts
+function undoable(message: string, onUndo: () => void, opts?: UndoableOptions): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
+| `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
+| `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
+| `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
+
+#### EdgeSwipeBackOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `onback?` | `() => void` | Goes back. Default `history.back()`, which the overlay-history bridge turns into "close the open Sheet". |
+| `edge?` | `number` | Width of the strip along the start edge that takes the gesture, in px. Default 20. |
+| `fraction?` | `number` | Share of the viewport width the drag must cover. Default 1/3. |
+
+#### SwipeActionDetail
+
+| Field | Type | Notes |
+|---|---|---|
+| `source` | `"swipe" \| "button"` |  |
+
+#### SwipeActionOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `threshold?` | `number` | Pixels the row must be dragged to the left (to the right in RTL). Default 96. |
+| `maxDrift?` | `number` | Vertical drift that cancels the swipe, in pixels: a finger that is scrolling, not swiping. Default 24. |
+| `pointerTypes?` | `string[]` | Pointer types that swipe. Default `["touch", "pen"]`: a mouse has the button. |
+
+#### UndoableOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `duration?` | `number` | How long Undo stays on screen, in ms. Default 5000. |
+| `label?` | `string` | The button label. Default "Undo" in the active locale. |
 
 ## @codeatlasdev/ui/astro
 
