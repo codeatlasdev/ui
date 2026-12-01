@@ -1,0 +1,73 @@
+---
+title: FeedList
+description: "A newest-first feed that never moves under the reader: arrivals wait in a buffer behind a new items pill while the reader is scrolled, with role feed, position and set size on every article."
+group: Display
+order: 16
+---
+import Props from "~/components/docs/Props.astro";
+
+`LiveList` follows a stream down. `FeedList` is the other shape: a social or team feed with the newest item at the top, where an arrival must never push what the reader is looking at.
+
+```svelte
+<script lang="ts">
+  import { FeedList } from "@codeatlasdev/ui";
+
+  interface Post { id: number; text: string }
+  let posts = $state<Post[]>([]);
+  let hasMore = $state(true);
+  let loadingMore = $state(false);
+
+  async function more() {
+    loadingMore = true;
+    const page = await fetchPage(posts.at(-1)?.id);
+    posts = [...posts, ...page.items];
+    hasMore = page.next;
+    loadingMore = false;
+  }
+  async function fetchPage(after?: number): Promise<{ items: Post[]; next: boolean }> {
+    return { items: [], next: after === undefined };
+  }
+</script>
+
+<FeedList items={posts} getKey={(p) => p.id} label="Team feed" {hasMore} {loadingMore} onloadmore={more}>
+  {#snippet item(post)}<p>{post.text}</p>{/snippet}
+</FeedList>
+```
+
+Prepend arrivals to `items` (a socket message), append older pages (the cursor). `getKey` is required because an arrival is told apart from the rest by key.
+
+| Concern | Behaviour |
+|---|---|
+| Arrivals while scrolled | Held in a buffer: nothing in the list moves and `scrollTop` is untouched. A `NewItemsPill` shows the count (99+ above 99). |
+| The pill | Inserts the buffer and scrolls to the top. Scrolling back to the top lets the buffer in by itself. |
+| At the top, or `buffer={false}` | Arrivals are inserted at once; no pill. |
+| Semantics | The scrolling area is `role="feed"` named by `label`, `aria-busy` while a page loads; each item is an `<article>` with `aria-posinset` and `aria-setsize` (`total`, else the loaded count, `-1` while `hasMore`). |
+| Screen readers | One polite announcement per batch ("3 new items"), never one per item. |
+| Paging | `onloadmore` fires when the end of the feed reaches the viewport and `hasMore` is true, never while `loadingMore`, and again if the page left the end still in view. |
+
+## NewItemsPill
+
+The pill is its own component: a button reading "N new items" that renders nothing at 0. Use it over any list that holds back arrivals.
+
+<Props for="FeedList" rows={[
+  { name: "items", type: "readonly T[]", description: "Every item received, newest first." },
+  { name: "item", type: "Snippet<[T, number]>", description: "One item, rendered inside an `article`." },
+  { name: "getKey", type: "(item: T) => string | number", description: "Stable key per item. Required." },
+  { name: "label", type: "string", description: "Accessible name of the feed." },
+  { name: "total", type: "number", description: "Size of the whole feed when the server knows it (`aria-setsize`)." },
+  { name: "hasMore", type: "boolean", default: "false", description: "More pages exist after the last item." },
+  { name: "loadingMore", type: "boolean", default: "false", description: "A page is loading: shows a spinner and holds `onloadmore`." },
+  { name: "onloadmore", type: "() => void", description: "The end of the feed is in view and `hasMore`: fetch the next page." },
+  { name: "buffer", type: "boolean", default: "true", description: "Hold arrivals while the reader is away from the top." },
+  { name: "height", type: "string", default: "'32rem'", description: "Height of the scrolling area." },
+  { name: "announceDelay", type: "number", default: "600", description: "Quiet period in ms before a batch is announced." },
+  { name: "empty", type: "Snippet", description: "Content shown while there are no items." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="NewItemsPill" rows={[
+  { name: "count", type: "number", description: "How many items wait. Nothing renders at 0." },
+  { name: "max", type: "number", default: "99", description: "Above this the pill reads `99+`." },
+  { name: "onclick", type: "() => void", description: "Pressed: bring the items in." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

@@ -38,6 +38,10 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-acc
 
 `.ca-bottom-nav__btn--active` `.ca-bottom-nav__btn` `.ca-shell__banner` `.ca-bottom-nav__dialog-close` `.ca-bottom-nav__dialog-head` `.ca-bottom-nav__dialog-title` `.ca-bottom-nav__dialog` `.ca-bottom-nav__icon` `.ca-bottom-nav__label` `.ca-bottom-nav__more-btn--active` `.ca-bottom-nav__more-btn` `.ca-bottom-nav__more-extra` `.ca-bottom-nav__more-icon` `.ca-bottom-nav__more-label` `.ca-bottom-nav__more` `.ca-bottom-nav` `.ca-main` `.ca-mobile-header__inner` `.ca-mobile-header__leading` `.ca-mobile-header__title--custom` `.ca-mobile-header__title` `.ca-mobile-header__trailing` `.ca-mobile-header` `.ca-nav-item--active` `.ca-nav-item--grip` `.ca-nav-item__actions` `.ca-nav-item__badge` `.ca-nav-item__color` `.ca-nav-item__count` `.ca-nav-item__dot` `.ca-nav-item__grip` `.ca-nav-item__icon` `.ca-nav-item__label` `.ca-nav-item__leading` `.ca-nav-item__link` `.ca-nav-item__pip` `.ca-nav-item` `.ca-nav-list` `.ca-nav-module-badge--dot` `.ca-nav-module-badge` `.ca-panel-open` `.ca-panel__header` `.ca-panel__nav` `.ca-panel__resize--active` `.ca-panel__resize` `.ca-panel__title` `.ca-panel` `.ca-rail__bottom-sep` `.ca-rail__bottom` `.ca-rail__dock` `.ca-rail__icon--active` `.ca-rail__icon--labeled` `.ca-rail__icon` `.ca-rail__label` `.ca-rail__logo-mark` `.ca-rail__logo` `.ca-rail__pip` `.ca-rail__sep` `.ca-rail__top` `.ca-rail` `.ca-section__chevron--open` `.ca-section__chevron` `.ca-section__header` `.ca-section__label` `.ca-section__trigger` `.ca-section` `.ca-shell--fullscreen` `.ca-shell--no-mobile-header` `.ca-shell--stage` `.ca-shell-brand` `.ca-shell__body` `.ca-shell__content` `.ca-shell__desktop-header` `.ca-shell__mobile-header` `.ca-shell__stage--hidden` `.ca-shell__stage` `.ca-shell` `.ca-sidebar` `.ca-stage-panel` `.ca-bottom-nav__more-li--group-start` `.ca-panel__close` `.ca-panel__footer` `.ca-panel__override` `.ca-rail__dock--down` `.ca-rail__dock--up` `.ca-rail__dock-wrap` `.ca-rail__li--group-start` `.ca-rail__menu` `.ca-rail__menu-item` `.ca-rail__menu-item--active` `.ca-rail__menu-label` `.ca-rail__scroll` `.ca-rail__scroll--down` `.ca-rail__scroll--up` `.ca-nav-more` `.ca-nav-more__title` `.ca-nav-more__list` `.ca-nav-more__row` `.ca-nav-more__icon` `.ca-nav-more__label` `.ca-nav-more__badge` `.ca-nav-more__end` `.ca-nav-more__chevron` `.ca-route-header__back` `.ca-route-header__create`
 
+`.ca-rail-group` `.ca-rail-group__list` `.ca-rail-icon` `.ca-rail-icon__badge` `.ca-rail-icon__pill` `.ca-rail-icon__tile` `.ca-rail-list`
+
+`RailIcon` carries `[data-shape="squircle|circle|square"]`, `[data-indicator="pill|dot|none"]`, `[data-selected]`, `[data-unread]` and `[data-muted]` on `.ca-rail-icon`; the pill is 0 tall at rest, `--ca-rail-pill-h-dot` for unread, `--ca-rail-pill-h-hover` on hover and `--ca-rail-pill-h-selected` when selected. Scoped variables: `--ca-rail-tile` (tile size, default `--ca-space-10`), `--ca-rail-tile-radius` (the rounded shape, default `--ca-radius-lg`), `--ca-rail-pill-w`.
+
 Tokens: `--ca-rail-width` (rail width, default `52px`; the content offset, `--ca-shell-inset-left` and the stage inset read it; prop `railWidth` sets it), `--ca-rail-item-h` (rail button height, default `var(--ca-space-10)`), `--ca-rail-icon` (rail glyph size, default `18px`), `--ca-rail-pip-w` and `--ca-rail-pip-h` (active pip, default `var(--ca-space-1)` by `var(--ca-space-4)`). `data-tone="error" | "warning" | "neutral"` on `.ca-nav-module-badge` (`NavModule.badgeTone`) and on `.ca-nav-item__badge` (`NavItem.badgeTone`); no attribute is the brand tone. Props `railSeparators={false}` and `mobileHeader={false}` remove the rail hairlines and the mobile header (`--ca-shell-inset-top: 0`). With the prop `mobileBreakpoint` set, `.ca-shell` carries `data-ca-shell="mobile" | "desktop"` (from a `matchMedia` at that width, after hydration); without it there is no attribute and the static 900px media query decides. `.ca-rail__dock` carries `data-ca-overflow="scroll|more"` (`more` with `railOverflow={RailMore}`); `.ca-rail__menu` is the More menu (a popover whose offsets are `--ca-rail-menu-x` and `--ca-rail-menu-b`, written by the shell); `.ca-panel__footer` is the `panelFooter` slot pinned to the end of the panel and `.ca-panel__override` the body of a `panelOverride`.
 
 AppShell sliding markers (`slideMarkers()` from `@codeatlasdev/ui/motion`, which sets `data-ca-markers` on `<html>`): the rail pip `.ca-rail__pip` and the panel row pip `.ca-nav-item__pip` glide to the new row through a temporary `[data-ca-ghost="marker"]` element, and a module switch fades the panel list out and in through `[data-ca-ghost="panel"]` (8 px, 120 ms). The bottom bar draws one indicator on `.ca-bottom-nav::before`, moved by `--ca-nav-n` (tabs) and `--ca-nav-i` (active tab), up to 8 tabs; it is off until the app opts in.
@@ -490,6 +494,32 @@ State attribute on the root: `data-editing`.
 
 The list is a container (`ca-editable-list`): the tag hides under 480px of its own width. Token: `--ca-editable-list-max-height` (the scroll region, default `min(70dvh, 40rem)`). `SortableList` takes `data-variant="rows"` (flat 44px rows).
 
+## FeedList
+
+`.ca-feed-list` `.ca-feed-list__empty` `.ca-feed-list__end` `.ca-feed-list__frame` `.ca-feed-list__item` `.ca-feed-list__scroller`
+
+Scoped variable: `--ca-feed-list-h` (height of the scrolling area, set by the `height` prop). The scrolling element is `role="feed"`; each `.ca-feed-list__item` is an `<article>`.
+
+## NewItemsPill
+
+`.ca-new-items`
+
+## NotificationCenter
+
+`.ca-notif-center` `.ca-notif-center__archive` `.ca-notif-center__body` `.ca-notif-center__dot` `.ca-notif-center__dot--on` `.ca-notif-center__empty` `.ca-notif-center__header` `.ca-notif-center__item` `.ca-notif-center__item--unread` `.ca-notif-center__list` `.ca-notif-center__row` `.ca-notif-center__settings` `.ca-notif-center__text` `.ca-notif-center__time` `.ca-notif-center__title` `.ca-notif-center__trigger`
+
+`.ca-notif-center` is on the popover (or sheet) panel; `--ca-notif-center-width` (default 380px, capped at the viewport) sizes the popover.
+
+## PushPrompt (`@codeatlasdev/ui/offline`)
+
+`.ca-push-prompt` `.ca-push-prompt__copy` `.ca-push-prompt__row` `.ca-push-prompt__text` `.ca-push-prompt__title`
+
+`.ca-push-prompt` carries `[data-state]` with the state of the flow.
+
+## ShortcutsDialog
+
+`.ca-shortcuts` `.ca-shortcuts__empty` `.ca-shortcuts__group` `.ca-shortcuts__heading` `.ca-shortcuts__list` `.ca-shortcuts__row`
+
 ## Kbd
 
 `.ca-kbd`
@@ -919,7 +949,7 @@ The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-ro
 
 ## Toast
 
-`.ca-toast` `.ca-toast--error` `.ca-toast--info` `.ca-toast--success` `.ca-toast--visible` `.ca-toast--warning` `.ca-toast__action` `.ca-toast__body` `.ca-toast__close` `.ca-toast__count` `.ca-toast__description` `.ca-toast__icon` `.ca-toast__message` `.ca-toaster` `.ca-toaster--inline`
+`.ca-toast` `.ca-toast--error` `.ca-toast--info` `.ca-toast--success` `.ca-toast--visible` `.ca-toast--warning` `.ca-toast__action` `.ca-toast__body` `.ca-toast__close` `.ca-toast__count` `.ca-toast__description` `.ca-toast__icon` `.ca-toast__message` `.ca-toaster` `.ca-toaster--inline` `.ca-toast__actions` `.ca-toast__avatar` `.ca-toast__open` `.ca-toaster--bottom-center` `.ca-toaster--bottom-left` `.ca-toaster--top` `.ca-toaster--top-center` `.ca-toaster--top-left`
 
 ## Toggle
 
@@ -1045,7 +1075,7 @@ A component token is a custom property a component reads before its default: `--
 - **IconButton** `--ca-icon-btn-size-{sm,md,lg}` `--ca-icon-btn-font-weight` `--ca-icon-btn-letter-spacing` `--ca-icon-btn-touch-size` `--ca-icon-btn-disabled-color` `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-width` `--ca-icon-btn-disabled-opacity`
 - **Tabs** `--ca-tabs-trigger-height` (default `--ca-control-height-sm`) `--ca-tabs-trigger-padding-x` (default `--ca-space-3-5`) `--ca-tabs-trigger-radius` (default `--ca-radius-pill`; `--ca-radius-sm` for `variant="line"`) `--ca-tabs-trigger-font-size` (default `--ca-font-size-body2`) `--ca-tabs-trigger-line-height` (default inherited); `data-fill` on `.ca-tabs-list` is the `fill` prop of `Tabs`
 - **Dialog, AlertDialog, Drawer, Sheet** (the `sheet` role, next to `overlay`, `panel` and `chrome`; `:root` in `materials.css`; DocsSearch reads `--ca-sheet-bg` too) `--ca-sheet-bg` (default `--ca-surface-floating`, else `--ca-surface-overlay`) `--ca-sheet-blur` (default `none`; read through `data-ca-blur="sheet"`) `--ca-sheet-border` (default `--ca-outline-subtle`; the colour of the panel's CSS border, a drawer keeps no border on its page edge, a bottom sheet none on its bottom) `--ca-sheet-shadow` (default `--ca-shadow-xl`). Set the four on `:root` and every modal panel turns glass, with no selector. `prefers-reduced-transparency: reduce` drops the blur and paints `--ca-glass-tint-solid`; forced colors drop the blur and the shadow. The scrim keeps `--ca-scrim-color` / `--ca-scrim-blur`. Every panel that opens a `<dialog>` or a `FloatingLayer` paints from these roles; `packages/ui/tests/overlay-census.ts` lists the exceptions and why.
-- **Toaster** `--ca-toaster-bottom` (default `--ca-space-6`; above the `BottomNav` on a phone)
+- **Toaster** `--ca-toaster-bottom` (default `--ca-space-6`; above the `BottomNav` on a phone) `--ca-toaster-top` (stacks at the top, default the safe-area inset plus `--ca-space-6`)
 - **Slider** (`crossing="stop"` holds a range thumb against the other) `--ca-slider-height` `--ca-slider-track-height` `--ca-slider-thumb-size`; `.ca-slider--sm` (`size="sm"`)
 - **SimpleTable** `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-row-h` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-weight` `--ca-table-cell-color` (every density); `.ca-table--no-hover` (`hover={false}`); `data-accent` + `--ca-table-group-accent` on a group row (`TableGroupRow accent`); `.ca-table-sort-th--end` (`TableSortHeader align="end"`)
 - **Kbd** `--ca-kbd-size` `--ca-kbd-font-size` `--ca-kbd-line-height`

@@ -2580,6 +2580,30 @@ Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children' \| 'target' \| '
 
 Parts: `ca-external-link`
 
+## FeedList
+
+`import { FeedList } from "@codeatlasdev/ui"` (generic: `T`)
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `readonly T[]` |  | Every item received, newest first. Prepend new arrivals; append older pages. |
+| `getKey` | `(item: T) => string \| number` |  | Stable key per item. Required: arrivals are told apart from the rest by key. |
+| `label` | `string` |  | Accessible name of the feed. |
+| `total?` | `number` |  | Size of the whole feed when the server knows it (`aria-setsize`). |
+| `hasMore?` | `boolean` | `false` | More pages exist after the last item. |
+| `loadingMore?` | `boolean` | `false` | A page is loading: shows a spinner and holds `onloadmore`. |
+| `onloadmore?` | `() => void` |  | The end of the feed is in view and `hasMore`: fetch the next page. |
+| `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
+| `height?` | `string` | `'32rem'` | Height of the scrolling area (any CSS length). |
+| `announceDelay?` | `number` | `600` | Quiet period before a batch of arrivals is announced, in ms. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>`.; `empty`: Shown while there are no items.
+
+Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__scroller`
+
+Variables: `--ca-feed-list-h`
+
 ## Field
 
 `import { Field } from "@codeatlasdev/ui"`
@@ -3972,6 +3996,19 @@ Data attributes: `data-tone` (`brand` `error` `info` `neutral` `success` `warnin
 
 `import { NavReorder } from "@codeatlasdev/ui"`
 
+## NewItemsPill
+
+`import { NewItemsPill } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `count` | `number` |  | How many items wait. |
+| `max?` | `number` | `99` | Above this the pill reads `99+` (its name keeps the same cap). |
+| `onclick?` | `() => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-new-items`
+
 ## NotificationBell
 
 `import { NotificationBell } from "@codeatlasdev/ui"`
@@ -4000,6 +4037,30 @@ Snippets: `emptyContent`: Replaces the `empty` string when there are no notifica
 Parts: `ca-notif-actions` `ca-notif-bell` `ca-notif-empty` `ca-notif-error` `ca-notif-header` `ca-notif-item` `ca-notif-item--unread` `ca-notif-item__body` `ca-notif-item__btn` `ca-notif-item__dot` `ca-notif-item__dot--default` `ca-notif-item__dot--error` `ca-notif-item__dot--info` `ca-notif-item__dot--success` `ca-notif-item__dot--warning` `ca-notif-item__icon` `ca-notif-item__read` `ca-notif-item__text` `ca-notif-item__time` `ca-notif-item__title` `ca-notif-list` `ca-notif-panel` `ca-notif-title` `ca-notif-trigger`
 
 Variables: `--ca-available-height` `--ca-notif-body-lines` `--ca-notif-width` `--ca-semantic-error-text`
+
+## NotificationCenter
+
+`import { NotificationCenter } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `notifications?` | `NotificationCenterItem[]` | `[]` |  |
+| `filter?` | `'all' \| 'unread' \| 'archived'` | `'all'` | `bind:` Bindable. The tab: `all` and `unread` hide archived rows, `archived` shows only them. |
+| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the panel is open. |
+| `onread?` | `(id: string) => void` |  | The user pressed an unread row (or its link). |
+| `onmarkall?` | `() => void` |  | "Mark all read" was pressed. |
+| `onarchive?` | `(id: string) => void` |  | The archive button of a row was pressed. |
+| `sound?` | `SoundProp` |  | The cue played when a new unread notification arrives while this is mounted: `true` is `notify`, a name replaces it. Silent until the user has made a gesture, and needs `@codeatlasdev/ui/sound`. |
+| `max?` | `number` | `99` | The badge shows `max+` above this count. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `settings`: Your own controls under the list (a sound switch, desktop alerts).
+
+Parts: `ca-notif-center` `ca-notif-center__archive` `ca-notif-center__body` `ca-notif-center__dot` `ca-notif-center__dot--on` `ca-notif-center__empty` `ca-notif-center__header` `ca-notif-center__item` `ca-notif-center__item--unread` `ca-notif-center__list` `ca-notif-center__row` `ca-notif-center__settings` `ca-notif-center__text` `ca-notif-center__time` `ca-notif-center__title` `ca-notif-center__trigger` `ca-popover-content`
+
+Variables: `--ca-available-height` `--ca-notif-center-width` `--ca-popover-max-width` `--ca-popover-padding`
+
+Tokens: `--ca-notif-center-width`
 
 ## NumberField
 
@@ -4500,6 +4561,17 @@ Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
 
 Data attributes: `data-ready`
 
+## PushPrompt
+
+`import { PushPrompt } from "@codeatlasdev/ui/offline"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `flow` | `PushFlow` |  | The flow to drive: `createPushFlow({ api })`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-push-prompt__copy` `ca-push-prompt__row` `ca-push-prompt__text` `ca-push-prompt__title`
+
 ## QueryError
 
 `import { QueryError } from "@codeatlasdev/ui"`
@@ -4587,6 +4659,65 @@ Variables: `--ca-focus-offset` `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pi
 Data attributes: `data-ca-overflow` (`scroll`)
 
 Tokens: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
+
+## RailGroup
+
+`import { RailGroup } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Name of the folder ("Work"). |
+| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the folder shows its tiles. |
+| `badge?` | `number` |  | Mentions inside, drawn on the folder while it is closed. |
+| `unread?` | `boolean` | `false` | Something new inside, shown as the folder's unread dot. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `icon`: The folder's picture; a folder icon by default.; `children`
+
+Parts: `ca-rail-group` `ca-rail-group__list`
+
+## RailIcon
+
+`import { RailIcon } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Name of the tile (the tooltip, and the start of its accessible name). Required: the tile has no text. |
+| `href?` | `string` |  | Makes the tile a link; without it a button that runs `onclick` (add, explore, a folder). |
+| `selected?` | `boolean` | `false` | The tile of the page you are on: `aria-current`, the tall pill, the rounded shape. |
+| `unread?` | `boolean` | `false` | Something new, without a count: the dot on the pill. Silenced by `muted`. |
+| `badge?` | `number` |  | A mention count, drawn on the tile (99+ above 99) and part of its name. Shown even when `muted`. |
+| `muted?` | `boolean` | `false` | Quiet: no unread dot, and "muted" in the name. |
+| `shape?` | `'squircle' \| 'circle' \| 'square'` | `'squircle'` | `squircle` (default) is a circle at rest, rounded square on hover and selected; `circle` never changes; `square` is always the rounded square. |
+| `indicator?` | `'pill' \| 'dot' \| 'none'` | `'pill'` | `pill` (default) draws the whole pill, `dot` only the unread dot, `none` nothing (an add button). |
+| `id?` | `string` |  | Id of the tile inside a `RailList`, which reorders by it. |
+| `onclick?` | `(e: MouseEvent) => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`: The picture: an icon or an `Avatar`. Decorative; `label` is the name.
+
+Also accepts: `Rest`
+
+Parts: `ca-rail-icon` `ca-rail-icon__badge` `ca-rail-icon__pill` `ca-rail-icon__tile`
+
+Variables: `--ca-focus-offset` `--ca-rail-pill-h-dot` `--ca-rail-pill-h-hover` `--ca-rail-pill-h-selected` `--ca-rail-pill-w` `--ca-rail-radius-full` `--ca-rail-radius-soft` `--ca-rail-tile` `--ca-rail-tile-radius`
+
+Data attributes: `data-indicator` (`pill`), `data-muted`, `data-selected`, `data-shape` (`square` `squircle`), `data-unread`
+
+## RailList
+
+`import { RailList } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Accessible name of the list ("Communities"). |
+| `ids` | `readonly string[]` |  | Ids of the tiles, in the order they render. |
+| `onReorder` | `(e: NavReorderEvent) => void` |  | A tile was dropped somewhere else: `{ id, from, to }`. Not called when it lands where it started. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Parts: `ca-rail-list`
 
 ## RailMore
 
@@ -5323,6 +5454,19 @@ Parts: `ca-mobile-header__title` `ca-rail__top` `ca-shell-context` `ca-shell-con
 Variables: `--ca-semantic-warning-fill`
 
 Data attributes: `data-elevated`
+
+## ShortcutsDialog
+
+`import { ShortcutsDialog } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the dialog is open. |
+| `scopeLabels?` | `Record<string, string>` | `{}` | Heading text per scope name (`{ global: "Everywhere", composer: "Writing" }`). A scope without one shows its name; `global` its translation. |
+| `title?` | `string` |  | Replaces the localized title. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-shortcuts__empty` `ca-shortcuts__group` `ca-shortcuts__heading` `ca-shortcuts__list` `ca-shortcuts__row`
 
 ## SimpleTable
 
@@ -6270,14 +6414,16 @@ Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `inline?` | `boolean` | `false` | Stack inside the nearest positioned ancestor (`position: absolute`) instead of the viewport, so it follows a `data-preset` island. Default false. |
+| `position?` | `\| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right"` | `'bottom-right'` | Corner or edge of the default stack. A toast with its own `position` opens a second stack there. |
+| `max?` | `number` |  | Most toasts on screen at once, per Toaster (the oldest plain one is dropped past it). |
 
-Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--inline`
+Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`
 
-Variables: `--ca-toaster-bottom` `--ca-viewport-gap`
+Variables: `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
 
 Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 
-Tokens: `--ca-toaster-bottom`
+Tokens: `--ca-toaster-bottom` `--ca-toaster-top`
 
 ## Toggle
 
@@ -6802,8 +6948,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@465: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@467: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@467: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@469: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7163,6 +7309,16 @@ const elevation: {
 }
 ```
 
+### emitAfterGesture
+
+`import { emitAfterGesture } from "@codeatlasdev/ui"`
+
+Emits `cue` on the sound bus when a gesture has been seen; before that it does nothing (and arms the watcher). Returns whether it emitted.
+
+```ts
+function emitAfterGesture(cue: CueName): boolean
+```
+
 ### emojiData
 
 `import { emojiData } from "@codeatlasdev/ui"`
@@ -7491,6 +7647,16 @@ How long ago or ahead, in the abbreviated words of `Intl.RelativeTimeFormat`, wi
 function formatRelativeTimeShort(value: Date | number | string | null | undefined, options?: RelativeTimeShortOptions): string
 ```
 
+### formatShortcut
+
+`import { formatShortcut } from "@codeatlasdev/ui"`
+
+Turns a platform-neutral shortcut (`"Mod+Shift+P"`, `"Alt+Enter"`, `"Delete"`) into the keycap text, the spoken form and the `aria-keyshortcuts` value for one platform. Modifiers are `Mod`, `Ctrl`, `Alt`, `Shift` (case-insensitive; `Cmd`, `Meta`, `Option` are accepted); the last part is the key.
+
+```ts
+function formatShortcut(spec: string, apple: boolean, names: ShortcutNames): FormattedShortcut
+```
+
 ### getInitials
 
 `import { getInitials } from "@codeatlasdev/ui"`
@@ -7567,6 +7733,16 @@ Vibrates a short pattern: `haptic("tap")`, `haptic("success")`, `haptic("error")
 const haptic: ((kind?: HapticKind) => boolean) & { readonly supported: boolean; readonly enabled: boolean; enable(on?: boolean): void; }
 ```
 
+### hasGesture
+
+`import { hasGesture } from "@codeatlasdev/ui"`
+
+Whether the user has made a gesture on this page since `unlockOnGesture()` was first called.
+
+```ts
+const hasGesture: () => boolean
+```
+
 ### historyUrl
 
 `import { historyUrl } from "@codeatlasdev/ui"`
@@ -7585,6 +7761,21 @@ The host of an absolute http(s) link, without `www.`.
 
 ```ts
 function hostOf(url: string | null | undefined): string | undefined
+```
+
+### hotkeys
+
+`import { hotkeys } from "@codeatlasdev/ui"`
+
+The hotkeys registry. `hotkeys.register({ keys: "mod+k", handler })` binds a key and returns the function that removes it (return it from an `$effect`, so nothing outlives the component). `hotkeys.pushScope("composer")` turns a scope on until the returned function is called; the topmost scope with a match answers alone. Keys typed in a field are ignored unless `allowInInput`, global hotkeys stay quiet under a modal, and a second hotkey on the same keys and scope warns in development. `hotkeys.list` feeds `<ShortcutsDialog />`.
+
+```ts
+const hotkeys: {
+  register: (options: HotkeyOptions) => (() => void);
+  pushScope: (name: string) => () => void;
+  readonly list: readonly HotkeyInfo[];
+  readonly scopes: readonly string[];
+}
 ```
 
 ### IMAGE_WIDTHS
@@ -7615,6 +7806,16 @@ The default file naming: the width goes before the extension and the format repl
 
 ```ts
 const imageVariantUrl: ImageVariantUrl
+```
+
+### isApplePlatform
+
+`import { isApplePlatform } from "@codeatlasdev/ui"`
+
+Whether this device uses Command and Option keycaps. Browser only: on the server there is no platform to read.
+
+```ts
+function isApplePlatform(): boolean
 ```
 
 ### isItemActive
@@ -8075,6 +8276,16 @@ Reactive `prefers-reduced-transparency: reduce` (`.value`). Call `reducedTranspa
 const reducedTransparency: { readonly value: boolean; init: () => () => void; }
 ```
 
+### registerHotkey
+
+`import { registerHotkey } from "@codeatlasdev/ui"`
+
+Same as `hotkeys.register`.
+
+```ts
+const registerHotkey: (options: HotkeyOptions) => (() => void)
+```
+
 ### registerLocale
 
 `import { registerLocale } from "@codeatlasdev/ui"`
@@ -8396,7 +8607,7 @@ function throttle<T extends (...args: unknown[]) => unknown>(fn: T, limit: numbe
 
 `import { toast } from "@codeatlasdev/ui"`
 
-Toast queue: `toast.show(message, opts)` and the `success`/`error`/`warning`/`info` shortcuts push an item, `toast.remove(id)` drops it. An identical message and variant bumps `count` and restarts the timer instead of stacking, at most 3 show at once (the oldest goes), and `{ id }` replaces a specific toast in place. `description` adds a secondary line and `action: { label, onClick }` one inline button (8 s by default). `pause(id)`/`resume(id)` hold the auto-dismiss timer while a toast is hovered or focused. Render the queue with `<Toaster />` once in the root layout.
+Toast queue: `toast.show(message, opts)` and the `success`/`error`/`warning`/`info` shortcuts push an item, `toast.remove(id)` drops it. An identical message and variant bumps `count` and restarts the timer instead of stacking, at most 3 show at once by default (`setMax`; the oldest plain one goes first), and `{ id }` replaces a specific toast in place. `description` adds a secondary line, `action: { label, onClick }` one inline button (8 s by default) and `actions` several; `icon`, `avatar`, `position`, `onclick` (the message becomes a button), `dismissible: false` and `sticky` shape the rest. `toast.promise(promise, { loading, success, error })` shows a spinner toast and replaces it in place with the result. `pause(id)`/`resume(id)` hold the auto-dismiss timer while a toast is hovered or focused. Render the queue with `<Toaster />` once in the root layout.
 
 ```ts
 const toast: {
@@ -8406,11 +8617,23 @@ const toast: {
   resume: (id: string) => void;
   setPageHidden: (hidden: boolean) => void;
   show: (message: string, o?: ToastOptions | undefined) => string;
+  promise: <T>(p: Promise<T>, o: ToastPromiseOptions<T>) => Promise<T>;
+  setMax: (n: number) => void;
   success: (message: string, o?: number | ToastOptions | undefined) => string;
   error: (message: string, o?: number | ToastOptions | undefined) => string;
   warning: (message: string, o?: number | ToastOptions | undefined) => string;
   info: (message: string, o?: number | ToastOptions | undefined) => string;
 }
+```
+
+### TOAST_MAX
+
+`import { TOAST_MAX } from "@codeatlasdev/ui"`
+
+Most toasts on screen at once by default; the oldest is dropped past this.
+
+```ts
+const TOAST_MAX: 3
 ```
 
 ### toCsv
@@ -8481,6 +8704,16 @@ Short random id `"<prefix>-xxxxxxx"` for DOM ids and keys. Not cryptographically
 
 ```ts
 function uid(prefix?: string): string
+```
+
+### unlockOnGesture
+
+`import { unlockOnGesture } from "@codeatlasdev/ui"`
+
+Starts watching for the first trusted pointer, touch or key event on the page. Idempotent; a no-op on the server.
+
+```ts
+function unlockOnGesture(): void
 ```
 
 ### urlParam
@@ -8730,11 +8963,14 @@ Types:
 | `FontFallbackMetrics` | `interface FontFallbackMetrics { sizeAdjust?: string \| number; ascent?: string; descent?: string; lineGap?: string; }` | Metrics of the fallback face, from the font's own tables, so the swap does not shift layout. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
 | `FormatOptions` | `interface FormatOptions { locale?: string; empty?: string; }` | Options every formatter below takes. |
+| `FormattedShortcut` | `interface FormattedShortcut { text: string; spoken: string; aria: string; }` |  |
 | `FormState` | `interface FormState< K extends string, A extends Record<string, unknown> = Record<never, never>, > { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; reset(): void; }` |  |
 | `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
 | `GroupedMessage` | `interface GroupedMessage<T> { item: T; grouped: MessageRun; compact: boolean; dayStart: boolean; }` |  |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
 | `HeadingLevel` | `type HeadingLevel = 2 \| 3 \| 4 \| 5 \| 6;` | Level of a rendered `<h2>`–`<h6>`. `<h1>` is reserved for the page title (`PageShell`). |
+| `HotkeyInfo` | `interface HotkeyInfo { keys: string; scope: string; description?: string; }` |  |
+| `HotkeyOptions` | `interface HotkeyOptions { keys: string; handler: (event: KeyboardEvent) => void; scope?: string; description?: string; allowInInput?: boolean; allowInModal?: boolean; preventDefault?: boolean; }` |  |
 | `IconButtonTokens` | `interface IconButtonTokens { weight?: CssValue; size?: { sm?: CssValue; md?: CssValue; lg?: CssValue }; touchSize?: CssValue; tracking?: CssValue; }` |  |
 | `IconComponent` | `type IconComponent = Component<IconProps>;` | Any Svelte 5 icon component accepting {@link IconProps}. Structural, so `@lucide/svelte` icons (and compatible libraries) fit. |
 | `IconProps` | `type IconProps = { size?: number \| string; class?: string; "stroke-width"?: number \| string; };` | Props the library passes to icon components. |
@@ -8818,6 +9054,7 @@ Types:
 | `SegmentedTokens` | `interface SegmentedTokens extends SegmentedItemTokens { sm?: SegmentedItemTokens; md?: SegmentedItemTokens; }` |  |
 | `SemanticColors` | `interface SemanticColors { secondary: string; success: string; warning: string; info: string; error: string; }` |  |
 | `ShadowLevel` | `type ShadowLevel = keyof typeof shadows;` |  |
+| `ShortcutNames` | `type ShortcutNames = Record< \| "command" \| "control" \| "shift" \| "option" \| "alt" \| "enter" \| "escape" \| "backspace" \| "delete" \| "tab" \| "space" \| "up" \| "down" \| "left" \| "right", string >;` | Words for the spoken form of a shortcut, from the `shortcut` message group. |
 | `SkinTone` | `type SkinTone = "auto" \| "none" \| 1 \| 2 \| 3 \| 4 \| 5;` | `none`: the yellow default. 1 to 5: light to dark. `auto`: the reader's last choice, kept in storage. |
 | `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
@@ -8843,8 +9080,12 @@ Types:
 | `ThemePreset` | `interface ThemePreset { id: BuiltinPresetId; label: string; swatchColor: string; hue: number; brandLight: BrandColors; brandDark: BrandColors; ramp: NeutralRamp; semanticLight: SemanticColors; semanticDark: SemanticColors; }` |  |
 | `Thickness` | `type Thickness = "ultra-thin" \| "thin" \| "regular" \| "thick" \| "chrome";` |  |
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
-| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
-| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
+| `ToastAction` | `interface ToastAction { label: string; onClick: () => void; }` |  |
+| `ToastIcon` | `type ToastIcon = Component<{ size?: number; class?: string; "aria-hidden"?: "true" }>;` | A lucide-style icon component. |
+| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; loading?: boolean; }` |  |
+| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; }` |  |
+| `ToastPosition` | `type ToastPosition = \| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right";` | Where a stack sits on the screen. |
+| `ToastPromiseOptions` | `interface ToastPromiseOptions<T> extends Omit<ToastOptions, "variant" \| "duration" \| "sticky"> { loading: string; success: string \| ((value: T) => string); error: string \| ((reason: unknown) => string); duration?: number; }` | What `toast.promise` shows: `success` and `error` are text or a function of the result. |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
 | `TokenValue` | `type TokenValue = string \| { light?: string; dark?: string };` | One domain token: a single color for both schemes, or one per scheme (a missing side uses the other). |
 | `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
@@ -9336,6 +9577,14 @@ Types:
 | `locale?` | `string` | BCP 47 tag for separators, words and letter case. Default `"pt-BR"`. |
 | `empty?` | `string` | Text for a missing value: `null`, `undefined`, `NaN`, an invalid date, a blank name. Default `"—"`. |
 
+#### FormattedShortcut
+
+| Field | Type | Notes |
+|---|---|---|
+| `text` | `string` | What the keycap shows: `⌘⇧P` on Apple platforms, `Ctrl+Shift+P` elsewhere. |
+| `spoken` | `string` | The same keys in words, for a screen reader: `Command Shift P`. |
+| `aria` | `string` | The `aria-keyshortcuts` value: `Meta+Shift+P` or `Control+Shift+P`. |
+
 #### FormState
 
 | Field | Type | Notes |
@@ -9366,6 +9615,26 @@ Types:
 | `grouped` | `MessageRun` | Position in its run: feeds `MessageBubble`'s `grouped`. |
 | `compact` | `boolean` | A continuation of the run above: feeds `MessageRow`'s `compact` (no avatar, name or full header). |
 | `dayStart` | `boolean` | The first message of its calendar day: where a day separator goes. |
+
+#### HotkeyInfo
+
+| Field | Type | Notes |
+|---|---|---|
+| `keys` | `string` |  |
+| `scope` | `string` |  |
+| `description?` | `string` |  |
+
+#### HotkeyOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `keys` | `string` | Platform-neutral keys: `mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`. `mod` is Command on Apple platforms and Control elsewhere. |
+| `handler` | `(event: KeyboardEvent) => void` |  |
+| `scope?` | `string` | Where it applies. `global` always; any other name only while `hotkeys.pushScope(name)` holds. @default "global" |
+| `description?` | `string` | What it does, for the shortcuts dialog. A hotkey without one is bound but not listed. |
+| `allowInInput?` | `boolean` | Also fires while the focus is in a text field, a select or an editable region. @default false |
+| `allowInModal?` | `boolean` | A global hotkey that still fires while a modal is open. Scoped hotkeys always do. @default false |
+| `preventDefault?` | `boolean` | Calls `preventDefault()` on the event it handled. @default true |
 
 #### IconButtonTokens
 
@@ -10053,6 +10322,13 @@ Types:
 | `semanticLight` | `SemanticColors` |  |
 | `semanticDark` | `SemanticColors` |  |
 
+#### ToastAction
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `onClick` | `() => void` |  |
+
 #### ToastItem
 
 | Field | Type | Notes |
@@ -10065,6 +10341,14 @@ Types:
 | `description?` | `string` | Secondary line under the message. |
 | `action?` | `ToastAction` | One inline action; clicking it runs `onClick` and dismisses the toast. |
 | `sound?` | `SoundProp` | Plays `success`, `error` or `warning` by variant (`notify` otherwise; a cue name replaces it) when `@codeatlasdev/ui/sound` is on. |
+| `actions?` | `ToastAction[]` | Several inline buttons; each runs its `onClick` and dismisses the toast. |
+| `icon?` | `ToastIcon` | Replaces the variant icon. |
+| `avatar?` | `Snippet` | Decorative leading content (an `Avatar`); replaces the icon. |
+| `position?` | `ToastPosition` | Stack the toast belongs to; the Toaster's `position` when absent. |
+| `onclick?` | `() => void` | Makes the message a button: runs it and dismisses the toast. |
+| `dismissible?` | `boolean` | `false` removes the close button and the Escape key: the toast goes when you remove it. |
+| `sticky?` | `boolean` | Never auto-dismisses and is the last to be dropped when the stack is full. |
+| `loading?` | `boolean` | A `toast.promise` is pending: shows a spinner. |
 
 #### ToastOptions
 
@@ -10076,6 +10360,22 @@ Types:
 | `description?` | `string` | Secondary, smaller line under the message. |
 | `action?` | `ToastAction` | One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. |
 | `sound?` | `SoundProp` | Plays the cue of the variant (`success`, `error`, `warning`, else `notify`) when the toast appears; a cue name replaces it. Needs `@codeatlasdev/ui/sound`. |
+| `actions?` | `ToastAction[]` | Several inline buttons (label + handler), like `action`; each runs `onClick` and dismisses the toast. |
+| `icon?` | `ToastIcon` | Icon component in place of the variant icon (`Bell`, `Phone`). |
+| `avatar?` | `Snippet` | Leading avatar, rendered decorative (say who in the message). Replaces `icon`. |
+| `position?` | `ToastPosition` | Which stack the toast joins; the `<Toaster position>` when omitted. |
+| `onclick?` | `() => void` | Makes the message a button: runs it and dismisses the toast ("open the conversation"). |
+| `dismissible?` | `boolean` | `false` hides the close button and ignores Escape, for a state the app ends itself. @default true |
+| `sticky?` | `boolean` | No auto-dismiss, no hover timer, and the last to go when the stack is full (a call, a lost connection). |
+
+#### ToastPromiseOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `loading` | `string` |  |
+| `success` | `string \| ((value: T) => string)` |  |
+| `error` | `string \| ((reason: unknown) => string)` |  |
+| `duration?` | `number` | How long the result stays, in ms. @default 4000 |
 
 #### ToolApproved
 
@@ -12236,6 +12536,16 @@ A queue of actions that must reach the server even when the user is offline or t
 function createOutbox<T>(options: OutboxOptions<T>): Outbox<T>
 ```
 
+### createPushFlow
+
+`import { createPushFlow } from "@codeatlasdev/ui/offline"`
+
+The page half of web push, with the transport injected: permission and pre-prompt, subscribing with the VAPID key, saving through `api.save`, the denied state, and re-reading it when the user returns from the browser settings. Pair it with `<PushPrompt {flow} />` and, in the service worker, `createPushWorker`.
+
+```ts
+function createPushFlow(options: PushFlowOptions): PushFlow
+```
+
 ### isChunkLoadError
 
 `import { isChunkLoadError } from "@codeatlasdev/ui/offline"`
@@ -12293,6 +12603,11 @@ Types:
 | `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; destroy(): void; }` |  |
 | `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; }` |  |
 | `OutboxOptions` | `interface OutboxOptions<T> { send: (payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>; storageKey?: string; online?: () => boolean; onSent?: (item: OutboxItem<T>, result: unknown) => void; onFailed?: (item: OutboxItem<T>, error: unknown) => void; }` |  |
+| `PushApi` | `interface PushApi { publicKey(): string \| Promise<string>; save(subscription: Record<string, unknown>): unknown \| Promise<unknown>; remove?(endpoint: string): unknown \| Promise<unknown>; }` |  |
+| `PushFlow` | `interface PushFlow { readonly state: PushState; readonly error: unknown; readonly ready: Promise<void>; enable(): Promise<boolean>; disable(): Promise<void>; refresh(): Promise<void>; destroy(): void; }` |  |
+| `PushFlowOptions` | `interface PushFlowOptions { api: PushApi; registration?: () => Promise<PushRegistration \| undefined>; permission?: { get(): NotificationPermission; request(): Promise<NotificationPermission> }; }` |  |
+| `PushRegistration` | `interface PushRegistration { pushManager: { getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }; }` | The part of `ServiceWorkerRegistration` the flow uses. |
+| `PushState` | `type PushState = "unsupported" \| "idle" \| "subscribing" \| "subscribed" \| "denied" \| "error";` | Where the flow is: - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app). - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button. - `subscribing`: the browser prompt or the server call is open. - `subscribed`: the browser has a subscription and the server has it. - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`. - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again. |
 | `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
 | `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| Promise<boolean>; recoverChunks?: boolean; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
 
@@ -12412,6 +12727,40 @@ Types:
 | `onSent?` | `(item: OutboxItem<T>, result: unknown) => void` | An action went through. `result` is what `send` resolved to: swap the pending card for the real one here. |
 | `onFailed?` | `(item: OutboxItem<T>, error: unknown) => void` | An action failed and the queue stopped on it: keep its card with a "try again". |
 
+#### PushApi
+
+| Field | Type | Notes |
+|---|---|---|
+| `publicKey` | `() => string \| Promise<string>` | The VAPID public key (base64url). |
+| `save` | `(subscription: Record<string, unknown>) => unknown \| Promise<unknown>` | Stores the subscription (`PushSubscription.toJSON()`) for the signed-in user. Reject when the server did not take it. |
+| `remove?` | `(endpoint: string) => unknown \| Promise<unknown>` | Forgets one subscription on the server; called by `disable()` with its endpoint. |
+
+#### PushFlow
+
+| Field | Type | Notes |
+|---|---|---|
+| `state` | `PushState` | Reactive. See `PushState`. |
+| `error` | `unknown` | The reason of the last `error`, else `undefined`. Reactive. |
+| `ready` | `Promise<void>` | Settles when the first read of the permission and the subscription is done. |
+| `enable` | `() => Promise<boolean>` | Asks for permission when undecided, subscribes (or reuses the subscription) and saves it. Resolves whether it ended `subscribed`. Run it from a click. |
+| `disable` | `() => Promise<void>` | The user turned push off: `api.remove` with the endpoint, then unsubscribes. Sign-out must not call it (the device keeps its subscription). |
+| `refresh` | `() => Promise<void>` | Reads the permission and the subscription again. Runs by itself when the tab becomes visible, which is when someone comes back from the browser settings. |
+| `destroy` | `() => void` | Removes the listener. |
+
+#### PushFlowOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `api` | `PushApi` |  |
+| `registration?` | `() => Promise<PushRegistration \| undefined>` | The service worker registration, `undefined` when push cannot work. @default `navigator.serviceWorker.ready` when the Push API exists |
+| `permission?` | `{ get(): NotificationPermission; request(): Promise<NotificationPermission> }` | Notification permission. @default `Notification.permission` and `Notification.requestPermission()` |
+
+#### PushRegistration
+
+| Field | Type | Notes |
+|---|---|---|
+| `pushManager` | `{ getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }` |  |
+
 #### ReleaseWatch
 
 | Field | Type | Notes |
@@ -12454,6 +12803,26 @@ Registers the install, activate, message and fetch handlers of an app service wo
 function createAppServiceWorker(options: AppServiceWorkerOptions): void
 ```
 
+### createPushWorker
+
+`import { createPushWorker } from "@codeatlasdev/ui/offline/worker"`
+
+Registers the `push`, `notificationclick` and (with `api`) `pushsubscriptionchange` handlers.
+
+```ts
+function createPushWorker(options: PushWorkerOptions): void
+```
+
+### resolveClickUrl
+
+`import { resolveClickUrl } from "@codeatlasdev/ui/offline/worker"`
+
+The URL a notification click opens, as a path of this origin. A URL that is not a string, names another origin (`//evil.test`, `javascript:`), or whose path is outside `allow` gives `root`: a push payload is data from a server, never a place to send the user to.
+
+```ts
+function resolveClickUrl(url: unknown, origin: string, allow?: readonly (string | RegExp)[], root?: string): string
+```
+
 ### SKIP_WAITING
 
 `import { SKIP_WAITING } from "@codeatlasdev/ui/offline/worker"`
@@ -12479,6 +12848,11 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `AppServiceWorkerOptions` | `interface AppServiceWorkerOptions { version: string; offlineUrl?: string; shell?: string; precache?: readonly string[]; bypass?: readonly (string \| RegExp)[]; isAsset?: (url: URL, request: WorkerRequest) => boolean; maxAssets?: number; maxPrecache?: number; worker?: WorkerScope; }` |  |
+| `PushPayload` | `interface PushPayload { title?: string; body?: string; icon?: string; tag?: string; url?: string; badge?: number; }` | What the server sends in a push: every field is optional, a plain-text payload becomes `body`. |
+| `PushScope` | `interface PushScope { location: { origin: string }; registration: { showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }; clients: { matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` push reads, so this file needs no `lib: webworker`. |
+| `PushSubscriptionRecord` | `type PushSubscriptionRecord = Record<string, unknown>;` | The subscription as the server stores it (`PushSubscription.toJSON()`). |
+| `PushWorkerApi` | `interface PushWorkerApi { publicKey(): string \| Promise<string>; save(subscription: PushSubscriptionRecord): unknown \| Promise<unknown>; }` |  |
+| `PushWorkerOptions` | `interface PushWorkerOptions { title: string; icon?: string; allow?: readonly (string \| RegExp)[]; root?: string; api?: PushWorkerApi; worker?: PushScope; }` |  |
 | `WorkerRequest` | `interface WorkerRequest { url: string; method: string; mode: string; destination: string; }` | The part of `Request` the worker reads. |
 | `WorkerScope` | `interface WorkerScope { location: { origin: string }; registration: { active: unknown }; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> }; caches: { open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }; fetch(request: string \| WorkerRequest): Promise<Response>; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. |
 
@@ -12495,6 +12869,44 @@ Types:
 | `maxAssets?` | `number` | Ceiling of the runtime assets cache; the oldest entries go first. @default 150 |
 | `maxPrecache?` | `number` | Ceiling of `precache`; the rest is dropped with a warning. @default 400 |
 | `worker?` | `WorkerScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
+
+#### PushPayload
+
+| Field | Type | Notes |
+|---|---|---|
+| `title?` | `string` |  |
+| `body?` | `string` |  |
+| `icon?` | `string` |  |
+| `tag?` | `string` | Tag of the notification: a later push with the same tag replaces it. |
+| `url?` | `string` | Where a click goes (a path of this app). Checked against `allow`. |
+| `badge?` | `number` | Unread total for the app icon (Badging API): `0` clears it, absent leaves it alone. |
+
+#### PushScope
+
+| Field | Type | Notes |
+|---|---|---|
+| `location` | `{ origin: string }` |  |
+| `registration` | `{ showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }` |  |
+| `clients` | `{ matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }` |  |
+| `addEventListener` | `(type: string, listener: (event: never) => void) => void` |  |
+
+#### PushWorkerApi
+
+| Field | Type | Notes |
+|---|---|---|
+| `publicKey` | `() => string \| Promise<string>` | The VAPID public key (base64url), used when the old subscription cannot say which key it had. |
+| `save` | `(subscription: PushSubscriptionRecord) => unknown \| Promise<unknown>` | Stores the new subscription after the browser replaced the old one. |
+
+#### PushWorkerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` | Title of a push that carries none ("AC Comercial"): the name of your app. |
+| `icon?` | `string` | Icon of a push that carries none: the 192 px app icon. |
+| `allow?` | `readonly (string \| RegExp)[]` | Where a click may go: a string matches the start of the path (`"/avisos"`), a RegExp is tested against it. Anything else (another origin, a path outside the list, a malformed URL) opens `root`. Unset, every path of this origin is allowed. |
+| `root?` | `string` | Where a click goes when its URL is not allowed. @default "/" |
+| `api?` | `PushWorkerApi` | The same transport as the page. With it the worker handles `pushsubscriptionchange`: it subscribes again with the key of the old subscription and calls `api.save`, so notifications keep coming after the browser rotates it. |
+| `worker?` | `PushScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
 
 #### WorkerRequest
 

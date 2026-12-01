@@ -4,6 +4,7 @@
   import type { ToastItem as ToastItemType } from '../../stores/toast.svelte.js';
   import { cueFor, soundBus } from '../../utils/sound-bus.js';
   import { X, CheckCircle, XCircle, AlertTriangle, Info } from '@lucide/svelte';
+  import Spinner from '../Spinner/Spinner.svelte';
   const t = useMessages(toast);
 
   interface Props {
@@ -28,8 +29,10 @@
     else onresume?.();
   }
 
+  let dismissible = $derived(item.dismissible !== false);
+
   function onkeydown(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && dismissible) {
       e.stopPropagation();
       onclose();
     }
@@ -43,10 +46,13 @@
     default: null,
   } as const;
 
-  let Icon = $derived(icons[item.variant]);
+  let Icon = $derived(item.icon ?? icons[item.variant]);
+  // `action` and `actions` are one list: each button runs its handler, then the toast goes.
+  let buttons = $derived(item.actions ?? (item.action ? [item.action] : []));
 
   // success, error and warning have their own cue; the rest is a plain notification.
   $effect(() => {
+    if (item.loading) return;
     const cue = cueFor(item.sound, item.variant === 'success' || item.variant === 'error' || item.variant === 'warning' ? item.variant : 'notify');
     if (cue) soundBus.emit(cue);
   });
@@ -69,36 +75,53 @@
   onfocusout={(e) => { focused = e.currentTarget.contains(e.relatedTarget as Node | null); sync(); }}
   {onkeydown}
 >
-  {#if Icon}
+  {#if item.avatar}
+    <span class="ca-toast__avatar" aria-hidden="true">{@render item.avatar()}</span>
+  {:else if item.loading}
+    <Spinner size={18} class="ca-toast__icon" role="presentation" aria-hidden="true" />
+  {:else if Icon}
     {@const IconComponent = Icon}
-    <IconComponent size={18} class="ca-toast__icon" />
+    <IconComponent size={18} class="ca-toast__icon" aria-hidden="true" />
   {/if}
   <div class="ca-toast__body">
-    <span class="ca-toast__message">{item.message}</span>
-    {#if item.description}
-      <span class="ca-toast__description">{item.description}</span>
+    {#snippet text()}
+      <span class="ca-toast__message">{item.message}</span>
+      {#if item.description}
+        <span class="ca-toast__description">{item.description}</span>
+      {/if}
+    {/snippet}
+    {#if item.onclick}
+      {@const open = item.onclick}
+      <button class="ca-toast__open" type="button" onclick={() => { open(); onclose(); }}>{@render text()}</button>
+    {:else}
+      {@render text()}
     {/if}
-    {#if item.action}
-      {@const action = item.action}
-      <button
-        class="ca-toast__action"
-        type="button"
-        onclick={() => { action.onClick(); onclose(); }}
-      >{action.label}</button>
+    {#if buttons.length}
+      <div class="ca-toast__actions">
+        {#each buttons as action}
+          <button
+            class="ca-toast__action"
+            type="button"
+            onclick={() => { action.onClick(); onclose(); }}
+          >{action.label}</button>
+        {/each}
+      </div>
     {/if}
   </div>
   {#if count > 1}
     <span class="ca-toast__count" aria-hidden="true">×{count}</span>
     <span class="ca-sr-only">{t().toast.repeated(count)}</span>
   {/if}
-  <button
-    class="ca-toast__close"
-    type="button"
-    aria-label={t().toast.dismiss}
-    onclick={onclose}
-  >
-    <X size={14} />
-  </button>
+  {#if dismissible}
+    <button
+      class="ca-toast__close"
+      type="button"
+      aria-label={t().toast.dismiss}
+      onclick={onclose}
+    >
+      <X size={14} />
+    </button>
+  {/if}
 </div>
 
 <style>
@@ -128,6 +151,11 @@
       transform: translateY(0);
     }
 
+    /* A stack at the top enters from above. */
+    :global(.ca-toaster--top) .ca-toast:not(.ca-toast--visible) {
+      transform: translateY(calc(var(--ca-space-2) * -1));
+    }
+
     /* Accent left border by variant */
     .ca-toast--success  { border-left: var(--ca-border-width-strong) solid var(--ca-semantic-success); }
     .ca-toast--error    { border-left: var(--ca-border-width-strong) solid var(--ca-semantic-error); }
@@ -155,7 +183,6 @@
 
     /* Text button, not tinted with the brand: primary text + underline reads on every variant. */
     .ca-toast__action {
-      margin-top: var(--ca-space-1);
       padding: var(--ca-space-0-5) 0;
       background: none;
       border: none;
@@ -169,6 +196,30 @@
     }
 
     .ca-toast__action:hover { text-decoration-thickness: 2px; }
+
+    .ca-toast__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ca-space-1) var(--ca-space-3);
+      margin-top: var(--ca-space-1);
+    }
+
+    /* The message as a button (`onclick`): looks like the text it holds. */
+    .ca-toast__open {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--ca-space-0-5);
+      padding: 0;
+      background: none;
+      border: none;
+      border-radius: var(--ca-radius-xs);
+      font: inherit;
+      color: inherit;
+      text-align: start;
+    }
+
+    .ca-toast__avatar { display: inline-flex; flex-shrink: 0; }
 
     .ca-toast__count {
       flex-shrink: 0;

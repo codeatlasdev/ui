@@ -1,0 +1,111 @@
+---
+title: Community app shell recipe
+description: "A Discord-style desktop shell: a squircle rail of communities with unread pills and mentions, a channel panel, the stage, a notification inbox, actionable toasts, a hotkeys registry with its help dialog, and a feed that never jumps."
+group: Getting started
+order: 29
+---
+
+## Community app shell
+
+Use it for a community, chat or team app where the left edge is a column of pictures and the app is driven from the keyboard. Each piece has its own page; this one is the order they go in and the three decisions that are easy to get wrong: who owns the keys, what a toast is for, and what a feed does while someone reads it.
+
+1. **Rail.** `RailList` with one `RailIcon` per community (`selected`, `unread`, `badge`, `muted`), a `RailGroup` per folder, and an add tile that is a button, not a route. Reorder from `onReorder`. See [RailIcon](/docs/navigation/rail-icon/).
+2. **Panel and stage.** The channel list and the content are ordinary layout; `ResizablePanels` makes the panel adjustable. The stage holds a `FeedList` or a timeline.
+3. **Inbox.** `NotificationCenter` in the header: tabs, mark all read, archive, and a `notify` cue that waits for a gesture.
+4. **Toasts.** `Toaster` once, `toast.show` with `avatar`, `onclick` and `actions` for a new message, `toast.show(..., { sticky: true })` for a call that rings, a stable `id` for the connection state.
+5. **Keys.** `registerHotkey` for the quick switcher (`mod+k`), mute (`ctrl+shift+m`), leave editing (`escape` in a `composer` scope) and channel switching (`alt+arrowup`, `alt+arrowdown`); `ShortcutsDialog` lists them. The [command palette](/docs/navigation/command-palette/) registers its own Mod+K: do not bind it twice.
+
+```svelte
+<script lang="ts">
+  import { Hash, Plus } from "@lucide/svelte";
+  import {
+    FeedList,
+    NotificationCenter,
+    RailGroup,
+    RailIcon,
+    RailList,
+    ShortcutsDialog,
+    Toaster,
+    registerHotkey,
+    toast,
+    type NotificationCenterItem,
+  } from "@codeatlasdev/ui";
+
+  interface Post { id: number; text: string }
+  let communities = $state([
+    { id: "dev", name: "Forasteros Dev", unread: true, mentions: 0 },
+    { id: "design", name: "Design Club", unread: false, mentions: 3 },
+  ]);
+  let current = $state("dev");
+  let inbox = $state<NotificationCenterItem[]>([]);
+  let posts = $state<Post[]>([]);
+  let helpOpen = $state(false);
+  let channel = $state(0);
+
+  function move(e: { id: string; from: number; to: number }) {
+    const next = [...communities];
+    const [item] = next.splice(e.from, 1);
+    next.splice(e.to, 0, item);
+    communities = next;
+  }
+
+  function incoming(from: string, text: string) {
+    toast.show(`${from}: ${text}`, {
+      onclick: () => (current = "dev"),
+      actions: [{ label: "Reply", onClick: () => (channel = 0) }],
+    });
+  }
+  function mute(): void {}
+
+  $effect(() => registerHotkey({ keys: "ctrl+shift+m", description: "Mute", handler: mute }));
+  $effect(() => registerHotkey({ keys: "alt+arrowup", description: "Previous channel", handler: () => (channel -= 1) }));
+  $effect(() => registerHotkey({ keys: "alt+arrowdown", description: "Next channel", handler: () => (channel += 1) }));
+  $effect(() => registerHotkey({ keys: "?", description: "Keyboard shortcuts", handler: () => (helpOpen = true) }));
+</script>
+
+<div class="shell">
+  <nav class="rail" aria-label="Communities">
+    <RailList label="Communities" ids={communities.map((c) => c.id)} onReorder={move}>
+      {#each communities as c (c.id)}
+        <RailIcon id={c.id} label={c.name} href="/{c.id}" selected={current === c.id} unread={c.unread} badge={c.mentions} onclick={() => (current = c.id)}>
+          <Hash size={20} aria-hidden="true" />
+        </RailIcon>
+      {/each}
+    </RailList>
+    <ul class="ca-rail-list">
+      <RailIcon label="Add a server" shape="circle" indicator="none" onclick={() => toast.success("Server created")}>
+        <Plus size={20} aria-hidden="true" />
+      </RailIcon>
+    </ul>
+  </nav>
+  <main class="stage">
+    <header><NotificationCenter notifications={inbox} sound onmarkall={() => inbox.forEach((n) => (n.read = true))} /></header>
+    <FeedList items={posts} getKey={(p) => p.id} label="Feed" height="100%">
+      {#snippet item(post)}<p>{post.text}</p>{/snippet}
+    </FeedList>
+  </main>
+</div>
+
+<ShortcutsDialog bind:open={helpOpen} />
+<Toaster position="bottom-right" max={4} />
+
+<style>
+  .shell { display: grid; grid-template-columns: var(--ca-rail-width) 1fr; height: var(--ca-app-h); }
+  .rail { display: flex; flex-direction: column; gap: var(--ca-space-2); padding-block: var(--ca-space-2); }
+  .stage { min-width: 0; display: flex; flex-direction: column; }
+</style>
+```
+
+The rail is a plain `nav`, so a shell that is not `AppShellLayout` works as is; inside the shell, put the list in `railTop`. `RailIcon` is a link with an `href`, so the browser handles open-in-new-tab, and `onclick` only updates state.
+
+## Keys: who owns them
+
+The registry ignores typing in fields, so `?` and `[` never fire while someone writes a message. A composer that needs Escape to leave editing pushes a scope while it has focus (`hotkeys.pushScope("composer")` on focus, the returned function on blur): that scope answers Escape alone, and the global Escape (close a thread) stays quiet. While a dialog is open global hotkeys are silent, so Alt+Arrow does not switch channel behind a modal. The shortcuts dialog is generated from the same registry, so it can never list a key that is not bound.
+
+## Toasts: what they are for
+
+A toast is for something that happened while the user was looking elsewhere and can be acted on once: a new direct message (`avatar` in the snippet, `onclick` to open it, `actions` to reply or mute). A state that lasts is `sticky`: an incoming call, "Reconnecting…". Give it an `id` and replace it in place when it ends (`toast.success("Back online", { id })`) rather than stacking a second toast. `toast.promise` covers the request you started yourself.
+
+## The feed while someone reads it
+
+`FeedList` holds arrivals while the reader is scrolled away from the top and tells them with a pill; it inserts at once at the top. Page older items with `onloadmore`; the sentinel only fires when the end is in view, and never while `loadingMore`.

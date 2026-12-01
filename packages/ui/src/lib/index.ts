@@ -41,6 +41,9 @@ export { default as NavReorder } from "./components/AppShell/NavReorder.svelte";
 export { default as Panel } from "./components/AppShell/Panel.svelte";
 export { default as PanelNavItem } from "./components/AppShell/PanelNavItem.svelte";
 export { default as Rail } from "./components/AppShell/Rail.svelte";
+export { default as RailGroup } from "./components/AppShell/RailGroup.svelte";
+export { default as RailIcon } from "./components/AppShell/RailIcon.svelte";
+export { default as RailList } from "./components/AppShell/RailList.svelte";
 export { default as RailMore } from "./components/AppShell/RailMore.svelte";
 export { default as RailTooltip } from "./components/AppShell/RailTooltip.svelte";
 export { default as RouteHeader } from "./components/AppShell/RouteHeader.svelte";
@@ -286,6 +289,7 @@ export { default as RequirePermission } from "./components/ErrorPage/RequirePerm
 export { default as RouteError } from "./components/ErrorPage/RouteError.svelte";
 export { default as ExportMenu } from "./components/ExportMenu/ExportMenu.svelte";
 export { default as ExternalLink } from "./components/ExternalLink/ExternalLink.svelte";
+export { default as FeedList } from "./components/FeedList/FeedList.svelte";
 export { default as Field, type FieldControlProps } from "./components/Field/Field.svelte";
 export { default as Fieldset } from "./components/Field/Fieldset.svelte";
 export { default as Label } from "./components/Field/Label.svelte";
@@ -353,8 +357,14 @@ export { default as NavigationMenu } from "./components/NavigationMenu/Navigatio
 export { default as NavigationMenuItem } from "./components/NavigationMenu/NavigationMenuItem.svelte";
 export { default as NavigationMenuLink } from "./components/NavigationMenu/NavigationMenuLink.svelte";
 export { default as NavigationMenuSection } from "./components/NavigationMenu/NavigationMenuSection.svelte";
+export { default as NewItemsPill } from "./components/NewItemsPill/NewItemsPill.svelte";
 export type { NotificationItem } from "./components/NotificationBell/NotificationBell.svelte";
 export { default as NotificationBell } from "./components/NotificationBell/NotificationBell.svelte";
+export type {
+	NotificationCenterItem,
+	NotificationFilter,
+} from "./components/NotificationCenter/NotificationCenter.svelte";
+export { default as NotificationCenter } from "./components/NotificationCenter/NotificationCenter.svelte";
 export { default as NumberField } from "./components/NumberField/NumberField.svelte";
 export type { ChecklistStep } from "./components/OnboardingChecklist/OnboardingChecklist.svelte";
 export { default as OnboardingChecklist } from "./components/OnboardingChecklist/OnboardingChecklist.svelte";
@@ -406,6 +416,7 @@ export { default as ListSkeleton } from "./components/SettingItem/ListSkeleton.s
 export { default as SettingGroup } from "./components/SettingItem/SettingGroup.svelte";
 export { default as SettingItem } from "./components/SettingItem/SettingItem.svelte";
 export { default as Sheet } from "./components/Sheet/Sheet.svelte";
+export { default as ShortcutsDialog } from "./components/ShortcutsDialog/ShortcutsDialog.svelte";
 export { default as SiteHeader } from "./components/SiteHeader/SiteHeader.svelte";
 export { default as Skeleton } from "./components/Skeleton/Skeleton.svelte";
 export { default as SkipLink } from "./components/SkipLink/SkipLink.svelte";
@@ -510,6 +521,8 @@ export type { LayerChange, LayerInfo, LayerKind } from "./primitives/layer.js";
 export { dismissTopLayer, onLayerChange } from "./primitives/layer.js";
 export type { ColorScheme, SurfaceStyle } from "./stores/color-scheme.svelte.js";
 export { colorScheme } from "./stores/color-scheme.svelte.js";
+export type { HotkeyInfo, HotkeyOptions } from "./stores/hotkeys.svelte.js";
+export { hotkeys, registerHotkey } from "./stores/hotkeys.svelte.js";
 export { layers } from "./stores/layers.svelte.js";
 export { perf } from "./stores/perf.svelte.js";
 export { reducedMotion, reducedTransparency } from "./stores/reduced-motion.svelte.js";
@@ -517,8 +530,16 @@ export type { Breakpoint } from "./stores/responsive.svelte.js";
 export { responsive } from "./stores/responsive.svelte.js";
 export type { StageInsets } from "./stores/stage-insets.svelte.js";
 export { stageInsets } from "./stores/stage-insets.svelte.js";
-export type { ToastItem, ToastOptions, ToastVariant } from "./stores/toast.svelte.js";
-export { toast } from "./stores/toast.svelte.js";
+export type {
+	ToastAction,
+	ToastIcon,
+	ToastItem,
+	ToastOptions,
+	ToastPosition,
+	ToastPromiseOptions,
+	ToastVariant,
+} from "./stores/toast.svelte.js";
+export { TOAST_MAX, toast } from "./stores/toast.svelte.js";
 export { viewport } from "./stores/viewport.svelte.js";
 export { pageVisibility } from "./stores/visibility.svelte.js";
 export type { BuiltinPresetSource } from "./theme/builtins.js";
@@ -694,7 +715,10 @@ export type {
 	Routes,
 } from "./utils/routes.js";
 export { decideBack, defineRoutes } from "./utils/routes.js";
+export type { FormattedShortcut, ShortcutNames } from "./utils/shortcut.js";
+export { formatShortcut, isApplePlatform } from "./utils/shortcut.js";
 export type { CueName, SoundProp } from "./utils/sound-bus.js";
 export { soundBus } from "./utils/sound-bus.js";
+export { emitAfterGesture, hasGesture, unlockOnGesture } from "./utils/sound-gesture.js";
 export type { TabMemory, TabMemoryOptions, TabMove, TabStacks } from "./utils/tab-memory.js";
 export { createTabMemory, decideTab, tabOf } from "./utils/tab-memory.js";
