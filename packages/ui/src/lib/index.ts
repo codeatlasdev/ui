@@ -184,6 +184,7 @@ export { createMenu } from "./components/ContextMenu/menu.svelte.js";
 export { default as ConversationItem } from "./components/ConversationItem/ConversationItem.svelte";
 export { default as CopyButton } from "./components/CopyButton/CopyButton.svelte";
 export { default as CopyField } from "./components/CopyField/CopyField.svelte";
+export { default as CountdownRing } from "./components/CountdownRing/CountdownRing.svelte";
 export type {
 	DateRange,
 	DateRangePreset,
@@ -269,6 +270,8 @@ export { default as EditableSection } from "./components/EditableSection/Editabl
 export { default as EmojiButton } from "./components/EmojiPicker/EmojiButton.svelte";
 export { default as EmojiPicker } from "./components/EmojiPicker/EmojiPicker.svelte";
 export { default as EmptyState } from "./components/EmptyState/EmptyState.svelte";
+export { default as EnvBanner } from "./components/EnvBanner/EnvBanner.svelte";
+export { default as TestAccountBanner } from "./components/EnvBanner/TestAccountBanner.svelte";
 export { default as AccessDenied } from "./components/ErrorPage/AccessDenied.svelte";
 export { default as ErrorPage } from "./components/ErrorPage/ErrorPage.svelte";
 export { default as QueryError } from "./components/ErrorPage/QueryError.svelte";
@@ -353,7 +356,13 @@ export { default as PasswordStrength } from "./components/PasswordStrength/Passw
 export type { PasswordScore } from "./components/PasswordStrength/score.js";
 export { passwordScore } from "./components/PasswordStrength/score.js";
 export { default as PinInput } from "./components/PinInput/PinInput.svelte";
+export { default as PolicyGate } from "./components/PolicyGate/PolicyGate.svelte";
+export type { PolicyBlock } from "./components/PolicyGate/policy.js";
+export { PolicyNotAcceptedError, parsePolicy } from "./components/PolicyGate/policy.js";
 export { default as Popover } from "./components/Popover/Popover.svelte";
+export { default as PresenceDot } from "./components/Presence/PresenceDot.svelte";
+export type { PresencePerson } from "./components/Presence/PresenceList.svelte";
+export { default as PresenceList } from "./components/Presence/PresenceList.svelte";
 export { default as PreviewStage } from "./components/PreviewStage/PreviewStage.svelte";
 export { default as Progress } from "./components/Progress/Progress.svelte";
 export { default as PropertyList } from "./components/PropertyList/PropertyList.svelte";

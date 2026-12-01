@@ -1514,6 +1514,30 @@ Variables: `--ca-cf-gap` `--ca-field-gap` `--ca-field-label-leading`
 
 Tokens: `--ca-cf-gap`
 
+## CountdownRing
+
+`import { CountdownRing } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `seconds` | `number` |  | Seconds left now. Changing it starts a new run. |
+| `max?` | `number` |  | The span the full ring stands for. Default `seconds`. |
+| `onexpire?` | `() => void` |  | Runs once when the time is up. |
+| `announceAt?` | `number[]` | `[10]` | Seconds-left thresholds that are announced, once each. Default `[10]`; the smallest is also when the ring turns urgent. |
+| `label?` | `string` |  | Accessible name of the timer. Default "Time left". |
+| `size?` | `number` | `56` | Diameter in px. Default 56. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `expired`: What the ring shows once expired, instead of "Expired".
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Parts: `ca-countdown` `ca-countdown__arc` `ca-countdown__svg` `ca-countdown__text` `ca-countdown__track`
+
+Variables: `--ca-cd-color` `--ca-cd-fraction` `--ca-cd-size` `--ca-semantic-error-fg`
+
+Data attributes: `data-state` (`expired`), `data-urgent`
+
 ## DataTable
 
 `import { DataTable } from "@codeatlasdev/ui/table"` (generic: `TData extends RowData`)
@@ -2329,6 +2353,26 @@ Parts: `ca-empty` `ca-empty--bare` `ca-empty--fill` `ca-empty--hero` `ca-empty--
 Variables: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
 
 Tokens: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
+
+## EnvBanner
+
+`import { EnvBanner } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | The text: "Staging", "Development", "Sandbox". |
+| `tone?` | `"info" \| "success" \| "warning" \| "danger"` | `"warning"` | Colour of the label. Default `warning`. |
+| `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Parts: `ca-env-banner`
+
+Variables: `--ca-env-banner-fill` `--ca-env-banner-on` `--ca-semantic-info-fill` `--ca-semantic-success-fill` `--ca-semantic-warning-fill`
+
+Data attributes: `data-tone` (`danger` `info` `success`)
+
+Tokens: `--ca-env-banner-fill` `--ca-env-banner-on`
 
 ## ErrorPage
 
@@ -4008,6 +4052,23 @@ Internal (may change in any release): `ca-pin-blink`
 
 Data attributes: `data-active`
 
+## PolicyGate
+
+`import { PolicyGate } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `policy` | `string \| PolicyBlock[]` |  | The policy as plain text (see `parsePolicy`), or ready blocks. |
+| `onaccept` | `() => void \| Promise<void>` |  | Saves the acceptance. A rejection keeps the modal open with an error. |
+| `isPolicyError?` | `(error: unknown) => boolean` | `(e) => e instanceof PolicyNotAcceptedError` | Tells a policy refusal from any other error. Default: `error instanceof PolicyNotAcceptedError`. |
+| `title?` | `string` |  | Modal title. Default from the active locale. |
+
+Snippets: `children` (`Snippet<[guard: <T>(action: () => T \| Promise<T>) => Promise<T \| undefined>]>`)
+
+Parts: `ca-policy__error` `ca-policy__heading` `ca-policy__list` `ca-policy__paragraph` `ca-policy__text`
+
+Variables: `--ca-semantic-error-fg`
+
 ## Popover
 
 `import { Popover } from "@codeatlasdev/ui"`
@@ -4037,6 +4098,42 @@ Variables: `--ca-popover-bg` `--ca-popover-max-width` `--ca-popover-padding` `--
 Data attributes: `data-state` (`closed`)
 
 Tokens: `--ca-popover-bg` `--ca-popover-max-width` `--ca-popover-padding` `--ca-popover-radius`
+
+## PresenceDot
+
+`import { PresenceDot } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `state` | `"online" \| "idle" \| "offline"` |  |  |
+| `decorative?` | `boolean` | `false` | Hide it from assistive tech: the state is written beside it. |
+| `overlay?` | `boolean` | `false` | Pin it to the bottom-end corner of the nearest positioned ancestor (an avatar anchor). |
+| `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, "class" \| "children">`
+
+Parts: `ca-presence`
+
+Variables: `--ca-bg-body` `--ca-presence-color` `--ca-presence-size`
+
+Data attributes: `data-overlay`, `data-state` (`idle` `offline` `online`)
+
+Tokens: `--ca-presence-color` `--ca-presence-size`
+
+## PresenceList
+
+`import { PresenceList } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `people` | `PresencePerson[]` |  |  |
+| `label?` | `string` |  | Accessible name of the list. Default "People". |
+| `empty?` | `string` |  | Shown when `people` is empty. Default from the active locale. |
+| `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, "class" \| "children">`
+
+Parts: `ca-presence-list` `ca-presence-list__avatar` `ca-presence-list__empty` `ca-presence-list__meta` `ca-presence-list__name` `ca-presence-list__row` `ca-presence-list__text`
 
 ## PreviewStage
 
@@ -5553,6 +5650,16 @@ Data attributes: `data-brand`, `data-ca-markers`, `data-state` (`active`), `data
 
 Tokens: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 
+## TestAccountBanner
+
+`import { TestAccountBanner } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label?` | `string` |  | Replaces "Test account". |
+
+Also accepts: `Omit<ComponentProps<typeof EnvBanner>, "label">`
+
 ## Text
 
 `import { Text } from "@codeatlasdev/ui"`
@@ -6227,8 +6334,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@449: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@451: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@456: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@458: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7266,6 +7373,16 @@ Parse what a user types into a color field: `#rgb`, `#rrggbb`, `rgb()`, `oklch()
 function parseColorInput(input: string): { hex: string; oklch: Oklch; alpha: number; css: string } | null
 ```
 
+### parsePolicy
+
+`import { parsePolicy } from "@codeatlasdev/ui"`
+
+Plain policy text to blocks: `#` to `######` lines are headings, runs of `- ` lines are lists, anything else is a paragraph (its lines joined). Blank lines separate blocks. Markup stays text.
+
+```ts
+function parsePolicy(text: string): PolicyBlock[]
+```
+
 ### passwordScore
 
 `import { passwordScore } from "@codeatlasdev/ui"`
@@ -7321,6 +7438,16 @@ A count and the word that agrees with it: the form chosen by `Intl.PluralRules`,
 
 ```ts
 function plural(count: number | null | undefined, one: string, many: string, locale?: string): string
+```
+
+### PolicyNotAcceptedError
+
+`import { PolicyNotAcceptedError } from "@codeatlasdev/ui"`
+
+Throw it from the action when the server refuses because the policy was not accepted; `PolicyGate` opens.
+
+```ts
+class PolicyNotAcceptedError
 ```
 
 ### presetContrastIssues
@@ -8128,6 +8255,7 @@ Types:
 | `PerfMode` | `type PerfMode = "high" \| "low";` | Resolved performance mode, reflected to `<html data-ca-perf>`. |
 | `PerfPreference` | `type PerfPreference = "auto" \| "high" \| "low";` | Performance preference: `auto` lets the device decide; `high` and `low` force a mode. |
 | `PerfSignals` | `interface PerfSignals { userAgent?: string; hardwareConcurrency?: number; deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string }; }` | The parts of `navigator` the verdict reads; any of them may be missing (Safari has no `deviceMemory`). |
+| `PolicyBlock` | `type PolicyBlock = \| { type: "heading"; level: number; text: string } \| { type: "paragraph"; text: string } \| { type: "list"; items: string[] };` |  |
 | `Politeness` | `type Politeness = "polite" \| "assertive";` |  |
 | `PolymorphicAttributes` | `type PolymorphicAttributes<T extends ElementTag, Own = object> = Omit< SvelteHTMLElements[T], "class" \| "children" \| "as" \| keyof Own > & Own;` | The tag's own attributes and event handlers, minus what the primitive declares itself (`Own`, `class`, `children`, `as`). |
 | `PolymorphicProps` | `type PolymorphicProps<T extends ElementTag, Own = object> = { as?: T; class?: string; children?: Snippet; } & PolymorphicAttributes<T, Own>;` | Props of a primitive that renders `as` an element: the tag's own attributes and event handlers (`as="form"` takes `novalidate`, `onsubmit` with `currentTarget: HTMLFormElement`), its token props, `class` and `children`. |
@@ -9580,6 +9708,16 @@ Traps keyboard focus inside the element when `enabled` is true.
 const focusTrap: Action<HTMLElement, boolean, Record<never, any>>
 ```
 
+### heartbeat
+
+`import { heartbeat } from "@codeatlasdev/ui/actions"`
+
+heartbeat: tells the server this person is here. Put it on any element that lives as long as the session (the app shell, the root layout): it POSTs `url` at once and every `intervalMs`, with `keepalive`, never two at a time. A hidden tab sends nothing (zero requests however long it stays hidden); showing it beats again at once.
+
+```ts
+const heartbeat: Action<Element, HeartbeatOptions, Record<never, any>>
+```
+
 ### keyboardAware
 
 `import { keyboardAware } from "@codeatlasdev/ui/actions"`
@@ -9655,6 +9793,7 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
+| `HeartbeatOptions` | `interface HeartbeatOptions { url: string; intervalMs?: number; pauseHidden?: boolean; onerror?: (error: unknown) => void; }` |  |
 | `RoutePreloader` | `type RoutePreloader = (route: string) => Promise<unknown>;` | The loader a router gives you: SvelteKit's `preloadCode`, or your own `import()` map. |
 | `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
 | `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
@@ -9668,6 +9807,15 @@ Types:
 | `onback?` | `() => void` | Goes back. Default `history.back()`, which the overlay-history bridge turns into "close the open Sheet". |
 | `edge?` | `number` | Width of the strip along the start edge that takes the gesture, in px. Default 20. |
 | `fraction?` | `number` | Share of the viewport width the drag must cover. Default 1/3. |
+
+#### HeartbeatOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | `string` | Where each beat is POSTed. |
+| `intervalMs?` | `number` | Time between beats, in ms. Default 30000. |
+| `pauseHidden?` | `boolean` | Send nothing while the tab is hidden (a beat goes out as soon as it shows again). Default true. |
+| `onerror?` | `(error: unknown) => void` | A beat failed (network error or a non-2xx answer). The next one is still sent. |
 
 #### SwipeActionDetail
 

@@ -37,6 +37,7 @@ import { composer } from "./groups/composer.js";
 import { consentBanner } from "./groups/consentBanner.js";
 import { copyButton } from "./groups/copyButton.js";
 import { copyField } from "./groups/copyField.js";
+import { countdownRing } from "./groups/countdownRing.js";
 import { dataTable } from "./groups/dataTable.js";
 import { dateRangePicker } from "./groups/dateRangePicker.js";
 import { dialog } from "./groups/dialog.js";
@@ -47,6 +48,7 @@ import { editableList } from "./groups/editableList.js";
 import { editableRow } from "./groups/editableRow.js";
 import { editableSection } from "./groups/editableSection.js";
 import { emoji } from "./groups/emoji.js";
+import { envBanner } from "./groups/envBanner.js";
 import { errorPage } from "./groups/errorPage.js";
 import { exportMenu } from "./groups/exportMenu.js";
 import { externalLink } from "./groups/externalLink.js";
@@ -77,6 +79,8 @@ import { pageFrame } from "./groups/pageFrame.js";
 import { pageShell } from "./groups/pageShell.js";
 import { pagination } from "./groups/pagination.js";
 import { passwordStrength } from "./groups/passwordStrength.js";
+import { policyGate } from "./groups/policyGate.js";
+import { presence } from "./groups/presence.js";
 import { previewStage } from "./groups/previewStage.js";
 import { propertyList } from "./groups/propertyList.js";
 import { rangeHistogram } from "./groups/rangeHistogram.js";
@@ -159,6 +163,10 @@ export const groups = {
 	filterBar,
 	forms,
 	gestures,
+	countdownRing,
+	envBanner,
+	policyGate,
+	presence,
 	consentBanner,
 	installPrompt,
 	offline,

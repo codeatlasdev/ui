@@ -147,6 +147,7 @@ Import from the subpath, never copy the logic. Every export:
 | `swipeAction` | `use:swipeAction` fires `swipeaction` on a 96px left swipe (24px drift max); a `data-ca-swipe-fallback` button inside the row fires it too |
 | `undoable` | `undoable("Archived", restore)` shows the 5 s Undo toast |
 | `edgeSwipeBack` | `use:edgeSwipeBack` goes back on a left-edge drag, standalone apps only |
+| `heartbeat` | `use:heartbeat={{ url, intervalMs: 30000 }}` POSTs a presence ping, nothing while the tab is hidden |
 | `pressable` | `use:pressable` on a tappable non-Button: shrinks while pressed on touch (`--ca-press-scale`, default 0.97), never with a mouse or reduced motion |
 | `scrollFocusable` | `use:scrollFocusable` on a scroll container: tab stop only while it overflows |
 | `createWarmOnIdle` | `createWarmOnIdle(preload)` builds `use:warmOnIdle` for any router (SvelteKit: import `warmOnIdle` from `/kit`): loads likely next routes when the browser is idle, never during a touch or with Save-Data |

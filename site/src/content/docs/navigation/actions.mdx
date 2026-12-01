@@ -1,6 +1,6 @@
 ---
 title: Actions
-description: Svelte actions from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard, long press, swipe actions and edge swipe back.
+description: Svelte actions from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard, long press, swipe actions, edge swipe back and a presence heartbeat.
 group: Navigation
 order: 9
 ---
@@ -19,7 +19,7 @@ import LongpressSrc from "~/demos/navigation/actions/Longpress.svelte?raw";
 
 ```svelte
 <script>
-  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack } from "@codeatlasdev/ui/actions";
+  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack, heartbeat } from "@codeatlasdev/ui/actions";
 </script>
 
 <div use:clickOutside={() => (open = false)}>...</div>
@@ -75,6 +75,7 @@ An installed app (home-screen iOS, a PWA window) has no browser Back. In that di
   { name: "swipeAction", type: "Action<HTMLElement, { threshold?, maxDrift?, pointerTypes? }>", description: "Fires a swipeaction CustomEvent (listen with `onswipeaction`; `detail.source` is swipe or button) when a touch or pen drags the row threshold px (default 96) against the reading direction with at most maxDrift px (default 24) of vertical drift. The row follows the finger (translate, --ca-swipe-progress) and springs back. A descendant with data-ca-swipe-fallback fires the same event on click: the keyboard path." },
   { name: "undoable", type: "(message: string, onUndo: () => void, opts?: { duration?, label? }) => string", description: "Helper, not an action. Shows a toast with one Undo button (5000 ms by default; the label follows the locale) and returns its id. Undo runs onUndo." },
   { name: "edgeSwipeBack", type: "Action<HTMLElement, { onback?, edge?, fraction? }>", description: "In standalone display mode only: a drag from the start edge (edge px, default 20) across fraction of the width (default 1/3), mostly sideways, calls onback (default history.back()). Appends a fixed [data-ca-edge-swipe] strip; sets data-ca-swiping-back and --ca-swipe-progress on the element while dragging. Touch and pen only." },
+  { name: "heartbeat", type: "Action<Element, { url, intervalMs?, pauseHidden?, onerror? }>", description: "POSTs url at once and every intervalMs (30000) with keepalive, never two at a time, so the server knows this person is here. With pauseHidden (default true) a hidden tab sends nothing and showing it beats again at once. A failed beat (network error or non-2xx) goes to onerror and the next still goes out. See Presence." },
   { name: "scrollFocusable", type: "Action<HTMLElement>", description: "Makes a scroll container keyboard-reachable only while it overflows: sets tabindex=\"0\" when the content is wider or taller than the box and removes it otherwise. SimpleTable and ScrollArea use it." },
   { name: "keyboardAware", type: "Action<HTMLElement>", description: "Pads the element's bottom by --ca-kb-inset and scrolls the focused field into view when the on-screen keyboard opens. Use on composers and sticky action bars." },
   { name: "primeKeyboard", type: "() => void", description: "Helper, not an action. Call synchronously in the tap handler that opens a view with an autofocused field so iOS and Android open the on-screen keyboard. No-op with a fine pointer." },

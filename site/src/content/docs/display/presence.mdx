@@ -1,0 +1,49 @@
+---
+title: Presence
+description: A status dot, a list of people with their state and the heartbeat action that tells the server someone is here.
+group: Display
+order: 10
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { Avatar, PresenceDot, PresenceList, Sheet } from "@codeatlasdev/ui";
+  import { heartbeat } from "@codeatlasdev/ui/actions";
+
+  let open = $state(false);
+</script>
+
+<div use:heartbeat={{ url: "/api/presence/ping", intervalMs: 30_000 }}>
+  <span style="position: relative; display: inline-flex">
+    <Avatar alt="Ana Lima" />
+    <PresenceDot overlay state="idle" />
+  </span>
+
+  <Sheet bind:open title="People">
+    <PresenceList people={people} />
+  </Sheet>
+</div>
+```
+
+`PresenceDot` has three states: `online` (solid green), `idle` (solid amber) and `offline` (a hollow ring). All three take the same box and `offline` is a dot too, so an avatar or a row never shifts when someone comes or goes and you never handle a missing dot. Each is an image named from the catalog ("Online", "Away" / "Ausente", "Offline"); set `decorative` when the state is written beside it. `overlay` pins it to the bottom-end corner of the nearest positioned ancestor.
+
+`PresenceList` shows each person with an avatar, the dot and the state written out, plus an optional `detail` line. It keeps the order it is given and has no scroll of its own: inside a `Sheet` the sheet body scrolls (and is a keyboard stop while it overflows), so 40 people fit a 390×844 phone.
+
+`heartbeat` (from `@codeatlasdev/ui/actions`) goes on any element that lives as long as the session. It POSTs `url` at once and every `intervalMs` (30 s) with `keepalive`, never two at a time. With `pauseHidden` (default) a hidden tab sends nothing at all, and showing it again beats at once. `onerror` hears a failed beat; the next still goes out.
+
+<Props for="PresenceDot, PresenceList" title="PresenceDot and PresenceList" rows={[
+  { name: "state", type: "'online' | 'idle' | 'offline'", description: "PresenceDot: who is around." },
+  { name: "overlay", type: "boolean", default: "false", description: "PresenceDot: pin to the bottom-end corner of the positioned parent." },
+  { name: "decorative", type: "boolean", default: "false", description: "PresenceDot: hide from assistive tech." },
+  { name: "people", type: "{ id: string; name: string; state: 'online' | 'idle' | 'offline'; src?: string; detail?: string }[]", description: "PresenceList: the people, in display order." },
+  { name: "label", type: "string", description: "PresenceList: accessible name of the list. Default People." },
+  { name: "empty", type: "string", description: "PresenceList: text when there is nobody. Default from the locale." },
+]} />
+
+<Props for="none" title="heartbeat" rows={[
+  { name: "url", type: "string", description: "Where each beat is POSTed." },
+  { name: "intervalMs", type: "number", default: "30000", description: "Time between beats." },
+  { name: "pauseHidden", type: "boolean", default: "true", description: "Send nothing while the tab is hidden." },
+  { name: "onerror", type: "(error: unknown) => void", description: "A beat failed (network error or non-2xx)." },
+]} />

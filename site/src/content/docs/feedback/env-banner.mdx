@@ -1,0 +1,32 @@
+---
+title: EnvBanner
+description: A small fixed label for the environment (Staging, Sandbox) and for sessions signed in with a test account, drawn only in the browser and never in the way of a tap.
+group: Feedback
+order: 13
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { EnvBanner, TestAccountBanner } from "@codeatlasdev/ui";
+
+  let { data } = $props();
+</script>
+
+{#if data.env !== "production"}
+  <EnvBanner label={data.env} tone="warning" />
+{/if}
+{#if data.session?.isTestAccount}
+  <TestAccountBanner />
+{/if}
+```
+
+Both are a pill fixed to the bottom-start corner of the viewport, so they never sit over a header, whatever the width (checked at 390×844, also scrolled). They take no click or tap: `pointer-events: none`, so what is under them stays usable. They are not drawn on the server or in the first client paint, only after the page mounts. A page prerendered or cached for one environment therefore never ships another one's label, and hydration finds nothing to mismatch.
+
+You decide when they show: wrap them in an `{#if}` for the environment or the session. They are hidden when printing. `TestAccountBanner` takes its words from the catalog (`envBanner.testAccount`: "Test account", "Conta de teste"); pass `label` for another text.
+
+<Props for="EnvBanner, TestAccountBanner" rows={[
+  { name: "label", type: "string", description: "EnvBanner: the text, for example Staging. TestAccountBanner: optional, replaces Test account." },
+  { name: "tone", type: "'info' | 'success' | 'warning' | 'danger'", default: "'warning'", description: "Fill colour, with the paired text colour." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
