@@ -106,7 +106,10 @@ describe("Kanban quiet variant (#1042)", () => {
 		).toBe(token("--ca-font-size-caption"));
 	});
 
-	it("secondary text and states pass contrast in light and dark, 1440 and 390", async () => {
+	// Four axe passes: CPU-bound, no clock inside, so a starved machine gets a longer budget, not a retry.
+	it("secondary text and states pass contrast in light and dark, 1440 and 390", {
+		timeout: 60_000,
+	}, async () => {
 		for (const [w, h] of [[1440, 900], VIEWPORTS.mobile] as const) {
 			await page.viewport(w, h);
 			const screen = await render(Harness, { height: h - 40 });
@@ -251,7 +254,13 @@ describe("Kanban moveVisibility=hover (#1042)", () => {
 			const states: Array<() => Promise<void>> = [
 				async () => {},
 				async () => {
-					await page.elementLocator(card).hover();
+					// One CDP move: a locator hover polls actionability, seconds per call on a starved machine.
+					const r = card.getBoundingClientRect();
+					await cdp().send("Input.dispatchMouseEvent", {
+						type: "mouseMoved",
+						x: r.left + r.width / 2,
+						y: r.top + r.height / 2,
+					});
 				},
 				async () => {
 					(card.querySelector(".ca-kanban__body") as HTMLElement).focus();

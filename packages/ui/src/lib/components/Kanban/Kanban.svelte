@@ -568,15 +568,16 @@
     };
     // `wheelPan="horizontal"`: a vertical wheel over the gaps scrolls the board sideways; trackpad deltaX and
     // wheels over a column list (which scrolls itself) stay native. `native` leaves only Shift+wheel to us. The target is decided on the first tick of a
-    // gesture and held until the wheel rests (160 ms): the board slides under a still cursor, and
-    // re-deciding per event handed the rest of the gesture to the list now under it (#1049).
+    // gesture and held until the wheel rests (160 ms between event.timeStamp values, not between handler runs: a main
+    // thread busy for longer delivers the queued ticks late but stamped close together, #1412): the board
+    // slides under a still cursor, and re-deciding per event handed the rest of the gesture to the list now under it (#1049).
     // Shift+wheel is always sideways, over a list too.
     let lock: 'board' | 'native' | null = null;
-    let rest = 0;
+    let lastTick = -Infinity;
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return;
-      clearTimeout(rest);
-      rest = window.setTimeout(() => (lock = null), 160);
+      if (e.timeStamp - lastTick > 160) lock = null;
+      lastTick = e.timeStamp;
       const vertical = Math.abs(e.deltaY) > Math.abs(e.deltaX);
       if (lock === null) {
         const inList = (e.target as Element).closest('.ca-kanban__list');
