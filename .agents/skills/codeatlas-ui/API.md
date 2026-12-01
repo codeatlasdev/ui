@@ -1636,6 +1636,31 @@ Variables: `--ca-cf-gap` `--ca-field-gap` `--ca-field-label-leading`
 
 Tokens: `--ca-cf-gap`
 
+## CornerAssistant
+
+`import { CornerAssistant } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `bubble?` | `string \| Snippet` |  | What the character says: a string, or a snippet for markup. Unset: no bubble. |
+| `side?` | `"auto" \| "left" \| "right"` | `"auto"` | `auto` (default) is the right corner, or the left one while `useFabSlot("right")` holds it. |
+| `open?` | `boolean` | `true` | `bind:` Whether the bubble is showing. Bindable; Esc and the close button set it to false. Default `true`. |
+| `walk?` | `boolean` | `true` | The character walks while motion is allowed. Default `true`. |
+| `onclose?` | `() => void` |  | Runs when the user dismisses the bubble. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `character`: The character: any markup. It is decoration (hidden from assistive tech); the bubble carries the words.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Parts: `ca-corner` `ca-corner__bubble` `ca-corner__character` `ca-corner__close` `ca-corner__slot`
+
+Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-shell-inset-bottom` `--ca-surface-floating`
+
+Data attributes: `data-ca-keyboard`, `data-side` (`left` `right`), `data-walking`
+
+Tokens: `--ca-corner-size` `--ca-corner-walk`
+
 ## CountdownRing
 
 `import { CountdownRing } from "@codeatlasdev/ui"`
@@ -2601,6 +2626,30 @@ Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children' \| 'target' \| '
 
 Parts: `ca-external-link`
 
+## FeedList
+
+`import { FeedList } from "@codeatlasdev/ui"` (generic: `T`)
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `readonly T[]` |  | Every item received, newest first. Prepend new arrivals; append older pages. |
+| `getKey` | `(item: T) => string \| number` |  | Stable key per item. Required: arrivals are told apart from the rest by key. |
+| `label` | `string` |  | Accessible name of the feed. |
+| `total?` | `number` |  | Size of the whole feed when the server knows it (`aria-setsize`). |
+| `hasMore?` | `boolean` | `false` | More pages exist after the last item. |
+| `loadingMore?` | `boolean` | `false` | A page is loading: shows a spinner and holds `onloadmore`. |
+| `onloadmore?` | `() => void` |  | The end of the feed is in view and `hasMore`: fetch the next page. |
+| `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
+| `height?` | `string` | `'32rem'` | Height of the scrolling area (any CSS length). |
+| `announceDelay?` | `number` | `600` | Quiet period before a batch of arrivals is announced, in ms. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>`.; `empty`: Shown while there are no items.
+
+Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__scroller`
+
+Variables: `--ca-feed-list-h`
+
 ## Field
 
 `import { Field } from "@codeatlasdev/ui"`
@@ -3455,11 +3504,50 @@ Tokens: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `locate?` | `boolean` | `false` | Show the geolocate button (asks for the location permission on click). |
+| `position?` | `'top-right' \| 'bottom-right' \| 'bottom-left' \| 'top-left'` | `'top-right'` | Corner of the map the column sits in. Default `'top-right'`. |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Button size, for dense products. Default `'lg'`. |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-map-controls` `ca-map-controls__needle`
+Parts: `ca-map-controls` `ca-map-controls--bottom-left` `ca-map-controls--bottom-right` `ca-map-controls--top-left` `ca-map-controls--top-right` `ca-map-controls__needle`
 
 Variables: `--ca-map-bearing`
+
+## MapDraw
+
+`import { MapDraw } from "@codeatlasdev/ui/map/interact"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `mode?` | `'draw' \| 'edit'` | `'draw'` | `'draw'` (default): clicks add vertices. `'edit'`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); with the keyboard PageDown/PageUp select, arrows move, Enter inserts, Delete removes. |
+| `onedit?` | `(edit: MapEdit) => void` |  | A vertex of `draft` was moved, inserted or removed (`mode="edit"`). |
+| `active?` | `boolean` | `true` | Whether clicks add vertices. Default `true`; mount the component only while the user draws, or switch this off to keep showing `draft`. |
+| `minVertices?` | `number` |  | Vertices needed before the polygon can be finished. Default and floor: 3. |
+| `draft?` | `DraftPoint[]` | `[]` | `bind:` The vertices drawn so far as `[lng, lat]`. Bind it to read, edit or clear them; it is drawn as a preview with a handle per vertex. |
+| `onvertexadd?` | `(vertex: MapVertex) => void` |  | A vertex was added by a click or by Enter. |
+| `ondrawcancel?` | `() => void` |  | Escape was pressed while drawing; `draft` is cleared. |
+| `ondrawfinish?` | `(vertices: DraftPoint[]) => void` |  | The polygon was finished (Shift+Enter, or a click on the first vertex) with at least `minVertices` vertices. `draft` is kept. |
+
+Parts: `ca-map`
+
+Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke`
+
+## MapPick
+
+`import { MapPick } from "@codeatlasdev/ui/map/interact"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onhover?` | `(info: MapPickInfo \| null) => void` |  | The pointer moved over a `pickable` layer (the picked object) or left it (`null`). |
+| `onclick?` | `(info: MapPickInfo) => void` |  | A click on an object of a `pickable` layer. A click on it is not a map click. |
+| `onmapclick?` | `(point: MapPoint) => void` |  | A click on the map that did not hit a pickable object: the longitude and latitude under the pointer. |
+
+Snippets: `tooltip` (`Snippet<[MapPickInfo]>`): Content shown next to the pointer while it is over an object of a `pickable` layer.
+
+Parts: `ca-map__overlay` `ca-map__tooltip`
+
+Variables: `--ca-map-tip-x` `--ca-map-tip-y`
+
+Data attributes: `data-flip-x`, `data-flip-y`
 
 ## MapStage
 
@@ -3471,7 +3559,7 @@ Variables: `--ca-map-bearing`
 | `engineModule?` | `EngineLoader` |  | Your own import of the engine package, required for `engine="mapbox"`: `engineModule={() => import("mapbox-gl")}`. Written in your app, so your bundler includes the package; the library cannot import an optional peer by name for you. Also pins a specific build of `maplibre-gl`. |
 | `accessToken?` | `string` |  | Mapbox access token. Required for `engine="mapbox"`. |
 | `styles` | `MapStyles` |  | Basemap style per color scheme. The map switches style when `colorScheme.resolved` changes, without being recreated. |
-| `layers?` | `unknown[]` |  | deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. |
+| `layers?` | `unknown[]` |  | deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. An entry may be a promise (the layers of `@codeatlasdev/ui/map/layers`): the stage waits for it and drops it when it resolves to `null`. |
 | `fit?` | `MapBounds` |  | Bounds to fit, with `padding`. Changing it fits again. |
 | `padding?` | `Partial<MapPadding>` |  | Pixels covered by UI on each side (a sidebar, a bottom sheet), kept clear when fitting. Each side defaults to the active `PageFrame`'s `stageInsets`, or 0 without one. |
 | `center?` | `[number, number]` |  |  |
@@ -3483,7 +3571,9 @@ Variables: `--ca-map-bearing`
 
 Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
 
-Parts: `ca-map` `ca-map__canvas` `ca-map__overlay`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-map` `ca-map__canvas` `ca-map__engine` `ca-map__overlay`
 
 ## Markdown
 
@@ -4010,6 +4100,19 @@ Data attributes: `data-tone` (`brand` `error` `info` `neutral` `success` `warnin
 
 `import { NavReorder } from "@codeatlasdev/ui"`
 
+## NewItemsPill
+
+`import { NewItemsPill } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `count` | `number` |  | How many items wait. |
+| `max?` | `number` | `99` | Above this the pill reads `99+` (its name keeps the same cap). |
+| `onclick?` | `() => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-new-items`
+
 ## NotificationBell
 
 `import { NotificationBell } from "@codeatlasdev/ui"`
@@ -4038,6 +4141,30 @@ Snippets: `emptyContent`: Replaces the `empty` string when there are no notifica
 Parts: `ca-notif-actions` `ca-notif-bell` `ca-notif-empty` `ca-notif-error` `ca-notif-header` `ca-notif-item` `ca-notif-item--unread` `ca-notif-item__body` `ca-notif-item__btn` `ca-notif-item__dot` `ca-notif-item__dot--default` `ca-notif-item__dot--error` `ca-notif-item__dot--info` `ca-notif-item__dot--success` `ca-notif-item__dot--warning` `ca-notif-item__icon` `ca-notif-item__read` `ca-notif-item__text` `ca-notif-item__time` `ca-notif-item__title` `ca-notif-list` `ca-notif-panel` `ca-notif-title` `ca-notif-trigger`
 
 Variables: `--ca-available-height` `--ca-notif-body-lines` `--ca-notif-width` `--ca-semantic-error-text`
+
+## NotificationCenter
+
+`import { NotificationCenter } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `notifications?` | `NotificationCenterItem[]` | `[]` |  |
+| `filter?` | `'all' \| 'unread' \| 'archived'` | `'all'` | `bind:` Bindable. The tab: `all` and `unread` hide archived rows, `archived` shows only them. |
+| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the panel is open. |
+| `onread?` | `(id: string) => void` |  | The user pressed an unread row (or its link). |
+| `onmarkall?` | `() => void` |  | "Mark all read" was pressed. |
+| `onarchive?` | `(id: string) => void` |  | The archive button of a row was pressed. |
+| `sound?` | `SoundProp` |  | The cue played when a new unread notification arrives while this is mounted: `true` is `notify`, a name replaces it. Silent until the user has made a gesture, and needs `@codeatlasdev/ui/sound`. |
+| `max?` | `number` | `99` | The badge shows `max+` above this count. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `settings`: Your own controls under the list (a sound switch, desktop alerts).
+
+Parts: `ca-notif-center` `ca-notif-center__archive` `ca-notif-center__body` `ca-notif-center__dot` `ca-notif-center__dot--on` `ca-notif-center__empty` `ca-notif-center__header` `ca-notif-center__item` `ca-notif-center__item--unread` `ca-notif-center__list` `ca-notif-center__row` `ca-notif-center__settings` `ca-notif-center__text` `ca-notif-center__time` `ca-notif-center__title` `ca-notif-center__trigger` `ca-popover-content`
+
+Variables: `--ca-available-height` `--ca-notif-center-width` `--ca-popover-max-width` `--ca-popover-padding`
+
+Tokens: `--ca-notif-center-width`
 
 ## NumberField
 
@@ -4295,6 +4422,7 @@ Parts: `ca-pie-center` `ca-pie-center__label` `ca-pie-center__value`
 | `length?` | `number` | `6` |  |
 | `value?` | `string` | `''` | `bind:` |
 | `type?` | `'numeric' \| 'text'` | `'numeric'` |  |
+| `inputmode?` | `'none' \| 'numeric' \| 'text'` |  | Which system keyboard a touch screen opens. "none" keeps it closed (PinPad has its own keys). Default follows `type`. |
 | `label?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `error?` | `string` |  |  |
@@ -4308,6 +4436,25 @@ Parts: `ca-pin` `ca-pin--disabled` `ca-pin--error` `ca-pin__caret` `ca-pin__cell
 Internal (may change in any release): `ca-pin-blink`
 
 Data attributes: `data-active`
+
+## PinPad
+
+`import { PinPad } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` | `""` | `bind:` |
+| `length?` | `number` | `4` |  |
+| `label?` | `string` |  |  |
+| `description?` | `string` |  |  |
+| `error?` | `string` |  |  |
+| `disabled?` | `boolean` | `false` |  |
+| `mask?` | `boolean` | `true` | Show dots instead of digits. Default true. |
+| `size?` | `"md" \| "lg" \| "xl"` | `"lg"` | Key height, see VirtualKeyboard. Default "lg". |
+| `oncomplete?` | `(value: string) => void` |  |  |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-pinpad`
 
 ## PolicyGate
 
@@ -4584,6 +4731,17 @@ Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
 
 Data attributes: `data-ready`
 
+## PushPrompt
+
+`import { PushPrompt } from "@codeatlasdev/ui/offline"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `flow` | `PushFlow` |  | The flow to drive: `createPushFlow({ api })`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-push-prompt__copy` `ca-push-prompt__row` `ca-push-prompt__text` `ca-push-prompt__title`
+
 ## QrCode
 
 `import { QrCode } from "@codeatlasdev/ui/qr"`
@@ -4718,6 +4876,65 @@ Variables: `--ca-focus-offset` `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pi
 Data attributes: `data-ca-overflow` (`scroll`)
 
 Tokens: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
+
+## RailGroup
+
+`import { RailGroup } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Name of the folder ("Work"). |
+| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the folder shows its tiles. |
+| `badge?` | `number` |  | Mentions inside, drawn on the folder while it is closed. |
+| `unread?` | `boolean` | `false` | Something new inside, shown as the folder's unread dot. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `icon`: The folder's picture; a folder icon by default.; `children`
+
+Parts: `ca-rail-group` `ca-rail-group__list`
+
+## RailIcon
+
+`import { RailIcon } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Name of the tile (the tooltip, and the start of its accessible name). Required: the tile has no text. |
+| `href?` | `string` |  | Makes the tile a link; without it a button that runs `onclick` (add, explore, a folder). |
+| `selected?` | `boolean` | `false` | The tile of the page you are on: `aria-current`, the tall pill, the rounded shape. |
+| `unread?` | `boolean` | `false` | Something new, without a count: the dot on the pill. Silenced by `muted`. |
+| `badge?` | `number` |  | A mention count, drawn on the tile (99+ above 99) and part of its name. Shown even when `muted`. |
+| `muted?` | `boolean` | `false` | Quiet: no unread dot, and "muted" in the name. |
+| `shape?` | `'squircle' \| 'circle' \| 'square'` | `'squircle'` | `squircle` (default) is a circle at rest, rounded square on hover and selected; `circle` never changes; `square` is always the rounded square. |
+| `indicator?` | `'pill' \| 'dot' \| 'none'` | `'pill'` | `pill` (default) draws the whole pill, `dot` only the unread dot, `none` nothing (an add button). |
+| `id?` | `string` |  | Id of the tile inside a `RailList`, which reorders by it. |
+| `onclick?` | `(e: MouseEvent) => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`: The picture: an icon or an `Avatar`. Decorative; `label` is the name.
+
+Also accepts: `Rest`
+
+Parts: `ca-rail-icon` `ca-rail-icon__badge` `ca-rail-icon__pill` `ca-rail-icon__tile`
+
+Variables: `--ca-focus-offset` `--ca-rail-pill-h-dot` `--ca-rail-pill-h-hover` `--ca-rail-pill-h-selected` `--ca-rail-pill-w` `--ca-rail-radius-full` `--ca-rail-radius-soft` `--ca-rail-tile` `--ca-rail-tile-radius`
+
+Data attributes: `data-indicator` (`pill`), `data-muted`, `data-selected`, `data-shape` (`square` `squircle`), `data-unread`
+
+## RailList
+
+`import { RailList } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Accessible name of the list ("Communities"). |
+| `ids` | `readonly string[]` |  | Ids of the tiles, in the order they render. |
+| `onReorder` | `(e: NavReorderEvent) => void` |  | A tile was dropped somewhere else: `{ id, from, to }`. Not called when it lands where it started. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Parts: `ca-rail-list`
 
 ## RailMore
 
@@ -5454,6 +5671,19 @@ Parts: `ca-mobile-header__title` `ca-rail__top` `ca-shell-context` `ca-shell-con
 Variables: `--ca-semantic-warning-fill`
 
 Data attributes: `data-elevated`
+
+## ShortcutsDialog
+
+`import { ShortcutsDialog } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the dialog is open. |
+| `scopeLabels?` | `Record<string, string>` | `{}` | Heading text per scope name (`{ global: "Everywhere", composer: "Writing" }`). A scope without one shows its name; `global` its translation. |
+| `title?` | `string` |  | Replaces the localized title. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-shortcuts__empty` `ca-shortcuts__group` `ca-shortcuts__heading` `ca-shortcuts__list` `ca-shortcuts__row`
 
 ## SimpleTable
 
@@ -6401,14 +6631,16 @@ Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `inline?` | `boolean` | `false` | Stack inside the nearest positioned ancestor (`position: absolute`) instead of the viewport, so it follows a `data-preset` island. Default false. |
+| `position?` | `\| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right"` | `'bottom-right'` | Corner or edge of the default stack. A toast with its own `position` opens a second stack there. |
+| `max?` | `number` |  | Most toasts on screen at once, per Toaster (the oldest plain one is dropped past it). |
 
-Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--inline`
+Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`
 
-Variables: `--ca-toaster-bottom` `--ca-viewport-gap`
+Variables: `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
 
 Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 
-Tokens: `--ca-toaster-bottom`
+Tokens: `--ca-toaster-bottom` `--ca-toaster-top`
 
 ## Toggle
 
@@ -6748,6 +6980,32 @@ Data attributes: `data-immersive`
 
 Tokens: `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
 
+## VirtualKeyboard
+
+`import { VirtualKeyboard } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` | `""` | `bind:` The text being typed. |
+| `layout?` | `"qwerty" \| "numeric"` | `"qwerty"` |  |
+| `maxlength?` | `number` |  | Longest value; keys that would pass it do nothing. |
+| `size?` | `"md" \| "lg" \| "xl"` | `"md"` | Key height: "md" 56 px, "lg" 72 px, "xl" 96 px. Default "md". |
+| `disabled?` | `boolean` | `false` |  |
+| `label?` | `string` |  | Accessible name of the keyboard. Default "Keyboard" or "Number pad". |
+| `onkey?` | `(key: string, value: string) => void` |  | Runs for every key: the character typed, or "Backspace", "Clear", "Shift", "Enter", " ". `value` is already updated. |
+| `onenter?` | `(value: string) => void` |  | The Enter key of the qwerty layout. |
+| `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Parts: `ca-vkb` `ca-vkb__key` `ca-vkb__row`
+
+Variables: `--ca-vkb-col` `--ca-vkb-columns` `--ca-vkb-gap` `--ca-vkb-key` `--ca-vkb-span`
+
+Data attributes: `data-layout` (`numeric`), `data-size` (`lg` `xl`)
+
+Tokens: `--ca-vkb-span`
+
 ## VirtualList
 
 `import { VirtualList } from "@codeatlasdev/ui"` (generic: `T`)
@@ -6933,8 +7191,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@465: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@467: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@469: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@471: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7294,6 +7552,16 @@ const elevation: {
 }
 ```
 
+### emitAfterGesture
+
+`import { emitAfterGesture } from "@codeatlasdev/ui"`
+
+Emits `cue` on the sound bus when a gesture has been seen; before that it does nothing (and arms the watcher). Returns whether it emitted.
+
+```ts
+function emitAfterGesture(cue: CueName): boolean
+```
+
 ### emojiData
 
 `import { emojiData } from "@codeatlasdev/ui"`
@@ -7322,6 +7590,16 @@ Dominant colors of an RGBA pixel buffer (`ImageData.data`), by k-means in OKLab 
 
 ```ts
 function extractPalette(rgba: ArrayLike<number>, options?: { k?: number | undefined; maxSamples?: number | undefined; minDistance?: number | undefined; }): PaletteColor[]
+```
+
+### fabSlots
+
+`import { fabSlots } from "@codeatlasdev/ui"`
+
+Reactive view of the claims. `fabSlots.taken("right")` is true while a `useFabSlot("right")` holder is mounted.
+
+```ts
+const fabSlots: { taken(side: FabSide): boolean; }
 ```
 
 ### findActiveItem
@@ -7622,6 +7900,16 @@ How long ago or ahead, in the abbreviated words of `Intl.RelativeTimeFormat`, wi
 function formatRelativeTimeShort(value: Date | number | string | null | undefined, options?: RelativeTimeShortOptions): string
 ```
 
+### formatShortcut
+
+`import { formatShortcut } from "@codeatlasdev/ui"`
+
+Turns a platform-neutral shortcut (`"Mod+Shift+P"`, `"Alt+Enter"`, `"Delete"`) into the keycap text, the spoken form and the `aria-keyshortcuts` value for one platform. Modifiers are `Mod`, `Ctrl`, `Alt`, `Shift` (case-insensitive; `Cmd`, `Meta`, `Option` are accepted); the last part is the key.
+
+```ts
+function formatShortcut(spec: string, apple: boolean, names: ShortcutNames): FormattedShortcut
+```
+
 ### getInitials
 
 `import { getInitials } from "@codeatlasdev/ui"`
@@ -7698,6 +7986,16 @@ Vibrates a short pattern: `haptic("tap")`, `haptic("success")`, `haptic("error")
 const haptic: ((kind?: HapticKind) => boolean) & { readonly supported: boolean; readonly enabled: boolean; enable(on?: boolean): void; }
 ```
 
+### hasGesture
+
+`import { hasGesture } from "@codeatlasdev/ui"`
+
+Whether the user has made a gesture on this page since `unlockOnGesture()` was first called.
+
+```ts
+const hasGesture: () => boolean
+```
+
 ### historyUrl
 
 `import { historyUrl } from "@codeatlasdev/ui"`
@@ -7716,6 +8014,21 @@ The host of an absolute http(s) link, without `www.`.
 
 ```ts
 function hostOf(url: string | null | undefined): string | undefined
+```
+
+### hotkeys
+
+`import { hotkeys } from "@codeatlasdev/ui"`
+
+The hotkeys registry. `hotkeys.register({ keys: "mod+k", handler })` binds a key and returns the function that removes it (return it from an `$effect`, so nothing outlives the component). `hotkeys.pushScope("composer")` turns a scope on until the returned function is called; the topmost scope with a match answers alone. Keys typed in a field are ignored unless `allowInInput`, global hotkeys stay quiet under a modal, and a second hotkey on the same keys and scope warns in development. `hotkeys.list` feeds `<ShortcutsDialog />`.
+
+```ts
+const hotkeys: {
+  register: (options: HotkeyOptions) => (() => void);
+  pushScope: (name: string) => () => void;
+  readonly list: readonly HotkeyInfo[];
+  readonly scopes: readonly string[];
+}
 ```
 
 ### IMAGE_WIDTHS
@@ -7746,6 +8059,16 @@ The default file naming: the width goes before the extension and the format repl
 
 ```ts
 const imageVariantUrl: ImageVariantUrl
+```
+
+### isApplePlatform
+
+`import { isApplePlatform } from "@codeatlasdev/ui"`
+
+Whether this device uses Command and Option keycaps. Browser only: on the server there is no platform to read.
+
+```ts
+function isApplePlatform(): boolean
 ```
 
 ### isItemActive
@@ -8106,7 +8429,7 @@ class PolicyNotAcceptedError
 Hand-set roles of a brand preset that miss WCAG AA, as findings: - `brandContrast` on `brandFill` under 4.5:1 (a role left unset is measured from the generated fill/contrast of that scheme, so a lone `brandContrast` is checked against the fill it will sit on); - `text`, `textSecondary` or `textHint` under 4.5:1 on any of the four surfaces **after compositing their alpha** over that surface (a translucent role is only as readable as what is behind it). Surfaces a preset hand-sets are used as written; the rest are the generated ones. Colors the build cannot evaluate (`var()`, other keywords) are skipped, never guessed.
 
 ```ts
-function presetContrastIssues(t: Pick<ResolvedTheme, "presets">): PresetContrastIssue[]
+function presetContrastIssues(t: Pick<ResolvedTheme, "presets"> & Partial<Pick<ResolvedTheme, "glass" | "defaultPreset">>): PresetContrastIssue[]
 ```
 
 ### presetTokens
@@ -8204,6 +8527,16 @@ Reactive `prefers-reduced-transparency: reduce` (`.value`). Call `reducedTranspa
 
 ```ts
 const reducedTransparency: { readonly value: boolean; init: () => () => void; }
+```
+
+### registerHotkey
+
+`import { registerHotkey } from "@codeatlasdev/ui"`
+
+Same as `hotkeys.register`.
+
+```ts
+const registerHotkey: (options: HotkeyOptions) => (() => void)
 ```
 
 ### registerLocale
@@ -8527,7 +8860,7 @@ function throttle<T extends (...args: unknown[]) => unknown>(fn: T, limit: numbe
 
 `import { toast } from "@codeatlasdev/ui"`
 
-Toast queue: `toast.show(message, opts)` and the `success`/`error`/`warning`/`info` shortcuts push an item, `toast.remove(id)` drops it. An identical message and variant bumps `count` and restarts the timer instead of stacking, at most 3 show at once (the oldest goes), and `{ id }` replaces a specific toast in place. `description` adds a secondary line and `action: { label, onClick }` one inline button (8 s by default). `pause(id)`/`resume(id)` hold the auto-dismiss timer while a toast is hovered or focused. Render the queue with `<Toaster />` once in the root layout.
+Toast queue: `toast.show(message, opts)` and the `success`/`error`/`warning`/`info` shortcuts push an item, `toast.remove(id)` drops it. An identical message and variant bumps `count` and restarts the timer instead of stacking, at most 3 show at once by default (`setMax`; the oldest plain one goes first), and `{ id }` replaces a specific toast in place. `description` adds a secondary line, `action: { label, onClick }` one inline button (8 s by default) and `actions` several; `icon`, `avatar`, `position`, `onclick` (the message becomes a button), `dismissible: false` and `sticky` shape the rest. `toast.promise(promise, { loading, success, error })` shows a spinner toast and replaces it in place with the result. `pause(id)`/`resume(id)` hold the auto-dismiss timer while a toast is hovered or focused. Render the queue with `<Toaster />` once in the root layout.
 
 ```ts
 const toast: {
@@ -8537,11 +8870,23 @@ const toast: {
   resume: (id: string) => void;
   setPageHidden: (hidden: boolean) => void;
   show: (message: string, o?: ToastOptions | undefined) => string;
+  promise: <T>(p: Promise<T>, o: ToastPromiseOptions<T>) => Promise<T>;
+  setMax: (n: number) => void;
   success: (message: string, o?: number | ToastOptions | undefined) => string;
   error: (message: string, o?: number | ToastOptions | undefined) => string;
   warning: (message: string, o?: number | ToastOptions | undefined) => string;
   info: (message: string, o?: number | ToastOptions | undefined) => string;
 }
+```
+
+### TOAST_MAX
+
+`import { TOAST_MAX } from "@codeatlasdev/ui"`
+
+Most toasts on screen at once by default; the oldest is dropped past this.
+
+```ts
+const TOAST_MAX: 3
 ```
 
 ### toCsv
@@ -8614,6 +8959,16 @@ Short random id `"<prefix>-xxxxxxx"` for DOM ids and keys. Not cryptographically
 function uid(prefix?: string): string
 ```
 
+### unlockOnGesture
+
+`import { unlockOnGesture } from "@codeatlasdev/ui"`
+
+Starts watching for the first trusted pointer, touch or key event on the page. Idempotent; a no-op on the server.
+
+```ts
+function unlockOnGesture(): void
+```
+
 ### urlParam
 
 `import { urlParam } from "@codeatlasdev/ui"`
@@ -8648,6 +9003,16 @@ function useDisplayOptions<V extends DisplayValue>(key: string, defaultsOrGetter
 
 ```ts
 function useDnd(options?: UseDndOptions): Dnd
+```
+
+### useFabSlot
+
+`import { useFabSlot } from "@codeatlasdev/ui"`
+
+Holds the bottom `side` corner for as long as the calling component lives. Call it while the component initialises (it is an effect: nothing is claimed on the server). Two claims on one side count twice, so the corner frees up when the last holder unmounts.
+
+```ts
+function useFabSlot(side: FabSide): void
 ```
 
 ### useForm
@@ -8850,6 +9215,7 @@ Types:
 | `EmojiRow` | `type EmojiRow = readonly [ char: string, name: string, keywords: string, group: number, skins: readonly string[] \| 0, ];` | One row of a dataset: character, name, keywords (space-joined), group index, five skin variants (light to dark) or 0. |
 | `EmptyStateTokens` | `interface EmptyStateTokens { padding?: CssValue; titleSize?: CssValue; titleWeight?: CssValue; iconBg?: CssValue; iconBorder?: CssValue; iconRadius?: CssValue; titleGap?: CssValue; titleLeading?: CssValue; titleTracking?: CssValue; descriptionSize?: CssValue; descriptionLeading?: CssValue; descriptionMaxWidth?: CssValue; actionsMargin?: CssValue; }` |  |
 | `ExportColumn` | `interface ExportColumn<T extends object = Record<string, unknown>> { key: keyof T & string; header?: string; value?: (row: T) => unknown; }` |  |
+| `FabSide` | `type FabSide = "left" \| "right";` |  |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
@@ -8861,11 +9227,15 @@ Types:
 | `FontFallbackMetrics` | `interface FontFallbackMetrics { sizeAdjust?: string \| number; ascent?: string; descent?: string; lineGap?: string; }` | Metrics of the fallback face, from the font's own tables, so the swap does not shift layout. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
 | `FormatOptions` | `interface FormatOptions { locale?: string; empty?: string; }` | Options every formatter below takes. |
+| `FormattedShortcut` | `interface FormattedShortcut { text: string; spoken: string; aria: string; }` |  |
 | `FormState` | `interface FormState< K extends string, A extends Record<string, unknown> = Record<never, never>, > { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; reset(): void; }` |  |
 | `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
+| `GlassOptions` | `interface GlassOptions { blur?: string; saturate?: string; fill?: number; overlayFill?: number; edge?: "specular" \| "outline" \| "none"; }` | The Liquid Glass values of an app, written once (#1226). They apply under `data-style="glass"` only, so the opaque default never blurs. A part left out keeps the stylesheet value. |
 | `GroupedMessage` | `interface GroupedMessage<T> { item: T; grouped: MessageRun; compact: boolean; dayStart: boolean; }` |  |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
 | `HeadingLevel` | `type HeadingLevel = 2 \| 3 \| 4 \| 5 \| 6;` | Level of a rendered `<h2>`–`<h6>`. `<h1>` is reserved for the page title (`PageShell`). |
+| `HotkeyInfo` | `interface HotkeyInfo { keys: string; scope: string; description?: string; }` |  |
+| `HotkeyOptions` | `interface HotkeyOptions { keys: string; handler: (event: KeyboardEvent) => void; scope?: string; description?: string; allowInInput?: boolean; allowInModal?: boolean; preventDefault?: boolean; }` |  |
 | `IconButtonTokens` | `interface IconButtonTokens { weight?: CssValue; size?: { sm?: CssValue; md?: CssValue; lg?: CssValue }; touchSize?: CssValue; tracking?: CssValue; }` |  |
 | `IconComponent` | `type IconComponent = Component<IconProps>;` | Any Svelte 5 icon component accepting {@link IconProps}. Structural, so `@lucide/svelte` icons (and compatible libraries) fit. |
 | `IconProps` | `type IconProps = { size?: number \| string; class?: string; "stroke-width"?: number \| string; };` | Props the library passes to icon components. |
@@ -8873,6 +9243,7 @@ Types:
 | `ImageVariantUrl` | `type ImageVariantUrl = (src: string, width: number, format?: ImageFormat) => string;` | Builds the URL of one resized file: `(source, width, format?)`. Without a format the source's own format stays. |
 | `Justify` | `type Justify = (typeof JUSTIFY)[number];` |  |
 | `KbdTokens` | `interface KbdTokens { size?: CssValue; fontSize?: CssValue; leading?: CssValue; }` |  |
+| `KeyboardLayout` | `type KeyboardLayout = "qwerty" \| "numeric";` |  |
 | `LayerChange` | `interface LayerChange { layers: LayerInfo[]; count: number; modal: boolean; }` | Detail of the `layerchange` event on `document`. |
 | `LayerInfo` | `interface LayerInfo { kind: LayerKind; rect: DOMRect; history: boolean; }` |  |
 | `LayerKind` | `type LayerKind = "modal" \| "popover" \| "hint";` | The single layer stack. Every overlay (dialog, sheet, menu, popover, tooltip) goes through `openLayer`, so there is one place for the top layer, Escape / outside press / focus-out, focus restoration, scroll lock and the `layerchange` event hosts listen to. |
@@ -8949,6 +9320,7 @@ Types:
 | `SegmentedTokens` | `interface SegmentedTokens extends SegmentedItemTokens { sm?: SegmentedItemTokens; md?: SegmentedItemTokens; }` |  |
 | `SemanticColors` | `interface SemanticColors { secondary: string; success: string; warning: string; info: string; error: string; }` |  |
 | `ShadowLevel` | `type ShadowLevel = keyof typeof shadows;` |  |
+| `ShortcutNames` | `type ShortcutNames = Record< \| "command" \| "control" \| "shift" \| "option" \| "alt" \| "enter" \| "escape" \| "backspace" \| "delete" \| "tab" \| "space" \| "up" \| "down" \| "left" \| "right", string >;` | Words for the spoken form of a shortcut, from the `shortcut` message group. |
 | `SkinTone` | `type SkinTone = "auto" \| "none" \| 1 \| 2 \| 3 \| 4 \| 5;` | `none`: the yellow default. 1 to 5: light to dark. `auto`: the reader's last choice, kept in storage. |
 | `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
@@ -8969,13 +9341,17 @@ Types:
 | `TabStacks` | `type TabStacks = Record<string, { path: string; scroll: number }>;` | Where each tab was left: its last route and the scroll there. Keyed by tab root. |
 | `TextAreaTokens` | `interface TextAreaTokens extends FieldTokens { minHeight?: CssValue; }` |  |
 | `TextColors` | `interface TextColors { primary: string; secondary: string; disabled: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 | `ThemePreset` | `interface ThemePreset { id: BuiltinPresetId; label: string; swatchColor: string; hue: number; brandLight: BrandColors; brandDark: BrandColors; ramp: NeutralRamp; semanticLight: SemanticColors; semanticDark: SemanticColors; }` |  |
 | `Thickness` | `type Thickness = "ultra-thin" \| "thin" \| "regular" \| "thick" \| "chrome";` |  |
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
-| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
-| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
+| `ToastAction` | `interface ToastAction { label: string; onClick: () => void; }` |  |
+| `ToastIcon` | `type ToastIcon = Component<{ size?: number; class?: string; "aria-hidden"?: "true" }>;` | A lucide-style icon component. |
+| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; loading?: boolean; }` |  |
+| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; }` |  |
+| `ToastPosition` | `type ToastPosition = \| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right";` | Where a stack sits on the screen. |
+| `ToastPromiseOptions` | `interface ToastPromiseOptions<T> extends Omit<ToastOptions, "variant" \| "duration" \| "sticky"> { loading: string; success: string \| ((value: T) => string); error: string \| ((reason: unknown) => string); duration?: number; }` | What `toast.promise` shows: `success` and `error` are text or a function of the result. |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
 | `TokenValue` | `type TokenValue = string \| { light?: string; dark?: string };` | One domain token: a single color for both schemes, or one per scheme (a missing side uses the other). |
 | `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
@@ -9467,6 +9843,14 @@ Types:
 | `locale?` | `string` | BCP 47 tag for separators, words and letter case. Default `"pt-BR"`. |
 | `empty?` | `string` | Text for a missing value: `null`, `undefined`, `NaN`, an invalid date, a blank name. Default `"—"`. |
 
+#### FormattedShortcut
+
+| Field | Type | Notes |
+|---|---|---|
+| `text` | `string` | What the keycap shows: `⌘⇧P` on Apple platforms, `Ctrl+Shift+P` elsewhere. |
+| `spoken` | `string` | The same keys in words, for a screen reader: `Command Shift P`. |
+| `aria` | `string` | The `aria-keyshortcuts` value: `Meta+Shift+P` or `Control+Shift+P`. |
+
 #### FormState
 
 | Field | Type | Notes |
@@ -9489,6 +9873,16 @@ Types:
 | `query` | `string` | What was typed after the character, up to the caret. |
 | `start` | `number` | Index of the character in the text. |
 
+#### GlassOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `blur?` | `string` | Blur radius of the regular tier, a px/rem/em length. Writes `--ca-blur-regular` with `saturate`. @default "22px" |
+| `saturate?` | `string` | Saturation of the regular tier, a percentage. @default "180%" |
+| `fill?` | `number` | Opacity of the regular fill, 0 to 1 (`--ca-glass-tint`, over `--ca-surface-raised`). |
+| `overlayFill?` | `number` | Opacity of the fill under overlays that carry text (`--ca-overlay-bg`), 0 to 1. The build measures the text over it against a white and a black page and reports a ratio under 4.5:1 (`presetContrastIssues`). |
+| `edge?` | `"specular" \| "outline" \| "none"` | The glass edge, always an inset `box-shadow` (`--ca-surface-glass-edge`): `specular` top highlight, `outline` full hairline, `none`. |
+
 #### GroupedMessage
 
 | Field | Type | Notes |
@@ -9497,6 +9891,26 @@ Types:
 | `grouped` | `MessageRun` | Position in its run: feeds `MessageBubble`'s `grouped`. |
 | `compact` | `boolean` | A continuation of the run above: feeds `MessageRow`'s `compact` (no avatar, name or full header). |
 | `dayStart` | `boolean` | The first message of its calendar day: where a day separator goes. |
+
+#### HotkeyInfo
+
+| Field | Type | Notes |
+|---|---|---|
+| `keys` | `string` |  |
+| `scope` | `string` |  |
+| `description?` | `string` |  |
+
+#### HotkeyOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `keys` | `string` | Platform-neutral keys: `mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`. `mod` is Command on Apple platforms and Control elsewhere. |
+| `handler` | `(event: KeyboardEvent) => void` |  |
+| `scope?` | `string` | Where it applies. `global` always; any other name only while `hotkeys.pushScope(name)` holds. @default "global" |
+| `description?` | `string` | What it does, for the shortcuts dialog. A hotkey without one is bound but not listed. |
+| `allowInInput?` | `boolean` | Also fires while the focus is in a text field, a select or an editable region. @default false |
+| `allowInModal?` | `boolean` | A global hotkey that still fires while a modal is open. Scoped hotkeys always do. @default false |
+| `preventDefault?` | `boolean` | Calls `preventDefault()` on the event it handled. @default true |
 
 #### IconButtonTokens
 
@@ -10163,6 +10577,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `glass?` | `GlassOptions` | Liquid Glass values: blur, saturation, fills and edge of the `glass` style, in one object. Unset: the stylesheet values. |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
@@ -10184,6 +10599,13 @@ Types:
 | `semanticLight` | `SemanticColors` |  |
 | `semanticDark` | `SemanticColors` |  |
 
+#### ToastAction
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `onClick` | `() => void` |  |
+
 #### ToastItem
 
 | Field | Type | Notes |
@@ -10196,6 +10618,14 @@ Types:
 | `description?` | `string` | Secondary line under the message. |
 | `action?` | `ToastAction` | One inline action; clicking it runs `onClick` and dismisses the toast. |
 | `sound?` | `SoundProp` | Plays `success`, `error` or `warning` by variant (`notify` otherwise; a cue name replaces it) when `@codeatlasdev/ui/sound` is on. |
+| `actions?` | `ToastAction[]` | Several inline buttons; each runs its `onClick` and dismisses the toast. |
+| `icon?` | `ToastIcon` | Replaces the variant icon. |
+| `avatar?` | `Snippet` | Decorative leading content (an `Avatar`); replaces the icon. |
+| `position?` | `ToastPosition` | Stack the toast belongs to; the Toaster's `position` when absent. |
+| `onclick?` | `() => void` | Makes the message a button: runs it and dismisses the toast. |
+| `dismissible?` | `boolean` | `false` removes the close button and the Escape key: the toast goes when you remove it. |
+| `sticky?` | `boolean` | Never auto-dismisses and is the last to be dropped when the stack is full. |
+| `loading?` | `boolean` | A `toast.promise` is pending: shows a spinner. |
 
 #### ToastOptions
 
@@ -10207,6 +10637,22 @@ Types:
 | `description?` | `string` | Secondary, smaller line under the message. |
 | `action?` | `ToastAction` | One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. |
 | `sound?` | `SoundProp` | Plays the cue of the variant (`success`, `error`, `warning`, else `notify`) when the toast appears; a cue name replaces it. Needs `@codeatlasdev/ui/sound`. |
+| `actions?` | `ToastAction[]` | Several inline buttons (label + handler), like `action`; each runs `onClick` and dismisses the toast. |
+| `icon?` | `ToastIcon` | Icon component in place of the variant icon (`Bell`, `Phone`). |
+| `avatar?` | `Snippet` | Leading avatar, rendered decorative (say who in the message). Replaces `icon`. |
+| `position?` | `ToastPosition` | Which stack the toast joins; the `<Toaster position>` when omitted. |
+| `onclick?` | `() => void` | Makes the message a button: runs it and dismisses the toast ("open the conversation"). |
+| `dismissible?` | `boolean` | `false` hides the close button and ignores Escape, for a state the app ends itself. @default true |
+| `sticky?` | `boolean` | No auto-dismiss, no hover timer, and the last to go when the stack is full (a call, a lost connection). |
+
+#### ToastPromiseOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `loading` | `string` |  |
+| `success` | `string \| ((value: T) => string)` |  |
+| `error` | `string \| ((reason: unknown) => string)` |  |
+| `duration?` | `number` | How long the result stays, in ms. @default 4000 |
 
 #### ToolApproved
 
@@ -10460,6 +10906,16 @@ Call synchronously in the click/tap handler that opens a view with an autofocuse
 function primeKeyboard(): void
 ```
 
+### scannerInput
+
+`import { scannerInput } from "@codeatlasdev/ui/actions"`
+
+Barcode readers in keyboard-wedge mode type the code like a keyboard and finish with Enter or Tab. This tells a scan from typing by speed: a code is the characters that came less than `maxGap` ms apart, ended by a terminator, at least `minLength` long. Slow typing, a held key and shortcuts never count, and nothing is read while a text field has focus (the scan lands in the field, as it should). The element only scopes the lifetime: keys are read on the document.
+
+```ts
+const scannerInput: Action<HTMLElement, ScannerInputOptions, Record<never, any>>
+```
+
 ### scrollFocusable
 
 `import { scrollFocusable } from "@codeatlasdev/ui/actions"`
@@ -10468,6 +10924,16 @@ Makes a scroll container keyboard-reachable only while it actually overflows (WC
 
 ```ts
 const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>
+```
+
+### spatialNav
+
+`import { spatialNav } from "@codeatlasdev/ui/actions"`
+
+Remote-control navigation for a TV or kiosk screen: the arrows move focus to the nearest item on that side, Enter activates the focused item and Escape (or the remote's Back) calls `onback`. Text fields keep their caret keys until the caret is at the edge. Pair it with `data-ca-scale="tv"` (`@codeatlasdev/ui/styles/tv.css`) for the 10-foot sizes. Keyboard users get it too.
+
+```ts
+const spatialNav: Action<HTMLElement, SpatialNavOptions | undefined, Record<never, any>>
 ```
 
 ### swipeAction
@@ -10498,6 +10964,8 @@ Types:
 | `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
 | `HeartbeatOptions` | `interface HeartbeatOptions { url: string; intervalMs?: number; pauseHidden?: boolean; onerror?: (error: unknown) => void; }` |  |
 | `RoutePreloader` | `type RoutePreloader = (route: string) => Promise<unknown>;` | The loader a router gives you: SvelteKit's `preloadCode`, or your own `import()` map. |
+| `ScannerInputOptions` | `interface ScannerInputOptions { onScan: (code: string) => void; terminators?: string[]; maxGap?: number; minLength?: number; }` |  |
+| `SpatialNavOptions` | `interface SpatialNavOptions { selector?: string; onback?: (e: KeyboardEvent) => void; autofocus?: boolean; }` |  |
 | `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
 | `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
 | `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
@@ -10527,6 +10995,23 @@ Types:
 | `intervalMs?` | `number` | Time between beats, in ms. Default 30000. |
 | `pauseHidden?` | `boolean` | Send nothing while the tab is hidden (a beat goes out as soon as it shows again). Default true. |
 | `onerror?` | `(error: unknown) => void` | A beat failed (network error or a non-2xx answer). The next one is still sent. |
+
+#### ScannerInputOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `onScan` | `(code: string) => void` | Called once per scan with the characters typed before the terminator. |
+| `terminators?` | `string[]` | Keys that end a scan. Default `["Enter", "Tab"]`. The terminator of a scan is swallowed (no submit, no focus move). |
+| `maxGap?` | `number` | Longest pause in ms between two keys of a scan. A reader types a character every 5-30 ms, a person every 100+. Default 50. |
+| `minLength?` | `number` | Shortest code that counts. Default 3. |
+
+#### SpatialNavOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `selector?` | `string` | What the arrows can land on, inside the element. Default: links, enabled buttons and fields, `[tabindex]` (not -1) and `[data-ca-spatial]`. |
+| `onback?` | `(e: KeyboardEvent) => void` | Escape, or the remote's Back key. Default `history.back()`. Not called when something already handled the key (`defaultPrevented`), like an open overlay. |
+| `autofocus?` | `boolean` | Focus the first item when the element mounts. Default false. |
 
 #### SwipeActionDetail
 
@@ -11940,7 +12425,7 @@ Types:
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
 | `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
@@ -12028,6 +12513,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `glass?` | `GlassOptions` | Liquid Glass values: blur, saturation, fills and edge of the `glass` style, in one object. Unset: the stylesheet values. |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
@@ -12092,8 +12578,11 @@ Types:
 | `MapColors` | `interface MapColors { brand: Rgba; brandMuted: Rgba; surface: Rgba; text: Rgba; textMuted: Rgba; outline: Rgba; success: Rgba; warning: Rgba; error: Rgba; info: Rgba; }` | Semantic map colors as `[r, g, b, a]`, resolved from the live `--ca-*` tokens. |
 | `MapInstance` | `type MapInstance = import("maplibre-gl").Map;` | The map object of the engine in use (`maplibre-gl` `Map` or `mapbox-gl` `Map`). Both share the methods this entry uses: `setStyle`, `jumpTo`, `flyTo`, `fitBounds`, `zoomIn`, `zoomOut`, `resetNorth`, `getBearing`, `on`/`off`, `addControl`. |
 | `MapPadding` | `interface MapPadding { top: number; right: number; bottom: number; left: number; }` | Pixels the map keeps clear on each side when fitting (UI that covers the stage). |
+| `MapPickInfo` | `interface MapPickInfo { x: number; y: number; object: unknown; index: number; layerId: string \| null; coordinate?: [number, number]; }` | What a pointer is over in a pickable deck.gl layer (`MapStage` `tooltip`, `onlayerhover`, `onlayerclick`). |
+| `MapPoint` | `interface MapPoint { lng: number; lat: number; }` | A point on the map, from `onmapclick` and `onvertexadd`. |
 | `MapStyles` | `interface MapStyles<S = string \| object> { light: S; dark: S; }` | A style URL or an inline style object, for the light and dark scheme. |
 | `MapTheme` | `interface MapTheme { readonly scheme: "light" \| "dark"; readonly colors: MapColors; color: (token: string, alpha?: number) => Rgba; }` | Which basemap style to show and the matching palette. `scheme` is `"light"` or `"dark"`. |
+| `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
 | `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). |
 
 #### MapColors
@@ -12120,6 +12609,24 @@ Types:
 | `bottom` | `number` |  |
 | `left` | `number` |  |
 
+#### MapPickInfo
+
+| Field | Type | Notes |
+|---|---|---|
+| `x` | `number` | Pointer position in pixels, from the top-left of the stage. |
+| `y` | `number` |  |
+| `object` | `unknown` | The datum of the layer under the pointer. |
+| `index` | `number` | Index of `object` in the layer's data. |
+| `layerId` | `string \| null` | `id` of the layer that was hit. |
+| `coordinate?` | `[number, number]` | `[lng, lat]` under the pointer, when the layer knows it. |
+
+#### MapPoint
+
+| Field | Type | Notes |
+|---|---|---|
+| `lng` | `number` |  |
+| `lat` | `number` |  |
+
 #### MapStyles
 
 | Field | Type | Notes |
@@ -12134,6 +12641,200 @@ Types:
 | `scheme` | `"light" \| "dark"` |  |
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
+
+#### MapVertex
+
+| Field | Type | Notes |
+|---|---|---|
+| `index` | `number` |  |
+
+## @codeatlasdev/ui/map/interact
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `DraftPoint` | `type DraftPoint = [number, number];` | `[lng, lat]`. |
+| `MapEdit` | `interface MapEdit extends MapPoint { type: "move" \| "insert" \| "remove"; index: number; }` | A vertex of `MapDraw`'s `draft` changed while editing; `lng`/`lat` is where it is now (where it was, for `remove`). |
+| `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
+
+#### MapEdit
+
+| Field | Type | Notes |
+|---|---|---|
+| `type` | `"move" \| "insert" \| "remove"` |  |
+| `index` | `number` |  |
+
+#### MapVertex
+
+| Field | Type | Notes |
+|---|---|---|
+| `index` | `number` |  |
+
+## @codeatlasdev/ui/map/layers
+
+### aggregateCells
+
+`import { aggregateCells } from "@codeatlasdev/ui/map/layers"`
+
+Groups `data` by H3 cell and averages the value of each group. Cells keep first-seen order.
+
+```ts
+function aggregateCells<T>(data: Iterable<T>, cell: (d: T) => string, value: (d: T) => number): HexCell[]
+```
+
+### arcLayer
+
+`import { arcLayer } from "@codeatlasdev/ui/map/layers"`
+
+Arcs from `from` to `to`, faint at the start and solid at the end so the direction reads. Needs `@deck.gl/layers`. The picked object is the datum.
+
+```ts
+function arcLayer<T>(options: ArcLayerOptions<T>): Promise<unknown | null>
+```
+
+### columnLayer
+
+`import { columnLayer } from "@codeatlasdev/ui/map/layers"`
+
+Extruded columns as tall as `value`, faint at the lowest value and solid at the highest. The map needs a pitch to show them. Needs `@deck.gl/layers`. The picked object is the datum.
+
+```ts
+function columnLayer<T>(options: ColumnLayerOptions<T>): Promise<unknown | null>
+```
+
+### heatLayer
+
+`import { heatLayer } from "@codeatlasdev/ui/map/layers"`
+
+A kernel-density heatmap in the color of `token`: transparent where nothing is, solid where points pile up. Needs `@deck.gl/aggregation-layers`.
+
+```ts
+function heatLayer<T>(options: HeatLayerOptions<T>): Promise<unknown | null>
+```
+
+### hexLayer
+
+`import { hexLayer } from "@codeatlasdev/ui/map/layers"`
+
+H3 cells filled by the mean `value` of the points inside, faint at the lowest mean and solid at the highest. Needs `h3-js` and `@deck.gl/layers`. The picked object is `{ cell, value, count, polygon }`.
+
+```ts
+function hexLayer<T>(options: HexLayerOptions<T>): Promise<unknown | null>
+```
+
+### pathProgress
+
+`import { pathProgress } from "@codeatlasdev/ui/map/layers"`
+
+The part of `path` already travelled when `progress` (0-1) of its length is done: the points up to there plus the interpolated end. Fewer than two points while nothing has moved.
+
+```ts
+function pathProgress(path: readonly LngLat[], progress: number): LngLat[]
+```
+
+### tripsLayer
+
+`import { tripsLayer } from "@codeatlasdev/ui/map/layers"`
+
+Routes drawn only as far as `currentTime` (0-1 of their length). With reduced motion the whole route shows, whatever `currentTime` says. Needs `@deck.gl/layers`. The picked object is `{ trip, path }`.
+
+```ts
+function tripsLayer<T>(options: TripsLayerOptions<T>): Promise<unknown | null>
+```
+
+### voronoiCells
+
+`import { voronoiCells } from "@codeatlasdev/ui/map/layers"`
+
+The Voronoi cell of every site in the plane of the coordinates (lng/lat as x/y), cut to `clip`. Result `i` belongs to `sites[i]`; it is empty when the cell lies wholly outside `clip` (or the site repeats an earlier one). Each cell starts as `clip` and is trimmed by the bisector against the other sites, nearest first, stopping once no farther site can reach it, so a cell is never larger than `clip` and no vertex falls outside it. Without `clip` the box of the sites plus 10 %.
+
+```ts
+function voronoiCells(sites: readonly LngLat[], clip?: Ring): Ring[]
+```
+
+### voronoiLayer
+
+`import { voronoiLayer } from "@codeatlasdev/ui/map/layers"`
+
+The area nearest to each site, cut to `clip`: no cell leaves it. Cells are computed in the plane of lng/lat, which suits a country or a city, not a hemisphere. Needs `@deck.gl/layers`. The picked object is `{ site, polygon }`.
+
+```ts
+function voronoiLayer<T>(options: VoronoiLayerOptions<T>): Promise<unknown | null>
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `ArcLayerOptions` | `interface ArcLayerOptions<T> extends Base<T> { from: (d: T) => LngLat; to: (d: T) => LngLat; width?: number \| ((d: T) => number); }` |  |
+| `ColumnLayerOptions` | `interface ColumnLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; value: (d: T) => number; elevationScale?: number; radius?: number; }` |  |
+| `HeatLayerOptions` | `interface HeatLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; weight?: (d: T) => number; radius?: number; intensity?: number; }` |  |
+| `HexCell` | `interface HexCell { cell: string; value: number; count: number; }` | One H3 cell with the mean of the values that fell into it. |
+| `HexLayerOptions` | `interface HexLayerOptions<T> extends Base<T> { position?: (d: T) => LngLat; cell?: (d: T) => string; value?: (d: T) => number; resolution?: number; }` |  |
+| `LngLat` | `type LngLat = [number, number];` | `[lng, lat]`. |
+| `Ring` | `type Ring = LngLat[];` | A polygon boundary as an open ring (the first point is not repeated at the end). |
+| `TripsLayerOptions` | `interface TripsLayerOptions<T> extends Base<T> { path: (d: T) => LngLat[]; currentTime?: number; reducedMotion?: boolean; width?: number; }` |  |
+| `VoronoiLayerOptions` | `interface VoronoiLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; clip?: Ring; }` |  |
+
+#### ArcLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `from` | `(d: T) => LngLat` | Where the arc starts, as `[lng, lat]`. |
+| `to` | `(d: T) => LngLat` | Where the arc ends, as `[lng, lat]`. |
+| `width?` | `number \| ((d: T) => number)` | Line width in pixels, one number or one per datum. Default 2. |
+
+#### ColumnLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position` | `(d: T) => LngLat` | Position of a column as `[lng, lat]`. |
+| `value` | `(d: T) => number` | Height of a column. |
+| `elevationScale?` | `number` | Multiplies `value` into meters of height. Default 1. |
+| `radius?` | `number` | Radius of a column in meters (a column is a real extent on the ground, unlike a dot). Default 2000. |
+
+#### HeatLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position` | `(d: T) => LngLat` | Position of a point as `[lng, lat]`. |
+| `weight?` | `(d: T) => number` | Weight of a point. Default 1. |
+| `radius?` | `number` | Radius of influence of a point in pixels. Default 30. |
+| `intensity?` | `number` | Multiplies the weights. Default 1. |
+
+#### HexCell
+
+| Field | Type | Notes |
+|---|---|---|
+| `cell` | `string` |  |
+| `value` | `number` | Mean of the values of the points in the cell. |
+| `count` | `number` | How many points fell into the cell. |
+
+#### HexLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position?` | `(d: T) => LngLat` | Position of a point as `[lng, lat]`. |
+| `cell?` | `(d: T) => string` | H3 index of a point that already has one. Wins over `position`. |
+| `value?` | `(d: T) => number` | What to average per cell. Default 1 (the mean is then 1: use `count` from the pick info for density). |
+| `resolution?` | `number` | H3 resolution of the cells made from `position`, 0-15. Default 7 (about 5 km² cells). |
+
+#### TripsLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `path` | `(d: T) => LngLat[]` | The route of a trip as `[lng, lat]` points. |
+| `currentTime?` | `number` | How much of every route is drawn, 0 to 1 of its length. Animate it for a trip that moves. Default 1. |
+| `reducedMotion?` | `boolean` | Draw the whole route with no animation. Default: the user's reduced-motion setting. |
+| `width?` | `number` | Line width in pixels. Default 3. |
+
+#### VoronoiLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position` | `(d: T) => LngLat` | Position of a site as `[lng, lat]`. |
+| `clip?` | `Ring` | Boundary the cells are cut to (for example the outline of a country). Default: the box of the sites plus 10 %. |
 
 ## @codeatlasdev/ui/markdown
 
@@ -12441,6 +13142,16 @@ A queue of actions that must reach the server even when the user is offline or t
 function createOutbox<T>(options: OutboxOptions<T>): Outbox<T>
 ```
 
+### createPushFlow
+
+`import { createPushFlow } from "@codeatlasdev/ui/offline"`
+
+The page half of web push, with the transport injected: permission and pre-prompt, subscribing with the VAPID key, saving through `api.save`, the denied state, and re-reading it when the user returns from the browser settings. Pair it with `<PushPrompt {flow} />` and, in the service worker, `createPushWorker`.
+
+```ts
+function createPushFlow(options: PushFlowOptions): PushFlow
+```
+
 ### isChunkLoadError
 
 `import { isChunkLoadError } from "@codeatlasdev/ui/offline"`
@@ -12498,6 +13209,11 @@ Types:
 | `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; destroy(): void; }` |  |
 | `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; }` |  |
 | `OutboxOptions` | `interface OutboxOptions<T> { send: (payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>; storageKey?: string; online?: () => boolean; onSent?: (item: OutboxItem<T>, result: unknown) => void; onFailed?: (item: OutboxItem<T>, error: unknown) => void; }` |  |
+| `PushApi` | `interface PushApi { publicKey(): string \| Promise<string>; save(subscription: Record<string, unknown>): unknown \| Promise<unknown>; remove?(endpoint: string): unknown \| Promise<unknown>; }` |  |
+| `PushFlow` | `interface PushFlow { readonly state: PushState; readonly error: unknown; readonly ready: Promise<void>; enable(): Promise<boolean>; disable(): Promise<void>; refresh(): Promise<void>; destroy(): void; }` |  |
+| `PushFlowOptions` | `interface PushFlowOptions { api: PushApi; registration?: () => Promise<PushRegistration \| undefined>; permission?: { get(): NotificationPermission; request(): Promise<NotificationPermission> }; }` |  |
+| `PushRegistration` | `interface PushRegistration { pushManager: { getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }; }` | The part of `ServiceWorkerRegistration` the flow uses. |
+| `PushState` | `type PushState = "unsupported" \| "idle" \| "subscribing" \| "subscribed" \| "denied" \| "error";` | Where the flow is: - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app). - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button. - `subscribing`: the browser prompt or the server call is open. - `subscribed`: the browser has a subscription and the server has it. - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`. - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again. |
 | `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
 | `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| Promise<boolean>; recoverChunks?: boolean; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
 
@@ -12617,6 +13333,40 @@ Types:
 | `onSent?` | `(item: OutboxItem<T>, result: unknown) => void` | An action went through. `result` is what `send` resolved to: swap the pending card for the real one here. |
 | `onFailed?` | `(item: OutboxItem<T>, error: unknown) => void` | An action failed and the queue stopped on it: keep its card with a "try again". |
 
+#### PushApi
+
+| Field | Type | Notes |
+|---|---|---|
+| `publicKey` | `() => string \| Promise<string>` | The VAPID public key (base64url). |
+| `save` | `(subscription: Record<string, unknown>) => unknown \| Promise<unknown>` | Stores the subscription (`PushSubscription.toJSON()`) for the signed-in user. Reject when the server did not take it. |
+| `remove?` | `(endpoint: string) => unknown \| Promise<unknown>` | Forgets one subscription on the server; called by `disable()` with its endpoint. |
+
+#### PushFlow
+
+| Field | Type | Notes |
+|---|---|---|
+| `state` | `PushState` | Reactive. See `PushState`. |
+| `error` | `unknown` | The reason of the last `error`, else `undefined`. Reactive. |
+| `ready` | `Promise<void>` | Settles when the first read of the permission and the subscription is done. |
+| `enable` | `() => Promise<boolean>` | Asks for permission when undecided, subscribes (or reuses the subscription) and saves it. Resolves whether it ended `subscribed`. Run it from a click. |
+| `disable` | `() => Promise<void>` | The user turned push off: `api.remove` with the endpoint, then unsubscribes. Sign-out must not call it (the device keeps its subscription). |
+| `refresh` | `() => Promise<void>` | Reads the permission and the subscription again. Runs by itself when the tab becomes visible, which is when someone comes back from the browser settings. |
+| `destroy` | `() => void` | Removes the listener. |
+
+#### PushFlowOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `api` | `PushApi` |  |
+| `registration?` | `() => Promise<PushRegistration \| undefined>` | The service worker registration, `undefined` when push cannot work. @default `navigator.serviceWorker.ready` when the Push API exists |
+| `permission?` | `{ get(): NotificationPermission; request(): Promise<NotificationPermission> }` | Notification permission. @default `Notification.permission` and `Notification.requestPermission()` |
+
+#### PushRegistration
+
+| Field | Type | Notes |
+|---|---|---|
+| `pushManager` | `{ getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }` |  |
+
 #### ReleaseWatch
 
 | Field | Type | Notes |
@@ -12659,6 +13409,26 @@ Registers the install, activate, message and fetch handlers of an app service wo
 function createAppServiceWorker(options: AppServiceWorkerOptions): void
 ```
 
+### createPushWorker
+
+`import { createPushWorker } from "@codeatlasdev/ui/offline/worker"`
+
+Registers the `push`, `notificationclick` and (with `api`) `pushsubscriptionchange` handlers.
+
+```ts
+function createPushWorker(options: PushWorkerOptions): void
+```
+
+### resolveClickUrl
+
+`import { resolveClickUrl } from "@codeatlasdev/ui/offline/worker"`
+
+The URL a notification click opens, as a path of this origin. A URL that is not a string, names another origin (`//evil.test`, `javascript:`), or whose path is outside `allow` gives `root`: a push payload is data from a server, never a place to send the user to.
+
+```ts
+function resolveClickUrl(url: unknown, origin: string, allow?: readonly (string | RegExp)[], root?: string): string
+```
+
 ### SKIP_WAITING
 
 `import { SKIP_WAITING } from "@codeatlasdev/ui/offline/worker"`
@@ -12684,6 +13454,11 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `AppServiceWorkerOptions` | `interface AppServiceWorkerOptions { version: string; offlineUrl?: string; shell?: string; precache?: readonly string[]; bypass?: readonly (string \| RegExp)[]; isAsset?: (url: URL, request: WorkerRequest) => boolean; maxAssets?: number; maxPrecache?: number; worker?: WorkerScope; }` |  |
+| `PushPayload` | `interface PushPayload { title?: string; body?: string; icon?: string; tag?: string; url?: string; badge?: number; }` | What the server sends in a push: every field is optional, a plain-text payload becomes `body`. |
+| `PushScope` | `interface PushScope { location: { origin: string }; registration: { showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }; clients: { matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` push reads, so this file needs no `lib: webworker`. |
+| `PushSubscriptionRecord` | `type PushSubscriptionRecord = Record<string, unknown>;` | The subscription as the server stores it (`PushSubscription.toJSON()`). |
+| `PushWorkerApi` | `interface PushWorkerApi { publicKey(): string \| Promise<string>; save(subscription: PushSubscriptionRecord): unknown \| Promise<unknown>; }` |  |
+| `PushWorkerOptions` | `interface PushWorkerOptions { title: string; icon?: string; allow?: readonly (string \| RegExp)[]; root?: string; api?: PushWorkerApi; worker?: PushScope; }` |  |
 | `WorkerRequest` | `interface WorkerRequest { url: string; method: string; mode: string; destination: string; }` | The part of `Request` the worker reads. |
 | `WorkerScope` | `interface WorkerScope { location: { origin: string }; registration: { active: unknown }; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> }; caches: { open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }; fetch(request: string \| WorkerRequest): Promise<Response>; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. |
 
@@ -12700,6 +13475,44 @@ Types:
 | `maxAssets?` | `number` | Ceiling of the runtime assets cache; the oldest entries go first. @default 150 |
 | `maxPrecache?` | `number` | Ceiling of `precache`; the rest is dropped with a warning. @default 400 |
 | `worker?` | `WorkerScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
+
+#### PushPayload
+
+| Field | Type | Notes |
+|---|---|---|
+| `title?` | `string` |  |
+| `body?` | `string` |  |
+| `icon?` | `string` |  |
+| `tag?` | `string` | Tag of the notification: a later push with the same tag replaces it. |
+| `url?` | `string` | Where a click goes (a path of this app). Checked against `allow`. |
+| `badge?` | `number` | Unread total for the app icon (Badging API): `0` clears it, absent leaves it alone. |
+
+#### PushScope
+
+| Field | Type | Notes |
+|---|---|---|
+| `location` | `{ origin: string }` |  |
+| `registration` | `{ showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }` |  |
+| `clients` | `{ matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }` |  |
+| `addEventListener` | `(type: string, listener: (event: never) => void) => void` |  |
+
+#### PushWorkerApi
+
+| Field | Type | Notes |
+|---|---|---|
+| `publicKey` | `() => string \| Promise<string>` | The VAPID public key (base64url), used when the old subscription cannot say which key it had. |
+| `save` | `(subscription: PushSubscriptionRecord) => unknown \| Promise<unknown>` | Stores the new subscription after the browser replaced the old one. |
+
+#### PushWorkerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` | Title of a push that carries none ("AC Comercial"): the name of your app. |
+| `icon?` | `string` | Icon of a push that carries none: the 192 px app icon. |
+| `allow?` | `readonly (string \| RegExp)[]` | Where a click may go: a string matches the start of the path (`"/avisos"`), a RegExp is tested against it. Anything else (another origin, a path outside the list, a malformed URL) opens `root`. Unset, every path of this origin is allowed. |
+| `root?` | `string` | Where a click goes when its URL is not allowed. @default "/" |
+| `api?` | `PushWorkerApi` | The same transport as the page. With it the worker handles `pushsubscriptionchange`: it subscribes again with the key of the old subscription and calls `api.save`, so notifications keep coming after the browser rotates it. |
+| `worker?` | `PushScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
 
 #### WorkerRequest
 
@@ -16426,7 +17239,7 @@ Types:
 | `ResolvedBrand` | `interface ResolvedBrand { light: BrandColors; dark: BrandColors; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `StartupImageEntry` | `interface StartupImageEntry extends BrandStartupImage { width: number; height: number; ratio: number; scheme: "light" \| "dark"; pixelWidth: number; pixelHeight: number; name: string; }` | One iOS startup image: what to draw (`pixelWidth` x `pixelHeight`, in `scheme`) and the `<link>` that picks it. |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
 #### BrandAssets
@@ -16611,6 +17424,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `glass?` | `GlassOptions` | Liquid Glass values: blur, saturation, fills and edge of the `glass` style, in one object. Unset: the stylesheet values. |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
