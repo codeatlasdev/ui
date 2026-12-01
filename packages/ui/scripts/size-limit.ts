@@ -71,6 +71,8 @@ const ENTRIES: Entry[] = [
 		requires: "motion/index.js",
 		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
 	},
+	// EventCalendar: month, week, day and agenda views, drag to move and resize, over the dnd primitive.
+	{ name: "./calendar", js: `export * from "./calendar/index.js";`, requires: "calendar/index.js" },
 	// Persisted state, per-tree stores, Debounced/Throttled and instant reopen: Svelte runes, no component.
 	{ name: "./state", js: `export * from "./state/index.js";`, requires: "state/index.js" },
 	{

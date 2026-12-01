@@ -1,0 +1,55 @@
+---
+title: EventCalendar
+description: "Month, week, day and agenda views over events as data, with drag to move and resize, a keyboard model, a locale and a time zone. In the @codeatlasdev/ui/calendar subpath."
+group: Display
+order: 41
+---
+import Props from "~/components/docs/Props.astro";
+
+`EventCalendar` lives in its own subpath, so an app that never shows a schedule pays nothing for it. Events are data: it never mutates them in place, and a move or a resize replaces the event in the bound array.
+
+```svelte
+<script>
+  import { EventCalendar } from "@codeatlasdev/ui/calendar";
+
+  let events = $state([
+    { id: "1", title: "Review", start: "2026-11-30T12:00:00Z", end: "2026-11-30T13:00:00Z", color: "info" },
+    { id: "2", title: "Offsite", allDay: true, start: "2026-12-02", end: "2026-12-03" },
+  ]);
+  let view = $state("month");
+</script>
+
+<EventCalendar bind:events bind:view timeZone="America/Sao_Paulo" onEventClick={(e) => open(e.id)} onEventChange={(next, previous) => save(next)} />
+```
+
+## Events
+
+A timed event is two instants, a `Date` or an ISO string with an offset or `Z`; the end defaults to one hour later. An all-day event (`allDay: true`) is two calendar days, `"2026-12-02"`, the end day included; a day string is never moved by the time zone. An event that crosses midnight is cut into one piece per day. A move returns the times in the form the event came in: a `Date` stays a `Date`, a string stays a string, and a move by days keeps the wall clock across a daylight saving change.
+
+## Moving and resizing
+
+Drag an event to another day (month) or slot (week and day); in a time grid drag the bottom edge to change when it ends. The step is `slotMinutes`. From the keyboard, Enter opens the event (`onEventClick`), Space lifts it, the arrow keys choose the day or slot, Enter drops and Escape cancels; Shift with Up or Down moves the end by one slot. Every step is announced. `readonly: true` on an event, or `editable={false}`, turns all of it off.
+
+## Keyboard in the month
+
+The grid has one tab stop. Arrows move a day or a week, Home and End go to the start and end of the week, PageUp and PageDown change the month, Enter and Space on a day call `onSlotClick`.
+
+Tokens: `--ca-evcal-hour-h`, `--ca-evcal-body-h`, `--ca-evcal-gutter`, `--ca-evcal-cell-min-h`. Strings come from the `eventCalendar` group in `pt-BR` and `en`; dates are formatted with `Intl` in the `locale`.
+
+<Props for="EventCalendar" rows={[
+  { name: "events", type: "CalendarEvent[]", default: "[]", description: "Bindable. { id, title, start, end?, allDay?, color?, description?, readonly? }." },
+  { name: "view", type: "month | week | day | agenda", default: "'month'", description: "Bindable." },
+  { name: "date", type: "DateValue", description: "Bindable. Any day of the period shown; today when unset." },
+  { name: "views", type: "CalendarView[]", description: "The views the switcher offers. Default all four." },
+  { name: "locale", type: "string", description: "Default: the language of the I18nProvider." },
+  { name: "timeZone", type: "string", description: "IANA zone the days and times are read in. Default: the browser's." },
+  { name: "weekStartsOn", type: "0 | 1 | 2 | 3 | 4 | 5 | 6", default: "1", description: "0 is Sunday." },
+  { name: "slotMinutes", type: "5 | 10 | 15 | 20 | 30 | 60", default: "30", description: "Height of a slot and the step of a move and a resize." },
+  { name: "editable", type: "boolean", default: "true", description: "Events can be moved and resized." },
+  { name: "maxEventsPerDay", type: "number", default: "3", description: "Events a month cell lists before +N more." },
+  { name: "toolbar", type: "boolean", default: "true", description: "Title, navigation and view switcher." },
+  { name: "label", type: "string", description: "Accessible name of the calendar." },
+  { name: "onEventClick", type: "(event: CalendarEvent) => void", description: "An event was opened." },
+  { name: "onSlotClick", type: "(slot: { start: Date, allDay: boolean }) => void", description: "An empty day or slot was clicked." },
+  { name: "onEventChange", type: "(event: CalendarEvent, previous: CalendarEvent) => void", description: "An event was moved or resized." },
+]} />

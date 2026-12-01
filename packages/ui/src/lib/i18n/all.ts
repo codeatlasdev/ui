@@ -50,6 +50,7 @@ import { editableSection } from "./groups/editableSection.js";
 import { emoji } from "./groups/emoji.js";
 import { envBanner } from "./groups/envBanner.js";
 import { errorPage } from "./groups/errorPage.js";
+import { eventCalendar } from "./groups/eventCalendar.js";
 import { exportMenu } from "./groups/exportMenu.js";
 import { externalLink } from "./groups/externalLink.js";
 import { fieldCounter } from "./groups/fieldCounter.js";
@@ -85,6 +86,7 @@ import { previewStage } from "./groups/previewStage.js";
 import { propertyList } from "./groups/propertyList.js";
 import { rangeHistogram } from "./groups/rangeHistogram.js";
 import { rating } from "./groups/rating.js";
+import { releaseNotes } from "./groups/releaseNotes.js";
 import { resizablePanels } from "./groups/resizablePanels.js";
 import { searchField } from "./groups/searchField.js";
 import { select } from "./groups/select.js";
@@ -159,6 +161,7 @@ export const groups = {
 	drawer,
 	emoji,
 	errorPage,
+	eventCalendar,
 	fieldCounter,
 	fileUpload,
 	filterBar,
@@ -185,6 +188,7 @@ export const groups = {
 	table,
 	soundToggle,
 	resizablePanels,
+	releaseNotes,
 	searchField,
 	select,
 	sheet,

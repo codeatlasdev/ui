@@ -1,0 +1,245 @@
+/* EventCalendar (`@codeatlasdev/ui/calendar`). Public classes: `ca-evcal*`.
+   Tokens: --ca-evcal-hour-h (height of an hour line), --ca-evcal-body-h (scroll height of a time grid),
+   --ca-evcal-gutter (width of the hour labels), --ca-evcal-cell-min-h (a month cell). */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-evcal {
+    --ca-evcal-hour-h: var(--ca-space-12);
+    --ca-evcal-gutter: var(--ca-space-16);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-3);
+    min-width: 0;
+    font-family: var(--ca-font-sans);
+    color: var(--ca-text-primary);
+  }
+
+  .ca-evcal__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ca-space-2) var(--ca-space-4);
+  }
+  .ca-evcal__nav { display: flex; align-items: center; gap: var(--ca-space-1); }
+  .ca-evcal__title-text {
+    margin: 0;
+    flex: 1 1 auto;
+    font-size: var(--ca-font-size-h6);
+    font-weight: var(--ca-font-weight-semibold);
+    text-transform: capitalize;
+  }
+
+  /* ── events ─────────────────────────────────────────────────── */
+  .ca-evcal__event {
+    --ca-evcal-color: var(--ca-brand-main);
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: var(--ca-space-1);
+    min-width: 0;
+    width: 100%;
+    padding: var(--ca-space-0-5) var(--ca-space-1-5);
+    border: 0;
+    border-inline-start: var(--ca-border-width-strong) solid var(--ca-evcal-color);
+    border-radius: var(--ca-radius-sm);
+    background: color-mix(in oklab, var(--ca-evcal-color) 16%, var(--ca-surface-base));
+    color: var(--ca-text-primary);
+    font: inherit;
+    font-size: var(--ca-font-size-caption);
+    line-height: var(--ca-line-height-snug);
+    text-align: start;
+    touch-action: manipulation;
+  }
+  .ca-evcal__event[data-color='success'] { --ca-evcal-color: var(--ca-semantic-success); }
+  .ca-evcal__event[data-color='warning'] { --ca-evcal-color: var(--ca-semantic-warning); }
+  .ca-evcal__event[data-color='error'] { --ca-evcal-color: var(--ca-semantic-error); }
+  .ca-evcal__event[data-color='info'] { --ca-evcal-color: var(--ca-semantic-info); }
+  .ca-evcal__event[data-color='neutral'] { --ca-evcal-color: var(--ca-outline-strong); }
+  .ca-evcal__event[data-all-day] { background: var(--ca-evcal-color); color: var(--ca-surface-base); }
+  .ca-evcal__event[data-continues-before] { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .ca-evcal__event[data-continues-after] { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .ca-evcal__event:hover { background: color-mix(in oklab, var(--ca-evcal-color) 26%, var(--ca-surface-base)); }
+  .ca-evcal__event[data-all-day]:hover { background: color-mix(in oklab, var(--ca-evcal-color) 84%, var(--ca-text-primary)); }
+  .ca-evcal__time { flex: none; font-variant-numeric: tabular-nums; color: var(--ca-text-secondary); }
+  .ca-evcal__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--ca-font-weight-medium); }
+
+  /* ── month ──────────────────────────────────────────────────── */
+  .ca-evcal__month {
+    display: grid;
+    border: var(--ca-border-width) solid var(--ca-outline-subtle);
+    border-radius: var(--ca-radius-md);
+    overflow: hidden;
+    background: var(--ca-surface-base);
+  }
+  .ca-evcal__weekdays,
+  .ca-evcal__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .ca-evcal__weekdays > * {
+    padding: var(--ca-space-1-5) var(--ca-space-2);
+    font-size: var(--ca-font-size-caption);
+    font-weight: var(--ca-font-weight-semibold);
+    color: var(--ca-text-secondary);
+    text-align: center;
+    text-transform: capitalize;
+    background: var(--ca-surface-sunken);
+  }
+  .ca-evcal__cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-1);
+    min-height: var(--ca-evcal-cell-min-h, var(--ca-space-24));
+    min-width: 0;
+    padding: var(--ca-space-1);
+    border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+    border-inline-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+  }
+  .ca-evcal__cell:nth-child(7n + 1) { border-inline-start: 0; }
+  .ca-evcal__cell[data-outside] { background: var(--ca-surface-sunken); }
+  .ca-evcal__cell[data-outside] .ca-evcal__daynum { color: var(--ca-text-hint); }
+  /* The ring is the shared one (base.css); a cell draws it inside, so a neighbour never clips it. */
+  .ca-evcal__cell { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
+  .ca-evcal__daynum {
+    align-self: flex-start;
+    min-width: var(--ca-space-6);
+    padding: 0 var(--ca-space-1);
+    border-radius: var(--ca-radius-pill);
+    font-size: var(--ca-font-size-caption);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  [data-today] > .ca-evcal__daynum,
+  [data-today] .ca-evcal__daynum { background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-weight: var(--ca-font-weight-semibold); }
+  .ca-evcal__events { display: flex; flex-direction: column; gap: var(--ca-space-0-5); min-width: 0; }
+  .ca-evcal__more {
+    padding: 0 var(--ca-space-1);
+    border: 0;
+    background: none;
+    color: var(--ca-text-secondary);
+    font: inherit;
+    font-size: var(--ca-font-size-caption);
+    text-align: start;
+    text-decoration: underline;
+  }
+  .ca-evcal__more:hover { color: var(--ca-text-primary); }
+
+  /* ── week and day ───────────────────────────────────────────── */
+  .ca-evcal__grid {
+    --ca-evcal-line: var(--ca-border-width) solid var(--ca-outline-subtle);
+    display: flex;
+    flex-direction: column;
+    border: var(--ca-border-width) solid var(--ca-outline-subtle);
+    border-radius: var(--ca-radius-md);
+    overflow: hidden;
+    background: var(--ca-surface-base);
+  }
+  .ca-evcal__head,
+  .ca-evcal__allday,
+  .ca-evcal__body {
+    display: grid;
+    grid-template-columns: var(--ca-evcal-gutter) repeat(var(--ca-evcal-cols), minmax(0, 1fr));
+  }
+  .ca-evcal__head { background: var(--ca-surface-sunken); border-block-end: var(--ca-evcal-line); }
+  .ca-evcal__dayhead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--ca-space-1-5) var(--ca-space-1);
+    font-size: var(--ca-font-size-caption);
+    color: var(--ca-text-secondary);
+    text-transform: capitalize;
+  }
+  .ca-evcal__allday { border-block-end: var(--ca-evcal-line); }
+  .ca-evcal__allday-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-0-5);
+    min-height: var(--ca-space-7);
+    padding: var(--ca-space-0-5);
+    border-inline-start: var(--ca-evcal-line);
+  }
+  .ca-evcal__gutter {
+    padding: var(--ca-space-1);
+    font-size: var(--ca-font-size-caption);
+    color: var(--ca-text-secondary);
+    text-align: end;
+  }
+  .ca-evcal__body {
+    max-height: var(--ca-evcal-body-h, calc(var(--ca-space-24) * 4));
+    overflow-y: auto;
+  }
+  .ca-evcal__body > .ca-evcal__gutter { padding: 0 var(--ca-space-1); }
+  .ca-evcal__hour { display: block; height: var(--ca-evcal-hour-h); transform: translateY(-0.6em); }
+  .ca-evcal__col { position: relative; border-inline-start: var(--ca-evcal-line); }
+  .ca-evcal__slot { height: calc(var(--ca-evcal-hour-h) * var(--ca-evcal-slot-min) / 60); }
+  .ca-evcal__slot[data-hour] { border-block-start: var(--ca-evcal-line); }
+  .ca-evcal__slot:hover { background: var(--ca-action-hover); }
+  .ca-evcal__col[data-today] { background: color-mix(in oklab, var(--ca-brand-main) 5%, transparent); }
+  .ca-evcal__placed {
+    position: absolute;
+    inset-block-start: calc(var(--ca-evcal-start) / 60 * var(--ca-evcal-hour-h));
+    inset-inline-start: calc(var(--ca-evcal-lane) / var(--ca-evcal-lanes) * 100%);
+    width: calc(100% / var(--ca-evcal-lanes));
+    height: calc((var(--ca-evcal-end) - var(--ca-evcal-start)) / 60 * var(--ca-evcal-hour-h));
+    min-height: var(--ca-space-5);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .ca-evcal__resize {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: var(--ca-space-2);
+    touch-action: none;
+  }
+  .ca-evcal__resize::after {
+    content: '';
+    position: absolute;
+    inset-inline: 30%;
+    inset-block-end: 2px;
+    height: 2px;
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-evcal-color);
+  }
+  .ca-evcal__resize:hover { background: color-mix(in oklab, var(--ca-evcal-color) 30%, transparent); }
+  .ca-evcal__now {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--ca-evcal-start) / 60 * var(--ca-evcal-hour-h));
+    height: 2px;
+    background: var(--ca-semantic-error);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* ── agenda ─────────────────────────────────────────────────── */
+  .ca-evcal__agenda,
+  .ca-evcal__agenda-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .ca-evcal__agenda { gap: var(--ca-space-4); }
+  .ca-evcal__agenda-list { gap: var(--ca-space-1-5); }
+  .ca-evcal__agenda-head {
+    margin: 0 0 var(--ca-space-1-5);
+    font-size: var(--ca-font-size-body2);
+    font-weight: var(--ca-font-weight-semibold);
+    text-transform: capitalize;
+  }
+  .ca-evcal__agenda-day[data-today] > .ca-evcal__agenda-head { color: var(--ca-brand-text); }
+  .ca-evcal__agenda .ca-evcal__event { font-size: var(--ca-font-size-body2); padding: var(--ca-space-1) var(--ca-space-2); }
+  .ca-evcal__agenda-desc { margin: var(--ca-space-0-5) 0 0; padding-inline-start: var(--ca-space-2); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .ca-evcal__empty { margin: 0; padding: var(--ca-space-8) 0; text-align: center; color: var(--ca-text-secondary); }
+
+  @media (pointer: coarse) {
+    .ca-evcal__event { min-height: var(--ca-touch-target); align-items: center; }
+    .ca-evcal__placed { min-height: var(--ca-touch-target); }
+  }
+  @media (forced-colors: active) {
+    .ca-evcal__event { border: var(--ca-border-width) solid CanvasText; }
+    .ca-evcal__now { background: Highlight; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ca-evcal * { transition: none; }
+  }
+}

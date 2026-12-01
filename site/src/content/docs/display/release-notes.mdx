@@ -1,0 +1,43 @@
+---
+title: ReleaseTimeline and WhatsNewModal
+description: "Release notes grouped by date, and a modal that opens once for each version a person has not seen."
+group: Display
+order: 42
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ReleaseTimeline, WhatsNewModal } from "@codeatlasdev/ui";
+
+  const releases = [
+    { version: "4.7.0", date: "2026-11-30", title: "Calendar", changes: [{ type: "new", text: "EventCalendar" }] },
+    { version: "4.6.1", date: "2026-11-30", title: "Fixes" },
+  ];
+</script>
+
+<ReleaseTimeline {releases} searchable />
+<WhatsNewModal {releases} />
+```
+
+`ReleaseTimeline` groups the releases by day, the newest day first, whatever order you pass them in. A date-only string keeps its day in every time zone. `searchable` adds a box that matches version, title, body and changes, ignoring case and accents (`pagamento` finds `Pagamento`).
+
+`WhatsNewModal` opens by itself on mount when a release is newer than the version the person last closed, and lists those (at most `max`). Closing it, by the button, Escape or the close icon, stores the newest version it listed under `storageKey` in `localStorage`, so it does not come back until a newer release is added. Bind `open` to show it again from a link: it then lists the latest releases.
+
+<Props for="ReleaseTimeline" rows={[
+  { name: "releases", type: "ReleaseNote[]", description: "{ version, date, title?, body?, changes?: { type?, text }[] }; type is new, improved, fixed or removed." },
+  { name: "searchable", type: "boolean", default: "false", description: "A search box above the list." },
+  { name: "query", type: "string", default: "''", description: "Bindable search text." },
+  { name: "locale", type: "string", description: "Default: the language of the I18nProvider." },
+  { name: "headingLevel", type: "2 | 3 | 4 | 5", default: "3", description: "Level of a date heading; a release title is one below." },
+]} />
+
+<Props title="WhatsNewModal props" for="WhatsNewModal" rows={[
+  { name: "releases", type: "ReleaseNote[]", description: "All the releases, in any order." },
+  { name: "storageKey", type: "string", default: "'ca-whats-new'", description: "Where the last seen version is kept." },
+  { name: "open", type: "boolean", default: "false", description: "Bindable. Open it by hand." },
+  { name: "auto", type: "boolean", default: "true", description: "Open on mount when a release is unseen." },
+  { name: "max", type: "number", default: "3", description: "Most releases listed at once." },
+  { name: "title", type: "string", description: "Default: What's new." },
+  { name: "onseen", type: "(version: string) => void", description: "The modal closed and this version is now seen." },
+]} />

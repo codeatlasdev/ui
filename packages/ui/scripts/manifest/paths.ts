@@ -19,6 +19,7 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/table`]: "components/DataTable/index.ts",
 	[`${PKG}/code`]: "components/CodeSnippet/index.ts",
 	[`${PKG}/forms`]: "forms/index.ts",
+	[`${PKG}/calendar`]: "calendar/index.ts",
 	[`${PKG}/offline`]: "offline/index.ts",
 	[`${PKG}/markdown`]: "markdown/index.ts",
 };

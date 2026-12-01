@@ -102,6 +102,11 @@
 			"svelte": "./dist/markdown/index.js",
 			"default": "./dist/markdown/index.js"
 		},
+		"./calendar": {
+			"types": "./dist/calendar/index.d.ts",
+			"svelte": "./dist/calendar/index.js",
+			"default": "./dist/calendar/index.js"
+		},
 		"./forms": {
 			"types": "./dist/forms/index.d.ts",
 			"svelte": "./dist/forms/index.js",
