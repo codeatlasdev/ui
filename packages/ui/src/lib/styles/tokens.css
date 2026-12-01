@@ -185,9 +185,13 @@
 
 /* ── Edges by intent ─────────────────────────────────────────────────────────
  * Name what a line is for, not the step of the --ca-outline-* scale it takes. Declared on the root and on
- * each island, so a scheme island re-resolves them. */
+ * every island that can change their inputs (scheme, preset, style, runtime tokens), the same set as the
+ * control roles that read them (materials.css), so an island re-resolves them (#1556). */
 :root,
-[data-theme-scope] {
+[data-ca-tokens],
+[data-theme-scope],
+[data-preset],
+[data-style] {
   /* Edge of a control nothing else marks (empty field, checkbox box): >= 3:1 on every surface (WCAG 1.4.11). */
   --ca-edge-boundary:  var(--ca-outline-control);
   /* Divider inside one surface; never the only cue of a control. */
