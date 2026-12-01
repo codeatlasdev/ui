@@ -356,5 +356,4 @@ const fullName = $derived(`${first} ${last}`);
 | `unknown-component` | Imports name only what the package exports | Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one. |
 | `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them all with their types). |
 | `internal-import` | The package is imported through its entry points | Import the name from its entry point (`get_export` gives it), e.g. `import { Button } from "@codeatlasdev/ui"`. |
-| `part-override` | App CSS selects stable parts only | Select a stable part, set a component `--ca-*` variable, or use a `data-*` hook; if none can do it, file the gap and mark the workaround `ca-ui-workaround(#n)`. |
 | `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |

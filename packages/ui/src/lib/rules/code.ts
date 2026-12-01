@@ -105,18 +105,6 @@ export const code: RuleTopic = {
 			checkable: "static",
 		},
 		{
-			id: "part-override",
-			title: "App CSS selects stable parts only",
-			check:
-				"A selector on a `.ca-*` class names a part listed as stable in `dist/parts.json` (`list_parts`).",
-			why: "A class that is not a stable part is an implementation detail: it is renamed or removed in any release and the override silently stops working.",
-			fix: "Select a stable part, set a component `--ca-*` variable, or use a `data-*` hook; if none can do it, file the gap and mark the workaround `ca-ui-workaround(#n)`.",
-			strength: "heuristic",
-			sources: [],
-			severity: "error",
-			checkable: "static",
-		},
-		{
 			id: "svelte-ignore",
 			title: "A `svelte-ignore` lists warning codes only",
 			check: "A `svelte-ignore` comment holds only warning codes, with no prose after them.",

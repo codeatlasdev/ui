@@ -86,7 +86,7 @@ describe.skipIf(!built)("ca-ui-mcp check_svelte and get_rules (#1583)", () => {
 		expect(text).toMatch(/Severity: error\. Checkable by: static\. Strength: heuristic\./);
 		expect(text).toContain("Why:");
 		expect(text).toContain("Fix:");
-		const touch = await call("get_rules", { id: "Target Size" });
+		const touch = await call("get_rules", { id: "target-size-min" });
 		expect(touch.error).toBe(true);
 	});
 
