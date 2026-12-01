@@ -1,9 +1,32 @@
+<script lang="ts" module>
+  /** Where `scrollToKey` puts the row: the top edge, the middle, the bottom edge, or the least movement that shows it. */
+  export type VirtualListAlign = 'start' | 'center' | 'end' | 'nearest';
+  export interface VirtualListHandle {
+    /**
+     * Scrolls to the row with this key, even when it is far outside the rendered window or above rows
+     * that were just prepended, and resolves `true` once it sits there (its measured height included).
+     * Resolves `false` for a key that is not in the list and when the reader takes over (wheel, touch,
+     * key, scrollbar) before it lands. `highlight` sets `data-ca-flash` on the row for a moment.
+     * `smooth` eases over ~18 frames; it is ignored under `prefers-reduced-motion`.
+     */
+    scrollToKey(
+      key: string | number,
+      options?: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean }
+    ): Promise<boolean>;
+    /** Scrolls to the newest row and hands the tail back to `follow`. */
+    scrollToBottom(options?: { smooth?: boolean }): Promise<void>;
+    /** The reader is at the end of the list (the same state `onatbottomchange` reports). */
+    isAtBottom(): boolean;
+  }
+</script>
+
 <script lang="ts" generics="T">
   import type { Snippet } from 'svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { virtualList } from '../../i18n/groups/virtualList.js';
   import { announce } from '../../utils/announce.js';
+  import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
 
   /**
@@ -70,6 +93,24 @@
     onloadmore?: () => void | Promise<void>;
     /** Shown while there are no rows. */
     empty?: Snippet;
+    /**
+     * A divider before a row (a day, "New messages"), drawn by `separator`. Called with the previous row
+     * (`undefined` before the first) and this one; return `true` to draw one. It lives inside the row it
+     * precedes, so it is part of that row's measured height and of every offset, and `aria-setsize` /
+     * `aria-posinset` count rows only. Give such rows a taller `estimateSize` to avoid a correction.
+     */
+    separated?: (prev: T | undefined, next: T) => boolean;
+    /** Content of a separator. Needs `separated`. */
+    separator?: Snippet<[prev: T | undefined, next: T]>;
+    /**
+     * Pins the separator of the group in view at the top while its rows scroll (a sticky day header). The
+     * copy is `aria-hidden`, the real one stays in its row; the next group's separator pushes it away.
+     */
+    stickySeparators?: boolean;
+    /** The reader reached or left the end of the list. At most once per frame; starts as `true`. */
+    onatbottomchange?: (atBottom: boolean) => void;
+    /** The first and last row (indexes into `items`) in view changed. At most once per frame. */
+    onrangechange?: (range: { first: number; last: number }) => void;
     class?: string;
   }
 
@@ -91,6 +132,11 @@
     loadThreshold = 120,
     onloadmore,
     empty,
+    separated,
+    separator,
+    stickySeparators = false,
+    onatbottomchange,
+    onrangechange,
     class: className = '',
   }: Props = $props();
 
@@ -158,9 +204,44 @@
   const rows = $derived(
     Array.from({ length: range.end - range.start }, (_, j) => {
       const i = range.start + j;
-      return { i, key: keys[i], it: items[i], top: offsets[i] - headH };
+      const prev = i > 0 ? items[i - 1] : undefined;
+      return { i, key: keys[i], it: items[i], prev, sep: !!separated && !!separator && separated(prev, items[i]), top: offsets[i] - headH };
     })
   );
+
+  // ── Sticky separators ─────────────────────────────────────────────────────
+  /** Index of the first row of every group (where `separated` says so). Only while pinning. */
+  const heads = $derived.by(() => {
+    const out: number[] = [];
+    if (!stickySeparators || !separated || !separator) return out;
+    for (let i = 0; i < items.length; i++) if (separated(i > 0 ? items[i - 1] : undefined, items[i])) out.push(i);
+    return out;
+  });
+  /** Height of the last separator seen, to push the pinned one away and to leave room for it when jumping. */
+  let sepH = 0;
+  function measureSep(el: HTMLElement) {
+    sepH = el.getBoundingClientRect().height;
+  }
+  /** The group head whose separator is pinned, and how far the next one has pushed it up. Null while its own is in view. */
+  const pinned = $derived.by(() => {
+    if (heads.length === 0 || keys.length === 0) return null;
+    const t = indexAt(scrollTop, offsets);
+    let lo = 0;
+    let hi = heads.length - 1;
+    if (heads[0] > t) return null;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (heads[mid] <= t) lo = mid;
+      else hi = mid - 1;
+    }
+    const h = heads[lo];
+    if (scrollTop <= offsets[h] + 0.5) return null;
+    const next = heads[lo + 1];
+    const push = next === undefined ? 0 : Math.min(0, offsets[next] - scrollTop - sepH);
+    // Pushed out but for a sliver (a jump lands a fraction of a px short of the next group): nothing to show.
+    if (sepH > 0 && push < 1 - sepH) return null;
+    return { i: h, prev: h > 0 ? items[h - 1] : undefined, it: items[h], push };
+  });
 
   // ── Measure ahead while idle (#1046) ──────────────────────────────────────
   /** Extra rows mounted on each side while warming; back to 0 once the band is measured. */
@@ -316,6 +397,7 @@
     if (!(echo && nearBottom())) atBottom = nearBottom();
     maybeLoad();
     scheduleWarm();
+    scheduleReport();
   }
 
   function maybeLoad() {
@@ -345,6 +427,147 @@
     if (scroller.scrollTop !== before) selfScroll = true;
     pinnedAt = scroller.scrollTop;
     scrollTop = pinnedAt;
+  }
+
+  // ── Reports: at-bottom and in-view range, once per frame ────────────────────
+  let reportQueued = false;
+  let lastBottom = true;
+  let lastFirst = -1;
+  let lastLast = -1;
+  /** Following the tail counts as at the bottom while a new row waits for its pin. */
+  const bottomNow = () => (follow && atBottom) || nearBottom();
+  function scheduleReport() {
+    if (reportQueued || (!onatbottomchange && !onrangechange)) return;
+    reportQueued = true;
+    requestAnimationFrame(report);
+  }
+  function report() {
+    reportQueued = false;
+    if (!scroller || keys.length === 0) return;
+    const b = bottomNow();
+    if (b !== lastBottom) {
+      lastBottom = b;
+      onatbottomchange?.(b);
+    }
+    const top = scroller.scrollTop;
+    const first = indexAt(top, offsets);
+    const last = Math.max(first, indexAt(top + scroller.clientHeight - 1, offsets));
+    if (first !== lastFirst || last !== lastLast) {
+      lastFirst = first;
+      lastLast = last;
+      onrangechange?.({ first, last });
+    }
+  }
+
+  // ── Imperative scroll ─────────────────────────────────────────────────────
+  /** Each call takes the next number; a reader's wheel/touch/key bumps it, which ends the call in flight. */
+  let jumpToken = 0;
+  let flashKey = $state<string | number | undefined>(undefined);
+  let flashTimer: ReturnType<typeof setTimeout> | undefined;
+  const cancelJump = () => {
+    jumpToken++;
+  };
+  const frames = (n: number) =>
+    new Promise<void>((resolve) => {
+      let k = 0;
+      const step = () => (++k >= n ? resolve() : requestAnimationFrame(step));
+      requestAnimationFrame(step);
+    });
+  /** Writes the scroll position at once and takes `atBottom` from it, so a pin queued before the scroll event cannot undo a jump up. */
+  function setTop(y: number) {
+    if (!scroller) return;
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    scroller.scrollTo({ top: Math.min(Math.max(0, y), max), behavior: 'instant' });
+    scrollTop = scroller.scrollTop;
+    atBottom = nearBottom();
+  }
+  /** Eases from here to `target()` (re-read every frame: rows measure on the way) in 18 frames. */
+  function ease(target: () => number, token: number) {
+    return new Promise<void>((resolve) => {
+      const from = scroller?.scrollTop ?? 0;
+      let k = 0;
+      const step = () => {
+        if (token !== jumpToken || !scroller) return resolve();
+        const p = Math.min(1, ++k / 18);
+        setTop(from + (target() - from) * (1 - (1 - p) ** 3));
+        if (p < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  /** A row inside a group is not under its own separator: leave room for the pinned copy above it. */
+  const pinRoom = (i: number) => (stickySeparators && heads.length > 0 && !heads.includes(i) ? sepH : 0);
+  function wantTop(i: number, align: VirtualListAlign) {
+    const el = scroller as HTMLElement;
+    const vh = el.clientHeight;
+    const rowTop = offsets[i];
+    const h = sizes.get(keys[i]) ?? estimate(i);
+    const start = rowTop - pinRoom(i);
+    if (align === 'center') return rowTop + h / 2 - vh / 2;
+    if (align === 'end') return rowTop + h - vh;
+    if (align === 'nearest') {
+      if (start < el.scrollTop) return start;
+      if (rowTop + h > el.scrollTop + vh) return rowTop + h - vh;
+      return el.scrollTop;
+    }
+    return start;
+  }
+  const settled = () => !flushing && !restoring;
+
+  export async function scrollToKey(
+    key: string | number,
+    { align = 'start', highlight = false, smooth = false }: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean } = {}
+  ): Promise<boolean> {
+    if (!scroller || !keys.includes(key)) return false;
+    const token = ++jumpToken;
+    clearTimeout(flashTimer);
+    flashKey = undefined;
+    // Rows between here and there are estimates until they mount: jump, let them measure, correct, repeat.
+    for (let pass = 0; pass < 10; pass++) {
+      const i = keys.indexOf(key);
+      if (i < 0 || !scroller) return false;
+      if (pass === 0 && smooth && !reducedMotion.value) {
+        await ease(() => wantTop(Math.max(0, keys.indexOf(key)), align), token);
+      } else {
+        setTop(wantTop(i, align));
+      }
+      await frames(3);
+      await tick();
+      if (token !== jumpToken || !scroller) return false;
+      const j = keys.indexOf(key);
+      if (j < 0) return false;
+      if (sizes.has(key) && settled() && Math.abs(wantTop(j, align) - scroller.scrollTop) <= 1) break;
+    }
+    if (highlight) {
+      await tick();
+      flashKey = key;
+      flashTimer = setTimeout(() => (flashKey = undefined), 1600);
+    }
+    scheduleReport();
+    return true;
+  }
+
+  export async function scrollToBottom({ smooth = false }: { smooth?: boolean } = {}): Promise<void> {
+    if (!scroller) return;
+    const token = ++jumpToken;
+    const end = () => Math.max(0, (scroller?.scrollHeight ?? 0) - (scroller?.clientHeight ?? 0));
+    for (let pass = 0; pass < 10; pass++) {
+      if (pass === 0 && smooth && !reducedMotion.value) await ease(end, token);
+      else setTop(end());
+      await frames(3);
+      await tick();
+      if (token !== jumpToken || !scroller) return;
+      if (settled() && Math.abs(end() - scroller.scrollTop) <= 1) break;
+    }
+    // The tail is the reader's again: `follow` keeps it there as rows arrive.
+    atBottom = true;
+    pinnedAt = scroller?.scrollTop ?? -1;
+    scheduleReport();
+  }
+
+  export function isAtBottom() {
+    return bottomNow();
   }
 
   // Track the viewport height.
@@ -464,6 +687,15 @@
     });
   });
 
+  // Tell the app when the geometry moved: rows measured, the list grew, the viewport resized.
+  $effect(() => {
+    sizeVersion;
+    total;
+    viewport;
+    keys.length;
+    untrack(scheduleReport);
+  });
+
   function loadOlder() {
     requested = false;
     requestMore();
@@ -472,13 +704,15 @@
   onDestroy(() => {
     clearTimeout(timer);
     clearTimeout(idleTimer);
+    clearTimeout(flashTimer);
+    jumpToken++;
     warming++;
     ro?.disconnect();
   });
 </script>
 
 <div class="ca-virtual-list {className}" class:ca-virtual-list--bordered={bordered} style="--ca-virtual-list-h:{height}">
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={scroller}
     class="ca-virtual-list__scroller"
@@ -486,6 +720,10 @@
     aria-label={label}
     tabindex="0"
     {onscroll}
+    onwheel={cancelJump}
+    ontouchstart={cancelJump}
+    onpointerdown={cancelJump}
+    onkeydown={cancelJump}
   >
     {#if hasMore || loadingMore}
       <div class="ca-virtual-list__head" {@attach measureHead}>
@@ -505,6 +743,15 @@
       </div>
     {/if}
 
+    {#if pinned && separator}
+      <!-- A zero-height sticky anchor at the top of the content: the copy hangs from it, so it takes no room. -->
+      <div class="ca-virtual-list__pin">
+        <div class="ca-virtual-list__sticky" aria-hidden="true" style="transform:translateY({pinned.push}px)">
+          {@render separator(pinned.prev, pinned.it)}
+        </div>
+      </div>
+    {/if}
+
     {#if items.length === 0}
       <div class="ca-virtual-list__empty">{@render empty?.()}</div>
     {:else}
@@ -515,8 +762,12 @@
             style="transform:translateY({row.top}px)"
             aria-setsize={items.length}
             aria-posinset={row.i + 1}
+            data-ca-flash={flashKey === row.key ? '' : undefined}
             {@attach (el) => measure(el, row.key)}
           >
+            {#if row.sep && separator}
+              <div class="ca-virtual-list__sep" {@attach measureSep}>{@render separator(row.prev, row.it)}</div>
+            {/if}
             {@render item(row.it, row.i)}
           </li>
         {/each}
@@ -530,6 +781,8 @@
 @layer ca.components {
     .ca-virtual-list {
       min-width: 0;
+      /* A flex child gives way to its siblings instead of overflowing the column (#667). */
+      min-height: 0;
       /* A percentage height resolves against the parent, not an auto-height root (#830). */
       height: var(--ca-virtual-list-h);
     }
@@ -601,6 +854,42 @@
       inset-block-start: 0;
       inset-inline: 0;
       contain: layout style;
+    }
+    .ca-virtual-list__item[data-ca-flash] {
+      animation: ca-virtual-list-flash 1.6s ease-out;
+    }
+    @keyframes ca-virtual-list-flash {
+      0%, 35% {
+        background: color-mix(in oklab, var(--ca-focus-ring) 16%, transparent);
+        box-shadow: inset 0 0 0 2px var(--ca-focus-ring);
+      }
+      100% {
+        background: transparent;
+        box-shadow: inset 0 0 0 2px transparent;
+      }
+    }
+
+    /* Reduced motion keeps the cue, still: the ring stays until the flash is cleared. */
+    @media (prefers-reduced-motion: reduce) {
+      .ca-virtual-list__item[data-ca-flash] {
+        animation: none;
+        background: color-mix(in oklab, var(--ca-focus-ring) 16%, transparent);
+        box-shadow: inset 0 0 0 2px var(--ca-focus-ring);
+      }
+    }
+
+    /* Zero-height anchor at the top of the content; the pinned separator hangs from it. */
+    .ca-virtual-list__pin {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 0;
+      z-index: 1;
+    }
+    .ca-virtual-list__sticky {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      background: var(--ca-surface-base);
     }
 
     .ca-virtual-list__empty {

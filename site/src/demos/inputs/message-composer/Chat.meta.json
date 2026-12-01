@@ -1,0 +1,43 @@
+{
+	"summary": "A chat composer with a reply banner, an attach button with type and size rules, @ mentions and / templates in a caret-anchored list, an emoji button, a counter and a typing indicator.",
+	"use": "Any chat, inbox or comment box where people write short messages and attach files.",
+	"spec": [
+		"`<MessageComposer bind:value bind:files attach accept=\"image/*,.pdf\" maxSize maxFiles maxLength={500} draftKey onsend>`",
+		"`triggers` for `@` (people) and `/` (templates, inserting the template text); Up, Down, Enter, Tab and Escape drive the list",
+		"`banner` is a `ComposerReply`; Escape in the field clears it through `onescape`",
+		"`trailing` holds an `EmojiButton`; the send button sits at the end of the same row",
+		"`<TypingIndicator names={['Bruno', 'Dani']} />` above it"
+	],
+	"tags": ["composer", "chat", "mention", "attachments", "draft", "emoji", "typing indicator"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press", "drag"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [
+			"MessageComposer",
+			"ComposerReply",
+			"ComposerAttachment",
+			"TypingIndicator",
+			"EmojiButton"
+		],
+		"aliases": ["message input", "chat input", "mention autocomplete", "reply banner", "draft"],
+		"related": ["5041", "5042"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}
