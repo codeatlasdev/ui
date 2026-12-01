@@ -142,6 +142,40 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
 		more: 7,
 		use: "Strong border under increased contrast",
 	},
+	{
+		fg: "--ca-edge-boundary",
+		on: SURFACES,
+		min: 3,
+		more: 3,
+		use: "Boundary of a control nothing else marks",
+	},
+	{ fg: "--ca-edge-separator", on: SURFACES, more: 3, use: "Separator under increased contrast" },
+	{
+		fg: "--ca-edge-surface",
+		on: SURFACES,
+		more: 3,
+		use: "Card or layer outline under increased contrast",
+	},
+	{ fg: "--ca-edge-focus", on: SURFACES, min: 3, use: "Keyboard ring" },
+	{
+		fg: "--ca-edge-selected",
+		on: SURFACES,
+		min: 3,
+		use: "Switch track, slider range, thumb edge (selected)",
+	},
+	{
+		fg: "--ca-edge-selected",
+		on: "--ca-action-hover",
+		min: 3,
+		use: "Selected marker on a hovered fill",
+	},
+	{
+		fg: "--ca-edge-selected",
+		on: "--ca-action-selected",
+		min: 3,
+		use: "Selected marker on a selected fill",
+	},
+	{ fg: "--ca-edge-error", on: SURFACES, min: 3, use: "Edge of a field in error" },
 ];
 
 /** Every `--ca-*` token a row measures: as `fg`, `on`, or inside a fallback expression, and each surface step when a row is over `SURFACES`. */

@@ -51,7 +51,7 @@
   /* Control roles: fields, chips and alerts read these, so surface styles restyle them too. */
   --ca-field-bg:           var(--ca-surface-raised);
   /* >= 3:1 on every surface and on the 5% field tint (WCAG 1.4.11); --ca-outline-subtle is for dividers. */
-  --ca-field-border-color: var(--ca-outline-control);
+  --ca-field-border-color: var(--ca-edge-boundary);
   --ca-field-shadow:       0 0 #0000;
   --ca-chip-bg:            var(--ca-glass-tint-thin);
   --ca-chip-border-color:  var(--ca-glass-border);
@@ -264,7 +264,6 @@
   /* ── Chrome (BottomNav, Rail, AppShell) — chrome glass ── */
   --ca-chrome-bg:           var(--ca-glass-tint-chrome);
   --ca-chrome-blur:         var(--ca-blur-chrome);
-  --ca-chrome-border:       var(--ca-glass-border);
 
   /* ── Upload zone — ultra-thin glass ── */
   --ca-upload-bg:           var(--ca-glass-tint-ultra-thin);
@@ -338,13 +337,12 @@
   --ca-glow-primary:        transparent;
   --ca-glow-primary-strong: transparent;
   --ca-glass-rim:           transparent;
-  --ca-mat-edge: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+  --ca-mat-edge: inset 0 0 0 var(--ca-border-width) var(--ca-edge-surface);
 
   --ca-overlay-border:  var(--ca-outline-subtle);
   --ca-overlay-shadow:  0 4px 16px oklch(0 0 0 / 0.10), 0 1px 3px oklch(0 0 0 / 0.06);
   --ca-panel-border:    var(--ca-outline-subtle);
   --ca-panel-shadow:    0 8px 32px oklch(0 0 0 / 0.12), 0 2px 6px oklch(0 0 0 / 0.06);
-  --ca-chrome-border:   var(--ca-outline-subtle);
 
   /* glass tints → solid equivalents */
   --ca-glass-tint-ultra-thin: var(--ca-surface-raised);
@@ -361,12 +359,11 @@
   --ca-glow-primary:        transparent;
   --ca-glow-primary-strong: transparent;
   --ca-glass-rim:           transparent;
-  --ca-mat-edge: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+  --ca-mat-edge: inset 0 0 0 var(--ca-border-width) var(--ca-edge-surface);
   --ca-overlay-border:  var(--ca-outline-default);
   --ca-overlay-shadow:  none;
   --ca-panel-border:    var(--ca-outline-default);
   --ca-panel-shadow:    none;
-  --ca-chrome-border:   var(--ca-outline-default);
 
   /* glass tints → flat solid (--ca-glass-bg too: Collapsible, Panel and Toast read it, #919) */
   --ca-glass-tint-ultra-thin: var(--ca-surface-raised);
@@ -432,7 +429,6 @@
   --ca-mat-chrome-fill:     var(--ca-surface-base);
   --ca-overlay-border: var(--ca-border-color);
   --ca-panel-border:   var(--ca-border-color);
-  --ca-chrome-border:  var(--ca-border-color);
   --ca-overlay-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-border-color);
   --ca-panel-shadow:   inset 0 0 0 var(--ca-border-width) var(--ca-border-color);
   --ca-shadow-xs: none;
@@ -584,7 +580,7 @@
 [data-ca-field="underline"] {
   --ca-field-bg:           transparent;
   --ca-field-border-color: transparent;
-  --ca-field-shadow:       inset 0 calc(-1 * var(--ca-field-border-width, var(--ca-border-width))) 0 var(--ca-outline-control);
+  --ca-field-shadow:       inset 0 calc(-1 * var(--ca-field-border-width, var(--ca-border-width))) 0 var(--ca-edge-boundary);
   --ca-field-radius:       0;
 }
 

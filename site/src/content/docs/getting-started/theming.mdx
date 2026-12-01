@@ -92,6 +92,8 @@ export const theme: ThemeOptions = {
 
 Role colors per scheme, importing a palette, Flutter export, `aliases` for an existing design system, brand-filled buttons, status and domain tokens, sketchbook marks and editorial tokens: [Theme preset roles and tokens](/docs/getting-started/preset-roles/).
 
+Edges have a token per intent: `--ca-edge-boundary`, `--ca-edge-separator`, `--ca-edge-surface`, `--ca-edge-focus`, `--ca-edge-selected` and `--ca-edge-error`. Each follows the outline, ring or error token it names; set one on `:root` to change that role alone.
+
 ## Schemes
 
 `defaultScheme: "system"` follows the operating system, including live changes while the page is open. The init script also keeps `<meta name="theme-color">` in sync with the preset's surface color.

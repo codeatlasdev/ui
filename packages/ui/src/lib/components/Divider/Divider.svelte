@@ -21,7 +21,7 @@
 @layer ca.components {
     .ca-divider {
       flex-shrink: 0;
-      background: var(--ca-outline-subtle);
+      background: var(--ca-edge-separator);
     }
     .ca-divider--horizontal {
       width: 100%;

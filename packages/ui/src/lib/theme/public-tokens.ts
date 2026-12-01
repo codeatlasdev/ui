@@ -9,7 +9,8 @@ brand-fill brand-fill-hover brand-light brand-main brand-text card-padding chrom
 code-line-height content-max control-height control-height-lg control-height-sm control-px
 density display-leading display-tracking duration-base duration-fast duration-loop
 duration-press duration-slow duration-spin ease-accelerate ease-decelerate ease-emphasized
-ease-in-out-quart ease-out-expo ease-out-quart ease-spring ease-standard enter-base enter-fast
+ease-in-out-quart ease-out-expo ease-out-quart ease-spring ease-standard edge-boundary
+edge-error edge-focus edge-selected edge-separator edge-surface enter-base enter-fast
 enter-scale enter-slow focus-ring focus-ring-offset font-display font-mono font-sans font-scale
 font-size-body1 font-size-body2 font-size-button font-size-caption font-size-dialog
 font-size-display-1 font-size-display-2 font-size-display-3 font-size-display-hero font-size-h1
