@@ -103,11 +103,12 @@ export const layout: RuleTopic = {
 			sources: ["W01", "E07"],
 			severity: "error",
 			checkable: "dom",
+			detector: "reflow",
 			scope:
 				"Vertical-scrolling content; content that needs two-dimensional layout (a map, a data table) is exempt.",
 		},
 		{
-			id: "text-200-percent",
+			id: "text-zoom",
 			title: "The layout survives text at 200%",
 			check:
 				"With the root font size doubled, nothing is clipped or overlaps and every function still works.",
@@ -117,6 +118,7 @@ export const layout: RuleTopic = {
 			sources: ["W02", "H07"],
 			severity: "error",
 			checkable: "dom",
+			detector: "text-zoom",
 		},
 		{
 			id: "text-spacing",
@@ -129,6 +131,7 @@ export const layout: RuleTopic = {
 			sources: ["W03"],
 			severity: "error",
 			checkable: "dom",
+			detector: "text-spacing",
 		},
 		{
 			id: "overlap-surface-roles",

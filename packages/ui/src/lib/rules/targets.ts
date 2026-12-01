@@ -7,7 +7,7 @@ export const targets: RuleTopic = {
 		"How big and how far apart a control is, and where keyboard focus goes. Fail under 24 px (the standard's floor); warn under 44 px on a coarse pointer (the platform guides' size).",
 	rules: [
 		{
-			id: "target-size-min",
+			id: "target-size",
 			title: "A pointer target is at least 24 by 24 CSS px",
 			check:
 				"Every pointer target measures at least 24 by 24 CSS px, or a 24 px circle centred on it meets no other target or circle.",
@@ -17,6 +17,7 @@ export const targets: RuleTopic = {
 			sources: ["W06", "E07"],
 			severity: "error",
 			checkable: "dom",
+			detector: "target-size",
 			scope:
 				"Pointer inputs; inline links, user-agent controls, an equivalent control and essential sizes are exempt.",
 		},
@@ -31,6 +32,7 @@ export const targets: RuleTopic = {
 			sources: ["H04", "G13"],
 			severity: "warn",
 			checkable: "dom",
+			detector: "target-size",
 			scope: "`(pointer: coarse)`.",
 		},
 		{
@@ -84,7 +86,7 @@ export const targets: RuleTopic = {
 			detector: "focus-after-tap",
 		},
 		{
-			id: "focus-not-obscured",
+			id: "focus-obscured",
 			title: "A focused control is never fully covered",
 			check:
 				"A control that receives keyboard focus is not entirely hidden by a sticky header, a fixed bar or a banner.",
@@ -94,6 +96,7 @@ export const targets: RuleTopic = {
 			sources: ["W05", "E07"],
 			severity: "error",
 			checkable: "dom",
+			detector: "focus-obscured",
 		},
 		{
 			id: "focus-indicator-appearance",

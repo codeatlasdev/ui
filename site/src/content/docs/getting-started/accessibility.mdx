@@ -366,3 +366,38 @@ test("the home page has no detector findings on a phone", async ({ page }) => {
 | `status-as-action` | A painted status (`role=status`, or a `badge`, `chip`, `pill`, `tag` or `status` class) at least 90% as tall as a painted button in its row | 90% (`statusActionShare`) | #1085 |
 
 `cls` works in both engines: Chromium reports `layout-shift` entries, and WebKit has none, so `observeShifts` measures the moved boxes by hand once per frame, in document coordinates (scrolling shifts nothing), scored like the spec. A clean page does not move; a late image without `width` and `height` pushes the block below it and scores about 0.28 on both. `focus-after-tap` activates with the keyboard and not a pointer press, because Safari and WebKit blur the active element on a press and never focus a `button`: what is judged is what the page does on activation. Inside Vitest browser mode (Chromium), call `detect(window)` after `render`.
+
+### Detectors of standards and of components
+
+`@codeatlasdev/ui/testing/detectors/page` adds thirteen checks that need a rendered page, next to the eighteen above: ten for standards (#1580) and three that only the library can make because it owns the markup (#1581). It is a separate subpath so the light one stays small. Same contract: `detectPage(target, { only?, parts?, coarse?, ...thresholds })` returns the findings, errors first, and `explain()` of `@codeatlasdev/ui/rules` adds the check, the reason and the fix of the rule a finding names.
+
+```ts
+import { detectPage, observeNativeDialogs } from "@codeatlasdev/ui/testing/detectors/page";
+import parts from "@codeatlasdev/ui/parts.json" with { type: "json" };
+
+test("the settings screen meets the standards and uses the components", async ({ page }) => {
+  await page.addInitScript(observeNativeDialogs); // before navigation: records alert, confirm and prompt
+  await page.goto("/settings");
+  expect(await detectPage(page, { parts })).toEqual([]);
+});
+```
+
+| Detector | Rules it reports | Finds | What it needs |
+|---|---|---|---|
+| `target-size` | `target-size`, `target-size-coarse` | A target under 24 by 24 px whose 24 px circle meets another target or the circle of another undersized one (WCAG 2.5.8, the algorithm of its Understanding document: a link in a sentence and a control the browser draws are exempt, a label counts with its control); a warning under 44 px on a coarse pointer (`targetMinPx`, `targetCoarsePx`, `coarse`) | A page or a Window |
+| `reflow` | `reflow-320` | The page scrolls sideways at 320 px, with the widest element that causes it (`reflowWidth`) | A Playwright page: it resizes the viewport and puts it back |
+| `text-spacing` | `text-spacing` | Text cut or overlapping once the spacing of WCAG 1.4.12 is set (line height 1.5, paragraphs 2em, letters 0.12em, words 0.16em) | A page or a Window: it adds a probe stylesheet and removes it |
+| `text-zoom` | `text-zoom` | Text cut or overlapping with the root font size at 200% (`zoom`) | A page or a Window: it sets the root font size and puts it back |
+| `focus-obscured` | `focus-obscured` | A focused control entirely under a fixed or sticky layer (WCAG 2.4.11), found by sampling `elementsFromPoint` over its box while walking the Tab order (`focusMax`) | A page walks it with the Tab key; a Window focuses each stop in turn |
+| `reduced-motion` | `reduced-motion-opacity-only` | An animation or transition of `transform`, `translate`, `rotate`, `scale` or `filter` still running under `prefers-reduced-motion: reduce` | A Playwright page: it emulates the media feature and puts it back |
+| `modal-stack` | `modal-stack`, `modal-stack-popover` | More than one modal or one alert open, more than one popover, a popover covering its anchor (`popoverCoverShare`) | A page or a Window |
+| `button-hierarchy` | `button-hierarchy`, `button-hierarchy-destructive`, `button-hierarchy-order` | More than two prominent buttons in a region, a primary button that deletes, a dialog whose default button is not trailing or whose Cancel is the default (`prominentMax`) | A page or a Window |
+| `line-length` | `line-length`, `line-length-max` | A paragraph whose rendered lines hold more than 75 characters (warning) or 80 (error), or under 45 over three lines, counted per rendered line with a `Range` (`lineMin`, `lineMax`, `lineError`) | A page or a Window |
+| `off-scale` | `off-scale-type`, `off-scale-radius`, `off-scale-shadow`, `off-scale-duration` | A `font-size`, `line-height`, `border-radius`, `box-shadow` or duration that the app sets and that is not a step of the theme's own `--ca-*` scale, read from the page at run time (`scaleTolerance`) | A page or a Window |
+| `reimplemented-component` | `reimplemented-component` | A clickable element with no role, a hand-made backdrop over the page, a hand-made tab list or segmented control, a native `alert`, `confirm` or `prompt`, a `target=_blank` link that is not an `ExternalLink`, each with the component that replaces it | A page or a Window (`observeNativeDialogs` for the native calls) |
+| `contract` | `contract` | A `Dialog` with no title, a control with only an icon and no name, a collection with neither item nor empty state, an app `z-index` among the `--ca-z-*` layers | A page or a Window |
+| `part-override` | `part-override` | App CSS that sets styles on a `ca-*` class that `dist/parts.json` does not list as stable, with the variables and data attributes the component documents | A page or a Window, and `parts` (the library's `dist/parts.json`) |
+
+Without `only`, `detectPage` runs every detector the target can drive: a `Window` skips `reflow` and `reduced-motion`, and naming one throws. `part-override` runs only with `parts`. The page is put back as it was (viewport, media emulation, root font size, probe stylesheet, focus, scroll), but run it after the screenshot all the same.
+
+Each finding adds where the defect lives. `owner` is `library` for a `ca-*` element that no rule of the app (outside the library's `ca.*` layers) and no style attribute touches, `app` for the app's own markup or a `ca-*` element the app restyled, and `unknown` when there is no element. `source` is `{ file, line, column }` read from `__svelte_meta`, which Svelte 5 sets on every element of a development build (`compilerOptions.dev`): for a library element it is where the app wrote the component, not the library's template. A production build has no `__svelte_meta`, so there is no `source` and the `selector` is the locator.

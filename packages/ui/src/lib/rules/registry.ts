@@ -1,4 +1,5 @@
 import { code } from "./code.js";
+import { components } from "./components.js";
 import { finish } from "./finish.js";
 import { layout, viewport } from "./layout.js";
 import { motion, states } from "./motion.js";
@@ -19,5 +20,6 @@ export const TOPICS: readonly RuleTopic[] = [
 	actions,
 	surfaces,
 	finish,
+	components,
 	code,
 ];

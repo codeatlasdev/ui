@@ -19,6 +19,19 @@ export const motion: RuleTopic = {
 			checkable: "dom",
 		},
 		{
+			id: "off-scale-duration",
+			title: "Animation durations come from the duration scale",
+			check:
+				"Every computed `transition-duration` and `animation-duration` is `0s` or a step of the `--ca-duration-*` tokens.",
+			why: "One set of timings makes every motion feel like the same product, and a theme can retune them all at once.",
+			fix: "Write `transition-duration: var(--ca-duration-base)`; use `--ca-duration-fast` to exit and `--ca-duration-press` for a press.",
+			strength: "guideline",
+			sources: ["G12"],
+			severity: "warn",
+			checkable: "dom",
+			detector: "off-scale",
+		},
+		{
 			id: "exit-shorter-than-enter",
 			title: "An exit is shorter than its entrance",
 			check:
@@ -41,6 +54,7 @@ export const motion: RuleTopic = {
 			sources: ["H07", "E09", "M06"],
 			severity: "error",
 			checkable: "dom",
+			detector: "reduced-motion",
 		},
 		{
 			id: "motion-never-blocks",

@@ -15,13 +15,16 @@ import { explain, findingFrom, getRule, rules, TOPICS } from "../src/lib/rules/i
 import type { Rule } from "../src/lib/rules/types.ts";
 import { ALIVE_MEASURES } from "../src/lib/testing/alive.ts";
 import { AUDIT_DETECTORS } from "../src/lib/testing/audit-detectors.ts";
+import { PAGE_DETECTORS } from "../src/lib/testing/detectors/page.ts";
 import { DETECTORS } from "../src/lib/testing/detectors.ts";
 
 // The registry is the one place a rule's check, reason and fix are written (ADR 0004). These tests keep
 // it complete (a detector or a lint rule cannot land without its entry) and honest (a rule cites only
 // sources that were read, and claims no more than their kind backs).
 const ROOT = join(import.meta.dir, "../../..");
-const detectors = [...new Set([...DETECTORS, ...ALIVE_MEASURES, ...AUDIT_DETECTORS])];
+const detectors = [
+	...new Set([...DETECTORS, ...PAGE_DETECTORS, ...ALIVE_MEASURES, ...AUDIT_DETECTORS]),
+];
 const lints = [...TOKEN_CHECKS.map((r) => `tokens/${r}`), ...GUARD_RULES.map((r) => `guard/${r}`)];
 const checks = { detectors, lints };
 
@@ -162,6 +165,32 @@ describe("explain", () => {
 			rect,
 		});
 		expect(f.message.startsWith("2px from the left edge. Check: ")).toBe(true);
+	});
+
+	it("reports under the rule a finding names, and keeps its source, owner and viewport", () => {
+		const source = { file: "src/routes/+page.svelte", line: 12, column: 5 };
+		const viewport = { width: 320, height: 800 };
+		const f = explain({
+			detector: "target-size",
+			rule: "target-size-coarse",
+			severity: "warn",
+			message: "<button> is 30x30px",
+			source,
+			owner: "app",
+			viewport,
+		});
+		const rule = getRule("target-size-coarse");
+		expect(f).toMatchObject({
+			rule: "target-size-coarse",
+			severity: "warn",
+			fix: rule?.fix,
+			source,
+			owner: "app",
+			viewport,
+		});
+		expect(() =>
+			explain({ detector: "target-size", rule: "gutter", severity: "warn", message: "x" })
+		).toThrow('no rule for detector "target-size" under "gutter"');
 	});
 
 	it("throws for a detector that has no rule", () => {
