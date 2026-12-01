@@ -1,0 +1,70 @@
+// ─── Static marketing header: a menu that works with JavaScript off ───────────────────────────────────────
+//
+// One `<details>` wraps the `<nav>`: on a phone it is the menu button (a native toggle, keyboard and touch),
+// on a wide screen `static.css` shows the nav whatever the state (`::details-content { display: contents }`).
+// A group of links is a nested `<details name>`: a dropdown on desktop, an accordion on a phone, one open at
+// a time. `enhanceSiteNav()` (`@codeatlasdev/ui/static`) adds what only script can: Escape and click-outside
+// close with focus returned, and the desktop sync for a browser without `::details-content`.
+
+import { getGroup } from "../i18n/catalog.js";
+import { staticSite } from "../i18n/groups/staticSite.js";
+import { actions } from "./blocks.js";
+import { anchor, attrs, esc, img, type StaticImage, type StaticLink, safeUrl } from "./html.js";
+
+export interface NavLink extends StaticLink {
+	/** A line under the label, in a dropdown. */
+	description?: string;
+}
+
+export interface NavGroup {
+	label: string;
+	items: NavLink[];
+}
+
+export interface SiteHeaderOptions {
+	brand: { name: string; href?: string; logo?: StaticImage };
+	nav: (StaticLink | NavGroup)[];
+	/** Calls to action at the end of the nav (inside the menu on a phone). */
+	actions?: StaticLink[];
+	/** Accessible name of the `<nav>`. Default: `Main` / `Principal`. */
+	label?: string;
+	/** Language of the built-in words. Default `en`. */
+	locale?: string;
+	/** Needed once more than one header is on a page (exclusive groups share it). Default `ca-mk-nav`. */
+	id?: string;
+	class?: string;
+}
+
+const isGroup = (e: StaticLink | NavGroup): e is NavGroup => "items" in e;
+const LABEL = { en: "Main", "pt-BR": "Principal" } as const;
+
+export function siteHeader(o: SiteHeaderOptions): string {
+	const m = getGroup(staticSite, o.locale ?? "en");
+	const id = o.id ?? "ca-mk-nav";
+	const label = o.label ?? (o.locale === "pt-BR" ? LABEL["pt-BR"] : LABEL.en);
+	const brandHref = esc(safeUrl(o.brand.href ?? "/"));
+	const brand = `<a class="ca-mk-nav__brand" href="${brandHref}">${
+		o.brand.logo
+			? img({ alt: o.brand.name, ...o.brand.logo }, "ca-mk-nav__logo", true)
+			: esc(o.brand.name)
+	}</a>`;
+	const entry = (e: StaticLink | NavGroup) =>
+		isGroup(e)
+			? `<li><details class="ca-mk-nav__group"${attrs({ name: id })}><summary class="ca-mk-nav__link ca-mk-nav__trigger">${esc(e.label)}</summary><ul class="ca-mk-nav__sub">${e.items
+					.map(
+						(i) =>
+							`<li>${anchor(
+								i,
+								"ca-mk-nav__sublink",
+								m.newTab,
+								`<span class="ca-mk-nav__sublabel">${esc(i.label)}</span>${i.description ? `<span class="ca-mk-nav__desc">${esc(i.description)}</span>` : ""}`
+							)}</li>`
+					)
+					.join("")}</ul></details></li>`
+			: `<li>${anchor(e, "ca-mk-nav__link", m.newTab)}</li>`;
+	const cta = actions(o.actions ?? [], o.locale).replace(
+		"ca-mk-actions",
+		"ca-mk-nav__actions ca-mk-actions"
+	);
+	return `<header class="ca-mk-nav${o.class ? ` ${esc(o.class)}` : ""}"><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${esc(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${esc(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
+}

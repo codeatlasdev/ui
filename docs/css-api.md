@@ -751,6 +751,24 @@ The `skeleton` prop of `Avatar`, `KpiCard`, `TextField`, `Table`, `Card` and `Gl
 
 `[data-leaving="flight|fade"]` on `.ca-splash` while it leaves (a flight to `target`, or the 180 ms fade). The background is `--ca-canvas` (`defineTheme({ canvas })`), the surface color without it.
 
+## Marketing blocks (`@codeatlasdev/ui/static`)
+
+`.ca-mk-hero` `.ca-mk-hero__copy` `.ca-mk-hero__highlights` `.ca-mk-hero__img` `.ca-mk-hero__inner` `.ca-mk-hero__media` `.ca-mk-hero__tag` `.ca-mk-hero__text` `.ca-mk-hero__title` `.ca-mk-hero__value` `.ca-mk-actions` `.ca-mk-btn` `.ca-mk-btn--primary` `.ca-mk-btn--secondary` `.ca-mk-cards` `.ca-mk-card` `.ca-mk-card__body` `.ca-mk-card__icon` `.ca-mk-card__img` `.ca-mk-card__link` `.ca-mk-card__meta` `.ca-mk-card__text` `.ca-mk-card__title` `.ca-mk-team` `.ca-mk-member` `.ca-mk-member__city` `.ca-mk-member__link` `.ca-mk-member__links` `.ca-mk-member__name` `.ca-mk-member__photo` `.ca-mk-member__role` `.ca-mk-logos` `.ca-mk-logo` `.ca-mk-logo__img` `.ca-mk-logo__link` `.ca-mk-logo__text` `.ca-mk-gallery` `.ca-mk-figure` `.ca-mk-figure__caption` `.ca-mk-figure__img` `.ca-mk-contacts` `.ca-mk-contact` `.ca-mk-contact__body` `.ca-mk-contact__hours` `.ca-mk-contact__title` `.ca-mk-faq` `.ca-mk-faq__a` `.ca-mk-faq__item` `.ca-mk-faq__q` `.ca-mk-footer` `.ca-mk-footer__brand` `.ca-mk-footer__col` `.ca-mk-footer__grid` `.ca-mk-footer__legal` `.ca-mk-footer__link` `.ca-mk-footer__logo` `.ca-mk-footer__logo-img` `.ca-mk-footer__name` `.ca-mk-footer__socials` `.ca-mk-footer__text` `.ca-mk-footer__title` `.ca-mk-video` `.ca-mk-video__frame` `.ca-mk-video__link` `.ca-mk-video__play` `.ca-mk-video__poster`
+
+Opt-in sheet `@codeatlasdev/ui/styles/static.css` (a layer of `ca.components`); the markup comes from the functions of `@codeatlasdev/ui/static`. `[data-variant="cover|split"]` on `.ca-mk-hero`, `[data-cols="2|3|4"]` on `.ca-mk-cards`, `[data-linked]` on a linked `.ca-mk-card`, `[data-ca-video]` on `.ca-mk-video` (`data-embed`, `data-title`: read by `enhanceVideoFacades`). Tokens: `--ca-mk-max`, `--ca-mk-gap`, `--ca-mk-hero-min-h`, `--ca-mk-nav-h`, `--ca-mk-video-ratio`.
+
+## Marketing header (`@codeatlasdev/ui/static`)
+
+`.ca-mk-nav` `.ca-mk-nav__actions` `.ca-mk-nav__bar` `.ca-mk-nav__brand` `.ca-mk-nav__desc` `.ca-mk-nav__group` `.ca-mk-nav__link` `.ca-mk-nav__list` `.ca-mk-nav__logo` `.ca-mk-nav__menu` `.ca-mk-nav__panel` `.ca-mk-nav__sub` `.ca-mk-nav__sublabel` `.ca-mk-nav__sublink` `.ca-mk-nav__toggle` `.ca-mk-nav__trigger`
+
+`.ca-mk-nav__menu` is a `<details>` (`[data-ca-nav]`, read by `enhanceSiteNav`) and `.ca-mk-nav__group` a nested `<details name>`. Under 900px the closed menu is `display: none` through `::details-content` and the open panel scrolls (`max-height: calc(var(--ca-vh) - var(--ca-mk-nav-h))`); from 900px the nav is always shown and the toggle hidden.
+
+## Static form (`@codeatlasdev/ui/static`)
+
+`.ca-sform` `.ca-sform__check` `.ca-sform__control` `.ca-sform__error` `.ca-sform__field` `.ca-sform__field--check` `.ca-sform__hint` `.ca-sform__label` `.ca-sform__optional` `.ca-sform__status` `.ca-sform__submit`
+
+`[data-ca-form-status]` is the status line (plain text, `tabindex="-1"`: it takes focus on success; `announce()` speaks the same text), with `[data-state="sending|success|error"]` set by `enhanceForm`; `[data-ca-error-for="<name>"]` marks a field's message and `aria-busy` the form while it sends.
+
 ## Stack
 
 `.ca-stack`

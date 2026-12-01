@@ -1,0 +1,51 @@
+// ─── @codeatlasdev/ui/static ──────────────────────────────────────────────────────────────────────────────
+// Zero-JavaScript marketing blocks (HTML strings + `styles/static.css`) and the optional DOM helpers that
+// enhance them. No Svelte, no framework: an Astro page, a server template or a build script imports it alone.
+
+export {
+	type EnhanceFormError,
+	type EnhanceFormMessages,
+	type EnhanceFormOptions,
+	enhanceForm,
+} from "../forms/enhance-form.js";
+export { announce, type Politeness } from "../utils/announce.js";
+export {
+	actions,
+	type CardGridOptions,
+	type CardItem,
+	type ContactCard,
+	type ContactCardsOptions,
+	cardGrid,
+	contactCards,
+	type FaqOptions,
+	type FooterOptions,
+	faq,
+	type GalleryOptions,
+	gallery,
+	type HeroOptions,
+	hero,
+	type LogoGridOptions,
+	type LogoItem,
+	logoGrid,
+	siteFooter,
+	type TeamGridOptions,
+	type TeamMember,
+	teamGrid,
+	type VideoFacadeOptions,
+	videoFacade,
+} from "./blocks.js";
+export { enhanceSiteNav, enhanceVideoFacades } from "./enhance.js";
+export {
+	type FormFieldOptions,
+	formCheckbox,
+	formField,
+	type StaticFormOptions,
+	staticForm,
+} from "./form.js";
+export {
+	type Rich,
+	raw,
+	type StaticImage,
+	type StaticLink,
+} from "./html.js";
+export { type NavGroup, type NavLink, type SiteHeaderOptions, siteHeader } from "./site-nav.js";

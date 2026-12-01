@@ -1,0 +1,91 @@
+---
+title: Marketing site blocks
+description: "Zero-JavaScript blocks for a brochure site: hero, card grid, team, logo wall, gallery, contact cards, FAQ, footer, video facade and a header with a dropdown and a phone menu that work with scripts off. In @codeatlasdev/ui/static."
+group: Layout
+order: 110
+---
+import Props from "~/components/docs/Props.astro";
+
+A brochure site should paint, read and navigate before any script loads, and keep working if the bundle never does. `@codeatlasdev/ui/static` writes the HTML of those pages: each block is a function that returns a string, styled by one opt-in stylesheet. There is no Svelte, no island and no `<script>` in what it returns, so an Astro page, a server template or a build script can import it alone.
+
+```astro
+---
+import "@codeatlasdev/ui/styles/global.css";
+import "@codeatlasdev/ui/styles/static.css";
+import { hero, cardGrid, faq, siteHeader, siteFooter } from "@codeatlasdev/ui/static";
+---
+<Fragment set:html={siteHeader({
+  brand: { name: "Acme Travel" },
+  nav: [
+    { label: "Home", href: "/", current: true },
+    { label: "Trips", items: [{ label: "Coast", href: "/coast", description: "Seven days" }] },
+  ],
+  actions: [{ label: "Book now", href: "/book" }],
+})} />
+<main id="main">
+  <Fragment set:html={hero({
+    title: "See the coast",
+    image: { src: "/coast.jpg", width: 1600, height: 900, alt: "" },
+    actions: [{ label: "Plan a trip", href: "/plan" }],
+  })} />
+  <Fragment set:html={cardGrid({ headingLevel: 2, items: [{ title: "Day trips", href: "/day-trips", text: "Back for dinner." }] })} />
+  <Fragment set:html={faq({ exclusive: "faq", items: [{ question: "Can I cancel?", answer: "Yes, up to 7 days before." }] })} />
+</main>
+<Fragment set:html={siteFooter({ brand: { name: "Acme Travel" }, legal: "2026 Acme Travel" })} />
+```
+
+Text you pass is escaped; the only way to write markup is `raw("<em>…</em>")`, for strings you wrote. A link whose scheme is not `http`, `https`, `mailto` or `tel` becomes `#`. An external link (`external: true`) opens in a new tab with `rel="noopener noreferrer"` and a screen-reader-only "(opens in a new tab)" in the page language (`locale`: `en` or `pt-BR`).
+
+## Blocks
+
+| Function | Writes | Notes |
+|---|---|---|
+| `hero` | `section.ca-mk-hero` | `variant: cover` (full-bleed image, eager and high priority) or `split` (gradient band, text left, `media` right). One `h1`; `headingLevel` changes it. |
+| `cardGrid` | `ul.ca-mk-cards` | A card with `href` is one link, on its title, that covers the card. 1 column on a phone, 2 from 600px, `columns` (3 by default) from 900px. |
+| `teamGrid` | `ul.ca-mk-team` | The photo is named after the person; each social link needs its own `label`. |
+| `logoGrid` | `ul.ca-mk-logos` | The logo is named after the brand; linked when it has an `href`. |
+| `gallery` | `ul.ca-mk-gallery` | `alt` is required on every image; `srcset` and `sizes` pass through. 3 → 2 → 1 columns. |
+| `contactCards` | `ul.ca-mk-contacts` | `address`, `tel:` (digits only) and `mailto:` links. |
+| `faq` | `div.ca-mk-faq` of `details` | Native disclosure. The same `exclusive` name on every item makes opening one close the others. |
+| `siteFooter` | `footer.ca-mk-footer` | Named navigation columns, labelled social links, a legal line; safe-area aware. |
+| `videoFacade` | `div.ca-mk-video` | A poster and a play button that is a plain link to the video: it works with no script. |
+
+Every image is lazy except the hero's, carries `width` and `height` when you give them (the box is reserved before it loads) and an empty `alt` unless you set one.
+
+## Header
+
+`siteHeader` writes a sticky header whose dropdowns and phone menu are native `<details>`. A group in `nav` (`{ label, items }`) is a dropdown; the items can carry a `description`.
+
+- **Phone.** One `<details>` wraps the `<nav>`: its `<summary>` is the menu button. Closed, the nav is `display: none` through `::details-content`, because `content-visibility: hidden` leaves the nested summaries in the layout tree. Open, it is a full-width panel under the bar, `max-height: calc(var(--ca-vh) - bar)` with `overflow-y: auto` and `overscroll-behavior: contain`, so nine links still scroll on a short landscape screen. Rows are `--ca-touch-target` (44px) tall and the panel keeps the bottom safe area.
+- **Desktop (900px and up).** The same element is always-visible navigation (`::details-content { display: contents }`, the button hidden), so a browser with scripts off shows it. A group is a dropdown panel.
+- **Groups** share one `name` (`id`, default `ca-mk-nav`), so opening one closes the other. Give each header on a page its own `id`.
+
+With scripts off, Tab walks brand, menu button, links; Enter or Space opens the menu and a group. That is the whole feature set. The optional script adds what only script can:
+
+```astro
+<script>
+  import { enhanceSiteNav, enhanceVideoFacades } from "@codeatlasdev/ui/static";
+  enhanceSiteNav();
+  enhanceVideoFacades();
+</script>
+```
+
+| Helper | Adds |
+|---|---|
+| `enhanceSiteNav(root?)` | Escape closes the open dropdown (or the phone menu) and returns focus to its trigger; a press outside closes them; the menu is opened on desktop and closed on a phone, kept in step when the window crosses 900px. Returns a function that removes it. |
+| `enhanceVideoFacades(root?)` | A click on the poster puts the player in its place and focuses it; the link is left alone if the script never runs. Returns a function that removes it. |
+
+The video player URL is `youtube-nocookie.com` (or `player.vimeo.com` with `dnt=1`) and the id is checked (`letters, digits, - and _`), so it cannot break out of its attribute. The YouTube poster defaults to its own frame, a request to its image host: pass `poster` to stay first-party.
+
+## Parts
+
+Classes are `ca-mk-*`; see `docs/css-api.md`. Tokens the blocks read: `--ca-mk-max` (content width, 72rem), `--ca-mk-gap` (grid gap), `--ca-mk-hero-min-h`, `--ca-mk-nav-h` (header bar) and `--ca-mk-video-ratio` (set by `videoFacade({ ratio })`), over the usual surface, text, outline and brand tokens, so a preset re-themes everything. Under reduced motion nothing here moves. Forms are in [Static forms](/docs/inputs/static-form/).
+
+<Props for="none" title="Header options" rows={[
+  { name: "brand", type: "{ name, href?, logo? }", description: "The mark. A logo is an image named after the brand." },
+  { name: "nav", type: "(StaticLink | NavGroup)[]", description: "A link, or a group of links with a label." },
+  { name: "actions", type: "StaticLink[]", description: "Calls to action at the end of the nav; inside the menu on a phone." },
+  { name: "label", type: "string", description: "Accessible name of the nav. Default Main, or Principal in pt-BR." },
+  { name: "id", type: "string", default: "ca-mk-nav", description: "Shared name of the groups. Unique per header on a page." },
+  { name: "locale", type: "string", default: "en", description: "Language of the built-in words." },
+]} />
