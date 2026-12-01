@@ -61,6 +61,14 @@ const ENTRIES: Entry[] = [
 	},
 	// Video, captions, screen capture and preview: a subpath of its own, a page that shows no video pays nothing.
 	{ name: "./media", js: `export * from "./media/index.js";`, requires: "media/index.js" },
+	// Store blocks (ProductCard, QtyStepper, PriceTiers, CartSummary, FreeShippingBar) and the QR encoder with
+	// its component: each a subpath of its own, a page without a shop or a code pays nothing.
+	{ name: "./commerce", js: `export * from "./commerce/index.js";`, requires: "commerce/index.js" },
+	{ name: "./qr", js: `export * from "./qr/index.js";`, requires: "qr/index.js" },
+	// Plain TypeScript, no Svelte: the PDF page plan (jspdf and html-to-image are optional peers, loaded on use)
+	// and the ZPL raster label.
+	{ name: "./pdf", js: `export * from "./pdf/index.js";`, requires: "pdf/index.js" },
+	{ name: "./print", js: `export * from "./print/index.js";`, requires: "print/index.js" },
 	// Commerce feeds, social cards, answer-engine files and consent/analytics: no Svelte, a server imports each alone.
 	{ name: "./seo/feeds", js: `export * from "./seo/feeds.js";`, requires: "seo/feeds.js" },
 	{ name: "./seo/og", js: `export * from "./seo/og-satori.js";`, requires: "seo/og-satori.js" },

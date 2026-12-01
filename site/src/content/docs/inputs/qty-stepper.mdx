@@ -1,0 +1,33 @@
+---
+title: QtyStepper
+description: A quantity with minus and plus buttons and a typed field that enforces a minimum, a maximum and a multiple, announces the result and says why a press did nothing.
+group: Inputs
+order: 71
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { QtyStepper } from "@codeatlasdev/ui/commerce";
+
+  let qty = $state(6);
+</script>
+
+<QtyStepper bind:value={qty} min={6} multiple={6} max={120} label="Boxes of tiles" />
+```
+
+`min`, `max` and `multiple` hold on every path. A button steps to the next multiple and stops at the bounds; a typed number is rounded to the nearest allowed one when the field is left or Enter is pressed, and then "Sold in multiples of 6" is announced. At a bound the button stays focusable and announces "Maximum 120" instead of doing nothing silently. ArrowUp and ArrowDown step from the field. The field is a spinbutton, the pair is a named group, and on a touch screen the buttons are 44 px.
+
+The same rules are exported as `snapQty(value, { min, max, multiple })` and `stepQty(value, 1 | -1, rules)` for a server action or a cart reducer. A range with no multiple inside it (a minimum of 7, a maximum of 9, boxes of 6) resolves to the minimum.
+
+<Props rows={[
+  { name: "value", type: "number", default: "1", description: "The quantity. Bindable." },
+  { name: "min", type: "number", default: "1", description: "Smallest quantity." },
+  { name: "max", type: "number", description: "Largest quantity." },
+  { name: "multiple", type: "number", default: "1", description: "Quantities are multiples of this, such as the units in a box." },
+  { name: "label", type: "string", description: "Names the field and the buttons. Default Quantity; give the product where several steppers share a page." },
+  { name: "disabled", type: "boolean", default: "false", description: "Locks the field and both buttons." },
+  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Height of the control." },
+  { name: "onchange", type: "(value: number) => void", description: "The value changed to a valid quantity." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />

@@ -921,6 +921,27 @@ Variables: `--ca-carousel-per-view`
 
 Tokens: `--ca-carousel-per-view`
 
+## CartSummary
+
+`import { CartSummary } from "@codeatlasdev/ui/commerce"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `currency?` | `string` |  | ISO 4217 code. Default `BRL`. |
+| `locale?` | `string` |  | BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. |
+| `lines` | `SummaryLine[]` |  |  |
+| `total` | `{ label?: string; amountCents: Cents; note?: string }` |  | The amount due, from the server. |
+| `title?` | `string` |  | Heading text. Default "Order summary". |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | Default 2. |
+| `loading?` | `boolean` | `false` | The totals are being recomputed (a coupon, a new address): the figures turn secondary and the region is busy. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `children`
+
+Parts: `ca-cart-summary` `ca-cart-summary__actions` `ca-cart-summary__note` `ca-cart-summary__row` `ca-cart-summary__row--total` `ca-cart-summary__rows` `ca-cart-summary__title`
+
+Data attributes: `data-loading`, `data-tone` (`discount` `muted`)
+
 ## CenteredPage
 
 `import { CenteredPage } from "@codeatlasdev/ui"`
@@ -2791,6 +2812,23 @@ Snippets: `children`
 
 Parts: `ca-form-section` `ca-form-section--grid` `ca-form-section--list` `ca-form-section--stack` `ca-form-section__desc` `ca-form-section__fields` `ca-form-section__header` `ca-form-section__title`
 
+## FreeShippingBar
+
+`import { FreeShippingBar } from "@codeatlasdev/ui/commerce"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `currency?` | `string` |  | ISO 4217 code. Default `BRL`. |
+| `locale?` | `string` |  | BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. |
+| `subtotal` | `Cents` |  | The cart subtotal, minor units. |
+| `threshold` | `Cents` |  | The amount that unlocks free shipping, minor units. |
+| `remaining?` | `Cents` |  | What is missing, when the server says so. Default `threshold - subtotal`. |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-free-shipping` `ca-free-shipping__text`
+
+Data attributes: `data-reached`
+
 ## FunnelChart
 
 `import { FunnelChart } from "@codeatlasdev/ui/charts"`
@@ -4523,6 +4561,24 @@ Parts: `ca-pstage` `ca-pstage__bar` `ca-pstage__canvas` `ca-pstage__content` `ca
 
 Data attributes: `data-active`, `data-dragging`, `data-loaded`
 
+## PriceTiers
+
+`import { PriceTiers } from "@codeatlasdev/ui/commerce"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `currency?` | `string` |  | ISO 4217 code. Default `BRL`. |
+| `locale?` | `string` |  | BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. |
+| `tiers` | `PriceTier[]` |  | Steps in minor units, in any order. `from` is the first quantity of the step. |
+| `qty?` | `number` |  | The quantity to highlight a step for. Unset marks none. |
+| `unit?` | `string` |  | What one price is for, shown after it ("per box"). |
+| `label?` | `string` |  | Names the list for assistive tech. Default "Price by quantity". |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-price-tiers` `ca-price-tiers__price` `ca-price-tiers__row` `ca-price-tiers__unit`
+
+Data attributes: `data-current`
+
 ## PrintMark
 
 `import { PrintMark } from "@codeatlasdev/ui"`
@@ -4541,6 +4597,34 @@ Internal (may change in any release): `ca-print-bar`
 Variables: `--ca-glyph-rank` `--ca-print-mark-size`
 
 Tokens: `--ca-print-mark-size`
+
+## ProductCard
+
+`import { ProductCard } from "@codeatlasdev/ui/commerce"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `currency?` | `string` |  | ISO 4217 code. Default `BRL`. |
+| `locale?` | `string` |  | BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. |
+| `title` | `string` |  |  |
+| `href?` | `string` |  | Where the card goes. Without it the card is not a link. |
+| `image?` | `{ src: string; alt?: string; width: number; height: number }` |  | The picture. `alt` stays "" when the title already names the product (the usual case). |
+| `priceCents` | `Cents` |  | The price now, minor units. |
+| `compareAtCents?` | `Cents` |  | The price before, minor units, shown struck through. |
+| `from?` | `boolean` | `false` | "From R$ 10,00": the price is the lowest of several (a size or tier list). |
+| `badge?` | `string` |  | A short label over the picture, the server's words. |
+| `unavailable?` | `boolean` | `false` | Out of stock: the card dims, the action says why it is unavailable. |
+| `onadd?` | `() => void` |  | The add-to-cart button was pressed. Omit it (and `actions`) for a card that only links. |
+| `adding?` | `boolean` | `false` | The add action is busy. |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Default 3. |
+| `ratio?` | `number` | `1` | Picture ratio, width / height. Default 1. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `actions`: Replaces the add button, for a `QtyStepper` or a variant picker.; `meta`: A line under the price: rating, delivery, stock.
+
+Parts: `ca-product-card` `ca-product-card__actions` `ca-product-card__add` `ca-product-card__badge` `ca-product-card__body` `ca-product-card__from` `ca-product-card__link` `ca-product-card__media` `ca-product-card__meta` `ca-product-card__now` `ca-product-card__price` `ca-product-card__title` `ca-product-card__was`
+
+Data attributes: `data-unavailable`
 
 ## Progress
 
@@ -4657,6 +4741,53 @@ Data attributes: `data-ready`
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-push-prompt__copy` `ca-push-prompt__row` `ca-push-prompt__text` `ca-push-prompt__title`
+
+## QrCode
+
+`import { QrCode } from "@codeatlasdev/ui/qr"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` |  | The text to encode (a link, a payload). Unset shows the placeholder. |
+| `ecc?` | `"L" \| "M" \| "Q" \| "H"` | `"M"` | Error correction. Default `M`. |
+| `size?` | `number` | `188` | Side of the tile in CSS pixels. Default 188. Or set `--ca-qr-size` yourself. |
+| `margin?` | `number` | `4` | Light modules around the code. Default 4, as the standard asks; use 1 on small prints. |
+| `label?` | `string` |  | Names the image for assistive tech. Default "QR code"; say what scanning does. |
+| `expired?` | `boolean` | `false` | The code can no longer be used: it is dimmed, "expired" is announced and the refresh button appears. |
+| `onrefresh?` | `() => void` |  | The refresh button was pressed. |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-qr` `ca-qr__expired` `ca-qr__note` `ca-qr__placeholder` `ca-qr__refresh` `ca-qr__svg`
+
+Internal (may change in any release): `ca-qr-pulse`
+
+Variables: `--ca-qr-size`
+
+Data attributes: `data-state` (`error` `expired`)
+
+Tokens: `--ca-qr-size`
+
+## QtyStepper
+
+`import { QtyStepper } from "@codeatlasdev/ui/commerce"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `number` | `1` | `bind:` The quantity. Bindable. |
+| `min?` | `number` | `1` | Smallest quantity. Default 1. |
+| `max?` | `number` |  | Largest quantity. Default none. |
+| `multiple?` | `number` | `1` | Quantities are multiples of this, such as the units in a box. Default 1. |
+| `label?` | `string` |  | Names the field and the buttons. Default "Quantity"; give the product name where several steppers share a page. |
+| `disabled?` | `boolean` | `false` |  |
+| `size?` | `"sm" \| "md"` | `"md"` |  |
+| `onchange?` | `(value: number) => void` |  | The value changed to a valid quantity (a click, a key, or a typed number accepted). |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-qty` `ca-qty__btn` `ca-qty__input`
+
+Variables: `--ca-qty-height`
+
+Data attributes: `data-disabled`, `data-limit`, `data-size` (`sm`)
 
 ## QueryError
 
@@ -11484,6 +11615,80 @@ Types:
 | `children?` | `TreemapNode[]` |  |
 | `color?` | `string` | A hex or rgb colour for this node (canvas cannot paint `oklch()`). |
 
+## @codeatlasdev/ui/commerce
+
+### currentTier
+
+`import { currentTier } from "@codeatlasdev/ui/commerce"`
+
+Index (in `tiers` as given) of the tier whose range holds `qty`, or -1 below the first.
+
+```ts
+function currentTier(tiers: PriceTier[], qty: number): number
+```
+
+### shippingProgress
+
+`import { shippingProgress } from "@codeatlasdev/ui/commerce"`
+
+What is missing for free shipping, and how full the bar is. `remaining` is the server's own figure when it sends one; without it, it is `threshold - subtotal`, never below zero. Same type in and out.
+
+```ts
+function shippingProgress(subtotal: Cents, threshold: Cents, remaining?: Cents): { remaining: Cents; ratio: number; reached: boolean; }
+```
+
+### snapQty
+
+`import { snapQty } from "@codeatlasdev/ui/commerce"`
+
+The nearest allowed quantity: a whole number, a multiple of `multiple`, within `min` and `max`.
+
+```ts
+function snapQty(value: number, rules?: QtyRules): number
+```
+
+### stepQty
+
+`import { stepQty } from "@codeatlasdev/ui/commerce"`
+
+One step up (`1`) or down (`-1`) to the next multiple, stopping at `min` and `max`.
+
+```ts
+function stepQty(value: number, direction: 1 | -1, rules?: QtyRules): number
+```
+
+### tierRanges
+
+`import { tierRanges } from "@codeatlasdev/ui/commerce"`
+
+The quantity range of each tier, sorted by `from`: it ends one before the next tier, the last is open.
+
+```ts
+function tierRanges(tiers: PriceTier[]): { from: number; to?: number }[]
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `PriceTier` | `interface PriceTier { from: number; priceCents: Cents; }` | A price step: from this quantity up, one unit costs `priceCents`. Sent by the server. |
+| `QtyRules` | `interface QtyRules { min?: number; max?: number; multiple?: number; }` |  |
+
+#### PriceTier
+
+| Field | Type | Notes |
+|---|---|---|
+| `from` | `number` |  |
+| `priceCents` | `Cents` |  |
+
+#### QtyRules
+
+| Field | Type | Notes |
+|---|---|---|
+| `min?` | `number` | Smallest quantity. Default 1. |
+| `max?` | `number` | Largest quantity. Default none. |
+| `multiple?` | `number` | Quantities are multiples of this (a box of 6). Default 1. |
+
 ## @codeatlasdev/ui/forms
 
 ### centsToDisplay
@@ -13330,6 +13535,253 @@ Types:
 | `fetch` | `(request: string \| WorkerRequest) => Promise<Response>` |  |
 | `addEventListener` | `(type: string, listener: (event: never) => void) => void` |  |
 
+## @codeatlasdev/ui/pdf
+
+### captureElement
+
+`import { captureElement } from "@codeatlasdev/ui/pdf"`
+
+Draws an element to a canvas at `scale` (3 by default). Needs the optional peer `html-to-image`.
+
+```ts
+function captureElement(element: HTMLElement, options?: CaptureOptions): Promise<HTMLCanvasElement>
+```
+
+### createPdf
+
+`import { createPdf } from "@codeatlasdev/ui/pdf"`
+
+One page per picture, each fitted by `pagePlan` (A4 landscape, 10 mm margin by default). Needs the optional peer `jspdf`.
+
+```ts
+function createPdf(pages: PdfPage[], options?: PdfOptions): Promise<Blob>
+```
+
+### downloadPdf
+
+`import { downloadPdf } from "@codeatlasdev/ui/pdf"`
+
+Saves a blob as a file through a temporary link (browser only).
+
+```ts
+function downloadPdf(blob: Blob, filename: string): void
+```
+
+### pagePlan
+
+`import { pagePlan } from "@codeatlasdev/ui/pdf"`
+
+Fits a picture on a page, inside the margin and centred, without cutting or stretching it.
+
+```ts
+function pagePlan(options: PlanInput): PagePlan
+```
+
+### PdfDependencyError
+
+`import { PdfDependencyError } from "@codeatlasdev/ui/pdf"`
+
+```ts
+class PdfDependencyError
+```
+
+### pdfFromElement
+
+`import { pdfFromElement } from "@codeatlasdev/ui/pdf"`
+
+`captureElement` then `createPdf`: the element on one page, 3x, A4 landscape unless told otherwise.
+
+```ts
+function pdfFromElement(element: HTMLElement, options?: PdfOptions & CaptureOptions): Promise<Blob>
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CaptureOptions` | `interface CaptureOptions { scale?: number; background?: string; load?: PeerLoader; }` |  |
+| `PagePlan` | `interface PagePlan { page: { width: number; height: number }; x: number; y: number; width: number; height: number; }` |  |
+| `PdfFormat` | `type PdfFormat = "a3" \| "a4" \| "a5" \| "letter" \| "legal" \| [number, number];` | A page size in millimetres, or a name: `a4` (default), `a3`, `a5`, `letter`, `legal`. |
+| `PdfOptions` | `interface PdfOptions { format?: PdfFormat; orientation?: "landscape" \| "portrait"; margin?: number; load?: PeerLoader; }` |  |
+| `PdfPage` | `interface PdfPage { image: HTMLCanvasElement \| string; width?: number; height?: number; }` |  |
+| `PdfPeer` | `type PdfPeer = "jspdf" \| "html-to-image";` | Peers this subpath may load. |
+| `PeerLoader` | `type PeerLoader = (name: PdfPeer) => Promise<unknown>;` | How a peer is loaded. The default is a dynamic `import(name)` the bundler does not follow, so an app that never calls this subpath does not need the package; where that cannot resolve in the browser, pass your own: `load: (name) => name === "jspdf" ? import("jspdf") : import("html-to-image")`. |
+| `PlanInput` | `interface PlanInput { image: { width: number; height: number }; format?: PdfFormat; orientation?: "landscape" \| "portrait"; margin?: number; }` |  |
+
+#### CaptureOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `scale?` | `number` | Device pixels per CSS pixel. Default 3, sharp on paper. |
+| `background?` | `string` | Fill behind transparent parts. Default none: the element's own background. |
+| `load?` | `PeerLoader` |  |
+
+#### PagePlan
+
+| Field | Type | Notes |
+|---|---|---|
+| `page` | `{ width: number; height: number }` | The page in millimetres. |
+| `x` | `number` | Where the picture goes, millimetres from the top left, its ratio kept and centred inside the margins. |
+| `y` | `number` |  |
+| `width` | `number` |  |
+| `height` | `number` |  |
+
+#### PdfOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `format?` | `PdfFormat` |  |
+| `orientation?` | `"landscape" \| "portrait"` |  |
+| `margin?` | `number` | Millimetres. Default 10. |
+| `load?` | `PeerLoader` |  |
+
+#### PdfPage
+
+| Field | Type | Notes |
+|---|---|---|
+| `image` | `HTMLCanvasElement \| string` | A canvas, or a `data:` URL of a PNG or JPEG (then give `width` and `height`). |
+| `width?` | `number` | The picture's size in pixels; read from a canvas, required for a URL. |
+| `height?` | `number` |  |
+
+#### PlanInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `image` | `{ width: number; height: number }` | The picture's size in any unit: only its ratio counts. |
+| `format?` | `PdfFormat` | Default `a4`. |
+| `orientation?` | `"landscape" \| "portrait"` | Default `landscape`. |
+| `margin?` | `number` | Blank border in millimetres, all round. Default 10. |
+
+## @codeatlasdev/ui/print
+
+### DEFAULT_DPI
+
+`import { DEFAULT_DPI } from "@codeatlasdev/ui/print"`
+
+```ts
+const DEFAULT_DPI: 203
+```
+
+### mmToDots
+
+`import { mmToDots } from "@codeatlasdev/ui/print"`
+
+Millimetres to printer dots, rounded to the nearest dot: 100 mm is 799 dots and 50 mm is 400 at 203 dpi.
+
+```ts
+function mmToDots(mm: number, dpi?: number): number
+```
+
+### previewLabel
+
+`import { previewLabel } from "@codeatlasdev/ui/print"`
+
+The preview of the label: a PNG written from the very raster `toZplRaster` prints, with its `hash` (the one in the ZPL's `^FX` line). Show it with `new Blob([png], { type: "image/png" })`.
+
+```ts
+function previewLabel(source: CanvasLike | PixelSource, options: LabelOptions): { png: Uint8Array<ArrayBufferLike>; hash: string; width: number; height: number; }
+```
+
+### PrintError
+
+`import { PrintError } from "@codeatlasdev/ui/print"`
+
+```ts
+class PrintError
+```
+
+### rasterHash
+
+`import { rasterHash } from "@codeatlasdev/ui/print"`
+
+FNV-1a over the size and the packed bytes: the same raster always has the same hash, in the ZPL and in the preview.
+
+```ts
+function rasterHash(width: number, height: number, data: Uint8Array): string
+```
+
+### rasterize
+
+`import { rasterize } from "@codeatlasdev/ui/print"`
+
+The label as bytes: `source` fitted into the label minus the margins (centred, ratio kept), flattened onto white and cut to black and white. Pure: no DOM beyond what the canvas itself offers.
+
+```ts
+function rasterize(source: CanvasLike | PixelSource, options: LabelOptions): LabelRaster
+```
+
+### rasterToPng
+
+`import { rasterToPng } from "@codeatlasdev/ui/print"`
+
+A raster as a 1-bit greyscale PNG (black dots black), the preview of what the printer will draw.
+
+```ts
+function rasterToPng(raster: LabelRaster): Uint8Array
+```
+
+### toZplRaster
+
+`import { toZplRaster } from "@codeatlasdev/ui/print"`
+
+ZPL for a label: method, media, size and the picture as an uncompressed `^GFA`. The `^FX` comment carries the raster hash that `previewLabel` returns, so the two can be matched.
+
+```ts
+function toZplRaster(source: CanvasLike | PixelSource, options: LabelOptions): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CanvasLike` | `interface CanvasLike { width: number; height: number; getContext( id: "2d" ): { getImageData(x: number, y: number, w: number, h: number): PixelSource } \| null; }` | What `toZplRaster` reads from: a `<canvas>`, an `OffscreenCanvas` or any object shaped like one. |
+| `Dither` | `type Dither = "none" \| "floyd-steinberg" \| "ordered";` |  |
+| `LabelMedia` | `type LabelMedia = "gap" \| "black_mark" \| "continuous";` |  |
+| `LabelMethod` | `type LabelMethod = "thermal_transfer" \| "direct_thermal";` |  |
+| `LabelOptions` | `interface LabelOptions { widthMm: number; heightMm: number; dpi?: number; media?: LabelMedia; method?: LabelMethod; threshold?: number; dither?: Dither; marginMm?: number \| { x?: number; y?: number }; }` |  |
+| `LabelRaster` | `interface LabelRaster { width: number; height: number; bytesPerRow: number; data: Uint8Array; black: number; hash: string; }` |  |
+| `PixelSource` | `interface PixelSource { width: number; height: number; data: Uint8ClampedArray \| Uint8Array; }` | RGBA pixels, row by row, like the browser's `ImageData`. |
+
+#### CanvasLike
+
+| Field | Type | Notes |
+|---|---|---|
+| `width` | `number` |  |
+| `height` | `number` |  |
+| `getContext` | `(id: "2d") => { getImageData(x: number, y: number, w: number, h: number): PixelSource } \| null` |  |
+
+#### LabelOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `widthMm` | `number` | Label width in millimetres. |
+| `heightMm` | `number` | Label length in millimetres. |
+| `dpi?` | `number` | Print head density, dots per inch. Default 203. |
+| `media?` | `LabelMedia` | `gap` (`^MNY`, the default), `black_mark` (`^MNM`) or `continuous` (`^MNN`). |
+| `method?` | `LabelMethod` | `thermal_transfer` (`^MTT`, the default) or `direct_thermal` (`^MTD`). |
+| `threshold?` | `number` | Grey level, 0 to 255, below which a pixel is black. Higher prints more black. Default 128. |
+| `dither?` | `Dither` | `none` (default) cuts at `threshold`; `floyd-steinberg` and `ordered` fake greys with dots. |
+| `marginMm?` | `number \| { x?: number; y?: number }` | Blank border in millimetres: one number for all sides, or per axis. Default 0. |
+
+#### LabelRaster
+
+| Field | Type | Notes |
+|---|---|---|
+| `width` | `number` | Label width in dots. |
+| `height` | `number` | Label length in dots. |
+| `bytesPerRow` | `number` |  |
+| `data` | `Uint8Array` | Packed rows, most significant bit first, a black dot is a 1. |
+| `black` | `number` | How many dots are black. |
+| `hash` | `string` | FNV-1a of the size and the bytes, 8 hex digits. |
+
+#### PixelSource
+
+| Field | Type | Notes |
+|---|---|---|
+| `width` | `number` |  |
+| `height` | `number` |  |
+| `data` | `Uint8ClampedArray \| Uint8Array` |  |
+
 ## @codeatlasdev/ui/pwa
 
 ### androidChromeIntent
@@ -13494,6 +13946,94 @@ Types:
 | `platform?` | `Platform` |  |
 | `navigate?` | `(href: string) => void` | Leaves the page. @default `location.href = href` |
 | `copy?` | `(text: string) => Promise<boolean>` |  |
+
+## @codeatlasdev/ui/qr
+
+### drawQr
+
+`import { drawQr } from "@codeatlasdev/ui/qr"`
+
+Draws the symbol on a canvas context, `px` pixels square with a `margin` of light modules, on a light tile. The scale is an integer number of pixels per module (the rest is the tile's border), so scanners never meet a blurred edge. Returns the pixels each module got.
+
+```ts
+function drawQr(ctx: { fillStyle: unknown; fillRect(x: number, y: number, w: number, h: number): void; }, matrix: QrMatrix, px: number, margin?: number): number
+```
+
+### encodeQr
+
+`import { encodeQr } from "@codeatlasdev/ui/qr"`
+
+Encodes `text` as a QR Code. Throws a `QrError` when it does not fit in version 40 (2953 bytes at level L, 1273 at H) or in `maxVersion`.
+
+```ts
+function encodeQr(text: string, options?: QrOptions): QrMatrix
+```
+
+### qrDataUrl
+
+`import { qrDataUrl } from "@codeatlasdev/ui/qr"`
+
+A PNG data URL of the symbol (browser only): `qrDataUrl("https://example.com", { px: 320, margin: 1 })`.
+
+```ts
+function qrDataUrl(text: string, options?: QrOptions & { px?: number; margin?: number }): string
+```
+
+### QrError
+
+`import { QrError } from "@codeatlasdev/ui/qr"`
+
+```ts
+class QrError
+```
+
+### qrPath
+
+`import { qrPath } from "@codeatlasdev/ui/qr"`
+
+An SVG path (`d`) of the dark modules, one rectangle per horizontal run, in module units: `margin` light modules all round (the quiet zone; the standard asks for 4, small prints get by with 1).
+
+```ts
+function qrPath(matrix: QrMatrix, margin?: number): string
+```
+
+### qrSvg
+
+`import { qrSvg } from "@codeatlasdev/ui/qr"`
+
+A standalone SVG string: dark modules on a light tile with the quiet zone, ready to embed or save.
+
+```ts
+function qrSvg(text: string, options?: QrOptions & { margin?: number; dark?: string; light?: string }): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `QrEcc` | `type QrEcc = "L" \| "M" \| "Q" \| "H";` |  |
+| `QrMatrix` | `interface QrMatrix { version: number; ecc: QrEcc; mask: number; size: number; modules: Uint8Array; get(x: number, y: number): boolean; }` |  |
+| `QrOptions` | `interface QrOptions { ecc?: QrEcc; minVersion?: number; maxVersion?: number; mask?: number; }` |  |
+
+#### QrMatrix
+
+| Field | Type | Notes |
+|---|---|---|
+| `version` | `number` |  |
+| `ecc` | `QrEcc` |  |
+| `mask` | `number` |  |
+| `size` | `number` | Modules per side: `17 + 4 * version`. |
+| `modules` | `Uint8Array` | Row by row, `1` dark. |
+| `get` | `(x: number, y: number) => boolean` | Is the module at column `x`, row `y` dark? Outside the square is light (the quiet zone). |
+
+#### QrOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `ecc?` | `QrEcc` | Error correction: `L` 7%, `M` 15% (default), `Q` 25%, `H` 30% of the codewords can be lost. |
+| `minVersion?` | `number` | Smallest version to use, 1 to 40. Default 1: the smallest that fits. |
+| `maxVersion?` | `number` | Largest version allowed, 1 to 40. Default 40. |
+| `mask?` | `number` | Force one of the eight masks (0 to 7). Default: the one with the lowest penalty. |
 
 ## @codeatlasdev/ui/seo
 

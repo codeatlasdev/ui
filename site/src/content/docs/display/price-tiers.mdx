@@ -1,0 +1,37 @@
+---
+title: PriceTiers
+description: The price steps by quantity, with the step the current quantity falls in marked. The prices are the server's; nothing is computed.
+group: Display
+order: 43
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { PriceTiers, QtyStepper } from "@codeatlasdev/ui/commerce";
+
+  let qty = $state(12);
+  const tiers = [
+    { from: 1, priceCents: 1000 },
+    { from: 10, priceCents: 900 },
+    { from: 50, priceCents: 800 },
+  ];
+</script>
+
+<QtyStepper bind:value={qty} />
+<PriceTiers {tiers} {qty} unit="box" />
+```
+
+Each row reads "1 to 9", "10 to 49", "50 or more": a range ends one before the next step and the last is open. The row for `qty` is marked with `data-current`, `aria-current="true"`, a brand edge and a screen-reader "(your quantity)", so the mark is never colour alone. The tiers may come in any order. `currentTier(tiers, qty)` and `tierRanges(tiers)` are exported for your own markup.
+
+Prices are integers in the currency's minor unit, as the server sends them, formatted with the same rule as `MoneyInput`: BRL in `pt-BR` unless `currency` is set, then the active locale; `locale` always wins. Nothing here multiplies a price by a quantity or works out a discount.
+
+<Props rows={[
+  { name: "tiers", type: "{ from: number; priceCents: number | bigint }[]", description: "Steps in minor units, in any order. Required." },
+  { name: "qty", type: "number", description: "The quantity to mark a step for. Unset marks none." },
+  { name: "unit", type: "string", description: "What one price is for, shown after it (per box)." },
+  { name: "label", type: "string", description: "Names the list. Default Price by quantity." },
+  { name: "currency", type: "string", description: "ISO 4217 code. Default BRL." },
+  { name: "locale", type: "string", description: "BCP 47 tag for separators and symbol." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />

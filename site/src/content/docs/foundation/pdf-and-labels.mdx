@@ -1,0 +1,44 @@
+---
+title: PDF and label printing
+description: Capture an element at 3x into an A4 landscape PDF with optional peers loaded on demand, and turn a canvas into a ZPL raster label with media, margins and dithering.
+group: Foundation
+order: 9
+---
+
+Two subpaths, no component: `@codeatlasdev/ui/pdf` and `@codeatlasdev/ui/print`. A page that does neither pays for neither.
+
+## PDF
+
+```ts
+import { captureElement, createPdf, downloadPdf } from "@codeatlasdev/ui/pdf";
+
+const canvas = await captureElement(proposalEl);              // 3x by default
+const pdf = await createPdf([{ image: canvas }], { margin: 10 }); // A4 landscape
+downloadPdf(pdf, "proposal.pdf");
+```
+
+`captureElement(el, { scale = 3, background })` draws an element to a canvas with the optional peer `html-to-image`; `createPdf(pages, { format = "a4", orientation = "landscape", margin = 10 })` puts one picture per page with the optional peer `jspdf` and returns a `Blob`. `pdfFromElement(el, options)` does both for one page. A page is a canvas, or a `data:` URL with its `width` and `height`.
+
+`pagePlan({ image, format, orientation, margin })` is the placement alone: the picture fits inside the margin, centred, ratio kept, so an A4 landscape capture never loses its margin. A page may be `a3`, `a4`, `a5`, `letter`, `legal` or `[width, height]` in millimetres.
+
+Neither peer is loaded until a function runs. A missing one throws a `PdfDependencyError` that names it (`error.peer`) and the command (`bun add jspdf`). The default loader is a dynamic `import(name)` the bundler does not follow, which suits Node and bundlers that resolve it; in a browser app pass your own so your bundler includes the package: `load: (name) => name === "jspdf" ? import("jspdf") : import("html-to-image")`.
+
+## Label printing (ZPL)
+
+```ts
+import { previewLabel, toZplRaster } from "@codeatlasdev/ui/print";
+
+const zpl = toZplRaster(canvas, {
+  widthMm: 100, heightMm: 50, dpi: 203,
+  media: "gap", method: "thermal_transfer", threshold: 50,
+});
+const { png, hash } = previewLabel(canvas, { widthMm: 100, heightMm: 50 });
+```
+
+`canvas` is anything with `getContext("2d").getImageData` (a Konva stage's `toCanvas()`, an `OffscreenCanvas`) or an `ImageData`: the rasterizer is injected, nothing is coupled to a drawing library. The picture is fitted into the label minus `marginMm` (centred, ratio kept, transparent pixels on white), cut to black and white, packed MSB first and written as an uncompressed `^GFA`.
+
+- `mmToDots(mm, dpi = 203)` rounds to the nearest dot: 100 mm is 799 dots and 50 mm is 400.
+- `media`: `gap` is `^MNY` (default), `black_mark` is `^MNM`, `continuous` is `^MNN`. `method`: `thermal_transfer` is `^MTT` (default), `direct_thermal` is `^MTD`.
+- `threshold` (0 to 255, default 128): a pixel darker than it is black, so a higher value prints more black. `dither: "floyd-steinberg" | "ordered"` fakes greys with dots instead.
+- A canvas tainted by a picture without CORS throws a `PrintError` with code `cors` ("imagem sem CORS ...") and never returns an empty label; an empty canvas, a size or margin out of range throw too.
+- `previewLabel` returns a 1-bit PNG and a `hash` of the raster that `toZplRaster` writes in its `^FX ca-raster <hash>` line, so the preview is the print.

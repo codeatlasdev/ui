@@ -1,0 +1,47 @@
+---
+title: ProductCard
+description: A product in a grid with its picture, name, price, an old price and badge from the server, and an add-to-cart action, the whole card opening the product.
+group: Display
+order: 45
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ProductCard } from "@codeatlasdev/ui/commerce";
+</script>
+
+<ProductCard
+  title="Oak table"
+  href="/p/oak-table"
+  image={{ src: "/oak.jpg", width: 640, height: 480 }}
+  priceCents={129900}
+  compareAtCents={159900}
+  badge="-19%"
+  onadd={() => cart.add("oak-table")}
+/>
+```
+
+The name is the card's one link and its hit area covers the card; the add button sits above it and stays a separate control. `compareAtCents` is the old price, struck through and read as "was R$ 1.599,00"; `badge` is the server's own words ("-19%", "New"), because the card never works out a discount. `from` prefixes the price with "From" when it is the lowest of several. `unavailable` dims the picture and turns the button into "Unavailable" without losing focus; the button's name is its text plus the product ("Add to cart (Oak table)"). Give `actions` for a `QtyStepper` or a variant picker instead of the button, and `meta` for a rating or delivery line.
+
+The picture is decorative when `image.alt` is empty (the name already says it) and keeps its ratio before it loads. Prices are minor units formatted like `MoneyInput`.
+
+<Props rows={[
+  { name: "title", type: "string", description: "The product name. Required." },
+  { name: "href", type: "string", description: "Where the card goes. Without it the card is not a link." },
+  { name: "image", type: "{ src: string; alt?: string; width: number; height: number }", description: "The picture. An empty alt is decorative." },
+  { name: "priceCents", type: "number | bigint", description: "The price now, minor units. Required." },
+  { name: "compareAtCents", type: "number | bigint", description: "The price before, struck through." },
+  { name: "from", type: "boolean", default: "false", description: "The price is the lowest of several." },
+  { name: "badge", type: "string", description: "A short label over the picture, the server's words." },
+  { name: "unavailable", type: "boolean", default: "false", description: "Out of stock: the button says so and does not add." },
+  { name: "onadd", type: "() => void", description: "The add button was pressed. Omit it and actions for a card that only links." },
+  { name: "adding", type: "boolean", default: "false", description: "The add action is busy." },
+  { name: "actions", type: "Snippet", description: "Replaces the add button." },
+  { name: "meta", type: "Snippet", description: "A line under the price: rating, delivery, stock." },
+  { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "3", description: "Heading level of the name." },
+  { name: "ratio", type: "number", default: "1", description: "Picture ratio, width over height." },
+  { name: "currency", type: "string", description: "ISO 4217 code. Default BRL." },
+  { name: "locale", type: "string", description: "BCP 47 tag for separators and symbol." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />

@@ -1,0 +1,39 @@
+---
+title: CartSummary
+description: The order rows (items, shipping, discount) and the total exactly as the server computed them, with the checkout actions below.
+group: Display
+order: 44
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { Button } from "@codeatlasdev/ui";
+  import { CartSummary } from "@codeatlasdev/ui/commerce";
+</script>
+
+<CartSummary
+  lines={[
+    { label: "Items", amountCents: 12900 },
+    { label: "Shipping", amountCents: 0 },
+    { label: "Coupon", amountCents: -1000, tone: "discount", note: "SPRING10" },
+  ]}
+  total={{ amountCents: 11900 }}
+>
+  <Button fullWidth>Checkout</Button>
+</CartSummary>
+```
+
+Every figure is shown as given and the total is the `total` you pass: the component adds nothing up, so what the customer reads is what the server will charge. A line with an amount of 0 reads "Free" (or `display` text such as "Calculated at checkout"); a negative amount keeps its minus. The rows are a description list, the heading is level 2 by default, and `loading` marks the region busy, turns the figures secondary (not translucent, so contrast holds) and says "Updating totals" to a screen reader while a coupon or an address is being priced.
+
+<Props rows={[
+  { name: "lines", type: "{ label: string; amountCents?: number | bigint; display?: string; tone?: 'discount' | 'muted'; note?: string }[]", description: "The rows, minor units. Required." },
+  { name: "total", type: "{ label?: string; amountCents: number | bigint; note?: string }", description: "The amount due, from the server. Required." },
+  { name: "title", type: "string", description: "Heading text. Default Order summary." },
+  { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "2", description: "Heading level." },
+  { name: "loading", type: "boolean", default: "false", description: "The totals are being recomputed." },
+  { name: "children", type: "Snippet", description: "The actions below the total." },
+  { name: "currency", type: "string", description: "ISO 4217 code. Default BRL." },
+  { name: "locale", type: "string", description: "BCP 47 tag for separators and symbol." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />
