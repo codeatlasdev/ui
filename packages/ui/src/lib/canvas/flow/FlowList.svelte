@@ -5,7 +5,6 @@
   import { flowEditor } from '../../i18n/groups/flowEditor.js';
   import Button from '../../components/Button/Button.svelte';
   import IconButton from '../../components/Button/IconButton.svelte';
-  import Select from '../../components/Select/Select.svelte';
   import { topologicalOrder } from '../core/ports.js';
   import type { CanvasDoc, CanvasNode } from '../core/types.js';
   import { type Blocks, type Endpoint, type IsValidConnection, portsOf, validTargets } from './blocks.js';
@@ -82,7 +81,10 @@
 <section bind:this={root} class="ca-flow__list {className}" aria-label={t().flowEditor.listLabel} onkeydown={keydown}>
   {#if !readonly}
     <div class="ca-flow__add" data-add>
-      <Select label={t().flowEditor.blockType} hideLabel size="sm" bind:value={addType} options={types} placeholder={t().flowEditor.addBlock} />
+      <select class="ca-flow__select" aria-label={t().flowEditor.blockType} bind:value={addType}>
+        <option value="">{t().flowEditor.addBlock}</option>
+        {#each types as type (type.value)}<option value={type.value}>{type.label}</option>{/each}
+      </select>
       <Button size="sm" variant="filled" disabled={!addType} onclick={() => addType && onadd(addType)}>{#snippet leading()}<Plus size={16} />{/snippet}{t().flowEditor.add}</Button>
     </div>
   {/if}
@@ -125,20 +127,19 @@
                   {#if !readonly}
                     {@const options = targetOptions(n, out.id)}
                     {#if options.length}
+                      <!-- Reset to the placeholder after each choice: keyed on the edge count, so it is a fresh control per connection. -->
                       {#key flow.edges.length}
-                        <Select
-                          label="{t().flowEditor.connectFrom(nodeLabel(n))} {out.label ?? out.id}"
-                          hideLabel
-                          size="sm"
-                          width="auto"
-                          value=""
-                          {options}
-                          placeholder={t().flowEditor.connectTo}
-                          onchange={(v) => {
-                            const [node, port] = v.split('\u0000');
+                        <select
+                          class="ca-flow__select"
+                          aria-label="{t().flowEditor.connectFrom(nodeLabel(n))} {out.label ?? out.id}"
+                          onchange={(e) => {
+                            const [node, port] = e.currentTarget.value.split('\u0000');
                             onconnect({ node: n.id, port: out.id }, { node, port });
                           }}
-                        />
+                        >
+                          <option value="">{t().flowEditor.connectTo}</option>
+                          {#each options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+                        </select>
                       {/key}
                     {/if}
                   {/if}

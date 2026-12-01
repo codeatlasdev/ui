@@ -136,6 +136,51 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./canvas/flow/index.js";`,
 		requires: "canvas/flow/index.js",
 	},
+	// The ADR budget (14 kB) is the kit's own bytes: not the canvas under it, the Svelte runtime, nor the Sheet, Tooltip, Button
+	// and toggle every Svelte app already pays for.
+	{
+		name: "./canvas/flow (own code only)",
+		js: `export * from "./canvas/flow/index.js";`,
+		requires: "canvas/flow/index.js",
+		own: "canvas/flow",
+	},
+	// Layout engines: dagre and elk are the app's optional peers, loaded through the app's own import.
+	{
+		name: "./canvas/layout",
+		js: `export * from "./canvas/layout/index.js";`,
+		requires: "canvas/layout/index.js",
+	},
+	// SVG and PNG export: plain TypeScript (the PNG half uses the browser's canvas), loaded on demand.
+	{
+		name: "./canvas/export",
+		js: `export * from "./canvas/export.js";`,
+		requires: "canvas/export.js",
+	},
+	// Whiteboard: Canvas2D layer, tools, text editing, color and size, export buttons. The ADR budget (18 kB) is its own bytes.
+	{
+		name: "./canvas/board",
+		js: `export * from "./canvas/board/index.js";`,
+		requires: "canvas/board/index.js",
+	},
+	{
+		name: "./canvas/board (own code only)",
+		js: `export * from "./canvas/board/index.js";`,
+		requires: "canvas/board/index.js",
+		own: "canvas/board",
+	},
+	// Shared boards: record mapping, undo and presence over Yjs, which is the app's optional peer. The ADR budget (6 kB) is own bytes.
+	{
+		name: "./canvas/yjs",
+		js: `export * from "./canvas/yjs/index.js";`,
+		requires: "canvas/yjs/index.js",
+		external: ["yjs"],
+	},
+	{
+		name: "./canvas/yjs (own code only)",
+		js: `export * from "./canvas/yjs/index.js";`,
+		requires: "canvas/yjs/index.js",
+		own: "canvas/yjs",
+	},
 	// Persisted state, per-tree stores, Debounced/Throttled and instant reopen: Svelte runes, no component.
 	{ name: "./state", js: `export * from "./state/index.js";`, requires: "state/index.js" },
 	{

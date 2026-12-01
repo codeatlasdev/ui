@@ -136,13 +136,15 @@ export function bindInput(el: HTMLElement, s: CanvasState, opts: InputOptions): 
 			e.preventDefault();
 			return;
 		}
-		if (nodeEl) {
-			const id = nodeEl.dataset.caCanvasNode as string;
+		// A node a layer draws has no element to press: find it by position, unless an edge was pressed.
+		const id = nodeEl?.dataset.caCanvasNode ?? (edgeEl ? undefined : s.hitLayered(world(local(e))));
+		if (id) {
 			if (!target.closest(OWN_POINTER) || target === nodeEl) {
 				if (e.shiftKey || e.ctrlKey || e.metaKey) s.select([id], "toggle");
 				else if (!s.selectedSet.has(id)) s.select([id]);
 			}
-			s.focusId = id;
+			if (nodeEl) s.focusId = id;
+			else s.pressLayered(id);
 			if (readonly || target.closest(OWN_POINTER)) return;
 			const picked = s.o.selected().includes(id)
 				? s.o.selected().filter((x) => s.nodeById.has(x))

@@ -60,6 +60,8 @@
     canConnect?: ConnectCheck;
     /** The spoken and listed name of a node. Default: its `label`, `data.title`, `text` or id. */
     nodeLabel?: (node: CanvasNode) => string;
+    /** Nodes a layer draws instead of the DOM (`ShapeLayer`): no element until selected or focused, still pressed, moved and reached by the keyboard. */
+    layered?: (node: CanvasNode) => boolean;
     /** Ids drawn highlighted (a test path); an edge lights when both its ends are in it. */
     highlight?: string[];
     /** Node id to message: drawn with an error badge and read out with the node. */
@@ -100,6 +102,7 @@
     ports = () => [{ id: 'out', side: 'right', kind: 'source' }, { id: 'in', side: 'left', kind: 'target' }],
     canConnect,
     nodeLabel,
+    layered,
     highlight = [],
     errors = {},
     initialView = 'all',
@@ -127,6 +130,7 @@
     ports: () => ports,
     canConnect: () => canConnect,
     nodeLabel: () => nodeLabel,
+    layered: () => layered,
     readonly: () => readonly,
     minZoom: () => minZoom,
     maxZoom: () => maxZoom,

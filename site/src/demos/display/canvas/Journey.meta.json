@@ -1,0 +1,42 @@
+{
+	"summary": "An infinite canvas with three nodes, edges, a dotted background, a minimap and zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.",
+	"use": "Journey and automation maps, org charts, any surface you pan and zoom with nodes and arrows on it.",
+	"spec": [
+		"`.cv-demo { width: 100%; height: 22rem; }` is the height the canvas fills, a scoped class",
+		"`<Canvas`",
+		"`bind:doc`",
+		"`label=\"Journey\"`",
+		"`grid={8}`",
+		"`onconnect=`",
+		"`<Background variant=\"dots\" />`",
+		"`<Minimap />`",
+		"`<Controls />`"
+	],
+	"tags": ["canvas", "nodes", "edges", "zoom", "pan", "minimap", "graph", "flow", "journey"],
+	"names": ["Canvas", "Mapa infinito", "Lienzo infinito"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["drag", "keyboard"],
+		"layout": "grid",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Background", "Canvas", "CanvasPanel", "Controls", "Minimap"],
+		"aliases": [],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

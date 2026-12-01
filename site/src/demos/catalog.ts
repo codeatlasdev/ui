@@ -440,6 +440,8 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5050", path: "layout/empty-state/Scenes" },
 	{ id: "5051", path: "layout/empty-state/SceneSizes" },
 	{ id: "5052", path: "feedback/install-prompt/Guide" },
+	{ id: "5053", path: "display/canvas/Journey" },
+	{ id: "5054", path: "display/whiteboard/Board" },
 ];
 
 /**

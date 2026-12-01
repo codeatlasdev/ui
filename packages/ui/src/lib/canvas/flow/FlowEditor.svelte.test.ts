@@ -17,12 +17,19 @@ const live = () =>
 	Array.from(document.querySelectorAll("[data-ca-announcer]"))
 		.map((el) => el.textContent)
 		.join("|");
+/** What a person does to a native select: pick an option, which fires `input` and `change`. */
+function choose(select: HTMLSelectElement, value: string) {
+	select.value = value;
+	select.dispatchEvent(new Event("input", { bubbles: true }));
+	select.dispatchEvent(new Event("change", { bubbles: true }));
+}
 const out = (c: Element) => c.querySelector("[data-testid=state]")?.textContent ?? "";
 const found = <T extends Element>(el: T | null | undefined, what: string): T => {
 	expect(el, what).toBeTruthy();
 	return el as T;
 };
-const q = (c: Element, sel: string) => found(c.querySelector<HTMLElement>(sel), sel);
+const q = <T extends HTMLElement = HTMLElement>(c: Element, sel: string) =>
+	found(c.querySelector<T>(sel), sel);
 const byLabel = (c: Element, label: string) =>
 	found(
 		Array.from(c.querySelectorAll<HTMLElement>("button")).find(
@@ -250,15 +257,12 @@ describe("FlowEditor list view", () => {
 		await page.viewport(390, 844);
 		const { container } = await render(Harness, { flow });
 		await frame();
-		const trigger = q(container, '[data-row="m"] [aria-haspopup]');
-		trigger.click();
-		await frame();
-		await frame();
-		const options = Array.from(document.querySelectorAll('[role="option"]')).map((o) =>
-			o.textContent?.trim()
-		);
+		const select = q<HTMLSelectElement>(container, '[data-row="m"] select');
+		const options = Array.from(select.options)
+			.filter((o) => o.value)
+			.map((o) => o.textContent?.trim());
 		expect(options).toEqual(["Check"]);
-		(document.querySelector('[role="option"]') as HTMLElement).click();
+		choose(select, select.options[1].value);
 		await frame();
 		await frame();
 		expect(out(container).split("|")[2]).toBe("t.out>m.in,m.out>d.in");
@@ -280,15 +284,8 @@ describe("FlowEditor list view", () => {
 		const { container } = await render(Harness, { flow: { nodes: [], edges: [] } });
 		await frame();
 		expect(container.textContent).toContain("No blocks yet");
-		q(container, "[data-add] [aria-haspopup]").click();
-		await frame();
-		await frame();
-		(
-			Array.from(document.querySelectorAll('[role="option"]')).find((o) =>
-				o.textContent?.includes("Trigger")
-			) as HTMLElement
-		).click();
-		await frame();
+		const add = q<HTMLSelectElement>(container, "[data-add] select");
+		choose(add, "trigger");
 		await frame();
 		Array.from(container.querySelectorAll("button"))
 			.find((b) => b.textContent?.trim() === "Add")

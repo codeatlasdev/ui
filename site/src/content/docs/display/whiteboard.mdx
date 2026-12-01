@@ -1,0 +1,85 @@
+---
+title: Whiteboard
+description: "A whiteboard on the canvas: sticky notes, shapes, text and a pen drawn on one Canvas2D layer, keyboard access, colors, SVG and PNG export, and shared boards over Yjs. In the @codeatlasdev/ui/canvas/board, canvas/export and canvas/yjs subpaths."
+group: Display
+order: 45
+---
+import Props from "~/components/docs/Props.astro";
+import Demo from "~/components/docs/Demo.astro";
+import Board from "~/demos/display/whiteboard/Board.svelte";
+import BoardSrc from "~/demos/display/whiteboard/Board.svelte?raw";
+
+`Whiteboard` (`@codeatlasdev/ui/canvas/board`) is a board you draw on, built on [Canvas](/docs/display/canvas/). Items are canvas nodes of type `sticky`, `rect`, `ellipse`, `text` and `pen`, so the document is the same `{ nodes, edges }` that round-trips through JSON Canvas.
+
+```svelte
+<script lang="ts">
+  import { Whiteboard, type CanvasDoc } from "@codeatlasdev/ui/canvas/board";
+
+  let doc = $state.raw<CanvasDoc>({ nodes: [], edges: [] });
+</script>
+
+<div style="height: 32rem">
+  <Whiteboard bind:doc label="Planning board" />
+</div>
+```
+
+<Demo title="Launch board" description="Pick a tool, click the board to place it, double click an item to type. S, R, E, T and P pick a tool from the keyboard." src={BoardSrc}><Board client:visible /></Demo>
+
+## Canvas2D layer
+
+Items are painted on one `<canvas>` under the DOM, so a thousand of them cost one element. An item that is selected or focused becomes a DOM node (so it has focus, a name and a text field) and the layer stops drawing it. The layer repaints once per frame when the camera, the items or the theme change, and only what is near the viewport. It reads plain colors from the theme (a canvas cannot read `oklch()` custom properties) and follows the scheme and preset; in forced-colors mode it paints with `CanvasText` and `Highlight`. Use it on your own canvas with `<ShapeLayer />` and the `layered` prop of `Canvas`; `boardOps(node, palette)` is the drawing as data, and `paintBoard` runs it.
+
+## Using it
+
+| Tool | Key | Does |
+|---|---|---|
+| Select | V | Click, drag, Shift for several |
+| Move the board | H | Drag pans |
+| Sticky note, Rectangle, Ellipse, Text | S R E T | Click on the board places it under the pointer; from the keyboard it is added at the centre of the view |
+| Pen | P | Drag draws a stroke (pointer only: a stroke has no keyboard form) |
+
+Enter, or a double click, edits the text of the selected item; Ctrl+Enter saves, Escape cancels. A colour row recolours the selection (the six presets of JSON Canvas), Larger and Smaller resize it on the grid, and a handle on the corner resizes it with a pointer. Everything else is the canvas: Alt and arrows move, Delete removes, Control Z undoes.
+
+## Export
+
+`@codeatlasdev/ui/canvas/export` turns any canvas document into a picture, with no canvas needed for SVG:
+
+```ts
+import { exportSVG, exportPNG, pageTheme } from "@codeatlasdev/ui/canvas/export";
+
+const svg = exportSVG(doc, { theme: pageTheme(), title: "Journey" }); // a standalone <svg> string
+const png = await exportPNG(doc, { scale: 2 }); // a Blob
+```
+
+The picture draws each node as a box with its name, and each edge on the path the canvas routes (`routeDoc`); `renderNode(node, theme)` returns your own SVG for a node, which is how the Whiteboard exports its items. `pageTheme()` resolves the current theme to plain colors; `pageTheme({ forcedColors: true })` gives the system colors. A card's own HTML is not exported: a file has no page to lay it out in.
+
+## Shared boards
+
+`@codeatlasdev/ui/canvas/yjs` keeps a board in a `Y.Doc`. Each node and edge is a `Y.Map` of its properties, so one person moving a node while another renames it keeps both. Install `yjs`, which is an optional peer.
+
+```ts
+import * as Y from "yjs";
+import { yCanvas } from "@codeatlasdev/ui/canvas/yjs";
+
+const shared = yCanvas(new Y.Doc());
+let doc = $state.raw(shared.read());
+$effect(() => shared.observe((d) => (doc = d)));
+```
+
+```svelte
+<Canvas bind:doc history={shared.history} onchange={(d) => shared.write(d)} label="Shared board">
+  {#snippet node(n)}{n.id}{/snippet}
+</Canvas>
+```
+
+`observe` reports changes from other people and from undo, never your own writes, and a node that did not change keeps its object. `shared.history` is the undo of the canvas backed by the Yjs undo manager: it takes back your last step and leaves what others did after it. Draw order is creation order. For cursors, pass the `Awareness` your provider already has to `presence(awareness, { name, color })`, call `publish(worldPoint)` as the pointer moves (throttled to 30 ms) and give `observe` the cursors to `<RemoteCursors {cursors} />` inside the canvas. What another client sends is validated: bad numbers are dropped and colors are plain hex or fall back to the brand color.
+
+<Props for="Whiteboard" rows={[
+  { name: "doc", type: "{ nodes, edges }", description: "Bindable. The board." },
+  { name: "selected", type: "string[]", default: "[]", description: "Bindable. Ids of the selected items." },
+  { name: "camera", type: "{ x, y, z }", description: "Bindable." },
+  { name: "label", type: "string", description: "Accessible name." },
+  { name: "readonly", type: "boolean", default: "false", description: "Pan and zoom only; no item tools." },
+  { name: "grid", type: "number", default: "8", description: "Snap while dragging and resizing, in world units." },
+  { name: "onchange", type: "(doc, previous) => void", description: "The board changed." },
+]} />

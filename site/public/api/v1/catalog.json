@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 434,
+	"count": 436,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5048",
-			"count": 74
+			"last": "5054",
+			"count": 76
 		},
 		{
 			"slug": "navigation",
@@ -38735,6 +38735,195 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/install-prompt#steps-by-browser-and-system",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5053",
+			"group": "display",
+			"page": "canvas",
+			"variant": "Journey",
+			"slug": "journey",
+			"title": "Journey",
+			"description": "Drag a node, drag from a handle to connect, pinch or scroll to zoom, hold Space and drag to pan. Tab once, then use the arrows.",
+			"summary": "An infinite canvas with three nodes, edges, a dotted background, a minimap and zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.",
+			"use": "Journey and automation maps, org charts, any surface you pan and zoom with nodes and arrows on it.",
+			"spec": [
+				"`.cv-demo { width: 100%; height: 22rem; }` is the height the canvas fills, a scoped class",
+				"`<Canvas`",
+				"`bind:doc`",
+				"`label=\"Journey\"`",
+				"`grid={8}`",
+				"`onconnect=`",
+				"`<Background variant=\"dots\" />`",
+				"`<Minimap />`",
+				"`<Controls />`"
+			],
+			"tags": [
+				"canvas",
+				"nodes",
+				"edges",
+				"zoom",
+				"pan",
+				"minimap",
+				"graph",
+				"flow",
+				"journey"
+			],
+			"names": [
+				"Canvas",
+				"Mapa infinito",
+				"Lienzo infinito"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"drag",
+					"keyboard"
+				],
+				"layout": "grid",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Background",
+					"Canvas",
+					"CanvasPanel",
+					"Controls",
+					"Minimap"
+				],
+				"aliases": [],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Background",
+				"Canvas",
+				"CanvasPanel",
+				"Controls",
+				"Minimap"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui/canvas",
+					"names": [
+						"addEdge",
+						"Background",
+						"Canvas",
+						"CanvasPanel",
+						"Controls",
+						"Minimap",
+						"CanvasDoc"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/canvas#journey",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5054",
+			"group": "display",
+			"page": "whiteboard",
+			"variant": "Board",
+			"slug": "launch-board",
+			"title": "Launch board",
+			"description": "Pick a tool, click the board to place it, double click an item to type. S, R, E, T and P pick a tool from the keyboard.",
+			"summary": "A whiteboard with sticky notes, a rectangle and an ellipse drawn on one Canvas2D layer, with tools for notes, shapes, text and a pen, colors, undo and SVG or PNG export.",
+			"use": "Planning boards, brainstorming, diagrams and annotations where people place and move notes and shapes freely.",
+			"spec": [
+				"`.wb-demo { width: 100%; height: 26rem; }` is the height the board fills, a scoped class",
+				"`<Whiteboard`",
+				"`bind:doc`",
+				"`label=\"Launch board\"`",
+				"`type: 'sticky'`",
+				"`type: 'rect'`",
+				"`type: 'ellipse'`"
+			],
+			"tags": [
+				"whiteboard",
+				"sticky",
+				"notes",
+				"shapes",
+				"pen",
+				"draw",
+				"canvas",
+				"brainstorm",
+				"export"
+			],
+			"names": [
+				"Whiteboard",
+				"Quadro branco",
+				"Pizarra"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"drag",
+					"keyboard",
+					"press"
+				],
+				"layout": "grid",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Whiteboard"
+				],
+				"aliases": [],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Whiteboard"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui/canvas/board",
+					"names": [
+						"Whiteboard"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/whiteboard#launch-board",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

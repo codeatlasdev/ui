@@ -439,3 +439,5 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5050 | All ten scenes | layout/empty-state | EmptyScene |
 | 5051 | Sizes | layout/empty-state | Button, Card, EmptyState |
 | 5052 | Steps by browser and system | feedback/install-prompt | InstallGuide |
+| 5053 | Journey | display/canvas | Background, Canvas, CanvasPanel, Controls, Minimap |
+| 5054 | Launch board | display/whiteboard | Whiteboard |

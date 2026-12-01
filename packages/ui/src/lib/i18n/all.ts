@@ -137,6 +137,7 @@ import { turnstile } from "./groups/turnstile.js";
 import { videoPlayer } from "./groups/videoPlayer.js";
 import { virtualKeyboard } from "./groups/virtualKeyboard.js";
 import { virtualList } from "./groups/virtualList.js";
+import { whiteboard } from "./groups/whiteboard.js";
 import { windowChrome } from "./groups/windowChrome.js";
 import { workspaceFrame } from "./groups/workspaceFrame.js";
 
@@ -168,6 +169,7 @@ export const groups = {
 	calendar,
 	canvas,
 	flowEditor,
+	whiteboard,
 	workspaceFrame,
 	dateRangePicker,
 	timePicker,
