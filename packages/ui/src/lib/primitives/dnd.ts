@@ -836,7 +836,11 @@ export function createDnd(options: DndOptions = {}): DndController {
 					? ((s.slots.get(nextTarget.container) ?? [])[nextTarget.index] ??
 						(s.slots.get(nextTarget.container) ?? []).at(-1))
 					: null;
-			slot?.el.scrollIntoView({ block: "nearest", inline: "nearest" });
+			// A whole-list target (a board column, a collapsed strip) has no slot: bring the list itself into view.
+			(slot?.el ?? nextTarget.container.node).scrollIntoView({
+				block: "nearest",
+				inline: "nearest",
+			});
 			// The overlay of a keyboard drag is the indicator line: it does not leave the list.
 			sayMoved(s);
 		};

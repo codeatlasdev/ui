@@ -52,6 +52,14 @@ Pass a `summary` snippet to show an aggregate (a money total, a weight, hours) a
 
 By default a column is the drop target as a whole (`drop="container"`): it is highlighted, no insertion line is drawn and `to.index` is always `0`. That is right for columns the server orders (newest first), where dropping "between cards" would mean nothing. Set `drop="position"` to let the card land between cards; the line appears and `to.index` is the position.
 
+## Empty and collapsed columns
+
+On the desktop board a column with no cards is a narrow strip (`emptyColumns="collapse"`, the default): the name runs vertically with the count, and the whole strip is one button (`aria-expanded`, name "Won, 0 cards, collapsed"). Enter, Space or a click opens it, and the backslash key does too while it has focus. A board of 24 stages with 22 empty ones fits 1440px with no sideways scroll. The strip still takes a drop: while a card is dragged every strip opens to name its stage ("Drop in Won") and they close on drop or Escape; the keyboard drag reaches a strip with the arrows like any column, and the drop is announced. An expanded empty column draws no "No cards" box on the desktop board, only a quiet line of at least 48px; render `empty` (it gets `{ canMove, dragging }`) to say something.
+
+`emptyColumns="show"` keeps every empty column in full. `emptyColumns="hide"` takes them off the board and lists them in a "Hidden columns" panel on the right, one row per stage, each a drop target; pressing a row shows the column. A column the app sets `collapsed` on is never touched by the rule: pair it with `oncollapsechange` to own the state, or leave it unset and the board remembers what the person toggled. On the compact layout empty stages go to the end of the tab strip (or behind "+N" with `hide`).
+
+Header extras, all optional and additive: `oncollapsechange` gives each header a "…" menu (Collapse, Collapse all, Expand all, then your `columnMenu` items); `onadd` shows a "+" (24px, 44px on touch); `KanbanColumn.status` is a 14px icon or dot before the title; `KanbanColumn.limit` shows `n/limit` and marks the count in the error colour when exceeded (it never blocks a drop; a screen reader hears "3 of 2 cards, over the limit"); `onsummarychange` turns the count into a button that swaps count and summary.
+
 ## Moving cards
 
 | Input | How it works |
@@ -175,7 +183,7 @@ export const m = {
 <Demo title="Deals page" description="The recipe in a 30rem frame. Drag a deal to another stage, or narrow the window below 600px for the tab strip." src={DealsPageSrc}><DealsPage client:visible /></Demo>
 
 <Props for="Kanban" rows={[
-  { name: "columns", type: "KanbanColumn<T>[]", default: "required", description: "`{ id, label, color?, items, total?, hasMore?, loading?, loadingMore?, hidden? }` per column. `color` is any CSS colour or token. `hidden` (compact layout only): out of the strip and the track, listed under \"+N\" and in \"Move to…\"." },
+  { name: "columns", type: "KanbanColumn<T>[]", default: "required", description: "`{ id, label, color?, items, total?, hasMore?, loading?, loadingMore?, hidden?, collapsed?, limit?, status? }` per column. `color` is any CSS colour or token. `hidden` (compact layout only): out of the strip and the track, listed under \"+N\" and in \"Move to…\"." },
   { name: "getId", type: "(card: T) => string", default: "required", description: "Stable id of a card." },
   { name: "onmove", type: "(move: { card, from, to }) => void", default: "undefined", description: "A card moved by drag, keyboard or the menu. `from` and `to` are `{ column, index }`." },
   { name: "onloadmore", type: "(columnId: string) => void", default: "undefined", description: "A column wants its next page." },
@@ -194,7 +202,12 @@ export const m = {
   { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "2", description: "Heading level of the column titles; only the tag changes. 2 under a page `<h1>`, 3 under an `<h2>`. Not used by a custom `header` or the mobile tab layout." },
   { name: "nearEnd", type: "number", default: "240", description: "Distance from the end of a list (px) at which `onloadmore` fires." },
   { name: "card", type: "Snippet<[T, { dragging, active }]>", default: "required", description: "Card content; the wrapper, focus, drag state and menu are the board's." },
-  { name: "empty", type: "Snippet<[KanbanColumn<T>, { canMove }]>", default: "undefined", description: "Content of an empty column." },
+  { name: "empty", type: "Snippet<[KanbanColumn<T>, { canMove, dragging }]>", default: "undefined", description: "Content of an empty, expanded column. `dragging` is true while a card is dragged. Without it the desktop board shows a quiet line that names the drop only while dragging." },
+  { name: "emptyColumns", type: "'show' | 'collapse' | 'hide'", default: "'collapse'", description: "Desktop: an empty column is a narrow strip that still takes a drop and opens while dragging (`collapse`), the full column (`show`), or listed in a Hidden columns panel (`hide`). Compact: empty stages last in the tab strip." },
+  { name: "oncollapsechange", type: "(columnId: string, collapsed: boolean) => void", default: "undefined", description: "A column was collapsed or expanded (strip, menu, Collapse all). Also shows the header menu." },
+  { name: "onadd", type: "(columnId: string) => void", default: "undefined", description: "Shows a plus button in each header; pressed: add a card to that column." },
+  { name: "columnMenu", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Extra `DropdownMenuItem`s at the top of the column menu." },
+  { name: "onsummarychange", type: "(columnId: string, shown: boolean) => void", default: "undefined", description: "With a `summary`: the count becomes a button that swaps count and summary." },
   { name: "header", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Replaces the colour rail, title and count." },
   { name: "summary", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Aggregate shown after the count (a money total); rail, title and count stay. A row above the cards on mobile. Ignored when `header` is set." },
 ]} />

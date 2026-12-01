@@ -2569,6 +2569,10 @@ Variables: `--ca-error-main`
 | `canMove?` | `boolean` | `true` | Cards can be moved. `false` hides the menu and turns dragging off. Default true. |
 | `drop?` | `'container' \| 'position'` | `'container'` | `container` (default): the column is the drop target, no insertion line, `to.index` is 0: right for columns the server orders (newest first). `position`: the card lands between cards. |
 | `compact?` | `boolean` |  | Force the mobile layout (one column at a time, tab strip). Default: automatic below the `sm` breakpoint (600px) of the board's own width. |
+| `emptyColumns?` | `'show' \| 'collapse' \| 'hide'` | `'collapse'` | Desktop board, columns without cards. `collapse` (default): a narrow strip that still takes a drop and opens (all strips open while a card is dragged). `show`: the full column. `hide`: off the board, listed in a "Hidden columns" panel that still takes a drop. A column that sets `collapsed` is never touched by this rule. The compact layout puts empty stages at the end of the tab strip (`hide`: behind "+N"). |
+| `oncollapsechange?` | `(columnId: string, collapsed: boolean) => void` |  | A column was collapsed or expanded (strip, "…" menu, "Collapse all"). With it, each header gets a "…" menu. |
+| `onadd?` | `(columnId: string) => void` |  | Shows a "+" button in each column header: add a card to that column. |
+| `onsummarychange?` | `(columnId: string, shown: boolean) => void` |  | With a `summary`: the count becomes a button that swaps the count and the summary. |
 | `variant?` | `'card' \| 'flat'` | `'card'` | `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). |
 | `cardChrome?` | `'box' \| 'none'` | `'box'` | `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. |
 | `cardHref?` | `(card: T) => string \| undefined` |  | Link target of a card. With it the card body is an `<a href>` (Enter follows the link, Space lifts the card) instead of `div[role=button]`, so a card that is a link has no nested interactive control. |
@@ -2582,15 +2586,15 @@ Variables: `--ca-error-main`
 | `nearEnd?` | `number` | `240` | Distance from the end of a column list (px) at which `onloadmore` fires. Default 240. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean }]>`): Shown in an empty column.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
+Snippets: `columnMenu` (`Snippet<[KanbanColumn<T>]>`): Extra items at the top of the column's "…" menu (a `DropdownMenuItem` each). Shows the menu.; `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean; dragging: boolean }]>`): Shown in an empty, expanded column; `dragging` is true while a card is being dragged. Without it the column is a quiet line that says where to drop only during a drag.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
 
-Parts: `ca-kanban` `ca-kanban--bare` `ca-kanban--flat` `ca-kanban--mobile` `ca-kanban--snap` `ca-kanban--swipe` `ca-kanban__board` `ca-kanban__body` `ca-kanban__card` `ca-kanban__col` `ca-kanban__count` `ca-kanban__dot` `ca-kanban__empty` `ca-kanban__grip` `ca-kanban__head` `ca-kanban__list` `ca-kanban__more` `ca-kanban__move` `ca-kanban__nav` `ca-kanban__nav--next` `ca-kanban__nav--prev` `ca-kanban__pick` `ca-kanban__picker` `ca-kanban__rail` `ca-kanban__skeleton` `ca-kanban__stages-more` `ca-kanban__strip` `ca-kanban__summary` `ca-kanban__summary--row` `ca-kanban__tab` `ca-kanban__tabs` `ca-kanban__title`
+Parts: `ca-kanban` `ca-kanban--bare` `ca-kanban--flat` `ca-kanban--mobile` `ca-kanban--snap` `ca-kanban--swipe` `ca-kanban__board` `ca-kanban__body` `ca-kanban__card` `ca-kanban__col` `ca-kanban__count` `ca-kanban__count--toggle` `ca-kanban__dot` `ca-kanban__empty` `ca-kanban__fold` `ca-kanban__fold-drop` `ca-kanban__fold-name` `ca-kanban__grip` `ca-kanban__hbtn` `ca-kanban__head` `ca-kanban__hidden` `ca-kanban__hidden-btn` `ca-kanban__hidden-name` `ca-kanban__hidden-row` `ca-kanban__hidden-title` `ca-kanban__list` `ca-kanban__more` `ca-kanban__move` `ca-kanban__nav` `ca-kanban__nav--next` `ca-kanban__nav--prev` `ca-kanban__pick` `ca-kanban__picker` `ca-kanban__rail` `ca-kanban__skeleton` `ca-kanban__stages-more` `ca-kanban__status` `ca-kanban__strip` `ca-kanban__summary` `ca-kanban__summary--row` `ca-kanban__tab` `ca-kanban__tabs` `ca-kanban__title`
 
-Variables: `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-peek`
+Variables: `--ca-focus-offset` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-hidden-width` `--ca-kanban-peek` `--ca-kanban-strip-open` `--ca-kanban-strip-width`
 
-Data attributes: `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-panning`
+Data attributes: `data-collapsed`, `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-over-limit`, `data-panning`
 
-Tokens: `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-peek`
+Tokens: `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-hidden-width` `--ca-kanban-peek` `--ca-kanban-strip-open` `--ca-kanban-strip-width`
 
 ## Kbd
 

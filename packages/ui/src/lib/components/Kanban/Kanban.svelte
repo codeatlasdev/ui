@@ -22,6 +22,16 @@
      * Picking it there shows it. The desktop board shows every column.
      */
     hidden?: boolean;
+    /**
+     * Desktop board: the column is a narrow strip (name and count, no cards) that still takes a drop and
+     * opens on a click. Set by the app, it wins over `emptyColumns`; unset, an empty column follows
+     * `emptyColumns`. The compact layout has tabs, not strips.
+     */
+    collapsed?: boolean;
+    /** Work-in-progress limit: the header shows `n/limit` and marks the column over it. It never blocks a drop. */
+    limit?: number;
+    /** Status icon or dot (14px) before the title, in the column colour. */
+    status?: Snippet;
   }
 
   export interface KanbanMove<T> {
@@ -38,7 +48,7 @@
 </script>
 
 <script lang="ts" generics="T">
-  import { ChevronLeft, ChevronRight, EllipsisVertical, GripVertical } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { kanban } from '../../i18n/groups/kanban.js';
@@ -74,6 +84,21 @@
      * breakpoint (600px) of the board's own width.
      */
     compact?: boolean;
+    /**
+     * Desktop board, columns without cards. `collapse` (default): a narrow strip that still takes a drop and
+     * opens (all strips open while a card is dragged). `show`: the full column. `hide`: off the board,
+     * listed in a "Hidden columns" panel that still takes a drop. A column that sets `collapsed` is never
+     * touched by this rule. The compact layout puts empty stages at the end of the tab strip (`hide`: behind "+N").
+     */
+    emptyColumns?: 'show' | 'collapse' | 'hide';
+    /** A column was collapsed or expanded (strip, "…" menu, "Collapse all"). With it, each header gets a "…" menu. */
+    oncollapsechange?: (columnId: string, collapsed: boolean) => void;
+    /** Shows a "+" button in each column header: add a card to that column. */
+    onadd?: (columnId: string) => void;
+    /** Extra items at the top of the column's "…" menu (a `DropdownMenuItem` each). Shows the menu. */
+    columnMenu?: Snippet<[KanbanColumn<T>]>;
+    /** With a `summary`: the count becomes a button that swaps the count and the summary. */
+    onsummarychange?: (columnId: string, shown: boolean) => void;
     /** `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). */
     variant?: 'card' | 'flat';
     /** `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. */
@@ -114,8 +139,8 @@
     class?: string;
     /** Card content. The card wrapper, handle, drag state and "Move to…" button are the board's. */
     card: Snippet<[T, KanbanCardState]>;
-    /** Shown in an empty column. */
-    empty?: Snippet<[KanbanColumn<T>, { canMove: boolean }]>;
+    /** Shown in an empty, expanded column; `dragging` is true while a card is being dragged. Without it the column is a quiet line that says where to drop only during a drag. */
+    empty?: Snippet<[KanbanColumn<T>, { canMove: boolean; dragging: boolean }]>;
     /** Replaces the column title row (colour rail, title, count). */
     header?: Snippet<[KanbanColumn<T>]>;
     /**
@@ -150,6 +175,11 @@
     empty,
     header,
     summary,
+    emptyColumns = 'collapse',
+    oncollapsechange,
+    onadd,
+    columnMenu,
+    onsummarychange,
   }: Props = $props();
 
   const t = useMessages(kanban);
@@ -175,12 +205,49 @@
   // Compact: a `hidden` stage stays out of the strip and the track until it is picked from "+N" or set
   // as `value`; once picked it stays, so a swipe away never pulls a column out from under the track.
   let revealed = $state<string[]>([]);
-  const shown = $derived(
-    mobile ? columns.filter((c) => !c.hidden || revealed.includes(c.id) || c.id === value) : columns,
-  );
+  // What the person toggled; a `collapsed` the app sets on the column wins (controlled).
+  let toggled = $state<Record<string, boolean>>({});
+  let summaryOn = $state<Record<string, boolean>>({});
+  // Empty and left to the `emptyColumns` rule (a loading first page is not empty).
+  const autoEmpty = (c: KanbanColumn<T>) =>
+    c.collapsed === undefined && toggled[c.id] === undefined && !c.loading && total(c) === 0;
+  const isCollapsed = (c: KanbanColumn<T>) =>
+    !mobile && (c.collapsed ?? toggled[c.id] ?? (emptyColumns === 'collapse' && autoEmpty(c)));
+  const isOffBoard = (c: KanbanColumn<T>) => !mobile && emptyColumns === 'hide' && autoEmpty(c);
+  const shown = $derived.by(() => {
+    if (!mobile) return columns;
+    const list = columns.filter(
+      (c) => (!c.hidden && !(emptyColumns === 'hide' && autoEmpty(c))) || revealed.includes(c.id) || c.id === value,
+    );
+    // Empty stages go to the end of the strip.
+    return emptyColumns === 'collapse' ? [...list.filter((c) => !autoEmpty(c)), ...list.filter(autoEmpty)] : list;
+  });
+  const boardColumns = $derived(shown.filter((c) => !isOffBoard(c)));
+  const offBoard = $derived(shown.filter(isOffBoard));
   const tucked = $derived(mobile ? columns.filter((c) => !shown.includes(c)) : []);
   // One key per set of shown stages: the swipe track re-attaches only when the set changes.
   const shownKey = $derived(shown.map((c) => c.id).join('\n'));
+  const dragging = $derived(dnd.active !== null);
+
+  async function setCollapsed(c: KanbanColumn<T>, next: boolean) {
+    toggled[c.id] = next;
+    oncollapsechange?.(c.id, next);
+    announce(next ? t().kanban.collapsedNow(c.label) : t().kanban.expandedNow(c.label));
+    // The control that was pressed leaves with the change: hand the focus to its successor.
+    await tick();
+    const sel = `[data-kanban-column="${CSS.escape(c.id)}"]`;
+    const el = root?.querySelector<HTMLElement>(next ? `${sel} .ca-kanban__fold` : sel);
+    // An opened column is not a control: it takes focus programmatically only.
+    if (!next) el?.setAttribute('tabindex', '-1');
+    el?.focus();
+  }
+  function setAll(next: boolean) {
+    for (const c of boardColumns) if (isCollapsed(c) !== next) setCollapsed(c, next);
+  }
+  function toggleSummary(c: KanbanColumn<T>) {
+    summaryOn[c.id] = !summaryOn[c.id];
+    onsummarychange?.(c.id, summaryOn[c.id]);
+  }
   // No stage chosen: open on the first one with cards, not on an empty first stage (#1064).
   const current = $derived(
     columns.find((c) => c.id === selected) ?? shown.find((c) => total(c) > 0) ?? shown[0],
@@ -515,27 +582,86 @@
   <!-- Delegated arrow keys for the focusable card bodies inside; the board itself is not a control. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', disabled: mobile && !swipeStages }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown}>
-    {#each shown as c (c.id)}
+    {#each boardColumns as c (c.id)}
+      {@const folded = isCollapsed(c)}
+      {@const over = c.limit !== undefined && total(c) > c.limit}
       <section
         class="ca-kanban__col"
         data-kanban-column={c.id}
+        data-collapsed={folded ? '' : undefined}
         id={mobile ? `${uid}-panel-${c.id}` : undefined}
         role={mobile ? 'tabpanel' : undefined}
-        aria-labelledby={mobile ? `${uid}-tab-${c.id}` : `${uid}-h-${c.id}`}
+        aria-labelledby={mobile ? `${uid}-tab-${c.id}` : folded ? `${uid}-strip-${c.id}` : `${uid}-h-${c.id}`}
         aria-busy={c.loading || c.loadingMore ? 'true' : undefined}
         hidden={mobile && !swipeStages && c.id !== current?.id}
         style:--ca-kanban-color={c.color}
       >
-        {#if !mobile}
+        {#if folded}
+          <button
+            type="button"
+            id="{uid}-strip-{c.id}"
+            class="ca-kanban__fold"
+            aria-expanded="false"
+            aria-label={t().kanban.collapsedColumn(c.label, total(c))}
+            aria-describedby={canMove ? dnd.instructionsId : undefined}
+            onclick={() => setCollapsed(c, false)}
+            onkeydown={(e) => {
+              if (e.key === '\\') {
+                e.preventDefault();
+                setCollapsed(c, false);
+              }
+            }}
+          >
+            <span class="ca-kanban__fold-name">{c.label}</span>
+            <span class="ca-kanban__count">{total(c)}</span>
+            {#if dragging}
+              <span class="ca-kanban__fold-drop">{t().kanban.dropIn(c.label)}</span>
+            {/if}
+          </button>
+        {:else if !mobile}
           <header class="ca-kanban__head">
             {#if header}
               {@render header(c)}
             {:else}
               <span class="ca-kanban__rail" aria-hidden="true"></span>
+              {#if c.status}
+                <span class="ca-kanban__status" aria-hidden="true">{@render c.status()}</span>
+              {/if}
               <svelte:element this={`h${level}`} class="ca-kanban__title" id="{uid}-h-{c.id}">{c.label}</svelte:element>
-              <span class="ca-kanban__count">{total(c)}</span>
-              {#if summary}
-                <span class="ca-kanban__summary">{@render summary(c)}</span>
+              {#if summary && onsummarychange}
+                <button type="button" class="ca-kanban__count ca-kanban__count--toggle" aria-pressed={!!summaryOn[c.id]} onclick={() => toggleSummary(c)}>
+                  {#if summaryOn[c.id]}{@render summary(c)}{:else}{total(c)}{/if}
+                </button>
+              {:else}
+                <span class="ca-kanban__count" data-over-limit={over ? '' : undefined}>
+                  {#if c.limit !== undefined}
+                    <span aria-hidden="true">{total(c)}/{c.limit}</span>
+                    <span class="ca-sr-only">{over ? t().kanban.overLimit(total(c), c.limit) : t().kanban.limit(total(c), c.limit)}</span>
+                  {:else}
+                    {total(c)}
+                  {/if}
+                </span>
+                {#if summary}
+                  <span class="ca-kanban__summary">{@render summary(c)}</span>
+                {/if}
+              {/if}
+              {#if onadd}
+                <button type="button" class="ca-kanban__hbtn" aria-label={t().kanban.addTo(c.label)} onclick={() => onadd(c.id)}>
+                  <Plus size={14} aria-hidden="true" />
+                </button>
+              {/if}
+              {#if oncollapsechange || columnMenu}
+                <DropdownMenu side="bottom" align="end">
+                  {#snippet triggerChild(props)}
+                    <button type="button" class="ca-kanban__hbtn" aria-label={t().kanban.columnActions(c.label)} {...props}>
+                      <Ellipsis size={14} aria-hidden="true" />
+                    </button>
+                  {/snippet}
+                  {#if columnMenu}{@render columnMenu(c)}{/if}
+                  <DropdownMenuItem onclick={() => setCollapsed(c, true)}>{t().kanban.collapse}</DropdownMenuItem>
+                  <DropdownMenuItem onclick={() => setAll(true)}>{t().kanban.collapseAll}</DropdownMenuItem>
+                  <DropdownMenuItem onclick={() => setAll(false)}>{t().kanban.expandAll}</DropdownMenuItem>
+                </DropdownMenu>
               {/if}
             {/if}
           </header>
@@ -546,6 +672,7 @@
         <ul
           class="ca-kanban__list"
           aria-label={t().kanban.column(c.label, total(c))}
+          aria-hidden={folded ? 'true' : undefined}
           {@attach (node) => nearEndWatch(node, () => c)}
           {@attach dnd.sortable(() => ({
             id: c.id,
@@ -563,7 +690,9 @@
             onDrop: ondrop,
           }))}
         >
-          {#if c.loading}
+          {#if folded}
+            <!-- The strip button is the column; this list only takes the drop. -->
+          {:else if c.loading}
             {#each { length: 3 } as _, i (i)}
               <li class="ca-kanban__skeleton" aria-hidden="true"></li>
             {/each}
@@ -636,9 +765,11 @@
             {:else}
               <li class="ca-kanban__empty">
                 {#if empty}
-                  {@render empty(c, { canMove })}
-                {:else}
+                  {@render empty(c, { canMove, dragging })}
+                {:else if mobile}
                   {t().kanban.empty}
+                {:else if dragging}
+                  {t().kanban.dropIn(c.label)}
                 {/if}
               </li>
             {/each}
@@ -650,13 +781,42 @@
           {/if}
         </ul>
 
-        {#if c.hasMore && !c.loading}
+        {#if c.hasMore && !c.loading && !folded}
           <button type="button" class="ca-kanban__more" disabled={c.loadingMore} onclick={() => loadMore(c)}>
             {c.loadingMore ? t().kanban.loadingMore : t().kanban.loadMore(Math.max(0, total(c) - c.items.length))}
           </button>
         {/if}
       </section>
     {/each}
+
+    {#if offBoard.length}
+      <div class="ca-kanban__hidden" role="group" aria-label={t().kanban.hiddenColumns}>
+        <span class="ca-kanban__hidden-title" aria-hidden="true">{t().kanban.hiddenColumns}</span>
+        {#each offBoard as c (c.id)}
+          <div
+            class="ca-kanban__hidden-row"
+            data-kanban-hidden={c.id}
+            style:--ca-kanban-color={c.color}
+            {@attach dnd.sortable(() => ({
+              id: c.id,
+              group: 'kanban',
+              label: c.label,
+              drop,
+              disabled: !canMove,
+              getItems: () => c.items.map(getId),
+              getLabel: cardName,
+              onDrop: ondrop,
+            }))}
+          >
+            <button type="button" class="ca-kanban__hidden-btn" aria-label={t().kanban.showColumn(c.label, total(c))} onclick={() => setCollapsed(c, false)}>
+              <span class="ca-kanban__dot" aria-hidden="true"></span>
+              <span class="ca-kanban__hidden-name">{c.label}</span>
+              <span class="ca-kanban__count">{total(c)}</span>
+            </button>
+          </div>
+        {/each}
+      </div>
+    {/if}
   </div>
 
   {#if arrowNext}
@@ -759,6 +919,123 @@
   .ca-kanban__col[hidden] { display: none; }
   /* Flat: no column panel, the cards sit straight on the page. */
   .ca-kanban--flat .ca-kanban__col { border-color: transparent; border-width: 0; background: transparent; border-radius: 0; }
+
+  /* ── Collapsed column: a strip with the name and the count; it opens while a card is dragged ── */
+  .ca-kanban__col[data-collapsed] {
+    position: relative;
+    width: var(--ca-kanban-strip-width, var(--ca-space-8));
+    overflow: hidden;
+    transition: width var(--ca-paint-fast) var(--ca-ease-standard);
+  }
+  /* Neighbouring strips touch (one hairline between them), so many empty stages stay narrow. */
+  .ca-kanban__col[data-collapsed] + .ca-kanban__col[data-collapsed] {
+    margin-inline-start: calc(-1 * var(--ca-kanban-gap, var(--ca-space-3)));
+    border-inline-start-width: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .ca-kanban__board[data-dragging] .ca-kanban__col[data-collapsed] { width: var(--ca-kanban-strip-open, 10rem); }
+  .ca-kanban__fold {
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ca-space-2);
+    min-height: 0;
+    padding: var(--ca-space-3) 0;
+    color: var(--ca-text-secondary);
+    font-size: var(--ca-font-size-label);
+    cursor: pointer;
+  }
+  .ca-kanban__fold:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
+  .ca-kanban__fold .ca-kanban__count { order: -1; }
+  .ca-kanban__fold-name {
+    min-height: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    font-weight: var(--ca-font-weight-semibold);
+  }
+  .ca-kanban__board[data-dragging] .ca-kanban__fold { align-items: flex-start; padding-inline: var(--ca-space-3); }
+  .ca-kanban__board[data-dragging] .ca-kanban__fold-name { writing-mode: horizontal-tb; }
+  .ca-kanban__fold-drop { color: var(--ca-text-hint); font-size: var(--ca-font-size-caption); }
+  /* The list of a strip only takes the drop: it covers the strip and lets presses through to the button. */
+  .ca-kanban__col[data-collapsed] .ca-kanban__list {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    .ca-kanban__col[data-collapsed] { width: var(--ca-touch-target); }
+  }
+
+  /* ── Column header extras: status, count over limit, "+" and "…" ── */
+  .ca-kanban__status { display: inline-flex; flex: none; width: calc(var(--ca-space-unit) * 3.5); height: calc(var(--ca-space-unit) * 3.5); color: var(--ca-kanban-color); }
+  .ca-kanban__count[data-over-limit] { color: var(--ca-semantic-error); }
+  .ca-kanban__count--toggle { all: unset; box-sizing: border-box; cursor: pointer; border-radius: var(--ca-radius-sm); --ca-focus-offset: 2px; }
+  .ca-kanban__count--toggle:hover { color: var(--ca-text-primary); }
+  .ca-kanban__hbtn {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ca-space-6);
+    height: var(--ca-space-6);
+    border-radius: var(--ca-radius-pill);
+    color: var(--ca-text-secondary);
+    cursor: pointer;
+    --ca-focus-offset: 2px;
+  }
+  .ca-kanban__hbtn:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
+  @media (pointer: coarse) {
+    .ca-kanban__hbtn { width: var(--ca-touch-target); height: var(--ca-touch-target); }
+  }
+
+  /* ── Hidden columns panel (emptyColumns="hide"): one row per column, each a drop target ── */
+  .ca-kanban__hidden {
+    position: sticky;
+    inset-inline-end: 0;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-self: flex-start;
+    gap: var(--ca-space-1);
+    width: var(--ca-kanban-hidden-width, 14rem);
+    margin-inline-start: auto;
+    padding: var(--ca-space-2);
+    border-radius: var(--ca-radius-lg);
+    background: var(--ca-surface-sunken, var(--ca-surface-base));
+    cursor: auto;
+  }
+  .ca-kanban__hidden-title { padding: var(--ca-space-1) var(--ca-space-2); color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
+  .ca-kanban__hidden-row { border-radius: var(--ca-radius-md); background: var(--ca-surface-raised); }
+  .ca-kanban__hidden-row[data-dnd-over] { outline: 2px dashed var(--ca-brand-fill); outline-offset: calc(-1 * var(--ca-space-1)); background: var(--ca-action-hover); }
+  .ca-kanban__hidden-btn {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-2);
+    width: 100%;
+    min-height: var(--ca-touch-target);
+    padding: 0 var(--ca-space-3);
+    border-radius: var(--ca-radius-md);
+    color: var(--ca-text-primary);
+    font-size: var(--ca-font-size-label);
+    cursor: pointer;
+    --ca-focus-offset: -2px;
+  }
+  .ca-kanban__hidden-btn:hover { background: var(--ca-action-hover); }
+  .ca-kanban__hidden-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Bare cards: the card snippet draws its own box. */
   .ca-kanban--bare .ca-kanban__card { border-width: 0; background: transparent; border-radius: 0; }
   .ca-kanban__head {
@@ -882,7 +1159,8 @@
   .ca-kanban__empty {
     display: grid;
     place-items: center;
-    padding: var(--ca-space-6) var(--ca-space-3);
+    min-height: var(--ca-space-12);
+    padding: var(--ca-space-3);
     color: var(--ca-text-hint);
     font-size: var(--ca-font-size-caption);
     text-align: center;
@@ -1007,6 +1285,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ca-kanban__skeleton { animation: none; }
     .ca-kanban__board { scroll-behavior: auto; }
+    .ca-kanban__col { transition: none; }
   }
 
   @media (forced-colors: active) {
@@ -1014,7 +1293,8 @@
     .ca-kanban__rail, .ca-kanban__dot { background: Highlight; forced-color-adjust: none; }
     .ca-kanban__tab[aria-selected='true'] { outline: 2px solid Highlight; }
     .ca-kanban__pick:disabled { color: GrayText; }
-    .ca-kanban__list[data-dnd-over] { outline-color: Highlight; }
+    .ca-kanban__list[data-dnd-over], .ca-kanban__hidden-row[data-dnd-over] { outline-color: Highlight; }
+    .ca-kanban__count[data-over-limit] { color: Highlight; forced-color-adjust: none; }
   }
 }
 </style>

@@ -27,6 +27,28 @@ export const kanban = defineGroup("kanban", {
 		nextStages: "Next stages",
 		/** Text shown in an empty column. */
 		empty: "No cards",
+		/** Name of a collapsed column strip: "Won, 0 cards, collapsed". */
+		collapsedColumn: (label: string, count: number) =>
+			`${label}, ${count} ${count === 1 ? "card" : "cards"}, collapsed`,
+		/** Shown in a strip, and in an empty column, only while a card is being dragged. */
+		dropIn: (label: string) => `Drop in ${label}`,
+		collapsedNow: (label: string) => `${label} collapsed.`,
+		expandedNow: (label: string) => `${label} expanded.`,
+		/** The column's "…" menu. */
+		columnActions: (label: string) => `${label} actions`,
+		collapse: "Collapse",
+		expand: "Expand",
+		collapseAll: "Collapse all",
+		expandAll: "Expand all",
+		/** The "+" button of a column header. */
+		addTo: (label: string) => `Add to ${label}`,
+		/** Panel that lists the empty columns left off the board (`emptyColumns="hide"`). */
+		hiddenColumns: "Hidden columns",
+		showColumn: (label: string, count: number) =>
+			`Show ${label}, ${count} ${count === 1 ? "card" : "cards"}`,
+		/** Column limit: "3 of 2 cards, over the limit". */
+		limit: (count: number, limit: number) => `${count} of ${limit} cards`,
+		overLimit: (count: number, limit: number) => `${count} of ${limit} cards, over the limit`,
 	},
 	"pt-BR": {
 		board: "Quadro",
@@ -42,5 +64,22 @@ export const kanban = defineGroup("kanban", {
 		previousStages: "Etapas anteriores",
 		nextStages: "Próximas etapas",
 		empty: "Sem cartões",
+		collapsedColumn: (label, count) =>
+			`${label}, ${count} ${count === 1 ? "cartão" : "cartões"}, recolhida`,
+		dropIn: (label) => `Soltar em ${label}`,
+		collapsedNow: (label) => `${label} recolhida.`,
+		expandedNow: (label) => `${label} expandida.`,
+		columnActions: (label) => `Ações de ${label}`,
+		collapse: "Recolher",
+		expand: "Expandir",
+		collapseAll: "Recolher todas",
+		expandAll: "Expandir todas",
+		addTo: (label) => `Adicionar em ${label}`,
+		hiddenColumns: "Colunas ocultas",
+		showColumn: (label, count) =>
+			`Mostrar ${label}, ${count} ${count === 1 ? "cartão" : "cartões"}`,
+		limit: (count, limit) => `${count} de ${limit} ${limit === 1 ? "cartão" : "cartões"}`,
+		overLimit: (count, limit) =>
+			`${count} de ${limit} ${limit === 1 ? "cartão" : "cartões"}, acima do limite`,
 	},
 });

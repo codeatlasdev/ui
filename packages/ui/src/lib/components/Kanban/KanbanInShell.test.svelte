@@ -21,7 +21,7 @@
 
 <PageShell title="Pipeline">
 	<div class="frame">
-		<Kanban {columns} getId={(c) => c.id} {headingLevel} {compact} label="Leads" header={withHeader ? customHead : undefined}>
+		<Kanban {columns} getId={(c) => c.id} {headingLevel} {compact} emptyColumns="show" label="Leads" header={withHeader ? customHead : undefined}>
 			{#snippet card(item)}
 				<span>{item.title}</span>
 			{/snippet}

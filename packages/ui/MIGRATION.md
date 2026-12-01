@@ -161,6 +161,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `DataTable` (`@codeatlasdev/ui/table`) renders each row as a card below `md` (900px) by default, with every column on it (`meta.mobile` gives a column its role); it used to render the scrolling table at every width (#1196). `rowActions` is now `(row) => DataTableRowAction[]`; the custom cell snippet of #1193 is `rowActionsCell`.
 
+### `v5-kanban-empty-columns-collapse`
+
+- **Before** (behavior): <Kanban> (empty columns)
+- **After**: pass emptyColumns="show" to keep every empty column as a full-width column with its text
+- **migrate**: no
+- **Why / notes**: On the desktop board a column with no cards is now a narrow strip (`emptyColumns="collapse"`, was always the full column with a dashed "No cards" box); it opens while a card is dragged and still takes the drop. An expanded empty column shows no text until a drag, unless you render the `empty` snippet. The compact layout lists empty stages last in the tab strip (#1039).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
