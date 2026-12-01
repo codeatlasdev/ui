@@ -85,4 +85,4 @@ claude plugin marketplace add codeatlasdev/ui
 claude plugin install codeatlas-ui@codeatlas
 ```
 
-The plugin version is pinned to the package version: Claude Code keeps a plugin on the version in its manifest until that number changes. Use either the plugin or `init --agents claude`, not both: both register the hooks, and the check would run twice.
+The plugin version is pinned to the package version: Claude Code keeps a plugin on the version in its manifest until that number changes, and the marketplace installs it from the release tag of that version, so the skills, the MCP server and the hooks you get are the ones published together. The hook runs the project's own `codeatlas-ui` when the app depends on 5.0 or later, and the pinned package otherwise. Use either the plugin or `init --agents claude`, not both: both register the hooks, and the check would run twice.

@@ -34,10 +34,11 @@ const claude = (args: string[], config?: string) => {
 };
 
 /**
- * What a user gets from `claude plugin marketplace add codeatlasdev/ui`: the plugin is cloned from git into the cache,
- * not read in place, and Claude Code drops a symlink that leads outside the plugin (`path escapes plugin directory`).
- * The repository files (the plugin and `.agents/skills`, a symlink kept as one) are committed to a temp git repository,
- * and a marketplace in a second directory points at it with a `git-subdir` source, which forces the clone.
+ * What a user gets from `claude plugin marketplace add codeatlasdev/ui`: the marketplace entry of this repository
+ * (`git-subdir` at the release tag, #1615) cloned into the cache, where Claude Code drops a symlink that leads outside
+ * the plugin (`path escapes plugin directory`). The repository files (the plugin and `.agents/skills`, a symlink kept
+ * as one) are committed to a temp git repository tagged with the entry's `ref`, and a copy of the real marketplace
+ * points at it: only `url` changes, so the tag and the path are the ones a user's install resolves.
  */
 function cachedMarketplace(): string {
 	const repo = mkdtempSync(join(tmpdir(), "ca-plugin-repo-"));
@@ -73,19 +74,12 @@ function cachedMarketplace(): string {
 	const market = mkdtempSync(join(tmpdir(), "ca-plugin-market-"));
 	made.push(market);
 	mkdirSync(join(market, ".claude-plugin"));
-	writeFileSync(
-		join(market, ".claude-plugin/marketplace.json"),
-		JSON.stringify({
-			name: "cached",
-			owner: { name: "t" },
-			plugins: [
-				{
-					name: "codeatlas-ui",
-					source: { source: "git-subdir", url: `file://${repo}`, path: "plugins/codeatlas-ui" },
-				},
-			],
-		})
-	);
+	const real = JSON.parse(readFileSync(join(ROOT, ".claude-plugin/marketplace.json"), "utf8"));
+	for (const p of real.plugins) {
+		git("tag", p.source.ref);
+		p.source.url = `file://${repo}`;
+	}
+	writeFileSync(join(market, ".claude-plugin/marketplace.json"), JSON.stringify(real));
 	return market;
 }
 
@@ -102,11 +96,14 @@ describe.skipIf(!has)("claude plugin (the claude binary is not installed: skippe
 		expect(r.code).toBe(0);
 	}, 60_000);
 
-	it("installs from the marketplace at the package version, with every component", () => {
+	it("installs the marketplace entry from its tag into the cache: version, MCP, every component, real files", () => {
 		const config = mkdtempSync(join(tmpdir(), "ca-claude-plugin-"));
 		made.push(config);
-		expect(claude(["plugin", "marketplace", "add", ROOT], config).code).toBe(0);
-		expect(claude(["plugin", "install", "codeatlas-ui@codeatlas"], config).code).toBe(0);
+		const add = claude(["plugin", "marketplace", "add", cachedMarketplace()], config);
+		expect(add.code, add.out).toBe(0);
+		const r = claude(["plugin", "install", "codeatlas-ui@codeatlas"], config);
+		expect(r.code, r.out).toBe(0);
+		expect(r.out).not.toContain("without 1 link it can't keep");
 		const list = JSON.parse(claude(["plugin", "list", "--json"], config).out) as {
 			id: string;
 			version: string;
@@ -127,21 +124,7 @@ describe.skipIf(!has)("claude plugin (the claude binary is not installed: skippe
 		expect(details).toContain("Agents (1)  ca-ui-reviewer");
 		expect(details).toContain("Hooks (3)  SessionStart, PostToolUse, Stop");
 		expect(details).toContain("MCP servers (1)  codeatlas-ui");
-	}, 90_000);
-
-	it("installs from a git clone into the cache with the 5 skills as real files (what a user gets)", () => {
-		const config = mkdtempSync(join(tmpdir(), "ca-claude-plugin-"));
-		made.push(config);
-		const install = claude(["plugin", "marketplace", "add", cachedMarketplace()], config);
-		expect(install.code, install.out).toBe(0);
-		const r = claude(["plugin", "install", "codeatlas-ui@cached"], config);
-		expect(r.code, r.out).toBe(0);
-		expect(r.out).not.toContain("without 1 link it can't keep");
-		const details = claude(["plugin", "details", "codeatlas-ui"], config).out;
-		expect(details).toContain(
-			"Skills (5)  ca-audit, ca-build-screen, codeatlas-dx, codeatlas-ui, codeatlas-writing"
-		);
-		const cache = join(config, "plugins/cache/cached/codeatlas-ui");
+		const cache = join(config, "plugins/cache/codeatlas/codeatlas-ui");
 		const skills = join(cache, readdirSync(cache)[0], "skills");
 		expect(readdirSync(skills).sort()).toEqual([
 			"ca-audit",
