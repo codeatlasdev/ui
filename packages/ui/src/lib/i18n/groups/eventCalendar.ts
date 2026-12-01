@@ -1,0 +1,46 @@
+import { defineGroup } from "../catalog.js";
+
+export const eventCalendar = defineGroup("eventCalendar", {
+	en: {
+		label: "Calendar",
+		toolbar: "Calendar navigation",
+		previous: "Previous",
+		next: "Next",
+		today: "Today",
+		view: "View",
+		month: "Month",
+		week: "Week",
+		day: "Day",
+		agenda: "Agenda",
+		allDay: "All day",
+		more: (n: number) => `+${n} more`,
+		moreOn: (day: string) => `events on ${day}`,
+		noEvents: "No events in this period",
+		instructions:
+			"Enter opens the event. Space lifts it to move: arrows choose where, Enter drops, Escape cancels. Shift with Up or Down changes when it ends.",
+		moved: (title: string, when: string) => `${title} moved to ${when}`,
+		resized: (title: string, when: string) => `${title} now ends ${when}`,
+		continues: "continues",
+	},
+	"pt-BR": {
+		label: "Calendário",
+		toolbar: "Navegação do calendário",
+		previous: "Anterior",
+		next: "Próximo",
+		today: "Hoje",
+		view: "Visualização",
+		month: "Mês",
+		week: "Semana",
+		day: "Dia",
+		agenda: "Agenda",
+		allDay: "Dia inteiro",
+		more: (n: number) => `+${n} mais`,
+		moreOn: (day: string) => `eventos em ${day}`,
+		noEvents: "Nenhum evento neste período",
+		instructions:
+			"Enter abre o evento. Espaço o pega para mover: as setas escolhem onde, Enter solta, Esc cancela. Shift com Cima ou Baixo muda quando termina.",
+		moved: (title: string, when: string) => `${title} movido para ${when}`,
+		resized: (title: string, when: string) => `${title} agora termina ${when}`,
+		continues: "continua",
+	},
+});

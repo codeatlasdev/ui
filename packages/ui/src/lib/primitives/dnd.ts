@@ -120,6 +120,8 @@ export interface DraggableOptions<T = unknown> {
 	label?: string;
 	handle?: string;
 	disabled?: boolean;
+	/** Zone id a keyboard lift starts on (the zone the item sits in). Default: the first zone. */
+	startZone?: string;
 	/** The element to move; defaults to the node. */
 	onDrop?: (e: DndDropEvent<T>) => void;
 }
@@ -132,6 +134,12 @@ export interface DropzoneOptions {
 	disabled?: boolean;
 	/** Return false to refuse an item (the zone does not highlight). */
 	accepts?: (id: string, data: unknown) => boolean;
+	/**
+	 * While an item is lifted from the keyboard and this zone is the target, the arrow keys ask here where
+	 * to go (a calendar: a day, a week up or down): return the `id` of the zone to move to, or `undefined`
+	 * to stay. Without it the arrows step to the next zone in document order.
+	 */
+	navigate?: (key: "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight") => string | undefined;
 	onDrop: (e: DndDropEvent) => void;
 }
 
@@ -829,9 +837,10 @@ export function createDnd(options: DndOptions = {}): DndController {
 			let nextTarget: Session["target"] | undefined;
 			const list = s.slots.get(c) ?? [];
 			const whole = isWhole(c);
+			const navigate = c.kind === "sort" ? c.sort?.navigate : c.zone?.navigate;
 			if (
 				whole &&
-				c.sort?.navigate &&
+				navigate &&
 				(e.key === "ArrowUp" ||
 					e.key === "ArrowDown" ||
 					e.key === "ArrowLeft" ||
@@ -839,7 +848,7 @@ export function createDnd(options: DndOptions = {}): DndController {
 			) {
 				e.preventDefault();
 				e.stopPropagation();
-				const id = c.sort.navigate(e.key);
+				const id = navigate(e.key);
 				const to = id === undefined ? undefined : [...s.slots.keys()].find((k) => k.id === id);
 				if (!to) return;
 				setTarget(s, { container: to, index: 0 });
@@ -1051,7 +1060,8 @@ export function createDnd(options: DndOptions = {}): DndController {
 			);
 			// A standalone has no home list: start on the first zone that accepts it.
 			const s = session as Session | null;
-			const first = s ? Array.from(s.slots.keys())[0] : undefined;
+			const zones = s ? Array.from(s.slots.keys()) : [];
+			const first = zones.find((k) => k.id === opts.startZone) ?? zones[0];
 			if (s && first) {
 				setTarget(s, { container: first, index: 0 });
 				sayMoved(s);

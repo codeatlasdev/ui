@@ -2429,6 +2429,37 @@ Data attributes: `data-inline`
 
 Tokens: `--ca-error-page-min`
 
+## EventCalendar
+
+`import { EventCalendar } from "@codeatlasdev/ui/calendar"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `events?` | `CalendarEvent[]` | `[]` | `bind:` The events, as data. Bindable: a move or a resize replaces the event. |
+| `view?` | `"month" \| "week" \| "day" \| "agenda"` | `'month'` | `bind:` `month`, `week`, `day` or `agenda`. Bindable. |
+| `date?` | `DateValue` |  | `bind:` Any day of what is shown (today when unset). Bindable. |
+| `views?` | `CalendarView[]` | `['month', 'week', 'day', 'agenda']` | Views the switcher offers. Default all four. |
+| `locale?` | `string` |  | Default: the language of the I18nProvider. |
+| `timeZone?` | `string` |  | IANA zone the days and times are read in. Default: the browser's. |
+| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
+| `slotMinutes?` | `5 \| 10 \| 15 \| 20 \| 30 \| 60` | `30` | Minutes of one slot in the week and day views: the step of a move and a resize. Default 30. |
+| `editable?` | `boolean` | `true` | Events can be moved and resized. Default true; one event opts out with `readonly`. |
+| `maxEventsPerDay?` | `number` | `3` | Events a month cell lists before `+N more`. Default 3. |
+| `toolbar?` | `boolean` | `true` | Show the toolbar (title, navigation, view switcher). Default true. |
+| `label?` | `string` |  | Accessible name of the calendar. |
+| `onEventClick?` | `(event: CalendarEvent) => void` |  |  |
+| `onSlotClick?` | `(slot: { start: Date; allDay: boolean }) => void` |  | An empty day (month) or slot (week, day) was clicked; Enter on a month cell too. |
+| `onEventChange?` | `(event: CalendarEvent, previous: CalendarEvent) => void` |  | An event was moved or resized: the new one and the one it replaces. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-evcal` `ca-evcal__agenda` `ca-evcal__agenda-day` `ca-evcal__agenda-desc` `ca-evcal__agenda-head` `ca-evcal__agenda-list` `ca-evcal__allday` `ca-evcal__allday-cell` `ca-evcal__body` `ca-evcal__cell` `ca-evcal__col` `ca-evcal__dayhead` `ca-evcal__daynum` `ca-evcal__empty` `ca-evcal__event` `ca-evcal__events` `ca-evcal__grid` `ca-evcal__gutter` `ca-evcal__head` `ca-evcal__hour` `ca-evcal__month` `ca-evcal__more` `ca-evcal__nav` `ca-evcal__now` `ca-evcal__placed` `ca-evcal__resize` `ca-evcal__slot` `ca-evcal__time` `ca-evcal__title` `ca-evcal__title-text` `ca-evcal__toolbar` `ca-evcal__week` `ca-evcal__weekdays`
+
+Variables: `--ca-evcal-body-h` `--ca-evcal-cell-min-h` `--ca-evcal-color` `--ca-evcal-cols` `--ca-evcal-end` `--ca-evcal-gutter` `--ca-evcal-hour-h` `--ca-evcal-lane` `--ca-evcal-lanes` `--ca-evcal-line` `--ca-evcal-slot-min` `--ca-evcal-start` `--ca-focus-offset`
+
+Data attributes: `data-all-day`, `data-color` (`error` `info` `neutral` `success` `warning`), `data-continues-after`, `data-continues-before`, `data-hour`, `data-outside`, `data-today`
+
+Tokens: `--ca-evcal-body-h` `--ca-evcal-cell-min-h`
+
 ## ExportMenu
 
 `import { ExportMenu } from "@codeatlasdev/ui"` (generic: `T extends object`)
@@ -4596,6 +4627,23 @@ Parts: `ca-record-row` `ca-record-row__actions` `ca-record-row__cells` `ca-recor
 
 Variables: `--ca-record-columns`
 
+## ReleaseTimeline
+
+`import { ReleaseTimeline } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `releases` | `ReleaseNote[]` |  | The releases, in any order: they are grouped by date, the newest day first. |
+| `searchable?` | `boolean` | `false` | A search box above the list: version, title, body and changes, no case, no accents. |
+| `query?` | `string` | `''` | `bind:` Bindable search text. |
+| `locale?` | `string` |  | Default: the language of the I18nProvider. |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5` | `3` | Heading level of a date (2 to 5); a release title is one level below. Default 3. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-releases` `ca-releases__body` `ca-releases__change` `ca-releases__changes` `ca-releases__date` `ca-releases__empty` `ca-releases__groups` `ca-releases__head` `ca-releases__list` `ca-releases__release` `ca-releases__title` `ca-releases__type` `ca-releases__version`
+
+Data attributes: `data-type` (`fixed` `improved` `new` `removed`)
+
 ## RequirePermission
 
 `import { RequirePermission } from "@codeatlasdev/ui"`
@@ -6306,6 +6354,20 @@ Variables: `--ca-virtual-list-h`
 
 Data attributes: `data-ca-flash`
 
+## WhatsNewModal
+
+`import { WhatsNewModal } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `releases` | `ReleaseNote[]` |  | All the releases, in any order. The modal lists those newer than the version the person last closed. |
+| `storageKey?` | `string` | `'ca-whats-new'` | Where the last seen version is kept (`localStorage`). Default `ca-whats-new`. |
+| `open?` | `boolean` | `false` | `bind:` Open it by hand (a "What's new" link). Bindable. It shows the unseen releases, or the latest ones when none is. |
+| `auto?` | `boolean` | `true` | Open by itself on mount when a release is unseen. Default true. |
+| `max?` | `number` | `3` | Most releases listed at once. Default 3. |
+| `title?` | `string` |  |  |
+| `onseen?` | `(version: string) => void` |  | Called with the newest version listed, when the modal closes and it is marked as seen. |
+
 # Non-component exports
 
 Functions, stores, constants and types every entry point exports besides components. Import from the path in each heading; types use `import type`.
@@ -6440,8 +6502,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@457: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@459: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@460: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@462: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -8287,8 +8349,8 @@ Types:
 | `DocsSearchEntry` | `interface DocsSearchEntry { href: string; title: string; section: string; description: string; headings: { text: string; id: string }[]; text: string; }` | One entry of the search index consumed by DocsSearch. |
 | `DocsSearchResult` | `interface DocsSearchResult { href: string; title: string; context: string; kind: "page" \| "heading"; }` |  |
 | `DocsSection` | `interface DocsSection { id: string; label: string; href: string; }` | A top-level docs section shown in the header (e.g. Guide, API, Compat). |
-| `DraggableOptions` | `interface DraggableOptions<T = unknown> { id: string; data?: T; label?: string; handle?: string; disabled?: boolean; onDrop?: (e: DndDropEvent<T>) => void; }` |  |
-| `DropzoneOptions` | `interface DropzoneOptions { id: string; group?: string; label?: string; disabled?: boolean; accepts?: (id: string, data: unknown) => boolean; onDrop: (e: DndDropEvent) => void; }` |  |
+| `DraggableOptions` | `interface DraggableOptions<T = unknown> { id: string; data?: T; label?: string; handle?: string; disabled?: boolean; startZone?: string; onDrop?: (e: DndDropEvent<T>) => void; }` |  |
+| `DropzoneOptions` | `interface DropzoneOptions { id: string; group?: string; label?: string; disabled?: boolean; accepts?: (id: string, data: unknown) => boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
 | `ElementTag` | `type ElementTag = keyof SvelteHTMLElements;` | Tags `as` can render: the HTML and SVG elements Svelte knows (`svelte:element`). |
 | `ElevationLevel` | `type ElevationLevel = keyof typeof elevation;` |  |
 | `ElevationModel` | `type ElevationModel = "soft" \| "none" \| "hard" \| "glow";` | Shadow model: how elevation is drawn. |
@@ -8376,6 +8438,8 @@ Types:
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RailTooltipProps` | `interface RailTooltipProps { modules: NavModule[]; dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
+| `ReleaseChange` | `interface ReleaseChange { type?: "new" \| "improved" \| "fixed" \| "removed"; text: string; }` |  |
+| `ReleaseNote` | `interface ReleaseNote { version: string; date: string \| Date; title?: string; body?: string; changes?: ReleaseChange[]; }` | One release of the product. |
 | `ResolvedRoute` | `interface ResolvedRoute<Mode extends string = string> { path: string; pattern: string; params: Readonly<Record<string, string>>; title: string; parent?: string; tab: boolean; mode?: Mode; create?: { label: string; href: string }; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `Responsive` | `type Responsive<T> = T \| ({ base?: T } & { [B in Breakpoint]?: T });` | A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. |
@@ -8787,6 +8851,7 @@ Types:
 | `label?` | `string` |  |
 | `handle?` | `string` |  |
 | `disabled?` | `boolean` |  |
+| `startZone?` | `string` | Zone id a keyboard lift starts on (the zone the item sits in). Default: the first zone. |
 | `onDrop?` | `(e: DndDropEvent<T>) => void` | The element to move; defaults to the node. |
 
 #### DropzoneOptions
@@ -8798,6 +8863,7 @@ Types:
 | `label?` | `string` |  |
 | `disabled?` | `boolean` |  |
 | `accepts?` | `(id: string, data: unknown) => boolean` | Return false to refuse an item (the zone does not highlight). |
+| `navigate?` | `(key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined` | While an item is lifted from the keyboard and this zone is the target, the arrow keys ask here where to go (a calendar: a day, a week up or down): return the `id` of the zone to move to, or `undefined` to stay. Without it the arrows step to the next zone in document order. |
 | `onDrop` | `(e: DndDropEvent) => void` |  |
 
 #### EmojiDataset
@@ -9324,6 +9390,23 @@ Types:
 |---|---|---|
 | `now?` | `Date \| number` | The moment the value is measured from. Default `Date.now()`; pass it to render the same text on the server and the client. |
 | `style?` | `"short" \| "narrow"` | `"short"` (`há 5 min.`) or `"narrow"` (the shortest the locale has: `5m ago` in English). Default `"short"`. |
+
+#### ReleaseChange
+
+| Field | Type | Notes |
+|---|---|---|
+| `type?` | `"new" \| "improved" \| "fixed" \| "removed"` | Shown as a labelled chip before the text. |
+| `text` | `string` |  |
+
+#### ReleaseNote
+
+| Field | Type | Notes |
+|---|---|---|
+| `version` | `string` | Shown as is (`4.7.0`, `2026.11`). It is also what "seen" remembers. |
+| `date` | `string \| Date` | `"2026-11-30"` (or an ISO instant, read by its UTC day) or a `Date`. |
+| `title?` | `string` |  |
+| `body?` | `string` | Plain text under the title. |
+| `changes?` | `ReleaseChange[]` |  |
 
 #### ResolvedRoute
 
@@ -10281,6 +10364,30 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `end?` | `string` | `id` of an element at the very end of `<body>`. On Chromium the first paint waits for it (`<link rel=expect blocking=render>`) so the restored position is the first frame. Without such an element the browser waits for the end of parsing, which is the same moment. @default "ca-scroll-end" |
+
+## @codeatlasdev/ui/calendar
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CalendarEvent` | `interface CalendarEvent { id: string; title: string; start: Date \| string; end?: Date \| string; allDay?: boolean; color?: EventColor; description?: string; readonly?: boolean; }` | An event as data. A timed event is two instants (`Date` or an ISO string with an offset or `Z`); an all-day event is two calendar days, `"2026-11-30"` or a `Date` read in the calendar's time zone, the end day included. |
+| `CalendarView` | `type CalendarView = "month" \| "week" \| "day" \| "agenda";` |  |
+| `EventColor` | `type EventColor = "brand" \| "success" \| "warning" \| "error" \| "info" \| "neutral";` |  |
+| `EventTimes` | `type EventTimes = Pick<CalendarEvent, "start" \| "end">;` | What `onEventChange` and `events` receive after a move or a resize: the same event, new times in the form it came in. |
+
+#### CalendarEvent
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `title` | `string` |  |
+| `start` | `Date \| string` |  |
+| `end?` | `Date \| string` | Timed: default one hour after `start`. All day: default the start day. |
+| `allDay?` | `boolean` |  |
+| `color?` | `EventColor` |  |
+| `description?` | `string` | Plain text shown in the agenda and as the tooltip. |
+| `readonly?` | `boolean` | Cannot be moved or resized, whatever `editable` says. |
 
 ## @codeatlasdev/ui/charts
 

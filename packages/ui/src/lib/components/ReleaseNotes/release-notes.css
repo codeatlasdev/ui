@@ -1,0 +1,54 @@
+/* ReleaseTimeline and WhatsNewModal. Public classes: `ca-releases*`. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-releases { display: flex; flex-direction: column; gap: var(--ca-space-4); min-width: 0; color: var(--ca-text-primary); }
+  .ca-releases__groups,
+  .ca-releases__list,
+  .ca-releases__changes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .ca-releases__groups { gap: var(--ca-space-6); }
+  .ca-releases__list { gap: var(--ca-space-4); }
+  .ca-releases__date {
+    margin: 0 0 var(--ca-space-2);
+    font-size: var(--ca-font-size-body2);
+    font-weight: var(--ca-font-weight-semibold);
+    color: var(--ca-text-secondary);
+  }
+  .ca-releases__release {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-1-5);
+    padding-inline-start: var(--ca-space-3);
+    border-inline-start: var(--ca-border-width-strong) solid var(--ca-outline-default);
+  }
+  .ca-releases__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ca-space-2); }
+  .ca-releases__version {
+    padding: 0 var(--ca-space-1-5);
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-surface-sunken);
+    font-size: var(--ca-font-size-caption);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ca-font-weight-semibold);
+  }
+  .ca-releases__title { margin: 0; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); }
+  .ca-releases__body { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  .ca-releases__changes { gap: var(--ca-space-1); }
+  .ca-releases__change { display: flex; align-items: baseline; gap: var(--ca-space-2); font-size: var(--ca-font-size-body2); }
+  .ca-releases__type {
+    flex: none;
+    min-width: var(--ca-space-16);
+    padding: 0 var(--ca-space-1-5);
+    border-radius: var(--ca-radius-sm);
+    background: var(--ca-surface-sunken);
+    font-size: var(--ca-font-size-caption);
+    font-weight: var(--ca-font-weight-semibold);
+    text-align: center;
+    color: var(--ca-text-primary);
+    border: var(--ca-border-width) solid var(--ca-outline-default);
+  }
+  .ca-releases__type[data-type='new'] { border-color: var(--ca-semantic-success); }
+  .ca-releases__type[data-type='improved'] { border-color: var(--ca-semantic-info); }
+  .ca-releases__type[data-type='fixed'] { border-color: var(--ca-semantic-warning); }
+  .ca-releases__type[data-type='removed'] { border-color: var(--ca-semantic-error); }
+  .ca-releases__empty { margin: 0; padding: var(--ca-space-6) 0; text-align: center; color: var(--ca-text-secondary); }
+}

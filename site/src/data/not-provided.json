@@ -148,10 +148,6 @@
 		"title": "Tour component"
 	},
 	{
-		"number": 774,
-		"title": "EventCalendar (@codeatlasdev/ui/calendar)"
-	},
-	{
 		"number": 775,
 		"title": "DataTable: pinning, reorder, virtualization, inline edit"
 	},

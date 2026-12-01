@@ -827,6 +827,14 @@ The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-ro
 
 `.ca-rail-btn` `.ca-theme-toggle` `.ca-theme-toggle__icon` `.ca-theme-toggle__icon--dark` `.ca-theme-toggle__icon--light`
 
+## EventCalendar
+
+`.ca-evcal` `.ca-evcal__toolbar` `.ca-evcal__nav` `.ca-evcal__title-text` `.ca-evcal__month` `.ca-evcal__weekdays` `.ca-evcal__week` `.ca-evcal__cell` `.ca-evcal__daynum` `.ca-evcal__events` `.ca-evcal__more` `.ca-evcal__event` `.ca-evcal__time` `.ca-evcal__title` `.ca-evcal__grid` `.ca-evcal__head` `.ca-evcal__dayhead` `.ca-evcal__allday` `.ca-evcal__allday-cell` `.ca-evcal__gutter` `.ca-evcal__body` `.ca-evcal__hour` `.ca-evcal__col` `.ca-evcal__slot` `.ca-evcal__placed` `.ca-evcal__resize` `.ca-evcal__now` `.ca-evcal__agenda` `.ca-evcal__agenda-day` `.ca-evcal__agenda-head` `.ca-evcal__agenda-list` `.ca-evcal__agenda-desc` `.ca-evcal__empty`; tokens `--ca-evcal-hour-h` `--ca-evcal-body-h` `--ca-evcal-gutter` `--ca-evcal-cell-min-h`; `data-view` on `.ca-evcal`; `data-color` (`brand` `success` `warning` `error` `info` `neutral`), `data-all-day`, `data-continues-before`, `data-continues-after`, `data-readonly` on `.ca-evcal__event`; `data-day`, `data-today`, `data-outside` on `.ca-evcal__cell`; `data-today` on `.ca-evcal__dayhead` and `.ca-evcal__col`; `data-hour` on `.ca-evcal__slot`.
+
+## ReleaseTimeline, WhatsNewModal
+
+`.ca-releases` `.ca-releases__groups` `.ca-releases__group` `.ca-releases__date` `.ca-releases__list` `.ca-releases__release` `.ca-releases__head` `.ca-releases__version` `.ca-releases__title` `.ca-releases__body` `.ca-releases__changes` `.ca-releases__change` `.ca-releases__type` `.ca-releases__empty`; `data-type` (`new` `improved` `fixed` `removed`) on `.ca-releases__type`. `WhatsNewModal` is a `Dialog`.
+
 ## Timeline
 
 `.ca-timeline` `.ca-timeline__connector` `.ca-timeline__content` `.ca-timeline__chevron` `.ca-timeline__date` `.ca-timeline__desc` `.ca-timeline__detail` `.ca-timeline__dot` `.ca-timeline__dot--default` `.ca-timeline__dot--error` `.ca-timeline__dot--info` `.ca-timeline__dot--success` `.ca-timeline__dot--warning` `.ca-timeline__header` `.ca-timeline__icon` `.ca-timeline__icon--default` `.ca-timeline__icon--error` `.ca-timeline__icon--info` `.ca-timeline__icon--success` `.ca-timeline__icon--warning` `.ca-timeline__item` `.ca-timeline__label` `.ca-timeline__meta` `.ca-timeline__toggle` `.ca-timeline__track`
