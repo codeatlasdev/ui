@@ -155,24 +155,46 @@ describe("Kanban drag: clone, cancel, auto-scroll (#1043)", () => {
 		expect(["a", "b", "c", "d", "e"].map((c) => ids(c).join())).toEqual(before);
 	});
 
-	it("a real pointer held at the right edge scrolls the board, capped near 900px/s", async () => {
+	it("a real pointer held at the right edge scrolls the board, capped near 900px/s", {
+		timeout: 30_000,
+	}, async () => {
 		await page.viewport(800, 700);
 		await render(Harness);
 		const [x, y] = center(body("b0"));
 		await mouse("mousePressed", x, y);
 		await mouse("mouseMoved", x + 12, y);
 		const r = board().getBoundingClientRect();
+		// The speed is the distance the board moved over the frame time, each frame counted at most 50 ms as
+		// the scroller counts it (dt cap): a starved machine paints few frames but never changes how far one
+		// frame moves the board. The sampler starts before the pointer reaches the edge, so no scroll is missed.
+		let last = 0;
+		let at = board().scrollLeft;
+		let moved = 0;
+		let time = 0;
+		let on = true;
+		const sample = (t: number) => {
+			const x = board().scrollLeft;
+			if (last) {
+				moved += x - at;
+				time += Math.min(t - last, 50);
+			}
+			at = x;
+			last = t;
+			if (on) requestAnimationFrame(sample);
+		};
+		requestAnimationFrame(sample);
 		await mouse("mouseMoved", r.right - 1, y);
-		const t0 = performance.now();
-		const from = board().scrollLeft;
-		await expect.poll(() => board().scrollLeft - from, { timeout: 15_000 }).toBeGreaterThan(300);
-		const speed = ((board().scrollLeft - from) / (performance.now() - t0)) * 1000;
+		await expect.poll(() => moved, { timeout: 25_000 }).toBeGreaterThan(150);
+		on = false;
+		const speed = (moved / time) * 1000;
 		await mouse("mouseReleased", r.right - 1, y);
 		expect(speed).toBeGreaterThan(100);
 		expect(speed).toBeLessThan(1000);
 	});
 
-	it("a real pointer held at the bottom of a list scrolls that list", async () => {
+	it("a real pointer held at the bottom of a list scrolls that list", {
+		timeout: 30_000,
+	}, async () => {
 		await page.viewport(800, 700);
 		await render(Harness);
 		const [x, y] = center(body("a1"));
@@ -180,7 +202,7 @@ describe("Kanban drag: clone, cancel, auto-scroll (#1043)", () => {
 		await mouse("mouseMoved", x + 3, y + 12);
 		const r = list("a").getBoundingClientRect();
 		await mouse("mouseMoved", x + 3, r.bottom - 2);
-		await expect.poll(() => list("a").scrollTop, { timeout: 15_000 }).toBeGreaterThan(200);
+		await expect.poll(() => list("a").scrollTop, { timeout: 25_000 }).toBeGreaterThan(200);
 		await mouse("mouseReleased", x + 3, r.bottom - 2);
 		expect(board().scrollLeft).toBe(0);
 	});

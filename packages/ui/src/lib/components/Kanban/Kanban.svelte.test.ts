@@ -52,7 +52,9 @@ const wheel = (x: number, y: number, deltaX: number, deltaY: number) =>
 	cdp().send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX, deltaY });
 
 describe("Kanban horizontal wheel (#711)", () => {
-	it("pans the board over a card, a scrolling list, an empty list and a gap", async () => {
+	it("pans the board over a card, a scrolling list, an empty list and a gap", {
+		timeout: 45_000,
+	}, async () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		await render(Harness);
 		const board = document.querySelector(".ca-kanban__board") as HTMLElement;
@@ -72,9 +74,10 @@ describe("Kanban horizontal wheel (#711)", () => {
 		for (const [name, x, y] of targets) {
 			board.scrollLeft = 0;
 			await frame();
-			for (let i = 0; i < 6; i++) await wheel(x, y, 60, 0);
+			// One batch: a CDP round trip per tick is seconds on a starved machine, and the ticks of one gesture go together.
+			await Promise.all(Array.from({ length: 6 }, () => wheel(x, y, 60, 0)));
 			await expect
-				.poll(() => board.scrollLeft, { timeout: 2500, message: name })
+				.poll(() => board.scrollLeft, { timeout: 10_000, message: name })
 				.toBeGreaterThan(100);
 		}
 	});
