@@ -8,6 +8,7 @@
  * Tools: get_recipe, list_components, get_component, get_export, get_equivalent, list_parts, search_tokens, list_surfaces, get_guide,
  * get_rules (the interface rules with their reason, fix and sources), check_svelte (static check of a Svelte file: unknown components and props with the nearest real name, deep imports, non-stable parts, lint rules),
  * list_concepts, get_concept (the Concepts pages with their claims, limits and sources), search_terms, get_term, get_reference (the design atlas and its verified sources), search_demos, get_demo, get_style (a design style: traits, pitfalls with sources, the designStyle recipe), get_release (a release as a post: highlights, numbers with their conditions, behaviour changes, every change linked to its PR), search_ui, list_facets, get_related, search_issues (open issues that match a query, so a filed gap gets a comment, not a duplicate), report_issue (drafts a sanitized GitHub issue from a library problem; it never posts anything).
+ * audit_screen (renders a running page at 320 to 1280 px, light and dark, and returns the detectors' findings with their fix and the screenshot paths).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -37,6 +38,7 @@ import {
 } from "../scripts/index-search.ts";
 import type { StyleFile } from "../scripts/styles-markdown.ts";
 import { API_DIR, API_PATHS } from "../src/cli/agent-guide.ts";
+import { auditScreen } from "../src/cli/audit/agent.ts";
 import type { Catalog } from "../src/cli/check/catalog.ts";
 import { type Equivalent, findEquivalent } from "../src/cli/equivalents.ts";
 import { searchIssues } from "../src/cli/issues-search.ts";
@@ -776,6 +778,27 @@ server.registerTool(
 				`## Or with the GitHub CLI\n\n${r.command}`,
 			].join("\n\n")
 		);
+	}
+);
+
+server.registerTool(
+	"audit_screen",
+	{
+		description:
+			"Render a running page and judge it with the library's detectors: 320 px (reflow only), then 360, 390, 768 and 1280 px, light and dark, scrolled to the end. Returns, per defect, the rule id, what was measured, the fix and where it is (`file:line` in a dev build, else the selector), plus the paths of the top and end screenshots and of `report.json` (output over 6000 characters is cut between findings; the rest is in the file). A route that does not render (HTTP error, crash, timeout, blank) is reported as that and never critiqued. `url` is the dev server (`http://localhost:5173`); `routes` are paths on it (`/orders`; default: the url itself). Needs `playwright` and a Chromium in the project (`bun add -d playwright && bunx playwright install chromium`); one route takes about 10 s. Call it after `check_svelte`, fix only what it names, call it again; at most 3 rounds.",
+		inputSchema: {
+			url: z.string().url(),
+			routes: z.array(z.string()).optional(),
+			viewports: z.array(z.number().int().min(200).max(4000)).optional(),
+			schemes: z
+				.array(z.enum(["light", "dark"]))
+				.min(1)
+				.optional(),
+		},
+	},
+	async (input) => {
+		const r = await auditScreen(input, { parts: partsFile });
+		return r.isError ? fail(r.text) : text(r.text);
 	}
 );
 

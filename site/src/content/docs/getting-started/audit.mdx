@@ -1,0 +1,82 @@
+---
+title: Audit a screen
+description: "codeatlas-ui audit and the audit_screen MCP tool: render a running page at 320 to 1280 px in light and dark, run every detector and get findings with their fix, exit codes, a baseline and SARIF."
+group: Getting started
+order: 91
+---
+
+`codeatlas-ui audit` opens your running app in Chromium and judges what it renders. It is the step of the [agent skills](/docs/getting-started/agent-skills/) that comes after `check_svelte`: a deterministic checker decides whether a defect exists, and the agent (or you) fixes what a finding names. The same engine answers the MCP tool `audit_screen`.
+
+It needs Playwright and a Chromium in your project, as optional peers: `bun add -d playwright && bunx playwright install chromium`. Nothing else in the library needs them.
+
+## Run it
+
+```bash
+bunx @codeatlasdev/ui audit http://localhost:5173 /orders /orders/new /settings
+```
+
+The first argument is the running app, the rest are paths on it (without paths, the URL itself is audited). For every route the audit renders:
+
+| What | How |
+|---|---|
+| Widths | 360, 390, 768 and 1280 px (`--viewports`), plus 320 px for the reflow check only (WCAG 1.4.10) |
+| Schemes | light and dark (`--schemes`) |
+| Ready | the load event, network idle, fonts, no island waiting to hydrate, nothing `aria-busy`, the page height steady: each bounded, never waited for forever (what is still pending at the deadline is a note on the route) |
+| Scroll | to the end, so lazy content, `client:visible` islands and sticky bars have been seen |
+| Judge | the 18 detectors of `@codeatlasdev/ui/testing/detectors` (including layout shift, measured from the load), the 13 of `@codeatlasdev/ui/testing/detectors/page`, and `part-override` against the installed library's `parts.json` |
+| Capture | a screenshot of the top and of the end of every route, width and scheme, in `--out` (default `.cache/codeatlas-ui-audit`), with `report.json` |
+
+Each finding carries the rule's id, the measured value, its Check, Why and Fix from the [design language](/docs/concepts/design-language/) registry, the selector, the rectangle, the width and the scheme. In a dev build it also carries `file:line`, read from the element's `__svelte_meta`; for a `ca-*` element that is where your app wrote the component. A production build has no meta and the selector is the locator.
+
+## What it prints
+
+```
+/clean  ✓ pass
+/orders
+  src/routes/orders/+page.svelte:12  error  target-size  at 360 light, 360 dark, 390 light, 390 dark
+    <button> "x" is 16x16px (at least 24x24) and the 24px circle on it meets <button> "y"
+    Fix: Use `Button` or `IconButton` at their own size and never shrink one with app CSS; ...
+/boom  ✗ could not render: HTTP 500
+```
+
+The same defect seen at several widths and schemes is one entry. `--format json` prints the report; `--format sarif` prints SARIF 2.1.0 for code scanning (`--json` and `--sarif` are the short forms).
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | clean (with a baseline: nothing new) |
+| 2 | findings (with a baseline: new findings) |
+| 1 | a route did not render, or the audit could not run (no Playwright, no Chromium, a bad option) |
+
+A route that answers an HTTP error, crashes, does not load before `--timeout` seconds (default 30) or renders nothing is reported as **could not render** and nothing on it is judged: a 500 page is not critiqued as a design. It wins over findings, because the audit is incomplete. A run where any route did not render never writes a baseline.
+
+## Baseline
+
+```bash
+bunx @codeatlasdev/ui audit http://localhost:5173 /orders --baseline audit-baseline.json
+```
+
+When the file does not exist the current findings are written to it and the run is accepted. Later runs read it: a finding that is in it is *existing*, one that is not is **NEW**, and only new findings fail the run (exit 2). The key of a finding is its rule, route, selector, width and scheme, so a measured value that moves by a pixel is still the same finding. Commit the file and let it shrink.
+
+## For an agent: audit_screen
+
+```
+audit_screen({ url, routes?, viewports?, schemes? })
+```
+
+Returns each defect as a block (`[error] rule on route at width scheme`, then `Where`, `Found`, `Fix`), the routes that passed, the paths of the screenshots and of `report.json`. Output over 6,000 characters is cut between findings, with the count that is left; the rest is in the file. A route that did not render is the first line of the answer and the call is flagged as an error. The loop is the one in the skill: `check_svelte`, `audit_screen`, fix only what a finding names, again, at most 3 rounds, keeping a revision only when it has fewer findings and none new.
+
+## Options
+
+| Option | Default | |
+|---|---|---|
+| `--viewports 360,390,...` | `360,390,768,1280` | widths of the full audit; 320 always runs the reflow check |
+| `--schemes light,dark` | both | |
+| `--format text\|json\|sarif` | `text` | |
+| `--baseline <file>` | none | write when missing, else mark new findings |
+| `--out <dir>` | `.cache/codeatlas-ui-audit` | screenshots and `report.json` |
+| `--no-tap` | off | do not activate a few buttons to check that focus stays on them (`focus-after-tap`) |
+| `--timeout <s>` | `30` | one page load |
+
+The engine is also a function, `auditScreens`, for a script that needs to put a page in a state (open a dialog, fill a form) before it is judged: pass `states`, each with a name and a `setup(page)`. A state that cannot be reached is reported as a route that did not render.
