@@ -705,7 +705,7 @@ import {
   caZIndex,      // z-index scale (nav, dropdown, sticky, fixed, drawer, modal, snackbar, tooltip)
   caShadows,     // shadows
   caMaterials,   // material tokens (regular, thick, thin, ultrathin, ultrachick)
-  springs,       // named springs { damping, stiffness, mass }: snappy, soft, bouncy
+  springs,       // named springs { damping, stiffness, mass }: snappy, glide, soft, heavy, pop, bouncy, rebound, wobble
   springCurve,   // spring → { easing: "linear(…)", duration } for WAAPI/CSS; 0 ms under reduced motion
   springTween,   // spring → { easing: (t) => number, duration } for Svelte Tween and transitions
   nearestSpring, // maps your own { damping, stiffness, mass } onto a preset (gap <= 0.05 = use it)
@@ -732,8 +732,8 @@ Never write loose spring numbers in an app: pick a preset, and when `nearestSpri
 --ca-ease-standard / decelerate / accelerate / spring
 --ca-duration-fast / base / slow
 /* Springs: opt-in, import "@codeatlasdev/ui/styles/springs.css" once next to global.css */
---ca-spring-snappy / soft / bouncy             (linear() curve of springs.<name>)
---ca-spring-snappy-duration / soft- / bouncy-  (its settle time x --ca-motion-scale: 0 under reduced motion)
+--ca-spring-snappy / glide / soft / heavy / pop / bouncy / rebound / wobble   (linear() curve of springs.<name>)
+--ca-spring-<name>-duration                   (its settle time x --ca-motion-scale: 0 under reduced motion)
 
 /* Surface fill and blur (every style rewrites these; they are translucent only under glass and frosted) */
 --ca-glass-bg / --ca-glass-separator / --ca-glass-tint-* / --ca-glass-border

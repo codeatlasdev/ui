@@ -64,15 +64,22 @@ onNavigate((nav) => {
 
 ## Named springs
 
-A spring is described by three physical numbers: `damping` (friction against speed), `stiffness` (pull toward the target) and `mass`. The package names three of them once, in `springs` (exported by `@codeatlasdev/ui` and `@codeatlasdev/ui/tokens`), and mirrors each as a CSS easing and duration, so a panel, a sheet and a picker that should move alike share one name instead of three sets of loose numbers.
+A spring is described by three physical numbers: `damping` (friction against speed), `stiffness` (pull toward the target) and `mass`. The package names eight of them once, in `springs` (exported by `@codeatlasdev/ui` and `@codeatlasdev/ui/tokens`), and mirrors each as a CSS easing and duration, so a panel, a sheet and a picker that should move alike share one name instead of three sets of loose numbers. Every `--ca-spring-<name>` has a `--ca-spring-<name>-duration` next to it.
 
-- `snappy`: damping 12, stiffness 200, mass 0.1. Damping ratio 1.34, no overshoot, settles in 357 ms. CSS: `--ca-spring-snappy` and `--ca-spring-snappy-duration`.
-- `soft`: damping 20, stiffness 170, mass 0.5. Damping ratio 1.08, no overshoot, settles in 612 ms. CSS: `--ca-spring-soft` and `--ca-spring-soft-duration`.
-- `bouncy`: damping 15, stiffness 400, mass 0.5. Damping ratio 0.53, 14% overshoot, settles in 449 ms. CSS: `--ca-spring-bouncy` and `--ca-spring-bouncy-duration`.
+| Name | Damping / stiffness / mass | Damping ratio | Overshoot | Settles in | Use it for |
+| --- | --- | --- | --- | --- | --- |
+| `snappy` | 12 / 200 / 0.1 | 1.34 | none | 357 ms | Small controls: toggles, menus, tooltips, a toast entering |
+| `glide` | 12 / 170 / 0.1 | 1.46 | none | 432 ms | Navigation chrome: a dock icon, a panel link, a chevron, a card sliding in |
+| `soft` | 20 / 170 / 0.5 | 1.08 | none | 612 ms | Large calm surfaces: a drawer, a page-level reveal |
+| `heavy` | 28 / 320 / 1 | 0.78 | 2% | 466 ms | Big panels with weight: a side panel, a full-screen story or media viewer |
+| `pop` | 14 / 420 / 0.4 | 0.54 | 13% | 391 ms | A small element answering a tap: a picker item, a badge, a count |
+| `bouncy` | 15 / 400 / 0.5 | 0.53 | 14% | 449 ms | Playful entrances: a card, a menu, a floating button |
+| `rebound` | 11 / 340 / 0.5 | 0.42 | 23% | 590 ms | A sheet or popover that lands with a visible bounce |
+| `wobble` | 9 / 380 / 0.5 | 0.33 | 34% | 757 ms | The one chosen item: a selection, a reaction, a reward |
 
 "Settles in" is the time after which the spring stays within 0.1% of its target (`springSettle`); it is the duration of the CSS and WAAPI curve. Under `prefers-reduced-motion: reduce` every spring resolves to 0 ms: the CSS durations are multiplied by `--ca-motion-scale`, and `springCurve` and `springTween` return `duration: 0` (they read the media query when you do not pass `reducedMotion`).
 
-Each runtime reads the same numbers. The CSS tokens live in an opt-in sheet (the three curves weigh about 0.5 kB gzip, so apps that do not use them do not pay for them); import it once, next to `global.css`:
+Each runtime reads the same numbers. The CSS tokens live in an opt-in sheet (the eight curves weigh about 2.2 kB gzip, so apps that do not use them do not pay for them); import it once, next to `global.css`:
 
 ```ts
 import "@codeatlasdev/ui/styles/springs.css";
@@ -114,10 +121,14 @@ Svelte's `Spring` counts in frames, with `stiffness` and `damping` between 0 and
 
 ### Mapping a spring you already have
 
-`nearestSpring({ damping, stiffness, mass })` returns the preset whose curve is closest and the largest gap between the two curves, as a fraction of the travel. A gap of 0.05 or less (the curves never differ by more than 5% of the distance) counts as that preset: use its name. A larger gap means none of the three fits: add a named preset to the package instead of keeping the numbers in the app.
+`nearestSpring({ damping, stiffness, mass })` returns the preset whose curve is closest and the largest gap between the two curves, as a fraction of the travel. A gap of 0.05 or less (the curves never differ by more than 5% of the distance) counts as that preset: use its name. A larger gap means none of the eight fits: add a named preset to the package instead of keeping the numbers in the app.
 
 - 12 / 200 / 0.1 (damping / stiffness / mass): nearest `snappy`, largest gap 0. Use `snappy`.
 - 13 / 210 / 0.1: nearest `snappy`, gap 0.013. Use `snappy`.
 - 18 / 160 / 0.5: nearest `soft`, gap 0.021. Use `soft`.
 - 14 / 400 / 0.5: nearest `bouncy`, gap 0.033. Use `bouncy`.
-- 9 / 420 / 0.1 (5% overshoot, settles in 160 ms): nearest `snappy`, gap 0.462. None fits: add a new named preset.
+- 14 / 200 / 0.1: nearest `glide`, gap 0.013. Use `glide`.
+- 30 / 320 / 1: nearest `heavy`, gap 0.032. Use `heavy`.
+- 9 / 420 / 0.1 (5% overshoot, settles in 160 ms): nearest `pop`, gap 0.412. None fits: add a new named preset.
+
+The gap is already a comparison of the curves (the largest difference in position, at any time, as a fraction of the travel), not of the parameters, so two springs with very different numbers that draw the same curve count as one. The 0.05 limit stays: a spring that is 7% away from a preset is visibly quicker or slower than it (`glide` against `snappy`, 0.069, is 75 ms longer), so it gets its own name instead of being rounded onto it.
