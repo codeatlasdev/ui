@@ -10,11 +10,18 @@ export interface SpringConfig {
 	readonly mass: number;
 }
 
-/** Named springs: `snappy` (no overshoot, ~360 ms), `soft` (no overshoot, slower, ~610 ms), `bouncy` (~14% overshoot, ~450 ms). Mirrored in CSS by `--ca-spring-<name>` and `--ca-spring-<name>-duration` (opt-in `@codeatlasdev/ui/styles/springs.css`). */
+/**
+ * Named springs. No overshoot: `snappy` (~360 ms), `glide` (light, ~430 ms), `soft` (slower, ~610 ms). Barely any: `heavy` (mass 1, ~2%, ~470 ms).
+ * Overshoot: `pop` (~13%, ~390 ms), `bouncy` (~14%, ~450 ms), `rebound` (~23%, ~590 ms), `wobble` (~34%, ~760 ms). Mirrored in CSS by `--ca-spring-<name>` and `--ca-spring-<name>-duration` (opt-in `@codeatlasdev/ui/styles/springs.css`). */
 export const springs = {
 	snappy: { damping: 12, stiffness: 200, mass: 0.1 },
 	soft: { damping: 20, stiffness: 170, mass: 0.5 },
 	bouncy: { damping: 15, stiffness: 400, mass: 0.5 },
+	glide: { damping: 12, stiffness: 170, mass: 0.1 },
+	heavy: { damping: 28, stiffness: 320, mass: 1 },
+	pop: { damping: 14, stiffness: 420, mass: 0.4 },
+	rebound: { damping: 11, stiffness: 340, mass: 0.5 },
+	wobble: { damping: 9, stiffness: 380, mass: 0.5 },
 } as const satisfies Record<string, SpringConfig>;
 
 /** Name of a preset in `springs`. */

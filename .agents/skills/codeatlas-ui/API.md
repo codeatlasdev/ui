@@ -9532,13 +9532,18 @@ function springPosition(spring: SpringInput, ms: number): number
 
 `import { springs } from "@codeatlasdev/ui"`
 
-Named springs: `snappy` (no overshoot, ~360 ms), `soft` (no overshoot, slower, ~610 ms), `bouncy` (~14% overshoot, ~450 ms). Mirrored in CSS by `--ca-spring-<name>` and `--ca-spring-<name>-duration` (opt-in `@codeatlasdev/ui/styles/springs.css`).
+Named springs. No overshoot: `snappy` (~360 ms), `glide` (light, ~430 ms), `soft` (slower, ~610 ms). Barely any: `heavy` (mass 1, ~2%, ~470 ms). Overshoot: `pop` (~13%, ~390 ms), `bouncy` (~14%, ~450 ms), `rebound` (~23%, ~590 ms), `wobble` (~34%, ~760 ms). Mirrored in CSS by `--ca-spring-<name>` and `--ca-spring-<name>-duration` (opt-in `@codeatlasdev/ui/styles/springs.css`).
 
 ```ts
 const springs: {
   snappy: { readonly damping: 12; readonly stiffness: 200; readonly mass: 0.1; };
   soft: { readonly damping: 20; readonly stiffness: 170; readonly mass: 0.5; };
   bouncy: { readonly damping: 15; readonly stiffness: 400; readonly mass: 0.5; };
+  glide: { readonly damping: 12; readonly stiffness: 170; readonly mass: 0.1; };
+  heavy: { readonly damping: 28; readonly stiffness: 320; readonly mass: 1; };
+  pop: { readonly damping: 14; readonly stiffness: 420; readonly mass: 0.4; };
+  rebound: { readonly damping: 11; readonly stiffness: 340; readonly mass: 0.5; };
+  wobble: { readonly damping: 9; readonly stiffness: 380; readonly mass: 0.5; };
 }
 ```
 
@@ -18825,13 +18830,18 @@ function springPosition(spring: SpringInput, ms: number): number
 
 `import { springs } from "@codeatlasdev/ui/tokens"`
 
-Named springs: `snappy` (no overshoot, ~360 ms), `soft` (no overshoot, slower, ~610 ms), `bouncy` (~14% overshoot, ~450 ms). Mirrored in CSS by `--ca-spring-<name>` and `--ca-spring-<name>-duration` (opt-in `@codeatlasdev/ui/styles/springs.css`).
+Named springs. No overshoot: `snappy` (~360 ms), `glide` (light, ~430 ms), `soft` (slower, ~610 ms). Barely any: `heavy` (mass 1, ~2%, ~470 ms). Overshoot: `pop` (~13%, ~390 ms), `bouncy` (~14%, ~450 ms), `rebound` (~23%, ~590 ms), `wobble` (~34%, ~760 ms). Mirrored in CSS by `--ca-spring-<name>` and `--ca-spring-<name>-duration` (opt-in `@codeatlasdev/ui/styles/springs.css`).
 
 ```ts
 const springs: {
   snappy: { readonly damping: 12; readonly stiffness: 200; readonly mass: 0.1; };
   soft: { readonly damping: 20; readonly stiffness: 170; readonly mass: 0.5; };
   bouncy: { readonly damping: 15; readonly stiffness: 400; readonly mass: 0.5; };
+  glide: { readonly damping: 12; readonly stiffness: 170; readonly mass: 0.1; };
+  heavy: { readonly damping: 28; readonly stiffness: 320; readonly mass: 1; };
+  pop: { readonly damping: 14; readonly stiffness: 420; readonly mass: 0.4; };
+  rebound: { readonly damping: 11; readonly stiffness: 340; readonly mass: 0.5; };
+  wobble: { readonly damping: 9; readonly stiffness: 380; readonly mass: 0.5; };
 }
 ```
 

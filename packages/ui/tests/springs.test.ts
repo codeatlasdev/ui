@@ -15,7 +15,7 @@ import {
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const tokensCss = read("src/lib/styles/tokens.css");
-// Opt-in sheet: the three curves cost ~0.5 kB gzip, over the budget left in core.css/global.css.
+// Opt-in sheet: the eight curves cost ~2.2 kB gzip, over the budget left in core.css/global.css.
 const springsCss = read("src/lib/styles/springs.css");
 const NAMES = Object.keys(springs) as (keyof typeof springs)[];
 
@@ -193,5 +193,50 @@ describe("nearestSpring", () => {
 		}
 		// A fast spring with a small bounce is far from all three: it needs its own name.
 		expect(nearestSpring({ damping: 9, stiffness: 420, mass: 0.1 }).distance).toBeGreaterThan(0.05);
+	});
+});
+
+// The nine spring configs an app of this library carried before the presets (dock icon, link, chevron, side panel,
+// activity card, story viewer, picker item, picked item, sheet). Motion convention: mass 1 when omitted.
+const APP_SPRINGS = [
+	["dock icon", { damping: 12, stiffness: 170, mass: 0.1 }, "glide"],
+	["panel link", { damping: 12, stiffness: 170, mass: 0.1 }, "glide"],
+	["panel chevron", { damping: 14, stiffness: 200, mass: 0.1 }, "glide"],
+	["side panel", { damping: 30, stiffness: 320, mass: 1 }, "heavy"],
+	["activity card", { damping: 12, stiffness: 170, mass: 0.1 }, "glide"],
+	["story viewer", { damping: 26, stiffness: 320, mass: 1 }, "heavy"],
+	["picker item", { damping: 14, stiffness: 420, mass: 0.4 }, "pop"],
+	["picked item", { damping: 9, stiffness: 380, mass: 0.5 }, "wobble"],
+	["sheet", { damping: 11, stiffness: 340, mass: 0.5 }, "rebound"],
+] as const satisfies readonly (readonly [string, SpringConfig, string])[];
+
+describe("every spring an app carried maps to a preset", () => {
+	it.each(APP_SPRINGS)("%s is a preset within 0.05", (_use, config, name) => {
+		const near = nearestSpring(config);
+		expect(near.name).toBe(name);
+		expect(near.distance).toBeLessThanOrEqual(0.05);
+	});
+
+	it("keeps the presets distinct: none is within 0.05 of another", () => {
+		const gap = (a: SpringConfig, b: SpringConfig) => {
+			let max = 0;
+			for (let ms = 0, end = Math.max(springSettle(a), springSettle(b)); ms <= end; ms++)
+				max = Math.max(max, Math.abs(springPosition(a, ms) - springPosition(b, ms)));
+			return max;
+		};
+		for (const a of NAMES)
+			for (const b of NAMES)
+				if (a !== b) expect(gap(springs[a], springs[b]), `${a} ${b}`).toBeGreaterThan(0.05);
+	});
+
+	it("gives the new presets their character", () => {
+		const peak = (c: SpringConfig) =>
+			Math.max(...Array.from({ length: 2000 }, (_, ms) => springPosition(c, ms)));
+		const sp = springs as Record<string, SpringConfig>;
+		expect(peak(sp.glide)).toBeLessThanOrEqual(1);
+		expect(peak(sp.heavy)).toBeLessThan(1.03);
+		expect(peak(sp.pop)).toBeGreaterThan(1.1);
+		expect(peak(sp.rebound)).toBeGreaterThan(peak(sp.pop));
+		expect(peak(sp.wobble)).toBeGreaterThan(peak(sp.rebound));
 	});
 });
