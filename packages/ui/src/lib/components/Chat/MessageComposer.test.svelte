@@ -77,7 +77,7 @@
 				if (slow && q === "a") await gate;
 				return people.filter((p) => p.label.toLowerCase().startsWith(q.toLowerCase()));
 			},
-			onselect,
+			onselect: (i) => onselect?.(i),
 		},
 		{
 			char: ":",

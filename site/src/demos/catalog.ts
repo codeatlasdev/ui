@@ -432,6 +432,10 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5042", path: "layout/admin-list/Phone" },
 	{ id: "5043", path: "display/data-table/Large" },
 	{ id: "5044", path: "display/spreadsheet-grid/PriceTable" },
+	{ id: "5045", path: "display/virtual-list/TeamChat" },
+	{ id: "5046", path: "inputs/emoji-picker/Reactions" },
+	{ id: "5047", path: "inputs/message-composer/Chat" },
+	{ id: "5048", path: "display/message-row/Thread" },
 ];
 
 /**

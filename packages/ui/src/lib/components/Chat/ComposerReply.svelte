@@ -79,10 +79,6 @@
       cursor: pointer;
     }
     .ca-reply__close:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-    .ca-reply__close:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 1px;
-    }
     @media (pointer: coarse) {
       .ca-reply__close { inline-size: var(--ca-touch-target); block-size: var(--ca-touch-target); }
     }

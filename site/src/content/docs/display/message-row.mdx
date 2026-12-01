@@ -1,0 +1,68 @@
+---
+title: Message Row
+description: "A flat, Slack-style message: avatar, name and time on the first message of a run, compact continuations, reactions, a reply reference, pending and failed states and a hover toolbar. With groupMessages and ReactionBar."
+group: Display
+order: 20
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Thread from "~/demos/display/message-row/Thread.svelte";
+import ThreadSrc from "~/demos/display/message-row/Thread.svelte?raw";
+
+```svelte
+<script>
+  import { groupMessages, MessageRow } from "@codeatlasdev/ui";
+  const rows = $derived(groupMessages(messages, { author: (m) => m.userId, time: (m) => m.sentAt }));
+</script>
+
+{#each rows as { item: m, compact } (m.id)}
+  <MessageRow author={m.name} time={m.label} {compact} reactions={m.reactions} onreact={toggle}>
+    {#snippet avatar()}<Avatar alt={m.name} />{/snippet}
+    {m.text}
+  </MessageRow>
+{/each}
+```
+
+`MessageBubble` is the chat-app look (in and out, tails, ticks). `MessageRow` is the team-chat one: no bubble, the whole width. The first message of a run shows the avatar, the author and the time; `compact` continuation rows show only the body, and their time appears in the gutter on hover or focus (it is a real `<time>` in every row, so a screen reader hears who and when without a hover). The row is an `<article>` named by its author, with no live region: the list that appends messages announces them. Rest attributes (`data-msg`, `id`, handlers) reach the row.
+
+`groupMessages(items, { author, time, gap, sameDay })` computes what both layouts need in one pass: `compact` (same author, at most `gap` after the previous, default 7 minutes, same day), `grouped` (`single`, `first`, `middle`, `last`, which is `MessageBubble`'s prop) and `dayStart` (where a day separator goes). Hand `dayStart` to `VirtualList`'s `separated`.
+
+`actions` is the toolbar at the row's corner, inside the row: it shows on hover, on keyboard focus anywhere inside the row and, on touch, by holding the row; a scroll cancels the hold, Escape or a tap elsewhere closes it. `reactions` draws a `ReactionBar` under the body: with `onreact` each chip is a toggle button (`aria-pressed`), with `onaddreaction` the last control is an `EmojiButton`. `state="pending"` greys the message and says "Sending"; `state="failed"` says "Not sent" and, with `onretry`, offers Retry. `reply` is the reference to the message this one answers, a button with `onreplyclick`; `edited` adds "(edited)"; `highlighted` tints the row (the message a jump landed on).
+
+<Demo title="A flat thread" description="Compact continuations, reactions, a pending and a failed message, and the hover toolbar." src={ThreadSrc}><Thread client:visible /></Demo>
+
+<Props for="MessageRow" rows={[
+  { name: "author", type: "string", description: "Author name; the accessible name of every row." },
+  { name: "avatar", type: "Snippet", description: "Avatar beside the first message of a run; continuation rows reserve its width." },
+  { name: "time", type: "string", description: "Time text." },
+  { name: "datetime", type: "string", description: "Machine-readable time for the time element." },
+  { name: "compact", type: "boolean", default: "false", description: "A continuation of the run above: no avatar or author, the time in the gutter." },
+  { name: "reply", type: "Snippet", description: "Reference to the message this one answers." },
+  { name: "onreplyclick", type: "() => void", description: "Makes the reply reference a button (jump to the original)." },
+  { name: "replyLabel", type: "string", description: "Accessible name of the reply button." },
+  { name: "reactions", type: "{ emoji: string; count?: number; mine?: boolean }[]", description: "Reaction chips under the body." },
+  { name: "onreact", type: "(emoji: string, mine: boolean) => void", description: "A chip was pressed; without it the chips are text." },
+  { name: "onaddreaction", type: "(pick: EmojiPick) => void", description: "Adds an EmojiButton after the chips, even with no reaction yet." },
+  { name: "addReaction", type: "Snippet", description: "Your own add-reaction control after the chips." },
+  { name: "actions", type: "Snippet", description: "Toolbar at the corner: hover, focus-within, or a long press on touch." },
+  { name: "state", type: "'pending' | 'failed'", description: "A message that has not left yet, or never did." },
+  { name: "onretry", type: "() => void", description: "Retry button after a failed message." },
+  { name: "edited", type: "boolean", default: "false", description: "Shows a localized (edited) after the time." },
+  { name: "highlighted", type: "boolean", default: "false", description: "Tints the row." },
+  { name: "children", type: "Snippet", description: "Message body." },
+]} />
+
+<Props for="none" title="groupMessages options" rows={[
+  { name: "author", type: "(item) => string | number", description: "Who wrote it; runs break when it changes." },
+  { name: "time", type: "(item) => Date | number | string", description: "When it was sent." },
+  { name: "gap", type: "number", default: "420000", description: "Longest silence inside a run, in ms." },
+  { name: "sameDay", type: "(a: Date, b: Date) => boolean", description: "Day boundary. Default: the same local calendar date." },
+]} />
+
+<Props title="ReactionBar" rows={[
+  { name: "reactions", type: "{ emoji: string; count?: number; mine?: boolean }[]", description: "The chips." },
+  { name: "ontoggle", type: "(emoji: string, mine: boolean) => void", description: "Chips become toggle buttons (aria-pressed is mine); the app adds or removes." },
+  { name: "onadd", type: "(pick: EmojiPick) => void", description: "Adds an Add reaction EmojiButton after the chips." },
+  { name: "add", type: "Snippet", description: "Your own add control; ignored when onadd is set." },
+  { name: "label", type: "string", description: "Accessible name of the group. Default: the localized reaction count." },
+]} />

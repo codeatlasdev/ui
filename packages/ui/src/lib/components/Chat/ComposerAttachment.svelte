@@ -116,10 +116,6 @@
       cursor: pointer;
     }
     .ca-attach__remove:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-    .ca-attach__remove:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 1px;
-    }
     @media (pointer: coarse) {
       .ca-attach__remove { inline-size: var(--ca-touch-target); block-size: var(--ca-touch-target); }
     }

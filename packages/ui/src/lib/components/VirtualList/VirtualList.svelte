@@ -856,7 +856,7 @@
       contain: layout style;
     }
     .ca-virtual-list__item[data-ca-flash] {
-      animation: ca-virtual-list-flash 1.6s ease-out;
+      animation: ca-virtual-list-flash calc(1.6s * var(--ca-paint-scale, 1)) ease-out;
     }
     @keyframes ca-virtual-list-flash {
       0%, 35% {

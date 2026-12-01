@@ -57,11 +57,11 @@ describe.each(["bubble", "row"] as const)("%s actions slot (#667)", (kind) => {
 		expect(el.hasAttribute("data-actions-open")).toBe(true);
 		pointer(el, "pointerup", touch);
 		// The release of the hold clicks the message: that click is eaten, so it does not also act.
-		el.click();
+		el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 		await expect.poll(() => shown(screen.container)).toBe(true);
 		vi.useRealTimers();
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
-		await userEvent.click(screen.getByRole("button", { name: "Reply" }));
+		(screen.getByRole("button", { name: "Reply" }).element() as HTMLElement).click();
 		expect(onreply).toHaveBeenCalledTimes(1);
 		pointer(document.body, "pointerdown", touch);
 		expect(el.hasAttribute("data-actions-open")).toBe(false);

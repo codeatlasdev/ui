@@ -489,10 +489,6 @@
       font: inherit;
     }
     .ca-emoji__input::placeholder { color: var(--ca-text-secondary); }
-    .ca-emoji__input:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 1px;
-    }
 
     .ca-emoji__cats {
       display: flex;
@@ -514,10 +510,6 @@
       cursor: pointer;
     }
     .ca-emoji__cat:hover { background: var(--ca-action-hover); }
-    .ca-emoji__cat:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: -2px;
-    }
 
     .ca-emoji__grid {
       position: relative;
@@ -551,10 +543,6 @@
       cursor: pointer;
     }
     .ca-emoji__btn:hover { background: var(--ca-action-hover); }
-    .ca-emoji__btn:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: -2px;
-    }
     .ca-emoji__glyph { font-size: 1.4rem; line-height: 1; }
     .ca-emoji__img { inline-size: 1.5rem; block-size: 1.5rem; object-fit: contain; }
 
@@ -627,10 +615,6 @@
     }
     .ca-emoji__tone[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--ca-brand-main); }
     .ca-emoji__tone:hover { background: var(--ca-action-hover); }
-    .ca-emoji__tone:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 1px;
-    }
     @media (pointer: coarse) {
       .ca-emoji__tone { inline-size: var(--ca-touch-target); block-size: var(--ca-touch-target); }
       .ca-emoji__foot { flex-wrap: wrap; }

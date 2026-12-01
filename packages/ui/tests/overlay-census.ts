@@ -27,6 +27,8 @@ export const OVERLAY_CENSUS: Record<string, string> = {
 		"paints `--ca-overlay-bg` like Popover; mounting it needs a TanStack table",
 	"DataTable/DataTableFacetedFilter.svelte":
 		"paints `--ca-overlay-bg` like Popover; mounting it needs a TanStack table",
+	"Chat/MessageComposer.svelte":
+		"the suggestion list is a `.ca-composer__list glass-overlay` panel like Popover; mounting it needs triggers and a typed word",
 	"Tooltip/Tooltip.svelte":
 		"an inverse label (`--ca-tooltip-bg` with its own text pair), not a panel",
 	"AppShell/RailTooltip.svelte":

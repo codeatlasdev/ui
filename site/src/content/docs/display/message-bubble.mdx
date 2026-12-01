@@ -25,6 +25,8 @@ import QuoteReactionsSrc from "~/demos/display/message-bubble/QuoteReactions.sve
 
 `status="failed"` shows a warning chip in the error colour and the visually hidden text "Not sent" (localized in en and pt-BR). Pass `onretry` to add a "Retry" button after it (a real `<button>`, keyboard reachable); the `retry` snippet replaces its label. Pass `onquoteclick` to turn the quote into a real button for jumping to the quoted message: its accessible name is "Go to the quoted message." followed by the quote text, or `quoteLabel` when you set it. Without `onquoteclick` the quote stays a plain block.
 
+`actions` is a toolbar slot inside the bubble's top corner (react, reply, more…): it appears on hover, on keyboard focus anywhere in the bubble and, on touch, by holding the bubble (a long press that a scroll or drag cancels; a tap elsewhere or Escape closes it). It is a named group (`Message actions`) in the bubble itself, not a floating button beside it, so it stays attached to the message it acts on.
+
 <Demo title="A grouped conversation" description="The first bubble shows the sender, the last one the avatar and the tail." src={ConversationSrc}><Conversation client:visible /></Demo>
 <Demo title="Delivery status" description="pending, sent, delivered and read; read ticks use the info color." src={StatusSrc}><Status /></Demo>
 <Demo title="Quote and reactions" description="The quote slot renders a reply preview; reactions overlap the bottom edge." src={QuoteReactionsSrc}><QuoteReactions /></Demo>
@@ -44,5 +46,6 @@ import QuoteReactionsSrc from "~/demos/display/message-bubble/QuoteReactions.sve
   { name: "onretry", type: "() => void", description: "Shows a Retry button after a `failed` status." },
   { name: "retry", type: "Snippet", description: "Label of the retry button. Default: localized \"Retry\"." },
   { name: "footer", type: "Snippet", description: "Extra footer content before the time." },
+  { name: "actions", type: "Snippet", description: "Toolbar in the bubble's corner: hover, focus-within, or a long press on touch." },
   { name: "children", type: "Snippet", description: "Message body." },
 ]} />

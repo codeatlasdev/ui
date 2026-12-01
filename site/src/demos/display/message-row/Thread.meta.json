@@ -2,10 +2,10 @@
 	"summary": "A flat message thread: the first message of a run shows avatar, name and time, the next ones are compact with their time in the gutter, with reactions, a pending and a failed message with Retry, and a hover toolbar.",
 	"use": "Slack-style channels, comment threads and activity logs that do not use chat bubbles.",
 	"spec": [
-		"`groupMessages(messages, { author, time })` returns `compact` for each row: same author, within 7 minutes, same day",
-		"`<MessageRow author time compact reactions state onretry>` with an `avatar` snippet",
+		"`groupMessages(messages, { author: (m) => m.by, time: (m) => m.at })` returns `compact` for each row: same author, within 7 minutes, same day",
+		"`<MessageRow` takes `author`, `time`, `{compact}`, `reactions={m.reactions}`, `state={m.state}` and `onretry`, with an `avatar` snippet",
 		"`actions` snippet with a reply `IconButton` and an `EmojiButton`: shown on hover, on keyboard focus inside the row and by holding the row on touch",
-		"Row 4 is `state=\"pending\"`, row 5 `state=\"failed\"` with a Retry button"
+		"Row 4 has `state: 'pending' as const`, row 5 `state: 'failed' as const` with a Retry button"
 	],
 	"tags": ["message-row", "thread", "flat chat", "compact", "reactions", "grouping"],
 	"shape": "wide",
@@ -21,9 +21,9 @@
 		"density": "compact",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["MessageRow", "EmojiButton", "IconButton"],
+		"components": ["EmojiButton", "IconButton", "MessageRow"],
 		"aliases": ["slack message", "discord message", "comment", "flat message"],
-		"related": ["5041", "5042"],
+		"related": ["5045", "5046"],
 		"a11y": {
 			"reducedMotion": true,
 			"keyboard": true

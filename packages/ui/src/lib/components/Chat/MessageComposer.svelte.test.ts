@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { touchTarget } from "../../../../tests/touch-target";
 import { readDraft, writeDraft } from "./composer.js";
 import Harness from "./MessageComposer.test.svelte";
 
@@ -139,12 +140,14 @@ describe("MessageComposer layout (#666)", () => {
 		const el = field(screen.container);
 		const bottom = (x: Element) => Math.round(x.getBoundingClientRect().bottom);
 		const one = el.getBoundingClientRect().height;
-		expect(Math.round(one)).toBeGreaterThanOrEqual(44);
+		expect(Math.round(one)).toBeGreaterThanOrEqual(touchTarget());
 		await userEvent.fill(el, "a\nb\nc\nd");
 		await frame();
 		expect(el.getBoundingClientRect().height).toBeGreaterThan(one + 40);
 		expect(bottom(sendBtn(screen.container))).toBe(bottom(el));
-		expect(Math.round(sendBtn(screen.container).getBoundingClientRect().height)).toBe(44);
+		expect(Math.round(sendBtn(screen.container).getBoundingClientRect().height)).toBe(
+			touchTarget()
+		);
 	});
 
 	it("grows up to maxRows and then scrolls", async () => {
@@ -206,7 +209,7 @@ describe("MessageComposer counter, disabled, streaming (#666)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("streaming turns send into a 44 px stop button named Stop response", async () => {
+	it("streaming turns send into a touch-target stop button named Stop response", async () => {
 		const onstop = vi.fn();
 		const onsend = vi.fn();
 		const screen = await render(Harness, {
@@ -214,8 +217,8 @@ describe("MessageComposer counter, disabled, streaming (#666)", () => {
 		});
 		const stop = screen.getByRole("button", { name: "Stop response" });
 		const r = stop.element().getBoundingClientRect();
-		expect(Math.round(r.width)).toBe(44);
-		expect(Math.round(r.height)).toBe(44);
+		expect(Math.round(r.width)).toBe(touchTarget());
+		expect(Math.round(r.height)).toBe(touchTarget());
 		await stop.click();
 		expect(onstop).toHaveBeenCalledTimes(1);
 		field(screen.container).focus();

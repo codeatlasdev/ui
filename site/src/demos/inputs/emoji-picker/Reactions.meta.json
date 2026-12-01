@@ -3,8 +3,8 @@
 	"use": "Reacting to a message or post, and inserting an emoji into a composer.",
 	"spec": [
 		"`<ReactionBar {reactions} ontoggle={toggle} onadd={add} />`: chips with counts, `mine` highlighted, the last control opens `EmojiButton`",
-		"`<EmojiButton locale=\"pt-BR\" onpick={...} />` opens a popover with search, categories, recents and skin tones",
-		"Search `coracao` finds the red heart; arrows move through the grid, Enter picks, Escape returns focus to the button",
+		"`<EmojiButton locale=\"pt-BR\" onpick={(pick) => (picked = pick.name)} />` opens a popover with search, categories, recents and skin tones",
+		"Searching coracao finds the red heart; arrows move through the grid, Enter picks, Escape returns focus to the button",
 		"Wrapper has `min-block-size: 22rem` so the popover has room"
 	],
 	"tags": ["emoji", "reactions", "picker", "reaction bar", "skin tone", "emoji button"],
@@ -15,15 +15,15 @@
 		"industry": ["general"],
 		"style": ["default"],
 		"motion": "subtle",
-		"interaction": ["press", "keyboard", "search"],
+		"interaction": ["press", "keyboard"],
 		"layout": "stack",
 		"colorMode": "both",
 		"density": "compact",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["ReactionBar", "EmojiButton", "EmojiPicker"],
+		"components": ["EmojiButton", "ReactionBar"],
 		"aliases": ["emoji picker", "react to message", "emoji reactions", "like button"],
-		"related": ["5041", "5043"],
+		"related": ["5045", "5047"],
 		"a11y": {
 			"reducedMotion": true,
 			"keyboard": true

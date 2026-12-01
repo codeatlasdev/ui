@@ -2,7 +2,7 @@
 	"summary": "A chat composer with a reply banner, an attach button with type and size rules, @ mentions and / templates in a caret-anchored list, an emoji button, a counter and a typing indicator.",
 	"use": "Any chat, inbox or comment box where people write short messages and attach files.",
 	"spec": [
-		"`<MessageComposer bind:value bind:files attach accept=\"image/*,.pdf\" maxSize maxFiles maxLength={500} draftKey onsend>`",
+		"`<MessageComposer` with `bind:value`, `bind:files`, `attach`, `accept=\"image/*,.pdf\"`, `maxLength={500}` and `draftKey=\"demo-composer\"`",
 		"`triggers` for `@` (people) and `/` (templates, inserting the template text); Up, Down, Enter, Tab and Escape drive the list",
 		"`banner` is a `ComposerReply`; Escape in the field clears it through `onescape`",
 		"`trailing` holds an `EmojiButton`; the send button sits at the end of the same row",
@@ -22,15 +22,9 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": [
-			"MessageComposer",
-			"ComposerReply",
-			"ComposerAttachment",
-			"TypingIndicator",
-			"EmojiButton"
-		],
+		"components": ["ComposerReply", "EmojiButton", "MessageComposer", "TypingIndicator"],
 		"aliases": ["message input", "chat input", "mention autocomplete", "reply banner", "draft"],
-		"related": ["5041", "5042"],
+		"related": ["5045", "5046"],
 		"a11y": {
 			"reducedMotion": true,
 			"keyboard": true

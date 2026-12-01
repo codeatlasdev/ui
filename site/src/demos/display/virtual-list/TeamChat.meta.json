@@ -2,22 +2,21 @@
 	"summary": "A team channel of 10,000 messages in a windowed list: sticky day headers, an unread divider, flat message rows with hover actions and reactions, jump to a quoted message, a jump-to-latest pill and a composer.",
 	"use": "Team chat, community and support timelines where the history is long and the reader jumps around it.",
 	"spec": [
-		"`<VirtualList bind:this={list} items={rows} getKey={(r) => r.item.id} height=\"100%\" separated={dayOrUnread} stickySeparators onatbottomchange={(b) => (atBottom = b)}>` fills a 32rem column",
-		"`groupMessages(messages, { author, time })` gives every row `compact` and `dayStart`; the separator snippet draws the day or `New messages`",
-		"`<MessageRow compact reactions onreact onaddreaction onreplyclick>` with an `actions` snippet: a reply button and an `EmojiButton`",
-		"A reply reference jumps with `list.scrollToKey(id, { align: 'center', highlight: true })`",
-		"`Jump to latest` pill while `!atBottom` calls `list.scrollToBottom({ smooth: true })`, with a count of new messages",
-		"`<MessageComposer draftKey onsend banner>` below, `ComposerReply` as the banner"
+		"`bind:this={list}` and `items={rows}` on the `VirtualList`, with `height=\"100%\"` fills a 32rem column, `stickySeparators` pins the day header and `onatbottomchange={onbottom}` feeds the pill",
+		"`groupMessages(messages, { author: (m) => m.author, time: (m) => m.at })` gives every row `compact` and `dayStart`; the separator snippet draws the day or `New messages`",
+		"`<MessageRow` takes `reactions={m.reactions}`, `onreact`, `onaddreaction` and `onreplyclick`, with an `actions` snippet: a reply button and an `EmojiButton`",
+		"A reply reference jumps with `list?.scrollToKey(original.id, { align: 'center', highlight: true })`",
+		"The pill calls `list?.scrollToBottom({ smooth: true })` while `!atBottom`, with a count of new messages",
+		"`<MessageComposer` below with `draftKey=\"demo-team-chat\"`, and a `ComposerReply` as the banner"
 	],
 	"tags": [
 		"chat",
 		"timeline",
 		"virtual-list",
 		"message-row",
-		"team chat",
-		"10k",
-		"scrollToKey",
-		"unread divider"
+		"team-chat",
+		"scroll-to-key",
+		"unread-divider"
 	],
 	"shape": "tall",
 	"index": {
@@ -33,14 +32,14 @@
 		"tech": ["css"],
 		"cost": "css",
 		"components": [
-			"VirtualList",
-			"MessageRow",
-			"MessageComposer",
-			"EmojiButton",
-			"ComposerReply",
-			"TypingIndicator",
 			"Button",
-			"IconButton"
+			"ComposerReply",
+			"EmojiButton",
+			"IconButton",
+			"MessageComposer",
+			"MessageRow",
+			"TypingIndicator",
+			"VirtualList"
 		],
 		"aliases": [
 			"slack style chat",
@@ -49,7 +48,7 @@
 			"jump to message",
 			"jump to present"
 		],
-		"related": ["130", "137", "5044"],
+		"related": ["130", "137", "5048"],
 		"a11y": {
 			"reducedMotion": true,
 			"keyboard": true

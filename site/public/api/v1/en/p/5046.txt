@@ -1,0 +1,13 @@
+Use @codeatlasdev/ui demo #5046 "A flat thread" (display/message-row).
+What it shows: A flat message thread: the first message of a run shows avatar, name and time, the next ones are compact with their time in the gutter, with reactions, a pending and a failed message with Retry, and a hover toolbar. When to use: Slack-style channels, comment threads and activity logs that do not use chat bubbles.
+Spec:
+- `groupMessages(messages, { author: (m) => m.by, time: (m) => m.at })` returns `compact` for each row: same author, within 7 minutes, same day
+- `<MessageRow` takes `author`, `time`, `{compact}`, `reactions={m.reactions}`, `state={m.state}` and `onretry`, with an `avatar` snippet
+- `actions` snippet with a reply `IconButton` and an `EmojiButton`: shown on hover, on keyboard focus inside the row and by holding the row on touch
+- Row 4 has `state: 'pending' as const`, row 5 `state: 'failed' as const` with a Retry button
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5046 A flat thread → file, what changed, https://ui.codeatlas.com.br/docs/display/message-row#a-flat-thread; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5046.txt   Components API: ca-ui-mcp get_component(EmojiButton)

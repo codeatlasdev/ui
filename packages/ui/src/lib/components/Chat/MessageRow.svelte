@@ -234,10 +234,6 @@
       cursor: pointer;
     }
     .ca-msg-row__reply--button:hover { background: var(--ca-action-hover); }
-    .ca-msg-row__reply--button:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 2px;
-    }
 
     .ca-msg-row__state {
       display: flex;
@@ -259,10 +255,6 @@
       text-decoration: underline;
       cursor: pointer;
       border-radius: var(--ca-radius-xs);
-    }
-    .ca-msg-row__retry:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 2px;
     }
     .ca-msg-row__reactions { margin-block-start: var(--ca-space-1); }
 

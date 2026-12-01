@@ -1,0 +1,79 @@
+---
+title: Team chat timeline recipe
+description: "A Slack-style channel on VirtualList: sticky day headers, an unread divider, flat message rows with hover actions and reactions, jump to a quoted message, a jump-to-latest pill and a composer. Ten thousand messages."
+group: Getting started
+order: 27
+---
+import Demo from "~/components/docs/Demo.astro";
+import TeamChat from "~/demos/display/virtual-list/TeamChat.svelte";
+import TeamChatSrc from "~/demos/display/virtual-list/TeamChat.svelte?raw";
+
+## Team chat timeline
+
+Use it for a channel, a community feed or a support thread where the history is long and people jump around it. The pieces are `VirtualList` (windowing, prepend anchoring, `scrollToKey`), `groupMessages` and `MessageRow` (flat rows), `MessageComposer`, `ReactionBar` and `EmojiButton`; each has its own page, this one wires them.
+
+<Demo title="Team channel, 10,000 messages" description="Scroll, press a quote to jump to it, scroll up to see Jump to latest, hover a row for its toolbar." src={TeamChatSrc}><TeamChat client:visible /></Demo>
+
+### 1. Rows, grouping and separators
+
+`groupMessages` turns the chronological list into rows that know whether they continue the run above and whether they start a day. The list takes the rows, not the messages, so the same object feeds `getKey`, `separated` and the row.
+
+```svelte
+<script lang="ts">
+  import { groupMessages, MessageRow, VirtualList, type VirtualListHandle } from "@codeatlasdev/ui";
+
+  type Message = { id: number; userId: string; name: string; text: string; sentAt: number };
+  let { messages, lastRead, channel }: { messages: Message[]; lastRead: number; channel: { name: string } } = $props();
+  const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  let list = $state<VirtualListHandle>();
+  let atBottom = $state(true);
+  const rows = $derived(groupMessages(messages, { author: (m) => m.userId, time: (m) => m.sentAt }));
+  const firstUnread = $derived(messages.find((m) => m.id > lastRead)?.id);
+</script>
+
+<VirtualList
+  bind:this={list}
+  items={rows}
+  getKey={(r) => r.item.id}
+  label={channel.name}
+  height="100%"
+  estimateSize={(r) => (r.compact ? 32 : 60) + (r.dayStart ? 36 : 0)}
+  separated={(_prev, r) => r.dayStart || r.item.id === firstUnread}
+  stickySeparators
+  onatbottomchange={(b) => (atBottom = b)}
+>
+  {#snippet separator(_prev, r)}
+    {#if r.item.id === firstUnread && !r.dayStart}<p>New messages</p>{:else}<p>{new Date(r.item.sentAt).toDateString()}</p>{/if}
+  {/snippet}
+  {#snippet item(r)}
+    <MessageRow author={r.item.name} time={clock(r.item.sentAt)} compact={r.compact}>
+      {r.item.text}
+    </MessageRow>
+  {/snippet}
+</VirtualList>
+```
+
+`height="100%"` bounds the list to its parent, which is a flex child with `min-height: 0` (the log area of a column: log, typing row, composer). The separator is part of the row it precedes, so give day-start rows a taller `estimateSize`; `aria-setsize` counts messages only. Add `hasMore`, `loadingMore` and `onloadmore` to page the history: prepending older pages keeps the row you were reading in place.
+
+### 2. Jump to a message, jump to latest, unread
+
+```svelte
+<MessageRow ... onreplyclick={() => list?.scrollToKey(original.id, { align: "center", highlight: true })} />
+
+{#if !atBottom}
+  <Button onclick={() => list?.scrollToBottom({ smooth: true })}>{unseen > 0 ? `${unseen} new` : "Jump to latest"}</Button>
+{/if}
+```
+
+`scrollToKey` resolves `true` once the row sits where you asked, even when it is thousands of rows away or above a page that was just prepended; it resolves `false` when the key is not loaded. Page the history until it is, then call it again (a permalink or a search result): `while (!(await list.scrollToKey(id))) { if (!hasMore) break; await loadOlder(); }`. `onatbottomchange` drives the pill; count `unseen` yourself for rows that arrive while the reader is away, and reset it, together with your read marker, when it reports `true`. The unread divider is a separator on the first unread row; set `lastRead` when the reader reaches the bottom.
+
+### 3. Actions, reactions, composer
+
+`MessageRow`'s `actions` snippet is the hover toolbar: reachable by keyboard (focus-within) and by holding the row on touch. `reactions`, `onreact` and `onaddreaction` give the chips and an `EmojiButton`; `reply` is the quoted message. Below the list, `MessageComposer` with `draftKey={channel.id}` keeps one draft per channel, `banner` carries the `ComposerReply` while replying, and after `onsend` call `list.scrollToBottom()` so the reader sees what they sent. Show a `TypingIndicator names={typing}` between the list and the composer; it keeps its height while empty, so the list does not jump when someone starts typing.
+
+### Performance
+
+Only the rows in view (plus the overscan) are in the DOM, so ten thousand messages cost what thirty do. Row heights are measured and cached by key; with `measureAhead` the list measures rows idle-time around the view, so a long scroll does not lose distance. The scroll handler reads no layout beyond what the list already reads, and `onatbottomchange` and `onrangechange` are batched to one call per frame.
+
+Measured on WebKit (`site/tests/mobile.webkit.spec.ts`, Playwright with iPhone 15 emulation, headless, on a laptop): a script drives this demo's scroller 120 px a frame through 36,000 px of the 10,000-message history, 300 frames, and records `requestAnimationFrame` deltas. Median 17 ms, p95 19 ms, worst 38 ms, 15 rows in the DOM. The spec fails above a 50 ms p95.

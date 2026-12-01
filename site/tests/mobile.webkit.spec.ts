@@ -114,3 +114,46 @@ for (const [path, name] of [
 		await expect(trigger).toBeFocused();
 	});
 }
+
+// #667: the 10,000-message team channel scrolls without long frames on WebKit. rAF deltas while a script
+// drives the scroller 120 px a frame through the whole history; the numbers go to the report, the bound is
+// loose enough for a loaded CI machine and tight enough to catch a layout read in the scroll path.
+test("team chat timeline: 10,000 messages scroll without long frames", async ({ page }, info) => {
+	await gotoReady(page, "/docs/getting-started/team-chat-recipe/");
+	// The demo hydrates when it scrolls into view.
+	await page
+		.getByRole("heading", { name: "Team channel, 10,000 messages" })
+		.scrollIntoViewIfNeeded();
+	const region = page.getByRole("region", { name: "Team channel", exact: true });
+	await region.scrollIntoViewIfNeeded();
+	await expect(region).toBeVisible();
+	await expect.poll(() => region.locator("li").count()).toBeGreaterThan(0);
+	const stats = await region.evaluate(async (el) => {
+		const frame = () => new Promise<number>((r) => requestAnimationFrame(r));
+		const deltas: number[] = [];
+		let last = await frame();
+		el.scrollTop = el.scrollHeight;
+		last = await frame();
+		for (let i = 0; i < 300; i++) {
+			el.scrollTop -= 120;
+			const now = await frame();
+			deltas.push(now - last);
+			last = now;
+		}
+		deltas.sort((a, b) => a - b);
+		const at = (p: number) => deltas[Math.min(deltas.length - 1, Math.floor(deltas.length * p))];
+		return {
+			frames: deltas.length,
+			median: at(0.5),
+			p95: at(0.95),
+			max: deltas[deltas.length - 1],
+			rows: el.querySelectorAll("li").length,
+			travelled: Math.round(el.scrollHeight - el.clientHeight - el.scrollTop),
+		};
+	});
+	info.annotations.push({ type: "frame-time", description: JSON.stringify(stats) });
+	console.info(`team chat frame times (WebKit): ${JSON.stringify(stats)}`);
+	expect(stats.travelled).toBeGreaterThan(30_000);
+	expect(stats.rows).toBeLessThan(120);
+	expect(stats.p95).toBeLessThan(50);
+});

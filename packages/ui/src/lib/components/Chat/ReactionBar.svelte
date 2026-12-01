@@ -90,10 +90,6 @@
     }
     button.ca-reactions__chip { cursor: pointer; }
     button.ca-reactions__chip:hover { background: var(--ca-action-hover); }
-    button.ca-reactions__chip:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 2px;
-    }
     .ca-reactions__chip--mine {
       box-shadow: inset 0 0 0 1px var(--ca-brand-main);
       background: var(--ca-action-selected);

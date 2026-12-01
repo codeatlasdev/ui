@@ -1,0 +1,91 @@
+---
+title: Message Composer
+description: "The field that writes a chat message: auto-grow, send keys that respect touch and IME, drafts per conversation, reply banner, attachments, @ and : suggestions at the caret, plus a typing indicator."
+group: Inputs
+order: 24
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Chat from "~/demos/inputs/message-composer/Chat.svelte";
+import ChatSrc from "~/demos/inputs/message-composer/Chat.svelte?raw";
+
+```svelte
+<script>
+  import { MessageComposer } from "@codeatlasdev/ui";
+  let value = $state("");
+</script>
+
+<MessageComposer bind:value maxLength={4000} draftKey={channel.id} onsend={(text, files) => post(text, files)} />
+```
+
+One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `maxRows` (8) and then scrolls; the send button is round, 44 px, and stays level with the bottom of the field however tall it grows. The text is cleared after a send and the field keeps focus.
+
+**Send keys.** `sendOn="enter"`: Enter sends, Shift+Enter breaks the line. `mod-enter`: Ctrl or Cmd+Enter sends, Enter breaks the line. `auto` (default): Enter sends, except while a soft keyboard is open (the visual viewport shrank, or the VirtualKeyboard API reports one), where Enter breaks the line and the button sends. It is not decided by `hover: none`, so an iPad with a physical keyboard still sends on Enter. Enter that confirms an IME composition (accents on a mobile keyboard, CJK) never sends. The field carries `aria-keyshortcuts` for the mode in effect.
+
+**Drafts.** `draftKey` keeps the text per key in local storage: saved after a 400 ms pause, versioned, quota-safe, restored on mount, swapped when the key changes (switching conversation), removed when the field is emptied and when a message is sent. `clearDrafts()` removes every draft: call it on sign-out. `ontyping` fires at once and then at most every `typingEvery` ms (8 s) while the person types.
+
+**Suggestions.** `triggers` open a list at the caret when a trigger character starts a word: `{ char: "@", items: (q) => people.filter(...) }`. `items` may be async (a late answer to an older query is dropped). Choosing replaces the typed character and query with `insert(item)`, by default `@Ana ` with a trailing space; return a token the app can serialize (`<@42> `) instead. Up and Down move (and wrap), Enter or Tab insert, Escape closes until a new trigger. The field keeps focus; it is wired with `aria-controls` and `aria-activedescendant` to a `role="listbox"` named by the trigger's `label`, and the number of matches is announced. The list is a top-layer popover, so it works inside dialogs and sheets.
+
+**Files.** Pasted, dropped and attached files land in the bindable `files`, checked against `accept`, `maxSize` and `maxFiles`; refused ones go to `onfilesrejected` and are announced ("report.exe: file type not allowed"), accepted ones announce "2 attachments added". Image files get a thumbnail from an object URL that is revoked when the file leaves. `attach` adds the paperclip button. The `attachments` slot takes your own `ComposerAttachment` chips for uploads you track on a server (`progress`, `error`).
+
+**Around the field.** `banner` is a `ComposerReply` (or anything) above the row; Escape in the field calls `onescape` to clear it. The banner and the attachment strip open over 160 ms and the row below does not move. `disabled` makes the field read-only and shows `disabledReason` as text linked to it with `aria-describedby`; the empty send button is `aria-disabled` with "Write a message to send" as its title. While `streaming` with `onstop`, the send button becomes a 44 px stop button named "Stop response". With `maxLength` the field stops at the limit and a counter `n/max` is linked to it. The composer keeps itself above the on-screen keyboard (`keyboardAware`). `oneditlast` is called for ArrowUp in an empty field.
+
+`TypingIndicator` is three dots and a polite live sentence: `names=["Ana", "Bruno"]` reads "Ana and Bruno are typing…" (one, two, three, or two names and a count); with `active` and no names it shows `label` ("Typing…", "Thinking…"). The live region is in the page before it has text. Under `prefers-reduced-motion` the dots disappear and the sentence carries the state. It keeps one line of height while empty so the list above does not jump.
+
+<Demo title="Chat composer" description="Reply banner, attach with rules, @ mentions and / templates, an emoji button, a counter and a typing indicator." src={ChatSrc}><Chat client:visible /></Demo>
+
+<Props for="MessageComposer" rows={[
+  { name: "value", type: "string", default: "''", description: "Bindable. The text; cleared after a send." },
+  { name: "files", type: "File[]", default: "[]", description: "Bindable. Files waiting to be sent; cleared after a send." },
+  { name: "onsend", type: "(text: string, files: File[]) => void", description: "Send pressed or the shortcut used; the trimmed text. Not called for an empty message." },
+  { name: "sendOn", type: "'enter' | 'mod-enter' | 'auto'", default: "'auto'", description: "Which keys send. auto: Enter, except with a soft keyboard open." },
+  { name: "ontyping", type: "() => void", description: "The person is typing: at once, then at most every typingEvery ms." },
+  { name: "typingEvery", type: "number", default: "8000", description: "Minimum gap between ontyping calls." },
+  { name: "draftKey", type: "string", description: "Keep the text per key in local storage." },
+  { name: "maxLength", type: "number", description: "Characters allowed; shows an n/max counter." },
+  { name: "maxRows", type: "number", default: "8", description: "Rows the field grows to before it scrolls." },
+  { name: "triggers", type: "ComposerTrigger[]", default: "[]", description: "Autocomplete lists: { char, items(query), insert?, onselect?, label?, minQuery? }." },
+  { name: "option", type: "Snippet<[ComposerSuggestion]>", description: "A suggestion row. Default: label and hint." },
+  { name: "disabled", type: "boolean", default: "false", description: "Read-only field, no sending." },
+  { name: "disabledReason", type: "string", description: "Visible text saying why, linked with aria-describedby." },
+  { name: "streaming", type: "boolean", default: "false", description: "With onstop, the send button becomes a stop button." },
+  { name: "onstop", type: "() => void", description: "The stop button was pressed." },
+  { name: "attach", type: "boolean", default: "false", description: "Draw the attach button." },
+  { name: "accept", type: "string", description: "File types allowed (image/*,.pdf)." },
+  { name: "maxSize", type: "number", description: "Largest file in bytes." },
+  { name: "maxFiles", type: "number", description: "Most files at once." },
+  { name: "onfilesrejected", type: "(rejected: { file: File; reason: 'type' | 'size' | 'count' }[]) => void", description: "Files were refused; also announced." },
+  { name: "onescape", type: "() => void", description: "Escape with no list open: clear the banner or cancel an edit." },
+  { name: "oneditlast", type: "() => void", description: "ArrowUp in an empty field." },
+  { name: "keyboardAware", type: "boolean", default: "true", description: "Pad the bottom by the on-screen keyboard." },
+  { name: "banner", type: "Snippet", description: "Above the row: a ComposerReply." },
+  { name: "attachments", type: "Snippet", description: "In the attachment strip, after the files." },
+  { name: "leading", type: "Snippet", description: "Before the field (a tools menu)." },
+  { name: "trailing", type: "Snippet", description: "After the field, before send (an EmojiButton)." },
+  { name: "placeholder", type: "string", description: "Placeholder. Default: a localized Message." },
+  { name: "label", type: "string", description: "Accessible name of the field. Default: a localized Message." },
+]} />
+
+<Props title="ComposerReply" rows={[
+  { name: "author", type: "string", description: "Whom the message answers: Replying to Ana." },
+  { name: "title", type: "string", description: "Replaces the sentence." },
+  { name: "onclose", type: "() => void", description: "Adds the close button." },
+  { name: "closeLabel", type: "string", description: "Accessible name of the close button." },
+  { name: "children", type: "Snippet", description: "One-line preview of the message." },
+]} />
+
+<Props title="ComposerAttachment" rows={[
+  { name: "name", type: "string", description: "File name." },
+  { name: "size", type: "number", description: "Bytes, shown as 3.4 MB." },
+  { name: "preview", type: "string", description: "Thumbnail address (an image)." },
+  { name: "progress", type: "number", description: "Upload progress, 0 to 1; a progressbar until done." },
+  { name: "error", type: "string", description: "What went wrong, in place of the size." },
+  { name: "onremove", type: "() => void", description: "Adds the remove button." },
+]} />
+
+<Props title="TypingIndicator" rows={[
+  { name: "names", type: "readonly string[]", default: "[]", description: "Who is typing; builds the sentence." },
+  { name: "active", type: "boolean", default: "false", description: "Show label with no names (a bot is working)." },
+  { name: "label", type: "string", description: "The sentence with no names. Default: a localized Typing…." },
+  { name: "reserve", type: "boolean", default: "true", description: "Keep one line of height while empty." },
+]} />

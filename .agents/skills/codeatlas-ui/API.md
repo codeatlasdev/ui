@@ -535,7 +535,6 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `series` | `ChartSeries[]` |  |  |
 | `categories` | `string[]` |  |  |
 | `valueFormatter?` | `(value: number) => string` |  |  |
-| `axisFormatter?` | `(value: number) => string` |  | Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
 | `horizontal?` | `boolean` | `false` | Render bars horizontally instead of vertically. |
 | `stacked?` | `boolean` | `false` | Stack all series into one column per category. |
 | `height?` | `string` | `"320px"` |  |
@@ -884,31 +883,6 @@ Data attributes: `data-surface` (`mesh`)
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
-
-## ChartCard
-
-`import { ChartCard } from "@codeatlasdev/ui/charts"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `title` | `string` |  | Card title. |
-| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Renders the title as `<h2>`–`<h6>`. Omit for a plain paragraph. |
-| `series?` | `Pick<ChartSeries, "name" \| "color">[]` | `[]` | The series the chart draws: the same array you hand to the chart (`name`, optional `color`). Two or more need a legend. |
-| `legend?` | `boolean` |  | Show the dot legend. On by default from two series; `legend={false}` with two or more warns in dev. |
-| `status?` | `"ready" \| "loading" \| "empty" \| "error"` | `"ready"` | `ready` shows the chart (children); the others fill the same box with a placeholder. |
-| `height?` | `string` | `"320px"` | Height of the body box in every status. Charts inside fill it. |
-| `emptyLabel?` | `string` |  | Caption of the empty state, also its accessible name. |
-| `errorLabel?` | `string` |  | Message of the error state. |
-| `onretry?` | `() => void` |  | Shows a retry button in the error state. |
-| `class?` | `string` | `""` |  |
-
-Snippets: `actions`: Actions aligned to the end of the header.; `children`: The chart.
-
-Parts: `ca-chart-card__body` `ca-chart-card__dot` `ca-chart-card__empty` `ca-chart-card__legend` `ca-chart-card__legend-item` `ca-chart-card__skeleton` `ca-chart-card__state`
-
-Variables: `--ca-chart-accent` `--ca-chart-card-dot` `--ca-chart-card-h` `--ca-skeleton-bg`
-
-Tokens: `--ca-chart-card-dot` `--ca-chart-card-h`
 
 ## ChartScope
 
@@ -1271,6 +1245,38 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 
 Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
+
+## ComposerAttachment
+
+`import { ComposerAttachment } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `name` | `string` |  |  |
+| `size?` | `number` |  | Size in bytes. |
+| `preview?` | `string` |  | Object URL or address of a thumbnail (an image). |
+| `progress?` | `number` |  | Upload progress from 0 to 1. Hidden when undefined; the chip is idle at 1. |
+| `error?` | `string` |  | What went wrong. Shown in the error colour, in place of the progress. |
+| `onremove?` | `() => void` |  | The remove button was pressed. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-attach` `ca-attach--error` `ca-attach__bar` `ca-attach__meta` `ca-attach__name` `ca-attach__remove` `ca-attach__sub` `ca-attach__sub--error` `ca-attach__thumb`
+
+## ComposerReply
+
+`import { ComposerReply } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `author` | `string` |  | Whom the message answers. |
+| `title?` | `string` |  | Text before the author. Default a localized "Replying to {author}" (the whole sentence). |
+| `onclose?` | `() => void` |  | The close button was pressed. |
+| `closeLabel?` | `string` |  | Accessible name of the close button. Default a localized "Cancel reply". |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`: Preview of the message, one line.
+
+Parts: `ca-reply` `ca-reply__body` `ca-reply__close` `ca-reply__preview` `ca-reply__title`
 
 ## ConnectionStatus
 
@@ -2143,6 +2149,48 @@ Parts: `ca-editable-section` `ca-editable-section__actions` `ca-editable-section
 
 Data attributes: `data-editing`
 
+## EmojiButton
+
+`import { EmojiButton } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onpick` | `(pick: EmojiPick) => void` |  | An emoji was chosen (see `EmojiPicker`). |
+| `recents?` | `number` | `8` | Recently used emoji to keep and show. 0 turns the section off. |
+| `skinTone?` | `"auto" \| "none" \| 1 \| 2 \| 3 \| 4 \| 5` | `'auto'` | `auto` (default) remembers the reader's choice; 1 to 5 or `none` fixes it. |
+| `customEmoji?` | `readonly CustomEmoji[]` |  | The team's own emoji, shown first. |
+| `locale?` | `string` |  | Language of names and search keywords. Default: the active UI locale. |
+| `label?` | `string` |  | Accessible name of the button and the picker. Default: a localized "Add emoji". |
+| `closeOnPick?` | `boolean` | `true` | Close after a pick (default). Turn it off to pick several in a row. |
+| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the picker is open. |
+| `side?` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'top'` |  |
+| `align?` | `'start' \| 'center' \| 'end'` | `'end'` |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-emoji-pop`
+
+Variables: `--ca-popover-max-width` `--ca-popover-padding`
+
+## EmojiPicker
+
+`import { EmojiPicker } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onpick` | `(pick: EmojiPick) => void` |  | An emoji was chosen. `emoji` is the character (with the chosen skin tone), or `:id:` for a custom one. |
+| `recents?` | `number` | `8` | How many recently used emoji to keep and show (stored in the browser). 0 turns the section off. |
+| `skinTone?` | `"auto" \| "none" \| 1 \| 2 \| 3 \| 4 \| 5` | `'auto'` | `auto` (default): the reader's last choice, picked in the footer and remembered. A number 1 to 5 (light to dark) or `none` fixes it and hides the footer choice. |
+| `customEmoji?` | `readonly CustomEmoji[]` | `[]` | The team's own emoji, shown first in a "Custom" section. |
+| `locale?` | `string` |  | Language of names and search keywords. Default: the active UI locale. Unknown ones fall back to English. |
+| `label?` | `string` |  | Accessible name of the picker. Default: a localized "Emoji picker". |
+| `autofocus?` | `boolean` | `false` | Move focus to the search field when the picker mounts (a popover does). |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-emoji` `ca-emoji__btn` `ca-emoji__cat` `ca-emoji__cats` `ca-emoji__cell` `ca-emoji__foot` `ca-emoji__glyph` `ca-emoji__grid` `ca-emoji__head` `ca-emoji__head--pinned` `ca-emoji__hint` `ca-emoji__img` `ca-emoji__input` `ca-emoji__note` `ca-emoji__pin` `ca-emoji__probe` `ca-emoji__probe--cell` `ca-emoji__probe--head` `ca-emoji__row` `ca-emoji__row--head` `ca-emoji__search` `ca-emoji__space` `ca-emoji__tone` `ca-emoji__tones`
+
+Variables: `--ca-emoji-cell` `--ca-emoji-head`
+
 ## EmptyResults
 
 `import { EmptyResults } from "@codeatlasdev/ui"`
@@ -2566,19 +2614,6 @@ Internal (may change in any release): `ca-hovercard-in` `ca-hovercard-out`
 
 Data attributes: `data-state` (`closed`)
 
-## HtmlContent
-
-`import { HtmlContent } from "@codeatlasdev/ui/markdown"`
-
-HtmlContent: renders HTML your own system wrote (a note, a CMS body, a legal text) with the prose typography. The HTML is TRUSTED: it goes to the page as is. Never pass text a user or a model wrote (use `Markdown` for that). Links that open a new tab get `rel="noopener noreferrer"`.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `html` | `string` |  | Trusted HTML. |
-| `class?` | `string` | `''` |  |
-
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
-
 ## I18nProvider
 
 `import { I18nProvider } from "@codeatlasdev/ui"`
@@ -2912,7 +2947,6 @@ Data attributes: `data-state` (`closed` `open`)
 | `series` | `ChartSeries[]` |  | One or more named series sharing the same category axis. |
 | `categories` | `string[]` |  | X-axis labels, one per data point. |
 | `valueFormatter?` | `(value: number) => string` |  | Formats y-axis ticks and tooltip values, e.g. `(v) => \`$${v}k\`` |
-| `axisFormatter?` | `(value: number) => string` |  | Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
 | `area?` | `boolean` | `false` | Fills the area under each line with a gradient down to transparent. |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
@@ -3041,26 +3075,6 @@ Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
 
 Parts: `ca-map` `ca-map__canvas` `ca-map__overlay`
 
-## Markdown
-
-`import { Markdown } from "@codeatlasdev/ui/markdown"`
-
-Markdown: renders a Markdown source safely, also while it is still streaming in.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `source` | `string` |  | The Markdown text. |
-| `streaming?` | `boolean` | `false` | The source is still growing: close open blocks and mark the region busy. |
-| `headingStart?` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | Level of a `#` heading (the page already has its `h1`); deeper ones follow, capped at 6. Default 2. |
-| `size?` | `'default' \| 'compact'` | `'default'` | `compact` for a chat bubble: smaller headings, tighter spacing. |
-| `class?` | `string` | `''` |  |
-
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
-
-Parts: `ca-markdown` `ca-table-wrap`
-
-Data attributes: `data-align` (`center` `left` `right`), `data-size` (`compact`)
-
 ## MaskedField
 
 `import { MaskedField } from "@codeatlasdev/ui/forms"`
@@ -3106,24 +3120,15 @@ Parts: `ca-masked`
 | `resizable?` | `boolean` | `false` | Wide only: a splitter between the columns (drag, or Left/Right arrow keys). |
 | `history?` | `boolean` | `true` | Give the narrow pane a browser-history entry under the overlay-history bridge. |
 | `masterLabel?` | `string` |  | Accessible name of the master region. |
-| `persist?` | `string` |  | `localStorage` key: the list width (px) a drag or key press leaves is saved there and restored on mount. Needs `resizable`. |
-| `onresize?` | `(px: number) => void` |  | Called with the list width in px when a drag or key press settles. |
-| `asideWidth?` | `string` | `'20rem'` | Width of the aside column when `three`, and of the drawer. Any CSS length. |
-| `detailMin?` | `string` | `'24rem'` | Smallest the detail may get before the aside leaves its column for a drawer. Any CSS length. |
-| `asideOpen?` | `boolean` |  | `bind:` `three`: the aside shows in its column unless this is `false`. `two` / `one`: the aside is a drawer that opens only while this is `true` (Escape, Back and the scrim set it to `false`). Bindable. |
-| `asideTitle?` | `string` | `''` | Header title and accessible name of the aside. |
-| `reserve?` | `boolean` | `true` | `three`: keep the aside column (blank) while it is closed or no row is selected, so nothing moves. |
-| `mode?` | `'three' \| 'two' \| 'one'` | `'two'` | `bind:` The layout in use: `three` (list, detail, aside), `two` (list, detail) or `one` (list, then a full-screen detail). Bindable, read-only. |
-| `onmodechange?` | `(mode: 'three' \| 'two' \| 'one') => void` |  | Called when `mode` changes (and once on mount with the measured mode). |
 | `class?` | `string` | `''` |  |
 
-Snippets: `aside`: A context panel to the right of the detail, rendered only while a row is selected.; `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
+Snippets: `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
 
-Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
+Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__split` `ca-md__title`
 
-Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list`
+Variables: `--ca-md-list`
 
-Data attributes: `data-aside` (`column`), `data-state` (`drawer` `inline` `modal`)
+Data attributes: `data-state` (`modal`)
 
 ## MediaGrid
 
@@ -3204,15 +3209,59 @@ Data attributes: `data-disabled`, `data-state` (`open`)
 | `onretry?` | `() => void` |  | Retry button after a `failed` status. Without it (and without `retry`) no button is shown. |
 | `class?` | `string` | `''` | Extra class on the row. |
 
-Snippets: `avatar`: Avatar beside incoming bubbles. Shown on `single` and `last`; other positions reserve its width.; `quote`: Reply preview rendered at the top of the bubble in a tinted block.; `retry`: Content of the retry button. Defaults to a localized "Retry".; `children`: Message body. Whitespace is preserved and long words wrap.; `footer`: Extra footer content rendered before the time.
+Snippets: `avatar`: Avatar beside incoming bubbles. Shown on `single` and `last`; other positions reserve its width.; `quote`: Reply preview rendered at the top of the bubble in a tinted block.; `retry`: Content of the retry button. Defaults to a localized "Retry".; `children`: Message body. Whitespace is preserved and long words wrap.; `footer`: Extra footer content rendered before the time.; `actions`: Toolbar at the bubble's corner (react, reply, more…): hover, focus-within, or a long press on touch.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
-Parts: `ca-bubble` `ca-bubble--in` `ca-bubble--out` `ca-bubble-row` `ca-bubble-row--in` `ca-bubble-row--out` `ca-bubble-row--reacted` `ca-bubble-row__avatar` `ca-bubble__body` `ca-bubble__meta` `ca-bubble__quote` `ca-bubble__quote--button` `ca-bubble__reaction` `ca-bubble__reaction--mine` `ca-bubble__reactions` `ca-bubble__retry` `ca-bubble__sender` `ca-bubble__status` `ca-bubble__status--failed` `ca-bubble__status--read`
+Parts: `ca-bubble` `ca-bubble--in` `ca-bubble--out` `ca-bubble-row` `ca-bubble-row--in` `ca-bubble-row--out` `ca-bubble-row--reacted` `ca-bubble-row__avatar` `ca-bubble__actions` `ca-bubble__body` `ca-bubble__meta` `ca-bubble__quote` `ca-bubble__quote--button` `ca-bubble__reaction` `ca-bubble__reaction--mine` `ca-bubble__reactions` `ca-bubble__retry` `ca-bubble__sender` `ca-bubble__status` `ca-bubble__status--failed` `ca-bubble__status--read`
 
 Variables: `--ca-audio-surface` `--ca-bubble-avatar` `--ca-bubble-radius` `--ca-bubble-tail`
 
-Data attributes: `data-grouped` (`last` `middle` `single`), `data-variant` (`solid`)
+Data attributes: `data-actions-open`, `data-grouped` (`last` `middle` `single`), `data-variant` (`solid`)
+
+## MessageComposer
+
+`import { MessageComposer } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` | `''` | `bind:` Bindable. The text. Cleared after a send. |
+| `files?` | `File[]` | `[]` | `bind:` Bindable. The files waiting to be sent (pasted, dropped, attached). Cleared after a send. |
+| `maxLength?` | `number` |  | Characters allowed. Shows an `n/max` counter and stops typing at the limit. |
+| `maxRows?` | `number` | `8` | Rows the field grows to before it scrolls. |
+| `sendOn?` | `'enter' \| 'mod-enter' \| 'auto'` | `'auto'` | `enter`, `mod-enter` or `auto` (see above). |
+| `onsend?` | `(text: string, files: File[]) => void` |  | Send pressed or the shortcut used. Receives the trimmed text and the files. Not called for an empty message. |
+| `ontyping?` | `() => void` |  | The person is typing: at once, then at most every `typingEvery` ms while they keep going. |
+| `typingEvery?` | `number` | `8000` | Minimum gap between `ontyping` calls, in ms. |
+| `draftKey?` | `string` |  | Keep the text per key (a conversation id) in local storage. |
+| `disabled?` | `boolean` | `false` | Cannot send now. The field is read-only and the reason (when given) is shown and linked to it. |
+| `disabledReason?` | `string` |  | Visible text saying why (`disabled`), for example "You cannot write here". |
+| `streaming?` | `boolean` | `false` | A reply is being written by someone else (an assistant): the send button becomes a stop button. |
+| `onstop?` | `() => void` |  | The stop button was pressed. Needs `streaming`. |
+| `triggers?` | `readonly ComposerTrigger[]` | `[]` | Autocomplete lists. |
+| `placeholder?` | `string` |  | Placeholder, and by default the accessible name. |
+| `label?` | `string` |  | Accessible name of the field. Default a localized "Message". |
+| `accept?` | `string` |  | File types allowed (the `accept` of a file input: `image/*,.pdf`). |
+| `maxSize?` | `number` |  | Largest file in bytes. |
+| `maxFiles?` | `number` |  | Most files at once. |
+| `attach?` | `boolean` | `false` | Draw an attach button that opens the file picker. |
+| `onfilesrejected?` | `(rejected: FileRejection[]) => void` |  | Files were refused (type, size or count). The composer also announces them. |
+| `onescape?` | `() => void` |  | Escape in the field (with no list open): clear the reply banner or cancel an edit. |
+| `oneditlast?` | `() => void` |  | ArrowUp in an empty field: edit the last message. |
+| `keyboardAware?` | `boolean` | `true` | Pad the bottom by the on-screen keyboard (`keyboardAware`). Default true. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `banner`: Above the row: a `ComposerReply`.; `attachments`: In the attachment strip, after the files: uploads you track yourself (`ComposerAttachment`).; `leading`: Before the field (a "+" tools menu).; `trailing`: After the field, before send (an `EmojiButton`).; `option` (`Snippet<[ComposerSuggestion]>`): The suggestion row. Default: the label, and the hint after it.
+
+Parts: `ca-composer` `ca-composer__btn` `ca-composer__btn--send` `ca-composer__caret` `ca-composer__count` `ca-composer__count--low` `ca-composer__field` `ca-composer__grow` `ca-composer__grow-in` `ca-composer__input` `ca-composer__list` `ca-composer__note` `ca-composer__opt` `ca-composer__opt-hint` `ca-composer__opt-label` `ca-composer__row` `ca-composer__strip`
+
+Internal (may change in any release): `ca-composer-open`
+
+Variables: `--ca-caret-h` `--ca-caret-x` `--ca-caret-y` `--ca-composer-h` `--ca-composer-line` `--ca-composer-max-h` `--ca-composer-rows`
+
+Data attributes: `data-dragging`, `data-highlighted`
+
+Tokens: `--ca-composer-h`
 
 ## MessageFeedback
 
@@ -3229,6 +3278,37 @@ Data attributes: `data-grouped` (`last` `middle` `single`), `data-variant` (`sol
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-feedback` `ca-feedback__rate` `ca-feedback__reasons`
+
+## MessageRow
+
+`import { MessageRow } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `author` | `string` |  | Author name, on the first message of a run. Also the accessible name of every row. |
+| `time?` | `string` |  | Time text, for example `14:32`. |
+| `datetime?` | `string` |  | Machine-readable time for the `<time>` element (`2026-11-30T14:32:00-03:00`). |
+| `compact?` | `boolean` | `false` | A continuation of the run above: no avatar or author, the time moves to the gutter. |
+| `onreplyclick?` | `() => void` |  | Makes the reply reference a button (jump to the original message). Needs `reply`. |
+| `replyLabel?` | `string` |  | Accessible name of the reply button. Default: a localized "Go to the quoted message. " plus the reply text. |
+| `reactions?` | `Reaction[]` |  | Reaction chips under the body. |
+| `onreact?` | `(emoji: string, mine: boolean) => void` |  | A chip was pressed (the emoji, and whether it was already yours). Without it the chips are plain text. |
+| `onaddreaction?` | `(pick: EmojiPick) => void` |  | After the chips: an "Add reaction" `EmojiButton` whose pick arrives here. Shown even with no reaction yet. |
+| `state?` | `'pending' \| 'failed'` |  | `pending`: not confirmed yet. `failed`: never left; `onretry` adds a Retry button. |
+| `onretry?` | `() => void` |  | Retry button after a failed message. |
+| `edited?` | `boolean` | `false` | Shows a localized "edited" after the time. |
+| `highlighted?` | `boolean` | `false` | A tinted row: the message a jump landed on, a search hit. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `avatar`: Avatar beside the first message of a run; continuation rows reserve its width.; `reply`: Reference to the message this one answers, above the body.; `addReaction`: After the chips: your own "add reaction" control. Shown even with no reaction yet.; `actions`: Toolbar at the row's top-right corner: hover, focus-within, or a long press on touch.; `children`: Message body. Whitespace is preserved and long words wrap.
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Parts: `ca-msg-row` `ca-msg-row--compact` `ca-msg-row__actions` `ca-msg-row__author` `ca-msg-row__body` `ca-msg-row__edited` `ca-msg-row__gutter` `ca-msg-row__gutter-time` `ca-msg-row__head` `ca-msg-row__main` `ca-msg-row__reactions` `ca-msg-row__reply` `ca-msg-row__reply--button` `ca-msg-row__retry` `ca-msg-row__state` `ca-msg-row__time`
+
+Variables: `--ca-msg-gutter`
+
+Data attributes: `data-actions-open`, `data-highlighted`, `data-state` (`failed` `pending`)
 
 ## MethodBadge
 
@@ -4106,6 +4186,22 @@ Data attributes: `data-disabled`, `data-on`
 
 Tokens: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-size`
 
+## ReactionBar
+
+`import { ReactionBar } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `reactions` | `readonly Reaction[]` |  | The chips, in the order to show. |
+| `ontoggle?` | `(emoji: string, mine: boolean) => void` |  | A chip was pressed: the emoji and whether it was already yours (so the app adds or removes it). |
+| `onadd?` | `(pick: EmojiPick) => void` |  | After the chips: an "Add reaction" `EmojiButton` whose pick arrives here. Wins over `add`. |
+| `label?` | `string` |  | Accessible name of the group. Default: the localized reaction count. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `add`: After the chips: your own "add reaction" control.
+
+Parts: `ca-reactions` `ca-reactions__chip` `ca-reactions__chip--mine` `ca-reactions__count`
+
 ## Reasoning
 
 `import { Reasoning } from "@codeatlasdev/ui"`
@@ -4362,52 +4458,6 @@ Parts: `ca-scroll-area` `ca-scroll-area__scrollbar` `ca-scroll-area__scrollbar--
 Variables: `--ca-glass-tint-regular`
 
 Data attributes: `data-scroll-area-content`, `data-state` (`hidden`)
-
-## ScrollRow
-
-`import { ScrollRow } from "@codeatlasdev/ui"`
-
-ScrollRow: a horizontal strip that scrolls on its own, for pills, chips, saved views and filters. It owns the layout contract, so items cannot overlap by construction: the inner track is `width: max-content` and nothing inside it shrinks (every child and every `ScrollRowGroup` has `flex-shrink: 0`). Where more content is hidden the edge fades (`fade`, on by default), and the item marked `aria-pressed="true"` or `aria-current` is scrolled into view when it changes. Any interactive child keeps its whole 44px touch area on a coarse pointer, and its focus ring is not clipped.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label` | `string` |  | Accessible name of the strip ("Saved views"). |
-| `fade?` | `boolean` | `true` | Fade the edge(s) that still have items to scroll to. On by default; it only shows while items are hidden. |
-| `size?` | `'sm' \| 'md'` | `'md'` | Height of the row's items, for the touch room: `md` is the md chip, `sm` the sm one. Override with `--ca-scroll-row-h`. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `children`
-
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
-
-Parts: `ca-scroll-row` `ca-scroll-row__track`
-
-Variables: `--ca-scroll-row-fade` `--ca-scroll-row-h` `--ca-scroll-row-ring` `--ca-scroll-row-room`
-
-Data attributes: `data-fade` (`both` `end` `start`), `data-gutter`, `data-size` (`sm`)
-
-## ScrollRowDivider
-
-`import { ScrollRowDivider } from "@codeatlasdev/ui"`
-
-Parts: `ca-divider` `ca-scroll-row-divider`
-
-Variables: `--ca-scroll-row-h`
-
-## ScrollRowGroup
-
-`import { ScrollRowGroup } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label?` | `string` |  | Accessible name of the group ("Lists"). Without it the group is a plain wrapper. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `children`
-
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
-
-Parts: `ca-scroll-row-group`
 
 ## SearchField
 
@@ -5705,6 +5755,22 @@ Parts: `ca-badge--inline` `ca-trend-badge`
 
 Parts: `ca-turnstile`
 
+## TypingIndicator
+
+`import { TypingIndicator } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `names?` | `readonly string[]` | `[]` | Who is typing. Empty: nothing is shown (unless `active` with a `label`). |
+| `active?` | `boolean` | `false` | Show the indicator with `label` and no names (a bot is working). |
+| `label?` | `string` |  | The sentence when there are no names. Default: a localized "Typing…". |
+| `reserve?` | `boolean` | `true` | Keep one line of height while nobody is typing. Default true. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-typing` `ca-typing--reserve` `ca-typing__dots` `ca-typing__text`
+
+Internal (may change in any release): `ca-typing-bounce`
+
 ## UpdateNotice
 
 `import { UpdateNotice } from "@codeatlasdev/ui/offline"`
@@ -5751,13 +5817,21 @@ Parts: `ca-user-cell` `ca-user-cell__email` `ca-user-cell__info` `ca-user-cell__
 | `loadingMore?` | `boolean` | `false` | Older rows are being fetched. Suppresses further `onloadmore` calls. |
 | `loadThreshold?` | `number` | `120` | Distance from the top, in px, that triggers `onloadmore`. |
 | `onloadmore?` | `() => void \| Promise<void>` |  | Fetch older rows. |
+| `separated?` | `(prev: T \| undefined, next: T) => boolean` |  | A divider before a row (a day, "New messages"), drawn by `separator`. Called with the previous row (`undefined` before the first) and this one; return `true` to draw one. It lives inside the row it precedes, so it is part of that row's measured height and of every offset, and `aria-setsize` / `aria-posinset` count rows only. Give such rows a taller `estimateSize` to avoid a correction. |
+| `stickySeparators?` | `boolean` | `false` | Pins the separator of the group in view at the top while its rows scroll (a sticky day header). The copy is `aria-hidden`, the real one stays in its row; the next group's separator pushes it away. |
+| `onatbottomchange?` | `(atBottom: boolean) => void` |  | The reader reached or left the end of the list. At most once per frame; starts as `true`. |
+| `onrangechange?` | `(range: { first: number; last: number }) => void` |  | The first and last row (indexes into `items`) in view changed. At most once per frame. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `item` (`Snippet<[T, number]>`): One row. Rendered inside an `<li>`.; `empty`: Shown while there are no rows.
+Snippets: `item` (`Snippet<[T, number]>`): One row. Rendered inside an `<li>`.; `empty`: Shown while there are no rows.; `separator` (`Snippet<[prev: T \| undefined, next: T]>`): Content of a separator. Needs `separated`.
 
-Parts: `ca-virtual-list` `ca-virtual-list--bordered` `ca-virtual-list__empty` `ca-virtual-list__head` `ca-virtual-list__item` `ca-virtual-list__list` `ca-virtual-list__loading` `ca-virtual-list__older` `ca-virtual-list__scroller`
+Parts: `ca-virtual-list` `ca-virtual-list--bordered` `ca-virtual-list__empty` `ca-virtual-list__head` `ca-virtual-list__item` `ca-virtual-list__list` `ca-virtual-list__loading` `ca-virtual-list__older` `ca-virtual-list__pin` `ca-virtual-list__scroller` `ca-virtual-list__sticky`
+
+Internal (may change in any release): `ca-virtual-list-flash`
 
 Variables: `--ca-virtual-list-h`
+
+Data attributes: `data-ca-flash`
 
 # Non-component exports
 
@@ -5829,6 +5903,16 @@ Move `id` per a drop event inside plain arrays: the reorder/move helper apps usu
 function applyMove<T>(lists: Record<string, T[]>, e: DndDropEvent, key: (item: T) => string): Record<string, T[]>
 ```
 
+### applyTrigger
+
+`import { applyTrigger } from "@codeatlasdev/ui"`
+
+Replaces `start..caret` with `insertion`; returns the new text and where the caret goes (right after it).
+
+```ts
+function applyTrigger(text: string, caret: number, start: number, insertion: string): { text: string; caret: number }
+```
+
 ### bridgeOverlaysToHistory
 
 `import { bridgeOverlaysToHistory } from "@codeatlasdev/ui"`
@@ -5883,9 +5967,27 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@391: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@393: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@443: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@445: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
+```
+
+### clearDraft
+
+`import { clearDraft } from "@codeatlasdev/ui"`
+
+```ts
+function clearDraft(key: string): void
+```
+
+### clearDrafts
+
+`import { clearDrafts } from "@codeatlasdev/ui"`
+
+Removes every saved draft (a sign-out): drafts belong to the person who wrote them.
+
+```ts
+function clearDrafts(): void
 ```
 
 ### clearedFilters
@@ -5987,6 +6089,16 @@ Per-tab memory for the mobile bottom navigation: switching tabs returns to where
 
 ```ts
 function createTabMemory(options: TabMemoryOptions): TabMemory
+```
+
+### createTypingThrottle
+
+`import { createTypingThrottle } from "@codeatlasdev/ui"`
+
+Calls `fn` at once, then at most every `every` ms while it keeps being called: the "is typing" signal.
+
+```ts
+function createTypingThrottle(fn: () => void, every?: number, now?: () => number): { ping(): void; reset(): void; }
 ```
 
 ### darkMaterialTokens
@@ -6216,6 +6328,26 @@ const elevation: {
 }
 ```
 
+### emojiData
+
+`import { emojiData } from "@codeatlasdev/ui"`
+
+The emoji of a locale (names and search keywords included), loaded on first use as its own chunk, once per locale. Nothing here is in the core bundle: import this subpath, or open an `EmojiPicker`, to pay for it.
+
+```ts
+function emojiData(locale?: string): Promise<EmojiDataset>
+```
+
+### emojiLocale
+
+`import { emojiLocale } from "@codeatlasdev/ui"`
+
+The built-in locale closest to `locale`: `pt-BR` and `pt-PT` both give `pt-BR`, anything unknown `en`.
+
+```ts
+function emojiLocale(locale: string): string
+```
+
 ### extractPalette
 
 `import { extractPalette } from "@codeatlasdev/ui"`
@@ -6254,6 +6386,16 @@ Index of the module whose `basePath` or `pathPrefixes` match `pathname`; `0` whe
 
 ```ts
 function findActiveModuleIndex(modules: NavModule[], pathname: string): number
+```
+
+### findTrigger
+
+`import { findTrigger } from "@codeatlasdev/ui"`
+
+The trigger the caret is in: a `char` that starts the text or follows whitespace, with no whitespace between it and the caret. `@ana` after "hi " is found at `start` 3; an e-mail `a@b.c` is not (the `@` follows a letter).
+
+```ts
+function findTrigger(text: string, caret: number, chars: readonly string[]): FoundTrigger | null
 ```
 
 ### firstModulePath
@@ -6568,6 +6710,16 @@ const GLASS_OPTICS: {
   regular: { frost: number; bend: number; depth: number; curvature: number; sheen: number; dispersion: number;…;
   thick: { frost: number; bend: number; depth: number; curvature: number; sheen: number; dispersion: number;…;
 }
+```
+
+### groupMessages
+
+`import { groupMessages } from "@codeatlasdev/ui"`
+
+Splits a chronological list into runs: a message continues the one above while it has the same author, is at most `gap` after it and falls on the same day. One pass gives both layouts what they need, so a list can switch between bubbles (`grouped`) and flat rows (`compact`) without recomputing.
+
+```ts
+function groupMessages<T>(items: readonly T[], options: MessageGroupOptions<T>): GroupedMessage<T>[]
 ```
 
 ### haptic
@@ -6931,6 +7083,16 @@ Light/dark token maps (with `color-scheme`) for a built-in or brand preset.
 function presetTokens(src: BuiltinPresetSource | PresetDefinition): { light: Record<string, string>; dark: Record<string, string>; }
 ```
 
+### pushRecent
+
+`import { pushRecent } from "@codeatlasdev/ui"`
+
+Puts `emoji` first in the stored recents and keeps at most `max`; returns the new list.
+
+```ts
+function pushRecent(emoji: string, max?: number): string[]
+```
+
 ### radius
 
 `import { radius } from "@codeatlasdev/ui"`
@@ -6946,6 +7108,26 @@ const radius: {
   xl: 20;
   pill: 999;
 }
+```
+
+### readDraft
+
+`import { readDraft } from "@codeatlasdev/ui"`
+
+The saved draft for `key`, or `""`. A value written by another version of the format is ignored.
+
+```ts
+function readDraft(key: string): string
+```
+
+### readRecents
+
+`import { readRecents } from "@codeatlasdev/ui"`
+
+The picked emoji, newest first (the characters, or `:id:` for a custom one).
+
+```ts
+function readRecents(): string[]
 ```
 
 ### readUrlState
@@ -7037,6 +7219,16 @@ Every term must match. Title hits rank above heading hits above body hits. Retur
 
 ```ts
 function searchDocs(index: DocsSearchEntry[], query: string, limit?: number): DocsSearchResult[]
+```
+
+### searchEmoji
+
+`import { searchEmoji } from "@codeatlasdev/ui"`
+
+Emoji whose name or keywords match every word of `query` (accents and case ignored), best first: a name that starts with the query, then a word of the name, then a keyword, then any substring. Empty query: nothing.
+
+```ts
+function searchEmoji(data: EmojiDataset, query: string, limit?: number): EmojiRow[]
 ```
 
 ### searchItems
@@ -7489,6 +7681,26 @@ WCAG level a ratio reaches for normal text: AAA 7, AA 4.5, AA-large 3 (large tex
 function wcagLevel(ratio: number): WcagLevel
 ```
 
+### withTone
+
+`import { withTone } from "@codeatlasdev/ui"`
+
+The character of `row` in a skin tone (1 light to 5 dark); the default for `none` or an emoji with no variants.
+
+```ts
+function withTone(row: EmojiRow, tone: SkinTone): string
+```
+
+### writeDraft
+
+`import { writeDraft } from "@codeatlasdev/ui"`
+
+Saves `text` as the draft of `key`; an empty text removes it. Quota errors are swallowed (the draft is optional).
+
+```ts
+function writeDraft(key: string, text: string): void
+```
+
 ### writeUrlState
 
 `import { writeUrlState } from "@codeatlasdev/ui"`
@@ -7549,9 +7761,12 @@ Types:
 | `Columns` | `type Columns = (typeof COLUMNS)[number] \| `${(typeof COLUMNS)[number]}`;` |  |
 | `CompactMoneyOptions` | `interface CompactMoneyOptions extends FormatOptions { currency?: string; }` | Options of `formatMoneyCompact` and `formatMoneyAxis`. |
 | `ComponentTokens` | `interface ComponentTokens { button?: ButtonTokens; iconButton?: IconButtonTokens; kbd?: KbdTokens; avatar?: AvatarTokens; field?: FieldThemeTokens; textField?: TextFieldTokens; textArea?: TextAreaTokens; select?: FieldTokens; combobox?: FieldTokens; numberField?: FieldTokens; progress?: ProgressTokens; card?: CardTokens; popover?: PopoverTokens; segmented?: SegmentedTokens; emptyState?: EmptyStateTokens; passwordStrength?: PasswordStrengthTokens; switch?: SwitchTokens; localeSwitcher?: LocaleSwitcherTokens; }` | `ThemeOptions.components`: component tokens, emitted on `:root`. |
+| `ComposerSuggestion` | `interface ComposerSuggestion { id: string \| number; label: string; hint?: string; }` | What a trigger's `items` returns and the list shows: an id, the text to show and insert, anything else you carry. |
+| `ComposerTrigger` | `interface ComposerTrigger<T extends ComposerSuggestion = ComposerSuggestion> { char: string; items(query: string): readonly T[] \| Promise<readonly T[]>; insert?(item: T): string; onselect?(item: T): void; label?: string; minQuery?: number; }` | One autocomplete: typing `char` at the start of a word opens a list of `items(query)`. Choosing one replaces the typed `char` + query with `insert(item)`, by default `char + label + " "`. Return a token the app can serialize instead (`<@42> `): the field then holds the token, and the app renders it when it shows the message. |
 | `CopyValues` | `type CopyValues = Readonly<Record<string, string \| number \| null \| undefined>>;` | Values `formatCopy` puts into a template; `null` and `undefined` count as missing. |
 | `CsvOptions` | `interface CsvOptions { locale?: string; delimiter?: "," \| ";" \| "\t"; bom?: boolean; }` |  |
 | `CueName` | `type CueName = \| "press" \| "release" \| "tap" \| "toggle-on" \| "toggle-off" \| "select" \| "check" \| "success" \| "error" \| "warning" \| "notify" \| "open" \| "close" \| "forward" \| "back" \| "tab" \| "tick" \| "hover";` | Semantic cue names. Actions, not components: `press` is any button, `tab` any tab change. |
+| `CustomEmoji` | `interface CustomEmoji { id: string; name: string; url: string; }` | An app-supplied emoji (a team's own, a community sticker) shown above the standard groups. |
 | `DateInZoneOptions` | `interface DateInZoneOptions extends FormatOptions { timeZone?: string; dateStyle?: Intl.DateTimeFormatOptions["dateStyle"]; }` | Options of `formatDateInZone`. |
 | `DateRange` | `interface DateRange { start: DateValue \| undefined; end: DateValue \| undefined; }` | Value of RangeCalendar / DateRangePicker. Both ends are undefined until picked. |
 | `DateRangePreset` | `interface DateRangePreset { label: string; range: \| { start: DateValue; end: DateValue } \| ((today: CalendarDate) => { start: DateValue; end: DateValue }); }` | A custom DateRangePicker preset: its label and its range, or a function of today that returns one. |
@@ -7584,12 +7799,16 @@ Types:
 | `ElementTag` | `type ElementTag = keyof SvelteHTMLElements;` | Tags `as` can render: the HTML and SVG elements Svelte knows (`svelte:element`). |
 | `ElevationLevel` | `type ElevationLevel = keyof typeof elevation;` |  |
 | `ElevationModel` | `type ElevationModel = "soft" \| "none" \| "hard" \| "glow";` | Shadow model: how elevation is drawn. |
+| `EmojiDataset` | `interface EmojiDataset { groups: readonly string[]; emoji: readonly EmojiRow[]; }` | The emoji of one locale, as `emojiData(locale)` resolves it. |
+| `EmojiPick` | `interface EmojiPick { emoji: string; name: string; custom?: CustomEmoji; }` | What `onpick` receives. `emoji` is the character; for a custom emoji it is `:id:` and `custom` is set. |
+| `EmojiRow` | `type EmojiRow = readonly [ char: string, name: string, keywords: string, group: number, skins: readonly string[] \| 0, ];` | One row of a dataset: character, name, keywords (space-joined), group index, five skin variants (light to dark) or 0. |
 | `EmptyStateTokens` | `interface EmptyStateTokens { padding?: CssValue; titleSize?: CssValue; titleWeight?: CssValue; iconBg?: CssValue; iconBorder?: CssValue; iconRadius?: CssValue; titleGap?: CssValue; titleLeading?: CssValue; titleTracking?: CssValue; descriptionSize?: CssValue; descriptionLeading?: CssValue; descriptionMaxWidth?: CssValue; actionsMargin?: CssValue; }` |  |
 | `ExportColumn` | `interface ExportColumn<T extends object = Record<string, unknown>> { key: keyof T & string; header?: string; value?: (row: T) => unknown; }` |  |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
 | `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style. `outlined` is the style's own field. |
+| `FileRejection` | `type FileRejection = { file: File; reason: "type" \| "size" \| "count" };` |  |
 | `FilterSpec` | `interface FilterSpec { id: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; }` | One facet of a list: a labelled single choice with an implicit "all". |
 | `FilterValues` | `type FilterValues = Record<string, string>;` | Filter id to chosen value. A filter at its `defaultValue` is not in force. |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
@@ -7597,6 +7816,8 @@ Types:
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
 | `FormatOptions` | `interface FormatOptions { locale?: string; empty?: string; }` | Options every formatter below takes. |
 | `FormState` | `interface FormState< K extends string, A extends Record<string, unknown> = Record<never, never>, > { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; reset(): void; }` |  |
+| `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
+| `GroupedMessage` | `interface GroupedMessage<T> { item: T; grouped: MessageRun; compact: boolean; dayStart: boolean; }` |  |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
 | `HeadingLevel` | `type HeadingLevel = 2 \| 3 \| 4 \| 5 \| 6;` | Level of a rendered `<h2>`–`<h6>`. `<h1>` is reserved for the page title (`PageShell`). |
 | `IconButtonTokens` | `interface IconButtonTokens { weight?: CssValue; size?: { sm?: CssValue; md?: CssValue; lg?: CssValue }; touchSize?: CssValue; tracking?: CssValue; }` |  |
@@ -7614,6 +7835,8 @@ Types:
 | `MenuItemSpec` | `interface MenuItemSpec { label: string; icon?: IconComponent; shortcut?: string; variant?: "default" \| "destructive"; disabled?: boolean; checked?: boolean; children?: MenuEntry[]; onselect?: (checked?: boolean) => void; }` | One row of a data-driven menu. |
 | `MenuSeparatorSpec` | `interface MenuSeparatorSpec { sep: true; }` | A divider between groups of rows. |
 | `MenuTarget` | `type MenuTarget = MouseEvent \| HTMLElement \| { x: number; y: number };` | Where a menu opens: from an event, anchored to an element, or at a viewport point (a long press `detail`). |
+| `MessageGroupOptions` | `interface MessageGroupOptions<T> { author: (item: T) => string \| number; time: (item: T) => Date \| number \| string; gap?: number; sameDay?: (a: Date, b: Date) => boolean; }` |  |
+| `MessageRun` | `type MessageRun = "single" \| "first" \| "middle" \| "last";` | Where a message sits in a run from one author (the bubble layout reads it as `grouped`). |
 | `Messages` | `type Messages = { -readonly [K in keyof typeof groups]: GroupMessages<(typeof groups)[K]>; };` | Full message shape: every group's messages, keyed by group id. |
 | `MessagesOverride` | `type MessagesOverride = DeepPartial<Messages>;` | Partial, deep override accepted by `setLocale`, `registerLocale` and `I18nProvider`. |
 | `MotionCtx` | `interface MotionCtx { playing: boolean; reduced: boolean; takeover(): void; play(): void; pause(): void; cycle: number; }` | What a motion demo receives from `MotionStage`. Demos render from this and never run their own timers. |
@@ -7674,6 +7897,7 @@ Types:
 | `SegmentedTokens` | `interface SegmentedTokens extends SegmentedItemTokens { sm?: SegmentedItemTokens; md?: SegmentedItemTokens; }` |  |
 | `SemanticColors` | `interface SemanticColors { secondary: string; success: string; warning: string; info: string; error: string; }` |  |
 | `ShadowLevel` | `type ShadowLevel = keyof typeof shadows;` |  |
+| `SkinTone` | `type SkinTone = "auto" \| "none" \| 1 \| 2 \| 3 \| 4 \| 5;` | `none`: the yellow default. 1 to 5: light to dark. `auto`: the reader's last choice, kept in storage. |
 | `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
 | `Space` | `type Space = (typeof SPACE)[number] \| `${(typeof SPACE)[number]}`;` |  |
@@ -7864,6 +8088,25 @@ Types:
 | `switch?` | `SwitchTokens` |  |
 | `localeSwitcher?` | `LocaleSwitcherTokens` |  |
 
+#### ComposerSuggestion
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string \| number` |  |
+| `label` | `string` |  |
+| `hint?` | `string` | Secondary text on the option (a handle, a role, a shortcode). |
+
+#### ComposerTrigger
+
+| Field | Type | Notes |
+|---|---|---|
+| `char` | `string` | The character that opens the list, for example `@` or `:`. |
+| `items` | `(query: string) => readonly T[] \| Promise<readonly T[]>` | Suggestions for what was typed after `char` (empty string right after it). May be async: a late answer to an old query is dropped. |
+| `insert?` | `(item: T) => string` | The text that replaces `char` + query. Default: `char + item.label + " "`. |
+| `onselect?` | `(item: T) => void` | A suggestion was chosen, after it was inserted. |
+| `label?` | `string` | Accessible name of the list. |
+| `minQuery?` | `number` | Characters of query before the list opens. Default 0 (right after the character). |
+
 #### CsvOptions
 
 | Field | Type | Notes |
@@ -7871,6 +8114,14 @@ Types:
 | `locale?` | `string` | Locale of the spreadsheet that will open the file (BCP 47). Numbers use its decimal mark (`12,5` in `pt-BR`), and when that mark is a comma the fields are separated by `;`, which is what Excel in those locales expects. |
 | `delimiter?` | `"," \| ";" \| "\t"` | Field separator. Default `,`, or `;` for a `locale` whose decimal mark is a comma. |
 | `bom?` | `boolean` | Prepend a UTF-8 byte order mark so Excel picks the encoding. Default `false`. |
+
+#### CustomEmoji
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `name` | `string` |  |
+| `url` | `string` |  |
 
 #### DateInZoneOptions
 
@@ -8055,6 +8306,21 @@ Types:
 | `accepts?` | `(id: string, data: unknown) => boolean` | Return false to refuse an item (the zone does not highlight). |
 | `onDrop` | `(e: DndDropEvent) => void` |  |
 
+#### EmojiDataset
+
+| Field | Type | Notes |
+|---|---|---|
+| `groups` | `readonly string[]` | Group names, in display order. |
+| `emoji` | `readonly EmojiRow[]` | Every emoji, in display order. |
+
+#### EmojiPick
+
+| Field | Type | Notes |
+|---|---|---|
+| `emoji` | `string` |  |
+| `name` | `string` | Localised name ("coração vermelho"). |
+| `custom?` | `CustomEmoji` |  |
+
 #### EmptyStateTokens
 
 | Field | Type | Notes |
@@ -8100,6 +8366,13 @@ Types:
 | `hintTracking?` | `CssValue` | `--ca-<prefix>-hint-tracking`. @default inherited |
 | `letterSpacing?` | `CssValue` | `--ca-<prefix>-letter-spacing` (`--ca-input-letter-spacing` on `components.field`): the text typed in the control. @default `normal` |
 | `lineHeight?` | `CssValue` | `--ca-<prefix>-line-height` (`--ca-input-line-height` on `components.field`): the text typed in the control. @default 1 |
+
+#### FileRejection
+
+| Field | Type | Notes |
+|---|---|---|
+| `file` | `File` |  |
+| `reason` | `"type" \| "size" \| "count"` |  |
 
 #### FilterSpec
 
@@ -8153,6 +8426,23 @@ Types:
 | `set` | `(field: K, value: string) => void` | Set field value and re-validate if touched. |
 | `validate` | `() => boolean` | Run full validation; returns true if all fields pass. |
 | `reset` | `() => void` | Reset to initial values and clear all errors/touched state. |
+
+#### FoundTrigger
+
+| Field | Type | Notes |
+|---|---|---|
+| `char` | `string` |  |
+| `query` | `string` | What was typed after the character, up to the caret. |
+| `start` | `number` | Index of the character in the text. |
+
+#### GroupedMessage
+
+| Field | Type | Notes |
+|---|---|---|
+| `item` | `T` |  |
+| `grouped` | `MessageRun` | Position in its run: feeds `MessageBubble`'s `grouped`. |
+| `compact` | `boolean` | A continuation of the run above: feeds `MessageRow`'s `compact` (no avatar, name or full header). |
+| `dayStart` | `boolean` | The first message of its calendar day: where a day separator goes. |
 
 #### IconButtonTokens
 
@@ -8238,6 +8528,15 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `sep` | `true` |  |
+
+#### MessageGroupOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `author` | `(item: T) => string \| number` | Who wrote it. Runs break when this changes. |
+| `time` | `(item: T) => Date \| number \| string` | When it was sent: a `Date`, epoch milliseconds or anything `new Date()` accepts. |
+| `gap?` | `number` | Longest silence inside a run, in milliseconds. Default 7 minutes. |
+| `sameDay?` | `(a: Date, b: Date) => boolean` | Whether two instants are the same day. Default: the same local calendar date. |
 
 #### MotionCtx
 
@@ -9482,16 +9781,6 @@ Hex steps for a heatmap, choropleth or ranked fill: `sequential` in the brand hu
 function chartScale(kind: "sequential" | "diverging", steps?: number, scope?: Element | null): string[]
 ```
 
-### moneyAxis
-
-`import { moneyAxis } from "@codeatlasdev/ui/charts"`
-
-A chart axis formatter for amounts in minor units (cents): short at every size, no cents, so `moneyAxis()(150000)` is `"R$ 1,5 mil"` and `0` is `"R$ 0"`. Pass it as `axisFormatter` of `LineChart` and `BarChart`; keep the exact amount in `valueFormatter` (the tooltip).
-
-```ts
-function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
-```
-
 Types:
 
 | Type | Declaration | Notes |
@@ -9860,16 +10149,6 @@ Restores the scroll position of a reload or a back/forward navigation before the
 function scrollRestoreHead(options?: ScrollRestoreOptions): string
 ```
 
-### seededHead
-
-`import { seededHead } from "@codeatlasdev/ui/kit"`
-
-Marks `<html data-ca-seeded>` before the first paint when this device remembers a signed-in person from the last `maxAge` (24 hours): the app can open on their cached data (`createSeed`, `restoreUser` from `@codeatlasdev/ui/state`), so `SplashScreen` stays out of the way and no splash flashes before the first screen. Reads the key `restoreUser` and `startSession` write; with no session, or an old one, nothing is set.
-
-```ts
-function seededHead(options?: { maxAge?: number }): string
-```
-
 ### setRouteTheme
 
 `import { setRouteTheme } from "@codeatlasdev/ui/kit"`
@@ -10147,28 +10426,6 @@ Types:
 | `scheme` | `"light" \| "dark"` |  |
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
-
-## @codeatlasdev/ui/markdown
-
-### isExternalHref
-
-`import { isExternalHref } from "@codeatlasdev/ui/markdown"`
-
-An absolute (or protocol-relative) http(s) link: it leaves the app, so it opens in a new tab.
-
-```ts
-const isExternalHref: (href: string) => boolean
-```
-
-### markdownHref
-
-`import { markdownHref } from "@codeatlasdev/ui/markdown"`
-
-`url` when a Markdown link may use it: an http(s) or relative link (the `safeHref` of the Chat family) or a `mailto:`. Anything else (`javascript:`, `data:`, `vbscript:`…) is `undefined`, so no `href` is ever written for it.
-
-```ts
-function markdownHref(url: string | null | undefined): string | undefined
-```
 
 ## @codeatlasdev/ui/motion
 
@@ -11733,212 +11990,6 @@ Types:
 | `gain` | `number` | Peak gain of the profile, 0-1, before the master volume. |
 | `detune` | `number` | Cent offset between the two oscillators of a cue (0 = clean, more = chorused or detuned). |
 | `hover` | `boolean` | Whether hover cues are part of the character. |
-
-## @codeatlasdev/ui/state
-
-### clearScope
-
-`import { clearScope } from "@codeatlasdev/ui/state"`
-
-Removes the stored values of a scope, and empties the ones that are live. Call it on logout: `clearScope("user", userId)` for one user's data, `clearScope("user")` for everyone's (a shared device). Device-scoped values are not touched.
-
-```ts
-function clearScope(scope: "user", userId?: string): void
-```
-
-### createSeed
-
-`import { createSeed } from "@codeatlasdev/ui/state"`
-
-A per-user cache of what a screen needs to open instantly. Render `seed.value` first, then replace it with the network's answer and `save` it:
-
-```ts
-function createSeed<T>(key: string, options?: SeedOptions): Seed<T>
-```
-
-### Debounced
-
-`import { Debounced } from "@codeatlasdev/ui/state"`
-
-`current` is `source()` once it has not changed for `ms`: a search box that asks the server after the person stops typing. Create it while a component initialises (it owns an `$effect`).
-
-```ts
-class Debounced
-```
-
-### defineStore
-
-`import { defineStore } from "@codeatlasdev/ui/state"`
-
-A store with one instance per component tree. Returns `[getStore, setStore]`:
-
-```ts
-function defineStore<T extends object>(create: () => T, options?: DefineStoreOptions): [get: () => T, set: (instance?: T) => T]
-```
-
-### endSession
-
-`import { endSession } from "@codeatlasdev/ui/state"`
-
-Logout: removes this person's cache and drafts, forgets the device's session, puts every `defineStore` store back to its initial state. Device-scoped preferences stay.
-
-```ts
-function endSession(): void
-```
-
-### persisted
-
-`import { persisted } from "@codeatlasdev/ui/state"`
-
-State that survives a reload. Reading it never touches storage after it hydrates; writing it (assign `current`, or change it in place) stores `{ v, data }`. Keep the value plain data (it is cloned and JSON).
-
-```ts
-function persisted<T>(key: string, defaults: T, options?: PersistedOptions<T>): Persisted<T>
-```
-
-### resetAllStores
-
-`import { resetAllStores } from "@codeatlasdev/ui/state"`
-
-Puts every live store back to a fresh instance from its factory: state that holds what the signed-in person saw (a selection, a screen's text) must not survive a logout in a single-page app. Components keep the store they already hold; it now reads the new state.
-
-```ts
-function resetAllStores(): void
-```
-
-### restoreUser
-
-`import { restoreUser } from "@codeatlasdev/ui/state"`
-
-Boot, before the first render: the person who used the app within `maxAge`, or `null`. Their user-scoped values (`persisted(..., { scope: "user" })`, `createSeed`) are readable from now on, and `<html data-ca-seeded>` is set.
-
-```ts
-function restoreUser(options?: { maxAge?: number }): string | null
-```
-
-### SEED_MAX_AGE
-
-`import { SEED_MAX_AGE } from "@codeatlasdev/ui/state"`
-
-How long a remembered session and a cached value count as fresh: 24 hours.
-
-```ts
-const SEED_MAX_AGE: number
-```
-
-### SEEDED_ATTRIBUTE
-
-`import { SEEDED_ATTRIBUTE } from "@codeatlasdev/ui/state"`
-
-The `<html>` attribute that says the session was seeded from this device.
-
-```ts
-const SEEDED_ATTRIBUTE: "data-ca-seeded"
-```
-
-### SESSION_KEY
-
-`import { SESSION_KEY } from "@codeatlasdev/ui/state"`
-
-Device key of who was signed in last: `{ u, at }`.
-
-```ts
-const SESSION_KEY: "ca:session"
-```
-
-### setPersistedUser
-
-`import { setPersistedUser } from "@codeatlasdev/ui/state"`
-
-The signed-in user, for `scope: "user"`. Call it when the session is known (and with `null` on logout): every user-scoped value shows that user's stored data, never the previous user's.
-
-```ts
-function setPersistedUser(id: string | null): void
-```
-
-### startSession
-
-`import { startSession } from "@codeatlasdev/ui/state"`
-
-The real session is known. When it is another person than the one this device remembered, that person's cache and drafts are dropped first, so nothing of theirs is ever shown to this one.
-
-```ts
-function startSession(userId: string): void
-```
-
-### Throttled
-
-`import { Throttled } from "@codeatlasdev/ui/state"`
-
-`current` is `source()` at most once every `ms`; the last change always lands, at the end of the window.
-
-```ts
-class Throttled
-```
-
-Types:
-
-| Type | Declaration | Notes |
-|---|---|---|
-| `DefineStoreOptions` | `interface DefineStoreOptions { name?: string; }` |  |
-| `Persisted` | `interface Persisted<T> { current: T; readonly hydrated: boolean; reset(): void; flush(): void; destroy(): void; }` |  |
-| `PersistedOptions` | `interface PersistedOptions<T> { version?: number; migrate?: (stored: unknown, from: number) => T; validate?: ((value: unknown) => boolean) \| PersistedSchema<T>; storage?: StorageKind; scope?: "device" \| "user"; sync?: "storage" \| "broadcast" \| false; throttle?: number; deep?: boolean; defer?: boolean; }` |  |
-| `PersistedSchema` | `interface PersistedSchema<T> { "~standard": { validate( value: unknown ): { value: T; issues?: undefined } \| { issues: readonly unknown[] } \| Promise<unknown>; }; }` | The part of a Standard Schema (https://standardschema.dev) `persisted` needs: a synchronous `validate`. |
-| `Seed` | `interface Seed<T> { readonly value: T \| undefined; readonly seeded: boolean; save(data: T): void; clear(): void; }` |  |
-| `SeedOptions` | `interface SeedOptions { maxAge?: number; throttle?: number; version?: number; }` |  |
-
-#### DefineStoreOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `name?` | `string` | Names the store in the error thrown when it is read outside its provider. @default "store" |
-
-#### Persisted
-
-| Field | Type | Notes |
-|---|---|---|
-| `current` | `T` | The value, reactive. Assign it, or change it in place (`prefs.current.density = "compact"`). |
-| `hydrated` | `boolean` | The stored value has been read. False on the server, and with `scope: "user"` while there is no user. |
-| `reset` | `() => void` | The default again, and the stored value forgotten (here and in other tabs). |
-| `flush` | `() => void` | Writes a change that is still waiting (a `throttle`) now. |
-| `destroy` | `() => void` | Stops listening to storage and other tabs. A module-level value never needs it. |
-
-#### PersistedOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `version?` | `number` | Bump it when the shape of the value changes. A value stored without a version is version 0. @default 1 |
-| `migrate?` | `(stored: unknown, from: number) => T` | Turns what an older version stored into the current shape. Without it an older value is dropped. |
-| `validate?` | `((value: unknown) => boolean) \| PersistedSchema<T>` | Rejects a stored value that is not a `T` (the default is used instead): a function, or a Standard Schema. |
-| `storage?` | `StorageKind` | `session` lasts for the tab. @default "local" |
-| `scope?` | `"device" \| "user"` | `device` is shared by everyone who uses this browser. `user` is kept under the key plus the signed-in user (`setPersistedUser`) and removed by `clearScope`: use it for drafts and anything personal. With no user set the value lives in memory only. @default "device" |
-| `sync?` | `"storage" \| "broadcast" \| false` | How another tab's change arrives: `storage` is the browser's `storage` event, `broadcast` a BroadcastChannel (falls back to `storage` where it is missing). `false` ignores other tabs. Only `local` storage is shared between tabs. @default "storage" |
-| `throttle?` | `number` | At most one write per this many ms (the last value always lands, and on `pagehide`). @default 0, every tick |
-| `deep?` | `boolean` | `false` keeps the value as a plain object (`$state.raw`) and `current` returns it as it is: assign to change it. For a large value that is replaced as a whole (a cached list). @default true |
-| `defer?` | `boolean` | Read the stored value in the next microtask instead of at once. Use it on a page rendered by the server so the first client render still matches the HTML; `hydrated` says when the stored value is in. @default false |
-
-#### PersistedSchema
-
-| Field | Type | Notes |
-|---|---|---|
-| `~standard` | `{ validate( value: unknown ): { value: T; issues?: undefined } \| { issues: readonly unknown[] } \| Promise<unknown>; }` |  |
-
-#### Seed
-
-| Field | Type | Notes |
-|---|---|---|
-| `value` | `T \| undefined` | The cached value of the signed-in person, or `undefined` (none, too old, another person, no session yet; with no session a saved value stays in memory). |
-| `seeded` | `boolean` | The cache had a fresh value when this was created: the first frame can show it. |
-| `save` | `(data: T) => void` | Caches `data`, with the time. |
-| `clear` | `() => void` | Forgets the cached value. |
-
-#### SeedOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `maxAge?` | `number` | A cached value older than this is ignored. @default 24 hours |
-| `throttle?` | `number` | At most one write per this many ms; the last one lands. @default 1500 |
-| `version?` | `number` | Bump it when the shape of the data changes; an older cache is dropped. @default 1 |
 
 ## @codeatlasdev/ui/table
 

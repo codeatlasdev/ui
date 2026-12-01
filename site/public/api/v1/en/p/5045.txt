@@ -1,0 +1,14 @@
+Use @codeatlasdev/ui demo #5045 "Chat composer" (inputs/message-composer).
+What it shows: A chat composer with a reply banner, an attach button with type and size rules, @ mentions and / templates in a caret-anchored list, an emoji button, a counter and a typing indicator. When to use: Any chat, inbox or comment box where people write short messages and attach files.
+Spec:
+- `<MessageComposer` with `bind:value`, `bind:files`, `attach`, `accept="image/*,.pdf"`, `maxLength={500}` and `draftKey="demo-composer"`
+- `triggers` for `@` (people) and `/` (templates, inserting the template text); Up, Down, Enter, Tab and Escape drive the list
+- `banner` is a `ComposerReply`; Escape in the field clears it through `onescape`
+- `trailing` holds an `EmojiButton`; the send button sits at the end of the same row
+- `<TypingIndicator names={['Bruno', 'Dani']} />` above it
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5045 Chat composer → file, what changed, https://ui.codeatlas.com.br/docs/inputs/message-composer#chat-composer; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5045.txt   Components API: ca-ui-mcp get_component(ComposerReply)

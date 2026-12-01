@@ -192,11 +192,15 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-col
 
 `.ca-contextmenu`
 
-## Chat blocks (ToolCallCard, ApprovalCard, RiskBadge, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback)
+## Chat blocks (ToolCallCard, ApprovalCard, RiskBadge, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback, MessageRow, ReactionBar, MessageComposer, ComposerReply, ComposerAttachment, TypingIndicator)
 
 `.ca-approval` `.ca-approval__actions` `.ca-approval__details` `.ca-approval__failed` `.ca-approval__head` `.ca-approval__outcome` `.ca-approval__summary` `.ca-chat-error` `.ca-chat-error__text` `.ca-citation` `.ca-feedback` `.ca-feedback__btn` `.ca-feedback__rate` `.ca-feedback__reasons` `.ca-reasoning` `.ca-reasoning__shimmer` `.ca-risk` `.ca-sources` `.ca-sources__body` `.ca-sources__host` `.ca-sources__item` `.ca-sources__list` `.ca-sources__n` `.ca-sources__text` `.ca-sources__title` `.ca-stream` `.ca-suggestion` `.ca-suggestions` `.ca-threads` `.ca-threads__actions` `.ca-threads__edit` `.ca-threads__group` `.ca-threads__input` `.ca-threads__list` `.ca-threads__none` `.ca-threads__row` `.ca-threads__spin` `.ca-toolcall` `.ca-toolcall--awaiting_approval` `.ca-toolcall--done` `.ca-toolcall--error` `.ca-toolcall--running` `.ca-toolcall__approval` `.ca-toolcall__error` `.ca-toolcall__head` `.ca-toolcall__icon` `.ca-toolcall__label` `.ca-toolcall__names` `.ca-toolcall__output` `.ca-toolcall__result` `.ca-toolcall__spin` `.ca-toolcall__state` `.ca-toolcall__still` `.ca-toolcall__tech` `.ca-toolcall__toggle`
 
 `ToolCallCard` carries `[data-state="pending" | "running" | "awaiting_approval" | "done" | "error"]`; `ApprovalCard` carries `[data-outcome="pending" | "approved" | "denied" | "partial"]`.
+
+`.ca-attach` `.ca-attach--error` `.ca-attach__bar` `.ca-attach__meta` `.ca-attach__name` `.ca-attach__remove` `.ca-attach__sub` `.ca-attach__sub--error` `.ca-attach__thumb` `.ca-composer` `.ca-composer__btn` `.ca-composer__btn--send` `.ca-composer__caret` `.ca-composer__count` `.ca-composer__count--low` `.ca-composer__field` `.ca-composer__grow` `.ca-composer__grow-in` `.ca-composer__input` `.ca-composer__list` `.ca-composer__note` `.ca-composer__opt` `.ca-composer__opt-hint` `.ca-composer__opt-label` `.ca-composer__row` `.ca-composer__strip` `.ca-msg-row` `.ca-msg-row--compact` `.ca-msg-row__actions` `.ca-msg-row__author` `.ca-msg-row__body` `.ca-msg-row__edited` `.ca-msg-row__gutter` `.ca-msg-row__gutter-time` `.ca-msg-row__head` `.ca-msg-row__main` `.ca-msg-row__reactions` `.ca-msg-row__reply` `.ca-msg-row__reply--button` `.ca-msg-row__retry` `.ca-msg-row__state` `.ca-msg-row__time` `.ca-reactions` `.ca-reactions__chip` `.ca-reactions__chip--mine` `.ca-reactions__count` `.ca-reply` `.ca-reply__body` `.ca-reply__close` `.ca-reply__preview` `.ca-reply__title` `.ca-typing` `.ca-typing--reserve` `.ca-typing__dots` `.ca-typing__text`
+
+`MessageRow` carries `[data-state="pending" | "failed"]`, `[data-highlighted]` and, while its actions are held open on touch, `[data-actions-open]`; `.ca-msg-row--compact` is a continuation row. `MessageComposer` carries `[data-dragging]` while files are dragged over it; its suggestion list is `.ca-composer__list` with `.ca-composer__opt` options (`[data-highlighted]` on the active one).
 
 ## ConversationItem
 
@@ -266,6 +270,12 @@ State attributes on `dialog.ca-drawer`: `data-chromeless` (body padding 0, no he
 `.ca-dropdown-content` `.ca-dropdown-group` `.ca-dropdown-in` `.ca-dropdown-item` `.ca-dropdown-item--destructive` `.ca-dropdown-item--selectable` `.ca-dropdown-item--sub-trigger` `.ca-dropdown-item__chevron` `.ca-dropdown-item__icon` `.ca-dropdown-item__indicator` `.ca-dropdown-item__label` `.ca-dropdown-item__shortcut` `.ca-dropdown-label` `.ca-dropdown-out` `.ca-dropdown-sep` `.ca-dropdown-sub` `.ca-dropdown__point` `.ca-dropdown__trigger`
 
 Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height together with the room beside the trigger; a longer menu scrolls inside `.ca-dropdown-content` and opens with its checked item in view.
+
+## EmojiPicker
+
+`.ca-emoji` `.ca-emoji-pop` `.ca-emoji__btn` `.ca-emoji__cat` `.ca-emoji__cats` `.ca-emoji__cell` `.ca-emoji__foot` `.ca-emoji__glyph` `.ca-emoji__grid` `.ca-emoji__head` `.ca-emoji__head--pinned` `.ca-emoji__hint` `.ca-emoji__img` `.ca-emoji__input` `.ca-emoji__note` `.ca-emoji__pin` `.ca-emoji__probe` `.ca-emoji__probe--cell` `.ca-emoji__probe--head` `.ca-emoji__row` `.ca-emoji__row--head` `.ca-emoji__search` `.ca-emoji__space` `.ca-emoji__tone` `.ca-emoji__tones`
+
+`.ca-emoji-pop` is the popover that `EmojiButton` opens. Skin tone swatches are `.ca-emoji__tone[aria-checked="true"]`.
 
 ## EmptyState
 
@@ -474,7 +484,7 @@ Tokens: `--ca-md-list` (master column width, set from `listWidth`, or the persis
 
 ## MessageBubble
 
-`.ca-bubble` `.ca-bubble--in` `.ca-bubble--out` `.ca-bubble-row` `.ca-bubble-row--in` `.ca-bubble-row--out` `.ca-bubble-row--reacted` `.ca-bubble-row__avatar` `.ca-bubble__body` `.ca-bubble__meta` `.ca-bubble__quote` `.ca-bubble__quote--button` `.ca-bubble__retry` `.ca-bubble__reaction` `.ca-bubble__reaction--mine` `.ca-bubble__reactions` `.ca-bubble__sender` `.ca-bubble__status` `.ca-bubble__status--failed` `.ca-bubble__status--read`
+`.ca-bubble` `.ca-bubble--in` `.ca-bubble--out` `.ca-bubble-row` `.ca-bubble-row--in` `.ca-bubble-row--out` `.ca-bubble-row--reacted` `.ca-bubble-row__avatar` `.ca-bubble__actions` `.ca-bubble__body` `.ca-bubble__meta` `.ca-bubble__quote` `.ca-bubble__quote--button` `.ca-bubble__retry` `.ca-bubble__reaction` `.ca-bubble__reaction--mine` `.ca-bubble__reactions` `.ca-bubble__sender` `.ca-bubble__status` `.ca-bubble__status--failed` `.ca-bubble__status--read`
 
 ## MobilePane
 
@@ -841,9 +851,11 @@ Segments take their colour from `--ca-seg-color` (the chart palette per label, o
 
 ## VirtualList
 
-`.ca-virtual-list` `.ca-virtual-list__empty` `.ca-virtual-list__head` `.ca-virtual-list__item` `.ca-virtual-list__list` `.ca-virtual-list__loading` `.ca-virtual-list__older` `.ca-virtual-list__scroller` `.ca-virtual-list--bordered`
+`.ca-virtual-list` `.ca-virtual-list__empty` `.ca-virtual-list__head` `.ca-virtual-list__item` `.ca-virtual-list__list` `.ca-virtual-list__loading` `.ca-virtual-list__older` `.ca-virtual-list__pin` `.ca-virtual-list__scroller` `.ca-virtual-list__sticky` `.ca-virtual-list--bordered`
 
 `.ca-virtual-list__loading` is a state of `.ca-virtual-list__older` (the same `<button>`, with `aria-busy="true"` and `aria-disabled="true"`) while `loadingMore`; it was a separate `<p>` until #1067.
+
+A row that `scrollToKey(key, { highlight: true })` landed on carries `[data-ca-flash]` for 1.6 s (and stays tinted, not animated, under `prefers-reduced-motion`). `.ca-virtual-list__sticky` is the `aria-hidden` copy of the group separator pinned at the top by `stickySeparators`; `.ca-virtual-list__pin` is its zero-height anchor.
 
 ---
 
