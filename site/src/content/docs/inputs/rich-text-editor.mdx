@@ -1,0 +1,70 @@
+---
+title: RichTextEditor
+description: "A message template editor: bold, italic and code, and variables that are inserted from a list and move and delete as one token. The saved text keeps the variables."
+group: Inputs
+order: 72
+---
+import CodeGroup from "~/components/docs/CodeGroup.astro";
+import Props from "~/components/docs/Props.astro";
+
+`RichTextEditor` lives in `@codeatlasdev/ui/editor`. The engine is [Lexical](https://lexical.dev), an optional peer that is loaded when the editor mounts, so a page that has none pays nothing.
+
+<CodeGroup sync="pm" tabs={[{ label: "bun", code: "bun add lexical @lexical/rich-text @lexical/history" }, { label: "npm", code: "npm i lexical @lexical/rich-text @lexical/history" }, { label: "pnpm", code: "pnpm add lexical @lexical/rich-text @lexical/history" }]} />
+
+```svelte
+<script>
+  import { RichTextEditor } from "@codeatlasdev/ui/editor";
+
+  const variables = [
+    { key: "first_name", label: "First name" },
+    { key: "pickup_code", label: "Pickup code" },
+  ];
+  // Your own imports, so your bundler includes the packages.
+  const engine = () => Promise.all([import("lexical"), import("@lexical/rich-text"), import("@lexical/history")]);
+  let value = $state("Hi {{first_name}}, your code is {{pickup_code}}.");
+</script>
+
+<RichTextEditor bind:value label="Message" {variables} {engine} />
+```
+
+Without the packages the editor shows a message that names what to install, instead of failing silently.
+
+## Variables
+
+Type `{{` and a list of the variables you allow opens at the caret, narrowing as you type (the label or the key matches, accents and case ignored). Arrow keys move, Enter or Tab inserts, Escape closes, and the number of matches is announced. The **Insert variable** menu in the toolbar does the same without typing, for a touch screen.
+
+A variable becomes one token: it moves with the arrow keys, selects and deletes as a whole with Backspace. **Only a variable in `variables` can be inserted**: a name that is not on the list is never offered, and Enter on an empty list does nothing.
+
+## What is saved
+
+`value` is plain text: a small inline Markdown with `{{key}}` for each variable, one paragraph per line.
+
+```
+**Hi {{first_name}}**
+Your code is {{pickup_code}}.
+```
+
+The variables survive a save and a load, in order, and bold, italic and code come back as marks. A `{{key}}` in a saved text whose key is not in `variables` stays as text. Anything that looks like a mark in typed text (`*`, `_`, a backtick) is escaped, so text never turns into formatting after a round trip, and links and HTML are plain text.
+
+| Function | Does |
+|---|---|
+| `serializeRich(parseRich(text, variables))` | Reads and writes the saved text |
+| `variablesIn(text)` | The keys of the variables in a text, in order |
+| `renderRich(text, values)` | Replaces each variable with its value; one without a value stays as written |
+| `matchVariables(variables, query)` | The list the `{{` menu shows |
+
+<Props for="RichTextEditor" title="RichTextEditor props" rows={[
+  { name: "value", type: "string", default: "''", description: "Bindable. The saved text: inline Markdown with `{{key}}` for each variable." },
+  { name: "variables", type: "readonly Variable[]", default: "[]", description: "The variables the app allows, each `{ key, label, description? }`. A key that is not here cannot be inserted." },
+  { name: "label", type: "string", description: "Accessible name; also the visible label unless `hideLabel`. Required." },
+  { name: "hideLabel", type: "boolean", default: "false", description: "Keeps the label for assistive tech only." },
+  { name: "description", type: "string", description: "Help text under the box, read as its description." },
+  { name: "error", type: "string", description: "Error text; the box turns red and the text is announced." },
+  { name: "placeholder", type: "string", default: "''", description: "Shown while the editor is empty." },
+  { name: "disabled", type: "boolean", default: "false", description: "Not editable and out of the tab order of its toolbar." },
+  { name: "readonly", type: "boolean", default: "false", description: "Not editable, still readable." },
+  { name: "engine", type: "() => Promise<readonly unknown[]>", description: "Loads the three Lexical modules, in any order. Required." },
+  { name: "onchange", type: "(value: string) => void", description: "Every change of the saved text." },
+  { name: "rows", type: "number", default: "4", description: "Rows of height the box starts with." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

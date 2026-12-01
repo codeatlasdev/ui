@@ -1,0 +1,61 @@
+---
+title: BlockEditor
+description: "Edit a document of content blocks: add, drag or press Alt and an arrow key to reorder, duplicate, remove, a live preview, a draft kept on the device and publishing that waits for the problems."
+group: Inputs
+order: 71
+---
+import Props from "~/components/docs/Props.astro";
+
+`BlockEditor` edits the block documents of [Content blocks](/docs/display/content-blocks/). It is built on [SortableList](/docs/foundation/drag-and-drop/), so a block moves by dragging its grip, by the keyboard and from a menu.
+
+```svelte
+<script>
+  import { BlockEditor, createBlockDraft } from "@codeatlasdev/ui/content";
+
+  let { post, user } = $props();
+  let blocks = $state(post.blocks);
+  const draft = createBlockDraft({ scope: [user.id, post.id] });
+</script>
+
+<BlockEditor bind:blocks label="Post" {draft} version={post.version} onpublish={save} preview />
+```
+
+## Moving blocks
+
+| Do this | To |
+|---|---|
+| Add block menu | Add a block of any type at the end; focus goes to its first field |
+| Drag the grip, or Space on the grip then arrows and Enter | Move a block |
+| Alt + Up or Alt + Down inside a block | Move it one place, without leaving the field you are typing in |
+| The row's menu | Move to the top, up, down, to the bottom or to a position; duplicate; remove |
+
+Every move, add, duplicate and remove is announced with the block's name and its new position (`Paragraph moved to position 2 of 3.`).
+
+## Problems and publishing
+
+The editor validates the document with the set's schema. The problems are listed under the blocks, each one a button that moves focus to its block, and a block shows its own problems in its fields once you have edited it, so a block you just added does not start red. **Publish** (shown when you pass `onpublish`) stays disabled while any problem is left: an image without alt text blocks publishing.
+
+`onpublish` gets the blocks and may be async. Throw a `BlockConflictError` when the server holds a newer version: the editor says someone published meanwhile, keeps everything you wrote and does not overwrite. Any other error shows a failed message and keeps the draft.
+
+## Drafts
+
+With a `draft` every edit is kept on the device, and a page loaded with a different draft shows a banner with **Restore** and **Discard**. A successful publish clears it. The draft key holds the user and the document, so a draft is never shown to someone else.
+
+## A preview that is the page
+
+`preview` shows `BlockRenderer` beside the editor from 60rem of width and updates with every keystroke. Pass a snippet to draw the document your own way.
+
+<Props for="BlockEditor" title="BlockEditor props" rows={[
+  { name: "blocks", type: "Block[]", description: "Bindable. The document." },
+  { name: "set", type: "BlockSet", description: "The block types. Default: the 13 standard content blocks." },
+  { name: "label", type: "string", description: "Accessible name of the editor. Required." },
+  { name: "onchange", type: "(blocks: Block[]) => void", description: "Every edit." },
+  { name: "draft", type: "BlockDraft", description: "Keeps edits on the device (`createBlockDraft`) and offers to restore them after a reload." },
+  { name: "version", type: "string | number", description: "The version being edited, stored with a draft." },
+  { name: "onpublish", type: "(blocks: Block[]) => void | Promise<void>", description: "Shows Publish. Throw a `BlockConflictError` on a version conflict." },
+  { name: "preview", type: "boolean | Snippet<[Block[]]>", default: "false", description: "Shows the document beside the editor." },
+  { name: "typeLabel", type: "(type: string) => string", description: "Name of a block type. Default: the built-in names, then the set's label." },
+  { name: "fieldLabel", type: "(name: string, field: Field) => string", description: "Name of a field. Default: the field's label, then the built-in names." },
+  { name: "optionLabel", type: "(name: string, option: string) => string", description: "Name of an option of an `enum` field." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

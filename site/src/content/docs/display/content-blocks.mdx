@@ -1,0 +1,91 @@
+---
+title: Content blocks
+description: "One document model for guides, tutorials and download pages: a typed schema, the same text on the page and in the PDF, a version diff and a draft kept on the device."
+group: Display
+order: 13
+---
+import CodeGroup from "~/components/docs/CodeGroup.astro";
+import Props from "~/components/docs/Props.astro";
+
+A page of long-form content is a list of blocks, and the same list is edited in an admin, drawn on the site and written to a PDF. `@codeatlasdev/ui/content` holds the model and what reads it. [BlockEditor](/docs/inputs/block-editor/) is the editor.
+
+```svelte
+<script>
+  import { BlockRenderer } from "@codeatlasdev/ui/content";
+  let { post } = $props();
+</script>
+
+<BlockRenderer blocks={post.blocks} />
+```
+
+## The 13 blocks
+
+A block is `{ id, type, ...fields }`. The standard set, `contentBlocks`, has `heading` (level 2 or 3), `paragraph`, `list`, `checklist`, `steps`, `callout` (`info`, `tip`, `warning`, `safety`), `code`, `image` (alt text required, caption), `video`, `table`, `faq`, `download-file` and `product-link`. A text field is at most 4000 characters, a short one at most 300.
+
+Text fields hold a small inline Markdown (bold, italic, code and links) and never HTML. A `<script>` in a field is drawn as the characters typed, and a link or an image address gets through only when it is http(s) or relative (`javascript:` and `data:` never reach the page).
+
+## Your own blocks
+
+`defineBlocks` describes the types once. The same description gives the empty block, the validation, the editor's fields, the page and the text a reader gets.
+
+```ts
+import { defineBlocks } from "@codeatlasdev/ui/content";
+
+export const quoteBlocks = defineBlocks({
+  quote: {
+    fields: {
+      text: { kind: "text", required: true },
+      by: { kind: "short" },
+      link: { kind: "url" },
+    },
+  },
+});
+
+quoteBlocks.create("quote"); // { id, type: "quote", text: "", by: "", link: "" }
+quoteBlocks.validate(blocks); // [{ id, index, type, path: "text", code: "required" }]
+```
+
+| Field kind | Value | Checked |
+|---|---|---|
+| `text`, `short`, `plain`, `code` | `string` | `required`, `max` (4000, 300, 300, 20000) |
+| `url` | `string` | `required`; http(s) or relative, or `absolute: true` for http(s) only |
+| `color` | `string` | `#rrggbb` |
+| `enum` | one of `options` | the option is listed |
+| `bool` | `boolean` | – |
+| `strings` | `string[]` | `min`, `max`, no empty item |
+| `grid` | `string[][]` | cells at most 300 |
+| `list` | items with their own fields | `min`, `max`, each item field |
+
+`validate` returns the problems with the block `id`, its `index`, the `path` of the field (`items.2.question`) and a `code`. Publishing waits until it returns nothing, and an image without alt text is one of the problems.
+
+## The same text on the page and in the PDF
+
+`renderBlocksToPdf(blocks, { locale, title })` returns the bytes of an A4 PDF with the standard fonts, wrapped text, page breaks and links. It says the same words in the same order as `BlockRenderer` and `blockText(block, set)`, which is what the tests compare. Bullets, numbers and boxes are marked as decoration, so a reader extracts only the content. A picture is told by its alt text and caption: the PDF holds no images.
+
+```ts
+import { renderBlocksToPdf } from "@codeatlasdev/ui/content";
+
+const bytes = renderBlocksToPdf(post.blocks, { locale: "pt-BR", title: post.title });
+return new Response(bytes, { headers: { "content-type": "application/pdf" } });
+```
+
+## Versions and drafts
+
+`<VersionDiff before after />` lists what changed between two versions: added, removed, changed (the earlier text is struck through) and moved blocks, each with its status in words. `diffBlocks(before, after)` is the data behind it.
+
+`createBlockDraft({ scope: [userId, postId] })` keeps a draft in `localStorage`. The scope is required and every part must be non-empty, so two users on one device never share a draft. `save` returns `false` when the storage refuses (full, private mode) instead of throwing, and `load` ignores anything that is not a block list. Give it to [BlockEditor](/docs/inputs/block-editor/) and a reload offers to restore it. `BlockConflictError` is what `onpublish` throws when the server holds a newer version.
+
+<Props for="BlockRenderer" title="BlockRenderer props" rows={[
+  { name: "blocks", type: "readonly Block[]", description: "The document. Required." },
+  { name: "headingStart", type: "2 | 3 | 4 | 5", default: "2", description: "Level of a level 2 heading block; a level 3 one is one deeper, capped at 6." },
+  { name: "fallback", type: "Snippet<[Block]>", description: "Draws a block whose type the standard set does not know. Without it such a block is skipped." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="VersionDiff" title="VersionDiff props" rows={[
+  { name: "before", type: "readonly Block[]", description: "The earlier version. Required." },
+  { name: "after", type: "readonly Block[]", description: "The later version. Required." },
+  { name: "set", type: "{ schema }", description: "The block types, to read each block's text. Default: the standard set." },
+  { name: "showUnchanged", type: "boolean", default: "false", description: "Lists the blocks that did not change too." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

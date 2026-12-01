@@ -25,6 +25,8 @@
 	"./static": 6830,
 	"./pwa": 1920,
 	"./calendar": 56479,
+	"./content": 104168,
+	"./editor": 113637,
 	"./state": 23100,
 	"./state (own code, Svelte external)": 3420,
 	"./motion": 32835,
