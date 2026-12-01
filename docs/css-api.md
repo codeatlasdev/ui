@@ -127,6 +127,10 @@ Each bar carries `[data-role="bar"]` and `[data-order]`. Tokens: `--ca-print-mar
 
 `.ca-card` `.ca-card--flush` `.ca-card--full` `.ca-card__header` `.ca-card__header-actions` `.ca-card__title`
 
+## CornerAssistant
+
+`.ca-corner` (fixed to a bottom corner, `data-side="left|right"`, `pointer-events: none`), `.ca-corner__character` (`data-walking` while the walk runs), `.ca-corner__bubble` (`role="status"`), `.ca-corner__bubble-text`, `.ca-corner__close`, `.ca-corner__slot` (the bubble and its close button). Tokens: `--ca-corner-size` (character box, default `4rem`), `--ca-corner-walk` (walk distance, default `1.5rem`). Sits above `--ca-shell-inset-bottom` and hides under `:root[data-ca-keyboard]`. The walk is `@keyframes ca-corner-walk`, inside `prefers-reduced-motion: no-preference`.
+
 ## ChartCard
 
 `.ca-chart-card` `.ca-chart-card__body` `.ca-chart-card__dot` `.ca-chart-card__empty` `.ca-chart-card__legend` `.ca-chart-card__legend-item` `.ca-chart-card__skeleton` `.ca-chart-card__state`

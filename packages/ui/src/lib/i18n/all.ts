@@ -38,6 +38,7 @@ import { composer } from "./groups/composer.js";
 import { consentBanner } from "./groups/consentBanner.js";
 import { copyButton } from "./groups/copyButton.js";
 import { copyField } from "./groups/copyField.js";
+import { cornerAssistant } from "./groups/cornerAssistant.js";
 import { countdownRing } from "./groups/countdownRing.js";
 import { dataTable } from "./groups/dataTable.js";
 import { dateRangePicker } from "./groups/dateRangePicker.js";
@@ -182,6 +183,7 @@ export const groups = {
 	filterBar,
 	forms,
 	gestures,
+	cornerAssistant,
 	countdownRing,
 	envBanner,
 	checkoutSteps,

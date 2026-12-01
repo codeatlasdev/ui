@@ -1,0 +1,57 @@
+---
+title: CornerAssistant
+description: A help character of your own drawing fixed to a bottom corner, with a speech bubble that Esc dismisses; it leaves the right corner to a floating action button and stops walking under reduced motion.
+group: Feedback
+order: 21
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { CornerAssistant } from "@codeatlasdev/ui";
+
+  let open = $state(true);
+</script>
+
+<CornerAssistant bubble="Need a hand with the quote?" bind:open>
+  {#snippet character()}
+    <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="currentColor" /></svg>
+  {/snippet}
+</CornerAssistant>
+```
+
+The kit draws no character and names none: `character` is any markup (an inline SVG, an `<img>`, an animated component), hidden from assistive tech because the bubble carries the words. The component is fixed to a bottom corner, above `--ca-shell-inset-bottom` (the BottomNav and the safe area), hidden while the on-screen keyboard is open, and takes no tap outside the character and the bubble.
+
+## Which corner
+
+`side="auto"` (the default) is the right corner. A floating action button, a "new items" pill or anything else that holds the right corner says so with `useFabSlot("right")` while it is mounted, and the assistant moves to the left; it comes back when the holder unmounts. `side="left"` or `"right"` ignores the claims.
+
+```svelte
+<script>
+  import { useFabSlot } from "@codeatlasdev/ui";
+
+  useFabSlot("right");
+</script>
+
+<button class="fab">+</button>
+```
+
+`fabSlots.taken("right")` is the reactive read of the same claims.
+
+## The bubble
+
+`bubble` is a string or a snippet. It is a `role="status"` region, so a screen reader reads it when it appears. This is the one place the kit keeps a local status role instead of `announce()`: the bubble is visible text the user can also read, and the region has to stay in the page while it is empty so the next text is announced. Esc dismisses it (unless another handler already took the key) and so does the close button, which is named in the page language; `bind:open` and `onclose` follow.
+
+## Motion
+
+While motion is allowed the character walks a short way back and forth (`--ca-corner-walk`, default `1.5rem`) and the bubble fades in. With `prefers-reduced-motion: reduce` the character stands still and the bubble appears with no animation. `walk={false}` keeps it still for everyone.
+
+<Props for="CornerAssistant" rows={[
+  { name: "character", type: "Snippet", description: "The character: any markup. Required." },
+  { name: "bubble", type: "string | Snippet", description: "What it says. Unset: no bubble." },
+  { name: "side", type: "'auto' | 'left' | 'right'", default: "'auto'", description: "auto is the right corner, or the left one while useFabSlot('right') holds it." },
+  { name: "open", type: "boolean", default: "true", description: "Whether the bubble shows. Bindable; Esc and the close button set it to false." },
+  { name: "walk", type: "boolean", default: "true", description: "Walk while motion is allowed." },
+  { name: "onclose", type: "() => void", description: "Runs when the user dismisses the bubble." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

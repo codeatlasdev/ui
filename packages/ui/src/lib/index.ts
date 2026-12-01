@@ -192,6 +192,7 @@ export { createMenu } from "./components/ContextMenu/menu.svelte.js";
 export { default as ConversationItem } from "./components/ConversationItem/ConversationItem.svelte";
 export { default as CopyButton } from "./components/CopyButton/CopyButton.svelte";
 export { default as CopyField } from "./components/CopyField/CopyField.svelte";
+export { default as CornerAssistant } from "./components/CornerAssistant/CornerAssistant.svelte";
 export { default as CountdownRing } from "./components/CountdownRing/CountdownRing.svelte";
 export type {
 	DateRange,
@@ -524,6 +525,8 @@ export type { LayerChange, LayerInfo, LayerKind } from "./primitives/layer.js";
 export { dismissTopLayer, onLayerChange } from "./primitives/layer.js";
 export type { ColorScheme, SurfaceStyle } from "./stores/color-scheme.svelte.js";
 export { colorScheme } from "./stores/color-scheme.svelte.js";
+export type { FabSide } from "./stores/fab-slot.svelte.js";
+export { fabSlots, useFabSlot } from "./stores/fab-slot.svelte.js";
 export type { HotkeyInfo, HotkeyOptions } from "./stores/hotkeys.svelte.js";
 export { hotkeys, registerHotkey } from "./stores/hotkeys.svelte.js";
 export { layers } from "./stores/layers.svelte.js";
@@ -563,6 +566,7 @@ export type {
 	FontDescriptor,
 	FontFallbackMetrics,
 	FontSpec,
+	GlassOptions,
 	IconButtonTokens,
 	KbdTokens,
 	MotionOptions,

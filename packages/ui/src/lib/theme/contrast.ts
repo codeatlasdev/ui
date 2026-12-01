@@ -6,6 +6,7 @@
 import type { ParsedColor } from "../utils/css-color.js";
 import { compositeOver, evalColor } from "../utils/css-color-mix.js";
 import { contrastRatio } from "../utils/palette-generator.js";
+import { BUILTIN_PRESETS } from "./builtins.js";
 import { missingAliases, presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
 
 export interface PresetContrastIssue {
@@ -102,6 +103,54 @@ export function contrastFloors(): Record<string, string> {
 	return out;
 }
 
+/** Text roles an overlay carries, and the pages behind it that are the worst case: a see-through fill is only as readable as the page under it. */
+const OVERLAY_TEXT = ["text", "textSecondary", "textHint"] as const;
+const WORST_PAGES: readonly ParsedColor["rgb"][] = [
+	[0, 0, 0],
+	[1, 1, 1],
+];
+
+/**
+ * `glass.overlayFill` as a finding: the overlay's text (`text`, `textSecondary`, `textHint`) on that fill, composited
+ * over a white and a black page, under 4.5:1. Measured on the default preset and every brand preset, in both schemes.
+ */
+function glassOverlayIssues(
+	t: Pick<ResolvedTheme, "presets"> & Partial<Pick<ResolvedTheme, "glass" | "defaultPreset">>
+): PresetContrastIssue[] {
+	const alpha = t.glass?.overlayFill;
+	if (alpha === undefined) return [];
+	const first = BUILTIN_PRESETS.find((p) => p.id === (t.defaultPreset ?? "amber"));
+	const issues: PresetContrastIssue[] = [];
+	for (const p of [...(first ? [first] : []), ...t.presets]) {
+		const tokens = presetTokens(p);
+		for (const scheme of ["light", "dark"] as const) {
+			const vars = tokens[scheme];
+			const fill = evalColor(vars["--ca-surface-floating"] ?? vars["--ca-surface-overlay"] ?? "");
+			if (!fill) continue;
+			let worst = Number.POSITIVE_INFINITY;
+			let weakest: (typeof OVERLAY_TEXT)[number] = "text";
+			for (const page of WORST_PAGES) {
+				const bg = compositeOver({ ...fill, alpha: fill.alpha * alpha }, page);
+				for (const role of OVERLAY_TEXT) {
+					const color = evalColor(vars[ROLE_TOKENS[role]] ?? "");
+					if (!color) continue;
+					const ratio = rgbRatio(compositeOver(color, bg), bg);
+					if (ratio < worst) [worst, weakest] = [ratio, role];
+				}
+			}
+			if (worst >= AA) continue;
+			issues.push({
+				preset: p.id,
+				scheme,
+				role: weakest,
+				ratio: worst,
+				message: `preset "${p.id}" (${scheme}): ${weakest} on glass.overlayFill ${alpha} is ${worst.toFixed(2)}:1 over a white or black page, under the 4.5:1 WCAG AA minimum for overlay text (${ROLE_TOKENS[weakest]} on the overlay fill). Raise overlayFill; 0.94 holds.`,
+			});
+		}
+	}
+	return issues;
+}
+
 /**
  * Hand-set roles of a brand preset that miss WCAG AA, as findings:
  * - `brandContrast` on `brandFill` under 4.5:1 (a role left unset is measured from the generated
@@ -111,8 +160,10 @@ export function contrastFloors(): Record<string, string> {
  *   behind it). Surfaces a preset hand-sets are used as written; the rest are the generated ones.
  * Colors the build cannot evaluate (`var()`, other keywords) are skipped, never guessed.
  */
-export function presetContrastIssues(t: Pick<ResolvedTheme, "presets">): PresetContrastIssue[] {
-	const issues: PresetContrastIssue[] = [];
+export function presetContrastIssues(
+	t: Pick<ResolvedTheme, "presets"> & Partial<Pick<ResolvedTheme, "glass" | "defaultPreset">>
+): PresetContrastIssue[] {
+	const issues = glassOverlayIssues(t);
 	for (const p of t.presets) {
 		const tokens = presetTokens(p);
 		for (const scheme of ["light", "dark"] as const) {
@@ -209,7 +260,8 @@ export function presetContrastIssues(t: Pick<ResolvedTheme, "presets">): PresetC
  * `contrast: "error"` throws one error listing them all, so a build below AA fails.
  */
 export function warnPresetContrast(
-	t: Pick<ResolvedTheme, "presets" | "aliases" | "contrast">,
+	t: Pick<ResolvedTheme, "presets" | "aliases" | "contrast"> &
+		Partial<Pick<ResolvedTheme, "glass" | "defaultPreset">>,
 	tool: string
 ): void {
 	const issues = presetContrastIssues(t);

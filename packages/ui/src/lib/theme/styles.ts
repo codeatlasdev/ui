@@ -352,6 +352,7 @@ export function mergeTheme(
 		fonts: { ...a.fonts, ...b.fonts },
 		border: { ...a.border, ...b.border },
 		motion: { ...a.motion, ...b.motion },
+		...(a.glass || b.glass ? { glass: { ...a.glass, ...b.glass } } : {}),
 		...(a.components || b.components
 			? { components: mergeComponents(a.components, b.components) }
 			: {}),
