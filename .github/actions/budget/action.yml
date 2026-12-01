@@ -1,12 +1,13 @@
 name: CI job budget
-description: Fails the job when its work (everything after checkout) took more than 30 s (#1354). Last step of every CI job.
+description: Fails the job when its work (everything after checkout, minus the bun binary download timed by the setup action, #1521) took more than 30 s (#1354). Last step of every CI job.
 runs:
   using: composite
   steps:
     - shell: bash
       run: |
-        e=$(( $(date +%s) - ${CI_JOB_START:?the first step after checkout must set CI_JOB_START} ))
-        echo "job work: ${e}s of 30s"
+        t=${CI_TOOLCHAIN_S:-0}
+        e=$(( $(date +%s) - ${CI_JOB_START:?the first step after checkout must set CI_JOB_START} - t ))
+        echo "job work: ${e}s of 30s (toolchain download ${t}s not counted)"
         if [ "$e" -gt 30 ]; then
           echo "::error::this job took ${e}s, over the 30 s CI budget (#1354). Make it faster or move the check to validate; never raise the limit."
           exit 1
