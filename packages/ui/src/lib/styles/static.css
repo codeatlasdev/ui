@@ -6,6 +6,13 @@
 
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+  :where(.ca-mk-hero, .ca-mk-cards, .ca-mk-team, .ca-mk-logos, .ca-mk-gallery, .ca-mk-contacts, .ca-mk-faq, .ca-mk-footer, .ca-mk-nav, .ca-mk-video, .ca-sform) {
+    --ca-mk-max: 72rem;
+    --ca-mk-gap: var(--ca-space-6);
+    font-family: var(--ca-font-sans);
+    color: var(--ca-text-primary);
+    box-sizing: border-box;
+  }
   :where(.ca-mk-cards, .ca-mk-team, .ca-mk-logos, .ca-mk-gallery, .ca-mk-contacts) {
     list-style: none;
     margin: 0;
@@ -314,14 +321,6 @@
   }
   @media (min-width: 900px) and (max-width: 1199.98px) {
     .ca-mk-team { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-
-  :where(.ca-mk-hero, .ca-mk-cards, .ca-mk-team, .ca-mk-logos, .ca-mk-gallery, .ca-mk-contacts, .ca-mk-faq, .ca-mk-footer, .ca-mk-nav, .ca-mk-video, .ca-sform) {
-    --ca-mk-max: 72rem;
-    --ca-mk-gap: var(--ca-space-6);
-    font-family: var(--ca-font-sans);
-    color: var(--ca-text-primary);
-    box-sizing: border-box;
   }
 
   @media (forced-colors: active) {
