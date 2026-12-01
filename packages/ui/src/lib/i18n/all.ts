@@ -108,6 +108,7 @@ import { rangeHistogram } from "./groups/rangeHistogram.js";
 import { rating } from "./groups/rating.js";
 import { releaseNotes } from "./groups/releaseNotes.js";
 import { resizablePanels } from "./groups/resizablePanels.js";
+import { room } from "./groups/room.js";
 import { screenCapture } from "./groups/screenCapture.js";
 import { searchField } from "./groups/searchField.js";
 import { select } from "./groups/select.js";
@@ -136,6 +137,7 @@ import { turnstile } from "./groups/turnstile.js";
 import { videoPlayer } from "./groups/videoPlayer.js";
 import { virtualKeyboard } from "./groups/virtualKeyboard.js";
 import { virtualList } from "./groups/virtualList.js";
+import { windowChrome } from "./groups/windowChrome.js";
 import { workspaceFrame } from "./groups/workspaceFrame.js";
 
 export const groups = {
@@ -265,6 +267,8 @@ export const groups = {
 	localeSwitcher,
 	mediaGrid,
 	virtualKeyboard,
+	room,
+	windowChrome,
 	virtualList,
 	charts,
 	activityStrip,

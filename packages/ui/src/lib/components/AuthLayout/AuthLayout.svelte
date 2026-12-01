@@ -50,9 +50,11 @@
     /**
      * Panel background. `brand` is the brand gradient with animated blobs; `flat` is a solid
      * `--ca-auth-panel-bg` with no blobs (design systems that forbid gradients); `auto` (default)
-     * is `flat` under the `flat` and `outlined` surface styles and `brand` otherwise.
+     * is `flat` under the `flat` and `outlined` surface styles and `brand` otherwise. `none` paints nothing
+     * (transparent, no blobs, no hairline): the `panel` snippet owns the backdrop, a WebGL scene say, and the
+     * brand gradient is never rasterized under it. `--ca-auth-panel-bg` still wins.
      */
-    panelTone?: 'auto' | 'brand' | 'flat';
+    panelTone?: 'auto' | 'brand' | 'flat' | 'none';
     /** Side column content: a quote, steps, or (with `panelBleed`) a map or image. */
     panel?:    Snippet;
     /** Which side the panel sits on. */
@@ -133,7 +135,7 @@
           </div>
         {/if}
 
-        {#if panelTone !== 'flat'}
+        {#if panelTone !== 'flat' && panelTone !== 'none'}
           <div class="ca-auth__blobs" aria-hidden="true">
             <div class="ca-auth__blob ca-auth__blob--a"></div>
             <div class="ca-auth__blob ca-auth__blob--b"></div>
@@ -203,6 +205,15 @@
       background: var(--ca-auth-panel-bg, var(--ca-surface-raised));
       --ca-auth-panel-fg: var(--ca-text-primary);
       box-shadow: inset calc(var(--ca-border-width) * -1) 0 0 var(--ca-outline-subtle);
+    }
+    /* None: the page shows through; text follows the theme like a flat panel. */
+    .ca-auth[data-panel-tone='none'] .ca-auth__panel {
+      background: var(--ca-auth-panel-bg, transparent);
+      --ca-auth-panel-fg: var(--ca-text-primary);
+    }
+    .ca-auth[data-panel-tone='none'] .ca-auth__slot {
+      --panel-text-secondary: var(--ca-text-secondary);
+      --panel-text-tertiary:  var(--ca-text-hint);
     }
     .ca-auth--right[data-panel-tone='flat'] .ca-auth__panel,
     :global([data-style='flat']) .ca-auth--right[data-panel-tone='auto'] .ca-auth__panel,

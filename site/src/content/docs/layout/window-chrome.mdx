@@ -1,0 +1,94 @@
+---
+title: Window chrome
+description: "One title row on every OS for a desktop app: TitleRow with a drag region, CaptionButtons, AppMenu and a platform probe, so no window stacks a native bar, a menubar band and the page's own row."
+group: Layout
+order: 14
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { AppMenu, TitleRow } from "@codeatlasdev/ui/window";
+
+  // From the shell (Tauri, Electron), never from navigator.platform alone.
+  const probe = { os: "linux", tiling: false, buttonLayout: "appmenu:minimize,maximize,close", prefersReducedTransparency: false };
+  let { maximized, commands, run } = $props();
+</script>
+
+<TitleRow {probe} {maximized} onminimize={minimize} onmaximize={toggleMaximize} onclose={close}>
+  {#snippet leading()}<IconButton aria-label="Sidebar" …/>{/snippet}
+  {#snippet title()}Atlas{/snippet}
+  {#snippet trailing()}<AppMenu {commands} onselect={(c) => run(c.id)} />{/snippet}
+</TitleRow>
+```
+
+A desktop app on `@codeatlasdev/ui` draws **one** row at the top of the window, on macOS, Windows and Linux. The failure to avoid is three stacked bars: a native title bar, a GTK menubar in an otherwise empty band, then the page's own drag row. The components live in `@codeatlasdev/ui/window`; the app's shell turns the native chrome off.
+
+| | macOS | Windows | Linux (GNOME, KDE) | Linux tiling (Hyprland, Sway, i3) |
+|---|---|---|---|---|
+| Native title bar | overlay: traffic lights inside the row | none (`decorations: false`) | none | none |
+| Native menubar | the system's, at the top of the screen | none | none | none |
+| Caption buttons | the system's traffic lights | drawn by the page, right, Windows 11 metrics | drawn by the page, order and side from `gtk-decoration-layout` | hidden: the window manager owns the window |
+| Drag and double click | the row | the row, double click maximizes | the row, double click maximizes | the row drags, no double click |
+| Menu commands | menubar and palette | palette and the `⋯` menu in the row | palette and `⋯` | palette and `⋯` |
+| Row height (`--ca-title-row`) | 38 px | 32 px | 40 px | 40 px |
+
+![Title rows for macOS, Windows, GNOME, KDE and a tiling manager, in the light theme](/window-chrome/light.png)
+
+![The same rows in the dark theme](/window-chrome/dark.png)
+
+## The platform probe
+
+`TitleRow` takes what the shell knows: `os` (`macos`, `windows`, `linux`), `tiling`, `buttonLayout` (GNOME's `gtk-decoration-layout`, KDE's button lists as one string, `"close:minimize,maximize"`) and `prefersReducedTransparency`. It never sniffs `navigator.platform`: a Tauri or Electron shell knows the OS and the desktop's layout better than a user agent. `windowChrome(probe)` returns the same decision as data (`nativeTitleBar`, `nativeMenubar`, `captions: { start, end }`, `glyphs`, `appMenuInRow`, `doubleClickMaximizes`, `opaque`) for the part of your shell that configures the native window, and `parseButtonLayout(layout)` reads the layout string alone. Without a layout, Linux falls back to GNOME's default: minimize, maximize and close at the end.
+
+## What the row guarantees
+
+- **One row.** Never an empty band and never taller than `--ca-title-row`; the page starts under it. Override the height on the row itself (`style="--ca-title-row: 36px"`), the per-OS defaults have zero specificity. `--ca-window-pad` is the inline padding on the side without caption buttons.
+- **Drag.** The row and the title carry `data-tauri-drag-region` and `-webkit-app-region: drag`; buttons, links and fields inside are `no-drag`. A double click on the row calls `onmaximize`, except over a control and under a tiling manager.
+- **Caption buttons reach the screen edge** (Fitts): the hit area is the full row height with no margin on the window side. Windows draws 46 px buttons with a red close on hover; GNOME draws round 24 px discs inside a 36 px hit area. The maximize button reads "Restore" while `maximized`. Names are localized (`windowChrome` group).
+- **Focus order** follows the row: the start caption buttons, `leading`, `trailing` (the `⋯` menu), the end caption buttons. Right-to-left mirrors the row: Windows puts the buttons at the left edge.
+- **Reduced transparency** draws the row opaque; nothing in it blurs.
+- **Forced colors** draw a `CanvasText` hairline and `Highlight` on hover.
+
+## What to test
+
+Drag the title, double-click it, resize from every edge and corner (the row must not cover the resize area your shell reserves), full screen with F11 (the row hides, or the caption buttons go), right-to-left, and each caption button by keyboard. The package keeps a visual test per OS and theme (`TitleRow.vrt.test.ts`).
+
+## AppMenu
+
+The `⋯` menu holds every command of the old native menu, with its shortcut, from the same list the command palette is built from:
+
+```ts
+const commands = [
+  { id: "new", label: "New window", shortcut: "Mod+N" },
+  { id: "quit", label: "Quit", shortcut: "Mod+Q", separator: true },
+];
+```
+
+`shortcut` is a hint (`Mod` shows ⌘ on Apple platforms and Ctrl elsewhere); the app binds the key. On macOS leave it out: the system menubar owns these commands.
+
+<Props for="TitleRow" title="TitleRow props" rows={[
+  { name: "probe", type: "WindowProbe", description: "`os`, `tiling`, `buttonLayout`, `prefersReducedTransparency`." },
+  { name: "maximized", type: "boolean", default: "false", description: "The window is maximized: the maximize button reads Restore." },
+  { name: "onminimize", type: "() => void", description: "Minimize button." },
+  { name: "onmaximize", type: "() => void", description: "Maximize button and double click on the row." },
+  { name: "onclose", type: "() => void", description: "Close button." },
+  { name: "leading", type: "Snippet", description: "Before the title: a sidebar toggle, back and forward." },
+  { name: "title", type: "Snippet", description: "The window title; takes the space left." },
+  { name: "trailing", type: "Snippet", description: "After the title: the app menu, a status." },
+]} />
+
+<Props for="CaptionButtons" title="CaptionButtons props" rows={[
+  { name: "buttons", type: "CaptionButton[]", description: "Which buttons, in order: `minimize`, `maximize`, `close`." },
+  { name: "glyphs", type: "'windows' | 'symbolic'", default: "'windows'", description: "46 px squares with a red close, or GNOME's round discs." },
+  { name: "maximized", type: "boolean", default: "false", description: "Maximize reads Restore." },
+  { name: "onminimize", type: "() => void", description: "Minimize button." },
+  { name: "onmaximize", type: "() => void", description: "Maximize or restore button." },
+  { name: "onclose", type: "() => void", description: "Close button." },
+]} />
+
+<Props for="AppMenu" title="AppMenu props" rows={[
+  { name: "commands", type: "AppMenuCommand[]", description: "`id`, `label`, `shortcut`, `disabled`, `separator` (a divider above)." },
+  { name: "onselect", type: "(command: AppMenuCommand) => void", description: "Called with the picked command." },
+  { name: "label", type: "string", description: "Accessible name of the button. Default: the localized App menu." },
+]} />

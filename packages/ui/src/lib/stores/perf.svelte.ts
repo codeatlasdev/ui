@@ -5,6 +5,8 @@ import {
 	type PerfMode,
 	type PerfPreference,
 } from "../utils/perf.js";
+import { webglAvailable } from "../utils/webgl.js";
+import { reducedMotion } from "./reduced-motion.svelte.js";
 import { pageVisibility } from "./visibility.svelte.js";
 
 const KEY = "ca-perf";
@@ -108,6 +110,16 @@ function createPerf() {
 		/** True when this device asks for the low mode, whatever the preference (for a WebGL scene, say). */
 		get deviceLow(): boolean {
 			return low;
+		},
+		/**
+		 * Whether a decorative WebGL scene or canvas is worth loading here (#746): the mode is `high`, the
+		 * device did not ask for less (data saver, 2G, 2 cores or fewer, 2 GB or less, reduced data or
+		 * transparency, WebKitGTK), `prefers-reduced-motion` is off and the browser can create a WebGL
+		 * context. Forcing `high` does not override the device here: a decorative scene is never worth
+		 * it where the device said no. `false` on the server. Reactive; read it in an `$effect` or a `$derived`.
+		 */
+		get allowHeavyEffects(): boolean {
+			return mode === "high" && !low && !reducedMotion.value && webglAvailable();
 		},
 		/**
 		 * What the frame probe decided in `auto`: `low` when the page ran under 25 fps right after load,

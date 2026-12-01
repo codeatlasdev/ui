@@ -69,6 +69,33 @@ The default panel is the brand gradient with three animated blobs. A theme with 
 
 <Demo title="Flat panel" description="Opens a sign-in page with a flat panel; toggle Brand to see the gradient and blobs." src={FlatPanelSrc}><FlatPanel client:visible /></Demo>
 
+## Hero panel with a WebGL scene
+
+A branded login with a live globe or shader in the panel is the one place a decorative scene is the content, so it is worth a few rules. `panelBleed` gives the slot; `panelTone="none"` stops the kit from painting the brand gradient and the blobs under it (they would be rasterized and then covered); `SceneHost` from `@codeatlasdev/ui/scene` does the lazy part.
+
+```svelte
+<script>
+  import { AuthLayout, AuthCard } from "@codeatlasdev/ui";
+  import { SceneHost } from "@codeatlasdev/ui/scene";
+</script>
+
+<AuthLayout panelBleed panelTone="none">
+  {#snippet panel()}
+    <SceneHost scene={() => import("./Globe.svelte")}>
+      {#snippet fallback()}<div class="globe-css" aria-hidden="true"></div>{/snippet}
+    </SceneHost>
+  {/snippet}
+  <AuthCard title="Sign in">…</AuthCard>
+</AuthLayout>
+```
+
+- **Not mounted on a phone.** Below `panelHidden` (900px, or 1200px with `lg`) the `panel` snippet is unmounted, not only hidden: the scene, its chunk and its canvas are never created there.
+- **Static first.** `fallback` (a CSS sphere or gradient, no image request) paints at once and stays for good where the scene is not worth it.
+- **Four gates, one verdict.** `SceneHost` asks for the chunk only when `perf.allowHeavyEffects` is true (no reduced motion, no data saver or 2G, more than 2 cores and 2 GB, `data-ca-perf` not `low`, a WebGL context can be created), the host is visible and the page is not hidden. Verified with a context probe that releases its own context.
+- **Pause.** The scene receives `paused`: stop the render loop while it is `true` (another tab, scrolled off).
+- **A frosted card on the form.** `<AuthCard surface="frosted">` replaces the wrapper an app would draw: a translucent fill, a hairline, a brand glow you can recolor with `--ca-auth-glow` and the mobile padding in one place. It never declares `backdrop-filter`: the blur is the theme's (`data-ca-blur="regular"`), so it is off under `solid` and `flat`, in the low performance mode (the glow goes too) and under forced colors (an opaque `Canvas` card with a `CanvasText` border).
+- **Not on a work screen.** When the scene only decorates content the person came for, pass `hold` until that content answers (`hold={!loaded}`); the request then waits `holdDelay` (400 ms) more, so it never competes with the first paint. See [Performance](/docs/getting-started/performance/#decorative-webgl-scenes).
+
 <Props for="AuthLayout" title="AuthLayout props" rows={[
   { name: "logoMark", type: "string", default: "'CA'", description: "Text inside the logo square." },
   { name: "logoName", type: "string", default: "'CodeAtlas UI' (none when brand is set)", description: "Product name next to the mark. With a `brand` snippet it renders only when you pass it." },
@@ -77,7 +104,7 @@ The default panel is the brand gradient with three animated blobs. A theme with 
   { name: "brand", type: "Snippet", description: "Replaces the whole logo, mark and name (an SVG wordmark). Pass `logoName` too if you want a name beside it." },
   { name: "panel", type: "Snippet", description: "Content of the side column." },
   { name: "panelSide", type: "'left' | 'right'", default: "'left'", description: "Which side the panel sits on." },
-  { name: "panelTone", type: "'auto' | 'brand' | 'flat'", default: "'auto'", description: "`brand` is the brand gradient with blobs; `flat` is a solid `--ca-auth-panel-bg` (default `--ca-surface-raised`) with no blobs; `auto` is `flat` under the `flat` and `outlined` surface styles, `brand` otherwise." },
+  { name: "panelTone", type: "'auto' | 'brand' | 'flat' | 'none'", default: "'auto'", description: "`brand` is the brand gradient with blobs; `flat` is a solid `--ca-auth-panel-bg` (default `--ca-surface-raised`) with no blobs; `none` paints nothing (transparent, no blobs, no hairline); `auto` is `flat` under the `flat` and `outlined` surface styles, `brand` otherwise." },
   { name: "panelBleed", type: "boolean", default: "false", description: "Fills the panel edge to edge with the `panel` snippet: no padding, no logo, no blobs. Sticky to the viewport height." },
   { name: "panelHidden", type: "'md' | 'lg'", default: "'md'", description: "Width from which the panel shows: `md` 900px, `lg` 1200px. Below it only the form shows." },
   { name: "header", type: "Snippet", description: "Bar across the top of the form column (logo, language switcher, CTA). Sticky, honors the safe-area inset, and replaces the mobile brand strip." },
@@ -89,6 +116,7 @@ The default panel is the brand gradient with three animated blobs. A theme with 
   { name: "variant", type: "'card' | 'plain'", default: "'card'", description: "`plain` sets the title at display size and drops the footer centering, for a left-aligned form." },
   { name: "title", type: "string", description: "Heading of the card." },
   { name: "subtitle", type: "string", description: "Text under the heading." },
+  { name: "surface", type: "'none' | 'frosted'", default: "'none'", description: "`frosted` wraps the form in a translucent card with a hairline, a brand glow (`--ca-auth-glow`) and its own padding (16 px on a phone, 32 px from 600 px). The blur is the theme's `data-ca-blur` role: none under `solid`, `flat` and the low performance mode." },
   { name: "footer", type: "Snippet", description: "Links under the form, such as sign up." },
   { name: "children", type: "Snippet", description: "The form." },
 ]} />

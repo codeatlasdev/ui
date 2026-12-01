@@ -23,15 +23,27 @@
     subtitle?: string;
     /** Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. */
     display?:  boolean;
+    /**
+     * `frosted` wraps the form in a translucent card with a hairline, a brand glow (`--ca-auth-glow`) and
+     * its own padding (16 px on a phone, 32 px from 600 px): for a form over an aurora or a WebGL scene.
+     * The blur comes from the theme through `data-ca-blur`: none under `solid`, `flat` and
+     * the low performance mode. Default `none`: transparent, no padding.
+     */
+    surface?:  'none' | 'frosted';
     /** Content below the form: links, terms, etc. */
     footer?:   Snippet;
     children?: Snippet;
   }
 
-  let { variant = 'card', title, subtitle, display = false, footer, children }: Props = $props();
+  let { variant = 'card', title, subtitle, display = false, surface = 'none', footer, children }: Props = $props();
 </script>
 
-<div class="ca-auth-card" class:ca-auth-card--plain={variant === 'plain'}>
+<div
+  class="ca-auth-card"
+  class:ca-auth-card--plain={variant === 'plain'}
+  data-surface={surface === 'frosted' ? 'frosted' : undefined}
+  data-ca-blur={surface === 'frosted' ? 'regular' : undefined}
+>
   {#if title || subtitle}
     <div class="ca-auth-card__header">
       {#if title}<h1 class="ca-auth-card__title" class:ca-auth-card__title--display={display}>{title}</h1>{/if}
@@ -59,6 +71,24 @@
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-6);
+    }
+
+    /* Frosted: the card draws fill, hairline, glow and padding; the blur is the theme's (data-ca-blur="regular",
+       surface.css), so it is none under solid and flat. */
+    .ca-auth-card[data-surface='frosted'] {
+      box-sizing: border-box;
+      padding: var(--ca-space-4);
+      border: var(--ca-border-width) solid var(--ca-glass-border);
+      border-radius: var(--ca-radius-lg);
+      background: var(--ca-glass-tint);
+      box-shadow: var(--ca-glass-shadow), 0 0 var(--ca-space-12) var(--ca-auth-glow, color-mix(in oklab, var(--ca-brand-main) 20%, transparent));
+    }
+    @media (min-width: 600px) {
+      .ca-auth-card[data-surface='frosted'] { padding: var(--ca-space-8); }
+    }
+    :global(:root[data-ca-perf='low']) .ca-auth-card[data-surface='frosted'] { box-shadow: var(--ca-glass-shadow); }
+    @media (forced-colors: active) {
+      .ca-auth-card[data-surface='frosted'] { background: Canvas; border-color: CanvasText; box-shadow: none; }
     }
 
     /* Plain: no width cap beyond a form column, display-size title, start-aligned footer. */

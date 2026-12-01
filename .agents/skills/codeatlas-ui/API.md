@@ -304,6 +304,16 @@ Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered af
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
 
+## AppMenu
+
+`import { AppMenu } from "@codeatlasdev/ui/window"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `commands` | `AppMenuCommand[]` |  |  |
+| `onselect` | `(command: AppMenuCommand) => void` |  |  |
+| `label?` | `string` |  | Accessible name of the button. Default: the localized "App menu". |
+
 ## ApprovalCard
 
 `import { ApprovalCard } from "@codeatlasdev/ui"`
@@ -469,10 +479,15 @@ AuthCard: authentication form card.
 | `title?` | `string` |  |  |
 | `subtitle?` | `string` |  |  |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
+| `surface?` | `'none' \| 'frosted'` | `'none'` | `frosted` wraps the form in a translucent card with a hairline, a brand glow (`--ca-auth-glow`) and its own padding (16 px on a phone, 32 px from 600 px): for a form over an aurora or a WebGL scene. The blur comes from the theme through `data-ca-blur`: none under `solid`, `flat` and the low performance mode. Default `none`: transparent, no padding. |
 
 Snippets: `footer`: Content below the form: links, terms, etc.; `children`
 
 Parts: `ca-auth-card` `ca-auth-card--plain` `ca-auth-card__body` `ca-auth-card__footer` `ca-auth-card__header` `ca-auth-card__subtitle` `ca-auth-card__title` `ca-auth-card__title--display`
+
+Variables: `--ca-auth-glow`
+
+Data attributes: `data-ca-perf` (`low`), `data-surface` (`frosted`)
 
 ## AuthLayout
 
@@ -486,7 +501,7 @@ AuthLayout: two-column layout for authentication pages.
 | `logoName?` | `string` |  | Name beside the mark. Defaults to "CodeAtlas UI" unless `brand` is set. |
 | `logoHref?` | `string` | `'/'` |  |
 | `mobileBrand?` | `boolean` | `true` | While the side panel is hidden, `true` shows a compact strip with the brand above the form. A `header` snippet replaces the strip. |
-| `panelTone?` | `'auto' \| 'brand' \| 'flat'` | `'auto'` | Panel background. `brand` is the brand gradient with animated blobs; `flat` is a solid `--ca-auth-panel-bg` with no blobs (design systems that forbid gradients); `auto` (default) is `flat` under the `flat` and `outlined` surface styles and `brand` otherwise. |
+| `panelTone?` | `'auto' \| 'brand' \| 'flat' \| 'none'` | `'auto'` | Panel background. `brand` is the brand gradient with animated blobs; `flat` is a solid `--ca-auth-panel-bg` with no blobs (design systems that forbid gradients); `auto` (default) is `flat` under the `flat` and `outlined` surface styles and `brand` otherwise. `none` paints nothing (transparent, no blobs, no hairline): the `panel` snippet owns the backdrop, a WebGL scene say, and the brand gradient is never rasterized under it. `--ca-auth-panel-bg` still wins. |
 | `panelSide?` | `'left' \| 'right'` | `'left'` | Which side the panel sits on. |
 | `panelBleed?` | `boolean` | `false` | `true` fills the panel edge to edge with the `panel` snippet: no padding, no logo, no decorative blobs. The panel sticks to the viewport height. |
 | `panelHidden?` | `'md' \| 'lg'` | `'md'` | Viewport width from which the panel shows: `md` 900px, `lg` 1200px. Below it only the form shows. |
@@ -500,7 +515,7 @@ Internal (may change in any release): `ca-auth-float`
 
 Variables: `--ca-auth-panel-bg` `--ca-auth-panel-fg`
 
-Data attributes: `data-panel-hidden` (`lg`), `data-panel-tone` (`auto` `flat`), `data-style` (`flat` `outlined`)
+Data attributes: `data-panel-hidden` (`lg`), `data-panel-tone` (`auto` `flat` `none`), `data-style` (`flat` `outlined`)
 
 Tokens: `--ca-auth-panel-bg`
 
@@ -543,6 +558,7 @@ Avatar: user identity display component.
 | `size?` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | `'md'` |  |
 | `shape?` | `'circle' \| 'rounded'` | `'circle'` |  |
 | `status?` | `'online' \| 'offline' \| 'busy' \| 'away'` |  |  |
+| `speaking?` | `boolean` | `false` | Draws a ring while `true` (a voice room, a member list). Only `opacity` animates; named "Speaking" for assistive tech unless `decorative`. |
 | `loading?` | `'lazy' \| 'eager'` |  | Passed to the `<img>`. Use `"lazy"` in long lists. |
 | `referrerpolicy?` | `ReferrerPolicy` |  | Passed to the `<img>`, e.g. `"no-referrer"` for CDN photos that reject a cross-origin Referer. |
 | `crossorigin?` | `'anonymous' \| 'use-credentials'` |  | Passed to the `<img>`. |
@@ -554,7 +570,9 @@ Avatar: user identity display component.
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'onerror'>`
 
-Parts: `ca-avatar` `ca-avatar__fallback` `ca-avatar__fallback--covered` `ca-avatar__img` `ca-avatar__status` `ca-avatar__status--away` `ca-avatar__status--busy` `ca-avatar__status--offline` `ca-avatar__status--online`
+Parts: `ca-avatar` `ca-avatar__fallback` `ca-avatar__fallback--covered` `ca-avatar__img` `ca-avatar__ring` `ca-avatar__status` `ca-avatar__status--away` `ca-avatar__status--busy` `ca-avatar__status--offline` `ca-avatar__status--online`
+
+Internal (may change in any release): `ca-avatar-ring`
 
 Variables: `--ca-avatar-fallback-bg` `--ca-avatar-fallback-color` `--ca-avatar-fallback-size` `--ca-avatar-fallback-weight` `--ca-avatar-lg-fallback-size` `--ca-avatar-lg-fallback-weight` `--ca-avatar-md-fallback-size` `--ca-avatar-md-fallback-weight` `--ca-avatar-sm-fallback-size` `--ca-avatar-sm-fallback-weight` `--ca-avatar-xl-fallback-size` `--ca-avatar-xl-fallback-weight` `--ca-avatar-xs-fallback-size` `--ca-avatar-xs-fallback-weight` `--ca-bg-body`
 
@@ -882,6 +900,21 @@ Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outs
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
 
+## CallControls
+
+`import { CallControls } from "@codeatlasdev/ui/room"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `aria-label?` | `string` |  | Accessible name. Default: the localized "Call controls". |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Parts: `ca-call-controls`
+
 ## Callout
 
 `import { Callout } from "@codeatlasdev/ui"`
@@ -895,6 +928,25 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 Snippets: `children`
 
 Parts: `ca-alert__content` `ca-callout`
+
+## CallToggle
+
+`import { CallToggle } from "@codeatlasdev/ui/room"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `icon` | `IconComponent` |  |  |
+| `label` | `string` |  |  |
+| `pressed?` | `boolean` |  | Makes it a toggle. `true` means the thing is on (microphone on, camera on). |
+| `danger?` | `boolean` | `false` | The destructive action (leave, hang up). |
+| `compact?` | `boolean` | `false` | 36 px instead of 44 px, for a pointer-only desktop. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'aria-label' \| 'aria-pressed'>`
+
+Parts: `ca-call-toggle`
+
+Data attributes: `data-compact`, `data-danger`
 
 ## CandlestickChart
 
@@ -970,6 +1022,30 @@ Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__edge` `ca-c
 Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
 
 Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
+
+## CaptionButtons
+
+`import { CaptionButtons } from "@codeatlasdev/ui/window"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `buttons` | `CaptionButton[]` |  | Which buttons, in order. |
+| `glyphs?` | `'windows' \| 'symbolic'` | `'windows'` | `windows`: 46 px wide, a red close. `symbolic`: round buttons like GNOME's. |
+| `maximized?` | `boolean` | `false` | The window is maximized: the maximize button reads "Restore" and draws the restore glyph. |
+| `onminimize?` | `() => void` |  |  |
+| `onmaximize?` | `() => void` |  |  |
+| `onclose?` | `() => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Parts: `ca-caption` `ca-caption__glyph` `ca-captions`
+
+Variables: `--ca-caption-width` `--ca-focus-offset`
+
+Data attributes: `data-glyphs` (`symbolic`), `data-kind` (`close`)
+
+Tokens: `--ca-caption-width`
 
 ## Card
 
@@ -5785,6 +5861,26 @@ Snippets: `children`
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
 
+## SceneHost
+
+`import { SceneHost } from "@codeatlasdev/ui/scene"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `scene` | `() => Promise<{ default: Component<any> }>` |  | Loads the scene component: `() => import('./Globe.svelte')`. Called at most once while the gate holds. |
+| `sceneProps?` | `Record<string, unknown>` | `{}` | Props for the scene, besides `paused`. |
+| `hold?` | `boolean` |  | `true` keeps the chunk from being requested, even visible. Release it when the useful content has loaded. Leave it `undefined` for a screen where the scene is the content (a login). |
+| `holdDelay?` | `number` | `400` | Milliseconds to wait after `hold` is released before requesting the chunk. |
+| `rootMargin?` | `string` | `'200px'` | Margin around the viewport inside which the host counts as visible, for the observer. |
+| `allow?` | `boolean` |  | Overrides the gate. Default: `perf.allowHeavyEffects`. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `fallback`: Static stand-in, shown until the scene is live and for good where the gate fails.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-scene-host`
+
 ## SchemeAsset
 
 `import { SchemeAsset } from "@codeatlasdev/ui"`
@@ -6412,6 +6508,65 @@ Snippets: `children`
 Also accepts: `PolymorphicAttributes<T>`
 
 Parts: `ca-stack`
+
+## StageGrid
+
+`import { StageGrid } from "@codeatlasdev/ui/room"` (generic: `T extends { id: string }`)
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `tiles` | `T[]` |  |  |
+| `aspect?` | `string \| number` | `'16/9'` | Width over height of a tile: `"16/9"` (default), `"1/1"`, `"4/3"` or a number. |
+| `gap?` | `number` | `8` | Pixels between tiles. |
+| `minTileWidth?` | `number` | `160` | Tiles that would be narrower than this are summarized as "+N". |
+| `maxTiles?` | `number` |  | Most tiles to show; the rest become "+N". |
+| `layout?` | `'gallery' \| 'spotlight' \| 'sidebar'` | `'gallery'` | `gallery` (all the same size), `spotlight` (focused tile with a strip below) or `sidebar` (strip at the end). |
+| `focusKey?` | `string` |  | `bind:` The `id` of the focused tile. Bindable; Enter on a tile sets it, Enter again clears it. |
+| `onfocuschange?` | `(key: string \| undefined) => void` |  |  |
+| `stable?` | `boolean` | `true` | `true` keeps each tile where it first appeared, so a list sorted by who speaks does not reshuffle the stage. |
+| `fullscreenKey?` | `string \| null` | `'f'` | Key that toggles full screen on the focused-by-keyboard tile; `null` turns it off. |
+| `pipKey?` | `string \| null` | `'p'` | Key that toggles picture-in-picture for the `<video>` of the tile; `null` turns it off. |
+| `aria-label?` | `string` |  | Accessible name of the stage. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `tile` (`Snippet<[T, TileInfo]>`): Renders one tile. Put a `StageTile` in it: the cell sizes it.; `overflow` (`Snippet<[number, T[]]>`): Content of the "+N" tile. Default: "+N".
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Parts: `ca-stage` `ca-stage__cell` `ca-stage__grid` `ca-stage__main` `ca-stage__more` `ca-stage__spot` `ca-stage__strip` `ca-stage__thumb`
+
+Variables: `--ca-stage-gap` `--ca-stage-h` `--ca-stage-main-h` `--ca-stage-main-w` `--ca-stage-strip-h` `--ca-stage-strip-w` `--ca-stage-w`
+
+Data attributes: `data-side` (`end`)
+
+## StageTile
+
+`import { StageTile } from "@codeatlasdev/ui/room"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `name` | `string` |  | The person's name: shown on the tile and spoken in its label. |
+| `speaking?` | `boolean` | `false` | Draws the speaking ring and names the state. |
+| `muted?` | `boolean` | `false` | Microphone off: badge and label. |
+| `deafened?` | `boolean` | `false` | Deafened: badge and label. |
+| `live?` | `boolean` | `false` | A live screen share: the "LIVE" badge and label. |
+| `video?` | `boolean` | `true` | `false` shows `fallback` instead of `media` (camera off). |
+| `onfullscreen?` | `(el: HTMLElement) => void` |  | Shows a full screen button; called with the tile's element. See `toggleFullscreen`. |
+| `onpip?` | `(video: HTMLVideoElement \| null) => void` |  | Shows a picture-in-picture button; called with the tile's `<video>` (or `null`). See `togglePictureInPicture`. |
+| `fullscreen?` | `boolean` | `false` | `true` while the tile is the fullscreen one: the button reads "Exit full screen". |
+| `announceSpeaking?` | `boolean` | `false` | Announces "{name} is speaking" politely when `speaking` turns on, at most once per `announceEvery`. |
+| `announceEvery?` | `number` | `3000` | Minimum milliseconds between two speaking announcements of this tile. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `media`: The picture: a `<video>`, a canvas. Shown while `video` is `true`.; `fallback`: Shown while `video` is `false`, or when there is no `media`. Default: the person's initials in an `Avatar`.; `children`: Extra overlay content next to the name (a connection badge).
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
+
+Parts: `ca-stage-tile` `ca-stage-tile__actions` `ca-stage-tile__bar` `ca-stage-tile__btn` `ca-stage-tile__live` `ca-stage-tile__media` `ca-stage-tile__name` `ca-stage-tile__ring`
+
+Variables: `--ca-focus-offset`
+
+Data attributes: `data-speaking`
 
 ## Stat
 
@@ -7117,6 +7272,29 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 Snippets: `children`
 
 Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
+
+## TitleRow
+
+`import { TitleRow } from "@codeatlasdev/ui/window"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `probe` | `WindowProbe` |  | What the shell knows: `os`, `tiling`, `buttonLayout`, `prefersReducedTransparency`. Never sniffed from `navigator.platform`. |
+| `maximized?` | `boolean` | `false` | The window is maximized: the maximize button reads "Restore". |
+| `onminimize?` | `() => void` |  |  |
+| `onmaximize?` | `() => void` |  | Called by the maximize button and by a double click on the row. |
+| `onclose?` | `() => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Snippets: `leading`: Before the title: a sidebar toggle, back and forward.; `title`: The window title; takes the space left and truncates.; `trailing`: After the title: the `⋯` app menu, search, a status.
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'title'>`
+
+Parts: `ca-title-row` `ca-title-row__slot` `ca-title-row__title`
+
+Variables: `--ca-title-row` `--ca-traffic-lights` `--ca-window-pad`
+
+Data attributes: `data-caption-end`, `data-caption-start`, `data-opaque`, `data-os` (`linux` `macos` `windows`)
 
 ## Toaster
 
@@ -8928,6 +9106,7 @@ const perf: {
   readonly mode: PerfMode;
   readonly preference: PerfPreference;
   readonly deviceLow: boolean;
+  readonly allowHeavyEffects: boolean;
   readonly measured: PerfMode | undefined;
   set: (p: PerfPreference) => void;
   init: () => () => void;
@@ -11622,6 +11801,88 @@ Types:
 |---|---|---|
 | `routes` | `readonly string[]` | Routes to load (`"/orders"`): the pages a user is likely to open next. |
 | `timeout?` | `number` | Longest wait for an idle moment before loading anyway, in ms. @default 2000 |
+
+## @codeatlasdev/ui/agent
+
+### defineAgentTool
+
+`import { defineAgentTool } from "@codeatlasdev/ui/agent"`
+
+Identity helper that types a tool definition; the schema and `execute` stay yours.
+
+```ts
+function defineAgentTool<T extends AgentTool>(tool: T): T
+```
+
+### getModelContext
+
+`import { getModelContext } from "@codeatlasdev/ui/agent"`
+
+`document.modelContext`, else `navigator.modelContext`, else `undefined`.
+
+```ts
+function getModelContext(env?: AgentEnv): ModelContextLike | undefined
+```
+
+### registerAgentTools
+
+`import { registerAgentTools } from "@codeatlasdev/ui/agent"`
+
+Registers `tools` on the browser's `modelContext` and returns a handle. Without either API it does nothing and `supported` is `false`; it never throws for a missing API or a rejected tool.
+
+```ts
+function registerAgentTools(tools: readonly AgentTool[], options?: RegisterAgentToolsOptions): AgentToolsHandle
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `AgentEnv` | `interface AgentEnv { document?: { modelContext?: unknown }; navigator?: { modelContext?: unknown }; }` | Where to look: `document` first, then `navigator`. Injected for tests and non-window hosts. |
+| `AgentTool` | `interface AgentTool { name: string; description?: string; inputSchema?: unknown; execute?: (input: never, client?: unknown) => unknown; annotations?: unknown; }` | The part of a WebMCP tool this module reads. Everything else on the object goes to the browser untouched. |
+| `AgentToolsHandle` | `interface AgentToolsHandle { supported: boolean; registered: string[]; failed: { name: string; error: unknown }[]; unregister(): void; }` |  |
+| `ModelContextLike` | `interface ModelContextLike { registerTool(tool: never): unknown; unregisterTool(name: string): unknown; }` | The two methods the registry calls on `modelContext`. |
+| `RegisterAgentToolsOptions` | `interface RegisterAgentToolsOptions { signal?: AbortSignal; env?: AgentEnv; }` |  |
+
+#### AgentEnv
+
+| Field | Type | Notes |
+|---|---|---|
+| `document?` | `{ modelContext?: unknown }` |  |
+| `navigator?` | `{ modelContext?: unknown }` |  |
+
+#### AgentTool
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` |  |
+| `description?` | `string` |  |
+| `inputSchema?` | `unknown` |  |
+| `execute?` | `(input: never, client?: unknown) => unknown` |  |
+| `annotations?` | `unknown` |  |
+
+#### AgentToolsHandle
+
+| Field | Type | Notes |
+|---|---|---|
+| `supported` | `boolean` | `false` when neither `document.modelContext` nor `navigator.modelContext` exists. |
+| `registered` | `string[]` | Names the browser accepted, in call order. |
+| `failed` | `{ name: string; error: unknown }[]` | Tools `registerTool` threw for (a duplicate name, an invalid schema), with the error. |
+| `unregister` | `() => void` | Unregisters the tools this call registered. Safe to call twice; a throwing `unregisterTool` is skipped. |
+
+#### ModelContextLike
+
+| Field | Type | Notes |
+|---|---|---|
+| `registerTool` | `(tool: never) => unknown` |  |
+| `unregisterTool` | `(name: string) => unknown` |  |
+
+#### RegisterAgentToolsOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `signal?` | `AbortSignal` | Aborting unregisters every tool this call registered. An already aborted signal registers nothing. |
+| `env?` | `AgentEnv` | Override `globalThis.document` and `globalThis.navigator`. |
 
 ## @codeatlasdev/ui/analytics
 
@@ -15838,6 +16099,143 @@ Types:
 | `maxVersion?` | `number` | Largest version allowed, 1 to 40. Default 40. |
 | `mask?` | `number` | Force one of the eight masks (0 to 7). Default: the one with the lowest penalty. |
 
+## @codeatlasdev/ui/room
+
+### bestFit
+
+`import { bestFit } from "@codeatlasdev/ui/room"`
+
+The column count that makes `count` tiles of `aspect` as large as the area allows, with no scroll: tries every column count (O(n)) and keeps the widest tile; a tie keeps the fewer columns. Sizes are whole pixels (floored, so the grid never overflows by a rounding error). The last row may be short.
+
+```ts
+function bestFit(count: number, area: Area, options?: FitOptions): Fit
+```
+
+### parseAspect
+
+`import { parseAspect } from "@codeatlasdev/ui/room"`
+
+`"16/9"`, `"1/1"` or a number (width over height) to a number; anything unusable is 16/9.
+
+```ts
+function parseAspect(aspect: string | number): number
+```
+
+### spotlightLayout
+
+`import { spotlightLayout } from "@codeatlasdev/ui/room"`
+
+The focused tile and one strip tile: the strip is a fifth of the height (`side: "bottom"`) or of the width (`"end"`), and the focused tile takes what is left, at `aspect`.
+
+```ts
+function spotlightLayout(area: Area, options?: FitOptions & { side?: "bottom" | "end" }): Spotlight
+```
+
+### stableOrder
+
+`import { stableOrder } from "@codeatlasdev/ui/room"`
+
+`keys` in the order they were first seen: a key keeps its place, a new one goes last, one that left is dropped.
+
+```ts
+function stableOrder(previous: readonly string[], keys: readonly string[]): string[]
+```
+
+### stageCapabilities
+
+`import { stageCapabilities } from "@codeatlasdev/ui/room"`
+
+`fullscreen` and `pictureInPicture`: `false` when the document does not enable them (WebKit's prefix counts).
+
+```ts
+function stageCapabilities(doc?: Doc): StageCapabilities
+```
+
+### toggleFullscreen
+
+`import { toggleFullscreen } from "@codeatlasdev/ui/room"`
+
+Enters fullscreen on `el`, or leaves it when `el` is the fullscreen element. Resolves `true` when `el` is fullscreen afterwards, `false` otherwise (left, unsupported or refused). Call it from a click or key handler.
+
+```ts
+function toggleFullscreen(el: object, doc?: Doc): Promise<boolean>
+```
+
+### togglePictureInPicture
+
+`import { togglePictureInPicture } from "@codeatlasdev/ui/room"`
+
+Enters picture-in-picture for `video`, or leaves it when `video` is already the floating one. Resolves `true` when `video` floats afterwards. `false` for a browser without it, a video with `disablePictureInPicture`, or a refusal (no metadata yet, no gesture).
+
+```ts
+function togglePictureInPicture(video: object, doc?: Doc): Promise<boolean>
+```
+
+### visibleCount
+
+`import { visibleCount } from "@codeatlasdev/ui/room"`
+
+How many of `total` tiles to show: the most that still reach `minTileWidth` in `area`, at most `maxTiles`, at least one. The rest become the "+N" tile.
+
+```ts
+function visibleCount(total: number, area: Area, options?: VisibleOptions): number
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `Area` | `interface Area { width: number; height: number; }` |  |
+| `Fit` | `interface Fit { cols: number; rows: number; width: number; height: number; }` | Columns, rows and the size of one tile, in whole pixels. |
+| `FitOptions` | `interface FitOptions { aspect?: number; gap?: number; }` |  |
+| `Spotlight` | `interface Spotlight { main: { width: number; height: number }; strip: { width: number; height: number }; }` | The focused tile and the size of each tile of the strip beside or below it. |
+| `StageCapabilities` | `interface StageCapabilities { fullscreen: boolean; pictureInPicture: boolean; }` | What this browser can do for a tile. |
+| `VisibleOptions` | `interface VisibleOptions extends FitOptions { minTileWidth?: number; maxTiles?: number; }` |  |
+
+#### Area
+
+| Field | Type | Notes |
+|---|---|---|
+| `width` | `number` |  |
+| `height` | `number` |  |
+
+#### Fit
+
+| Field | Type | Notes |
+|---|---|---|
+| `cols` | `number` |  |
+| `rows` | `number` |  |
+| `width` | `number` |  |
+| `height` | `number` |  |
+
+#### FitOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `aspect?` | `number` | Width over height of a tile. Default 16/9. |
+| `gap?` | `number` | Pixels between tiles. Default 8. |
+
+#### Spotlight
+
+| Field | Type | Notes |
+|---|---|---|
+| `main` | `{ width: number; height: number }` |  |
+| `strip` | `{ width: number; height: number }` |  |
+
+#### StageCapabilities
+
+| Field | Type | Notes |
+|---|---|---|
+| `fullscreen` | `boolean` |  |
+| `pictureInPicture` | `boolean` |  |
+
+#### VisibleOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `minTileWidth?` | `number` | Tiles narrower than this are not shown; the rest are summarized. Default 0. |
+| `maxTiles?` | `number` | Hard cap on shown tiles. |
+
 ## @codeatlasdev/ui/seo
 
 ### AI_BOT_USER_AGENT
@@ -19294,3 +19692,63 @@ Types:
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 | `contrast` | `"warn" \| "error"` | What the build does with a hand-set colour role under WCAG AA (`presetContrastIssues`): `warn` prints each finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn" |
 | `canvas?` | `{ light: `#${string}`; dark: `#${string}` }` | Page background of the brand in each scheme (`defineBrand(...).canvas`), `#rrggbb`: it is the browser chrome (`<meta name="theme-color">`) for every preset and the background of `SplashScreen` (`--ca-canvas`). Unset, each preset's own surface is used for both. |
+
+## @codeatlasdev/ui/window
+
+### parseButtonLayout
+
+`import { parseButtonLayout } from "@codeatlasdev/ui/window"`
+
+Parses a `gtk-decoration-layout` string. `:` splits the left side from the right; a string without one puts every button on the right. `appmenu`, `icon`, `spacer` and unknown words are dropped, as are repeats.
+
+```ts
+function parseButtonLayout(layout: string): CaptionSides
+```
+
+### windowChrome
+
+`import { windowChrome } from "@codeatlasdev/ui/window"`
+
+What the page draws and what the system owns, per the rules of the window chrome contract.
+
+```ts
+function windowChrome(probe: WindowProbe): WindowChromePlan
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CaptionButton` | `type CaptionButton = "minimize" \| "maximize" \| "close";` |  |
+| `CaptionSides` | `interface CaptionSides { start: CaptionButton[]; end: CaptionButton[]; }` |  |
+| `WindowChromePlan` | `interface WindowChromePlan { nativeTitleBar: "overlay" \| "none"; nativeMenubar: boolean; captions: CaptionSides; glyphs: "mac" \| "windows" \| "symbolic"; appMenuInRow: boolean; doubleClickMaximizes: boolean; opaque: boolean; }` |  |
+| `WindowOS` | `type WindowOS = "macos" \| "windows" \| "linux";` |  |
+| `WindowProbe` | `interface WindowProbe { os: WindowOS; tiling?: boolean; buttonLayout?: string; prefersReducedTransparency?: boolean; }` | What the shell knows about the window. |
+
+#### CaptionSides
+
+| Field | Type | Notes |
+|---|---|---|
+| `start` | `CaptionButton[]` |  |
+| `end` | `CaptionButton[]` |  |
+
+#### WindowChromePlan
+
+| Field | Type | Notes |
+|---|---|---|
+| `nativeTitleBar` | `"overlay" \| "none"` | `overlay` on macOS (the traffic lights sit inside the page's row); `none` elsewhere: the shell sets `decorations: false`. |
+| `nativeMenubar` | `boolean` | `true` only where the system draws it, at the top of the screen (macOS). No window carries a menubar band. |
+| `captions` | `CaptionSides` | Page-drawn caption buttons by side. Empty on macOS (the system's) and under a tiling manager. |
+| `glyphs` | `"mac" \| "windows" \| "symbolic"` | Glyph set: Windows 11 metrics, GNOME symbolic circles, or the system's own (macOS draws none). |
+| `appMenuInRow` | `boolean` | The `⋯` app menu lives in the row: everywhere the system draws no menubar. |
+| `doubleClickMaximizes` | `boolean` | Double-click on the row maximizes or restores the window. |
+| `opaque` | `boolean` | Draw the row without translucency. |
+
+#### WindowProbe
+
+| Field | Type | Notes |
+|---|---|---|
+| `os` | `WindowOS` |  |
+| `tiling?` | `boolean` | A tiling window manager (Hyprland, Sway, i3): it owns the window, so the page draws no buttons. |
+| `buttonLayout?` | `string` | GNOME's `gtk-decoration-layout` or KDE's `ButtonsOnLeft`/`ButtonsOnRight` as one string: `"close:minimize,maximize"`. Linux only. |
+| `prefersReducedTransparency?` | `boolean` | `prefers-reduced-transparency: reduce`: the row is drawn opaque. |

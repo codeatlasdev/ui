@@ -253,7 +253,7 @@ export const theme: ThemeOptions = {
 - **`auto` also measures.** After the page loads, the `perf` store (started by `perf.init()`) samples about 60 frames with `requestAnimationFrame`, skips the first 8 (hydration and first layout are slow everywhere) and takes the median frame time. Above 40 ms (under 25 fps) the mode turns `low` without a reload; at or under it stays `high`. The median ignores one long frame; 40 ms is far from a 60 Hz frame (16.7 ms) and from a 30 Hz power-saving cap (33.3 ms), so a throttled laptop is not mistaken for a weak GPU. The probe never counts a frame while the page is hidden (it uses `pageVisibility`, so the window restarts when the tab returns), treats a gap over one second as a pause, and decides once: the verdict is stored (`localStorage` key `ca-perf-probe`, read by the init script before the next first paint) and the mode never flips back. It does not run when the device already says `low`, nor under a forced `high` or `low`. `perf.measured` is the verdict (`"low"`, `"high"`, or `undefined` before it decides); `perf.set("auto")` forgets it and measures again.
 - **The user's choice wins.** `perf.set("low")` (from `@codeatlasdev/ui`) stores it and writes the attribute at once; `perf.mode` is the resolved `high` or `low`; call `perf.init()` in the root layout to follow changes while the page is open (a connection that switches to data saver, say).
 - **`data-ca-perf-safe`** on an element keeps it and its subtree unblurred in every mode, for a surface over live content that must never blur.
-- **Same verdict for scripts.** A WebGL scene or a decorative canvas reads `perf.mode` (or calls `lowPerformance(navigator, (q) => matchMedia(q).matches)`) and shows a static fallback instead of loading its chunk.
+- **Same verdict for scripts.** A WebGL scene or a decorative canvas reads `perf.allowHeavyEffects` (below), or `perf.mode`, or calls `lowPerformance(navigator, (q) => matchMedia(q).matches)`, and shows a static fallback instead of loading its chunk.
 
 Without `performance` in the theme nothing changes and the init script carries no code for it. In `low` the kit's own transitions and animations keep `opacity` and `transform` and drop the rest (the animated grain and the navigation bar's slide included): a kit rule that animates another property takes its duration from `--ca-paint-fast` (or multiplies it by `--ca-paint-scale`), and the mode sets that scale to 0. Do the same in your own CSS to follow the mode:
 
@@ -267,6 +267,20 @@ Reduced motion (`prefers-reduced-motion`) still applies on its own.
 
 Per-engine frame-time and compositing numbers for WebKitGTK, WebView2 and WKWebView are not published yet: they need Linux and Windows hardware.
 
+## Decorative WebGL scenes
+
+`perf.allowHeavyEffects` (from `@codeatlasdev/ui`, reactive) is the one answer to "is a decorative scene worth it on this device": `true` only when the mode is `high`, the device did not ask for less (data saver, 2G, 2 cores or fewer, 2 GB or less, reduced data or transparency, WebKitGTK), `prefers-reduced-motion` is off and the browser can create a WebGL or WebGL2 context. Forcing `perf.set("high")` does not override the device: a decorative scene is never worth it where the device said no. It is `false` on the server.
+
+`SceneHost` (`@codeatlasdev/ui/scene`) applies it: the static `fallback` paints at once, and the `scene` chunk (`() => import("./Globe.svelte")`) is requested once the host is visible (`rootMargin`, 200px), the page is not hidden and `hold` is not `true`. The scene gets `{ paused }`. The fallback stays for good where the gate fails, and a failed chunk keeps it without retrying.
+
+```svelte
+<SceneHost scene={() => import("./Globe.svelte")} hold={!dataLoaded} holdDelay={400}>
+  {#snippet fallback()}<div class="globe-css" aria-hidden="true"></div>{/snippet}
+</SceneHost>
+```
+
+On a screen where the scene decorates content the person came for (a dashboard card that is already in the first viewport), the observer fires at once and the chunk competes with the data request for CPU and network. Measured on a home screen at 1440 by 900, the first contentful paint was 22% worse until the chunk was held back; with the hold, the difference was 0%. So: **hold a decorative scene until the content answers.** The package measures it (`scene-fcp.e2e.ts`, Chromium, 4x CPU, a 10 Mbit link, an API answering in 800 ms, a scene chunk of a few hundred KB that works for about a second on evaluation, median of 11 loads in turns): no scene 1,092 ms; held until the data answered 1,100 ms (+0.7%); the same host without `hold` 1,520 ms (+39.2%). `hold` stays `undefined` where the scene is the content (a login).
+
 ## Checklist
 
 | Check | Where |
@@ -278,3 +292,4 @@ Per-engine frame-time and compositing numbers for WebKitGTK, WebView2 and WKWebV
 | Heavy features imported from subpaths | [JavaScript budget](#javascript-budget) |
 | A reload or back navigation opens where it was, and the first paint does not animate | [First paint](#first-paint-scroll-position-and-animations) |
 | A blurred style on weak devices or over video sets `performance: "auto"` | [Performance mode](#performance-mode-no-blur-on-weak-devices) |
+| A decorative WebGL scene is lazy, gated and held until the content responds | [Decorative WebGL scenes](#decorative-webgl-scenes) |
