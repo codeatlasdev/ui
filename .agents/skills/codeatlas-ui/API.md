@@ -201,11 +201,12 @@ AppList: fullscreen CRUD/list layout.
 | `idKey?` | `NoInfer<keyof T>` |  | Row identifier field. Default: 'id'. |
 | `searchPlaceholder?` | `string` |  | Placeholder for the auto-rendered search input. Default: 'Search…' |
 | `ofLabel?` | `string` |  | Word between the numbers in the auto count and page info ("8 of 24"). Default: 'of'; use 'de' in pt-BR. |
+| `properties?` | `DisplayProperties` |  | The row properties the view shows (the `chips` value of a `DisplayOptions`: a `Set`, a list of keys, or `{ key: boolean }`). `children` gets `visible(key)` as its second argument, so the row can hide what is off. Without it every key is visible. |
 | `maxWidth?` | `string` |  |  |
 | `embedded?` | `boolean` | `false` | Inside a page that already has its own gutter and header (a `PageShell`): no header of its own and no horizontal or top page padding, so the list aligns with the shell's content. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered after the search input. Receives list context.; `children` (`Snippet<[ListCtx<T>]> \| Snippet`): Table/grid content. Receives list context when `data` is provided.; `actions`: Top-right: primary CTA, export, etc.; `toolbar`: Manual toolbar, only used when `data` is NOT provided.; `empty` (`Snippet<[ListCtx<T>]> \| Snippet`): Empty state shown when filtered rows = 0. Receives list context.; `footer`: Manual footer, only used when `data` is NOT provided.
+Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered after the search input. Receives list context.; `children` (`Snippet<[ListCtx<T>, PropertyVisible]> \| Snippet`): Table/grid content. Receives list context when `data` is provided.; `actions`: Top-right: primary CTA, export, etc.; `toolbar`: Manual toolbar, only used when `data` is NOT provided.; `empty` (`Snippet<[ListCtx<T>]> \| Snippet`): Empty state shown when filtered rows = 0. Receives list context.; `footer`: Manual footer, only used when `data` is NOT provided.
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
 
@@ -718,6 +719,21 @@ Data attributes: `data-gap` (`lg` `md` `sm`), `data-padding` (`lg` `md` `none` `
 
 Tokens: `--ca-card-bg` `--ca-card-border` `--ca-card-gap` `--ca-card-radius` `--ca-card-shadow`
 
+## CardChip
+
+`import { CardChip } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `dot?` | `string` |  | Colour of the 9px dot before the label (a label or priority colour): any CSS colour or token. Only the dot and the icon carry colour. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `icon`: A 14px icon before the label (an `@lucide/svelte` icon, `aria-hidden`).; `children`
+
+Parts: `ca-card-chip` `ca-card-chip__dot` `ca-card-chip__icon`
+
+Variables: `--ca-card-chip-color` `--ca-kanban-chip-h` `--ca-kanban-text-weight`
+
 ## CardGrid
 
 `import { CardGrid } from "@codeatlasdev/ui"`
@@ -733,6 +749,20 @@ Parts: `ca-card-grid`
 Variables: `--ca-card-grid-min`
 
 Tokens: `--ca-card-grid-min`
+
+## CardMeta
+
+`import { CardMeta } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Parts: `ca-card-meta`
+
+Variables: `--ca-kanban-text-weight`
 
 ## Carousel
 
@@ -1621,6 +1651,31 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `guard` | `DirtyGuard` |  |  |
+
+## DisplayOptions
+
+`import { DisplayOptions } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `sections` | `DisplaySection[]` |  |  |
+| `value` | `DisplayValue` |  | `bind:` Bindable. Serializable: a string per select and layout, a boolean per switch, `{ key: boolean }` per chips section. |
+| `defaults?` | `DisplayValue` |  | What the product ships. With it the button shows the "modified" dot and "Reset" appears. |
+| `modified?` | `boolean` |  | Overrides the comparison with `defaults` (the hook's `modified`). |
+| `onchange?` | `(value: DisplayValue, id: string) => void` |  | The value changed, with the id of the section that did. |
+| `onreset?` | `() => void` |  | "Reset to default" was pressed. Without it the popover resets `value` to `defaults` itself. |
+| `onsavedefault?` | `(value: DisplayValue) => void` |  | Shows "Save as default": the current value should become the default for everyone. |
+| `layoutShortcut?` | `string` |  | Switches the `layout` section, anywhere on the page outside a text field: `Mod+B` (Command on a Mac). |
+| `openShortcut?` | `string` |  | Opens the popover, anywhere outside a text field: `Shift+V`. |
+| `open?` | `boolean` | `false` | `bind:` Bindable. |
+| `label?` | `string` |  | Accessible name of the trigger and the dialog. Default: "Display options". |
+| `side?` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` |  |
+| `align?` | `'start' \| 'center' \| 'end'` | `'end'` |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-display-options` `ca-display-options__body` `ca-display-options__chip` `ca-display-options__chiplist` `ca-display-options__chips` `ca-display-options__control` `ca-display-options__dot` `ca-display-options__flip` `ca-display-options__foot` `ca-display-options__hint` `ca-display-options__label` `ca-display-options__layout` `ca-display-options__link` `ca-display-options__row` `ca-display-options__title` `ca-display-options__trigger`
+
+Variables: `--ca-popover-max-width` `--ca-popover-padding`
 
 ## Divider
 
@@ -2579,7 +2634,14 @@ Variables: `--ca-error-main`
 | `selection?` | `'none' \| 'multiple'` | `'none'` | `multiple`: X toggles the focused card, Shift+X and Shift+click add to the selection, Ctrl/Cmd+A selects the column, Escape clears it, a touch screen gets a checkbox per card. Dragging a selected card (or "Move to…") moves all of them: `onmove` receives a `KanbanMoveMany`. Default `none`. |
 | `selected?` | `Set<string>` |  | The selected card ids. Pass it to control the selection; without it the board keeps its own. |
 | `onselectionchange?` | `(ids: Set<string>) => void` |  |  |
-| `variant?` | `'card' \| 'flat'` | `'card'` | `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). |
+| `variant?` | `'card' \| 'flat' \| 'quiet'` | `'card'` | `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). `quiet`: flat columns with a status dot before the name (no rail), cards with a hairline ring instead of a border, hover that only lightens the card, 13px/500 titles, no weight above 500. |
+| `properties?` | `DisplayProperties` |  | The card properties the view shows (the `chips` value of a `DisplayOptions`: a `Set`, a list of keys or `{ key: boolean }`). The `card` snippet gets `visible(key)` in its state to hide what is off. |
+| `density?` | `'comfortable' \| 'compact'` | `'comfortable'` | `comfortable` (default) or `compact`: tighter card padding, list gap and chips (`CardChip`), about a fifth more cards per screen. |
+| `moveVisibility?` | `'always' \| 'hover'` | `'always'` | `always` (default): the card's "Move to…" button sits in the row. `hover`: with a fine pointer it leaves the row, shows on hover, focus and while its menu is open, and its room is always reserved (the body pads by `--ca-kanban-move-gutter`, so nothing shifts or hides under it); touch keeps the row. |
+| `rows?` | `KanbanRow[]` |  | Swimlanes: a second axis across every column. Each column keeps all of its cards in `items`; `getRow` says which row a card sits in (a card with no row is in the first one, a card whose row is not listed is not drawn). `from.index` and `to.index` count inside the cell (column by row). Desktop: one sideways scroll, the column heads stick to the top, each row head sticks under them and its label to the left; a card dropped in another row and column reports both in `onmove` (`to.row`). Phone: the tabs stay one per column and each row is a collapsible group inside the active column. |
+| `getRow?` | `(card: T) => string \| undefined` |  | Row id of a card, with `rows`. |
+| `emptyRows?` | `'show' \| 'collapse' \| 'hide'` | `'hide'` | Rows with no cards: `hide` (default) takes no height, `collapse` keeps the head, `show` draws the cells. |
+| `onrowcollapse?` | `(rowId: string, collapsed: boolean) => void` |  | A row was collapsed or expanded (its head, the `T` key, a "Collapse all rows" menu entry). |
 | `cardChrome?` | `'box' \| 'none'` | `'box'` | `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. |
 | `cardHref?` | `(card: T) => string \| undefined` |  | Link target of a card. With it the card body is an `<a href>` (Enter follows the link, Space lifts the card) instead of `div[role=button]`, so a card that is a link has no nested interactive control. |
 | `swipeStages?` | `boolean` | `true` | Mobile only. `true` (default): the stages are one horizontal swipe track (scroll-snap, one column per screen) and the tab strip follows it. `false`: one column at a time, the tab strip is the only way to change stage. |
@@ -2592,15 +2654,15 @@ Variables: `--ca-error-main`
 | `nearEnd?` | `number` | `240` | Distance from the end of a column list (px) at which `onloadmore` fires. Default 240. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `columnMenu` (`Snippet<[KanbanColumn<T>]>`): Extra items at the top of the column's "…" menu (a `DropdownMenuItem` each). Shows the menu.; `peek` (`Snippet<[T]>`): Space on a card opens this preview (a non-modal dialog by the card; Escape or a press outside closes it). Space no longer lifts the card: Enter does, and a link card is lifted by drag or "Move to…".; `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean; dragging: boolean }]>`): Shown in an empty, expanded column; `dragging` is true while a card is being dragged. Without it the column is a quiet line that says where to drop only during a drag.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
+Snippets: `columnMenu` (`Snippet<[KanbanColumn<T>]>`): Extra items at the top of the column's "…" menu (a `DropdownMenuItem` each). Shows the menu.; `peek` (`Snippet<[T]>`): Space on a card opens this preview (a non-modal dialog by the card; Escape or a press outside closes it). Space no longer lifts the card: Enter does, and a link card is lifted by drag or "Move to…".; `rowHeader` (`Snippet<[KanbanRow]>`): Replaces the label of a row head (the dot, the name and the count stay around it).; `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean; dragging: boolean }]>`): Shown in an empty, expanded column; `dragging` is true while a card is being dragged. Without it the column is a quiet line that says where to drop only during a drag.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
 
-Parts: `ca-dnd-overlay` `ca-kanban` `ca-kanban--bare` `ca-kanban--fade` `ca-kanban--flat` `ca-kanban--mobile` `ca-kanban--snap` `ca-kanban--swipe` `ca-kanban__board` `ca-kanban__body` `ca-kanban__card` `ca-kanban__check` `ca-kanban__col` `ca-kanban__count` `ca-kanban__count--toggle` `ca-kanban__dot` `ca-kanban__empty` `ca-kanban__fold` `ca-kanban__fold-drop` `ca-kanban__fold-name` `ca-kanban__grip` `ca-kanban__hbtn` `ca-kanban__head` `ca-kanban__hidden` `ca-kanban__hidden-btn` `ca-kanban__hidden-name` `ca-kanban__hidden-row` `ca-kanban__hidden-title` `ca-kanban__list` `ca-kanban__more` `ca-kanban__move` `ca-kanban__nav` `ca-kanban__nav--next` `ca-kanban__nav--prev` `ca-kanban__peek` `ca-kanban__pick` `ca-kanban__picker` `ca-kanban__rail` `ca-kanban__selbar` `ca-kanban__selclear` `ca-kanban__select` `ca-kanban__skeleton` `ca-kanban__stages-more` `ca-kanban__status` `ca-kanban__strip` `ca-kanban__summary` `ca-kanban__summary--row` `ca-kanban__tab` `ca-kanban__tabs` `ca-kanban__title`
+Parts: `ca-dnd-overlay` `ca-kanban` `ca-kanban--bare` `ca-kanban--fade` `ca-kanban--flat` `ca-kanban--mobile` `ca-kanban--move-hover` `ca-kanban--quiet` `ca-kanban--rows` `ca-kanban--snap` `ca-kanban--swipe` `ca-kanban--tight` `ca-kanban__board` `ca-kanban__body` `ca-kanban__card` `ca-kanban__cell` `ca-kanban__cells` `ca-kanban__check` `ca-kanban__col` `ca-kanban__colhead` `ca-kanban__colheads` `ca-kanban__count` `ca-kanban__count--toggle` `ca-kanban__dot` `ca-kanban__empty` `ca-kanban__fold` `ca-kanban__fold-drop` `ca-kanban__fold-name` `ca-kanban__grid` `ca-kanban__grip` `ca-kanban__group` `ca-kanban__grouphead` `ca-kanban__hbtn` `ca-kanban__head` `ca-kanban__hidden` `ca-kanban__hidden-btn` `ca-kanban__hidden-name` `ca-kanban__hidden-row` `ca-kanban__hidden-title` `ca-kanban__list` `ca-kanban__minibar` `ca-kanban__minicount` `ca-kanban__more` `ca-kanban__move` `ca-kanban__nav` `ca-kanban__nav--next` `ca-kanban__nav--prev` `ca-kanban__peek` `ca-kanban__pick` `ca-kanban__picker` `ca-kanban__rail` `ca-kanban__row` `ca-kanban__rowbtn` `ca-kanban__rowhead` `ca-kanban__rowhead-in` `ca-kanban__rowname` `ca-kanban__selbar` `ca-kanban__selclear` `ca-kanban__select` `ca-kanban__skeleton` `ca-kanban__stages-more` `ca-kanban__status` `ca-kanban__strip` `ca-kanban__summary` `ca-kanban__summary--row` `ca-kanban__tab` `ca-kanban__tabs` `ca-kanban__title`
 
-Variables: `--ca-focus-offset` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-hidden-width` `--ca-kanban-peek` `--ca-kanban-strip-open` `--ca-kanban-strip-width`
+Variables: `--ca-focus-offset` `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-chip-h` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-fold-track` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-gutter` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-sticky-bg` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-text-weight` `--ca-kanban-tracks`
 
 Data attributes: `data-collapsed`, `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-over-limit`, `data-panning`, `data-selected`
 
-Tokens: `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-hidden-width` `--ca-kanban-peek` `--ca-kanban-strip-open` `--ca-kanban-strip-width`
+Tokens: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-text-weight`
 
 ## Kbd
 
@@ -5533,8 +5595,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@371: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@373: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@385: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@387: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7044,6 +7106,16 @@ const urlParam: {
 }
 ```
 
+### useDisplayOptions
+
+`import { useDisplayOptions } from "@codeatlasdev/ui"`
+
+`defaults` may be a getter, so the defaults the app saves for everyone can change while the page lives. Call during component init. The stored value is read after hydration (never during server rendering), so a server-rendered page and the first client render agree.
+
+```ts
+function useDisplayOptions<V extends DisplayValue>(key: string, defaultsOrGetter: V | (() => V), config?: UseDisplayOptionsConfig<V>): DisplayOptionsState<V>
+```
+
 ### useDnd
 
 `import { useDnd } from "@codeatlasdev/ui"`
@@ -7203,6 +7275,11 @@ Types:
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `Direction` | `type Direction = (typeof DIRECTION)[number];` |  |
 | `DirtyGuardOptions` | `interface DirtyGuardOptions { onstay?: () => void; }` |  |
+| `DisplayOptionsState` | `interface DisplayOptionsState<V extends DisplayValue> { readonly value: V; readonly modified: boolean; set(id: string, next: DisplayScalar \| Record<string, boolean>): void; toggle(group: string, key: string): void; reset(): void; readonly defaults: V; }` |  |
+| `DisplayProperties` | `type DisplayProperties = \| ReadonlySet<string> \| readonly string[] \| Readonly<Record<string, boolean>>;` | The card properties a view shows: the keys that are on (a `Set`, a list, or the chips record `{ key: boolean }`). |
+| `DisplayScalar` | `type DisplayScalar = string \| boolean;` |  |
+| `DisplayStorage` | `interface DisplayStorage { get(key: string): string \| null \| Promise<string \| null>; set(key: string, raw: string): void \| Promise<void>; remove(key: string): void \| Promise<void>; }` | Where a preference lives. The default is `localStorage`; give a server adapter for a per-account preference. |
+| `DisplayValue` | `type DisplayValue = Record<string, DisplayScalar \| Record<string, boolean>>;` |  |
 | `Dnd` | `interface Dnd { readonly controller: DndController; readonly instructionsId: string; readonly instructions: string; readonly active: string \| null; sortable(getOptions: () => SortableOptions): (node: HTMLElement) => () => void; dropzone(getOptions: () => DropzoneOptions): (node: HTMLElement) => () => void; scroller(getOptions?: () => ScrollerOptions): (node: HTMLElement) => () => void; draggable<T>(getOptions: () => DraggableOptions<T>): (node: HTMLElement) => () => void; cancel(): void; }` |  |
 | `DndDropEvent` | `interface DndDropEvent<T = unknown> { id: string; data: T \| undefined; from: DndPosition; to: DndPosition; }` |  |
 | `DndMessages` | `interface DndMessages { instructions: string; lifted: (label: string, position: number, total: number) => string; moved: (label: string, position: number, total: number, container?: string) => string; over: (label: string, zone: string) => string; dropped: (label: string, position: number, total: number, container?: string) => string; cancelled: (label: string) => string; }` | Screen reader strings. `i18n` fills them from the locale catalog; each is optional. |
@@ -7289,6 +7366,7 @@ Types:
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
 | `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
+| `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
@@ -7307,7 +7385,7 @@ Types:
 | `SegmentedTokens` | `interface SegmentedTokens extends SegmentedItemTokens { sm?: SegmentedItemTokens; md?: SegmentedItemTokens; }` |  |
 | `SemanticColors` | `interface SemanticColors { secondary: string; success: string; warning: string; info: string; error: string; }` |  |
 | `ShadowLevel` | `type ShadowLevel = keyof typeof shadows;` |  |
-| `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; onDrop: (e: DndDropEvent) => void; }` |  |
+| `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
 | `Space` | `type Space = (typeof SPACE)[number] \| `${(typeof SPACE)[number]}`;` |  |
 | `SpringConfig` | `interface SpringConfig { readonly damping: number; readonly stiffness: number; readonly mass: number; }` | A damped spring in physical units, the convention of Motion and of most spring APIs: `damping` (friction against speed), `stiffness` (pull toward the target), `mass`. |
@@ -7350,6 +7428,7 @@ Types:
 | `UrlSchema` | `type UrlSchema = Record<string, UrlParam<unknown>>;` |  |
 | `UrlState` | `interface UrlState<S extends UrlSchema> { readonly values: UrlValues<S>; set(patch: Partial<UrlValues<S>>): void; field<K extends keyof S & string>(key: K): { value: UrlValues<S>[K] }; }` |  |
 | `UrlValues` | `type UrlValues<S extends UrlSchema> = { [K in keyof S]: S[K] extends UrlParam<infer T> ? T : never; };` |  |
+| `UseDisplayOptionsConfig` | `interface UseDisplayOptionsConfig<V extends DisplayValue> { userId?: string; storage?: DisplayStorage; version?: number; parse?: (raw: unknown) => V \| undefined; }` |  |
 | `UseDndOptions` | `interface UseDndOptions { messages?: Partial<DndMessages>; threshold?: number; holdMs?: number; edge?: number; id?: string; }` |  |
 | `UseListStateOptions` | `interface UseListStateOptions<T extends object> { data: T[]; perPage?: number; searchKeys?: (keyof T)[]; idKey?: keyof T; ofLabel?: string; }` | useListState — eliminates boilerplate state management in list/CRUD pages. |
 | `UseListStateReturn` | `interface UseListStateReturn<T> { get search(): string; set search(v: string); readonly filters: Record<string, string>; setFilter(key: string, value: string \| undefined): void; clearFilters(): void; readonly hasFilters: boolean; readonly filtered: T[]; readonly count: string; readonly rows: T[]; get page(): number; set page(v: number); readonly pageCount: number; readonly pageInfo: string; readonly selected: Set<T[keyof T]>; readonly allPageSelected: boolean; toggleAll(): void; toggleRow(id: T[keyof T]): void; clearSelection(): void; }` |  |
@@ -7546,6 +7625,25 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `onstay?` | `() => void` | Called when the user chooses to stay (the dialog's Keep editing): give the focus back to the form. |
+
+#### DisplayOptionsState
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `V` |  |
+| `modified` | `boolean` | The value differs from `defaults` (the view the product ships). |
+| `set` | `(id: string, next: DisplayScalar \| Record<string, boolean>) => void` |  |
+| `toggle` | `(group: string, key: string) => void` | Flips one chip of a `chips` section. |
+| `reset` | `() => void` | Back to `defaults`, and forget the stored value. |
+| `defaults` | `V` | The defaults in use now (they follow a getter, see `useDisplayOptions`). |
+
+#### DisplayStorage
+
+| Field | Type | Notes |
+|---|---|---|
+| `get` | `(key: string) => string \| null \| Promise<string \| null>` |  |
+| `set` | `(key: string, raw: string) => void \| Promise<void>` |  |
+| `remove` | `(key: string) => void \| Promise<void>` |  |
 
 #### Dnd
 
@@ -8277,6 +8375,7 @@ Types:
 | `touchHold?` | `boolean` | Touch needs a press and hold (`holdMs`) before the drag starts, so a swipe still scrolls. Default `true`. `false` starts a touch drag after `threshold` px, like a mouse: for a `handle` that is a grip with `touch-action: none`, which cannot scroll anyway. |
 | `instantTouch?` | `string` | CSS selector of elements inside an item whose touch drags start at once (no hold), while the rest of the item keeps the press and hold. Use it for a grip with `touch-action: none` on an item that must still scroll or swipe by its body. |
 | `disabled?` | `boolean` |  |
+| `navigate?` | `(key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined` | A list that takes the drop as a whole (`drop: "container"`) sits in a grid of lists (a board with rows). While one of its items is lifted from the keyboard, the arrow keys ask here where to go: return the `id` of the list to move to, or `undefined` to stay. Without it the arrows only cross to the next list in document order. |
 | `onDrop` | `(e: DndDropEvent) => void` | Commit the move (same container: reorder; another container: move). |
 
 #### SpringConfig
@@ -8501,6 +8600,15 @@ Types:
 | `values` | `UrlValues<S>` | The values as the URL says, reactive. Back, forward, a reload and a shared link restore them. |
 | `set` | `(patch: Partial<UrlValues<S>>) => void` | Change some values. Calls in the same tick become one navigation; a default leaves the URL. |
 | `field` | `(key: K) => { value: UrlValues<S>[K] }` | A text field's value (`<TextField bind:value={state.field("q").value}>`): kept locally, so no keystroke is lost while the URL follows; it takes the URL's value again on back or forward. |
+
+#### UseDisplayOptionsConfig
+
+| Field | Type | Notes |
+|---|---|---|
+| `userId?` | `string` | Scopes the stored value to a person: `<key>:<userId>`. |
+| `storage?` | `DisplayStorage` |  |
+| `version?` | `number` | Bump it when the shape of the value changes: an older stored value is dropped. Default 1. |
+| `parse?` | `(raw: unknown) => V \| undefined` | Replaces the field-by-field check: return the value to use, or `undefined` for the defaults. |
 
 #### UseDndOptions
 

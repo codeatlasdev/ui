@@ -1,0 +1,96 @@
+---
+title: DisplayOptions
+description: "One popover for how a screen shows its data: layout, grouping, ordering, switches and card properties, saved per person with a 'modified' dot and a reset."
+group: Display
+order: 24
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { DisplayOptions, Kanban, useDisplayOptions } from "@codeatlasdev/ui";
+  import { LayoutGrid, List } from "@lucide/svelte";
+
+  const defaults = {
+    layout: "board",
+    group: "stage",
+    sort: "updated",
+    sortReverse: false,
+    showEmpty: false,
+    props: { phone: true, owner: true, tags: false },
+  };
+  const opts = useDisplayOptions("deals-board", defaults, { userId: user.id });
+
+  const sections = [
+    { kind: "layout", id: "layout", options: [{ id: "board", label: "Board", icon: LayoutGrid }, { id: "list", label: "List", icon: List }] },
+    { kind: "select", id: "group", label: "Columns", options: [{ id: "stage", label: "Stage" }, { id: "owner", label: "Owner" }] },
+    { kind: "select", id: "sort", label: "Ordering", reverse: true, options: [{ id: "updated", label: "Updated" }, { id: "name", label: "Name" }] },
+    { kind: "switch", id: "showEmpty", label: "Show empty columns" },
+    { kind: "chips", id: "props", label: "Card properties", options: [{ id: "phone", label: "Phone" }, { id: "owner", label: "Owner" }, { id: "tags", label: "Tags" }] },
+  ];
+</script>
+
+<DisplayOptions
+  {sections}
+  value={opts.value}
+  defaults={opts.defaults}
+  modified={opts.modified}
+  onchange={(v, id) => opts.set(id, v[id])}
+  onreset={opts.reset}
+  layoutShortcut="Mod+B"
+  openShortcut="Shift+V"
+/>
+
+<Kanban {columns} getId={(d) => d.id} properties={opts.value.props} emptyColumns={opts.value.showEmpty ? "show" : "collapse"}>
+  {#snippet card(deal, { visible })}
+    <strong>{deal.name}</strong>
+    {#if visible("phone")}<span>{deal.phone}</span>{/if}
+  {/snippet}
+</Kanban>
+```
+
+Every list or board screen ends up with a bar of selects (group, order, show empty, which properties the card shows). `DisplayOptions` is that bar as one round button with a popover, so the screen keeps one line of header and the preference lives in one place. The value is plain data you own, and the screen reads it: `DisplayOptions` draws the controls and reports changes, it does not group or sort anything.
+
+## Sections
+
+`sections` is a list, drawn in order.
+
+| `kind` | Value it keeps | What it draws |
+|---|---|---|
+| `layout` | `string` (an option id) | A segmented control with icons, such as Board and List. |
+| `select` | `string`, and `<id>Reverse: boolean` with `reverse` | A label on the left and a select on the right; `reverse` adds a button that flips the order (`aria-pressed`). |
+| `switch` | `boolean` | A labelled switch. |
+| `chips` | `{ [option id]: boolean }` | Toggle chips (`button[aria-pressed]`), 24px tall, 44px on touch. 14 fit without an inner scroll. |
+| `title` | none | A small heading between groups. |
+
+The popover is 300px wide. Below 900px the same content opens as a bottom sheet (full width, 44px targets), with the same trigger. The trigger is a round button named "Display options" (`aria-haspopup="dialog"`); while the view differs from `defaults` it carries a small dot and the text "Options changed" for a screen reader, and "Reset to default" appears at the bottom. Escape closes it and returns focus to the button.
+
+## Saving it per person
+
+`useDisplayOptions(key, defaults, config)` keeps the value, says whether it `modified` (differs from the defaults), and `set`, `toggle` and `reset` it. The value is stored as `{ v: version, value }` under `<key>:<userId>` in `localStorage`, read after hydration (never during server rendering), and checked field by field when read: a key whose type changed, a chip that no longer exists or corrupted JSON falls back to the default for that field, and a stored `version` other than yours drops the whole entry. Bump `version` when the shape changes. `parse` replaces the check; `storage` replaces `localStorage` with `{ get, set, remove }` (they may return promises) for a preference that follows the account. `defaults` may be a getter, so a product that offers "Save as default" (`onsavedefault`, shown only while modified) can change what "default" means while the page lives.
+
+Layout, filters and tab belong in the URL so a link can be shared; this is the personal part that is not.
+
+## Shortcuts
+
+`layoutShortcut="Mod+B"` cycles the `layout` section and `openShortcut="Shift+V"` toggles the popover, from anywhere on the page except a text field, a select or a `contenteditable` (so typing a capital V never opens it). `Mod` is Command on a Mac and Control elsewhere; the button's tooltip and `aria-keyshortcuts` and the hint under the layout control show the keys.
+
+## Card properties
+
+`Kanban` and `AppList` take `properties`, the chips value (`{ key: boolean }`, a `Set` or a list of keys). The `Kanban` `card` snippet gets `visible(key)` in its state, and the `AppList` `children` snippet gets it as the second argument; without `properties` every key is visible.
+
+<Props for="DisplayOptions" rows={[
+  { name: "sections", type: "DisplaySection[]", default: "required", description: "`layout`, `select`, `switch`, `chips` and `title` sections, in order." },
+  { name: "value", type: "DisplayValue", default: "required", description: "Bindable. A string per select and layout, a boolean per switch, `{ key: boolean }` per chips section." },
+  { name: "defaults", type: "DisplayValue", default: "undefined", description: "What the product ships: shows the modified dot and Reset when the value differs." },
+  { name: "modified", type: "boolean", default: "undefined", description: "Replaces the comparison with `defaults` (the hook's `modified`)." },
+  { name: "onchange", type: "(value, id) => void", default: "undefined", description: "A section changed; `id` is its id (`''` after a reset)." },
+  { name: "onreset", type: "() => void", default: "undefined", description: "Reset was pressed. Without it the value goes back to `defaults`." },
+  { name: "onsavedefault", type: "(value) => void", default: "undefined", description: "Shows Save as default while modified." },
+  { name: "layoutShortcut", type: "string", default: "undefined", description: "Cycles the layout, for example `Mod+B`." },
+  { name: "openShortcut", type: "string", default: "undefined", description: "Toggles the popover, for example `Shift+V`." },
+  { name: "open", type: "boolean", default: "false", description: "Bindable." },
+  { name: "label", type: "string", default: "'Display options'", description: "Name of the button and the dialog." },
+  { name: "side", type: "'top' | 'right' | 'bottom' | 'left'", default: "'bottom'", description: "Popover side." },
+  { name: "align", type: "'start' | 'center' | 'end'", default: "'end'", description: "Popover alignment." },
+]} />

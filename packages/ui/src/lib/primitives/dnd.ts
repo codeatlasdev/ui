@@ -88,6 +88,13 @@ export interface SortableOptions {
 	 */
 	instantTouch?: string;
 	disabled?: boolean;
+	/**
+	 * A list that takes the drop as a whole (`drop: "container"`) sits in a grid of lists (a board with
+	 * rows). While one of its items is lifted from the keyboard, the arrow keys ask here where to go:
+	 * return the `id` of the list to move to, or `undefined` to stay. Without it the arrows only cross to
+	 * the next list in document order.
+	 */
+	navigate?: (key: "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight") => string | undefined;
 	/** Commit the move (same container: reorder; another container: move). */
 	onDrop: (e: DndDropEvent) => void;
 }
@@ -822,6 +829,24 @@ export function createDnd(options: DndOptions = {}): DndController {
 			let nextTarget: Session["target"] | undefined;
 			const list = s.slots.get(c) ?? [];
 			const whole = isWhole(c);
+			if (
+				whole &&
+				c.sort?.navigate &&
+				(e.key === "ArrowUp" ||
+					e.key === "ArrowDown" ||
+					e.key === "ArrowLeft" ||
+					e.key === "ArrowRight")
+			) {
+				e.preventDefault();
+				e.stopPropagation();
+				const id = c.sort.navigate(e.key);
+				const to = id === undefined ? undefined : [...s.slots.keys()].find((k) => k.id === id);
+				if (!to) return;
+				setTarget(s, { container: to, index: 0 });
+				to.node.scrollIntoView({ block: "nearest", inline: "nearest" });
+				sayMoved(s);
+				return;
+			}
 			if (whole && c.kind === "sort" && [next, prev, "Home", "End"].includes(e.key)) {
 				// A container drop has no position: the arrows inside the column do nothing.
 				e.preventDefault();

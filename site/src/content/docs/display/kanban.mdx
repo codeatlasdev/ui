@@ -18,7 +18,7 @@ import DealsPageSrc from "~/demos/display/kanban/DealsPage.svelte?raw";
   import { Kanban } from "@codeatlasdev/ui";
 
   let columns = $state([
-    { id: "new", label: "New", color: "var(--ca-info-main)", total: 42, hasMore: true, items },
+    { id: "new", label: "New", color: "var(--ca-semantic-info)", total: 42, hasMore: true, items },
     { id: "won", label: "Won", color: "var(--ca-success-main)", items: [] },
   ]);
 </script>
@@ -102,6 +102,52 @@ A `peek` snippet previews the card: Space opens it as a non-modal dialog beside 
 </div>
 ```
 
+## Rows (swimlanes)
+
+`rows` adds a second axis across every column: an owner, a tag, a month. Each column keeps all of its cards in `items`; `getRow` says which row a card sits in (a card without a row is in the first one, a card whose row is not listed is not drawn). Everything else stays as it is, so a board with rows is the same `onmove` handler with one more field.
+
+```svelte
+<Kanban
+  {columns}
+  rows={owners.map((o) => ({ id: o.id, label: o.name, status: o.color }))}
+  getRow={(deal) => deal.ownerId}
+  getId={(deal) => deal.id}
+  onmove={({ card, to }) => update(card, { stage: to.column, ownerId: to.row })}
+>
+  {#snippet card(deal)}…{/snippet}
+</Kanban>
+```
+
+On a desktop board the rows and columns are one grid with one sideways scroll. The column heads stick to the top, each row head sticks under them while its row is on screen, and the label of a row head sticks to the left, so the grouping stays visible whichever way you scroll. A row head is a button (`aria-expanded`) with a dot (`KanbanRow.status`), the name (or your `rowHeader` snippet) and the count (`KanbanRow.total` from the server, or the sum of its cells). Collapsing a row (the head, the `T` key on one of its cards, or `onrowcollapse` with `KanbanRow.collapsed` for a controlled row) hides its cells and keeps the head with a small count per column, so the picture is not lost; the scroll position does not change.
+
+`emptyRows` decides what a row with no cards costs: `hide` (the default) takes no height, `collapse` keeps the head only, `show` draws its cells. It composes with `emptyColumns`: a column that is empty (in every row) is the same strip as on a board without rows.
+
+Dropping a card in another row and column reports both: `from` and `to` are `{ column, index, row }`, and `index` counts inside the cell. Dragging a card over a cell highlights it (`data-dnd-over`) and the drop is announced ("Dropped Ana in Won · Bruno"); Escape cancels without a move. The "Move to…" menu lists every cell as "Column · Row" for the keyboard and the screen reader, and the keyboard drag (Space, arrows, Enter) goes right and left across columns and up and down across rows.
+
+For a screen reader the grid is a table: the column heads are `columnheader`s, each row is a `rowgroup` with a head, and each list is named "New · Ana, 3 cards". Left and right arrows move focus along a row (empty cells are skipped), up and down move inside a cell and, past its last card, to the next row of the same column. On a phone the tabs stay one per column and each row becomes a collapsible group inside the active column, never a 2D grid.
+
+## Quiet look, chips and density
+
+`variant="quiet"` is the low-noise board: columns have no box and no gap (the breathing room is padding inside them), the header is a status dot (8px, the column colour) before a 13px/500 name and a 13px tabular count, and a card has no border, only a 0.5px ring, a smaller shadow-free surface and a hover that just lightens its fill (150ms; the cursor stays the default). Selection adds a 2px ring and the selected fill, so it never relies on colour alone. Type is 12px and 13px at weights 450 and 500, never above. With `prefers-contrast: more` the ring is a 1px line and in `forced-colors` it is a 1px `CanvasText` border.
+
+Tokens, on the board or an ancestor: `--ca-kanban-card-bg`, `--ca-kanban-card-bg-hover`, `--ca-kanban-card-ring` (a `box-shadow` value), `--ca-kanban-head-h` (header height, default `var(--ca-space-10)`), `--ca-kanban-col-pad`, `--ca-kanban-gap` and `--ca-kanban-text-weight` (450).
+
+`CardChip` and `CardMeta` are the card's building blocks. `CardChip` is a 24px pill with no fill of its own: only its `dot` (9px, any CSS colour, for a label or a priority) and its `icon` snippet (14px) carry colour. `CardMeta` is the secondary row (id, date, owner) at 12px in secondary text.
+
+```svelte
+<Kanban {columns} getId={(c) => c.id} variant="quiet" density="compact" moveVisibility="hover">
+  {#snippet card(deal)}
+    <strong>{deal.name}</strong>
+    <CardMeta>#{deal.number} · {deal.date}</CardMeta>
+    <CardChip dot="var(--ca-semantic-warning)">{deal.label}</CardChip>
+  {/snippet}
+</Kanban>
+```
+
+`density="compact"` (`comfortable` by default) tightens the card padding from 8/12 to 6/10, the gap between cards and the chips (18px), which fits at least a fifth more cards in the same height; under a coarse pointer and in the phone layout the card keeps its 44px target. A product can pick it from a [display options](/docs/display/kanban/) popover.
+
+`moveVisibility="hover"` takes the "Move to…" button out of the row for a fine pointer: it sits in the card corner (28px), shows on hover, on focus inside the card and while its menu is open, and stays in the tab order. Its room is always reserved: the card body pads by `--ca-kanban-move-gutter` (also published on each card, so a card snippet can pad its own title row with `padding-inline-end: var(--ca-kanban-move-gutter)`), so no text is covered, nothing moves when it appears and the card height is the same at rest, on hover and on focus. Touch and the phone layout keep the button in the row at 44px.
+
 ## Cards that are links
 
 ``cardHref={(card) => `/leads/${card.id}`}`` renders the card body as an `<a href>` instead of `div[role=button]`, so a card that navigates has no nested interactive control (axe `nested-interactive`). Enter follows the link and Space lifts the card; the "Move to…" menu stays.
@@ -153,8 +199,8 @@ export const m = {
   type Deal = { id: string; name: string; company: string; value: number };
 
   let columns = $state<KanbanColumn<Deal>[]>([
-    { id: "new", label: m.deals.stages.new, color: "var(--ca-info-main)", items: [] },
-    { id: "talking", label: m.deals.stages.talking, color: "var(--ca-warning-main)", items: [] },
+    { id: "new", label: m.deals.stages.new, color: "var(--ca-semantic-info)", items: [] },
+    { id: "talking", label: m.deals.stages.talking, color: "var(--ca-semantic-warning)", items: [] },
     { id: "won", label: m.deals.stages.won, color: "var(--ca-success-main)", items: [] },
   ]);
 
@@ -207,11 +253,13 @@ export const m = {
 <Props for="Kanban" rows={[
   { name: "columns", type: "KanbanColumn<T>[]", default: "required", description: "`{ id, label, color?, items, total?, hasMore?, loading?, loadingMore?, hidden?, collapsed?, limit?, status? }` per column. `color` is any CSS colour or token. `hidden` (compact layout only): out of the strip and the track, listed under \"+N\" and in \"Move to…\"." },
   { name: "getId", type: "(card: T) => string", default: "required", description: "Stable id of a card." },
-  { name: "onmove", type: "(move: { card, from, to }) => void", default: "undefined", description: "A card moved by drag, keyboard or the menu. `from` and `to` are `{ column, index }`. With several cards selected it is a `KanbanMoveMany` (also `cards`, `fromEach`)." },
+  { name: "onmove", type: "(move: { card, from, to }) => void", default: "undefined", description: "A card moved by drag, keyboard or the menu. `from` and `to` are `{ column, index, row? }`. With several cards selected it is a `KanbanMoveMany` (also `cards`, `fromEach`)." },
   { name: "onloadmore", type: "(columnId: string) => void", default: "undefined", description: "A column wants its next page." },
   { name: "canMove", type: "boolean", default: "true", description: "`false` turns dragging off and hides the menu." },
   { name: "drop", type: "'container' | 'position'", default: "'container'", description: "Whole-column drop (index 0, no line) or positional drop." },
-  { name: "variant", type: "'card' | 'flat'", default: "'card'", description: "`flat` removes the column panel (border, tint)." },
+  { name: "variant", type: "'card' | 'flat' | 'quiet'", default: "'card'", description: "`flat` removes the column panel (border, tint). `quiet`: flat columns, status dot, ring instead of a border, 12/13px at weights 450/500." },
+  { name: "density", type: "'comfortable' | 'compact'", default: "'comfortable'", description: "`compact` tightens card padding, the gap and chips (about a fifth more cards per screen)." },
+  { name: "moveVisibility", type: "'always' | 'hover'", default: "'always'", description: "`hover`: with a fine pointer the Move to button shows on hover or focus, its room always reserved. Touch keeps it in the row." },
   { name: "cardChrome", type: "'box' | 'none'", default: "'box'", description: "`none` removes the card's border and background: the `card` snippet owns its chrome." },
   { name: "cardHref", type: "(card: T) => string | undefined", default: "undefined", description: "Link target of a card: its body becomes an `<a href>`. Enter follows the link, Space lifts." },
   { name: "swipeStages", type: "boolean", default: "true", description: "Mobile: the stages are a swipeable, scroll-snapped track and the tabs follow it. `false`: one column at a time." },
@@ -230,7 +278,13 @@ export const m = {
   { name: "selected", type: "Set<string>", default: "undefined", description: "The selected card ids. Pass it to control the selection." },
   { name: "onselectionchange", type: "(ids: Set<string>) => void", default: "undefined", description: "The selection changed." },
   { name: "peek", type: "Snippet<[T]>", default: "undefined", description: "Space on a card opens this preview in a non-modal dialog. Enter lifts instead of Space." },
-  { name: "card", type: "Snippet<[T, { dragging, active }]>", default: "required", description: "Card content; the wrapper, focus, drag state and menu are the board's." },
+  { name: "rows", type: "KanbanRow[]", default: "undefined", description: "`{ id, label, status?, collapsed?, total? }` per row: swimlanes across every column, one scroll, sticky heads." },
+  { name: "getRow", type: "(card: T) => string | undefined", default: "undefined", description: "Row id of a card, with `rows`. No row: the first one." },
+  { name: "emptyRows", type: "'show' | 'collapse' | 'hide'", default: "'hide'", description: "A row without cards: no height, a head only, or its cells." },
+  { name: "onrowcollapse", type: "(rowId: string, collapsed: boolean) => void", default: "undefined", description: "A row was collapsed or expanded (its head, the T key)." },
+  { name: "rowHeader", type: "Snippet<[KanbanRow]>", default: "undefined", description: "Replaces the name inside a row head; the dot and the count stay." },
+  { name: "properties", type: "Set<string> | string[] | { [key]: boolean }", default: "undefined", description: "The card properties that are on (the chips value of DisplayOptions). The card snippet gets `visible(key)`." },
+  { name: "card", type: "Snippet<[T, { dragging, active, visible }]>", default: "required", description: "Card content; the wrapper, focus, drag state and menu are the board's." },
   { name: "empty", type: "Snippet<[KanbanColumn<T>, { canMove, dragging }]>", default: "undefined", description: "Content of an empty, expanded column. `dragging` is true while a card is dragged. Without it the desktop board shows a quiet line that names the drop only while dragging." },
   { name: "emptyColumns", type: "'show' | 'collapse' | 'hide'", default: "'collapse'", description: "Desktop: an empty column is a narrow strip that still takes a drop and opens while dragging (`collapse`), the full column (`show`), or listed in a Hidden columns panel (`hide`). Compact: empty stages last in the tab strip." },
   { name: "oncollapsechange", type: "(columnId: string, collapsed: boolean) => void", default: "undefined", description: "A column was collapsed or expanded (strip, menu, Collapse all). Also shows the header menu." },

@@ -1,12 +1,13 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
+  import type { PropertyVisible } from '../DisplayOptions/properties.js';
 
   export interface KanbanColumn<T> {
     id: string;
     label: string;
     /** Status colour of the header rail and the tab dot: any CSS colour or token (`var(--ca-info-main)`). */
     color?: string;
-    /** Loaded cards, in display order. */
+    /** Loaded cards, in display order. With `rows`, all of the column's cards; `getRow` says which row each sits in. */
     items: T[];
     /** Server-side count, shown in the header and used by "Load more (N)". Default: `items.length`. */
     total?: number;
@@ -34,10 +35,23 @@
     status?: Snippet;
   }
 
+  /** A second axis: a swimlane across every column (an owner, a tag, a month). */
+  export interface KanbanRow {
+    id: string;
+    label: string;
+    /** Status colour of the row dot: any CSS colour or token. */
+    status?: string;
+    /** Collapsed by the app (wins over what the person toggled). */
+    collapsed?: boolean;
+    /** Server-side count of the whole row, shown in its header. Default: the cards of its cells. */
+    total?: number;
+  }
+
   export interface KanbanMove<T> {
     card: T;
-    from: { column: string; index: number };
-    to: { column: string; index: number };
+    /** `row` is set when the board has `rows`. */
+    from: { column: string; index: number; row?: string };
+    to: { column: string; index: number; row?: string };
   }
 
   /**
@@ -49,18 +63,20 @@
     /** Every card that moves, the dragged one first, the rest in board order. */
     cards: T[];
     /** Where each of `cards` came from, in the same order. */
-    fromEach: { column: string; index: number }[];
+    fromEach: { column: string; index: number; row?: string }[];
   }
 
   export interface KanbanCardState {
     dragging: boolean;
     /** Another card of the board is being dragged. */
     active: boolean;
+    /** Whether a card property is on (the `properties` prop); true for every key without it. */
+    visible: PropertyVisible;
   }
 </script>
 
 <script lang="ts" generics="T">
-  import { Check, ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
+  import { Check, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { kanban } from '../../i18n/groups/kanban.js';
@@ -75,6 +91,7 @@
   import DropdownMenuLabel from '../DropdownMenu/DropdownMenuLabel.svelte';
   import Sheet from '../Sheet/Sheet.svelte';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
+  import { propertyVisible, type DisplayProperties } from '../DisplayOptions/properties.js';
 
   interface Props {
     columns: KanbanColumn<T>[];
@@ -138,8 +155,42 @@
      * it). Space no longer lifts the card: Enter does, and a link card is lifted by drag or "Move to…".
      */
     peek?: Snippet<[T]>;
-    /** `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). */
-    variant?: 'card' | 'flat';
+    /**
+     * `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board
+     * draws only the cards). `quiet`: flat columns with a status dot before the name (no rail), cards with a
+     * hairline ring instead of a border, hover that only lightens the card, 13px/500 titles, no weight above 500.
+     */
+    variant?: 'card' | 'flat' | 'quiet';
+    /**
+     * The card properties the view shows (the `chips` value of a `DisplayOptions`: a `Set`, a list of keys or
+     * `{ key: boolean }`). The `card` snippet gets `visible(key)` in its state to hide what is off.
+     */
+    properties?: DisplayProperties;
+    /** `comfortable` (default) or `compact`: tighter card padding, list gap and chips (`CardChip`), about a fifth more cards per screen. */
+    density?: 'comfortable' | 'compact';
+    /**
+     * `always` (default): the card's "Move to…" button sits in the row. `hover`: with a fine pointer it leaves
+     * the row, shows on hover, focus and while its menu is open, and its room is always reserved (the body
+     * pads by `--ca-kanban-move-gutter`, so nothing shifts or hides under it); touch keeps the row.
+     */
+    moveVisibility?: 'always' | 'hover';
+    /**
+     * Swimlanes: a second axis across every column. Each column keeps all of its cards in `items`; `getRow`
+     * says which row a card sits in (a card with no row is in the first one, a card whose row is not listed
+     * is not drawn). `from.index` and `to.index` count inside the cell (column by row).
+     * Desktop: one sideways scroll, the column heads stick to the top, each row head sticks under them and its
+     * label to the left; a card dropped in another row and column reports both in `onmove` (`to.row`).
+     * Phone: the tabs stay one per column and each row is a collapsible group inside the active column.
+     */
+    rows?: KanbanRow[];
+    /** Row id of a card, with `rows`. */
+    getRow?: (card: T) => string | undefined;
+    /** Rows with no cards: `hide` (default) takes no height, `collapse` keeps the head, `show` draws the cells. */
+    emptyRows?: 'show' | 'collapse' | 'hide';
+    /** A row was collapsed or expanded (its head, the `T` key, a "Collapse all rows" menu entry). */
+    onrowcollapse?: (rowId: string, collapsed: boolean) => void;
+    /** Replaces the label of a row head (the dot, the name and the count stay around it). */
+    rowHeader?: Snippet<[KanbanRow]>;
     /** `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. */
     cardChrome?: 'box' | 'none';
     /**
@@ -199,6 +250,14 @@
     drop = 'container',
     compact,
     variant = 'card',
+    properties,
+    rows,
+    getRow,
+    emptyRows = 'hide',
+    onrowcollapse,
+    rowHeader,
+    density = 'comfortable',
+    moveVisibility = 'always',
     cardChrome = 'box',
     cardHref,
     swipeStages = true,
@@ -243,7 +302,38 @@
   // `auto` shows the grip under a coarse pointer, which only the browser can tell: follow the media query.
   let coarse = $state(false);
   const showGrip = $derived(canMove && (dragHandle === 'always' || (dragHandle === 'auto' && coarse)));
-  const total = (c: KanbanColumn<T>) => c.total ?? c.items.length;
+  const SEP = '\u001f';
+  /** The cards of a column, or of its cell in a row. Without `row`: every card of the column. */
+  const itemsIn = (c: KanbanColumn<T>, row?: KanbanRow): T[] =>
+    row === undefined ? c.items : c.items.filter((x) => (getRow?.(x) ?? rows?.[0]?.id) === row.id);
+  const total = (c: KanbanColumn<T>) => c.total ?? itemsIn(c).length;
+  const rowsOn = $derived(rows !== undefined);
+  const cellId = (c: KanbanColumn<T>, row?: KanbanRow) => (row ? `${c.id}${SEP}${row.id}` : c.id);
+  const cellLabel = (c: KanbanColumn<T>, row?: KanbanRow) => (row ? `${c.label} · ${row.label}` : c.label);
+  const rowCount = (r: KanbanRow) => r.total ?? columns.reduce((n, c) => n + itemsIn(c, r).length, 0);
+  let rowToggled = $state<Record<string, boolean>>({});
+  const rowFolded = (r: KanbanRow) => r.collapsed ?? rowToggled[r.id] ?? (emptyRows === 'collapse' && rowCount(r) === 0);
+  const visibleRows = $derived((rows ?? []).filter((r) => emptyRows !== 'hide' || rowCount(r) > 0));
+  function setRowCollapsed(r: KanbanRow, next: boolean) {
+    rowToggled[r.id] = next;
+    onrowcollapse?.(r.id, next);
+    announce(next ? t().kanban.collapsedNow(r.label) : t().kanban.expandedNow(r.label));
+  }
+  /** Every cell a card can go to: column by row. */
+  const targets = $derived(
+    rowsOn ? visibleRows.flatMap((r) => columns.map((o) => ({ o, r }))) : columns.map((o) => ({ o, r: undefined as KanbanRow | undefined })),
+  );
+  /** Keyboard drag in a row: the cell the arrow keys lead to (same row across columns, same column across rows). */
+  function neighbourCell(c: KanbanColumn<T>, row: KanbanRow, key: string): string | undefined {
+    const ci = boardColumns.findIndex((x) => x.id === c.id);
+    const ri = visibleRows.findIndex((x) => x.id === row.id);
+    const col = key === 'ArrowRight' ? boardColumns[ci + 1] : key === 'ArrowLeft' ? boardColumns[ci - 1] : c;
+    const r = key === 'ArrowDown' ? visibleRows[ri + 1] : key === 'ArrowUp' ? visibleRows[ri - 1] : row;
+    return col && r ? cellId(col, r) : undefined;
+  }
+  function setAllRows(next: boolean) {
+    for (const r of visibleRows) if (rowFolded(r) !== next) setRowCollapsed(r, next);
+  }
   let selected = $state<string | undefined>(untrack(() => value));
   $effect.pre(() => {
     if (value !== undefined) selected = value;
@@ -274,6 +364,11 @@
   // One key per set of shown stages: the swipe track re-attaches only when the set changes.
   const shownKey = $derived(shown.map((c) => c.id).join('\n'));
   const dragging = $derived(dnd.active !== null);
+  /** Grid tracks of the desktop board with rows: a folded column is a strip (it opens while dragging, in CSS). */
+  const tracks = $derived(
+    boardColumns.map((c) => (isCollapsed(c) ? 'var(--ca-kanban-fold-track)' : 'var(--ca-kanban-col-width, clamp(15rem, 22vw, 20rem))')).join(' '),
+  );
+  const visible = $derived(propertyVisible(properties));
 
   async function setCollapsed(c: KanbanColumn<T>, next: boolean) {
     toggled[c.id] = next;
@@ -308,8 +403,11 @@
 
   const byId = (id: string) => {
     for (const c of columns) {
-      const i = c.items.findIndex((x) => getId(x) === id);
-      if (i >= 0) return { column: c, index: i, card: c.items[i] };
+      for (const r of rows ?? [undefined]) {
+        const list = itemsIn(c, r);
+        const i = list.findIndex((x) => getId(x) === id);
+        if (i >= 0) return { column: c, row: r, index: i, card: list[i] };
+      }
     }
     return undefined;
   };
@@ -332,15 +430,17 @@
     select(next);
   }
   /** The selected cards that are on the board, in board order. */
-  const boardOrder = () => columns.flatMap((c) => c.items.map(getId)).filter((id) => chosen.has(id));
+  const boardOrder = () => columns.flatMap((c) => itemsIn(c).map(getId)).filter((id) => chosen.has(id));
 
-  function commit(cardId: string, toColumn: string, toIndex: number) {
+  const at = (column: string, index: number, row?: string) => (row === undefined ? { column, index } : { column, index, row });
+
+  function commit(cardId: string, toColumn: string, toIndex: number, toRow?: string) {
     const hit = byId(cardId);
     if (!hit) return;
     const move = {
       card: hit.card,
-      from: { column: hit.column.id, index: hit.index },
-      to: { column: toColumn, index: toIndex },
+      from: at(hit.column.id, hit.index, hit.row?.id),
+      to: at(toColumn, toIndex, toRow),
     };
     if (chosen.size > 1 && chosen.has(cardId)) {
       const ids = [cardId, ...boardOrder().filter((id) => id !== cardId)];
@@ -349,7 +449,7 @@
       const many: KanbanMoveMany<T> = {
         ...move,
         cards: hits.map((h) => h.card),
-        fromEach: hits.map((h) => ({ column: h.column.id, index: h.index })),
+        fromEach: hits.map((h) => at(h.column.id, h.index, h.row?.id)),
       };
       return onmove?.(many);
     }
@@ -357,14 +457,17 @@
   }
 
   function ondrop(e: { id: string; to: { container: string; index: number } }) {
-    commit(e.id, e.to.container, drop === 'container' ? 0 : e.to.index);
+    // A cell of a row is `<column id><SEP><row id>`.
+    const [column, row] = e.to.container.split(SEP);
+    commit(e.id, column, drop === 'container' ? 0 : e.to.index, row);
   }
 
-  function moveTo(cardId: string, column: KanbanColumn<T>) {
+  function moveTo(cardId: string, column: KanbanColumn<T>, row?: KanbanRow) {
     const name = cardName(cardId);
     const count = chosen.has(cardId) ? chosen.size : 1;
-    commit(cardId, column.id, 0);
-    announce(count > 1 ? t().kanban.movedMany(count, column.label) : t().kanban.moved(name, column.label));
+    commit(cardId, column.id, 0, row?.id);
+    const where = cellLabel(column, row);
+    announce(count > 1 ? t().kanban.movedMany(count, where) : t().kanban.moved(name, where));
   }
 
   // Compact: "Move to…" and the "+N" stage list are one bottom sheet (#1064), not a menu by the button.
@@ -506,8 +609,9 @@
       if (!c.hasMore || c.loading || c.loadingMore) return;
       const left = node.scrollHeight - node.scrollTop - node.clientHeight;
       // One request per page: wait until the item count changes before asking again.
-      if (left <= nearEnd && asked !== c.items.length) {
-        asked = c.items.length;
+      const n = itemsIn(c).length;
+      if (left <= nearEnd && asked !== n) {
+        asked = n;
         onloadmore?.(c.id);
       }
     };
@@ -562,6 +666,8 @@
   // move focus inside a column and Left and Right to the same index of the neighbouring column.
   // The shortcuts of a focused card (the board's help, also in the docs): X, Shift+X, Ctrl/Cmd+A, Escape
   // (selection), Space (peek), Alt+Shift+Up/Down (top, bottom), Home, End, PageUp, PageDown, Shift+Left/Right.
+  /** The card lists on screen, in document order (a folded column or row has none to land on). */
+  const lists = () => [...(root?.querySelectorAll<HTMLElement>('.ca-kanban__list[data-kanban-list-col]') ?? [])].filter((l) => !l.closest('[hidden], [data-collapsed]'));
   function onBoardKeydown(e: KeyboardEvent) {
     if (e.defaultPrevented || dnd.active !== null) return;
     if (e.key === 'Escape') {
@@ -574,12 +680,12 @@
     const body = (e.target as Element).closest<HTMLElement>('.ca-kanban__body');
     if (!body || e.target !== body) return;
     const list = body.closest<HTMLElement>('.ca-kanban__list');
-    const section = body.closest<HTMLElement>('[data-kanban-column]');
-    if (!list || !section) return;
+    if (!list || list.dataset.kanbanListCol === undefined) return;
     const bodies = (l: Element) => [...l.querySelectorAll<HTMLElement>('.ca-kanban__body')];
     const cardId = body.closest<HTMLElement>('[data-card-id]')?.dataset.cardId;
     if (cardId === undefined) return;
-    const column = columns.find((c) => c.id === section.dataset.kanbanColumn);
+    const column = columns.find((c) => c.id === list.dataset.kanbanListCol);
+    const cellRow = rows?.find((r) => r.id === list.dataset.kanbanListRow);
     const plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
 
     if (selection === 'multiple' && !e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'x') {
@@ -588,7 +694,7 @@
     }
     if (selection === 'multiple' && (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') {
       e.preventDefault();
-      return select(new Set(column?.items.map(getId)));
+      return select(new Set(column ? (cellRow === undefined ? itemsIn(column) : itemsIn(column, cellRow)).map(getId) : []));
     }
     if (peek && e.key === ' ' && !e.altKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
@@ -596,10 +702,11 @@
     }
     if (canMove && drop === 'position' && column && e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
-      const at = column.items.findIndex((x) => getId(x) === cardId);
-      const to = e.key === 'ArrowUp' ? 0 : column.items.length - 1;
-      if (at !== to) {
-        commit(cardId, column.id, to);
+      const cell = itemsIn(column, cellRow);
+      const here = cell.findIndex((x) => getId(x) === cardId);
+      const to = e.key === 'ArrowUp' ? 0 : cell.length - 1;
+      if (here !== to) {
+        commit(cardId, column.id, to, cellRow?.id);
         announce(e.key === 'ArrowUp' ? t().kanban.movedTop(cardName(cardId)) : t().kanban.movedBottom(cardName(cardId)));
       }
       return;
@@ -609,6 +716,10 @@
       return scrollStages(e.key === 'ArrowRight' ? 1 : -1);
     }
     if (!plain) return;
+    if (e.key.toLowerCase() === 't' && cellRow) {
+      e.preventDefault();
+      return setRowCollapsed(cellRow, !rowFolded(cellRow));
+    }
     if (e.key === 'Home' || e.key === 'End') {
       e.preventDefault();
       const all = bodies(list);
@@ -625,16 +736,27 @@
     if (e.key === 'ArrowDown') next = mine[at + 1];
     else if (e.key === 'ArrowUp') next = mine[at - 1];
     else {
-      const sections = [...(root?.querySelectorAll<HTMLElement>('[data-kanban-column]:not([hidden])') ?? [])];
-      let i = sections.indexOf(section) + (e.key === 'ArrowRight' ? 1 : -1);
-      // Skip columns with no card to land on.
-      while (i >= 0 && i < sections.length) {
-        const cards = bodies(sections[i]);
+      // Left and right stay in the row; skip columns with no card to land on.
+      const peers = lists().filter((l) => l.dataset.kanbanListRow === list.dataset.kanbanListRow);
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      for (let i = peers.indexOf(list) + step; i >= 0 && i < peers.length; i += step) {
+        const cards = bodies(peers[i]);
         if (cards.length) {
           next = cards[Math.min(at, cards.length - 1)];
           break;
         }
-        i += e.key === 'ArrowRight' ? 1 : -1;
+      }
+    }
+    // At the end of a cell, up and down go on to the neighbouring row of the same column.
+    if (!next && cellRow && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const col = lists().filter((l) => l.dataset.kanbanListCol === list.dataset.kanbanListCol);
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      for (let i = col.indexOf(list) + step; i >= 0 && i < col.length; i += step) {
+        const cards = bodies(col[i]);
+        if (cards.length) {
+          next = e.key === 'ArrowDown' ? cards[0] : cards[cards.length - 1];
+          break;
+        }
       }
     }
     e.preventDefault();
@@ -690,8 +812,12 @@
   class:ca-kanban--mobile={mobile}
   class:ca-kanban--swipe={swipe}
   class:ca-kanban--snap={snap === 'columns' && !mobile}
+  class:ca-kanban--rows={rowsOn && !mobile}
   class:ca-kanban--fade={edgeFade}
-  class:ca-kanban--flat={variant === 'flat'}
+  class:ca-kanban--flat={variant === 'flat' || variant === 'quiet'}
+  class:ca-kanban--quiet={variant === 'quiet'}
+  class:ca-kanban--tight={density === 'compact'}
+  class:ca-kanban--move-hover={moveVisibility === 'hover' && !mobile}
   class:ca-kanban--bare={cardChrome === 'none'}
   role="region"
   aria-label={label ?? t().kanban.board}
@@ -723,46 +849,143 @@
       {/each}
     </div>
   {/snippet}
-  {#if mobile && tucked.length}
-    <div class="ca-kanban__strip">
-      {@render tablist()}
-      <button
-        type="button"
-        class="ca-kanban__tab ca-kanban__stages-more"
-        aria-label={t().kanban.moreStages(tucked.length)}
-        aria-haspopup="dialog"
-        onclick={() => openSheet()}
-      >+{tucked.length}</button>
-    </div>
-  {:else if mobile}
-    {@render tablist()}
-  {/if}
-
-  {#if arrowPrev}
-    <span class="ca-kanban__nav ca-kanban__nav--prev">
-      <IconButton size="sm" tone="neutral" aria-label={t().kanban.previousStages} onclick={() => scrollStages(-1)}>
-        <ChevronLeft aria-hidden="true" />
-      </IconButton>
-    </span>
-  {/if}
-
-  <!-- Delegated arrow keys for the focusable card bodies inside; the board itself is not a control. -->
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || (mobile && !swipeStages), exclusive: autoScroll === false }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown} onclick={onBoardClick}>
-    {#each boardColumns as c (c.id)}
-      {@const folded = isCollapsed(c)}
-      {@const over = c.limit !== undefined && total(c) > c.limit}
-      <section
-        class="ca-kanban__col"
-        data-kanban-column={c.id}
-        data-collapsed={folded ? '' : undefined}
-        id={mobile ? `${uid}-panel-${c.id}` : undefined}
-        role={mobile ? 'tabpanel' : undefined}
-        aria-labelledby={mobile ? `${uid}-tab-${c.id}` : folded ? `${uid}-strip-${c.id}` : `${uid}-h-${c.id}`}
-        aria-busy={c.loading || c.loadingMore ? 'true' : undefined}
-        hidden={mobile && !swipeStages && c.id !== current?.id}
-        style:--ca-kanban-color={c.color}
-      >
+{#snippet list(c: KanbanColumn<T>, row: KanbanRow | undefined, folded: boolean)}
+  {@const cards = itemsIn(c, row)}
+        <ul
+          class="ca-kanban__list"
+          aria-label={row ? t().kanban.cell(c.label, row.label, cards.length) : t().kanban.column(c.label, total(c))}
+          aria-hidden={folded ? 'true' : undefined}
+          data-kanban-list-col={c.id}
+          data-kanban-list-row={row?.id}
+          {@attach (node) => nearEndWatch(node, () => c)}
+          {@attach dnd.scroller(() => ({ axis: 'y', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || folded, exclusive: autoScroll === false }))}
+          {@attach dnd.sortable(() => ({
+            id: cellId(c, row),
+            group: 'kanban',
+            label: cellLabel(c, row),
+            drop,
+            // A link card keeps Enter for the link (Space lifts); the body is then the handle, because an
+            // anchor is neither the item nor a button.
+            handle: cardHref ? '.ca-kanban__body, .ca-kanban__grip' : undefined,
+            instantTouch: showGrip ? '.ca-kanban__grip' : undefined,
+            liftKeys: peek ? (cardHref ? [] : ['Enter']) : cardHref ? [' '] : undefined,
+            disabled: !canMove,
+            getItems: () => itemsIn(c, row).map(getId),
+            navigate: row ? (key) => neighbourCell(c, row, key) : undefined,
+            getLabel: cardName,
+            onDrop: ondrop,
+          }))}
+        >
+          {#if folded}
+            <!-- The strip button is the column; this list only takes the drop. -->
+          {:else if c.loading}
+            {#each { length: 3 } as _, i (i)}
+              <li class="ca-kanban__skeleton" aria-hidden="true"></li>
+            {/each}
+          {:else}
+            {#each cards as item (getId(item))}
+              {@const id = getId(item)}
+              {@const href = cardHref?.(item)}
+              {@const isChosen = chosen.has(id)}
+              {@const describedby = isChosen ? `${dnd.instructionsId} ${uid}-sel` : dnd.instructionsId}
+              <li class="ca-kanban__card" data-dnd-item={id} data-card-id={id} data-selected={isChosen ? '' : undefined}>
+                {#if selection === 'multiple' && (coarse || mobile)}
+                  <button
+                    type="button"
+                    class="ca-kanban__select"
+                    aria-pressed={isChosen}
+                    aria-label={t().kanban.select(cardName(id))}
+                    onclick={() => toggleCard(id, true)}
+                  >
+                    <span class="ca-kanban__check" aria-hidden="true">
+                      {#if isChosen}<Check size={14} />{/if}
+                    </span>
+                  </button>
+                {/if}
+                {#if showGrip}
+                  <button
+                    type="button"
+                    class="ca-kanban__grip"
+                    aria-label={t().kanban.grip(cardName(id))}
+                    aria-describedby={dnd.instructionsId}
+                  >
+                    <GripVertical size={16} aria-hidden="true" />
+                  </button>
+                {/if}
+                {#if canMove && href}
+                  <a class="ca-kanban__body" {href} aria-describedby={describedby} draggable="false">
+                    {@render card(item, { dragging: dnd.active === id, active: dnd.active !== null, visible })}
+                  </a>
+                {:else if canMove}
+                  <div
+                    class="ca-kanban__body"
+                    tabindex="0"
+                    role="button"
+                    aria-describedby={describedby}
+                    aria-haspopup={peek ? 'dialog' : undefined}
+                    aria-expanded={peek ? peekId === id : undefined}
+                  >
+                    {@render card(item, { dragging: dnd.active === id, active: dnd.active !== null, visible })}
+                  </div>
+                {:else if href}
+                  <a class="ca-kanban__body" {href} draggable="false">
+                    {@render card(item, { dragging: false, active: false, visible })}
+                  </a>
+                {:else}
+                  <div class="ca-kanban__body">
+                    {@render card(item, { dragging: false, active: false, visible })}
+                  </div>
+                {/if}
+                {#if canMove && mobile}
+                  <button
+                    type="button"
+                    class="ca-kanban__move"
+                    aria-label={t().kanban.moveTo(cardName(id))}
+                    aria-haspopup="dialog"
+                    onclick={() => openSheet(id)}
+                  >
+                    <EllipsisVertical size={16} aria-hidden="true" />
+                  </button>
+                {:else if canMove}
+                  <DropdownMenu side="bottom" align="end">
+                    {#snippet triggerChild(props)}
+                      <button
+                        type="button"
+                        class="ca-kanban__move"
+                        aria-label={t().kanban.moveTo(cardName(id))}
+                        {...props}
+                      >
+                        <EllipsisVertical size={16} aria-hidden="true" />
+                      </button>
+                    {/snippet}
+                    <DropdownMenuLabel>{t().kanban.moveToLabel}</DropdownMenuLabel>
+                    {#each targets.filter((x) => !(x.o.id === c.id && x.r?.id === row?.id)) as x (cellId(x.o, x.r))}
+                      <DropdownMenuItem onclick={() => moveTo(id, x.o, x.r)}>{cellLabel(x.o, x.r)}</DropdownMenuItem>
+                    {/each}
+                  </DropdownMenu>
+                {/if}
+              </li>
+            {:else}
+              <li class="ca-kanban__empty">
+                {#if empty}
+                  {@render empty(c, { canMove, dragging })}
+                {:else if mobile}
+                  {t().kanban.empty}
+                {:else if dragging}
+                  {t().kanban.dropIn(cellLabel(c, row))}
+                {/if}
+              </li>
+            {/each}
+            {#if c.loadingMore}
+              {#each { length: 2 } as _, i (i)}
+                <li class="ca-kanban__skeleton" aria-hidden="true"></li>
+              {/each}
+            {/if}
+          {/if}
+        </ul>
+{/snippet}
+{#snippet head(c: KanbanColumn<T>, folded: boolean)}
+  {@const over = c.limit !== undefined && total(c) > c.limit}
         {#if folded}
           <button
             type="button"
@@ -785,12 +1008,16 @@
               <span class="ca-kanban__fold-drop">{t().kanban.dropIn(c.label)}</span>
             {/if}
           </button>
-        {:else if !mobile}
-          <header class="ca-kanban__head">
+        {:else}
+          <svelte:element this={rowsOn ? 'div' : 'header'} class="ca-kanban__head">
             {#if header}
               {@render header(c)}
             {:else}
-              <span class="ca-kanban__rail" aria-hidden="true"></span>
+              {#if variant === 'quiet'}
+                <span class="ca-kanban__dot" aria-hidden="true"></span>
+              {:else}
+                <span class="ca-kanban__rail" aria-hidden="true"></span>
+              {/if}
               {#if c.status}
                 <span class="ca-kanban__status" aria-hidden="true">{@render c.status()}</span>
               {/if}
@@ -831,148 +1058,132 @@
                 </DropdownMenu>
               {/if}
             {/if}
-          </header>
+          </svelte:element>
+        {/if}
+{/snippet}
+{#snippet rowhead(r: KanbanRow, folded: boolean)}
+  <button
+    type="button"
+    class="ca-kanban__rowbtn"
+    aria-expanded={!folded}
+    aria-label={t().kanban.row(r.label, rowCount(r), folded)}
+    onclick={() => setRowCollapsed(r, !folded)}
+  >
+    <ChevronDown class="ca-kanban__chev" size={14} aria-hidden="true" />
+    {#if r.status}<span class="ca-kanban__dot" style:--ca-kanban-color={r.status} aria-hidden="true"></span>{/if}
+    <span class="ca-kanban__rowname">{#if rowHeader}{@render rowHeader(r)}{:else}{r.label}{/if}</span>
+    <span class="ca-kanban__count">{rowCount(r)}</span>
+  </button>
+  {#if folded}
+    <!-- The row folds its body, not the picture of it: how many cards sit in each column. -->
+    <span class="ca-kanban__minibar" aria-hidden="true">
+      {#each boardColumns as c (c.id)}
+        {@const n = itemsIn(c, r).length}
+        {#if n}<span class="ca-kanban__minicount" style:--ca-kanban-color={c.color}>{c.label} {n}</span>{/if}
+      {/each}
+    </span>
+  {/if}
+{/snippet}
+  {#if mobile && tucked.length}
+    <div class="ca-kanban__strip">
+      {@render tablist()}
+      <button
+        type="button"
+        class="ca-kanban__tab ca-kanban__stages-more"
+        aria-label={t().kanban.moreStages(tucked.length)}
+        aria-haspopup="dialog"
+        onclick={() => openSheet()}
+      >+{tucked.length}</button>
+    </div>
+  {:else if mobile}
+    {@render tablist()}
+  {/if}
+
+  {#if arrowPrev}
+    <span class="ca-kanban__nav ca-kanban__nav--prev">
+      <IconButton size="sm" tone="neutral" aria-label={t().kanban.previousStages} onclick={() => scrollStages(-1)}>
+        <ChevronLeft aria-hidden="true" />
+      </IconButton>
+    </span>
+  {/if}
+
+  <!-- Delegated arrow keys for the focusable card bodies inside; the board itself is not a control. -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || (mobile && !swipeStages), exclusive: autoScroll === false }))} {@attach dnd.scroller(() => ({ axis: 'y', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || !(rowsOn && !mobile), exclusive: autoScroll === false }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown} onclick={onBoardClick}>
+    {#if rowsOn && !mobile}
+      <div class="ca-kanban__grid" role="table" aria-label={t().kanban.rows} style:--ca-kanban-tracks={tracks}>
+        <div class="ca-kanban__colheads" role="row">
+          {#each boardColumns as c (c.id)}
+            {@const folded = isCollapsed(c)}
+            <div class="ca-kanban__colhead" role="columnheader" data-kanban-column={c.id} data-collapsed={folded ? '' : undefined} style:--ca-kanban-color={c.color}>
+              {@render head(c, folded)}
+            </div>
+          {/each}
+        </div>
+        {#each visibleRows as r (r.id)}
+          {@const rfolded = rowFolded(r)}
+          <div class="ca-kanban__row" role="rowgroup" data-kanban-row={r.id} data-folded={rfolded ? '' : undefined}>
+            <div class="ca-kanban__rowhead" role="row">
+              <div class="ca-kanban__rowhead-in" role="rowheader" style:--ca-kanban-color={r.status}>
+                {@render rowhead(r, rfolded)}
+              </div>
+            </div>
+            <div class="ca-kanban__cells" role="row" hidden={rfolded}>
+              {#each boardColumns as c (c.id)}
+                {@const folded = isCollapsed(c)}
+                <div class="ca-kanban__cell" role="cell" data-collapsed={folded ? '' : undefined} style:--ca-kanban-color={c.color}>
+                  {@render list(c, r, folded)}
+                </div>
+              {/each}
+            </div>
+          </div>
+        {/each}
+      </div>
+    {:else}
+    {#each boardColumns as c (c.id)}
+      {@const folded = isCollapsed(c)}
+      <section
+        class="ca-kanban__col"
+        data-kanban-column={c.id}
+        data-collapsed={folded ? '' : undefined}
+        id={mobile ? `${uid}-panel-${c.id}` : undefined}
+        role={mobile ? 'tabpanel' : undefined}
+        aria-labelledby={mobile ? `${uid}-tab-${c.id}` : folded ? `${uid}-strip-${c.id}` : `${uid}-h-${c.id}`}
+        aria-busy={c.loading || c.loadingMore ? 'true' : undefined}
+        hidden={mobile && !swipeStages && c.id !== current?.id}
+        style:--ca-kanban-color={c.color}
+      >
+        {#if !mobile}
+          {@render head(c, folded)}
         {:else if summary}
           <div class="ca-kanban__summary ca-kanban__summary--row">{@render summary(c)}</div>
         {/if}
 
-        <ul
-          class="ca-kanban__list"
-          aria-label={t().kanban.column(c.label, total(c))}
-          aria-hidden={folded ? 'true' : undefined}
-          {@attach (node) => nearEndWatch(node, () => c)}
-          {@attach dnd.scroller(() => ({ axis: 'y', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || folded, exclusive: autoScroll === false }))}
-          {@attach dnd.sortable(() => ({
-            id: c.id,
-            group: 'kanban',
-            label: c.label,
-            drop,
-            // A link card keeps Enter for the link (Space lifts); the body is then the handle, because an
-            // anchor is neither the item nor a button.
-            handle: cardHref ? '.ca-kanban__body, .ca-kanban__grip' : undefined,
-            instantTouch: showGrip ? '.ca-kanban__grip' : undefined,
-            liftKeys: peek ? (cardHref ? [] : ['Enter']) : cardHref ? [' '] : undefined,
-            disabled: !canMove,
-            getItems: () => c.items.map(getId),
-            getLabel: cardName,
-            onDrop: ondrop,
-          }))}
-        >
-          {#if folded}
-            <!-- The strip button is the column; this list only takes the drop. -->
-          {:else if c.loading}
-            {#each { length: 3 } as _, i (i)}
-              <li class="ca-kanban__skeleton" aria-hidden="true"></li>
-            {/each}
-          {:else}
-            {#each c.items as item (getId(item))}
-              {@const id = getId(item)}
-              {@const href = cardHref?.(item)}
-              {@const isChosen = chosen.has(id)}
-              {@const describedby = isChosen ? `${dnd.instructionsId} ${uid}-sel` : dnd.instructionsId}
-              <li class="ca-kanban__card" data-dnd-item={id} data-card-id={id} data-selected={isChosen ? '' : undefined}>
-                {#if selection === 'multiple' && (coarse || mobile)}
-                  <button
-                    type="button"
-                    class="ca-kanban__select"
-                    aria-pressed={isChosen}
-                    aria-label={t().kanban.select(cardName(id))}
-                    onclick={() => toggleCard(id, true)}
-                  >
-                    <span class="ca-kanban__check" aria-hidden="true">
-                      {#if isChosen}<Check size={14} />{/if}
-                    </span>
-                  </button>
-                {/if}
-                {#if showGrip}
-                  <button
-                    type="button"
-                    class="ca-kanban__grip"
-                    aria-label={t().kanban.grip(cardName(id))}
-                    aria-describedby={dnd.instructionsId}
-                  >
-                    <GripVertical size={16} aria-hidden="true" />
-                  </button>
-                {/if}
-                {#if canMove && href}
-                  <a class="ca-kanban__body" {href} aria-describedby={describedby} draggable="false">
-                    {@render card(item, { dragging: dnd.active === id, active: dnd.active !== null })}
-                  </a>
-                {:else if canMove}
-                  <div
-                    class="ca-kanban__body"
-                    tabindex="0"
-                    role="button"
-                    aria-describedby={describedby}
-                    aria-haspopup={peek ? 'dialog' : undefined}
-                    aria-expanded={peek ? peekId === id : undefined}
-                  >
-                    {@render card(item, { dragging: dnd.active === id, active: dnd.active !== null })}
-                  </div>
-                {:else if href}
-                  <a class="ca-kanban__body" {href} draggable="false">
-                    {@render card(item, { dragging: false, active: false })}
-                  </a>
-                {:else}
-                  <div class="ca-kanban__body">
-                    {@render card(item, { dragging: false, active: false })}
-                  </div>
-                {/if}
-                {#if canMove && mobile}
-                  <button
-                    type="button"
-                    class="ca-kanban__move"
-                    aria-label={t().kanban.moveTo(cardName(id))}
-                    aria-haspopup="dialog"
-                    onclick={() => openSheet(id)}
-                  >
-                    <EllipsisVertical size={16} aria-hidden="true" />
-                  </button>
-                {:else if canMove}
-                  <DropdownMenu side="bottom" align="end">
-                    {#snippet triggerChild(props)}
-                      <button
-                        type="button"
-                        class="ca-kanban__move"
-                        aria-label={t().kanban.moveTo(cardName(id))}
-                        {...props}
-                      >
-                        <EllipsisVertical size={16} aria-hidden="true" />
-                      </button>
-                    {/snippet}
-                    <DropdownMenuLabel>{t().kanban.moveToLabel}</DropdownMenuLabel>
-                    {#each columns.filter((o) => o.id !== c.id) as o (o.id)}
-                      <DropdownMenuItem onclick={() => moveTo(id, o)}>{o.label}</DropdownMenuItem>
-                    {/each}
-                  </DropdownMenu>
-                {/if}
-              </li>
-            {:else}
-              <li class="ca-kanban__empty">
-                {#if empty}
-                  {@render empty(c, { canMove, dragging })}
-                {:else if mobile}
-                  {t().kanban.empty}
-                {:else if dragging}
-                  {t().kanban.dropIn(c.label)}
-                {/if}
-              </li>
-            {/each}
-            {#if c.loadingMore}
-              {#each { length: 2 } as _, i (i)}
-                <li class="ca-kanban__skeleton" aria-hidden="true"></li>
-              {/each}
-            {/if}
-          {/if}
-        </ul>
+        {#if rowsOn}
+          <!-- Phone: each row is a collapsible group inside the active column. -->
+          {#each visibleRows as r (r.id)}
+            {@const rfolded = rowFolded(r)}
+            <div class="ca-kanban__group" role="group" aria-label={r.label}>
+              <button type="button" class="ca-kanban__grouphead" aria-expanded={!rfolded} aria-label={t().kanban.row(r.label, itemsIn(c, r).length, rfolded)} onclick={() => setRowCollapsed(r, !rfolded)}>
+                <ChevronDown class="ca-kanban__chev" size={14} aria-hidden="true" />
+                <span class="ca-kanban__rowname">{r.label}</span>
+                <span class="ca-kanban__count">{itemsIn(c, r).length}</span>
+              </button>
+              {#if !rfolded}{@render list(c, r, false)}{/if}
+            </div>
+          {/each}
+        {:else}
+          {@render list(c, undefined, folded)}
+        {/if}
 
         {#if c.hasMore && !c.loading && !folded}
           <button type="button" class="ca-kanban__more" disabled={c.loadingMore} onclick={() => loadMore(c)}>
-            {c.loadingMore ? t().kanban.loadingMore : t().kanban.loadMore(Math.max(0, total(c) - c.items.length))}
+            {c.loadingMore ? t().kanban.loadingMore : t().kanban.loadMore(Math.max(0, total(c) - itemsIn(c).length))}
           </button>
         {/if}
       </section>
     {/each}
+    {/if}
 
     {#if offBoard.length}
       <div class="ca-kanban__hidden" role="group" aria-label={t().kanban.hiddenColumns}>
@@ -988,7 +1199,7 @@
               label: c.label,
               drop,
               disabled: !canMove,
-              getItems: () => c.items.map(getId),
+              getItems: () => itemsIn(c).map(getId),
               getLabel: cardName,
               onDrop: ondrop,
             }))}
@@ -1277,6 +1488,101 @@
     color: var(--ca-text-primary);
   }
 
+  /* ── Rows (swimlanes): one grid, one sideways scroll; column heads stick to the top, row heads under
+        them, and the label of a row head to the left ── */
+  .ca-kanban--rows .ca-kanban__board {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    scroll-padding-top: calc(var(--ca-kanban-head-h, var(--ca-space-10)) + var(--ca-space-8));
+  }
+  .ca-kanban__grid {
+    --ca-kanban-fold-track: var(--ca-kanban-strip-width, var(--ca-space-8));
+    --ca-kanban-sticky-bg: var(--ca-surface-base);
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    min-width: 100%;
+    cursor: auto;
+  }
+  .ca-kanban__board[data-dragging] .ca-kanban__grid { --ca-kanban-fold-track: var(--ca-kanban-strip-open, 10rem); }
+  .ca-kanban__colheads,
+  .ca-kanban__cells {
+    display: grid;
+    grid-template-columns: var(--ca-kanban-tracks);
+    column-gap: var(--ca-kanban-gap, var(--ca-space-3));
+    padding-inline: var(--ca-space-1);
+  }
+  .ca-kanban__colheads {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    height: var(--ca-kanban-head-h, var(--ca-space-10));
+    background: var(--ca-kanban-sticky-bg);
+  }
+  .ca-kanban__colhead { display: flex; min-width: 0; }
+  .ca-kanban__colhead .ca-kanban__head { flex: 1; min-width: 0; min-height: 0; }
+  /* A folded column is a track of strip width: in its head only the count shows, the name once a card is dragged. */
+  .ca-kanban__colhead[data-collapsed] .ca-kanban__fold { flex-direction: row; align-items: center; justify-content: center; padding: 0; min-width: 0; width: 100%; }
+  .ca-kanban__colhead[data-collapsed] .ca-kanban__fold-name { display: none; }
+  .ca-kanban__board[data-dragging] .ca-kanban__colhead[data-collapsed] .ca-kanban__fold-name { display: inline; writing-mode: horizontal-tb; }
+  .ca-kanban__board[data-dragging] .ca-kanban__colhead[data-collapsed] .ca-kanban__fold-drop { display: none; }
+  .ca-kanban__row { display: flex; flex-direction: column; }
+  .ca-kanban__rowhead {
+    position: sticky;
+    inset-block-start: var(--ca-kanban-head-h, var(--ca-space-10));
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    height: var(--ca-space-8);
+    padding-inline: var(--ca-space-1);
+    background: var(--ca-kanban-sticky-bg);
+    box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle);
+  }
+  .ca-kanban__rowhead-in {
+    position: sticky;
+    inset-inline-start: var(--ca-space-1);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ca-space-3);
+    min-width: 0;
+    max-width: calc(100vw - var(--ca-space-8));
+  }
+  .ca-kanban__rowbtn,
+  .ca-kanban__grouphead {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ca-space-2);
+    min-height: var(--ca-space-7);
+    padding-inline: var(--ca-space-2);
+    border-radius: var(--ca-radius-md);
+    color: var(--ca-text-primary);
+    font-size: var(--ca-font-size-label);
+    font-weight: var(--ca-font-weight-medium);
+    cursor: pointer;
+    --ca-focus-offset: 2px;
+  }
+  .ca-kanban__rowbtn:hover,
+  .ca-kanban__grouphead:hover { background: var(--ca-action-hover); }
+  .ca-kanban__rowbtn :global(.ca-kanban__chev),
+  .ca-kanban__grouphead :global(.ca-kanban__chev) { transition: transform var(--ca-paint-fast) var(--ca-ease-standard); color: var(--ca-text-secondary); }
+  .ca-kanban__rowbtn[aria-expanded='false'] :global(.ca-kanban__chev),
+  .ca-kanban__grouphead[aria-expanded='false'] :global(.ca-kanban__chev) { transform: rotate(-90deg); }
+  .ca-kanban__rowname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ca-kanban__minibar { display: inline-flex; gap: var(--ca-space-3); color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ca-kanban__minicount::before { content: ''; display: inline-block; width: var(--ca-space-2); height: var(--ca-space-2); margin-inline-end: var(--ca-space-1); border-radius: var(--ca-radius-pill); background: var(--ca-kanban-color, var(--ca-outline-strong)); }
+  .ca-kanban__cells[hidden] { display: none; }
+  .ca-kanban__cell { position: relative; min-width: 0; padding-block: var(--ca-space-1); cursor: auto; }
+  .ca-kanban--rows .ca-kanban__list { flex: none; min-height: var(--ca-space-12); overflow: visible; }
+  .ca-kanban__cell[data-collapsed] .ca-kanban__list { position: absolute; inset: 0; min-height: 0; padding: 0; overflow: hidden; pointer-events: none; }
+  /* Phone: a row is a group inside the active column. */
+  .ca-kanban__group { display: flex; flex-direction: column; }
+  .ca-kanban__grouphead { align-self: flex-start; min-height: var(--ca-touch-target); }
+  .ca-kanban__group .ca-kanban__list { min-height: var(--ca-space-12); }
+
   /* ── Hidden columns panel (emptyColumns="hide"): one row per column, each a drop target ── */
   .ca-kanban__hidden {
     position: sticky;
@@ -1313,6 +1619,63 @@
   }
   .ca-kanban__hidden-btn:hover { background: var(--ca-action-hover); }
   .ca-kanban__hidden-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Quiet: no column box, the cards are the only surface; the ring replaces the border. */
+  .ca-kanban--quiet .ca-kanban__board { gap: var(--ca-kanban-gap, 0); }
+  .ca-kanban--quiet .ca-kanban__col { padding-inline: var(--ca-kanban-col-pad, var(--ca-space-2)); }
+  .ca-kanban--quiet .ca-kanban__head { min-height: var(--ca-kanban-head-h, var(--ca-space-10)); padding-inline: var(--ca-space-1); }
+  .ca-kanban--quiet .ca-kanban__title { font-weight: var(--ca-font-weight-medium); }
+  .ca-kanban--quiet .ca-kanban__count { font-size: var(--ca-font-size-label); font-weight: var(--ca-kanban-text-weight, 450); }
+  .ca-kanban--quiet .ca-kanban__card {
+    border-width: 0;
+    background: var(--ca-kanban-card-bg, var(--ca-surface-raised));
+    box-shadow: var(--ca-kanban-card-ring, 0 0 0 0.5px var(--ca-outline-default));
+    transition: background-color var(--ca-paint-fast) var(--ca-ease-standard);
+  }
+  .ca-kanban--quiet .ca-kanban__card:hover {
+    background: var(--ca-kanban-card-bg-hover, color-mix(in oklab, var(--ca-kanban-card-bg, var(--ca-surface-raised)), var(--ca-text-primary) 5%));
+  }
+  .ca-kanban--quiet .ca-kanban__card[data-selected] { background: var(--ca-action-selected); box-shadow: inset 0 0 0 2px var(--ca-brand-fill); }
+  .ca-kanban--quiet .ca-kanban__body {
+    font-size: var(--ca-font-size-label);
+    font-weight: var(--ca-kanban-text-weight, 450);
+    cursor: default;
+  }
+  .ca-kanban--quiet .ca-kanban__grip { cursor: grab; }
+
+  /* Density: padding 8/12 to 6/10, a tighter list and chips; touch keeps its 44px target. */
+  .ca-kanban { --ca-kanban-chip-h: var(--ca-space-6); }
+  .ca-kanban--tight { --ca-kanban-chip-h: calc(var(--ca-space-unit) * 4.5); }
+  .ca-kanban--tight :global(.ca-card-meta) { line-height: var(--ca-line-height-tight); }
+  .ca-kanban--tight .ca-kanban__list { gap: var(--ca-space-1); }
+  .ca-kanban--tight .ca-kanban__body { min-height: 0; padding: calc(var(--ca-space-unit) * 1.5) calc(var(--ca-space-unit) * 2.5); }
+
+  @media (pointer: coarse) {
+    .ca-kanban--tight .ca-kanban__body { min-height: var(--ca-touch-target); }
+  }
+
+  /* "Move to…" on hover: published on the card so a card snippet can pad its title row too. */
+  .ca-kanban__card { --ca-kanban-move-size: var(--ca-touch-target); --ca-kanban-move-gutter: 0px; }
+  @media (hover: hover) and (pointer: fine) {
+    .ca-kanban--move-hover .ca-kanban__card {
+      --ca-kanban-move-size: var(--ca-space-7);
+      --ca-kanban-move-gutter: calc(var(--ca-kanban-move-size) + var(--ca-space-2));
+    }
+    .ca-kanban--move-hover .ca-kanban__body {
+      padding-inline-end: max(var(--ca-space-3), var(--ca-kanban-move-gutter));
+      overflow-wrap: anywhere;
+    }
+    .ca-kanban--move-hover .ca-kanban__move {
+      position: absolute;
+      inset-block-start: var(--ca-space-1);
+      inset-inline-end: var(--ca-space-1);
+      min-height: 0;
+      opacity: 0;
+      transition: opacity var(--ca-paint-fast) var(--ca-ease-standard);
+    }
+    .ca-kanban--move-hover .ca-kanban__card:hover .ca-kanban__move,
+    .ca-kanban--move-hover .ca-kanban__card:focus-within .ca-kanban__move,
+    .ca-kanban--move-hover .ca-kanban__move[aria-expanded='true'] { opacity: 1; }
+  }
   /* Bare cards: the card snippet draws its own box. */
   .ca-kanban--bare .ca-kanban__card { border-width: 0; background: transparent; border-radius: 0; }
   .ca-kanban__head {
@@ -1429,7 +1792,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: var(--ca-touch-target);
+    width: var(--ca-kanban-move-size, var(--ca-touch-target));
+    height: var(--ca-kanban-move-size, auto);
     min-height: var(--ca-touch-target);
     border-radius: var(--ca-radius-md);
     color: var(--ca-text-secondary);
@@ -1567,9 +1931,16 @@
     .ca-kanban__skeleton { animation: none; }
     .ca-kanban__board { scroll-behavior: auto; }
     .ca-kanban__col { transition: none; }
+    .ca-kanban__rowbtn :global(.ca-kanban__chev), .ca-kanban__grouphead :global(.ca-kanban__chev) { transition: none; }
+  }
+
+  @media (prefers-contrast: more) {
+    .ca-kanban--quiet .ca-kanban__card { box-shadow: 0 0 0 1px CanvasText; }
   }
 
   @media (forced-colors: active) {
+    .ca-kanban--quiet .ca-kanban__card { box-shadow: none; border: 1px solid CanvasText; }
+    .ca-kanban--quiet .ca-kanban__card[data-selected] { border-color: Highlight; }
     .ca-kanban__col, .ca-kanban__card { border-color: CanvasText; }
     .ca-kanban__rail, .ca-kanban__dot { background: Highlight; forced-color-adjust: none; }
     .ca-kanban__tab[aria-selected='true'] { outline: 2px solid Highlight; }

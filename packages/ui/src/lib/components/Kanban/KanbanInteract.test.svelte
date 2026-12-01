@@ -14,6 +14,7 @@
 		hrefs = false,
 		edgeFade = undefined,
 		controlled = undefined,
+		properties = undefined,
 	}: {
 		moves?: (KanbanMove<Card> | KanbanMoveMany<Card>)[];
 		changes?: string[][];
@@ -25,6 +26,7 @@
 		hrefs?: boolean;
 		edgeFade?: boolean;
 		controlled?: boolean;
+		properties?: Record<string, boolean>;
 	} = $props();
 
 	const cards = (n: number, p: string) => Array.from({ length: n }, (_, i) => ({ id: `${p}${i}`, title: `${p.toUpperCase()} card ${i}` }));
@@ -72,10 +74,13 @@
 			selected = ids;
 		}}
 		peek={withPeek ? peekBody : undefined}
+		{properties}
 		cardHref={hrefs ? (c) => `/c/${c.id}` : undefined}
 	>
-		{#snippet card(item)}
+		{#snippet card(item, { visible })}
 			<span>{item.title}</span>
+			{#if visible('phone')}<span data-prop="phone">555-{item.id}</span>{/if}
+			{#if visible('owner')}<span data-prop="owner">Owner</span>{/if}
 		{/snippet}
 	</Kanban>
 </div>

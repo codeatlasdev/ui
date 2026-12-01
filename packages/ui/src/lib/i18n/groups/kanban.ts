@@ -59,6 +59,16 @@ export const kanban = defineGroup("kanban", {
 		movedBottom: (card: string) => `${card} moved to the bottom.`,
 		/** Moving several cards through the menu or a drop. */
 		movedMany: (count: number, column: string) => `${count} cards moved to ${column}.`,
+		/** Name of a cell of a board with rows: "New · Ana, 3 cards". */
+		cell: (column: string, row: string, count: number) =>
+			`${column} · ${row}, ${count} ${count === 1 ? "card" : "cards"}`,
+		/** Name of a row head: "Ana, 5 cards, collapsed". */
+		row: (label: string, count: number, collapsed: boolean) =>
+			`${label}, ${count} ${count === 1 ? "card" : "cards"}${collapsed ? ", collapsed" : ""}`,
+		collapseAllRows: "Collapse all rows",
+		expandAllRows: "Expand all rows",
+		/** Name of the rows table of the desktop board. */
+		rows: "Board rows",
 		/** Column limit: "3 of 2 cards, over the limit". */
 		limit: (count: number, limit: number) => `${count} of ${limit} cards`,
 		overLimit: (count: number, limit: number) => `${count} of ${limit} cards, over the limit`,
@@ -99,6 +109,13 @@ export const kanban = defineGroup("kanban", {
 		movedTop: (card) => `${card} movido para o topo.`,
 		movedBottom: (card) => `${card} movido para o fim.`,
 		movedMany: (count, column) => `${count} cartões movidos para ${column}.`,
+		cell: (column, row, count) =>
+			`${column} · ${row}, ${count} ${count === 1 ? "cartão" : "cartões"}`,
+		row: (label, count, collapsed) =>
+			`${label}, ${count} ${count === 1 ? "cartão" : "cartões"}${collapsed ? ", recolhida" : ""}`,
+		collapseAllRows: "Recolher todas as raias",
+		expandAllRows: "Expandir todas as raias",
+		rows: "Raias do quadro",
 		limit: (count, limit) => `${count} de ${limit} ${limit === 1 ? "cartão" : "cartões"}`,
 		overLimit: (count, limit) =>
 			`${count} de ${limit} ${limit === 1 ? "cartão" : "cartões"}, acima do limite`,

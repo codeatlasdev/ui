@@ -378,3 +378,17 @@ describe("Kanban shortcuts and peek (#1043)", () => {
 		expect(li("b1").hasAttribute("data-dnd-dragging")).toBe(false);
 	});
 });
+
+describe("Kanban card properties (#1041)", () => {
+	const shown = (id: string) =>
+		[...li(id).querySelectorAll("[data-prop]")].map((e) => e.getAttribute("data-prop"));
+
+	it("visible(key) in the card state follows the properties set; without it all are on", async () => {
+		await page.viewport(...VIEWPORTS.desktop);
+		const a = await render(Harness);
+		expect(shown("b0")).toEqual(["phone", "owner"]);
+		a.unmount();
+		await render(Harness, { properties: { phone: true, owner: false } });
+		expect(shown("b0")).toEqual(["phone"]);
+	});
+});

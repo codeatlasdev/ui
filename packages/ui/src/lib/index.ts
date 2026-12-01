@@ -174,6 +174,17 @@ export {
 } from "./components/Date/index.js";
 // ── OVERLAYS & NAVIGATION ─────────────────────────────────────────────────────
 export { default as Dialog } from "./components/Dialog/Dialog.svelte";
+export type { DisplaySection } from "./components/DisplayOptions/DisplayOptions.svelte";
+export { default as DisplayOptions } from "./components/DisplayOptions/DisplayOptions.svelte";
+export {
+	type DisplayOptionsState,
+	type DisplayScalar,
+	type DisplayStorage,
+	type DisplayValue,
+	type UseDisplayOptionsConfig,
+	useDisplayOptions,
+} from "./components/DisplayOptions/display-options.svelte.js";
+export type { DisplayProperties, PropertyVisible } from "./components/DisplayOptions/properties.js";
 export { default as Divider } from "./components/Divider/Divider.svelte";
 export { default as Callout } from "./components/Docs/Callout.svelte";
 export { default as CardGrid } from "./components/Docs/CardGrid.svelte";
@@ -247,10 +258,13 @@ export { default as Image } from "./components/Image/Image.svelte";
 export { default as InfoTip } from "./components/InfoTip/InfoTip.svelte";
 export { default as InputGroup } from "./components/InputGroup/InputGroup.svelte";
 export { default as InstallPrompt } from "./components/InstallPrompt/InstallPrompt.svelte";
+export { default as CardChip } from "./components/Kanban/CardChip.svelte";
+export { default as CardMeta } from "./components/Kanban/CardMeta.svelte";
 export type {
 	KanbanCardState,
 	KanbanColumn,
 	KanbanMove,
+	KanbanMoveMany,
 } from "./components/Kanban/Kanban.svelte";
 export { default as Kanban } from "./components/Kanban/Kanban.svelte";
 export { default as Kbd } from "./components/Kbd/Kbd.svelte";
