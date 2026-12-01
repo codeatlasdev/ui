@@ -83,7 +83,7 @@ For most cases use the `keyboardAware` action, which starts the store for you. I
 Toasts, a floating action button, a "new items" pill and bottom bars share three rules so they never cover each other:
 
 1. **One z-index scale.** A layer over the page takes `--ca-z-nav`, `--ca-z-sticky`, `--ca-z-fixed`, `--ca-z-drawer`, `--ca-z-modal`, `--ca-z-snackbar` or `--ca-z-tooltip`, never a literal (a unit test keeps the kit's own stylesheets on it).
-2. **Clear the bottom edge.** Inside `AppShellLayout`, `--ca-shell-inset-bottom` is the BottomNav plus the safe area; the `Toaster` already stacks above it. A fixed element of your own uses `bottom: calc(var(--ca-shell-inset-bottom, 0px) + var(--ca-space-3))`.
+2. **Clear every bar on the edge.** `BottomNav`, `MobileHeader`, `StickyActions`, `ConsentBanner` and the app bars register their size per edge, and the registry writes `--ca-inset-top` and `--ca-inset-bottom` (what fixed bars cover, safe area included: pad the page with them) and `--ca-float-top` and `--ca-float-bottom` (the same plus sticky bars: where a floating layer starts) on `<html>`. The `Toaster` and `CornerAssistant` already read them, and `AppShellLayout` pads its content with the inset. A fixed element of your own uses `bottom: calc(var(--ca-float-bottom, 0px) + var(--ca-space-3))`, and a bar of your own registers with `{@attach fixedBar("bottom")}` (`reserve: false` for a sticky or dismissible one).
 3. **Yield to the keyboard.** While a keyboard is open, `<html>` carries `data-ca-keyboard` and `--ca-viewport-gap` is its height. The `Toaster` stacks above it. A FAB or a pill that only adds clutter while typing hides:
 
 ```css

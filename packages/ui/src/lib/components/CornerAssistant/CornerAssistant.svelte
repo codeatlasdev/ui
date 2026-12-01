@@ -90,7 +90,7 @@
 @layer ca.components {
 	:global(.ca-corner) {
 		position: fixed;
-		inset-block-end: calc(var(--ca-shell-inset-bottom, 0px) + var(--ca-space-3));
+		inset-block-end: calc(var(--ca-float-bottom, var(--ca-shell-inset-bottom, 0px)) + var(--ca-space-3));
 		z-index: var(--ca-z-fixed);
 		display: flex;
 		align-items: flex-end;

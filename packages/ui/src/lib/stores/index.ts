@@ -1,3 +1,5 @@
+export type { BarEdge, BarOptions } from "./bar-insets.svelte.js";
+export { barInsets, fixedBar } from "./bar-insets.svelte.js";
 export type { ColorScheme } from "./color-scheme.svelte.js";
 export { colorScheme } from "./color-scheme.svelte.js";
 export type { FabSide } from "./fab-slot.svelte.js";

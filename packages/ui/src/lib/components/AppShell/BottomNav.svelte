@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
+  import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
   import type { Component } from 'svelte';
   import { X } from '@lucide/svelte';
@@ -135,7 +136,7 @@
   <span class="ca-bottom-nav__more-label">{mod.label}</span>
 {/snippet}
 
-<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation}>
+<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation} {@attach fixedBar('bottom')}>
   {#each visibleIdx as i}
     {@const mod = items[i]}
     {@const href = hrefOf(i)}
