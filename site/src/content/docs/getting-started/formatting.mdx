@@ -1,0 +1,82 @@
+---
+title: Formatting helpers
+description: The pt-BR helpers of @codeatlasdev/ui/utils/format - money, percent, dates in a fixed time zone, relative time, bytes, names, copy templates, plurals, phones, company names and month labels.
+group: Getting started
+order: 31
+---
+
+Date, number and mask formatting is separate from the UI language ([Internationalization](/docs/getting-started/i18n/#dates-numbers-and-masks-are-separate)): components that format values take their own `locale`, and so do these helpers.
+
+## Formatters for pt-BR
+
+`@codeatlasdev/ui/utils/format` (also exported from the package root) formats the values a Brazilian app shows most. Each function takes the locale as an option, defaults to `pt-BR`, and returns `"—"` for a missing value (`null`, `undefined`, `NaN`, an invalid date, a blank name); pass `empty` to write something else. The subpath has no Svelte code, so a server route, a worker or an email template can import it alone.
+
+```ts
+import {
+  formatBytes,
+  formatDateInZone,
+  formatDateTimeInZone,
+  formatMoneyAxis,
+  formatMoneyCompact,
+  formatName,
+  formatPercent,
+  formatRelativeTimeShort,
+  formatTimeInZone,
+  getInitials,
+} from "@codeatlasdev/ui/utils/format";
+
+formatMoneyCompact(150000); // "R$ 1,5 mil" (cents in, no-break spaces kept)
+formatMoneyCompact(95000); // "R$ 950,00": exact below a thousand
+formatMoneyAxis(125000); // "R$ 1,25 mil": a chart tick, never ",00"
+formatPercent(0.125); // "12,5%"
+formatPercent(0.125, { signDisplay: "exceptZero" }); // "+12,5%"
+formatDateInZone("2026-03-15T02:00:00Z"); // "14/03/2026": 23:00 the day before in São Paulo
+formatDateTimeInZone("2026-03-15T02:00:00Z"); // "14/03/2026, 23:00"
+formatTimeInZone("2026-03-15T12:10:00Z"); // "09:10" in São Paulo, "12:10" with timeZone: "UTC"
+const now = Date.parse("2026-01-01T12:00:00Z");
+formatRelativeTimeShort("2026-01-01T11:55:00Z", { now }); // "há 5 min." ("ontem", "em 2 h")
+formatBytes(1536); // "1,5 KB"
+formatName("  maria DA silva"); // "Maria da Silva"
+getInitials("Maria da Silva"); // "MS"
+formatMoneyCompact(null); // "—"
+```
+
+- **Money** takes an integer in the currency's minor unit, like `MoneyInput` and `centsToDisplay`, with `currency` (default `"BRL"`) and `locale`. `formatMoneyCompact` is for a figure people read: one decimal at most, and below the locale's first abbreviation (a thousand in pt-BR, a million in de-DE) the exact amount with cents. `formatMoneyAxis` is for chart ticks: abbreviated at every size, up to two decimals, no trailing zeros.
+- **Percent** takes a ratio, as `Intl` does (`0.125` is 12,5%), with `maximumFractionDigits` (default 1) and `signDisplay`.
+- **Dates** are read in a fixed zone, `timeZone` (default `"America/Sao_Paulo"`), not in the zone of the server or the viewer, so the server render and every browser show the same day. A `YYYY-MM-DD` string is already a calendar day (a due date) and is never shifted. `dateStyle` and `timeStyle` take the `Intl.DateTimeFormat` values. `formatTimeInZone` writes only the hour.
+- **Time zone and server rendering.** A server renders in UTC and a browser in the viewer's zone, so a time written without a zone is `12:10` in the HTML and `09:10` in São Paulo, and hydration rewrites it. `formatDate`, `toLocaleString` and `Intl.DateTimeFormat` have this risk unless given `timeZone`; the `*InZone` helpers always take it (default `America/Sao_Paulo`).
+- **Relative time** uses the abbreviated words of `Intl.RelativeTimeFormat` (`style: "short"`, or `"narrow"`). Pass `now` when the text is rendered on the server, so the client hydrates the same string.
+- **Bytes** step by 1024 with the units B, KB, MB, GB, TB and PB; `maximumFractionDigits` defaults to 1, and a value that would round to 1024 moves up a unit.
+- **Names**: `formatName` writes a name in title case with single spaces, keeps `da`, `das`, `de`, `do`, `dos` and `e` in lowercase after the first word (`particles` replaces the list) and keeps a word typed in mixed case (`DiCaprio`) as typed. `getInitials` takes the first and last words that are not particles; `Avatar` derives its own initials from `alt`.
+
+## Copy, plurals, phones, companies and months
+
+The same subpath fills message templates, picks the plural of a word and writes Brazilian phones, company names and month labels:
+
+```ts
+import {
+  formatCompanyName,
+  formatCopy,
+  formatPhone,
+  monthLabels,
+  phoneDigits,
+  plural,
+} from "@codeatlasdev/ui/utils/format";
+
+formatCopy("Olá {nome}", { nome: "Ana" }); // "Olá Ana"
+formatCopy("Olá {nome}", {}); // "Olá {nome}": a missing value stays visible
+plural(1, "item", "itens"); // "1 item"
+plural(1000, "item", "itens"); // "1.000 itens"
+plural(0, "item", "itens"); // "0 item": pt counts 0 and 1,5 as singular
+formatPhone("+5511987654321"); // "(11) 98765-4321"
+phoneDigits("(11) 3456-7890"); // "1134567890"
+formatCompanyName("  acme   comércio ltda - me"); // "acme comércio Ltda. - ME"
+monthLabels(); // ["Janeiro", "Fevereiro", …, "Dezembro"]
+monthLabels("pt-BR", "short"); // ["Jan.", "Fev.", …, "Dez."]
+```
+
+- **`formatCopy(template, values)`** replaces each `{key}` in one pass. A key that is absent, `null` or `undefined` stays in the text as `{key}`, so a missing value shows on the page instead of `"Olá undefined"`. Values are inserted with `String()`: format a number first with `plural` or `formatNumber`.
+- **`plural(count, one, many, locale = "pt-BR")`** asks `Intl.PluralRules` for the category and writes the count with `Intl.NumberFormat` in the same locale. The `one` category takes `one`, every other category takes `many`. Portuguese follows CLDR, where `one` is any count whose integer part is 0 or 1: `plural(0, "item", "itens")` is `"0 item"`, so write your own text for zero (`"Nenhum item"`) when you want one. In English `plural(0, "item", "items", "en")` is `"0 items"`.
+- **Phones** accept E.164 (`+5511987654321`), bare digits or masked text. `phoneDigits` returns the national number (area code first, 10 or 11 digits), dropping the country code `55` and a trunk `0`; it returns `""` when the text is not a whole Brazilian number (another country, a partial number, a 9-digit number that does not start with 9), and `` `+55${phoneDigits(text)}` `` is its E.164. A number in area code 55 keeps it. `formatPhone` applies the mask of `PhoneField` (`maskPhoneBR` from `@codeatlasdev/ui/forms`) and shows any other text as given, trimmed.
+- **`formatCompanyName`** trims, collapses spaces and writes the legal-form suffixes at the end of the name one way: `ltda` is `Ltda.`; `sa`, `s.a`, `s/a` and `S. A.` are `S.A.`; `me`, `epp`, `eireli` and `slu` are in capitals. It never changes the case of the rest of the name, keeps the separators between suffixes (`Ltda. - ME`, `Ltda.-ME`), and leaves a suffix-like word alone when it is the first word or joined to a word by a bare hyphen (`Encontre-me`).
+- **`monthLabels(locale = "pt-BR", style = "long")`** returns the 12 Gregorian month names from `Intl.DateTimeFormat` in the standalone form (Russian `Январь`, not `января`), `"long"` or `"short"`. They are labels for a select, a chart axis or a column, so the first letter is capitalised in the locale, as `MonthPicker` shows them; the rest is what `Intl` returns (pt-BR short names keep their period). Inside a sentence pt-BR writes months in lowercase: use `formatDate` there.

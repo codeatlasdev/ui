@@ -19,7 +19,7 @@ The kit does not need SvelteKit: [Installation](/docs/getting-started/installati
 
 A big-bang theme switch is rarely possible. Adopt one component at a time:
 
-1. **Map your palette once.** `bunx @codeatlasdev/ui tokens import src/tokens.css --out src/lib/theme.ts` turns your colour tokens into a preset and reports every pair under the contrast floors ([Theming](/docs/getting-started/theming/#importing-an-existing-design-system)).
+1. **Map your palette once.** `bunx @codeatlasdev/ui tokens import src/tokens.css --out src/lib/theme.ts` turns your colour tokens into a preset and reports every pair under the contrast floors ([Theming](/docs/getting-started/preset-roles/#importing-an-existing-design-system)).
 2. **Alias in one direction.** While both systems coexist, point your old names at the kit's (`--app-accent: var(--ca-brand-main)`), so a later theme change reaches both. Pointing the kit at your names also works, but then the kit's contrast guarantees depend on your values.
 3. **Migrate by leaf components first.** Buttons, fields, switches, tooltips and badges carry no layout; then overlays (Dialog, Popover, Toaster); then page layouts (`AppList`, `AppForm`, `PageShell`) last, one screen at a time.
 4. **Delete the alias layer** when the last old component is gone.
