@@ -84,6 +84,7 @@
         "zod": "4.6.7",
       },
       "peerDependencies": {
+        "@dagrejs/dagre": "^3.1.0",
         "@deck.gl/aggregation-layers": "~9.4.0",
         "@deck.gl/core": "~9.4.0",
         "@deck.gl/layers": "~9.4.0",
@@ -97,6 +98,7 @@
         "astro": "^5.0.0 || ^6.0.0 || ^7.0.0",
         "axe-core": "^4.0.0",
         "echarts": "^6.0.0",
+        "elkjs": "^0.12.0",
         "h3-js": "^4.0.0",
         "html-to-image": "^1.11.0",
         "jspdf": "^3.0.0 || ^4.0.0",
@@ -108,8 +110,10 @@
         "shiki": "^4.0.0",
         "svelte": "^5.33.0",
         "typescript": ">=5.0.0",
+        "yjs": "^13.6.0",
       },
       "optionalPeers": [
+        "@dagrejs/dagre",
         "@deck.gl/aggregation-layers",
         "@deck.gl/core",
         "@deck.gl/layers",
@@ -123,6 +127,7 @@
         "astro",
         "axe-core",
         "echarts",
+        "elkjs",
         "h3-js",
         "html-to-image",
         "jspdf",
@@ -133,6 +138,7 @@
         "satori",
         "shiki",
         "typescript",
+        "yjs",
       ],
     },
     "site": {
