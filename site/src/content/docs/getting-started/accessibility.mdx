@@ -401,3 +401,19 @@ test("the settings screen meets the standards and uses the components", async ({
 Without `only`, `detectPage` runs every detector the target can drive: a `Window` skips `reflow` and `reduced-motion`, and naming one throws. `part-override` runs only with `parts`. The page is put back as it was (viewport, media emulation, root font size, probe stylesheet, focus, scroll), but run it after the screenshot all the same.
 
 Each finding adds where the defect lives. `owner` is `library` for a `ca-*` element that no rule of the app (outside the library's `ca.*` layers) and no style attribute touches, `app` for the app's own markup or a `ca-*` element the app restyled, and `unknown` when there is no element. `source` is `{ file, line, column }` read from `__svelte_meta`, which Svelte 5 sets on every element of a development build (`compilerOptions.dev`): for a library element it is where the app wrote the component, not the library's template. A production build has no `__svelte_meta`, so there is no `source` and the `selector` is the locator.
+
+### The dev overlay
+
+In `vite dev` the audit runs by itself, with no Playwright and no test. `caThemePlugin` (and `caUI` for Astro) adds a small pill at the bottom right of the page with the count of findings of the light detectors (`@codeatlasdev/ui/testing/detectors`, the ones that read the page and do not act on it: `focus-after-tap` and `cls` stay out). It runs after load and again when the DOM has settled (about 0.8 s after the last change, in an idle callback). The pill opens a panel: each finding with the rule's check, why and fix, `file:line` from `__svelte_meta`, and the element outlined while the finding is hovered or focused. "Copy for the agent" puts a compact block (route, rule, where, what was measured, fix) on the clipboard. The panel lives in a shadow root of a `ca-x-audit` element under `<html>`, so the detectors never see it, its styles never reach the app, it is keyboard operable (Escape closes it) and it animates only without `prefers-reduced-motion: reduce`.
+
+An agent reads the same findings without a browser: the page POSTs them to the dev server, and `GET /__ca/audit` gives the latest of every route, `GET /__ca/audit?route=/settings` one of them (404 until a tab has loaded that route).
+
+```ts
+// In the page (console, or `page.evaluate`)
+await window.__caAudit.run(); // { rule, severity, check, why, fix, measured, selector, source }[]
+window.__caAudit.findings();
+const stop = window.__caAudit.subscribe((findings) => {});
+await window.__caAudit.copy(); // the text block, also on the clipboard
+```
+
+Nothing of it exists outside `vite dev` and `astro dev`: a build, `vite preview` and SSR have neither the script nor the endpoint (a fixture test builds an app and searches the output for the overlay). Turn it off with `caThemePlugin(theme, { audit: false })` or `caUI(theme, { audit: false })`.

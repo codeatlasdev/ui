@@ -57,5 +57,6 @@
 	"./canvas/board (own code only)": 7755,
 	"./canvas/yjs": 32201,
 	"./canvas/yjs (own code only)": 2130,
-	"./resource (own code, Svelte external)": 617
+	"./resource (own code, Svelte external)": 617,
+	"dev audit client (dev server only)": 30363
 }
