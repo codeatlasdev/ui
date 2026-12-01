@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { CircleAlert } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
@@ -22,7 +23,7 @@
    * Usage:
    *   <ChatError code="run_in_progress" id={error.id} onretry={retry} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'class' | 'role'> {
     code: ChatErrorCode;
     message?: string;
     onretry?: () => void;
@@ -32,7 +33,7 @@
     sound?: SoundProp;
     class?: string;
   }
-  let { code, message, onretry, id, sound, class: className = '' }: Props = $props();
+  let { code, message, onretry, id, sound, class: className = '', ...rest }: Props = $props();
 
   let root = $state<HTMLElement>();
 
@@ -50,7 +51,7 @@
   });
 </script>
 
-<div bind:this={root} class="ca-chat-error {className}" role="alert">
+<div {...rest} bind:this={root} class="ca-chat-error {className}" role="alert">
   <CircleAlert size={18} stroke-width={2} aria-hidden="true" />
   <p class="ca-chat-error__text">{message ?? t().aiChat.error[code]}</p>
   {#if onretry}<Button size="sm" variant="outlined" onclick={onretry}>{t().aiChat.stream.retry}</Button>{/if}

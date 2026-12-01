@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Volume2, VolumeOff } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -6,7 +7,8 @@
   import { sound } from './engine.js';
   const t = useMessages(soundToggle);
 
-  interface Props {
+  /** Other attributes go to the root `<span>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class'> {
     /** Accessible name and tooltip. */
     label?: string;
     size?: number;
@@ -15,7 +17,7 @@
     class?: string;
   }
 
-  let { label, size = 18, volume = false, class: className = '' }: Props = $props();
+  let { label, size = 18, volume = false, class: className = '', ...rest }: Props = $props();
 
   // Sound state lives in the engine (persisted); mirror it so the button re-renders.
   let on = $state(false);
@@ -38,7 +40,7 @@
   }
 </script>
 
-<span class="ca-sound-toggle {className}">
+<span {...rest} class="ca-sound-toggle {className}">
   <!-- aria-pressed carries the state; the icon swap is decoration. Sound is never the only signal. -->
   <button
     type="button"

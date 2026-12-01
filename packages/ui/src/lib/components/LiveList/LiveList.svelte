@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { onDestroy, untrack } from 'svelte';
   import { ArrowDown } from '@lucide/svelte';
@@ -27,7 +28,7 @@
    *     {#snippet item(row)}<span>{row.domain}</span><StatusChip …/>{/snippet}
    *   </LiveList>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** Rows received so far, oldest first. Append to it (or replace it with a longer copy). */
     items: readonly T[];
     /** One row. Rendered inside an `<li>`. */
@@ -63,6 +64,7 @@
     announceDelay = 600,
     empty,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   /** Distance from the bottom, in px, that still counts as "at the bottom". */
@@ -141,7 +143,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div class="ca-live-list {className}" data-status={status}>
+<div {...rest} class="ca-live-list {className}" data-status={status}>
   <div class="ca-live-list__head">
     <span class="ca-live-list__count">{progressLabel}</span>
     {#if status === 'running' && total === undefined}

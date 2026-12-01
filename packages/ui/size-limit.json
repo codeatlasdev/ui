@@ -1,7 +1,7 @@
 {
 	"floor: Divider only": 26537,
 	"root: Button only": 30226,
-	"root: AppShellLayout": 47876,
+	"root: AppShellLayout": 50530,
 	"styles/core.css": 15129,
 	"styles/global.css": 18160,
 	"styles/tv.css": 280,
@@ -9,7 +9,7 @@
 	"./map": 39814,
 	"./media": 58770,
 	"./commerce": 40750,
-	"./qr": 30055,
+	"./qr": 33037,
 	"./pdf": 1385,
 	"./print": 2712,
 	"./social": 51306,
@@ -31,7 +31,7 @@
 	"./state (own code, Svelte external)": 3419,
 	"./motion": 32835,
 	"./motion (own code, Svelte external)": 4780,
-	"./offline": 43600,
+	"./offline": 45816,
 	"./offline/worker": 1900,
 	"inline: theme init script (default theme)": 1050,
 	"./utils/money": 1244,
@@ -40,7 +40,7 @@
 	"./testing/audit": 5989,
 	"./testing/audit/node": 5090,
 	"./map/layers": 24209,
-	"./map/interact": 32899,
+	"./map/interact": 36259,
 	"./canvas": 53307,
 	"./canvas (own code, Svelte external)": 20565,
 	"./canvas/flow": 81716,
@@ -53,6 +53,6 @@
 	"./canvas/export": 3981,
 	"./canvas/board": 63055,
 	"./canvas/board (own code only)": 7755,
-	"./canvas/yjs": 27613,
+	"./canvas/yjs": 32201,
 	"./canvas/yjs (own code only)": 2130
 }

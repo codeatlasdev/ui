@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack, type Snippet } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { stepWizard } from '../i18n/groups/stepWizard.js';
@@ -32,7 +33,7 @@
    *
    * The state is a `createStepForm(...)` you pass as `form`.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class'> {
     form: StepForm;
     /** Label of the button on the review. */
     submitLabel?: string;
@@ -58,6 +59,7 @@
     fillParent = false,
     topAligned = false,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -181,7 +183,7 @@
   );
 </script>
 
-<div class="ca-step-wizard {className}" class:ca-step-wizard--fill={fillParent} class:ca-step-wizard--top={topAligned} data-reviewing={reviewing ? '' : undefined}>
+<div {...rest} class="ca-step-wizard {className}" class:ca-step-wizard--fill={fillParent} class:ca-step-wizard--top={topAligned} data-reviewing={reviewing ? '' : undefined}>
   <div class="ca-step-wizard__body">
     <div class="ca-step-wizard__inner">
       {#if headerExtra}{@render headerExtra()}{/if}

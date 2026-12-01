@@ -8,10 +8,13 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { setContext } from 'svelte';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     type?: 'single' | 'multiple';
     value?: string | string[];
     onValueChange?: (value: string | string[]) => void;
@@ -31,6 +34,7 @@
     divided = false,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   const openSet = $derived(
@@ -83,10 +87,10 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- Keydown only coordinates focus between the real <button> triggers inside. -->
-<div class="ca-accordion {className}" data-orientation="vertical"
+<div {...rest} class="ca-accordion {className}" data-orientation="vertical"
   data-variant={variant}
   data-divided={divided ? '' : undefined}
-  {onkeydown}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
 >
   {@render children?.()}
 </div>

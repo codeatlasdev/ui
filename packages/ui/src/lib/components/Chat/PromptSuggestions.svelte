@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
   import type { PromptSuggestion } from './chat.js';
@@ -12,7 +13,7 @@
    * Usage:
    *   <PromptSuggestions items={[{ label: 'Budget', prompt: 'Show my budget' }]} onpick={send} disabled={busy} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     items: readonly PromptSuggestion[];
     disabled?: boolean;
     /** Called once with the prompt of the chosen chip. */
@@ -21,11 +22,11 @@
     label?: string;
     class?: string;
   }
-  let { items, disabled = false, onpick, label, class: className = '' }: Props = $props();
+  let { items, disabled = false, onpick, label, class: className = '', ...rest }: Props = $props();
 </script>
 
 {#if items.length > 0}
-  <div class="ca-suggestions {className}" role="group" aria-label={label ?? t().aiChat.suggestions.label}>
+  <div {...rest} class="ca-suggestions {className}" role="group" aria-label={label ?? t().aiChat.suggestions.label}>
     {#each items as item, i (i)}
       {@const Icon = item.icon}
       <button type="button" class="ca-suggestion" {disabled} onclick={() => onpick?.(item.prompt)}>

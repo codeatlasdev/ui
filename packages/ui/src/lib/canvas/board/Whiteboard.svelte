@@ -3,6 +3,8 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Circle, Download, Hand, Image as ImageIcon, Maximize2, Minimize2, MousePointer2, Pencil, Redo2, Square, StickyNote, Type, Undo2 } from '@lucide/svelte';
   import { tick } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -22,7 +24,8 @@
   import ShapeLayer from './ShapeLayer.svelte';
   import './board.css';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'class'> {
     /** The board: `{ nodes, edges }`, items are nodes of type `sticky`, `rect`, `ellipse`, `text` and `pen`. Bindable. */
     doc?: CanvasDoc;
     /** Ids of the selected items. Bindable. */
@@ -47,6 +50,7 @@
     grid = 8,
     onchange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(messages);
@@ -233,7 +237,7 @@
 
 <!-- The tool keys and the pointer tools sit around the canvas, which keeps its own keyboard model. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="ca-board {className}" data-tool={tool} onpointerdowncapture={down} onkeydown={keydown}>
+<div {...rest} class="ca-board {className}" data-tool={tool} onpointerdowncapture={chain(rest.onpointerdowncapture, down)} onkeydown={chain(rest.onkeydown, keydown)}>
   <Canvas
     bind:this={canvasRef}
     bind:doc

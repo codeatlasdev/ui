@@ -9,10 +9,12 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import Label from './Label.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** Visible label, tied to the control by `for`/`id`. */
     label: string;
     /** Keeps the label for assistive tech only. */
@@ -29,7 +31,7 @@
     children: Snippet<[FieldControlProps]>;
   }
 
-  let { label, hideLabel = false, description, error, required = false, optional = false, class: className = '', children }: Props = $props();
+  let { label, hideLabel = false, description, error, required = false, optional = false, class: className = '', children, ...rest }: Props = $props();
 
   const uid = $props.id();
   const id = `${uid}-control`;
@@ -44,7 +46,7 @@
   });
 </script>
 
-<div class="ca-field {className}" data-invalid={error ? '' : undefined}>
+<div {...rest} class="ca-field {className}" data-invalid={error ? '' : undefined}>
   <Label for={id} {required} {optional} hidden={hideLabel}>{label}</Label>
   {@render children(control)}
   {#if description}<p id="{uid}-desc" class="ca-field__description">{description}</p>{/if}

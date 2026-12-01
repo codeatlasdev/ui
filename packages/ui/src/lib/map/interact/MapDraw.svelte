@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { colorScheme } from '../../stores/color-scheme.svelte.js';
   import { onTokensChange } from '../../tokens/rgba.js';
@@ -15,7 +16,9 @@
   const t = useMessages(mapDraw);
   const uid = $props.id();
 
-  interface Props {
+  /** Other attributes go to the root `<p>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLParagraphElement>, 'class' | 'id'> {
+    class?: string;
     /** `'draw'` (default): clicks add vertices. `'edit'`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); with the keyboard PageDown/PageUp select, arrows move, Enter inserts, Delete removes. */
     mode?: 'draw' | 'edit';
     /** A vertex of `draft` was moved, inserted or removed (`mode="edit"`). */
@@ -35,6 +38,7 @@
   }
 
   let {
+    class: className = '',
     mode = 'draw',
     onedit,
     active = true,
@@ -43,6 +47,7 @@
     onvertexadd,
     ondrawcancel,
     ondrawfinish,
+    ...rest
   }: Props = $props();
 
   const ctx = getMapContext();
@@ -342,7 +347,7 @@
 </script>
 
 {#if active}
-  <p class="ca-sr-only" id={hintId}>{editing ? t().mapDraw.editHint : t().mapDraw.hint}</p>
+  <p {...rest} class="ca-sr-only {className}" id={hintId}>{editing ? t().mapDraw.editHint : t().mapDraw.hint}</p>
 {/if}
 
 <style>

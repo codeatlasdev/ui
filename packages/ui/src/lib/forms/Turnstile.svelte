@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
   import { turnstile } from '../i18n/groups/turnstile.js';
@@ -28,7 +29,7 @@
    *   <Turnstile siteKey={PUBLIC_TURNSTILE_KEY} action="sign-in" bind:handle />
    *   // on submit: const token = handle?.getToken(); on a failed submit: handle?.reset()
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class' | 'role' | 'aria-label'> {
     /** Public site key. Empty or unset: the component does nothing. */
     siteKey?: string;
     /** Label of the flow (`sign-in`), echoed back when you verify the token. */
@@ -69,6 +70,7 @@
     onerror,
     nonce,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   let container = $state<HTMLElement>();
@@ -139,7 +141,7 @@
 </script>
 
 {#if siteKey}
-  <div class="ca-turnstile {className}" bind:this={container} role="group" aria-label={t().turnstile.label}></div>
+  <div {...rest} class="ca-turnstile {className}" bind:this={container} role="group" aria-label={t().turnstile.label}></div>
 {/if}
 
 <style>

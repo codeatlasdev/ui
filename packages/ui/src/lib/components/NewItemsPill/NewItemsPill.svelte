@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLButtonAttributes } from 'svelte/elements';
   import { ArrowUp } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { feedList } from '../../i18n/groups/feedList.js';
@@ -8,7 +9,7 @@
    * NewItemsPill: "N new items", a button that brings buffered items in. Renders nothing at 0. `FeedList` uses it;
    * use it on its own over any list that holds back arrivals while the reader is scrolled.
    */
-  interface Props {
+  interface Props extends Omit<HTMLButtonAttributes, 'onclick' | 'class' | 'type'> {
     /** How many items wait. */
     count: number;
     /** Above this the pill reads `99+` (its name keeps the same cap). @default 99 */
@@ -16,12 +17,12 @@
     onclick?: () => void;
     class?: string;
   }
-  let { count, max = 99, onclick, class: className = '' }: Props = $props();
+  let { count, max = 99, onclick, class: className = '', ...rest }: Props = $props();
   const shown = $derived(count > max ? `${max}+` : String(count));
 </script>
 
 {#if count > 0}
-  <button type="button" class="ca-new-items {className}" {onclick}>
+  <button {...rest} type="button" class="ca-new-items {className}" {onclick}>
     <ArrowUp size={14} stroke-width={2} aria-hidden="true" />
     {t().feedList.newItems(shown, count)}
   </button>

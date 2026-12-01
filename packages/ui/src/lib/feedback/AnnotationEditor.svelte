@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { MoveUpRight, Square, Type, Undo2 } from '@lucide/svelte';
   import Button from '../components/Button/Button.svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -26,13 +27,14 @@
    *
    * <AnnotationEditor src={url} onsave={(png) => (shot = png)} oncancel={() => (editing = false)} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'oncancel' | 'class'> {
+    class?: string;
     /** Address of the screenshot (an object URL). */
     src: string;
     onsave: (png: Blob) => void;
     oncancel: () => void;
   }
-  let { src, onsave, oncancel }: Props = $props();
+  let { class: className = '', src, onsave, oncancel, ...rest }: Props = $props();
 
   type Tool = 'rect' | 'arrow' | 'text';
   let tool = $state<Tool>('rect');
@@ -159,7 +161,7 @@
   const sw = $derived(strokeFor(size.w));
 </script>
 
-<div class="ca-annot" bind:this={root}>
+<div {...rest} class="ca-annot {className}" bind:this={root}>
   <div class="ca-annot__tools" role="group" aria-label={t().feedbackPanel.tools}>
     {#each TOOLS as item (item.id)}
       <Button

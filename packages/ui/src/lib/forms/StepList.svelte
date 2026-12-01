@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { stepWizard } from '../i18n/groups/stepWizard.js';
@@ -17,7 +18,7 @@
    * can start with a default value and read their own way in the summary. A message about a field is a
    * `role="alert"` that scrolls into view.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class' | 'aria-labelledby' | 'role'> {
     fields: readonly StepListField[];
     /** The items added so far (bindable). */
     items?: StepListItem[];
@@ -36,6 +37,7 @@
     describedby,
     autofocus = false,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -147,7 +149,7 @@
   }
 </script>
 
-<div bind:this={root} class="ca-step-list {className}" aria-labelledby={labelledby} aria-describedby={describedby} role="group">
+<div {...rest} bind:this={root} class="ca-step-list {className}" aria-labelledby={labelledby} aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined} role="group">
   {#if mode === 'form'}
     <div class="ca-step-list__form">
       {#each fields as f (f.id)}

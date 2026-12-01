@@ -16,6 +16,8 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, untrack } from 'svelte';
   import { Captions, Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from '@lucide/svelte';
   import Spinner from '../components/Spinner/Spinner.svelte';
@@ -53,7 +55,7 @@
    *     tracks={[{ src: '/help/invoice.pt.vtt', srclang: 'pt-BR', label: 'Português' }]}
    *     chapters={[{ start: 0, title: 'Start' }, { start: 24, title: 'Send' }]} onprogress={track} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onplay' | 'onpause' | 'onprogress' | 'onended' | 'onerror' | 'class' | 'role' | 'aria-label' | 'aria-busy'> {
     /** Video URL. Not requested until the first interaction while `preload` is `none`. */
     src: string;
     /** Poster image URL, shown before the first frame. */
@@ -114,6 +116,7 @@
     onended,
     onerror,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   let video = $state<HTMLVideoElement>();
@@ -466,7 +469,7 @@
 
 <!-- The group takes the keys of everything inside it: a focused control inside the player is the keyboard context. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div
+<div {...rest}
   bind:this={root}
   role="group"
   aria-label={title ?? label ?? t().videoPlayer.label}
@@ -476,7 +479,7 @@
   class:ca-video--error={failed}
   data-immersive={inImmersive ? '' : undefined}
   style:--ca-video-aspect={ratio}
-  onkeydown={onRootKeydown}
+  onkeydown={chain(rest.onkeydown, onRootKeydown)}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div

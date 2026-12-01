@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, untrack } from 'svelte';
   import { Pause, Play } from '@lucide/svelte';
   import IconButton from '../Button/IconButton.svelte';
@@ -31,7 +32,7 @@
    *   <AudioPlayer src={url} duration={31} peaks={peaks} onended={markListened} />
    *   <AudioPlayer src={url} tone="inherit" variant="voice" />   // on a brand-filled bubble
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onplay' | 'onpause' | 'onended' | 'onerror' | 'class' | 'role' | 'aria-label' | 'aria-busy'> {
     /** Audio URL. Not requested until the first play when `preload` is `none`. */
     src: string;
     /** Waveform amplitudes, 0 to 1, any length. Resampled to the width (max per bucket). Absent: a flat placeholder. */
@@ -78,6 +79,7 @@
     tone = 'brand',
     variant = 'default',
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const id = `ca-audio-${++uid}`;
@@ -299,11 +301,11 @@
   });
 </script>
 
-<div
+<div {...rest}
   role="group"
   aria-label={label ?? t().audioPlayer.label}
   aria-busy={busy && !failed ? 'true' : undefined}
-  aria-describedby={failed ? `${id}-error` : undefined}
+  aria-describedby={[failed ? `${id}-error` : undefined, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
   class="ca-audio {className}"
   class:ca-audio--error={failed}
   class:ca-audio--playing={playing}

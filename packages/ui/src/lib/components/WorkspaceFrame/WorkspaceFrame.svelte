@@ -15,6 +15,8 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ArrowLeft, X } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -24,7 +26,8 @@
   import Tooltip from '../Tooltip/Tooltip.svelte';
   import './workspace-frame.css';
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'aria-label'> {
     /** Accessible name of the workspace (a `region`). */
     label?: string;
     /** Left of the bar: the way back, a `Breadcrumb` or a switcher. */
@@ -74,6 +77,7 @@
     focusOnEnter = true,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   const t = useMessages(workspaceFrame);
@@ -112,12 +116,12 @@
 
 <!-- Escape belongs to the whole workspace: it only sees keys that bubble from its own controls. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section
+<section {...rest}
   class="ca-wsf {className}"
   aria-label={label ?? t().workspaceFrame.label}
   data-side={side && sideOpen && !mobile ? sideMode : undefined}
   data-mobile={mobile ? '' : undefined}
-  onkeydown={keydown}
+  onkeydown={chain(rest.onkeydown, keydown)}
 >
   <div class="ca-wsf__bar" role="toolbar" aria-label={t().workspaceFrame.bar}>
     <div class="ca-wsf__zone ca-wsf__zone--start">

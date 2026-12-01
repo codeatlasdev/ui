@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { avatarGroup } from '../../i18n/groups/avatarGroup.js';
@@ -27,7 +28,8 @@
     src?: string;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'aria-label'> {
     /** The avatars to show. Alternative to `children`. */
     items?: Item[];
     /** At most this many avatars are drawn, the rest become one "+N" chip. Applies to `items` only. */
@@ -53,6 +55,8 @@
     moreLabel,
     class: className = '',
     children,
+    style,
+    ...rest
   }: Props = $props();
 
   const limit = $derived(max !== undefined && max >= 0 ? Math.floor(max) : items.length);
@@ -69,11 +73,11 @@
 </script>
 
 {#if !empty}
-  <div
+  <div {...rest}
     class="ca-avatar-group {className}"
     role="group"
     aria-label={label ?? t().avatarGroup.label}
-    style="--ca-avatar-group-size:{px}px;--ca-avatar-group-radius:{radius};"
+    style="--ca-avatar-group-size:{px}px;--ca-avatar-group-radius:{radius};{style ?? ''}"
   >
     {#if children}
       {@render children()}

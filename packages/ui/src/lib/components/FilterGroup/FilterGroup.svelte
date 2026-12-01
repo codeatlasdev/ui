@@ -11,12 +11,14 @@
    *
    * 'all' is included automatically. Clicking the active item deselects it (back to 'all').
    */
+  import type { HTMLAttributes } from "svelte/elements";
   interface Option {
     value: string;
     label: string;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "class" | "role" | "aria-label"> {
     label?:   string;
     options:  Option[];
     value?:   string;
@@ -30,6 +32,7 @@
     value = $bindable('all'),
     onchange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   function select(v: string) {
@@ -39,7 +42,7 @@
   }
 </script>
 
-<div class="ca-filter-group {className}" role="group" aria-label={label}>
+<div {...rest} class="ca-filter-group {className}" role="group" aria-label={label}>
   {#if label}
     <span class="ca-filter-group__label">{label}</span>
   {/if}

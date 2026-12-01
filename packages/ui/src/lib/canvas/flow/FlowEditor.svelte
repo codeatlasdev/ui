@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { AlertTriangle, ListTree, Map as MapIcon, Redo2, Undo2, Wand2, X } from '@lucide/svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { announce } from '../../utils/announce.js';
@@ -31,7 +32,8 @@
 
   type Positions = Record<string, { x: number; y: number }>;
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'class'> {
     /** The flow: `{ nodes, edges }` in the canvas document shape (JSON Canvas compatible). Bindable. */
     flow?: CanvasDoc;
     /** The selected block, or null. Bindable; it opens the side panel. */
@@ -77,6 +79,7 @@
     panel,
     card,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(flowEditor);
@@ -265,7 +268,7 @@
   </div>
 {/snippet}
 
-<div class="ca-flow {className}" data-view={shown} data-mobile={mobile ? '' : undefined}>
+<div {...rest} class="ca-flow {className}" data-view={shown} data-mobile={mobile ? '' : undefined}>
   {#if shown === 'map' && !mapReadonly}
     <Palette {blocks} onadd={(type) => add(type)} />
   {/if}

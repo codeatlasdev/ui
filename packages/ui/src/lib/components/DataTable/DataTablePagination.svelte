@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends RowData">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
@@ -6,12 +7,14 @@
   import type { RowData } from '@tanstack/svelte-table';
   const t = useMessages(dataTable);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+    class?: string;
     table: CaTable<TData>;
     total: number;
   }
 
-  let { table, total }: Props = $props();
+  let { class: className = '', table, total, ...rest }: Props = $props();
 
   const pagination  = $derived(table.atoms.pagination.get());
   const pageCount   = $derived(table.getPageCount());
@@ -26,7 +29,7 @@
   ];
 </script>
 
-<div class="ca-dt-pagination">
+<div {...rest} class="ca-dt-pagination {className}">
   <!-- Page size -->
   <div class="ca-dt-pagination__size">
     <span class="ca-dt-pagination__label">{t().dataTable.rows}</span>

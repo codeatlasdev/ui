@@ -1,16 +1,18 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     class?: string;
     children?: Snippet;
   }
 
-  let { class: className = '', children }: Props = $props();
+  let { class: className = '', children, ...rest }: Props = $props();
 </script>
 
 <!-- The secondary row of a card (id, date, owner): 12px, secondary text, wraps, tabular numbers. -->
-<div class="ca-card-meta {className}">{@render children?.()}</div>
+<div {...rest} class="ca-card-meta {className}">{@render children?.()}</div>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

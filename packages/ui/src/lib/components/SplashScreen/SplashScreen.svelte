@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -26,7 +27,7 @@
    *     {#snippet logo()}<Wordmark />{/snippet}
    *   </SplashScreen>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     /** Brand mark shown in the middle. */
     logo?: Snippet;
     /** The app has finished booting. The splash waits for it, then for `minDuration`. */
@@ -59,6 +60,7 @@
     label,
     ondone,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const FADE_MS = 180;
@@ -136,7 +138,7 @@
 </script>
 
 {#if !gone}
-  <div
+  <div {...rest}
     bind:this={root}
     class="ca-splash {className}"
     role="status"

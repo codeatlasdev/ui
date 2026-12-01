@@ -1,17 +1,19 @@
 <script lang="ts">
+  import type { HTMLAnchorAttributes } from 'svelte/elements';
   import { ArrowRight } from '@lucide/svelte';
 
   /** LinkCard: whole-card link with title, optional description and arrow. Min height 44px. */
-  interface Props {
+  interface Props extends Omit<HTMLAnchorAttributes, 'title' | 'href' | 'class'> {
+    class?: string;
     title: string;
     description?: string;
     href: string;
   }
 
-  let { title, description, href }: Props = $props();
+  let { class: className = '', title, description, href, ...rest }: Props = $props();
 </script>
 
-<a class="ca-link-card" {href}>
+<a {...rest} class="ca-link-card {className}" {href}>
   <span class="ca-link-card__title">{title}<ArrowRight size={16} aria-hidden="true" /></span>
   {#if description}<span class="ca-link-card__desc">{description}</span>{/if}
 </a>

@@ -1,15 +1,18 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import Avatar from '../Avatar/Avatar.svelte';
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+    class?: string;
     name: string;
     email?: string;
     src?: string;
     size?: 'sm' | 'md';
   }
-  let { name, email, src, size = 'sm' }: Props = $props();
+  let { class: className = '', name, email, src, size = 'sm', ...rest }: Props = $props();
 </script>
 
-<div class="ca-user-cell">
+<div {...rest} class="ca-user-cell {className}">
   <Avatar alt={name} {src} {size} />
   <div class="ca-user-cell__info">
     <span class="ca-user-cell__name">{name}</span>

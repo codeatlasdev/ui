@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
   import { editableSection } from '../../i18n/groups/editableSection.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -24,7 +25,8 @@
 
   type Values = Record<string, unknown>;
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class' | 'aria-labelledby'> {
     /** Title of the section: its heading and the name of the Edit button. */
     title: string;
     /** The saved data. The draft is copied from it when editing starts and never follows it afterwards. */
@@ -63,6 +65,7 @@
     editing = $bindable(false),
     level = 3,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(editableSection);
@@ -152,7 +155,7 @@
   });
 </script>
 
-<section
+<section {...rest}
   bind:this={root}
   class="ca-editable-section {className}"
   data-editing={editing ? '' : undefined}

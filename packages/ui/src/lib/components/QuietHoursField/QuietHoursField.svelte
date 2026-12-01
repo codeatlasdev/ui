@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { Time } from "@internationalized/date";
 	import { untrack } from "svelte";
 	import { notificationPrefs } from "../../i18n/groups/notificationPrefs.js";
@@ -16,7 +17,7 @@
 	 *
 	 *   <QuietHoursField value={prefs.quiet} onchange={(range) => save({ quiet: range })} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "class"> {
 		/** The range, or `null` for off. */
 		value?: QuietHours | null;
 		/** A valid range, or `null` when the switch is turned off. Not called for an empty range. */
@@ -26,7 +27,7 @@
 		class?: string;
 	}
 
-	let { value = null, onchange, label, class: className = "" }: Props = $props();
+	let { value = null, onchange, label, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(notificationPrefs);
 	const locale = useLocale();
 
@@ -64,7 +65,7 @@
 	}
 </script>
 
-<div class="ca-quiet-hours {className}">
+<div {...rest} class="ca-quiet-hours {className}">
 	<Switch checked={enabled} label={label ?? t().notificationPrefs.quietHours} onchange={toggle} />
 	<p class="ca-quiet-hours__hint">{t().notificationPrefs.quietHoursHint}</p>
 	<div class="ca-quiet-hours__fields">

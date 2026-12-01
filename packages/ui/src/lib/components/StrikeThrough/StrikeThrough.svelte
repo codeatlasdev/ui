@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
   /**
@@ -9,17 +10,17 @@
    *
    *   <StrikeThrough animated>slow</StrikeThrough> fast
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> {
     /** Draw the line in on mount. */
     animated?: boolean;
     class?:    string;
     children?: Snippet;
   }
 
-  let { animated = false, class: className = '', children }: Props = $props();
+  let { animated = false, class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<del class="ca-strike {className}" class:ca-strike--animated={animated}>{@render children?.()}</del>
+<del {...rest} class="ca-strike {className}" class:ca-strike--animated={animated}>{@render children?.()}</del>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

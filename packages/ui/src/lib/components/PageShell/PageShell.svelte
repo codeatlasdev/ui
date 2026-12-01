@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import PageBack from './PageBack.svelte';
   import { untrack, type Snippet } from 'svelte';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
@@ -20,7 +21,8 @@
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   const t = useMessages(pageShell);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex'> {
     /** `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. @default true */
     scroll?: boolean;
     title?: string;
@@ -122,7 +124,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, asideWidth, asideKind, stickyOffset, class: className = '', children }: Props = $props();
+  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, asideWidth, asideKind, stickyOffset, class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   let filtersOpen = $state(false);
@@ -141,7 +143,7 @@
 
   // Only caller-supplied values become inline vars; the defaults live in the stylesheet as tokens.
   const rootStyle = $derived(
-    [maxWidth ? `--ps-max:${maxWidth}` : '', contentMaxWidth ? `--ca-reading-width:${contentMaxWidth}` : '', gap !== undefined ? `--ps-gap:${gap}px` : ''].filter(Boolean).join(';') || undefined,
+    [maxWidth ? `--ps-max:${maxWidth}` : '', contentMaxWidth ? `--ca-reading-width:${contentMaxWidth}` : '', gap !== undefined ? `--ps-gap:${gap}px` : '', style].filter(Boolean).join(';') || undefined,
   );
 
   // Actions: a `data-priority="primary"` child never leaves the row; the others move into a More menu
@@ -196,7 +198,7 @@
      HTML too (keyboard scrolling before or without hydration); scrollFocusable drops the tab
      stop after hydration when nothing overflows (axe scrollable-region-focusable). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div
+<div {...rest}
   bind:this={root}
   class="ca-page-shell {className}"
   style={rootStyle}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// ─── ScatterChart — pass series of [x,y] or [x,y,size] points ───────────────
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { scatterSeries, bubbleSymbolSize } from "./series/scatter.js";
@@ -7,7 +8,8 @@
 	import { useChartScope } from "./tokens.js";
 	import type { ScatterSeries } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "xName" | "yName" | "xFormatter" | "yFormatter" | "valueFormatter" | "height" | "class" | "option" | "children"> {
 		series: ScatterSeries[];
 		xName?: string;
 		yName?: string;
@@ -18,7 +20,7 @@
 		class?: string;
 	}
 
-	let { series, xName, yName, xFormatter, yFormatter, valueFormatter, height = "320px", class: className = "" }: Props =
+	let { series, xName, yName, xFormatter, yFormatter, valueFormatter, height = "320px", class: className = "", ...rest }: Props =
 		$props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
@@ -67,4 +69,4 @@
 	});
 </script>
 
-<ChartCanvas {option} {height} class={className} />
+<ChartCanvas {...rest} {option} {height} class={className} />

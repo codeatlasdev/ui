@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
   import type { NavItem, NavSection } from './types.js';
   import { isItemActive } from './types.js';
@@ -7,7 +8,8 @@
   import { ChevronRight } from '@lucide/svelte';
   import { createIds, createPresence } from '../../primitives/index.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     section: NavSection;
     pathname: string;
     /** Decides which link is current (the shell passes the module-wide winner); defaults to `isItemActive`. */
@@ -22,7 +24,7 @@
     class?: string;
   }
 
-  let { section, pathname, active, moduleId, defaultOpen = true, class: className = '' }: Props = $props();
+  let { section, pathname, active, moduleId, defaultOpen = true, class: className = '', ...rest }: Props = $props();
 
   // Path of this section's current page, if it holds it. A string, so a rebuilt `items` array with
   // the same current page does not count as a navigation.
@@ -67,7 +69,7 @@
   const dataState = $derived(open ? 'open' : 'closed');
 </script>
 
-<div class="ca-section {className}">
+<div {...rest} class="ca-section {className}">
   {#if section.label}
     {#if section.collapsible !== false}
       <div data-state={dataState}>

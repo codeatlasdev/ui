@@ -1,8 +1,10 @@
 <script lang="ts">
+  import type { SVGAttributes } from 'svelte/elements';
   import { uid } from '../../utils/index.js';
   let glassId = $state(uid('lg'));
 
-  interface Props {
+  /** Other attributes go to the root `<svg>`. */
+  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'style' | 'aria-hidden'> {
     optics: {
       frost: number;
       bend: number;
@@ -14,10 +16,10 @@
     style?: string;
   }
 
-  let { optics, style = '' }: Props = $props();
+  let { optics, style = '', ...rest }: Props = $props();
 </script>
 
-<svg
+<svg {...rest}
   aria-hidden="true"
   {style}
   style:position="absolute"

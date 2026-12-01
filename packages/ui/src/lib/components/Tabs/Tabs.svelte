@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { type Snippet, untrack } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import { createIds, setTabsContext, type TabsVariant } from './tabs-context.js';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'class' | 'children'> {
     value?:    string;
     onchange?: (v: string) => void;
     /**
@@ -28,7 +30,7 @@
     sound?:    SoundProp;
   }
 
-  let { value = $bindable(), onchange, onbeforechange, activation = 'automatic', variant = 'pill', fill = false, class: className = '', children, sound }: Props = $props();
+  let { value = $bindable(), onchange, onbeforechange, activation = 'automatic', variant = 'pill', fill = false, class: className = '', children, sound, ...rest }: Props = $props();
 
   const base = $props.id();
   const ids = createIds(base);
@@ -89,7 +91,7 @@
   });
 </script>
 
-<div class="ca-tabs {className}" data-orientation="horizontal" data-variant={variant}>
+<div {...rest} class="ca-tabs {className}" data-orientation="horizontal" data-variant={variant}>
   {@render children?.()}
 </div>
 

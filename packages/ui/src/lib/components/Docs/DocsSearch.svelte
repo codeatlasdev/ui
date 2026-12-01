@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLDialogAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { focusTextField } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -22,7 +23,7 @@
    * search.json). `onselect` receives the href to navigate to (use SvelteKit's `goto`).
    * Opening via ⌘K / Ctrl+K / "/" is the consumer's job (see DocsShell, which wires it).
    */
-  interface Props {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onselect' | 'placeholder' | 'class' | 'role' | 'aria-labelledby'> {
     open?: boolean;
     index: DocsSearchEntry[] | (() => Promise<DocsSearchEntry[]>);
     onselect: (href: string) => void;
@@ -32,11 +33,13 @@
   }
 
   let {
+    class: className = '',
     open = $bindable(false),
     index,
     onselect,
     placeholder,
     hint,
+    ...rest
   }: Props = $props();
 
   let entries = $state<DocsSearchEntry[] | null>(null);
@@ -105,8 +108,8 @@
 {#if presence.present}
   <!-- An explicit role keeps `[role="dialog"]` selectors (and every engine) seeing the dialog. -->
   <!-- svelte-ignore a11y_no_redundant_roles -->
-  <dialog
-    class="ca-overlay ca-docs-search__overlay ca-docs-search"
+  <dialog {...rest}
+    class="ca-overlay ca-docs-search__overlay ca-docs-search {className}"
     role="dialog"
     aria-labelledby={ids.part('title')}
     data-state={open ? 'open' : 'closed'}

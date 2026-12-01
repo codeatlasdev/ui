@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onMount, type Snippet } from 'svelte';
   import Button from '../Button/Button.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -20,7 +21,8 @@
    *   {#snippet children(m)}{#key m.cycle}<div class:run={!m.reduced}>…</div>{/key}{/snippet}
    * </MotionStage>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'role' | 'aria-label'> {
+    class?: string;
     /** Accessible name of the stage (what the demo shows). */
     label: string;
     /** Autoplay loop length in ms; `ctx.cycle` increments once per loop. */
@@ -32,7 +34,7 @@
     /** The demo. Receives the stage state (`playing`, `reduced`, `cycle`, `takeover`, `play`, `pause`). */
     children: Snippet<[MotionCtx]>;
   }
-  let { label, loop = 3200, pauseLabel, replayLabel, children }: Props = $props();
+  let { class: className = '', label, loop = 3200, pauseLabel, replayLabel, children, ...rest }: Props = $props();
 
   // `motion.enter: "none"` in the theme (--ca-enter-scale: 0): entrances are off, so a motion
   // demo renders its final state exactly as under prefers-reduced-motion (#268).
@@ -78,8 +80,8 @@
   });
 </script>
 
-<div
-  class="ca-motion-stage"
+<div {...rest}
+  class="ca-motion-stage {className}"
   role="group"
   aria-label={label}
   bind:this={host}

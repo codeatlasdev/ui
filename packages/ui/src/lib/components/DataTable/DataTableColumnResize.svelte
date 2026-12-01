@@ -1,9 +1,13 @@
 <script lang="ts" generics="TData extends RowData, TValue = unknown">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { RowData } from '@tanstack/svelte-table';
   import { announce } from '../../utils/announce.js';
   import type { CaColumn } from './table-hook.svelte.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-orientation' | 'aria-label' | 'aria-valuenow' | 'aria-valuemin' | 'aria-valuemax' | 'tabindex'> {
+    class?: string;
     column: CaColumn<TData, TValue>;
     /** Accessible name, e.g. "Resize Title". */
     label: string;
@@ -11,7 +15,7 @@
     step?: number;
   }
 
-  let { column, label, step = 10 }: Props = $props();
+  let { class: className = '', column, label, step = 10, ...rest }: Props = $props();
 
   const size = $derived(column.getSize());
   const min = $derived(column.columnDef.minSize ?? 40);
@@ -74,8 +78,8 @@
 
 <!-- A window splitter (WAI-ARIA APG): a focusable separator is interactive and its value is the column width in px. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-<div
-  class="ca-datatable__resize"
+<div {...rest}
+  class="ca-datatable__resize {className}"
   class:ca-datatable__resize--active={dragging}
   role="separator"
   aria-orientation="vertical"
@@ -84,9 +88,9 @@
   aria-valuemin={min}
   aria-valuemax={Number.isFinite(max) && max < Number.MAX_SAFE_INTEGER ? max : undefined}
   tabindex="0"
-  {onkeydown}
-  {onpointerdown}
-  {ondblclick}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
+  onpointerdown={chain(rest.onpointerdown, onpointerdown)}
+  ondblclick={chain(rest.ondblclick, ondblclick)}
 ></div>
 
 <style>

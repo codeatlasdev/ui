@@ -1,9 +1,10 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import SettingGroup from './SettingGroup.svelte';
   import SettingItem from './SettingItem.svelte';
 
   /** CardListSkeleton: `ListSkeleton` inside a `SettingGroup`, as tall as the loaded group. */
-  interface Props {
+  interface Props extends Omit<ComponentProps<typeof SettingGroup>, 'rows' | 'description' | 'icon' | 'chevron' | 'class' | 'aria-busy' | 'children'> {
     /** Rows. Default 5. */
     rows?: number;
     /** Reserve the description line of the loaded rows. */
@@ -15,12 +16,12 @@
     class?: string;
   }
 
-  let { rows = 5, description = false, icon = false, chevron = false, class: className = '' }: Props = $props();
+  let { rows = 5, description = false, icon = false, chevron = false, class: className = '', ...rest }: Props = $props();
 </script>
 
 {#snippet placeholder()}<span></span>{/snippet}
 
-<SettingGroup class={className} aria-busy="true">
+<SettingGroup {...rest} class={className} aria-busy="true">
   {#each { length: rows } as _, i (i)}
     <SettingItem
       skeleton

@@ -1,14 +1,16 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { getTabsContext, idKey } from './tabs-context.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'id' | 'aria-labelledby' | 'tabindex' | 'hidden'> {
     value: string;
     class?: string;
     children?: Snippet;
   }
 
-  let { value, class: className = '', children }: Props = $props();
+  let { value, class: className = '', children, ...rest }: Props = $props();
 
   const tabs = getTabsContext();
   const active = $derived(tabs.value === value);
@@ -17,7 +19,7 @@
   $effect(() => tabs.registerPanel(value));
 </script>
 
-<div
+<div {...rest}
   role="tabpanel"
   id={tabs.ids.item('panel', idKey(value))}
   aria-labelledby={tabs.ids.item('tab', idKey(value))}

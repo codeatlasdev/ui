@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { tick } from 'svelte';
   import { propertyList } from '../../i18n/groups/propertyList.js';
@@ -12,7 +13,8 @@
     save: (value: unknown) => Promise<void>;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class' | 'aria-busy'> {
     /** Name of the property. Part of the row's accessible name. */
     label: string;
     /** The value. Leave it out when the property has no value yet. */
@@ -45,6 +47,7 @@
     onerror,
     open = $bindable(false),
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(propertyList);
@@ -90,7 +93,7 @@
   </span>
 {/snippet}
 
-<div class="ca-property-row {className}" data-pending={pending ? '' : undefined} aria-busy={pending || undefined}>
+<div {...rest} class="ca-property-row {className}" data-pending={pending ? '' : undefined} aria-busy={pending || undefined}>
   <dt class="ca-property-row__label" id="{uid}-label" title={label}>{label}</dt>
   <dd class="ca-property-row__value">
     {#if !editor}

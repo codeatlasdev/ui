@@ -1,5 +1,6 @@
 <script lang="ts">
 	// ─── PieChart — pass slices, get a themed donut/pie/rose ─────────────────────
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { pieSeries } from "./series/pie.js";
@@ -7,7 +8,8 @@
 	import { chartTokens, useChartScope } from "./tokens.js";
 	import type { ChartSlice } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "option" | "height" | "class" | "children" | "overlay" | "gradientSeries"> {
 		data: ChartSlice[];
 		/** Renders as a donut (ring) instead of a solid pie. */
 		donut?: boolean;
@@ -19,7 +21,7 @@
 		class?: string;
 	}
 
-	let { data, donut = false, rose = false, centerLabel, height = "300px", class: className = "" }: Props = $props();
+	let { data, donut = false, rose = false, centerLabel, height = "300px", class: className = "", ...rest }: Props = $props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
 
@@ -47,9 +49,9 @@
 	<span class="ca-pie-center__label">{centerLabel.label}</span>
 </div>
 {/snippet}
-<ChartCanvas {option} {height} class={className} overlay={kpiOverlay} />
+<ChartCanvas {...rest} {option} {height} class={className} overlay={kpiOverlay} />
 {:else}
-<ChartCanvas {option} {height} class={className} />
+<ChartCanvas {...rest} {option} {height} class={className} />
 {/if}
 
 <style>

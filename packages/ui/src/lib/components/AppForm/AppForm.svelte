@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { asideColumn, type AsideKind } from '../../utils/aside.js';
   import { scrollFocusable as asideScroll } from '../../actions/scroll-focusable.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -37,7 +38,8 @@
   import { provideSectionHeadingLevel } from '../PageShell/heading-context.js';
   const t = useMessages(appForm);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'> {
     title?:       string;
     description?: string;
     /** Convenience prop: renders a back-arrow button linking to this href.
@@ -98,6 +100,7 @@
     asideWidth, asideKind, stickyOffset,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   /** True when the header row should be rendered */
@@ -106,7 +109,7 @@
   );
 </script>
 
-<div class="ca-app-form {className}" class:ca-app-form--embedded={embedded}>
+<div {...rest} class="ca-app-form {className}" class:ca-app-form--embedded={embedded}>
 
   <!-- Header: full-width bg, content centered by --af-max -->
   {#if showHeader}

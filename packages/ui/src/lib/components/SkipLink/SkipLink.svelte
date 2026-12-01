@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAnchorAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { skipLink } from '../../i18n/groups/skipLink.js';
   const t = useMessages(skipLink);
 
-  interface Props {
+  /** Other attributes go to the root `<a>`. */
+  interface Props extends Omit<HTMLAnchorAttributes, 'href' | 'class' | 'children'> {
     /** Fragment id of the main landmark to jump to. Must match the `id` of the `<main>`. */
     href?: string;
     class?: string;
@@ -12,7 +15,7 @@
     children?: Snippet;
   }
 
-  let { href = '#main', class: className = '', children }: Props = $props();
+  let { href = '#main', class: className = '', children, ...rest }: Props = $props();
 
   // Same-page fragment links do not move focus in every browser (and SvelteKit's router
   // intercepts them), so focus the target explicitly. `tabindex="-1"` on it makes that work.
@@ -24,7 +27,7 @@
   }
 </script>
 
-<a class="ca-skip-link {className}" {href} onclick={jump}>
+<a {...rest} class="ca-skip-link {className}" {href} onclick={chain(rest.onclick, jump)}>
   {#if children}{@render children()}{:else}{t().skipLink.label}{/if}
 </a>
 

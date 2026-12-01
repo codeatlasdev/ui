@@ -1,5 +1,6 @@
 <script lang="ts">
 	// ─── Sparkline — minimal inline chart, no axes/legend/tooltip chrome ─────────
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { lineSeries } from "./series/line.js";
@@ -10,7 +11,8 @@
 	import { chartTokens } from "./tokens.js";
 	import type { SparklineTrend } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "data" | "variant" | "trend" | "color" | "height" | "class" | "minPoints" | "emptyLabel" | "loading" | "option" | "status" | "ghost" | "children"> {
 		/** The values, left to right. A `null` (or `NaN`) is a gap: the line breaks there instead of joining its neighbours (#1462). */
 		data: (number | null)[];
 		variant?: "line" | "bar";
@@ -39,6 +41,7 @@
 		minPoints = 4,
 		emptyLabel,
 		loading = false,
+		...rest
 	}: Props = $props();
 	const gaps = $derived(sparkGaps(data));
 	const status = $derived(
@@ -84,4 +87,4 @@
 	});
 </script>
 
-<ChartCanvas {option} {height} class={className} {status} ghost={variant} {emptyLabel} />
+<ChartCanvas {...rest} {option} {height} class={className} {status} ghost={variant} {emptyLabel} />

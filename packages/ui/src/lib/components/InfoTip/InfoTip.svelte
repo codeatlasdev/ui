@@ -6,6 +6,7 @@
    *
    *   <span>Conversion <InfoTip content="Won deals divided by closed deals." /></span>
    */
+  import { chain } from '../../utils/chain.js';
   import { Info } from '@lucide/svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { modalBlocks } from '../../primitives/index.js';
@@ -16,7 +17,7 @@
   const t = useMessages(infoTip);
 
   /** Other attributes go to the trigger `<button>`. */
-  interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'type'> {
+  interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'type' | 'aria-label'> {
     /** The explanation. Plain text. */
     content: string;
     /** Accessible name of the button. Default: "More information" from the i18n catalog. */
@@ -54,14 +55,14 @@
   type="button"
   class="ca-info-tip {className}"
   aria-label={label ?? t().infoTip.label}
-  aria-describedby={open ? id : undefined}
+  aria-describedby={[open ? id : undefined, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
   data-state={open ? 'open' : 'closed'}
-  onpointerdown={(e) => (touch = e.pointerType === 'touch')}
-  onpointerenter={onenter}
-  onpointerleave={onleave}
-  {onfocus}
-  onblur={() => (open = false)}
-  {onclick}
+  onpointerdown={chain(rest.onpointerdown, (e) => (touch = e.pointerType === 'touch'))}
+  onpointerenter={chain(rest.onpointerenter, onenter)}
+  onpointerleave={chain(rest.onpointerleave, onleave)}
+  onfocus={chain(rest.onfocus, onfocus)}
+  onblur={chain(rest.onblur, () => (open = false))}
+  onclick={chain(rest.onclick, onclick)}
 >
   <Info size={16} stroke-width={1.75} aria-hidden="true" />
 </button>

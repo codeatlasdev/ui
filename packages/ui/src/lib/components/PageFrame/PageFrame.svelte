@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { asideColumn, type AsideKind } from '../../utils/aside.js';
   import type { Snippet } from 'svelte';
   import { untrack } from 'svelte';
@@ -29,7 +30,8 @@
    */
   type Detent = 'peek' | 'half' | 'full';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** `map` (default): floating panel. `split`: work area plus stage strip. `page`: opaque full page, stage hidden. */
     mode?: 'map' | 'split' | 'page';
     /** Which edge the panel (or the split's work area) sits on. */
@@ -99,6 +101,7 @@
     asideWidth, asideKind, stickyOffset,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   const t = useMessages(pageFrame);
@@ -219,7 +222,7 @@
   const sheetStyle = $derived(dragHeight !== null ? `--ca-frame-drag-h:${dragHeight}px` : undefined);
 </script>
 
-<div
+<div {...rest}
   bind:this={root}
   class="ca-page-frame {className}"
   data-mode={mode}

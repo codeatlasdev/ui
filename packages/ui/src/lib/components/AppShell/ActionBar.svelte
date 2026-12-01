@@ -17,6 +17,7 @@
   // Opt-in controls row that fits its room: as many icon buttons as fit, the rest in a trailing "More actions"
   // menu, one render path for the same actions. Put it in `mobileHeaderActions` (390px phone, six tools) or in
   // `TopNav`'s `actions`. It measures a hidden copy of every button, so the split depends on the room only.
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Ellipsis } from '@lucide/svelte';
   import { onMount, tick, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -27,14 +28,15 @@
   import { readRuler, splitTopNav } from './top-split.js';
   const t = useMessages(shellBar);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     actions: ActionBarItem[];
     /** Controls that never collapse and sit after the actions (an avatar, an account menu). */
     fixed?: Snippet;
     class?: string;
   }
 
-  let { actions, fixed, class: className = '' }: Props = $props();
+  let { actions, fixed, class: className = '', ...rest }: Props = $props();
 
   let slot = $state<HTMLElement | null>(null);
   let ruler = $state<HTMLElement | null>(null);
@@ -60,7 +62,7 @@
   });
 </script>
 
-<div class="ca-action-bar {className}">
+<div {...rest} class="ca-action-bar {className}">
   <div class="ca-action-bar__slot" bind:this={slot}>
     <ul class="ca-action-bar__list" role="list">
       {#each split.shown as i (actions[i].id)}

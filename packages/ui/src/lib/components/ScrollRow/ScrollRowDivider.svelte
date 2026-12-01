@@ -1,8 +1,16 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import Divider from '../Divider/Divider.svelte';
+
+  /** Other attributes go to the root `<Divider>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof Divider>, 'orientation' | 'class'> {
+    class?: string;
+  }
+
+  let { class: className = '', ...rest }: Props = $props();
 </script>
 
-<Divider orientation="vertical" class="ca-scroll-row-divider" />
+<Divider {...rest} orientation="vertical" class="ca-scroll-row-divider {className}" />
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

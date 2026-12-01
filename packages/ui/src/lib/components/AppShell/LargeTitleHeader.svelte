@@ -8,10 +8,13 @@
   //
   //   {#snippet header()}<LargeTitleHeader title={label} leading={brand} />{/snippet}
   //   <AppShellLayout mobileHeader={header} … />
+  import type { HTMLAttributes } from 'svelte/elements';
   import { getContext, tick, type Snippet } from 'svelte';
   import MobileHeader from './MobileHeader.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class'> {
+    class?: string;
     /** The bar's title: the page's name, shown in the bar once the `<h1>` has left the screen. */
     title: string;
     titleSlot?: Snippet;
@@ -22,7 +25,7 @@
     pathname?: string;
   }
 
-  let { title, titleSlot, leading, trailing, pathname }: Props = $props();
+  let { class: className = '', title, titleSlot, leading, trailing, pathname, style, ...rest }: Props = $props();
   const shell = getContext<{ pathname: string } | undefined>('appshell');
   const path = $derived(pathname ?? shell?.pathname);
 
@@ -83,10 +86,10 @@
   const shown = $derived(!hasH1 || progress >= 1);
 </script>
 
-<div
-  class="ca-large-title"
+<div {...rest}
+  class="ca-large-title {className}"
   bind:this={root}
-  style="--ca-title-progress: {progress}"
+  style="--ca-title-progress: {progress};{style ?? ''}"
   data-title={shown ? 'shown' : 'hidden'}
   data-ca-blur-layer={progress > 0 ? 'chrome' : undefined}
 >

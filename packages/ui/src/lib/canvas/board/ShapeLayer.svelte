@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLCanvasAttributes } from 'svelte/elements';
   import { useCanvas } from '../context.js';
   import { pageThemeState } from '../theme.svelte.js';
   import { paintBoard } from './paint.js';
@@ -6,6 +7,13 @@
 
   // The Canvas2D layer: draws the nodes `layered` of the canvas in one <canvas>, under the DOM nodes.
   // It redraws once per frame when the camera, the nodes or the theme change, and only what is near the viewport.
+
+  /** Other attributes go to the root `<canvas>`. */
+  interface Props extends Omit<HTMLCanvasAttributes, 'class' | 'children' | 'aria-hidden'> {
+    class?: string;
+  }
+
+  let { class: className = '', ...rest }: Props = $props();
 
   const canvas = useCanvas();
   let el = $state<HTMLCanvasElement>();
@@ -40,4 +48,4 @@
   });
 </script>
 
-<canvas bind:this={el} class="ca-canvas__shapes" aria-hidden="true" data-painted={painted} data-drawn={drawn}></canvas>
+<canvas {...rest} bind:this={el} class="ca-canvas__shapes {className}" aria-hidden="true" data-painted={painted} data-drawn={drawn}></canvas>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { keyboardAware } from '../../actions/keyboard-aware.js';
 
@@ -15,7 +16,7 @@
    *     <Button variant="filled">Save</Button>
    *   </StickyActions>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     /** Bar buttons. */
     children: Snippet;
     /** `'end'` packs the buttons to the right; `'stretch'` stretches them (full width) on touch screens. */
@@ -25,11 +26,11 @@
     class?: string;
   }
 
-  let { children, align = 'end', show = true, class: className = '' }: Props = $props();
+  let { children, align = 'end', show = true, class: className = '', ...rest }: Props = $props();
 </script>
 
 {#if show}
-  <div class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off use:keyboardAware>
+  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off use:keyboardAware>
     <div class="ca-sticky-actions__inner">{@render children()}</div>
   </div>
 {/if}

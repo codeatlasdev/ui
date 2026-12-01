@@ -5,13 +5,15 @@
    * is spoken once through `announce()`. Set `alert` when the failure follows something the user just did
    * (a refetch they asked for), and it becomes `role="alert"` instead.
    */
+  import type { ComponentProps } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { errorPage } from '../../i18n/groups/errorPage.js';
   import { announce } from '../../utils/announce.js';
   import ErrorPage from './ErrorPage.svelte';
   const t = useMessages(errorPage);
 
-  interface Props {
+  /** Other attributes go to the root `<ErrorPage>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof ErrorPage>, 'onretry' | 'message' | 'title' | 'retryLabel' | 'minHeight' | 'alert' | 'class' | 'status' | 'inline' | 'hideActions' | 'children'> {
     /** Called by the retry button, e.g. `() => query.refetch()` or `invalidate`. Without it there is no button. */
     onretry?: () => void;
     /** Replaces the default hint. */
@@ -27,14 +29,14 @@
     class?: string;
   }
 
-  let { onretry, message, title, retryLabel, minHeight, alert = false, class: className = '' }: Props = $props();
+  let { onretry, message, title, retryLabel, minHeight, alert = false, class: className = '', ...rest }: Props = $props();
 
   $effect(() => {
     if (!alert) announce(title ?? t().errorPage.queryTitle);
   });
 </script>
 
-<ErrorPage
+<ErrorPage {...rest}
   status={null}
   inline
   hideActions

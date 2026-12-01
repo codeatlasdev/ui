@@ -76,6 +76,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Check, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -93,7 +94,8 @@
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
   import { propertyVisible, type DisplayProperties } from '../DisplayOptions/properties.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onselectionchange' | 'class' | 'role' | 'aria-label'> {
     columns: KanbanColumn<T>[];
     /** Stable id of a card. */
     getId: (card: T) => string;
@@ -285,6 +287,7 @@
     selected: selectedProp,
     onselectionchange,
     peek,
+    ...rest
   }: Props = $props();
 
   const t = useMessages(kanban);
@@ -807,7 +810,7 @@
   }
 </script>
 
-<div
+<div {...rest}
   bind:this={root}
   class="ca-kanban {className}"
   class:ca-kanban--mobile={mobile}

@@ -1,0 +1,5 @@
+---
+"@codeatlasdev/ui": minor
+---
+
+Every component whose root is one element forwards the attributes it does not own (`data-testid`, `id`, `title`, `aria-*`, handlers) and types them, not only the leaves of the first batch (#1066): about 190 more, from `Accordion`, `Breadcrumb` and `Tabs` to `DataTable`, the date fields, the charts and the form steps. They land on the element that represents the component; `class` and `style` merge with the component's own, and an `aria-describedby` the component manages is merged with yours. Wrappers whose root is another component (`Callout`, `Row`, `KpiCard`, `ChartCard`, the dialogs) pass them on to it. `components.json` records the target as `rest` per component, the skill's `API.md` and every component page print "Forwards other attributes to `<el>`", and `components/RestContract.svelte.test.ts` renders every component of the manifest with `data-testid` and `aria-describedby` and fails when one stops forwarding them. Components without a single root (menus, popovers, shells with a sibling layer) are listed there with the reason.

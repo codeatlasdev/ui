@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { codeSnippet } from '../../i18n/groups/codeSnippet.js';
   import { Copy, Check, TriangleAlert } from '@lucide/svelte';
@@ -9,13 +10,14 @@
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   const t = useMessages(codeSnippet);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     code: string;
     language?: string;
     class?: string;
   }
 
-  let { code, language = 'svelte', class: className = '' }: Props = $props();
+  let { code, language = 'svelte', class: className = '', ...rest }: Props = $props();
 
   let copied = $state(false);
   let failed = $state(false);
@@ -45,7 +47,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div class="ca-code-snippet glass-overlay {className}">
+<div {...rest} class="ca-code-snippet glass-overlay {className}">
   <div class="ca-code-snippet__toolbar">
     <span class="ca-code-snippet__lang">{language}</span>
     <button

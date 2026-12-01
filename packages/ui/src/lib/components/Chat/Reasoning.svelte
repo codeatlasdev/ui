@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { onDestroy, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -16,7 +17,7 @@
    * Usage:
    *   <Reasoning streaming={part.state === 'streaming'} durationMs={elapsed}>{part.text}</Reasoning>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     streaming?: boolean;
     /** How long the model thought, in milliseconds. Unset while unknown: the title is just "Reasoning". */
     durationMs?: number;
@@ -25,7 +26,7 @@
     children?: Snippet;
     class?: string;
   }
-  let { streaming = false, durationMs, open = $bindable(untrack(() => streaming)), children, class: className = '' }: Props = $props();
+  let { streaming = false, durationMs, open = $bindable(untrack(() => streaming)), children, class: className = '', ...rest }: Props = $props();
 
   const FOLD_MS = 400;
   const title = $derived(
@@ -51,7 +52,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div class="ca-reasoning {className}" class:ca-reasoning--streaming={streaming}>
+<div {...rest} class="ca-reasoning {className}" class:ca-reasoning--streaming={streaming}>
   <span class="ca-sr-only" role="status" aria-live="polite">{title}</span>
   {#if streaming}<span class="ca-reasoning__shimmer" aria-hidden="true"></span>{/if}
   <Collapsible {title} bind:open variant="flush">{@render children?.()}</Collapsible>

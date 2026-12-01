@@ -1,6 +1,7 @@
 <script lang="ts">
 	// ─── CandlestickChart: open, high, low and close per period, with a table for assistive tech ────────
 	// A rising period is hollow and a falling one filled, so the direction never rests on colour alone.
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
@@ -11,7 +12,8 @@
 	import { chartTokens, useChartScope } from "./tokens.js";
 	import type { Candle } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartFrame>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartFrame>, "data" | "label" | "valueFormatter" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "name" | "table" | "status" | "ghost" | "children"> {
 		/** One candle per period, in time order. */
 		data: Candle[];
 		/** Accessible name of the chart. Default: "Candlestick chart". */
@@ -27,7 +29,7 @@
 		loading?: boolean;
 	}
 
-	let { data, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false }: Props = $props();
+	let { data, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false, ...rest }: Props = $props();
 	const msg = useMessages(charts);
 	const locale = useLocale();
 	const write = $derived(valueFormatter ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
@@ -74,4 +76,4 @@
 	});
 </script>
 
-<ChartFrame {option} {name} {table} {height} class={className} {status} {emptyLabel} ghost="line" />
+<ChartFrame {...rest} {option} {name} {table} {height} class={className} {status} {emptyLabel} ghost="line" />

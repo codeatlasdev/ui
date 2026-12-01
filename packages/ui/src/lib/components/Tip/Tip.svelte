@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { Lightbulb, X } from "@lucide/svelte";
 	import { onMount, type Snippet } from "svelte";
 	import { onboarding } from "../../i18n/groups/onboarding.js";
@@ -16,7 +17,7 @@
 	 *
 	 *   <Tip id="export-overnight" userId={user.id} title="Exports">Large exports run overnight.</Tip>
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "id" | "title" | "children" | "class" | "role"> {
 		/** Names the tip in storage. Keep it stable. */
 		id: string;
 		/** The signed-in user, so the dismissal is per person. Without it the browser shares one. */
@@ -28,7 +29,7 @@
 		class?: string;
 	}
 
-	let { id, userId, title, children, ondismiss, class: className = "" }: Props = $props();
+	let { id, userId, title, children, ondismiss, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(onboarding);
 
 	const key = $derived(`ca-tip:${userId ?? ""}:${id}`);
@@ -46,7 +47,7 @@
 </script>
 
 {#if visible}
-	<aside class="ca-tip {className}" role="note">
+	<aside {...rest} class="ca-tip {className}" role="note">
 		<span class="ca-tip__icon" aria-hidden="true"><Lightbulb size={18} /></span>
 		<div class="ca-tip__body">
 			{#if title}<p class="ca-tip__title">{title}</p>{/if}

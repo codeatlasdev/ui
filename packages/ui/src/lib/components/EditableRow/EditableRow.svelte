@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { ChevronDown } from '@lucide/svelte';
   import { editableRow } from '../../i18n/groups/editableRow.js';
   import { useMessages } from '../../i18n/state.svelte.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     /** What the row is, in one line (a name, a colour dot). Always visible. */
     summary: Snippet;
     /** The fields. Beside the summary from `sm` of the row's own width; below it they open under an Edit button. */
@@ -18,13 +20,13 @@
     class?: string;
   }
 
-  let { summary, children, actions, label, open = $bindable(false), class: className = '' }: Props = $props();
+  let { summary, children, actions, label, open = $bindable(false), class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(editableRow);
   const uid = $props.id();
 </script>
 
-<div class="ca-editable-row {className}" data-open={open ? '' : undefined}>
+<div {...rest} class="ca-editable-row {className}" data-open={open ? '' : undefined}>
   <div class="ca-editable-row__summary">{@render summary()}</div>
   <button
     type="button"

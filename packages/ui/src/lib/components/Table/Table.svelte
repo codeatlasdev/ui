@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { table } from '../../i18n/groups/table.js';
   import type { Snippet } from 'svelte';
   const t = useMessages(table);
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'role' | 'aria-label' | 'tabindex'> {
     children?:   Snippet;
     class?:      string;
     /**
@@ -45,6 +47,7 @@
     stickyColumns = 0,
     headerCase = 'upper',
     hover = true,
+    ...rest
   }: Props = $props();
 
   /** Cards mode: caption every cell with its column header unless the author set one. Re-runs
@@ -109,7 +112,7 @@
      A focusable scroll region is the WCAG-recommended pattern (axe scrollable-region-focusable).
      scroll="none": the caller owns scrolling, so the root is a plain wrapper (no region, no tab stop). -->
 {#if scroll === 'none'}
-  <div
+  <div {...rest}
     class="ca-table-root ca-table-root--static {className}"
     class:ca-table-root--cards={responsive === 'cards'}
     class:ca-table-wrap--cards={responsive === 'cards'}
@@ -119,7 +122,7 @@
   </div>
 {:else}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div
+  <div {...rest}
     class="ca-table-root {className}"
     class:ca-table-root--cards={responsive === 'cards'}
     class:ca-table-wrap--cards={responsive === 'cards'}

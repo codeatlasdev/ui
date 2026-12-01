@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, untrack } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { stepWizard } from '../i18n/groups/stepWizard.js';
@@ -20,7 +21,7 @@
    * document by its digits). While a request is pending Enter waits for the answer, and an answer to an older
    * text is never used.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onselect' | 'placeholder' | 'autofocus' | 'class'> {
     /** The suggestions for a text. Receives an abort signal: a replaced query is aborted. */
     search: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>;
     /** The entry chosen before (shown again when the step is revisited). */
@@ -50,6 +51,7 @@
     debounce = 250,
     autofocus = false,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -162,7 +164,7 @@
   const active = $derived(highlighted >= 0 && highlighted < rowCount ? optId(highlighted) : undefined);
 </script>
 
-<div class="ca-step-search {className}">
+<div {...rest} class="ca-step-search {className}">
   <input
     bind:this={input}
     type="text"

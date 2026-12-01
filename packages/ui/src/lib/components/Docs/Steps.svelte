@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
 
   /**
    * Steps: wraps a markdown ordered list; each top-level item becomes a numbered
@@ -12,10 +13,15 @@
    *
    *   </Steps>
    */
-  let { children }: { children?: Snippet } = $props();
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+    class?: string;
+    children?: Snippet;
+  }
+
+  let { class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<div class="ca-steps">
+<div {...rest} class="ca-steps {className}">
   {@render children?.()}
 </div>
 

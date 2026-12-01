@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { composer } from '../../i18n/groups/composer.js';
   const t = useMessages(composer);
@@ -14,7 +15,7 @@
    * Usage:
    *   <TypingIndicator names={typingNow} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-live'> {
     /** Who is typing. Empty: nothing is shown (unless `active` with a `label`). */
     names?: readonly string[];
     /** Show the indicator with `label` and no names (a bot is working). */
@@ -25,7 +26,7 @@
     reserve?: boolean;
     class?: string;
   }
-  let { names = [], active = false, label, reserve = true, class: className = '' }: Props = $props();
+  let { names = [], active = false, label, reserve = true, class: className = '', ...rest }: Props = $props();
 
   const text = $derived.by(() => {
     const n = names.length;
@@ -38,7 +39,7 @@
   });
 </script>
 
-<div class="ca-typing {className}" class:ca-typing--reserve={reserve} role="status" aria-live="polite">
+<div {...rest} class="ca-typing {className}" class:ca-typing--reserve={reserve} role="status" aria-live="polite">
   {#if text}
     <span class="ca-typing__dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="ca-typing__text">{text}</span>

@@ -16,6 +16,8 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+	import type { HTMLDialogAttributes } from 'svelte/elements';
 	import { ChevronLeft, ChevronRight, Download, X } from "@lucide/svelte";
 	import { useMessages } from '../../i18n/state.svelte.js';
 	import { lightbox } from '../../i18n/groups/lightbox.js';
@@ -35,7 +37,8 @@
 	 *   <Lightbox bind:open src={url} alt="Foto enviada por Maria" />
 	 *   <Lightbox bind:open bind:index {items} ondownload={(item) => save(item)} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onclose' | 'class' | 'role' | 'aria-labelledby'> {
+		class?: string;
 		open?: boolean;
 		/** Single-item sugar: same as `items={[{ src, alt }]}`. */
 		src?: string;
@@ -52,6 +55,7 @@
 	}
 
 	let {
+		class: className = '',
 		open = $bindable(false),
 		src,
 		alt = "",
@@ -60,6 +64,7 @@
 		ondownload,
 		onclose,
 		history = true,
+		...rest
 	}: Props = $props();
 
 	const list = $derived<LightboxItem[]>(items ?? (src ? [{ src, alt }] : []));
@@ -116,15 +121,15 @@
 {#if presence.present}
 	<!-- An explicit role keeps `[role="dialog"]` selectors (and every engine) seeing the dialog. -->
 	<!-- svelte-ignore a11y_no_redundant_roles -->
-	<dialog
-		class="ca-lightbox"
+	<dialog {...rest}
+		class="ca-lightbox {className}"
 		role="dialog"
 		aria-labelledby={ids.part("title")}
 		data-state={open ? "open" : "closed"}
 		{@attach presence.ref}
 		{@attach modalLayer(() => ({ onDismiss: dismiss, outside: false, initial: "container", closing: !open, history }))}
-		{onkeydown}
-		onclick={(e) => {
+		onkeydown={chain(rest.onkeydown, onkeydown)}
+		onclick={chain(rest.onclick, (e) => {
 			// Anything except the media, its caption and the controls dismisses.
 			if (
 				!(e.target as HTMLElement).closest(
@@ -132,7 +137,7 @@
 				)
 			)
 				dismiss();
-		}}
+		})}
 	>
 		<h2 id={ids.part("title")} class="ca-sr-only">{title}</h2>
 		<div

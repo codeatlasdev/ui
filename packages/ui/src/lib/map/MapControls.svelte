@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Compass, LocateFixed, Minus, Plus } from '@lucide/svelte';
   import IconButton from '../components/Button/IconButton.svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -7,7 +8,8 @@
   import { getMapContext } from './context.js';
   const t = useMessages(mapMessages);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     /** Show the geolocate button (asks for the location permission on click). */
     locate?: boolean;
     /** Corner of the map the column sits in. Default `'top-right'`. */
@@ -17,7 +19,7 @@
     class?: string;
   }
 
-  let { locate = false, position = 'top-right', size = 'lg', class: className = '' }: Props = $props();
+  let { locate = false, position = 'top-right', size = 'lg', class: className = '', ...rest }: Props = $props();
 
   const icon = $derived(size === 'lg' ? 18 : 16);
   const ctx = getMapContext();
@@ -51,7 +53,7 @@
   }
 </script>
 
-<div class="ca-map-controls ca-map-controls--{position} {className}" role="group" aria-label={t().map.controls}>
+<div {...rest} class="ca-map-controls ca-map-controls--{position} {className}" role="group" aria-label={t().map.controls}>
   <IconButton {size} aria-label={t().map.zoomIn} disabled={!ready} onclick={() => step(1)}>
     <Plus size={icon} />
   </IconButton>

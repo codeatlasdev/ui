@@ -4,6 +4,7 @@
   // It appears only after `delay` ms: a navigation that finishes first never flashes a bar.
   // `mode="determinate"` adds a real value: it trickles toward 94 %, jumps to 100 % when the
   // navigation ends, holds, then fades (`data-phase`: idle, trickle, done, fade).
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { navigating } from '$app/state';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -11,7 +12,8 @@
   import { reducedMotion } from '../stores/reduced-motion.svelte.js';
   const t = useMessages(spinner);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'hidden'> {
     /** `indeterminate` slides a segment (default). `determinate` trickles a value, completes, holds and fades. */
     mode?: 'indeterminate' | 'determinate';
     /** Wait this long (ms) before showing the bar; faster navigations show nothing. */
@@ -38,6 +40,7 @@
     fadeMs = 300,
     label,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const CEILING = 0.94;
@@ -133,7 +136,7 @@
   });
 </script>
 
-<div
+<div {...rest}
   class="ca-nav-progress {className}"
   data-ca-nav-progress
   data-mode={mode}

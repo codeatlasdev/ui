@@ -5,6 +5,7 @@
    * description line. The segments and the trigger button are passed in as snippets. Not exported
    * from the package.
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Component, Snippet } from 'svelte';
   import { X } from '@lucide/svelte';
   import DateSegments from './DateSegments.svelte';
@@ -13,7 +14,8 @@
   import '../field-ring.css';
   import type { FieldState } from './field-state.svelte.js';
 
-  interface Props {
+  /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'role' | 'aria-label' | 'aria-labelledby' | 'aria-disabled'> {
     /** Base id; ids derived from it: `-label`, `-err`, `-hint`. */
     id: string;
     /** Its segments are rendered (unless `segments` is given); it receives the focus when the label is clicked. */
@@ -87,6 +89,7 @@
     formValue,
     wrap = $bindable(),
     segments,
+    ...rest
   }: Props = $props();
 
   const describedBy = $derived(error ? `${id}-err` : description ? `${id}-hint` : undefined);
@@ -103,13 +106,14 @@
     {/if}
 
     <div
+      {...rest}
       class="ca-date__wrap"
       data-ca-field-ring
       role="group"
       bind:this={wrap}
       aria-label={range ? label : undefined}
       aria-labelledby={!range && label ? `${id}-label` : undefined}
-      aria-describedby={describedBy}
+      aria-describedby={[describedBy, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
       aria-disabled={range ? undefined : disabled}
       data-invalid={!range && (error || field.invalid) ? '' : undefined}
       data-disabled={!range && disabled ? '' : undefined}

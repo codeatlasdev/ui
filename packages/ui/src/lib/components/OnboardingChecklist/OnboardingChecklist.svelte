@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { Check, X } from "@lucide/svelte";
 	import { untrack } from "svelte";
 	import { onboarding } from "../../i18n/groups/onboarding.js";
@@ -28,7 +29,7 @@
 	 *
 	 *   <OnboardingChecklist {steps} role={user.role} onstep={(s) => run(s.id)} ondismiss={hide} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "role" | "title" | "class" | "aria-labelledby"> {
 		steps: ChecklistStep[];
 		/** The user's role; only the steps without `roles`, or whose `roles` include it, are shown. */
 		role?: string;
@@ -40,7 +41,7 @@
 		class?: string;
 	}
 
-	let { steps, role, title, onstep, ondismiss, class: className = "" }: Props = $props();
+	let { steps, role, title, onstep, ondismiss, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(onboarding);
 	const titleId = uid("onb");
 
@@ -58,7 +59,7 @@
 </script>
 
 {#if shown.length}
-	<section class="ca-onboarding {className}" aria-labelledby={titleId}>
+	<section {...rest} class="ca-onboarding {className}" aria-labelledby={titleId}>
 		<header class="ca-onboarding__head">
 			<h3 class="ca-onboarding__title" id={titleId}>{title ?? t().onboarding.title}</h3>
 			<span class="ca-onboarding__count">{t().onboarding.progress(done, shown.length)}</span>

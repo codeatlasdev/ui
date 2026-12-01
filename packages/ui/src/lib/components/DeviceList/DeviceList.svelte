@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { notificationPrefs } from "../../i18n/groups/notificationPrefs.js";
 	import { useMessages } from "../../i18n/state.svelte.js";
 	import Badge from "../Badge/Badge.svelte";
@@ -17,7 +18,7 @@
 	 *
 	 *   <DeviceList {devices} current={thisDeviceId} ondisable={(d) => revoke(d.id)} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "class" | "aria-label"> {
 		devices: Device[];
 		/** Id of the device the user is on. */
 		current: string;
@@ -29,12 +30,12 @@
 		class?: string;
 	}
 
-	let { devices, current, ondisable, label, empty, class: className = "" }: Props = $props();
+	let { devices, current, ondisable, label, empty, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(notificationPrefs);
 </script>
 
 {#if devices.length}
-	<ul class="ca-device-list {className}" aria-label={label ?? t().notificationPrefs.devices}>
+	<ul {...rest} class="ca-device-list {className}" aria-label={label ?? t().notificationPrefs.devices}>
 		{#each devices as device (device.id)}
 			<li class="ca-device-list__row">
 				<span class="ca-device-list__text">
@@ -56,7 +57,7 @@
 		{/each}
 	</ul>
 {:else}
-	<p class="ca-device-list__empty">{empty ?? t().notificationPrefs.noDevices}</p>
+	<p {...rest} class="ca-device-list__empty {className}">{empty ?? t().notificationPrefs.noDevices}</p>
 {/if}
 
 <style>

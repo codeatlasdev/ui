@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { spinner } from '../../i18n/groups/spinner.js';
@@ -18,7 +19,7 @@
    *     <Invoices rows={query.data} />
    *   </ContentLoader>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'aria-label' | 'role'> {
     /** The content, rendered (hidden) while loading and shown once `loading` is false. */
     children: Snippet;
     /** True while the data is on its way. */
@@ -48,6 +49,7 @@
     label,
     minHeight,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   let shown = $state(false);
@@ -62,7 +64,7 @@
   });
 </script>
 
-<div
+<div {...rest}
   class="ca-content-loader {className}"
   style:--ca-content-loader-min={minHeight}
   aria-busy={loading ? 'true' : undefined}

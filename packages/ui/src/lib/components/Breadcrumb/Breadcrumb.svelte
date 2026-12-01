@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { breadcrumb } from '../../i18n/groups/breadcrumb.js';
   import type { Snippet } from 'svelte';
@@ -8,7 +9,8 @@
 		href?: string;
 	}
 
-	interface Props {
+	/** Other attributes go to the root `<nav>`. */
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
 		items: BreadcrumbItem[];
 		/** A text separator, or a snippet (an icon); drawn `aria-hidden` either way. */
 		separator?: string | Snippet;
@@ -17,10 +19,10 @@
 		class?: string;
 	}
 
-	let { items, separator = '/', link, class: className = '' }: Props = $props();
+	let { items, separator = '/', link, class: className = '', ...rest }: Props = $props();
 </script>
 
-<nav aria-label={t().breadcrumb.label} class="ca-breadcrumb {className}">
+<nav {...rest} aria-label={t().breadcrumb.label} class="ca-breadcrumb {className}">
 	<ol class="ca-breadcrumb__list">
 		{#each items as item, i}
 			<li class="ca-breadcrumb__item">

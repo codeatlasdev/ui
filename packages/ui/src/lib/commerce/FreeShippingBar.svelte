@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import Progress from "../components/Progress/Progress.svelte";
 	import { commerce } from "../i18n/groups/commerce.js";
 	import { useMessages } from "../i18n/state.svelte.js";
@@ -15,7 +16,7 @@
 	 *
 	 *   <FreeShippingBar subtotal={7690} threshold={10000} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class"> {
 		/** ISO 4217 code. Default `BRL`. */
 		currency?: string;
 		/** BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. */
@@ -29,7 +30,7 @@
 		class?: string;
 	}
 
-	let { subtotal, threshold, remaining, currency, locale, class: className = "" }: Props = $props();
+	let { subtotal, threshold, remaining, currency, locale, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(commerce);
 	const money = useMoney(() => ({ currency, locale }));
 
@@ -47,7 +48,7 @@
 	});
 </script>
 
-<div class="ca-free-shipping {className}" data-reached={progress.reached ? "" : undefined}>
+<div {...rest} class="ca-free-shipping {className}" data-reached={progress.reached ? "" : undefined}>
 	<p class="ca-free-shipping__text">{message}</p>
 	<Progress
 		size="md"

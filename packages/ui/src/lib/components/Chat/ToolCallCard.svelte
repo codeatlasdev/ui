@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { Check, ChevronDown, CircleHelp, CircleX, Clock, LoaderCircle } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -19,7 +20,7 @@
    * Usage:
    *   <ToolCallCard part={part} label="Connect WhatsApp" errorFrom={(o) => o?.error ?? null} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'part' | 'class' | 'role' | 'aria-label'> {
     part: ToolPart;
     /** Human name of the tool. Default: `part.name`. */
     label?: string;
@@ -44,6 +45,7 @@
     result,
     approval,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const base = $derived(toolState(part.state));
@@ -77,7 +79,7 @@
   const Icon = $derived(ICONS[phase]);
 </script>
 
-<div class="ca-toolcall ca-toolcall--{phase} {className}" role="group" aria-label={t().aiChat.toolCall.changed(name, stateName)} data-state={phase}>
+<div {...rest} class="ca-toolcall ca-toolcall--{phase} {className}" role="group" aria-label={t().aiChat.toolCall.changed(name, stateName)} data-state={phase}>
   <div class="ca-toolcall__head">
     <span class="ca-toolcall__icon" aria-hidden="true">
       <span class={phase === 'running' ? 'ca-toolcall__spin' : 'ca-toolcall__still'}><Icon size={16} stroke-width={2} /></span>

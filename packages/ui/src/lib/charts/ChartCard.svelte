@@ -2,7 +2,7 @@
 	// ─── ChartCard — the card a chart lives in ───────────────────────────────────
 	// A title, a dot legend, and one body box whose height never changes: ready, loading, empty and
 	// error all fill it, so nothing below moves when the data arrives or fails.
-	import type { Snippet } from "svelte";
+	import type { ComponentProps, Snippet } from "svelte";
 	import Button from "../components/Button/Button.svelte";
 	import Card from "../components/Card/Card.svelte";
 	import { charts } from "../i18n/groups/charts.js";
@@ -13,7 +13,8 @@
 	import { useChartScope } from "./tokens.js";
 	import type { ChartSeries } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<Card>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof Card>, "title" | "headingLevel" | "series" | "legend" | "status" | "height" | "emptyLabel" | "errorLabel" | "onretry" | "actions" | "class" | "children" | "headerActions" | "style"> {
 		/** Card title. */
 		title: string;
 		/** Renders the title as `<h2>`–`<h6>`. Omit for a plain paragraph. */
@@ -52,6 +53,7 @@
 		actions,
 		class: className = "",
 		children,
+		...rest
 	}: Props = $props();
 
 	const msg = useMessages(charts);
@@ -74,7 +76,7 @@
 	});
 </script>
 
-<Card {title} {headingLevel} headerActions={actions} class="ca-chart-card {className}" style="--ca-chart-card-h:{height}">
+<Card {...rest} {title} {headingLevel} headerActions={actions} class="ca-chart-card {className}" style="--ca-chart-card-h:{height}">
 	{#if showLegend}
 		<ul class="ca-chart-card__legend" aria-label={msg().charts.legend}>
 			{#each series as s, i (s.name)}

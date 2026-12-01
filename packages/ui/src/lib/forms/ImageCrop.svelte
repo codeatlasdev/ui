@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import Button from '../components/Button/Button.svelte';
   import Spinner from '../components/Spinner/Spinner.svelte';
@@ -25,7 +26,7 @@
    * Usage:
    *   <ImageCrop src={url} aspect={{ w: 16, h: 9 }} bind:focal onconfirm={(blob) => upload(blob)} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class' | 'aria-busy'> {
     /** The picture to crop. */
     src: string;
     /** File type to write. @default 'image/jpeg' */
@@ -74,6 +75,7 @@
     onkeepfocal,
     onerror,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   let img = $state<HTMLImageElement>();
@@ -167,7 +169,7 @@
   const ready = $derived(Boolean(plan) && !failed);
 </script>
 
-<div class="ca-crop {className}" aria-busy={!size && !failed ? 'true' : undefined}>
+<div {...rest} class="ca-crop {className}" aria-busy={!size && !failed ? 'true' : undefined}>
   <div
     bind:this={stage}
     class="ca-crop__stage"

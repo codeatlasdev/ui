@@ -11,6 +11,7 @@
    * `overflow-wrap: anywhere`, so a 200-character token never scrolls the page sideways. The button
    * is a `CopyButton`: failure raises the localized error, success is announced.
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Eye, EyeOff } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { copyField } from '../../i18n/groups/copyField.js';
@@ -19,7 +20,8 @@
   import IconButton from '../Button/IconButton.svelte';
   const t = useMessages(copyField);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'oncopy'> {
     /** The value shown and copied. */
     value: string;
     /** Names the value box. Visible above it unless `hideLabel`. */
@@ -56,6 +58,7 @@
     size = 'md',
     class: className = '',
     oncopy,
+    ...rest
   }: Props = $props();
 
   const id = uid('cf');
@@ -64,7 +67,7 @@
   const shown = $derived(hidden ? '•'.repeat(Math.min(value.length, 24)) : value);
 </script>
 
-<div class="ca-cf {className}" class:ca-cf--sm={size === 'sm'} class:ca-cf--multiline={multiline}>
+<div {...rest} class="ca-cf {className}" class:ca-cf--sm={size === 'sm'} class:ca-cf--multiline={multiline}>
   <span id="{id}-label" class="ca-cf__label" class:ca-sr-only={hideLabel}>{label}</span>
   <div class="ca-cf__row">
     <div

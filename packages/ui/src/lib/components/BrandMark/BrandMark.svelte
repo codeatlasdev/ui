@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { SVGAttributes } from 'svelte/elements';
   import { type BrandDefinition, rankGlyphs } from '../../brand-model.js';
 
   /**
@@ -13,7 +14,8 @@
    * another mood every `interval` ms with ONE timer, paused while the page is hidden. `still` shows the mark at rest.
    */
   type Mood = 'idle' | 'printing' | 'scanning' | 'breathing' | 'pulse';
-  interface Props {
+  /** Other attributes go to the root `<svg>`. */
+  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'viewBox' | 'role' | 'aria-label' | 'aria-hidden' | 'focusable' | 'xmlns'> {
     /** The brand from `defineBrand`. */
     brand: BrandDefinition;
     /** @default "idle" */
@@ -37,6 +39,8 @@
     interval = [3000, 5000],
     label,
     class: className = '',
+    style,
+    ...rest
   }: Props = $props();
 
   const CYCLE = ['printing', 'scanning', 'breathing', 'pulse'] as const;
@@ -72,10 +76,10 @@
   });
 </script>
 
-<svg
+<svg {...rest}
   class="ca-brand-mark {className}"
   viewBox={brand.mark.viewBox}
-  style="--ca-brand-mark-size:{typeof size === 'number' ? `${size}px` : size}"
+  style="--ca-brand-mark-size:{typeof size === 'number' ? `${size}px` : size};{style ?? ''}"
   data-mood={shown}
   role={label ? 'img' : undefined}
   aria-label={label}

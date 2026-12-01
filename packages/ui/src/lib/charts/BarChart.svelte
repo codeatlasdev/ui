@@ -1,5 +1,6 @@
 <script lang="ts">
 	// ─── BarChart — pass data, get a themed chart ────────────────────────────────
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { barSeries } from "./series/bar.js";
@@ -7,7 +8,8 @@
 	import { useChartScope } from "./tokens.js";
 	import type { ChartSeries } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "valueFormatter" | "axisFormatter" | "horizontal" | "stacked" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "status" | "ghost" | "children"> {
 		series: ChartSeries[];
 		categories: string[];
 		valueFormatter?: (value: number) => string;
@@ -39,6 +41,7 @@
 		empty = false,
 		emptyLabel,
 		loading = false,
+		...rest
 	}: Props = $props();
 	const status = $derived(
 		loading ? "loading" : empty || series.every((s) => !s.data.length) ? "empty" : "ready"
@@ -68,4 +71,4 @@
 	);
 </script>
 
-<ChartCanvas {option} {height} class={className} {status} ghost="bar" {emptyLabel} />
+<ChartCanvas {...rest} {option} {height} class={className} {status} ghost="bar" {emptyLabel} />

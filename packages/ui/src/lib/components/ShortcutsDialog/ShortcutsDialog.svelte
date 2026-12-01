@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import type { ComponentProps } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { hotkeys as hotkeyMessages } from '../../i18n/groups/hotkeys.js';
   import { shortcut as shortcutGroup } from '../../i18n/groups/shortcut.js';
@@ -14,7 +15,7 @@
    * ShortcutsDialog: the "keyboard shortcuts" help, generated from `hotkeys` (what is registered right now,
    * grouped by scope, with this platform's keycaps). A hotkey without a `description` is not listed.
    */
-  interface Props {
+  interface Props extends Omit<ComponentProps<typeof Dialog>, 'open' | 'scopeLabels' | 'title' | 'class' | 'size' | 'children'> {
     /** Bindable. Whether the dialog is open. */
     open?: boolean;
     /** Heading text per scope name (`{ global: "Everywhere", composer: "Writing" }`). A scope without one shows its name; `global` its translation. */
@@ -23,7 +24,7 @@
     title?: string;
     class?: string;
   }
-  let { open = $bindable(false), scopeLabels = {}, title, class: className = '' }: Props = $props();
+  let { open = $bindable(false), scopeLabels = {}, title, class: className = '', ...rest }: Props = $props();
 
   // After mount: the server cannot know the platform, and a guess would flip the keycaps during hydration.
   let apple = $state(false);
@@ -43,7 +44,7 @@
   });
 </script>
 
-<Dialog bind:open title={title ?? t().hotkeys.title} size="sm" class="ca-shortcuts {className}">
+<Dialog {...rest} bind:open title={title ?? t().hotkeys.title} size="sm" class="ca-shortcuts {className}">
   {#if groups.length === 0}
     <p class="ca-shortcuts__empty">{t().hotkeys.empty}</p>
   {:else}

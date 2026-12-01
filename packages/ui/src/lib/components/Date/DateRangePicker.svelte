@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { dateRangePicker } from '../../i18n/groups/dateRangePicker.js';
@@ -34,7 +35,8 @@
   import './date.css';
   const t = useMessages(calendar, dateRangePicker);
 
-  interface Props {
+  /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'onchange' | 'placeholder'> {
     label?:        string;
     /** Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. */
     hideLabel?:    boolean;
@@ -112,6 +114,7 @@
     timeZone,
     onchange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const id = uid('drp');
@@ -229,6 +232,7 @@
 </script>
 
 <DateFieldShell
+  {...rest}
   range
   {id}
   field={startField}

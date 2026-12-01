@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { tick } from 'svelte';
   import { useLocale } from '../../i18n/state.svelte.js';
   import { announce } from '../../utils/announce.js';
@@ -42,7 +43,8 @@
     type Pos,
   } from './spreadsheet-model.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     columns: SpreadsheetColumn[];
     rows: readonly SpreadsheetRow[];
     /** The cells one gesture changed (an edit is one, a paste or a clear many). `SpreadsheetGrid` never changes `rows`: apply them. */
@@ -56,7 +58,7 @@
     class?: string;
   }
 
-  let { columns, rows, onChange, label, readonly = false, rowNumbers = true, class: className = '' }: Props = $props();
+  let { columns, rows, onChange, label, readonly = false, rowNumbers = true, class: className = '', ...rest }: Props = $props();
   const locale = useLocale();
   const tm = $derived(tableMessages(locale()));
   const uid = $props.id();
@@ -256,7 +258,7 @@
   }
 </script>
 
-<div class="ca-spreadsheet {className}">
+<div {...rest} class="ca-spreadsheet {className}">
   <!-- svelte-ignore a11y_interactive_supports_focus -->
   <table
     class="ca-spreadsheet__grid"

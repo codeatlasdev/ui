@@ -1,10 +1,12 @@
 <script lang="ts" generics="T extends string = string">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
   import { rovingFocus } from '../../primitives/index.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   import type { ToggleGroupItem } from './ToggleGroup.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role'> {
     /** One of the `items` values; `T` is inferred from them, so a literal union stays narrow (#1235). */
     value?: T;
     items: ToggleGroupItem<T>[];
@@ -32,6 +34,8 @@
     class: className = '',
     'aria-label': ariaLabel,
     onchange,
+    style,
+    ...rest
   }: Props = $props();
 
   // `''` (no enabled item) is outside `T`; it only ever means "nothing selected".
@@ -158,7 +162,7 @@
   }
 </script>
 
-<div
+<div {...rest}
   role="group"
   aria-label={ariaLabel}
   data-orientation="horizontal"
@@ -167,7 +171,7 @@
   data-no-motion={reducedMotion.value ? '' : undefined}
   style="--seg-count:{items.length};--seg-index:{Math.max(index, 0)}{measured
     ? `;--seg-left:${thumbLeft}px;--seg-width:${thumbWidth}px`
-    : ''}"
+    : ''};{style ?? ''}"
   data-fullwidth={fullWidth ? '' : undefined}
   data-sizing={measured ? sizing : undefined}
   bind:this={root}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import type { DateValue } from '@internationalized/date';
@@ -9,7 +10,8 @@
   import './date.css';
   const t = useMessages(calendar);
 
-  interface Props {
+  /** Other attributes go to the root `<CalendarFrame>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof CalendarFrame>, 'value' | 'placeholder' | 'minValue' | 'maxValue' | 'disabled' | 'readonly' | 'locale' | 'weekStartsOn' | 'numberOfMonths' | 'fixedWeeks' | 'fill' | 'isDateDisabled' | 'isDateUnavailable' | 'label' | 'onchange' | 'class' | 'state' | 'standalone' | 'children'> {
     /** Selected date. Bindable. */
     value?:         DateValue;
     /** Controls the visible month when no value is set. Bindable. */
@@ -53,6 +55,7 @@
     label,
     onchange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const cal = new CalendarState({
@@ -86,4 +89,4 @@
   });
 </script>
 
-<CalendarFrame state={cal} {disabled} {readonly} {fill} standalone class={className} />
+<CalendarFrame {...rest} state={cal} {disabled} {readonly} {fill} standalone class={className} />

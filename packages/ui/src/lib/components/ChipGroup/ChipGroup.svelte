@@ -8,8 +8,10 @@
 
 <script lang="ts" generics="M extends boolean = false">
   import { Check } from '@lucide/svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
 
-  interface Common {
+  /** Other attributes go to the root `<div>` (the group wrapper). */
+  interface Common extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange'> {
     items: ChipGroupItem[];
     /** Visible title of the group; it is also the group's accessible name. */
     label?: string;
@@ -54,6 +56,7 @@
     class: className = '',
     'aria-label': ariaLabel,
     onchange,
+    ...rest
   }: Props = $props();
 
   // Per-instance ids: two groups with the same values on one page must not share label targets.
@@ -100,7 +103,7 @@
   }
 </script>
 
-<div class="ca-chip-group {className}" data-size={size === 'sm' ? 'sm' : undefined} data-disabled={disabled ? '' : undefined} data-invalid={error ? '' : undefined}>
+<div {...rest} class="ca-chip-group {className}" data-size={size === 'sm' ? 'sm' : undefined} data-disabled={disabled ? '' : undefined} data-invalid={error ? '' : undefined}>
   {#if label}
     <span id="{uid}-label" class="ca-chip-group__label" class:ca-sr-only={hideLabel}>
       {label}{#if required}<span class="ca-chip-group__req" aria-hidden="true"> *</span>{/if}

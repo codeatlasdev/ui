@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { slider } from '../../i18n/groups/slider.js';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
@@ -17,7 +19,7 @@
    * `onchange` always receives the normalized array (length 1 or 2).
    */
 
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange' | 'role'> {
     /** `sm`: a 6px control and track and a 16px thumb, for a dense form. The touch target stays 44px under a coarse pointer. @default 'md' */
     size?:     'sm' | 'md';
     /** Single-value mode — binds a plain number. */
@@ -52,6 +54,7 @@
     onchange,
     sound,
     crossing = 'swap',
+    ...rest
   }: Props = $props();
 
   /** Snap to the nearest `step` from `min`, clamped, without float drift (0.1 steps etc.). */
@@ -193,17 +196,17 @@
   }
 </script>
 
-<div
+<div {...rest}
   bind:this={root}
   role="group"
   class="ca-slider {className}"
   class:ca-slider--sm={size === 'sm'}
   data-orientation="horizontal"
   data-disabled={disabled ? '' : undefined}
-  {onpointerdown}
-  {onpointermove}
-  onpointerup={endDrag}
-  onpointercancel={endDrag}
+  onpointerdown={chain(rest.onpointerdown, onpointerdown)}
+  onpointermove={chain(rest.onpointermove, onpointermove)}
+  onpointerup={chain(rest.onpointerup, endDrag)}
+  onpointercancel={chain(rest.onpointercancel, endDrag)}
 >
   <div class="ca-slider__track">
     <span

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLDialogAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { mobilePane } from '../../i18n/groups/mobilePane.js';
   import type { Snippet } from 'svelte';
@@ -25,7 +26,7 @@
    *     <Messages />
    *   </MobilePane>
    */
-  interface Props {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'title' | 'children' | 'class' | 'role' | 'aria-label'> {
     /** Visibility (bindable). The back button and Escape set it to `false`. */
     open?: boolean;
     /** Header title and accessible name of the pane. */
@@ -58,6 +59,7 @@
     scroll = true,
     history = true,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const presence = createPresence(() => open);
@@ -71,7 +73,7 @@
 {#if presence.present}
   <!-- An explicit role keeps `[role="dialog"]` selectors (and every engine) seeing the dialog. -->
   <!-- svelte-ignore a11y_no_redundant_roles -->
-  <dialog
+  <dialog {...rest}
     class="ca-mobile-pane {className}"
     role="dialog"
     aria-label={title}

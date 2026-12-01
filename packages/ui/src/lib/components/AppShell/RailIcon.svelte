@@ -7,7 +7,7 @@
   import { getRailListContext } from './rail-icon-context.js';
   const t = useMessages(rail);
 
-  type Rest = Omit<HTMLAnchorAttributes & HTMLButtonAttributes, 'class' | 'children' | 'href' | 'onclick' | 'aria-label'>;
+  type Rest = Omit<HTMLAnchorAttributes & HTMLButtonAttributes, 'class' | 'children' | 'href' | 'onclick' | 'aria-label' | 'aria-current'>;
 
   /**
    * RailIcon: one tile of an icon-only community rail (a server, a space, an add button). A squircle that rounds
@@ -93,7 +93,7 @@
           class="ca-rail-icon__tile"
           aria-label={name}
           aria-current={selected ? 'page' : undefined}
-          aria-describedby={list?.instructionsId}
+          aria-describedby={[list?.instructionsId, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
           {onclick}
         >{@render body()}</a>
       {:else}
@@ -104,7 +104,7 @@
           class="ca-rail-icon__tile"
           aria-label={name}
           aria-current={selected ? 'true' : undefined}
-          aria-describedby={list?.instructionsId}
+          aria-describedby={[list?.instructionsId, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
           {onclick}
         >{@render body()}</button>
       {/if}

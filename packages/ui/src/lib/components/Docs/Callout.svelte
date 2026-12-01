@@ -1,7 +1,7 @@
 <script lang="ts">
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
-  import type { Snippet } from 'svelte';
+  import type { ComponentProps, Snippet } from 'svelte';
   import Alert from '../Alert/Alert.svelte';
   const t = useMessages(docs);
 
@@ -12,7 +12,8 @@
    */
   type CalloutType = 'note' | 'tip' | 'caution' | 'danger';
 
-  interface Props {
+  /** Other attributes go to the root `<Alert>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof Alert>, 'type' | 'title' | 'class' | 'children' | 'severity'> {
     type?: CalloutType;
     /** Overrides the default title ("Note", "Tip", "Caution", "Danger"). */
     title?: string;
@@ -20,12 +21,12 @@
     children?: Snippet;
   }
 
-  let { type = 'note', title, class: className = '', children }: Props = $props();
+  let { type = 'note', title, class: className = '', children, ...rest }: Props = $props();
 
   const severity = { note: 'info', tip: 'success', caution: 'warning', danger: 'error' } as const;
 </script>
 
-<Alert severity={severity[type]} title={title ?? t().docs.callout[type]} class="ca-callout {className}">
+<Alert {...rest} severity={severity[type]} title={title ?? t().docs.callout[type]} class="ca-callout {className}">
   {@render children?.()}
 </Alert>
 

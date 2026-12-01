@@ -1,11 +1,13 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { releaseNotes } from '../../i18n/groups/releaseNotes.js';
   import SearchField from '../SearchField/SearchField.svelte';
   import { filterReleases, groupByDate, type ReleaseNote } from './release-notes.js';
   import './release-notes.css';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** The releases, in any order: they are grouped by date, the newest day first. */
     releases: ReleaseNote[];
     /** A search box above the list: version, title, body and changes, no case, no accents. */
@@ -19,7 +21,7 @@
     class?: string;
   }
 
-  let { releases, searchable = false, query = $bindable(''), locale, headingLevel = 3, class: className = '' }: Props = $props();
+  let { releases, searchable = false, query = $bindable(''), locale, headingLevel = 3, class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(releaseNotes);
   const lang = useLocale();
@@ -32,7 +34,7 @@
     new Intl.DateTimeFormat(locale ?? lang(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 </script>
 
-<div class="ca-releases {className}">
+<div {...rest} class="ca-releases {className}">
   {#if searchable}
     <SearchField bind:value={query} debounce={0} label={t().releaseNotes.search} count={groups.reduce((n, g) => n + g.releases.length, 0)} />
   {/if}

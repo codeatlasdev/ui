@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { RefreshCw, RotateCcw, Square } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
@@ -15,17 +16,17 @@
    * Usage:
    *   <StreamControls status={chat.status} onstop={chat.stop} onretry={retry} onregenerate={regenerate} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     status: StreamStatus;
     onstop?: () => void;
     onretry?: () => void;
     onregenerate?: () => void;
     class?: string;
   }
-  let { status, onstop, onretry, onregenerate, class: className = '' }: Props = $props();
+  let { status, onstop, onretry, onregenerate, class: className = '', ...rest }: Props = $props();
 </script>
 
-<div class="ca-stream {className}">
+<div {...rest} class="ca-stream {className}">
   {#if status === 'submitted' || status === 'streaming'}
     <Button size="sm" variant="outlined" tone="neutral" onclick={onstop}>
       {#snippet leading()}<Square size={14} stroke-width={2} aria-hidden="true" />{/snippet}

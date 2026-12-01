@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { CalendarDays } from '@lucide/svelte';
@@ -16,7 +17,8 @@
   import './date.css';
   const t = useMessages(calendar);
 
-  interface Props {
+  /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'onchange' | 'placeholder'> {
     label?:        string;
     /** Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. */
     hideLabel?:    boolean;
@@ -85,6 +87,7 @@
     clearable    = false,
     onchange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const id = uid('dp');
@@ -156,6 +159,7 @@
 </script>
 
 <DateFieldShell
+  {...rest}
   {id}
   {field}
   {label}

@@ -1,6 +1,7 @@
 ---
 import { SimpleTable } from "@codeatlasdev/ui";
 import { headingId } from "../../lib/heading-ids";
+import { describedBy, RESTS, restHtml } from "../../lib/rest-targets";
 
 interface Row {
 	name: string;
@@ -11,9 +12,16 @@ interface Row {
 interface Props {
 	rows: Row[];
 	title?: string;
+	/** Component(s) the table describes, `"A, B"`. Default: the component named by the title, else by the page. */
+	for?: string;
 }
-const { rows, title = "Props" } = Astro.props;
+const { rows, title = "Props", for: forNames } = Astro.props;
 const id = headingId(Astro.url.pathname, title);
+// The line under the table: where the attributes of the component(s) it describes go (#1066).
+const forwards = describedBy(`${forNames ? `for="${forNames}"` : ""} title="${title}"`, Astro.url.pathname).flatMap((n) => {
+	const targets = RESTS.get(n);
+	return targets ? [{ name: n, html: restHtml(targets) }] : [];
+});
 ---
 <section class="demo" aria-labelledby={id}>
 	<h2 id={id}>{title}</h2>
@@ -30,4 +38,5 @@ const id = headingId(Astro.url.pathname, title);
 			))}
 		</tbody>
 	</SimpleTable>
+	{forwards.map((f) => <p class="demo__desc" data-rest-target>{forwards.length > 1 && <><code>{f.name}</code>: </>}<Fragment set:html={f.html} /></p>)}
 </section>

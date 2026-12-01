@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
   import SkipLink from '../SkipLink/SkipLink.svelte';
 
   /**
@@ -12,7 +13,8 @@
    *     <Card>…</Card>
    *   </CenteredPage>
    */
-  interface Props {
+  /** Other attributes go to the `<main>` (the `<div>` with `mainId={null}`), not to the skip link. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'tabindex'> {
     /** Column width cap: `sm` 24rem, `md` 28rem (default), `lg` 36rem or any CSS length. */
     maxWidth?: 'sm' | 'md' | 'lg' | (string & {});
     /** Rendered above the column, linked to `brandHref`. The library draws no default logo. */
@@ -37,6 +39,7 @@
     surface = 'base',
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   const WIDTHS = { sm: '24rem', md: '28rem', lg: '36rem' } as const;
@@ -54,11 +57,11 @@
      mainId={null}: a plain div, the page already owns <main>. -->
 {#if mainId}
   <SkipLink href="#{mainId}" />
-  <main class="ca-centered {className}" id={mainId} tabindex="-1" data-surface={surface}>
+  <main {...rest} class="ca-centered {className}" id={mainId} tabindex="-1" data-surface={surface}>
     {@render content()}
   </main>
 {:else}
-  <div class="ca-centered {className}" data-surface={surface}>
+  <div {...rest} class="ca-centered {className}" data-surface={surface}>
     {@render content()}
   </div>
 {/if}

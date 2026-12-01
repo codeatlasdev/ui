@@ -1,10 +1,13 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { getMapContext } from '../context.js';
   import type { MapPickInfo, MapPoint } from '../types.js';
   import { onMapClick, toPick } from './click.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onclick' | 'class' | 'role'> {
+    class?: string;
     /** Content shown next to the pointer while it is over an object of a `pickable` layer. */
     tooltip?: Snippet<[MapPickInfo]>;
     /** The pointer moved over a `pickable` layer (the picked object) or left it (`null`). */
@@ -15,7 +18,7 @@
     onmapclick?: (point: MapPoint) => void;
   }
 
-  let { tooltip, onhover, onclick, onmapclick }: Props = $props();
+  let { class: className = '', tooltip, onhover, onclick, onmapclick, ...rest }: Props = $props();
 
   const ctx = getMapContext();
   let hover = $state.raw<MapPickInfo | null>(null);
@@ -51,8 +54,8 @@
 </script>
 
 {#if tooltip && hover}
-  <div
-    class="ca-map__tooltip"
+  <div {...rest}
+    class="ca-map__tooltip {className}"
     role="tooltip"
     style:--ca-map-tip-x="{hover.x}px"
     style:--ca-map-tip-y="{hover.y}px"

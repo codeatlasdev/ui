@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { X } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -13,7 +14,7 @@
    * Usage:
    *   {#snippet banner()}<ComposerReply author="Ana" onclose={() => (replyTo = null)}>See the logs</ComposerReply>{/snippet}
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onclose' | 'children' | 'class' | 'role' | 'aria-label'> {
     /** Whom the message answers. */
     author: string;
     /** Text before the author. Default a localized "Replying to {author}" (the whole sentence). */
@@ -26,10 +27,10 @@
     children?: Snippet;
     class?: string;
   }
-  let { author, title, onclose, closeLabel, children, class: className = '' }: Props = $props();
+  let { author, title, onclose, closeLabel, children, class: className = '', ...rest }: Props = $props();
 </script>
 
-<div class="ca-reply {className}" role="group" aria-label={title ?? t().composer.replyingTo(author)}>
+<div {...rest} class="ca-reply {className}" role="group" aria-label={title ?? t().composer.replyingTo(author)}>
   <div class="ca-reply__body">
     <span class="ca-reply__title">{title ?? t().composer.replyingTo(author)}</span>
     {#if children}<span class="ca-reply__preview">{@render children()}</span>{/if}

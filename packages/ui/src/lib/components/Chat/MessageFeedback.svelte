@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ThumbsDown, ThumbsUp } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
@@ -19,7 +20,7 @@
    * Usage:
    *   <MessageFeedback bind:value={rating} copy={message.text} reasons={['Wrong', 'Too long']} onreason={send} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'class'> {
     value?: Feedback | null;
     onchange?: (value: Feedback | null) => void;
     /** Show the rating buttons. Default true. */
@@ -31,7 +32,7 @@
     copy?: string;
     class?: string;
   }
-  let { value = $bindable(null), onchange, rating = true, reasons = [], onreason, copy, class: className = '' }: Props = $props();
+  let { value = $bindable(null), onchange, rating = true, reasons = [], onreason, copy, class: className = '', ...rest }: Props = $props();
 
   let reason = $state<string | null>(null);
   let group = $state<HTMLElement>();
@@ -60,7 +61,7 @@
   const stop = $derived<Feedback>(value ?? 'up');
 </script>
 
-<div class="ca-feedback {className}">
+<div {...rest} class="ca-feedback {className}">
   {#if rating}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div bind:this={group} class="ca-feedback__rate" role="group" aria-label={t().aiChat.feedback.label} onkeydown={keydown}>

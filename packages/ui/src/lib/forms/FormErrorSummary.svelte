@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { tick } from 'svelte';
   import Alert from '../components/Alert/Alert.svelte';
   import { forms } from '../i18n/groups/forms.js';
@@ -20,14 +21,14 @@
    * the failed submit so the summary is read and the person starts from it; it never takes focus by
    * itself, so validation that runs while typing does not pull focus away.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class'> {
     errors: FormError[];
     /** Heading of the summary. Default: "Fix N fields to continue" (localized). */
     title?: string;
     class?: string;
   }
 
-  let { errors, title, class: className = '' }: Props = $props();
+  let { errors, title, class: className = '', ...rest }: Props = $props();
   let root = $state<HTMLElement>();
 
   /** Moves focus to the summary (after the list has rendered). Call it when a submit fails. */
@@ -56,7 +57,7 @@
 </script>
 
 {#if errors.length}
-  <div bind:this={root} class="ca-form-errors {className}">
+  <div {...rest} bind:this={root} class="ca-form-errors {className}">
     <Alert severity="error" title={title ?? t().forms.errorSummary(errors.length)} tabindex={-1}>
       <ul class="ca-form-errors__list">
         {#each errors as error, i (`${error.for}-${i}`)}

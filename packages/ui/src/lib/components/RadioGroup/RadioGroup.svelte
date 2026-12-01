@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	export interface RadioItem {
 		value: string;
 		label: string;
@@ -7,7 +8,8 @@
 		disabled?: boolean;
 	}
 
-	interface Props {
+	/** Other attributes go to the root `<div>`. */
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "aria-label" | "onchange" | "role" | "aria-orientation" | "aria-disabled"> {
 		value?: string;
 		items: RadioItem[];
 		/** Native `name` of the radios, so the value is part of `FormData` on a plain form submit. */
@@ -42,6 +44,7 @@
 		class: className = '',
 		'aria-label': ariaLabel,
 		onchange,
+		...rest
 	}: Props = $props();
 
 	// Per-instance ids: two groups with the same values on one page must not share label targets.
@@ -55,7 +58,7 @@
 	}
 </script>
 
-<div
+<div {...rest}
 	role="radiogroup"
 	aria-label={ariaLabel}
 	aria-orientation={orientation}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { BellRing } from '@lucide/svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { offline } from '../i18n/groups/offline.js';
@@ -13,12 +14,12 @@
    * how to allow notifications again, because a page cannot ask twice, with a "Try again" that re-reads the
    * permission; error shows the reason. Renders nothing where push is unsupported.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** The flow to drive: `createPushFlow({ api })`. */
     flow: PushFlow;
     class?: string;
   }
-  let { flow, class: className = '' }: Props = $props();
+  let { flow, class: className = '', ...rest }: Props = $props();
 
   // After mount the platform is the browser's; the server prints the general instruction.
   const ios = $derived(typeof navigator !== 'undefined' && /^(ios|ipados)$/.test(platform()));
@@ -26,7 +27,7 @@
 </script>
 
 {#if flow.state !== 'unsupported'}
-  <div class="ca-push-prompt {className}" data-state={flow.state}>
+  <div {...rest} class="ca-push-prompt {className}" data-state={flow.state}>
     {#if flow.state === 'denied'}
       <Alert severity="warning" title={t().offline.pushBlocked} role="status">
         <p class="ca-push-prompt__text">{ios ? t().offline.pushBlockedHowIos : t().offline.pushBlockedHow}</p>

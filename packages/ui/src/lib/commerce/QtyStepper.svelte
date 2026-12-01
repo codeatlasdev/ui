@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { Minus, Plus } from "@lucide/svelte";
 	import { commerce } from "../i18n/groups/commerce.js";
 	import { useMessages } from "../i18n/state.svelte.js";
@@ -14,7 +15,7 @@
 	 *
 	 *   <QtyStepper bind:value={qty} min={6} multiple={6} max={120} label="Boxes of tiles" />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "class" | "role" | "aria-label"> {
 		/** The quantity. Bindable. */
 		value?: number;
 		/** Smallest quantity. Default 1. */
@@ -42,6 +43,7 @@
 		size = "md",
 		onchange,
 		class: className = "",
+		...rest
 	}: Props = $props();
 	const t = useMessages(commerce);
 
@@ -89,7 +91,7 @@
 	}
 </script>
 
-<div class="ca-qty {className}" role="group" aria-label={name} data-size={size} data-disabled={disabled ? "" : undefined}>
+<div {...rest} class="ca-qty {className}" role="group" aria-label={name} data-size={size} data-disabled={disabled ? "" : undefined}>
 	<button
 		type="button"
 		class="ca-qty__btn"

@@ -1,12 +1,14 @@
 /** Components: every `export { default as X } from "*.svelte"` of every entry, with props, snippets, defaults and docs. */
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
 import { docProse, jsDoc, oneLine, propName } from "./ast.ts";
+import { collectExports, type Found } from "./entries.ts";
 import type { ManifestExport } from "./exports.ts";
 import { extractExports } from "./exports.ts";
 import { API_ENTRIES, LIB, ROOT } from "./paths.ts";
+import { restTargets } from "./rest.ts";
 import {
 	componentCss,
 	extractComponentTokens,
@@ -50,6 +52,8 @@ export interface ManifestComponent {
 	styling: ManifestStyling;
 	/** Component tokens: `--ca-<stem>-*` custom properties the `<style>` reads with a fallback (`var(--ca-btn-gap, …)`). Set them on `:root`, a wrapper or `ThemeOptions.components`. */
 	tokens: string[];
+	/** Where the attributes the component does not own go (`...rest`): tag names, e.g. `["span"]`. Absent: it takes none (#1066). */
+	rest?: string[];
 	/** Generic parameters, e.g. `TData extends RowData`. */
 	generics?: string;
 }
@@ -60,46 +64,6 @@ export interface Manifest {
 	components: ManifestComponent[];
 	/** Every other export of every entry point: functions, stores, constants, classes, types. */
 	exports: ManifestExport[];
-}
-
-// ── entry parsing ─────────────────────────────────────────────────────────────
-
-interface Found {
-	name: string;
-	file: string;
-	entry: string;
-}
-
-/** Resolve `export { default as X } from "./a.svelte"` and `export { X } from "./index.js"` (recursively). */
-function collectExports(entryFile: string, entry: string, out: Found[], seen = new Set<string>()) {
-	const abs = join(LIB, entryFile);
-	if (seen.has(abs) || !existsSync(abs)) return;
-	seen.add(abs);
-	const sf = ts.createSourceFile(abs, readFileSync(abs, "utf8"), ts.ScriptTarget.ESNext, true);
-	const dir = dirname(abs);
-	for (const st of sf.statements) {
-		if (!ts.isExportDeclaration(st) || st.isTypeOnly || !st.moduleSpecifier) continue;
-		if (!ts.isStringLiteral(st.moduleSpecifier) || !st.exportClause) continue;
-		if (!ts.isNamedExports(st.exportClause)) continue;
-		const spec = st.moduleSpecifier.text;
-		if (!spec.startsWith(".")) continue;
-		if (spec.endsWith(".svelte")) {
-			for (const el of st.exportClause.elements) {
-				if (el.isTypeOnly) continue;
-				if ((el.propertyName ?? el.name).text === "default")
-					out.push({ name: el.name.text, file: relative(LIB, join(dir, spec)), entry });
-			}
-		} else if (/\/index\.js$/.test(spec) || spec.endsWith("index")) {
-			// Re-export of named bindings coming from a sub-barrel (Table, Date): follow it,
-			// keeping only the names this entry re-exports.
-			const names = new Set(
-				st.exportClause.elements.filter((e) => !e.isTypeOnly).map((e) => e.name.text)
-			);
-			const sub: Found[] = [];
-			collectExports(relative(LIB, join(dir, spec.replace(/\.js$/, ".ts"))), entry, sub, seen);
-			for (const f of sub) if (names.has(f.name)) out.push(f);
-		}
-	}
 }
 
 // ── props extraction ──────────────────────────────────────────────────────────
@@ -427,6 +391,9 @@ function extractComponent(name: string, file: string, entry: string): ManifestCo
 	out.styling = extractStyling(css, src, globalTokens());
 	out.classes = out.styling.parts.filter((p) => p.stable).map((p) => p.name);
 	out.tokens = extractComponentTokens(css, out.classes);
+
+	const rest = restTargets(abs);
+	if (rest) out.rest = rest;
 
 	const generics = src.match(/<script[^>]*\bgenerics="([^"]+)"/)?.[1];
 	if (generics) out.generics = generics;

@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type ComponentProps } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { offline } from '../i18n/groups/offline.js';
   import Alert from '../components/Alert/Alert.svelte';
   import Spinner from '../components/Spinner/Spinner.svelte';
   import type { Outbox } from './outbox.svelte.js';
 
-  interface Props {
+  /** Other attributes go to the banner's root `<Alert>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof Alert>, 'severity' | 'variant' | 'role' | 'class' | 'children'> {
     /**
      * The connection: `live` shows nothing, `reconnecting` and `offline` a banner. Omit it and the banner follows
      * the browser's `online` and `offline` events, so it shows at once when the network drops.
@@ -23,7 +24,7 @@
     class?: string;
   }
 
-  let { status, outbox, pending, syncing, variant = 'banner', class: className = '' }: Props = $props();
+  let { status, outbox, pending, syncing, variant = 'banner', class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(offline);
   let online = $state(true);
@@ -58,6 +59,7 @@
 
 {#if message}
   <Alert
+    {...rest}
     severity={connection === 'offline' ? 'warning' : 'info'}
     {variant}
     role="status"

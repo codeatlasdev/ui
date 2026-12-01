@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import TextField from '../TextField/TextField.svelte';
   import Popover from '../Popover/Popover.svelte';
   import ColorPicker from '../ColorPicker/ColorPicker.svelte';
@@ -23,7 +24,7 @@
    * With `picker` the chip opens a `ColorPicker` in a Popover (OKLCH area, hue, opacity with
    * `alpha`, `swatches`) instead of the native picker; the contrast readout stays here.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'class' | 'onchange'> {
     label: string;
     /** Committed color as a CSS string. Invalid input never reaches it. */
     value?: string;
@@ -67,6 +68,7 @@
     disabled = false,
     class: className = '',
     onchange,
+    ...rest
   }: Props = $props();
 
   const id = uid('cf');
@@ -111,7 +113,7 @@
   }
 </script>
 
-<div class="ca-color-field {className}" data-disabled={disabled ? '' : undefined} style:--ca-field-width={fieldWidth(width)}>
+<div {...rest} class="ca-color-field {className}" data-disabled={disabled ? '' : undefined} style:--ca-field-width={fieldWidth(width)}>
   <TextField
     size="sm"
     {variant}

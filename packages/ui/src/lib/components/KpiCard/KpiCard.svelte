@@ -1,12 +1,14 @@
 <script lang="ts">
   import { setContext, type Snippet } from 'svelte';
+  import type { ComponentProps } from 'svelte';
   import { devWarn } from '../../utils/dev-warn.js';
   import { KPI_CONTEXT } from '../Stat/context.js';
   import type { IconComponent } from '../../types.js';
   import Card from '../Card/Card.svelte';
   import Stat from '../Stat/Stat.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<Card>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof Card>, 'title' | 'value' | 'format' | 'currency' | 'animate' | 'unit' | 'hint' | 'trend' | 'trendTone' | 'icon' | 'iconStyle' | 'tone' | 'chart' | 'skeleton' | 'class' | 'elevation' | 'gap' | 'children'> {
     title:   string;
     /** The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. */
     value:   string | number | null;
@@ -46,7 +48,7 @@
     class?:  string;
   }
 
-  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon: Icon, iconStyle = 'corner', tone = 'brand', chart, skeleton = false, class: className = '' }: Props = $props();
+  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon: Icon, iconStyle = 'corner', tone = 'brand', chart, skeleton = false, class: className = '', ...rest }: Props = $props();
 
   // Stat renders the `.ca-kpi__*` classes apps target while it sits inside a KpiCard.
   setContext(KPI_CONTEXT, true);
@@ -63,7 +65,7 @@
 </script>
 
 <!-- A KpiCard is a Stat inside a Card: the label, number and trend typography come from Stat. -->
-<Card elevation={3} class="ca-kpi {className}" {skeleton} gap={chart ? 'md' : undefined}>
+<Card {...rest} elevation={3} class="ca-kpi {className}" {skeleton} gap={chart ? 'md' : undefined}>
   <div class="ca-kpi__inner" data-icon-style={Icon && iconStyle === 'tile' ? 'tile' : undefined} data-tone={Icon && iconStyle === 'tile' ? tone : undefined}>
     {#if Icon && tile}
       <span class="ca-kpi__icon" aria-hidden="true">

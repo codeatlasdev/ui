@@ -6,12 +6,13 @@
    *
    *   <Row gap={8} align="center">…</Row>
    */
-  import type { Snippet } from 'svelte';
+  import type { ComponentProps, Snippet } from 'svelte';
   import Flex from '../Flex/Flex.svelte';
   import { type Align, type Justify, type Space, SPACE } from '../Layout/layout.js';
   import { devWarn } from '../../utils/dev-warn.js';
 
-  interface Props {
+  /** Other attributes go to the root `<Flex>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof Flex>, 'gap' | 'align' | 'justify' | 'wrap' | 'class' | 'children' | 'direction'> {
     /** Pixels (a multiple of 2px on the spacing scale: 8 → step 2) or a spacing step string. */
     gap?:     number | Space;
     align?:   string;
@@ -21,7 +22,7 @@
     children?: Snippet;
   }
 
-  let { gap, align, justify, wrap = false, class: className = '', children }: Props = $props();
+  let { gap, align, justify, wrap = false, class: className = '', children, ...rest }: Props = $props();
 
   $effect.pre(() => {
     devWarn('row', '<Row> is deprecated and removed in the next major. Use <Flex> (direction defaults to row; gap is a spacing step: gap={8} → gap="2"); `bunx @codeatlasdev/ui migrate --from 2 --to 4 --write` rewrites usages (migration v3-row-to-flex, see MIGRATION.md).');
@@ -41,7 +42,7 @@
   });
 </script>
 
-<Flex
+<Flex {...rest}
   direction="row"
   gap={step}
   align={(align && FLEX[align]) || 'start'}

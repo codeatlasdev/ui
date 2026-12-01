@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import { tick } from 'svelte';
@@ -12,7 +14,8 @@
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(appShell);
 
-  interface Props {
+  /** Other attributes go to the root `<nav>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     modules:     NavModule[];
     activeIndex: number;
     onSelect:    (index: number) => void;
@@ -37,7 +40,7 @@
     class?:      string;
   }
 
-  let { modules, activeIndex, onSelect, brand, top, bottom, labels = false, separators = true, overflow, tooltip, class: className = '' }: Props = $props();
+  let { modules, activeIndex, onSelect, brand, top, bottom, labels = false, separators = true, overflow, tooltip, class: className = '', ...rest }: Props = $props();
 
   // Dock magnification: track mouseY, scale the glyph near the cursor. The button keeps its
   // box (a scaled button would cover the active neighbour), and the amount follows
@@ -58,9 +61,9 @@
   let fitting = $state(Infinity);
   let shown = $derived(Math.min(fitting, modules.length));
   let moreMode = $derived(!!overflow && shown < modules.length);
-  let rest = $derived(modules.slice(shown));
+  let overflowed = $derived(modules.slice(shown));
   let moreActive = $derived(moreMode && activeIndex >= shown);
-  let moreMarker = $derived(rest.find((m) => hasModuleBadge(m)));
+  let moreMarker = $derived(overflowed.find((m) => hasModuleBadge(m)));
 
   // ── Scroll mode (no `overflow`): where more lies beyond the visible part of the dock.
   let canUp = $state(false);
@@ -110,12 +113,12 @@
   }
 </script>
 
-<nav
+<nav {...rest}
   class="ca-rail {className}"
   data-ca-blur="mat-regular"
   aria-label={t().appShell.moduleNavigation}
-  onmousemove={(e) => (mouseY = e.clientY)}
-  onmouseleave={() => (mouseY = Infinity)}
+  onmousemove={chain(rest.onmousemove, (e) => (mouseY = e.clientY))}
+  onmouseleave={chain(rest.onmouseleave, () => (mouseY = Infinity))}
 >
   <!-- Logo -->
   {#if brand}

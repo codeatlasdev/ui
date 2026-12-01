@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     type?: 'hover' | 'scroll' | 'auto' | 'always';
     orientation?: 'vertical' | 'horizontal' | 'both';
     maxHeight?: string;
@@ -17,13 +20,15 @@
     maxWidth,
     class: className = '',
     children,
+    style: userStyle,
+    ...rest
   }: Props = $props();
 
   const HIDE_DELAY = 600;
   const MIN_THUMB = 18;
 
   let style = $derived(
-    [maxHeight && `max-height:${maxHeight}`, maxWidth && `max-width:${maxWidth}`]
+    [maxHeight && `max-height:${maxHeight}`, maxWidth && `max-width:${maxWidth}`, userStyle]
       .filter(Boolean)
       .join(';')
   );
@@ -151,12 +156,12 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
+<div {...rest}
   class="ca-scroll-area {className}"
   data-scroll-area-root=""
   {style}
-  onpointerenter={() => (hovering = true)}
-  onpointerleave={() => (hovering = false)}
+  onpointerenter={chain(rest.onpointerenter, () => (hovering = true))}
+  onpointerleave={chain(rest.onpointerleave, () => (hovering = false))}
 >
   <!-- Always a scroll region: focusable so keyboard users can scroll it (axe scrollable-region-focusable). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, tick, untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import { ArrowUp, Paperclip, Square } from '@lucide/svelte';
@@ -46,7 +48,7 @@
    * Usage:
    *   <MessageComposer bind:value {onsend} draftKey={channel.id} maxLength={4000} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' | 'class' | 'role' | 'aria-label'> {
     /** Bindable. The text. Cleared after a send. */
     value?: string;
     /** Bindable. The files waiting to be sent (pasted, dropped, attached). Cleared after a send. */
@@ -138,6 +140,7 @@
     trailing,
     option,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const id = uid('composer');
@@ -420,15 +423,15 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
+<div {...rest}
   bind:this={root}
   class="ca-composer {className}"
   data-dragging={dragging ? '' : undefined}
   role="group"
   aria-label={label ?? t().composer.message}
-  {ondragover}
-  ondragleave={() => (dragging = false)}
-  {ondrop}
+  ondragover={chain(rest.ondragover, ondragover)}
+  ondragleave={chain(rest.ondragleave, () => (dragging = false))}
+  ondrop={chain(rest.ondrop, ondrop)}
 >
   {#if banner}
     <div class="ca-composer__grow"><div class="ca-composer__grow-in">{@render banner()}</div></div>

@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../i18n/state.svelte.js';
   import { offline } from '../i18n/groups/offline.js';
   import Button from '../components/Button/Button.svelte';
   import Spinner from '../components/Spinner/Spinner.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<span>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'role'> {
     /** `sending` while the action is on its way, `failed` once it did not get through. */
     status: 'sending' | 'failed';
     /** Try the send again. Shown on `failed`. */
@@ -14,12 +16,12 @@
     class?: string;
   }
 
-  let { status, onretry, ondiscard, class: className = '' }: Props = $props();
+  let { status, onretry, ondiscard, class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(offline);
 </script>
 
-<span class="ca-send-state ca-send-state--{status} {className}" role="status">
+<span {...rest} class="ca-send-state ca-send-state--{status} {className}" role="status">
   {#if status === 'sending'}
     <Spinner size={12} label="" aria-hidden="true" role="presentation" />
     {t().offline.sending}

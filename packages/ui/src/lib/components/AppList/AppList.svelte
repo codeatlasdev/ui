@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Record<string, any> = Record<string, any>">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appList } from '../../i18n/groups/appList.js';
   /**
@@ -50,7 +51,8 @@
 
   type ListCtx<T> = UseListStateReturn<T>;
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'class'> {
     title?:       string;
     description?: string;
 
@@ -125,6 +127,8 @@
     maxWidth,
     embedded = false,
     class: className = '',
+    style,
+    ...rest
   }: Props = $props();
 
   const visible = $derived(propertyVisible(properties));
@@ -168,7 +172,7 @@
 
 <svelte:window onkeydown={onWindowKey} />
 
-<div class="ca-app-list {className}" class:ca-app-list--embedded={embedded} style={maxWidth ? `--al-max:${maxWidth}` : undefined}>
+<div {...rest} class="ca-app-list {className}" class:ca-app-list--embedded={embedded} style={[maxWidth ? `--al-max:${maxWidth}` : "", style].filter(Boolean).join(";") || undefined}>
 
   <!-- Header -->
   {#if !embedded && (title || desc || actions)}

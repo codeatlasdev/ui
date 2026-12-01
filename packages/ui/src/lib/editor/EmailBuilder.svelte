@@ -12,6 +12,7 @@
    * editor: add, drag or Alt+Up/Down to reorder, duplicate, remove. An image without alt text or a button without
    * an absolute link is listed as a problem.
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import { scrollFocusable } from '../actions/scroll-focusable.js';
   import ColorField from '../components/ColorField/ColorField.svelte';
   import CopyButton from '../components/CopyButton/CopyButton.svelte';
@@ -24,7 +25,8 @@
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
   import { defaultEmailDesign, type EmailDesign, type EmailSettings, emailBlocks, renderEmailHtml } from './email.js';
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange' | 'class' | 'aria-label'> {
     /** Bindable. The email: `{ settings, blocks }`. */
     design?: EmailDesign;
     /** Accessible name of the builder. */
@@ -34,7 +36,7 @@
     class?: string;
   }
 
-  let { design = $bindable(defaultEmailDesign()), label, onchange, class: className = '' }: Props = $props();
+  let { design = $bindable(defaultEmailDesign()), label, onchange, class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(editorMessages);
   const locale = useLocale();
@@ -59,7 +61,7 @@
   }
 </script>
 
-<section class="ca-email-builder {className}" aria-label={label}>
+<section {...rest} class="ca-email-builder {className}" aria-label={label}>
   <div class="ca-email-builder__edit">
     <Fieldset legend={t().editor.email.settings}>
       <TextField label={t().editor.email.subject} value={design.settings.subject} oninput={(v) => setting('subject', v)} />

@@ -27,9 +27,11 @@
    *           the whole last row (2 + 1, 2 + 2 + 1); a width where the count divides evenly still wins (#1240)
    */
   import type { Snippet } from 'svelte';
+  import type { ComponentProps } from 'svelte';
   import Card from '../Card/Card.svelte';
 
-  interface Props {
+  /** Other attributes go to the root: the `<div>`, or the `Card` of `variant="strip"`. */
+  interface Props extends Omit<ComponentProps<typeof Card>, 'class' | 'children' | 'gap' | 'variant' | 'flush' | 'elevation'> {
     gap?:      number | string;
     /** Odd counts keep 2 columns on a narrow container; the last tile spans the last row (#1240). */
     dense?:    boolean;
@@ -39,7 +41,7 @@
     children?: Snippet;
   }
 
-  let { gap, dense = false, variant = 'cards', class: className = '', children }: Props = $props();
+  let { gap, dense = false, variant = 'cards', class: className = '', children, ...rest }: Props = $props();
 
   const style = $derived(
     gap === undefined ? undefined : `--kpi-gap:${typeof gap === 'number' ? `${gap}px` : gap}`
@@ -47,13 +49,13 @@
 </script>
 
 {#if variant === 'strip'}
-  <Card flush elevation={3} class="ca-kpi-grid ca-kpi-grid--strip {className}">
+  <Card {...rest} flush elevation={3} class="ca-kpi-grid ca-kpi-grid--strip {className}">
     <div class="ca-kpi-grid__grid">
       {@render children?.()}
     </div>
   </Card>
 {:else}
-  <div class="ca-kpi-grid {className}" class:ca-kpi-grid--dense={dense} {style}>
+  <div {...rest} class="ca-kpi-grid {className}" class:ca-kpi-grid--dense={dense} {style}>
     <div class="ca-kpi-grid__grid">
       {@render children?.()}
     </div>

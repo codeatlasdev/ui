@@ -1,15 +1,18 @@
 <script lang="ts" generics="TData extends RowData, TValue = unknown">
+  import { chain } from '../../utils/chain.js';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ArrowUp, ArrowDown, ArrowUpDown } from '@lucide/svelte';
   import type { CaColumn } from './table-hook.svelte.js';
   import type { RowData } from '@tanstack/svelte-table';
 
-  interface Props {
+  /** Other attributes go to the root `<span>` or `<button>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class' | 'type'> {
     column: CaColumn<TData, TValue>;
     title: string;
     class?: string;
   }
 
-  let { column, title, class: className = '' }: Props = $props();
+  let { column, title, class: className = '', ...rest }: Props = $props();
 
   const sorted = $derived(column.getIsSorted());
 
@@ -19,9 +22,9 @@
 </script>
 
 {#if !column.getCanSort()}
-  <span class={className}>{title}</span>
+  <span {...rest} class={className}>{title}</span>
 {:else}
-  <button class="ca-col-header {className}" onclick={toggle} type="button">
+  <button {...rest} class="ca-col-header {className}" onclick={chain(rest.onclick, toggle)} type="button">
     {title}
     {#if sorted === 'asc'}
       <ArrowUp size={12} stroke-width={2.5} />

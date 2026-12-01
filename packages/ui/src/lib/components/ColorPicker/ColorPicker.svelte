@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import SwatchGroup from '../SwatchGroup/SwatchGroup.svelte';
   import { formatColor, maxChroma, oklchSlice, peakChroma, parseColorInput, type Oklch } from '../../utils/color.js';
@@ -17,7 +18,7 @@
    * `role="slider"` (lightness is its value, `aria-valuetext` says both axes in words): arrows move
    * it, Shift moves ten times as far, Home/End go to no chroma and to the gamut edge.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange' | 'role' | 'aria-label'> {
     /** Names the color area ("Brand color") and groups the controls. */
     label: string;
     /** Bindable CSS color. A string that is not a color is ignored. */
@@ -42,6 +43,7 @@
     disabled = false,
     class: className = '',
     onchange,
+    ...rest
   }: Props = $props();
 
   const STEP_L = 0.01;
@@ -220,7 +222,7 @@
   }
 </script>
 
-<div
+<div {...rest}
   class="ca-color-picker {className}"
   role="group"
   aria-label={label}

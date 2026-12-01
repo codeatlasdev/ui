@@ -1,8 +1,10 @@
 <script lang="ts">
+  import type { HTMLThAttributes } from 'svelte/elements';
   import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<th>`. */
+  interface Props extends Omit<HTMLThAttributes, 'children' | 'align' | 'class' | 'scope' | 'aria-sort'> {
     /** Current sort direction of this column. `none` renders the idle icon and no `aria-sort`. */
     sort?: 'none' | 'asc' | 'desc';
     /** Called when the header button is pressed; the caller owns the sort state and the next direction. */
@@ -15,10 +17,10 @@
     align?: 'start' | 'end';
     class?: string;
   }
-  let { sort = 'none', onsort, children, idleIcon = true, align = 'start', class: className = '' }: Props = $props();
+  let { sort = 'none', onsort, children, idleIcon = true, align = 'start', class: className = '', ...rest }: Props = $props();
 </script>
 
-<th
+<th {...rest}
   scope="col"
   class="{align === 'end' ? 'ca-table-sort-th--end' : ''} {className}"
   aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : undefined}

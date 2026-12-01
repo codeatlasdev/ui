@@ -19,11 +19,13 @@
    *     <SettingItem label="Push"><Switch /></SettingItem>
    *   </FormSection>
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import type { HeadingLevel } from '../../types.js';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class' | 'children'> {
     label?:       string;
     title?:       string;   // alias for label
     /**
@@ -45,6 +47,7 @@
     layout = 'grid',
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   const heading = $derived(label ?? title);
@@ -53,7 +56,7 @@
   const level = $derived(headingLevel ?? inheritedLevel);
 </script>
 
-<section class="ca-form-section ca-form-section--{layout} {className}" data-ca-blur="mat-thin">
+<section {...rest} class="ca-form-section ca-form-section--{layout} {className}" data-ca-blur="mat-thin">
   {#if heading || description}
     <div class="ca-form-section__header">
       {#if heading}<svelte:element this={`h${level}`} class="ca-form-section__title">{heading}</svelte:element>{/if}

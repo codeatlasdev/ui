@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { getContext, setContext } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
@@ -12,7 +13,8 @@
   import { readShellScroll, saveShellScroll } from './shell-state.js';
   const t = useMessages(appShell);
 
-  interface Props {
+  /** Other attributes go to the root `<aside>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     modules:           NavModule[];
     activeModuleIndex: number;
     pathname:          string;
@@ -39,7 +41,7 @@
     class?:            string;
   }
 
-  let { modules, activeModuleIndex, pathname, show, panelW, resizable = false, width = panelW, onResize, onCommit, onResizing, sectionsDefaultOpen = true, context, header, footer, override = null, onCloseOverride, class: className = '' }: Props = $props();
+  let { modules, activeModuleIndex, pathname, show, panelW, resizable = false, width = panelW, onResize, onCommit, onResizing, sectionsDefaultOpen = true, context, header, footer, override = null, onCloseOverride, class: className = '', ...rest }: Props = $props();
 
   // Sections the user opened or closed while this panel is mounted, by `sectionKey`. The list below
   // is keyed by module, so a module switch remounts its sections: this keeps their choices without
@@ -99,7 +101,7 @@
 </script>
 
 {#if show || panelW > 1}
-  <aside
+  <aside {...rest}
     class="ca-panel {className}"
     data-ca-blur="mat-regular"
     aria-label={t().appShell.sectionNavigation}

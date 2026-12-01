@@ -1,9 +1,11 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { setChartScope, type ChartScopeRef } from '../../charts/tokens.js';
   import { mirrorIsland } from '../../theme/island.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** `data-preset` of the island: a built-in or a brand preset of your theme. Omit to keep the page's preset and change only the scheme. */
     preset?: string;
     /** Scheme of the island, whatever the rest of the app uses. */
@@ -19,7 +21,7 @@
     children?: Snippet;
   }
 
-  let { preset, scheme, document: mirror = false, class: className = '', children }: Props = $props();
+  let { preset, scheme, document: mirror = false, class: className = '', children, ...rest }: Props = $props();
 
   // Charts below this island read their tokens from it, not from `<html>`.
   let root = $state<HTMLElement | null>(null);
@@ -38,7 +40,7 @@
 
 <!-- The attributes are on the element itself: SSR already carries them, so the island paints right
      on the first frame. The theme tokens (`[data-theme-scope]`, `[data-preset]`) re-resolve inside. -->
-<div
+<div {...rest}
   bind:this={root}
   class="ca-theme-island {className}"
   data-preset={preset}

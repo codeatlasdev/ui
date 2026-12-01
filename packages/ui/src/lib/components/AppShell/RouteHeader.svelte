@@ -11,13 +11,15 @@
    */
   import { ChevronLeft, Plus } from '@lucide/svelte';
   import { getContext, type Snippet } from 'svelte';
+  import type { ComponentProps } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { common } from '../../i18n/groups/common.js';
   import type { Routes } from '../../utils/routes.js';
   import MobileHeader from './MobileHeader.svelte';
   import { isPlainClick } from './types.js';
 
-  interface Props {
+  /** Other attributes go to the root `<MobileHeader>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof MobileHeader>, 'routes' | 'pathname' | 'onBack' | 'backLabel' | 'onNavigate' | 'leading' | 'title' | 'titleSlot' | 'trailing' | 'children' | 'class'> {
     routes: Routes;
     /** Current path; defaults to the one of the enclosing `AppShellLayout`. */
     pathname?: string;
@@ -35,7 +37,7 @@
     trailing?: Snippet;
   }
 
-  let { routes, pathname, onBack, backLabel, onNavigate, leading, title, titleSlot, trailing }: Props = $props();
+  let { routes, pathname, onBack, backLabel, onNavigate, leading, title, titleSlot, trailing, ...rest }: Props = $props();
   const shell = getContext<{ pathname: string; navigate: (path: string) => void } | undefined>('appshell');
   const path = $derived(pathname ?? shell?.pathname ?? '');
   const go = $derived(onNavigate ?? shell?.navigate);
@@ -64,7 +66,7 @@
   {@render trailing?.()}
 {/snippet}
 
-<MobileHeader
+<MobileHeader {...rest}
   leading={back ? backButton : leading}
   title={route?.title ?? title}
   {titleSlot}

@@ -92,7 +92,7 @@ function owned(c: ManifestComponent, seen = new Set<string>()): Map<string, { de
 		for (const n of m[1].matchAll(/'(\w+)'/g)) out.set(n[1], {});
 	for (const m of c.extends?.matchAll(/ComponentProps<typeof (\w+)>/g) ?? []) {
 		const base = components.get(m[1]);
-		if (base) for (const [k, v] of owned(base, seen)) out.set(k, v);
+		if (base) for (const [k, v] of owned(base, seen)) if (!out.has(k)) out.set(k, v);
 	}
 	return out;
 }

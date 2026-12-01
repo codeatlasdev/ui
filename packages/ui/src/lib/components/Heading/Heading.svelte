@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
   /**
@@ -11,7 +12,8 @@
    */
   type Size = 'display' | 'display-2' | 'display-3' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
-  interface Props {
+  /** Other attributes go to the root `<svelte:element>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> {
     /** Heading element, 1-6. Only the tag changes: never the look. */
     level?:    1 | 2 | 3 | 4 | 5 | 6;
     /** Visual size. `display` (alias of `display-1`), `display-2` and `display-3` are the fluid editorial tier. Defaults to the size of the level. */
@@ -20,11 +22,11 @@
     children?: Snippet;
   }
 
-  let { level = 2, size, class: className = '', children }: Props = $props();
+  let { level = 2, size, class: className = '', children, ...rest }: Props = $props();
   const look = $derived(size ?? `h${level}`);
 </script>
 
-<svelte:element this={`h${level}`} class="ca-heading ca-heading--{look} {className}">
+<svelte:element {...rest} this={`h${level}`} class="ca-heading ca-heading--{look} {className}">
   {@render children?.()}
 </svelte:element>
 
