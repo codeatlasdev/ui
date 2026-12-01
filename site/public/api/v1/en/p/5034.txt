@@ -9,7 +9,7 @@ Spec:
 - Back and Next sit in `js-only` wrappers; on the last step Next is replaced by `type="submit"` Finish
 - `@media (scripting: none)` puts every step in the page flow, visible, and hides `.js-only`; no `noscript` element is used
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
-Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/table|/code|/forms]"; keep component names, props and
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #5034 Three-step form → file, what changed, https://ui.codeatlas.com.br/docs/layout/wizard-form#three-step-form; what you could not check (light/dark, 375px, keyboard, reduced motion).

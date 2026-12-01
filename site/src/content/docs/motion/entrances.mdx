@@ -1,0 +1,76 @@
+---
+title: Motion entry
+description: "The opt-in @codeatlasdev/ui/motion entry: reveal and stagger entrances, fadeIn, sliding active markers, AnimatedNumber, liveFlash and celebrate, on the duration and easing tokens."
+group: Motion
+order: 6
+---
+import Props from "~/components/docs/Props.astro";
+
+`@codeatlasdev/ui/motion` is the code behind the named effects of this section: entrances, a cascade, markers that slide between items, a number that counts, a flash for live data and a confetti burst. It is its own entry, so the core bundle does not pay for it, it has no dependency, and everything runs on the `--ca-duration-*` and `--ca-ease-*` tokens.
+
+Three rules hold for every effect here:
+
+- **Reduced motion shows the end state.** Under `prefers-reduced-motion: reduce`, or when a theme sets `--ca-motion-scale` to 0, nothing is hidden, moved or flashed.
+- **No JavaScript, no hidden content.** The hidden start of an entrance is a paused Web Animation, never a style attribute, so server-rendered content is visible until the script runs, and a finished entrance leaves no opacity or transform behind.
+- **Final values for readers.** A counting number keeps its final value in a `.ca-sr-only` span.
+
+```svelte
+<script>
+  import { reveal, stagger, fadeIn, AnimatedNumber, liveFlash, celebrate, slideMarkers } from "@codeatlasdev/ui/motion";
+  import { onMount } from "svelte";
+
+  onMount(() => slideMarkers());   // once, in the root layout
+</script>
+
+<section use:reveal>Seen once, when 15% of it is on screen</section>
+<ul use:stagger>{#each rows as r}<li>{r}</li>{/each}</ul>
+{#if open}<div in:fadeIn>Rises 8px while it fades in</div>{/if}
+
+<AnimatedNumber value={revenue} format="currency" currency="BRL" flash />
+<td use:liveFlash={row.total}>{row.total}</td>
+
+<button onclick={() => celebrate({ key: "first-goal" })}>Goal reached</button>
+```
+
+## Entrances
+
+`reveal` fades an element in and up once, when 15% of it first enters the viewport (`threshold` changes the share). `stagger` does the same to each child of the element, 40 ms after the one before (`step`), at once or, with `on: "view"`, when the list is 15% in view. `fadeIn` is the same entrance as a Svelte transition (`in:fadeIn`). The rise is 8 px (`y`), the time `var(--ca-duration-base)` (`duration`), the easing `var(--ca-ease-decelerate)`.
+
+## Sliding markers
+
+`slideMarkers()` makes the active marker of a navigation travel to the new item instead of jumping. Call it once in the root layout; it returns the cleanup. It does not touch the components' code: the shell and `Tabs` only expose their markup, and the motion entry watches it.
+
+| Where | What slides |
+| --- | --- |
+| Rail and panel rows | the active pip glides from the old item to the new one |
+| Panel, on a module switch | the old list leaves and the new one enters by 8 px in 120 ms, in the direction of the rail |
+| Bottom bar | one indicator over the tabs, moved by `--ca-nav-i` of `--ca-nav-n`; drawn only after `slideMarkers()` |
+| `Tabs` | the pill fill, or the underline of `variant="line"`, moves and resizes to the chosen tab |
+
+Without the call every marker keeps its look and its jump. A disabled tab keeps painting itself.
+
+## Numbers and live data
+
+`AnimatedNumber` counts from the number on screen to a new `value` in 700 ms (`duration`, ease-out cubic) and ends exactly on it. `from={0}` also counts on mount; the server always writes `value`. It formats like `Stat` and `KpiCard` (`format`, `currency`, in the app's locale) or through a function, and keeps tabular numerals. `liveFlash` flashes the element for 1.2 s each time its value changes, tinted by `--ca-live-flash-color` (default the brand at 30%); the first value and `undefined` never flash. `AnimatedNumber` takes `flash` to do it for you.
+
+## Celebrate
+
+`celebrate()` draws 120 confetti particles on a canvas of its own and removes the canvas when it ends (about 2.8 s). The engine is a dynamic import, loaded the first time it runs, so it is not in your initial bundle. It draws nothing under reduced motion. `key` makes a milestone celebrate once: a second call, such as an effect that ran twice, does nothing, also after the first burst ended. `once` takes the place where seen keys live (a `Set`, or a persisted store with `has` and `add`) so a reload does not celebrate again.
+
+<Props for="none" title="Actions and functions" rows={[
+  { name: "reveal", type: "Action<HTMLElement, { threshold?, y?, duration? }>", description: "Fades in and up once when `threshold` (default 0.15) of the element is in view." },
+  { name: "stagger", type: "Action<HTMLElement, { step?, on?, y?, duration? }>", description: "Entrance of each child, `step` ms (default 40) after the previous. `on` is `mount` (default) or `view`." },
+  { name: "fadeIn", type: "(node, { y?, delay?, duration? }) => TransitionConfig", description: "Svelte transition: opacity and an 8 px rise over `--ca-duration-base`; no duration under reduced motion." },
+  { name: "slideMarkers", type: "() => () => void", description: "Turns on the sliding of the rail and panel pips, the bottom bar indicator, the Tabs marker and the panel content swap. Returns the cleanup." },
+  { name: "liveFlash", type: "Action<HTMLElement, unknown>", description: "Flashes for 1.2 s when the parameter changes. Sets `data-ca-flash` while it plays." },
+  { name: "celebrate", type: "(options?) => Promise<{ particles, done, cancel } | undefined>", description: "Confetti on a canvas. Options: `particles` (120), `spread` (80), `origin`, `colors`, `key`, `once`. Resolves `undefined` when nothing ran." },
+]} />
+
+<Props for="none" title="AnimatedNumber" rows={[
+  { name: "value", type: "number", description: "The number to show. A change counts from the number on screen." },
+  { name: "from", type: "number", description: "Starting number of the first count (on mount). Without it the first render is `value`." },
+  { name: "duration", type: "number", description: "Count time in ms. Default 700." },
+  { name: "format", type: "'number' | 'currency' | 'percent' | ((n: number) => string)", description: "How the number is written, in the app's locale." },
+  { name: "currency", type: "string", description: "ISO 4217 code for `format=currency`. Default BRL." },
+  { name: "flash", type: "boolean", description: "Flash for 1.2 s when `value` changes. Default false." },
+]} />

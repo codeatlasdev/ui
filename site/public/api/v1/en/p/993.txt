@@ -7,7 +7,7 @@ Spec:
 - `<Slider bind:value={keyboard}` for the keyboard height (`step={10}`), plus a second `SegmentedControl` with `aria-label="Keyboard resize mode"` for `resizes-content` or `resizes-visual`
 - A to-scale phone `div` with `role="img"` and an `aria-label`, drawn with CSS custom properties (`--w`, `--h`, `--bar`, `--vis`, `--kb`), and a `<table class="sim__table">` with a screen-reader caption listing 100lvh, 100svh, 100dvh and the usable height
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
-Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/table|/code|/forms]"; keep component names, props and
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #993 Viewport simulator → file, what changed, https://ui.codeatlas.com.br/docs/concepts/viewport#viewport-simulator; what you could not check (light/dark, 375px, keyboard, reduced motion).

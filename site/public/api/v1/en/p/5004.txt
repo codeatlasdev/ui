@@ -6,7 +6,7 @@ Spec:
 - `{#snippet titleExtra()}` renders `<Badge tone="warning" subtle>3 overdue</Badge>`; `{#snippet actions()}` renders a small filled `New deal` button
 - Body is a `Card full` with a placeholder line
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
-Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/table|/code|/forms]"; keep component names, props and
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #5004 Icon tile, count and title extra → file, what changed, https://ui.codeatlas.com.br/docs/layout/page-shell#icon-tile-count-and-title-extra; what you could not check (light/dark, 375px, keyboard, reduced motion).

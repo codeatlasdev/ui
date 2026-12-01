@@ -49,6 +49,19 @@ const ENTRIES: Entry[] = [
 	},
 	// Platform and install detection, in-app browsers, install rules: no Svelte, a server or a worker imports it alone.
 	{ name: "./pwa", js: `export * from "./pwa/index.js";`, requires: "pwa/index.js" },
+	// Opt-in motion: reveal, stagger, fadeIn, the sliding markers, liveFlash, AnimatedNumber and celebrate
+	// (its confetti engine is a dynamic import: a separate chunk in a consumer's build, counted here).
+	{
+		name: "./motion",
+		js: `export * from "./motion/index.js";`,
+		requires: "motion/index.js",
+	},
+	{
+		name: "./motion (own code, Svelte external)",
+		js: `export * from "./motion/index.js";`,
+		requires: "motion/index.js",
+		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
+	},
 	// Self-contained (no Svelte, no package imports): a Playwright runner imports it alone.
 	{
 		name: "./testing/detectors",
