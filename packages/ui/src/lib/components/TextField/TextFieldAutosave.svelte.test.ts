@@ -149,7 +149,14 @@ describe("TextField autosave", () => {
 	it("autosaveDelay saves after a pause in typing", async () => {
 		const onsave = vi.fn(async (_v: string) => true);
 		const screen = await render(TextField, { label: "Name", onsave, autosaveDelay: 80 });
-		await userEvent.type(screen.getByRole("textbox"), "abc");
+		const input = screen.getByRole("textbox").element() as HTMLInputElement;
+		input.focus();
+		// Three keystrokes in one task: `userEvent.type` sends each as its own CDP call, and under load the gap
+		// between two passed the 80 ms delay, so a save fired mid-word (#1560).
+		for (const text of ["a", "ab", "abc"]) {
+			input.value = text;
+			input.dispatchEvent(new InputEvent("input", { bubbles: true, data: text.at(-1) }));
+		}
 		expect(onsave).not.toHaveBeenCalled();
 		await expect.poll(() => onsave.mock.calls.length).toBe(1);
 		expect(onsave.mock.calls[0][0]).toBe("abc");

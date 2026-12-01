@@ -133,7 +133,10 @@ export default defineConfig({
 	// a peer that is not installed here cannot be reached by a test and is left out (Vite fails on it).
 	optimizeDeps: { include: browserDeps() },
 	test: {
-		expect: { requireAssertions: true },
+		// `expect.poll` and `expect.element` wait 1 s by default. A scroll, a transition end or a focus return that takes
+		// 150 ms on an idle machine passed a second in full runs at load 10 to 16 on 16 cores, a different handful of
+		// tests each run (#1560). A passing condition still returns at its first true poll.
+		expect: { requireAssertions: true, poll: { timeout: 5_000 } },
 		// Locally: the tooling's worker cap (scripts/cpu-cap.ts; each worker is a browser tab in one Chromium). CI keeps the default.
 		maxWorkers: process.env.CI ? undefined : cpuCap(),
 		reporters: process.env.CI

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
-import { settled } from "../../../../tests/settled";
+import { SLOW_FLOW, settled } from "../../../../tests/settled";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./AppShellHarness.test.svelte";
 import { SHELL_KEY, shellScript } from "./shell-state";
@@ -106,28 +106,32 @@ describe("resizablePanel", () => {
 		await expect.element(el).toHaveAttribute("tabindex", "0");
 	});
 
-	it("resizes with arrows, Shift, Home and End", async () => {
-		await page.viewport(...VIEWPORTS.desktop);
-		await render(Harness, { pathname: "/app/dashboard", resizablePanel: true });
-		(handle().element() as HTMLElement).focus();
-		await userEvent.keyboard("{ArrowRight}");
-		await settledOffset();
-		expect(panel()?.getBoundingClientRect().width).toBe(208);
-		await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
-		await settledOffset();
-		expect(panel()?.getBoundingClientRect().width).toBe(240);
-		await userEvent.keyboard("{ArrowLeft}");
-		await settledOffset();
-		expect(panel()?.getBoundingClientRect().width).toBe(232);
-		await userEvent.keyboard("{End}");
-		await settledOffset();
-		expect(panel()?.getBoundingClientRect().width).toBe(480);
-		expect(main().getBoundingClientRect().left).toBe(532);
-		await userEvent.keyboard("{Home}");
-		await settledOffset();
-		expect(panel()?.getBoundingClientRect().width).toBe(160);
-		await expect.element(handle()).toHaveAttribute("aria-valuenow", "160");
-	});
+	it(
+		"resizes with arrows, Shift, Home and End",
+		async () => {
+			await page.viewport(...VIEWPORTS.desktop);
+			await render(Harness, { pathname: "/app/dashboard", resizablePanel: true });
+			(handle().element() as HTMLElement).focus();
+			await userEvent.keyboard("{ArrowRight}");
+			await settledOffset();
+			expect(panel()?.getBoundingClientRect().width).toBe(208);
+			await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+			await settledOffset();
+			expect(panel()?.getBoundingClientRect().width).toBe(240);
+			await userEvent.keyboard("{ArrowLeft}");
+			await settledOffset();
+			expect(panel()?.getBoundingClientRect().width).toBe(232);
+			await userEvent.keyboard("{End}");
+			await settledOffset();
+			expect(panel()?.getBoundingClientRect().width).toBe(480);
+			expect(main().getBoundingClientRect().left).toBe(532);
+			await userEvent.keyboard("{Home}");
+			await settledOffset();
+			expect(panel()?.getBoundingClientRect().width).toBe(160);
+			await expect.element(handle()).toHaveAttribute("aria-valuenow", "160");
+		},
+		SLOW_FLOW
+	);
 
 	it("drags with the content following, no spring lag", async () => {
 		await page.viewport(...VIEWPORTS.desktop);

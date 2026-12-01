@@ -22,16 +22,35 @@ afterEach(async () => {
 const ghost = (kind = "marker") => document.querySelector<HTMLElement>(`[data-ca-ghost="${kind}"]`);
 const pip = (sel: string) => document.querySelector<HTMLElement>(sel);
 const move = (el: Element | null) => el?.getAnimations()[0]?.effect as KeyframeEffect | undefined;
+/**
+ * The next ghost of `kind` added to the page, caught the moment it is inserted (its animation starts in the same
+ * task). A ghost lives for 120 ms: under load a 50 ms poll missed it, or found the previous one, already finished
+ * but not yet removed (#1560). Start it before the change that makes one.
+ */
+const landed = (kind = "marker") => {
+	const { promise, resolve } = Promise.withResolvers<HTMLElement>();
+	const mo = new MutationObserver((records) => {
+		for (const r of records)
+			for (const n of r.addedNodes)
+				if (n instanceof HTMLElement && n.dataset.caGhost === kind) {
+					mo.disconnect();
+					resolve(n);
+					return;
+				}
+	});
+	mo.observe(document.body, { childList: true, subtree: true });
+	return promise;
+};
 
 describe("slideMarkers: rail pip (#1098)", () => {
 	it("the pip of the old module glides to the new one", async () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		const screen = await render(Shell, { pathname: "/inbox/all" });
 		const from = pip(".ca-rail__pip")?.getBoundingClientRect() as DOMRect;
+		const caught = landed();
 		await screen.rerender({ pathname: "/map/live" });
-		await expect.poll(() => ghost()).not.toBeNull();
+		const g = await caught;
 		const to = pip(".ca-rail__pip")?.getBoundingClientRect() as DOMRect;
-		const g = ghost() as HTMLElement;
 		const t = move(g)?.getKeyframes()[0]?.translate as string;
 		expect(Number.parseFloat(t.split(" ")[1] as string)).toBeCloseTo(from.top - to.top, 0);
 		// The real pip waits (invisible) while the ghost travels, then shows.
@@ -66,10 +85,11 @@ describe("slideMarkers: panel (#1098)", () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		const screen = await render(Shell, { pathname: "/inbox/all" });
 		const from = pip(".ca-nav-item__pip")?.getBoundingClientRect() as DOMRect;
+		const caught = landed();
 		await screen.rerender({ pathname: "/inbox/sent" });
-		await expect.poll(() => ghost()).not.toBeNull();
+		const g = await caught;
 		const to = pip(".ca-nav-item__pip")?.getBoundingClientRect() as DOMRect;
-		const t = move(ghost())?.getKeyframes()[0]?.translate as string;
+		const t = move(g)?.getKeyframes()[0]?.translate as string;
 		expect(Number.parseFloat(t.split(" ")[1] as string)).toBeCloseTo(from.top - to.top, 0);
 		// Same module: the list stays, nothing swaps.
 		expect(ghost("panel")).toBeNull();
@@ -78,9 +98,10 @@ describe("slideMarkers: panel (#1098)", () => {
 	it("a module switch swaps the content: old out and new in by 8 px within 120 ms", async () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		const screen = await render(Shell, { pathname: "/inbox/all" });
+		const caught = landed("panel");
 		await screen.rerender({ pathname: "/map/live" });
-		await expect.poll(() => ghost("panel")).not.toBeNull();
-		const out = move(ghost("panel"));
+		const g = await caught;
+		const out = move(g);
 		const enter = move(document.querySelector(".ca-panel__nav"));
 		expect(out?.getTiming().duration).toBeLessThanOrEqual(120);
 		expect(enter?.getTiming().duration).toBeLessThanOrEqual(120);
@@ -88,7 +109,6 @@ describe("slideMarkers: panel (#1098)", () => {
 		expect(out?.getKeyframes()[1]?.translate).toBe("0px -8px");
 		expect(enter?.getKeyframes()[0]?.translate).toBe("0px 8px");
 		// The ghost is a picture of the old list: not in the tab order, not announced.
-		const g = ghost("panel") as HTMLElement;
 		expect(g.getAttribute("aria-hidden")).toBe("true");
 		expect(g.hasAttribute("inert")).toBe(true);
 		await expect.poll(() => ghost("panel")).toBeNull();
@@ -98,8 +118,9 @@ describe("slideMarkers: panel (#1098)", () => {
 	it("going up the rail the direction flips", async () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		const screen = await render(Shell, { pathname: "/map/live" });
+		const caught = landed("panel");
 		await screen.rerender({ pathname: "/inbox/all" });
-		await expect.poll(() => ghost("panel")).not.toBeNull();
+		await caught;
 		expect(move(document.querySelector(".ca-panel__nav"))?.getKeyframes()[0]?.translate).toBe(
 			"0px -8px"
 		);
@@ -130,13 +151,14 @@ describe("slideMarkers: bottom bar (#1098)", () => {
 				.left;
 		const left = () => bar().getBoundingClientRect().left;
 		expect(slide()).toBeCloseTo(tab(0) - left(), 0);
+		// Moving: a transition runs on the pseudo-element. Recorded as it starts: under load the rerender's await
+		// outlasted the transition, and a look at `getAnimations()` afterwards found it already over (#1560).
+		let ran = false;
+		bar().addEventListener("transitionrun", (e) => {
+			if (e.pseudoElement === "::before") ran = true;
+		});
 		await screen.rerender({ pathname: "/people/all" });
-		// Moving: a transition runs on the pseudo-element.
-		expect(
-			document
-				.getAnimations()
-				.some((a) => (a.effect as KeyframeEffect).pseudoElement === "::before")
-		).toBe(true);
+		await expect.poll(() => ran).toBe(true);
 		await expect.poll(() => slide()).toBeCloseTo(tab(2) - left(), 0);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});

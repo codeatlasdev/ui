@@ -459,13 +459,14 @@ describe("MapDraw editing", () => {
 		key("PageDown");
 		const before = px(A);
 		key("ArrowRight");
-		// Give a pan every frame it would need to show before measuring.
-		for (let i = 0; i < 10; i++) await new Promise((r) => requestAnimationFrame(() => r(null)));
-		expect(Math.round(px(draft()[0] as Pt).x - before.x)).toBe(10);
+		// The move and its announcement are awaited, not given a fixed 10 frames: on a loaded machine they took
+		// longer (#1560).
+		await expect.poll(() => Math.round(px(draft()[0] as Pt).x - before.x)).toBe(10);
 		key("ArrowDown", { shiftKey: true });
+		await expect.poll(() => Math.round(px(draft()[0] as Pt).y - before.y)).toBe(1);
+		await expect.poll(live).toContain("Vertex 1 moved");
+		// "Stays put" needs a window: give a pan every frame it would need to show before measuring.
 		for (let i = 0; i < 10; i++) await new Promise((r) => requestAnimationFrame(() => r(null)));
-		expect(Math.round(px(draft()[0] as Pt).y - before.y)).toBe(1);
-		expect(live()).toContain("Vertex 1 moved");
 		expect(map.getCenter().lng).toBeCloseTo(center.lng, 6);
 		expect(map.getBearing()).toBe(0);
 	});

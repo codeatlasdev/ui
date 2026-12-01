@@ -2,8 +2,18 @@
 import "vitest-browser-svelte";
 import "../src/lib/styles/global.css";
 import "./a11y";
-import { beforeEach, expect } from "vitest";
+import { beforeEach, expect, vi } from "vitest";
 import { cdp } from "vitest/browser";
+
+// `vi.waitFor` waits 1 s by default, like `expect.poll` (raised in vite.config.ts), and has no config for it: a media
+// element starting, a map pan or an announcement that is quick on an idle machine passed a second in full runs at
+// load 10 to 16 on 16 cores (#1560). An explicit timeout still wins; a met condition returns at its first try.
+const waitFor = vi.waitFor;
+vi.waitFor = ((callback, options) =>
+	waitFor(
+		callback,
+		typeof options === "number" ? options : { timeout: 5_000, ...options }
+	)) as typeof vi.waitFor;
 
 // Guard: an overlay that leaks a `pointer-events: none` lock on <body> would make the next test
 // unable to click anything ("<html> intercepts pointer events"). Fail with a clear message instead.
