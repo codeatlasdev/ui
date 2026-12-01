@@ -19,6 +19,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
+import { AUDIT_MODULE, auditHooks } from "./dev/audit-plugin.js";
 import { type AeoOptions, aeoAssets, llmsFiles } from "./seo/aeo.js";
 import { warnPresetContrast } from "./theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
@@ -71,17 +72,28 @@ export function astroHead(options: ThemeOptions = {}): string {
  */
 export interface CaUIAstroOptions {
 	head?: string;
+	/**
+	 * `astro dev` only: the audit overlay (`window.__caAudit`, the panel, `GET /__ca/audit`), as `caThemePlugin`
+	 * gives a Vite app. `false` injects and serves nothing. A build never carries it.
+	 * @default true
+	 */
+	audit?: boolean;
 }
 
 /** Registers `markup` to be inserted first in `<head>` of every page, ahead of any bundled CSS. */
-function headFirstHooks(markup: string, themeOptions: ThemeOptions) {
+function headFirstHooks(markup: string, themeOptions: ThemeOptions, audit: boolean) {
 	return ({
 		addMiddleware,
 		updateConfig,
+		injectScript,
+		command,
 	}: Parameters<AstroIntegration["hooks"]["astro:config:setup"] & {}>[0]) => {
+		const auditing = audit && command === "dev" ? auditHooks() : null;
+		if (auditing) injectScript("page", `import ${JSON.stringify(AUDIT_MODULE)};`);
 		updateConfig({
 			vite: {
 				plugins: [
+					...(auditing ? [{ name: "@codeatlasdev/ui:audit", ...auditing.hooks }] : []),
 					{
 						name: "@codeatlasdev/ui:head",
 						resolveId: (id) => (id === HEAD_MODULE ? `\0${HEAD_MODULE}` : null),
@@ -106,12 +118,12 @@ function headFirstHooks(markup: string, themeOptions: ThemeOptions) {
 /** Astro integration: puts the theme (preset CSS, fonts, init script) FIRST in every page `<head>`, ahead of every stylesheet, so the first paint wears the right theme, and bundles the ESM-only dependencies for SSR. Pass the same `ThemeOptions` as `defineTheme`. */
 export function caUI(
 	options: ThemeOptions = {},
-	{ head = "" }: CaUIAstroOptions = {}
+	{ head = "", audit = true }: CaUIAstroOptions = {}
 ): AstroIntegration {
 	warnPresetContrast(defineTheme(options), "caUI");
 	return {
 		name: "@codeatlasdev/ui",
-		hooks: { "astro:config:setup": headFirstHooks(astroHead(options) + head, options) },
+		hooks: { "astro:config:setup": headFirstHooks(astroHead(options) + head, options, audit) },
 	};
 }
 

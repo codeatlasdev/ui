@@ -16,6 +16,9 @@
  * caBrandPlugin  — Renders hashed favicon / apple-touch / manifest icons from one mark SVG and
  *                  the theme (optional peers: @resvg/resvg-js, png-to-ico). See brand.ts.
  *
+ *                  In `vite dev` it also serves the audit overlay (`window.__caAudit`, `/__ca/audit`;
+ *                  `{ audit: false }` turns it off), and nothing of it reaches a build.
+ *
  * Recommended setup for SvelteKit projects:
  *
  *   // vite.config.ts
@@ -36,6 +39,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { auditHooks } from "./dev/audit-plugin.js";
 import { type ErrorHtmlOptions, errorHtml } from "./kit/error-html.js";
 import { warnPresetContrast } from "./theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
@@ -87,17 +91,32 @@ export const CA_THEME_SCRIPT_TAG = `<script id="${CA_THEME_MARKER}">${THEME_SCRI
 
 // ── caThemePlugin ─────────────────────────────────────────────────────────────
 
+export interface CaThemePluginOptions {
+	/**
+	 * `vite dev` only: injects the audit overlay. It runs the detectors on the page, shows a pill with the count and a
+	 * panel (rule, fix, `file:line`, the element outlined), exposes `window.__caAudit` and keeps the findings of each
+	 * route at `GET /__ca/audit` for an agent. `false` injects and serves nothing. Production builds never carry it.
+	 * @default true
+	 */
+	audit?: boolean;
+}
+
 /**
  * Pass the same options as caThemeHandle so the dev HTML (transformIndexHtml)
  * matches the SSR/prerendered HTML.
  */
-export function caThemePlugin(options: ThemeOptions = {}): Plugin {
+export function caThemePlugin(
+	options: ThemeOptions = {},
+	{ audit = true }: CaThemePluginOptions = {}
+): Plugin {
 	const head = themeHead(options);
+	const auditing = audit ? auditHooks() : null;
 	warnPresetContrast(defineTheme(options), "caThemePlugin");
 	let root = "";
 	let isBuild = false;
 
 	const plugin: Plugin = {
+		...auditing?.hooks,
 		name: "codeatlasdev-ui:theme",
 		// "pre" so configResolved runs before SvelteKit inspects plugins (below).
 		enforce: "pre",
@@ -127,8 +146,9 @@ export function caThemePlugin(options: ThemeOptions = {}): Plugin {
 		transformIndexHtml: {
 			order: "pre",
 			handler(html) {
-				if (html.includes(CA_THEME_MARKER)) return html;
-				return html.replace("<head>", `<head>${head}`);
+				const out = html.includes(CA_THEME_MARKER) ? html : html.replace("<head>", `<head>${head}`);
+				const tags = auditing?.tags() ?? [];
+				return tags.length ? { html: out, tags } : out;
 			},
 		},
 

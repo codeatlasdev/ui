@@ -80,7 +80,7 @@ function caServiceWorkerPlugin(options?: CaServiceWorkerPluginOptions): Plugin
 Pass the same options as caThemeHandle so the dev HTML (transformIndexHtml) matches the SSR/prerendered HTML.
 
 ```ts
-function caThemePlugin(options?: ThemeOptions): Plugin
+function caThemePlugin(options?: ThemeOptions, options?: CaThemePluginOptions): Plugin
 ```
 
 ## DESIGN_STYLES
@@ -235,6 +235,7 @@ function startupImageSvg(rendered: string, width: number, height: number, surfac
 | `CaBrandPluginOptions` | `interface CaBrandPluginOptions { mark?: string; brand?: BrandDefinition; pwa?: BrandPwaOptions; theme?: ThemeOptions; outDir?: string; base?: string; manifestFile?: string; name?: string; shortName?: string; manifest?: BrandManifestOptions; devTint?: string; }` |  |
 | `CaErrorPluginOptions` | `interface CaErrorPluginOptions extends ErrorHtmlOptions { root?: string; routesDir?: string; scaffold?: boolean; scaffoldErrorHtml?: boolean; }` |  |
 | `CaServiceWorkerPluginOptions` | `interface CaServiceWorkerPluginOptions { root?: string; }` |  |
+| `CaThemePluginOptions` | `interface CaThemePluginOptions { audit?: boolean; }` |  |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
@@ -323,6 +324,12 @@ function startupImageSvg(rendered: string, width: number, height: number, surfac
 | Field | Type | Notes |
 |---|---|---|
 | `root?` | `string` |  |
+
+### CaThemePluginOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `audit?` | `boolean` | `vite dev` only: injects the audit overlay. It runs the detectors on the page, shows a pill with the count and a panel (rule, fix, `file:line`, the element outlined), exposes `window.__caAudit` and keeps the findings of each route at `GET /__ca/audit` for an agent. `false` injects and serves nothing. Production builds never carry it. |
 
 ### FontDescriptor
 

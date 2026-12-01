@@ -87,7 +87,7 @@ function scrollRestoreHead(options?: ScrollRestoreOptions): string
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `CaUIAstroOptions` | `interface CaUIAstroOptions { head?: string; }` | `caUI(theme, { head })`: extra markup (a site's own boot script) placed right after the theme markup, still ahead of every stylesheet. One middleware, one order, no second integration to race. |
+| `CaUIAstroOptions` | `interface CaUIAstroOptions { head?: string; audit?: boolean; }` | `caUI(theme, { head })`: extra markup (a site's own boot script) placed right after the theme markup, still ahead of every stylesheet. One middleware, one order, no second integration to race. |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `Paper` | `type Paper = "mesh" \| "plain" \| "grid" \| "dots" \| "lines";` | Page background pattern. mesh = brand glow gradients (drawn by the glass and frosted materials); the rest are flat paper. |
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
@@ -101,6 +101,7 @@ function scrollRestoreHead(options?: ScrollRestoreOptions): string
 | Field | Type | Notes |
 |---|---|---|
 | `head?` | `string` |  |
+| `audit?` | `boolean` | `astro dev` only: the audit overlay (`window.__caAudit`, the panel, `GET /__ca/audit`), as `caThemePlugin` gives a Vite app. `false` injects and serves nothing. A build never carries it. |
 
 ### PresetDefinition
 

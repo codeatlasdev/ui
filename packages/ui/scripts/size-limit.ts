@@ -232,6 +232,13 @@ const ENTRIES: Entry[] = [
 		requires: "testing/audit-node.js",
 		external: ["node:fs", "node:path"],
 	},
+	// The dev audit client (#1584): served by the dev server only, never part of a build. Measured so a change to what it
+	// pulls in (the detectors, the rules registry) is seen.
+	{
+		name: "dev audit client (dev server only)",
+		js: `export * from "./dev/audit-client.js";`,
+		requires: "dev/audit-client.js",
+	},
 	// Pure bigint arithmetic, no Svelte: a server or a worker imports it alone.
 	{ name: "./utils/money", js: `export * from "./utils/money.js";`, requires: "utils/money.js" },
 	// Intl formatters with pt-BR / America/Sao_Paulo defaults, no Svelte: a server imports them alone.
