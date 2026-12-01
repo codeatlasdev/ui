@@ -1,0 +1,64 @@
+---
+title: Stories
+description: StoryRail, a row of avatars with a seen ring, and StoryViewer, a full-screen viewer with a progress segment per story, tap, hold and swipe, keys and reduced motion.
+group: Display
+order: 23
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { StoryRail, StoryViewer } from "@codeatlasdev/ui/social";
+
+  let open = $state(false);
+  let index = $state(0);
+</script>
+
+<StoryRail items={authors} onselect={(author) => { items = storiesOf(author); index = 0; open = true; }} />
+<StoryViewer bind:open bind:index {items} onindex={(i) => markSeen(items[i])} onclose={refresh} />
+```
+
+Both live in `@codeatlasdev/ui/social`, a subpath of their own: a page without stories does not download them.
+
+## StoryRail
+
+One button per author, in a row that scrolls sideways. The ring is the brand colour while there is something new (`seen` unset) and a hairline once it was watched, and the button's name says which ("Maria, new story"). The rail only opens things: `onselect(author, index)` is yours to answer by loading the stories and opening a `StoryViewer`.
+
+## StoryViewer
+
+A native modal `<dialog>`: the page behind is inert, focus returns to the control that opened it, and the layer joins the overlay-history bridge so Back closes it (`history={false}` turns that off). Each item has one segment in the bar on top; the earlier ones are full, the active one fills over `duration` ms (5000 by default; a video uses its own length).
+
+| Gesture | Result |
+|---|---|
+| Tap the right half | Next story. On the last story it closes. |
+| Tap the left half | Previous story. On the first it stays. |
+| Hold (200 ms or more) | Pauses the bar and a video; releasing resumes. The release is not a tap. |
+| Drag down 96 px or more, mostly vertical | Closes. |
+| Right and Left arrows | Next and previous (mirrored in a right-to-left page). |
+| Space | Pauses and resumes. |
+| Escape | Closes. |
+
+The page does not scroll under a drag: the stage has `touch-action: none`. The bar is a `role="progressbar"` whose value text reads "Story 2 of 5", the same line is announced when the story changes, and the pause and close buttons and the two arrow buttons are 44 px.
+
+## Reduced motion
+
+Under `prefers-reduced-motion: reduce` the bar does not animate (the active segment is simply full), nothing advances by itself and the pause button is not drawn, because there is nothing to pause. Move with a tap, the arrows or the buttons. A video is paused too, since it would otherwise run past the end of a story the person is still reading.
+
+## Helpers
+
+`tapZone(x, rect, rtl)`, `classifyRelease({ dx, dy, ms })`, `clampIndex(i, n)` and `segmentStates(i, n)` are the pure rules behind the gestures, exported for your own viewer.
+
+<Props for="StoryViewer" rows={[
+  { name: "open", type: "boolean", default: "false", description: "Bindable. Shows the viewer." },
+  { name: "items", type: "StoryItem[]", description: "Each has `src`, and optionally `type` (`image` or `video`), `alt`, `poster`, `author`, `avatar`, `time`, `caption` and `duration` (ms, default 5000)." },
+  { name: "index", type: "number", default: "0", description: "The story shown. Bindable; kept inside the list." },
+  { name: "onindex", type: "(index: number) => void", description: "Called with the new index each time the story changes." },
+  { name: "onclose", type: "() => void", description: "Called when the viewer closes by tap, swipe, key, button or the last bar running out." },
+  { name: "history", type: "boolean", default: "true", description: "Give the layer a browser-history entry so Back closes it." },
+]} />
+
+<Props title="StoryRail props" for="StoryRail" rows={[
+  { name: "items", type: "StoryAuthor[]", description: "Each has `id`, `name`, optionally `src` (photo) and `seen`." },
+  { name: "onselect", type: "(item: StoryAuthor, index: number) => void", description: "An author was chosen." },
+  { name: "label", type: "string", default: "\"Stories\"", description: "Accessible name of the row." },
+]} />

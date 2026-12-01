@@ -140,6 +140,21 @@
 			"types": "./dist/print/index.d.ts",
 			"default": "./dist/print/index.js"
 		},
+		"./social": {
+			"types": "./dist/social/index.d.ts",
+			"svelte": "./dist/social/index.js",
+			"default": "./dist/social/index.js"
+		},
+		"./consent": {
+			"types": "./dist/consent/index.d.ts",
+			"svelte": "./dist/consent/index.js",
+			"default": "./dist/consent/index.js"
+		},
+		"./feedback": {
+			"types": "./dist/feedback/index.d.ts",
+			"svelte": "./dist/feedback/index.js",
+			"default": "./dist/feedback/index.js"
+		},
 		"./forms": {
 			"types": "./dist/forms/index.d.ts",
 			"svelte": "./dist/forms/index.js",

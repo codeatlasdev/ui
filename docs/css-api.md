@@ -506,6 +506,64 @@ Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the pictur
 
 `.ca-trackpreview__region` is the `role="slider"` rectangle; its position and size are percentages of the picture.
 
+## StoryRail
+
+`.ca-story-rail` `.ca-story-rail__cell` `.ca-story-rail__item` `.ca-story-rail__name` `.ca-story-rail__ring`
+
+`data-seen` is on `.ca-story-rail__item` once every story of that author was watched; its ring turns from the brand colour to a hairline. The row scrolls sideways and snaps; each item is at least `--ca-touch-target` wide and tall.
+
+## StoryViewer
+
+`.ca-story` `.ca-story__author` `.ca-story__bars` `.ca-story__btn` `.ca-story__caption` `.ca-story__fill` `.ca-story__frame` `.ca-story__head` `.ca-story__media` `.ca-story__nav` `.ca-story__nav--next` `.ca-story__nav--prev` `.ca-story__seg` `.ca-story__spacer` `.ca-story__stage` `.ca-story__time` `.ca-story__top`
+
+`.ca-story` is the native `<dialog>`; `data-paused` is on it while the bar is stopped (a hold, the pause button, Space, a video that has not loaded) and `data-calm` while `prefers-reduced-motion: reduce` is on, when the bar does not animate. Each `.ca-story__seg` carries `data-state="done" | "active" | "todo"`, and `--ca-story-ms` on `.ca-story__frame` is how long the active segment takes. `.ca-story__frame` is a 9:16 column, the whole screen on a phone.
+
+## ConsentScreen
+
+`.ca-consent` `.ca-consent__check` `.ca-consent__heading` `.ca-consent__promises` `.ca-consent__success` `.ca-consent__title`
+
+`data-status="idle" | "working" | "success"` is on `.ca-consent`. It is built from `AppLinkHeader`, `RedirectHostCard`, `PermissionList` and `UnverifiedAppAlert`, each also usable alone.
+
+## AppLinkHeader
+
+`.ca-applink` `.ca-applink__dot` `.ca-applink__line`
+
+`data-settled` is on `.ca-applink` once a decision was made: the dot stops in the middle of the line. Under reduced motion it never travels.
+
+## RedirectHostCard
+
+`.ca-redirect` `.ca-redirect__host` `.ca-redirect__list` `.ca-redirect__publisher` `.ca-redirect__row`
+
+## PermissionList
+
+`.ca-perms` `.ca-perms__body` `.ca-perms__desc` `.ca-perms__icon` `.ca-perms__item` `.ca-perms__label` `.ca-perms__risk`
+
+`data-risk="low" | "medium" | "high"` is on `.ca-perms__item`.
+
+## UnverifiedAppAlert
+
+`.ca-unverified`
+
+It is an `Alert` (`severity="warning"`, `role="note"`) carrying that class.
+
+## FeedbackPanel
+
+`.ca-feedback` `.ca-feedback__note` `.ca-feedback__sent` `.ca-feedback__shot`
+
+The panel is a `Dialog` that carries `data-ca-feedback-exclude`: the screenshot leaves out everything inside an element with that attribute (`createFeedbackCapture({ exclude })` changes the selector). Put `data-ca-mask` on any element a screenshot must pixelate.
+
+## AnnotationEditor
+
+`.ca-annot` `.ca-annot__actions` `.ca-annot__cursor` `.ca-annot__hint` `.ca-annot__img` `.ca-annot__surface` `.ca-annot__svg` `.ca-annot__text` `.ca-annot__tools`
+
+`.ca-annot__surface` is the focusable drawing area with `touch-action: none`; the keyboard pointer `.ca-annot__cursor` shows only while it has keyboard focus.
+
+## HelpOffer
+
+`.ca-help-offer` `.ca-help-offer__actions` `.ca-help-offer__text`
+
+`data-signal="rage-click" | "invalid-submit"` is on `.ca-help-offer`, which is fixed at the bottom end of the screen above the safe area and carries `data-ca-feedback-exclude`.
+
 ## ConsentBanner
 
 `.ca-consent` `.ca-consent__actions` `.ca-consent__hint` `.ca-consent__link` `.ca-consent__option` `.ca-consent__options` `.ca-consent__text` `.ca-consent__title`

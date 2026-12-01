@@ -69,6 +69,10 @@ const ENTRIES: Entry[] = [
 	// and the ZPL raster label.
 	{ name: "./pdf", js: `export * from "./pdf/index.js";`, requires: "pdf/index.js" },
 	{ name: "./print", js: `export * from "./print/index.js";`, requires: "print/index.js" },
+	// Stories, the consent screen and problem reports: each a subpath of its own, a page that uses none pays nothing.
+	{ name: "./social", js: `export * from "./social/index.js";`, requires: "social/index.js" },
+	{ name: "./consent", js: `export * from "./consent/index.js";`, requires: "consent/index.js" },
+	{ name: "./feedback", js: `export * from "./feedback/index.js";`, requires: "feedback/index.js" },
 	// Commerce feeds, social cards, answer-engine files and consent/analytics: no Svelte, a server imports each alone.
 	{ name: "./seo/feeds", js: `export * from "./seo/feeds.js";`, requires: "seo/feeds.js" },
 	{ name: "./seo/og", js: `export * from "./seo/og-satori.js";`, requires: "seo/og-satori.js" },
