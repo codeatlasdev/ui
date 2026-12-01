@@ -611,9 +611,9 @@ Tokens: `--ca-avatar-group-overlap` `--ca-avatar-group-ring`
 | `variant?` | `'dots' \| 'lines' \| 'cross'` | `'dots'` | `dots` (default), `lines` or `cross`. |
 | `gap?` | `number` | `24` | Distance between marks, in world units. Default 24. |
 
-Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
-Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
 
 Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
 
@@ -984,6 +984,7 @@ Data attributes: `data-compact`, `data-danger`
 | `ports?` | `(node: CanvasNode) => PortDef[]` | `() => [{ id: 'out', side: 'right', kind: 'source' }, { id: 'in', side: 'left', kind: 'target' }]` | The ports of a node: where handles are drawn and edges attach. |
 | `canConnect?` | `ConnectCheck` |  | `undefined` when `from` may connect to `to`, else why not. Default: an output into another node's input. |
 | `nodeLabel?` | `(node: CanvasNode) => string` |  | The spoken and listed name of a node. Default: its `label`, `data.title`, `text` or id. |
+| `layered?` | `(node: CanvasNode) => boolean` |  | Nodes a layer draws instead of the DOM (`ShapeLayer`): no element until selected or focused, still pressed, moved and reached by the keyboard. |
 | `highlight?` | `string[]` | `[]` | Ids drawn highlighted (a test path); an edge lights when both its ends are in it. |
 | `errors?` | `Record<string, string>` | `{}` | Node id to message: drawn with an error badge and read out with the node. |
 | `initialView?` | `'all' \| { rect: Rect; minZoom?: number } \| false` | `'all'` | Where the camera starts: `all` fits every node, or a world rect (shown at `minZoom` or more). |
@@ -996,9 +997,9 @@ Data attributes: `data-compact`, `data-danger`
 
 Snippets: `node` (`Snippet<[CanvasNode, NodeInfo]>`): The content of a node. The canvas draws the box, the handles and the focus.; `children`: Panels and the background: `Background`, `CanvasPanel`, `Controls`, `Minimap`.
 
-Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
-Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
 
 Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
 
@@ -1015,9 +1016,9 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
-Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
-Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
 
 Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
 
@@ -1858,9 +1859,9 @@ Parts: `ca-contextmenu`
 | `minimapToggle?` | `boolean` | `true` | Show the button that shows and hides the minimap. Default true. |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
-Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
 
 Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
 
@@ -3152,7 +3153,7 @@ Parts: `ca-flex`
 
 Snippets: `toolbar`: Extra controls in the top corner.; `panel` (`Snippet<[CanvasNode]>`): The editor of the selected block: a column beside the map, a `Sheet` below 900px.; `card` (`Snippet<[CanvasNode, NodeInfo]>`): The inside of a block card. Default: icon, title and summary.
 
-Parts: `ca-flow` `ca-flow__add` `ca-flow__badge` `ca-flow__bar` `ca-flow__card` `ca-flow__card-icon` `ca-flow__card-summary` `ca-flow__card-text` `ca-flow__card-title` `ca-flow__empty` `ca-flow__issues` `ca-flow__link` `ca-flow__link-go` `ca-flow__list` `ca-flow__list-wrap` `ca-flow__main` `ca-flow__note` `ca-flow__out` `ca-flow__out-label` `ca-flow__outs` `ca-flow__panel` `ca-flow__panel-body` `ca-flow__panel-head` `ca-flow__panel-title` `ca-flow__rail` `ca-flow__rail-btn` `ca-flow__rail-label` `ca-flow__row` `ca-flow__row-error` `ca-flow__row-head` `ca-flow__row-main` `ca-flow__row-title` `ca-flow__row-type` `ca-flow__rows` `ca-flow__stage`
+Parts: `ca-flow` `ca-flow__add` `ca-flow__badge` `ca-flow__bar` `ca-flow__card` `ca-flow__card-icon` `ca-flow__card-summary` `ca-flow__card-text` `ca-flow__card-title` `ca-flow__empty` `ca-flow__issues` `ca-flow__link` `ca-flow__link-go` `ca-flow__list` `ca-flow__list-wrap` `ca-flow__main` `ca-flow__note` `ca-flow__out` `ca-flow__out-label` `ca-flow__outs` `ca-flow__panel` `ca-flow__panel-body` `ca-flow__panel-head` `ca-flow__panel-title` `ca-flow__rail` `ca-flow__rail-btn` `ca-flow__rail-label` `ca-flow__row` `ca-flow__row-error` `ca-flow__row-head` `ca-flow__row-main` `ca-flow__row-title` `ca-flow__row-type` `ca-flow__rows` `ca-flow__select` `ca-flow__stage`
 
 Variables: `--ca-bg-default` `--ca-canvas-error` `--ca-flow-panel-w` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-space-14`
 
@@ -4279,9 +4280,9 @@ Data attributes: `data-method` (`DELETE` `PATCH` `POST` `PUT`)
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
-Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
 
 Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
 
@@ -5658,6 +5659,20 @@ Parts: `ca-releases` `ca-releases__body` `ca-releases__change` `ca-releases__cha
 
 Data attributes: `data-type` (`fixed` `improved` `new` `removed`)
 
+## RemoteCursors
+
+`import { RemoteCursors } from "@codeatlasdev/ui/canvas/yjs"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `cursors` | `RemoteCursor[]` |  |  |
+
+Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+
+Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+
+Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
+
 ## RequirePermission
 
 `import { RequirePermission } from "@codeatlasdev/ui"`
@@ -6158,6 +6173,16 @@ Parts: `ca-setting-item` `ca-setting-item--icon` `ca-setting-item--press` `ca-se
 Variables: `--ca-setting-item-gap` `--ca-setting-item-icon` `--ca-setting-item-px`
 
 Tokens: `--ca-setting-item-px`
+
+## ShapeLayer
+
+`import { ShapeLayer } from "@codeatlasdev/ui/canvas/board"`
+
+Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+
+Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+
+Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-variant` (`cross` `dots` `lines`)
 
 ## Sheet
 
@@ -7744,6 +7769,27 @@ Data attributes: `data-ca-flash`
 | `title?` | `string` |  |  |
 | `onseen?` | `(version: string) => void` |  | Called with the newest version listed, when the modal closes and it is marked as seen. |
 
+## Whiteboard
+
+`import { Whiteboard } from "@codeatlasdev/ui/canvas/board"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `doc?` | `CanvasDoc` | `{ nodes: [], edges: [] }` | `bind:` The board: `{ nodes, edges }`, items are nodes of type `sticky`, `rect`, `ellipse`, `text` and `pen`. Bindable. |
+| `selected?` | `string[]` | `[]` | `bind:` Ids of the selected items. Bindable. |
+| `camera?` | `Camera` | `{ x: 0, y: 0, z: 1 }` | `bind:` |
+| `label?` | `string` |  | Accessible name of the board. |
+| `readonly?` | `boolean` | `false` | Items cannot be added, moved or edited; the board still pans and zooms. |
+| `grid?` | `number` | `8` | Snap to this grid while dragging (world units). Default 8. |
+| `onchange?` | `(doc: CanvasDoc, previous: CanvasDoc) => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-board` `ca-board__bar` `ca-board__edit` `ca-board__ink` `ca-board__item` `ca-board__resize` `ca-board__sep` `ca-board__swatch` `ca-canvas` `ca-canvas__node` `ca-canvas__shapes`
+
+Variables: `--ca-canvas-selection` `--ca-swatch`
+
+Data attributes: `data-none`, `data-tool` (`ellipse` `hand` `pen` `rect` `sticky` `text`)
+
 ## WorkspaceFrame
 
 `import { WorkspaceFrame } from "@codeatlasdev/ui"`
@@ -7905,8 +7951,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@478: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@480: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@479: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@481: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -12425,16 +12471,6 @@ Undo and redo over whole snapshots (the document is immutable, so a snapshot is 
 class History
 ```
 
-### layeredLayout
-
-`import { layeredLayout } from "@codeatlasdev/ui/canvas"`
-
-A left-to-right layered layout without a dependency: a node sits one column after its furthest source, and the nodes of a column keep the order their edges reach them (a block's outputs stay in the order of its handles). Columns are centred on y = 0. Cycles are cut where the walk meets them. For crossing minimisation or ports use the `layout` hook with dagre or elk.
-
-```ts
-function layeredLayout(nodes: readonly LayoutNode[], edges: readonly { from: string; to: string }[], options?: LayoutOptions): Map<string, { x: number; y: number }>
-```
-
 ### moveNodes
 
 `import { moveNodes } from "@codeatlasdev/ui/canvas"`
@@ -12661,8 +12697,6 @@ Types:
 | `Direction` | `type Direction = "up" \| "down" \| "left" \| "right";` |  |
 | `Endpoint` | `interface Endpoint { node: string; port: string; }` | One end of an edge: a node and one of its ports. |
 | `Guide` | `interface Guide { axis: "x" \| "y"; at: number; from: number; to: number; }` | A guide line to draw: `axis: "x"` is a vertical line at `at`, spanning `from` to `to` in y. |
-| `LayoutNode` | `interface LayoutNode { id: string; width: number; height: number; }` |  |
-| `LayoutOptions` | `interface LayoutOptions { gapX?: number; gapY?: number; }` |  |
 | `Point` | `interface Point { x: number; y: number; }` |  |
 | `PortDef` | `interface PortDef { id: string; side: Side; kind: "source" \| "target"; label?: string; }` | A connection point of a node: which side it sits on and whether edges leave or enter there. |
 | `Rect` | `interface Rect extends Point, Size {}` |  |
@@ -12729,21 +12763,6 @@ Types:
 | `from` | `number` |  |
 | `to` | `number` |  |
 
-#### LayoutNode
-
-| Field | Type | Notes |
-|---|---|---|
-| `id` | `string` |  |
-| `width` | `number` |  |
-| `height` | `number` |  |
-
-#### LayoutOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `gapX?` | `number` | Space between columns. Default 160. |
-| `gapY?` | `number` | Space between nodes of a column. Default 40. |
-
 #### Point
 
 | Field | Type | Notes |
@@ -12773,6 +12792,229 @@ Types:
 |---|---|---|
 | `search` | `(area: Rect, mode?: "touch" \| "contain") => string[]` | Ids whose rect touches `area` (default) or lies inside it. |
 | `hit` | `(p: Point, tolerance?: number) => string[]` | Ids within `tolerance` of `p` (0: under it), in the order they were given. |
+
+## @codeatlasdev/ui/canvas/board
+
+### BOARD_TYPES
+
+`import { BOARD_TYPES } from "@codeatlasdev/ui/canvas/board"`
+
+```ts
+const BOARD_TYPES: ReadonlySet<string>
+```
+
+### boardOps
+
+`import { boardOps } from "@codeatlasdev/ui/canvas/board"`
+
+The drawing of a board item, in world units, top layer last. Nodes of other types draw nothing.
+
+```ts
+function boardOps(node: CanvasNode, p: Palette, measure?: Measure): Op[]
+```
+
+### DARK
+
+`import { DARK } from "@codeatlasdev/ui/canvas/board"`
+
+```ts
+const DARK: Palette
+```
+
+### LIGHT
+
+`import { LIGHT } from "@codeatlasdev/ui/canvas/board"`
+
+```ts
+const LIGHT: Palette
+```
+
+### opsToSvg
+
+`import { opsToSvg } from "@codeatlasdev/ui/canvas/board"`
+
+The operations as SVG markup in world units: what the export writes and a selected item shows.
+
+```ts
+function opsToSvg(ops: readonly Op[]): string
+```
+
+### paintBoard
+
+`import { paintBoard } from "@codeatlasdev/ui/canvas/board"`
+
+Clears the canvas and draws `nodes` through the camera. Nodes of other types draw nothing.
+
+```ts
+function paintBoard(ctx: CanvasRenderingContext2D, nodes: Iterable<CanvasNode>, o: PaintOptions): void
+```
+
+### paintOps
+
+`import { paintOps } from "@codeatlasdev/ui/canvas/board"`
+
+Draws the operations in the current transform (world units).
+
+```ts
+function paintOps(ctx: CanvasRenderingContext2D, ops: readonly Op[], font?: string): void
+```
+
+### penNode
+
+`import { penNode } from "@codeatlasdev/ui/canvas/board"`
+
+The node of a pen stroke through world `points`: its box is the stroke's bounds, its points are stored relative to it.
+
+```ts
+function penNode(id: string, points: readonly Point[], o?: { width?: number; color?: string }): CanvasNode
+```
+
+### simplifyStroke
+
+`import { simplifyStroke } from "@codeatlasdev/ui/canvas/board"`
+
+Drops points closer than `min` to the one before, keeping the last: a pen stroke of a few hundred pointer events becomes dozens.
+
+```ts
+function simplifyStroke(points: readonly Point[], min?: number): Point[]
+```
+
+### smoothPath
+
+`import { smoothPath } from "@codeatlasdev/ui/canvas/board"`
+
+A smooth path through `points` (flat x, y pairs): quadratic curves through the midpoints.
+
+```ts
+function smoothPath(points: readonly number[]): string
+```
+
+### STICKY_SIZE
+
+`import { STICKY_SIZE } from "@codeatlasdev/ui/canvas/board"`
+
+```ts
+const STICKY_SIZE: 160
+```
+
+### wrapLines
+
+`import { wrapLines } from "@codeatlasdev/ui/canvas/board"`
+
+`text` broken into lines no wider than `maxWidth` (a single longer word stays whole); newlines are kept.
+
+```ts
+function wrapLines(text: string, maxWidth: number, size: number, measure?: Measure): string[]
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CanvasDoc` | `interface CanvasDoc { nodes: CanvasNode[]; edges: CanvasEdge[]; }` |  |
+| `Op` | `type Op = \| { op: "rect"; x: number; y: number; width: number; height: number; radius: number; fill?: string; fillOpacity?: number; stroke?: string; strokeWidth?: number; } \| { op: "ellipse"; cx: number; cy: number; rx: number; ry: number; fill?: string; fillOpacity?: number; stroke?: string; strokeWidth?: number; } \| { op: "path"; d: string; stroke: string; strokeWidth: number; fill?: string } \| { op: "text"; x: number; y: number; lines: string[]; size: number; lineHeight: number; color: string; align: "start" \| "middle"; weight?: number; };` |  |
+| `Palette` | `interface Palette { text: string; surface: string; border: string; presets: readonly [string, string, string, string, string, string]; }` | Plain colors (`#rrggbb`): a canvas and a file cannot read `var(--ca-brand-main)`. |
+
+#### CanvasDoc
+
+| Field | Type | Notes |
+|---|---|---|
+| `nodes` | `CanvasNode[]` |  |
+| `edges` | `CanvasEdge[]` |  |
+
+#### Palette
+
+| Field | Type | Notes |
+|---|---|---|
+| `text` | `string` | Text on the page. |
+| `surface` | `string` | What a rect, ellipse and text box are filled with. |
+| `border` | `string` | Outlines and the default pen. |
+| `presets` | `readonly [string, string, string, string, string, string]` | The preset colors `"1"` to `"6"` of a node's `color` (red, orange, yellow, green, cyan, purple). |
+
+## @codeatlasdev/ui/canvas/export
+
+### EXPORT_LIGHT
+
+`import { EXPORT_LIGHT } from "@codeatlasdev/ui/canvas/export"`
+
+```ts
+const EXPORT_LIGHT: ExportTheme
+```
+
+### exportBounds
+
+`import { exportBounds } from "@codeatlasdev/ui/canvas/export"`
+
+The region an export covers and its size: `bounds` or the nodes, with `padding` around.
+
+```ts
+function exportBounds(doc: CanvasDoc, o?: Pick<ExportOptions, "bounds" | "padding">): Rect
+```
+
+### exportPNG
+
+`import { exportPNG } from "@codeatlasdev/ui/canvas/export"`
+
+The document as a PNG: the SVG drawn on a canvas, `scale` pixels per world unit. Browser only.
+
+```ts
+function exportPNG(doc: CanvasDoc, options?: PngOptions): Promise<Blob>
+```
+
+### exportSVG
+
+`import { exportSVG } from "@codeatlasdev/ui/canvas/export"`
+
+The document as a standalone SVG string (world units, one pixel each).
+
+```ts
+function exportSVG(doc: CanvasDoc, options?: ExportOptions): string
+```
+
+### pageTheme
+
+`import { pageTheme } from "@codeatlasdev/ui/canvas/export"`
+
+The colors of the page right now (`--ca-*` tokens resolved to plain colors), for a picture or a Canvas2D layer that matches the screen. `forcedColors`: the user's system colors instead (`Canvas`, `CanvasText`, `Highlight`), which a canvas cannot read from the page, so they are resolved through an element. Browser only.
+
+```ts
+function pageTheme(o?: { forcedColors?: boolean }): ExportTheme
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `ExportOptions` | `interface ExportOptions { padding?: number; theme?: ExportTheme; background?: boolean; ports?: (node: CanvasNode) => PortDef[]; nodeLabel?: (node: CanvasNode) => string; renderNode?: (node: CanvasNode, theme: ExportTheme) => string \| undefined; bounds?: Rect; measure?: Measure; title?: string; }` |  |
+| `ExportTheme` | `interface ExportTheme extends Palette { background: string; edge: string; }` | The colors of a picture or a canvas painting: plain `#rrggbb`, since neither can read the page's custom properties. |
+| `PngOptions` | `interface PngOptions extends ExportOptions { scale?: number; }` |  |
+
+#### ExportOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `padding?` | `number` | Clear space around the nodes, in world units. Default 32. |
+| `theme?` | `ExportTheme` | Colors; default light. `exportTheme()` reads the current page. |
+| `background?` | `boolean` | Paint the background color (default true); false leaves it transparent. |
+| `ports?` | `(node: CanvasNode) => PortDef[]` | The ports of a node, to place edges on them; default one input on the left and one output on the right. |
+| `nodeLabel?` | `(node: CanvasNode) => string` | The name drawn on a node; default its `label`, `data.title`, `data.label`, `text`, then its id. |
+| `renderNode?` | `(node: CanvasNode, theme: ExportTheme) => string \| undefined` | SVG markup (world units) for a node of yours, or `undefined` to draw the default box. |
+| `bounds?` | `Rect` | The region to export; default the nodes. |
+| `measure?` | `Measure` | Text width in px, to wrap names; default an estimate. |
+| `title?` | `string` | Accessible name of the picture. |
+
+#### ExportTheme
+
+| Field | Type | Notes |
+|---|---|---|
+| `background` | `string` | The page behind everything. |
+| `edge` | `string` | Edges and arrow heads. |
+
+#### PngOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `scale?` | `number` | Pixels per world unit. Default 2 (sharp on a retina screen). |
 
 ## @codeatlasdev/ui/canvas/flow
 
@@ -12912,6 +13154,189 @@ Types:
 | `label?` | `string` | Shown next to the handle and read out by assistive technology. |
 | `side?` | `Side` | Overrides the side (default: sources right, targets left). |
 | `max?` | `number` | Most edges the port takes. Default: no limit. |
+
+## @codeatlasdev/ui/canvas/layout
+
+### countCrossings
+
+`import { countCrossings } from "@codeatlasdev/ui/canvas/layout"`
+
+Pairs of edges that cross when each is drawn straight from the right of its source (outputs spread along the side in edge order) to the left-middle of its target. Edges that share an end do not count. A layout measure for tests and for choosing between orders; the drawn edges are routed by `assignLanes`.
+
+```ts
+function countCrossings(positions: ReadonlyMap<string, { x: number; y: number }>, nodes: readonly LayoutNode[], edges: readonly { from: string; to: string }[]): number
+```
+
+### dagreLayout
+
+`import { dagreLayout } from "@codeatlasdev/ui/canvas/layout"`
+
+dagre on the page. `load`: `() => import("@dagrejs/dagre")`.
+
+```ts
+function dagreLayout(o: EngineOptions & { load: () => Promise<unknown> }): FlowLayout
+```
+
+### elkLayout
+
+`import { elkLayout } from "@codeatlasdev/ui/canvas/layout"`
+
+elk on the page. `load`: `() => import("elkjs/lib/elk.bundled.js")` (EPL-2.0 or GPL-3.0: your licence call, not ours).
+
+```ts
+function elkLayout(o: EngineOptions & { load: () => Promise<unknown> }): FlowLayout
+```
+
+### layeredLayout
+
+`import { layeredLayout } from "@codeatlasdev/ui/canvas/layout"`
+
+A left-to-right layered layout without a dependency: a node sits one column after its furthest source, and the nodes of a column keep the order their edges reach them (a block's outputs stay in the order of its handles), then reordered to cross fewer edges (`crossings`: nested spans cannot be solved by the lanes of `assignLanes`, only by moving the nodes). Columns are centred on y = 0. Cycles are cut where the walk meets them. For ports or a layout engine of your own use the `layout` hook with dagre or elk.
+
+```ts
+function layeredLayout(nodes: readonly LayoutNode[], edges: readonly { from: string; to: string }[], options?: LayoutOptions): Map<string, { x: number; y: number }>
+```
+
+### runLayout
+
+`import { runLayout } from "@codeatlasdev/ui/canvas/layout"`
+
+Runs the engine the request names and returns the top-left corner of every block.
+
+```ts
+function runLayout(req: LayoutRequest, loaders: Loaders): Promise<Positions>
+```
+
+### serveLayout
+
+`import { serveLayout } from "@codeatlasdev/ui/canvas/layout"`
+
+The worker half: call it once in your worker file with the imports of the engines you use, `serveLayout({ dagre: () => import("@dagrejs/dagre") })`. Each request is answered with its own `id`.
+
+```ts
+function serveLayout(loaders: Loaders, scope?: WorkerScope): void
+```
+
+### workerLayout
+
+`import { workerLayout } from "@codeatlasdev/ui/canvas/layout"`
+
+A layout that runs in a Worker, so a big flow does not freeze the page. `create` makes the worker (started on the first layout): `() => new Worker(new URL("./layout.worker.ts", import.meta.url), { type: "module" })`, where that file calls `serveLayout`. `terminate()` stops it; the next layout starts a new one.
+
+```ts
+function workerLayout(create: () => Worker, engine: Engine, o?: EngineOptions): FlowLayout & { terminate(): void }
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CanvasDoc` | `interface CanvasDoc { nodes: CanvasNode[]; edges: CanvasEdge[]; }` |  |
+| `Engine` | `type Engine = "dagre" \| "elk";` |  |
+| `EngineOptions` | `interface EngineOptions { gapX?: number; gapY?: number; }` |  |
+| `FlowLayout` | `type FlowLayout = (flow: CanvasDoc, sizes: Sizes) => Promise<Positions>;` | The `layout` function of `FlowEditor`: a position per block id (top-left corner, world units). |
+| `LayoutNode` | `interface LayoutNode { id: string; width: number; height: number; }` |  |
+| `LayoutOptions` | `interface LayoutOptions { gapX?: number; gapY?: number; crossings?: boolean; }` |  |
+| `Loaders` | `interface Loaders { dagre?: () => Promise<unknown>; elk?: () => Promise<unknown>; }` | The app's own imports of the engines: `{ dagre: () => import("@dagrejs/dagre") }`. |
+| `Positions` | `type Positions = Record<string, { x: number; y: number }>;` |  |
+| `Sizes` | `type Sizes = Record<string, { width: number; height: number }>;` |  |
+
+#### CanvasDoc
+
+| Field | Type | Notes |
+|---|---|---|
+| `nodes` | `CanvasNode[]` |  |
+| `edges` | `CanvasEdge[]` |  |
+
+#### EngineOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `gapX?` | `number` | Space between columns. Default 160. |
+| `gapY?` | `number` | Space between blocks of a column. Default 40. |
+
+#### LayoutNode
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `width` | `number` |  |
+| `height` | `number` |  |
+
+#### LayoutOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `gapX?` | `number` | Space between columns. Default 160. |
+| `gapY?` | `number` | Space between nodes of a column. Default 40. |
+| `crossings?` | `boolean` | Reorder the nodes of each column to cross fewer edges (barycentre sweeps; edges that skip a column count where they pass), never ending worse than the order the edges reach them in. Default true; the check is quadratic in edges, so past 400 edges the first order stays. |
+
+#### Loaders
+
+| Field | Type | Notes |
+|---|---|---|
+| `dagre?` | `() => Promise<unknown>` |  |
+| `elk?` | `() => Promise<unknown>` |  |
+
+## @codeatlasdev/ui/canvas/yjs
+
+### presence
+
+`import { presence } from "@codeatlasdev/ui/canvas/yjs"`
+
+Shares this person's pointer and reads everyone else's. `publish(point)` at pointer-move rate (it is throttled to one per `interval` ms), `publish(undefined)` when the pointer leaves.
+
+```ts
+function presence(awareness: AwarenessLike, self: { name: string; color: string }, options?: { interval?: number; now?: () => number }): { publish(point: Point | undefined): void; observe(fn: (cursors: RemoteCursor[]) => void): () => void; }
+```
+
+### yCanvas
+
+`import { yCanvas } from "@codeatlasdev/ui/canvas/yjs"`
+
+Binds a canvas document to a `Y.Doc`. `name` keeps several boards in one doc apart. ```svelte const shared = yCanvas(ydoc); let doc = $state.raw(shared.read()); $effect(() => shared.observe((d) => (doc = d))); <Canvas bind:doc history={shared.history} onchange={(d) => shared.write(d)} /> ```
+
+```ts
+function yCanvas(ydoc: Y.Doc, name?: string, onhistory?: () => void): YCanvas
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `AwarenessLike` | `interface AwarenessLike { clientID: number; setLocalStateField(field: string, value: unknown): void; getStates(): Map<number, Record<string, unknown>>; on(event: "change", fn: () => void): void; off(event: "change", fn: () => void): void; }` | What `Awareness` of `y-protocols` offers, as far as the board uses it: the app owns the real one. |
+| `RemoteCursor` | `interface RemoteCursor { id: number; name: string; color: string; x: number; y: number; }` | Another person's pointer on the board, in world units. |
+| `YCanvas` | `interface YCanvas { read(): CanvasDoc; write(doc: CanvasDoc): void; observe(fn: (doc: CanvasDoc) => void): () => void; history: History<CanvasDoc>; destroy(): void; }` |  |
+
+#### AwarenessLike
+
+| Field | Type | Notes |
+|---|---|---|
+| `clientID` | `number` |  |
+| `setLocalStateField` | `(field: string, value: unknown) => void` |  |
+| `getStates` | `() => Map<number, Record<string, unknown>>` |  |
+| `on` | `(event: "change", fn: () => void) => void` |  |
+| `off` | `(event: "change", fn: () => void) => void` |  |
+
+#### RemoteCursor
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `number` |  |
+| `name` | `string` |  |
+| `color` | `string` |  |
+| `x` | `number` |  |
+| `y` | `number` |  |
+
+#### YCanvas
+
+| Field | Type | Notes |
+|---|---|---|
+| `read` | `() => CanvasDoc` | The shared document now. Records that did not change keep their object, so a render sees only what is new. |
+| `write` | `(doc: CanvasDoc) => void` | Makes the shared document equal to `doc` in one transaction; writing what is already there does nothing. |
+| `observe` | `(fn: (doc: CanvasDoc) => void) => () => void` | Calls `fn` with the new document when another replica (or an undo) changes it; never for this writer's own `write`. Returns the stop function. |
+| `history` | `History<CanvasDoc>` | Give it to `<Canvas history>`: undo and redo act on this writer's own steps, never on another person's edit. |
+| `destroy` | `() => void` |  |
 
 ## @codeatlasdev/ui/charts
 

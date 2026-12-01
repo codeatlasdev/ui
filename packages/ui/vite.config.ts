@@ -1,4 +1,5 @@
 import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
+import { availableParallelism, loadavg } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
@@ -83,6 +84,9 @@ function browserDeps(): string[] {
 
 const browserPattern = "src/**/*.svelte.test.ts";
 const vrtPattern = "src/**/*.vrt.test.ts";
+// Frame-time benchmarks: a run of its own (`bun run test:bench`, part of the release checklist), never in the
+// component run, because a frame budget measured on a loaded machine is noise. They skip themselves above half a core of load.
+const benchPattern = "src/**/*.bench.test.ts";
 const ssrPattern = "src/**/*.ssr.test.ts";
 // Factory, not a shared object: Vitest mutates `instances` (it writes the project name into
 // each entry), so sharing one array between projects mislabels and cross-wires them.
@@ -163,6 +167,16 @@ export default defineConfig({
 					include: [browserPattern],
 					setupFiles: ["./tests/setup.browser.ts"],
 					browser: browserBase(),
+				},
+			},
+			{
+				test: {
+					name: "bench",
+					include: [benchPattern],
+					setupFiles: ["./tests/setup.browser.ts"],
+					// Load per core at the start of the run: `import.meta.env.CA_BENCH_LOAD` in the test.
+					env: { CA_BENCH_LOAD: String(loadavg()[0] / availableParallelism()) },
+					browser: browserBase("chromium"),
 				},
 			},
 			{

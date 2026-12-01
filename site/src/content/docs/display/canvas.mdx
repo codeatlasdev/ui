@@ -5,6 +5,9 @@ group: Display
 order: 43
 ---
 import Props from "~/components/docs/Props.astro";
+import Demo from "~/components/docs/Demo.astro";
+import Journey from "~/demos/display/canvas/Journey.svelte";
+import JourneySrc from "~/demos/display/canvas/Journey.svelte?raw";
 
 `Canvas` lives in its own subpath, so an app that never draws a graph pays nothing for it. The document is data, `{ nodes, edges }`, immutable: a move, a delete or a connection replaces it in the bound value, and only the nodes that changed render again. The document is JSON Canvas 1.0 compatible (`toJSONCanvas`, `fromJSONCanvas`); your own node types travel as `caType`.
 
@@ -28,6 +31,8 @@ import Props from "~/components/docs/Props.astro";
   <CanvasPanel position="bottom-end"><Minimap /><Controls /></CanvasPanel>
 </Canvas>
 ```
+
+<Demo title="Journey" description="Drag a node, drag from a handle to connect, pinch or scroll to zoom, hold Space and drag to pan. Tab once, then use the arrows." src={JourneySrc}><Journey client:visible /></Demo>
 
 Give the canvas a parent with a height: it fills it. Nodes are `{ id, x, y, width, height }` in world units; `type`, `data` and any other field are yours.
 
@@ -59,9 +64,9 @@ One finger on the background pans, two fingers pinch and pan together, a long pr
 
 ## Parts
 
-`Background` (`dots`, `lines`, `cross`), `Controls` (zoom out, the percentage, zoom in, fit, the minimap switch), `Minimap` (hidden by default under 1280px; the choice is remembered), `CanvasPanel` (a corner or edge). `useCanvas()` gives the state (`zoomIn`, `fit`, `viewCenter`, `focusNode`) to a component inside. The camera, the spatial index, the history and the routing are plain functions, exported for your own tools: `zoomAt`, `fitBounds`, `buildIndex`, `History`, `assignLanes`, `orthogonalPath`, `layeredLayout`, `snapRect`.
+`Background` (`dots`, `lines`, `cross`), `Controls` (zoom out, the percentage, zoom in, fit, the minimap switch), `Minimap` (hidden by default under 1280px; the choice is remembered), `CanvasPanel` (a corner or edge). `useCanvas()` gives the state (`zoomIn`, `fit`, `viewCenter`, `focusNode`) to a component inside. The camera, the spatial index, the history and the routing are plain functions, exported for your own tools: `zoomAt`, `fitBounds`, `buildIndex`, `History`, `assignLanes`, `orthogonalPath`, `snapRect`.
 
-Edges are orthogonal with a lane per edge, chosen so legs overlap and cross as little as the space allows. Tokens: `--ca-canvas-bg`, `--ca-canvas-grid`, `--ca-canvas-node-bg`, `--ca-canvas-node-border`, `--ca-canvas-node-radius`, `--ca-canvas-node-shadow`, `--ca-canvas-edge`, `--ca-canvas-edge-active`, `--ca-canvas-port`, `--ca-canvas-selection`, `--ca-canvas-guide`, `--ca-canvas-error`, `--ca-canvas-minimap-w`, `--ca-canvas-minimap-h`. Forced colors use `CanvasText` and `Highlight`.
+Edges are orthogonal with a lane per edge, chosen so legs overlap and cross as little as the space allows. `routeDoc` routes a whole document the way the canvas draws it, which is what the SVG export uses. A canvas can hand some nodes to a Canvas2D layer (`layered`), see [Whiteboard](/docs/display/whiteboard/). Tokens: `--ca-canvas-bg`, `--ca-canvas-grid`, `--ca-canvas-node-bg`, `--ca-canvas-node-border`, `--ca-canvas-node-radius`, `--ca-canvas-node-shadow`, `--ca-canvas-edge`, `--ca-canvas-edge-active`, `--ca-canvas-port`, `--ca-canvas-selection`, `--ca-canvas-guide`, `--ca-canvas-error`, `--ca-canvas-minimap-w`, `--ca-canvas-minimap-h`. Forced colors use `CanvasText` and `Highlight`.
 
 <Props for="Canvas" rows={[
   { name: "doc", type: "{ nodes, edges }", description: "Bindable. Immutable: every change replaces it." },
@@ -76,6 +81,7 @@ Edges are orthogonal with a lane per edge, chosen so legs overlap and cross as l
   { name: "panOnDrag / selectionOnDrag", type: "boolean", default: "true / false", description: "What a drag on the background does." },
   { name: "marqueeMode", type: "touch | contain", default: "'touch'", description: "What the selection box takes." },
   { name: "wheelMode", type: "zoom | pan", default: "'zoom'", description: "What a mouse wheel notch does." },
+  { name: "layered", type: "(node) => boolean", description: "Nodes a Canvas2D layer draws instead of the DOM (`ShapeLayer`): no element until selected or focused, still pressed, moved and reached by keyboard." },
   { name: "ports", type: "(node) => PortDef[]", description: "Where handles are drawn and edges attach. Default one input on the left, one output on the right." },
   { name: "canConnect", type: "(from, to) => Rejection | undefined", description: "Why a connection is refused; the reason is announced." },
   { name: "nodeLabel", type: "(node) => string", description: "The spoken and listed name of a node." },

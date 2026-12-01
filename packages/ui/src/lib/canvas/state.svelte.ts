@@ -13,28 +13,18 @@ import {
 	zoomAt,
 } from "./core/camera.js";
 import { moveNodes, nodeBounds, removeIds } from "./core/doc.js";
+import { type EdgeGeometry, edgeEnds, edgeGeometry, laneEdges } from "./core/geometry.js";
 import type { History } from "./core/history.js";
-import { anchorOf, type Endpoint, type PortDef, type Rejection } from "./core/ports.js";
-import { assignLanes, defaultLeg, type LaneEdge, orthogonalPath } from "./core/route.js";
+import type { Endpoint, PortDef, Rejection } from "./core/ports.js";
+import { assignLanes } from "./core/route.js";
 import { buildIndex, type SpatialIndex } from "./core/rtree.js";
 import { nearest, readingOrder } from "./core/select.js";
 import { type Guide, snapGrid, snapRect } from "./core/snap.js";
-import type {
-	Camera,
-	CanvasDoc,
-	CanvasEdge,
-	CanvasNode,
-	Point,
-	Rect,
-	Side,
-	Size,
-} from "./core/types.js";
+import type { Camera, CanvasDoc, CanvasNode, Point, Rect, Size } from "./core/types.js";
 
 export type CanvasMessages = MessagesOf<[typeof canvasGroup]>["canvas"];
 export type ConnectCheck = (from: Endpoint, to: Endpoint) => Rejection | undefined;
 
-/** Lanes are searched pairwise: past this many edges legs stay in the middle, so a drag stays inside a frame. */
-const LANE_LIMIT = 300;
 /** World margin kept rendered around the viewport, so a pan does not show empty edges before the next frame. */
 const CULL_MARGIN = 240;
 const MINIMAP_KEY = "ca-canvas:minimap";
@@ -50,6 +40,7 @@ export interface CanvasStateOptions {
 	ports: () => (node: CanvasNode) => PortDef[];
 	canConnect: () => ConnectCheck | undefined;
 	nodeLabel: () => ((node: CanvasNode) => string) | undefined;
+	layered: () => ((node: CanvasNode) => boolean) | undefined;
 	readonly: () => boolean;
 	minZoom: () => number;
 	maxZoom: () => number;
@@ -62,12 +53,7 @@ export interface CanvasStateOptions {
 	onchange: (doc: CanvasDoc, previous: CanvasDoc) => void;
 }
 
-export interface EdgeGeometry {
-	id: string;
-	edge: CanvasEdge;
-	d: string;
-	label?: { x: number; y: number };
-}
+export type { EdgeGeometry };
 
 export class CanvasState {
 	readonly o: CanvasStateOptions;
@@ -108,10 +94,19 @@ export class CanvasState {
 			: readingOrder(this.o.doc().nodes.map((n) => ({ id: n.id, rect: n as Rect })))[0]?.id
 	);
 
-	/** Rendered nodes: those near the viewport plus the selected, focused and connecting ones. */
-	visibleNodes = $derived.by(() => {
-		const doc = this.o.doc();
-		if (this.size.width === 0) return doc.nodes;
+	/** Ids that are DOM whatever a layer draws: selected, focused, connecting, and the tab stop (a layer has no focus). */
+	#forced = $derived.by(() => {
+		const keep = new Set(this.o.selected());
+		if (this.focusId) keep.add(this.focusId);
+		if (this.tabStop) keep.add(this.tabStop);
+		if (this.connect)
+			for (const t of [this.connect.from, ...this.connect.targets]) keep.add(t.node);
+		return keep;
+	});
+
+	/** Ids near the viewport (a margin so a pan does not show empty edges before the next frame), plus the forced ones. */
+	#near = $derived.by(() => {
+		if (this.size.width === 0) return undefined;
 		const m = CULL_MARGIN / this.o.camera().z;
 		const area = {
 			x: this.view.x - m,
@@ -119,30 +114,51 @@ export class CanvasState {
 			width: this.view.width + 2 * m,
 			height: this.view.height + 2 * m,
 		};
-		const keep = new Set(this.index.search(area));
-		for (const id of this.o.selected()) keep.add(id);
-		if (this.focusId) keep.add(this.focusId);
-		if (this.connect)
-			for (const t of [this.connect.from, ...this.connect.targets]) keep.add(t.node);
-		return doc.nodes.filter((n) => keep.has(n.id));
+		return new Set(this.index.search(area));
 	});
 
-	laneInput = $derived.by(() => {
-		const edges = this.o.doc().edges;
-		if (edges.length > LANE_LIMIT) return undefined;
-		const list: LaneEdge[] = [];
-		for (const e of edges) {
-			const ends = this.#ends(e);
-			if (ends)
-				list.push({
-					id: e.id,
-					from: ends.from,
-					to: ends.to,
-					toKey: `${e.toNode}:${e.toPort ?? ""}`,
-				});
-		}
-		return list;
+	/** Rendered nodes: those near the viewport plus the selected, focused and connecting ones, minus what a layer draws. */
+	visibleNodes = $derived.by(() => {
+		const near = this.#near;
+		const layered = this.o.layered();
+		const forced = this.#forced;
+		return this.o
+			.doc()
+			.nodes.filter(
+				(n) =>
+					(near === undefined || near.has(n.id) || forced.has(n.id)) &&
+					(!layered || forced.has(n.id) || !layered(n))
+			);
 	});
+
+	/** The nodes a layer (Canvas2D) draws: layered ones near the viewport that are not DOM right now. */
+	layerNodes = $derived.by(() => {
+		const layered = this.o.layered();
+		if (!layered) return [];
+		const near = this.#near;
+		const forced = this.#forced;
+		return this.o
+			.doc()
+			.nodes.filter(
+				(n) => layered(n) && !forced.has(n.id) && (near === undefined || near.has(n.id))
+			);
+	});
+
+	/** The topmost layered node under a world point (a layer has no element to click). */
+	hitLayered(p: Point): string | undefined {
+		const layered = this.o.layered();
+		if (!layered) return undefined;
+		const ids = this.index.hit(p, 2 / this.o.camera().z);
+		for (let i = ids.length - 1; i >= 0; i--) {
+			const n = this.nodeById.get(ids[i]);
+			if (n && layered(n)) return n.id;
+		}
+		return undefined;
+	}
+
+	laneInput = $derived.by(() =>
+		laneEdges(this.o.doc().edges, (e) => edgeEnds(e, this.nodeById, this.o.ports()))
+	);
 
 	lanes = $derived.by(() => {
 		const input = this.laneInput;
@@ -164,7 +180,7 @@ export class CanvasState {
 		const culling = this.size.width > 0;
 		const out: EdgeGeometry[] = [];
 		for (const e of this.o.doc().edges) {
-			const ends = this.#ends(e);
+			const ends = edgeEnds(e, this.nodeById, this.o.ports());
 			if (!ends) continue;
 			if (culling) {
 				const x1 = Math.min(ends.from.x, ends.to.x);
@@ -174,49 +190,10 @@ export class CanvasState {
 				if (x2 < area.x || x1 > area.x + area.width || y2 < area.y || y1 > area.y + area.height)
 					continue;
 			}
-			out.push(this.#geometry(e, ends));
+			out.push(edgeGeometry(e, ends, this.lanes.get(e.id)));
 		}
 		return out;
 	});
-
-	#ends(e: CanvasEdge): { from: Point; to: Point; fromSide: Side; toSide: Side } | undefined {
-		const a = this.nodeById.get(e.fromNode);
-		const b = this.nodeById.get(e.toNode);
-		if (!a || !b) return undefined;
-		const ports = this.o.ports();
-		const fromSide = e.fromSide ?? "right";
-		const toSide = e.toSide ?? "left";
-		return {
-			from: anchorOf(a, ports(a), e.fromPort, fromSide),
-			to: anchorOf(b, ports(b), e.toPort, toSide),
-			fromSide,
-			toSide,
-		};
-	}
-
-	#geometry(
-		e: CanvasEdge,
-		ends: { from: Point; to: Point; fromSide: Side; toSide: Side }
-	): EdgeGeometry {
-		const { from, to } = ends;
-		const vertical = (s: Side) => s === "top" || s === "bottom";
-		if (vertical(ends.fromSide) || vertical(ends.toSide)) {
-			const midY = (from.y + to.y) / 2;
-			return {
-				id: e.id,
-				edge: e,
-				d: `M${from.x},${from.y} V${midY} H${to.x} V${to.y}`,
-				label: e.label ? { x: (from.x + to.x) / 2, y: midY } : undefined,
-			};
-		}
-		const leg = this.lanes.get(e.id) ?? defaultLeg(from, to);
-		return {
-			id: e.id,
-			edge: e,
-			d: orthogonalPath(from, to, leg),
-			label: e.label ? { x: leg, y: (from.y + to.y) / 2 } : undefined,
-		};
-	}
 
 	// ── names ────────────────────────────────────────────────────────────────────
 	label(node: CanvasNode): string {
@@ -336,10 +313,21 @@ export class CanvasState {
 			const i = order.findIndex((n) => n.id === id);
 			announce(this.o.t().focused(this.label(node), i + 1, order.length));
 		}
+		await this.#focusElement(id);
+	}
+
+	/** Gives keyboard focus to the element of a node once it is rendered (a node a layer draws gets one when it is focused). */
+	async #focusElement(id: string): Promise<void> {
 		await tick();
 		document
 			.querySelector<HTMLElement>(`[data-ca-canvas-node="${CSS.escape(id)}"]`)
 			?.focus({ preventScroll: true });
+	}
+
+	/** A press on a node a layer draws: selected and focused like any node, without moving the camera. */
+	pressLayered(id: string): void {
+		this.focusId = id;
+		void this.#focusElement(id);
 	}
 
 	// ── document changes ─────────────────────────────────────────────────────────

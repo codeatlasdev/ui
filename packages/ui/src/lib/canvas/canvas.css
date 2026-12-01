@@ -249,7 +249,26 @@
     vector-effect: non-scaling-stroke;
   }
 
+  /* ── remote cursors (canvas/yjs) ───────────────────────────── */
+  .ca-canvas__cursors { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .ca-canvas__cursor { position: absolute; left: 0; top: 0; transform: translate(var(--ca-cursor-x), var(--ca-cursor-y)); color: var(--ca-cursor-color); }
+  .ca-canvas__cursor svg { display: block; fill: currentColor; stroke: var(--ca-canvas-bg); stroke-width: 1px; }
+  .ca-canvas__cursor-name {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    padding: 0 var(--ca-space-1-5);
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-cursor-color);
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
   @media (forced-colors: active) {
+    .ca-canvas__cursor { color: Highlight; }
+    .ca-canvas__cursor-name { background: Highlight; color: HighlightText; }
     .ca-canvas__node { border-color: CanvasText; }
     .ca-canvas__node[data-selected] { outline-color: Highlight; }
     .ca-canvas__node[data-error] { border-style: dashed; }

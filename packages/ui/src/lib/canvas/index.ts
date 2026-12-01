@@ -27,8 +27,6 @@ export {
 } from "./core/doc.js";
 export { History } from "./core/history.js";
 export { canvasColor, fromJSONCanvas, toJSONCanvas } from "./core/jsoncanvas.js";
-export type { LayoutNode, LayoutOptions } from "./core/layout.js";
-export { layeredLayout } from "./core/layout.js";
 export type { Endpoint, PortDef, Rejection } from "./core/ports.js";
 export { anchorOf, portAnchor, topologicalOrder } from "./core/ports.js";
 export { assignLanes, defaultLeg, orthogonalPath } from "./core/route.js";

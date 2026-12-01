@@ -49,7 +49,35 @@ A 48px rail of icons, each with a tooltip (label and `description`); the button 
 
 ## Reading the map
 
-The first view is the start of the flow (the first block and the next three) at a zoom of at least 0.7, not everything: 120 blocks fit only as dots. Corner controls, the minimap and the zoom percentage share one panel. The minimap is off under 1280px until it is turned on. Edges run in one lane each so legs overlap and cross as little as the space allows; `layout="layered"` arranges blocks left to right in the order of their outputs, and `layout` also takes a function `(flow, sizes) => positions` so dagre or elk, loaded by your app, can do it. Cards are 240px by 80px by default; set `width` and `height` on a block to change them, and use the same size in your own layout.
+The first view is the start of the flow (the first block and the next three) at a zoom of at least 0.7, not everything: 120 blocks fit only as dots. Corner controls, the minimap and the zoom percentage share one panel. The minimap is off under 1280px until it is turned on. Edges run in one lane each so legs overlap and cross as little as the space allows; `layout="layered"` arranges blocks left to right in the order of their outputs and reorders each column so edges cross as little as they can (nested spans cannot be solved by lanes, only by moving blocks). `layout` also takes a function, see Auto-layout. Cards are 240px by 80px by default; set `width` and `height` on a block to change them, and use the same size in your own layout.
+
+## Auto-layout
+
+`layout="layered"` has no dependency. For crossing minimisation across more shapes of graph, use dagre or elk from `@codeatlasdev/ui/canvas/layout`. Both are optional peers (`@dagrejs/dagre`, `elkjs`) that your app installs; the library cannot name a peer for your bundler, so you pass the import. elk is EPL-2.0 or GPL-3.0: that licence is your choice, not the library's.
+
+```ts
+import { dagreLayout, workerLayout } from "@codeatlasdev/ui/canvas/layout";
+
+// On the page:
+const onPage = dagreLayout({ load: () => import("@dagrejs/dagre") });
+// Or off the main thread (a big flow does not freeze the page):
+const inWorker = workerLayout(
+  () => new Worker(new URL("./layout.worker.ts", import.meta.url), { type: "module" }),
+  "dagre"
+);
+```
+
+Pass either as `layout`: `<FlowEditor {blocks} layout={inWorker} label="Pipeline" />`.
+
+The worker file calls `serveLayout` once with the imports of the engines it serves:
+
+```ts
+// layout.worker.ts
+import { serveLayout } from "@codeatlasdev/ui/canvas/layout";
+serveLayout({ dagre: () => import("@dagrejs/dagre"), elk: () => import("elkjs/lib/elk.bundled.js") });
+```
+
+`elkLayout({ load: () => import("elkjs/lib/elk.bundled.js") })` is the elk equivalent; both take `gapX` and `gapY`. `workerLayout` starts its worker on the first layout and has `terminate()`. A missing peer fails with an error that names the package to install. `layeredLayout` and `countCrossings` (the measure used to choose a column order) are exported from the same subpath.
 
 ## Problems
 
@@ -63,7 +91,7 @@ Under 900px the list is the default and a full editor: blocks in flow order, eac
   { name: "flow", type: "{ nodes, edges }", description: "Bindable. The canvas document." },
   { name: "selected", type: "string | null", default: "null", description: "Bindable. The selected block; it opens the panel." },
   { name: "blocks", type: "Blocks", description: "From defineBlocks." },
-  { name: "layout", type: "'layered' | false | (flow, sizes) => positions", default: "false", description: "The auto-layout button." },
+  { name: "layout", type: "'layered' | false | (flow, sizes) => Promise<positions>", default: "false", description: "The auto-layout button: the built-in layered layout, or dagre, elk or a worker from canvas/layout." },
   { name: "validate", type: "(flow) => { nodeId, message }[]", description: "Problems, as badges and a counter." },
   { name: "highlight", type: "string[]", description: "Ids lit as the path of a test run." },
   { name: "isValidConnection", type: "(from, to, flow) => boolean", description: "Refuses a connection the types allow." },

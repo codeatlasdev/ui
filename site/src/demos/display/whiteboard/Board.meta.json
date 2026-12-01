@@ -1,0 +1,50 @@
+{
+	"summary": "A whiteboard with sticky notes, a rectangle and an ellipse drawn on one Canvas2D layer, with tools for notes, shapes, text and a pen, colors, undo and SVG or PNG export.",
+	"use": "Planning boards, brainstorming, diagrams and annotations where people place and move notes and shapes freely.",
+	"spec": [
+		"`.wb-demo { height: 26rem; }` is the height the board fills, a scoped class",
+		"`<Whiteboard`",
+		"`bind:doc`",
+		"`label=\"Launch board\"`",
+		"`type: 'sticky'`",
+		"`type: 'rect'`",
+		"`type: 'ellipse'`"
+	],
+	"tags": [
+		"whiteboard",
+		"sticky",
+		"notes",
+		"shapes",
+		"pen",
+		"draw",
+		"canvas",
+		"brainstorm",
+		"export"
+	],
+	"names": ["Whiteboard", "Quadro branco", "Pizarra"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["drag", "keyboard", "press"],
+		"layout": "grid",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Whiteboard"],
+		"aliases": [],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

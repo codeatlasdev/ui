@@ -134,6 +134,19 @@
   .ca-flow__list { display: flex; flex-direction: column; gap: var(--ca-space-3); }
   .ca-flow__add { display: flex; align-items: center; gap: var(--ca-space-2); }
   .ca-flow__add > :first-child { flex: 1 1 auto; min-width: 0; }
+  /* A native select: the platform's own picker on a phone, where the list is the editor. 16px keeps iOS from zooming on focus. */
+  .ca-flow__select {
+    min-height: var(--ca-control-height-sm);
+    max-width: 100%;
+    padding: 0 var(--ca-space-2);
+    border: var(--ca-border-width) solid var(--ca-outline-default);
+    border-radius: var(--ca-radius-sm);
+    background: var(--ca-surface-raised);
+    color: var(--ca-text-primary);
+    font: inherit;
+    font-size: max(16px, var(--ca-font-size-body2));
+  }
+  @media (pointer: coarse) { .ca-flow__select { min-height: var(--ca-touch-target); } }
   .ca-flow__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ca-space-2); }
   .ca-flow__empty { margin: 0; color: var(--ca-text-secondary); }
   .ca-flow__row {

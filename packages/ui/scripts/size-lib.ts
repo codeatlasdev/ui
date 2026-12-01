@@ -1,7 +1,7 @@
 // Shared by size-limit.ts and the bundle-content tests: bundle an entry of dist/ the way a consumer's
 // bundler would (esbuild, ESM, minified, tree-shaken, Svelte runtime included).
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 import { build, type Plugin } from "esbuild";
 import { compile, compileModule } from "svelte/compiler";
@@ -17,6 +17,11 @@ export interface Entry {
 	requires?: string;
 	/** Optional peers the entry imports lazily: not part of the byte budget (the consumer installs them). */
 	external?: string[];
+	/**
+	 * Measure only the code under this directory of dist (`canvas/flow`): every other file of the package the entry
+	 * imports is left out, as are the packages it depends on. For a budget stated as "this kit's own bytes".
+	 */
+	own?: string;
 }
 
 /** Compiles .svelte and .svelte.js/.ts files from dist the way vite-plugin-svelte would. */
@@ -38,6 +43,23 @@ export const sveltePlugin: Plugin = {
 	},
 };
 
+/** Leaves out every file of dist outside `dir`, and every bare import (Svelte, icons, peers): what is left is `dir`'s own code. */
+function ownOnly(dir: string): Plugin {
+	const own = join(dist, dir) + sep;
+	return {
+		name: "own-only",
+		setup(b) {
+			b.onResolve({ filter: /^[^./]|^\.\.?\// }, (args) => {
+				if (args.kind === "entry-point") return undefined;
+				const bare = !args.path.startsWith(".");
+				if (bare) return { path: args.path, external: true };
+				const file = resolve(args.resolveDir, args.path);
+				return file.startsWith(own) ? undefined : { path: args.path, external: true };
+			});
+		},
+	};
+}
+
 /** Gzip size, plus the package modules that ended up in the bundle (for the tree-shaking guard). */
 export async function measure(
 	e: Entry
@@ -55,7 +77,7 @@ export async function measure(
 		treeShaking: true,
 		conditions: ["svelte", "browser", "import", "default"],
 		mainFields: ["svelte", "browser", "module", "main"],
-		plugins: [sveltePlugin],
+		plugins: [sveltePlugin, ...(e.own ? [ownOnly(e.own)] : [])],
 		logLevel: "error",
 		// Remote/relative assets (fonts) are not part of the byte budget.
 		external: e.css ? ["*.woff2"] : (e.external ?? []),

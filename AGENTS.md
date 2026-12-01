@@ -73,6 +73,7 @@ Feedback time is the budget. Run the narrowest check that can fail for your chan
 |Land (maintainer)|`bun run issue:land <n>`: validate on the rebased tree|~1 min|
 |Opt-in, before a risky UI change|`bun run test:changed` (component tests, screenshots and routes the diff reaches)|≤ 60 s|
 |Release only|`test:full`, `test:e2e`, `test:routes`, `test:vrt`|never while iterating|
+|Release checklist, not a gate|`bun run test:bench` (frame time of a 1,000-node canvas, p95 ≤ 16.7 ms; skips itself above half a core of load)|~20 s|
 
 Never run e2e, route sweeps, VRT or `validate` after each edit, and never wait for post-merge CI before starting the next issue.
 
@@ -642,13 +643,19 @@ Charts, DataTable and CodeSnippet are NOT in the root import. Each subpath requi
 | `@codeatlasdev/ui/code` | `shiki` |
 | `@codeatlasdev/ui/forms` | none (Brazilian masks, `MoneyInput`, ready-made fields) |
 | `@codeatlasdev/ui/canvas` | none (`Canvas`, `Background`, `Controls`, `Minimap`, `CanvasPanel`, camera, R-tree, history, routing, JSON Canvas) |
-| `@codeatlasdev/ui/canvas/flow` | none (`FlowEditor`, `defineBlocks`; an auto-layout library such as dagre is the app's, passed to `layout`) |
+| `@codeatlasdev/ui/canvas/flow` | none (`FlowEditor`, `defineBlocks`) |
+| `@codeatlasdev/ui/canvas/layout` | optional `@dagrejs/dagre` or `elkjs`, passed as the app's own import (`dagreLayout`, `elkLayout`, `workerLayout`, `serveLayout`; `layeredLayout` is built in) |
+| `@codeatlasdev/ui/canvas/board` | none (`Whiteboard`, `ShapeLayer`: the Canvas2D layer) |
+| `@codeatlasdev/ui/canvas/export` | none (`exportSVG`, `exportPNG`, `pageTheme`) |
+| `@codeatlasdev/ui/canvas/yjs` | optional `yjs` (`yCanvas`, `presence`, `RemoteCursors`) |
 | `@codeatlasdev/ui/testing` | `axe-core` (test-only: `expectNoA11yViolations`, `checkA11y`) |
 
 ### `@codeatlasdev/ui/canvas`: infinite canvas, `canvas/flow`: FlowEditor, `WorkspaceFrame`
 
 - A surface you pan and zoom with nodes and edges on it. Core is plain TypeScript (`canvas/core/*`: camera, wheel, R-tree, history, doc, routing, snapping, JSON Canvas): add behaviour there with a `bun:test` in `tests/canvas-*.test.ts`, never in a component. The document is immutable (`{ nodes, edges }`); every operation returns a new one and shares what it did not touch, which is what keeps a drag to one node's render (`Canvas.svelte.test.ts` counts renders).
 - Keyboard and screen readers are part of the contract, not an add-on: one tab stop (the focused node, roving), arrows move spatially, Alt+arrows move the node and announce it, `C` connects by keyboard, Delete never drops focus to `<body>`. A new interaction that has only a pointer form is incomplete.
+- Canvas2D (`canvas/board`): `layered` nodes are painted on one `<canvas>` and become DOM only when selected or focused (focus, names and text fields need an element); the drawing is data (`board/shapes.ts`, `boardOps`) so the layer, the SVG export and the DOM card of a selected item cannot drift apart. Colors for a canvas or a file are plain hex (`pageTheme`), never `var(--ca-*)`. Edge geometry lives in `core/geometry.ts`, shared by the canvas and the export.
+- Layout engines and Yjs are the app's optional peers: the library takes the app's `import()` (a loader), never names the peer. Layout runs in a Worker through `workerLayout`/`serveLayout`.
 - `Canvas` is a `role="group"` with `aria-roledescription="canvas"` (ADR 0002 §8), not `role="application"`.
 - `FlowEditor`: under 900px the list is the default and a full editor, the map reads only. The palette's drag is pointer-only; the click is the keyboard and touch way to add.
 - `WorkspaceFrame` (`@codeatlasdev/ui`): the page as a work area for an editor (thin bar, rail, side panel, overlay corners, notices as chips). Use it instead of `PageShell` when the surface needs the whole area.

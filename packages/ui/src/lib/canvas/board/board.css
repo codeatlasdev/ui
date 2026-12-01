@@ -1,0 +1,79 @@
+/* Whiteboard (`@codeatlasdev/ui/canvas/board`). Public classes: `ca-board*`. Colors come from the `ca-canvas-*` tokens. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-board { position: relative; width: 100%; height: 100%; min-height: 0; }
+  .ca-board[data-tool='hand'] .ca-canvas { cursor: grab; }
+  .ca-board[data-tool='pen'] .ca-canvas, .ca-board[data-tool='sticky'] .ca-canvas, .ca-board[data-tool='rect'] .ca-canvas,
+  .ca-board[data-tool='ellipse'] .ca-canvas, .ca-board[data-tool='text'] .ca-canvas { cursor: crosshair; }
+
+  /* The layer sits between the dots and the DOM items (the world is z-index 1). */
+  .ca-canvas__shapes { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* An item is drawn by its shape, not by the node card: no border, background or shadow of its own. */
+  .ca-board .ca-canvas__node { border: 0; background: transparent; box-shadow: none; border-radius: 0; contain: none; }
+  .ca-board__item { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .ca-board__edit {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    padding: var(--ca-space-3);
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--ca-text-primary);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.35;
+    resize: none;
+    user-select: text;
+  }
+  .ca-board__resize {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    width: calc(var(--ca-space-unit) * 3);
+    height: calc(var(--ca-space-unit) * 3);
+    translate: 50% 50%;
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-canvas-selection);
+    cursor: nwse-resize;
+  }
+  .ca-board__resize::after { content: ''; position: absolute; inset: calc(var(--ca-space-unit) * -2.5); }
+  @media (pointer: coarse) { .ca-board__resize::after { inset: calc((var(--ca-space-unit) * 3 - var(--ca-touch-target)) / 2); } }
+
+  .ca-board__ink { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .ca-board__ink path { fill: none; stroke: var(--ca-text-primary); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; }
+
+  .ca-board__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-1);
+    padding: var(--ca-space-1);
+    border-radius: var(--ca-radius-md);
+    background: var(--ca-surface-raised);
+    box-shadow: var(--ca-shadow-sm), inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+  }
+  .ca-board__sep { align-self: stretch; width: var(--ca-border-width); margin-inline: var(--ca-space-1); background: var(--ca-outline-subtle); }
+  .ca-board__swatch {
+    box-sizing: border-box;
+    width: var(--ca-space-6);
+    height: var(--ca-space-6);
+    padding: 0;
+    border: var(--ca-border-width) solid var(--ca-outline-default);
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-swatch, var(--ca-surface-base));
+    cursor: pointer;
+  }
+  .ca-board__swatch[data-none] { background: linear-gradient(135deg, transparent 45%, var(--ca-outline-strong) 45% 55%, transparent 55%), var(--ca-surface-base); }
+  .ca-board__swatch[aria-pressed='true'] { outline: var(--ca-border-width-strong) solid var(--ca-canvas-selection); outline-offset: 2px; }
+  @media (pointer: coarse) { .ca-board__swatch { width: var(--ca-touch-target); height: var(--ca-touch-target); } }
+
+  @media (forced-colors: active) {
+    .ca-board__bar { border: var(--ca-border-width) solid CanvasText; }
+    .ca-board__swatch { border-color: CanvasText; }
+    .ca-board__swatch[aria-pressed='true'] { outline-color: Highlight; }
+    .ca-board__resize { background: Highlight; }
+    .ca-board__ink path { stroke: CanvasText; }
+  }
+}
