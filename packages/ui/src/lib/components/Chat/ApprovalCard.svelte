@@ -5,6 +5,7 @@
   import { aiChat } from '../../i18n/groups/aiChat.js';
   import Button from '../Button/Button.svelte';
   import RiskBadge from './RiskBadge.svelte';
+  import type { ApprovalGate } from './approval-gate.js';
   import type { ToolDenied, ToolRisk } from './chat.js';
   const t = useMessages(aiChat);
 
@@ -33,6 +34,9 @@
     failed?: string[];
     onapprove?: () => void;
     ondeny?: (result: ToolDenied) => void;
+    /** An approval gate (`createApprovalGate`) and the id of the tool call it holds: Approve and Deny answer it, so `gate.run(callId, execute)` runs the tool or resolves `{ denied: true }`. */
+    gate?: ApprovalGate;
+    callId?: string;
     /** Move focus to the card when it appears. Default true. */
     autofocus?: boolean;
     /** Where focus goes once the user decides: the composer. */
@@ -47,6 +51,8 @@
     failed = [],
     onapprove,
     ondeny,
+    gate,
+    callId,
     autofocus: focusOnMount = true,
     restoreFocus,
     class: className = '',
@@ -84,8 +90,8 @@
   {/if}
   {#if status === 'pending'}
     <div class="ca-approval__actions">
-      <Button size="sm" tone={risk === 'delete' ? 'danger' : 'brand'} disabled={decided} onclick={() => decide(() => onapprove?.())}>{t().aiChat.approval.approve}</Button>
-      <Button size="sm" variant="outlined" tone="neutral" disabled={decided} onclick={() => decide(() => ondeny?.({ denied: true }))}>{t().aiChat.approval.deny}</Button>
+      <Button size="sm" tone={risk === 'delete' ? 'danger' : 'brand'} disabled={decided} onclick={() => decide(() => { if (gate && callId) gate.approve(callId); onapprove?.(); })}>{t().aiChat.approval.approve}</Button>
+      <Button size="sm" variant="outlined" tone="neutral" disabled={decided} onclick={() => decide(() => { if (gate && callId) gate.deny(callId); ondeny?.({ denied: true }); })}>{t().aiChat.approval.deny}</Button>
     </div>
   {:else}
     <p class="ca-approval__outcome">

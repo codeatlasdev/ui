@@ -53,6 +53,22 @@ Asks before an action with consequences runs. `summary` says what will happen, `
 />
 ```
 
+`createApprovalGate()` holds the tool back for you. Wrap the tool in `gate.run(callId, execute)`: `execute` does not run until the user approves, and a denial resolves `{ denied: true }` without running it. Give the card the same `gate` and `callId` and Approve and Deny answer it; hand what `run` resolves with to the chat as the tool result.
+
+```svelte
+<script>
+  import { ApprovalCard, createApprovalGate } from "@codeatlasdev/ui";
+  const gate = createApprovalGate();
+
+  // In the tool: nothing is written before "Approve".
+  async function createProposal(callId, input) {
+    return gate.run(callId, () => api.createProposal(input)); // or { denied: true }
+  }
+</script>
+
+<ApprovalCard {gate} callId={part.toolCallId} summary="Create this proposal" risk="write" />
+```
+
 Focus moves to the card when it appears and, once the user decides, to the element `restoreFocus` returns. After the run pass `state="approved"` with `failed` (one line per item) and the card says "Approved, but 2 items failed" and lists them: a partial failure is not a success.
 
 <Props for="ApprovalCard" rows={[
@@ -63,6 +79,8 @@ Focus moves to the card when it appears and, once the user decides, to the eleme
   { name: "failed", type: "string[]", description: "Items that failed after an approved run." },
   { name: "onapprove", type: "() => void", description: "Called once on Approve." },
   { name: "ondeny", type: "(result: { denied: true }) => void", description: "Called once on Deny, with the result to hand the model." },
+  { name: "gate", type: "ApprovalGate", description: "From `createApprovalGate()`. With `callId`, Approve and Deny answer the held tool call." },
+  { name: "callId", type: "string", description: "Id of the tool call the gate holds." },
   { name: "autofocus", type: "boolean", default: "true", description: "Move focus to the card when it appears." },
   { name: "restoreFocus", type: "() => HTMLElement | null | undefined", description: "Where focus goes once the user decides: the composer." },
 ]} />
@@ -145,7 +163,19 @@ The conversations of a chat under Today, Yesterday and Earlier (pass them newest
 
 `StreamControls` shows the one button the stream needs: Stop while it is `submitted` or `streaming`, Try again after an `error`, Regenerate when `ready`. A button shows only when its handler is given. `ChatError` takes a code (`run_in_progress`, `rate_limited`, `network`, `timeout`, `unknown`), not free text, so the wording is localized and stays the same: a 409 reads "A response is already in progress in this conversation." It is one `role="alert"`, spoken once, and focus goes to Try again. `message` replaces the text of the code (a quota with the real number).
 
-A retry must not ask the question twice. Drop the failed turn first with `trimFailedTurn(messages)` (it keeps everything up to the last user message) and resend, or resend by message id: the thread then has the same number of user messages before and after.
+A retry must not ask the question twice. `retryTurn(messages, failedId, text?)` drops the failed answer and everything after it, keeps the question it answered once and, with `text`, collapses a question an earlier retry already repeated. It returns the trimmed `messages` and the `question` to resend: the thread has the same number of user messages before and after. `trimFailedTurn(messages)` is the lower-level cut (everything up to the last user message).
+
+```svelte
+<script>
+  import { retryTurn } from "@codeatlasdev/ui";
+
+  function retry(failedId) {
+    const { messages: kept } = retryTurn(chat.messages, failedId, (m) => m.text);
+    chat.setMessages(kept);
+    chat.regenerate(); // resends the question that is already there, not a second copy
+  }
+</script>
+```
 
 ```svelte
 <StreamControls status={chat.status} onstop={chat.stop} onregenerate={regenerate} />

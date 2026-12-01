@@ -222,6 +222,8 @@ Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list
 | `failed?` | `string[]` | `[]` | Items that failed after an approved run, one line each. |
 | `onapprove?` | `() => void` |  |  |
 | `ondeny?` | `(result: ToolDenied) => void` |  |  |
+| `gate?` | `ApprovalGate` |  | An approval gate (`createApprovalGate`) and the id of the tool call it holds: Approve and Deny answer it, so `gate.run(callId, execute)` runs the tool or resolves `{ denied: true }`. |
+| `callId?` | `string` |  |  |
 | `autofocus?` | `boolean` | `true` | Move focus to the card when it appears. Default true. |
 | `restoreFocus?` | `() => HTMLElement \| null \| undefined` |  | Where focus goes once the user decides: the composer. |
 | `class?` | `string` | `''` |  |
@@ -5357,8 +5359,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@346: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@348: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@354: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@356: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -5423,6 +5425,16 @@ Copies `text` with the Clipboard API, falling back to `execCommand("copy")`. Res
 
 ```ts
 function copyToClipboard(text: string): Promise<boolean>
+```
+
+### createApprovalGate
+
+`import { createApprovalGate } from "@codeatlasdev/ui"`
+
+One gate per chat. A tool with consequences calls `gate.run(callId, execute)`; the `ApprovalCard` of that call (`gate` and `callId` props) answers it. The first answer wins; later ones are ignored.
+
+```ts
+function createApprovalGate(): ApprovalGate
 ```
 
 ### createMenu
@@ -6415,6 +6427,16 @@ const responsive: {
 }
 ```
 
+### retryTurn
+
+`import { retryTurn } from "@codeatlasdev/ui"`
+
+What "Try again" resends. Drops the failed answer `failedId` and everything after it, keeps the question it answered once, and, when `text` is given, collapses a question that an earlier retry already repeated. `question` is the message to resend (`regenerate`, or `sendMessage` with its text) without adding it again.
+
+```ts
+function retryTurn<T extends { id: string; role: string }>(messages: readonly T[], failedId: string, text?: (message: T) => string): { messages: T[]; question: T | undefined }
+```
+
 ### safeHref
 
 `import { safeHref } from "@codeatlasdev/ui"`
@@ -6902,6 +6924,7 @@ Types:
 |---|---|---|
 | `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
+| `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; readonly pending: readonly string[]; }` |  |
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
 | `Breakpoint` | `type Breakpoint = "xs" \| keyof typeof SCALE;` |  |
@@ -7057,6 +7080,7 @@ Types:
 | `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
 | `TokenValue` | `type TokenValue = string \| { light?: string; dark?: string };` | One domain token: a single color for both schemes, or one per scheme (a missing side uses the other). |
+| `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
 | `ToolDenied` | `interface ToolDenied { denied: true; }` | The result a denied tool call hands back to the model. |
 | `ToolPart` | `interface ToolPart { name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; }` |  |
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
@@ -7086,6 +7110,16 @@ Types:
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `onremove` | `() => void` |  |
+
+#### ApprovalGate
+
+| Field | Type | Notes |
+|---|---|---|
+| `wait` | `(callId: string) => Promise<ToolApproved \| ToolDenied>` | Resolves with `{ approved: true }` or `{ denied: true }` once `approve` or `deny` runs for `callId`, even if that ran first. |
+| `run` | `(callId: string, execute: () => R \| Promise<R>) => Promise<R \| ToolDenied>` | Holds `execute` back until the call is approved: resolves with its result, or with `{ denied: true }` (and never calls it) when the user denies. Hand the result to the model as the tool result. |
+| `approve` | `(callId: string) => void` |  |
+| `deny` | `(callId: string) => void` |  |
+| `pending` | `readonly string[]` | Calls that wait for an answer now. |
 
 #### AvatarTokens
 
@@ -8055,6 +8089,12 @@ Types:
 | `description?` | `string` | Secondary, smaller line under the message. |
 | `action?` | `ToastAction` | One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. |
 | `sound?` | `SoundProp` | Plays the cue of the variant (`success`, `error`, `warning`, else `notify`) when the toast appears; a cue name replaces it. Needs `@codeatlasdev/ui/sound`. |
+
+#### ToolApproved
+
+| Field | Type | Notes |
+|---|---|---|
+| `approved` | `true` |  |
 
 #### ToolDenied
 

@@ -86,6 +86,8 @@ export { default as Carousel } from "./components/Carousel/Carousel.svelte";
 export { default as CarouselItem } from "./components/Carousel/CarouselItem.svelte";
 export { default as CenteredPage } from "./components/CenteredPage/CenteredPage.svelte";
 export { default as ApprovalCard } from "./components/Chat/ApprovalCard.svelte";
+export type { ApprovalGate, ToolApproved } from "./components/Chat/approval-gate.js";
+export { createApprovalGate } from "./components/Chat/approval-gate.js";
 export { default as ChatError } from "./components/Chat/ChatError.svelte";
 export { default as ChatThreadList } from "./components/Chat/ChatThreadList.svelte";
 export type {
@@ -101,7 +103,7 @@ export type {
 	ToolRisk,
 	ToolState,
 } from "./components/Chat/chat.js";
-export { hostOf, safeHref, trimFailedTurn } from "./components/Chat/chat.js";
+export { hostOf, retryTurn, safeHref, trimFailedTurn } from "./components/Chat/chat.js";
 export { default as InlineCitation } from "./components/Chat/InlineCitation.svelte";
 export { default as MessageFeedback } from "./components/Chat/MessageFeedback.svelte";
 export { default as PromptSuggestions } from "./components/Chat/PromptSuggestions.svelte";

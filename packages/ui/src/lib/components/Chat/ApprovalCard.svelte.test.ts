@@ -4,6 +4,7 @@ import { checkA11y } from "../../../../tests/a11y";
 import { q } from "../../../../tests/dom";
 import { setLocale } from "../../i18n/index.js";
 import ApprovalCard from "./ApprovalCard.svelte";
+import { createApprovalGate } from "./approval-gate.js";
 
 const base = {
 	summary: "Send this message to Ana",
@@ -101,6 +102,22 @@ describe("ApprovalCard", () => {
 		expect(q(screen.container, ".ca-approval").dataset.outcome).toBe("partial");
 		expect(screen.container.querySelector("svg.lucide-check")).toBeNull();
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("with a gate, Approve runs the held tool and Deny resolves { denied: true }", async () => {
+		const gate = createApprovalGate();
+		let ran = 0;
+		const ok = gate.run("a", () => ++ran);
+		const screen = await render(ApprovalCard, { ...base, gate, callId: "a" });
+		expect(ran).toBe(0);
+		await screen.getByRole("button", { name: "Approve" }).click();
+		expect(await ok).toBe(1);
+		screen.unmount();
+		const no = gate.run("b", () => ++ran);
+		const other = await render(ApprovalCard, { ...base, gate, callId: "b" });
+		await other.getByRole("button", { name: "Deny" }).click();
+		expect(await no).toEqual({ denied: true });
+		expect(ran).toBe(1);
 	});
 
 	it("speaks Portuguese", async () => {

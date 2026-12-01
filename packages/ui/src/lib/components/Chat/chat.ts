@@ -101,6 +101,30 @@ export function hostOf(url: string | null | undefined): string | undefined {
  * resends that question without adding it a second time.
  */
 export function trimFailedTurn<T extends { role: string }>(messages: readonly T[]): T[] {
-	const last = messages.findLastIndex((m) => m.role === "user");
+	let last = messages.length - 1;
+	while (last >= 0 && messages[last]?.role !== "user") last--;
 	return last < 0 ? [...messages] : messages.slice(0, last + 1);
+}
+
+/**
+ * What "Try again" resends. Drops the failed answer `failedId` and everything after it, keeps the question
+ * it answered once, and, when `text` is given, collapses a question that an earlier retry already repeated.
+ * `question` is the message to resend (`regenerate`, or `sendMessage` with its text) without adding it again.
+ */
+export function retryTurn<T extends { id: string; role: string }>(
+	messages: readonly T[],
+	failedId: string,
+	text?: (message: T) => string
+): { messages: T[]; question: T | undefined } {
+	const at = messages.findIndex((m) => m.id === failedId);
+	const kept = trimFailedTurn(at < 0 ? messages : messages.slice(0, at));
+	while (text && kept.length > 1) {
+		const last = kept[kept.length - 1] as T;
+		const before = kept[kept.length - 2] as T;
+		if (last.role !== "user" || before.role !== "user" || text(last) !== text(before)) break;
+		kept.splice(kept.length - 2, 1);
+	}
+	const question =
+		kept.length > 0 && kept[kept.length - 1]?.role === "user" ? kept[kept.length - 1] : undefined;
+	return { messages: kept, question };
 }
