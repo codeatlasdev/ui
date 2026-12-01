@@ -9,7 +9,7 @@
    * NewItemsPill: "N new items", a button that brings buffered items in. Renders nothing at 0. `FeedList` uses it;
    * use it on its own over any list that holds back arrivals while the reader is scrolled.
    */
-  interface Props extends Omit<HTMLButtonAttributes, 'onclick' | 'class'> {
+  interface Props extends Omit<HTMLButtonAttributes, 'onclick' | 'class' | 'type'> {
     /** How many items wait. */
     count: number;
     /** Above this the pill reads `99+` (its name keeps the same cap). @default 99 */

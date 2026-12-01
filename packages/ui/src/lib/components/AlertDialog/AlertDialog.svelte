@@ -48,7 +48,7 @@
   }
 
   /** Other attributes go to the root `<dialog>`. */
-  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'title' | 'children' | 'oncancel' | 'class'> {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'title' | 'children' | 'oncancel' | 'class' | 'role' | 'tabindex' | 'aria-labelledby' | 'aria-busy'> {
     open?:         boolean;
     title:         string;
     /** Plain text, or a snippet for rich text (links, emphasis). */

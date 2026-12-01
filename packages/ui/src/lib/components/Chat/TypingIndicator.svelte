@@ -15,7 +15,7 @@
    * Usage:
    *   <TypingIndicator names={typingNow} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-live'> {
     /** Who is typing. Empty: nothing is shown (unless `active` with a `label`). */
     names?: readonly string[];
     /** Show the indicator with `label` and no names (a bot is working). */

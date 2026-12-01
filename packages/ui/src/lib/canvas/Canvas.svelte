@@ -29,7 +29,7 @@
   import './canvas.css';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'oncontextmenu' | 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'oncontextmenu' | 'class' | 'children' | 'role' | 'aria-roledescription' | 'aria-label' | 'tabindex' | 'onlongpress'> {
     /** The document: `{ nodes, edges }`, immutable. Bindable: every change replaces it. */
     doc?: CanvasDoc;
     /** Ids of the selected nodes and edges. Bindable. */

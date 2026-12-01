@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { Circle, Download, Hand, Image as ImageIcon, Maximize2, Minimize2, MousePointer2, Pencil, Redo2, Square, StickyNote, Type, Undo2 } from '@lucide/svelte';
   import { tick } from 'svelte';
@@ -236,7 +237,7 @@
 
 <!-- The tool keys and the pointer tools sit around the canvas, which keeps its own keyboard model. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div {...rest} class="ca-board {className}" data-tool={tool} onpointerdowncapture={down} onkeydown={keydown}>
+<div {...rest} class="ca-board {className}" data-tool={tool} onpointerdowncapture={chain(rest.onpointerdowncapture, down)} onkeydown={chain(rest.onkeydown, keydown)}>
   <Canvas
     bind:this={canvasRef}
     bind:doc

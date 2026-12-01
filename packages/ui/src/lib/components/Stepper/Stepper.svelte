@@ -11,7 +11,7 @@
   }
 
   /** Other attributes go to the root `<nav>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     steps: StepItem[];
     current?: number; // 0-indexed, bindable
     /**

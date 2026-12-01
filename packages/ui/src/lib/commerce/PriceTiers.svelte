@@ -12,7 +12,7 @@
 	 *
 	 *   <PriceTiers tiers={[{ from: 1, priceCents: 1000 }, { from: 10, priceCents: 900 }]} qty={qty} unit="box" />
 	 */
-	interface Props extends Omit<HTMLAttributes<HTMLUListElement>, "class"> {
+	interface Props extends Omit<HTMLAttributes<HTMLUListElement>, "class" | "aria-label"> {
 		/** ISO 4217 code. Default `BRL`. */
 		currency?: string;
 		/** BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. */

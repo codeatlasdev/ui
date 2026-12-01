@@ -15,7 +15,7 @@
   import type { FieldState } from './field-state.svelte.js';
 
   /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'role' | 'aria-label' | 'aria-labelledby' | 'aria-disabled'> {
     /** Base id; ids derived from it: `-label`, `-err`, `-hint`. */
     id: string;
     /** Its segments are rendered (unless `segments` is given); it receives the focus when the label is clicked. */

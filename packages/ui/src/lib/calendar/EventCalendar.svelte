@@ -16,7 +16,7 @@
   import './event-calendar.css';
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     /** The events, as data. Bindable: a move or a resize replaces the event. */
     events?: CalendarEvent[];
     /** `month`, `week`, `day` or `agenda`. Bindable. */

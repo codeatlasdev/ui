@@ -19,7 +19,7 @@
    *     <Invoices rows={query.data} />
    *   </ContentLoader>
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'aria-label' | 'role'> {
     /** The content, rendered (hidden) while loading and shown once `loading` is false. */
     children: Snippet;
     /** True while the data is on its way. */

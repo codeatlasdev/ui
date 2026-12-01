@@ -18,7 +18,7 @@
   }
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-labelledby'> {
     /**
      * Which prompt to offer. `auto` picks from the browser: the native install button where
      * `beforeinstallprompt` fires (Chromium), the Share-sheet instructions on iOS Safari (it has no

@@ -20,7 +20,7 @@
    * Usage:
    *   <ToolCallCard part={part} label="Connect WhatsApp" errorFrom={(o) => o?.error ?? null} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'part' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'part' | 'class' | 'role' | 'aria-label'> {
     part: ToolPart;
     /** Human name of the tool. Default: `part.name`. */
     label?: string;

@@ -16,7 +16,7 @@
   import Button from '../Button/Button.svelte';
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onclose' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onclose' | 'class' | 'aria-labelledby'> {
     /** `localStorage` key that remembers it was shown. @default "ca-install-welcomed" */
     storageKey?: string;
     /** Called when the user closes the card. */

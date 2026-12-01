@@ -29,7 +29,7 @@
    *   <Turnstile siteKey={PUBLIC_TURNSTILE_KEY} action="sign-in" bind:handle />
    *   // on submit: const token = handle?.getToken(); on a failed submit: handle?.reset()
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class' | 'role' | 'aria-label'> {
     /** Public site key. Empty or unset: the component does nothing. */
     siteKey?: string;
     /** Label of the flow (`sign-in`), echoed back when you verify the token. */

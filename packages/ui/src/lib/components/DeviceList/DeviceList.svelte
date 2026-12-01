@@ -18,7 +18,7 @@
 	 *
 	 *   <DeviceList {devices} current={thisDeviceId} ondisable={(d) => revoke(d.id)} />
 	 */
-	interface Props extends Omit<HTMLAttributes<HTMLElement>, "class"> {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "class" | "aria-label"> {
 		devices: Device[];
 		/** Id of the device the user is on. */
 		current: string;

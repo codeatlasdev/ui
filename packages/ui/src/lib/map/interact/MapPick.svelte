@@ -6,7 +6,7 @@
   import { onMapClick, toPick } from './click.js';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onclick' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onclick' | 'class' | 'role'> {
     class?: string;
     /** Content shown next to the pointer while it is over an object of a `pickable` layer. */
     tooltip?: Snippet<[MapPickInfo]>;

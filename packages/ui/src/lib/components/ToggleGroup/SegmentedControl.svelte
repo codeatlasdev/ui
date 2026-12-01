@@ -6,7 +6,7 @@
   import type { ToggleGroupItem } from './ToggleGroup.svelte';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role'> {
     /** One of the `items` values; `T` is inferred from them, so a literal union stays narrow (#1235). */
     value?: T;
     items: ToggleGroupItem<T>[];

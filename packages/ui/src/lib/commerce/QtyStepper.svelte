@@ -15,7 +15,7 @@
 	 *
 	 *   <QtyStepper bind:value={qty} min={6} multiple={6} max={120} label="Boxes of tiles" />
 	 */
-	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "class"> {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "class" | "role" | "aria-label"> {
 		/** The quantity. Bindable. */
 		value?: number;
 		/** Smallest quantity. Default 1. */

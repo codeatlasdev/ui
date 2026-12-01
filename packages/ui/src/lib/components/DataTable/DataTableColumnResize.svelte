@@ -1,11 +1,12 @@
 <script lang="ts" generics="TData extends RowData, TValue = unknown">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { RowData } from '@tanstack/svelte-table';
   import { announce } from '../../utils/announce.js';
   import type { CaColumn } from './table-hook.svelte.js';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-orientation' | 'aria-label' | 'aria-valuenow' | 'aria-valuemin' | 'aria-valuemax' | 'tabindex'> {
     class?: string;
     column: CaColumn<TData, TValue>;
     /** Accessible name, e.g. "Resize Title". */
@@ -87,9 +88,9 @@
   aria-valuemin={min}
   aria-valuemax={Number.isFinite(max) && max < Number.MAX_SAFE_INTEGER ? max : undefined}
   tabindex="0"
-  {onkeydown}
-  {onpointerdown}
-  {ondblclick}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
+  onpointerdown={chain(rest.onpointerdown, onpointerdown)}
+  ondblclick={chain(rest.ondblclick, ondblclick)}
 ></div>
 
 <style>

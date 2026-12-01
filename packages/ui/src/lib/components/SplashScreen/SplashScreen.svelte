@@ -27,7 +27,7 @@
    *     {#snippet logo()}<Wordmark />{/snippet}
    *   </SplashScreen>
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     /** Brand mark shown in the middle. */
     logo?: Snippet;
     /** The app has finished booting. The splash waits for it, then for `minDuration`. */

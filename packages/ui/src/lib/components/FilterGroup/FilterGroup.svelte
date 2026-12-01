@@ -18,7 +18,7 @@
   }
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "class"> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "class" | "role" | "aria-label"> {
     label?:   string;
     options:  Option[];
     value?:   string;

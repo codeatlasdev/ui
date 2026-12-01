@@ -95,7 +95,7 @@
   import { propertyVisible, type DisplayProperties } from '../DisplayOptions/properties.js';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onselectionchange' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onselectionchange' | 'class' | 'role' | 'aria-label'> {
     columns: KanbanColumn<T>[];
     /** Stable id of a card. */
     getId: (card: T) => string;

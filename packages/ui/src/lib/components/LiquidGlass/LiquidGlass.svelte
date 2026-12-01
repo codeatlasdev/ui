@@ -4,7 +4,7 @@
   let glassId = $state(uid('lg'));
 
   /** Other attributes go to the root `<svg>`. */
-  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'style'> {
+  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'style' | 'aria-hidden'> {
     optics: {
       frost: number;
       bend: number;

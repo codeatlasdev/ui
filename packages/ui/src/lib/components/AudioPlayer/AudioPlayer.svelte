@@ -32,7 +32,7 @@
    *   <AudioPlayer src={url} duration={31} peaks={peaks} onended={markListened} />
    *   <AudioPlayer src={url} tone="inherit" variant="voice" />   // on a brand-filled bubble
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onplay' | 'onpause' | 'onended' | 'onerror' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onplay' | 'onpause' | 'onended' | 'onerror' | 'class' | 'role' | 'aria-label' | 'aria-busy'> {
     /** Audio URL. Not requested until the first play when `preload` is `none`. */
     src: string;
     /** Waveform amplitudes, 0 to 1, any length. Resampled to the width (max per bucket). Absent: a flat placeholder. */

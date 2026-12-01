@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
@@ -159,8 +160,8 @@
   class="ca-scroll-area {className}"
   data-scroll-area-root=""
   {style}
-  onpointerenter={() => (hovering = true)}
-  onpointerleave={() => (hovering = false)}
+  onpointerenter={chain(rest.onpointerenter, () => (hovering = true))}
+  onpointerleave={chain(rest.onpointerleave, () => (hovering = false))}
 >
   <!-- Always a scroll region: focusable so keyboard users can scroll it (axe scrollable-region-focusable). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

@@ -4,12 +4,13 @@
    * (CalendarBody). Shared by Calendar, RangeCalendar and the popovers of DatePicker and
    * DateRangePicker. Not exported from the package.
    */
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import CalendarBody from './CalendarBody.svelte';
   import type { CalendarState } from './calendar-state.svelte.js';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'aria-label'> {
     state: CalendarState;
     disabled: boolean;
     readonly: boolean;
@@ -41,7 +42,7 @@
   aria-label={cal.fullLabel}
   data-disabled={standalone && disabled ? '' : undefined}
   data-readonly={standalone && readonly ? '' : undefined}
-  onkeydown={cal.onkeydown}
+  onkeydown={chain(rest.onkeydown, cal.onkeydown)}
 >
   <div class="ca-sr-only"><div role="heading" aria-level="2">{cal.fullLabel}</div></div>
   <CalendarBody state={cal} {disabled} {readonly} {range} />

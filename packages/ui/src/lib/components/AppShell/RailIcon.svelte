@@ -7,7 +7,7 @@
   import { getRailListContext } from './rail-icon-context.js';
   const t = useMessages(rail);
 
-  type Rest = Omit<HTMLAnchorAttributes & HTMLButtonAttributes, 'class' | 'children' | 'href' | 'onclick' | 'aria-label'>;
+  type Rest = Omit<HTMLAnchorAttributes & HTMLButtonAttributes, 'class' | 'children' | 'href' | 'onclick' | 'aria-label' | 'aria-current'>;
 
   /**
    * RailIcon: one tile of an icon-only community rail (a server, a space, an add button). A squircle that rounds

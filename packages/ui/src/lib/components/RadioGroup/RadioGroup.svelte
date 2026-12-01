@@ -9,7 +9,7 @@
 	}
 
 	/** Other attributes go to the root `<div>`. */
-	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "aria-label" | "onchange"> {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "aria-label" | "onchange" | "role" | "aria-orientation" | "aria-disabled"> {
 		value?: string;
 		items: RadioItem[];
 		/** Native `name` of the radios, so the value is part of `FormData` on a plain form submit. */

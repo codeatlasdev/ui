@@ -18,7 +18,7 @@
    * can start with a default value and read their own way in the summary. A message about a field is a
    * `role="alert"` that scrolls into view.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class' | 'aria-labelledby' | 'role'> {
     fields: readonly StepListField[];
     /** The items added so far (bindable). */
     items?: StepListItem[];

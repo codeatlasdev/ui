@@ -14,7 +14,7 @@
   const t = useMessages(numberField, common);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange' | 'role' | 'aria-labelledby'> {
     /** Bindable. `null` when the field is empty (the user cleared it). */
     value?:       number | null;
     min?:         number;

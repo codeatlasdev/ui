@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { themeToggle } from '../../i18n/groups/themeToggle.js';
@@ -7,7 +8,7 @@
   const t = useMessages(themeToggle);
 
   /** Other attributes go to the root `<button>`. */
-  interface Props extends Omit<HTMLButtonAttributes, 'class'> {
+  interface Props extends Omit<HTMLButtonAttributes, 'class' | 'type' | 'aria-label' | 'title'> {
     /** Accessible name and tooltip. */
     label?: string;
     size?:  number;
@@ -24,7 +25,7 @@
   class="ca-rail-btn ca-theme-toggle {className}"
   aria-label={label ?? t().themeToggle.label}
   title={label ?? t().themeToggle.label}
-  onclick={() => colorScheme.toggle()}
+  onclick={chain(rest.onclick, () => colorScheme.toggle())}
 >
   <span class="ca-theme-toggle__icon ca-theme-toggle__icon--light"><Moon {size} /></span>
   <span class="ca-theme-toggle__icon ca-theme-toggle__icon--dark"><Sun {size} /></span>

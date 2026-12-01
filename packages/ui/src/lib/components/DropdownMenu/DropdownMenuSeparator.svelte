@@ -2,7 +2,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
 
   /** Visual and semantic divider between menu item groups. Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-orientation'> {
     class?: string;
   }
 

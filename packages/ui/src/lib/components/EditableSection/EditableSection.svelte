@@ -26,7 +26,7 @@
   type Values = Record<string, unknown>;
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class' | 'aria-labelledby'> {
     /** Title of the section: its heading and the name of the Edit button. */
     title: string;
     /** The saved data. The draft is copied from it when editing starts and never follows it afterwards. */

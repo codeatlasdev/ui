@@ -6,7 +6,7 @@
   import type { Snippet } from 'svelte';
   const t = useMessages(table);
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'role' | 'aria-label' | 'tabindex'> {
     children?:   Snippet;
     class?:      string;
     /**

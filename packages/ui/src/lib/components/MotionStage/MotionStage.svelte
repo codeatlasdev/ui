@@ -21,7 +21,7 @@
    *   {#snippet children(m)}{#key m.cycle}<div class:run={!m.reduced}>…</div>{/key}{/snippet}
    * </MotionStage>
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'role' | 'aria-label'> {
     class?: string;
     /** Accessible name of the stage (what the demo shows). */
     label: string;

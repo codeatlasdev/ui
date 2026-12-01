@@ -14,7 +14,7 @@
    * Usage:
    *   <ComposerAttachment name="plan.pdf" size={48213} progress={0.4} onremove={cancel} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     name: string;
     /** Size in bytes. */
     size?: number;

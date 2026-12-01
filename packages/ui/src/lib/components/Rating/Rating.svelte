@@ -5,7 +5,7 @@
   import { rating } from '../../i18n/groups/rating.js';
 
   /** Other attributes go to the root `<span>` or `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'onchange'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'onchange' | 'role' | 'aria-label'> {
     /** Bindable value, 0 = none. */
     value?: number;
     /** Number of stars. @default 5 */

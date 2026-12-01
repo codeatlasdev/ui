@@ -13,7 +13,7 @@
    * Usage:
    *   <PromptSuggestions items={[{ label: 'Budget', prompt: 'Show my budget' }]} onpick={send} disabled={busy} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     items: readonly PromptSuggestion[];
     disabled?: boolean;
     /** Called once with the prompt of the chosen chip. */

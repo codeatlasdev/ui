@@ -7,7 +7,7 @@
   const t = useMessages(errorPage);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'role'> {
     /** HTTP status shown as the large number. `null` hides it (an error with no status, like a failed query). */
     status?: number | null;
     message?: string;

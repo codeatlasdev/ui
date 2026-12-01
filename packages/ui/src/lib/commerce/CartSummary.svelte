@@ -29,7 +29,7 @@
 	 *     <Button fullWidth>Checkout</Button>
 	 *   </CartSummary>
 	 */
-	interface Props extends Omit<HTMLAttributes<HTMLElement>, "title" | "children" | "class"> {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "title" | "children" | "class" | "aria-busy"> {
 		/** ISO 4217 code. Default `BRL`. */
 		currency?: string;
 		/** BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. */

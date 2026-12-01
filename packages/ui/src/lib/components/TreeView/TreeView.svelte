@@ -15,7 +15,7 @@
   import Spinner from '../Spinner/Spinner.svelte';
 
   /** Other attributes go to the root `<ul>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLUListElement>, 'aria-label' | 'onselect' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLUListElement>, 'aria-label' | 'onselect' | 'class' | 'role'> {
     nodes: TreeNode[];
     /** Accessible name of the tree. */
     'aria-label': string;

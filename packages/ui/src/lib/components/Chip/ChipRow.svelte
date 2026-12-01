@@ -3,7 +3,7 @@
   import type { Snippet } from 'svelte';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'aria-label'> {
     /** Accessible name of the group ("Filter chats"). */
     label: string;
     /** Wrap onto several lines instead of scrolling sideways. No scroller, so nothing clips. */

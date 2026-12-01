@@ -6,7 +6,7 @@
   import Spinner from '../components/Spinner/Spinner.svelte';
 
   /** Other attributes go to the root `<span>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'role'> {
     /** `sending` while the action is on its way, `failed` once it did not get through. */
     status: 'sending' | 'failed';
     /** Try the send again. Shown on `failed`. */

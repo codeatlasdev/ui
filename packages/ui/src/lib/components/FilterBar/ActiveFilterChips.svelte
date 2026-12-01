@@ -8,7 +8,7 @@
   const t = useMessages(filterBar);
 
   /** The filters in force as removable chips, with "Clear all". Renders nothing while none is set. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     /** One chip each; `activeFilters()` builds them from a spec list. */
     filters:  ActiveFilter[];
     /** Adds the "Clear all" button. */

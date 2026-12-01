@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { pagination } from '../../i18n/groups/pagination.js';
@@ -89,7 +90,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- Keydown only coordinates focus between the real <button> children. -->
-<div {...rest} class="ca-pagination {className}" data-orientation="horizontal" {onkeydown}>
+<div {...rest} class="ca-pagination {className}" data-orientation="horizontal" onkeydown={chain(rest.onkeydown, onkeydown)}>
   <button
     type="button"
     class="ca-pagination__nav"

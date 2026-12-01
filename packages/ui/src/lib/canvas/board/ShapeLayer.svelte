@@ -9,7 +9,7 @@
   // It redraws once per frame when the camera, the nodes or the theme change, and only what is near the viewport.
 
   /** Other attributes go to the root `<canvas>`. */
-  interface Props extends Omit<HTMLCanvasAttributes, 'class' | 'children'> {
+  interface Props extends Omit<HTMLCanvasAttributes, 'class' | 'children' | 'aria-hidden'> {
     class?: string;
   }
 

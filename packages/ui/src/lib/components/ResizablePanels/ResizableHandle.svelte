@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -11,7 +12,7 @@
    * size (percent) of the panel before it. Arrows move 1%, Shift+arrows 10%, Home and End go to the
    * limits. Place it between two `ResizablePanel`s.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'tabindex' | 'aria-orientation' | 'aria-label' | 'aria-valuenow' | 'aria-valuemin' | 'aria-valuemax' | 'aria-controls'> {
     /** Accessible name; name what it resizes ("Resize sidebar"). */
     label?: string;
     class?: string;
@@ -99,11 +100,11 @@
   class="ca-resizable__handle {className}"
   data-direction={ctx.direction}
   data-active={active ? '' : undefined}
-  onpointerdown={down}
-  onpointermove={move}
-  onpointerup={up}
-  onpointercancel={cancel}
-  onkeydown={key}
+  onpointerdown={chain(rest.onpointerdown, down)}
+  onpointermove={chain(rest.onpointermove, move)}
+  onpointerup={chain(rest.onpointerup, up)}
+  onpointercancel={chain(rest.onpointercancel, cancel)}
+  onkeydown={chain(rest.onkeydown, key)}
 ></div>
 
 <style>

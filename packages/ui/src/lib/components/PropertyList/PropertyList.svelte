@@ -4,7 +4,7 @@
   import { ChevronDown } from '@lucide/svelte';
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'class' | 'aria-labelledby'> {
     /** Title of the section. Names the list. */
     label: string;
     /** Number shown after the title (tabular numerals). */

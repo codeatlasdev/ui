@@ -23,7 +23,7 @@
    * Usage:
    *   <ChatError code="run_in_progress" id={error.id} onretry={retry} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'class' | 'role'> {
     code: ChatErrorCode;
     message?: string;
     onretry?: () => void;

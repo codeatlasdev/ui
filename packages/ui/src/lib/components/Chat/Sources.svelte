@@ -15,7 +15,7 @@
    * Usage:
    *   <Sources sources={[{ title: 'Pricing guide', url: 'https://example.com/pricing' }]} idPrefix={message.id} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-labelledby'> {
     sources: readonly ChatSource[];
     /** Prefix of the row ids, so `InlineCitation` can find them. Use one per message. Default `chat`. */
     idPrefix?: string;

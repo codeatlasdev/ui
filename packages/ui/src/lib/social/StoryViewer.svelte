@@ -21,6 +21,7 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../utils/chain.js';
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { ChevronLeft, ChevronRight, Pause, Play, X } from '@lucide/svelte';
@@ -44,7 +45,7 @@
    *
    * <StoryViewer bind:open bind:index {items} onclose={() => markSeen()} />
    */
-  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onclose' | 'class'> {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onclose' | 'class' | 'role' | 'aria-labelledby'> {
     class?: string;
     open?: boolean;
     items: StoryItem[];
@@ -184,7 +185,7 @@
     data-calm={calm ? '' : undefined}
     {@attach presence.ref}
     {@attach modalLayer(() => ({ onDismiss: dismiss, outside: false, initial: 'container', closing: !open, history }))}
-    {onkeydown}
+    onkeydown={chain(rest.onkeydown, onkeydown)}
   >
     <h2 id={ids.part('title')} class="ca-sr-only">{item?.alt || item?.author || t().stories.viewer}</h2>
     <div class="ca-story__frame" style:--ca-story-ms="{ms}ms">

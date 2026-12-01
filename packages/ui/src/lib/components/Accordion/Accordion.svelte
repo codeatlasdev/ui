@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { setContext } from 'svelte';
   import type { Snippet } from 'svelte';
@@ -89,7 +90,7 @@
 <div {...rest} class="ca-accordion {className}" data-orientation="vertical"
   data-variant={variant}
   data-divided={divided ? '' : undefined}
-  {onkeydown}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
 >
   {@render children?.()}
 </div>

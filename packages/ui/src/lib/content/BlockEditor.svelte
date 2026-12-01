@@ -32,7 +32,7 @@
   type AnySet = BlockSet<Readonly<Record<string, BlockDef>>>;
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange' | 'class' | 'aria-label'> {
     /** Bindable. The document. */
     blocks: Block[];
     /** The block types. Default: the 13 standard content blocks. */

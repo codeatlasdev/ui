@@ -14,7 +14,7 @@
 	import { useMessages } from "../i18n/state.svelte.js";
 
 	/** Other attributes go to the root `<div>`. */
-	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children" | "aria-busy"> {
 		option: EChartsOption;
 		height?: string;
 		class?: string;

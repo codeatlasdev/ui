@@ -23,7 +23,7 @@
    * Usage:
    *   <EmojiPicker onpick={(e) => react(e.emoji)} locale="pt-BR" />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class' | 'role' | 'aria-label' | 'aria-busy'> {
     /** An emoji was chosen. `emoji` is the character (with the chosen skin tone), or `:id:` for a custom one. */
     onpick: (pick: EmojiPick) => void;
     /** How many recently used emoji to keep and show (stored in the browser). 0 turns the section off. */

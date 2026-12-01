@@ -9,7 +9,7 @@
   import Checkbox from '../Checkbox/Checkbox.svelte';
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-labelledby'> {
     /** The visitor's consent, from `createConsent()` in `@codeatlasdev/ui/analytics`. The banner shows while it is undecided. */
     consent: Consent;
     /** Link to the privacy policy, shown inside the banner. */

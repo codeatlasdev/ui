@@ -29,7 +29,7 @@
 	 *
 	 *   <OnboardingChecklist {steps} role={user.role} onstep={(s) => run(s.id)} ondismiss={hide} />
 	 */
-	interface Props extends Omit<HTMLAttributes<HTMLElement>, "role" | "title" | "class"> {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "role" | "title" | "class" | "aria-labelledby"> {
 		steps: ChecklistStep[];
 		/** The user's role; only the steps without `roles`, or whose `roles` include it, are shown. */
 		role?: string;

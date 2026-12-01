@@ -26,7 +26,7 @@
    *     <Messages />
    *   </MobilePane>
    */
-  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'title' | 'children' | 'class'> {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'title' | 'children' | 'class' | 'role' | 'aria-label'> {
     /** Visibility (bindable). The back button and Escape set it to `false`. */
     open?: boolean;
     /** Header title and accessible name of the pane. */

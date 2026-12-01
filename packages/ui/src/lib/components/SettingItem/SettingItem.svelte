@@ -9,7 +9,7 @@
    * coarse pointer the row fills while it is pressed. Put the rows in a `SettingGroup` for the grouped
    * look: an inset separator that starts after the icon.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'onclick'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'onclick' | 'type' | 'aria-busy'> {
     label: string;
     description?: string;
     class?: string;

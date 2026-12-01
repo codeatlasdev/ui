@@ -4,7 +4,7 @@
   import { getTabsContext, idKey } from './tabs-context.js';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'id' | 'aria-labelledby' | 'tabindex' | 'hidden'> {
     value: string;
     class?: string;
     children?: Snippet;

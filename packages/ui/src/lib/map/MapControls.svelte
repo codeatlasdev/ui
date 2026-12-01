@@ -9,7 +9,7 @@
   const t = useMessages(mapMessages);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     /** Show the geolocate button (asks for the location permission on click). */
     locate?: boolean;
     /** Corner of the map the column sits in. Default `'top-right'`. */

@@ -24,7 +24,7 @@
    *   <ApprovalCard summary="Send this message to Ana" risk="send" details={[{ label: 'To', value: 'Ana' }]}
    *     onapprove={run} ondeny={(r) => addToolResult(r)} restoreFocus={() => composer} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class' | 'role' | 'aria-labelledby' | 'tabindex'> {
     /** One sentence: what will happen. */
     summary: string;
     details?: { label: string; value: string }[];

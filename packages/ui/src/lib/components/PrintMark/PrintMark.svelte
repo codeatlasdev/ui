@@ -11,7 +11,7 @@
    *
    * With `label` it is `role="img"` with that name; without it, `aria-hidden`.
    */
-  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class'> {
+  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'viewBox' | 'role' | 'aria-label' | 'aria-hidden' | 'focusable' | 'xmlns'> {
     /** The brand from `defineBrand`; its `bar` glyphs are drawn. */
     brand: BrandDefinition;
     /** Width: a number is px, a string is any CSS length. */

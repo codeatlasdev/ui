@@ -9,7 +9,7 @@
   import './canvas.css';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     /** Show the button that shows and hides the minimap. Default true. */
     minimapToggle?: boolean;
     class?: string;

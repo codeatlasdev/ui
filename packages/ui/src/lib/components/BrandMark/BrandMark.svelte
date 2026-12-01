@@ -15,7 +15,7 @@
    */
   type Mood = 'idle' | 'printing' | 'scanning' | 'breathing' | 'pulse';
   /** Other attributes go to the root `<svg>`. */
-  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class'> {
+  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'viewBox' | 'role' | 'aria-label' | 'aria-hidden' | 'focusable' | 'xmlns'> {
     /** The brand from `defineBrand`. */
     brand: BrandDefinition;
     /** @default "idle" */

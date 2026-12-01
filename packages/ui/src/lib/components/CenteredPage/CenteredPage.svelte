@@ -14,7 +14,7 @@
    *   </CenteredPage>
    */
   /** Other attributes go to the `<main>` (the `<div>` with `mainId={null}`), not to the skip link. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'tabindex'> {
     /** Column width cap: `sm` 24rem, `md` 28rem (default), `lg` 36rem or any CSS length. */
     maxWidth?: 'sm' | 'md' | 'lg' | (string & {});
     /** Rendered above the column, linked to `brandHref`. The library draws no default logo. */

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
@@ -11,7 +12,7 @@
    * Usage:
    *   <InlineCitation n={1} title="Pricing guide" idPrefix={message.id} />
    */
-  interface Props extends Omit<HTMLButtonAttributes, 'title' | 'onselect' | 'class'> {
+  interface Props extends Omit<HTMLButtonAttributes, 'title' | 'onselect' | 'class' | 'type' | 'aria-label'> {
     /** Position in the sources list, from 1. */
     n: number;
     /** Title of the source, for the accessible name. */
@@ -31,7 +32,7 @@
   }
 </script>
 
-<button {...rest} type="button" class="ca-citation {className}" aria-label={t().aiChat.sources.source(n, title)} onclick={go}>[{n}]</button>
+<button {...rest} type="button" class="ca-citation {className}" aria-label={t().aiChat.sources.source(n, title)} onclick={chain(rest.onclick, go)}>[{n}]</button>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

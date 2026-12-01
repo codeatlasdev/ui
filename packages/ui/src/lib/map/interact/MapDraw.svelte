@@ -17,7 +17,7 @@
   const uid = $props.id();
 
   /** Other attributes go to the root `<p>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLParagraphElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLParagraphElement>, 'class' | 'id'> {
     class?: string;
     /** `'draw'` (default): clicks add vertices. `'edit'`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); with the keyboard PageDown/PageUp select, arrows move, Enter inserts, Delete removes. */
     mode?: 'draw' | 'edit';

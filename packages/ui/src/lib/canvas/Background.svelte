@@ -4,7 +4,7 @@
   import './canvas.css';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-hidden'> {
     class?: string;
     /** `dots` (default), `lines` or `cross`. */
     variant?: 'dots' | 'lines' | 'cross';

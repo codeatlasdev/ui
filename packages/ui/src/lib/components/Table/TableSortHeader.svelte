@@ -4,7 +4,7 @@
   import type { Snippet } from 'svelte';
 
   /** Other attributes go to the root `<th>`. */
-  interface Props extends Omit<HTMLThAttributes, 'children' | 'align' | 'class'> {
+  interface Props extends Omit<HTMLThAttributes, 'children' | 'align' | 'class' | 'scope' | 'aria-sort'> {
     /** Current sort direction of this column. `none` renders the idle icon and no `aria-sort`. */
     sort?: 'none' | 'asc' | 'desc';
     /** Called when the header button is pressed; the caller owns the sort state and the next direction. */

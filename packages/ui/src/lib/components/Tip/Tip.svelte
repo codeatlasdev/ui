@@ -17,7 +17,7 @@
 	 *
 	 *   <Tip id="export-overnight" userId={user.id} title="Exports">Large exports run overnight.</Tip>
 	 */
-	interface Props extends Omit<HTMLAttributes<HTMLElement>, "id" | "title" | "children" | "class"> {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "id" | "title" | "children" | "class" | "role"> {
 		/** Names the tip in storage. Keep it stable. */
 		id: string;
 		/** The signed-in user, so the dismissal is per person. Without it the browser shares one. */

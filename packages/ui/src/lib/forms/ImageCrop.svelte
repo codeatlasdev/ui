@@ -26,7 +26,7 @@
    * Usage:
    *   <ImageCrop src={url} aspect={{ w: 16, h: 9 }} bind:focal onconfirm={(blob) => upload(blob)} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class' | 'aria-busy'> {
     /** The picture to crop. */
     src: string;
     /** File type to write. @default 'image/jpeg' */

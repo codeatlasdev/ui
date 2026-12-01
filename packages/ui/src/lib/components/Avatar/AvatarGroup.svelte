@@ -29,7 +29,7 @@
   }
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'aria-label'> {
     /** The avatars to show. Alternative to `children`. */
     items?: Item[];
     /** At most this many avatars are drawn, the rest become one "+N" chip. Applies to `items` only. */

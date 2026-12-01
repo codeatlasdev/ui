@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -26,7 +27,7 @@
   }
 </script>
 
-<a {...rest} class="ca-skip-link {className}" {href} onclick={jump}>
+<a {...rest} class="ca-skip-link {className}" {href} onclick={chain(rest.onclick, jump)}>
   {#if children}{@render children()}{:else}{t().skipLink.label}{/if}
 </a>
 

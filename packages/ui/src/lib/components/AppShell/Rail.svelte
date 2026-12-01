@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
@@ -14,7 +15,7 @@
   const t = useMessages(appShell);
 
   /** Other attributes go to the root `<nav>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     modules:     NavModule[];
     activeIndex: number;
     onSelect:    (index: number) => void;
@@ -116,8 +117,8 @@
   class="ca-rail {className}"
   data-ca-blur="mat-regular"
   aria-label={t().appShell.moduleNavigation}
-  onmousemove={(e) => (mouseY = e.clientY)}
-  onmouseleave={() => (mouseY = Infinity)}
+  onmousemove={chain(rest.onmousemove, (e) => (mouseY = e.clientY))}
+  onmouseleave={chain(rest.onmouseleave, () => (mouseY = Infinity))}
 >
   <!-- Logo -->
   {#if brand}

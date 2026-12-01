@@ -13,7 +13,7 @@
   const t = useMessages(spinner);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'hidden'> {
     /** `indeterminate` slides a segment (default). `determinate` trickles a value, completes, holds and fades. */
     mode?: 'indeterminate' | 'determinate';
     /** Wait this long (ms) before showing the bar; faster navigations show nothing. */

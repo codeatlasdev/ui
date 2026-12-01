@@ -3,7 +3,7 @@
   import type { Dnd } from '../../primitives/dnd.svelte.js';
 
   /** Other attributes go to the root `<p>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLParagraphElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLParagraphElement>, 'class' | 'id'> {
     class?: string;
     /** The instance returned by `useDnd()`. */
     dnd: Dnd;

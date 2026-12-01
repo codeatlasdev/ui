@@ -10,7 +10,7 @@
 	}
 
 	/** Other attributes go to the root `<nav>`. */
-	interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
 		items: BreadcrumbItem[];
 		/** A text separator, or a snippet (an icon); drawn `aria-hidden` either way. */
 		separator?: string | Snippet;

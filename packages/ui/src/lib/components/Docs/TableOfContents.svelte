@@ -14,7 +14,7 @@
    * section in its summary, so the reader always knows where they are.
    * Renders nothing for pages with fewer than 2 headings.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     headings: DocsHeading[];
     label?: string;
     variant?: 'rail' | 'inline';

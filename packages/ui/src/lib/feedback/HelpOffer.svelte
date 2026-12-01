@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chain } from '../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { LifeBuoy } from '@lucide/svelte';
   import Button from '../components/Button/Button.svelte';
@@ -15,7 +16,7 @@
    *
    * <HelpOffer {signal} onaccept={() => (reportOpen = true)} ondismiss={() => (signal = null)} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     class?: string;
     /** What the detector saw; `null` hides the card. */
     signal: StruggleKind | null;
@@ -40,7 +41,7 @@
     aria-label={t().helpOffer.label}
     data-signal={signal}
     data-ca-feedback-exclude
-    onkeydown={(e) => e.key === 'Escape' && ondismiss?.()}
+    onkeydown={chain(rest.onkeydown, (e) => e.key === 'Escape' && ondismiss?.())}
   >
     <LifeBuoy size={20} stroke-width={2} aria-hidden="true" />
     <p class="ca-help-offer__text">{text}</p>

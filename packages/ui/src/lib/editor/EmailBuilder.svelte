@@ -26,7 +26,7 @@
   import { defaultEmailDesign, type EmailDesign, type EmailSettings, emailBlocks, renderEmailHtml } from './email.js';
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange' | 'class' | 'aria-label'> {
     /** Bindable. The email: `{ settings, blocks }`. */
     design?: EmailDesign;
     /** Accessible name of the builder. */

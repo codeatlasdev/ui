@@ -25,7 +25,7 @@
    * Usage:
    *   <TrackPreview track={capture.track} bind:region size={{ width: 1280, height: 720 }} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-label'> {
     /** The video track to show, or `null` while nothing is captured. */
     track: MediaStreamTrack | null;
     /** Rectangle in picture pixels. */

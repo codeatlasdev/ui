@@ -8,7 +8,7 @@
   // document, which assistive technology reads; a pointer position carries nothing to a screen reader.
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-hidden'> {
     class?: string;
     cursors: RemoteCursor[];
   }

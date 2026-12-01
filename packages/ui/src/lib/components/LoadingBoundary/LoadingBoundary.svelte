@@ -21,7 +21,7 @@
    *     <Invoices />   <!-- contains `await load()` -->
    *   </LoadingBoundary>
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'aria-label' | 'role'> {
     /** The suspending content. */
     children: Snippet;
     /** What to show while waiting. Defaults to `rows` skeleton lines. */

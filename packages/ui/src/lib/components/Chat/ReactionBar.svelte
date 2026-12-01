@@ -19,7 +19,7 @@
    *   <ReactionBar {reactions} ontoggle={(emoji, mine) => (mine ? unreact(emoji) : react(emoji))}
    *     onadd={(pick) => react(pick.emoji)} />
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'ontoggle' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'ontoggle' | 'class' | 'role' | 'aria-label'> {
     /** The chips, in the order to show. */
     reactions: readonly Reaction[];
     /** A chip was pressed: the emoji and whether it was already yours (so the app adds or removes it). */

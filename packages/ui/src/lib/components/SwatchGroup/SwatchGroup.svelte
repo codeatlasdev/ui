@@ -16,7 +16,7 @@
   import { rovingFocus } from '../../primitives/index.js';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role' | 'aria-disabled'> {
     /** Selected `value`; leave unset or empty for "none" (for example while a custom color is active). */
     value?: string;
     items: SwatchItem[];

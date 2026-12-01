@@ -10,7 +10,7 @@
    * DocsNav: sidebar tree: labelled groups of page links, current page marked with
    * aria-current. Used by DocsShell in the desktop rail and in the mobile Sheet.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     class?: string;
     groups: DocsNavGroup[];
     pathname: string;

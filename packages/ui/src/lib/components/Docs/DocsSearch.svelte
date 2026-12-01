@@ -23,7 +23,7 @@
    * search.json). `onselect` receives the href to navigate to (use SvelteKit's `goto`).
    * Opening via ⌘K / Ctrl+K / "/" is the consumer's job (see DocsShell, which wires it).
    */
-  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onselect' | 'placeholder' | 'class'> {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onselect' | 'placeholder' | 'class' | 'role' | 'aria-labelledby'> {
     open?: boolean;
     index: DocsSearchEntry[] | (() => Promise<DocsSearchEntry[]>);
     onselect: (href: string) => void;

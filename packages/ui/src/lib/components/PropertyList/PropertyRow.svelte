@@ -14,7 +14,7 @@
   }
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class' | 'aria-busy'> {
     /** Name of the property. Part of the row's accessible name. */
     label: string;
     /** The value. Leave it out when the property has no value yet. */

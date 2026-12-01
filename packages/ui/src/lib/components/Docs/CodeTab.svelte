@@ -4,7 +4,7 @@
   import { getCodeTabsContext } from './CodeTabs.svelte';
 
   /** CodeTab: one language panel inside CodeTabs. `label` is the tab text and the sync key ("Node.js", "cURL"). */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'id' | 'aria-labelledby' | 'hidden'> {
     label: string;
     class?: string;
     children?: Snippet;

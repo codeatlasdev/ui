@@ -14,7 +14,7 @@
   const t = useMessages(appShell);
 
   /** Other attributes go to the root `<aside>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
     modules:           NavModule[];
     activeModuleIndex: number;
     pathname:          string;

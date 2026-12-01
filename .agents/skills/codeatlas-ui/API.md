@@ -122,7 +122,7 @@ Parts: `ca-action-bar` `ca-action-bar__fixed` `ca-action-bar__list` `ca-action-b
 | `onclear?` | `() => void` |  | Adds the "Clear all" button. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -209,7 +209,7 @@ AlertDialog: confirmation that requires an explicit answer (role="alertdialog").
 
 Snippets: `children`: Body between the description and the buttons: a confirmation field or a choice.
 
-Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'title' \| 'children' \| 'oncancel' \| 'class'>`
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'title' \| 'children' \| 'oncancel' \| 'class' \| 'role' \| 'tabindex' \| 'aria-labelledby' \| 'aria-busy'>`
 
 Forwards other attributes to `<dialog>`.
 
@@ -376,7 +376,7 @@ Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list
 | `restoreFocus?` | `() => HTMLElement \| null \| undefined` |  | Where focus goes once the user decides: the composer. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class' \| 'role' \| 'aria-labelledby' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
@@ -514,7 +514,7 @@ Tokens: `--ca-aspect`
 | `variant?` | `'default' \| 'voice'` | `'default'` | `voice` draws a round, filled play button (the text colour as fill, `--ca-audio-surface` for the glyph). |
 | `class?` | `string` | `''` | Extra class on the root. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onplay' \| 'onpause' \| 'onended' \| 'onerror' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onplay' \| 'onpause' \| 'onended' \| 'onerror' \| 'class' \| 'role' \| 'aria-label' \| 'aria-busy'>`
 
 Forwards other attributes to `<div>`.
 
@@ -664,7 +664,7 @@ AvatarGroup: overlapping avatars with a "+N" chip for the ones `max` hides.
 
 Snippets: `children`: Avatars drawn by the caller instead of `items`; they overlap like `items` do, and `max` does not apply.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -684,7 +684,7 @@ Tokens: `--ca-avatar-group-overlap` `--ca-avatar-group-ring`
 | `variant?` | `'dots' \| 'lines' \| 'cross'` | `'dots'` | `dots` (default), `lines` or `cross`. |
 | `gap?` | `number` | `24` | Distance between marks, in world units. Default 24. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-hidden'>`
 
 Forwards other attributes to `<div>`.
 
@@ -782,7 +782,7 @@ BlockEditor: edits a document of blocks (`{ id, type, ...fields }`) described by
 | `optionLabel?` | `(name: string, option: string) => string` |  | Name of an option of an `enum` field. Default: the option itself (callout tones are translated). |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<section>`.
 
@@ -877,7 +877,7 @@ Parts: `ca-box`
 | `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the mark is decorative (`aria-hidden`). |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class'>`
+Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class' \| 'viewBox' \| 'role' \| 'aria-label' \| 'aria-hidden' \| 'focusable' \| 'xmlns'>`
 
 Forwards other attributes to `<svg>`.
 
@@ -903,7 +903,7 @@ Tokens: `--ca-brand-mark-size`
 
 Snippets: `link` (`Snippet<[BreadcrumbItem]>`): Renders the anchor of every non-current item with an `href`, so a client router link can be used.
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<nav>`.
 
@@ -1118,7 +1118,7 @@ Forwards other attributes to `<div>`.
 
 Snippets: `node` (`Snippet<[CanvasNode, NodeInfo]>`): The content of a node. The canvas draws the box, the handles and the focus.; `children`: Panels and the background: `Background`, `CanvasPanel`, `Controls`, `Minimap`.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'oncontextmenu' \| 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'oncontextmenu' \| 'class' \| 'children' \| 'role' \| 'aria-roledescription' \| 'aria-label' \| 'tabindex' \| 'onlongpress'>`
 
 Forwards other attributes to `<div>`.
 
@@ -1345,7 +1345,7 @@ Tokens: `--ca-carousel-per-view`
 
 Snippets: `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, "title" \| "children" \| "class">`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "title" \| "children" \| "class" \| "aria-busy">`
 
 Forwards other attributes to `<section>`.
 
@@ -1368,7 +1368,7 @@ Data attributes: `data-loading`, `data-tone` (`discount` `muted`)
 
 Snippets: `brand`: Rendered above the column, linked to `brandHref`. The library draws no default logo.; `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'tabindex'>`
 
 Forwards other attributes to `<main>` or `<div>`.
 
@@ -1481,7 +1481,7 @@ Parts: `ca-chart-scope`
 | `sound?` | `SoundProp` |  | Play the `error` cue (needs `@codeatlasdev/ui/sound`), once per `id`. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'id' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'id' \| 'class' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -1633,7 +1633,7 @@ Data attributes: `data-disabled`, `data-invalid`, `data-size` (`sm`), `data-stat
 
 Snippets: `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -1721,7 +1721,7 @@ Parts: `ca-code-snippet` `ca-code-snippet__copy` `ca-code-snippet__lang` `ca-cod
 
 Snippets: `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'id' \| 'aria-labelledby' \| 'hidden'>`
 
 Forwards other attributes to `<div>`.
 
@@ -1842,7 +1842,7 @@ Tokens: `--ca-color-field-popover-width`
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: string) => void` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -1919,7 +1919,7 @@ Data attributes: `data-ca-field` (`filled` `underline`), `data-ca-field-ring`, `
 | `shortcut?` | `boolean` | `true` | Opens and closes on Mod+K (Cmd+K / Ctrl+K) anywhere in the window. Turn it off for every palette but one when a page has several, or when the app binds its own shortcut. |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 
-Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'class'>`
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<dialog>`.
 
@@ -1962,7 +1962,7 @@ Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
 | `onremove?` | `() => void` |  | The remove button was pressed. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -1982,7 +1982,7 @@ Parts: `ca-attach` `ca-attach--error` `ca-attach__bar` `ca-attach__meta` `ca-att
 
 Snippets: `children`: Preview of the message, one line.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onclose' \| 'children' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onclose' \| 'children' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -2017,7 +2017,7 @@ Parts: `ca-connection-status__line`
 | `privacyHref?` | `string` |  | Link to the privacy policy, shown inside the banner. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<section>`.
 
@@ -2096,7 +2096,7 @@ Tokens: `--ca-container-max`
 
 Snippets: `children`: The content, rendered (hidden) while loading and shown once `loading` is false.; `mark`: The brand mark. Defaults to a pulsing brand dot.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'aria-busy' \| 'aria-label' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -2139,7 +2139,7 @@ Parts: `ca-contextmenu`
 | `minimapToggle?` | `boolean` | `true` | Show the button that shows and hides the minimap. Default true. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -2340,7 +2340,7 @@ Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
 | `title` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'type'>`
 
 Forwards other attributes to `<span>` or `<button>`.
 
@@ -2357,7 +2357,7 @@ Parts: `ca-col-header` `ca-col-header__idle`
 | `label` | `string` |  | Accessible name, e.g. "Resize Title". |
 | `step?` | `number` | `10` | Keyboard step in px (Shift uses 4x). |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-orientation' \| 'aria-label' \| 'aria-valuenow' \| 'aria-valuemin' \| 'aria-valuemax' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
@@ -2584,7 +2584,7 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 | `empty?` | `string` |  | Shown when there is none. Default from the locale. |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, "class">`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "class" \| "aria-label">`
 
 Forwards other attributes to `<ul>` or `<p>`.
 
@@ -2718,7 +2718,7 @@ Parts: `ca-divider` `ca-divider--horizontal` `ca-divider--vertical`
 | `class?` | `string` | `''` |  |
 | `dnd` | `Dnd` |  | The instance returned by `useDnd()`. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLParagraphElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLParagraphElement>, 'class' \| 'id'>`
 
 Forwards other attributes to `<p>`.
 
@@ -2759,7 +2759,7 @@ Variables: `--ca-docs-header-h` `--ca-docs-max-w`
 | `label?` | `string` |  |  |
 | `onNavigate?` | `() => void` |  | Called after a link is followed (closes the mobile Sheet). |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<nav>`.
 
@@ -2778,7 +2778,7 @@ Parts: `ca-docs-nav` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__titl
 | `hint?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onselect' \| 'placeholder' \| 'class'>`
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onselect' \| 'placeholder' \| 'class' \| 'role' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<dialog>`.
 
@@ -2994,7 +2994,7 @@ Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-orientation'>`
 
 Forwards other attributes to `<div>`.
 
@@ -3110,7 +3110,7 @@ Data attributes: `data-open`
 
 Snippets: `read`: Replaces the default read view. Set `empty` when nothing is filled in.; `edit` (`Snippet<[{ draft: Values }]>`): The fields, bound to `draft` (`bind:value={draft.name}`). Receives the draft, created on entering and dropped on leaving.
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<section>`.
 
@@ -3131,7 +3131,7 @@ EmailBuilder: builds an email from blocks (heading, text, button, image, divider
 | `onchange?` | `(design: EmailDesign) => void` |  | Every change of the design. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<section>`.
 
@@ -3177,7 +3177,7 @@ Variables: `--ca-popover-max-width` `--ca-popover-padding`
 | `autofocus?` | `boolean` | `false` | Move focus to the search field when the picker mounts (a popover does). |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class' \| 'role' \| 'aria-label' \| 'aria-busy'>`
 
 Forwards other attributes to `<div>`.
 
@@ -3302,7 +3302,7 @@ Tokens: `--ca-env-banner-fill` `--ca-env-banner-on`
 | `alert?` | `boolean` | `false` | `role="alert"`: only for an error that appears after the user did something. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -3337,7 +3337,7 @@ Tokens: `--ca-error-page-min`
 | `onEventChange?` | `(event: CalendarEvent, previous: CalendarEvent) => void` |  | An event was moved or resized: the new one and the one it replaces. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<section>`.
 
@@ -3548,7 +3548,7 @@ FilterGroup: inline filter chips for list toolbars.
 | `onchange?` | `(value: string) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class">`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class" \| "role" \| "aria-label">`
 
 Forwards other attributes to `<div>`.
 
@@ -3855,7 +3855,7 @@ Forwards other attributes to `<div>`.
 | `onaccept?` | `(signal: StruggleKind) => void` |  | The person took the offer. |
 | `ondismiss?` | `() => void` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<section>`.
 
@@ -4021,7 +4021,7 @@ Data attributes: `data-loaded`, `data-placeholder`
 | `onerror?` | `(error: Error) => void` |  | The picture did not load, or the canvas could not be written. |
 | `class?` | `string` | `''` | Extra class on the root. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class' \| 'aria-busy'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4042,7 +4042,7 @@ InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it als
 | `side?` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
+Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type' \| 'aria-label'>`
 
 Forwards other attributes to `<button>`.
 
@@ -4064,7 +4064,7 @@ Data attributes: `data-state` (`closed` `open`)
 | `onselect?` | `(n: number) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLButtonAttributes, 'title' \| 'onselect' \| 'class'>`
+Also accepts: `Omit<HTMLButtonAttributes, 'title' \| 'onselect' \| 'class' \| 'type' \| 'aria-label'>`
 
 Forwards other attributes to `<button>`.
 
@@ -4098,7 +4098,7 @@ InstalledWelcome: a one-time card for the first time the installed app is opened
 | `onclose?` | `() => void` |  | Called when the user closes the card. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onclose' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onclose' \| 'class' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<section>`.
 
@@ -4136,7 +4136,7 @@ Parts: `ca-install-guide` `ca-install-guide__step` `ca-install-guide__text` `ca-
 | `ondismiss?` | `() => void` |  | Called when the user closes the banner with the close button. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<section>`.
 
@@ -4189,7 +4189,7 @@ Variables: `--ca-error-main`
 
 Snippets: `columnMenu` (`Snippet<[KanbanColumn<T>]>`): Extra items at the top of the column's "…" menu (a `DropdownMenuItem` each). Shows the menu.; `peek` (`Snippet<[T]>`): Space on a card opens this preview (a non-modal dialog by the card; Escape or a press outside closes it). Space no longer lifts the card: Enter does, and a link card is lifted by drag or "Move to…".; `rowHeader` (`Snippet<[KanbanRow]>`): Replaces the label of a row head (the dot, the name and the count stay around it).; `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean; dragging: boolean }]>`): Shown in an empty, expanded column; `dragging` is true while a card is being dragged. Without it the column is a quiet line that says where to drop only during a drag.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onselectionchange' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onselectionchange' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4355,7 +4355,7 @@ Data attributes: `data-title` (`hidden`)
 | `onclose?` | `() => void` |  |  |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 
-Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onclose' \| 'class'>`
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onclose' \| 'class' \| 'role' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<dialog>`.
 
@@ -4412,7 +4412,7 @@ Parts: `ca-link-card` `ca-link-card__desc` `ca-link-card__title`
 | `optics` | `{ frost: number; bend: number; depth: number; curvature: number; sheen: number; dispersion: number; }` |  |  |
 | `style?` | `string` | `''` |  |
 
-Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'style'>`
+Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'style' \| 'aria-hidden'>`
 
 Forwards other attributes to `<svg>`.
 
@@ -4428,7 +4428,7 @@ Forwards other attributes to `<svg>`.
 | `chevron?` | `boolean` | `false` | Reserve the trailing chevron. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'aria-busy'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4474,7 +4474,7 @@ Variables: `--ca-live-list-h`
 
 Snippets: `children`: The suspending content.; `pending`: What to show while waiting. Defaults to `rows` skeleton lines.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'aria-busy' \| 'aria-label' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4514,7 +4514,7 @@ Tokens: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `
 | `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Button size, for dense products. Default `'lg'`. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4538,7 +4538,7 @@ Variables: `--ca-map-bearing`
 | `ondrawcancel?` | `() => void` |  | Escape was pressed while drawing; `draft` is cleared. |
 | `ondrawfinish?` | `(vertices: DraftPoint[]) => void` |  | The polygon was finished (Shift+Enter, or a click on the first vertex) with at least `minVertices` vertices. `draft` is kept. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLParagraphElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLParagraphElement>, 'class' \| 'id'>`
 
 Forwards other attributes to `<p>`.
 
@@ -4559,7 +4559,7 @@ Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke`
 
 Snippets: `tooltip` (`Snippet<[MapPickInfo]>`): Content shown next to the pointer while it is over an object of a `pickable` layer.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onclick' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onclick' \| 'class' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4816,7 +4816,7 @@ Data attributes: `data-actions-open`, `data-grouped` (`last` `middle` `single`),
 
 Snippets: `banner`: Above the row: a `ComposerReply`.; `attachments`: In the attachment strip, after the files: uploads you track yourself (`ComposerAttachment`).; `leading`: Before the field (a "+" tools menu).; `trailing`: After the field, before send (an `EmojiButton`).; `option` (`Snippet<[ComposerSuggestion]>`): The suggestion row. Default: the label, and the hint after it.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4911,7 +4911,7 @@ Data attributes: `data-method` (`DELETE` `PATCH` `POST` `PUT`)
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-hidden'>`
 
 Forwards other attributes to `<div>`.
 
@@ -4953,7 +4953,7 @@ Parts: `ca-mobile-header` `ca-mobile-header__inner` `ca-mobile-header__leading` 
 
 Snippets: `children`: Scrollable body.; `actions`: Right side of the header.; `headerTitle`: Replaces the title text in the header (e.g. avatar + name); `title` remains the accessible name.
 
-Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'title' \| 'children' \| 'class'>`
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'title' \| 'children' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<dialog>`.
 
@@ -5053,7 +5053,7 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 
 Snippets: `children` (`Snippet<[MotionCtx]>`): The demo. Receives the stage state (`playing`, `reduced`, `cycle`, `takeover`, `play`, `pause`).
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -5159,7 +5159,7 @@ Parts: `ca-navmenu__section` `ca-navmenu__section-title`
 | `label?` | `string` |  | Accessible name. Defaults to a localised "Loading…". |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'hidden'>`
 
 Forwards other attributes to `<div>`.
 
@@ -5208,7 +5208,7 @@ Data attributes: `data-tone` (`brand` `error` `info` `neutral` `success` `warnin
 | `onclick?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLButtonAttributes, 'onclick' \| 'class'>`
+Also accepts: `Omit<HTMLButtonAttributes, 'onclick' \| 'class' \| 'type'>`
 
 Forwards other attributes to `<button>`.
 
@@ -5295,7 +5295,7 @@ Tokens: `--ca-notif-center-width`
 
 Snippets: `suffix`: A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`).
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'role' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<div>`.
 
@@ -5320,7 +5320,7 @@ Tokens: `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-la
 | `ondismiss?` | `() => void` |  | Shows a Dismiss button. |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, "role" \| "title" \| "class">`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "role" \| "title" \| "class" \| "aria-labelledby">`
 
 Forwards other attributes to `<section>`.
 
@@ -5400,7 +5400,7 @@ Data attributes: `data-aside`, `data-aside-bounded`, `data-bordered`, `data-dete
 
 Snippets: `titleExtra`: Anything else inline with the title, after the count (a status badge, a filter chip).; `status`: A row of status chips under the title and description (plan, health, overdue…). The row keeps one chip's height (`--ca-page-status-h`) even while the snippet renders nothing, and never wraps: it scrolls sideways on a narrow column. Data that arrives late fills it without moving the page (#1068).; `filters`: Filter controls, shown in a popover behind a Filters button on the header line. The button counts `activeFilters`.; `view`: View controls (a segmented Board/List, display options) at the end of the header line.; `actions`; `aside`: Companion column (in-page index, summary, help, preview). Next to the content (sticky) when the shell is wide enough, after the content below that. Rendered as `<aside>`.; `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children' \| 'role' \| 'aria-labelledby' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
@@ -5452,7 +5452,7 @@ Parts: `ca-pagination` `ca-pagination__ellipsis` `ca-pagination__nav` `ca-pagina
 
 Snippets: `context`: Sits at the top of the panel, above the module header (`AppShellLayout.context`).; `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<aside>`.
 
@@ -5747,7 +5747,7 @@ Data attributes: `data-active`, `data-dragging`, `data-loaded`
 | `label?` | `string` |  | Names the list for assistive tech. Default "Price by quantity". |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, "class">`
+Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, "class" \| "aria-label">`
 
 Forwards other attributes to `<ul>`.
 
@@ -5766,7 +5766,7 @@ Data attributes: `data-current`
 | `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the loader is decorative (`aria-hidden`). |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class'>`
+Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class' \| 'viewBox' \| 'role' \| 'aria-label' \| 'aria-hidden' \| 'focusable' \| 'xmlns'>`
 
 Forwards other attributes to `<svg>`.
 
@@ -5849,7 +5849,7 @@ Tokens: `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track`
 | `label?` | `string` |  | Name of the group. Default: localized "Suggestions". |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -5871,7 +5871,7 @@ Parts: `ca-suggestion` `ca-suggestions`
 
 Snippets: `actions`: An icon button or link at the right of the header.; `children`: `PropertyRow`s.
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'children' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'children' \| 'class' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<section>`.
 
@@ -5897,7 +5897,7 @@ Data attributes: `data-density` (`compact`)
 
 Snippets: `value`: The value. Leave it out when the property has no value yet.; `editor` (`Snippet<[EditorArgs]>`): Makes the row editable: the content of the popover (or of the row, with `inline`).; `actions`: Per-row actions (copy, call, open): shown on hover and focus, always on touch.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class' \| 'aria-busy'>`
 
 Forwards other attributes to `<div>`.
 
@@ -6019,7 +6019,7 @@ Tokens: `--ca-qr-size`
 | `onchange?` | `(value: number) => void` |  | The value changed to a valid quantity (a click, a key, or a typed number accepted). |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class">`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class" \| "role" \| "aria-label">`
 
 Forwards other attributes to `<div>`.
 
@@ -6098,7 +6098,7 @@ Forwards other attributes to `<div>`.
 | `aria-label?` | `string` |  |  |
 | `onchange?` | `(value: string) => void` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "aria-label" \| "onchange">`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "aria-label" \| "onchange" \| "role" \| "aria-orientation" \| "aria-disabled">`
 
 Forwards other attributes to `<div>`.
 
@@ -6125,7 +6125,7 @@ Data attributes: `data-columns` (`2` `3`), `data-disabled`, `data-state` (`check
 
 Snippets: `brand`: Brand mark at the top of the rail. Defaults to the "CA" wordmark.; `top`: Control between the brand and the modules, e.g. a search / ⌘K trigger.; `bottom`: Items pinned to the bottom of the rail (avatar, notifications, etc.)
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<nav>`.
 
@@ -6331,7 +6331,7 @@ Data attributes: `data-empty`
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: number) => void` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'onchange'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'onchange' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<span>` or `<div>`.
 
@@ -6357,7 +6357,7 @@ Tokens: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-size`
 
 Snippets: `add`: After the chips: your own "add reaction" control.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'ontoggle' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'ontoggle' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -6494,7 +6494,7 @@ Data attributes: `data-type` (`fixed` `improved` `new` `removed`)
 | `class?` | `string` | `''` |  |
 | `cursors` | `RemoteCursor[]` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-hidden'>`
 
 Forwards other attributes to `<div>`.
 
@@ -6526,7 +6526,7 @@ Snippets: `children`; `denied`: Replaces the default `AccessDenied`.
 | `label?` | `string` |  | Accessible name; name what it resizes ("Resize sidebar"). |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'tabindex' \| 'aria-orientation' \| 'aria-label' \| 'aria-valuenow' \| 'aria-valuemin' \| 'aria-valuemax' \| 'aria-controls'>`
 
 Forwards other attributes to `<div>`.
 
@@ -6960,7 +6960,7 @@ Variables: `--ca-seg-color` `--ca-seg-grow`
 | `aria-label?` | `string` |  |  |
 | `onchange?` | `(value: T) => void` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -7021,7 +7021,7 @@ Tokens: `--ca-sel-gap` `--ca-sel-hint-leading` `--ca-sel-hint-tracking` `--ca-se
 | `ondiscard?` | `() => void` |  | Give the action up. Shown on `failed`. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'role'>`
 
 Forwards other attributes to `<span>`.
 
@@ -7079,7 +7079,7 @@ Variables: `--ca-setting-item-px`
 
 Snippets: `children`: The control (Switch, Button, etc.). In a link or button row it is a value, never a second control.; `icon`: Leading icon. The separator under the row starts after it.
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'onclick'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'onclick' \| 'type' \| 'aria-busy'>`
 
 Forwards other attributes to `<a>` or `<button>` or `<div>` or `<label>`.
 
@@ -7097,7 +7097,7 @@ Tokens: `--ca-setting-item-px`
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLCanvasAttributes, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLCanvasAttributes, 'class' \| 'children' \| 'aria-hidden'>`
 
 Forwards other attributes to `<canvas>`.
 
@@ -7197,7 +7197,7 @@ Parts: `ca-shortcuts__empty` `ca-shortcuts__group` `ca-shortcuts__heading` `ca-s
 
 Snippets: `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'aria-busy' \| 'role' \| 'aria-label' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
@@ -7286,7 +7286,7 @@ Slider — single or range value input.
 | `onchange?` | `(value: number[]) => void` |  | Called on change. Always receives array regardless of single/range mode. |
 | `sound?` | `SoundProp` |  | Plays `tick` for each step the user crosses (a cue name replaces it). Needs `@codeatlasdev/ui/sound`. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -7374,7 +7374,7 @@ Parts: `ca-sound-toggle` `ca-sound-toggle__btn` `ca-sound-toggle__volume`
 | `idPrefix?` | `string` | `'chat'` | Prefix of the row ids, so `InlineCitation` can find them. Use one per message. Default `chat`. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<section>`.
 
@@ -7436,7 +7436,7 @@ Internal (may change in any release): `ca-spin`
 
 Snippets: `logo`: Brand mark shown in the middle.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -7626,7 +7626,7 @@ Variables: `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-i
 | `autofocus?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'autofocus' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'autofocus' \| 'class' \| 'aria-labelledby' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
@@ -7646,7 +7646,7 @@ Variables: `--ca-field-border-width`
 | `showDescriptions?` | `boolean` | `true` | `false` keeps only the labels (the descriptions take a line each under them). |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<nav>`.
 
@@ -7780,7 +7780,7 @@ Data attributes: `data-seen`
 | `onclose?` | `() => void` |  |  |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry so Back closes it. Default true. |
 
-Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onclose' \| 'class'>`
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onclose' \| 'class' \| 'role' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<dialog>`.
 
@@ -7887,7 +7887,7 @@ Forwards other attributes to its root element.
 | `aria-label?` | `string` |  |  |
 | `onchange?` | `(value: string) => void` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange' \| 'role' \| 'aria-disabled'>`
 
 Forwards other attributes to `<div>`.
 
@@ -7971,7 +7971,7 @@ Forwards other attributes to `<tr>`.
 | `variant?` | `'rail' \| 'inline'` | `'rail'` |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<details>` or `<nav>`.
 
@@ -8006,7 +8006,7 @@ Forwards other attributes to `<tr>`.
 
 Snippets: `children`: Column label.
 
-Also accepts: `Omit<HTMLThAttributes, 'children' \| 'align' \| 'class'>`
+Also accepts: `Omit<HTMLThAttributes, 'children' \| 'align' \| 'class' \| 'scope' \| 'aria-sort'>`
 
 Forwards other attributes to `<th>`.
 
@@ -8044,7 +8044,7 @@ Parts: `ca-tabs`
 
 Snippets: `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'id' \| 'aria-labelledby' \| 'tabindex' \| 'hidden'>`
 
 Forwards other attributes to `<div>`.
 
@@ -8256,7 +8256,7 @@ Parts: `ca-theme-island`
 | `size?` | `number` | `18` |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLButtonAttributes, 'class'>`
+Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'type' \| 'aria-label' \| 'title'>`
 
 Forwards other attributes to `<button>`.
 
@@ -8376,7 +8376,7 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 
 Snippets: `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, "id" \| "title" \| "children" \| "class">`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "id" \| "title" \| "children" \| "class" \| "role">`
 
 Forwards other attributes to `<aside>`.
 
@@ -8515,7 +8515,7 @@ Tokens: `--ca-toolbar-gap`
 
 Snippets: `result`: Rich result (an image, a card) shown instead of the JSON of the output.; `approval`: Shown while the call waits for approval: an `ApprovalCard`.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'part' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'part' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -8594,7 +8594,7 @@ Tokens: `--ca-tour-width`
 | `label?` | `string` |  | Accessible name of the preview. Defaults to the localized "Screen preview". |
 | `class?` | `string` | `''` | Extra class on the root. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -8635,7 +8635,7 @@ Forwards other attributes to `<div>`.
 | `onselect?` | `(node: TreeNode) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, 'aria-label' \| 'onselect' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, 'aria-label' \| 'onselect' \| 'class' \| 'role'>`
 
 Forwards other attributes to `<ul>`.
 
@@ -8685,7 +8685,7 @@ Parts: `ca-badge--inline` `ca-trend-badge`
 | `nonce?` | `string` |  | CSP nonce for the vendor script tag. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
@@ -8703,7 +8703,7 @@ Parts: `ca-turnstile`
 | `reserve?` | `boolean` | `true` | Keep one line of height while nobody is typing. Default true. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-live'>`
 
 Forwards other attributes to `<div>`.
 
@@ -8833,7 +8833,7 @@ Variables: `--ca-video-aspect`
 | `onerror?` | `(e: Event) => void` |  | The video cannot be loaded or played. |
 | `class?` | `string` | `''` | Extra class on the root. |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onplay' \| 'onpause' \| 'onprogress' \| 'onended' \| 'onerror' \| 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onplay' \| 'onpause' \| 'onprogress' \| 'onended' \| 'onerror' \| 'class' \| 'role' \| 'aria-label' \| 'aria-busy'>`
 
 Forwards other attributes to `<div>`.
 
@@ -8976,7 +8976,7 @@ Data attributes: `data-none`, `data-tool` (`ellipse` `hand` `pen` `rect` `sticky
 
 Snippets: `barStart`: Left of the bar: the way back, a `Breadcrumb` or a switcher.; `barCenter`: Middle of the bar: a title, a tool group.; `barEnd`: Right of the bar: actions. Status chips come first.; `rail`: Tools column (a row under the bar below 900px).; `side`: A side panel: a column that pushes the surface (`push`, default) or covers it (`overlay`). Below 900px it is a `Sheet`.; `overlay`: Floating controls over the surface. Place each child with `data-corner="top-start \| top-end \| bottom-start \| bottom-end"` (also `top-center`, `bottom-center`).; `children`: The surface: a canvas, a board, a sheet. It gets the rest of the space and never scrolls the page.
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'aria-label'>`
 
 Forwards other attributes to `<section>`.
 

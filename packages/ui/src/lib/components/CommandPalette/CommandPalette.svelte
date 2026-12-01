@@ -47,7 +47,7 @@
   }
 
   /** Other attributes go to the root `<dialog>`. */
-  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'class'> {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'class' | 'role' | 'aria-label'> {
     class?: string;
     modules: NavModule[];
     /** Actions listed before the routes of `modules`, under their `group`. */

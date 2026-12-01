@@ -7,7 +7,7 @@
    * rows, painted as a skeleton), so the list does not jump when the data arrives. `CardListSkeleton` is
    * the same inside a `SettingGroup`. Other attributes go to the root `<div>`.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'aria-busy'> {
     /** Rows. Default 5. */
     rows?: number;
     /** Reserve the description line of the loaded rows. */

@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import { chain } from '../../utils/chain.js';
 	import type { HTMLDialogAttributes } from 'svelte/elements';
 	import { ChevronLeft, ChevronRight, Download, X } from "@lucide/svelte";
 	import { useMessages } from '../../i18n/state.svelte.js';
@@ -36,7 +37,7 @@
 	 *   <Lightbox bind:open src={url} alt="Foto enviada por Maria" />
 	 *   <Lightbox bind:open bind:index {items} ondownload={(item) => save(item)} />
 	 */
-	interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onclose' | 'class'> {
+	interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onclose' | 'class' | 'role' | 'aria-labelledby'> {
 		class?: string;
 		open?: boolean;
 		/** Single-item sugar: same as `items={[{ src, alt }]}`. */
@@ -127,8 +128,8 @@
 		data-state={open ? "open" : "closed"}
 		{@attach presence.ref}
 		{@attach modalLayer(() => ({ onDismiss: dismiss, outside: false, initial: "container", closing: !open, history }))}
-		{onkeydown}
-		onclick={(e) => {
+		onkeydown={chain(rest.onkeydown, onkeydown)}
+		onclick={chain(rest.onclick, (e) => {
 			// Anything except the media, its caption and the controls dismisses.
 			if (
 				!(e.target as HTMLElement).closest(
@@ -136,7 +137,7 @@
 				)
 			)
 				dismiss();
-		}}
+		})}
 	>
 		<h2 id={ids.part("title")} class="ca-sr-only">{title}</h2>
 		<div

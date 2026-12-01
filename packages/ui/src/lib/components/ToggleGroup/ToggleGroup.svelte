@@ -19,7 +19,7 @@
   import './toggle-group.css';
 
   /** Other attributes go to the root `<div>`. */
-  interface Common extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange'> {
+  interface Common extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role'> {
     items: ToggleGroupItem<T>[];
     size?: 'sm' | 'md';
     variant?: 'outlined' | 'ghost';

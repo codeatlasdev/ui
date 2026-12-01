@@ -14,7 +14,7 @@
    * Usage:
    *   {#snippet banner()}<ComposerReply author="Ana" onclose={() => (replyTo = null)}>See the logs</ComposerReply>{/snippet}
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onclose' | 'children' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onclose' | 'children' | 'class' | 'role' | 'aria-label'> {
     /** Whom the message answers. */
     author: string;
     /** Text before the author. Default a localized "Replying to {author}" (the whole sentence). */
