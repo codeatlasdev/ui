@@ -1,6 +1,6 @@
 ---
 title: Offline and updates
-description: A service worker that never swaps code under an open tab, an update notice that waits for dirty forms, one reload for a missing chunk, a connection banner, an offline queue, a resilient event stream and idle route warming.
+description: A service worker that never swaps code under an open tab, an update notice that waits for dirty forms, one reload for a missing chunk, a connection banner, an offline queue, a resilient event stream, a chat stream and idle route warming.
 group: Foundation
 order: 7
 ---
@@ -176,6 +176,34 @@ stream.close();
   { name: "stopOn", type: "number[]", default: "[401, 403]", description: "Statuses that end the stream for good." },
   { name: "onState / onError", type: "callbacks", description: "`connecting`, `live`, `reconnecting`, `polling`, `offline` or `closed`; and every refused or failed connection." },
 ]} />
+
+## Chat stream
+
+An AI answer streams as `data: {json}` frames ended by `data: [DONE]`. `createChatStream` reads them without importing an SDK, and survives a reload or a dropped connection mid-answer.
+
+```ts
+import { createChatStream } from "@codeatlasdev/ui/offline";
+
+const chat = createChatStream({
+  url: `/api/chat/${threadId}/stream`,
+  stopUrl: `/api/chat/${threadId}/stop`,
+  prepare: ({ resume }) => ({ headers: { authorization: `Bearer ${token()}` } }),
+  onFrame: (frame) => render(frame),
+  onEnd: ({ reason }) => finish(reason),
+  onError: ({ code }) => (code === "run_in_progress" ? showBusy() : showError(code)),
+});
+
+stopButton.onclick = () => chat.stop();
+```
+
+Call it on load with the thread id to resume: the endpoint answers 204 when nothing runs.
+
+| Situation | What it does |
+|---|---|
+| 204 | Ends with `{ reason: 'idle' }` and no error: nothing is running. |
+| 409 | Reports `{ code: 'run_in_progress' }`, never text, and does not reconnect. |
+| Connection drops, or the stream ends without `[DONE]` | Resumes after 1 s, 2 s, 4 s through the same endpoint (`prepare({ resume: true })`) and skips the frames it already delivered, so the text is never doubled. After `retries` (5) attempts it reports `{ code: 'network' }`. |
+| `stop()` | Closes the reader in the same tick, then POSTs `stopUrl` once. Never throws, and asks the server for nothing once the run has ended. |
 
 ## Warm routes when idle
 

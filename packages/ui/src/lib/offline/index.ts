@@ -1,8 +1,15 @@
 // @codeatlasdev/ui/offline: the page half of an offline-capable app (release watcher, update notice, connection
-// banner, outbox, resilient event stream). The service worker half is `@codeatlasdev/ui/offline/worker`, a
+// banner, outbox, resilient event and chat streams). The service worker half is `@codeatlasdev/ui/offline/worker`, a
 // separate entry so the worker bundle never loads Svelte.
 
 export { default as ConnectionStatus } from "./ConnectionStatus.svelte";
+export type {
+	ChatStream,
+	ChatStreamEnd,
+	ChatStreamError,
+	ChatStreamOptions,
+} from "./chat-stream.js";
+export { createChatStream } from "./chat-stream.js";
 export type {
 	EventStream,
 	EventStreamError,
