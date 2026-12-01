@@ -1,0 +1,61 @@
+<!-- @codeatlasdev/ui demo #5038 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/editable-section#contact-section -->
+Element: #5038 Contact section (inputs/editable-section)
+What it shows: A contact section that reads as a list of the filled fields, becomes a form on Edit with a draft, a Save that sends only what changed, Esc to cancel, Ctrl+Enter to save and a Discard changes dialog when leaving.
+When to use: A record detail tab split into sections, so a person reads the data first and edits one section at a time instead of facing a wall of fields.
+Spec:
+- `<EditableSection` with `title="Contact"` shows the filled fields as a list and an Edit button named after the section
+- `async function onsave(patch: Record<string, unknown>)` receives only the keys that changed and returns `true` to go back to reading
+- `const guard = createDirtyGuard(() => dirty, { onstay: () => section?.focus() });` guards leaving with unsaved changes
+- `<DirtyGuardDialog {guard} />` is the Discard unsaved changes? confirmation
+Tags: editable-section, draft, dirty, form, unsaved-changes, read-edit
+Needs: @codeatlasdev/ui@4.6.0
+Components: DirtyGuardDialog, Button, EditableSection, Select, TextField, Toaster
+Live demo: https://ui.codeatlas.com.br/docs/inputs/editable-section#contact-section
+
+<script lang="ts">
+  import { DirtyGuardDialog, createDirtyGuard, Button, EditableSection, Select, TextField, Toaster } from '@codeatlasdev/ui';
+
+  let values = $state<Record<string, unknown>>({ name: 'Ana Souza', email: '', phone: '+55 11 99999-0000', city: 'São Paulo' });
+  let dirty = $state(false);
+  let section = $state<EditableSection>();
+  let left = $state(false);
+  const guard = createDirtyGuard(() => dirty, { onstay: () => section?.focus() });
+
+  // The server answers; `true` goes back to reading, `false` keeps the draft.
+  async function onsave(patch: Record<string, unknown>) {
+    await new Promise((r) => setTimeout(r, 400));
+    values = { ...values, ...patch };
+    return true;
+  }
+</script>
+
+<div class="contact">
+  <EditableSection
+    bind:this={section}
+    title="Contact"
+    {values}
+    fields={[
+      { key: 'name', label: 'Name' },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Phone' },
+      { key: 'city', label: 'City' },
+    ]}
+    {onsave}
+    bind:dirty
+  >
+    {#snippet edit({ draft })}
+      <TextField label="Name" bind:value={draft.name as string} />
+      <TextField label="Email" type="email" bind:value={draft.email as string} />
+      <TextField label="Phone" bind:value={draft.phone as string} />
+      <Select label="City" options={[{ value: 'São Paulo', label: 'São Paulo' }, { value: 'Recife', label: 'Recife' }]} bind:value={draft.city as string} />
+    {/snippet}
+  </EditableSection>
+  <Button variant="outlined" size="sm" onclick={() => guard.leave(() => (left = true))}>Go to another tab</Button>
+  {#if left}<p>You left the section.</p>{/if}
+  <DirtyGuardDialog {guard} />
+  <Toaster />
+</div>
+
+<style>
+  .contact { display: grid; gap: var(--ca-space-3); width: 100%; max-width: 40rem; }
+</style>

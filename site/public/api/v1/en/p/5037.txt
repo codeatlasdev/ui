@@ -1,0 +1,13 @@
+Use @codeatlasdev/ui demo #5037 "Deal panel" (display/property-list).
+What it shows: A 340px detail panel of label-value rows with inline editing: text, money, single and multiple choice, an empty row that invites, a read-only dash, a copy action on hover and a collapsible section with its count. When to use: The side panel or drawer of a record (deal, contact, ticket) where every property is edited in place and the values stay text at rest.
+Spec:
+- `<PropertyList label="Deal" density="compact" count={5} collapsible bind:open>` is the section with a 32px row, a count and a collapse toggle
+- `<PropertyRow label="Stage" onsave={save(() => {})} onerror={fail}>` opens its `editor` in a popover and saves optimistically
+- `<PropertyRow label="Amount" inline onsave={save(() => {})} onerror={fail}>` edits in the row itself: Enter saves, Esc cancels
+- `<PropertyRow label="Created by" />` has no editor, so it is read-only and empty shows a dash
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5037 Deal panel → file, what changed, https://ui.codeatlas.com.br/docs/display/property-list#deal-panel; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5037.txt   Components API: ca-ui-mcp get_component(Chip)

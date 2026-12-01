@@ -38,7 +38,9 @@ import { dateRangePicker } from "./groups/dateRangePicker.js";
 import { dialog } from "./groups/dialog.js";
 import { docs } from "./groups/docs.js";
 import { drawer } from "./groups/drawer.js";
+import { editableList } from "./groups/editableList.js";
 import { editableRow } from "./groups/editableRow.js";
+import { editableSection } from "./groups/editableSection.js";
 import { errorPage } from "./groups/errorPage.js";
 import { exportMenu } from "./groups/exportMenu.js";
 import { externalLink } from "./groups/externalLink.js";
@@ -68,6 +70,7 @@ import { pageShell } from "./groups/pageShell.js";
 import { pagination } from "./groups/pagination.js";
 import { passwordStrength } from "./groups/passwordStrength.js";
 import { previewStage } from "./groups/previewStage.js";
+import { propertyList } from "./groups/propertyList.js";
 import { rating } from "./groups/rating.js";
 import { resizablePanels } from "./groups/resizablePanels.js";
 import { searchField } from "./groups/searchField.js";
@@ -162,6 +165,9 @@ export const groups = {
 	slider,
 	sortableList,
 	editableRow,
+	editableList,
+	editableSection,
+	propertyList,
 	spinner,
 	splashScreen,
 	stepper,

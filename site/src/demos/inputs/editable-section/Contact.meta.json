@@ -1,0 +1,43 @@
+{
+	"summary": "A contact section that reads as a list of the filled fields, becomes a form on Edit with a draft, a Save that sends only what changed, Esc to cancel, Ctrl+Enter to save and a Discard changes dialog when leaving.",
+	"use": "A record detail tab split into sections, so a person reads the data first and edits one section at a time instead of facing a wall of fields.",
+	"spec": [
+		"`<EditableSection` with `title=\"Contact\"` shows the filled fields as a list and an Edit button named after the section",
+		"`async function onsave(patch: Record<string, unknown>)` receives only the keys that changed and returns `true` to go back to reading",
+		"`const guard = createDirtyGuard(() => dirty, { onstay: () => section?.focus() });` guards leaving with unsaved changes",
+		"`<DirtyGuardDialog {guard} />` is the Discard unsaved changes? confirmation"
+	],
+	"tags": ["editable-section", "draft", "dirty", "form", "unsaved-changes", "read-edit"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "compact",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [
+			"Button",
+			"DirtyGuardDialog",
+			"EditableSection",
+			"Select",
+			"TextField",
+			"Toaster"
+		],
+		"aliases": ["edit in place", "read edit form", "section form", "unsaved changes guard"],
+		"related": ["5026"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

@@ -1,0 +1,59 @@
+---
+title: EditableList
+description: "A settings list for 100 rows: Add, search, move, delete flow."
+group: Layout
+order: 64
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Stages from "~/demos/layout/editable-list/Stages.svelte";
+import StagesSrc from "~/demos/layout/editable-list/Stages.svelte?raw";
+
+```svelte
+<script>
+  import { EditableList } from "@codeatlasdev/ui";
+</script>
+
+<EditableList items={stages} getId={(s) => s.id} label="Stages" addLabel="New stage" {onadd} {onreorder} {onremove}>
+  {#snippet meta(s)}{s.deals} deals{/snippet}
+  {#snippet detail(s)}<TextField label="Name" bind:value={s.name} />{/snippet}
+</EditableList>
+```
+
+[SortableList and EditableRow](/docs/layout/sortable-list/) are the low-level parts. `EditableList` is the whole screen pattern, built so it still works with 100 items and on a phone.
+
+<Demo title="Pipeline stages, 24 rows" description="Search shows from 16 rows. Open the menu of a row for Edit, Add below, Move to position and Delete. Deleting a row with deals asks where they go." src={StagesSrc}><Stages client:visible /></Demo>
+
+- **Add is always reachable.** The primary button is in the header, outside the scrolling list, so it is on screen with 100 rows. A row's menu has "Add below". `onadd(afterId?)` creates the item and returns its id; the list opens it in the panel with the first field focused.
+- **Reorder.** A grip (touch-action none only there), Space to lift, arrows to move, Space to drop, Esc to cancel; the focus stays on the grip. The row menu has "Move to position…": a number from 1 to N (validated), announced as "X moved to position P of N". `onreorder(ids)` gets the whole new order. Leave it out for a list that does not reorder. Searching turns dragging off, because a drop index in a filtered view is not the real one; "Move to position…" still works. Rows carry `aria-posinset` and `aria-setsize` with the real position.
+- **Density.** A 44px row: leading, the name (the only elastic column, ellipsis, full text in `title`), a discreet tag (hidden under 480px of list width), a tabular meta on the right, the menu. Nothing overlaps at any width.
+- **Panel.** `detail` opens in a side drawer from 900px and in a bottom sheet below it. Closing returns focus to the row's name.
+- **Delete** lives only in the menu. `needsConfirm(item)` false deletes at once with an Undo toast (`onundo`); otherwise a specific confirmation with `deleteBody` (a destination to move dependents to). `onremove` is awaited: reject and the dialog stays open with an error. `canRemove` false disables Delete and shows `removeBlockedReason`.
+- **Search** appears above `searchFrom` items (15), ignores accents and case, shows "N of M" and an empty state with Clear search.
+- **At scale.** The list is its own scroll region (`--ca-editable-list-max-height`) with `content-visibility: auto` rows.
+- Empty: one sentence and the add button.
+
+<Props for="EditableList" rows={[
+  { name: "items", type: "T[]", description: "The rows." },
+  { name: "getId", type: "(item) => string", description: "Stable id." },
+  { name: "label", type: "string", description: "Name and title of the list." },
+  { name: "getLabel", type: "(item) => string", description: "Name of a row." },
+  { name: "searchText", type: "(item) => string", description: "Text the search matches. Default getLabel." },
+  { name: "searchFrom", type: "number", default: "15", description: "Search shows above this many items." },
+  { name: "addLabel", type: "string", description: "Header add button text." },
+  { name: "onadd", type: "(afterId?) => string | void", description: "Create the item, return its id." },
+  { name: "onreorder", type: "(ids: string[]) => void", description: "The whole new order." },
+  { name: "onremove", type: "(item) => Promise<boolean | void>", description: "Awaited. Reject keeps the dialog open." },
+  { name: "needsConfirm", type: "(item) => boolean", description: "False deletes at once with Undo." },
+  { name: "onundo", type: "(item) => void", description: "Put a deleted item back." },
+  { name: "canRemove", type: "(item) => boolean", description: "False disables Delete." },
+  { name: "removeBlockedReason", type: "string", description: "Shown on the disabled Delete." },
+  { name: "editingId", type: "string", description: "Bindable. Row open in the panel." },
+  { name: "leading, tag, meta", type: "Snippet<[T]>", description: "Row parts." },
+  { name: "detail", type: "Snippet<[T]>", description: "Fields in the panel or sheet." },
+  { name: "deleteBody", type: "Snippet<[T]>", description: "Extra content of the delete dialog." },
+]} />
+
+`.ca-editable-list`, `__header`, `__title`, `__search`, `__scroll`, `__row`, `__name`, `__tag`, `__meta`, `__leading`, `__panel`, `__empty`.
+
+`SortableList` gained `reorderable`, `dragDisabled`, `total`, `position`, `variant="rows"` and `menuItems`, plus "Move to position…" in its menu.

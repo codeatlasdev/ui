@@ -1,0 +1,207 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { tick } from 'svelte';
+  import { propertyList } from '../../i18n/groups/propertyList.js';
+  import { useMessages } from '../../i18n/state.svelte.js';
+  import Popover from '../Popover/Popover.svelte';
+
+  interface EditorArgs {
+    /** Closes the editor and returns focus to the row. */
+    close: () => void;
+    /** Closes the editor, then runs `onsave` (optimistic): the row is pending until it settles. */
+    save: (value: unknown) => Promise<void>;
+  }
+
+  interface Props {
+    /** Name of the property. Part of the row's accessible name. */
+    label: string;
+    /** The value. Leave it out when the property has no value yet. */
+    value?: Snippet;
+    /** Makes the row editable: the content of the popover (or of the row, with `inline`). */
+    editor?: Snippet<[EditorArgs]>;
+    /** Edit in the row itself instead of a popover (text, money). */
+    inline?: boolean;
+    /** The invitation of an editable row with no value. Default: Add. */
+    empty?: string;
+    /** Per-row actions (copy, call, open): shown on hover and focus, always on touch. */
+    actions?: Snippet;
+    /** Called by `save(value)`. Resolve `false` or throw to refuse. */
+    onsave?: (value: unknown) => Promise<boolean | void> | boolean | void;
+    /** `onsave` refused or threw: put the old value back and tell the user. */
+    onerror?: (error: unknown) => void;
+    /** Bindable. The editor is open. */
+    open?: boolean;
+    class?: string;
+  }
+
+  let {
+    label,
+    value,
+    editor,
+    inline = false,
+    empty,
+    actions,
+    onsave,
+    onerror,
+    open = $bindable(false),
+    class: className = '',
+  }: Props = $props();
+
+  const t = useMessages(propertyList);
+  const uid = $props.id();
+  let pending = $state(false);
+  let trigger = $state<HTMLElement>();
+
+  async function closeInline() {
+    open = false;
+    await tick();
+    trigger?.focus({ preventScroll: true });
+  }
+
+  async function run(v: unknown, close: () => void) {
+    close();
+    if (!onsave) return;
+    pending = true;
+    try {
+      if ((await onsave(v)) === false) onerror?.(new Error('refused'));
+    } catch (e) {
+      onerror?.(e);
+    } finally {
+      pending = false;
+    }
+  }
+
+  // An inline editor takes focus when it opens; Esc inside it cancels it; a listbox or menu inside handles its own Esc first.
+  const escape = (node: HTMLElement) => {
+    node.querySelector<HTMLElement>('input, textarea, select, button, [tabindex]')?.focus({ preventScroll: true });
+    const onkey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      void closeInline();
+    };
+    node.addEventListener('keydown', onkey);
+    return () => node.removeEventListener('keydown', onkey);
+  };
+</script>
+
+{#snippet face()}
+  <span id="{uid}-value" class={value ? 'ca-property-row__text' : 'ca-property-row__text ca-property-row__text--empty'}>
+    {#if value}{@render value()}{:else}{empty ?? t().propertyList.add}{/if}
+  </span>
+{/snippet}
+
+<div class="ca-property-row {className}" data-pending={pending ? '' : undefined} aria-busy={pending || undefined}>
+  <dt class="ca-property-row__label" id="{uid}-label" title={label}>{label}</dt>
+  <dd class="ca-property-row__value">
+    {#if !editor}
+      {#if value}
+        <span class="ca-property-row__text">{@render value()}</span>
+      {:else}
+        <span class="ca-property-row__text ca-property-row__text--empty" aria-hidden="true">—</span>
+        <span class="ca-sr-only">{t().propertyList.noValue}</span>
+      {/if}
+    {:else if inline}
+      {#if open}
+        <div class="ca-property-row__inline" role="group" aria-labelledby="{uid}-label" {@attach escape}>
+          {@render editor({ close: closeInline, save: (v) => run(v, closeInline) })}
+        </div>
+      {:else}
+        <button
+          type="button"
+          class="ca-property-row__button"
+          aria-labelledby="{uid}-label {uid}-value"
+          bind:this={trigger}
+          onclick={() => (open = true)}
+        >
+          {@render face()}
+        </button>
+      {/if}
+    {:else}
+      <Popover bind:open side="bottom" align="start" {label}>
+        {#snippet triggerChild(props)}
+          <button
+            type="button"
+            class="ca-property-row__button"
+            {...props}
+            aria-labelledby="{uid}-label {uid}-value"
+            bind:this={trigger}
+          >
+            {@render face()}
+          </button>
+        {/snippet}
+        {#snippet children({ close })}
+          {@render editor({ close, save: (v) => run(v, close) })}
+        {/snippet}
+      </Popover>
+    {/if}
+  </dd>
+  {#if actions}<dd class="ca-property-row__actions">{@render actions()}</dd>{/if}
+</div>
+
+<style>
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-property-row {
+    display: grid;
+    grid-template-columns: minmax(0, 35%) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ca-space-2);
+    min-height: var(--ca-property-row-height, calc(var(--ca-space-8) + var(--ca-space-1)));
+    padding-inline: var(--ca-space-3);
+  }
+  .ca-property-row__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ca-font-size-caption);
+    color: var(--ca-text-secondary);
+  }
+  .ca-property-row__value {
+    min-width: 0;
+    margin: 0;
+    font-size: var(--ca-font-size-body2);
+    color: var(--ca-text-primary);
+  }
+  .ca-property-row__text { display: inline-block; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; }
+  .ca-property-row__text--empty { color: var(--ca-text-hint); }
+
+  /* The value is text at rest; only hover and focus say it can be edited. */
+  .ca-property-row__button {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: var(--ca-property-row-height, calc(var(--ca-space-8) + var(--ca-space-1)));
+    border-radius: var(--ca-radius-sm);
+    --ca-focus-offset: 2px;
+  }
+  .ca-property-row__button:hover { background: var(--ca-action-hover); }
+  /* Pending is a quiet fill, not dimming: dimmed text would fail contrast while it saves. */
+  .ca-property-row[data-pending] { background: var(--ca-action-hover); }
+  .ca-property-row__inline { display: flex; align-items: center; min-width: 0; }
+
+  .ca-property-row__actions {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    opacity: 0;
+  }
+  .ca-property-row:hover .ca-property-row__actions,
+  .ca-property-row:focus-within .ca-property-row__actions { opacity: 1; }
+  @media (hover: none) {
+    .ca-property-row__actions { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ca-property-row__actions { transition: opacity var(--ca-duration-fast) var(--ca-ease-standard); }
+  }
+
+  @media (pointer: coarse) {
+    .ca-property-row,
+    .ca-property-row__button { min-height: var(--ca-touch-target); }
+  }
+  @media (forced-colors: active) {
+    .ca-property-row__button:hover { outline: 1px solid Highlight; }
+  }
+}
+</style>

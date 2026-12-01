@@ -67,8 +67,8 @@
     destructive?:  boolean;
     /** Controlled pending state. When omitted, pending is tracked while `onconfirm` is awaited. */
     pending?:      boolean;
-    /** Runs on confirm. Dialog closes when it resolves (sync or async). */
-    onconfirm:     () => void | Promise<void>;
+    /** Runs on confirm. Dialog closes when it resolves (sync or async), unless it resolves `false`: the dialog stays open (a refused request that shows its own error in the body). */
+    onconfirm:     () => void | boolean | Promise<void | boolean>;
     oncancel?:     () => void;
     /** Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. */
     history?:      boolean;
@@ -101,8 +101,7 @@
     if (isPending) return;
     internalPending = true;
     try {
-      await onconfirm();
-      open = false;
+      if ((await onconfirm()) !== false) open = false;
     } finally {
       internalPending = false;
     }
