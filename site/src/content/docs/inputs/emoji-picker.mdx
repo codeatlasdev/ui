@@ -1,0 +1,63 @@
+---
+title: Emoji Picker
+description: "Search, categories, recents, skin tones and custom emoji in a virtualized grid with 2D keyboard navigation; EmojiButton, ReactionBar and a reaction picker recipe."
+group: Inputs
+order: 25
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Reactions from "~/demos/inputs/emoji-picker/Reactions.svelte";
+import ReactionsSrc from "~/demos/inputs/emoji-picker/Reactions.svelte?raw";
+
+```svelte
+<script>
+  import { EmojiButton } from "@codeatlasdev/ui";
+</script>
+
+<EmojiButton onpick={(e) => react(e.emoji)} locale="pt-BR" />
+```
+
+`EmojiButton` is an icon button that opens an `EmojiPicker` in a popover (a bottom sheet on a phone); the search field takes focus, a pick closes it (`closeOnPick={false}` to pick several) and Escape returns focus to the button. `EmojiPicker` is the same panel for your own container. `onpick` receives `{ emoji, name, custom? }`: the character with the chosen skin tone, its localized name, and for a custom emoji `:id:` and the object you passed.
+
+**Fast to open.** The grid renders only the rows in view (about 100 of 1,923 buttons), with the group header of the rows in view pinned at the top. The names and search keywords are a separate chunk per locale (`en`, `pt-BR`; about 45 kB gzip each), loaded when the picker first mounts or when the pointer or focus reaches the `EmojiButton`; nothing is in the core bundle. In Chromium the first screenful renders in 16 ms with the chunk loaded (the test asserts under 100 ms). `emojiData(locale)` returns the dataset for your own use, `searchEmoji(data, query)` is the search, `withTone(row, tone)` and `pushRecent` are exported too.
+
+**Search.** Accents and case are ignored: "coracao" finds the red heart in `pt-BR`. Every word must match; a name that starts with the query ranks above a keyword, which ranks above a substring. Enter on the search field picks the best match; the result count is announced. The search runs 90 ms after the last key.
+
+**Keyboard.** ArrowDown from the search enters the grid; arrows move in two dimensions (skipping group headers; the row below may be shorter, the last cell is used), Home and End go to the ends of the row, Ctrl+Home and Ctrl+End to the first and last emoji, PageUp and PageDown by a screenful; Enter or Space picks. The grid is one tab stop (roving tabindex) and every emoji button is named by its localized name; the grid is a `role="grid"` with `aria-rowcount`. ArrowUp from the first row returns to the search.
+
+**Recents and tone.** `recents` (default 8, 0 turns it off) keeps the last picks in local storage and shows them first. `skinTone="auto"` (default) shows a six-swatch choice in the footer and remembers it; 1 to 5 (light to dark) or `none` fixes it and hides the choice. `customEmoji={[{ id, name, url }]}` adds a Custom section first and is searched by name.
+
+## Recipe: reaction picker
+
+`ReactionBar` draws the chips of one message: with `ontoggle` each chip is a toggle button (`aria-pressed` is `mine`, the name reads "👍, 3, you reacted"), and `onadd` adds an `EmojiButton` as the last control. The app owns the counts: toggle your own reaction, and tell the server; roll back on error.
+
+```svelte
+<ReactionBar
+  {reactions}
+  ontoggle={(emoji, mine) => (mine ? unreact(emoji) : react(emoji))}
+  onadd={(pick) => react(pick.emoji)}
+/>
+```
+
+`MessageRow` and `MessageBubble` take the same pieces (`reactions`, `onreact`, `onaddreaction`). Put an `EmojiButton` in the `trailing` slot of `MessageComposer` to insert an emoji into the field.
+
+<Demo title="Reaction picker" description="Toggle a chip, add from the picker, and a standalone EmojiButton in Portuguese." src={ReactionsSrc}><Reactions client:visible /></Demo>
+
+<Props for="EmojiPicker" rows={[
+  { name: "onpick", type: "(pick: { emoji: string; name: string; custom?: CustomEmoji }) => void", description: "An emoji was chosen; custom emoji arrive as :id:." },
+  { name: "recents", type: "number", default: "8", description: "Recently used emoji to keep and show; 0 turns it off." },
+  { name: "skinTone", type: "'auto' | 'none' | 1 | 2 | 3 | 4 | 5", default: "'auto'", description: "auto remembers the reader's choice from the footer; a value fixes it." },
+  { name: "customEmoji", type: "{ id: string; name: string; url: string }[]", description: "The team's own emoji, in a Custom section first." },
+  { name: "locale", type: "string", description: "Language of names and search keywords (en, pt-BR built in). Default: the UI locale; unknown ones use English." },
+  { name: "label", type: "string", description: "Accessible name of the picker." },
+  { name: "autofocus", type: "boolean", default: "false", description: "Focus the search field on mount." },
+]} />
+
+<Props title="EmojiButton" rows={[
+  { name: "onpick", type: "(pick: EmojiPick) => void", description: "An emoji was chosen." },
+  { name: "closeOnPick", type: "boolean", default: "true", description: "Close after a pick." },
+  { name: "open", type: "boolean", description: "Bindable." },
+  { name: "side / align", type: "Popover placement", default: "'top' / 'end'", description: "Where the popover opens." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Button size." },
+  { name: "recents, skinTone, customEmoji, locale, label", type: "see EmojiPicker", description: "Passed to the picker; label also names the button (default a localized Add emoji)." },
+]} />

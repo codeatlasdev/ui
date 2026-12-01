@@ -1,0 +1,36 @@
+{
+	"summary": "Reaction chips under a message with a toggle on each chip and an add button that opens the emoji picker, plus a standalone EmojiButton in Portuguese.",
+	"use": "Reacting to a message or post, and inserting an emoji into a composer.",
+	"spec": [
+		"`<ReactionBar {reactions} ontoggle={toggle} onadd={add} />`: chips with counts, `mine` highlighted, the last control opens `EmojiButton`",
+		"`<EmojiButton locale=\"pt-BR\" onpick={(pick) => (picked = pick.name)} />` opens a popover with search, categories, recents and skin tones",
+		"Searching coracao finds the red heart; arrows move through the grid, Enter picks, Escape returns focus to the button",
+		"Wrapper has `min-block-size: 22rem` so the popover has room"
+	],
+	"tags": ["emoji", "reactions", "picker", "reaction bar", "skin tone", "emoji button"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "compact",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["EmojiButton", "ReactionBar"],
+		"aliases": ["emoji picker", "react to message", "emoji reactions", "like button"],
+		"related": ["5045", "5047"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

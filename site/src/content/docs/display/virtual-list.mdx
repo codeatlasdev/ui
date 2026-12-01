@@ -8,6 +8,8 @@ import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import History from "~/demos/display/virtual-list/History.svelte";
 import HistorySrc from "~/demos/display/virtual-list/History.svelte?raw";
+import TeamChat from "~/demos/display/virtual-list/TeamChat.svelte";
+import TeamChatSrc from "~/demos/display/virtual-list/TeamChat.svelte?raw";
 
 ```svelte
 <script>
@@ -23,6 +25,29 @@ Only the rows in view (plus `overscan`) are in the DOM; row heights are measured
 
 Passing a different list (the previous first row is gone, for example switching conversation) resets the scroll state and measured heights, and the new list opens at its end like a fresh mount; no `{#key}` is needed.
 
+## Scrolling to a row
+
+Bind the component to get a handle: `bind:this={list}`, typed `VirtualListHandle`.
+
+```svelte
+<VirtualList bind:this={list} {items} getKey={(m) => m.id} label="Channel" onatbottomchange={(b) => (atBottom = b)}>
+  {#snippet item(m)}<Message {m} />{/snippet}
+</VirtualList>
+
+<button onclick={() => list.scrollToKey(quotedId, { align: "center", highlight: true })}>Go to the quoted message</button>
+{#if !atBottom}<button onclick={() => list.scrollToBottom({ smooth: true })}>Jump to latest</button>{/if}
+```
+
+`scrollToKey(key, { align, highlight, smooth })` scrolls to the row with that key even when it is far outside the rendered window or above rows that were just prepended. Rows between here and there are estimates until they mount, so it jumps, lets them measure, and corrects until the row sits where `align` says (`start`, `center`, `end`, or `nearest` for the least movement), then resolves `true`. It resolves `false` for a key that is not in the list, and when the reader takes over (wheel, touch, key or scrollbar press) before it lands: it never fights a hand. `highlight` sets `data-ca-flash` on the row for 1.6 s (a ring and tint; under `prefers-reduced-motion` the tint holds still). `smooth` eases over about 18 frames and is ignored under `prefers-reduced-motion`. After a jump up the list no longer follows the tail until `scrollToBottom()` hands it back; `isAtBottom()` reads the same state.
+
+`onatbottomchange(atBottom)` fires when the reader leaves or reaches the end, and `onrangechange({ first, last })` when the first or last row in view changes (indexes into `items`: mark messages read, show a position). Both are batched to one call per frame, from the same measurements the list already makes: the scroll handler reads no extra layout. Following the tail counts as at the bottom, so a new message does not flash the jump pill for a frame.
+
+## Separators
+
+`separated={(prev, next) => boolean}` plus a `separator` snippet draws a divider before a row: a day ("Today", "Yesterday") or an unread line. The divider lives inside the row it precedes, so it is part of that row's measured height and of every offset (give rows that carry one a taller `estimateSize`), and `aria-setsize` and `aria-posinset` count rows only. With `stickySeparators` the divider of the group in view stays at the top while its rows scroll, and the next group's divider pushes it away. The pinned copy is `aria-hidden`: the real divider stays in its row for screen readers. `scrollToKey` leaves room for the pinned copy so a jumped-to row is never behind it.
+
+<Demo title="Team channel, 10,000 messages" description="Sticky days, an unread divider, flat rows with hover actions, jump to a quote, a jump-to-latest pill and a composer." src={TeamChatSrc}><TeamChat client:visible /></Demo>
+
 <Demo title="Chat history" description="Scroll to the top to load older messages; the view does not jump." src={HistorySrc}><History client:visible /></Demo>
 
 <Props for="VirtualList" rows={[
@@ -35,7 +60,7 @@ Passing a different list (the previous first row is gone, for example switching 
   { name: "onsizes", type: "(sizes: ReadonlyMap<string | number, number>) => void", default: "undefined", description: "Called with the measured heights by key after each batch of measurements. Keep the map (copy it) and pass it back as `initialSizes`." },
   { name: "overscan", type: "number", default: "6", description: "Extra rows rendered above and below the view." },
   { name: "measureAhead", type: "number", default: "0", description: "Viewport heights above and below to measure while the list is idle (no scroll for 150 ms, and after mount): rows mount a slice per frame, get measured and unmount, so the next scroll keeps its full distance even with one `estimateSize` for mixed content. A scroll pauses it. Off by default because it mounts rows ahead (their images, embeds); 10 or so suits a chat history." },
-  { name: "height", type: "string", default: "'24rem'", description: "Height of the scrolling area. A percentage resolves against the parent, which must have a definite height." },
+  { name: "height", type: "string", default: "'24rem'", description: "Height of the scrolling area. A percentage resolves against the parent, which must have a definite height; in a flex column the list gives way to its siblings instead of overflowing it." },
   { name: "bordered", type: "boolean", default: "false", description: "Draw a border and radius around the scroller. Off by default: inside a screen with its own header, panel and footer the list meets their edges (before 4.7 the frame was always drawn; pass `bordered` to keep it)." },
   { name: "follow", type: "boolean", default: "true", description: "Stay at the bottom while new rows arrive and you are there." },
   { name: "hasMore", type: "boolean", default: "false", description: "More older rows exist." },
@@ -43,4 +68,15 @@ Passing a different list (the previous first row is gone, for example switching 
   { name: "loadThreshold", type: "number", default: "120", description: "Distance from the top in px that triggers onloadmore." },
   { name: "onloadmore", type: "() => void | Promise<void>", description: "Load the next older page." },
   { name: "empty", type: "Snippet", description: "Shown when there are no rows." },
+  { name: "separated", type: "(prev: T | undefined, next: T) => boolean", description: "Draw a divider before `next` (a day, an unread line). Needs `separator`. Counted in the row's height; `aria-setsize` and `aria-posinset` count rows only." },
+  { name: "separator", type: "Snippet<[prev: T | undefined, next: T]>", description: "Content of a divider." },
+  { name: "stickySeparators", type: "boolean", default: "false", description: "Pin the divider of the group in view at the top while its rows scroll; the next group's divider pushes it away. The pinned copy is aria-hidden." },
+  { name: "onatbottomchange", type: "(atBottom: boolean) => void", description: "The reader reached or left the end. At most once per frame." },
+  { name: "onrangechange", type: "(range: { first: number; last: number }) => void", description: "The first and last row in view changed (indexes into items). At most once per frame." },
+]} />
+
+<Props for="none" title="Handle (bind:this)" rows={[
+  { name: "scrollToKey", type: "(key, { align?, highlight?, smooth? }) => Promise<boolean>", description: "Scroll to a row by key, including far outside the window or above a prepend. `align` is start (default), center, end or nearest. Resolves true once it landed, false for an unknown key or when the reader took over." },
+  { name: "scrollToBottom", type: "({ smooth? }) => Promise<void>", description: "Scroll to the newest row and hand the tail back to `follow`." },
+  { name: "isAtBottom", type: "() => boolean", description: "Whether the reader is at the end (what onatbottomchange reports)." },
 ]} />

@@ -32,6 +32,7 @@ import { colorPicker } from "./groups/colorPicker.js";
 import { combobox } from "./groups/combobox.js";
 import { commandPalette } from "./groups/commandPalette.js";
 import { common } from "./groups/common.js";
+import { composer } from "./groups/composer.js";
 import { consentBanner } from "./groups/consentBanner.js";
 import { copyButton } from "./groups/copyButton.js";
 import { copyField } from "./groups/copyField.js";
@@ -44,6 +45,7 @@ import { drawer } from "./groups/drawer.js";
 import { editableList } from "./groups/editableList.js";
 import { editableRow } from "./groups/editableRow.js";
 import { editableSection } from "./groups/editableSection.js";
+import { emoji } from "./groups/emoji.js";
 import { errorPage } from "./groups/errorPage.js";
 import { exportMenu } from "./groups/exportMenu.js";
 import { externalLink } from "./groups/externalLink.js";
@@ -103,6 +105,7 @@ import { virtualList } from "./groups/virtualList.js";
 
 export const groups = {
 	common,
+	composer,
 	accountMenu,
 	aiChat,
 	alert,
@@ -147,6 +150,7 @@ export const groups = {
 	dialog,
 	docs,
 	drawer,
+	emoji,
 	errorPage,
 	fieldCounter,
 	fileUpload,

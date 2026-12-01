@@ -98,6 +98,8 @@ export type { ApprovalGate, ToolApproved } from "./components/Chat/approval-gate
 export { createApprovalGate } from "./components/Chat/approval-gate.js";
 export { default as ChatError } from "./components/Chat/ChatError.svelte";
 export { default as ChatThreadList } from "./components/Chat/ChatThreadList.svelte";
+export { default as ComposerAttachment } from "./components/Chat/ComposerAttachment.svelte";
+export { default as ComposerReply } from "./components/Chat/ComposerReply.svelte";
 export type {
 	ChatErrorCode,
 	ChatSource,
@@ -112,14 +114,39 @@ export type {
 	ToolState,
 } from "./components/Chat/chat.js";
 export { hostOf, retryTurn, safeHref, trimFailedTurn } from "./components/Chat/chat.js";
+export type {
+	ComposerSuggestion,
+	ComposerTrigger,
+	FileRejection,
+	FoundTrigger,
+} from "./components/Chat/composer.js";
+export {
+	applyTrigger,
+	clearDraft,
+	clearDrafts,
+	createTypingThrottle,
+	findTrigger,
+	readDraft,
+	writeDraft,
+} from "./components/Chat/composer.js";
 export { default as InlineCitation } from "./components/Chat/InlineCitation.svelte";
+export { default as MessageComposer } from "./components/Chat/MessageComposer.svelte";
 export { default as MessageFeedback } from "./components/Chat/MessageFeedback.svelte";
+export { default as MessageRow } from "./components/Chat/MessageRow.svelte";
+export type {
+	GroupedMessage,
+	MessageGroupOptions,
+	MessageRun,
+} from "./components/Chat/message-group.js";
+export { groupMessages } from "./components/Chat/message-group.js";
 export { default as PromptSuggestions } from "./components/Chat/PromptSuggestions.svelte";
+export { default as ReactionBar } from "./components/Chat/ReactionBar.svelte";
 export { default as Reasoning } from "./components/Chat/Reasoning.svelte";
 export { default as RiskBadge } from "./components/Chat/RiskBadge.svelte";
 export { default as Sources } from "./components/Chat/Sources.svelte";
 export { default as StreamControls } from "./components/Chat/StreamControls.svelte";
 export { default as ToolCallCard } from "./components/Chat/ToolCallCard.svelte";
+export { default as TypingIndicator } from "./components/Chat/TypingIndicator.svelte";
 export { default as Checkbox } from "./components/Checkbox/Checkbox.svelte";
 export { default as Chip } from "./components/Chip/Chip.svelte";
 export { default as ChipRow } from "./components/Chip/ChipRow.svelte";
@@ -235,6 +262,8 @@ export type { DirtyGuardOptions } from "./components/EditableSection/dirty-guard
 export { createDirtyGuard, DirtyGuard } from "./components/EditableSection/dirty-guard.svelte.js";
 export type { EditableSectionField } from "./components/EditableSection/EditableSection.svelte";
 export { default as EditableSection } from "./components/EditableSection/EditableSection.svelte";
+export { default as EmojiButton } from "./components/EmojiPicker/EmojiButton.svelte";
+export { default as EmojiPicker } from "./components/EmojiPicker/EmojiPicker.svelte";
 export { default as EmptyState } from "./components/EmptyState/EmptyState.svelte";
 export { default as AccessDenied } from "./components/ErrorPage/AccessDenied.svelte";
 export { default as ErrorPage } from "./components/ErrorPage/ErrorPage.svelte";
@@ -402,7 +431,26 @@ export { default as TreeView, type TreeNode } from "./components/TreeView/TreeVi
 export { default as TrendBadge } from "./components/TrendBadge/TrendBadge.svelte";
 // Form sections and items
 export { default as FormSection } from "./components/templates/FormSection.svelte";
+export type {
+	VirtualListAlign,
+	VirtualListHandle,
+} from "./components/VirtualList/VirtualList.svelte";
 export { default as VirtualList } from "./components/VirtualList/VirtualList.svelte";
+export {
+	emojiData,
+	emojiLocale,
+	pushRecent,
+	readRecents,
+	searchEmoji,
+	withTone,
+} from "./emoji/emoji.js";
+export type {
+	CustomEmoji,
+	EmojiDataset,
+	EmojiPick,
+	EmojiRow,
+	SkinTone,
+} from "./emoji/types.js";
 // ── STORES ────────────────────────────────────────────────────────────────────
 export type { DeepPartial, Locale, Messages, MessagesOverride } from "./i18n/index.js";
 export {

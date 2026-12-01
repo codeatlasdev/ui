@@ -5,6 +5,7 @@
   import { Check, CheckCheck, Clock, TriangleAlert } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chat } from '../../i18n/groups/chat.js';
+  import { revealActions } from '../Chat/message-actions.js';
   const t = useMessages(chat);
 
   type Direction = 'in' | 'out';
@@ -21,7 +22,9 @@
    * that appends messages announces them. Delivery state is plain visually hidden text after the
    * time, so assistive tech reads "14:32, Delivered" once. `failed` shows a warning chip in the
    * error colour with "Not sent" and, when `onretry` is set, a "Retry" button after it.
-   * With `onquoteclick` the quote becomes a real button (jump to the quoted message).
+   * With `onquoteclick` the quote becomes a real button (jump to the quoted message). The `actions` slot is a
+   * toolbar inside the bubble's corner (the "···" of a message): shown on hover, on keyboard focus anywhere in
+   * the bubble and, on touch, by holding the bubble (a scroll cancels the hold).
    *
    * Usage:
    *   <MessageBubble direction="out" time="14:32" status="read">Hello</MessageBubble>
@@ -62,6 +65,8 @@
     children: Snippet;
     /** Extra footer content rendered before the time. */
     footer?: Snippet;
+    /** Toolbar at the bubble's corner (react, reply, more…): hover, focus-within, or a long press on touch. */
+    actions?: Snippet;
     /** Extra class on the row. */
     class?: string;
   }
@@ -81,6 +86,7 @@
     retry,
     children,
     footer,
+    actions,
     class: className = '',
     ...rest
   }: Props = $props();
@@ -108,7 +114,7 @@
       {#if showAvatar}{@render avatar()}{/if}
     </div>
   {/if}
-  <article class="ca-bubble ca-bubble--{direction}" data-variant={direction === 'out' ? variant : undefined} aria-label={label} {@attach devContrast('MessageBubble')}>
+  <article class="ca-bubble ca-bubble--{direction}" data-variant={direction === 'out' ? variant : undefined} aria-label={label} {@attach devContrast('MessageBubble')} {@attach actions ? revealActions : undefined}>
     {#if quote}
       {#if onquoteclick}
         <button
@@ -156,6 +162,9 @@
           </span>
         {/each}
       </div>
+    {/if}
+    {#if actions}
+      <div class="ca-bubble__actions" role="group" aria-label={t().chat.messageActions}>{@render actions()}</div>
     {/if}
   </article>
 </div>
@@ -335,6 +344,36 @@
       background: var(--ca-action-selected);
     }
 
+    /* Inside the bubble's top corner, on the side away from its tail. */
+    .ca-bubble__actions {
+      position: absolute;
+      inset-block-start: calc(var(--ca-space-3) * -1);
+      display: flex;
+      align-items: center;
+      gap: var(--ca-space-0-5);
+      padding: var(--ca-space-0-5);
+      border-radius: var(--ca-radius-md);
+      background: var(--ca-surface-raised);
+      color: var(--ca-text-primary);
+      box-shadow: inset 0 0 0 1px var(--ca-outline-default);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .ca-bubble--in .ca-bubble__actions { inset-inline-end: var(--ca-space-2); }
+    .ca-bubble--out .ca-bubble__actions { inset-inline-start: var(--ca-space-2); }
+    .ca-bubble:focus-within .ca-bubble__actions,
+    .ca-bubble[data-actions-open] .ca-bubble__actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .ca-bubble:hover .ca-bubble__actions { opacity: 1; pointer-events: auto; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ca-bubble__actions { transition: opacity calc(var(--ca-duration-fast) * var(--ca-motion-scale, 1)) var(--ca-ease-standard); }
+    }
+
     @media (pointer: coarse) {
       .ca-bubble__quote--button,
       .ca-bubble__retry { min-block-size: var(--ca-touch-target); }
@@ -343,6 +382,7 @@
     @media (forced-colors: active) {
       .ca-bubble { border: 1px solid CanvasText; }
       .ca-bubble__reaction { border: 1px solid CanvasText; }
+      .ca-bubble__actions { border: 1px solid CanvasText; }
       .ca-bubble__status--read { color: CanvasText; }
       .ca-bubble__status--failed { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
     }

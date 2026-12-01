@@ -22,6 +22,13 @@ export const chat = defineGroup("chat", {
 		muted: "Muted",
 		unread: (n: number) => `${n} unread ${n === 1 ? "message" : "messages"}`,
 		typing: "Typing…",
+		/** `MessageRow` and `MessageBubble`. */
+		edited: "edited",
+		messageActions: "Message actions",
+		addReaction: "Add reaction",
+		/** One reaction chip: the emoji, how many, and whether it is yours. */
+		reaction: (emoji: string, count: number | undefined, mine: boolean) =>
+			`${emoji}${count === undefined ? "" : `, ${count}`}${mine ? ", you reacted" : ""}`,
 	},
 	"pt-BR": {
 		status: {
@@ -42,5 +49,10 @@ export const chat = defineGroup("chat", {
 		muted: "Silenciada",
 		unread: (n: number) => `${n} ${n === 1 ? "mensagem não lida" : "mensagens não lidas"}`,
 		typing: "Digitando…",
+		edited: "editada",
+		messageActions: "Ações da mensagem",
+		addReaction: "Adicionar reação",
+		reaction: (emoji: string, count: number | undefined, mine: boolean) =>
+			`${emoji}${count === undefined ? "" : `, ${count}`}${mine ? ", você reagiu" : ""}`,
 	},
 });
