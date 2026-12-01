@@ -24,7 +24,7 @@ import Props from "~/components/docs/Props.astro";
 
 `QuietHoursField` is a switch and two 24-hour time fields. 22:00 to 07:00 is one valid range and is reported as `{ start: "22:00", end: "07:00", crossesMidnight: true }`; the same time twice is refused with a message and not reported; turning the switch off reports `null`. `value` is what you hold, the server's answer included: a new value updates the field the user is not in, never the one with focus, so an edit in progress survives a save coming back. `quietHours(start, end)` and `isQuietAt(range, "HH:MM")` are the same logic as plain functions, for the server or a worker.
 
-`ChannelLevels` is one segmented control per channel (All, Mentions, Off, or your own `levels`); a channel missing from `value` starts at the first level. `DeviceList` marks the current device "This device" and gives it no Disable button; every other one has "Disable <name>".
+`ChannelLevels` is one segmented control per channel (All, Mentions, Off, or your own `levels`); a channel missing from `value` starts at the first level. `DeviceList` marks the current device "This device" and gives it no Disable button; every other one has `Disable <name>`.
 
 <Props for="QuietHoursField" title="QuietHoursField" rows={[
   { name: "value", type: "{ start: string; end: string; crossesMidnight: boolean } | null", description: "The range, or null for off." },
