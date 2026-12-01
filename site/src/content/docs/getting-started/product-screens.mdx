@@ -79,6 +79,7 @@ Rules:
 - `loading` is its own branch. Render the empty state only after the data arrived and is empty, or a slow connection flashes "No crew yet".
 - The action of an unset feature sits on the same screen as the sentence that explains it. A guide opens in a new tab through `guide`, so it never competes with the action.
 - Inside a list or a card use `size="row"`, see [EmptyState](/docs/layout/empty-state/#in-a-list-or-a-grid-of-cards).
+- Repeated empties are grouped: an empty never takes a whole card in a grid of siblings. Draw a card for each collection with items and one line for the empty ones with [CollectionGroup](/docs/layout/collection-group/).
 
 ## Screen title
 

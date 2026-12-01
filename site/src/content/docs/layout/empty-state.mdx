@@ -73,24 +73,12 @@ An empty state is one of four different states, and each has its own next step: 
 </Card>
 ```
 
-**Repeated empties are grouped; an empty never takes a whole card in a grid of siblings.** When several collections sit side by side (queues, lists, segments) and most are empty, render a card only for the ones with items and gather the empty ones into a single row that names them. Five cards saying "nobody here" fill the screen and push the one queue with people below the fold.
+**Repeated empties are grouped; an empty never takes a whole card in a grid of siblings.** When several collections sit side by side (queues, lists, segments) and most are empty, render a card only for the ones with items and gather the empty ones into a single row that names them. Five cards saying "nobody here" fill the screen and push the one queue with people below the fold. [CollectionGroup](/docs/layout/collection-group/) does the split: cards for the full collections, one `size="row"` line for the rest.
 
 ```svelte
-<script>
-  import { Card, EmptyState } from "@codeatlasdev/ui";
-  import { CircleCheck } from "@lucide/svelte";
-  let { queues } = $props();
-  const full = $derived(queues.filter((q) => q.items.length > 0));
-  const empty = $derived(queues.filter((q) => q.items.length === 0));
-  const names = $derived(new Intl.ListFormat("en", { type: "conjunction" }).format(empty.map((q) => q.name)));
-</script>
-
-{#each full as q (q.id)}
-  <Card title={q.name}><QueueList items={q.items} /></Card>
-{/each}
-{#if empty.length > 0}
-  <EmptyState size="row" icon={CircleCheck} title="Nothing pending in {names}" />
-{/if}
+<CollectionGroup items={queues} count={(q) => q.people.length} name={(q) => q.name} href={(q) => `/queues/${q.id}`}>
+  {#snippet card(q)}<QueueCard {q} />{/snippet}
+</CollectionGroup>
 ```
 
 ## Scenes

@@ -1,0 +1,55 @@
+---
+title: CollectionGroup
+description: "Side-by-side collections where the empty ones never take a card: a card for each collection with items and one line, Nothing pending in A, B, and C, for all the empty ones."
+group: Layout
+order: 81
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Queues from "~/demos/layout/collection-group/Queues.svelte";
+import QueuesSrc from "~/demos/layout/collection-group/Queues.svelte?raw";
+
+```svelte
+<script>
+  import { CollectionGroup } from "@codeatlasdev/ui";
+</script>
+
+<div class="grid">
+  <CollectionGroup items={queues} count={(q) => q.items.length} name={(q) => q.name} href={(q) => `/queues/${q.id}`}>
+    {#snippet card(q)}<QueueCard {q} />{/snippet}
+  </CollectionGroup>
+</div>
+```
+
+**Repeated empties are grouped; an empty never takes a whole card in a grid of siblings.** Five queue cards, four of them saying "nobody here", fill the screen to say that one queue has two people. `CollectionGroup` draws a card (your `card` snippet) only for a collection with items and merges the rest into ONE line built on [`EmptyState size="row"`](/docs/layout/empty-state/#in-a-list-or-a-grid-of-cards): "Nothing pending in: A, B, and C". With one full and four empty collections the group is one card and one line, at most 56 px taller than the card. All empty: only the line. None empty: no line.
+
+<Demo title="One full queue, four empty" description="One card and one line; each name in the line is a button." src={QueuesSrc}><Queues /></Demo>
+
+## Layout
+
+`CollectionGroup` renders no wrapper: the cards land in the parent's grid like any sibling, and the line spans the whole row (`grid-column: 1 / -1`, class `ca-collection-group__empty`) under them. Put it directly inside the grid (or any block container, where the line is simply the last block).
+
+## Where a name leads
+
+Each name in the line leads to its collection. `href` makes it a link; `onselect` makes it a button (a list or tab you open in place); both run `onselect` on the click of the link too, for a client router. With neither the names are plain text. All are reachable with Tab, in the order of `items`.
+
+## Accessibility
+
+The line is a `role="group"` named by its label ("Nothing pending in"), so a screen reader hears the group and then the sentence with its names. Names are real links or buttons with the usual focus ring, and the sentence is a plain run of text, not a list of decorative chips. The list separators and the "and" come from `Intl.ListFormat` for the active locale ("A, B, and C" in English, "A, B e C" in Portuguese).
+
+## Text
+
+The label comes from the i18n catalog (`collectionGroup.emptyIn`: "Nothing pending in", "Nada pendente em" in pt-BR); `emptyLabel` replaces it for one place. The colon is added by the component.
+
+<Props rows={[
+  { name: "items", type: "readonly T[]", description: "Every collection, full or empty, in display order." },
+  { name: "count", type: "(item: T) => number", description: "How many entries a collection holds; 0 puts it in the line." },
+  { name: "name", type: "(item: T) => string", description: "Name of a collection, shown in the line." },
+  { name: "card", type: "Snippet<[T]>", description: "Draws one collection that has items, into the parent's grid." },
+  { name: "href", type: "(item: T) => string | undefined", description: "Where a name leads; makes it a link." },
+  { name: "onselect", type: "(item: T) => void", description: "Called when a name is chosen. Without `href` the name is a button." },
+  { name: "getKey", type: "(item: T) => string | number", description: "Stable key per collection. Defaults to the item itself." },
+  { name: "emptyLabel", type: "string", default: "'Nothing pending in'", description: "Text before the names, without the colon." },
+  { name: "icon", type: "IconComponent", default: "CircleCheck", description: "Icon of the line." },
+  { name: "class", type: "string", default: "''", description: "Extra class names on the line." },
+]} />

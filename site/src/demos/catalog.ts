@@ -442,6 +442,7 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5052", path: "feedback/install-prompt/Guide" },
 	{ id: "5053", path: "display/canvas/Journey" },
 	{ id: "5054", path: "display/whiteboard/Board" },
+	{ id: "5055", path: "layout/collection-group/Queues" },
 ];
 
 /**

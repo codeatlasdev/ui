@@ -1,0 +1,11 @@
+Use @codeatlasdev/ui demo #5055 "One full queue, four empty" (layout/collection-group).
+What it shows: Five queues side by side: one card for the queue with people and a single line, Nothing pending in, that names the four empty ones. When to use: A work panel with several queues or lists where most are empty most of the time.
+Spec:
+- `<CollectionGroup items={queues} count={(q) => q.people.length} name={(q) => q.name} getKey={(q) => q.id} onselect={(q) => (opened = q.name)}>` inside a CSS grid
+- `{#snippet card(q)}` draws a `<Card title={q.name} headingLevel={3}>` only for a queue with people; the empty ones become one line that spans the grid row
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5055 One full queue, four empty → file, what changed, https://ui.codeatlas.com.br/docs/layout/collection-group#one-full-queue-four-empty; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5055.txt   Components API: ca-ui-mcp get_component(Card)

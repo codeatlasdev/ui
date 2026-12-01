@@ -1558,6 +1558,26 @@ Variables: `--ca-collapsible-height`
 
 Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-style` (`frosted` `glass`), `data-variant` (`flush`)
 
+## CollectionGroup
+
+`import { CollectionGroup } from "@codeatlasdev/ui"` (generic: `T`)
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `readonly T[]` |  | Every collection, full or empty, in display order. |
+| `count` | `(item: T) => number` |  | How many entries a collection holds; 0 makes it part of the line. |
+| `name` | `(item: T) => string` |  | Name of a collection, shown in the line. |
+| `href?` | `(item: T) => string \| undefined` |  | Where a name in the line leads: it becomes a link. |
+| `onselect?` | `(item: T) => void` |  | Called when a name in the line is chosen: without `href` it becomes a button; with `href` it runs on the click. |
+| `getKey?` | `(item: T) => string \| number` |  | Stable key per collection. Defaults to the item itself. |
+| `emptyLabel?` | `string` |  | Text before the names, without the colon. Defaults to the catalog's "Nothing pending in". |
+| `icon?` | `IconComponent` | `CircleCheck` | Icon of the line. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `card` (`Snippet<[T]>`): One collection that has items. It lands in the parent's grid like any sibling.
+
+Parts: `ca-collection-group__empty` `ca-collection-group__name`
+
 ## ColorField
 
 `import { ColorField } from "@codeatlasdev/ui"`
