@@ -30,33 +30,55 @@ const run = (dir: string, ...args: string[]) => {
 	return { code: r.exitCode, out: r.stdout.toString(), err: r.stderr.toString() };
 };
 
+// Each case starts `node` on the built bin (~150 ms idle). Under the land gate's validate (build and type checks
+// beside the unit run) a start took seconds, past bun's 5 s default (#1598).
+const SPAWN = 20_000;
+
 describe.skipIf(!built)("codeatlas-ui migrate --from --to (#382, built bin)", () => {
 	const files = {
 		"src/app.css": ".selectable { user-select: text }\n.ca-overlay { padding: 0 }\n",
 		"src/page.svelte": `<script lang="ts">\n\timport { Grid } from "@codeatlasdev/ui";\n</script>\n<Grid cols="2fr 1fr">x</Grid>\n<div class="selectable">x</div>\n`,
 	};
 
-	it("walks .css files: .selectable is renamed, and a 1 -> 4 run locates .ca-overlay", () => {
-		const dir = app(files);
-		const r = run(dir, "--from", "1", "--to", "4", "--write", "src");
-		expect(readFileSync(join(dir, "src/app.css"), "utf8")).toContain(".ca-selectable {");
-		expect(r.out).toContain("src/app.css:2 v2-modal-overlay-dialog");
-		expect(r.code).toBe(0);
-	});
+	it(
+		"walks .css files: .selectable is renamed, and a 1 -> 4 run locates .ca-overlay",
+		() => {
+			const dir = app(files);
+			const r = run(dir, "--from", "1", "--to", "4", "--write", "src");
+			expect(readFileSync(join(dir, "src/app.css"), "utf8")).toContain(".ca-selectable {");
+			expect(r.out).toContain("src/app.css:2 v2-modal-overlay-dialog");
+			expect(r.code).toBe(0);
+		},
+		SPAWN
+	);
 
-	it("--strict exits 1 while something is left", () => {
-		expect(run(app(files), "--from", "2", "--to", "4", "--strict", "src").code).toBe(1);
-	});
+	it(
+		"--strict exits 1 while something is left",
+		() => {
+			expect(run(app(files), "--from", "2", "--to", "4", "--strict", "src").code).toBe(1);
+		},
+		SPAWN
+	);
 
-	it("--report json is one parseable document", () => {
-		const r = run(app(files), "--from", "2", "--to", "4", "--report", "json", "src");
-		expect(JSON.parse(r.out).to).toBe(4);
-	});
+	it(
+		"--report json is one parseable document",
+		() => {
+			const r = run(app(files), "--from", "2", "--to", "4", "--report", "json", "src");
+			expect(JSON.parse(r.out).to).toBe(4);
+		},
+		SPAWN
+	);
 
-	it("rejects a --from that is not a number and a --report it does not know", () => {
-		const dir = app(files);
-		expect(run(dir, "--from", "two").code).toBe(1);
-		expect(run(dir, "--from", "two").err).toContain("--from must be a major version number");
-		expect(run(dir, "--report", "xml").err).toContain("--report must be json or md");
-	});
+	it(
+		"rejects a --from that is not a number and a --report it does not know",
+		() => {
+			const dir = app(files);
+			// One start per case: the same result answers the exit code and the message.
+			const from = run(dir, "--from", "two");
+			expect(from.code).toBe(1);
+			expect(from.err).toContain("--from must be a major version number");
+			expect(run(dir, "--report", "xml").err).toContain("--report must be json or md");
+		},
+		SPAWN
+	);
 });
