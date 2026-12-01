@@ -130,7 +130,7 @@ For a screen reader the grid is a table: the column heads are `columnheader`s, e
 
 `variant="quiet"` is the low-noise board: columns have no box and no gap (the breathing room is padding inside them), the header is a status dot (8px, the column colour) before a 13px/500 name and a 13px tabular count, and a card has no border, only a 0.5px ring, a smaller shadow-free surface and a hover that just lightens its fill (150ms; the cursor stays the default). Selection adds a 2px ring and the selected fill, so it never relies on colour alone. Type is 12px and 13px at weights 450 and 500, never above. With `prefers-contrast: more` the ring is a 1px line and in `forced-colors` it is a 1px `CanvasText` border.
 
-Tokens, on the board or an ancestor: `--ca-kanban-card-bg`, `--ca-kanban-card-bg-hover`, `--ca-kanban-card-ring` (a `box-shadow` value), `--ca-kanban-head-h` (header height, default `var(--ca-space-10)`), `--ca-kanban-col-pad`, `--ca-kanban-gap` and `--ca-kanban-text-weight` (450).
+Tokens, on the board or an ancestor: `--ca-kanban-card-bg`, `--ca-kanban-card-bg-hover`, `--ca-kanban-card-ring` (a `box-shadow` value; it defaults to the global `--ca-ring-hairline`, a 0.5px ring in the default outline, so set that on `:root` to retune every hairline-ringed surface at once), `--ca-kanban-head-h` (header height, default `var(--ca-space-10)`), `--ca-kanban-col-pad`, `--ca-kanban-gap` and `--ca-kanban-text-weight` (450).
 
 `CardChip` and `CardMeta` are the card's building blocks. `CardChip` is a 24px pill with no fill of its own: only its `dot` (9px, any CSS colour, for a label or a priority) and its `icon` snippet (14px) carry colour. `CardMeta` is the secondary row (id, date, owner) at 12px in secondary text.
 

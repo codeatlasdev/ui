@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
 import { touchTarget } from "../../../../tests/touch-target";
@@ -146,6 +146,83 @@ describe("Kanban quiet variant (#1042)", () => {
 		await render(Harness, { variant: "card" });
 		expect(getComputedStyle(col("new")).borderTopWidth).not.toBe("0px");
 		expect(getComputedStyle(li("n0")).borderTopWidth).not.toBe("0px");
+	});
+});
+
+describe("Kanban quiet ring token (#1042)", () => {
+	const ring = (name: string) =>
+		getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+	it("--ca-ring-hairline is a global token: a 0.5px ring in the default outline", async () => {
+		await page.viewport(1440, 900);
+		await render(Harness);
+		// The token is the ring itself, so one value paints every hairline-ringed surface.
+		expect(ring("--ca-ring-hairline")).toMatch(/^0 0 0 0\.5px /);
+		const probe = document.createElement("div");
+		probe.style.cssText = "box-shadow:var(--ca-ring-hairline)";
+		document.body.append(probe);
+		const shadow = getComputedStyle(probe).boxShadow;
+		probe.remove();
+		expect(shadow).toMatch(/0px 0px 0px 0\.5px$/);
+		expect(getComputedStyle(li("n0")).boxShadow).toBe(shadow);
+	});
+
+	it("the card follows --ca-ring-hairline set on the board, --ca-kanban-card-ring wins", async () => {
+		await page.viewport(1440, 900);
+		const screen = await render(Harness);
+		const root = screen.container.firstElementChild as HTMLElement;
+		root.style.setProperty("--ca-ring-hairline", "0 0 0 3px rgb(255, 0, 0)");
+		expect(getComputedStyle(li("n0")).boxShadow).toBe("rgb(255, 0, 0) 0px 0px 0px 3px");
+		root.style.setProperty("--ca-kanban-card-ring", "0 0 0 2px rgb(0, 0, 255)");
+		expect(getComputedStyle(li("n0")).boxShadow).toBe("rgb(0, 0, 255) 0px 0px 0px 2px");
+	});
+});
+
+describe("Kanban quiet forced colors (#1042)", () => {
+	const forced = (active: boolean) =>
+		cdp().send("Emulation.setEmulatedMedia", {
+			features: active ? [{ name: "forced-colors", value: "active" }] : [],
+		});
+	/** A system colour as the browser resolves it in the current mode. */
+	const system = (name: string) => {
+		const probe = document.createElement("div");
+		probe.style.cssText = `color:${name}`;
+		document.body.append(probe);
+		const rgb = getComputedStyle(probe).color;
+		probe.remove();
+		return rgb;
+	};
+
+	it("the ring becomes a 1px CanvasText border, selection a Highlight outline", async () => {
+		await page.viewport(1440, 900);
+		await forced(true);
+		try {
+			const screen = await render(Harness, { picked: ["n1"] });
+			expect(matchMedia("(forced-colors: active)").matches).toBe(true);
+			const plain = getComputedStyle(li("n0"));
+			expect(plain.boxShadow).toBe("none");
+			expect(plain.borderTopWidth).toBe("1px");
+			expect(plain.borderTopStyle).toBe("solid");
+			expect(plain.borderTopColor).toBe(system("CanvasText"));
+			expect(getComputedStyle(col("new")).backgroundColor).toMatch(/, 0\)$/);
+			const picked = getComputedStyle(li("n1"));
+			expect(picked.borderTopColor).toBe(system("Highlight"));
+			expect(picked.outlineStyle).toBe("solid");
+			expect(picked.outlineWidth).toBe("2px");
+			expect(picked.outlineColor).toBe(system("Highlight"));
+			const dot = col("new").querySelector(".ca-kanban__dot") as HTMLElement;
+			expect(getComputedStyle(dot).backgroundColor).toBe(system("Highlight"));
+			expect(await checkA11y(screen.container)).toHaveNoViolations();
+		} finally {
+			await forced(false);
+		}
+	});
+
+	it("without forced colors the ring is back and no border is drawn", async () => {
+		await page.viewport(1440, 900);
+		await render(Harness, { picked: ["n1"] });
+		expect(getComputedStyle(li("n0")).borderTopWidth).toBe("0px");
+		expect(getComputedStyle(li("n0")).boxShadow).not.toBe("none");
 	});
 });
 

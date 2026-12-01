@@ -57,6 +57,8 @@
   --ca-border-width-medium: 1.5px;
   --ca-border-width-strong: 2px;
   --ca-border-width-focus:  2px;
+  /* A box-shadow ring in place of a border (the quiet Kanban card reads it): thin weight, default outline. */
+  --ca-ring-hairline: 0 0 0 0.5px var(--ca-outline-default);
 
   /* Icon stroke (Lucide reads it through .lucide / svg[stroke]). */
   --ca-icon-stroke: 1.75;

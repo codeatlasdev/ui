@@ -1628,7 +1628,7 @@
   .ca-kanban--quiet .ca-kanban__card {
     border-width: 0;
     background: var(--ca-kanban-card-bg, var(--ca-surface-raised));
-    box-shadow: var(--ca-kanban-card-ring, 0 0 0 0.5px var(--ca-outline-default));
+    box-shadow: var(--ca-kanban-card-ring, var(--ca-ring-hairline));
     transition: background-color var(--ca-paint-fast) var(--ca-ease-standard);
   }
   .ca-kanban--quiet .ca-kanban__card:hover {
