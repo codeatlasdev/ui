@@ -1,7 +1,12 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { SKILLS_DEST, SKILLS_SOURCE, syncSkills } from "../scripts/build-skills.ts";
+import {
+	PLUGIN_SKILLS_DEST,
+	SKILLS_DEST,
+	SKILLS_SOURCE,
+	syncSkills,
+} from "../scripts/build-skills.ts";
 import { filesUnder } from "../src/cli/agents/skills.ts";
 import { fakeSkills } from "./agents-helpers";
 import { cleanTmp, tmpDir } from "./tmp";
@@ -43,5 +48,13 @@ describe("skills shipped in the package (one source: .agents/skills)", () => {
 		expect(Object.keys(built).filter((f) => !(f in source))).toEqual([]);
 		expect(Object.keys(source).filter((f) => !(f in built))).toEqual([]);
 		expect(Object.keys(source).filter((f) => built[f] !== source[f])).toEqual([]);
+	}, 15000);
+
+	it("the committed copy in the Claude Code plugin has not drifted from the source either (bun run --cwd packages/ui manifest -- --skill)", () => {
+		const copy = tree(PLUGIN_SKILLS_DEST);
+		const source = tree(SKILLS_SOURCE);
+		expect(Object.keys(copy).filter((f) => !(f in source))).toEqual([]);
+		expect(Object.keys(source).filter((f) => !(f in copy))).toEqual([]);
+		expect(Object.keys(source).filter((f) => copy[f] !== source[f])).toEqual([]);
 	}, 15000);
 });

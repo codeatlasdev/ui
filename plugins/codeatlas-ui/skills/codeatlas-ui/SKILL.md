@@ -1,0 +1,130 @@
+---
+name: codeatlas-ui
+description: "Use when you build, review, polish or fix a screen with @codeatlasdev/ui: a page, form, list, dashboard or flow, its components, states and theme."
+---
+
+# @codeatlasdev/ui
+
+Svelte 5 components that are prop-driven and compose like Lego. You build a screen from library pieces and let a checker tell you what is wrong; you do not fight a component with CSS. This file only routes: the work is in the playbooks.
+
+## Start here
+
+1. **The installed package outranks this skill.** The skill and its generated references track the `main` branch, which can be ahead of the project's `@codeatlasdev/ui`. Read `node_modules/@codeatlasdev/ui/package.json` and trust what that package answers: `get_component("Button")` (MCP) or `node_modules/@codeatlasdev/ui/dist/components.json`. Never guess a prop ([lookup.md](./references/lookup.md)).
+2. **Pick the playbook.**
+
+   | You are asked to | Read |
+   |---|---|
+   | Build a screen, a page or a flow from a brief | [build-screen](./playbooks/build-screen.md) |
+   | Review a screen, or refine it from findings | [critique](./playbooks/critique.md) |
+   | Make a working screen look finished | [polish](./playbooks/polish.md) |
+   | Decide which states a screen has (empty, error, loading, long data) | [states](./playbooks/states.md) |
+
+3. **Definition of done.** A screen is done when all five hold:
+   1. It compiles and renders. A page that does not render is fixed first, never critiqued.
+   2. `check_svelte` (MCP; CLI `codeatlas-ui check`) is clean: no unknown component, prop or snippet.
+   3. `audit_screen` (MCP; CLI `codeatlas-ui audit`) is clean, or every finding is answered: fixed, or kept with its rule id and a reason under **Left open**.
+   4. At most 3 rounds of check, fix, check again. Keep a revision only when it has fewer findings and none new; otherwise revert it. After round 3 report what is left.
+   5. The closing summary has the fixed shape **Made / Decisions / Checked / Left open** ([build-screen](./playbooks/build-screen.md)).
+
+   A project without those tools (an older package, no MCP): run `svelte-check` and `codeatlas-ui lint`, open the screen at 360 and 1280 px in light and dark, and write under **Left open** that `audit_screen` did not run.
+4. **Search before you build.** Nothing in the table below fits? `search_ui({ query })`, then [components.md](./references/components.md), then the [workarounds table](https://ui.codeatlas.com.br/docs/getting-started/workarounds/). Still nothing: build the smallest workaround and mark it ([library-gaps.md](./references/library-gaps.md)).
+
+## Need → Component
+
+Names come from the manifest. Props, defaults and parts of each are in its file; everything that is not a component is in [exports.md](./references/exports.md).
+
+<!-- generated:need-to-component (packages/ui/scripts/manifest/skill.ts: NEEDS; rewritten by bun run --cwd packages/ui manifest -- --skill) -->
+| Need | Use | Import |
+|---|---|---|
+| A whole screen: title, one primary action, a destructive action | [`Screen`](./references/components/Screen.md) | `@codeatlasdev/ui` |
+| A list or table page with search and filters | [`AppList`](./references/components/AppList.md) [`FilterBar`](./references/components/FilterBar.md) | `@codeatlasdev/ui` |
+| A create or edit form page | [`AppForm`](./references/components/AppForm.md) [`FormSection`](./references/components/FormSection.md) | `@codeatlasdev/ui` |
+| A settings page | [`AppSettings`](./references/components/AppSettings.md) [`SettingGroup`](./references/components/SettingGroup.md) | `@codeatlasdev/ui` |
+| A page of your own (record, dashboard) | [`PageShell`](./references/components/PageShell.md) [`Section`](./references/components/Section.md) | `@codeatlasdev/ui` |
+| App navigation (rail, panel, bottom bar) | [`AppShellLayout`](./references/components/AppShellLayout.md) | `@codeatlasdev/ui` |
+| Data that loads: loading, empty, error | [`Boundary`](./references/components/Boundary.md) [`Skeleton`](./references/components/Skeleton.md) | `@codeatlasdev/ui` |
+| Spacing and alignment | [`Flex`](./references/components/Flex.md) [`Stack`](./references/components/Stack.md) [`Grid`](./references/components/Grid.md) [`Box`](./references/components/Box.md) | `@codeatlasdev/ui` |
+| A surface that groups content | [`Card`](./references/components/Card.md) [`Surface`](./references/components/Surface.md) | `@codeatlasdev/ui` |
+| A button, a button with only an icon | [`Button`](./references/components/Button.md) [`IconButton`](./references/components/IconButton.md) | `@codeatlasdev/ui` |
+| Text, number, password, money, date fields | [`TextField`](./references/components/TextField.md) [`NumberField`](./references/components/NumberField.md) [`MoneyInput`](./references/components/MoneyInput.md) [`DatePicker`](./references/components/DatePicker.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/forms` |
+| Choose one or several from a list | [`Select`](./references/components/Select.md) [`Combobox`](./references/components/Combobox.md) [`ChipGroup`](./references/components/ChipGroup.md) [`RadioGroup`](./references/components/RadioGroup.md) | `@codeatlasdev/ui` |
+| Ask before something destructive | [`AlertDialog`](./references/components/AlertDialog.md) | `@codeatlasdev/ui` |
+| A modal task or a form in a dialog | [`Dialog`](./references/components/Dialog.md) | `@codeatlasdev/ui` |
+| A side panel, a bottom sheet on a phone | [`Drawer`](./references/components/Drawer.md) [`Sheet`](./references/components/Sheet.md) | `@codeatlasdev/ui` |
+| A menu of actions | [`DropdownMenu`](./references/components/DropdownMenu.md) [`ContextMenu`](./references/components/ContextMenu.md) | `@codeatlasdev/ui` |
+| Tabs, steps, a wizard | [`Tabs`](./references/components/Tabs.md) [`Stepper`](./references/components/Stepper.md) [`StepWizard`](./references/components/StepWizard.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/forms` |
+| A small table, a table with sorting and paging | [`SimpleTable`](./references/components/SimpleTable.md) [`DataTable`](./references/components/DataTable.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/table` |
+| A board with drag between columns | [`Kanban`](./references/components/Kanban.md) | `@codeatlasdev/ui` |
+| Nothing here yet, nothing found | [`EmptyState`](./references/components/EmptyState.md) [`EmptyResults`](./references/components/EmptyResults.md) | `@codeatlasdev/ui` |
+| A status, a count, a label on a record | [`StatusChip`](./references/components/StatusChip.md) [`Badge`](./references/components/Badge.md) [`Chip`](./references/components/Chip.md) | `@codeatlasdev/ui` |
+| A number with its trend, a row of metrics | [`Stat`](./references/components/Stat.md) [`KpiCard`](./references/components/KpiCard.md) [`KpiGrid`](./references/components/KpiGrid.md) | `@codeatlasdev/ui` |
+| A chart | [`LineChart`](./references/components/LineChart.md) [`BarChart`](./references/components/BarChart.md) [`Sparkline`](./references/components/Sparkline.md) | `@codeatlasdev/ui/charts` |
+| A message after an action | [`Toaster`](./references/components/Toaster.md) | `@codeatlasdev/ui` |
+| An error that stays on screen | [`Alert`](./references/components/Alert.md) [`ErrorPage`](./references/components/ErrorPage.md) [`QueryError`](./references/components/QueryError.md) | `@codeatlasdev/ui` |
+| An external link, a download, a copy button | [`ExternalLink`](./references/components/ExternalLink.md) [`ExportMenu`](./references/components/ExportMenu.md) [`CopyButton`](./references/components/CopyButton.md) | `@codeatlasdev/ui` |
+| Rows that arrive over time | [`LiveList`](./references/components/LiveList.md) [`VirtualList`](./references/components/VirtualList.md) | `@codeatlasdev/ui` |
+| A file upload | [`FileUpload`](./references/components/FileUpload.md) | `@codeatlasdev/ui` |
+| A full-screen view on a phone, a sticky save bar | [`MobilePane`](./references/components/MobilePane.md) [`StickyActions`](./references/components/StickyActions.md) | `@codeatlasdev/ui` |
+| Sign in, sign up, reset | [`AuthLayout`](./references/components/AuthLayout.md) [`AuthCard`](./references/components/AuthCard.md) | `@codeatlasdev/ui` |
+| Leave with unsaved changes | [`DirtyGuardDialog`](./references/components/DirtyGuardDialog.md) | `@codeatlasdev/ui` |
+| A command palette, a search field | [`CommandPalette`](./references/components/CommandPalette.md) [`SearchField`](./references/components/SearchField.md) | `@codeatlasdev/ui` |
+| Light and dark, one brand | [`ThemeToggle`](./references/components/ThemeToggle.md) [`ThemeIsland`](./references/components/ThemeIsland.md) | `@codeatlasdev/ui` |
+| Public page metadata | [`Seo`](./references/components/Seo.md) | `@codeatlasdev/ui/seo` |
+<!-- /generated:need-to-component -->
+
+## Thought | Reality
+
+| Thought | Reality |
+|---|---|
+| "I will style `.ca-btn` directly." | The rule or `get_component` names the prop or token that does it. `list_parts("Button")` says which `ca-*` parts are stable; app CSS on an internal part breaks on the next release. |
+| "The library has no X, so I build it." | Search first (Start here, step 4). A real gap gets a `// ca-ui-workaround(#n)` marker and a `report_issue`, not a silent rebuild ([library-gaps.md](./references/library-gaps.md)). |
+| "I know this prop." | A name that compiles by luck is not a contract. `get_component` before you write it, `check_svelte` after. |
+| "The empty state can wait." | A collection with no empty state fails `empty-state-present`. Load data through `Boundary`: it requires the empty and the error state. |
+| "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768 and 1280, light and dark: read its findings, not your own eye. |
+| "A little padding, margin or `px` is harmless." | `Stack`, `Flex` and `Grid` take a step (`gap="4"`); CSS takes `var(--ca-space-N)`. A literal size fails `layout-css` and `literal-size`. |
+| "One hex, just here." | A `--ca-*` token. A status color the theme lacks is a domain token on the preset, not a hex (rule `literal-color`). |
+| "`confirm()` is quicker." | `AlertDialog`, or `destructive` with `confirm` on a `Screen` action. |
+| "`100vh`, a `setTimeout` focus, a 44 px override." | `var(--ca-vh)`; `primeKeyboard()` then `use:autofocus`; nothing, the 44 px is global under `(pointer: coarse)` ([mobile-theme-seo.md](./references/mobile-theme-seo.md)). |
+| "The test data fits on one line." | It never does. Walk 40 rows, a 45-character name, `R$ 1.234.567,89`, empty and error ([states](./playbooks/states.md)). |
+| "The id is a fine title." | `entity.title` is the human name; the id goes in `entity.id` (rule `raw-text`). |
+| "That finding is wrong, I skip it." | Answer it: fix it, or keep it with the rule id and the reason under **Left open**. Silence is not an answer. |
+| "One more round will fix it." | Stop at 3. A revision with more findings than the last is reverted, not patched. |
+| "I draw a look-alike so it matches the reference." | Use the library piece and change its props and the theme. A look-alike drifts and fails the checks the real one passes. |
+| "`material="glass"` makes it look finished." | The default style is the finished look; glass is an opt-in `defaultStyle` ([glass.md](./references/glass.md)). |
+
+## Rules that do not bend
+
+Each one has the thing to do instead.
+
+1. **Layout is `Flex`, `Stack`, `Grid` with token props**, never layout CSS: `gap="4"` is a spacing step (not pixels) and `Grid` takes `columns`, never `cols` ([layout.md](./references/layout.md)).
+2. **Colors are `--ca-*` semantic tokens or component variants**, never arbitrary colors.
+3. **Spacing is a component prop or `--ca-space-N`**, never an inline `padding:` or `margin:`.
+4. **`AppShellLayout` belongs in authenticated route layouts** (`painel/+layout.svelte`), never in a shared one ([appshell.md](./references/appshell.md)).
+5. **A live map or canvas behind every screen goes in the `stage` snippet of `AppShellLayout`**, not a hand-built `position: absolute` layer: it mounts once, is click-through (panels use `class="ca-stage-panel"`) and reads `--ca-shell-inset-*`. Hide and pause it with `stageVisible` or `data-ca-stage="hidden"` on `<html>`.
+6. **CSS imports go once, in the root layout.**
+7. **Import from `@codeatlasdev/ui` or its subpaths**, never from internal paths such as `../../../components/Button`.
+8. **Write for the default style.** The theme decides how things look (`ThemeOptions`, `defaultStyle` is `solid`); do not add `material="glass"`, `variant="glass"` or blur CSS to look finished.
+
+## References
+
+One level deep from here. The generated ones are rewritten by `bun run --cwd packages/ui manifest -- --skill`.
+
+| File | What is in it |
+|---|---|
+| [setup.md](./references/setup.md) | Root layout, `ThemeOptions`, Vite and hooks, SvelteKit 3, heavy components in subpaths, icons |
+| [lookup.md](./references/lookup.md) | The MCP tools and the offline files that answer for the installed version |
+| [components.md](./references/components.md) | Generated: every component with its import and a file of props, defaults, snippets and parts |
+| [exports.md](./references/exports.md) | Generated: functions, stores, constants and types, one file per import path |
+| [rules.md](./references/rules.md) | Generated: every interface rule with Check, Why, Fix, strength and sources; a finding names its id |
+| [incorrect-correct.md](./references/incorrect-correct.md) | Generated: code pairs and every rule's fix, to look up a finding |
+| [layout.md](./references/layout.md) | `Flex`, `Stack`, `Grid`, `Box`, `Container`, `Section`: token props and composition |
+| [page-templates.md](./references/page-templates.md) | `AppList`, `AppForm`, `AppSettings`, `PageShell` |
+| [appshell.md](./references/appshell.md) | Navigation shell setup |
+| [usage-examples.md](./references/usage-examples.md) | Curated usage examples: buttons, inputs, display, overlays |
+| [mobile-theme-seo.md](./references/mobile-theme-seo.md) | Viewport, keyboard, safe areas, theme, SEO, accessibility tests |
+| [glass.md](./references/glass.md) | The opt-in glass and frosted styles and what breaks the blur |
+| [actions.md](./references/actions.md) | Every export of `@codeatlasdev/ui/actions` and when to use it |
+| [demos.md](./references/demos.md) | Generated: numbered demos |
+| [pick-a-demo.md](./references/pick-a-demo.md) | Porting a demo the user picked by number |
+| [library-gaps.md](./references/library-gaps.md) | Workaround markers and `report_issue` |
+| [migrate-react.md](./references/migrate-react.md) | Moving a React app (MUI, shadcn/Radix, Chakra) |

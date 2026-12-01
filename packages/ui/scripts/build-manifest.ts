@@ -31,6 +31,7 @@ import { dirname, join, resolve } from "node:path";
 import { loadMigrations, migrationMarkdown } from "../src/cli/migrations.ts";
 import { relPosix } from "../src/cli/paths.ts";
 import { buildAtlasFile } from "./atlas-markdown.ts";
+import { PLUGIN_SKILLS_DEST, SKILLS_SOURCE, syncSkills } from "./build-skills.ts";
 import { buildReleaseFile } from "./changelog-markdown.ts";
 import { buildIndexFiles } from "./index-build.ts";
 import { buildManifest } from "./manifest/components.ts";
@@ -103,6 +104,8 @@ const SKILL_RULES = join(SKILL_DIR, "references/rules.md");
 export const TREE_OUTPUTS = [
 	// SKILL.md is not here: it is hand-written, the manifest only rewrites its Need -> Component block.
 	...SKILL_GENERATED_DIRS.map((dir) => `${relPosix(resolve(ROOT, "../.."), SKILL_DIR)}/${dir}/`),
+	// A real copy of every skill for the Claude Code plugin (a symlink out of the plugin is rejected, build-skills.ts).
+	"plugins/codeatlas-ui/skills/",
 	...SKILL_GENERATED_FILES.map((f) => relPosix(resolve(ROOT, "../.."), join(SKILL_DIR, f))),
 	relPosix(resolve(ROOT, "../.."), SKILL_DEMOS),
 	relPosix(resolve(ROOT, "../.."), SKILL_RULES),
@@ -197,6 +200,8 @@ if (import.meta.main) {
 			if (demos.length) writeFileSync(SKILL_DEMOS, demosMarkdown(demos));
 			mkdirSync(dirname(SKILL_RULES), { recursive: true });
 			writeFileSync(SKILL_RULES, rulesMarkdown());
+			// Last: the plugin's copy is of the skills as they are now, generated references included.
+			syncSkills(SKILLS_SOURCE, PLUGIN_SKILLS_DEST);
 		}
 		console.log(
 			`manifest: ${manifest.components.length} components, ${tokens.length} tokens, ${guides.length} guides, ${demos.length} demos`

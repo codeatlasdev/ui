@@ -12,6 +12,7 @@ import {
 import { join, resolve } from "node:path";
 import { versionSteps } from "../../../scripts/release-meta.ts";
 import { syncPlugin } from "../scripts/sync-plugin.ts";
+import { filesUnder } from "../src/cli/agents/skills.ts";
 import { agentProject, read, write } from "./agents-helpers";
 import { cleanTmp, tmpDir } from "./tmp";
 
@@ -20,6 +21,8 @@ afterAll(cleanTmp);
 const ROOT = resolve(import.meta.dir, "../../..");
 const PLUGIN = join(ROOT, "plugins/codeatlas-ui");
 const version = JSON.parse(readFileSync(join(ROOT, "packages/ui/package.json"), "utf8")).version;
+const tree = (dir: string): Record<string, string> =>
+	Object.fromEntries(filesUnder(dir).map((f) => [f, readFileSync(join(dir, f), "utf8")]));
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const frontmatter = (file: string): Record<string, unknown> =>
 	Bun.YAML.parse(readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "") as Record<
@@ -82,18 +85,35 @@ describe("Claude Code plugin: what it ships", () => {
 		expect(existsSync(join(ROOT, ".claude-plugin/plugin.json"))).toBe(false);
 	});
 
-	it("carries the skills of the repository: skills/ is the one source, not a copy", () => {
+	it("carries every skill of the repository as real files (a symlink out of the plugin is dropped when cloned)", () => {
 		const skills = join(PLUGIN, "skills");
-		expect(realpathSync(skills)).toBe(realpathSync(join(ROOT, ".agents/skills")));
-		const names = readdirSync(skills).sort();
-		expect(names).toEqual([
+		expect(lstatSync(skills).isDirectory()).toBe(true);
+		expect(readdirSync(skills).sort()).toEqual([
 			"ca-audit",
 			"ca-build-screen",
 			"codeatlas-dx",
 			"codeatlas-ui",
 			"codeatlas-writing",
 		]);
-		expect(lstatSync(skills).isSymbolicLink()).toBe(true);
+		expect(tree(skills)).toEqual(tree(join(ROOT, ".agents/skills")));
+	});
+
+	it("has no symlink in the plugin or the marketplace, and every file stays inside the plugin after realpath", () => {
+		const tracked = Bun.spawnSync(["git", "ls-files", "-s", "-z", "plugins", ".claude-plugin"], {
+			cwd: ROOT,
+		})
+			.stdout.toString()
+			.split("\0")
+			.filter(Boolean);
+		expect(tracked.length).toBeGreaterThan(0);
+		expect(tracked.filter((l) => l.startsWith("120000"))).toEqual([]);
+		const root = realpathSync(PLUGIN);
+		const outside = filesUnder(PLUGIN).filter(
+			(f) => !realpathSync(join(PLUGIN, f)).startsWith(`${root}/`)
+		);
+		expect(outside).toEqual([]);
+		for (const f of filesUnder(PLUGIN))
+			expect(lstatSync(join(PLUGIN, f)).isSymbolicLink(), f).toBe(false);
 	});
 
 	it("hooks: session start, after an edit and before the stop, each one command of check.sh with its --emit", () => {
