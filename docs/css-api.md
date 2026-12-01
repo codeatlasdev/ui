@@ -402,9 +402,31 @@ The modifier is the look (`size`, default the `level`), independent of the `h1`-
 
 ## Image
 
-`.ca-image` `.ca-image--contain` `.ca-image--cover` `.ca-image--ratio`
+`.ca-image` `.ca-image--contain` `.ca-image--cover` `.ca-image--ratio` `.ca-image-picture`
 
-`.ca-image--ratio` is set with the `ratio` prop, plus `.ca-image--cover` or `.ca-image--contain` from `fit`.
+`.ca-image--ratio` is set with the `ratio` prop, plus `.ca-image--cover` or `.ca-image--contain` from `fit`. With `formats` the `<img>` sits in a `<picture class="ca-image-picture">` (`display: contents`). `placeholder` sets `data-placeholder` on the `<img>` while it loads, `data-loaded` once it is decoded, and `--ca-image-placeholder` (the `background` shorthand it paints).
+
+## ImageCrop
+
+`.ca-crop` `.ca-crop__actions` `.ca-crop__error` `.ca-crop__frame` `.ca-crop__hint` `.ca-crop__img` `.ca-crop__loading` `.ca-crop__stage`
+
+`.ca-crop__stage` carries `--ca-crop-ratio` (the picture's width / height) and never passes 55 of the viewport height; `.ca-crop__frame` is the `role="slider"` and takes `left`, `top`, `width` and `height` in percent of the picture.
+
+## VideoPlayer
+
+`.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track`
+
+Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the picture grows, default 80 of the viewport height), `--ca-video-cue-bg`, `--ca-video-cue-fg` and `--ca-video-cue-size` (the caption box). `--ca-video-aspect` is set from the `aspect` prop. `data-immersive` is on `.ca-video` while a vertical video fills the phone screen; `.ca-video__frame` is then `position: fixed`. `.ca-video__play` is the big button over the picture; the small controls are `.ca-video__btn` and carry `ca-video__rate`, `ca-video__cc`, `ca-video__mute` and `ca-video__full`.
+
+## VideoCard
+
+`.ca-video-card` `.ca-video-card__img` `.ca-video-card__length` `.ca-video-card__play` `.ca-video-card__thumb` `.ca-video-card__title`
+
+## TrackPreview
+
+`.ca-trackpreview` `.ca-trackpreview__region` `.ca-trackpreview__stage` `.ca-trackpreview__video` `.ca-trackpreview__wait`
+
+`.ca-trackpreview__region` is the `role="slider"` rectangle; its position and size are percentages of the picture.
 
 ## ConsentBanner
 

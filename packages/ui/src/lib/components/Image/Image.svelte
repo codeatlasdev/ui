@@ -1,6 +1,14 @@
 <script lang="ts">
   import { DEV } from 'esm-env';
   import type { HTMLImgAttributes } from 'svelte/elements';
+  import {
+    IMAGE_WIDTHS,
+    imageSrcset,
+    imageVariantUrl,
+    placeholderBackground,
+    type ImageFormat,
+    type ImageVariantUrl,
+  } from '../../utils/image.js';
 
   /**
    * Image — zero layout shift, lazy by default.
@@ -21,7 +29,14 @@
    *
    * <Image src="/a.jpg" alt="Team" width={960} height={640} ratio={16 / 9} />
    *
-   * For AVIF/WebP generation use @sveltejs/enhanced-img (see the Performance guide).
+   * `formats` renders a <picture>: one <source> per format (AVIF, WebP) with a `srcset` generated from `widths`
+   * (320, 640 and 960 by default), and the <img> as the fallback in the file's own format. The files are named
+   * `<name>-<width>.<format>` (`/hero-640.avif`); `variant` builds another naming (a CDN query). Making the files
+   * is the build's job (sharp, an image CDN, or @sveltejs/enhanced-img: see the Performance guide).
+   * `placeholder` (a colour or an image URL, such as a tiny blurred data URL) paints the box until the file
+   * arrives. The box keeps its ratio from `width` / `height`, so nothing moves when the picture lands.
+   *
+   * <Image src="/hero.jpg" alt="Dashboard" width={960} height={540} formats={['avif', 'webp']} sizes="100vw" placeholder="#cfd8e3" />
    */
   interface Props
     extends Omit<HTMLImgAttributes, 'src' | 'alt' | 'width' | 'height' | 'class' | 'loading' | 'decoding' | 'fetchpriority'> {
@@ -40,6 +55,14 @@
     ratio?: number;
     /** How the picture fills the `ratio` box: `cover` crops, `contain` letterboxes. @default 'cover' */
     fit?: 'cover' | 'contain';
+    /** Modern formats to offer as `<source>`s, most efficient first. Renders a `<picture>`. */
+    formats?: ImageFormat[];
+    /** Widths to generate a `srcset` for (the files must exist). With `formats` or `widths`, an unset `srcset` is generated. @default [320, 640, 960] */
+    widths?: number[];
+    /** Builds the URL of one resized file. @default `/hero.jpg` at 640 in avif is `/hero-640.avif` */
+    variant?: ImageVariantUrl;
+    /** Painted while the file loads: a CSS colour, or an image URL (a tiny blurred `data:` URL). Never shifts the layout. */
+    placeholder?: string;
     /** Overrides the default (`lazy`, or `eager` with `priority`). */
     loading?: 'lazy' | 'eager';
     /** @default 'async' */
@@ -60,9 +83,29 @@
     decoding = 'async',
     srcset,
     sizes,
+    formats,
+    widths,
+    variant = imageVariantUrl,
+    placeholder,
     class: className = '',
+    onload,
     ...rest
   }: Props = $props();
+
+  let el = $state<HTMLImageElement>();
+  let loaded = $state(false);
+
+  // A file that finished before hydration never fires `load` here: read it from the element.
+  $effect(() => {
+    if (el?.complete && el.naturalWidth > 0) loaded = true;
+  });
+
+  const generate = $derived(Boolean(formats?.length || widths));
+  const sizesList = $derived(widths ?? IMAGE_WIDTHS);
+  const imgSrcset = $derived(srcset ?? (generate ? imageSrcset(src, sizesList, undefined, variant) : undefined));
+  const sources = $derived(
+    (formats ?? []).map((f) => ({ type: `image/${f}`, srcset: imageSrcset(src, sizesList, f, variant) }))
+  );
 
   // esm-env resolves DEV per bundler condition; production builds drop the block.
   if (DEV) {
@@ -80,25 +123,54 @@
 
 <svelte:head>
   {#if priority}
-    <link rel="preload" as="image" href={src} imagesrcset={srcset} imagesizes={sizes} fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      href={src}
+      type={sources[0]?.type}
+      imagesrcset={sources[0]?.srcset ?? imgSrcset}
+      imagesizes={sizes}
+      fetchpriority="high"
+    />
   {/if}
 </svelte:head>
 
-<img
-  {...rest}
-  {src}
-  {srcset}
-  {sizes}
-  {width}
-  {height}
-  alt={decorative ? '' : alt}
-  aria-hidden={decorative ? 'true' : undefined}
-  loading={loading ?? (priority ? 'eager' : 'lazy')}
-  fetchpriority={priority ? 'high' : undefined}
-  {decoding}
-  class={['ca-image', ratio && 'ca-image--ratio', ratio && `ca-image--${fit}`, className]}
-  style:--ca-aspect={ratio && ratio > 0 ? ratio : undefined}
-/>
+{#snippet picture()}
+  <img
+    {...rest}
+    bind:this={el}
+    {src}
+    srcset={imgSrcset}
+    {sizes}
+    {width}
+    {height}
+    alt={decorative ? '' : alt}
+    aria-hidden={decorative ? 'true' : undefined}
+    loading={loading ?? (priority ? 'eager' : 'lazy')}
+    fetchpriority={priority ? 'high' : undefined}
+    {decoding}
+    class={['ca-image', ratio && 'ca-image--ratio', ratio && `ca-image--${fit}`, className]}
+    data-placeholder={placeholder ? '' : undefined}
+    data-loaded={placeholder && loaded ? '' : undefined}
+    style:--ca-aspect={ratio && ratio > 0 ? ratio : undefined}
+    style:--ca-image-placeholder={placeholder ? placeholderBackground(placeholder) : undefined}
+    onload={(e) => {
+      loaded = true;
+      onload?.(e);
+    }}
+  />
+{/snippet}
+
+{#if sources.length}
+  <picture class="ca-image-picture">
+    {#each sources as s (s.type)}
+      <source type={s.type} srcset={s.srcset} {sizes} />
+    {/each}
+    {@render picture()}
+  </picture>
+{:else}
+  {@render picture()}
+{/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
@@ -114,6 +186,10 @@
       width: 100%;
       aspect-ratio: var(--ca-aspect);
     }
+    /* A <picture> has no box of its own: the <img> keeps being the block that holds the ratio. */
+    :global(.ca-image-picture) { display: contents; }
+    /* The placeholder paints the reserved box until the file is decoded, then gives way to it. */
+    :global(.ca-image[data-placeholder]:not([data-loaded])) { background: var(--ca-image-placeholder); }
     :global(.ca-image--cover) { object-fit: cover; }
     :global(.ca-image--contain) { object-fit: contain; }
 }

@@ -197,6 +197,7 @@ const ENTRY_FILES: Record<string, string> = {
 	"@codeatlasdev/ui/code": join(LIB, "components/CodeSnippet/index.ts"),
 	"@codeatlasdev/ui/forms": join(LIB, "forms/index.ts"),
 	"@codeatlasdev/ui/calendar": join(LIB, "calendar/index.ts"),
+	"@codeatlasdev/ui/media": join(LIB, "media/index.ts"),
 	"@codeatlasdev/ui/offline": join(LIB, "offline/index.ts"),
 	"@codeatlasdev/ui/markdown": join(LIB, "markdown/index.ts"),
 };

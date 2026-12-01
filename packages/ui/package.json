@@ -107,6 +107,11 @@
 			"svelte": "./dist/calendar/index.js",
 			"default": "./dist/calendar/index.js"
 		},
+		"./media": {
+			"types": "./dist/media/index.d.ts",
+			"svelte": "./dist/media/index.js",
+			"default": "./dist/media/index.js"
+		},
 		"./forms": {
 			"types": "./dist/forms/index.d.ts",
 			"svelte": "./dist/forms/index.js",

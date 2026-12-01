@@ -585,6 +585,13 @@ export {
 } from "./utils/color.js";
 export type { HapticKind } from "./utils/haptic.js";
 export { haptic } from "./utils/haptic.js";
+export type { ImageFormat, ImageVariantUrl } from "./utils/image.js";
+export {
+	IMAGE_WIDTHS,
+	imageSrcset,
+	imageVariantUrl,
+	placeholderBackground,
+} from "./utils/image.js";
 export type {
 	BytesOptions,
 	ClassValue,

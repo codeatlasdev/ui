@@ -1,0 +1,84 @@
+---
+title: VideoPlayer
+description: A video player with its own controls, chapters, drawn .vtt captions with a language list, an immersive vertical mode on phones, and a VideoCard that opens it.
+group: Display
+order: 21
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { VideoPlayer } from "@codeatlasdev/ui/media";
+</script>
+
+<VideoPlayer
+  src="/help/invoice.mp4"
+  poster="/help/invoice.jpg"
+  aspect="9/16"
+  title="Create an invoice"
+  tracks={[{ src: "/help/invoice.pt.vtt", srclang: "pt-BR", label: "Português" }]}
+  chapters={[{ start: 0, title: "Start" }, { start: 24, title: "Send it" }]}
+  onprogress={(percent) => track("help_video", percent)}
+/>
+```
+
+The native `<video controls>` is unstyled, differs per browser and is poor on a phone, so the player draws its own controls from `--ca-*` tokens: a large play and pause button over the picture, a progress bar with a marker at every chapter and the chapter's name, the time, speed (1x, 1.25x, 1.5x), captions, mute and full screen. It lives in `@codeatlasdev/ui/media`, a subpath of its own: a page that shows no video does not download it.
+
+## Layout and loading
+
+`aspect` (`16/9` by default, `9/16`, `4/3`…) fixes the box before anything loads, so there is no layout shift, and the picture never grows taller than 80vh (`--ca-video-max-h`). `preload` is `none`: no request is made until the first play, seek or key press, and the poster shows meanwhile. The `<video>` is always `playsinline`.
+
+## Captions
+
+Pass `.vtt` files in `tracks`. The player fetches the chosen one when captions are turned on, parses it and draws the cue itself, above the controls, styled by `--ca-video-cue-bg`, `--ca-video-cue-fg` and `--ca-video-cue-size`. With several tracks a language list appears beside the captions button. The files must be same-origin or served with CORS. `parseVtt`, `cueAt` and `formatTime` are exported for your own use.
+
+## Keyboard
+
+With focus inside the player: **Space** plays and pauses, **Left** and **Right** seek 5 seconds, **c** toggles captions, **f** full screen, **m** mute. On the progress bar: Home, End, arrows (5 s) and Page Up and Page Down (next and previous chapter, or 10 s without chapters). The bar is a `role="slider"`, and its value text reads "0:24 of 1:30, chapter Send it". Every control is at least 44 px.
+
+## Immersive on a phone
+
+A vertical video on a phone (a coarse pointer under 600 px wide) opens immersive when play is pressed: the picture takes the whole screen, the page behind stops scrolling and focus stays inside. Swipe down, press Escape or the close button to leave; leaving pauses the video. The player's own box keeps its size, so the page does not move. `immersive={false}` turns it off; a horizontal video and a desktop never use it.
+
+## Autoplay, loops and motion
+
+`autoplay` only runs together with `muted` (browsers block sound that starts by itself; in development the component warns) and not under `prefers-reduced-motion`, where the poster stays. A looping video has the same pause button as any other, so a `loop` video is never a motion the person cannot stop (WCAG 2.2.2).
+
+## Events and errors
+
+`onplay`, `onpause`, `onprogress(percent)` (each new whole percent, 0 to 100; 100 when it ends), `onended` and `onerror` tell you who watched. When the file is missing the player shows "This video is not available", disables the controls and calls `onerror`, so you can hide the item. The Media Session is filled in on play (title, poster, play, pause, seek), and starting one player pauses the other.
+
+## VideoCard
+
+`VideoCard` is the thumbnail: the poster, the length, the title and a play button in one named button ("Play video: Create an invoice, 1:30"). It opens the player in a `Dialog` (full screen on a phone) and plays at once; the player is created on open and removed on close, so a grid of cards loads no video.
+
+```svelte
+<VideoCard src="/help/invoice.mp4" poster="/help/invoice.jpg" title="Create an invoice" duration={90} aspect="9/16" />
+```
+
+<Props for="VideoPlayer" rows={[
+  { name: "src", type: "string", description: "Video URL, not requested before the first interaction." },
+  { name: "poster", type: "string", description: "Poster image." },
+  { name: "aspect", type: "string", default: "'16/9'", description: "Width/height of the picture: `9/16`, `4/3`, `1/1`." },
+  { name: "tracks", type: "{ src, srclang, label, default? }[]", description: "`.vtt` caption files." },
+  { name: "chapters", type: "{ start: number; title: string }[]", description: "Named points, in seconds." },
+  { name: "duration", type: "number", description: "Seconds, shown before the metadata loads." },
+  { name: "rates", type: "number[]", default: "[1, 1.25, 1.5]", description: "Speeds the rate button cycles through." },
+  { name: "preload", type: "'none' | 'metadata'", default: "'none'", description: "Load nothing, or only the length, before the first play." },
+  { name: "autoplay", type: "boolean", default: "false", description: "Needs `muted`; ignored under reduced motion." },
+  { name: "muted / loop", type: "boolean", default: "false", description: "Start muted; start over at the end." },
+  { name: "immersive", type: "boolean", default: "true", description: "A vertical video on a phone opens full screen on play." },
+  { name: "title", type: "string", description: "Accessible name and Media Session title." },
+  { name: "onplay / onpause / onended / onerror", type: "(e: Event) => void", description: "Media events." },
+  { name: "onprogress", type: "(percent: number) => void", description: "Each new whole percent played." },
+]} />
+
+<Props for="VideoCard" rows={[
+  { name: "src", type: "string", description: "Video URL." },
+  { name: "title", type: "string", description: "Card and dialog title." },
+  { name: "poster", type: "string", description: "Thumbnail and poster." },
+  { name: "duration", type: "number", description: "Seconds, shown on the thumbnail." },
+  { name: "aspect", type: "string", default: "'16/9'", description: "Shape of the thumbnail and the picture." },
+  { name: "tracks / chapters", type: "arrays", description: "Passed to the player." },
+  { name: "onOpenChange", type: "(open: boolean) => void", description: "The dialog opened or closed." },
+]} />
