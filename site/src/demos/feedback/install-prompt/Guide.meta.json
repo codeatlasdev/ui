@@ -1,0 +1,35 @@
+{
+	"summary": "The install steps of one browser and system as a carousel with a drawing of each screen, switched between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS.",
+	"use": "An install help page or the iOS banner: show the steps of the browser the visitor has, never those of another system.",
+	"spec": [
+		"`<InstallGuide env={target.env} />` re-created per choice with `{#key picked}`",
+		"A select picks Safari on iPhone, Chrome on Android, Edge on Windows or Safari on macOS",
+		"Each slide names the browser and system, draws its screen (bar, menu or dialog) and writes the step"
+	],
+	"tags": ["install-prompt", "pwa", "guide", "carousel", "install"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "feedback",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "compact",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["InstallGuide"],
+		"aliases": ["add to home screen steps", "install steps"],
+		"related": ["243", "244"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

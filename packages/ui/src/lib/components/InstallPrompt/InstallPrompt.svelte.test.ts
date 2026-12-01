@@ -2,7 +2,10 @@ import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { setLocale } from "../../i18n/index.js";
 import { type InstallEvent, installRules } from "../../pwa/index.js";
+import InstalledWelcome from "./InstalledWelcome.svelte";
+import InstallGuide from "./InstallGuide.svelte";
 import InstallPrompt from "./InstallPrompt.svelte";
 
 const KEY = "ca-install-dismissed";
@@ -115,7 +118,7 @@ describe("InstallPrompt on iOS", () => {
 		const screen = await render(InstallPrompt, { mode: "ios" });
 		await expect.element(screen.getByText("Tap Share in the browser toolbar.")).toBeVisible();
 		await expect.element(screen.getByText('Choose "Add to Home Screen".')).toBeVisible();
-		expect(screen.container.querySelectorAll("ol li")).toHaveLength(2);
+		expect(screen.container.querySelectorAll("[data-step]")).toHaveLength(3);
 		await expect
 			.element(screen.getByRole("button", { name: "Install", exact: true }))
 			.not.toBeInTheDocument();
@@ -331,5 +334,102 @@ describe("InstallPrompt when the install call fails (#1113)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 		await button.click();
 		await vi.waitFor(() => expect(prompt).toHaveBeenCalledTimes(2));
+	});
+});
+
+// #1113: the steps are the ones of the browser and system detected, drawn on that browser's own screen.
+describe("InstallGuide (#1113)", () => {
+	const names = (c: HTMLElement) =>
+		[...c.querySelectorAll(".ca-install-guide__where")].map((e) => e.textContent);
+	const steps = (c: HTMLElement) =>
+		[...c.querySelectorAll<HTMLElement>("[data-step]")].map((e) => e.dataset.step);
+
+	it("Safari on an iPhone shows its own name, system and three steps", async () => {
+		const screen = await render(InstallGuide, { env: { platform: "ios", browser: "safari" } });
+		expect(steps(screen.container)).toEqual(["share", "add-home", "confirm-add"]);
+		expect(new Set(names(screen.container))).toEqual(new Set(["Safari on iPhone"]));
+		await expect.element(screen.getByText('Choose "Add to Home Screen".')).toBeVisible();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("Chrome on Windows shows the address-bar steps and never the iOS ones", async () => {
+		const screen = await render(InstallGuide, { env: { platform: "windows", browser: "chrome" } });
+		expect(steps(screen.container)).toEqual(["address-icon", "confirm-install"]);
+		expect(new Set(names(screen.container))).toEqual(new Set(["Chrome on Windows"]));
+		expect(screen.container.textContent).not.toMatch(/iPhone|Safari|Home Screen/);
+		await expect
+			.element(screen.getByText("Click the install icon at the end of the address bar."))
+			.toBeVisible();
+	});
+
+	it("Samsung Internet on Android, in Portuguese", async () => {
+		setLocale("pt-BR");
+		const screen = await render(InstallGuide, { env: { platform: "android", browser: "samsung" } });
+		expect(new Set(names(screen.container))).toEqual(new Set(["Samsung Internet no Android"]));
+		await expect
+			.element(screen.getByText("Abra o menu do navegador, os três pontos."))
+			.toBeVisible();
+		setLocale("en");
+	});
+
+	it("draws the screen of each step: a bar, a menu, a dialog", async () => {
+		const screen = await render(InstallGuide, { env: { platform: "ios", browser: "safari" } });
+		const kinds = [...screen.container.querySelectorAll<HTMLElement>(".ca-install-mock")].map(
+			(e) => e.dataset.kind
+		);
+		expect(kinds).toEqual(["bar", "list", "dialog"]);
+		for (const m of screen.container.querySelectorAll(".ca-install-mock"))
+			expect(m.getAttribute("aria-hidden")).toBe("true");
+	});
+
+	it("a browser that cannot install shows nothing", async () => {
+		const screen = await render(InstallGuide, { env: { platform: "macos", browser: "firefox" } });
+		expect(screen.container.querySelector(".ca-install-guide")).toBeNull();
+	});
+
+	it("the steps are a carousel: Next moves to the next step", async () => {
+		const screen = await render(InstallGuide, { env: { platform: "windows", browser: "edge" } });
+		await screen.getByRole("button", { name: "Next slide" }).click();
+		await vi.waitFor(() =>
+			expect(
+				screen.container.querySelectorAll('.ca-carousel__item[aria-hidden="true"]')
+			).toHaveLength(1)
+		);
+	});
+});
+
+describe("InstalledWelcome (#1113)", () => {
+	const standalone = () => {
+		const real = window.matchMedia.bind(window);
+		vi.spyOn(window, "matchMedia").mockImplementation((q: string) =>
+			q.includes("display-mode: standalone")
+				? ({
+						matches: true,
+						media: q,
+						addEventListener() {},
+						removeEventListener() {},
+					} as unknown as MediaQueryList)
+				: real(q)
+		);
+	};
+	beforeEach(() => localStorage.removeItem("ca-install-welcomed"));
+
+	it("says nothing in a browser tab", async () => {
+		const screen = await render(InstalledWelcome, {});
+		expect(screen.container.querySelector(".ca-install-welcome")).toBeNull();
+	});
+
+	it("shows once in the installed app, and closing it is remembered", async () => {
+		standalone();
+		const onclose = vi.fn();
+		const screen = await render(InstalledWelcome, { onclose });
+		await expect.element(screen.getByRole("region", { name: "App installed" })).toBeVisible();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		await screen.getByRole("button", { name: "Got it" }).click();
+		expect(onclose).toHaveBeenCalledOnce();
+		expect(screen.container.querySelector(".ca-install-welcome")).toBeNull();
+		screen.unmount();
+		const again = await render(InstalledWelcome, {});
+		expect(again.container.querySelector(".ca-install-welcome")).toBeNull();
 	});
 });

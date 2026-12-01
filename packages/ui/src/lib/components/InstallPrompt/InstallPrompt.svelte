@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { Download, Share, SquarePlus, X } from '@lucide/svelte';
+  import { Download, X } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { installPrompt } from '../../i18n/groups/installPrompt.js';
-  import { detectEnv } from '../../pwa/detect.js';
+  import { type Env, detectEnv } from '../../pwa/detect.js';
   import { type InstallEvent, type InstallRules, oncePerSession } from '../../pwa/install-rules.js';
   import { announce } from '../../utils/announce.js';
   import { storageGet, storageSet } from '../../utils/local-storage.js';
   import Button from '../Button/Button.svelte';
+  import InstallGuide from './InstallGuide.svelte';
 
   /** The Chromium event: not in `lib.dom`, fired when the page meets the installability criteria. */
   interface BeforeInstallPromptEvent extends Event {
@@ -61,6 +62,8 @@
 
   let deferred = $state<BeforeInstallPromptEvent | null>(null);
   let ios = $state(false);
+  // The steps shown on iOS: the page's own browser, or Safari on an iPhone when `mode="ios"` forces them elsewhere.
+  let iosEnv = $state<Pick<Env, 'platform' | 'browser'>>({ platform: 'ios', browser: 'safari' });
   let hidden = $state(true);
   let failed = $state(false);
 
@@ -104,6 +107,7 @@
 
     if (mode === 'ios' || (mode === 'auto' && (env.platform === 'ios' || env.platform === 'ipados'))) {
       ios = true;
+      if (env.platform === 'ios' || env.platform === 'ipados') iosEnv = env;
       offered = true;
       schedule();
       const unsubscribe = rules?.subscribe(schedule);
@@ -180,18 +184,7 @@
     <div class="ca-install__body">
       <p class="ca-install__title" id="ca-install-title">{t().installPrompt.title}</p>
       {#if ios}
-        <ol class="ca-install__steps">
-          <li>
-            {t().installPrompt.iosShare}
-            <span class="ca-install__glyph" aria-hidden="true"><Share size={14} stroke-width={2} /></span>
-          </li>
-          <li>
-            {t().installPrompt.iosAdd}
-            <span class="ca-install__glyph" aria-hidden="true"
-              ><SquarePlus size={14} stroke-width={2} /></span
-            >
-          </li>
-        </ol>
+        <InstallGuide env={iosEnv} />
       {:else}
         <p class="ca-install__text">{t().installPrompt.description}</p>
       {/if}
@@ -250,8 +243,7 @@
       font-weight: var(--ca-font-weight-semibold);
     }
 
-    .ca-install__text,
-    .ca-install__steps {
+    .ca-install__text {
       margin: var(--ca-space-0-5) 0 0;
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-secondary);
@@ -271,15 +263,7 @@
       margin-top: var(--ca-space-2);
     }
 
-    .ca-install__steps {
-      padding-inline-start: var(--ca-space-5);
-    }
 
-    .ca-install__glyph {
-      display: inline-flex;
-      vertical-align: middle;
-      color: var(--ca-brand-main);
-    }
 
     .ca-install__close {
       flex-shrink: 0;

@@ -301,7 +301,9 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 ## EmptyState
 
-`.ca-empty` `.ca-empty--fill` `.ca-empty--hero` `.ca-empty__actions` `.ca-empty__description` `.ca-empty__guide` `.ca-empty__icon` `.ca-empty__title` `.ca-empty__title--display`
+`.ca-empty` `.ca-empty--fill` `.ca-empty--hero` `.ca-empty__actions` `.ca-empty__description` `.ca-empty__guide` `.ca-empty__icon` `.ca-empty__title` `.ca-empty__title--display` `.ca-empty__scene`
+
+`.ca-empty__scene` (#1060) holds the scene or `art`, `data-size="sm|md|lg"`; its width is `--ca-empty-scene-size` (default 64, 120 and 180px, one step down in a slot under 600px). `EmptyScene`: `.ca-empty-scene` with `data-scene` and `data-still`, and the parts `.s` (stroke), `.f` (fill), `.a` (accent), `.w`, `.d` and `.float` (the accent that drifts; none in `sm`, under reduced motion or with `still`).
 
 `.ca-empty--row` (prop `size="row"`, #992): icon, title, description and actions on one line for an empty slot in a list or a grid; the title is a `<p>`, not a heading, and the variant class is not emitted. Token `--ca-empty-row-padding` (default `--ca-space-2 --ca-space-3`; `.ca-empty--bare` wins); the stacked tokens do not apply to a row.
 
@@ -386,6 +388,14 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 ## Presence
 
 `.ca-presence` with `data-state="online|idle|offline"` (offline is a hollow ring; all three take the same box) and `data-overlay` to pin it to the bottom-end corner of the positioned parent. Tokens: `--ca-presence-size` (default `0.625rem`), `--ca-presence-color`. `PresenceList`: `.ca-presence-list` `.ca-presence-list__avatar` `.ca-presence-list__detail` `.ca-presence-list__empty` `.ca-presence-list__meta` `.ca-presence-list__name` `.ca-presence-list__row` `.ca-presence-list__state` `.ca-presence-list__text`.
+
+## AvailabilityBar
+
+`.ca-availability` `.ca-availability__seg` (`data-status="up|degraded|down|gap"`, width from `--ca-availability-share`). Token `--ca-availability-height` (default `--ca-space-3`). Unavailable is striped and no data (`gap`) is outlined and empty, so colour is never the only signal.
+
+## PulseDot
+
+`.ca-pulse-dot` with `data-status="success|warning|error|info|neutral"` and `data-pulse` while the ring runs (only on screen, never under reduced motion). Tokens `--ca-pulse-dot-size` (default `0.625rem`), `--ca-pulse-duration` (default `2s`), `--ca-pulse-color`. `@keyframes ca-pulse-ring`.
 
 ## ErrorPage
 
@@ -503,6 +513,8 @@ Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the pictur
 ## InstallPrompt
 
 `.ca-install` `.ca-install-dismissed` `.ca-install-title` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
+
+`InstallGuide` (#1113): `.ca-install-guide` (`data-device`, `data-browser`, `data-system`) `.ca-install-guide__step` `.ca-install-guide__where` `.ca-install-guide__text`; the drawn screen is `.ca-install-mock` (`data-device`, `data-kind="bar|list|dialog"`) with `.ca-install-mock__bar` `__pill` `__dot` `__hit` `__list` `__row` `__row--hit` `__icon` `__line` `__line--wide` `__dialog` `__buttons` `__btn` `__btn--hit`. `InstalledWelcome`: `.ca-install-welcome` `.ca-install-welcome__icon` `.ca-install-welcome__body` `.ca-install-welcome__title` `.ca-install-welcome__text`.
 
 ## Offline (UpdateNotice, ConnectionStatus, SendState) (`@codeatlasdev/ui/offline`)
 
@@ -791,7 +803,7 @@ State attributes on `.ca-scroll-row`: `[data-fade="start|end|both"]` (the edge(s
 ## Section (layout)
 
 
-`.ca-layout-section`
+`.ca-layout-section`. `lazy` (#1015) sets `data-lazy="sm|md|lg"`: `content-visibility: auto` with `contain-intrinsic-block-size: auto var(--ca-section-intrinsic-size)` (default 600px; `sm` 400px, `lg` 900px).
 
 ## SearchField
 

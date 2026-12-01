@@ -1,0 +1,58 @@
+/** What a navigation is, so the CSS can pick a direction: `push` forward, `pop` back, `tab` sideways. Any string works. */
+export type TransitionType = "push" | "pop" | "tab" | (string & {});
+
+export interface ViewTransitionOptions {
+	/** The kinds of this transition. They reach the CSS as `:active-view-transition-type(push)` and as `<html data-ca-vt="push">` while it runs. */
+	types?: TransitionType[];
+	/** Run the update with no transition (a wide screen, a change that only moves the search or the hash). */
+	skip?: boolean;
+}
+
+const RESERVED = new Set(["none", "auto", "match-element"]);
+
+/**
+ * The `style` declaration that names an element for a view transition, checked: the same name on the
+ * old and the new page is what morphs it (a cover in a list into the cover of its detail). A name
+ * CSS would drop (a space, a digit first, `none`) throws instead of silently doing nothing. Never name
+ * a bar that stays on every page: the browser then cross-fades two frozen pictures of it.
+ *
+ *   <img style={vtName(`plan-${id}`)} />
+ */
+export function vtName(name: string): string {
+	if (!/^[A-Za-z_][\w-]*$/.test(name) || RESERVED.has(name))
+		throw new Error(`[codeatlasdev/ui] view-transition-name: "${name}" is not a valid name`);
+	return `view-transition-name: ${name}`;
+}
+
+type Starter = (arg: { update: () => Promise<void>; types?: string[] }) => {
+	finished: Promise<void>;
+};
+
+/**
+ * Runs `update` (the change that swaps the page) inside `document.startViewTransition`, and resolves
+ * when the transition has finished. It only runs `update`, with no transition, under
+ * `prefers-reduced-motion: reduce`, with `skip`, and where the browser has no View Transitions API. A
+ * rejection of `update` rejects the promise either way.
+ *
+ *   onNavigate((nav) => viewTransition(() => nav.complete, { types: [nav.type === "popstate" ? "pop" : "push"] }))
+ */
+export async function viewTransition(
+	update: () => void | Promise<void>,
+	{ types = [], skip = false }: ViewTransitionOptions = {}
+): Promise<void> {
+	const start = (
+		typeof document !== "undefined"
+			? (document as unknown as { startViewTransition?: Starter }).startViewTransition
+			: undefined
+	)?.bind(document);
+	const reduced =
+		typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+	if (!start || skip || reduced) return void (await update());
+	const root = document.documentElement;
+	if (types.length) root.setAttribute("data-ca-vt", types.join(" "));
+	try {
+		await start({ update: async () => void (await update()), types }).finished;
+	} finally {
+		root.removeAttribute("data-ca-vt");
+	}
+}

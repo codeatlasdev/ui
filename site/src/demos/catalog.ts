@@ -436,6 +436,10 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5046", path: "inputs/emoji-picker/Reactions" },
 	{ id: "5047", path: "inputs/message-composer/Chat" },
 	{ id: "5048", path: "display/message-row/Thread" },
+	{ id: "5049", path: "layout/admin-list/LivePieces" },
+	{ id: "5050", path: "layout/empty-state/Scenes" },
+	{ id: "5051", path: "layout/empty-state/SceneSizes" },
+	{ id: "5052", path: "feedback/install-prompt/Guide" },
 ];
 
 /**

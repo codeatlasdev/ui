@@ -435,3 +435,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5046 | Reaction picker | inputs/emoji-picker | EmojiButton, ReactionBar |
 | 5047 | Chat composer | inputs/message-composer | ComposerReply, EmojiButton, MessageComposer, TypingIndicator |
 | 5048 | A flat thread | display/message-row | EmojiButton, IconButton, MessageRow |
+| 5049 | Status card | layout/admin-list | AvailabilityBar, Card, Flex, PulseDot, Stack, Sparkline |
+| 5050 | All ten scenes | layout/empty-state | EmptyScene |
+| 5051 | Sizes | layout/empty-state | Button, Card, EmptyState |
+| 5052 | Steps by browser and system | feedback/install-prompt | InstallGuide |

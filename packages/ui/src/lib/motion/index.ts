@@ -10,3 +10,5 @@ export { liveFlash } from "./flash.js";
 export { slideMarkers } from "./markers.js";
 export type { EntranceOptions, RevealOptions, StaggerOptions } from "./reveal.js";
 export { reveal, stagger } from "./reveal.js";
+export type { TransitionType, ViewTransitionOptions } from "./view-transition.js";
+export { viewTransition, vtName } from "./view-transition.js";

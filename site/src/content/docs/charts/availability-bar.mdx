@@ -1,0 +1,39 @@
+---
+title: AvailabilityBar
+description: "One bar for a stretch of time: available, degraded, unavailable, and the hours nobody measured drawn as no data."
+group: Charts
+order: 120
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import LivePieces from "~/demos/layout/admin-list/LivePieces.svelte";
+import LivePiecesSrc from "~/demos/layout/admin-list/LivePieces.svelte?raw";
+
+```svelte
+<script>
+  import { AvailabilityBar } from "@codeatlasdev/ui";
+  const intervals = [
+    { from: "2026-11-30T00:00:00Z", to: "2026-11-30T14:00:00Z", status: "up" },
+    { from: "2026-11-30T14:00:00Z", to: "2026-11-30T15:00:00Z", status: "down" },
+  ];
+</script>
+
+<AvailabilityBar label="API, last 24 hours" {intervals} from="2026-11-30T00:00:00Z" to="2026-12-01T00:00:00Z" />
+```
+
+The bar is cut by interval. `from` and `to` (a `Date`, a timestamp or an ISO string) set the stretch it shows, and default to the first start and the last end. Intervals may come in any order and are clipped to the stretch; where two overlap the later one wins; an interval with a missing or invalid time is skipped. **A stretch no interval covers is drawn as no data, an empty dashed segment, and never as available**: a service nobody measured is not a service that was up.
+
+Colour is never the only signal. Unavailable is striped, no data is outlined and empty, and the bar is one image whose name carries the share of each status ("API, last 24 hours: Available 66.7%, Unavailable 8.3%, No data 25%"), in the page's locale. It is plain HTML and CSS from the root entry, fills the width of its parent and renders on the server. `availabilitySegments(intervals, range)` is the same model as a pure function, for a tooltip or a table of your own.
+
+<Demo title="Status card" description="A live dot, the availability bar with a stretch of no data, a sparkline that breaks at missing hours and a time in a fixed zone." src={LivePiecesSrc}><LivePieces client:visible /></Demo>
+
+<Props for="AvailabilityBar" rows={[
+  { name: "intervals", type: "{ from, to, status: 'up' | 'degraded' | 'down' }[]", description: "Who was available when. `from` and `to` are a Date, a timestamp or an ISO string." },
+  { name: "from", type: "Date | number | string", description: "Start of the stretch shown. Default: the first interval start." },
+  { name: "to", type: "Date | number | string", description: "End of the stretch shown. Default: the last interval end." },
+  { name: "label", type: "string", description: "Accessible name. Default: Availability." },
+  { name: "height", type: "string", default: "0.75rem", description: "A fixed CSS height; or set --ca-availability-height." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+Strings come from the `availabilityBar` group of the i18n catalog (`en` and `pt-BR` built in).

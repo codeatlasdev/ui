@@ -9,6 +9,8 @@ import AdminListWide from "~/demos/layout/admin-list/Wide.svelte";
 import AdminListWideSrc from "~/demos/layout/admin-list/Wide.svelte?raw";
 import AdminListPhone from "~/demos/layout/admin-list/Phone.svelte";
 import AdminListPhoneSrc from "~/demos/layout/admin-list/Phone.svelte?raw";
+import LivePieces from "~/demos/layout/admin-list/LivePieces.svelte";
+import LivePiecesSrc from "~/demos/layout/admin-list/LivePieces.svelte?raw";
 
 ## Admin list
 
@@ -204,10 +206,23 @@ The same list at the width of a desktop page and of a 360px phone. Both read the
 <Demo title="Wide" description="Search, filter, list and the detail drawer. Open a customer: each section of the drawer has its own empty state." src={AdminListWideSrc}><AdminListWide client:visible /></Demo>
 <Demo title="Phone" description="A 360px slot: the filters move into one sheet and the rows stack to two lines." src={AdminListPhoneSrc}><AdminListPhone client:visible /></Demo>
 
+## Live pieces
+
+A page that says whether something is up carries three small pieces, none of which needs a chart library for its first paint:
+
+- **[AvailabilityBar](/docs/charts/availability-bar/)**: one bar for the last day or week, cut by interval into available, degraded and unavailable. A stretch nobody measured is drawn as no data, never as available.
+- **[Sparkline](/docs/charts/sparklines/#gaps) with gaps**: a `null` in the data breaks the line instead of joining its neighbours.
+- **[PulseDot](/docs/feedback/pulse-dot/)**: a status dot whose ring pulses to say live. It moves only while it is on screen and never under `prefers-reduced-motion`.
+
+Write every time on the page with a zone: a server renders in UTC, so `12:10` there is `09:10` in São Paulo. `formatTimeInZone(instant, { timeZone })` and the other `*InZone` helpers ([formatters](/docs/getting-started/i18n/#formatters-for-pt-br)) print the same text on the server and in the browser.
+
+<Demo title="Status card" description="A live dot, the availability bar with a stretch of no data, a sparkline that breaks at missing hours and a time in a fixed zone." src={LivePiecesSrc}><LivePieces client:visible /></Demo>
+
 ## Checklist
 
 - The URL holds `q`, `status`, `page` and `open`; reload and Back restore the screen.
 - A search or filter change resets `page` to 1.
 - Every section of the drawer shows an empty state of its own, never an empty box.
 - The list is a `RecordList` with an `aria-label`; nothing scrolls sideways at 360px.
+- Times are written with a time zone (`formatDateTimeInZone`), so the server and the browser agree.
 - The count is announced once per change (`SearchField` and `FilterBar` `count`).

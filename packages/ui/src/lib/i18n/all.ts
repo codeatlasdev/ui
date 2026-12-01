@@ -15,6 +15,7 @@ import { appSettings } from "./groups/appSettings.js";
 import { appShell } from "./groups/appShell.js";
 import { audioPlayer } from "./groups/audioPlayer.js";
 import { autosave } from "./groups/autosave.js";
+import { availabilityBar } from "./groups/availabilityBar.js";
 import { avatar } from "./groups/avatar.js";
 import { avatarGroup } from "./groups/avatarGroup.js";
 import { badge } from "./groups/badge.js";
@@ -249,6 +250,7 @@ export const groups = {
 	virtualList,
 	charts,
 	activityStrip,
+	availabilityBar,
 	rangeHistogram,
 	rail,
 	kit,

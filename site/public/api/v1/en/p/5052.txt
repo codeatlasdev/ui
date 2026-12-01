@@ -1,0 +1,12 @@
+Use @codeatlasdev/ui demo #5052 "Steps by browser and system" (feedback/install-prompt).
+What it shows: The install steps of one browser and system as a carousel with a drawing of each screen, switched between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS. When to use: An install help page or the iOS banner: show the steps of the browser the visitor has, never those of another system.
+Spec:
+- `<InstallGuide env={target.env} />` re-created per choice with `{#key picked}`
+- A select picks Safari on iPhone, Chrome on Android, Edge on Windows or Safari on macOS
+- Each slide names the browser and system, draws its screen (bar, menu or dialog) and writes the step
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5052 Steps by browser and system → file, what changed, https://ui.codeatlas.com.br/docs/feedback/install-prompt#steps-by-browser-and-system; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5052.txt   Components API: ca-ui-mcp get_component(InstallGuide)

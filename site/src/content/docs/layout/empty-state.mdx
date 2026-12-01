@@ -18,6 +18,10 @@ import NoIcon from "~/demos/layout/empty-state/NoIcon.svelte";
 import NoIconSrc from "~/demos/layout/empty-state/NoIcon.svelte?raw";
 import DenseCrm from "~/demos/layout/empty-state/DenseCrm.svelte";
 import DenseCrmSrc from "~/demos/layout/empty-state/DenseCrm.svelte?raw";
+import Scenes from "~/demos/layout/empty-state/Scenes.svelte";
+import ScenesSrc from "~/demos/layout/empty-state/Scenes.svelte?raw";
+import SceneSizes from "~/demos/layout/empty-state/SceneSizes.svelte";
+import SceneSizesSrc from "~/demos/layout/empty-state/SceneSizes.svelte?raw";
 
 ```svelte
 <script>
@@ -89,14 +93,35 @@ An empty state is one of four different states, and each has its own next step: 
 {/if}
 ```
 
+## Scenes
+
+A drawing in place of the icon. `scene` takes a subject: `list`, `search`, `inbox`, `calendar`, `chat`, `chart`, `file`, `error`, `offline` or `permission` (`EMPTY_SCENES` lists them). Each is a few simple shapes drawn **with tokens only** (the control edge for the strokes, the raised surface for the fills, the brand colour for the accent, the error colour for `error`), so it is right in light, dark and every preset with no extra file. A scene is under 2 KB, and only the page that imports `EmptyState` pays for them.
+
+```svelte
+<EmptyState scene="search" title="No results" description="Change the search or clear the filters." />
+```
+
+- **Size.** `sceneSize` is `sm` (64 px, inside a Card or a table with `bare`; it never moves), `md` (120 px, a page, the default) or `lg` (180 px, a whole screen). In a slot under 600 px it drops one step. Set `--ca-empty-scene-size` to any length to override it.
+- **Accessibility.** The drawing is decorative (`aria-hidden`): the title and the description are the message. If the picture carries meaning of its own, set `sceneLabel` and it becomes an image with that name.
+- **Motion.** One slow float of the accent (5 seconds, `transform` only), off in `sm`, under `prefers-reduced-motion` and with `EmptyScene`'s `still`.
+- **Your own drawing.** `art` (or a snippet as `scene`) puts your SVG in the same slot with the same size. A `size="row"` has no room for a drawing and keeps its icon. Without `scene` or `art` nothing changes: the icon renders as before.
+- **Alone.** `EmptyScene` (`name`, `label`, `still`) is exported for a place that is not an `EmptyState`.
+
+<Demo title="All ten scenes" description="One for each subject." src={ScenesSrc}><Scenes /></Demo>
+<Demo title="Sizes" description="sm inside a card, md on a page, lg for a whole screen." src={SceneSizesSrc}><SceneSizes /></Demo>
+
 ## Tokens
 
-`--ca-empty-padding` (default `--ca-space-12 --ca-space-6`; `bare` wins), `--ca-empty-title-size` and `--ca-empty-title-weight`. A row reads only `--ca-empty-row-padding` (default `--ca-space-2 --ca-space-3`; `bare` wins): the stacked tokens size a heading and a tile it does not have.
+`--ca-empty-scene-size` (the scene width, default per `sceneSize`), `--ca-empty-padding` (default `--ca-space-12 --ca-space-6`; `bare` wins), `--ca-empty-title-size` and `--ca-empty-title-weight`. A row reads only `--ca-empty-row-padding` (default `--ca-space-2 --ca-space-3`; `bare` wins): the stacked tokens size a heading and a tile it does not have.
 
 <Props rows={[
   { name: "bare", type: "boolean", default: "false", description: "No padding: an empty state inside a Card, a table or a pane that already insets its content." },
   { name: "actionsFill", type: "boolean", default: "false", description: "Stacks `actions` full-width at every width (one wide button, an invite form). `variant=\"hero\"` already does it in a phone-wide slot (content under 400px)." },
   { name: "icon", type: "IconComponent", description: "Lucide icon. Size and color are managed by the component." },
+  { name: "scene", type: "'list' | 'search' | 'inbox' | 'calendar' | 'chat' | 'chart' | 'file' | 'error' | 'offline' | 'permission' | Snippet", description: "A drawing in place of the icon: a scene by subject, or a snippet of your own." },
+  { name: "art", type: "Snippet", description: "Your own drawing in the scene slot; wins over `scene`." },
+  { name: "sceneSize", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "64, 120 or 180 px; one step smaller in a slot under 600 px." },
+  { name: "sceneLabel", type: "string", description: "Names the drawing (role img) when it carries meaning. Default: hidden from assistive tech." },
   { name: "title", type: "string", description: "Main title." },
   { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "2 inside PageShell/AppSettings/AppForm, 5 elsewhere", description: "Heading level of the title. Only the tag changes; the look stays on `.ca-empty__title`. Keeps the outline valid under the page's `<h1>`." },
   { name: "variant", type: "'default' | 'hero'", default: "'default'", description: "'default' is a compact inline state. 'hero' adds a larger brand-tinted icon tile with a glow and bigger title. Its actions keep their own width and stack full-width only in a phone-wide slot; do not pass `fullWidth` to them." },

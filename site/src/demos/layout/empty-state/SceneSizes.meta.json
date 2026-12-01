@@ -1,0 +1,35 @@
+{
+	"summary": "An EmptyState with a scene in its three sizes: sm inside a card, md on a page, lg for a whole screen.",
+	"use": "Choosing the scene size for the slot an empty state sits in.",
+	"spec": [
+		"`<EmptyState bare scene=\"inbox\" sceneSize=\"sm\"` inside a flush `Card`",
+		"`<EmptyState scene=\"search\"` at the default md size with an outlined action",
+		"`<EmptyState scene=\"offline\" sceneSize=\"lg\"` with a primary action"
+	],
+	"tags": ["empty-state", "illustration", "scene", "size"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Button", "Card", "EmptyState"],
+		"aliases": ["empty state scene size"],
+		"related": ["5043"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

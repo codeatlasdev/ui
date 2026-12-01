@@ -35,3 +35,17 @@ export function sankeyNodes(links: SankeyLink[]): string[] {
 export function candleRows(candles: Candle[]) {
 	return candles.map((c) => ({ label: c.label, change: c.close - c.open, up: c.close >= c.open }));
 }
+
+/**
+ * A series that may have holes: a missing value (`null`, `undefined`, `NaN`, `Infinity`) is a gap, `null` in
+ * `values`. `isolated[i]` is a value with no value beside it, which a line cannot draw (it needs two
+ * points) and a dot must; `count` is how many values are there and `allZero` that none is above zero.
+ */
+export function sparkGaps(data: readonly (number | null | undefined)[]) {
+	const values = data.map((v) => (typeof v === "number" && Number.isFinite(v) ? v : null));
+	const isolated = values.map(
+		(v, i) => v !== null && values[i - 1] == null && values[i + 1] == null
+	);
+	const present = values.filter((v): v is number => v !== null);
+	return { values, isolated, count: present.length, allZero: present.every((v) => v === 0) };
+}

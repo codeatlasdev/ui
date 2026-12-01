@@ -142,6 +142,7 @@ const cases: Array<[string, Component<any>, Record<string, unknown>]> = [
 	],
 	["Sparkline", Sparkline, { data: [1, 3, 2, 5, 4, 6], trend: "up" }],
 	["Sparkline (bar)", Sparkline, { data: [1, 3, 2, 5, 4, 6], variant: "bar" }],
+	["Sparkline (gaps)", Sparkline, { data: [1, 3, null, 5, null, 6, 4, null, 2, 5], trend: "up" }],
 ];
 
 /** Fraction-free count of non-transparent pixels, so "something was painted" is observable. */

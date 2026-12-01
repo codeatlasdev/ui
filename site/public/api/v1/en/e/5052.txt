@@ -1,0 +1,41 @@
+<!-- @codeatlasdev/ui demo #5052 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/install-prompt#steps-by-browser-and-system -->
+Element: #5052 Steps by browser and system (feedback/install-prompt)
+What it shows: The install steps of one browser and system as a carousel with a drawing of each screen, switched between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS.
+When to use: An install help page or the iOS banner: show the steps of the browser the visitor has, never those of another system.
+Spec:
+- `<InstallGuide env={target.env} />` re-created per choice with `{#key picked}`
+- A select picks Safari on iPhone, Chrome on Android, Edge on Windows or Safari on macOS
+- Each slide names the browser and system, draws its screen (bar, menu or dialog) and writes the step
+Tags: install-prompt, pwa, guide, carousel, install
+Needs: @codeatlasdev/ui@4.6.0
+Components: InstallGuide
+Live demo: https://ui.codeatlas.com.br/docs/feedback/install-prompt#steps-by-browser-and-system
+
+<script lang="ts">
+  import { InstallGuide } from '@codeatlasdev/ui';
+
+  const targets = [
+    { id: 'iphone', label: 'Safari on iPhone', env: { platform: 'ios', browser: 'safari' } },
+    { id: 'android', label: 'Chrome on Android', env: { platform: 'android', browser: 'chrome' } },
+    { id: 'windows', label: 'Edge on Windows', env: { platform: 'windows', browser: 'edge' } },
+    { id: 'mac', label: 'Safari on macOS', env: { platform: 'macos', browser: 'safari' } },
+  ] as const;
+  let picked = $state<(typeof targets)[number]['id']>('iphone');
+  const target = $derived(targets.find((t) => t.id === picked) ?? targets[0]);
+</script>
+
+<div class="stage">
+  <label>
+    Browser and system
+    <select bind:value={picked}>
+      {#each targets as t (t.id)}<option value={t.id}>{t.label}</option>{/each}
+    </select>
+  </label>
+  {#key picked}<InstallGuide env={target.env} />{/key}
+</div>
+
+<style>
+  .stage { display: grid; gap: var(--ca-space-3); max-inline-size: calc(var(--ca-space-unit) * 100); }
+  label { display: grid; gap: var(--ca-space-1); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  select { font: inherit; padding: var(--ca-space-1) var(--ca-space-2); border-radius: var(--ca-radius-sm); border: var(--ca-border-width) solid var(--ca-outline-control); background: var(--ca-surface-raised); color: var(--ca-text-primary); }
+</style>

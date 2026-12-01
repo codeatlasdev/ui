@@ -1,0 +1,54 @@
+<!-- @codeatlasdev/ui demo #5049 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/admin-list#status-card -->
+Element: #5049 Status card (layout/admin-list)
+What it shows: A status card with a pulsing live dot, an availability bar for the last 24 hours with a stretch of no data, a sparkline that breaks at missing hours, and a time written in a fixed zone.
+When to use: The head of an admin page or a status board: say at a glance whether a service is up, for how long, and where nobody measured.
+Spec:
+- `<PulseDot status="success" label="Live" />` beside the service name
+- `<AvailabilityBar label="API availability, last 24 hours" {intervals} {from} {to} />` with up, down and degraded intervals and one hole drawn as no data
+- `<Sparkline data={requests} trend="up"` where `null` values are gaps, not zeros
+- `formatTimeInZone(hour(21) + 10 * 60_000, { locale: 'en-US', timeZone: 'America/Sao_Paulo' })` for the last check, the same text on the server and the browser
+Tags: admin, status, availability, sparkline, pulse, recipe
+Needs: @codeatlasdev/ui@4.6.0 + echarts
+Components: AvailabilityBar, Card, Flex, PulseDot, Stack, Sparkline
+Live demo: https://ui.codeatlas.com.br/docs/layout/admin-list#status-card
+
+<script lang="ts">
+  import { AvailabilityBar, Card, Flex, PulseDot, Stack, formatTimeInZone } from '@codeatlasdev/ui';
+  import { Sparkline } from '@codeatlasdev/ui/charts';
+
+  const hour = (h: number) => Date.UTC(2026, 10, 30, h);
+  const from = hour(0);
+  const to = hour(24);
+  const intervals = [
+    { from: hour(0), to: hour(14), status: 'up' as const },
+    { from: hour(14), to: hour(15), status: 'down' as const },
+    { from: hour(15), to: hour(19), status: 'degraded' as const },
+    { from: hour(21), to: hour(24), status: 'up' as const },
+  ];
+  // Requests per hour; null is an hour nobody measured, drawn as a break, never as zero.
+  const requests = [12, 15, 14, 18, null, null, 22, 30, 28, null, 35, 33, 31, 29];
+</script>
+
+<Card>
+  <Stack gap="4">
+    <Flex align="center" gap="2">
+      <PulseDot status="success" label="Live" />
+      <span class="title">API</span>
+      <span class="when">Last check {formatTimeInZone(hour(21) + 10 * 60_000, { locale: 'en-US', timeZone: 'America/Sao_Paulo' })} (São Paulo)</span>
+    </Flex>
+    <Stack gap="1.5">
+      <span class="label">Availability, last 24 hours</span>
+      <AvailabilityBar label="API availability, last 24 hours" {intervals} {from} {to} />
+    </Stack>
+    <Stack gap="1.5">
+      <span class="label">Requests per hour</span>
+      <Sparkline data={requests} trend="up" height="48px" />
+    </Stack>
+  </Stack>
+</Card>
+
+<style>
+  .title { font-weight: var(--ca-font-weight-semibold); }
+  .when { margin-inline-start: auto; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .label { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+</style>
