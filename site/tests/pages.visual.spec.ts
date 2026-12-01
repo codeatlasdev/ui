@@ -12,12 +12,20 @@ import { expect, settle, test, waitIslands } from "./fixtures";
 // 5 s expect and 30 s test defaults are enough on a native machine, so only the shot itself is bounded.
 const SHOT_TIMEOUT = 30_000;
 
+// Same width as a real three-digit total, so the line wraps as it does for the real number.
+const FROZEN_TEXT = "400";
+
 const slug = (p: string) => (p === "/" ? "home" : p.replace(/^\/|\/$/g, "").replaceAll("/", "-"));
 
 async function prepare(page: import("@playwright/test").Page, route: string) {
 	await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
 	await page.goto(route);
 	await waitIslands(page);
+	// Text that changes with the content (the demo total) is replaced by a fixed value, like the clock above,
+	// so adding a demo does not move the baselines. The page's real text is untouched outside this test.
+	await page.evaluate((text) => {
+		for (const el of document.querySelectorAll("[data-vrt-freeze]")) el.textContent = text;
+	}, FROZEN_TEXT);
 	await page.mouse.move(-1, -1);
 	await settle(page);
 }
