@@ -315,6 +315,30 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `.ca-policy__error` `.ca-policy__heading` `.ca-policy__list` `.ca-policy__paragraph` `.ca-policy__text`. The modal is a `Dialog` (`size="lg"`); `.ca-policy__text` is the scroll region (half the viewport height, a keyboard stop while it overflows).
 
+## CheckoutSteps
+
+`.ca-checkout-steps` `.ca-checkout-steps__body` `.ca-checkout-steps__edit` `.ca-checkout-steps__head` `.ca-checkout-steps__marker` `.ca-checkout-steps__step` `.ca-checkout-steps__summary` `.ca-checkout-steps__title`. State on the step: `data-open`, `data-done`. Token: `--ca-checkout-marker` (marker size).
+
+## OnboardingChecklist
+
+`.ca-onboarding` `.ca-onboarding__count` `.ca-onboarding__desc` `.ca-onboarding__head` `.ca-onboarding__list` `.ca-onboarding__marker` `.ca-onboarding__name` `.ca-onboarding__step` `.ca-onboarding__text` `.ca-onboarding__title`; `data-done` on a finished step.
+
+## Tip
+
+`.ca-tip` `.ca-tip__body` `.ca-tip__content` `.ca-tip__icon` `.ca-tip__title`.
+
+## QuietHoursField
+
+`.ca-quiet-hours` `.ca-quiet-hours__field` `.ca-quiet-hours__fields` `.ca-quiet-hours__hint` `.ca-quiet-hours__next`.
+
+## ChannelLevels
+
+`.ca-channel-levels` `.ca-channel-levels__desc` `.ca-channel-levels__label` `.ca-channel-levels__row` `.ca-channel-levels__text`.
+
+## DeviceList
+
+`.ca-device-list` `.ca-device-list__detail` `.ca-device-list__empty` `.ca-device-list__name` `.ca-device-list__row` `.ca-device-list__text`.
+
 ## Presence
 
 `.ca-presence` with `data-state="online|idle|offline"` (offline is a hollow ring; all three take the same box) and `data-overlay` to pin it to the bottom-end corner of the positioned parent. Tokens: `--ca-presence-size` (default `0.625rem`), `--ca-presence-color`. `PresenceList`: `.ca-presence-list` `.ca-presence-list__avatar` `.ca-presence-list__detail` `.ca-presence-list__empty` `.ca-presence-list__meta` `.ca-presence-list__name` `.ca-presence-list__row` `.ca-presence-list__state` `.ca-presence-list__text`.
@@ -709,7 +733,7 @@ State attributes on `.ca-scroll-row`: `[data-fade="start|end|both"]` (the edge(s
 
 ## SettingItem
 
-`.ca-setting-item` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__label` `.ca-setting-item__text`
+`.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
 
 ## Sheet
 

@@ -1,0 +1,47 @@
+---
+title: OnboardingChecklist and Tip
+description: A first-steps checklist with the steps of the user's role and a count, and a hint that stays dismissed per user.
+group: Feedback
+order: 16
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { OnboardingChecklist, Tip } from "@codeatlasdev/ui";
+
+  let steps = $state([
+    { id: "profile", title: "Complete your profile", done: true },
+    { id: "payout", title: "Set up payouts", roles: ["seller"], actionLabel: "Set up" },
+    { id: "tour", title: "Take the tour", href: "/tour" },
+  ]);
+
+  function run(step) {
+    step.done = true;
+  }
+</script>
+
+<OnboardingChecklist {steps} role={user.role} onstep={run} ondismiss={hide} />
+
+<Tip id="export-overnight" userId={user.id} title="Exports">Large exports run overnight.</Tip>
+```
+
+`OnboardingChecklist` shows the steps with no `roles` and those whose `roles` include `role`, a bar and "2 of 5". You own the state: set a step's `done` and the count, the bar and the screen reader announcement follow at once, with no reload. A role with no step renders nothing at all, not an empty card. A step with `href` is a link; any other open step gets a button that calls `onstep`. `ondismiss` adds a Dismiss button.
+
+`Tip` is a hint the user dismisses for good. The dismissal lives in `localStorage` under the tip `id` and the `userId`, so two accounts on one browser each see it once. It is drawn only after the page mounts: the server HTML and the first client paint carry nothing, so a dismissed tip never flashes and the markup cannot differ between server and client.
+
+<Props for="OnboardingChecklist" title="OnboardingChecklist" rows={[
+  { name: "steps", type: "{ id: string; title: string; description?: string; done?: boolean; roles?: string[]; href?: string; actionLabel?: string }[]", description: "All the steps. Required." },
+  { name: "role", type: "string", description: "The user's role; filters steps with roles." },
+  { name: "title", type: "string", description: "Heading. Default Get started." },
+  { name: "onstep", type: "(step) => void", description: "The button of a step without href was pressed." },
+  { name: "ondismiss", type: "() => void", description: "Shows a Dismiss button." },
+]} />
+
+<Props for="Tip" title="Tip" rows={[
+  { name: "id", type: "string", description: "Names the tip in storage. Keep it stable. Required." },
+  { name: "userId", type: "string", description: "The signed-in user, so the dismissal is per person." },
+  { name: "title", type: "string", description: "Bold first line." },
+  { name: "ondismiss", type: "() => void", description: "The user dismissed the tip." },
+  { name: "children", type: "Snippet", description: "The hint." },
+]} />

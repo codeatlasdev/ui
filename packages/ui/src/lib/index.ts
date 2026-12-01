@@ -98,6 +98,8 @@ export { default as Card } from "./components/Card/Card.svelte";
 export { default as Carousel } from "./components/Carousel/Carousel.svelte";
 export { default as CarouselItem } from "./components/Carousel/CarouselItem.svelte";
 export { default as CenteredPage } from "./components/CenteredPage/CenteredPage.svelte";
+export type { Channel } from "./components/ChannelLevels/ChannelLevels.svelte";
+export { default as ChannelLevels } from "./components/ChannelLevels/ChannelLevels.svelte";
 export { default as ApprovalCard } from "./components/Chat/ApprovalCard.svelte";
 export type { ApprovalGate, ToolApproved } from "./components/Chat/approval-gate.js";
 export { createApprovalGate } from "./components/Chat/approval-gate.js";
@@ -153,6 +155,8 @@ export { default as StreamControls } from "./components/Chat/StreamControls.svel
 export { default as ToolCallCard } from "./components/Chat/ToolCallCard.svelte";
 export { default as TypingIndicator } from "./components/Chat/TypingIndicator.svelte";
 export { default as Checkbox } from "./components/Checkbox/Checkbox.svelte";
+export type { CheckoutStepItem } from "./components/CheckoutSteps/CheckoutSteps.svelte";
+export { default as CheckoutSteps } from "./components/CheckoutSteps/CheckoutSteps.svelte";
 export { default as Chip } from "./components/Chip/Chip.svelte";
 export { default as ChipRow } from "./components/Chip/ChipRow.svelte";
 export type { ChipGroupItem } from "./components/ChipGroup/ChipGroup.svelte";
@@ -213,6 +217,8 @@ export {
 	today,
 	ZonedDateTime,
 } from "./components/Date/index.js";
+export type { Device } from "./components/DeviceList/DeviceList.svelte";
+export { default as DeviceList } from "./components/DeviceList/DeviceList.svelte";
 // ── OVERLAYS & NAVIGATION ─────────────────────────────────────────────────────
 export { default as Dialog } from "./components/Dialog/Dialog.svelte";
 export type { DisplaySection } from "./components/DisplayOptions/DisplayOptions.svelte";
@@ -350,6 +356,8 @@ export { default as NavigationMenuSection } from "./components/NavigationMenu/Na
 export type { NotificationItem } from "./components/NotificationBell/NotificationBell.svelte";
 export { default as NotificationBell } from "./components/NotificationBell/NotificationBell.svelte";
 export { default as NumberField } from "./components/NumberField/NumberField.svelte";
+export type { ChecklistStep } from "./components/OnboardingChecklist/OnboardingChecklist.svelte";
+export { default as OnboardingChecklist } from "./components/OnboardingChecklist/OnboardingChecklist.svelte";
 export { default as PageFrame } from "./components/PageFrame/PageFrame.svelte";
 export { default as PageShell } from "./components/PageShell/PageShell.svelte";
 export { default as Pagination } from "./components/Pagination/Pagination.svelte";
@@ -370,6 +378,7 @@ export { default as Progress } from "./components/Progress/Progress.svelte";
 export { default as PropertyList } from "./components/PropertyList/PropertyList.svelte";
 export { default as PropertyRow } from "./components/PropertyList/PropertyRow.svelte";
 export { default as PullToRefresh } from "./components/PullToRefresh/PullToRefresh.svelte";
+export { default as QuietHoursField } from "./components/QuietHoursField/QuietHoursField.svelte";
 export type { RadioItem } from "./components/RadioGroup/RadioGroup.svelte";
 export { default as RadioGroup } from "./components/RadioGroup/RadioGroup.svelte";
 export { default as RangeHistogram } from "./components/RangeHistogram/RangeHistogram.svelte";
@@ -392,6 +401,9 @@ export { default as ScrollRowGroup } from "./components/ScrollRow/ScrollRowGroup
 export { default as SearchField } from "./components/SearchField/SearchField.svelte";
 export { default as Section } from "./components/Section/Section.svelte";
 export { default as Select } from "./components/Select/Select.svelte";
+export { default as CardListSkeleton } from "./components/SettingItem/CardListSkeleton.svelte";
+export { default as ListSkeleton } from "./components/SettingItem/ListSkeleton.svelte";
+export { default as SettingGroup } from "./components/SettingItem/SettingGroup.svelte";
 export { default as SettingItem } from "./components/SettingItem/SettingItem.svelte";
 export { default as Sheet } from "./components/Sheet/Sheet.svelte";
 export { default as SiteHeader } from "./components/SiteHeader/SiteHeader.svelte";
@@ -437,6 +449,7 @@ export { default as ThemeIsland } from "./components/ThemeIsland/ThemeIsland.sve
 export { default as ThemeToggle } from "./components/ThemeToggle/ThemeToggle.svelte";
 export type { TimelineItem } from "./components/Timeline/Timeline.svelte";
 export { default as Timeline } from "./components/Timeline/Timeline.svelte";
+export { default as Tip } from "./components/Tip/Tip.svelte";
 // ── FEEDBACK ──────────────────────────────────────────────────────────────────
 export { default as Toaster } from "./components/Toast/Toaster.svelte";
 export { default as Toggle } from "./components/Toggle/Toggle.svelte";
@@ -668,6 +681,8 @@ export type { OverlayBridge, OverlayHistoryAdapter } from "./utils/overlay-histo
 export { bridgeOverlaysToHistory, overlayStep } from "./utils/overlay-history.js";
 export type { PerfMode, PerfPreference, PerfSignals } from "./utils/perf.js";
 export { lowPerformance } from "./utils/perf.js";
+export type { QuietHours } from "./utils/quiet-hours.js";
+export { isQuietAt, quietHours } from "./utils/quiet-hours.js";
 export type {
 	BackAction,
 	BackState,

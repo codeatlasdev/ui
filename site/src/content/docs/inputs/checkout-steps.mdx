@@ -1,0 +1,52 @@
+---
+title: CheckoutSteps
+description: An accordion of checkout steps with one open at a time, a summary and an Edit button on finished steps, and focus on the first field of the step that opens.
+group: Inputs
+order: 24
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { Button, CheckoutSteps, TextField } from "@codeatlasdev/ui";
+
+  let open = $state("identify");
+  let email = $state("");
+  let done = $state([]);
+
+  const steps = $derived([
+    { id: "identify", title: "Identify", summary: email, done: done.includes("identify") },
+    { id: "payment", title: "Payment", done: done.includes("payment") },
+  ]);
+
+  function next(id, to) {
+    done = [...done, id];
+    open = to;
+  }
+</script>
+
+<CheckoutSteps {steps} bind:open>
+  {#snippet step(item)}
+    {#if item.id === "identify"}
+      <TextField label="Email" bind:value={email} />
+      <Button onclick={() => next("identify", "payment")}>Continue</Button>
+    {:else}
+      <TextField label="Card number" />
+    {/if}
+  {/snippet}
+</CheckoutSteps>
+```
+
+Only one step is open: `open` is the id of that step, and setting it closes the previous one. A finished step (`done`) folds to its `summary` and an Edit button (named "Edit Identify", "Editar Identify" in pt-BR); pressing it opens the step and calls `onedit`. Whenever `open` changes, focus moves to the first field of the step that opens, so a keyboard or screen reader user lands where the work is; the first paint never steals focus, and `autofocus={false}` turns it off.
+
+Only the open step renders its body. Keep the values in your own state (as `email` above), not in the fields of a closed step. Step titles are headings (level 3 by default, `headingLevel`), the open step has `aria-current="step"`, and a finished step is named "(Completed)" for screen readers.
+
+<Props rows={[
+  { name: "steps", type: "{ id: string; title: string; summary?: string; done?: boolean }[]", description: "The steps, in order. Required." },
+  { name: "open", type: "string", description: "Id of the open step. Bindable; undefined closes every step." },
+  { name: "step", type: "Snippet<[CheckoutStepItem, number]>", description: "The body of the open step. Required." },
+  { name: "onedit", type: "(id: string) => void", description: "An Edit button was pressed; open already points at the step." },
+  { name: "autofocus", type: "boolean", default: "true", description: "Move focus to the first field when a step opens." },
+  { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "3", description: "Heading level of the step titles." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />
