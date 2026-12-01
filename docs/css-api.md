@@ -91,6 +91,12 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `.ca-box`
 
+## Boundary
+
+`.ca-boundary` `.ca-boundary__cards` `.ca-boundary__list` `.ca-boundary__loading` `.ca-boundary__record-row`
+
+`.ca-boundary` (#1590) is the region of a `createResource`: `data-state` is `loading`, `ready`, `empty`, `error` or `idle` and `aria-busy` is set while a load runs. `.ca-boundary__loading` holds the skeleton from the first frame and is `visibility: hidden` until `delay` (`data-shown`). Scoped variables read from any ancestor, with these fallbacks: `--ca-boundary-row` (`3rem`, height of a list or record row), `--ca-boundary-gap` (`--ca-space-2`), `--ca-boundary-card` (`10rem`); give the content the same variables so the swap shifts nothing.
+
 ## BrandMark
 
 `.ca-brand-mark` `.ca-brand-mark__glyph` `.ca-brand-mark__scan`

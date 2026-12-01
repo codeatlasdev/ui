@@ -19,7 +19,7 @@ import DelayedSrc from "~/demos/navigation/loading-boundary/Delayed.svelte?raw";
 </LoadingBoundary>
 ```
 
-`LoadingBoundary` wraps `<svelte:boundary>` for content that suspends on `await`. It shows nothing for the first `delay` ms (200 by default), so a fast response never flickers a skeleton. Once the placeholder is visible it stays for at least `minDuration` ms (500), so it never flashes for one frame either. Under a second, show nothing; under ten, a skeleton (NN/g). While waiting the region is `role="group"` with `aria-busy="true"` and an accessible name. The default placeholder is `rows` skeleton lines; pass a `pending` snippet shaped like your content to keep the layout still. It needs the `experimental.async` Svelte compiler option in the app.
+`LoadingBoundary` wraps `<svelte:boundary>` for content that suspends on `await`. It shows nothing for the first `delay` ms (200 by default), so a fast response never flickers a skeleton. Once the placeholder is visible it stays for at least `minDuration` ms (500), so it never flashes for one frame either. Under a second, show nothing; under ten, a skeleton (NN/g). While waiting the region is `role="group"` with `aria-busy="true"` and an accessible name. The default placeholder is `rows` skeleton lines; pass a `pending` snippet shaped like your content to keep the layout still. It needs the `experimental.async` Svelte compiler option in the app. When you own the load (a `createResource`) and need the empty and error states too, use [`Boundary`](/docs/feedback/boundary/).
 
 <Demo title="Fast and slow loads" description="A 100 ms load shows nothing. A 1.5 s load shows the skeleton after 200 ms, then the rows." src={DelayedSrc}><Delayed client:visible /></Demo>
 

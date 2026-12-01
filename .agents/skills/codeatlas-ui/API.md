@@ -841,6 +841,33 @@ Variables: `--ca-nav-i` `--ca-nav-n`
 
 Data attributes: `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`)
 
+## Boundary
+
+`import { Boundary } from "@codeatlasdev/ui"` (generic: `T`)
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `resource` | `Resource<T>` |  | What to draw: a `createResource(...)`. |
+| `shape?` | `BoundaryShape` | `'list:3'` | Final shape of the content, so the skeleton has its geometry. |
+| `delay?` | `number` | `1000` | Wait this long (ms) before the skeleton shows. |
+| `label?` | `string` |  | Accessible name of the busy region. Default: a localised "Loading…". |
+| `emptyLabel?` | `string` |  | Title of the default empty state and the message announced when the resource is empty. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children` (`Snippet<[T]>`): The content, given the data.; `loading`: Replaces the skeleton. It is still hidden until `delay`, so give it the geometry of the content.; `empty`: The resource is a collection (or `isEmpty` says so) and holds nothing. Without it a collection warns in dev.; `error` (`Snippet<[unknown, () => void]>`): A failed load. Gets the error and `retry`. Default: `QueryError` with a retry button.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'resource' \| 'aria-busy' \| 'aria-label' \| 'role'>`
+
+Forwards other attributes to `<div>`.
+
+Parts: `ca-boundary` `ca-boundary__cards` `ca-boundary__list` `ca-boundary__loading` `ca-boundary__record-row`
+
+Variables: `--ca-boundary-gap`
+
+Data attributes: `data-shown` (`false`)
+
+Tokens: `--ca-boundary-gap`
+
 ## Box
 
 `import { Box } from "@codeatlasdev/ui"` (generic: `T extends ElementTag = 'div'`)
@@ -9139,8 +9166,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@512: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@514: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@513: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@515: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 

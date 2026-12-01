@@ -20,6 +20,7 @@ import { avatar } from "./groups/avatar.js";
 import { avatarGroup } from "./groups/avatarGroup.js";
 import { badge } from "./groups/badge.js";
 import { betaBadge } from "./groups/betaBadge.js";
+import { boundary } from "./groups/boundary.js";
 import { breadcrumb } from "./groups/breadcrumb.js";
 import { button } from "./groups/button.js";
 import { calendar } from "./groups/calendar.js";
@@ -166,6 +167,7 @@ export const groups = {
 	betaBadge,
 	infoTip,
 	trendBadge,
+	boundary,
 	breadcrumb,
 	calendar,
 	canvas,

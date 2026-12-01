@@ -88,6 +88,11 @@
 			"svelte": "./dist/state/index.js",
 			"default": "./dist/state/index.js"
 		},
+		"./resource": {
+			"types": "./dist/resource/index.d.ts",
+			"svelte": "./dist/resource/index.js",
+			"default": "./dist/resource/index.js"
+		},
 		"./table": {
 			"types": "./dist/components/DataTable/index.d.ts",
 			"svelte": "./dist/components/DataTable/index.js",
