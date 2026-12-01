@@ -178,8 +178,15 @@ function constType(type: ts.Type, at: ts.Node, checker: ts.TypeChecker): string 
 	return `{\n${members.join("\n")}\n}`;
 }
 
+/** The documented exports, and every name each entry point exports (the static check's list of what exists). */
+export interface ExtractedExports {
+	exports: ManifestExport[];
+	/** Import specifier to every export name of that entry, re-exports of other packages and types declared in `.svelte` files included. */
+	names: Record<string, string[]>;
+}
+
 /** Every export of every entry that is not a component and is declared in this package. */
-export function extractExports(components: ManifestComponent[]): ManifestExport[] {
+export function extractExports(components: ManifestComponent[]): ExtractedExports {
 	const files = Object.values(API_ENTRIES).map((f) => join(LIB, f));
 	const program = ts.createProgram(files, {
 		target: ts.ScriptTarget.ESNext,
@@ -193,11 +200,14 @@ export function extractExports(components: ManifestComponent[]): ManifestExport[
 	const checker = program.getTypeChecker();
 	const component = new Set(components.map((c) => `${c.import}:${c.name}`));
 	const out: ManifestExport[] = [];
+	const names: Record<string, string[]> = {};
 	for (const [entry, file] of Object.entries(API_ENTRIES)) {
 		const sf = program.getSourceFile(join(LIB, file));
 		const mod = sf && checker.getSymbolAtLocation(sf);
 		if (!mod) throw new Error(`cannot resolve entry ${file}`);
-		for (const exported of checker.getExportsOfModule(mod)) {
+		const all = checker.getExportsOfModule(mod);
+		names[entry] = all.map((e) => e.name).sort();
+		for (const exported of all) {
 			if (component.has(`${entry}:${exported.name}`)) continue;
 			const target =
 				exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
@@ -225,5 +235,6 @@ export function extractExports(components: ManifestComponent[]): ManifestExport[
 			});
 		}
 	}
-	return out.sort((a, b) => a.import.localeCompare(b.import) || a.name.localeCompare(b.name));
+	out.sort((a, b) => a.import.localeCompare(b.import) || a.name.localeCompare(b.name));
+	return { exports: out, names };
 }

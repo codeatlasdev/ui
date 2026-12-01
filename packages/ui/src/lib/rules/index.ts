@@ -34,24 +34,34 @@ export const getRule = (id: string): Rule | undefined => BY_ID.get(id);
 
 /**
  * A finding of `rule`: its check, why and fix from the registry, with what was `measured` on the page.
- * `severity` lowers (or confirms) the rule's own when the measurement is only a warning.
+ * `severity` lowers (or confirms) the rule's own when the measurement is only a warning; `fix` names the exact
+ * component, prop or token where the registry's own fix is general (a static check knows the nearest real name).
  */
 export function findingFrom(
 	rule: Rule,
 	measured: string,
 	where: Partial<Pick<RuleFinding, "selector" | "rect" | "source" | "owner" | "viewport">> & {
 		severity?: RuleSeverity;
+		fix?: string;
 	} = {}
 ): RuleFinding {
-	const { severity = rule.severity, selector, rect, source, owner, viewport } = where;
+	const {
+		severity = rule.severity,
+		selector,
+		rect,
+		source,
+		owner,
+		viewport,
+		fix = rule.fix,
+	} = where;
 	return {
 		rule: rule.id,
 		severity,
 		check: rule.check,
 		why: rule.why,
-		fix: rule.fix,
+		fix,
 		measured,
-		message: `${measured}. Check: ${rule.check} Why: ${rule.why} Fix: ${rule.fix}`,
+		message: `${measured}. Check: ${rule.check} Why: ${rule.why} Fix: ${fix}`,
 		...(selector ? { selector } : {}),
 		...(rect ? { rect } : {}),
 		...(source ? { source } : {}),

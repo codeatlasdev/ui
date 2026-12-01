@@ -1,0 +1,51 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { loadGuardConfig } from "../ui-guard.ts";
+import type { Catalog } from "./catalog.ts";
+import { agentReport } from "./format.ts";
+import { CHECKED, runCheck } from "./run.ts";
+import { checkSource } from "./source.ts";
+import type { CheckResult } from "./types.ts";
+
+/** What `check_svelte` takes: the text of a file, or the path of one. */
+export type CheckInput = { source: string; file?: string } | { path: string };
+
+/** The outcome of one `check_svelte` call: the text to show and whether the file could be checked at all. */
+export interface ToolAnswer {
+	text: string;
+	ok: boolean;
+	result?: CheckResult;
+}
+
+/**
+ * The engine of the MCP tool `check_svelte`: the same checks as `codeatlas-ui check`, for a source string or a
+ * file under `cwd`. Findings come with their fix; a clean file answers `✓ pass`.
+ */
+export function checkSvelte(input: CheckInput, catalog: Catalog, cwd = process.cwd()): ToolAnswer {
+	const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"));
+	let result: CheckResult;
+	if ("path" in input) {
+		const path = resolve(cwd, input.path);
+		if (!CHECKED.test(path) || !existsSync(path))
+			return { ok: false, text: `${input.path}: not a .svelte, .astro or .css file that exists` };
+		result = runCheck([input.path], catalog, { cwd, ...config });
+	} else {
+		const file = input.file ?? "Component.svelte";
+		try {
+			result = {
+				files: [file],
+				findings: checkSource(file, input.source, catalog, config),
+				errors: [],
+			};
+		} catch (e) {
+			result = { files: [file], findings: [], errors: [{ file, message: (e as Error).message }] };
+		}
+	}
+	if (result.errors.length && !result.findings.length)
+		return {
+			ok: false,
+			result,
+			text: result.errors.map((e) => `${e.file}: could not check: ${e.message}`).join("\n"),
+		};
+	return { ok: true, result, text: agentReport(result, "check_svelte") || "✓ pass" };
+}

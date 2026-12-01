@@ -6,6 +6,7 @@
  *   claude mcp add codeatlas-ui -- npx -y -p @codeatlasdev/ui ca-ui-mcp
  *
  * Tools: get_recipe, list_components, get_component, get_export, get_equivalent, list_parts, search_tokens, list_surfaces, get_guide,
+ * get_rules (the interface rules with their reason, fix and sources), check_svelte (static check of a Svelte file: unknown components and props with the nearest real name, deep imports, non-stable parts, lint rules),
  * list_concepts, get_concept (the Concepts pages with their claims, limits and sources), search_terms, get_term, get_reference (the design atlas and its verified sources), search_demos, get_demo, get_style (a design style: traits, pitfalls with sources, the designStyle recipe), get_release (a release as a post: highlights, numbers with their conditions, behaviour changes, every change linked to its PR), search_ui, list_facets, get_related, search_issues (open issues that match a query, so a filed gap gets a comment, not a duplicate), report_issue (drafts a sanitized GitHub issue from a library problem; it never posts anything).
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -36,10 +37,13 @@ import {
 } from "../scripts/index-search.ts";
 import type { StyleFile } from "../scripts/styles-markdown.ts";
 import { API_DIR, API_PATHS } from "../src/cli/agent-guide.ts";
+import type { Catalog } from "../src/cli/check/catalog.ts";
 import { type Equivalent, findEquivalent } from "../src/cli/equivalents.ts";
 import { searchIssues } from "../src/cli/issues-search.ts";
 import { type MigrationFile, migrationMarkdown } from "../src/cli/migrations.ts";
 import { buildReport } from "../src/cli/report.ts";
+import { rules, TOPICS } from "../src/lib/rules/index.ts";
+import type { Rule } from "../src/lib/rules/types.ts";
 
 // Built to dist/bin/ca-ui-mcp.js; the manifests sit one level up in dist/.
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -78,6 +82,9 @@ const releases = existsSync(join(DIST, "releases.json"))
 	? load<ReleaseFile>("releases.json")
 	: undefined;
 const noReleases = "No release posts in this build (dist/releases.json is missing).";
+
+/** The static check's view of the library, built from the manifests on the first `check_svelte` call. */
+let checkCatalog: Catalog | undefined;
 
 const text = (s: string) => ({ content: [{ type: "text" as const, text: s }] });
 const fail = (s: string) => ({ ...text(s), isError: true });
@@ -651,6 +658,84 @@ server.registerTool(
 		return hit
 			? text(hit)
 			: fail(`No release "${version}". Releases: ${releases.versions.join(", ")}.`);
+	}
+);
+
+/** A rule as an agent reads it: what it checks, why, and the fix, with how well it is backed. */
+const ruleText = (r: Rule) =>
+	[
+		`## \`${r.id}\`: ${r.title}`,
+		`Severity: ${r.severity}. Checkable by: ${r.checkable}. Strength: ${r.strength}${r.sources.length ? ` (sources: ${r.sources.join(", ")})` : ""}.${r.detector ? ` Detector: ${r.detector}.` : ""}${r.lint ? ` Lint: ${r.lint}.` : ""}${r.scope ? ` Applies to: ${r.scope}.` : ""}`,
+		`Check: ${r.check}`,
+		`Why: ${r.why}`,
+		`Fix: ${r.fix}`,
+	].join("\n");
+
+server.registerTool(
+	"get_rules",
+	{
+		description:
+			"The interface rules of the library, from the one registry that also feeds the linters, the detectors and the audit: for each, what it checks, why, the fix (the component, prop or token), how well it is backed (standard, guideline, empirical, practice or heuristic, with the source ids) and what can decide it (a DOM detector, a static check, a lint rule, a person). `id` returns one rule (a finding's `rule`); `query` searches ids, titles, checks, reasons and fixes (`focus`, `padding`, `contrast`); with neither, lists every rule by topic. Use it when a finding names a rule and you need its reason, or before you write a screen to know what will be checked.",
+		inputSchema: { id: z.string().optional(), query: z.string().optional() },
+	},
+	({ id, query }) => {
+		if (id) {
+			const r = rules.find((x) => squash(x.id) === squash(id));
+			if (r) return text(ruleText(r));
+			const near = rules.filter((x) => squash(x.id).includes(squash(id))).map((x) => x.id);
+			return fail(
+				`No rule "${id}".${near.length ? ` Did you mean: ${near.join(", ")}?` : " get_rules without arguments lists them all."}`
+			);
+		}
+		if (query) {
+			const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+			const hits = rules.filter((r) => {
+				const hay = `${r.id} ${r.title} ${r.check} ${r.why} ${r.fix}`.toLowerCase();
+				return words.every((w) => hay.includes(w));
+			});
+			if (!hits.length)
+				return fail(`No rule matches "${query}". get_rules without arguments lists them all.`);
+			return text(
+				hits.length <= 5
+					? hits.map(ruleText).join("\n\n")
+					: `${hits.length} rules match "${query}" (get_rules with an id gives the reason and the fix):\n${hits.map((r) => `- ${r.id}: ${r.title}`).join("\n")}`
+			);
+		}
+		return text(
+			`${rules.length} rules; get_rules with an id gives the reason and the fix.\n\n${TOPICS.map((t) => `## ${t.title}\n${t.rules.map((r) => `- ${r.id}: ${r.title}`).join("\n")}`).join("\n\n")}`
+		);
+	}
+);
+
+server.registerTool(
+	"check_svelte",
+	{
+		description:
+			"Static check of a Svelte file against the library, no browser, in milliseconds: a component or name imported from @codeatlasdev/ui that does not exist, a prop the component does not have (with the nearest real name), an import that reaches into the package's files, app CSS on a `.ca-*` class that is not a stable part, plus the lint rules (literal colors and sizes, inline styles, `:global(.ca-*)`, visible text not read from messages). Every finding has file:line:column, the rule id (get_rules explains it) and a fix that names the real API. Run it on every .svelte file you write or edit and fix only what it names; then check again. Pass `source` (the file's text; `file` names it for the report) or `path` (relative to the working directory). The rules of ui-guard.config.json in the working directory apply.",
+		inputSchema: {
+			source: z.string().optional(),
+			file: z.string().optional(),
+			path: z.string().optional(),
+		},
+	},
+	async ({ source, file, path }) => {
+		if ((source === undefined) === (path === undefined))
+			return fail("Pass exactly one of `source` (the file's text) or `path`.");
+		try {
+			// Loaded on first use: the check reads the Svelte compiler, which a lookup-only session does not need.
+			const [{ loadCatalog }, { checkSvelte }] = await Promise.all([
+				import("../src/cli/check/catalog.ts"),
+				import("../src/cli/check/tool.ts"),
+			]);
+			checkCatalog ??= loadCatalog(DIST);
+			const answer = checkSvelte(
+				path !== undefined ? { path } : { source: source as string, file },
+				checkCatalog
+			);
+			return answer.ok ? text(answer.text) : fail(answer.text);
+		} catch (e) {
+			return fail(`Could not check: ${(e as Error).message}`);
+		}
 	}
 );
 

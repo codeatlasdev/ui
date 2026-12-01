@@ -64,6 +64,8 @@ export interface Manifest {
 	components: ManifestComponent[];
 	/** Every other export of every entry point: functions, stores, constants, classes, types. */
 	exports: ManifestExport[];
+	/** Import specifier to every name that entry point exports, whatever declares it (re-exports of other packages and `.svelte` module types included). */
+	entryNames: Record<string, string[]>;
 }
 
 // ── props extraction ──────────────────────────────────────────────────────────
@@ -455,5 +457,6 @@ export function buildManifest(): Manifest {
 	}
 	components.sort((a, b) => a.name.localeCompare(b.name));
 	const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-	return { name: pkg.name, version: pkg.version, components, exports: extractExports(components) };
+	const { exports, names } = extractExports(components);
+	return { name: pkg.name, version: pkg.version, components, exports, entryNames: names };
 }

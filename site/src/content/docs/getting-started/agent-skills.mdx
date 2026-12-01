@@ -23,7 +23,7 @@ The `codeatlas-ui` skill is a process an agent follows, with the library's check
 A screen is done when all of this holds:
 
 1. It compiles and renders.
-2. `check_svelte` finds no unknown component, prop or snippet.
+2. `check_svelte` ([static check](/docs/getting-started/check/)) finds no unknown component, prop or snippet.
 3. `audit_screen` is clean, or every finding is answered: fixed, or kept with its rule id and a reason.
 4. At most 3 rounds of check, fix, check again. A revision is kept only when it has fewer findings and no new one.
 5. The closing summary has four parts: **Made**, **Decisions**, **Checked**, **Left open**.

@@ -69,6 +69,42 @@ export const code: RuleTopic = {
 			lint: "tokens/focus-ratchet",
 		},
 		{
+			id: "unknown-component",
+			title: "Imports name only what the package exports",
+			check:
+				"Every name imported from `@codeatlasdev/ui` or one of its entry points is exported by that entry point.",
+			why: "A name the package does not export is `undefined` at run time or breaks the build; an invented name looks plausible and is the commonest way to misuse an API you have seen rarely.",
+			fix: "Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+		},
+		{
+			id: "unknown-prop",
+			title: "A component receives only props it declares",
+			check:
+				"Every attribute of a library component is one of its props or snippets, an attribute of the element it forwards the rest to, a `data-*` or `aria-*` attribute, or a lowercase `on<event>` handler.",
+			why: "A prop the component does not have is ignored without an error, so the screen looks finished and the behavior is missing.",
+			fix: "Use the prop the finding names (`get_component` lists them all with their types).",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+		},
+		{
+			id: "internal-import",
+			title: "The package is imported through its entry points",
+			check:
+				"No import reaches into the package's files (`dist/`, `src/`, a component path): only `@codeatlasdev/ui` and the entry points its `exports` lists.",
+			why: "A deep path is not part of the public API: it moves or disappears in any release, and it can load a second copy of a component.",
+			fix: 'Import the name from its entry point (`get_export` gives it), e.g. `import { Button } from "@codeatlasdev/ui"`.',
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+		},
+		{
 			id: "svelte-ignore",
 			title: "A `svelte-ignore` lists warning codes only",
 			check: "A `svelte-ignore` comment holds only warning codes, with no prose after them.",

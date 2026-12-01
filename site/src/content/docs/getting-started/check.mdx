@@ -1,0 +1,98 @@
+---
+title: Static check
+description: "codeatlas-ui check and the MCP tool check_svelte: unknown components and props with the nearest real name, deep imports, parts that are not stable and the lint rules, with no browser, in milliseconds."
+group: Getting started
+order: 34
+---
+
+`codeatlas-ui check` reads your `.svelte` files and answers one question before anything renders: does this file use the library the way the library exists? It needs no browser and no dev server, and a typical file takes a few milliseconds. The MCP tool `check_svelte` runs the same engine, so an agent can check a file it has just written ([ADR 0004](https://github.com/codeatlasdev/ui/blob/main/docs/adr/0004-agent-experience.md) §3).
+
+```bash
+npx -y -p @codeatlasdev/ui codeatlas-ui check src
+```
+
+In a project that has the package installed, `./node_modules/.bin/codeatlas-ui check` is the same command. Write the package in the command (`-p @codeatlasdev/ui`): `bunx codeatlas-ui` on its own downloads a different package.
+
+## What it checks
+
+Every finding has a rule id, a position (`file:line:column`) and a fix that names the real API. The ids are in the [rules registry](/docs/concepts/design-language/); `get_rules` (MCP) explains one.
+
+| Rule | A finding means | The fix names |
+|---|---|---|
+| `unknown-component` | A name imported from `@codeatlasdev/ui` or one of its entry points that the entry point does not export (a typo, an invented component, a name from another entry point, a default import) | The nearest real name, or the entry point that does export it |
+| `unknown-prop` | An attribute on a library component that is not one of its props or snippets, not an attribute of the element it forwards the rest to, and not `data-*`, `aria-*` or a lowercase `on…` handler | The nearest real prop (`className` gives `class`), or the list of props |
+| `internal-import` | An import that reaches into the package's files (`@codeatlasdev/ui/dist/...`, `.../src/...`, a `.svelte` path) | The entry point that exports the name |
+| `part-override` | App CSS that selects a `.ca-*` class that is not a stable part (`dist/parts.json`, the list `list_parts` shows) and is not a utility class | The nearest stable part, or the component whose variables and data attributes to use |
+
+A component that forwards its remaining props to an element accepts that element's attributes: `Badge` renders a `span`, so `title`, `id` and `role` pass, and `href` does not. The manifest records the target (`rest` in `components.json`), and the check only flags a name that is neither a prop nor an attribute of that element.
+
+The lint rules of [`codeatlas-ui lint`](/docs/getting-started/pitfalls/) run too, under their registry ids: `literal-color`, `literal-size`, `inline-style`, `global-ca`, `i18n-literal`, the layout and mobile rules and the others. `ui-guard.config.json` in the working directory applies (`allow`, `forbiddenTerms`, `reloadRoutes`), and a `ca-ui-workaround(#n)` marker excuses a line as it does for `lint`. A `.css` or `.astro` file is read for the selector and lint rules only; the component checks need a `.svelte` file.
+
+## Use
+
+```bash
+codeatlas-ui check                          # every .svelte, .astro and .css file under src
+codeatlas-ui check src/routes/orders        # files or directories
+codeatlas-ui check --changed                # changed since git HEAD, plus untracked files
+codeatlas-ui check --format json            # the whole result as JSON
+codeatlas-ui check --changed --emit claude  # an agent hook (below)
+```
+
+| Option | Does |
+|---|---|
+| `--changed` | Checks the files changed against `HEAD` (staged or not) plus the untracked ones that git does not ignore. A commit-less repository counts every tracked file as changed. Give files or `--changed`, not both. |
+| `--format text` | The default. Findings grouped by file, one per line: `file:line:column rule: what was found (fix)`. `✓ pass` when clean. |
+| `--format json` | `{ files, findings, errors }`. Each finding is the `Finding` of ADR 0004: `rule`, `severity`, `check`, `why`, `fix`, `measured`, `message` and `source: { file, line, column }`. |
+| `--format agent` | A short message for a model: the findings, then the rule of the loop (fix only what is named, check again, at most 3 rounds). Empty output is `✓ pass`. |
+| `--emit <agent>` | The envelope that agent's hook reads (below). Implies `--format agent`. |
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Clean. Also every `--emit` run that could check: the findings travel in the envelope |
+| 2 | Findings |
+| 1 | It could not check: the package is not built or installed, a file does not exist or does not parse, git is missing for `--changed`, or an option is wrong. A file that did not parse is never reported as a pass |
+
+## In an agent
+
+`check_svelte` takes `source` (the text of a file, with `file` to name it in the report) or `path` (relative to the working directory) and answers with the findings or `✓ pass`. `get_rules` takes `id` or `query` and answers with the rule's check, reason, fix, strength and sources.
+
+```
+check_svelte({ path: "src/routes/orders/+page.svelte" })
+src/routes/orders/+page.svelte:7:9 unknown-prop: `Button` has no prop `varient` (Use `variant`.)
+```
+
+### Hooks: `--emit`
+
+Each agent reads a different JSON from a hook. `--emit <agent>` prints the right one, so a hook is a single command. Add `-stop` for the hook that runs before the agent declares it is done: it blocks the stop once with the findings, and lets it end when the agent says the stop already continued (`stop_hook_active`).
+
+| Agent | `--emit` | After an edit (stdout) | Before it stops (`-stop`) |
+|---|---|---|---|
+| Claude Code | `claude` | `PostToolUse` `hookSpecificOutput.additionalContext` | `decision: "block"` with `reason` |
+| Codex | `codex` | the same as Claude Code | the same as Claude Code |
+| Cursor | `cursor` | `additional_context` | `followup_message` |
+| Gemini CLI | `gemini` | `AfterTool` `hookSpecificOutput.additionalContext` | `AfterAgent` `decision: "deny"` with `reason` |
+| Copilot | `copilot` | `postToolUse` `additionalContext` | `agentStop` `decision: "block"` with `reason` |
+| omp | `omp` | plain text, which a `tool_result` module returns as `additionalContext` | none (its stop hook is not documented) |
+
+The message stays under each agent's limit (Claude Code 10,000 characters, Copilot 10 KB for all hooks, Codex about 2,500 tokens) and puts the findings it had to leave out in a file in the temp directory, named in the message. A clean check prints `{}` (nothing, for omp). The exit code is always 0 under `--emit`: for Claude Code, Codex, Cursor and Gemini CLI an exit 2 means "block", and the findings are the message, not a failed hook. A check that could not run exits 1, which none of them treats as a block.
+
+A Claude Code project, in `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [{ "matcher": "Edit|Write", "hooks": [{ "type": "command",
+      "command": "\"$CLAUDE_PROJECT_DIR\"/node_modules/.bin/codeatlas-ui check --changed --emit claude" }] }],
+    "Stop": [{ "hooks": [{ "type": "command",
+      "command": "\"$CLAUDE_PROJECT_DIR\"/node_modules/.bin/codeatlas-ui check --changed --emit claude-stop" }] }]
+  }
+}
+```
+
+The other agents take the same command with their own `--emit` in the file they read hooks from: `.codex/hooks.json`, `.cursor/hooks.json`, `.gemini/settings.json`, `.github/hooks/*.json`. omp runs it from a `tool_result` module in `.omp/hooks/post/` and returns the output as `additionalContext`.
+
+## What it does not do
+
+It does not render anything. A screen that compiles and passes `check` can still overflow at 360 px or hide its focus ring: that needs a rendered page, which is what the DOM detectors (`@codeatlasdev/ui/testing/detectors`) measure. It also cannot know a prop of a component you wrote yourself, or one reached through a spread (`{...props}`), so it says nothing about them.
