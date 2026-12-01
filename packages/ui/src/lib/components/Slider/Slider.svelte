@@ -31,6 +31,8 @@
     class?:    string;
     /** Accessible name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". */
     label?:    string;
+    /** Range mode, a thumb dragged onto the other: `'swap'` (default) hands the drag to the other thumb, `'stop'` holds it against the other, so the range never flips. */
+    crossing?: 'swap' | 'stop';
     /** Called on change. Always receives array regardless of single/range mode. */
     onchange?: (value: number[]) => void;
     /** Plays `tick` for each step the user crosses (a cue name replaces it). Needs `@codeatlasdev/ui/sound`. */
@@ -49,6 +51,7 @@
     label,
     onchange,
     sound,
+    crossing = 'swap',
   }: Props = $props();
 
   /** Snap to the nearest `step` from `min`, clamped, without float drift (0.1 steps etc.). */
@@ -74,11 +77,16 @@
     onchange?.(next);
   }
 
-  /** Set thumb `i` to `v`; thumbs keep their order (a thumb pushed past its neighbour swaps with it). */
+  /** Set thumb `i` to `v`; thumbs keep their order (a thumb pushed past its neighbour swaps with it, or stops at it with `crossing="stop"`). */
   function setThumb(i: number, v: number): number {
     const next = [...internal];
     const target = snap(v);
     next[i] = target;
+    if (crossing === 'stop') {
+      next[i] = Math.min(next[i + 1] ?? Infinity, Math.max(next[i - 1] ?? -Infinity, target));
+      commit(next);
+      return i;
+    }
     let idx = i;
     // Dragging past a neighbour swaps them, so the active thumb index follows the value.
     while (idx > 0 && next[idx] < next[idx - 1]) {
@@ -132,8 +140,10 @@
     thumbEls.forEach((el, i) => {
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const d = Math.abs(clientX - (r.left + r.right) / 2);
-      if (d < dist) {
+      const centre = (r.left + r.right) / 2;
+      const d = Math.abs(clientX - centre);
+      // Thumbs on one spot: a press to the right of them takes the later thumb, so the pair can still be pulled apart.
+      if (d < dist || (d === dist && clientX > centre)) {
         dist = d;
         best = i;
       }

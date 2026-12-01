@@ -1,0 +1,47 @@
+---
+title: Funnel, Treemap, Sankey and Candlestick
+description: Four more chart kinds, each with its data as a table for screen readers.
+group: Charts
+order: 100
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { FunnelChart, TreemapChart, SankeyChart, CandlestickChart } from "@codeatlasdev/ui/charts";
+</script>
+
+<FunnelChart label="Sales funnel" data={[{ name: "Visits", value: 1000 }, { name: "Signups", value: 400 }, { name: "Paid", value: 50 }]} />
+<TreemapChart label="Revenue by line" data={[{ name: "Cloud", children: [{ name: "AWS", value: 30 }, { name: "GCP", value: 10 }] }, { name: "SaaS", value: 60 }]} />
+<SankeyChart label="Traffic flow" links={[{ source: "Ads", target: "Site", value: 50 }, { source: "Site", target: "Cart", value: 40 }]} />
+<CandlestickChart label="Price" data={[{ label: "Mon", open: 10, high: 14, low: 9, close: 13 }]} />
+```
+
+These need the optional peer `echarts` like the other charts and render on the client (`client:visible` in Astro). Like them, they take data and no style props: colours come from the active preset's palette and are hex, because the canvas cannot parse `oklch()`.
+
+**A text alternative on every one.** The canvas is a picture named by `label` (a default in the page's language when you leave it out), and the same data follows it as a table that is hidden on screen and read by assistive technology: stages with their share of the first for the funnel, every leaf with its `Parent / child` path and share for the treemap, the flows for the sankey, open, high, low, close and change for the candlestick. The table is built from the data the picture draws, so the two cannot disagree. Loading shows a skeleton and `empty` (or no data) a dashed placeholder, in the same box.
+
+**Funnel** draws the stages in the order you pass, each as wide as its value. **Treemap** nests tiles: a node with `children` is worth their sum, a tile keeps its own `color` (hex or rgb) or its parent's, and its label is black or white, whichever reads better on it. **Sankey** creates one node per name, coloured like the same name in a pie or bar chart; flows must not loop back. **Candlestick** draws a period that closes at or above its open hollow in the success colour and one that closes lower filled in the error colour, so direction never rests on colour alone.
+
+<Props for="FunnelChart, TreemapChart, SankeyChart, CandlestickChart" title="Shared props" rows={[
+  { name: "label", type: "string", description: "Accessible name of the picture and caption of its table." },
+  { name: "valueFormatter", type: "(value: number) => string", description: "How a value is written in the tooltip and the table. Default: the locale's number format." },
+  { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },
+  { name: "empty", type: "boolean", default: "false", description: "No data yet: a dashed placeholder in the same box." },
+  { name: "emptyLabel", type: "string", description: "Caption under the placeholder, also its accessible name." },
+  { name: "loading", type: "boolean", default: "false", description: "A skeleton in the same box." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="FunnelChart" title="FunnelChart data" rows={[
+  { name: "data", type: "{ name: string; value: number }[]", description: "The stages, widest first." },
+]} />
+<Props for="TreemapChart" title="TreemapChart data" rows={[
+  { name: "data", type: "{ name: string; value?: number; children?: Node[]; color?: string }[]", description: "The tree. A leaf needs a value; a parent is worth its children." },
+]} />
+<Props for="SankeyChart" title="SankeyChart data" rows={[
+  { name: "links", type: "{ source: string; target: string; value: number }[]", description: "The flows; nodes come from the names." },
+]} />
+<Props for="CandlestickChart" title="CandlestickChart data" rows={[
+  { name: "data", type: "{ label: string; open: number; high: number; low: number; close: number }[]", description: "One candle per period, in time order." },
+]} />

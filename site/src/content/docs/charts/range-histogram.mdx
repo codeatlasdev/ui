@@ -1,0 +1,35 @@
+---
+title: RangeHistogram
+description: A two-handle range over a histogram, with touch, keys and a playhead.
+group: Charts
+order: 120
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { RangeHistogram } from "@codeatlasdev/ui";
+  let start = $state(4);
+  let end = $state(15);
+</script>
+
+<RangeHistogram values={levels} bind:start bind:end label="Clip" playhead={now} playing={isPlaying} />
+```
+
+Pick a stretch of bars: a time window of a recording, a price band. The handles are a range `Slider` that stops one at the other, so `start <= end` always. A mouse or a finger on the strip takes the nearest handle and drags it (the strip sets `touch-action: none`, so a swipe does not scroll the page), and when both handles sit on one bar a press to their right pulls the later one out. On a handle, the arrows move one bar, PageUp and PageDown ten, Home and End go to the ends; `aria-valuenow`, `aria-valuemin` and `aria-valuemax` are the bar index. Selected bars are full strength and the rest are dimmed.
+
+`playhead` marks the bar being played with a line. While `playing`, the bars up to it take the played colour; the colour change is instant under reduced motion. A text summary ("Bars 5 to 16 of 24 selected, 38 in total") stands in for the picture.
+
+<Props for="RangeHistogram" title="RangeHistogram props" rows={[
+  { name: "values", type: "number[]", description: "One value per bar." },
+  { name: "start", type: "number", default: "0", description: "Index of the first selected bar. Bindable." },
+  { name: "end", type: "number", description: "Index of the last selected bar. Bindable. Default: the last bar." },
+  { name: "playhead", type: "number", description: "Index of the bar being played." },
+  { name: "playing", type: "boolean", default: "false", description: "Bars up to the playhead take the played colour." },
+  { name: "label", type: "string", description: "Accessible name of the range. Default: Range." },
+  { name: "format", type: "(value: number) => string", description: "How the total is written in the summary." },
+  { name: "height", type: "string", default: "'4rem'", description: "Height of the bars." },
+  { name: "disabled", type: "boolean", default: "false", description: "Disables both handles." },
+  { name: "onchange", type: "(range: { start: number; end: number }) => void", description: "Called when the selection changes." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

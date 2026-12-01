@@ -2,12 +2,16 @@
 // Adding a series type or option component to a chart? Register it here.
 import {
 	BarChart,
+	CandlestickChart,
+	FunnelChart,
 	GaugeChart,
 	HeatmapChart,
 	LineChart,
 	PieChart,
 	RadarChart,
+	SankeyChart,
 	ScatterChart,
+	TreemapChart,
 } from "echarts/charts";
 import {
 	AxisPointerComponent,
@@ -24,12 +28,16 @@ import { CanvasRenderer } from "echarts/renderers";
 
 echarts.use([
 	BarChart,
+	CandlestickChart,
+	FunnelChart,
 	GaugeChart,
 	HeatmapChart,
 	LineChart,
 	PieChart,
 	RadarChart,
+	SankeyChart,
 	ScatterChart,
+	TreemapChart,
 	AxisPointerComponent,
 	CalendarComponent,
 	GridComponent,

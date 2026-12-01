@@ -1,0 +1,78 @@
+<script lang="ts">
+	// ─── TreemapChart: a tree of values as nested tiles, with a table for assistive tech ─────────────────
+	import type { EChartsOption } from "echarts";
+	import { charts } from "../i18n/groups/charts.js";
+	import { useLocale, useMessages } from "../i18n/state.svelte.js";
+	import ChartFrame from "./ChartFrame.svelte";
+	import { readableOn } from "./colors.js";
+	import { chartPalette } from "./palette.js";
+	import { treemapLeaves } from "./shapes.js";
+	import { withChartTheme } from "./theme.js";
+	import { chartTokens, useChartScope } from "./tokens.js";
+	import type { TreemapNode } from "./types.js";
+
+	interface Props {
+		/** The top level of the tree. A node with `children` is worth their sum; a leaf needs a `value`. */
+		data: TreemapNode[];
+		/** Accessible name of the chart. Default: "Treemap". */
+		label?: string;
+		/** How a value is written in the tooltip and the table. Default: the locale's number format. */
+		valueFormatter?: (value: number) => string;
+		height?: string;
+		class?: string;
+		/** No data yet: a dashed placeholder in the same box. A chart with no tiles is empty without it. */
+		empty?: boolean;
+		emptyLabel?: string;
+		/** Data is on its way: a skeleton in the same box. */
+		loading?: boolean;
+	}
+
+	let { data, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false }: Props = $props();
+	const msg = useMessages(charts);
+	const locale = useLocale();
+	const write = $derived(valueFormatter ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+	const status = $derived(loading ? "loading" : empty || !treemapLeaves(data).length ? "empty" : "ready");
+	const scope = useChartScope();
+	const palette = $derived(chartPalette(scope.el));
+
+	/** Every tile gets a hex colour (its own, its parent's, or the palette's by top-level position) and a legible label. */
+	function paint(nodes: TreemapNode[], inherited: string | undefined): object[] {
+		return nodes.map((n, i) => {
+			const color = n.color ?? inherited ?? palette[i % palette.length];
+			return {
+				name: n.name,
+				...(n.children?.length ? { children: paint(n.children, color) } : { value: Math.max(0, n.value ?? 0) }),
+				itemStyle: { color },
+				label: { color: readableOn(color) },
+			};
+		});
+	}
+	const option = $derived<EChartsOption>(
+		withChartTheme({
+			tooltip: { trigger: "item", valueFormatter: (v) => write(v as number) },
+			legend: { show: false },
+			series: [
+				{
+					type: "treemap",
+					roam: false,
+					nodeClick: false,
+					breadcrumb: { show: false },
+					left: 0,
+					right: 0,
+					top: 0,
+					bottom: 0,
+					itemStyle: { borderColor: chartTokens(scope.el).glassBg, borderWidth: 1, gapWidth: 2, borderRadius: 4 },
+					label: { show: true, fontFamily: chartTokens(scope.el).fontSans, fontSize: 12 },
+					data: paint(data, undefined),
+				},
+			],
+		}, scope.el),
+	);
+	const name = $derived(label ?? msg().charts.treemap);
+	const table = $derived({
+		head: [msg().charts.item, msg().charts.value, msg().charts.share],
+		rows: treemapLeaves(data).map((r) => [r.path, write(r.value), `${r.share}%`]),
+	});
+</script>
+
+<ChartFrame {option} {name} {table} {height} class={className} {status} {emptyLabel} />

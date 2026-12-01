@@ -121,3 +121,10 @@ export function scaleColors(
 	const middle = steps % 2 ? [hex(from, 0, 0)] : [];
 	return [...side(DIVERGE[0]), ...middle, ...side(DIVERGE[1]).reverse()];
 }
+
+/** Black or white, whichever reads better as text on `bg` (`#rrggbb`): the label of a treemap tile. */
+export function readableOn(bg: string): "#000000" | "#ffffff" {
+	return (contrastRatio("#000000", bg) ?? 0) >= (contrastRatio("#ffffff", bg) ?? 0)
+		? "#000000"
+		: "#ffffff";
+}

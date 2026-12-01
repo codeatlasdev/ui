@@ -1,0 +1,77 @@
+<script lang="ts">
+	// ─── CandlestickChart: open, high, low and close per period, with a table for assistive tech ────────
+	// A rising period is hollow and a falling one filled, so the direction never rests on colour alone.
+	import type { EChartsOption } from "echarts";
+	import { charts } from "../i18n/groups/charts.js";
+	import { useLocale, useMessages } from "../i18n/state.svelte.js";
+	import ChartFrame from "./ChartFrame.svelte";
+	import { canvasColor } from "./palette.js";
+	import { candleRows } from "./shapes.js";
+	import { withChartTheme } from "./theme.js";
+	import { chartTokens, useChartScope } from "./tokens.js";
+	import type { Candle } from "./types.js";
+
+	interface Props {
+		/** One candle per period, in time order. */
+		data: Candle[];
+		/** Accessible name of the chart. Default: "Candlestick chart". */
+		label?: string;
+		/** How a price is written on the axis, in the tooltip and in the table. Default: the locale's number format. */
+		valueFormatter?: (value: number) => string;
+		height?: string;
+		class?: string;
+		/** No data yet: a dashed placeholder in the same box. A chart with no candles is empty without it. */
+		empty?: boolean;
+		emptyLabel?: string;
+		/** Data is on its way: a skeleton in the same box. */
+		loading?: boolean;
+	}
+
+	let { data, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false }: Props = $props();
+	const msg = useMessages(charts);
+	const locale = useLocale();
+	const write = $derived(valueFormatter ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+	const status = $derived(loading ? "loading" : empty || !data.length ? "empty" : "ready");
+	const scope = useChartScope();
+	const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+	const signed = (change: number) => (change > 0 ? "+" : change < 0 ? "-" : "") + write(Math.abs(change));
+
+	const option = $derived.by<EChartsOption>(() => {
+		const t = chartTokens(scope.el);
+		const up = canvasColor(t.success);
+		const down = canvasColor(t.error);
+		return withChartTheme({
+			xAxis: { type: "category", data: data.map((d) => d.label) },
+			yAxis: { type: "value", scale: true, axisLabel: { formatter: (v: number) => write(v) } },
+			legend: { show: false },
+			tooltip: {
+				trigger: "axis",
+				axisPointer: { type: "cross" },
+				formatter: (params: unknown) => {
+					const i = (params as { dataIndex: number }[])[0]?.dataIndex ?? 0;
+					const c = data[i];
+					if (!c) return "";
+					const m = msg().charts;
+					const row = (k: string, v: string) => `<div>${k}: <b>${escape(v)}</b></div>`;
+					return `<div>${escape(c.label)}</div>${row(m.open, write(c.open))}${row(m.high, write(c.high))}${row(m.low, write(c.low))}${row(m.close, write(c.close))}`;
+				},
+			},
+			series: [
+				{
+					type: "candlestick",
+					// [open, close, lowest, highest]
+					data: data.map((d) => [d.open, d.close, d.low, d.high]),
+					itemStyle: { color: "rgba(0,0,0,0)", color0: down, borderColor: up, borderColor0: down, borderWidth: 1.5 },
+				},
+			],
+		}, scope.el);
+	});
+	const name = $derived(label ?? msg().charts.candlestick);
+	const changes = $derived(candleRows(data));
+	const table = $derived({
+		head: [msg().charts.period, msg().charts.open, msg().charts.high, msg().charts.low, msg().charts.close, msg().charts.change],
+		rows: data.map((c, i) => [c.label, write(c.open), write(c.high), write(c.low), write(c.close), signed(changes[i].change)]),
+	});
+</script>
+
+<ChartFrame {option} {name} {table} {height} class={className} {status} {emptyLabel} ghost="line" />

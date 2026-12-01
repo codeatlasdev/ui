@@ -1,0 +1,70 @@
+<script lang="ts">
+	// ─── SankeyChart: flows between named nodes, with a table for assistive tech ─────────────────────────
+	import type { EChartsOption } from "echarts";
+	import { charts } from "../i18n/groups/charts.js";
+	import { useLocale, useMessages } from "../i18n/state.svelte.js";
+	import ChartFrame from "./ChartFrame.svelte";
+	import { assignChartColors } from "./palette.js";
+	import { sankeyNodes } from "./shapes.js";
+	import { withChartTheme } from "./theme.js";
+	import { chartTokens, useChartScope } from "./tokens.js";
+	import type { SankeyLink } from "./types.js";
+
+	interface Props {
+		/** The flows. Nodes come from the names; the flows must not loop back (A to B to A). */
+		links: SankeyLink[];
+		/** Accessible name of the chart. Default: "Flow chart". */
+		label?: string;
+		/** How a value is written in the tooltip and the table. Default: the locale's number format. */
+		valueFormatter?: (value: number) => string;
+		height?: string;
+		class?: string;
+		/** No data yet: a dashed placeholder in the same box. A chart with no flows is empty without it. */
+		empty?: boolean;
+		emptyLabel?: string;
+		/** Data is on its way: a skeleton in the same box. */
+		loading?: boolean;
+	}
+
+	let { links, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false }: Props = $props();
+	const msg = useMessages(charts);
+	const locale = useLocale();
+	const write = $derived(valueFormatter ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+	const status = $derived(loading ? "loading" : empty || !links.length ? "empty" : "ready");
+	const scope = useChartScope();
+
+	const option = $derived.by<EChartsOption>(() => {
+		const names = sankeyNodes(links);
+		// A node keeps its colour in every chart of the theme: the same assignment as a pie slice or a bar series.
+		const colors = assignChartColors(names, { scope: scope.el });
+		const t = chartTokens(scope.el);
+		return withChartTheme({
+			tooltip: { trigger: "item", valueFormatter: (v) => write(v as number) },
+			legend: { show: false },
+			series: [
+				{
+					type: "sankey",
+					left: 12,
+					right: 110,
+					top: 12,
+					bottom: 12,
+					nodeGap: 10,
+					nodeWidth: 14,
+					draggable: false,
+					emphasis: { focus: "adjacency" },
+					lineStyle: { color: "gradient", curveness: 0.5, opacity: 0.35 },
+					label: { color: t.textPrimary, fontFamily: t.fontSans, fontSize: 12 },
+					data: names.map((n) => ({ name: n, itemStyle: { color: colors[n] } })),
+					links,
+				},
+			],
+		}, scope.el);
+	});
+	const name = $derived(label ?? msg().charts.sankey);
+	const table = $derived({
+		head: [msg().charts.source, msg().charts.target, msg().charts.flow],
+		rows: links.map((l) => [l.source, l.target, write(l.value)]),
+	});
+</script>
+
+<ChartFrame {option} {name} {table} {height} class={className} {status} {emptyLabel} />

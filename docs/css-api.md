@@ -829,6 +829,24 @@ A `Toggle` is a one-item `ToggleGroup`: it wraps its button in `.ca-toggle-group
 
 `.ca-trend-badge` is a `Badge` pill (`.ca-badge--inline`, tone `success`, `danger` or `neutral`, `--subtle`) with tabular numerals.
 
+## ActivityStrip
+
+`.ca-activity-strip` `.ca-activity-strip__caption` `.ca-activity-strip__plot` `.ca-activity-strip__col` `.ca-activity-strip__bar` `.ca-activity-strip__bar--a` `.ca-activity-strip__bar--b` `.ca-activity-strip__ticks` `.ca-activity-strip__tick` `.ca-activity-strip__empty` `.ca-activity-strip__ghost` `.ca-activity-strip__empty-label` `.ca-activity-strip__loading` `@keyframes ca-strip-grow`
+
+Columns mirrored on an axis, on plain CSS. Colours come from `--ca-strip-a`, `--ca-strip-b` (default `--ca-brand-text`) and `--ca-strip-b-opacity` (default `0.5`); `data-active` marks the column in focus. The entry animation lasts `400ms * --ca-motion-scale`, so it is off under reduced motion.
+
+## DiffBars
+
+`.ca-diff-bars`
+
+An `ActivityStrip` with `--ca-strip-a: var(--ca-semantic-success)`, `--ca-strip-b: var(--ca-semantic-error)` and a solid `--ca-strip-b-opacity: 1`.
+
+## RangeHistogram
+
+`.ca-range-histogram` `.ca-range-histogram__bars` `.ca-range-histogram__bar` `.ca-range-histogram__bar--played` `.ca-range-histogram__playhead` `.ca-range-histogram__slider`
+
+Bars with a range `Slider` over them. `data-selected` marks a bar inside the range; `--ca-rh-height` (the `height` prop) sets the bars' height. The colour transition lasts `--ca-duration-fast * --ca-motion-scale`.
+
 ## BetaBadge
 
 A `Badge` pill (`.ca-badge--inline.ca-badge--info.ca-badge--subtle` by default); no classes of its own.
@@ -912,7 +930,7 @@ A component token is a custom property a component reads before its default: `--
 - **Tabs** `--ca-tabs-trigger-height` (default `--ca-control-height-sm`) `--ca-tabs-trigger-padding-x` (default `--ca-space-3-5`) `--ca-tabs-trigger-radius` (default `--ca-radius-pill`; `--ca-radius-sm` for `variant="line"`) `--ca-tabs-trigger-font-size` (default `--ca-font-size-body2`) `--ca-tabs-trigger-line-height` (default inherited); `data-fill` on `.ca-tabs-list` is the `fill` prop of `Tabs`
 - **Dialog, AlertDialog, Drawer, Sheet** (the `sheet` role, next to `overlay`, `panel` and `chrome`; `:root` in `materials.css`; DocsSearch reads `--ca-sheet-bg` too) `--ca-sheet-bg` (default `--ca-surface-floating`, else `--ca-surface-overlay`) `--ca-sheet-blur` (default `none`; read through `data-ca-blur="sheet"`) `--ca-sheet-border` (default `--ca-outline-subtle`; the colour of the panel's CSS border, a drawer keeps no border on its page edge, a bottom sheet none on its bottom) `--ca-sheet-shadow` (default `--ca-shadow-xl`). Set the four on `:root` and every modal panel turns glass, with no selector. `prefers-reduced-transparency: reduce` drops the blur and paints `--ca-glass-tint-solid`; forced colors drop the blur and the shadow. The scrim keeps `--ca-scrim-color` / `--ca-scrim-blur`. Every panel that opens a `<dialog>` or a `FloatingLayer` paints from these roles; `packages/ui/tests/overlay-census.ts` lists the exceptions and why.
 - **Toaster** `--ca-toaster-bottom` (default `--ca-space-6`; above the `BottomNav` on a phone)
-- **Slider** `--ca-slider-height` `--ca-slider-track-height` `--ca-slider-thumb-size`; `.ca-slider--sm` (`size="sm"`)
+- **Slider** (`crossing="stop"` holds a range thumb against the other) `--ca-slider-height` `--ca-slider-track-height` `--ca-slider-thumb-size`; `.ca-slider--sm` (`size="sm"`)
 - **SimpleTable** `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-row-h` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-weight` `--ca-table-cell-color` (every density); `.ca-table--no-hover` (`hover={false}`); `data-accent` + `--ca-table-group-accent` on a group row (`TableGroupRow accent`); `.ca-table-sort-th--end` (`TableSortHeader align="end"`)
 - **Kbd** `--ca-kbd-size` `--ca-kbd-font-size` `--ca-kbd-line-height`
 - **Avatar** `--ca-avatar-fallback-{bg,color,size,weight}` `--ca-avatar-{xs,sm,md,lg,xl}-fallback-{size,weight}`; prop `tone="neutral"` (`data-tone="neutral"` on `.ca-avatar`, `data-size` on named sizes)
