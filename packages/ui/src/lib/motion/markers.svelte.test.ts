@@ -23,16 +23,20 @@ const ghost = (kind = "marker") => document.querySelector<HTMLElement>(`[data-ca
 const pip = (sel: string) => document.querySelector<HTMLElement>(sel);
 const move = (el: Element | null) => el?.getAnimations()[0]?.effect as KeyframeEffect | undefined;
 /**
- * The next ghost of `kind`, caught the moment it is inserted (its animation starts in the same task). A ghost lives
- * for 120 ms: under load a 50 ms poll could miss it whole (#1560). Start it before the change that makes one.
+ * The next ghost of `kind` added to the page, caught the moment it is inserted (its animation starts in the same
+ * task). A ghost lives for 120 ms: under load a 50 ms poll missed it, or found the previous one, already finished
+ * but not yet removed (#1560). Start it before the change that makes one.
  */
 const landed = (kind = "marker") => {
 	const { promise, resolve } = Promise.withResolvers<HTMLElement>();
-	const mo = new MutationObserver(() => {
-		const g = ghost(kind);
-		if (!g) return;
-		mo.disconnect();
-		resolve(g);
+	const mo = new MutationObserver((records) => {
+		for (const r of records)
+			for (const n of r.addedNodes)
+				if (n instanceof HTMLElement && n.dataset.caGhost === kind) {
+					mo.disconnect();
+					resolve(n);
+					return;
+				}
 	});
 	mo.observe(document.body, { childList: true, subtree: true });
 	return promise;
@@ -147,13 +151,14 @@ describe("slideMarkers: bottom bar (#1098)", () => {
 				.left;
 		const left = () => bar().getBoundingClientRect().left;
 		expect(slide()).toBeCloseTo(tab(0) - left(), 0);
+		// Moving: a transition runs on the pseudo-element. Recorded as it starts: under load the rerender's await
+		// outlasted the transition, and a look at `getAnimations()` afterwards found it already over (#1560).
+		let ran = false;
+		bar().addEventListener("transitionrun", (e) => {
+			if (e.pseudoElement === "::before") ran = true;
+		});
 		await screen.rerender({ pathname: "/people/all" });
-		// Moving: a transition runs on the pseudo-element.
-		expect(
-			document
-				.getAnimations()
-				.some((a) => (a.effect as KeyframeEffect).pseudoElement === "::before")
-		).toBe(true);
+		await expect.poll(() => ran).toBe(true);
 		await expect.poll(() => slide()).toBeCloseTo(tab(2) - left(), 0);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
