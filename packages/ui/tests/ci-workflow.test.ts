@@ -70,8 +70,8 @@ describe("CI workflow stays the 30-second gate (#1354)", () => {
 });
 
 // The budget counts our work, not the runner's network: the bun binary download (setup-bun) is timed by the
-// setup action and taken out; `bun install` and the tests stay inside the 30 s (#1521).
-describe("CI budget excludes only the toolchain download (#1521)", () => {
+// setup action and taken out; the tests stay inside the 30 s, and so does `bun install` up to 10 s (#1521, #1570).
+describe("CI budget excludes the toolchain download (#1521)", () => {
 	const ACTIONS = join(import.meta.dir, "../../../.github/actions");
 	const budget = Bun.YAML.parse(readFileSync(join(ACTIONS, "budget/action.yml"), "utf8")) as {
 		runs: { steps: Step[] };
@@ -105,5 +105,46 @@ describe("CI budget excludes only the toolchain download (#1521)", () => {
 		expect(steps[at - 1]?.run).toContain("CI_TOOLCHAIN_START");
 		expect(steps[at + 1]?.run).toContain("CI_TOOLCHAIN_S=");
 		expect(steps[at + 1]?.run).not.toContain("install");
+	});
+});
+
+// A `bun install` with the cache restored takes 3-8 s; twice on 2026-12-01 one shard took 47.6 and 50.2 s on the same
+// lockfile while its siblings took 3.7 s, and the job went red with 11-17 s of tests (#1570). The install counts up to
+// 10 s, so a dependency that slows every install is still caught; only the stall beyond it is the runner's disk.
+describe("CI budget forgives a stalled install, not a slow one (#1570)", () => {
+	const ACTIONS = join(import.meta.dir, "../../../.github/actions");
+	const budget = Bun.YAML.parse(readFileSync(join(ACTIONS, "budget/action.yml"), "utf8")) as {
+		runs: { steps: Step[] };
+	};
+	const script = budget.runs.steps.map((s) => s.run ?? "").join("\n");
+	const run = (env: Record<string, string>) => {
+		const p = Bun.spawnSync(["bash", "-c", script], {
+			env: { PATH: process.env.PATH ?? "", ...env },
+		});
+		return { code: p.exitCode, out: p.stdout.toString() };
+	};
+	const now = () => Math.floor(Date.now() / 1000);
+
+	it("passes the 65 s job of run 46690368733: 48 s install, 17 s of tests", () => {
+		const r = run({ CI_JOB_START: String(now() - 65), CI_TOOLCHAIN_S: "1", CI_INSTALL_S: "48" });
+		expect(r.code).toBe(0);
+		expect(r.out).toContain("install stall 38s");
+	});
+
+	it("an install slow on every runner still counts up to 10 s", () => {
+		// 12 s install + 22 s of tests: 10 + 22 = 32 > 30.
+		expect(run({ CI_JOB_START: String(now() - 34), CI_INSTALL_S: "12" }).code).toBe(1);
+		// 8 s install + 22 s of tests: nothing forgiven, 30 s.
+		expect(run({ CI_JOB_START: String(now() - 30), CI_INSTALL_S: "8" }).code).toBe(0);
+	});
+
+	it("the setup action times exactly the install step", () => {
+		const setup = Bun.YAML.parse(readFileSync(join(ACTIONS, "setup/action.yml"), "utf8")) as {
+			runs: { steps: Step[] };
+		};
+		const steps = setup.runs.steps;
+		const at = steps.findIndex((s) => s.run?.includes("bun install --frozen-lockfile"));
+		expect(steps[at - 1]?.run).toContain("CI_INSTALL_START");
+		expect(steps[at + 1]?.run).toContain("CI_INSTALL_S=");
 	});
 });
