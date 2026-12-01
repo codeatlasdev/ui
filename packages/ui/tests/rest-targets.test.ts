@@ -32,8 +32,8 @@ describe("rest targets (#1066)", () => {
 			'<Props for="TrendBadge" title="TrendBadge props" rows={[]} />',
 			"<Row><Callout>x</Callout><TrendBadge /><Tooltip /></Row>",
 		].join("\n");
-		expect(describedBy('for="A, B"', "/docs/x/")).toEqual(["A", "B"]);
-		expect(describedBy('title="Badge props"', "/docs/display/badge/")).toEqual(["Badge"]);
-		expect(uncoveredRest(body, "/docs/x/y/")).toEqual(["Callout", "Row"]);
+		expect(describedBy('for="A, B"', "/docs/x/", targets)).toEqual(["A", "B"]);
+		expect(describedBy('title="Badge props"', "/docs/display/badge/", targets)).toEqual(["Badge"]);
+		expect(uncoveredRest(body, "/docs/x/y/", targets)).toEqual(["Callout", "Row"]);
 	});
 });

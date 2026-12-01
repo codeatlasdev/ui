@@ -99,3 +99,17 @@ test.describe("prerendered HTML", () => {
 		});
 	}
 });
+
+// #1066: each component page says where the attributes a component does not own go. The line is computed at build time;
+// it once came out empty in production only (a path resolved from the bundled module), while `astro dev` showed it.
+test("component pages print where attributes are forwarded (#1066)", () => {
+	const line = (route: string) =>
+		readFileSync(join(DIST, route, "index.html"), "utf8").match(
+			/Forwards other attributes to [^.]*\./g
+		) ?? [];
+	// Only `<` is escaped in the tag name (`restHtml`).
+	expect(line("docs/display/kbd").join(" ")).toContain("<code>&lt;kbd></code>");
+	expect(line("docs/feedback/dialog").join(" ")).toContain("<code>&lt;dialog></code>");
+	// Badge's page has two Props tables (TrendBadge, BetaBadge): one line under each.
+	expect(line("docs/display/badge").length).toBeGreaterThanOrEqual(2);
+});

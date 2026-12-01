@@ -1,7 +1,8 @@
 ---
 import { SimpleTable } from "@codeatlasdev/ui";
 import { headingId } from "../../lib/heading-ids";
-import { describedBy, RESTS, restHtml } from "../../lib/rest-targets";
+import { describedBy, restHtml } from "../../lib/rest-targets";
+import { RESTS } from "../../lib/rests";
 
 interface Row {
 	name: string;
@@ -18,7 +19,7 @@ interface Props {
 const { rows, title = "Props", for: forNames } = Astro.props;
 const id = headingId(Astro.url.pathname, title);
 // The line under the table: where the attributes of the component(s) it describes go (#1066).
-const forwards = describedBy(`${forNames ? `for="${forNames}"` : ""} title="${title}"`, Astro.url.pathname).flatMap((n) => {
+const forwards = describedBy(`${forNames ? `for="${forNames}"` : ""} title="${title}"`, Astro.url.pathname, RESTS).flatMap((n) => {
 	const targets = RESTS.get(n);
 	return targets ? [{ name: n, html: restHtml(targets) }] : [];
 });
