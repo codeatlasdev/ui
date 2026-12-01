@@ -43,13 +43,19 @@ type RawToken = Omit<ManifestToken, "public" | "contrast">;
 /** `── Spacing scale (base 4 px) ──` section dividers inside CSS comments. */
 const SECTION = /^\s*──\s*([^─(\n*]+?)\s*(?:\(|─|\*|$)/m;
 
+/**
+ * One CSS comment, never longer than its own `*\/`. A lazy `[\s\S]*?` can be made to run on to a LATER `*\/` when the
+ * rest of the pattern fails, so a "comments before a rule" group swallowed every rule up to the next comment (#1537).
+ */
+const COMMENT = String.raw`\/\*(?:(?!\*\/)[\s\S])*\*\/`;
+const RULE = new RegExp(String.raw`(?:${COMMENT}\s*)*([^{}/]+)\{((?:${COMMENT}|[^{}])*)\}`, "g");
+const RULE_WITH_NOTES = new RegExp(String.raw`((?:${COMMENT}\s*)*)([^{}/]+)\{([^{}]*)\}`, "g");
+
 /** Parse `--ca-*: value;` declarations per rule, keeping `:root` and `.dark` values apart. */
 export function extractTokens(css: string, source: string, out: Map<string, RawToken>) {
 	let group: string | undefined;
 	// A body may hold comments with braces (`defineTheme({ typography })`), which are not rule delimiters.
-	for (const rule of css.matchAll(
-		/(?:\/\*[\s\S]*?\*\/\s*)*([^{}/]+)\{((?:\/\*[\s\S]*?\*\/|[^{}])*)\}/g
-	)) {
+	for (const rule of css.matchAll(RULE)) {
 		const selector = rule[1].trim();
 		// `.dark` rules (also `.dark[data-preset=..]`, `.dark [data-preset=..]`) fill the dark value.
 		const isDark = /\.dark\b|data-theme-scope="dark"/.test(selector);
@@ -220,7 +226,7 @@ export function extractSurfaces(
 		string,
 		{ description?: string; own?: boolean; tokens: Map<string, string> }
 	>();
-	for (const rule of css.matchAll(/((?:\/\*[\s\S]*?\*\/\s*)*)([^{}/]+)\{([^{}]*)\}/g)) {
+	for (const rule of css.matchAll(RULE_WITH_NOTES)) {
 		const ids = [...rule[2].matchAll(STYLE_SELECTOR)].map((m) => m[1]);
 		if (!ids.length) continue;
 		// The nearest comment above the block: `── Solid — opaque, no blur ── ` → "Solid — opaque, no blur".
