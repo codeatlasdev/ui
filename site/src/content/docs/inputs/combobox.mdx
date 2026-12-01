@@ -23,7 +23,7 @@ import CreatableSrc from "~/demos/inputs/combobox/Creatable.svelte?raw";
 <Combobox label="Framework" options={[{ value: "svelte", label: "Svelte" }]} bind:value />
 ```
 
-Typing in the popup filters options by label, ignoring case and accents (`sao` finds "São Paulo"), ranks matches at the start of a word first and highlights the matched text. Printable keys always go to the search field. Opening the list moves focus to the search input. Pass a `label` (or `ariaLabel`) so the trigger and listbox have an accessible name. It has no `name` prop and does not submit with a native form (unlike `Select`): read `value` instead.
+Typing in the popup filters options by label, ignoring case and accents (`sao` finds "São Paulo"), ranks matches at the start of a word first and highlights the matched text. Printable keys always go to the search field. Escape clears the typed text first and closes the list when the field is empty. Opening the list moves focus to the search input. Pass a `label` (or `ariaLabel`) so the trigger and listbox have an accessible name. It has no `name` prop and does not submit with a native form (unlike `Select`): read `value` instead.
 
 Spacing, label and hint typography and the typed text come from the shared field tokens (`--ca-field-gap`, `--ca-field-label-leading`, `--ca-field-label-tracking`, `--ca-field-hint-leading`, `--ca-field-hint-tracking`, `--ca-input-letter-spacing`, `--ca-input-line-height`); `--ca-cb-*` (and `components.combobox`) set this component only and win. See [Field tokens](/docs/getting-started/theming/#field-tokens).
 
@@ -34,7 +34,7 @@ Spacing, label and hint typography and the typed text come from the shared field
 
 Set `multiple` and bind `value` to a `string[]`. The popup becomes a `listbox` with `aria-multiselectable`, each pick toggles its option (`aria-selected`) and the list stays open so you can keep picking. Selected values show as removable chips above the trigger, and the trigger keeps the placeholder so it still reads as the place to add more; set `showCount` to show "N selected" there instead. With the search input focused, `Enter` toggles the highlighted option and `Backspace` on an empty query removes the last chip.
 
-Add `creatable` to offer a `Create "text"` row when the query matches no option exactly. Choosing it appends the text to `value` and calls `oncreate(text)`: add it to `options` there if you want it to stay selectable. In single mode `creatable` sets `value` to the new text and closes the list.
+Add `creatable` to offer a `Create "text"` row when the query matches no option exactly. Choosing it appends the text to `value` and calls `oncreate(text)`: add it to `options` there if you want it to stay selectable. Text left in the field when the list closes by Tab or an outside press is kept as a new value too; Escape throws it away. In single mode `creatable` sets `value` to the new text and closes the list.
 
 <Demo title="Multiple" description="Searchable multi-select with removable chips and a disabled option." src={MultipleSrc}><Multiple client:visible /></Demo>
 <Demo title="Creatable tags" description="Create a tag from the search text when nothing matches." src={CreatableSrc}><Creatable client:visible /></Demo>

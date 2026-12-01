@@ -196,6 +196,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: The worker `init --with pwa` writes no longer calls `skipWaiting()` on every install: an update waits until the page asks, so a deploy never swaps the code of an open session. An app that kept the old scaffold keeps the old behaviour until it moves to `createAppServiceWorker` (`caServiceWorkerPlugin()` warns at build) and shows `UpdateNotice` (#1110).
 
+### `v5-combobox-escape-clears`
+
+- **Before** (behavior): <Combobox>
+- **After**: nothing to change if Escape clearing the typed text first is what you want; a test or flow that closes the list with one Escape while text is typed now presses it twice
+- **migrate**: no
+- **Why / notes**: In `Combobox`, Escape clears the text typed in the search field first and closes the list only when the field is empty. With `creatable`, text left in the field when the list closes by Tab, an outside press or focus leaving is kept as a new value (`oncreate` runs) instead of being thrown away; Escape still throws it away (#720).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
