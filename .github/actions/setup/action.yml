@@ -26,8 +26,12 @@ runs:
         path: ~/.bun/install/cache
         key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
         restore-keys: bun-${{ runner.os }}-
-    # No postinstall: it would download browsers and install git hooks.
+    # No postinstall: it would download browsers and install git hooks. Timed: the budget forgives a stall past 10 s (#1570).
+    - run: echo "CI_INSTALL_START=$(date +%s)" >> "$GITHUB_ENV"
+      shell: bash
     - run: bun install --frozen-lockfile --ignore-scripts && node scripts/fix-ts-symlink.js
+      shell: bash
+    - run: echo "CI_INSTALL_S=$(( $(date +%s) - CI_INSTALL_START ))" >> "$GITHUB_ENV"
       shell: bash
     - if: inputs.bun-cache == 'true' && steps.bun-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
