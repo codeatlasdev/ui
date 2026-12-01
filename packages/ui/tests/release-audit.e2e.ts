@@ -118,7 +118,8 @@ describe("reloadStability", () => {
 
 	it("a scroll position the page cannot reach throws", async () => {
 		await expect(run("/still", 999_999)).rejects.toThrow(/cannot reach/);
-	});
+		// A context, a navigation and a reload: 12.9 s on a loaded machine, past bun's 5 s default (#1562).
+	}, 30_000);
 });
 
 describe("diffFrames", () => {
