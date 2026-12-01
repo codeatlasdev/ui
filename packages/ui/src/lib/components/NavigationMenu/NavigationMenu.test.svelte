@@ -25,8 +25,10 @@
 	</NavigationMenuItem>
 	<NavigationMenuLink href="#pricing" current>Pricing</NavigationMenuLink>
 </NavigationMenu>
-<button type="button">After</button>
+<!-- Far from the menu: right after the nav it sits under its open panel, and a press there is a press on the panel (#1569). -->
+<button type="button" class="probe-after">After</button>
 
 <style>
 	:global(.probe-wide) { min-width: 520px; }
+	.probe-after { position: fixed; inset-inline-end: 1rem; inset-block-end: 1rem; }
 </style>
