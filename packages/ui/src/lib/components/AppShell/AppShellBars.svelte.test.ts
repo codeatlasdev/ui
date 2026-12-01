@@ -6,7 +6,6 @@ import { pointer } from "../../../../tests/pointer";
 import { settled } from "../../../../tests/settled";
 import Harness from "./AppShellBars.test.svelte";
 
-const header = () => document.querySelector(".ca-mobile-header") as HTMLElement;
 const inner = () => document.querySelector(".ca-mobile-header__inner") as HTMLElement;
 const bar = () => document.querySelector(".ca-action-bar") as HTMLElement;
 const barButtons = () =>
@@ -17,8 +16,8 @@ const rail = (i: number) =>
 	document.querySelector<HTMLElement>(`.ca-rail__icon[data-ca-i="${i}"]`) as HTMLElement;
 const tip = () => document.querySelector<HTMLElement>('[role="tooltip"]');
 
-describe("ActionBar in the mobile header (#736)", () => {
-	it("fits twelve tools on a 390px phone without overflowing the bar", async () => {
+describe("ActionBar (#736)", () => {
+	it("fits twelve tools at 390px, no overflow", async () => {
 		await page.viewport(390, 844);
 		const screen = await render(Harness, { header: "actions" });
 		await expect.poll(() => barButtons().includes("More actions")).toBe(true);
@@ -31,7 +30,7 @@ describe("ActionBar in the mobile header (#736)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("pushes the rest into one More actions menu and runs the row's action", async () => {
+	it("rest go to one menu, row runs its action", async () => {
 		await page.viewport(390, 844);
 		const onAction = vi.fn();
 		await render(Harness, { header: "actions", onAction });
@@ -47,7 +46,7 @@ describe("ActionBar in the mobile header (#736)", () => {
 		expect(onAction).toHaveBeenCalledTimes(1);
 	});
 
-	it("shows every action and no More when there is room", async () => {
+	it("all actions and no menu when roomy", async () => {
 		await page.viewport(1280, 800);
 		await page.viewport(880, 800);
 		await render(Harness, { header: "actions" });
@@ -58,7 +57,7 @@ describe("ActionBar in the mobile header (#736)", () => {
 });
 
 describe("RailTooltip (#1168)", () => {
-	it("opens on hover with the full label, the shortcut and the description, 192px at most", async () => {
+	it("hover: label, shortcut, description, 192px", async () => {
 		await page.viewport(1280, 800);
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		try {
@@ -79,7 +78,7 @@ describe("RailTooltip (#1168)", () => {
 		expect(await checkA11y(tip() as HTMLElement)).toHaveNoViolations();
 	});
 
-	it("opens at once on keyboard focus and closes on Escape and on blur", async () => {
+	it("focus opens at once; Escape and blur close", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, { tooltips: true });
 		rail(0).focus();
@@ -93,7 +92,7 @@ describe("RailTooltip (#1168)", () => {
 		await expect.poll(() => tip()).toBeNull();
 	});
 
-	it("never opens for touch, drops the browser title and keeps the name in aria-label", async () => {
+	it("no touch tooltip, no title, aria-label stays", async () => {
 		await page.viewport(1280, 800);
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		try {
@@ -110,7 +109,7 @@ describe("RailTooltip (#1168)", () => {
 		expect(rail(0).getAttribute("aria-label")).toBe("Inbox");
 	});
 
-	it("without the prop the rail keeps its title and opens no tooltip", async () => {
+	it("without the prop: title kept, no tooltip", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, { tooltips: false });
 		expect(rail(0).getAttribute("title")).toBe("Shared inbox");
@@ -120,7 +119,7 @@ describe("RailTooltip (#1168)", () => {
 	});
 });
 
-describe("LargeTitleHeader (#1107)", () => {
+describe("LargeTitle (#1107)", () => {
 	const scroller = () => document.querySelector(".ca-shell__content") as HTMLElement;
 	const wrap = () => document.querySelector(".ca-large-title") as HTMLElement;
 	const progress = () => Number.parseFloat(wrap().style.getPropertyValue("--ca-title-progress"));
@@ -131,7 +130,7 @@ describe("LargeTitleHeader (#1107)", () => {
 		return m ? Number(m[1]) : 1;
 	};
 
-	it("at scrollTop 0: progress 0, no hairline, no title in the bar", async () => {
+	it("at 0: progress 0, no hairline, no title", async () => {
 		await page.viewport(390, 844);
 		const screen = await render(Harness, { header: "large" });
 		await settled();
@@ -143,7 +142,7 @@ describe("LargeTitleHeader (#1107)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("scrolled past the title: progress 1, hairline, blur layer and the small title", async () => {
+	it("past the title: 1, hairline, blur, title", async () => {
 		await page.viewport(390, 844);
 		await render(Harness, { header: "large" });
 		await settled();
@@ -155,7 +154,7 @@ describe("LargeTitleHeader (#1107)", () => {
 		expect(hairline()).toBeGreaterThan(0);
 	});
 
-	it("is partway while the title is still on screen: hairline starts, title waits", async () => {
+	it("partway: hairline starts, title waits", async () => {
 		await page.viewport(390, 844);
 		await render(Harness, { header: "large" });
 		await settled();
@@ -168,7 +167,7 @@ describe("LargeTitleHeader (#1107)", () => {
 		expect(wrap().dataset.title).toBe("hidden");
 	});
 
-	it("a page without an h1 keeps the title in the bar", async () => {
+	it("no h1 keeps the title in the bar", async () => {
 		await page.viewport(390, 844);
 		await render(Harness, { header: "large", withH1: false });
 		await settled();
@@ -178,8 +177,8 @@ describe("LargeTitleHeader (#1107)", () => {
 	});
 });
 
-describe("AppShellLayout context slot (#1462)", () => {
-	it("sits at the top of the panel and is the title of the mobile header", async () => {
+describe("Context (#1462)", () => {
+	it("panel top and mobile title", async () => {
 		await page.viewport(1280, 800);
 		const onContext = vi.fn();
 		const screen = await render(Harness, { withContext: true, onContext });
@@ -205,7 +204,7 @@ describe("AppShellLayout context slot (#1462)", () => {
 		).toBe("none");
 	});
 
-	it("elevated draws a warning band with words, not colour alone", async () => {
+	it("elevated: warning band with words", async () => {
 		await page.viewport(1280, 800);
 		const screen = await render(Harness, { withContext: true, elevated: true });
 		const band = document.querySelector(".ca-panel .ca-shell-context__band") as HTMLElement;
@@ -214,13 +213,13 @@ describe("AppShellLayout context slot (#1462)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("a context that is not elevated has no band, even with a band label", async () => {
+	it("not elevated: no band", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, { withContext: true, elevated: false });
 		expect(document.querySelector(".ca-shell-context__band")).toBeNull();
 	});
 
-	it("without context nothing is added", async () => {
+	it("no context adds nothing", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, {});
 		expect(document.querySelector(".ca-panel__context")).toBeNull();

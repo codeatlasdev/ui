@@ -2,7 +2,7 @@
 title: Admin list recipe
 description: "A back-office list page: header, search and filter bar, a RecordList, a detail drawer with sections that each have their own empty state, and server paging with the filter and the page in the URL."
 group: Getting started
-order: 26
+order: 27
 ---
 import Demo from "~/components/docs/Demo.astro";
 import AdminListWide from "~/demos/layout/admin-list/Wide.svelte";
@@ -86,6 +86,8 @@ export const m = {
     open: urlParam.optional("open"),
   });
 
+  const search = url.field("q");
+
   const filters = [
     {
       id: "status",
@@ -108,7 +110,7 @@ export const m = {
   {/snippet}
 
   <div class="bar">
-    <SearchField label={t.search} bind:value={url.field("q").value} onsearch={(q) => url.set({ q, page: 1 })} count={data.total} />
+    <SearchField label={t.search} bind:value={search.value} onsearch={(q) => url.set({ q, page: 1 })} count={data.total} />
     <FilterBar
       {filters}
       value={{ status: url.values.status }}

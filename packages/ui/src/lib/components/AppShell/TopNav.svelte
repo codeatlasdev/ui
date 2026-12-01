@@ -11,13 +11,27 @@
   import NavModuleBadge from './NavModuleBadge.svelte';
   import { roving } from './rail-keys.js';
   import { readRuler, splitTopNav } from './top-split.js';
-  import type { TopNavProps } from './types.js';
+  import type { Snippet } from 'svelte';
   import type { NavModule } from './types.js';
   import { firstModulePath, hasModuleBadge, isPlainClick, matchModuleIndex, MODULE_BADGE_MAX, moduleName } from './types.js';
   const t = useMessages(appShell);
   const tb = useMessages(shellBar);
 
-  let { modules, pathname, onNavigate, brand, actions, class: className = '' }: TopNavProps = $props();
+  interface Props {
+    /** The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). */
+    modules: NavModule[];
+    /** Current path; defaults to the one of the enclosing `AppShellLayout`. */
+    pathname?: string;
+    /** A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. */
+    onNavigate?: (path: string) => void;
+    /** Brand mark at the start of the bar (give the one you give the shell's `brand`). */
+    brand?: Snippet;
+    /** Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them. */
+    actions?: Snippet;
+    class?: string;
+  }
+
+  let { modules, pathname, onNavigate, brand, actions, class: className = '' }: Props = $props();
   const shell = getContext<{ pathname: string; navigate: (path: string) => void } | undefined>('appshell');
   // No module matches: none is current (the rail's fallback to the first module would light a wrong link here).
   const activeIndex = $derived(matchModuleIndex(modules, pathname ?? shell?.pathname ?? ''));

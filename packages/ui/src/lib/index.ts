@@ -60,7 +60,6 @@ export type {
 	PanelSlotContext,
 	RailMoreProps,
 	RailTooltipProps,
-	TopNavProps,
 } from "./components/AppShell/types.js";
 export {
 	collectPaths,

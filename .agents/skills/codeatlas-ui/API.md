@@ -5474,6 +5474,15 @@ Data attributes: `data-state` (`closed`)
 
 `import { TopNav } from "@codeatlasdev/ui"`
 
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `modules` | `NavModule[]` |  | The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). |
+| `pathname?` | `string` |  | Current path; defaults to the one of the enclosing `AppShellLayout`. |
+| `onNavigate?` | `(path: string) => void` |  | A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `brand`: Brand mark at the start of the bar (give the one you give the shell's `brand`).; `actions`: Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them.
+
 Parts: `ca-top-nav` `ca-top-nav__actions` `ca-top-nav__brand` `ca-top-nav__dot` `ca-top-nav__link` `ca-top-nav__link--active` `ca-top-nav__list` `ca-top-nav__menu` `ca-top-nav__menu-item` `ca-top-nav__menu-label` `ca-top-nav__nav` `ca-top-nav__ruler`
 
 Variables: `--ca-focus-offset` `--ca-top-menu-x` `--ca-top-menu-y`
@@ -5737,8 +5746,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@388: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@390: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@387: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@389: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7562,7 +7571,6 @@ Types:
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
 | `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
 | `ToolState` | `type ToolState = "pending" \| "running" \| "awaiting_approval" \| "done" \| "error";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
-| `TopNavProps` | `interface TopNavProps { modules: NavModule[]; pathname?: string; onNavigate?: (path: string) => void; brand?: Snippet; actions?: Snippet; class?: string; }` | Props of the opt-in `TopNav` (see `AppShellLayout.navigation`). |
 | `TypeRole` | `type TypeRole = (typeof TYPE_ROLES)[number];` |  |
 | `TypeRoleSpec` | `interface TypeRoleSpec { size?: string; leading?: number \| string; tracking?: string; weight?: number; }` | One type role. Every part is optional: unset parts keep the default of the role. |
 | `TypeScale` | `type TypeScale = Partial<Record<TypeRole, TypeRoleSpec>>;` | The type scale by role: `title`, `heading`, `body`, `label`, `caption` and `num` (counts and times, with tabular digits). Library components that read `--ca-font-size-label`, `-body1` and `-caption` or `--ca-label-tracking` follow, so one entry restyles the app. |
@@ -8705,17 +8713,6 @@ Types:
 | `input?` | `unknown` |  |
 | `output?` | `unknown` |  |
 | `errorText?` | `string` | Message of a failed call (`output-error`). |
-
-#### TopNavProps
-
-| Field | Type | Notes |
-|---|---|---|
-| `modules` | `NavModule[]` | The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). |
-| `pathname?` | `string` | Current path; defaults to the one of the enclosing `AppShellLayout`. |
-| `onNavigate?` | `(path: string) => void` | A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
-| `brand?` | `Snippet` | Brand mark at the start of the bar (give the one you give the shell's `brand`). |
-| `actions?` | `Snippet` | Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them. |
-| `class?` | `string` |  |
 
 #### TypeRoleSpec
 

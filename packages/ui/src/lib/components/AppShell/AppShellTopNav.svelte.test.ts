@@ -20,8 +20,8 @@ const inMenu = () =>
 const measured = () =>
 	expect.poll(() => document.querySelector(".ca-top-nav__ruler")?.children.length).toBe(11);
 
-describe("AppShellLayout navigation=top (#736)", () => {
-	it("replaces the rail and panel with a bar of module links, current one marked", async () => {
+describe("Top nav (#736)", () => {
+	it("bar replaces the rail, current link marked", async () => {
 		await page.viewport(1280, 800);
 		const screen = await render(Harness, { pathname: "/m2/a" });
 		await measured();
@@ -36,7 +36,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("publishes the bar height as the top inset and leaves no left offset", async () => {
+	it("bar height is the top inset, no left offset", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, {});
 		await measured();
@@ -48,7 +48,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		expect(bar().getBoundingClientRect().height).toBe(52);
 	});
 
-	it("hands over to the mobile header and the bottom navigation below 900px", async () => {
+	it("hands over to bottom nav below 900px", async () => {
 		await page.viewport(390, 844);
 		await render(Harness, {});
 		expect(
@@ -63,7 +63,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		);
 	});
 
-	it("keeps primary modules on the bar and sends moreOnly ones to More", async () => {
+	it("moreOnly modules go to More, primary stay", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, { pathname: "/m0/a" });
 		await measured();
@@ -77,7 +77,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		expect(inMenu()).toContain("Module 9");
 	});
 
-	it("keeps a moreOnly module on the bar while it is the current one, at any width", async () => {
+	it("a current moreOnly module stays on the bar", async () => {
 		for (const width of [1280, 1024]) {
 			await page.viewport(width, 800);
 			const screen = await render(Harness, { pathname: "/m8/a" });
@@ -88,7 +88,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		}
 	});
 
-	it("drops non-primary modules first when the bar is short, and never the primary ones", async () => {
+	it("short bar drops non-primary first", async () => {
 		await page.viewport(1024, 800);
 		await render(Harness, { pathname: "/m0/a" });
 		await measured();
@@ -98,7 +98,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		expect(shown).not.toContain("Module 9");
 	});
 
-	it("a short bar keeps the first primary modules and drops the later ones", async () => {
+	it("squeezed bar keeps the first primary ones", async () => {
 		await page.viewport(1000, 800);
 		await render(Harness, { pathname: "/m0/a", squeeze: true });
 		await measured();
@@ -110,7 +110,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		expect(shown).toEqual(shown.map((_, i) => `Module ${i}`));
 	});
 
-	it("settles on the same split after repeated resizes", async () => {
+	it("same split after repeated resizes", async () => {
 		await render(Harness, { pathname: "/m1/a" });
 		// A ResizeObserver batch lands after the viewport call returns: wait for the bar to show the width's split.
 		const at = async (w: number, want?: string) => {
@@ -132,7 +132,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		}
 	});
 
-	it("shows a dot on More and a capped count in its name for the markers inside it", async () => {
+	it("More has a dot and a capped count name", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, { badges: { 8: 70, 9: 40 } });
 		await measured();
@@ -141,7 +141,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		expect(moreButton()?.querySelector(".ca-top-nav__dot")).not.toBeNull();
 	});
 
-	it("a plain click on a link goes to onNavigate with the module's first path", async () => {
+	it("click goes to onNavigate with the first path", async () => {
 		await page.viewport(1280, 800);
 		const onNavigate = vi.fn();
 		await render(Harness, { onNavigate });
@@ -150,7 +150,7 @@ describe("AppShellLayout navigation=top (#736)", () => {
 		expect(onNavigate).toHaveBeenCalledWith("/m3/a");
 	});
 
-	it("navigation unset keeps the rail", async () => {
+	it("unset keeps the rail", async () => {
 		await page.viewport(1280, 800);
 		await render(Harness, { navigation: "rail" });
 		expect(getComputedStyle(document.querySelector(".ca-sidebar") as HTMLElement).display).not.toBe(
@@ -175,7 +175,7 @@ describe("readRuler (#736)", () => {
 		return { bar, ruler, done: () => bar.remove() };
 	};
 
-	it("reads item widths, the last cell as More, the gap and the bar width", () => {
+	it("reads widths, More, gap and room", () => {
 		const { bar, ruler, done } = rig(false);
 		expect(readRuler(bar, ruler, 2)).toEqual({
 			widths: [60, 80],
@@ -187,7 +187,7 @@ describe("readRuler (#736)", () => {
 		done();
 	});
 
-	it("reads nothing from a bar that is not laid out", () => {
+	it("reads nothing from a hidden bar", () => {
 		const { bar, ruler, done } = rig(true);
 		expect(readRuler(bar, ruler, 2)).toBeNull();
 		done();

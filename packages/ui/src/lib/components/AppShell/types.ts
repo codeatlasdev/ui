@@ -199,21 +199,6 @@ export interface RailMoreProps {
 	onSelect: (index: number) => void;
 }
 
-/** Props of the opt-in `TopNav` (see `AppShellLayout.navigation`). */
-export interface TopNavProps {
-	/** The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). */
-	modules: NavModule[];
-	/** Current path; defaults to the one of the enclosing `AppShellLayout`. */
-	pathname?: string;
-	/** A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. */
-	onNavigate?: (path: string) => void;
-	/** Brand mark at the start of the bar (give the one you give the shell's `brand`). */
-	brand?: Snippet;
-	/** Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them. */
-	actions?: Snippet;
-	class?: string;
-}
-
 /** Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). */
 export interface RailTooltipProps {
 	modules: NavModule[];
