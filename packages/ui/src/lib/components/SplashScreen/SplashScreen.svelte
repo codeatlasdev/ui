@@ -10,7 +10,8 @@
    * It is a `role="status"` region named "Loading…". It leaves once `ready` is true AND it has been
    * visible for `minDuration`, so a fast boot never flashes it for one frame (pairs with
    * `LoadingBoundary`, which does the same for content). With `prefers-reduced-motion: reduce` it is
-   * skipped: nothing renders and `ondone` fires at once.
+   * skipped: nothing renders and `ondone` fires at once. So it is when `<html data-ca-seeded>` is set (`seededHead()` from
+   * `/kit`, or `restoreUser()` from `/state`): the app opens on the cached data of the signed-in person (#1114).
    *
    *   <SplashScreen ready={session.loaded} minDuration={600} ondone={() => (booted = true)}>
    *     {#snippet logo()}<Wordmark />{/snippet}
@@ -53,7 +54,7 @@
   }
 
   $effect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-ca-seeded')) finish();
   });
 
   $effect(() => {

@@ -1,5 +1,5 @@
 export type { ScrollRestoreOptions } from "../first-paint.js";
-export { firstPaintGuardHead, scrollRestoreHead } from "../first-paint.js";
+export { firstPaintGuardHead, scrollRestoreHead, seededHead } from "../first-paint.js";
 export { setThemeDefaults } from "../stores/theme-defaults.js";
 export type { PresetDefinition, ResolvedTheme, ThemeDefinition } from "../theme/define.js";
 export { defineTheme, designTokens, themeCSS } from "../theme/define.js";

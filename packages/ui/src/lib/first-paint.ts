@@ -1,3 +1,5 @@
+import { SEED_MAX_AGE, SEEDED_ATTRIBUTE, SESSION_KEY } from "./state/seed-keys.js";
+
 // ─── Head helpers for the first paint (#973) ─────────────────────────────────
 // String helpers like `themeHead`/`seoHead`: put them in `<head>` (SvelteKit `transformPageChunk`,
 // Astro `caUI(theme, { head })`). Critical-path bytes, so the scripts stay tiny and dependency free.
@@ -51,4 +53,14 @@ document.addEventListener("DOMContentLoaded",go);addEventListener("load",go)
  */
 export function firstPaintGuardHead(): string {
 	return `<style>html[data-ca-loading] *,html[data-ca-loading] *::before,html[data-ca-loading] *::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}</style><script>(function(h,r){h.setAttribute("data-ca-loading","");r=requestAnimationFrame;r(function(){r(function(){h.removeAttribute("data-ca-loading")})})})(document.documentElement)</script>`;
+}
+
+/**
+ * Marks `<html data-ca-seeded>` before the first paint when this device remembers a signed-in person from the last
+ * `maxAge` (24 hours): the app can open on their cached data (`createSeed`, `restoreUser` from `@codeatlasdev/ui/state`),
+ * so `SplashScreen` stays out of the way and no splash flashes before the first screen. Reads the key `restoreUser`
+ * and `startSession` write; with no session, or an old one, nothing is set.
+ */
+export function seededHead({ maxAge = SEED_MAX_AGE }: { maxAge?: number } = {}): string {
+	return `<style>html[${SEEDED_ATTRIBUTE}] .ca-splash{display:none}</style><script>(function(h){try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(SESSION_KEY)}));if(p&&p.u&&Date.now()-p.at<=${Math.floor(maxAge)})h.setAttribute(${JSON.stringify(SEEDED_ATTRIBUTE)},"")}catch(e){}})(document.documentElement)</script>`;
 }

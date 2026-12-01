@@ -88,4 +88,20 @@ describe("SplashScreen", () => {
 		expect(splash(screen.container)).not.toBeNull();
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
+
+	it("leaves at once, with ondone, when <html data-ca-seeded> is set (#1114)", async () => {
+		document.documentElement.setAttribute("data-ca-seeded", "");
+		try {
+			let done = 0;
+			const screen = await render(SplashScreen, {
+				ready: false,
+				minDuration: 5000,
+				ondone: () => done++,
+			});
+			await expect.poll(() => splash(screen.container)).toBeNull();
+			expect(done).toBe(1);
+		} finally {
+			document.documentElement.removeAttribute("data-ca-seeded");
+		}
+	});
 });

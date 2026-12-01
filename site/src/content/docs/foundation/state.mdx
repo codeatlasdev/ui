@@ -1,0 +1,140 @@
+---
+title: Persisted state and instant reopen
+description: State that survives a reload with a version, a migration, a scope per user and sync between tabs; app stores that never leak between server requests; and an installed app that reopens on the last person's data with no splash.
+group: Foundation
+order: 8
+---
+import Props from "~/components/docs/Props.astro";
+
+A screen that forgets its density, its draft or its open conversation on every reload feels broken; one that remembers them for the wrong person is worse. `@codeatlasdev/ui/state` is one primitive for what an app keeps between visits, plus the two things that go with it: stores that belong to a component tree, and a reopen that shows data on the first frame. It has no component: Svelte runes only.
+
+## persisted
+
+```svelte
+<script>
+  import { persisted } from "@codeatlasdev/ui/state";
+
+  const prefs = persisted("ca:table:orders", { density: "comfortable", cols: [] }, {
+    version: 2,
+    migrate: (old, from) => ({ ...old, cols: [] }), // a version 1 value becomes version 2
+  });
+</script>
+
+<button onclick={() => (prefs.current.density = "compact")}>Compact</button>
+```
+
+- **Reactive and cached.** `prefs.current` lives in `$state`: storage is read once, when it hydrates, so reading `current` a thousand times costs no `getItem`. Assign it, or change it in place; the write lands at the end of the tick.
+- **Versioned.** Stored as `{ v, data }`. A value written at an older version goes through `migrate(data, from)` and is stored again at the current one; without `migrate` it is dropped. A value stored without an envelope is version 0. A newer version than the code knows is left alone and the default is used.
+- **Never throws.** Corrupted JSON, a `migrate` that throws, a `validate` that rejects (a function, or a [Standard Schema](https://standardschema.dev)), a blocked or full storage: the default is used and the value stays in memory.
+- **Server safe.** On the server `current` is the default, nothing is read or written and no `window` is touched, so state never leaks between requests. On a server-rendered page pass `defer: true`, so the first client render matches the HTML; `hydrated` says when the stored value is in.
+- **Between tabs.** A change in one tab reaches the others at once through the `storage` event (the default) or, with `sync: "broadcast"`, a `BroadcastChannel`, which also covers a conversation pointer shared by tabs.
+
+<Props for="none" title="persisted(key, defaults, options)" rows={[
+  { name: "version", type: "number", default: "1", description: "Bump it when the shape changes." },
+  { name: "migrate", type: "(stored, from) => T", description: "Turns an older version into the current shape." },
+  { name: "validate", type: "(value) => boolean | StandardSchema", description: "Rejects a stored value that is not a T; a schema may also return a changed value." },
+  { name: "storage", type: "'local' | 'session'", default: "'local'", description: "`session` lasts for the tab and is not shared with other tabs." },
+  { name: "scope", type: "'device' | 'user'", default: "'device'", description: "`user` keeps the value under the key plus the signed-in user and lets `clearScope` remove it. Use it for drafts and anything personal." },
+  { name: "sync", type: "'storage' | 'broadcast' | false", default: "'storage'", description: "How another tab's change arrives." },
+  { name: "throttle", type: "number", default: "0", description: "At most one write per this many ms; the last value always lands, and on `pagehide`." },
+  { name: "deep", type: "boolean", default: "true", description: "`false` keeps the value in `$state.raw`: replace it as a whole (a cached list)." },
+  { name: "defer", type: "boolean", default: "false", description: "Read the stored value in the next microtask (server-rendered pages)." },
+]} />
+
+<Props for="none" title="The returned value" rows={[
+  { name: "current", type: "T", description: "The value, reactive. Assign it or change it in place." },
+  { name: "hydrated", type: "boolean", description: "The stored value has been read. False on the server, and for a `user` scope while there is no user." },
+  { name: "reset()", type: "() => void", description: "The default again, and the stored value forgotten (here and in other tabs)." },
+  { name: "flush()", type: "() => void", description: "Writes a change that a `throttle` is still holding." },
+  { name: "destroy()", type: "() => void", description: "Stops listening. A module-level value never needs it." },
+]} />
+
+## One user per device
+
+A drafted form with a customer's data, kept without a scope, is shown to the next person on a shared device. Give such state `scope: "user"` and tell the library who is signed in:
+
+```ts
+import { persisted, setPersistedUser, clearScope } from "@codeatlasdev/ui/state";
+
+setPersistedUser(session.userId);                       // after sign in
+const draft = persisted("ca:proposal:draft", { text: "" }, { scope: "user" });
+
+clearScope("user", session.userId);                     // on logout: only this user's keys
+clearScope("user");                                     // a shared device: everyone's
+```
+
+A user-scoped value shows the current user's data and never the previous one's when the user changes. With no user it lives in memory and nothing is read from or written to storage. `clearScope` empties the values that are live, drops a write that was still waiting, and leaves device-scoped values and other users' keys alone.
+
+## defineStore
+
+A store in a module is one object for every request a server renders: one user's state shows up in another's page. `defineStore` puts the instance in the context of the component that creates it, one per tree.
+
+```ts
+// stores.svelte.ts
+import { defineStore } from "@codeatlasdev/ui/state";
+
+export class EditorState {
+  open = $state<string | null>(null);
+  dirty = $derived(this.open !== null);
+}
+export const [getEditor, setEditor] = defineStore(() => new EditorState(), { name: "editor" });
+```
+
+```svelte
+<!-- +layout.svelte -->
+<script>
+  import { setEditor } from "./stores.svelte.js";
+  setEditor();
+</script>
+```
+
+```svelte
+<!-- any component below -->
+<script>
+  import { getEditor } from "./stores.svelte.js";
+  const editor = getEditor();
+</script>
+```
+
+`getEditor()` outside its provider throws an error that names the store and the setter to call. `setEditor(instance)` provides an instance you made (a test, a value from `load`). `resetAllStores()` puts every live store back to a fresh instance from its factory; components keep the object they hold and now read the new state. Call it on logout, so what the last person saw does not survive in a single-page app. A class may have a `dispose()`; it runs when its tree goes away.
+
+`Debounced` and `Throttled` follow a value later: `new Debounced(() => text, 300).current` is `text` once it has not changed for 300 ms, `new Throttled(() => y, 100).current` at most once per 100 ms with the last change always landing. Create them while a component initialises; `set(value)` sets now and `cancel()` drops the change that is waiting.
+
+## Instant reopen
+
+An installed app that opens on a splash and a spinner every time feels like a website. The reopen recipe has four parts, all keyed by the person:
+
+```ts
+// boot, before the first render
+import { restoreUser, startSession, endSession, createSeed } from "@codeatlasdev/ui/state";
+restoreUser();                         // who used this device in the last 24 hours; sets <html data-ca-seeded>
+
+// the screen
+const feed = createSeed<Post[]>("ca:feed");
+let posts = $state(feed.value ?? []);  // the first frame is the cache
+const fresh = await api.feed();
+posts = fresh;
+feed.save(fresh);                      // one write per 1.5 s, the last lands
+
+// when the real session is known
+startSession(session.userId);          // another person than the cached one: their cache is dropped first
+
+// logout
+endSession();                          // cache, drafts, session and every defineStore store
+```
+
+```ts
+// hooks.server.ts (SvelteKit)
+import { seededHead } from "@codeatlasdev/ui/kit";
+// in transformPageChunk: put seededHead() in <head>
+```
+
+`seededHead()` sets `<html data-ca-seeded>` before the first paint when the device remembers a person from the last 24 hours, and hides `.ca-splash` with CSS until the component takes over. `SplashScreen` leaves at once, calling `ondone`, whenever the attribute is set. Seeded data lives under the user, older than `maxAge` (24 hours) it is ignored, and `createSeed` never reads another person's cache. Keep only what is safe on the device in a seed: a first page, counters, permissions.
+
+<Props for="none" title="Instant reopen" rows={[
+  { name: "restoreUser({ maxAge? })", type: "string | null", description: "At boot: the person who used the device within `maxAge`, or null. Their user-scoped values become readable." },
+  { name: "startSession(userId)", type: "void", description: "The real session is known; drops another person's cache and drafts first." },
+  { name: "endSession()", type: "void", description: "Logout: removes the person's cache and drafts, forgets the session, runs `resetAllStores()`. Device preferences stay." },
+  { name: "createSeed(key, { maxAge?, throttle?, version? })", type: "Seed<T>", description: "`value` (fresh cache or undefined), `seeded`, `save(data)`, `clear()`." },
+  { name: "seededHead({ maxAge? })", type: "string", description: "From `/kit`: the head snippet that sets `data-ca-seeded` before the first paint." },
+]} />

@@ -5768,8 +5768,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@387: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@389: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@391: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@393: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -9735,6 +9735,16 @@ Restores the scroll position of a reload or a back/forward navigation before the
 function scrollRestoreHead(options?: ScrollRestoreOptions): string
 ```
 
+### seededHead
+
+`import { seededHead } from "@codeatlasdev/ui/kit"`
+
+Marks `<html data-ca-seeded>` before the first paint when this device remembers a signed-in person from the last `maxAge` (24 hours): the app can open on their cached data (`createSeed`, `restoreUser` from `@codeatlasdev/ui/state`), so `SplashScreen` stays out of the way and no splash flashes before the first screen. Reads the key `restoreUser` and `startSession` write; with no session, or an old one, nothing is set.
+
+```ts
+function seededHead(options?: { maxAge?: number }): string
+```
+
 ### setRouteTheme
 
 `import { setRouteTheme } from "@codeatlasdev/ui/kit"`
@@ -11576,6 +11586,212 @@ Types:
 | `gain` | `number` | Peak gain of the profile, 0-1, before the master volume. |
 | `detune` | `number` | Cent offset between the two oscillators of a cue (0 = clean, more = chorused or detuned). |
 | `hover` | `boolean` | Whether hover cues are part of the character. |
+
+## @codeatlasdev/ui/state
+
+### clearScope
+
+`import { clearScope } from "@codeatlasdev/ui/state"`
+
+Removes the stored values of a scope, and empties the ones that are live. Call it on logout: `clearScope("user", userId)` for one user's data, `clearScope("user")` for everyone's (a shared device). Device-scoped values are not touched.
+
+```ts
+function clearScope(scope: "user", userId?: string): void
+```
+
+### createSeed
+
+`import { createSeed } from "@codeatlasdev/ui/state"`
+
+A per-user cache of what a screen needs to open instantly. Render `seed.value` first, then replace it with the network's answer and `save` it:
+
+```ts
+function createSeed<T>(key: string, options?: SeedOptions): Seed<T>
+```
+
+### Debounced
+
+`import { Debounced } from "@codeatlasdev/ui/state"`
+
+`current` is `source()` once it has not changed for `ms`: a search box that asks the server after the person stops typing. Create it while a component initialises (it owns an `$effect`).
+
+```ts
+class Debounced
+```
+
+### defineStore
+
+`import { defineStore } from "@codeatlasdev/ui/state"`
+
+A store with one instance per component tree. Returns `[getStore, setStore]`:
+
+```ts
+function defineStore<T extends object>(create: () => T, options?: DefineStoreOptions): [get: () => T, set: (instance?: T) => T]
+```
+
+### endSession
+
+`import { endSession } from "@codeatlasdev/ui/state"`
+
+Logout: removes this person's cache and drafts, forgets the device's session, puts every `defineStore` store back to its initial state. Device-scoped preferences stay.
+
+```ts
+function endSession(): void
+```
+
+### persisted
+
+`import { persisted } from "@codeatlasdev/ui/state"`
+
+State that survives a reload. Reading it never touches storage after it hydrates; writing it (assign `current`, or change it in place) stores `{ v, data }`. Keep the value plain data (it is cloned and JSON).
+
+```ts
+function persisted<T>(key: string, defaults: T, options?: PersistedOptions<T>): Persisted<T>
+```
+
+### resetAllStores
+
+`import { resetAllStores } from "@codeatlasdev/ui/state"`
+
+Puts every live store back to a fresh instance from its factory: state that holds what the signed-in person saw (a selection, a screen's text) must not survive a logout in a single-page app. Components keep the store they already hold; it now reads the new state.
+
+```ts
+function resetAllStores(): void
+```
+
+### restoreUser
+
+`import { restoreUser } from "@codeatlasdev/ui/state"`
+
+Boot, before the first render: the person who used the app within `maxAge`, or `null`. Their user-scoped values (`persisted(..., { scope: "user" })`, `createSeed`) are readable from now on, and `<html data-ca-seeded>` is set.
+
+```ts
+function restoreUser(options?: { maxAge?: number }): string | null
+```
+
+### SEED_MAX_AGE
+
+`import { SEED_MAX_AGE } from "@codeatlasdev/ui/state"`
+
+How long a remembered session and a cached value count as fresh: 24 hours.
+
+```ts
+const SEED_MAX_AGE: number
+```
+
+### SEEDED_ATTRIBUTE
+
+`import { SEEDED_ATTRIBUTE } from "@codeatlasdev/ui/state"`
+
+The `<html>` attribute that says the session was seeded from this device.
+
+```ts
+const SEEDED_ATTRIBUTE: "data-ca-seeded"
+```
+
+### SESSION_KEY
+
+`import { SESSION_KEY } from "@codeatlasdev/ui/state"`
+
+Device key of who was signed in last: `{ u, at }`.
+
+```ts
+const SESSION_KEY: "ca:session"
+```
+
+### setPersistedUser
+
+`import { setPersistedUser } from "@codeatlasdev/ui/state"`
+
+The signed-in user, for `scope: "user"`. Call it when the session is known (and with `null` on logout): every user-scoped value shows that user's stored data, never the previous user's.
+
+```ts
+function setPersistedUser(id: string | null): void
+```
+
+### startSession
+
+`import { startSession } from "@codeatlasdev/ui/state"`
+
+The real session is known. When it is another person than the one this device remembered, that person's cache and drafts are dropped first, so nothing of theirs is ever shown to this one.
+
+```ts
+function startSession(userId: string): void
+```
+
+### Throttled
+
+`import { Throttled } from "@codeatlasdev/ui/state"`
+
+`current` is `source()` at most once every `ms`; the last change always lands, at the end of the window.
+
+```ts
+class Throttled
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `DefineStoreOptions` | `interface DefineStoreOptions { name?: string; }` |  |
+| `Persisted` | `interface Persisted<T> { current: T; readonly hydrated: boolean; reset(): void; flush(): void; destroy(): void; }` |  |
+| `PersistedOptions` | `interface PersistedOptions<T> { version?: number; migrate?: (stored: unknown, from: number) => T; validate?: ((value: unknown) => boolean) \| PersistedSchema<T>; storage?: StorageKind; scope?: "device" \| "user"; sync?: "storage" \| "broadcast" \| false; throttle?: number; deep?: boolean; defer?: boolean; }` |  |
+| `PersistedSchema` | `interface PersistedSchema<T> { "~standard": { validate( value: unknown ): { value: T; issues?: undefined } \| { issues: readonly unknown[] } \| Promise<unknown>; }; }` | The part of a Standard Schema (https://standardschema.dev) `persisted` needs: a synchronous `validate`. |
+| `Seed` | `interface Seed<T> { readonly value: T \| undefined; readonly seeded: boolean; save(data: T): void; clear(): void; }` |  |
+| `SeedOptions` | `interface SeedOptions { maxAge?: number; throttle?: number; version?: number; }` |  |
+
+#### DefineStoreOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `name?` | `string` | Names the store in the error thrown when it is read outside its provider. @default "store" |
+
+#### Persisted
+
+| Field | Type | Notes |
+|---|---|---|
+| `current` | `T` | The value, reactive. Assign it, or change it in place (`prefs.current.density = "compact"`). |
+| `hydrated` | `boolean` | The stored value has been read. False on the server, and with `scope: "user"` while there is no user. |
+| `reset` | `() => void` | The default again, and the stored value forgotten (here and in other tabs). |
+| `flush` | `() => void` | Writes a change that is still waiting (a `throttle`) now. |
+| `destroy` | `() => void` | Stops listening to storage and other tabs. A module-level value never needs it. |
+
+#### PersistedOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `version?` | `number` | Bump it when the shape of the value changes. A value stored without a version is version 0. @default 1 |
+| `migrate?` | `(stored: unknown, from: number) => T` | Turns what an older version stored into the current shape. Without it an older value is dropped. |
+| `validate?` | `((value: unknown) => boolean) \| PersistedSchema<T>` | Rejects a stored value that is not a `T` (the default is used instead): a function, or a Standard Schema. |
+| `storage?` | `StorageKind` | `session` lasts for the tab. @default "local" |
+| `scope?` | `"device" \| "user"` | `device` is shared by everyone who uses this browser. `user` is kept under the key plus the signed-in user (`setPersistedUser`) and removed by `clearScope`: use it for drafts and anything personal. With no user set the value lives in memory only. @default "device" |
+| `sync?` | `"storage" \| "broadcast" \| false` | How another tab's change arrives: `storage` is the browser's `storage` event, `broadcast` a BroadcastChannel (falls back to `storage` where it is missing). `false` ignores other tabs. Only `local` storage is shared between tabs. @default "storage" |
+| `throttle?` | `number` | At most one write per this many ms (the last value always lands, and on `pagehide`). @default 0, every tick |
+| `deep?` | `boolean` | `false` keeps the value as a plain object (`$state.raw`) and `current` returns it as it is: assign to change it. For a large value that is replaced as a whole (a cached list). @default true |
+| `defer?` | `boolean` | Read the stored value in the next microtask instead of at once. Use it on a page rendered by the server so the first client render still matches the HTML; `hydrated` says when the stored value is in. @default false |
+
+#### PersistedSchema
+
+| Field | Type | Notes |
+|---|---|---|
+| `~standard` | `{ validate( value: unknown ): { value: T; issues?: undefined } \| { issues: readonly unknown[] } \| Promise<unknown>; }` |  |
+
+#### Seed
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `T \| undefined` | The cached value of the signed-in person, or `undefined` (none, too old, another person, no session yet; with no session a saved value stays in memory). |
+| `seeded` | `boolean` | The cache had a fresh value when this was created: the first frame can show it. |
+| `save` | `(data: T) => void` | Caches `data`, with the time. |
+| `clear` | `() => void` | Forgets the cached value. |
+
+#### SeedOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `maxAge?` | `number` | A cached value older than this is ignored. @default 24 hours |
+| `throttle?` | `number` | At most one write per this many ms; the last one lands. @default 1500 |
+| `version?` | `number` | Bump it when the shape of the data changes; an older cache is dropped. @default 1 |
 
 ## @codeatlasdev/ui/table
 
