@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { focusTextField, primeKeyboard } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { combobox } from '../../i18n/groups/combobox.js';
@@ -8,6 +9,7 @@
   import '../field-variant.css';
   import { createListbox } from '../../primitives/index.js';
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
+  import Sheet from '../Sheet/Sheet.svelte';
   import { ChevronDown, Check } from '@lucide/svelte';
   import Highlight from '../Highlight/Highlight.svelte';
   import Chip from '../Chip/Chip.svelte';
@@ -22,6 +24,17 @@
     disabled?: boolean;
     /** Section header this option sits under. Consecutive visible options with the same `group` share one `role="group"`; a group with no match for the query is hidden with its header. Options without one render ungrouped. */
     group?: string;
+  }
+
+  /** What `loadOptions` gets: the abort signal of its request and how many options are already loaded (the offset of the next page). */
+  export interface ComboboxLoadContext {
+    signal: AbortSignal;
+    offset: number;
+  }
+  /** A page of options. `total` is how many exist for the query: with it the list says "Showing N of M" and asks for the next page on scroll. */
+  export interface ComboboxPage {
+    options: ComboboxOption[];
+    total?: number;
   }
 
   interface Props {
@@ -63,6 +76,22 @@
     max?:               number;
     /** Multiple mode: show "N selected" in the trigger instead of the placeholder. Default `false` (the chips already list the selection). */
     showCount?:         boolean;
+    /**
+     * Gets the options from your server for the typed text (the list is then the server's answer, not filtered here).
+     * Called when the list opens and, after `debounce`, when the text changes; a request that is replaced is aborted
+     * and its answer is never shown. Return the options, or `{ options, total }` to page: the list shows "Showing N of M"
+     * and calls again with `offset` as it nears its end (scroll, or arrowing to the last option). A rejection shows an
+     * alert with "Try again". `options` is ignored.
+     */
+    loadOptions?:       (query: string, context: ComboboxLoadContext) => Promise<ComboboxOption[] | ComboboxPage>;
+    /** `loadOptions`: milliseconds to wait after the last keystroke before asking. @default 200 */
+    debounce?:          number;
+    /** `loadOptions`: fewer characters than this asks nothing and shows "Type at least N characters". @default 0 */
+    minChars?:          number;
+    /** Renders only the rows in view (a list of thousands). Rows have one fixed height and `group` headers are not drawn. @default false */
+    virtualize?:        boolean;
+    /** `'coarse'`: on a touch screen (`pointer: coarse`) the list opens in a full-width `Sheet` with the field focused and 44px rows, instead of a popover. @default false */
+    sheet?:             false | 'coarse';
   }
 
   let {
@@ -90,6 +119,11 @@
     validateCreate,
     max,
     showCount         = false,
+    loadOptions,
+    debounce          = 200,
+    minChars          = 0,
+    virtualize        = false,
+    sheet             = false,
   }: Props = $props();
 
   // ── Selection ──────────────────────────────────────────────────────────────
@@ -126,22 +160,103 @@
   $effect(() => { focusTextField(searchInput); });
 
   // ── Label for the trigger (single mode) ──────────────────────────────────
+  /** Labels of every option `loadOptions` has returned, so a chosen value keeps its label once the list has moved on. */
+  const known = new Map<string, string>();
+  const labelOf = (v: string) => options.find(o => o.value === v)?.label ?? known.get(v);
   let selectedLabel = $derived(
     multiple
       ? (placeholder ?? t().combobox.placeholder)
-      : (options.find(o => o.value === (value as string))?.label ?? placeholder ?? t().combobox.placeholder)
+      : (labelOf(value as string) ?? placeholder ?? t().combobox.placeholder)
   );
+
+  // ── Remote options (`loadOptions`) ────────────────────────────────────────
+  let remote       = $state<ComboboxOption[]>([]);
+  let remoteTotal  = $state<number | undefined>(undefined);
+  let loading      = $state(false);
+  let loadFailed   = $state(false);
+  let keepHighlight = false;
+  let request      = 0;
+  let controller: AbortController | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let askedFor: string | null = null;
+  const source = $derived(loadOptions ? remote : options);
+  const tooShort = $derived(!!loadOptions && query.trim().length < minChars);
+
+  function cancelLoad() {
+    clearTimeout(timer);
+    controller?.abort();
+    controller = null;
+    request++;
+    loading = false;
+  }
+
+  function load(q: string, append: boolean) {
+    if (!loadOptions) return;
+    cancelLoad();
+    loadFailed = false;
+    if (q.trim().length < minChars) {
+      remote = [];
+      remoteTotal = undefined;
+      return;
+    }
+    const mine = ++request;
+    const ctl = (controller = new AbortController());
+    loading = true;
+    loadOptions(q, { signal: ctl.signal, offset: append ? remote.length : 0 }).then(
+      (answer) => {
+        if (mine !== request) return;
+        const page: ComboboxPage = Array.isArray(answer) ? { options: answer } : answer;
+        for (const o of page.options) known.set(o.value, o.label);
+        keepHighlight = append;
+        remote = append ? [...remote, ...page.options] : page.options;
+        remoteTotal = page.total;
+        loading = false;
+      },
+      () => {
+        if (mine !== request) return;
+        loading = false;
+        loadFailed = true;
+      },
+    );
+  }
+
+  /** The next page, when the server says there is one. */
+  function loadMore() {
+    if (loading || loadFailed || remoteTotal === undefined || remote.length >= remoteTotal) return;
+    load(query, true);
+  }
+
+  // Open: ask at once. Text changes: ask after `debounce`. Close: drop whatever is pending.
+  $effect(() => {
+    if (!loadOptions) return;
+    if (!open) {
+      untrack(() => { cancelLoad(); askedFor = null; });
+      return;
+    }
+    const q = query;
+    untrack(() => {
+      if (askedFor === null) {
+        askedFor = q;
+        load(q, false);
+      } else if (q !== askedFor) {
+        askedFor = q;
+        clearTimeout(timer);
+        loading = q.trim().length >= minChars;
+        timer = setTimeout(() => load(q, false), debounce);
+      }
+    });
+  });
 
   // ── Filtered options ──────────────────────────────────────────────────────
   let trimmedQuery = $derived(fold(query.trim()));
 
-  let filtered = $derived(rankMatches(options, query, o => o.label));
+  let filtered = $derived(loadOptions ? remote : rankMatches(options, query, o => o.label));
 
   // Show "Create …" row when creatable, query is non-empty, and no exact match
   let showCreate = $derived(
     !!creatable &&
     trimmedQuery !== '' &&
-    !options.some(o => fold(o.label) === trimmedQuery)
+    !source.some(o => fold(o.label) === trimmedQuery)
   );
 
   // All items fed into the listbox: filtered options + optional create row
@@ -182,6 +297,51 @@
     return out;
   });
 
+  // ── Virtual window (`virtualize`) ─────────────────────────────────────────
+  // Rows are one fixed height (`--ca-cb-row`, measured once) and sit at `index * height`; only those in view
+  // (plus a few above and below) are in the DOM. `group` headers are not drawn: they would break the fixed grid.
+  const OVERSCAN = 6;
+  let scrollTop = $state(0);
+  let viewH     = $state(240);
+  let rowH      = $state(36);
+  let viewport  = $state<HTMLElement | null>(null);
+  const windowStart = $derived(virtualize ? Math.max(0, Math.floor(scrollTop / rowH) - OVERSCAN) : 0);
+  const windowEnd   = $derived(virtualize ? Math.min(rows.length, Math.ceil((scrollTop + viewH) / rowH) + OVERSCAN) : rows.length);
+  const windowRows  = $derived(virtualize ? rows.slice(windowStart, windowEnd).map((row, k) => ({ row, i: windowStart + k })) : []);
+
+  $effect(() => {
+    if (!virtualize || !viewport) return;
+    void windowRows;
+    const first = viewport.querySelector<HTMLElement>('[role="option"]');
+    // Fractional (2.25rem is 33.75px at a 15px root): a rounded height drifts one row per ~50 over thousands.
+    const h = first?.getBoundingClientRect().height ?? 0;
+    if (h > 0 && Math.abs(h - rowH) > 0.01) rowH = h;
+  });
+
+  function reveal(i: number) {
+    if (!viewport) return;
+    const top = i * rowH;
+    if (top < viewport.scrollTop) viewport.scrollTop = top;
+    else if (top + rowH > viewport.scrollTop + viewport.clientHeight) viewport.scrollTop = top + rowH - viewport.clientHeight;
+    scrollTop = viewport.scrollTop;
+  }
+
+  function onViewportScroll(e: Event) {
+    const el = e.currentTarget as HTMLElement;
+    scrollTop = el.scrollTop;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 48) loadMore();
+  }
+
+  // ── Sheet on a touch screen ───────────────────────────────────────────────
+  /** Decided when the list opens, so a list never swaps between popover and sheet while in use. */
+  let asSheet = $state(false);
+
+  function openList() {
+    primeKeyboard();
+    asSheet = sheet === 'coarse' && matchMedia('(pointer: coarse)').matches;
+    open = true;
+  }
+
   let rootClass = $derived(
     ['ca-combobox', multiple ? 'ca-combobox--multiple' : '', size === 'sm' ? 'ca-combobox--sm' : '', !!error ? 'ca-combobox--error' : '', className]
       .filter(Boolean).join(' ')
@@ -194,15 +354,24 @@
     items: () =>
       rows.map((row, i) => ({
         id: `${triggerId}-opt-${i}`,
-        el: () => popup?.querySelector<HTMLElement>(`#${CSS.escape(`${triggerId}-opt-${i}`)}`),
+        el: () => document.getElementById(`${triggerId}-opt-${i}`),
         text: row.label,
         disabled: (row as ComboboxOption).disabled,
       })),
     onSelect: (_item, i) => choose(rows[i]),
+    onHighlight: (_item, i) => {
+      if (i < 0) return;
+      if (virtualize) reveal(i);
+      if (loadOptions && i >= remote.length - 1) loadMore();
+    },
   });
 
   $effect(() => {
     void filtered;
+    if (keepHighlight) {
+      keepHighlight = false;
+      return;
+    }
     if (open) listbox.first();
   });
 
@@ -269,14 +438,24 @@
 
   function close(restoreFocus = true) {
     open = false;
+    asSheet = false;
     refusal = '';
     query = '';
     listbox.clear();
     if (restoreFocus) trigger?.focus({ preventScroll: true });
   }
 
+  /** `creatable`: text typed and left behind when the list closes is kept as a new value, not thrown away. */
+  function keepFreeText() {
+    if (creatable && showCreate) choose(rows[rows.length - 1]);
+  }
+
   function onInputKeydown(e: KeyboardEvent) {
-    if (e.key === 'Tab') return close(false);
+    if (e.key === 'Tab') {
+      keepFreeText();
+      return close(false);
+    }
+
     if (e.key === 'Backspace' && query === '' && multiple && selectedValues.length > 0) {
       removeChip(selectedValues[selectedValues.length - 1]);
       return;
@@ -296,7 +475,7 @@
   {#if multiple && selectedValues.length > 0}
     <div class="ca-combobox__chips" role="group" aria-label={t().combobox.selectedValues}>
       {#each selectedValues as val (val)}
-        {@const chipLabel = options.find(o => o.value === val)?.label ?? val}
+        {@const chipLabel = labelOf(val) ?? val}
         <!-- The real Chip (#1086): its CSS is scoped, so hand-written `ca-chip` markup rendered unstyled. -->
         <Chip label={chipLabel} size="sm" deletable ondelete={() => removeChip(val)} class="ca-combobox__chip" />
       {/each}
@@ -319,13 +498,12 @@
     data-state={open ? 'open' : 'closed'}
     onclick={() => {
       if (open) return close();
-      primeKeyboard();
-      open = true;
+      openList();
     }}
     onkeydown={(e) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        if (!open) open = true;
+        if (!open) openList();
       }
     }}
   >
@@ -365,7 +543,11 @@
       id="{triggerId}-opt-{i}"
       role="option"
       class="ca-combobox__item"
+      class:ca-combobox__item--virtual={virtualize}
       class:ca-combobox__item--create={isCreate}
+      aria-setsize={virtualize ? rows.length : undefined}
+      aria-posinset={virtualize ? i + 1 : undefined}
+      style={virtualize ? `--ca-cb-top:${i}` : undefined}
       aria-selected={selected}
       aria-disabled={(row as ComboboxOption).disabled ? 'true' : undefined}
       data-disabled={(row as ComboboxOption).disabled ? '' : undefined}
@@ -381,62 +563,114 @@
     </div>
   {/snippet}
 
-  <FloatingLayer
-    anchor={trigger}
-    {open}
-    side="bottom"
-    align="start"
-    sideOffset={4}
-    sameWidth
-    bind:ref={popup}
-    id="{triggerId}-popup"
-    class="ca-combobox__content"
-    onDismiss={(reason) => close(reason === 'escape')}
-  >
-    <div class="ca-combobox__search-wrap">
-      <input
-        bind:this={searchInput}
-        bind:value={query}
-        type="text"
-        role="combobox"
-        class="ca-combobox__input"
-        autocomplete="off"
-        placeholder={searchPlaceholder ?? t().combobox.searchPlaceholder}
-        aria-label={searchPlaceholder ?? t().combobox.searchPlaceholder}
-        aria-controls={listboxId}
-        aria-expanded="true"
-        aria-autocomplete="list"
-        aria-activedescendant={listbox.activeDescendant}
-        onkeydown={onInputKeydown}
-      />
-    </div>
-    {#if refusal}<p class="ca-combobox__refusal" role="alert">{refusal}</p>{/if}
-    <div
-      id={listboxId}
-      role="listbox"
-      aria-label={label ?? ariaLabel ?? placeholder ?? t().combobox.placeholder}
-      aria-multiselectable={multiple ? 'true' : undefined}
-      class="ca-combobox__viewport"
-    >
-      {#each sections as section (section.key)}
-        {#if section.group !== undefined}
-          <div class="ca-combobox__group" role="group" aria-labelledby="{triggerId}-grp-{section.key}">
-            <div id="{triggerId}-grp-{section.key}" class="ca-combobox__group-label">{section.group}</div>
-            {#each section.items as item (item.row.value)}
+  {#snippet panel()}
+    <div class="ca-combobox__panel" class:ca-combobox__panel--sheet={asSheet}>
+      <div class="ca-combobox__search-wrap">
+        <!-- In the sheet the dialog's own `showModal()` focus is what keeps the field focused (it was opened by a tap, so the keyboard may rise). -->
+        <!-- svelte-ignore a11y_autofocus -->
+        <input
+          autofocus={asSheet}
+          bind:this={searchInput}
+          bind:value={query}
+          type="text"
+          role="combobox"
+          class="ca-combobox__input"
+          autocomplete="off"
+          placeholder={searchPlaceholder ?? t().combobox.searchPlaceholder}
+          aria-label={searchPlaceholder ?? t().combobox.searchPlaceholder}
+          aria-controls={listboxId}
+          aria-expanded="true"
+          aria-autocomplete="list"
+          aria-activedescendant={listbox.activeDescendant}
+          onkeydown={onInputKeydown}
+        />
+      </div>
+      {#if refusal}<p class="ca-combobox__refusal" role="alert">{refusal}</p>{/if}
+      <div
+        id={listboxId}
+        role="listbox"
+        aria-label={label ?? ariaLabel ?? placeholder ?? t().combobox.placeholder}
+        aria-multiselectable={multiple ? 'true' : undefined}
+        aria-busy={loading ? 'true' : undefined}
+        class="ca-combobox__viewport"
+        class:ca-combobox__viewport--virtual={virtualize}
+        bind:this={viewport}
+        bind:clientHeight={viewH}
+        onscroll={onViewportScroll}
+      >
+        {#if virtualize}
+          <div role="presentation" class="ca-combobox__spacer" style="--ca-cb-count:{rows.length}">
+            {#each windowRows as item (item.row.value)}
               {@render optionRow(item.row, item.i)}
             {/each}
           </div>
         {:else}
-          {#each section.items as item (item.row.value)}
-            {@render optionRow(item.row, item.i)}
+          {#each sections as section (section.key)}
+            {#if section.group !== undefined}
+              <div class="ca-combobox__group" role="group" aria-labelledby="{triggerId}-grp-{section.key}">
+                <div id="{triggerId}-grp-{section.key}" class="ca-combobox__group-label">{section.group}</div>
+                {#each section.items as item (item.row.value)}
+                  {@render optionRow(item.row, item.i)}
+                {/each}
+              </div>
+            {:else}
+              {#each section.items as item (item.row.value)}
+                {@render optionRow(item.row, item.i)}
+              {/each}
+            {/if}
           {/each}
         {/if}
-      {/each}
+      </div>
+      {#if loadFailed}
+        <div class="ca-combobox__status ca-combobox__status--error" role="alert">
+          <span>{t().combobox.loadError}</span>
+          <button type="button" class="ca-combobox__retry" onclick={() => load(query, false)}>{t().combobox.retry}</button>
+        </div>
+      {:else if loading}
+        <div class="ca-combobox__status" role="status">{t().combobox.loading}</div>
+      {:else if tooShort}
+        <div class="ca-combobox__empty">{t().combobox.minChars(minChars)}</div>
+      {:else if rows.length === 0}
+        <div class="ca-combobox__empty">{emptyText ?? t().combobox.empty}</div>
+      {:else if remoteTotal !== undefined}
+        <div class="ca-combobox__status" role="status">{t().combobox.showing(remote.length, remoteTotal)}</div>
+      {/if}
     </div>
-    {#if rows.length === 0}
-      <div class="ca-combobox__empty">{emptyText ?? t().combobox.empty}</div>
-    {/if}
-  </FloatingLayer>
+  {/snippet}
+
+  {#if asSheet}
+    <Sheet
+      open={open && asSheet}
+      title={label ?? ariaLabel ?? placeholder ?? t().combobox.placeholder}
+      onclose={() => { keepFreeText(); close(); }}
+      class="ca-combobox__sheet"
+    >
+      {@render panel()}
+    </Sheet>
+  {:else}
+    <FloatingLayer
+      anchor={trigger}
+      {open}
+      side="bottom"
+      align="start"
+      sideOffset={4}
+      sameWidth
+      bind:ref={popup}
+      id="{triggerId}-popup"
+      class="ca-combobox__content"
+      onDismiss={(reason) => {
+        // Esc clears the typed text first; with nothing typed it closes the list.
+        if (reason === 'escape' && query !== '') {
+          query = '';
+          return;
+        }
+        if (reason !== 'escape') keepFreeText();
+        close(reason === 'escape');
+      }}
+    >
+      {@render panel()}
+    </FloatingLayer>
+  {/if}
 </div>
 
 <style>
@@ -648,6 +882,62 @@
       padding: var(--ca-space-1) var(--ca-space-3);
       color: var(--ca-semantic-error);
       font-size: var(--ca-font-size-caption);
+    }
+
+    /* Loading, "Showing N of M" and a failed load: one line under the list. */
+    .ca-combobox__status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ca-space-2);
+      padding: var(--ca-space-2) var(--ca-space-2-5);
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+    }
+    .ca-combobox__status--error {
+      color: var(--ca-semantic-error);
+    }
+    .ca-combobox__retry {
+      min-height: var(--ca-control-height-sm);
+      padding: 0 var(--ca-space-2-5);
+      border: var(--ca-border-width) solid currentColor;
+      border-radius: var(--ca-radius-sm);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    /* `virtualize`: rows are one height and sit at index * height inside a spacer as tall as the whole list. */
+    :global(.ca-combobox__viewport--virtual) {
+      --ca-cb-row: 2.25rem;
+      padding-block: 0;
+      position: relative;
+    }
+    @media (pointer: coarse) {
+      :global(.ca-combobox__viewport--virtual) { --ca-cb-row: var(--ca-touch-target); }
+    }
+    .ca-combobox__spacer {
+      position: relative;
+      height: calc(var(--ca-cb-count) * var(--ca-cb-row));
+    }
+    :global(.ca-combobox__item--virtual) {
+      position: absolute;
+      inset-inline: 0;
+      top: calc(var(--ca-cb-top) * var(--ca-cb-row));
+      height: var(--ca-cb-row);
+      box-sizing: border-box;
+    }
+
+    /* On a touch screen with `sheet="coarse"`: the list fills the sheet and every row is a full touch target. */
+    .ca-combobox__panel--sheet :global(.ca-combobox__viewport) {
+      max-height: min(60dvh, 28rem);
+    }
+    .ca-combobox__panel--sheet :global(.ca-combobox__item) {
+      min-height: var(--ca-touch-target);
+    }
+    .ca-combobox__panel--sheet :global(.ca-combobox__input) {
+      min-height: var(--ca-touch-target);
     }
 
     .ca-combobox__empty {

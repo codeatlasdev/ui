@@ -11,6 +11,11 @@ export const combobox = defineGroup("combobox", {
 		create: (query: string) => `Create "${query}"`,
 		exists: "Already added",
 		limit: (n: number) => `Limit of ${n} reached`,
+		loading: "Loading…",
+		loadError: "Could not load the options",
+		retry: "Try again",
+		minChars: (n: number) => `Type at least ${n} character${n === 1 ? "" : "s"}`,
+		showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
 	},
 	"pt-BR": {
 		required: "obrigatório",
@@ -22,5 +27,10 @@ export const combobox = defineGroup("combobox", {
 		create: (query) => `Criar "${query}"`,
 		exists: "Já adicionado",
 		limit: (n) => `Limite de ${n} atingido`,
+		loading: "Carregando…",
+		loadError: "Não foi possível carregar as opções",
+		retry: "Tentar de novo",
+		minChars: (n) => `Digite pelo menos ${n} caractere${n === 1 ? "" : "s"}`,
+		showing: (shown, total) => `Mostrando ${shown} de ${total}`,
 	},
 });

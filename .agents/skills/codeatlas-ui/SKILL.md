@@ -144,6 +144,7 @@ Import from the subpath, never copy the logic. Every export:
 | `clickOutside` | `use:clickOutside={() => close()}` for custom popovers |
 | `clipboard` | `use:clipboard={text}` copies on click and fires `copy` (prefer `CopyButton`) |
 | `longpress` | `use:longpress={500}` fires `longpress` after the pointer is held for that many ms |
+| `dropfiles` | `use:dropfiles={{ onfiles }}` takes files dropped on the element and pasted while focus is inside it (FileUpload uses it); text pastes are left alone |
 | `swipeAction` | `use:swipeAction` fires `swipeaction` on a 96px left swipe (24px drift max); a `data-ca-swipe-fallback` button inside the row fires it too |
 | `undoable` | `undoable("Archived", restore)` shows the 5 s Undo toast |
 | `edgeSwipeBack` | `use:edgeSwipeBack` goes back on a left-edge drag, standalone apps only |
