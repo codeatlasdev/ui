@@ -14,7 +14,17 @@ export interface DraftColors {
 
 let warned = false;
 
-export async function draftLayers(shape: DraftShape, colors: DraftColors): Promise<unknown[]> {
+/** What editing adds: a small handle at the middle of each edge, and the selected vertex. */
+export interface EditExtras {
+	mids: [number, number][];
+	selected: [number, number] | null;
+}
+
+export async function draftLayers(
+	shape: DraftShape,
+	colors: DraftColors,
+	extras?: EditExtras
+): Promise<unknown[]> {
 	try {
 		const { PathLayer, PolygonLayer, ScatterplotLayer } = await import("@deck.gl/layers");
 		const layers: unknown[] = [];
@@ -65,6 +75,36 @@ export async function draftLayers(shape: DraftShape, colors: DraftColors): Promi
 						getFillColor: [colors.handle.join()],
 						getLineColor: [colors.stroke.join()],
 					},
+				})
+			);
+		if (extras?.mids.length)
+			layers.push(
+				new ScatterplotLayer({
+					...common,
+					id: "ca-map-draft-mids",
+					data: extras.mids,
+					getPosition: (d: [number, number]) => d,
+					radiusUnits: "pixels",
+					getRadius: 3.5,
+					getFillColor: colors.stroke,
+					updateTriggers: { getFillColor: [colors.stroke.join()] },
+				})
+			);
+		if (extras?.selected)
+			layers.push(
+				new ScatterplotLayer({
+					...common,
+					id: "ca-map-draft-selected",
+					data: [extras.selected],
+					getPosition: (d: [number, number]) => d,
+					radiusUnits: "pixels",
+					getRadius: 9,
+					filled: false,
+					stroked: true,
+					getLineColor: colors.stroke,
+					lineWidthUnits: "pixels",
+					getLineWidth: 2,
+					updateTriggers: { getLineColor: [colors.stroke.join()] },
 				})
 			);
 		return layers;

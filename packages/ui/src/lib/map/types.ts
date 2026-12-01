@@ -47,3 +47,9 @@ export interface MapPoint {
 export interface MapVertex extends MapPoint {
 	index: number;
 }
+
+/** A vertex of `MapDraw`'s `draft` changed while editing; `lng`/`lat` is where it is now (where it was, for `remove`). */
+export interface MapEdit extends MapPoint {
+	type: "move" | "insert" | "remove";
+	index: number;
+}

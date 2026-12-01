@@ -3,7 +3,7 @@
 // when an optional peer is missing, so the map keeps working without that layer. Pass the
 // promises straight into `layers`; MapStage waits for them.
 //
-// Optional peers: `@deck.gl/layers` (all), `h3-js` (hexLayer), `@deck.gl/aggregation-layers` (heatLayer).
+// Optional peers: `@deck.gl/layers` (all but heatLayer), `h3-js` (hexLayer), `@deck.gl/aggregation-layers` (heatLayer).
 import { reducedMotion } from "../../stores/reduced-motion.svelte.js";
 import type { Rgba } from "../color.js";
 import { useMapTheme } from "../theme.svelte.js";
@@ -233,5 +233,81 @@ export async function tripsLayer<T>(options: TripsLayerOptions<T>): Promise<unkn
 		capRounded: true,
 		jointRounded: true,
 		updateTriggers: { getColor: [color.join()] },
+	});
+}
+
+export interface ArcLayerOptions<T> extends Base<T> {
+	/** Where the arc starts, as `[lng, lat]`. */
+	from: (d: T) => LngLat;
+	/** Where the arc ends, as `[lng, lat]`. */
+	to: (d: T) => LngLat;
+	/** Line width in pixels, one number or one per datum. Default 2. */
+	width?: number | ((d: T) => number);
+}
+
+/**
+ * Arcs from `from` to `to`, faint at the start and solid at the end so the direction reads. Needs
+ * `@deck.gl/layers`. The picked object is the datum.
+ */
+export async function arcLayer<T>(options: ArcLayerOptions<T>): Promise<unknown | null> {
+	const { data, from, to, width = 2, id = "ca-arcs", token = "--ca-brand-main" } = options;
+	const loaded = await peers<[typeof import("@deck.gl/layers")]>("arcLayer", [
+		["@deck.gl/layers", () => import("@deck.gl/layers")],
+	]);
+	if (!loaded) return null;
+	const [{ ArcLayer }] = loaded;
+	const source = tone(token, 0.35);
+	const target = tone(token, 1);
+	return new ArcLayer({
+		id,
+		data: data as T[],
+		pickable: options.pickable ?? false,
+		getSourcePosition: from,
+		getTargetPosition: to,
+		getWidth: width,
+		widthUnits: "pixels",
+		getSourceColor: source,
+		getTargetColor: target,
+		updateTriggers: { getSourceColor: [source.join()], getTargetColor: [target.join()] },
+	});
+}
+
+export interface ColumnLayerOptions<T> extends Base<T> {
+	/** Position of a column as `[lng, lat]`. */
+	position: (d: T) => LngLat;
+	/** Height of a column. */
+	value: (d: T) => number;
+	/** Multiplies `value` into meters of height. Default 1. */
+	elevationScale?: number;
+	/** Radius of a column in meters (a column is a real extent on the ground, unlike a dot). Default 2000. */
+	radius?: number;
+}
+
+/**
+ * Extruded columns as tall as `value`, faint at the lowest value and solid at the highest. The map
+ * needs a pitch to show them. Needs `@deck.gl/layers`. The picked object is the datum.
+ */
+export async function columnLayer<T>(options: ColumnLayerOptions<T>): Promise<unknown | null> {
+	const { data, position, value, elevationScale = 1, radius = 2000 } = options;
+	const { id = "ca-columns", token = "--ca-brand-main" } = options;
+	const loaded = await peers<[typeof import("@deck.gl/layers")]>("columnLayer", [
+		["@deck.gl/layers", () => import("@deck.gl/layers")],
+	]);
+	if (!loaded) return null;
+	const [{ ColumnLayer }] = loaded;
+	const [min, max] = valueRange(data.map((d) => ({ value: value(d) })));
+	const base = tone(token, 1);
+	return new ColumnLayer({
+		id,
+		data: data as T[],
+		pickable: options.pickable ?? false,
+		getPosition: position,
+		getElevation: value,
+		getFillColor: (d: T) => ramp(base, max > min ? (value(d) - min) / (max - min) : 1),
+		elevationScale,
+		radius,
+		extruded: true,
+		diskResolution: 16,
+		updateTriggers: { getFillColor: [base.join(), min, max] },
 	});
 }

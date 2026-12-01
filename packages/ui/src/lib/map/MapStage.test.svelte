@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   // Harness: MapStage + MapControls with an offline style per scheme, exposing the map handle.
   import MapStage from './MapStage.svelte';
   import MapControls from './MapControls.svelte';
@@ -19,6 +20,7 @@
     pick,
     draw,
     ondraft,
+    initialDraft,
     ...rest
   }: {
     onready?: (m: GlMap) => void;
@@ -31,10 +33,12 @@
     /** Props of MapDraw; rendered when set. */
     draw?: Record<string, unknown>;
     ondraft?: (d: [number, number][]) => void;
+    /** The draft MapDraw starts with, for editing a saved polygon. */
+    initialDraft?: [number, number][];
     [k: string]: unknown;
   } = $props();
 
-  let draft = $state<[number, number][]>([]);
+  let draft = $state<[number, number][]>(untrack(() => initialDraft ?? []));
   $effect(() => ondraft?.($state.snapshot(draft) as [number, number][]));
 
   const empty = (name: string, bg: string) => ({

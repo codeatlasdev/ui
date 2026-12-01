@@ -87,11 +87,32 @@ deck.gl takes `[r, g, b, a]` and MapLibre paint wants `rgba()`, but the tokens a
 </MapStage>
 ```
 
-Mount it only while the user draws, or set `active={false}` to keep showing `draft`. Editing a saved polygon (dragging vertices, inserting midpoints) is not part of `MapDraw`: set `draft` to the ring of the territory and draw again.
+Mount it only while the user draws, or set `active={false}` to keep showing `draft`.
+
+### Edit a saved polygon
+
+`mode="edit"` edits the vertices already in `draft` (set it to the ring of the territory, an open ring: the first point is not repeated at the end). Drag a vertex to move it; drag the small dot at the middle of an edge to insert a vertex there; double click a vertex to remove it (never below 3, and the user is told). With one finger it works the same, and the map does not pan while a handle is held. `onedit({ type, index, lng, lat })` reports each change when it is done, with `type` `move`, `insert` or `remove`.
+
+The keyboard does all of it, with the map focused: PageDown and PageUp select the next and previous vertex (the selected one is ringed), the arrow keys move it by 10 pixels (Shift: 1 pixel) and the map does not pan while one is selected, Enter inserts a vertex at the middle of the edge after it, Delete or Backspace removes it, Shift+Enter finishes and keeps the polygon, Escape puts the polygon back as it was and calls `ondrawcancel`. Selecting, moving, inserting and removing are announced to screen readers.
+
+```svelte
+<MapStage {styles} {layers}>
+  {#if editing}
+    <MapDraw
+      mode="edit"
+      bind:draft={ring}
+      onedit={(e) => console.log(e.type, e.index)}
+      ondrawfinish={(ring) => save(ring)}
+      ondrawcancel={() => (editing = false)}
+    />
+  {/if}
+</MapStage>
+```
+
 
 ## Ready-made layers
 
-`@codeatlasdev/ui/map/layers` builds common deck.gl layers colored from the theme tokens. Each function returns a promise of a layer, or of `null` after a console error that names the missing optional peer, and `MapStage` waits for the promises in `layers` and drops the nulls: the map keeps working without that layer. Rebuild them where you read `mapColors()` or the theme, as above; layer ids stay the same, so deck.gl updates the layer in place.
+`@codeatlasdev/ui/map/layers` builds common deck.gl layers (`hexLayer`, `voronoiLayer`, `heatLayer`, `tripsLayer`, `arcLayer`, `columnLayer`) colored from the theme tokens. Each function returns a promise of a layer, or of `null` after a console error that names the missing optional peer, and `MapStage` waits for the promises in `layers` and drops the nulls: the map keeps working without that layer. Rebuild them where you read `mapColors()` or the theme, as above; layer ids stay the same, so deck.gl updates the layer in place.
 
 ```svelte
 <script>
@@ -110,10 +131,12 @@ Mount it only while the user draws, or set `active={false}` to keep showing `dra
 
 - `hexLayer({ data, position | cell, value?, resolution?, token? })` groups points into H3 cells (`h3-js`) and fills each with the mean of `value`, faint at the lowest mean and solid at the highest. Pass `cell` when the data already has H3 indexes. The picked object is `{ cell, value, count, polygon }`.
 - `voronoiLayer({ data, position, clip? })` draws the area nearest to each site, cut to `clip` (a ring of `[lng, lat]`, for example the outline of a country): no cell leaves it. It works in the plane of lng/lat, which suits a country or a city.
+- `arcLayer({ data, from, to, width? })` draws an arc from `from` to `to`, faint at the start and solid at the end, `width` in pixels (a number or a function). The picked object is the datum.
+- `columnLayer({ data, position, value, elevationScale?, radius? })` stands an extruded column on each point, as tall as `value` times `elevationScale`, faint at the lowest value and solid at the highest; `radius` is in meters (default 2000) and the map needs a pitch to show them.
 - `heatLayer({ data, position, weight?, radius?, intensity? })` is a kernel-density heatmap in the token color (`@deck.gl/aggregation-layers`).
 - `tripsLayer({ data, path, currentTime? })` draws each route only as far as `currentTime` (0 to 1 of its length). Under reduced motion, or with `reducedMotion: true`, the whole route shows whatever `currentTime` says.
 
-All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what you use: `h3-js` for `hexLayer`, `@deck.gl/layers` for the others, `@deck.gl/aggregation-layers` for `heatLayer`.
+All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what you use: `h3-js` for `hexLayer`, `@deck.gl/layers` for the others (not `heatLayer`), `@deck.gl/aggregation-layers` for `heatLayer`.
 
 <Demo title="Themed map" description="An offline basemap per scheme, deck.gl circles in the brand color and themed controls. Toggle the theme: the basemap and the circles change, the map is not recreated." src={ThemedMapSrc}><ThemedMap client:visible /></Demo>
 
@@ -142,6 +165,8 @@ All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what 
 ]} />
 
 <Props for="MapDraw" rows={[
+  { name: "mode", type: "'draw' | 'edit'", default: "'draw'", description: "`draw`: clicks add vertices. `edit`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); PageDown/PageUp select, arrows move, Enter inserts, Delete removes." },
+  { name: "onedit", type: "({ type, index, lng, lat }) => void", description: "A vertex was moved, inserted or removed (`mode='edit'`); `type` is `move`, `insert` or `remove`." },
   { name: "active", type: "boolean", default: "true", description: "Whether clicks and keys add vertices. Off, the draft is still drawn." },
   { name: "minVertices", type: "number", default: "3", description: "Vertices needed before the polygon can be finished. Never below 3." },
   { name: "draft", type: "[lng, lat][]", default: "[]", description: "The vertices drawn so far. Bind it to read, edit or clear them; it is drawn as a preview." },

@@ -3455,6 +3455,8 @@ Variables: `--ca-map-bearing`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `mode?` | `'draw' \| 'edit'` | `'draw'` | `'draw'` (default): clicks add vertices. `'edit'`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); with the keyboard PageDown/PageUp select, arrows move, Enter inserts, Delete removes. |
+| `onedit?` | `(edit: MapEdit) => void` |  | A vertex of `draft` was moved, inserted or removed (`mode="edit"`). |
 | `active?` | `boolean` | `true` | Whether clicks add vertices. Default `true`; mount the component only while the user draws, or switch this off to keep showing `draft`. |
 | `minVertices?` | `number` |  | Vertices needed before the polygon can be finished. Default and floor: 3. |
 | `draft?` | `DraftPoint[]` | `[]` | `bind:` The vertices drawn so far as `[lng, lat]`. Bind it to read, edit or clear them; it is drawn as a preview with a handle per vertex. |
@@ -12303,6 +12305,21 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `DraftPoint` | `type DraftPoint = [number, number];` | `[lng, lat]`. |
+| `MapEdit` | `interface MapEdit extends MapPoint { type: "move" \| "insert" \| "remove"; index: number; }` | A vertex of `MapDraw`'s `draft` changed while editing; `lng`/`lat` is where it is now (where it was, for `remove`). |
+| `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
+
+#### MapEdit
+
+| Field | Type | Notes |
+|---|---|---|
+| `type` | `"move" \| "insert" \| "remove"` |  |
+| `index` | `number` |  |
+
+#### MapVertex
+
+| Field | Type | Notes |
+|---|---|---|
+| `index` | `number` |  |
 
 ## @codeatlasdev/ui/map/layers
 
@@ -12314,6 +12331,26 @@ Groups `data` by H3 cell and averages the value of each group. Cells keep first-
 
 ```ts
 function aggregateCells<T>(data: Iterable<T>, cell: (d: T) => string, value: (d: T) => number): HexCell[]
+```
+
+### arcLayer
+
+`import { arcLayer } from "@codeatlasdev/ui/map/layers"`
+
+Arcs from `from` to `to`, faint at the start and solid at the end so the direction reads. Needs `@deck.gl/layers`. The picked object is the datum.
+
+```ts
+function arcLayer<T>(options: ArcLayerOptions<T>): Promise<unknown | null>
+```
+
+### columnLayer
+
+`import { columnLayer } from "@codeatlasdev/ui/map/layers"`
+
+Extruded columns as tall as `value`, faint at the lowest value and solid at the highest. The map needs a pitch to show them. Needs `@deck.gl/layers`. The picked object is the datum.
+
+```ts
+function columnLayer<T>(options: ColumnLayerOptions<T>): Promise<unknown | null>
 ```
 
 ### heatLayer
@@ -12380,6 +12417,8 @@ Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `ArcLayerOptions` | `interface ArcLayerOptions<T> extends Base<T> { from: (d: T) => LngLat; to: (d: T) => LngLat; width?: number \| ((d: T) => number); }` |  |
+| `ColumnLayerOptions` | `interface ColumnLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; value: (d: T) => number; elevationScale?: number; radius?: number; }` |  |
 | `HeatLayerOptions` | `interface HeatLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; weight?: (d: T) => number; radius?: number; intensity?: number; }` |  |
 | `HexCell` | `interface HexCell { cell: string; value: number; count: number; }` | One H3 cell with the mean of the values that fell into it. |
 | `HexLayerOptions` | `interface HexLayerOptions<T> extends Base<T> { position?: (d: T) => LngLat; cell?: (d: T) => string; value?: (d: T) => number; resolution?: number; }` |  |
@@ -12387,6 +12426,23 @@ Types:
 | `Ring` | `type Ring = LngLat[];` | A polygon boundary as an open ring (the first point is not repeated at the end). |
 | `TripsLayerOptions` | `interface TripsLayerOptions<T> extends Base<T> { path: (d: T) => LngLat[]; currentTime?: number; reducedMotion?: boolean; width?: number; }` |  |
 | `VoronoiLayerOptions` | `interface VoronoiLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; clip?: Ring; }` |  |
+
+#### ArcLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `from` | `(d: T) => LngLat` | Where the arc starts, as `[lng, lat]`. |
+| `to` | `(d: T) => LngLat` | Where the arc ends, as `[lng, lat]`. |
+| `width?` | `number \| ((d: T) => number)` | Line width in pixels, one number or one per datum. Default 2. |
+
+#### ColumnLayerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `position` | `(d: T) => LngLat` | Position of a column as `[lng, lat]`. |
+| `value` | `(d: T) => number` | Height of a column. |
+| `elevationScale?` | `number` | Multiplies `value` into meters of height. Default 1. |
+| `radius?` | `number` | Radius of a column in meters (a column is a real extent on the ground, unlike a dot). Default 2000. |
 
 #### HeatLayerOptions
 

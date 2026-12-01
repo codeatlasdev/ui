@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { colorScheme } from "../../stores/color-scheme.svelte.js";
 import type { LngLat, Ring } from "./geometry.js";
-import { heatLayer, hexLayer, tripsLayer, voronoiLayer } from "./index.js";
+import { arcLayer, columnLayer, heatLayer, hexLayer, tripsLayer, voronoiLayer } from "./index.js";
 
 afterEach(() => {
 	document.documentElement.style.removeProperty("--t-tone");
@@ -181,5 +181,119 @@ describe("heatLayer", () => {
 		expect(radiusPixels).toBe(30);
 		expect(colorRange[0][3]).toBe(0);
 		expect(colorRange.at(-1)).toEqual([51, 102, 153, 255]);
+	});
+});
+
+describe("arcLayer", () => {
+	const flows = [
+		{ from: [-46.63, -23.55] as LngLat, to: [-43.17, -22.91] as LngLat, n: 12 },
+		{ from: [-49.27, -25.43] as LngLat, to: [-46.63, -23.55] as LngLat, n: 3 },
+	];
+
+	it("draws one arc per datum from the source to the target", async () => {
+		const layer = await arcLayer({ data: flows, from: (d) => d.from, to: (d) => d.to });
+		const p = props(layer);
+		expect(p.data).toHaveLength(2);
+		expect(p.getSourcePosition(flows[0])).toEqual(flows[0]?.from);
+		expect(p.getTargetPosition(flows[0])).toEqual(flows[0]?.to);
+	});
+
+	it("measures the width in pixels, from a number or a function", async () => {
+		const fixed = props(
+			await arcLayer({ data: flows, from: (d) => d.from, to: (d) => d.to, width: 4 })
+		);
+		expect(fixed.widthUnits).toBe("pixels");
+		expect(fixed.getWidth).toBe(4);
+		const byValue = props(
+			await arcLayer({ data: flows, from: (d) => d.from, to: (d) => d.to, width: (d) => d.n })
+		);
+		expect(byValue.getWidth(flows[0])).toBe(12);
+	});
+
+	it("fades from a faint source to a solid target in the token color", async () => {
+		const p = props(
+			await arcLayer({ data: flows, from: (d) => d.from, to: (d) => d.to, token: "#336699" })
+		);
+		expect(p.getTargetColor).toEqual([51, 102, 153, 255]);
+		expect(p.getSourceColor.slice(0, 3)).toEqual([51, 102, 153]);
+		expect(p.getSourceColor[3]).toBeLessThan(255);
+		expect(p.getSourceColor[3]).toBeGreaterThan(0);
+	});
+
+	it("changes color with the theme and keeps the layer id", async () => {
+		const make = () =>
+			arcLayer({ data: flows, from: (d) => d.from, to: (d) => d.to, token: "--t-tone" });
+		document.documentElement.style.setProperty("--t-tone", "#ffffff");
+		const light = props(await make());
+		document.documentElement.style.setProperty("--t-tone", "#102030");
+		const dark = props(await make());
+		expect(dark.id).toBe(light.id);
+		expect(dark.getTargetColor).not.toEqual(light.getTargetColor);
+		expect(dark.updateTriggers.getTargetColor).not.toEqual(light.updateTriggers.getTargetColor);
+	});
+});
+
+describe("columnLayer", () => {
+	const shops = [
+		{ xy: [-46.63, -23.55] as LngLat, sales: 90 },
+		{ xy: [-43.17, -22.91] as LngLat, sales: 30 },
+		{ xy: [-49.27, -25.43] as LngLat, sales: 60 },
+	];
+
+	it("stands a column on each point, as tall as its value", async () => {
+		const p = props(
+			await columnLayer({ data: shops, position: (d) => d.xy, value: (d) => d.sales })
+		);
+		expect(p.extruded).toBe(true);
+		expect(p.getPosition(shops[0])).toEqual(shops[0]?.xy);
+		expect(p.getElevation(shops[0])).toBe(90);
+		expect(p.getElevation(shops[1])).toBe(30);
+	});
+
+	it("scales the height and takes the radius in meters", async () => {
+		const p = props(
+			await columnLayer({
+				data: shops,
+				position: (d) => d.xy,
+				value: (d) => d.sales,
+				elevationScale: 500,
+				radius: 8000,
+			})
+		);
+		expect(p.elevationScale).toBe(500);
+		expect(p.radius).toBe(8000);
+	});
+
+	it("colors taller columns more solid, in the token color", async () => {
+		const p = props(
+			await columnLayer({
+				data: shops,
+				position: (d) => d.xy,
+				value: (d) => d.sales,
+				token: "#336699",
+			})
+		);
+		const tall = p.getFillColor(shops[0]);
+		const short = p.getFillColor(shops[1]);
+		expect(tall).toEqual([51, 102, 153, 255]);
+		expect(short.slice(0, 3)).toEqual([51, 102, 153]);
+		expect(short[3]).toBeLessThan(tall[3]);
+	});
+
+	it("changes color with the theme and keeps the layer id", async () => {
+		const make = () =>
+			columnLayer({
+				data: shops,
+				position: (d) => d.xy,
+				value: (d) => d.sales,
+				token: "--t-tone",
+			});
+		document.documentElement.style.setProperty("--t-tone", "#ffffff");
+		const light = props(await make());
+		document.documentElement.style.setProperty("--t-tone", "#102030");
+		const dark = props(await make());
+		expect(dark.id).toBe(light.id);
+		expect(dark.getFillColor(shops[0])).not.toEqual(light.getFillColor(shops[0]));
+		expect(dark.updateTriggers.getFillColor).not.toEqual(light.updateTriggers.getFillColor);
 	});
 });
