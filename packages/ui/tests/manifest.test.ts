@@ -207,6 +207,8 @@ describe("non-component exports (#57)", () => {
 			"@codeatlasdev/ui/actions",
 			"@codeatlasdev/ui/seo",
 			"@codeatlasdev/ui/forms",
+			"@codeatlasdev/ui/offline",
+			"@codeatlasdev/ui/offline/worker",
 			"@codeatlasdev/ui/tokens",
 			"@codeatlasdev/ui/table",
 		])

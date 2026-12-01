@@ -12,3 +12,5 @@ export type { SwipeActionDetail, SwipeActionOptions } from "./swipe-action.js";
 export { swipeAction } from "./swipe-action.js";
 export type { UndoableOptions } from "./undoable.js";
 export { undoable } from "./undoable.js";
+export type { RoutePreloader, WarmOnIdleOptions } from "./warm-on-idle.js";
+export { createWarmOnIdle } from "./warm-on-idle.js";

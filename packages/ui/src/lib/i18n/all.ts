@@ -68,6 +68,7 @@ import { monthPicker } from "./groups/monthPicker.js";
 import { motionStage } from "./groups/motionStage.js";
 import { notificationBell } from "./groups/notificationBell.js";
 import { numberField } from "./groups/numberField.js";
+import { offline } from "./groups/offline.js";
 import { pageBack } from "./groups/pageBack.js";
 import { pageFrame } from "./groups/pageFrame.js";
 import { pageShell } from "./groups/pageShell.js";
@@ -153,6 +154,7 @@ export const groups = {
 	gestures,
 	consentBanner,
 	installPrompt,
+	offline,
 	lightbox,
 	masterDetail,
 	mobilePane,

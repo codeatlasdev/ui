@@ -10,6 +10,9 @@
  * caErrorPlugin  — Warns when +error.svelte / error.html are missing.
  *                  Pass `scaffold: true` to auto-create them once.
  *
+ * caServiceWorkerPlugin — Warns when the app's service worker calls skipWaiting() itself instead of
+ *                  createAppServiceWorker (it would swap code under an open session).
+ *
  * caBrandPlugin  — Renders hashed favicon / apple-touch / manifest icons from one mark SVG and
  *                  the theme (optional peers: @resvg/resvg-js, png-to-ico). See brand.ts.
  *
@@ -152,6 +155,50 @@ export function caThemePlugin(options: ThemeOptions = {}): Plugin {
 		},
 	};
 	return plugin;
+}
+
+// ── caServiceWorkerPlugin ─────────────────────────────────────────────────────
+
+/** Where SvelteKit reads the worker from: Kit 2 `src/service-worker.ts`, Kit 3 `src/service-worker/index.ts`. */
+const SERVICE_WORKER_FILES = [
+	"src/service-worker.ts",
+	"src/service-worker.js",
+	"src/service-worker/index.ts",
+	"src/service-worker/index.js",
+];
+
+export interface CaServiceWorkerPluginOptions {
+	root?: string;
+}
+
+/**
+ * Vite plugin: at build start, warns when the app's service worker calls `skipWaiting()` on its own. A worker
+ * that skips waiting on every install replaces the code of a session that is already open, so a lazy chunk of
+ * the old build 404s and a half-filled form meets new code. `createAppServiceWorker`
+ * (`@codeatlasdev/ui/offline/worker`) skips waiting only on the first install and when the page asks.
+ */
+export function caServiceWorkerPlugin(options: CaServiceWorkerPluginOptions = {}): Plugin {
+	let root = options.root ?? "";
+	return {
+		name: "codeatlasdev-ui:service-worker",
+		configResolved(config) {
+			if (!root) root = config.root;
+		},
+		buildStart() {
+			for (const file of SERVICE_WORKER_FILES) {
+				const path = join(root, file);
+				if (!existsSync(path)) continue;
+				const source = readFileSync(path, "utf-8");
+				if (/\bskipWaiting\s*\(/.test(source) && !source.includes("createAppServiceWorker"))
+					console.warn(
+						`\n[codeatlasdev/ui] ${file} calls skipWaiting() on its own.\n` +
+							"  Every deploy then replaces the code of tabs that are already open.\n" +
+							"  Use createAppServiceWorker from '@codeatlasdev/ui/offline/worker': it skips waiting on the\n" +
+							"  first install only and waits for the page (UpdateNotice) on every update.\n"
+					);
+			}
+		},
+	};
 }
 
 // ── caErrorPlugin ─────────────────────────────────────────────────────────────

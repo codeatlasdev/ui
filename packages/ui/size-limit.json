@@ -15,6 +15,8 @@
 	"./pwa": 1820,
 	"./motion": 32835,
 	"./motion (own code, Svelte external)": 4706,
+	"./offline": 42374,
+	"./offline/worker": 1140,
 	"inline: theme init script (default theme)": 1050,
 	"./utils/money": 1244,
 	"./utils/format": 2663,

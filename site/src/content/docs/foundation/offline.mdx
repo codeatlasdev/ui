@@ -1,0 +1,192 @@
+---
+title: Offline and updates
+description: A service worker that never swaps code under an open tab, an update notice that waits for dirty forms, one reload for a missing chunk, a connection banner, an offline queue, a resilient event stream and idle route warming.
+group: Foundation
+order: 7
+---
+import Props from "~/components/docs/Props.astro";
+
+An installed app lives for days in a tab or a home screen. The pieces below keep it honest while it does: the worker that serves it offline, the notice that a new version is out, the banner that the network is gone and the queue that holds what the user did meanwhile. The page half is `@codeatlasdev/ui/offline`; the worker half is `@codeatlasdev/ui/offline/worker`, a separate entry with no import, so the worker bundle never loads Svelte.
+
+## Service worker
+
+```ts
+// src/service-worker.ts (Kit 2) or src/service-worker/index.ts (Kit 3)
+import { createAppServiceWorker } from "@codeatlasdev/ui/offline/worker";
+import { build, files, version } from "$service-worker";
+
+createAppServiceWorker({
+  version,
+  precache: [...build, ...files],
+  shell: "/app-shell",
+  bypass: ["/api/", /^\/auth\//],
+});
+```
+
+`bunx @codeatlasdev/ui init --write --with pwa` writes this file without `shell` and `bypass`. Add `caServiceWorkerPlugin()` from `@codeatlasdev/ui/vite` to `vite.config`: the build warns when a worker calls `skipWaiting()` itself.
+
+| Moment | What the worker does |
+|---|---|
+| First install | Caches the offline page (the install fails without it), the optional `shell` and `precache` (a file that fails to download is skipped with a warning, it does not abort the install), then takes over at once. |
+| Update | Installs and **waits**. It takes over when the page sends `SKIP_WAITING` (`releaseWatch().apply()`), so a deploy never replaces the code of a tab that is open. |
+| Activate | Deletes the shell cache of every other build, so only the boot assets of the newest build remain. |
+| Navigation | Network first. Offline it answers with the `shell` (status 200, so a client-rendered app paints from the JS it already has) or the offline page, never the browser's error page, `/login` included. |
+| Static file | Cache first, cached on use, never more than `maxAssets` (150) entries: the oldest go first. |
+| API, other methods, other origins, `bypass` | Not touched: the browser goes straight to the network. |
+| `CLEAR_USER_CACHES` message | Deletes every cache the worker does not own. The shell and assets caches hold only static files, so signing out never costs the offline page. |
+
+```ts
+// on sign-out
+(await navigator.serviceWorker.ready).active?.postMessage({ type: "CLEAR_USER_CACHES" });
+```
+
+<Props for="none" title="createAppServiceWorker options" rows={[
+  { name: "version", type: "string", description: "The build id (`version` from `$app/env`). The shell cache is named after it." },
+  { name: "offlineUrl", type: "string", default: "'/offline'", description: "The prerendered offline page." },
+  { name: "shell", type: "string", description: "A generic app document without user data, cached on install and returned for any offline navigation." },
+  { name: "precache", type: "string[]", default: "[]", description: "Boot assets cached on install. A file that fails to download does not abort the install." },
+  { name: "bypass", type: "(string | RegExp)[]", default: "[]", description: "Paths the worker never touches. A string matches the start of the path." },
+  { name: "isAsset", type: "(url, request) => boolean", description: "Which same-origin GET requests are static assets. Default: scripts, styles, fonts, images, workers and `/_app/immutable/`." },
+  { name: "maxAssets", type: "number", default: "150", description: "Ceiling of the assets cache." },
+  { name: "maxPrecache", type: "number", default: "400", description: "Ceiling of `precache`; the rest is dropped with a warning." },
+]} />
+
+## Release watcher
+
+`releaseWatch()` asks the worker for an update on start, when the tab becomes visible, when the network returns and every 30 minutes. `UpdateNotice` shows the notice and does the swap.
+
+```svelte
+<script>
+  import { releaseWatch, UpdateNotice } from "@codeatlasdev/ui/offline";
+
+  const release = releaseWatch();
+</script>
+
+<UpdateNotice {release} />
+```
+
+- **A new version waiting** sets `release.ready` and the notice appears. Nothing is announced for the very first install, when no worker controls the page yet.
+- **A dirty form never reloads.** `apply()` resolves `"blocked"` while the user has typed into a form and not submitted it (or an element carries `data-ca-dirty`, for a rich text editor the browser cannot see). `UpdateNotice` then asks, and only *Reload anyway* forces it.
+- **No worker?** Pass `poll`, a function that resolves `true` when a newer build is out (SvelteKit's `updated.check()`, a version file).
+- **A missing chunk reloads once.** A tab opened before a deploy asks for a file the new build no longer has. `releaseWatch` listens for `vite:preloadError`, rejected dynamic imports and script errors and reloads the page once per session (`claimChunkReload`); a second chunk error does not reload, so a file that is gone for good cannot loop. With unsaved edits it shows the notice instead. `recoverFromChunkErrors()` does the same without a watcher.
+
+<Props for="none" title="releaseWatch options" rows={[
+  { name: "intervalMinutes", type: "number", default: "30", description: "Minutes between checks while the tab stays open." },
+  { name: "poll", type: "() => boolean | Promise<boolean>", description: "For an app with no service worker: resolves `true` when a newer build is out." },
+  { name: "recoverChunks", type: "boolean", default: "true", description: "Reload once on a chunk error." },
+  { name: "registration", type: "ServiceWorkerRegistration", description: "The registration to watch. Default: the one the browser returns." },
+  { name: "reload", type: "() => void", default: "location.reload", description: "How the page reloads." },
+]} />
+
+<Props for="none" title="UpdateNotice props" rows={[
+  { name: "release", type: "ReleaseWatch", description: "The watcher to follow. Omit it and the notice starts its own." },
+  { name: "variant", type: "'inline' | 'banner'", default: "'banner'", description: "`banner` spans its container; `inline` is a card in the flow." },
+  { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
+]} />
+
+## Connection and offline queue
+
+`ConnectionStatus` shows a banner as soon as the browser reports the network gone, and *Syncing* while a queue empties. `createOutbox` is the queue.
+
+```svelte
+<script>
+  import { ConnectionStatus, SendState, createOutbox } from "@codeatlasdev/ui/offline";
+
+  let posts = $state([]);
+  const outbox = createOutbox({
+    storageKey: "posts-outbox",
+    send: (draft) => fetch("/api/posts", { method: "POST", body: JSON.stringify(draft) }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }),
+    onSent: (item, saved) => (posts = [saved, ...posts]),
+  });
+</script>
+
+<ConnectionStatus {outbox} />
+
+{#each outbox.items as item (item.id)}
+  <article>
+    {item.payload.text}
+    <SendState status={item.status === "failed" ? "failed" : "sending"}
+      onretry={() => outbox.retry(item.id)} ondiscard={() => outbox.discard(item.id)} />
+  </article>
+{/each}
+```
+
+- **Sent in order.** An action added offline goes out when the network returns, oldest first, one at a time.
+- **A failure stops the queue behind it.** The failed item stays with `status: "failed"` and its card shows *Not sent. Try again*; a later action never overtakes it. `retry(id)` sends it again and then the rest; `discard(id)` gives it up.
+- **Kept across a reload** with `storageKey` (the payloads must be JSON). A send cut off mid-flight goes again, so make `send` idempotent on the server.
+
+<Props for="none" title="createOutbox options and result" rows={[
+  { name: "send", type: "(payload, item) => Promise<unknown>", description: "Sends one action. Reject when it did not get through." },
+  { name: "storageKey", type: "string", description: "`localStorage` key that keeps the queue across reloads." },
+  { name: "online", type: "() => boolean", default: "navigator.onLine", description: "Whether the network is up." },
+  { name: "onSent", type: "(item, result) => void", description: "An action went through; `result` is what `send` resolved to." },
+  { name: "onFailed", type: "(item, error) => void", description: "An action failed and the queue stopped on it." },
+  { name: "items, pending, syncing", type: "reactive", description: "The queue, its length and whether it is emptying." },
+  { name: "add, flush, retry, discard, destroy", type: "methods", description: "Queue an action, send now, retry a failed one, drop one, remove the listener." },
+]} />
+
+<Props for="none" title="ConnectionStatus and SendState props" rows={[
+  { name: "status (ConnectionStatus)", type: "'live' | 'reconnecting' | 'offline'", description: "The connection. Omit it and the banner follows the browser's `online` and `offline` events." },
+  { name: "outbox / pending / syncing (ConnectionStatus)", type: "Outbox | number | boolean", description: "The queue the banner reports: pass the outbox, or the two numbers." },
+  { name: "variant (ConnectionStatus)", type: "'inline' | 'banner'", default: "'banner'", description: "Layout of the banner." },
+  { name: "status (SendState)", type: "'sending' | 'failed'", description: "Where the pending card is." },
+  { name: "onretry, ondiscard (SendState)", type: "() => void", description: "The buttons shown on `failed`." },
+]} />
+
+## Event stream
+
+`createEventStream` is a server-sent events client on `fetch`: it sends headers (an auth token), reads the status of a refused connection and keeps the stream open.
+
+```ts
+import { createEventStream } from "@codeatlasdev/ui/offline";
+
+const stream = createEventStream({
+  url: "/api/events",
+  headers: () => ({ authorization: `Bearer ${token()}` }),
+  onEvent: ({ event, data }) => apply(event, JSON.parse(data)),
+  poll: refetchEverything,
+});
+
+// later
+stream.close();
+```
+
+| Situation | What it does |
+|---|---|
+| Connection drops | Reconnects after 1 s, 2 s, 4 s, up to 30 s, plus up to 1.5 s of jitter; a server `retry:` field sets the next wait. |
+| Reconnect | Sends the last `id:` it saw as `Last-Event-ID` (or the query parameter named by `cursorParam`), so nothing repeats. |
+| No bytes for 45 s | Treats the connection as dead and reconnects. A `:` heartbeat counts as bytes. |
+| 401 or 403 | Stops for good and reports `{ status, fatal: true }`. |
+| 204 | Ends without an error. |
+| 503 or 429 with `Retry-After` | Waits that long, runs `poll` meanwhile, then reconnects. |
+| Offline | Waits for the `online` event instead of burning attempts. |
+| Every 60 s while open | Runs `poll`, so an event the stream lost is recovered within a minute. |
+
+<Props for="none" title="createEventStream options" rows={[
+  { name: "url", type: "string | URL", description: "The stream endpoint." },
+  { name: "onEvent", type: "({ event, data, id }) => void", description: "Called for every event; `event` is `'message'` when the server names none." },
+  { name: "cursor / cursorParam", type: "string", description: "Where to resume on the first connection, and the query parameter to send it in (default: the `Last-Event-ID` header)." },
+  { name: "headers", type: "HeadersInit | () => HeadersInit | Promise<HeadersInit>", description: "Extra request headers, read again on every connection." },
+  { name: "poll / pollMs", type: "() => unknown / number", default: "60000", description: "The safety net that catches up on what the stream missed." },
+  { name: "baseDelayMs / maxDelayMs / jitterMs", type: "number", default: "1000 / 30000 / 1500", description: "The reconnect schedule." },
+  { name: "idleMs", type: "number", default: "45000", description: "Silence after which the connection is dropped." },
+  { name: "stopOn", type: "number[]", default: "[401, 403]", description: "Statuses that end the stream for good." },
+  { name: "onState / onError", type: "callbacks", description: "`connecting`, `live`, `reconnecting`, `polling`, `offline` or `closed`; and every refused or failed connection." },
+]} />
+
+## Warm routes when idle
+
+`warmOnIdle` loads the code of the pages a user is likely to open next, with SvelteKit's `preloadCode`, one route per idle moment of the browser.
+
+```svelte
+<script>
+  import { warmOnIdle } from "@codeatlasdev/ui/kit";
+</script>
+
+<nav use:warmOnIdle={["/orders", "/customers", "/invoices"]}>...</nav>
+```
+
+It waits while a finger is down (and resumes when it lifts), loads nothing with Save-Data on or on a 2G connection, and never loads a route twice. Leave out the routes your service worker already precaches for the boot. Hover, focus and tap preloading of links is SvelteKit's `data-sveltekit-preload-data`; this action covers the pages no link points at yet. With another router, `createWarmOnIdle(preload)` from `@codeatlasdev/ui/actions` builds the same action around your own loader.

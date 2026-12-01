@@ -19,6 +19,7 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/table`]: "components/DataTable/index.ts",
 	[`${PKG}/code`]: "components/CodeSnippet/index.ts",
 	[`${PKG}/forms`]: "forms/index.ts",
+	[`${PKG}/offline`]: "offline/index.ts",
 };
 
 /** Entries whose non-component exports are documented: specifier → source file (mirrors package.json#exports). */
@@ -40,4 +41,5 @@ export const API_ENTRIES: Record<string, string> = {
 	[`${PKG}/utils/money`]: "utils/money.ts",
 	[`${PKG}/utils/format`]: "utils/format.ts",
 	[`${PKG}/utils/app-badge`]: "utils/app-badge.ts",
+	[`${PKG}/offline/worker`]: "offline/worker.ts",
 };
