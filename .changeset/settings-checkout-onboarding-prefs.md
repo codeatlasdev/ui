@@ -1,0 +1,5 @@
+---
+"@codeatlasdev/ui": minor
+---
+
+Settings, checkout, onboarding and notification preferences from the AC migration. `SettingItem` takes `href` (a link) or `onclick` (a button): the whole row is the target at 44 px, a chevron points on, the row fills while pressed on a coarse pointer only, and `icon` sets where the inset separator starts; `SettingGroup` groups the rows and `ListSkeleton` / `CardListSkeleton` hold the geometry of the loaded list (#1133). `CheckoutSteps`: an accordion with one open step, a summary and Edit on finished steps, and focus on the first field of the step that opens (#1144). `OnboardingChecklist` ("2 of 5", steps by role, nothing for a role without steps) and `Tip`, dismissed for good per user and drawn only after mount so server and client markup match (#1166). `QuietHoursField` (a range that crosses midnight; a server value never erases the field being edited), `ChannelLevels`, `DeviceList` (the current device is marked and has no Disable) and `quietHours` / `isQuietAt` (#1161).

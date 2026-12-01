@@ -25,6 +25,7 @@ import { calendar } from "./groups/calendar.js";
 import { carousel } from "./groups/carousel.js";
 import { charts } from "./groups/charts.js";
 import { chat } from "./groups/chat.js";
+import { checkoutSteps } from "./groups/checkoutSteps.js";
 import { chip } from "./groups/chip.js";
 import { clampedText } from "./groups/clampedText.js";
 import { codeSnippet } from "./groups/codeSnippet.js";
@@ -74,8 +75,10 @@ import { mobilePane } from "./groups/mobilePane.js";
 import { monthPicker } from "./groups/monthPicker.js";
 import { motionStage } from "./groups/motionStage.js";
 import { notificationBell } from "./groups/notificationBell.js";
+import { notificationPrefs } from "./groups/notificationPrefs.js";
 import { numberField } from "./groups/numberField.js";
 import { offline } from "./groups/offline.js";
+import { onboarding } from "./groups/onboarding.js";
 import { pageBack } from "./groups/pageBack.js";
 import { pageFrame } from "./groups/pageFrame.js";
 import { pageShell } from "./groups/pageShell.js";
@@ -173,6 +176,7 @@ export const groups = {
 	gestures,
 	countdownRing,
 	envBanner,
+	checkoutSteps,
 	policyGate,
 	presence,
 	consentBanner,
@@ -182,6 +186,8 @@ export const groups = {
 	masterDetail,
 	mobilePane,
 	notificationBell,
+	notificationPrefs,
+	onboarding,
 	numberField,
 	pageBack,
 	pageShell,

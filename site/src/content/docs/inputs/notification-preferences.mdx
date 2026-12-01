@@ -1,0 +1,48 @@
+---
+title: Notification preferences
+description: A quiet-hours range that crosses midnight, one level per channel and the list of devices that receive notifications.
+group: Inputs
+order: 25
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ChannelLevels, DeviceList, QuietHoursField } from "@codeatlasdev/ui";
+</script>
+
+<QuietHoursField value={prefs.quiet} onchange={(range) => save({ quiet: range })} />
+
+<ChannelLevels
+  channels={[{ id: "push", label: "Push" }, { id: "email", label: "Email" }]}
+  bind:value={prefs.levels}
+  onchange={(channel, level) => save({ [channel]: level })}
+/>
+
+<DeviceList devices={devices} current={thisDeviceId} ondisable={(device) => revoke(device.id)} />
+```
+
+`QuietHoursField` is a switch and two 24-hour time fields. 22:00 to 07:00 is one valid range and is reported as `{ start: "22:00", end: "07:00", crossesMidnight: true }`; the same time twice is refused with a message and not reported; turning the switch off reports `null`. `value` is what you hold, the server's answer included: a new value updates the field the user is not in, never the one with focus, so an edit in progress survives a save coming back. `quietHours(start, end)` and `isQuietAt(range, "HH:MM")` are the same logic as plain functions, for the server or a worker.
+
+`ChannelLevels` is one segmented control per channel (All, Mentions, Off, or your own `levels`); a channel missing from `value` starts at the first level. `DeviceList` marks the current device "This device" and gives it no Disable button; every other one has "Disable <name>".
+
+<Props for="QuietHoursField" title="QuietHoursField" rows={[
+  { name: "value", type: "{ start: string; end: string; crossesMidnight: boolean } | null", description: "The range, or null for off." },
+  { name: "onchange", type: "(value) => void", description: "A valid range, or null when switched off." },
+  { name: "label", type: "string", description: "Label of the switch. Default Quiet hours." },
+]} />
+
+<Props for="ChannelLevels" title="ChannelLevels" rows={[
+  { name: "channels", type: "{ id: string; label: string; description?: string }[]", description: "The channels. Required." },
+  { name: "value", type: "Record<string, string>", description: "Level by channel id. Bindable." },
+  { name: "levels", type: "{ value: string; label: string }[]", description: "Own levels. Default all, important, off." },
+  { name: "onchange", type: "(channel: string, level: string) => void", description: "A level changed." },
+]} />
+
+<Props for="DeviceList" title="DeviceList" rows={[
+  { name: "devices", type: "{ id: string; name: string; detail?: string }[]", description: "The devices. Required." },
+  { name: "current", type: "string", description: "Id of the device the user is on. Required." },
+  { name: "ondisable", type: "(device) => void", description: "Disable was pressed on another device. Required." },
+  { name: "label", type: "string", description: "Accessible name of the list. Default Devices." },
+  { name: "empty", type: "string", description: "Text when there is none." },
+]} />

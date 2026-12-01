@@ -1,6 +1,6 @@
 ---
 title: SettingItem
-description: A settings row with a label, a description and one control on the right.
+description: A settings row with a label, a description and one control, or a pressable link or button row with a chevron, grouped with an inset separator.
 group: Inputs
 order: 23
 ---
@@ -23,11 +23,35 @@ import BasicSrc from "~/demos/inputs/setting-item/Basic.svelte?raw";
 
 The row is a `<label>`, so clicking the text activates the first control inside it (a `Switch`, an input, a select or a button) and names it for assistive technology. Use it inside [AppSettings](/docs/layout/list-page/) tabs.
 
+A row with `href` is a link and one with `onclick` is a button. The whole row is the target (44 px tall at least), a chevron points on (`chevron={false}` hides it), and on a coarse pointer the row fills while it is pressed; a mouse press changes nothing beyond the hover fill. `SettingGroup` holds the rows on one rounded surface and draws the separator between them, starting after the `icon` snippet when the row has one. While the data loads, `ListSkeleton` (or `CardListSkeleton`, inside a group) renders the same rows as placeholders, so the list is as tall as the loaded one (`rows`, `description`, `icon`, `chevron` reserve the same lines).
+
+```svelte
+<script>
+  import { SettingGroup, SettingItem } from "@codeatlasdev/ui";
+  import { Bell, User } from "@lucide/svelte";
+</script>
+
+<SettingGroup label="Account">
+  <SettingItem label="Profile" href="/profile">
+    {#snippet icon()}<User size={18} />{/snippet}
+  </SettingItem>
+  <SettingItem label="Notifications" onclick={openNotifications}>
+    {#snippet icon()}<Bell size={18} />{/snippet}
+    On
+  </SettingItem>
+</SettingGroup>
+```
+
 <Demo title="Switch rows" src={BasicSrc}><Basic client:visible /></Demo>
 
 <Props rows={[
   { name: "label", type: "string", description: "Setting name. Required." },
   { name: "description", type: "string", description: "Help text under the label." },
   { name: "children", type: "Snippet", description: "The control, placed on the right." },
+  { name: "icon", type: "Snippet", description: "Leading icon. The separator under the row starts after it." },
+  { name: "href", type: "string", description: "Renders the row as a link." },
+  { name: "onclick", type: "(event: MouseEvent) => void", description: "Renders the row as a button (ignored with href)." },
+  { name: "chevron", type: "boolean", description: "Trailing chevron. On for a link or button row, off otherwise." },
+  { name: "skeleton", type: "boolean", default: "false", description: "A placeholder row of the same height; used by ListSkeleton." },
   { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
 ]} />

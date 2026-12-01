@@ -853,6 +853,18 @@ Variables: `--ca-card-grid-min`
 
 Tokens: `--ca-card-grid-min`
 
+## CardListSkeleton
+
+`import { CardListSkeleton } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `rows?` | `number` | `5` | Rows. Default 5. |
+| `description?` | `boolean` | `false` | Reserve the description line of the loaded rows. |
+| `icon?` | `boolean` | `false` | Reserve the leading icon of the loaded rows. |
+| `chevron?` | `boolean` | `false` | Reserve the trailing chevron. |
+| `class?` | `string` | `''` |  |
+
 ## CardMeta
 
 `import { CardMeta } from "@codeatlasdev/ui"`
@@ -953,6 +965,20 @@ Data attributes: `data-surface` (`mesh`)
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
+
+## ChannelLevels
+
+`import { ChannelLevels } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `channels` | `Channel[]` |  |  |
+| `value?` | `Record<string, string>` | `{}` | `bind:` Level of each channel by id. Bindable. A channel not in it starts at the first level. |
+| `levels?` | `{ value: string; label: string }[]` |  | Own levels; the labels are yours. |
+| `onchange?` | `(channel: string, level: string) => void` |  |  |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-channel-levels` `ca-channel-levels__desc` `ca-channel-levels__label` `ca-channel-levels__row` `ca-channel-levels__text`
 
 ## ChartCard
 
@@ -1057,6 +1083,27 @@ Also accepts: `Omit<
 Parts: `ca-checkbox` `ca-checkbox-wrapper` `ca-checkbox__indicator` `ca-checkbox__input` `ca-checkbox__label` `ca-checkbox__label--disabled`
 
 Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate`)
+
+## CheckoutSteps
+
+`import { CheckoutSteps } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `steps` | `CheckoutStepItem[]` |  |  |
+| `open?` | `string` |  | `bind:` Id of the open step. Bindable; `undefined` closes every step. |
+| `onedit?` | `(id: string) => void` |  | An Edit button was pressed; `open` already points at the step. |
+| `autofocus?` | `boolean` | `true` | Move focus to the first field when a step opens (not on first paint). Default true. |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Heading level of the step titles. Default 3. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `step` (`Snippet<[CheckoutStepItem, number]>`): The body of the open step.
+
+Parts: `ca-checkout-steps` `ca-checkout-steps__body` `ca-checkout-steps__head` `ca-checkout-steps__marker` `ca-checkout-steps__step` `ca-checkout-steps__summary` `ca-checkout-steps__title`
+
+Variables: `--ca-checkout-marker`
+
+Data attributes: `data-done`, `data-open`
 
 ## Chip
 
@@ -1849,6 +1896,21 @@ Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-da
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
+
+## DeviceList
+
+`import { DeviceList } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `devices` | `Device[]` |  |  |
+| `current` | `string` |  | Id of the device the user is on. |
+| `ondisable` | `(device: Device) => void` |  |  |
+| `label?` | `string` |  | Accessible name of the list. Default "Devices". |
+| `empty?` | `string` |  | Shown when there is none. Default from the locale. |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-device-list` `ca-device-list__detail` `ca-device-list__empty` `ca-device-list__name` `ca-device-list__row` `ca-device-list__text`
 
 ## Dialog
 
@@ -3273,6 +3335,18 @@ Parts: `ca-link-card` `ca-link-card__desc` `ca-link-card__title`
 | `optics` | `{ frost: number; bend: number; depth: number; curvature: number; sheen: number; dispersion: number; }` |  |  |
 | `style?` | `string` | `''` |  |
 
+## ListSkeleton
+
+`import { ListSkeleton } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `rows?` | `number` | `5` | Rows. Default 5. |
+| `description?` | `boolean` | `false` | Reserve the description line of the loaded rows. |
+| `icon?` | `boolean` | `false` | Reserve the leading icon of the loaded rows. |
+| `chevron?` | `boolean` | `false` | Reserve the trailing chevron. |
+| `class?` | `string` | `''` |  |
+
 ## LiveList
 
 `import { LiveList } from "@codeatlasdev/ui"` (generic: `T`)
@@ -3963,6 +4037,23 @@ Data attributes: `data-ca-field` (`filled` `underline`)
 
 Tokens: `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-label-line-height` `--ca-nf-label-tracking` `--ca-nf-letter-spacing` `--ca-nf-line-height`
 
+## OnboardingChecklist
+
+`import { OnboardingChecklist } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `steps` | `ChecklistStep[]` |  |  |
+| `role?` | `string` |  | The user's role; only the steps without `roles`, or whose `roles` include it, are shown. |
+| `title?` | `string` |  |  |
+| `onstep?` | `(step: ChecklistStep) => void` |  | A step without `href` was started (its button was pressed). |
+| `ondismiss?` | `() => void` |  | Shows a Dismiss button. |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-onboarding` `ca-onboarding__count` `ca-onboarding__desc` `ca-onboarding__head` `ca-onboarding__list` `ca-onboarding__marker` `ca-onboarding__name` `ca-onboarding__step` `ca-onboarding__text` `ca-onboarding__title`
+
+Data attributes: `data-done`
+
 ## OverlayHistory
 
 `import { OverlayHistory } from "@codeatlasdev/ui/kit"`
@@ -4424,6 +4515,19 @@ QueryError: a failed data fetch, in the place of the content it could not load. 
 | `minHeight?` | `string` |  | Height of the content this replaces, any CSS length, so the page does not shift. |
 | `alert?` | `boolean` | `false` | `role="alert"`: the error appeared after an interaction. |
 | `class?` | `string` | `''` |  |
+
+## QuietHoursField
+
+`import { QuietHoursField } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `QuietHours \| null` | `null` | The range, or `null` for off. |
+| `onchange?` | `(value: QuietHours \| null) => void` |  | A valid range, or `null` when the switch is turned off. Not called for an empty range. |
+| `label?` | `string` |  | Label of the switch. Default "Quiet hours". |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-quiet-hours` `ca-quiet-hours__field` `ca-quiet-hours__fields` `ca-quiet-hours__hint` `ca-quiet-hours__next`
 
 ## RadarChart
 
@@ -5133,6 +5237,20 @@ Parts: `ca-send-state` `ca-send-state--failed` `ca-send-state__text`
 | `markdown?` | `SeoProps['markdown']` |  | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `SeoProps['lang']` |  | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` and keeps `<html lang>` in sync on the client. |
 
+## SettingGroup
+
+`import { SettingGroup } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label?` | `string` |  | Accessible name of the group. |
+
+Also accepts: `Omit<ComponentProps<typeof Card>, 'flush' \| 'padding' \| 'title' \| 'headerActions' \| 'role' \| 'aria-label'>`
+
+Parts: `ca-setting-group` `ca-setting-item` `ca-setting-item__rule`
+
+Variables: `--ca-setting-item-px`
+
 ## SettingItem
 
 `import { SettingItem } from "@codeatlasdev/ui"`
@@ -5142,10 +5260,18 @@ Parts: `ca-send-state` `ca-send-state--failed` `ca-send-state__text`
 | `label` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
+| `href?` | `string` |  | Renders the row as a link. |
+| `onclick?` | `(event: MouseEvent) => void` |  | Renders the row as a button (ignored with `href`). |
+| `chevron?` | `boolean` |  | Trailing chevron. Default: on for a link or button row, off otherwise. |
+| `skeleton?` | `boolean` | `false` | A loading placeholder of the same height as the loaded row; not interactive. |
 
-Snippets: `children`
+Snippets: `children`: The control (Switch, Button, etc.). In a link or button row it is a value, never a second control.; `icon`: Leading icon. The separator under the row starts after it.
 
-Parts: `ca-setting-item` `ca-setting-item__control` `ca-setting-item__desc` `ca-setting-item__label` `ca-setting-item__text`
+Parts: `ca-setting-item` `ca-setting-item--icon` `ca-setting-item--press` `ca-setting-item__chevron` `ca-setting-item__control` `ca-setting-item__desc` `ca-setting-item__icon` `ca-setting-item__label` `ca-setting-item__rule` `ca-setting-item__text`
+
+Variables: `--ca-focus-offset` `--ca-setting-item-gap` `--ca-setting-item-icon` `--ca-setting-item-px`
+
+Tokens: `--ca-setting-item-px`
 
 ## Sheet
 
@@ -6120,6 +6246,22 @@ Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-da
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
+
+## Tip
+
+`import { Tip } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `id` | `string` |  | Names the tip in storage. Keep it stable. |
+| `userId?` | `string` |  | The signed-in user, so the dismissal is per person. Without it the browser shares one. |
+| `title?` | `string` |  |  |
+| `ondismiss?` | `() => void` |  | The user dismissed the tip. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `children`
+
+Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
 
 ## Toaster
 
@@ -7495,6 +7637,16 @@ Type guard: true for a `NavSection` (a titled group of items), false for a plain
 function isNavSection(item: NavItem | NavSection): item is NavSection
 ```
 
+### isQuietAt
+
+`import { isQuietAt } from "@codeatlasdev/ui"`
+
+Whether `at` ("HH:MM") falls in `range`: the start is inside, the end is not.
+
+```ts
+function isQuietAt(range: QuietHours, at: string): boolean
+```
+
 ### layers
 
 `import { layers } from "@codeatlasdev/ui"`
@@ -7844,6 +7996,16 @@ Puts `emoji` first in the stored recents and keeps at most `max`; returns the ne
 
 ```ts
 function pushRecent(emoji: string, max?: number): string[]
+```
+
+### quietHours
+
+`import { quietHours } from "@codeatlasdev/ui"`
+
+The range from `start` to `end` ("HH:MM", 24-hour), or `null` when a time is not a valid clock time or the two are equal (an empty range). `end` before `start` is a range that crosses midnight, not an error.
+
+```ts
+function quietHours(start: string, end: string): QuietHours | null
 ```
 
 ### radius
@@ -8634,6 +8796,7 @@ Types:
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
 | `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
 | `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
+| `QuietHours` | `interface QuietHours { start: string; end: string; crossesMidnight: boolean; }` | A quiet range. `start` and `end` are 24-hour "HH:MM"; `crossesMidnight` is true when `end` is the next day (22:00 to 07:00). |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RailTooltipProps` | `interface RailTooltipProps { modules: NavModule[]; dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). |
@@ -9561,6 +9724,14 @@ Types:
 | `label` | `string` | Text on the chip. |
 | `prompt` | `string` | What is sent when the chip is picked. |
 | `icon?` | `IconComponent` |  |
+
+#### QuietHours
+
+| Field | Type | Notes |
+|---|---|---|
+| `start` | `string` |  |
+| `end` | `string` |  |
+| `crossesMidnight` | `boolean` |  |
 
 #### RailMoreProps
 
