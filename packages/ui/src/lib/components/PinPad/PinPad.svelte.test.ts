@@ -21,6 +21,15 @@ describe("PinPad (#1152)", () => {
 		await expect.element(screen.getByLabelText("PIN")).toHaveValue("1234");
 	});
 
+	it("a PIN that is already full on mount is not a completion, a new one is", async () => {
+		const oncomplete = vi.fn();
+		const screen = await render(PinPad, { label: "PIN", length: 4, value: "1234", oncomplete });
+		expect(oncomplete).not.toHaveBeenCalled();
+		await screen.getByRole("button", { name: "Clear all" }).click();
+		for (const d of "5678") await digit(screen, d).click();
+		expect(oncomplete).toHaveBeenCalledExactlyOnceWith("5678");
+	});
+
 	it("masks by default and shows digits with mask off", async () => {
 		const masked = await render(PinPad, { label: "PIN", length: 4 });
 		await digit(masked, "7").click();
