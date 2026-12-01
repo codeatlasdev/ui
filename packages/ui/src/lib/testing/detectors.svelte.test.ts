@@ -231,6 +231,31 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(await detect(window, { emptyBandPx: 600 })).toEqual([]);
 	});
 
+	it("gutter: the 1x1 live region of announce() hugging the edge is not text", async () => {
+		await page.viewport(390, 844);
+		// What `announce()` appends (utils/announce.ts): fixed, 1px, -1px margin, clipped.
+		const live = `<div aria-live="polite" style="position:fixed;left:0;top:0;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0">Saved</div>`;
+		mount(`<main><h1>Settings</h1><p>Fine content.</p></main>${live}`);
+		expect(await detect(window, { only: ["gutter"] })).toEqual([]);
+		// The same box unclipped is real text at the edge: the fix is the clip, not the position.
+		mount(
+			`<main><h1>Settings</h1></main><p style="position:fixed;left:0;top:200px;margin:0">Saved</p>`
+		);
+		expect((await detect(window, { only: ["gutter"] })).length).toBe(1);
+	});
+
+	it("raw-text: a short hex id (d1f21275) is an identifier, a word that is hex only by chance is not", async () => {
+		await page.viewport(390, 844);
+		mount(`<main><h1>d1f21275</h1><button>9f3a7c02b1</button></main>`);
+		const found = await detect(window, { only: ["raw-text"] });
+		expect(found.map((f) => f.message)).toEqual([
+			'"d1f21275" looks like an internal identifier',
+			'"9f3a7c02b1" looks like an internal identifier',
+		]);
+		mount(`<main><h1>deadbeef</h1><button>12345678</button><button>Facade</button></main>`);
+		expect(await detect(window, { only: ["raw-text"] })).toEqual([]);
+	});
+
 	it("an element is named by its selector and rect", async () => {
 		await page.viewport(390, 844);
 		mount(CASES[3].fail);

@@ -210,6 +210,12 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./testing/detectors.js";`,
 		requires: "testing/detectors.js",
 	},
+	// The page half of the detectors (standards and components): imports ./detectors types and ./layout-audit only.
+	{
+		name: "./testing/detectors/page",
+		js: `export * from "./testing/detectors/page.js";`,
+		requires: "testing/detectors/page.js",
+	},
 	// The registry of interface rules (data and two functions, no Svelte, no package imports).
 	{ name: "./rules", js: `export * from "./rules/index.js";`, requires: "rules/index.js" },
 	// Self-contained too (verdict, calibrated detectors, slow API, reload check; imports only ./detectors).

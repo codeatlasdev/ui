@@ -7,15 +7,16 @@ export const actions: RuleTopic = {
 		"Few prominent buttons, a primary that is never destructive, one modal and one popover at a time. Where Material and Apple differ, the stricter reading is the rule.",
 	rules: [
 		{
-			id: "prominent-buttons-per-view",
-			title: "One or two prominent buttons per view",
-			check: "A view has at most two prominent (filled) buttons.",
+			id: "button-hierarchy",
+			title: "One or two prominent buttons per region",
+			check: "A region (a dialog, a section, a form) has at most two prominent (filled) buttons.",
 			why: "Too many prominent buttons raise the effort of choosing and hide which one is the point of the screen.",
 			fix: 'Keep one `Button variant="filled"` for the main action; make the rest `variant="outlined"` or `"ghost"`, or move them into `DropdownMenu`.',
 			strength: "guideline",
 			sources: ["H04"],
 			severity: "warn",
 			checkable: "dom",
+			detector: "button-hierarchy",
 		},
 		{
 			id: "action-hierarchy",
@@ -31,7 +32,7 @@ export const actions: RuleTopic = {
 			scope: "Stricter than the per-view limit of two: this is per group.",
 		},
 		{
-			id: "primary-not-destructive",
+			id: "button-hierarchy-destructive",
 			title: "The primary action is never destructive",
 			check:
 				"A button that deletes, discards or otherwise destroys data does not carry the primary role.",
@@ -41,6 +42,7 @@ export const actions: RuleTopic = {
 			sources: ["H04"],
 			severity: "error",
 			checkable: "dom",
+			detector: "button-hierarchy",
 		},
 		{
 			id: "preferred-by-style-not-size",
@@ -67,7 +69,7 @@ export const actions: RuleTopic = {
 			detector: "status-as-action",
 		},
 		{
-			id: "default-trailing-cancel-leading",
+			id: "button-hierarchy-order",
 			title: "The default button is trailing, Cancel is leading",
 			check:
 				"In a dialog footer the default button is on the trailing side (top of a stack) and Cancel on the leading side; Cancel is never the default.",
@@ -77,6 +79,7 @@ export const actions: RuleTopic = {
 			sources: ["H05"],
 			severity: "warn",
 			checkable: "dom",
+			detector: "button-hierarchy",
 		},
 		{
 			id: "no-alert-at-start",
@@ -91,7 +94,7 @@ export const actions: RuleTopic = {
 			checkable: "dom",
 		},
 		{
-			id: "one-modal-at-a-time",
+			id: "modal-stack",
 			title: "One modal at a time",
 			check: "At most one dialog or sheet is open, plus one alert above it.",
 			why: "A modal on a modal hides where the person is and what Escape will close.",
@@ -100,6 +103,7 @@ export const actions: RuleTopic = {
 			sources: ["H06", "H10"],
 			severity: "error",
 			checkable: "dom",
+			detector: "modal-stack",
 		},
 		{
 			id: "done-with-cancel",
@@ -113,15 +117,17 @@ export const actions: RuleTopic = {
 			checkable: "dom",
 		},
 		{
-			id: "one-popover-at-a-time",
-			title: "One popover at a time, never a cascade",
-			check: "At most one popover is open and none opens from another.",
+			id: "modal-stack-popover",
+			title: "One popover at a time, never over its anchor",
+			check:
+				"At most one popover is open, none opens from another, and a popover does not cover the control that opened it.",
 			why: "Stacked popovers clutter the screen and make it unclear what a click outside will close.",
 			fix: "Use one `Popover` per trigger and put nested choices inside it as a list instead of opening another.",
 			strength: "guideline",
 			sources: ["H01"],
 			severity: "error",
 			checkable: "dom",
+			detector: "modal-stack",
 		},
 		{
 			id: "hard-navigation",
@@ -146,7 +152,7 @@ export const surfaces: RuleTopic = {
 		"Radii and elevation come from the scale, separation comes from tone before shadow, and blur belongs to the control layer only.",
 	rules: [
 		{
-			id: "radius-scale",
+			id: "off-scale-radius",
 			title: "Corner radii come from the shape scale",
 			check: "Every computed `border-radius` is a step of the radius scale.",
 			why: "A closed scale of radii keeps shapes related; an odd one looks like a mistake next to its neighbours.",
@@ -155,6 +161,19 @@ export const surfaces: RuleTopic = {
 			sources: ["G09"],
 			severity: "warn",
 			checkable: "dom",
+			detector: "off-scale",
+		},
+		{
+			id: "off-scale-shadow",
+			title: "Shadows come from the elevation scale",
+			check: "Every computed `box-shadow` is `none` or a step of the `--ca-shadow-*` tokens.",
+			why: "A shadow made by hand has its own blur and opacity, so it reads as a different light from the rest of the page.",
+			fix: "Use `--ca-shadow-xs` to `--ca-shadow-xl` (or `--ca-elevation-*`) and never write the shadow in the app.",
+			strength: "guideline",
+			sources: ["G10"],
+			severity: "warn",
+			checkable: "dom",
+			detector: "off-scale",
 		},
 		{
 			id: "resting-elevation",

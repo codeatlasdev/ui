@@ -39,9 +39,11 @@ export const getRule = (id: string): Rule | undefined => BY_ID.get(id);
 export function findingFrom(
 	rule: Rule,
 	measured: string,
-	where: { severity?: RuleSeverity; selector?: string; rect?: DOMRectInit } = {}
+	where: Partial<Pick<RuleFinding, "selector" | "rect" | "source" | "owner" | "viewport">> & {
+		severity?: RuleSeverity;
+	} = {}
 ): RuleFinding {
-	const { severity = rule.severity, selector, rect } = where;
+	const { severity = rule.severity, selector, rect, source, owner, viewport } = where;
 	return {
 		rule: rule.id,
 		severity,
@@ -52,17 +54,21 @@ export function findingFrom(
 		message: `${measured}. Check: ${rule.check} Why: ${rule.why} Fix: ${rule.fix}`,
 		...(selector ? { selector } : {}),
 		...(rect ? { rect } : {}),
+		...(source ? { source } : {}),
+		...(owner ? { owner } : {}),
+		...(viewport ? { viewport } : {}),
 	};
 }
 
 /** What a detector reports: `detect()` of `@codeatlasdev/ui/testing/detectors` and `auditAlive` return it. */
-export interface DetectedFinding {
+export interface DetectedFinding
+	extends Partial<Pick<RuleFinding, "selector" | "rect" | "source" | "owner" | "viewport">> {
 	detector: string;
 	severity: RuleSeverity;
 	/** What was measured; the registry adds the rest. */
 	message: string;
-	selector?: string;
-	rect?: DOMRectInit;
+	/** The rule it reports under when the detector has several (`target-size-coarse`); else the detector's own. */
+	rule?: string;
 }
 
 /**
@@ -70,8 +76,9 @@ export interface DetectedFinding {
  * detectors themselves carry no prose beyond the measurement, so their bundle stays small. Throws for a
  * detector that has no rule: a test fails first (`tests/rules.test.ts`).
  */
-export function explain({ detector, message, ...where }: DetectedFinding): RuleFinding {
-	const rule = BY_ID.get(detector);
-	if (!rule || rule.detector !== detector) throw new Error(`no rule for detector "${detector}"`);
+export function explain({ detector, message, rule: id, ...where }: DetectedFinding): RuleFinding {
+	const rule = BY_ID.get(id ?? detector);
+	if (!rule || rule.detector !== detector)
+		throw new Error(`no rule for detector "${detector}"${id ? ` under "${id}"` : ""}`);
 	return findingFrom(rule, message, where);
 }

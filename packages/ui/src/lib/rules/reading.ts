@@ -16,6 +16,7 @@ export const text: RuleTopic = {
 			sources: ["E23", "G03"],
 			severity: "warn",
 			checkable: "dom",
+			detector: "line-length",
 			scope: "Body text; the study used one typeface at one size with mostly university students.",
 		},
 		{
@@ -28,6 +29,7 @@ export const text: RuleTopic = {
 			sources: ["W13"],
 			severity: "error",
 			checkable: "dom",
+			detector: "line-length",
 			scope: "Blocks of text; the strictest conformance level (AAA).",
 		},
 		{
@@ -43,7 +45,7 @@ export const text: RuleTopic = {
 			scope: "The 16 px and 12 px values are ours, reconciled with the platform sizes.",
 		},
 		{
-			id: "type-scale-only",
+			id: "off-scale-type",
 			title: "Font sizes come from the type scale",
 			check: "Every computed `font-size` and `line-height` of text is a step of the type tokens.",
 			why: "A closed scale keeps a hierarchy readable: a size that is almost, but not quite, another one reads as a mistake.",
@@ -52,6 +54,7 @@ export const text: RuleTopic = {
 			sources: ["G08"],
 			severity: "warn",
 			checkable: "dom",
+			detector: "off-scale",
 		},
 		{
 			id: "no-light-small-text",

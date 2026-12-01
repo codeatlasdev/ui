@@ -45,8 +45,10 @@ export function checkRules(
 		seen.add(r.id);
 		for (const f of ["title", "check", "why", "fix"] as const)
 			if (!r[f]?.trim()) errors.push(`${at}: ${f} is empty`);
-		if (r.detector && r.detector !== r.id)
-			errors.push(`${at}: the id of a detector rule is the detector's (${r.detector})`);
+		if (r.detector && r.id !== r.detector && !r.id.startsWith(`${r.detector}-`))
+			errors.push(
+				`${at}: the id of a detector rule is the detector's (${r.detector}) or starts with it`
+			);
 		if (r.strength === "heuristic") {
 			if (r.sources.length) errors.push(`${at}: a heuristic has no sources`);
 		} else if (!r.sources.length) errors.push(`${at}: ${r.strength} needs at least one source`);

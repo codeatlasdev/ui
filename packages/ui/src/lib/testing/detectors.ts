@@ -27,6 +27,14 @@ export type Finding = {
 	message: string;
 	rect?: DOMRectInit;
 	selector?: string;
+	/** The rule of the registry, when the detector reports under more than one (`target-size-coarse`); else the detector's own. */
+	rule?: string;
+	/** Dev builds only: where the element is written, from its `__svelte_meta`. `column` counts from 1. */
+	source?: { file: string; line: number; column: number };
+	/** Where the defect lives: the app's composition, the library (a `ca-*` element with no override of the app), or unknown. */
+	owner?: "app" | "library" | "unknown";
+	/** The viewport a check that resizes it measured at. */
+	viewport?: { width: number; height: number };
 };
 
 /** Every detector, in the order {@link detect} runs them. */
@@ -342,6 +350,13 @@ function inPage([only, o, rawText]: [
 		if (parseFloat(cs.opacity) === 0) return false;
 		if (el.closest("[hidden],[aria-hidden='true'],[inert]")) return false;
 		const r = el.getBoundingClientRect();
+		// A 1x1 box that is clipped is visually hidden on purpose (`ca-sr-only`, the live region of `announce()`).
+		if (
+			r.width <= 1 &&
+			r.height <= 1 &&
+			(cs.clipPath !== "none" || cs.clip !== "auto" || cs.overflow !== "visible")
+		)
+			return false;
 		return r.width > 0 && r.height > 0;
 	};
 	const ownText = (el: El): string => {

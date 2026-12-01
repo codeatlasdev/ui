@@ -2,6 +2,8 @@
 export interface LayoutAuditOptions {
 	/** Also check that every control in `main` is at least `--ca-touch-target` square (a phone viewport). */
 	mobile?: boolean;
+	/** The roots whose text and controls are audited, as a selector list. Default `main, header`; `body` audits the whole page. */
+	scope?: string;
 	/** Elements that overlap by design (avatar stacks, badges on an anchor), skipped by the overlap check. */
 	intentional?: string;
 	/**
@@ -104,7 +106,15 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 	const label = (e: Element) =>
 		`${e.tagName.toLowerCase()}${e.classList[0] ? `.${e.classList[0]}` : ""}«${(e.textContent ?? "").trim().slice(0, 30)}»`;
 
-	const textLeaves = [...document.querySelectorAll("main *, header *")].filter(
+	// The roots whose descendants are audited (`scope` is a selector list of roots).
+	const within = (parts: string, original: string) =>
+		options.scope
+			? options.scope
+					.split(",")
+					.flatMap((r) => parts.split(",").map((p) => `${r.trim()} ${p.trim()}`))
+					.join(", ")
+			: original;
+	const textLeaves = [...document.querySelectorAll(within("*", "main *, header *"))].filter(
 		(e) =>
 			(e as HTMLElement).offsetWidth > 0 &&
 			shown(e) &&
@@ -126,7 +136,9 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 	const boxes = [
 		...new Set([
 			...textLeaves,
-			...document.querySelectorAll("main button, main a, main input, header button, header a"),
+			...document.querySelectorAll(
+				within("button, a, input", "main button, main a, main input, header button, header a")
+			),
 		]),
 	]
 		.filter((e) => shown(e) && !pinned(e) && !e.closest(intentional))

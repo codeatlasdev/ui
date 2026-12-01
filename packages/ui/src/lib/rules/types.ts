@@ -1,5 +1,6 @@
 import type { ALIVE_MEASURES } from "../testing/alive.js";
 import type { AUDIT_DETECTORS } from "../testing/audit-detectors.js";
+import type { PageDetectorName } from "../testing/detectors/page.js";
 import type { DetectorName } from "../testing/detectors.js";
 
 /**
@@ -20,6 +21,7 @@ export type RuleCheckable = "dom" | "static" | "vision" | "human";
 /** Every check that reports under its own id: the `detect()` names, the alive measures and the audit's. */
 export type RuleDetector =
 	| DetectorName
+	| PageDetectorName
 	| (typeof ALIVE_MEASURES)[number]
 	| (typeof AUDIT_DETECTORS)[number];
 
@@ -67,4 +69,10 @@ export interface RuleFinding {
 	message: string;
 	selector?: string;
 	rect?: DOMRectInit;
+	/** Dev builds only: where the element is written (`column` counts from 1). */
+	source?: { file: string; line: number; column: number };
+	/** Where the defect lives: the app's composition, the library (a `ca-*` element with no override of the app), or unknown. */
+	owner?: "app" | "library" | "unknown";
+	/** The viewport a check that resizes it measured at. */
+	viewport?: { width: number; height: number };
 }
