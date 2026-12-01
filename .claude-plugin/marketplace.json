@@ -5,7 +5,12 @@
 	"plugins": [
 		{
 			"name": "codeatlas-ui",
-			"source": "./plugins/codeatlas-ui",
+			"source": {
+				"source": "git-subdir",
+				"url": "https://github.com/codeatlasdev/ui.git",
+				"path": "plugins/codeatlas-ui",
+				"ref": "@codeatlasdev/ui@4.6.0"
+			},
 			"description": "Build screens with @codeatlasdev/ui and have them checked before the agent says done"
 		}
 	]

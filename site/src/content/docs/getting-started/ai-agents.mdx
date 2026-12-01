@@ -77,10 +77,11 @@ Every docs demo has a stable id `#NNN` (index: [`/api/v1/catalog.json`](/api/v1/
 2. Port: keep component names, props, variants and motion tokens as in the reference; change only data, copy and theme. Keep the first comment line (license) of the reference in the file you write.
 3. Report one line per demo: `#NNN title → file, what changed, demo link`.
 
-`get_demo` takes ids as `12`, `012`, `#012` or a docs URL ending in `#<slug>`. In Claude Code the plugin installs the skill and the MCP server in one line:
+`get_demo` takes ids as `12`, `012`, `#012` or a docs URL ending in `#<slug>`. In Claude Code the plugin installs the skills, the MCP server and the check hooks ([details](/docs/getting-started/agents/)):
 
 ```sh
-/plugin install codeatlas-ui --marketplace codeatlasdev/ui
+claude plugin marketplace add codeatlasdev/ui
+claude plugin install codeatlas-ui@codeatlas
 ```
 
 Motion demos also carry **Names** (a canonical name and aliases, other languages included) and a **Motion** list with the exact property, duration, easing, delay, stagger or spring. `search_demos` matches a name or alias first, so "fade rise" finds #256 before any summary does. The prompt tells the agent to reproduce those values exactly and to render the final state under `prefers-reduced-motion`. See [Motion](/docs/motion/).
