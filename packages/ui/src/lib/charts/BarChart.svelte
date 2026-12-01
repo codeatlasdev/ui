@@ -11,6 +11,8 @@
 		series: ChartSeries[];
 		categories: string[];
 		valueFormatter?: (value: number) => string;
+		/** Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. */
+		axisFormatter?: (value: number) => string;
 		/** Render bars horizontally instead of vertically. */
 		horizontal?: boolean;
 		/** Stack all series into one column per category. */
@@ -29,6 +31,7 @@
 		series,
 		categories,
 		valueFormatter,
+		axisFormatter,
 		horizontal = false,
 		stacked = false,
 		height = "320px",
@@ -42,15 +45,16 @@
 	);
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
+	const tick = $derived(axisFormatter ?? valueFormatter);
 
 	const option = $derived<EChartsOption>(
 		withChartTheme({
 			xAxis: horizontal
-				? { type: "value", axisLabel: valueFormatter ? { formatter: (v: number) => valueFormatter(v) } : undefined }
+				? { type: "value", axisLabel: tick ? { formatter: (v: number) => tick(v) } : undefined }
 				: { type: "category", data: categories },
 			yAxis: horizontal
 				? { type: "category", data: categories, inverse: true }
-				: { type: "value", axisLabel: valueFormatter ? { formatter: (v: number) => valueFormatter(v) } : undefined },
+				: { type: "value", axisLabel: tick ? { formatter: (v: number) => tick(v) } : undefined },
 			tooltip: valueFormatter ? { valueFormatter: (v) => valueFormatter(v as number) } : undefined,
 			series: series.map((s) =>
 				barSeries({

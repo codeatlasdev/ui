@@ -1,0 +1,53 @@
+---
+title: ChartCard and moneyAxis
+description: "The card a chart lives in: a dot legend, one body height for ready, loading, empty and error, and compact money ticks for the axis."
+group: Charts
+order: 100
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ChartCard, LineChart, moneyAxis } from "@codeatlasdev/ui/charts";
+  import { centsToDisplay } from "@codeatlasdev/ui/forms";
+
+  const series = [
+    { name: "Pix", data: [50000, 150000, 90000] },
+    { name: "Card", data: [20000, 60000, 110000] },
+  ];
+</script>
+
+<ChartCard title="Revenue" headingLevel={2} {series} status={loading ? "loading" : "ready"} height="280px">
+  <LineChart
+    {series}
+    categories={["Jan", "Feb", "Mar"]}
+    area
+    axisFormatter={moneyAxis()}
+    valueFormatter={(cents) => centsToDisplay(cents)}
+  />
+</ChartCard>
+```
+
+**Legend.** With two or more `series` the card shows a legend: one dot in the series colour (the colour the chart draws, `color` when set, else the palette of the active preset) and the name. Two series told apart by colour alone fail for many people, so `legend={false}` with two or more series warns in development.
+
+**One box.** The body of the card is `height` tall (default 320px) in every `status`: `ready` shows the chart, `loading` a skeleton, `empty` a dashed note (`emptyLabel`), `error` a message (`errorLabel`) with a retry button when you pass `onretry`. The card never changes height between them, so nothing below moves.
+
+**moneyAxis.** `moneyAxis()` is a value formatter for amounts in minor units: `150000` is `R$ 1,5 mil`, `0` is `R$ 0`, no cents, short at every size. Pass it as `axisFormatter` of `LineChart` or `BarChart`; `valueFormatter` keeps the exact amount in the tooltip. Options are `{ currency, locale }` (default `BRL`, `pt-BR`), as `formatMoneyAxis`.
+
+<Props for="ChartCard" title="ChartCard props" rows={[
+  { name: "title", type: "string", description: "Card title. Required." },
+  { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", description: "Renders the title as a heading." },
+  { name: "series", type: "{ name: string; color?: string }[]", default: "[]", description: "The series the chart draws, for the legend." },
+  { name: "legend", type: "boolean", description: "Show the dot legend. On from two series." },
+  { name: "status", type: "'ready' | 'loading' | 'empty' | 'error'", default: "'ready'", description: "What the body shows." },
+  { name: "height", type: "string", default: "'320px'", description: "Height of the body box in every status." },
+  { name: "emptyLabel", type: "string", description: "Caption and accessible name of the empty state." },
+  { name: "errorLabel", type: "string", description: "Message of the error state." },
+  { name: "onretry", type: "() => void", description: "Shows a retry button in the error state." },
+  { name: "actions", type: "Snippet", description: "Actions aligned to the end of the header." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="LineChart, BarChart" title="axisFormatter" rows={[
+  { name: "axisFormatter", type: "(value: number) => string", description: "Formats the value-axis ticks only. Defaults to `valueFormatter`." },
+]} />

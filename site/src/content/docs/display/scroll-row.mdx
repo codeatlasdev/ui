@@ -1,0 +1,52 @@
+---
+title: ScrollRow
+description: "A horizontal strip of pills, chips or saved views that scrolls on its own, with groups, a divider, an edge fade and the active item kept in view."
+group: Display
+order: 13
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { Chip, ScrollRow, ScrollRowDivider, ScrollRowGroup } from "@codeatlasdev/ui";
+  let active = $state("All");
+</script>
+
+<ScrollRow label="Saved views">
+  <ScrollRowGroup label="Views">
+    {#each ["All", "Today", "Week"] as v (v)}
+      <Chip label={v} selected={active === v} onclick={() => (active = v)} />
+    {/each}
+  </ScrollRowGroup>
+  <ScrollRowDivider />
+  <ScrollRowGroup label="Lists">
+    {#each lists as l (l)}
+      <Chip label={l} selected={active === l} onclick={() => (active = l)} />
+    {/each}
+  </ScrollRowGroup>
+</ScrollRow>
+```
+
+A hand-made scroller of pills fails in one way: its child is as wide as the scroller, the group shrinks, and the items (which do not shrink) spill out of the group's box so the next group starts on top of them. `ScrollRow` owns the layout so that cannot happen:
+
+- **Layout contract.** The inner track is `width: max-content` and nothing inside it shrinks: the track's children and every `ScrollRowGroup` have `flex-shrink: 0`. Items never overlap and never leave their group.
+- **Fade.** The edge fades only where more content is hidden (`fade`, on by default), and `scroll-padding-inline` is the fade width, so a revealed item never sits under the mask. No scroll snapping.
+- **Active item.** The item with `aria-pressed="true"` or `aria-current` is scrolled into view on mount and whenever one becomes active, and a focused item is scrolled into view too. Only the strip scrolls, never the page, and focus does not move.
+- **Touch.** Any interactive child keeps its whole 44px area on a coarse pointer, not just `Chip`: the strip pads itself by `(--ca-touch-target - item height) / 2` and cancels it with a negative margin, so the layout height is the items'. Its focus ring is not clipped either.
+- **No scrollbar**, `overscroll-behavior-x: contain`, `role="group"` with your `label`.
+
+`ChipRow` stays the simple row for chips only; reach for `ScrollRow` when you need groups, a divider, other controls or the active-item reveal.
+
+<Props for="ScrollRow" title="ScrollRow props" rows={[
+  { name: "label", type: "string", description: "Accessible name of the strip. Required." },
+  { name: "fade", type: "boolean", default: "true", description: "Fade the edge(s) that still have items to scroll to." },
+  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Height of the row's items, for the touch room. Override with `--ca-scroll-row-h`." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="ScrollRowGroup" title="ScrollRowGroup props" rows={[
+  { name: "label", type: "string", description: "Accessible name of the group. Without it the group is a plain wrapper." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+`ScrollRowDivider` is a vertical hairline as tall as the row's items; it takes no props.

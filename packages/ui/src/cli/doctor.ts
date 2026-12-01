@@ -34,6 +34,7 @@ const FEATURE_PEERS: { entry: RegExp; peer: string; feature: string }[] = [
 	{ entry: /@codeatlasdev\/ui\/table/, peer: "@tanstack/svelte-table", feature: "DataTable" },
 	{ entry: /@codeatlasdev\/ui\/charts/, peer: "echarts", feature: "charts" },
 	{ entry: /@codeatlasdev\/ui\/code/, peer: "shiki", feature: "CodeSnippet" },
+	{ entry: /@codeatlasdev\/ui\/markdown/, peer: "shiki", feature: "Markdown code blocks" },
 	{ entry: /@codeatlasdev\/ui\/testing/, peer: "axe-core", feature: "the testing helpers" },
 ];
 

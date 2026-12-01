@@ -535,6 +535,7 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `series` | `ChartSeries[]` |  |  |
 | `categories` | `string[]` |  |  |
 | `valueFormatter?` | `(value: number) => string` |  |  |
+| `axisFormatter?` | `(value: number) => string` |  | Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
 | `horizontal?` | `boolean` | `false` | Render bars horizontally instead of vertically. |
 | `stacked?` | `boolean` | `false` | Stack all series into one column per category. |
 | `height?` | `string` | `"320px"` |  |
@@ -883,6 +884,31 @@ Data attributes: `data-surface` (`mesh`)
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
+
+## ChartCard
+
+`import { ChartCard } from "@codeatlasdev/ui/charts"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` |  | Card title. |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Renders the title as `<h2>`–`<h6>`. Omit for a plain paragraph. |
+| `series?` | `Pick<ChartSeries, "name" \| "color">[]` | `[]` | The series the chart draws: the same array you hand to the chart (`name`, optional `color`). Two or more need a legend. |
+| `legend?` | `boolean` |  | Show the dot legend. On by default from two series; `legend={false}` with two or more warns in dev. |
+| `status?` | `"ready" \| "loading" \| "empty" \| "error"` | `"ready"` | `ready` shows the chart (children); the others fill the same box with a placeholder. |
+| `height?` | `string` | `"320px"` | Height of the body box in every status. Charts inside fill it. |
+| `emptyLabel?` | `string` |  | Caption of the empty state, also its accessible name. |
+| `errorLabel?` | `string` |  | Message of the error state. |
+| `onretry?` | `() => void` |  | Shows a retry button in the error state. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `actions`: Actions aligned to the end of the header.; `children`: The chart.
+
+Parts: `ca-chart-card__body` `ca-chart-card__dot` `ca-chart-card__empty` `ca-chart-card__legend` `ca-chart-card__legend-item` `ca-chart-card__skeleton` `ca-chart-card__state`
+
+Variables: `--ca-chart-accent` `--ca-chart-card-dot` `--ca-chart-card-h` `--ca-skeleton-bg`
+
+Tokens: `--ca-chart-card-dot` `--ca-chart-card-h`
 
 ## ChartScope
 
@@ -2540,6 +2566,19 @@ Internal (may change in any release): `ca-hovercard-in` `ca-hovercard-out`
 
 Data attributes: `data-state` (`closed`)
 
+## HtmlContent
+
+`import { HtmlContent } from "@codeatlasdev/ui/markdown"`
+
+HtmlContent: renders HTML your own system wrote (a note, a CMS body, a legal text) with the prose typography. The HTML is TRUSTED: it goes to the page as is. Never pass text a user or a model wrote (use `Markdown` for that). Links that open a new tab get `rel="noopener noreferrer"`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `html` | `string` |  | Trusted HTML. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
 ## I18nProvider
 
 `import { I18nProvider } from "@codeatlasdev/ui"`
@@ -2873,6 +2912,7 @@ Data attributes: `data-state` (`closed` `open`)
 | `series` | `ChartSeries[]` |  | One or more named series sharing the same category axis. |
 | `categories` | `string[]` |  | X-axis labels, one per data point. |
 | `valueFormatter?` | `(value: number) => string` |  | Formats y-axis ticks and tooltip values, e.g. `(v) => \`$${v}k\`` |
+| `axisFormatter?` | `(value: number) => string` |  | Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
 | `area?` | `boolean` | `false` | Fills the area under each line with a gradient down to transparent. |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
@@ -3000,6 +3040,26 @@ Variables: `--ca-map-bearing`
 Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
 
 Parts: `ca-map` `ca-map__canvas` `ca-map__overlay`
+
+## Markdown
+
+`import { Markdown } from "@codeatlasdev/ui/markdown"`
+
+Markdown: renders a Markdown source safely, also while it is still streaming in.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `source` | `string` |  | The Markdown text. |
+| `streaming?` | `boolean` | `false` | The source is still growing: close open blocks and mark the region busy. |
+| `headingStart?` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | Level of a `#` heading (the page already has its `h1`); deeper ones follow, capped at 6. Default 2. |
+| `size?` | `'default' \| 'compact'` | `'default'` | `compact` for a chat bubble: smaller headings, tighter spacing. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-markdown` `ca-table-wrap`
+
+Data attributes: `data-align` (`center` `left` `right`), `data-size` (`compact`)
 
 ## MaskedField
 
@@ -4293,6 +4353,52 @@ Parts: `ca-scroll-area` `ca-scroll-area__scrollbar` `ca-scroll-area__scrollbar--
 Variables: `--ca-glass-tint-regular`
 
 Data attributes: `data-scroll-area-content`, `data-state` (`hidden`)
+
+## ScrollRow
+
+`import { ScrollRow } from "@codeatlasdev/ui"`
+
+ScrollRow: a horizontal strip that scrolls on its own, for pills, chips, saved views and filters. It owns the layout contract, so items cannot overlap by construction: the inner track is `width: max-content` and nothing inside it shrinks (every child and every `ScrollRowGroup` has `flex-shrink: 0`). Where more content is hidden the edge fades (`fade`, on by default), and the item marked `aria-pressed="true"` or `aria-current` is scrolled into view when it changes. Any interactive child keeps its whole 44px touch area on a coarse pointer, and its focus ring is not clipped.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Accessible name of the strip ("Saved views"). |
+| `fade?` | `boolean` | `true` | Fade the edge(s) that still have items to scroll to. On by default; it only shows while items are hidden. |
+| `size?` | `'sm' \| 'md'` | `'md'` | Height of the row's items, for the touch room: `md` is the md chip, `sm` the sm one. Override with `--ca-scroll-row-h`. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
+
+Parts: `ca-scroll-row` `ca-scroll-row__track`
+
+Variables: `--ca-scroll-row-fade` `--ca-scroll-row-h` `--ca-scroll-row-ring` `--ca-scroll-row-room`
+
+Data attributes: `data-fade` (`both` `end` `start`), `data-gutter`, `data-size` (`sm`)
+
+## ScrollRowDivider
+
+`import { ScrollRowDivider } from "@codeatlasdev/ui"`
+
+Parts: `ca-divider` `ca-scroll-row-divider`
+
+Variables: `--ca-scroll-row-h`
+
+## ScrollRowGroup
+
+`import { ScrollRowGroup } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label?` | `string` |  | Accessible name of the group ("Lists"). Without it the group is a plain wrapper. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
+
+Parts: `ca-scroll-row-group`
 
 ## SearchField
 
@@ -9367,6 +9473,16 @@ Hex steps for a heatmap, choropleth or ranked fill: `sequential` in the brand hu
 function chartScale(kind: "sequential" | "diverging", steps?: number, scope?: Element | null): string[]
 ```
 
+### moneyAxis
+
+`import { moneyAxis } from "@codeatlasdev/ui/charts"`
+
+A chart axis formatter for amounts in minor units (cents): short at every size, no cents, so `moneyAxis()(150000)` is `"R$ 1,5 mil"` and `0` is `"R$ 0"`. Pass it as `axisFormatter` of `LineChart` and `BarChart`; keep the exact amount in `valueFormatter` (the tooltip).
+
+```ts
+function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
+```
+
 Types:
 
 | Type | Declaration | Notes |
@@ -10022,6 +10138,28 @@ Types:
 | `scheme` | `"light" \| "dark"` |  |
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
+
+## @codeatlasdev/ui/markdown
+
+### isExternalHref
+
+`import { isExternalHref } from "@codeatlasdev/ui/markdown"`
+
+An absolute (or protocol-relative) http(s) link: it leaves the app, so it opens in a new tab.
+
+```ts
+const isExternalHref: (href: string) => boolean
+```
+
+### markdownHref
+
+`import { markdownHref } from "@codeatlasdev/ui/markdown"`
+
+`url` when a Markdown link may use it: an http(s) or relative link (the `safeHref` of the Chat family) or a `mailto:`. Anything else (`javascript:`, `data:`, `vbscript:`…) is `undefined`, so no `href` is ever written for it.
+
+```ts
+function markdownHref(url: string | null | undefined): string | undefined
+```
 
 ## @codeatlasdev/ui/motion
 

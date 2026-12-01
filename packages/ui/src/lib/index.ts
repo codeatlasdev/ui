@@ -338,6 +338,9 @@ export { default as ResizablePanels } from "./components/ResizablePanels/Resizab
 export { default as Row } from "./components/Row/Row.svelte";
 export { default as SchemeAsset } from "./components/SchemeAsset/SchemeAsset.svelte";
 export { default as ScrollArea } from "./components/ScrollArea/ScrollArea.svelte";
+export { default as ScrollRow } from "./components/ScrollRow/ScrollRow.svelte";
+export { default as ScrollRowDivider } from "./components/ScrollRow/ScrollRowDivider.svelte";
+export { default as ScrollRowGroup } from "./components/ScrollRow/ScrollRowGroup.svelte";
 export { default as SearchField } from "./components/SearchField/SearchField.svelte";
 export { default as Section } from "./components/Section/Section.svelte";
 export { default as Select } from "./components/Select/Select.svelte";

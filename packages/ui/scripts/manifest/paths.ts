@@ -20,6 +20,7 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/code`]: "components/CodeSnippet/index.ts",
 	[`${PKG}/forms`]: "forms/index.ts",
 	[`${PKG}/offline`]: "offline/index.ts",
+	[`${PKG}/markdown`]: "markdown/index.ts",
 };
 
 /** Entries whose non-component exports are documented: specifier → source file (mirrors package.json#exports). */
