@@ -22,6 +22,12 @@ const SRC = picture();
 
 afterEach(() => setLocale("en"));
 
+/**
+ * Wait for `onconfirm`, which fires once the canvas has encoded the crop (3840x2160 JPEG or PNG). That takes
+ * ~150 ms on an idle machine and went past `vi.waitFor`'s 1 s default in full runs on a loaded one (#1558).
+ */
+const ENCODE = { timeout: 10_000 };
+
 const frame = (c: Element) => q<HTMLElement>(c, '[role="slider"]');
 const focalText = (c: Element) => q(c, '[data-testid="focal"]').textContent;
 const ready = (c: Element) =>
@@ -92,7 +98,7 @@ describe("ImageCrop (#1217)", () => {
 		const screen = await render(Harness, { props: { src: SRC, onconfirm } });
 		await ready(screen.container);
 		q<HTMLButtonElement>(screen.container, ".ca-crop__confirm").click();
-		await vi.waitFor(() => expect(onconfirm).toHaveBeenCalledTimes(1));
+		await vi.waitFor(() => expect(onconfirm).toHaveBeenCalledTimes(1), ENCODE);
 		const blob = onconfirm.mock.calls[0][0] as Blob;
 		expect(blob.type).toBe("image/jpeg");
 		const bmp = await createImageBitmap(blob);
@@ -105,7 +111,7 @@ describe("ImageCrop (#1217)", () => {
 		const screen = await render(Harness, { props: { src: SRC, mime: "image/png", onconfirm } });
 		await ready(screen.container);
 		q<HTMLButtonElement>(screen.container, ".ca-crop__confirm").click();
-		await vi.waitFor(() => expect(onconfirm).toHaveBeenCalled());
+		await vi.waitFor(() => expect(onconfirm).toHaveBeenCalled(), ENCODE);
 		expect((onconfirm.mock.calls[0][0] as Blob).type).toBe("image/png");
 	});
 
@@ -119,7 +125,7 @@ describe("ImageCrop (#1217)", () => {
 		for (let i = 0; i < 25; i++) key(f, "ArrowRight");
 		await vi.waitFor(() => expect(focalText(screen.container)).toBe("1.00,0.50"));
 		q<HTMLButtonElement>(screen.container, ".ca-crop__confirm").click();
-		await vi.waitFor(() => expect(onconfirm).toHaveBeenCalled());
+		await vi.waitFor(() => expect(onconfirm).toHaveBeenCalled(), ENCODE);
 		const bmp = await createImageBitmap(onconfirm.mock.calls[0][0] as Blob);
 		const c = document.createElement("canvas");
 		c.width = bmp.width;
