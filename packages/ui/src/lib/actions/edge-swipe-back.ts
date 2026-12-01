@@ -1,6 +1,6 @@
 import type { Action } from "svelte/action";
 import { commits, trackDrag } from "../primitives/gesture.js";
-import { isStandalone } from "../utils/standalone.js";
+import { isStandalone } from "../pwa/detect.js";
 
 export interface EdgeSwipeBackOptions {
 	/** Goes back. Default `history.back()`, which the overlay-history bridge turns into "close the open Sheet". */
