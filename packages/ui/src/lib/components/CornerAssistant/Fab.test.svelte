@@ -2,7 +2,8 @@
 	import { type FabSide, useFabSlot } from "../../stores/fab-slot.svelte.js";
 
 	let { side }: { side: FabSide } = $props();
-	// svelte-ignore state_referenced_locally: a harness, the side is fixed for its lifetime
+	// A harness: the side is fixed for its lifetime.
+	// svelte-ignore state_referenced_locally
 	useFabSlot(side);
 </script>
 
