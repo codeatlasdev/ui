@@ -4,6 +4,12 @@ export { default as CepField } from "./CepField.svelte";
 export { default as ChoiceList } from "./ChoiceList.svelte";
 export type { CropFocal, CropPlan, CropPlanInput, CropRect } from "./crop.js";
 export { cropPlan, FOCAL_STEP, focalFromCrop, moveFocal, renderCrop } from "./crop.js";
+export type {
+	EnhanceFormError,
+	EnhanceFormMessages,
+	EnhanceFormOptions,
+} from "./enhance-form.js";
+export { enhanceForm } from "./enhance-form.js";
 export type { FormError } from "./FormErrorSummary.svelte";
 export { default as FormErrorSummary } from "./FormErrorSummary.svelte";
 export { default as ImageCrop } from "./ImageCrop.svelte";

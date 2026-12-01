@@ -101,6 +101,7 @@ import { sortableList } from "./groups/sortableList.js";
 import { soundToggle } from "./groups/soundToggle.js";
 import { spinner } from "./groups/spinner.js";
 import { splashScreen } from "./groups/splashScreen.js";
+import { staticSite } from "./groups/staticSite.js";
 import { stepper } from "./groups/stepper.js";
 import { stepWizard } from "./groups/stepWizard.js";
 import { table } from "./groups/table.js";
@@ -190,6 +191,7 @@ export const groups = {
 	previewStage,
 	table,
 	soundToggle,
+	staticSite,
 	resizablePanels,
 	releaseNotes,
 	searchField,

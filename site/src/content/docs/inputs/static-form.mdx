@@ -1,0 +1,81 @@
+---
+title: Static forms
+description: "A form that is server-rendered HTML and submits with no script, plus enhanceForm(form, options): one message per field, focus on the first invalid field, a live status, a request that keeps the page. No framework."
+group: Inputs
+order: 70
+---
+import Props from "~/components/docs/Props.astro";
+
+The contact form on a brochure page is its conversion element: it should be visible, styled and submittable before any script, and still usable if the bundle fails. `formField`, `formCheckbox` and `staticForm` (`@codeatlasdev/ui/static`) write that markup; `enhanceForm` (`@codeatlasdev/ui/forms`, also re-exported from `static`) adds validation messages, focus and a request on top of the same form. It is plain DOM: no Svelte, no island.
+
+```astro
+---
+import "@codeatlasdev/ui/styles/global.css";
+import "@codeatlasdev/ui/styles/static.css";
+import { staticForm, formField, formCheckbox } from "@codeatlasdev/ui/static";
+const form = staticForm({
+  action: "/api/lead",
+  label: "Contact",
+  submit: "Send",
+  fields: [
+    formField({ name: "name", label: "Name", required: true, attrs: { autocomplete: "name" } }),
+    formField({ name: "email", label: "Email", kind: "email", required: true }),
+    formField({ name: "phone", label: "Phone", kind: "tel", optional: true }),
+    formField({ name: "message", label: "Message", kind: "textarea" }),
+    formCheckbox({ name: "ok", label: "I agree to be contacted", required: true }),
+  ],
+});
+---
+<Fragment set:html={form} />
+<script>
+  import { enhanceForm } from "@codeatlasdev/ui/forms";
+  const form = document.querySelector("form");
+  if (form) enhanceForm(form, { endpoint: "/api/lead" });
+</script>
+```
+
+## Without script
+
+The markup posts to `action` and the browser validates (`required`, `type`, `pattern`). It is built for touch:
+
+- the control is at least 44px tall and 16px in size (no zoom when it takes focus on iOS), the checkbox is 24px in a 44px row;
+- each kind brings its mobile keyboard: `email` is `type=email`, `inputmode=email`, no auto-capital, `autocomplete=email`; `tel` is `type=tel`, `inputmode=tel`; `url` the same way; `number` is `inputmode=numeric` (pass `pattern`). Every text control gets `enterkeyhint=next`. `attrs` overrides any of it (`autocomplete`, `pattern`, `maxlength`);
+- the label is tied to the control, the `description` is its `aria-describedby`, `optional` writes "(optional)" in the page language;
+- the form ends with an empty `role="status"` region with `tabindex="-1"`, ready to be filled.
+
+## With `enhanceForm`
+
+`enhanceForm(form, options)` turns the browser's one-bubble-at-a-time validation into one message per invalid field and returns a function that undoes everything.
+
+| When | What happens |
+|---|---|
+| Submit with invalid fields | The submit is stopped. Each bad field gets `aria-invalid` and a `p.ca-sform__error` joined to its `aria-describedby` (what the field already referenced is kept). Focus moves to the first bad field and the status says how many to fix. |
+| A field is edited | Its message goes as soon as it is valid, and only its own reference is removed. |
+| Submit, all valid | The request is sent once (a second submit while it is in flight is ignored), `aria-busy` is on the form, the status says it is sending. |
+| 2xx | The form is reset, the status says it was sent and **takes focus**, so a keyboard or screen reader user learns the result. |
+| 4xx or 5xx with `{ error, field }` | `field` gets the message and focus; without `field` the message is in the status. The typed data stays. |
+| 429 | A "too many attempts" status; the data stays. |
+| The request throws | A "no connection" status; the data stays. |
+
+With no `endpoint` and no `action`, only validation is enhanced and a valid form submits natively. The strings come from the `forms` group in `en` and `pt-BR` (the page's `lang`, or `locale`); `messages` replaces any of them.
+
+<Props for="none" rows={[
+  { name: "endpoint", type: "string", description: "Where to send the data. Default: the action of the form." },
+  { name: "method", type: "string", description: "Default: the method of the form, then POST." },
+  { name: "json", type: "boolean", default: "false", description: "Send application/json instead of FormData." },
+  { name: "locale", type: "string", description: "Language of the messages. Default: the lang of the page." },
+  { name: "messages", type: "EnhanceFormMessages", description: "Replace errorSummary, fieldInvalid, formSending, formSent, formFailed, formTooMany or formOffline." },
+  { name: "onSuccess", type: "(response: Response, form: HTMLFormElement) => void", description: "A 2xx came back; the form is already reset and the status is focused." },
+  { name: "onError", type: "(error: EnhanceFormError, form: HTMLFormElement) => void", description: "The request failed; the messages are already shown." },
+  { name: "fetch", type: "typeof fetch", description: "Default: the global fetch." },
+]} />
+
+## Announcing from a plain script
+
+`announce(message, politeness)` is the documented way to speak to a screen reader; `@codeatlasdev/ui/static` exports it so a script with no Svelte can use it. It writes to one shared live region, so several messages do not step on each other.
+
+```ts
+import { announce } from "@codeatlasdev/ui/static";
+announce("Saved");
+announce("Connection lost", "assertive");
+```

@@ -117,11 +117,16 @@
 			"svelte": "./dist/forms/index.js",
 			"default": "./dist/forms/index.js"
 		},
+		"./static": {
+			"types": "./dist/static/index.d.ts",
+			"default": "./dist/static/index.js"
+		},
 		"./styles/global.css": "./dist/styles/global.css",
 		"./styles/core.css": "./dist/styles/core.css",
 		"./styles/presets/*.css": "./dist/styles/presets/*.css",
 		"./styles/materials.css": "./dist/styles/materials.css",
 		"./styles/marks.css": "./dist/styles/marks.css",
+		"./styles/static.css": "./dist/styles/static.css",
 		"./styles/breakpoints.css": "./dist/styles/breakpoints.css",
 		"./styles/text.css": "./dist/styles/text.css",
 		"./styles/springs.css": "./dist/styles/springs.css",
