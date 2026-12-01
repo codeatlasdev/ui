@@ -111,6 +111,12 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `.ca-card` `.ca-card--flush` `.ca-card--full` `.ca-card__header` `.ca-card__header-actions` `.ca-card__title`
 
+## ChartCard
+
+`.ca-chart-card` `.ca-chart-card__body` `.ca-chart-card__dot` `.ca-chart-card__empty` `.ca-chart-card__legend` `.ca-chart-card__legend-item` `.ca-chart-card__skeleton` `.ca-chart-card__state`
+
+The body carries `[data-status="ready|loading|empty|error"]`. Tokens: `--ca-chart-card-h` (body height, set from `height`), `--ca-chart-card-dot` (colour of one legend dot).
+
 ## ChartScope
 
 `.ca-chart-scope` (`@codeatlasdev/ui/charts`): the element whose theme tokens the charts below it read (a `data-theme-scope` or `data-preset` island).
@@ -593,6 +599,18 @@ Re-flow: the list is a size container (`container-type: inline-size`), rows stac
 `.ca-resizable` `.ca-resizable__handle` `.ca-resizable__panel`
 
 `data-direction="horizontal|vertical"` on `.ca-resizable` and `.ca-resizable__handle`; `data-dragging` on the group and `data-active` on the handle while it holds the pointer. `--ca-panel-size` (percent) is set inline on each panel.
+
+## ScrollRow
+
+`.ca-scroll-row` `.ca-scroll-row-group` `.ca-scroll-row__track` `.ca-divider.ca-scroll-row-divider`
+
+State attributes on `.ca-scroll-row`: `[data-fade="start|end|both"]` (the edge(s) that hide more items), `[data-gutter]` (the fade gutter is the `scroll-padding-inline`), `[data-size="sm|md"]`. Tokens: `--ca-scroll-row-h` (height of the row's items, for the touch room), `--ca-scroll-row-fade` (fade width and reveal gutter), `--ca-scroll-row-room` (padding the strip reserves for the focus ring and the touch area; derived).
+
+## Markdown
+
+`.ca-markdown` `.ca-markdown__code` `.ca-html-content` `.ca-table-wrap`
+
+`.ca-markdown[data-size="compact"]` for a chat bubble. Both roots are `.ca-prose`; `th` and `td` carry `[data-align="left|center|right"]`. Tokens: none.
 
 ## ScrollArea
 

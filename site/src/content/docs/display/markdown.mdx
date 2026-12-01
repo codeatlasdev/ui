@@ -1,0 +1,76 @@
+---
+title: Markdown and HtmlContent
+description: "Render Markdown from users or a model safely, also while it streams in, and trusted HTML with the prose typography."
+group: Display
+order: 12
+---
+import CodeGroup from "~/components/docs/CodeGroup.astro";
+import Props from "~/components/docs/Props.astro";
+
+`Markdown` and `HtmlContent` live in their own entry point, `@codeatlasdev/ui/markdown`. The code blocks of `Markdown` are `CodeSnippet`s, so syntax highlighting needs the optional peer `shiki` (without it the page still works, shiki is only loaded when a code block shows).
+
+<CodeGroup sync="pm" tabs={[{ label: "bun", code: "bun add shiki" }, { label: "npm", code: "npm i shiki" }, { label: "pnpm", code: "pnpm add shiki" }]} />
+
+```svelte
+<script>
+  import { Markdown } from "@codeatlasdev/ui/markdown";
+  let { reply, done } = $props();
+</script>
+
+<Markdown source={reply} streaming={!done} />
+```
+
+## Safe by construction
+
+`Markdown` parses the source into a small tree and draws it with Svelte elements and text nodes. It never builds an HTML string, so there is nothing to sanitize and nothing to forget:
+
+- Raw HTML in the source is text. `<script>` and `<img onerror=...>` show as the characters you typed.
+- A link gets an `href` only for `http:`, `https:`, `mailto:` or a relative path (the same `safeHref` rule as the chat sources). `[x](javascript:alert(1))`, `data:` and `vbscript:` links keep their label and have no `href` at all.
+- An external link opens in a new tab with `rel="noopener noreferrer nofollow"`.
+- Images are not drawn (a model can use one to leak data in a URL); the alt text stays as text.
+
+Use it for anything a person or a model wrote. The exported `markdownHref(url)` is the same check, for a link you build yourself.
+
+## Streaming
+
+With `streaming`, what the reply has left open is closed for the render only, so the page shows the finished shape from the first chunk and never shows raw markers:
+
+| Chunk so far | Shown |
+|---|---|
+| a code fence with no closing fence | a code block, from the first line |
+| `**abc` | **abc** in bold, no asterisks |
+| `[docs](https://x.te` | the label `docs`, no link yet |
+| `\|a\|b\|` with no separator row yet | a paragraph, then a table once the row arrives |
+
+The source is split into blocks at blank lines (never inside a fence), and each block parses only its own text, so a new chunk redraws the last block and leaves every earlier one untouched, however long the reply is. `aria-busy` is set on the region while `streaming` is true.
+
+## Supported syntax
+
+Headings, paragraphs, bold, italic, strike, inline code, links and bare URLs, ordered and unordered lists (nested), block quotes, rules, tables with column alignment, fenced code (backtick or tilde, with a language). Headings start at `h2` (`headingStart`, the page already has its `h1`). Everything else is shown as text.
+
+<Props for="Markdown" title="Markdown props" rows={[
+  { name: "source", type: "string", description: "The Markdown text. Required." },
+  { name: "streaming", type: "boolean", default: "false", description: "The source is still growing: close open blocks and mark the region busy." },
+  { name: "headingStart", type: "1 | 2 | 3 | 4 | 5 | 6", default: "2", description: "Level of a `#` heading; deeper ones follow, capped at 6." },
+  { name: "size", type: "'default' | 'compact'", default: "'default'", description: "`compact` for a chat bubble: smaller headings and tighter spacing." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+## HtmlContent
+
+`HtmlContent` renders HTML your own system wrote (a note, a CMS body, a legal text) in the `ca-prose` typography.
+
+```svelte
+<script>
+  import { HtmlContent } from "@codeatlasdev/ui/markdown";
+</script>
+
+<HtmlContent html={note.bodyHtml} />
+```
+
+The HTML is trusted: it goes to the page as it is. Never pass text a user or a model wrote (use `Markdown`), and sanitize on the server if the HTML crosses a trust boundary. A link that opens a tab (`target="_blank"`) gets `noopener noreferrer` added to its `rel`.
+
+<Props for="HtmlContent" title="HtmlContent props" rows={[
+  { name: "html", type: "string", description: "Trusted HTML. Required." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

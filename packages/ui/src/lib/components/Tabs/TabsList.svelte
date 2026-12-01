@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { rovingFocus } from '../../primitives/index.js';
+  import { revealInStrip } from '../../utils/reveal-in-strip.js';
   import { getTabsContext } from './tabs-context.js';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role'> {
@@ -44,11 +45,7 @@
     if (!list) return;
     const el = target ?? list.querySelector<HTMLElement>('.ca-tabs-trigger[data-state="active"]');
     if (!el) return;
-    const box = list.getBoundingClientRect();
-    const rect = el.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(list).scrollPaddingInline) || 0;
-    if (rect.left < box.left + pad) list.scrollLeft += rect.left - box.left - pad;
-    else if (rect.right > box.right - pad) list.scrollLeft += rect.right - box.right + pad;
+    revealInStrip(list, el);
   }
 
   $effect(() => {
