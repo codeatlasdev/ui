@@ -7,7 +7,8 @@ import { loadDocs } from "~/lib/docs";
 import { onlyRoutes } from "~/lib/only-routes";
 import { startPage } from "~/lib/heading-ids";
 import { docHref, SECTIONS } from "~/lib/nav";
-import { RESTS, restHtml, uncoveredRest } from "~/lib/rest-targets";
+import { restHtml, uncoveredRest } from "~/lib/rest-targets";
+import { RESTS } from "~/lib/rests";
 
 export async function getStaticPaths() {
 	const { entries } = await loadDocs();
@@ -23,7 +24,7 @@ const toc = headings
 	.filter((h) => h.depth === 2 || h.depth === 3)
 	.map((h) => ({ id: h.slug, text: h.text, depth: h.depth as 2 | 3 }));
 // Components the page shows that no <Props> table names still say where their attributes go (#1066).
-const forwarded = uncoveredRest(entry.body ?? "", Astro.url.pathname).map((name) => ({ name, html: restHtml(RESTS.get(name) ?? []) }));
+const forwarded = uncoveredRest(entry.body ?? "", Astro.url.pathname, RESTS).map((name) => ({ name, html: restHtml(RESTS.get(name) ?? []) }));
 const i = flat.findIndex((d) => d.slug === entry.id);
 const prev = flat[i - 1];
 const next = flat[i + 1];
