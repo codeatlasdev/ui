@@ -1,0 +1,213 @@
+---
+title: Admin list recipe
+description: "A back-office list page: header, search and filter bar, a RecordList, a detail drawer with sections that each have their own empty state, and server paging with the filter and the page in the URL."
+group: Getting started
+order: 27
+---
+import Demo from "~/components/docs/Demo.astro";
+import AdminListWide from "~/demos/layout/admin-list/Wide.svelte";
+import AdminListWideSrc from "~/demos/layout/admin-list/Wide.svelte?raw";
+import AdminListPhone from "~/demos/layout/admin-list/Phone.svelte";
+import AdminListPhoneSrc from "~/demos/layout/admin-list/Phone.svelte?raw";
+
+## Admin list
+
+Use it for the screen an operator lives in: customers, orders, invoices, accounts. The pieces already exist; this page is the order they go in and the three decisions that are easy to get wrong: what lives in the URL, what a section of the drawer shows when it has nothing, and which control moves the page.
+
+1. **Header and context.** `PageShell` with the title, the count and one primary action. The app shell's `context` (see [AppShellLayout](/docs/layout/app-shell/)) says which workspace or tenant the operator is acting in; an elevated context shows its warning band on every page, so a list never has to repeat it.
+2. **Bar.** `SearchField` and `FilterBar` side by side, then the active filters as chips (the bar draws them) and an export button at the end. On a phone the filters move into one "Filters" sheet; nothing else in the recipe changes.
+3. **List.** One `RecordList`: identity, three cells, a row menu. Below 36rem of its own width it becomes two-line rows.
+4. **Detail drawer.** A row opens a `Drawer` on the right (a bottom sheet width on a phone). Its sections are summary, related records, history and activity. **Each section has its own empty state**: a customer with no history says so in that section, it does not hide the section and it does not blank the drawer.
+5. **Paging.** `Pagination` under the list. The page, the search, the filter and the open record are URL state ([`useUrlState`](/docs/getting-started/recipes/)), so Back, reload and a shared link all land on the same screen. The server filters and slices: the page never holds more rows than it shows.
+
+Changing the search or a filter always goes back to page 1; changing the page keeps both. Opening a record adds a history entry (Back closes the drawer); typing in the search replaces it, so it never fills the history.
+
+```ts
+// src/lib/messages.ts (the keys the admin list reads)
+export const m = {
+  customers: {
+    title: "Customers",
+    count: (n: number) => `${n} customers`,
+    create: "New customer",
+    search: "Search customers",
+    export: "Export",
+    list: "Customers",
+    labels: ["Customer", "Plan", "Status", "Since"],
+    plan: "Plan",
+    status: "Status",
+    since: "Since",
+    actions: (name: string) => `Actions for ${name}`,
+    open: "Open",
+    filters: {
+      status: "Status",
+      all: "All",
+      active: "Active",
+      paused: "Paused",
+    },
+    empty: { title: "No customers match", description: "Change the search or clear the filters." },
+    drawer: {
+      summary: "Summary",
+      related: "Related",
+      history: "History",
+      activity: "Activity",
+      noRelated: { title: "No related records", description: "Contracts and invoices of this customer show here." },
+      noHistory: { title: "No history yet", description: "Changes to the record show here." },
+      noActivity: { title: "No activity", description: "Sign-ins and exports show here." },
+    },
+  },
+} as const;
+```
+
+```svelte
+<!-- src/routes/(app)/customers/+page.svelte -->
+<script lang="ts">
+  import {
+    Button, Card, Drawer, EmptyState, FilterBar, PageShell, Pagination, RecordCell, RecordList, RecordRow,
+    SearchField, urlParam, useUrlState,
+  } from "@codeatlasdev/ui";
+  import { Inbox, SearchX } from "@lucide/svelte";
+  import { m } from "#lib/messages.ts";
+
+  type Customer = { id: string; name: string; plan: string; status: string; since: string };
+  type Detail = {
+    summary: { label: string; value: string }[];
+    related: Customer[];
+    history: string[];
+    activity: string[];
+  };
+  // `rows` is one server page, already filtered and sliced by the same `q`, `status` and `page`.
+  let { data }: { data: { rows: Customer[]; total: number; perPage: number; detail: Detail | null } } = $props();
+
+  const t = m.customers;
+  const url = useUrlState({
+    q: urlParam.text("q"),
+    status: urlParam.choice("status", ["all", "active", "paused"] as const, "all"),
+    page: urlParam.int("page", 1, { min: 1 }),
+    open: urlParam.optional("open"),
+  });
+
+  const search = url.field("q");
+
+  const filters = [
+    {
+      id: "status",
+      label: t.filters.status,
+      defaultValue: "all",
+      options: [
+        { value: "all", label: t.filters.all },
+        { value: "active", label: t.filters.active },
+        { value: "paused", label: t.filters.paused },
+      ],
+    },
+  ];
+
+  const drawerOpen = $derived(url.values.open !== null);
+</script>
+
+<PageShell title={t.title} description={t.count(data.total)}>
+  {#snippet actions()}
+    <Button size="sm" href="/customers/new">{t.create}</Button>
+  {/snippet}
+
+  <div class="bar">
+    <SearchField label={t.search} bind:value={search.value} onsearch={(q) => url.set({ q, page: 1 })} count={data.total} />
+    <FilterBar
+      {filters}
+      value={{ status: url.values.status }}
+      count={data.total}
+      onchange={(next) => url.set({ status: next.status as "all" | "active" | "paused", page: 1 })}
+    />
+    <Button variant="outlined" size="sm" href={`/customers/export${location.search}`}>{t.export}</Button>
+  </div>
+
+  {#if data.rows.length === 0}
+    <EmptyState icon={SearchX} title={t.empty.title} description={t.empty.description} />
+  {:else}
+    <Card full flush>
+      <RecordList columns="minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 7rem" actions labels={[...t.labels]} aria-label={t.list}>
+        {#each data.rows as c (c.id)}
+          <RecordRow>
+            {#snippet identity()}
+              <button type="button" class="open" onclick={() => url.set({ open: c.id })}>{c.name}</button>
+            {/snippet}
+            <RecordCell label={t.plan}>{c.plan}</RecordCell>
+            <RecordCell label={t.status}>{c.status}</RecordCell>
+            <RecordCell label={t.since}>{c.since}</RecordCell>
+            {#snippet actions()}
+              <Button variant="ghost" size="sm" aria-label={t.actions(c.name)} onclick={() => url.set({ open: c.id })}>{t.open}</Button>
+            {/snippet}
+          </RecordRow>
+        {/each}
+      </RecordList>
+    </Card>
+    <Pagination count={data.total} perPage={data.perPage} page={url.values.page} onPageChange={(page) => url.set({ page })} />
+  {/if}
+</PageShell>
+
+<Drawer open={drawerOpen} title={t.title} side="right" onOpenChange={(open) => !open && url.set({ open: null })}>
+  {#if data.detail}
+    <section aria-labelledby="d-summary">
+      <h3 id="d-summary">{t.drawer.summary}</h3>
+      <dl class="facts">
+        {#each data.detail.summary as f (f.label)}
+          <dt>{f.label}</dt><dd>{f.value}</dd>
+        {/each}
+      </dl>
+    </section>
+
+    <section aria-labelledby="d-related">
+      <h3 id="d-related">{t.drawer.related}</h3>
+      {#if data.detail.related.length}
+        <ul>{#each data.detail.related as r (r.id)}<li>{r.name}</li>{/each}</ul>
+      {:else}
+        <EmptyState size="row" icon={Inbox} title={t.drawer.noRelated.title} description={t.drawer.noRelated.description} />
+      {/if}
+    </section>
+
+    <section aria-labelledby="d-history">
+      <h3 id="d-history">{t.drawer.history}</h3>
+      {#if data.detail.history.length}
+        <ol>{#each data.detail.history as h}<li>{h}</li>{/each}</ol>
+      {:else}
+        <EmptyState size="row" icon={Inbox} title={t.drawer.noHistory.title} description={t.drawer.noHistory.description} />
+      {/if}
+    </section>
+
+    <section aria-labelledby="d-activity">
+      <h3 id="d-activity">{t.drawer.activity}</h3>
+      {#if data.detail.activity.length}
+        <ol>{#each data.detail.activity as a}<li>{a}</li>{/each}</ol>
+      {:else}
+        <EmptyState size="row" icon={Inbox} title={t.drawer.noActivity.title} description={t.drawer.noActivity.description} />
+      {/if}
+    </section>
+  {/if}
+</Drawer>
+
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-3); margin-block-end: var(--ca-space-4); }
+  .bar :global(.ca-search-field) { flex: 1 1 16rem; }
+  .open { padding: 0; border: none; background: none; color: var(--ca-text-primary); font: inherit; font-weight: var(--ca-font-weight-semibold); text-align: start; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: var(--ca-space-2) var(--ca-space-4); margin: 0; font-size: var(--ca-font-size-body2); }
+  .facts dt { color: var(--ca-text-secondary); }
+  .facts dd { margin: 0; }
+  section + section { margin-block-start: var(--ca-space-5); }
+</style>
+```
+
+The row opens the drawer from the identity button, a real `button` with the customer's name, so the row has one obvious target on a phone and the actions cell stays a 44px target of its own. The export link carries the current query string, so the file matches what the screen shows.
+
+## Live demos
+
+The same list at the width of a desktop page and of a 360px phone. Both read their own width, so the second shows the phone layout whatever the window is.
+
+<Demo title="Wide" description="Search, filter, list and the detail drawer. Open a customer: each section of the drawer has its own empty state." src={AdminListWideSrc}><AdminListWide client:visible /></Demo>
+<Demo title="Phone" description="A 360px slot: the filters move into one sheet and the rows stack to two lines." src={AdminListPhoneSrc}><AdminListPhone client:visible /></Demo>
+
+## Checklist
+
+- The URL holds `q`, `status`, `page` and `open`; reload and Back restore the screen.
+- A search or filter change resets `page` to 1.
+- Every section of the drawer shows an empty state of its own, never an empty box.
+- The list is a `RecordList` with an `aria-label`; nothing scrolls sideways at 360px.
+- The count is announced once per change (`SearchField` and `FilterBar` `count`).

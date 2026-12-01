@@ -27,6 +27,8 @@
     onResizing?:       (resizing: boolean) => void;
     /** Open state of a section that sets no `defaultOpen` (`AppShellLayout` passes its `sectionsDefaultOpen`). */
     sectionsDefaultOpen?: boolean;
+    /** Sits at the top of the panel, above the module header (`AppShellLayout.context`). */
+    context?:          Snippet;
     /** Replaces the title of the module header. */
     header?:           Snippet<[PanelSlotContext]>;
     /** Pinned under the list, at the end of the panel. */
@@ -37,7 +39,7 @@
     class?:            string;
   }
 
-  let { modules, activeModuleIndex, pathname, show, panelW, resizable = false, width = panelW, onResize, onCommit, onResizing, sectionsDefaultOpen = true, header, footer, override = null, onCloseOverride, class: className = '' }: Props = $props();
+  let { modules, activeModuleIndex, pathname, show, panelW, resizable = false, width = panelW, onResize, onCommit, onResizing, sectionsDefaultOpen = true, context, header, footer, override = null, onCloseOverride, class: className = '' }: Props = $props();
 
   // Sections the user opened or closed while this panel is mounted, by `sectionKey`. The list below
   // is keyed by module, so a module switch remounts its sections: this keeps their choices without
@@ -103,6 +105,7 @@
     aria-label={t().appShell.sectionNavigation}
     style="--panel-w:{panelW}px; --panel-opacity:{panelW < 20 ? panelW / 20 : 1}"
   >
+    {#if context}<div class="ca-panel__context">{@render context()}</div>{/if}
     {#if override}
       <!-- Override: its own header with a close button, then its content; Escape closes it too. -->
       <div class="ca-panel__header" onkeydown={(e) => { if (e.key === 'Escape') onCloseOverride?.(); }} role="presentation">
@@ -161,6 +164,12 @@
       opacity: var(--panel-opacity, 1);
       background: var(--ca-glass-bg);
       box-shadow: var(--ca-glass-separator);
+    }
+
+    /* `AppShellLayout.context`: above the module header, with the same gutter. */
+    .ca-panel__context {
+      flex-shrink: 0;
+      padding: var(--ca-space-2) var(--ca-space-3) 0;
     }
 
     .ca-panel__header {

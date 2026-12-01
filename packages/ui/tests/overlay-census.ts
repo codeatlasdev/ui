@@ -29,6 +29,8 @@ export const OVERLAY_CENSUS: Record<string, string> = {
 		"paints `--ca-overlay-bg` like Popover; mounting it needs a TanStack table",
 	"Tooltip/Tooltip.svelte":
 		"an inverse label (`--ca-tooltip-bg` with its own text pair), not a panel",
+	"AppShell/RailTooltip.svelte":
+		"the Tooltip label (`--ca-tooltip-bg` with its own text pair) beside a rail icon, with a description and a keycap",
 	"InfoTip/InfoTip.svelte":
 		"the Tooltip label (`--ca-tooltip-bg` with its own text pair) opened by tap, hover or focus",
 	"Lightbox/Lightbox.svelte":

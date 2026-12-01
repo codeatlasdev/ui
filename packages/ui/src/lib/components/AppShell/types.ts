@@ -33,7 +33,7 @@ export function warnToneLabel(
 	if (b.badgeTone && b.badgeTone !== "brand" && !b.badgeLabel?.trim())
 		devWarn(
 			`${kind}-badge-label`,
-			`${kind} "${b.label}": badgeTone="${b.badgeTone}" needs a badgeLabel, colour alone does not say what the badge means.`
+			`${kind} "${b.label}": badgeTone="${b.badgeTone}" needs a badgeLabel (colour alone says nothing).`
 		);
 }
 
@@ -131,6 +131,18 @@ export interface NavModule {
 	 * shell registers no key.
 	 */
 	shortcut?: string;
+	/**
+	 * One line about the module, shown in its rail tooltip (`railTooltip`) next to the `shortcut`:
+	 * what is behind the icon. Not part of the accessible name; keep it short (the tooltip is 192px wide).
+	 */
+	description?: string;
+	/**
+	 * Top navigation only (`AppShellLayout.topNav`): when the bar is too short for every module, items
+	 * leave it from the end, the ones that are not `primary` first. The current module never leaves.
+	 */
+	primary?: boolean;
+	/** Top navigation only: lives in the "More" menu, and on the bar only while it is the current module. */
+	moreOnly?: boolean;
 	/** Extra URL prefixes that also activate this module in the Rail */
 	pathPrefixes?: string[];
 	items: (NavItem | NavSection)[];
@@ -185,6 +197,15 @@ export interface RailMoreProps {
 	activeIndex: number;
 	labels: boolean;
 	onSelect: (index: number) => void;
+}
+
+/** Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). */
+export interface RailTooltipProps {
+	modules: NavModule[];
+	/** The rail dock, which the tooltip listens on and anchors to the icon under the pointer or focus. */
+	dock: HTMLElement | null;
+	/** Hover delay in ms. Default 400; moving from one icon to the next opens at once. */
+	delay?: number;
 }
 
 /** What `panelHeader` and `panelFooter` receive: the module the panel is showing. */

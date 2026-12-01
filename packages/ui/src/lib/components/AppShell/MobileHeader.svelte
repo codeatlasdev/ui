@@ -87,6 +87,17 @@
       max-width: 100%;
     }
 
+    /* An `ActionBar` measures its own room: the trailing area takes what the title leaves (at least one action and
+       its More button) instead of the width of its content, which would be the width it is trying to measure. */
+    .ca-mobile-header__inner:has(.ca-mobile-header__trailing > :global(.ca-action-bar)) .ca-mobile-header__title {
+      flex: 0 1 auto;
+    }
+    .ca-mobile-header__trailing:has(> :global(.ca-action-bar)) {
+      flex: 1 1 0;
+      min-width: calc(var(--ca-touch-target) * 2);
+      max-width: none;
+    }
+
     .ca-mobile-header__trailing {
       display: flex;
       align-items: center;

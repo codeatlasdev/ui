@@ -1,0 +1,14 @@
+Use @codeatlasdev/ui demo #5041 "Wide" (layout/admin-list).
+What it shows: A back-office customer list: header with a primary action, search and filter bar, a RecordList, server-style paging and a detail drawer whose sections each carry their own empty state. When to use: Admin screens where an operator filters a long list, opens a record without leaving the page and must never see a blank panel.
+Spec:
+- `<PageShell title="Customers"` with `{#snippet actions()}` holding a `<Button size="sm">`
+- `<SearchField label="Search customers"` and `<FilterBar {filters}`; both reset `page` to 1
+- `<RecordList columns="minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 7rem" actions` inside `<Card full flush>`
+- `<Pagination count={matches.length} {perPage} {page}` under the list; the rows are one slice of the matches
+- `<Drawer open={openId !== null} inline` with 4 sections (Summary, Related, History, Activity); an empty section renders `<EmptyState size="row"`
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5041 Wide → file, what changed, https://ui.codeatlas.com.br/docs/layout/admin-list#wide; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5041.txt   Components API: ca-ui-mcp get_component(Button)

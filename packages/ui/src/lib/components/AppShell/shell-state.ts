@@ -73,10 +73,9 @@ export function readShellState(): ShellState {
 export function writeShellState(patch: Partial<ShellState>): void {
 	try {
 		const next = readShellState();
-		if (patch.panel !== undefined) next.panel = patch.panel;
-		if (patch.module !== undefined) next.module = patch.module;
-		if (patch.panelWidth !== undefined) next.panelWidth = patch.panelWidth;
-		if (patch.sections) Object.assign(next.sections, patch.sections);
+		for (const [key, value] of Object.entries(patch))
+			if (value !== undefined && key !== "sections") Object.assign(next, { [key]: value });
+		Object.assign(next.sections, patch.sections);
 		localStorage.setItem(SHELL_KEY, JSON.stringify(next));
 	} catch {}
 }
