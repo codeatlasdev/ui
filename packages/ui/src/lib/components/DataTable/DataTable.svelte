@@ -4,7 +4,7 @@
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { tableMessages } from './table-messages.js';
-  import { onMount, type Snippet } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import {
     FlexRender,
@@ -19,7 +19,7 @@
   import { useDnd } from '../../primitives/dnd.svelte.js';
   import type { DndDropEvent } from '../../primitives/dnd.js';
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
-  import { caTableFeatures, createCaTable, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
+  import { caTableFeatures, createCaTable, type DataTableCellEdit, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
   import DataTableColumnResize from './DataTableColumnResize.svelte';
   import DataTableToolbar from './DataTableToolbar.svelte';
   import DataTablePagination from './DataTablePagination.svelte';
@@ -29,8 +29,10 @@
   import { BREAKPOINTS } from '../Layout/layout.js';
   import DataTableCard from './DataTableCard.svelte';
   import DataTableRowActions from './DataTableRowActions.svelte';
+  import CellEditor from './DataTableCellEdit.svelte';
   import { columnLabel } from './table-cards.js';
   import { readPersisted, writePersisted, type DataTableDensity } from './table-persist.js';
+  import { windowRange } from './table-window.js';
   const t = useMessages(dataTable, tableGroup);
   const locale = useLocale();
   const tm = $derived(tableMessages(locale()));
@@ -78,6 +80,10 @@
     groupLabel?:           Snippet<[{ group: string; count: number }]>;
     /** Shows a drag grip on every row and reports the move; apply it to `data` yourself. */
     onReorder?:            (e: DataTableReorderEvent) => void;
+    /** Renders only the rows in view, with every row's place kept by spacers: thousands of rows stay fast. Rows must keep one height (cells do not wrap). Simple mode drops the pages and scrolls all rows; controlled mode keeps paging the server's pages. Ignored with `groupBy`, `onReorder` and on phone cards. The region is bounded (`maxHeight`, default `min(32rem, 70dvh)`). */
+    virtualize?:           boolean;
+    /** Columns with `meta.editable` become editable in place: a button on the cell (Enter, Space or click) turns it into an input; Enter or leaving the field saves, Escape cancels. Called with the new value; `DataTable` never changes `data`, so apply it. Return a string (or resolve one) to refuse it with that message: the field stays open. Rows of phone cards are read-only. */
+    onCellEdit?:           (e: DataTableCellEdit<TData>) => void | string | Promise<void | string>;
     /** Rows per page in simple mode (default 10). */
     pageSize?:             number;
     searchPlaceholder?:    string;
@@ -131,6 +137,8 @@
     groupBy,
     groupLabel,
     onReorder,
+    virtualize = false,
+    onCellEdit,
     pageSize = 10,
     searchPlaceholder,
     isLoading,
@@ -186,18 +194,9 @@
 
   const resolvedTotal = $derived(isSimple ? resolvedData.length : (total ?? data.length));
 
-  // Page slice for simple mode
-  const resolvedPageData = $derived(
-    isSimple
-      ? resolvedData.slice(
-          resolvedPagination.pageIndex * resolvedPagination.pageSize,
-          (resolvedPagination.pageIndex + 1) * resolvedPagination.pageSize
-        )
-      : data
-  );
-
   // ── Callbacks ─────────────────────────────────────────────────────────────
   function handleFilterChange(v: string) {
+    if (scrollEl) scrollEl.scrollTop = 0;
     if (isSimple) { _filter = v; _pagination = { ..._pagination, pageIndex: 0 }; }
     else onGlobalFilterChange?.(v);
   }
@@ -208,6 +207,7 @@
   }
 
   function handleSortingChange(v: Updater<SortingState>) {
+    if (scrollEl) scrollEl.scrollTop = 0;
     if (isSimple) _sorting = typeof v === 'function' ? v(_sorting) : v;
     else onSortingChange?.(v);
   }
@@ -241,6 +241,18 @@
     return () => mq.removeEventListener('change', on);
   });
   const cards = $derived(narrow && mobileLayout === 'cards');
+  const windowed = $derived(virtualize && !cards && !groupBy && !onReorder);
+
+  // Page slice for simple mode
+  const resolvedPageData = $derived(
+    isSimple && windowed ? resolvedData
+    : isSimple
+      ? resolvedData.slice(
+          resolvedPagination.pageIndex * resolvedPagination.pageSize,
+          (resolvedPagination.pageIndex + 1) * resolvedPagination.pageSize
+        )
+      : data
+  );
 
   // ── Table instance ────────────────────────────────────────────────────────
   const table = createCaTable({
@@ -276,7 +288,7 @@
   // A `<tbody>` per group, in first-appearance order. Without `groupBy` there is one unnamed body.
   type Row_ = (typeof rows)[number];
   const sections = $derived.by(() => {
-    if (!groupBy) return [{ key: undefined as string | undefined, rows: rows as Row_[] }];
+    if (!groupBy) return [{ key: undefined as string | undefined, rows: (windowed ? rows.slice(win.start, win.end) : rows) as Row_[] }];
     const map = new Map<string, Row_[]>();
     for (const row of rows) {
       const k = groupBy(row.original);
@@ -301,6 +313,33 @@
     table.getVisibleLeafColumns().reduce((sum, c) => sum + c.getSize(), 0) + (onReorder ? 44 : 0) + (hasActionsCol ? actionsW : 0)
   );
   const resizable = $derived(table.getAllLeafColumns().some((c) => c.columnDef.meta?.resizable));
+
+  // ── Windowing (`virtualize`) ──────────────────────────────────────────────
+  // Rows have one height, measured from two rendered rows (an estimate before the first measure). The rows
+  // outside the window are two spacer rows, so the scroll height and the sticky header stay exact.
+  const OVERSCAN = 8;
+  let scrollEl = $state<HTMLElement | null>(null);
+  let scrollTop = $state(0);
+  let viewport = $state(0);
+  let headH = $state(0);
+  let measuredRow = $state(0);
+  const rowH = $derived(measuredRow || (density === 'compact' ? 33 : 41));
+  const win = $derived(
+    windowed
+      ? windowRange({ scrollTop: Math.max(0, scrollTop - headH), viewport, rowHeight: rowH, count: rows.length, overscan: OVERSCAN })
+      : { start: 0, end: rows.length }
+  );
+  $effect(() => {
+    if (!windowed || !scrollEl) return;
+    // Measured again when the window moves, and when density or the table's width could have changed a row.
+    win; density; tableWidth;
+    // Two neighbours that both have a row above and below (collapsed borders make the edge rows shorter).
+    const trs = scrollEl.querySelectorAll('tbody tr[data-row]');
+    const [a, b] = trs.length > 2 ? [trs[1], trs[2]] : [trs[0], trs[1]];
+    if (!a) return;
+    const h = b ? b.getBoundingClientRect().top - a.getBoundingClientRect().top : a.getBoundingClientRect().height;
+    if (h > 0 && Math.abs(h - untrack(() => measuredRow)) > 0.05) measuredRow = h;
+  });
 
   // ── Row reorder ───────────────────────────────────────────────────────────
   const dnd = useDnd();
@@ -435,6 +474,10 @@
   </div>
 {/snippet}
 
+{#snippet spacer(count: number)}
+  <tr class="ca-datatable__spacer" aria-hidden="true" style:--ca-datatable-spacer="{count * rowH}px"><td colspan={colCount}></td></tr>
+{/snippet}
+
 {#snippet groupButton(group: string, count: number, open: boolean)}
   <button
     type="button"
@@ -533,7 +576,10 @@
         aria-label={t().table.scrollRegion}
         tabindex="0"
         aria-busy={isLoading ? 'true' : undefined}
-        style:--ca-datatable-max-h={maxHeight}
+        style:--ca-datatable-max-h={maxHeight ?? (windowed ? 'min(32rem, 70dvh)' : undefined)}
+        bind:this={scrollEl}
+        bind:clientHeight={viewport}
+        onscroll={windowed ? (e) => (scrollTop = e.currentTarget.scrollTop) : undefined}
         use:scrollFocusable
       >
         {#if onReorder}<DndLayer {dnd} />{/if}
@@ -545,6 +591,7 @@
           class:ca-datatable__table--grip={!!onReorder}
           class:ca-datatable__table--compact={density === 'compact'}
           style:--ca-datatable-w={resizable ? `${tableWidth}px` : undefined}
+          aria-rowcount={windowed && !isEmpty ? rows.length + headerGroups.length : undefined}
         >
           {#if resizable}
             <colgroup>
@@ -555,9 +602,9 @@
               {#if hasActionsCol}<col style:--ca-col-w="{actionsW}px" />{/if}
             </colgroup>
           {/if}
-          <thead class="ca-datatable__thead">
-            {#each headerGroups as hg (hg.id)}
-              <tr>
+          <thead class="ca-datatable__thead" bind:clientHeight={headH}>
+            {#each headerGroups as hg, hgi (hg.id)}
+              <tr aria-rowindex={windowed && !isEmpty ? hgi + 1 : undefined}>
                 {#if onReorder}<th class="ca-datatable__grip-cell" scope="col"><span class="ca-sr-only">{tm.reorder}</span></th>{/if}
                 {#each hg.headers as header, hi (header.id)}
                   <th
@@ -630,9 +677,10 @@
                   </tr>
                 {/if}
                 {#if open}
-                  {#each section.rows as row (row.id)}
+                  {#if windowed && win.start > 0}{@render spacer(win.start)}{/if}
+                  {#each section.rows as row, ri (row.id)}
                     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-                    <tr {...rowProps(row)} data-row data-dnd-item={onReorder ? row.id : undefined}>
+                    <tr {...rowProps(row)} data-row data-dnd-item={onReorder ? row.id : undefined} aria-rowindex={windowed ? headerGroups.length + win.start + ri + 1 : undefined}>
                       {#if onReorder}
                         <td class="ca-datatable__grip-cell">
                           <button
@@ -646,7 +694,19 @@
                         </td>
                       {/if}
                       {#each row.getVisibleCells() as cell, ci (cell.id)}
-                        <td class:ca-datatable__pin-start={pinFirstColumn && ci === 0}><FlexRender {cell} /></td>
+                        {@const editType = onCellEdit ? cell.column.columnDef.meta?.editable : undefined}
+                        <td class:ca-datatable__pin-start={pinFirstColumn && ci === 0}>
+                          {#if editType}
+                            <CellEditor
+                              label={columnLabel(cell.column)}
+                              type={editType}
+                              value={String(cell.getValue() ?? '')}
+                              onsave={(value) => onCellEdit?.({ row: row.original, rowId: row.id, column: cell.column.id, value, previous: cell.getValue() })}
+                            ><FlexRender {cell} /></CellEditor>
+                          {:else}
+                            <FlexRender {cell} />
+                          {/if}
+                        </td>
                       {/each}
                       {#if hasActionsCol}
                         {@const acts = actionsOf(row.original)}
@@ -657,6 +717,7 @@
                       {/if}
                     </tr>
                   {/each}
+                  {#if windowed && win.end < rows.length}{@render spacer(rows.length - win.end)}{/if}
                 {/if}
               </tbody>
             {/each}
@@ -667,7 +728,9 @@
     </div>
   {/if}
 
-  <DataTablePagination {table} total={resolvedTotal} />
+  {#if !(windowed && isSimple)}
+    <DataTablePagination {table} total={resolvedTotal} />
+  {/if}
 
   {#if confirming}
     <AlertDialog
@@ -814,6 +877,11 @@
     .ca-datatable__table--fixed col:not(.ca-datatable__grip-col) { width: var(--ca-col-w); }
 
     .ca-datatable__tbody tr:hover { background: var(--ca-action-hover); }
+
+    /* Stand-ins for the rows outside the window (`virtualize`): no line, no hover. */
+    .ca-datatable__tbody tr.ca-datatable__spacer,
+    .ca-datatable__tbody tr.ca-datatable__spacer:hover { height: var(--ca-datatable-spacer); border: 0; background: none; }
+    .ca-datatable__tbody .ca-datatable__spacer td { padding: 0; height: inherit; }
 
     .ca-datatable__row--clickable { cursor: pointer; }
 

@@ -1,0 +1,70 @@
+---
+title: SpreadsheetGrid
+description: "A grid of cells edited like a spreadsheet: arrows move, Enter edits, Tab advances, tab-separated text pastes into many cells."
+group: Display
+order: 8
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import PriceTable from "~/demos/display/spreadsheet-grid/PriceTable.svelte";
+import PriceTableSrc from "~/demos/display/spreadsheet-grid/PriceTable.svelte?raw";
+
+SpreadsheetGrid is for data people fill by hand, such as price lists and rate cards, where `DataTable` (read and sort) and `EditableRow` (one record) are the wrong shape. It lives in the `@codeatlasdev/ui/table` entry point but does not need TanStack Table.
+
+```svelte
+<script lang="ts">
+  import { SpreadsheetGrid, type SpreadsheetChange, type SpreadsheetRow } from "@codeatlasdev/ui/table";
+
+  const columns = [
+    { id: "item", header: "Item", readonly: true },
+    { id: "price", header: "Price", type: "number" as const },
+  ];
+  let rows = $state<SpreadsheetRow[]>([{ item: "Label", price: 0.42 }]);
+
+  function apply(changes: SpreadsheetChange[]) {
+    for (const c of changes) rows[c.row][c.column] = c.value;
+  }
+</script>
+
+<SpreadsheetGrid label="Price table" {columns} {rows} onChange={apply} />
+```
+
+The grid never changes `rows`. Each gesture calls `onChange` once with every cell it changed (`{ row, column, value, previous }`), so one paste is one undo step in your state.
+
+<Demo title="Price table" description={"Move with the arrows, type to replace a cell, paste a block copied from another sheet."} src={PriceTableSrc}><PriceTable client:visible /></Demo>
+
+## Keyboard and clipboard
+
+It is an ARIA `grid` with one tab stop (the active cell); focus, a click or Tab into it lands there.
+
+| Keys | Does |
+|---|---|
+| Arrows | Move the active cell. With Ctrl or Cmd, to the edge of the grid |
+| Home, End | First and last cell of the row; with Ctrl or Cmd, of the grid |
+| PageUp, PageDown | Ten rows up or down |
+| Shift with any of these, Shift and click | Extend the selection |
+| Ctrl or Cmd and A | Select every cell |
+| Enter, F2, double click | Edit the active cell |
+| A character | Start editing with that character replacing the text |
+| In the editor: Enter, Shift and Enter | Save and move down, or up |
+| In the editor: Tab, Shift and Tab | Save and move to the next or previous cell |
+| In the editor: Escape | Cancel and keep the cell |
+| Leaving the field | Saves it; a refused value stays open |
+| Tab, Shift and Tab on a cell | Next or previous cell, row by row. Past the last cell (or before the first) the key leaves the grid, so the keyboard is never trapped |
+| Delete, Backspace | Clear the selected cells (read-only columns are kept) |
+| Ctrl or Cmd and C | Copy the selection as tab-separated text |
+| Ctrl or Cmd and V | Paste tab-separated text (quoted cells, as spreadsheets copy them) from the active cell |
+
+A pasted block is clipped at the last row and column. A read-only column and a value its column cannot hold (text in a `number` column) are skipped and counted; a polite announcement says how many cells were pasted and skipped. A single pasted value fills the whole selection. A `number` column reads `12.5` and `12,5`, and an empty cell is `null`.
+
+Selected cells carry `aria-selected="true"`, the active cell is outlined, read-only columns are `aria-readonly`, and the editor is named `Column, row n`. Pass `readonly` for a grid that only moves and copies.
+
+<Props for="SpreadsheetGrid" rows={[
+  { name: "label", type: "string", description: "Accessible name of the grid. Required." },
+  { name: "columns", type: "SpreadsheetColumn[]", description: "`{ id, header, type?, readonly?, format? }`: `id` is the key in each row, `type` is `text` (default) or `number`, `format` turns a value into its displayed text (the editor and the clipboard keep the raw value). Required." },
+  { name: "rows", type: "SpreadsheetRow[]", description: "Values by column id: `string`, `number` or `null`. Required." },
+  { name: "onChange", type: "(changes: SpreadsheetChange[]) => void", default: "undefined", description: "Called once per gesture with `{ row, column, value, previous }` for each changed cell. Apply them to `rows`." },
+  { name: "readonly", type: "boolean", default: "false", description: "No cell can be edited, cleared or pasted into." },
+  { name: "rowNumbers", type: "boolean", default: "true", description: "Shows a first column with row numbers." },
+  { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
+]} />

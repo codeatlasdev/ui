@@ -1,0 +1,44 @@
+<!-- @codeatlasdev/ui demo #5044 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#price-table -->
+Element: #5044 Price table (display/spreadsheet-grid)
+What it shows: A price table edited like a spreadsheet: arrows move the active cell, Enter edits, Tab advances, a TSV block pastes into many cells.
+When to use: Price lists, rate cards and any grid of numbers that people fill from another sheet.
+Spec:
+- Arrows, Home, End and Page keys move the active cell; Shift extends the selection
+- Enter or F2 edits, Escape cancels, Tab saves and moves right
+- Pasting tab-separated text fills cells from the active one; Ctrl+C copies the selection
+- `onChange` gets every cell a gesture changed; the grid never changes `rows` itself
+Names: Spreadsheet grid | Price table | Grade de planilha | Tabela de preços
+Tags: spreadsheet, grid, keyboard, paste
+Needs: @codeatlasdev/ui@4.6.0 + @tanstack/svelte-table
+Components: SpreadsheetGrid
+Live demo: https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#price-table
+
+<script lang="ts">
+  import { SpreadsheetGrid, type SpreadsheetChange, type SpreadsheetColumn, type SpreadsheetRow } from '@codeatlasdev/ui/table';
+
+  const money = (v: unknown) => (typeof v === 'number' ? v.toFixed(2) : '');
+  const columns: SpreadsheetColumn[] = [
+    { id: 'item', header: 'Item', readonly: true },
+    { id: 'small', header: 'Up to 100', type: 'number', format: money },
+    { id: 'medium', header: '101 to 500', type: 'number', format: money },
+    { id: 'large', header: 'Over 500', type: 'number', format: money },
+  ];
+
+  let rows = $state<SpreadsheetRow[]>([
+    { item: 'Label 40 x 30', small: 0.42, medium: 0.37, large: 0.31 },
+    { item: 'Label 60 x 40', small: 0.58, medium: 0.51, large: 0.44 },
+    { item: 'Ribbon 110 m', small: 6.9, medium: 6.2, large: 5.5 },
+    { item: 'Ribbon 300 m', small: 11.4, medium: 10.3, large: 9.4 },
+    { item: 'Core 25 mm', small: 0.12, medium: 0.1, large: 0.08 },
+  ]);
+
+  function apply(changes: SpreadsheetChange[]) {
+    for (const c of changes) rows[c.row][c.column] = c.value;
+  }
+</script>
+
+<div class="wrap"><SpreadsheetGrid label="Price table" {columns} {rows} onChange={apply} /></div>
+
+<style>
+  .wrap { width: 100%; min-width: 0; }
+</style>

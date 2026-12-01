@@ -1,6 +1,6 @@
 ---
 title: DataTable
-description: "Table with search, sorting, pagination, column visibility, row groups, resizable columns, drag-to-reorder rows and interactive cells, built on TanStack Table."
+description: "Table with search, sorting, pagination, column visibility, row groups, resizable columns, drag-to-reorder rows, windowed rows, in-place cell editing and interactive cells, built on TanStack Table."
 group: Display
 order: 7
 ---
@@ -13,6 +13,8 @@ import Controlled from "~/demos/display/data-table/Controlled.svelte";
 import ControlledSrc from "~/demos/display/data-table/Controlled.svelte?raw";
 import Groups from "~/demos/display/data-table/Groups.svelte";
 import GroupsSrc from "~/demos/display/data-table/Groups.svelte?raw";
+import Large from "~/demos/display/data-table/Large.svelte";
+import LargeSrc from "~/demos/display/data-table/Large.svelte?raw";
 
 DataTable lives in its own entry point so that TanStack Table stays out of bundles that do not need it. Install the optional peer first.
 
@@ -95,7 +97,7 @@ Four options turn the table into a backlog or board in table form. They are inde
 />
 ```
 
-Only the current page is in the DOM, so a table of thousands of rows stays fast: raise `pageSize` (simple mode) or page on the server (controlled mode).
+Only the current page is in the DOM, so a table of thousands of rows stays fast with pages: raise `pageSize` (simple mode) or page on the server (controlled mode). To scroll them instead of paging, use `virtualize` (next section).
 
 <Demo title="Groups" description={"Collapsible sprints, a resizable Task column, rows that move between sprints by drag or keyboard, and a Button inside a cell."} src={GroupsSrc}><Groups client:visible /></Demo>
 
@@ -130,12 +132,21 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast:
   { name: "groupBy", type: "(row: TData) => string", default: "undefined", description: "Rows with the same key share a collapsible `<tbody>`, in first-appearance order." },
   { name: "groupLabel", type: "Snippet<[{ group: string; count: number }]>", default: "undefined", description: "Custom content of a group header button." },
   { name: "onReorder", type: "(e: DataTableReorderEvent) => void", default: "undefined", description: "Shows a drag grip on every row and reports `{ id, from, to }` with `{ group, index }` positions. You apply the move to `data`." },
+  { name: "virtualize", type: "boolean", default: "false", description: "Renders only the rows in view, with spacer rows for the rest. Simple mode drops the pages and scrolls every row; controlled mode windows each page. The region is bounded by `maxHeight` (default `min(32rem, 70dvh)`). Ignored with `groupBy`, `onReorder` and on phone cards." },
+  { name: "onCellEdit", type: "(e: DataTableCellEdit<TData>) => void | string | Promise<void | string>", default: "undefined", description: "Makes the columns with `meta.editable` editable in place and reports `{ row, rowId, column, value, previous }`. Apply it to `data` yourself. A returned string refuses the value and keeps the field open." },
   { name: "pageSize", type: "number", default: "10", description: "Rows per page in simple mode." },
   { name: "hasActiveFilters", type: "boolean", default: "undefined", description: "Treats the table as filtered: the empty state reports no results instead of showing `emptyState`." },
   { name: "emptyState", type: "Snippet", default: "undefined", description: "Custom content shown when there is no data and no active filter." },
   { name: "children", type: "Snippet", default: "undefined", description: "Filter chips such as `DataTableFacetedFilter`, rendered in the toolbar." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
 ]} />
+
+## Thousands of rows and editing in place
+
+- **Virtualize.** `virtualize` renders only the rows in view plus a few beyond them. Two spacer rows stand in for the rest, so the scroll bar, the sticky header, `aria-rowcount` and each row's `aria-rowindex` describe the whole table. In simple mode the pages go away and search, sort and the scroll region cover every row; in controlled mode your pages stay, and each page is windowed. Rows must keep one height (cells do not wrap, as in every `DataTable`); the height is measured from the rows themselves, so `density` just works. The region is bounded, `maxHeight` or `min(32rem, 70dvh)` by default, because a region as tall as its rows has nothing to window. It is ignored with `groupBy` and `onReorder` (they need every row in the DOM) and on phone cards, which page as usual. A row scrolled out of the window is not in the DOM, so a keyboard user reaches the next rows by Tab or Arrow and the table scrolls to them.
+- **Edit in place.** Give a column `meta: { editable: 'text' }` (or `'number'`) and the table an `onCellEdit`. The cell becomes a button named by column and value (`Edit Name: Part 1`); Enter, Space or a click swaps its text for an input. Enter or leaving the field saves, Escape cancels and puts focus back on the cell. A `number` column takes a dot or a decimal comma and refuses text with a message; an empty number reports `null`. `onCellEdit` gets `{ row, rowId, column, value, previous }` and, like `onReorder`, `DataTable` never changes `data`: apply the edit yourself. Return a string (or resolve one) to refuse a value, for example from the server: the field stays open, marked `aria-invalid`, with that text announced. The cell's `cell` renderer should output plain text (it is shown inside the button). Phone cards are read-only. For a whole grid edited cell by cell, with arrows and paste, see [SpreadsheetGrid](/docs/display/spreadsheet-grid/).
+
+<Demo title="5,000 rows, editable" description={"Search and scroll every part; rename a part or change its stock in place. An empty name is refused."} src={LargeSrc}><Large client:visible /></Demo>
 
 ## Building blocks
 
@@ -158,7 +169,7 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast:
 </script>
 ```
 
-`createCaColumnHelper`, `createCaTable`, `caTableFeatures` and the `CaColumn`, `CaColumnDef`, `CaColumnMeta`, `CaTable`, `CaTableFeatures`, `DataTableRowAction` and `DataTableDensity` types are exported from the same entry point. `meta.label` is the name shown in the column visibility menu and the label of a value on a phone card (without it the plain-text header, then the column id).
+`createCaColumnHelper`, `createCaTable`, `caTableFeatures` and the `CaColumn`, `CaColumnDef`, `CaColumnMeta`, `CaTable`, `CaTableFeatures`, `DataTableCellEdit`, `DataTableReorderEvent`, `DataTableRowAction` and `DataTableDensity` types are exported from the same entry point. `meta.label` is the name shown in the column visibility menu and the label of a value on a phone card (without it the plain-text header, then the column id).
 
 <Props for="DataTableToolbar" title="DataTableToolbar props" rows={[
   { name: "table", type: "CaTable<TData>", description: "Table instance from `createCaTable`. Required." },

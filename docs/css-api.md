@@ -212,6 +212,8 @@ Token: `--ca-cf-gap` (falls back to `--ca-field-gap`). The value box is `user-se
 
 Below `md` a row is `li.ca-datatable__card` (`.ca-datatable__card-title`, `-subtitle`, `-meta`, `-field`, `-more`, `-actions`; `--pressable` when a long press opens the action sheet) inside `.ca-datatable__cards`. Row actions are `.ca-datatable__actions[data-reveal="hover" | "always"]` with `.ca-datatable__shortcuts` inside; `[data-row]` marks a table row or a card. `.ca-datatable__table--compact` is the compact density.
 
+An editable cell (`meta.editable`) is `button.ca-datatable__edit`, which an input in `.ca-datatable__edit-box` (`.ca-datatable__edit-input`, `[aria-invalid="true"]` when refused, `.ca-datatable__edit-error`) replaces while it is edited. With `virtualize`, `tr.ca-datatable__spacer` (height from `--ca-datatable-spacer`) stands for the rows outside the window, and the table has `aria-rowcount`.
+
 ## Date
 
 `.ca-cal` `.ca-cal--fill` `.ca-cal--standalone` `.ca-cal__cell` `.ca-cal__day` `.ca-cal__grid` `.ca-cal__head-cell` `.ca-cal__header` `.ca-cal__heading` `.ca-cal__months` `.ca-cal__nav` `.ca-date` `.ca-date--disabled` `.ca-date--error` `.ca-date--sm` `.ca-date-in` `.ca-date-native` `.ca-date-out` `.ca-date__content` `.ca-date__hint` `.ca-date__hint--error` `.ca-date__input` `.ca-date__label` `.ca-date__preset` `.ca-date__presets` `.ca-date__range-sep` `.ca-date__req` `.ca-date__segment` `.ca-date__clear` `.ca-date__trigger` `.ca-date__wrap` `.ca-mp__cell` `.ca-mp__grid` `.ca-mp__month` `.ca-mp__value` `.ca-tf` `.ca-tp__item`
@@ -658,6 +660,12 @@ The `skeleton` prop of `Avatar`, `KpiCard`, `TextField`, `Table`, `Card` and `Gl
 ## Stack
 
 `.ca-stack`
+
+## SpreadsheetGrid
+
+`.ca-spreadsheet` `.ca-spreadsheet__cell` `.ca-spreadsheet__cell--readonly` `.ca-spreadsheet__corner` `.ca-spreadsheet__error` `.ca-spreadsheet__grid` `.ca-spreadsheet__input` `.ca-spreadsheet__num` `.ca-spreadsheet__rownum`
+
+Cells are `td[data-cell="row:col"]`; `[data-active]` marks the active cell and `[aria-selected="true"]` the selected ones.
 
 ## SortableList
 

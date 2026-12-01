@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 424,
+	"count": 426,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,12 +8,12 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 385,
+			"component": 387,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
-			"component/display": 75,
+			"component/display": 77,
 			"component/feedback": 39,
 			"component/foundation": 19,
 			"component/input": 101,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 407,
+			"default": 409,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,44 +42,44 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 106,
-			"subtle": 258
+			"subtle": 260
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 36,
 			"hover": 81,
-			"keyboard": 300,
+			"keyboard": 302,
 			"none": 82,
-			"press": 255,
-			"scroll": 22
+			"press": 257,
+			"scroll": 23
 		},
 		"layout": {
 			"carousel": 4,
 			"full-bleed": 6,
 			"grid": 38,
 			"overlay": 52,
-			"single-column": 141,
+			"single-column": 143,
 			"split": 18,
 			"stack": 158,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 422,
+			"both": 424,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 58,
-			"regular": 353
+			"regular": 355
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 424,
+			"css": 426,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 384,
+			"css": 386,
 			"js-light": 40
 		},
 		"component": {
@@ -129,7 +129,7 @@
 			"ConversationItem": 2,
 			"CopyButton": 3,
 			"CopyField": 3,
-			"DataTable": 3,
+			"DataTable": 4,
 			"DataTableColumnHeader": 1,
 			"DateField": 2,
 			"DatePicker": 2,
@@ -246,6 +246,7 @@
 			"Sparkline": 5,
 			"Spinner": 2,
 			"SplashScreen": 1,
+			"SpreadsheetGrid": 1,
 			"Stack": 39,
 			"Stat": 2,
 			"StatusChip": 3,
@@ -706,6 +707,8 @@
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"single-column","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["EditableList","Select","TextField","Toaster"],"aliases":["settings list","stage editor","reorderable list editor","list at scale"],"related":["997","5026"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5039","path":"layout/editable-list/Stages","title":"Pipeline stages, 24 rows","summary":"A settings list of 24 pipeline stages with Add in the header, search from 16 items, a drag handle plus Move to position, a row menu for Edit, Add below and Delete, a side panel or bottom sheet for the fields, and a delete that asks where the deals go.","use":"Settings screens that edit an ordered list at scale (stages, tags, loss reasons, services) where Add, reorder and delete must stay reachable at 100 rows and on a phone.","tags":["editable-list","sortable-list","settings","reorder","search","delete","stages"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Button","ConsentBanner"],"aliases":["cookie banner","cookie consent","privacy banner","consent mode"],"related":["243"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5040","path":"feedback/consent-banner/Choice","title":"Choose","summary":"The consent banner over a stand-in analytics gate: nothing is sent before the choice, an event with an email is blocked, Reset withdraws the choice.","use":"Recording a visitor's privacy choice before any analytics or marketing tag runs, with Reject all as easy as Accept all.","tags":["consent-banner","consent","privacy","cookies","analytics","gdpr","lgpd"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","Card","Drawer","EmptyState","FilterBar","PageShell","Pagination","RecordCell","RecordList","RecordRow","SearchField"],"aliases":["admin list","back office list","records list with drawer"],"related":["245","5027"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5041","path":"layout/admin-list/Wide","title":"Wide","summary":"A back-office customer list: header with a primary action, search and filter bar, a RecordList, server-style paging and a detail drawer whose sections each carry their own empty state.","use":"Admin screens where an operator filters a long list, opens a record without leaving the page and must never see a blank panel.","tags":["admin","list","drawer","filter-bar","pagination","empty-state","recipe"],"names":[]},
-		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":[],"aliases":["admin list","back office list","records list with drawer"],"related":["245","5027"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5042","path":"layout/admin-list/Phone","title":"Phone","summary":"The admin list in a 360px slot: the rows stack to two lines and the filters collect in a single sheet.","use":"Checking an admin list on a phone before shipping it, without resizing the browser.","tags":["admin","list","phone","responsive","filter-bar","recipe"],"names":[]}
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":[],"aliases":["admin list","back office list","records list with drawer"],"related":["245","5027"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5042","path":"layout/admin-list/Phone","title":"Phone","summary":"The admin list in a 360px slot: the rows stack to two lines and the filters collect in a single sheet.","use":"Checking an admin list on a phone before shipping it, without resizing the browser.","tags":["admin","list","phone","responsive","filter-bar","recipe"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press","scroll"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DataTable"],"aliases":["virtual rows","windowing","editable cells"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5043","path":"display/data-table/Large","title":"5,000 rows, editable","summary":"A DataTable of 5,000 parts that renders only the rows in view, with the Name and Stock cells edited in place.","use":"Long inventories and logs where every row must stay searchable and a few fields need a quick fix without a form.","tags":["data-table","virtualization","inline-edit"],"names":["Large table","Editable table","Tabela grande","Tabla grande"]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["SpreadsheetGrid"],"aliases":["cell grid","editable grid","excel table"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5044","path":"display/spreadsheet-grid/PriceTable","title":"Price table","summary":"A price table edited like a spreadsheet: arrows move the active cell, Enter edits, Tab advances, a TSV block pastes into many cells.","use":"Price lists, rate cards and any grid of numbers that people fill from another sheet.","tags":["spreadsheet","grid","keyboard","paste"],"names":["Spreadsheet grid","Price table","Grade de planilha","Tabela de preços"]}
 	]
 }
