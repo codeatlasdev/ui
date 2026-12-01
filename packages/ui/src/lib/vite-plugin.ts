@@ -49,6 +49,7 @@ export type {
 	CaBrandPluginOptions,
 	GenerateBrandOptions,
 	ResolvedBrand,
+	StartupImageEntry,
 } from "./brand.js";
 export {
 	brandHash,
@@ -60,6 +61,8 @@ export {
 	renderMark,
 	resolveBrand,
 	runBrand,
+	startupImagePlan,
+	startupImageSvg,
 } from "./brand.js";
 // Node-side build tooling (astro.config, prebuild scripts) cannot import the `seo` barrel: it re-exports
 // `Seo.svelte`, which Node does not load. The social-card renderers are plain TypeScript, so re-export them here.

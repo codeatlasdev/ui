@@ -294,8 +294,42 @@ function withDefinition(resolved: ResolvedBrand, def: BrandDefinition | undefine
 	return { light: scheme("light"), dark: scheme("dark") };
 }
 
-function startupName(w: number, h: number, ratio: number, scheme: "light" | "dark", hash: string) {
-	return `startup-${w}x${h}-${ratio}x-${scheme}.${hash}.png`;
+/** One iOS startup image: what to draw (`pixelWidth` x `pixelHeight`, in `scheme`) and the `<link>` that picks it. */
+export interface StartupImageEntry extends BrandStartupImage {
+	/** Device width in CSS points. */
+	width: number;
+	/** Device height in CSS points. */
+	height: number;
+	/** Device pixel ratio. */
+	ratio: number;
+	scheme: "light" | "dark";
+	pixelWidth: number;
+	pixelHeight: number;
+	/** File name inside `outDir`. */
+	name: string;
+}
+
+/**
+ * Every startup image of a brand, light then dark, one per `IOS_STARTUP_SIZES` entry: sizes, names and the
+ * `media` of each link. Pure (no rendering), so it is what the output names and `assets.startup` come from.
+ */
+export function startupImagePlan(hash: string, url: (name: string) => string): StartupImageEntry[] {
+	return (["light", "dark"] as const).flatMap((scheme) =>
+		IOS_STARTUP_SIZES.map(([width, height, ratio]) => {
+			const name = `startup-${width}x${height}-${ratio}x-${scheme}.${hash}.png`;
+			return {
+				width,
+				height,
+				ratio,
+				scheme,
+				pixelWidth: width * ratio,
+				pixelHeight: height * ratio,
+				name,
+				href: url(name),
+				media: `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait) and (prefers-color-scheme: ${scheme})`,
+			};
+		})
+	);
 }
 
 /** Everything that decides the output names, without rendering: shared by `generateBrand` and `brandUrls`. */
@@ -339,12 +373,7 @@ function plan(o: PlanInput) {
 		manifest: url(`manifest.${hash}.webmanifest`),
 		...(o.pwa?.monochrome && { monochrome512: url(`monochrome-512.${hash}.png`) }),
 		...(o.pwa?.startupImages && {
-			startup: (["light", "dark"] as const).flatMap((s) =>
-				IOS_STARTUP_SIZES.map(([w, h, r]) => ({
-					href: url(startupName(w, h, r, s, hash)),
-					media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait) and (prefers-color-scheme: ${s})`,
-				}))
-			),
+			startup: startupImagePlan(hash, url).map(({ href, media }) => ({ href, media })),
 		}),
 		hash,
 	};
@@ -435,7 +464,7 @@ export function tileSvg(rendered: string, size: number, inset: number, surface?:
 const STARTUP_MARK = 0.3;
 
 /** An iOS startup image: the canvas color with the mark in the middle. */
-function startupSvg(rendered: string, width: number, height: number, surface: string) {
+export function startupImageSvg(rendered: string, width: number, height: number, surface: string) {
 	const side = Math.round(Math.min(width, height) * STARTUP_MARK);
 	return (
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
@@ -490,16 +519,15 @@ export async function generateBrand(o: GenerateBrandOptions): Promise<BrandAsset
 		files[`monochrome-512.${hash}.png`] = png(tileSvg(one, 512, tile.maskableInset), 512);
 	}
 	if (o.pwa?.startupImages)
-		for (const s of ["light", "dark"] as const)
-			for (const [w, h, ratio] of IOS_STARTUP_SIZES) {
-				const svg = startupSvg(
-					s === "light" ? light : dark,
-					w * ratio,
-					h * ratio,
-					brand[s].surface
-				);
-				files[startupName(w, h, ratio, s, hash)] = png(svg, w * ratio);
-			}
+		for (const e of startupImagePlan(hash, url)) {
+			const svg = startupImageSvg(
+				e.scheme === "light" ? light : dark,
+				e.pixelWidth,
+				e.pixelHeight,
+				brand[e.scheme].surface
+			);
+			files[e.name] = png(svg, e.pixelWidth);
+		}
 	// One color per manifest field (the spec has no per-scheme variant): the default scheme's, with
 	// `system` counting as dark, the same rule `manifest()` follows. `id` pins the app identity so a
 	// later `start_url` change does not install a second copy.

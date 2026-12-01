@@ -1,7 +1,14 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { brandUrls, generateBrand, IOS_STARTUP_SIZES, renderMark } from "../src/lib/brand.js";
+import {
+	brandUrls,
+	generateBrand,
+	IOS_STARTUP_SIZES,
+	renderMark,
+	startupImagePlan,
+	startupImageSvg,
+} from "../src/lib/brand.js";
 import { brandMarkSvg, checkBrandParity, defineBrand, rankGlyphs } from "../src/lib/brand-model.js";
 import { iconLinks } from "../src/lib/seo/index.js";
 import { defineTheme, themeCSS } from "../src/lib/theme/define.js";
@@ -175,23 +182,46 @@ describe("generateBrand from a definition", () => {
 		expect(() => brandUrls({ theme, brand, mark: "<svg/>" })).toThrow(/mark.*brand/);
 	});
 
-	it("44 startup images, one link each with its media", async () => {
-		const { assets, outDir } = await run({ startupImages: true });
+	it("44 startup links come from the plan, one per size and scheme, with the media", () => {
 		expect(IOS_STARTUP_SIZES).toHaveLength(22);
-		const startup = assets.startup ?? [];
+		const { startup = [], hash } = brandUrls({ brand, theme, pwa: { startupImages: true } });
 		expect(startup).toHaveLength(44);
-		const files = new Set(readdirSync(outDir));
-		for (const s of startup) expect(files.has(s.href.split("/").pop() as string)).toBe(true);
+		const plan = startupImagePlan(hash, (n) => `/brand/${n}`);
+		expect(startup).toEqual(plan.map(({ href, media }) => ({ href, media })));
+		expect(new Set(plan.map((e) => e.name)).size).toBe(44);
 		for (const scheme of ["light", "dark"])
 			for (const [w, h, r] of IOS_STARTUP_SIZES) {
 				const media = `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait) and (prefers-color-scheme: ${scheme})`;
-				expect(startup.filter((s) => s.media === media)).toHaveLength(1);
+				const hit = plan.filter((e) => e.media === media);
+				expect(hit).toHaveLength(1);
+				expect([hit[0].pixelWidth, hit[0].pixelHeight]).toEqual([w * r, h * r]);
+				expect(hit[0].name).toBe(`startup-${w}x${h}-${r}x-${scheme}.${hash}.png`);
 			}
-		const png = readFileSync(join(outDir, startup[0].href.split("/").pop() as string));
-		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([320 * 2, 568 * 2]);
-		const html = iconLinks({ favicon: assets.favicon, startup });
+		const html = iconLinks({ favicon: "/f.svg", startup });
 		expect(html.match(/rel="apple-touch-startup-image"/g)).toHaveLength(44);
 		expect(html).toContain('media="(device-width: 1032px)');
+		expect(brandUrls({ brand, theme }).startup).toBeUndefined();
+	});
+
+	it("a startup image is the canvas color with the mark centred, at its pixel size", async () => {
+		const { Resvg } = await import("@resvg/resvg-js");
+		const plan = startupImagePlan("h", (n) => n);
+		const smallest = plan.filter((e) => e.width === 320 && e.height === 568);
+		expect(smallest.map((e) => e.scheme)).toEqual(["light", "dark"]);
+		for (const e of smallest) {
+			const rendered = renderMark(brandMarkSvg(brand), brand.colors[e.scheme] as never);
+			const svg = startupImageSvg(rendered, e.pixelWidth, e.pixelHeight, brand.canvas[e.scheme]);
+			const img = new Resvg(svg, { fitTo: { mode: "width", value: e.pixelWidth } }).render();
+			expect([img.width, img.height]).toEqual([640, 1136]);
+			const px = (x: number, y: number) =>
+				[...img.pixels.subarray((y * img.width + x) * 4, (y * img.width + x) * 4 + 3)]
+					.map((v) => v.toString(16).padStart(2, "0"))
+					.join("");
+			expect(`#${px(2, 2)}`).toBe(brand.canvas[e.scheme]);
+			expect(`#${px(2, img.height - 3)}`).toBe(brand.canvas[e.scheme]);
+			const centre = px(img.width / 2, Math.round(img.height / 2));
+			expect(`#${centre}`).not.toBe(brand.canvas[e.scheme]);
+		}
 	});
 
 	it("has the 6 sizes the audit found missing", () => {

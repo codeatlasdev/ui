@@ -14752,6 +14752,26 @@ Renders the whole set and writes the module, outside Vite: what `codeatlas-ui br
 function runBrand(root: string, options: CaBrandPluginOptions): Promise<boolean>
 ```
 
+### startupImagePlan
+
+`import { startupImagePlan } from "@codeatlasdev/ui/vite"`
+
+Every startup image of a brand, light then dark, one per `IOS_STARTUP_SIZES` entry: sizes, names and the `media` of each link. Pure (no rendering), so it is what the output names and `assets.startup` come from.
+
+```ts
+function startupImagePlan(hash: string, url: (name: string) => string): StartupImageEntry[]
+```
+
+### startupImageSvg
+
+`import { startupImageSvg } from "@codeatlasdev/ui/vite"`
+
+An iOS startup image: the canvas color with the mark in the middle.
+
+```ts
+function startupImageSvg(rendered: string, width: number, height: number, surface: string): string
+```
+
 Types:
 
 | Type | Declaration | Notes |
@@ -14773,6 +14793,7 @@ Types:
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `ResolvedBrand` | `interface ResolvedBrand { light: BrandColors; dark: BrandColors; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
+| `StartupImageEntry` | `interface StartupImageEntry extends BrandStartupImage { width: number; height: number; ratio: number; scheme: "light" \| "dark"; pixelWidth: number; pixelHeight: number; name: string; }` | One iOS startup image: what to draw (`pixelWidth` x `pixelHeight`, in `scheme`) and the `<link>` that picks it. |
 | `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
@@ -14925,6 +14946,18 @@ Types:
 |---|---|---|
 | `known` | `string[]` | Every valid `data-preset` value: built-ins + brand presets. |
 | `themeColor` | `Record<string, { light: string; dark: string }>` | Hex of --ca-surface-base per preset and scheme, for `<meta name="theme-color">`. |
+
+#### StartupImageEntry
+
+| Field | Type | Notes |
+|---|---|---|
+| `width` | `number` | Device width in CSS points. |
+| `height` | `number` | Device height in CSS points. |
+| `ratio` | `number` | Device pixel ratio. |
+| `scheme` | `"light" \| "dark"` |  |
+| `pixelWidth` | `number` |  |
+| `pixelHeight` | `number` |  |
+| `name` | `string` | File name inside `outDir`. |
 
 #### ThemeDefinition
 
