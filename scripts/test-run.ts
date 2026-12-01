@@ -32,7 +32,9 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	renameSync,
 	rmSync,
+	statSync,
 	writeFileSync,
 } from "node:fs";
 import { availableParallelism, loadavg, tmpdir } from "node:os";
@@ -176,19 +178,31 @@ const describeHolder = (h: Holder) =>
 	`pid ${h.pid}, since ${h.started.slice(11, 19)}Z, ${h.cmd.join(" ")} (${h.cwd})`;
 
 /**
- * Takes the machine-wide lock, waiting while a live run holds it. `mkdir` is the atomic step: it
- * fails when the directory exists. A directory without a live holder (crash between `mkdir` and the
- * holder file, or a dead pid) is taken over.
+ * Takes the machine-wide lock, waiting while a live run holds it. The lock is a directory holding `holder.json`, and
+ * it is published whole: the directory is built beside the lock and `rename`d into place, which is atomic and fails
+ * while the lock exists. (`mkdir` then writing the holder left a window where a live run's lock had no holder, and a
+ * waiter that saw it took it for a dead run's and deleted it: two runs inside at once, #952.) A lock whose holder is
+ * dead, or that has no readable holder, is taken over.
  */
 export async function acquireLock(me: Holder, poll = 2_000): Promise<void> {
 	let announced = 0;
+	const staging = `${lockDir}.${process.pid}.new`;
 	for (;;) {
+		rmSync(staging, { recursive: true, force: true });
+		mkdirSync(staging);
+		writeFileSync(join(staging, "holder.json"), JSON.stringify(me));
 		try {
-			mkdirSync(lockDir);
-			writeFileSync(holderFile, JSON.stringify(me));
+			renameSync(staging, lockDir);
 			return;
 		} catch (e) {
-			if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+			rmSync(staging, { recursive: true, force: true });
+			// The lock is there (ENOTEMPTY/EEXIST on POSIX, EPERM/EACCES on Windows): anything else is a real error.
+			if (
+				!["ENOTEMPTY", "EEXIST", "EPERM", "EACCES"].includes(
+					(e as NodeJS.ErrnoException).code ?? ""
+				)
+			)
+				throw e;
 		}
 		const h = holder();
 		if (h && alive(h.pid)) {
@@ -196,20 +210,71 @@ export async function acquireLock(me: Holder, poll = 2_000): Promise<void> {
 				console.error(`test-run: waiting for the test lock held by ${describeHolder(h)}`);
 				announced = h.pid;
 			}
-		} else {
-			// Holder gone (or never written): a run that died takes the lock down with it only if it
-			// got to clean up, so reclaim it. Re-check right before removing so two waiters do not
-			// both delete a lock the first one has just retaken.
-			const again = holder();
-			if (!again || !alive(again.pid)) rmSync(lockDir, { recursive: true, force: true });
+		} else if (h ? takeOver(h.pid) : holderless() && takeOver(undefined)) {
 			continue;
 		}
 		await new Promise((r) => setTimeout(r, poll));
 	}
 }
 
+/** A lock whose holder file is missing, empty or cut short is stale only once it is old: a fresh one may be a lock
+ * being written (the file is created empty, then filled: a waiter that read it in between deleted a LIVE lock and ran
+ * at once, #952) or one released a moment ago, which a waiter would otherwise delete under the next holder. */
+function holderless(): boolean {
+	try {
+		return Date.now() - statSync(lockDir).mtimeMs > 10_000;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Removes a lock whose holder `dead` (a pid, or undefined for one with no holder) is gone. Takeovers are serialized by
+ * a mutex directory and the lock is judged again inside it: a dead lock cannot be replaced or released by anyone else
+ * (a publisher's `rename` fails while it exists, and its holder is dead), so what was judged is what gets moved. Moving
+ * a lock first and judging it after would take a LIVE lock out of place for a moment: its holder's release finds
+ * nothing to release, and another run publishes beside it (two runs inside at once, #952). Returns false when another
+ * waiter is doing it (wait and look again), true when the lock is gone or was not stale (look again now).
+ */
+function takeOver(dead: number | undefined): boolean {
+	const mutex = `${lockDir}.takeover`;
+	try {
+		mkdirSync(mutex);
+	} catch {
+		// A taker that crashed inside would block everyone: the mutex is held for microseconds, so an old one is leftover.
+		try {
+			if (Date.now() - statSync(mutex).mtimeMs > 10_000)
+				rmSync(mutex, { recursive: true, force: true });
+		} catch {}
+		return false;
+	}
+	try {
+		const h = holder();
+		const stale =
+			dead === undefined ? h === undefined && holderless() : h?.pid === dead && !alive(dead);
+		if (!stale) return true;
+		const moved = `${lockDir}.${process.pid}.stale`;
+		try {
+			renameSync(lockDir, moved);
+		} catch {
+			return true;
+		}
+		rmSync(moved, { recursive: true, force: true });
+		return true;
+	} finally {
+		rmSync(mutex, { recursive: true, force: true });
+	}
+}
+
+/** Gives the lock up atomically: moved away whole, then deleted, so a waiter never sees a lock with its holder file
+ * half removed (it would take that for a dead run's and delete a lock the next run has just published). */
 export function releaseLock(pid: number) {
-	if (holder()?.pid === pid) rmSync(lockDir, { recursive: true, force: true });
+	if (holder()?.pid !== pid) return;
+	const gone = `${lockDir}.${pid}.released`;
+	try {
+		renameSync(lockDir, gone);
+	} catch {}
+	rmSync(gone, { recursive: true, force: true });
 }
 
 /** Wall-time budget in seconds of each command. Raise one only in its own commit, with the measured reason. */
