@@ -345,8 +345,9 @@ describe("zero flash of the wrong theme, every consumer path (6x CPU, Slow 3G)",
 		expect(head).not.toMatch(/\b(async|defer)\b|type="module"/);
 		// Nothing in it needs `eval` or an inline event handler, so a nonce/hash on the one tag is enough.
 		expect(THEME_SCRIPT).not.toMatch(/\beval\(|new Function|onload=|javascript:/);
-		// Same body whatever the options: the scripts differ only by their JSON data.
-		expect(themeScript(THEME).length).toBeLessThan(2200);
+		// Same body whatever the options: the scripts differ only by their JSON data. 2392 bytes with focus modality
+		// (#1433, the pointer and keyboard listeners); the bound leaves room for the data of a longer preset list.
+		expect(themeScript(THEME).length).toBeLessThan(2500);
 	});
 
 	it("Astro caUI + <ClientRouter />: the first frame and every navigated frame wear the theme", async () => {

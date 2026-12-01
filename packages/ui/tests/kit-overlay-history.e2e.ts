@@ -66,6 +66,8 @@ export default defineConfig({
 	import "${join(SRC, "styles/global.css")}";
 	import { OverlayHistory } from "@codeatlasdev/ui/kit";
 	let { children } = $props();
+	// The test waits for this: the client has hydrated (#1562).
+	$effect(() => { document.documentElement.dataset.hydrated = ""; });
 </script>
 <OverlayHistory />
 <main id="main">{@render children()}</main>
@@ -93,9 +95,11 @@ async function open(): Promise<Page> {
 	const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
 	const pg = await ctx.newPage();
 	await pg.goto(`${url}/`);
-	// Hydrated: the Kit client sets this once it has started.
-	await pg.waitForFunction(() => document.querySelector("h1")?.textContent === "Home");
-	await pg.waitForTimeout(500);
+	// Hydrated, not just server-rendered: the <h1> is in the SSR HTML, and a click before the client starts lands on
+	// dead markup. The first page of a cold Vite dev server took longer than the 500 ms this used to sleep (#1562).
+	await pg.waitForFunction(() => document.documentElement.hasAttribute("data-hydrated"), null, {
+		timeout: 45_000,
+	});
 	return pg;
 }
 const state = (pg: Page) =>

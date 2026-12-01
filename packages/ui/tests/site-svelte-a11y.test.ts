@@ -31,5 +31,6 @@ describe("site .svelte files compile without a11y warnings (#438)", () => {
 					found.push(`${file.slice(SITE.length)}:${w.start?.line} ${w.code}`);
 		}
 		expect(found).toEqual([]);
-	});
+		// One compile per site .svelte file (529): 0.7 s alone, past bun's 5 s default in the parallel unit run (#1562).
+	}, 30_000);
 });
