@@ -3106,15 +3106,24 @@ Parts: `ca-masked`
 | `resizable?` | `boolean` | `false` | Wide only: a splitter between the columns (drag, or Left/Right arrow keys). |
 | `history?` | `boolean` | `true` | Give the narrow pane a browser-history entry under the overlay-history bridge. |
 | `masterLabel?` | `string` |  | Accessible name of the master region. |
+| `persist?` | `string` |  | `localStorage` key: the list width (px) a drag or key press leaves is saved there and restored on mount. Needs `resizable`. |
+| `onresize?` | `(px: number) => void` |  | Called with the list width in px when a drag or key press settles. |
+| `asideWidth?` | `string` | `'20rem'` | Width of the aside column when `three`, and of the drawer. Any CSS length. |
+| `detailMin?` | `string` | `'24rem'` | Smallest the detail may get before the aside leaves its column for a drawer. Any CSS length. |
+| `asideOpen?` | `boolean` |  | `bind:` `three`: the aside shows in its column unless this is `false`. `two` / `one`: the aside is a drawer that opens only while this is `true` (Escape, Back and the scrim set it to `false`). Bindable. |
+| `asideTitle?` | `string` | `''` | Header title and accessible name of the aside. |
+| `reserve?` | `boolean` | `true` | `three`: keep the aside column (blank) while it is closed or no row is selected, so nothing moves. |
+| `mode?` | `'three' \| 'two' \| 'one'` | `'two'` | `bind:` The layout in use: `three` (list, detail, aside), `two` (list, detail) or `one` (list, then a full-screen detail). Bindable, read-only. |
+| `onmodechange?` | `(mode: 'three' \| 'two' \| 'one') => void` |  | Called when `mode` changes (and once on mount with the measured mode). |
 | `class?` | `string` | `''` |  |
 
-Snippets: `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
+Snippets: `aside`: A context panel to the right of the detail, rendered only while a row is selected.; `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
 
-Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__split` `ca-md__title`
+Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
 
-Variables: `--ca-md-list`
+Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list`
 
-Data attributes: `data-state` (`modal`)
+Data attributes: `data-aside` (`column`), `data-state` (`drawer` `inline` `modal`)
 
 ## MediaGrid
 
