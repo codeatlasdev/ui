@@ -120,6 +120,10 @@ app textSecondary on background: 2.98:1, below 4.5:1
 
 `--map <json>` maps roles to token names (default: the shadcn names), `--out` refuses to overwrite without `--force`, `--strict` exits 1 on a failing pair. A role the source lacks is listed as `missing` and keeps the generated value; `var()` and `color-mix()` are listed as `unresolved`. A Tailwind config is JavaScript: export its colors to CSS or JSON first.
 
+### Exporting the theme to Flutter
+
+An app that stays in Flutter should not copy the theme by hand: `bunx @codeatlasdev/ui tokens export --format dart --theme src/lib/theme.ts --brand src/lib/brand.ts --out lib/ca_theme.dart` writes the colours the web reads, resolved to 8-bit sRGB (`Color(0xAARRGGBB)`, alpha kept for translucent tokens), light and dark. The file has `CaColors`, a `ThemeExtension` with `copyWith` and `lerp` (`Theme.of(context).extension<CaColors>()`), `caThemeData(Brightness)` and, with `--brand` (a module exporting `brand`, the input of `defineBrand`), `CaBrand` with the viewBox, the colours of the mark and the canvas, and the paths of every glyph with role, order and tone, equal to the ones `defineBrand` has. Only the default preset of the theme is exported, and `--theme` defaults to `src/lib/theme.ts` (the default theme when that file does not exist). The output is deterministic; `--check` writes nothing and exits 1 when the file is missing or out of date, so a CI step catches a theme change that was not exported.
+
 ### Theming from an existing design system
 
 An app that already has its tokens (`--acme-primary`, `--acme-bg`, one `--radius`) should not repeat 80 `--ca-*` declarations by hand. Map them with `aliases`:

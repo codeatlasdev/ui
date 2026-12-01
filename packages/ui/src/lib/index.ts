@@ -375,6 +375,7 @@ export { default as PasswordStrength } from "./components/PasswordStrength/Passw
 export type { PasswordScore } from "./components/PasswordStrength/score.js";
 export { passwordScore } from "./components/PasswordStrength/score.js";
 export { default as PinInput } from "./components/PinInput/PinInput.svelte";
+export { default as PinPad } from "./components/PinPad/PinPad.svelte";
 export { default as PolicyGate } from "./components/PolicyGate/PolicyGate.svelte";
 export type { PolicyBlock } from "./components/PolicyGate/policy.js";
 export { PolicyNotAcceptedError, parsePolicy } from "./components/PolicyGate/policy.js";
@@ -474,6 +475,8 @@ export { default as TreeView, type TreeNode } from "./components/TreeView/TreeVi
 export { default as TrendBadge } from "./components/TrendBadge/TrendBadge.svelte";
 // Form sections and items
 export { default as FormSection } from "./components/templates/FormSection.svelte";
+export type { KeyboardLayout } from "./components/VirtualKeyboard/keyboard.js";
+export { default as VirtualKeyboard } from "./components/VirtualKeyboard/VirtualKeyboard.svelte";
 export type {
 	VirtualListAlign,
 	VirtualListHandle,

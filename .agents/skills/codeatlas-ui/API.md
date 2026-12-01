@@ -853,18 +853,6 @@ Variables: `--ca-card-grid-min`
 
 Tokens: `--ca-card-grid-min`
 
-## CardListSkeleton
-
-`import { CardListSkeleton } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `rows?` | `number` | `5` | Rows. Default 5. |
-| `description?` | `boolean` | `false` | Reserve the description line of the loaded rows. |
-| `icon?` | `boolean` | `false` | Reserve the leading icon of the loaded rows. |
-| `chevron?` | `boolean` | `false` | Reserve the trailing chevron. |
-| `class?` | `string` | `''` |  |
-
 ## CardMeta
 
 `import { CardMeta } from "@codeatlasdev/ui"`
@@ -965,20 +953,6 @@ Data attributes: `data-surface` (`mesh`)
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
-
-## ChannelLevels
-
-`import { ChannelLevels } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `channels` | `Channel[]` |  |  |
-| `value?` | `Record<string, string>` | `{}` | `bind:` Level of each channel by id. Bindable. A channel not in it starts at the first level. |
-| `levels?` | `{ value: string; label: string }[]` |  | Own levels; the labels are yours. |
-| `onchange?` | `(channel: string, level: string) => void` |  |  |
-| `class?` | `string` | `""` |  |
-
-Parts: `ca-channel-levels` `ca-channel-levels__desc` `ca-channel-levels__label` `ca-channel-levels__row` `ca-channel-levels__text`
 
 ## ChartCard
 
@@ -1083,27 +1057,6 @@ Also accepts: `Omit<
 Parts: `ca-checkbox` `ca-checkbox-wrapper` `ca-checkbox__indicator` `ca-checkbox__input` `ca-checkbox__label` `ca-checkbox__label--disabled`
 
 Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate`)
-
-## CheckoutSteps
-
-`import { CheckoutSteps } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `steps` | `CheckoutStepItem[]` |  |  |
-| `open?` | `string` |  | `bind:` Id of the open step. Bindable; `undefined` closes every step. |
-| `onedit?` | `(id: string) => void` |  | An Edit button was pressed; `open` already points at the step. |
-| `autofocus?` | `boolean` | `true` | Move focus to the first field when a step opens (not on first paint). Default true. |
-| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Heading level of the step titles. Default 3. |
-| `class?` | `string` | `""` |  |
-
-Snippets: `step` (`Snippet<[CheckoutStepItem, number]>`): The body of the open step.
-
-Parts: `ca-checkout-steps` `ca-checkout-steps__body` `ca-checkout-steps__head` `ca-checkout-steps__marker` `ca-checkout-steps__step` `ca-checkout-steps__summary` `ca-checkout-steps__title`
-
-Variables: `--ca-checkout-marker`
-
-Data attributes: `data-done`, `data-open`
 
 ## Chip
 
@@ -1897,21 +1850,6 @@ Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outs
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
 
-## DeviceList
-
-`import { DeviceList } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `devices` | `Device[]` |  |  |
-| `current` | `string` |  | Id of the device the user is on. |
-| `ondisable` | `(device: Device) => void` |  |  |
-| `label?` | `string` |  | Accessible name of the list. Default "Devices". |
-| `empty?` | `string` |  | Shown when there is none. Default from the locale. |
-| `class?` | `string` | `""` |  |
-
-Parts: `ca-device-list` `ca-device-list__detail` `ca-device-list__empty` `ca-device-list__name` `ca-device-list__row` `ca-device-list__text`
-
 ## Dialog
 
 `import { Dialog } from "@codeatlasdev/ui"`
@@ -2580,30 +2518,6 @@ Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children' \| 'target' \| '
 
 Parts: `ca-external-link`
 
-## FeedList
-
-`import { FeedList } from "@codeatlasdev/ui"` (generic: `T`)
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `items` | `readonly T[]` |  | Every item received, newest first. Prepend new arrivals; append older pages. |
-| `getKey` | `(item: T) => string \| number` |  | Stable key per item. Required: arrivals are told apart from the rest by key. |
-| `label` | `string` |  | Accessible name of the feed. |
-| `total?` | `number` |  | Size of the whole feed when the server knows it (`aria-setsize`). |
-| `hasMore?` | `boolean` | `false` | More pages exist after the last item. |
-| `loadingMore?` | `boolean` | `false` | A page is loading: shows a spinner and holds `onloadmore`. |
-| `onloadmore?` | `() => void` |  | The end of the feed is in view and `hasMore`: fetch the next page. |
-| `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
-| `height?` | `string` | `'32rem'` | Height of the scrolling area (any CSS length). |
-| `announceDelay?` | `number` | `600` | Quiet period before a batch of arrivals is announced, in ms. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>`.; `empty`: Shown while there are no items.
-
-Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__scroller`
-
-Variables: `--ca-feed-list-h`
-
 ## Field
 
 `import { Field } from "@codeatlasdev/ui"`
@@ -3020,47 +2934,15 @@ Tokens: `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-wid
 | `priority?` | `boolean` | `false` | Above-the-fold (LCP) image: eager, `fetchpriority="high"` and a preload link in <head>. |
 | `ratio?` | `number` |  | Crop the image to a box of this width / height (`16 / 9`, `1`). Unset: the picture keeps its own ratio. |
 | `fit?` | `'cover' \| 'contain'` | `'cover'` | How the picture fills the `ratio` box: `cover` crops, `contain` letterboxes. |
-| `formats?` | `ImageFormat[]` |  | Modern formats to offer as `<source>`s, most efficient first. Renders a `<picture>`. |
-| `widths?` | `number[]` |  | Widths to generate a `srcset` for (the files must exist). With `formats` or `widths`, an unset `srcset` is generated. |
-| `variant?` | `ImageVariantUrl` | `imageVariantUrl` | Builds the URL of one resized file. |
-| `placeholder?` | `string` |  | Painted while the file loads: a CSS colour, or an image URL (a tiny blurred `data:` URL). Never shifts the layout. |
 | `loading?` | `'lazy' \| 'eager'` |  | Overrides the default (`lazy`, or `eager` with `priority`). |
 | `decoding?` | `'async' \| 'sync' \| 'auto'` | `'async'` |  |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLImgAttributes, 'src' \| 'alt' \| 'width' \| 'height' \| 'class' \| 'loading' \| 'decoding' \| 'fetchpriority'>`
 
-Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio` `ca-image-picture`
+Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio`
 
-Variables: `--ca-aspect` `--ca-image-placeholder`
-
-Data attributes: `data-loaded`, `data-placeholder`
-
-## ImageCrop
-
-`import { ImageCrop } from "@codeatlasdev/ui/forms"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `src` | `string` |  | The picture to crop. |
-| `mime?` | `'image/jpeg' \| 'image/png'` | `'image/jpeg'` | File type to write. |
-| `aspect` | `{ w: number; h: number }` |  | The slot's width and height: its ratio sets the frame. |
-| `retina?` | `number` | `2` | Output scale over the slot. |
-| `longEdge?` | `number` |  | CSS pixels of the slot's long edge before `retina`. |
-| `quality?` | `number` | `0.92` | JPEG quality, 0 to 1. |
-| `focal?` | `CropFocal` | `{ x: 0.5, y: 0.5 }` | `bind:` Frame position, 0 to 1 per axis. |
-| `crossorigin?` | `'anonymous' \| 'use-credentials'` |  | Set `anonymous` for a picture served with CORS from another origin. |
-| `alt?` | `string` | `''` | Describes the picture for assistive tech. The frame is the control, so it is empty by default. |
-| `confirmLabel?` | `string` |  | Label of the crop button. Defaults to the localized "Crop". |
-| `keepLabel?` | `string` |  | Label of the keep button. Defaults to the localized "Keep and use focal point". |
-| `onconfirm?` | `(blob: Blob) => void` |  | The cropped file. |
-| `onkeepfocal?` | `(focal: CropFocal) => void` |  | Keep the picture whole and use this focal point (show it with `object-position`). Without this prop the button is not shown. |
-| `onerror?` | `(error: Error) => void` |  | The picture did not load, or the canvas could not be written. |
-| `class?` | `string` | `''` | Extra class on the root. |
-
-Parts: `ca-crop` `ca-crop__actions` `ca-crop__error` `ca-crop__frame` `ca-crop__hint` `ca-crop__img` `ca-crop__loading` `ca-crop__stage`
-
-Variables: `--ca-crop-ratio`
+Variables: `--ca-aspect`
 
 ## InfoTip
 
@@ -3359,18 +3241,6 @@ Parts: `ca-link-card` `ca-link-card__desc` `ca-link-card__title`
 | `optics` | `{ frost: number; bend: number; depth: number; curvature: number; sheen: number; dispersion: number; }` |  |  |
 | `style?` | `string` | `''` |  |
 
-## ListSkeleton
-
-`import { ListSkeleton } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `rows?` | `number` | `5` | Rows. Default 5. |
-| `description?` | `boolean` | `false` | Reserve the description line of the loaded rows. |
-| `icon?` | `boolean` | `false` | Reserve the leading icon of the loaded rows. |
-| `chevron?` | `boolean` | `false` | Reserve the trailing chevron. |
-| `class?` | `string` | `''` |  |
-
 ## LiveList
 
 `import { LiveList } from "@codeatlasdev/ui"` (generic: `T`)
@@ -3441,50 +3311,11 @@ Tokens: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `locate?` | `boolean` | `false` | Show the geolocate button (asks for the location permission on click). |
-| `position?` | `'top-right' \| 'bottom-right' \| 'bottom-left' \| 'top-left'` | `'top-right'` | Corner of the map the column sits in. Default `'top-right'`. |
-| `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Button size, for dense products. Default `'lg'`. |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-map-controls` `ca-map-controls--bottom-left` `ca-map-controls--bottom-right` `ca-map-controls--top-left` `ca-map-controls--top-right` `ca-map-controls__needle`
+Parts: `ca-map-controls` `ca-map-controls__needle`
 
 Variables: `--ca-map-bearing`
-
-## MapDraw
-
-`import { MapDraw } from "@codeatlasdev/ui/map/interact"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `mode?` | `'draw' \| 'edit'` | `'draw'` | `'draw'` (default): clicks add vertices. `'edit'`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); with the keyboard PageDown/PageUp select, arrows move, Enter inserts, Delete removes. |
-| `onedit?` | `(edit: MapEdit) => void` |  | A vertex of `draft` was moved, inserted or removed (`mode="edit"`). |
-| `active?` | `boolean` | `true` | Whether clicks add vertices. Default `true`; mount the component only while the user draws, or switch this off to keep showing `draft`. |
-| `minVertices?` | `number` |  | Vertices needed before the polygon can be finished. Default and floor: 3. |
-| `draft?` | `DraftPoint[]` | `[]` | `bind:` The vertices drawn so far as `[lng, lat]`. Bind it to read, edit or clear them; it is drawn as a preview with a handle per vertex. |
-| `onvertexadd?` | `(vertex: MapVertex) => void` |  | A vertex was added by a click or by Enter. |
-| `ondrawcancel?` | `() => void` |  | Escape was pressed while drawing; `draft` is cleared. |
-| `ondrawfinish?` | `(vertices: DraftPoint[]) => void` |  | The polygon was finished (Shift+Enter, or a click on the first vertex) with at least `minVertices` vertices. `draft` is kept. |
-
-Parts: `ca-map`
-
-Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke`
-
-## MapPick
-
-`import { MapPick } from "@codeatlasdev/ui/map/interact"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `onhover?` | `(info: MapPickInfo \| null) => void` |  | The pointer moved over a `pickable` layer (the picked object) or left it (`null`). |
-| `onclick?` | `(info: MapPickInfo) => void` |  | A click on an object of a `pickable` layer. A click on it is not a map click. |
-| `onmapclick?` | `(point: MapPoint) => void` |  | A click on the map that did not hit a pickable object: the longitude and latitude under the pointer. |
-
-Snippets: `tooltip` (`Snippet<[MapPickInfo]>`): Content shown next to the pointer while it is over an object of a `pickable` layer.
-
-Parts: `ca-map__overlay` `ca-map__tooltip`
-
-Variables: `--ca-map-tip-x` `--ca-map-tip-y`
-
-Data attributes: `data-flip-x`, `data-flip-y`
 
 ## MapStage
 
@@ -3496,7 +3327,7 @@ Data attributes: `data-flip-x`, `data-flip-y`
 | `engineModule?` | `EngineLoader` |  | Your own import of the engine package, required for `engine="mapbox"`: `engineModule={() => import("mapbox-gl")}`. Written in your app, so your bundler includes the package; the library cannot import an optional peer by name for you. Also pins a specific build of `maplibre-gl`. |
 | `accessToken?` | `string` |  | Mapbox access token. Required for `engine="mapbox"`. |
 | `styles` | `MapStyles` |  | Basemap style per color scheme. The map switches style when `colorScheme.resolved` changes, without being recreated. |
-| `layers?` | `unknown[]` |  | deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. An entry may be a promise (the layers of `@codeatlasdev/ui/map/layers`): the stage waits for it and drops it when it resolves to `null`. |
+| `layers?` | `unknown[]` |  | deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. |
 | `fit?` | `MapBounds` |  | Bounds to fit, with `padding`. Changing it fits again. |
 | `padding?` | `Partial<MapPadding>` |  | Pixels covered by UI on each side (a sidebar, a bottom sheet), kept clear when fitting. Each side defaults to the active `PageFrame`'s `stageInsets`, or 0 without one. |
 | `center?` | `[number, number]` |  |  |
@@ -3508,9 +3339,7 @@ Data attributes: `data-flip-x`, `data-flip-y`
 
 Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
-
-Parts: `ca-map` `ca-map__canvas` `ca-map__engine` `ca-map__overlay`
+Parts: `ca-map` `ca-map__canvas` `ca-map__overlay`
 
 ## Markdown
 
@@ -4037,19 +3866,6 @@ Data attributes: `data-tone` (`brand` `error` `info` `neutral` `success` `warnin
 
 `import { NavReorder } from "@codeatlasdev/ui"`
 
-## NewItemsPill
-
-`import { NewItemsPill } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `count` | `number` |  | How many items wait. |
-| `max?` | `number` | `99` | Above this the pill reads `99+` (its name keeps the same cap). |
-| `onclick?` | `() => void` |  |  |
-| `class?` | `string` | `''` |  |
-
-Parts: `ca-new-items`
-
 ## NotificationBell
 
 `import { NotificationBell } from "@codeatlasdev/ui"`
@@ -4078,30 +3894,6 @@ Snippets: `emptyContent`: Replaces the `empty` string when there are no notifica
 Parts: `ca-notif-actions` `ca-notif-bell` `ca-notif-empty` `ca-notif-error` `ca-notif-header` `ca-notif-item` `ca-notif-item--unread` `ca-notif-item__body` `ca-notif-item__btn` `ca-notif-item__dot` `ca-notif-item__dot--default` `ca-notif-item__dot--error` `ca-notif-item__dot--info` `ca-notif-item__dot--success` `ca-notif-item__dot--warning` `ca-notif-item__icon` `ca-notif-item__read` `ca-notif-item__text` `ca-notif-item__time` `ca-notif-item__title` `ca-notif-list` `ca-notif-panel` `ca-notif-title` `ca-notif-trigger`
 
 Variables: `--ca-available-height` `--ca-notif-body-lines` `--ca-notif-width` `--ca-semantic-error-text`
-
-## NotificationCenter
-
-`import { NotificationCenter } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `notifications?` | `NotificationCenterItem[]` | `[]` |  |
-| `filter?` | `'all' \| 'unread' \| 'archived'` | `'all'` | `bind:` Bindable. The tab: `all` and `unread` hide archived rows, `archived` shows only them. |
-| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the panel is open. |
-| `onread?` | `(id: string) => void` |  | The user pressed an unread row (or its link). |
-| `onmarkall?` | `() => void` |  | "Mark all read" was pressed. |
-| `onarchive?` | `(id: string) => void` |  | The archive button of a row was pressed. |
-| `sound?` | `SoundProp` |  | The cue played when a new unread notification arrives while this is mounted: `true` is `notify`, a name replaces it. Silent until the user has made a gesture, and needs `@codeatlasdev/ui/sound`. |
-| `max?` | `number` | `99` | The badge shows `max+` above this count. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `settings`: Your own controls under the list (a sound switch, desktop alerts).
-
-Parts: `ca-notif-center` `ca-notif-center__archive` `ca-notif-center__body` `ca-notif-center__dot` `ca-notif-center__dot--on` `ca-notif-center__empty` `ca-notif-center__header` `ca-notif-center__item` `ca-notif-center__item--unread` `ca-notif-center__list` `ca-notif-center__row` `ca-notif-center__settings` `ca-notif-center__text` `ca-notif-center__time` `ca-notif-center__title` `ca-notif-center__trigger` `ca-popover-content`
-
-Variables: `--ca-available-height` `--ca-notif-center-width` `--ca-popover-max-width` `--ca-popover-padding`
-
-Tokens: `--ca-notif-center-width`
 
 ## NumberField
 
@@ -4138,23 +3930,6 @@ Variables: `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `-
 Data attributes: `data-ca-field` (`filled` `underline`)
 
 Tokens: `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-label-line-height` `--ca-nf-label-tracking` `--ca-nf-letter-spacing` `--ca-nf-line-height`
-
-## OnboardingChecklist
-
-`import { OnboardingChecklist } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `steps` | `ChecklistStep[]` |  |  |
-| `role?` | `string` |  | The user's role; only the steps without `roles`, or whose `roles` include it, are shown. |
-| `title?` | `string` |  |  |
-| `onstep?` | `(step: ChecklistStep) => void` |  | A step without `href` was started (its button was pressed). |
-| `ondismiss?` | `() => void` |  | Shows a Dismiss button. |
-| `class?` | `string` | `""` |  |
-
-Parts: `ca-onboarding` `ca-onboarding__count` `ca-onboarding__desc` `ca-onboarding__head` `ca-onboarding__list` `ca-onboarding__marker` `ca-onboarding__name` `ca-onboarding__step` `ca-onboarding__text` `ca-onboarding__title`
-
-Data attributes: `data-done`
 
 ## OverlayHistory
 
@@ -4359,6 +4134,7 @@ Parts: `ca-pie-center` `ca-pie-center__label` `ca-pie-center__value`
 | `length?` | `number` | `6` |  |
 | `value?` | `string` | `''` | `bind:` |
 | `type?` | `'numeric' \| 'text'` | `'numeric'` |  |
+| `inputmode?` | `'none' \| 'numeric' \| 'text'` |  | Which system keyboard a touch screen opens. "none" keeps it closed (PinPad has its own keys). Default follows `type`. |
 | `label?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `error?` | `string` |  |  |
@@ -4372,6 +4148,25 @@ Parts: `ca-pin` `ca-pin--disabled` `ca-pin--error` `ca-pin__caret` `ca-pin__cell
 Internal (may change in any release): `ca-pin-blink`
 
 Data attributes: `data-active`
+
+## PinPad
+
+`import { PinPad } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` | `""` | `bind:` |
+| `length?` | `number` | `4` |  |
+| `label?` | `string` |  |  |
+| `description?` | `string` |  |  |
+| `error?` | `string` |  |  |
+| `disabled?` | `boolean` | `false` |  |
+| `mask?` | `boolean` | `true` | Show dots instead of digits. Default true. |
+| `size?` | `"md" \| "lg" \| "xl"` | `"lg"` | Key height, see VirtualKeyboard. Default "lg". |
+| `oncomplete?` | `(value: string) => void` |  |  |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-pinpad`
 
 ## PolicyGate
 
@@ -4602,17 +4397,6 @@ Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
 
 Data attributes: `data-ready`
 
-## PushPrompt
-
-`import { PushPrompt } from "@codeatlasdev/ui/offline"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `flow` | `PushFlow` |  | The flow to drive: `createPushFlow({ api })`. |
-| `class?` | `string` | `''` |  |
-
-Parts: `ca-push-prompt__copy` `ca-push-prompt__row` `ca-push-prompt__text` `ca-push-prompt__title`
-
 ## QueryError
 
 `import { QueryError } from "@codeatlasdev/ui"`
@@ -4628,19 +4412,6 @@ QueryError: a failed data fetch, in the place of the content it could not load. 
 | `minHeight?` | `string` |  | Height of the content this replaces, any CSS length, so the page does not shift. |
 | `alert?` | `boolean` | `false` | `role="alert"`: the error appeared after an interaction. |
 | `class?` | `string` | `''` |  |
-
-## QuietHoursField
-
-`import { QuietHoursField } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `value?` | `QuietHours \| null` | `null` | The range, or `null` for off. |
-| `onchange?` | `(value: QuietHours \| null) => void` |  | A valid range, or `null` when the switch is turned off. Not called for an empty range. |
-| `label?` | `string` |  | Label of the switch. Default "Quiet hours". |
-| `class?` | `string` | `""` |  |
-
-Parts: `ca-quiet-hours` `ca-quiet-hours__field` `ca-quiet-hours__fields` `ca-quiet-hours__hint` `ca-quiet-hours__next`
 
 ## RadarChart
 
@@ -4700,65 +4471,6 @@ Variables: `--ca-focus-offset` `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pi
 Data attributes: `data-ca-overflow` (`scroll`)
 
 Tokens: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
-
-## RailGroup
-
-`import { RailGroup } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label` | `string` |  | Name of the folder ("Work"). |
-| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the folder shows its tiles. |
-| `badge?` | `number` |  | Mentions inside, drawn on the folder while it is closed. |
-| `unread?` | `boolean` | `false` | Something new inside, shown as the folder's unread dot. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `icon`: The folder's picture; a folder icon by default.; `children`
-
-Parts: `ca-rail-group` `ca-rail-group__list`
-
-## RailIcon
-
-`import { RailIcon } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label` | `string` |  | Name of the tile (the tooltip, and the start of its accessible name). Required: the tile has no text. |
-| `href?` | `string` |  | Makes the tile a link; without it a button that runs `onclick` (add, explore, a folder). |
-| `selected?` | `boolean` | `false` | The tile of the page you are on: `aria-current`, the tall pill, the rounded shape. |
-| `unread?` | `boolean` | `false` | Something new, without a count: the dot on the pill. Silenced by `muted`. |
-| `badge?` | `number` |  | A mention count, drawn on the tile (99+ above 99) and part of its name. Shown even when `muted`. |
-| `muted?` | `boolean` | `false` | Quiet: no unread dot, and "muted" in the name. |
-| `shape?` | `'squircle' \| 'circle' \| 'square'` | `'squircle'` | `squircle` (default) is a circle at rest, rounded square on hover and selected; `circle` never changes; `square` is always the rounded square. |
-| `indicator?` | `'pill' \| 'dot' \| 'none'` | `'pill'` | `pill` (default) draws the whole pill, `dot` only the unread dot, `none` nothing (an add button). |
-| `id?` | `string` |  | Id of the tile inside a `RailList`, which reorders by it. |
-| `onclick?` | `(e: MouseEvent) => void` |  |  |
-| `class?` | `string` | `''` |  |
-
-Snippets: `children`: The picture: an icon or an `Avatar`. Decorative; `label` is the name.
-
-Also accepts: `Rest`
-
-Parts: `ca-rail-icon` `ca-rail-icon__badge` `ca-rail-icon__pill` `ca-rail-icon__tile`
-
-Variables: `--ca-focus-offset` `--ca-rail-pill-h-dot` `--ca-rail-pill-h-hover` `--ca-rail-pill-h-selected` `--ca-rail-pill-w` `--ca-rail-radius-full` `--ca-rail-radius-soft` `--ca-rail-tile` `--ca-rail-tile-radius`
-
-Data attributes: `data-indicator` (`pill`), `data-muted`, `data-selected`, `data-shape` (`square` `squircle`), `data-unread`
-
-## RailList
-
-`import { RailList } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label` | `string` |  | Accessible name of the list ("Communities"). |
-| `ids` | `readonly string[]` |  | Ids of the tiles, in the order they render. |
-| `onReorder` | `(e: NavReorderEvent) => void` |  | A tile was dropped somewhere else: `{ id, from, to }`. Not called when it lands where it started. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `children`
-
-Parts: `ca-rail-list`
 
 ## RailMore
 
@@ -5409,20 +5121,6 @@ Parts: `ca-send-state` `ca-send-state--failed` `ca-send-state__text`
 | `markdown?` | `SeoProps['markdown']` |  | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `SeoProps['lang']` |  | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` and keeps `<html lang>` in sync on the client. |
 
-## SettingGroup
-
-`import { SettingGroup } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label?` | `string` |  | Accessible name of the group. |
-
-Also accepts: `Omit<ComponentProps<typeof Card>, 'flush' \| 'padding' \| 'title' \| 'headerActions' \| 'role' \| 'aria-label'>`
-
-Parts: `ca-setting-group` `ca-setting-item` `ca-setting-item__rule`
-
-Variables: `--ca-setting-item-px`
-
 ## SettingItem
 
 `import { SettingItem } from "@codeatlasdev/ui"`
@@ -5432,18 +5130,10 @@ Variables: `--ca-setting-item-px`
 | `label` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
-| `href?` | `string` |  | Renders the row as a link. |
-| `onclick?` | `(event: MouseEvent) => void` |  | Renders the row as a button (ignored with `href`). |
-| `chevron?` | `boolean` |  | Trailing chevron. Default: on for a link or button row, off otherwise. |
-| `skeleton?` | `boolean` | `false` | A loading placeholder of the same height as the loaded row; not interactive. |
 
-Snippets: `children`: The control (Switch, Button, etc.). In a link or button row it is a value, never a second control.; `icon`: Leading icon. The separator under the row starts after it.
+Snippets: `children`
 
-Parts: `ca-setting-item` `ca-setting-item--icon` `ca-setting-item--press` `ca-setting-item__chevron` `ca-setting-item__control` `ca-setting-item__desc` `ca-setting-item__icon` `ca-setting-item__label` `ca-setting-item__rule` `ca-setting-item__text`
-
-Variables: `--ca-focus-offset` `--ca-setting-item-gap` `--ca-setting-item-icon` `--ca-setting-item-px`
-
-Tokens: `--ca-setting-item-px`
+Parts: `ca-setting-item` `ca-setting-item__control` `ca-setting-item__desc` `ca-setting-item__label` `ca-setting-item__text`
 
 ## Sheet
 
@@ -5495,19 +5185,6 @@ Parts: `ca-mobile-header__title` `ca-rail__top` `ca-shell-context` `ca-shell-con
 Variables: `--ca-semantic-warning-fill`
 
 Data attributes: `data-elevated`
-
-## ShortcutsDialog
-
-`import { ShortcutsDialog } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `open?` | `boolean` | `false` | `bind:` Bindable. Whether the dialog is open. |
-| `scopeLabels?` | `Record<string, string>` | `{}` | Heading text per scope name (`{ global: "Everywhere", composer: "Writing" }`). A scope without one shows its name; `global` its translation. |
-| `title?` | `string` |  | Replaces the localized title. |
-| `class?` | `string` | `''` |  |
-
-Parts: `ca-shortcuts__empty` `ca-shortcuts__group` `ca-shortcuts__heading` `ca-shortcuts__list` `ca-shortcuts__row`
 
 ## SimpleTable
 
@@ -6432,22 +6109,6 @@ Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outs
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
 
-## Tip
-
-`import { Tip } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `id` | `string` |  | Names the tip in storage. Keep it stable. |
-| `userId?` | `string` |  | The signed-in user, so the dismissal is per person. Without it the browser shares one. |
-| `title?` | `string` |  |  |
-| `ondismiss?` | `() => void` |  | The user dismissed the tip. |
-| `class?` | `string` | `""` |  |
-
-Snippets: `children`
-
-Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
-
 ## Toaster
 
 `import { Toaster } from "@codeatlasdev/ui"`
@@ -6455,16 +6116,14 @@ Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `inline?` | `boolean` | `false` | Stack inside the nearest positioned ancestor (`position: absolute`) instead of the viewport, so it follows a `data-preset` island. Default false. |
-| `position?` | `\| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right"` | `'bottom-right'` | Corner or edge of the default stack. A toast with its own `position` opens a second stack there. |
-| `max?` | `number` |  | Most toasts on screen at once, per Toaster (the oldest plain one is dropped past it). |
 
-Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`
+Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--inline`
 
-Variables: `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
+Variables: `--ca-toaster-bottom` `--ca-viewport-gap`
 
 Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 
-Tokens: `--ca-toaster-bottom` `--ca-toaster-top`
+Tokens: `--ca-toaster-bottom`
 
 ## Toggle
 
@@ -6613,22 +6272,6 @@ Data attributes: `data-ca-tour-target`
 
 Tokens: `--ca-tour-width`
 
-## TrackPreview
-
-`import { TrackPreview } from "@codeatlasdev/ui/media"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `track` | `MediaStreamTrack \| null` |  | The video track to show, or `null` while nothing is captured. |
-| `region?` | `Region \| null` | `null` | `bind:` Rectangle in picture pixels. |
-| `size?` | `{ width: number; height: number }` | `{ width: 1920, height: 1080 }` | Size of the rectangle when `region` is unset. |
-| `label?` | `string` |  | Accessible name of the preview. Defaults to the localized "Screen preview". |
-| `class?` | `string` | `''` | Extra class on the root. |
-
-Parts: `ca-trackpreview` `ca-trackpreview__region` `ca-trackpreview__stage` `ca-trackpreview__video` `ca-trackpreview__wait`
-
-Variables: `--ca-trackpreview-ratio`
-
 ## TreemapChart
 
 `import { TreemapChart } from "@codeatlasdev/ui/charts"`
@@ -6745,64 +6388,31 @@ Parts: `ca-update-notice__actions` `ca-update-notice__text`
 
 Parts: `ca-user-cell` `ca-user-cell__email` `ca-user-cell__info` `ca-user-cell__name`
 
-## VideoCard
+## VirtualKeyboard
 
-`import { VideoCard } from "@codeatlasdev/ui/media"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `src` | `string` |  | Video URL, opened in the player. |
-| `title` | `string` |  | Name of the video: the card's title and the dialog's title. |
-| `poster?` | `string` |  | Thumbnail image URL, also the player's poster. |
-| `duration?` | `number` |  | Length in seconds, shown on the thumbnail. |
-| `aspect?` | `string` | `'16/9'` | `width/height` of the thumbnail and the picture. |
-| `tracks?` | `VideoTrack[]` |  | Caption files for the player. |
-| `chapters?` | `VideoChapter[]` |  | Chapters for the player. |
-| `onOpenChange?` | `(open: boolean) => void` |  | The dialog opened or closed. |
-| `onplay?` | `(e: Event) => void` |  | Player events (see `VideoPlayer`). |
-| `onprogress?` | `(percent: number) => void` |  |  |
-| `onended?` | `(e: Event) => void` |  |  |
-| `onerror?` | `(e: Event) => void` |  |  |
-| `class?` | `string` | `''` | Extra class on the button. |
-
-Parts: `ca-video-card` `ca-video-card__img` `ca-video-card__length` `ca-video-card__play` `ca-video-card__thumb` `ca-video-card__title`
-
-Variables: `--ca-video-aspect`
-
-## VideoPlayer
-
-`import { VideoPlayer } from "@codeatlasdev/ui/media"`
+`import { VirtualKeyboard } from "@codeatlasdev/ui"`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `src` | `string` |  | Video URL. Not requested until the first interaction while `preload` is `none`. |
-| `poster?` | `string` |  | Poster image URL, shown before the first frame. |
-| `aspect?` | `string` | `'16/9'` | `width/height` of the picture: `16/9`, `9/16`, `4/3`, `1/1`, or a number. |
-| `tracks?` | `VideoTrack[]` | `[]` | Caption files (`.vtt`). |
-| `chapters?` | `VideoChapter[]` | `[]` | Named points of the video, in seconds. |
-| `duration?` | `number` |  | Length in seconds, shown before the metadata loads. Replaced by the real length once known. |
-| `rates?` | `number[]` | `[1, 1.25, 1.5]` | Playback speeds the rate button cycles through. |
-| `preload?` | `'none' \| 'metadata'` | `'none'` | `none` loads nothing until the first interaction; `metadata` reads the length at once. |
-| `autoplay?` | `boolean` | `false` | Starts by itself. Needs `muted`, and is ignored under `prefers-reduced-motion`. |
-| `muted?` | `boolean` | `false` | Starts muted. |
-| `loop?` | `boolean` | `false` | Starts over at the end. |
-| `immersive?` | `boolean` | `true` | Vertical video on a phone opens immersive on play. |
-| `label?` | `string` |  | Name of the player when there is no `title`. Defaults to the localized "Video". |
-| `title?` | `string` |  | Name of the video (accessible name of the player and the Media Session title). |
-| `onplay?` | `(e: Event) => void` |  |  |
-| `onpause?` | `(e: Event) => void` |  |  |
-| `onprogress?` | `(percent: number) => void` |  | Each time the played share moves to a new whole percent, 0 to 100. |
-| `onended?` | `(e: Event) => void` |  |  |
-| `onerror?` | `(e: Event) => void` |  | The video cannot be loaded or played. |
-| `class?` | `string` | `''` | Extra class on the root. |
+| `value?` | `string` | `""` | `bind:` The text being typed. |
+| `layout?` | `"qwerty" \| "numeric"` | `"qwerty"` |  |
+| `maxlength?` | `number` |  | Longest value; keys that would pass it do nothing. |
+| `size?` | `"md" \| "lg" \| "xl"` | `"md"` | Key height: "md" 56 px, "lg" 72 px, "xl" 96 px. Default "md". |
+| `disabled?` | `boolean` | `false` |  |
+| `label?` | `string` |  | Accessible name of the keyboard. Default "Keyboard" or "Number pad". |
+| `onkey?` | `(key: string, value: string) => void` |  | Runs for every key: the character typed, or "Backspace", "Clear", "Shift", "Enter", " ". `value` is already updated. |
+| `onenter?` | `(value: string) => void` |  | The Enter key of the qwerty layout. |
+| `class?` | `string` | `""` |  |
 
-Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video__chapter` `ca-video__chapter-title` `ca-video__close` `ca-video__cue` `ca-video__error` `ca-video__fill` `ca-video__frame` `ca-video__lang` `ca-video__media` `ca-video__overlay` `ca-video__play` `ca-video__play-icon` `ca-video__row` `ca-video__scrub` `ca-video__spacer` `ca-video__track`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
 
-Variables: `--ca-video-aspect` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
+Parts: `ca-vkb` `ca-vkb__key` `ca-vkb__row`
 
-Data attributes: `data-immersive`
+Variables: `--ca-vkb-col` `--ca-vkb-columns` `--ca-vkb-gap` `--ca-vkb-key` `--ca-vkb-span`
 
-Tokens: `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
+Data attributes: `data-layout` (`numeric`), `data-size` (`lg` `xl`)
+
+Tokens: `--ca-vkb-span`
 
 ## VirtualList
 
@@ -6989,8 +6599,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@467: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@469: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@462: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@464: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7350,16 +6960,6 @@ const elevation: {
 }
 ```
 
-### emitAfterGesture
-
-`import { emitAfterGesture } from "@codeatlasdev/ui"`
-
-Emits `cue` on the sound bus when a gesture has been seen; before that it does nothing (and arms the watcher). Returns whether it emitted.
-
-```ts
-function emitAfterGesture(cue: CueName): boolean
-```
-
 ### emojiData
 
 `import { emojiData } from "@codeatlasdev/ui"`
@@ -7688,16 +7288,6 @@ How long ago or ahead, in the abbreviated words of `Intl.RelativeTimeFormat`, wi
 function formatRelativeTimeShort(value: Date | number | string | null | undefined, options?: RelativeTimeShortOptions): string
 ```
 
-### formatShortcut
-
-`import { formatShortcut } from "@codeatlasdev/ui"`
-
-Turns a platform-neutral shortcut (`"Mod+Shift+P"`, `"Alt+Enter"`, `"Delete"`) into the keycap text, the spoken form and the `aria-keyshortcuts` value for one platform. Modifiers are `Mod`, `Ctrl`, `Alt`, `Shift` (case-insensitive; `Cmd`, `Meta`, `Option` are accepted); the last part is the key.
-
-```ts
-function formatShortcut(spec: string, apple: boolean, names: ShortcutNames): FormattedShortcut
-```
-
 ### getInitials
 
 `import { getInitials } from "@codeatlasdev/ui"`
@@ -7774,16 +7364,6 @@ Vibrates a short pattern: `haptic("tap")`, `haptic("success")`, `haptic("error")
 const haptic: ((kind?: HapticKind) => boolean) & { readonly supported: boolean; readonly enabled: boolean; enable(on?: boolean): void; }
 ```
 
-### hasGesture
-
-`import { hasGesture } from "@codeatlasdev/ui"`
-
-Whether the user has made a gesture on this page since `unlockOnGesture()` was first called.
-
-```ts
-const hasGesture: () => boolean
-```
-
 ### historyUrl
 
 `import { historyUrl } from "@codeatlasdev/ui"`
@@ -7804,61 +7384,6 @@ The host of an absolute http(s) link, without `www.`.
 function hostOf(url: string | null | undefined): string | undefined
 ```
 
-### hotkeys
-
-`import { hotkeys } from "@codeatlasdev/ui"`
-
-The hotkeys registry. `hotkeys.register({ keys: "mod+k", handler })` binds a key and returns the function that removes it (return it from an `$effect`, so nothing outlives the component). `hotkeys.pushScope("composer")` turns a scope on until the returned function is called; the topmost scope with a match answers alone. Keys typed in a field are ignored unless `allowInInput`, global hotkeys stay quiet under a modal, and a second hotkey on the same keys and scope warns in development. `hotkeys.list` feeds `<ShortcutsDialog />`.
-
-```ts
-const hotkeys: {
-  register: (options: HotkeyOptions) => (() => void);
-  pushScope: (name: string) => () => void;
-  readonly list: readonly HotkeyInfo[];
-  readonly scopes: readonly string[];
-}
-```
-
-### IMAGE_WIDTHS
-
-`import { IMAGE_WIDTHS } from "@codeatlasdev/ui"`
-
-The widths `Image` generates when you do not choose: phone, tablet, desktop.
-
-```ts
-const IMAGE_WIDTHS: readonly number[]
-```
-
-### imageSrcset
-
-`import { imageSrcset } from "@codeatlasdev/ui"`
-
-`srcset` for one source and a list of widths: `/a-320.avif 320w, /a-640.avif 640w, /a-960.avif 960w`. Widths are sorted, deduplicated and anything that is not a positive number is dropped.
-
-```ts
-function imageSrcset(src: string, widths?: readonly number[], format?: ImageFormat, variant?: ImageVariantUrl): string
-```
-
-### imageVariantUrl
-
-`import { imageVariantUrl } from "@codeatlasdev/ui"`
-
-The default file naming: the width goes before the extension and the format replaces it, so `/img/hero.jpg` at 640 wide in avif is `/img/hero-640.avif`. A query string and a hash are kept.
-
-```ts
-const imageVariantUrl: ImageVariantUrl
-```
-
-### isApplePlatform
-
-`import { isApplePlatform } from "@codeatlasdev/ui"`
-
-Whether this device uses Command and Option keycaps. Browser only: on the server there is no platform to read.
-
-```ts
-function isApplePlatform(): boolean
-```
-
 ### isItemActive
 
 `import { isItemActive } from "@codeatlasdev/ui"`
@@ -7877,16 +7402,6 @@ Type guard: true for a `NavSection` (a titled group of items), false for a plain
 
 ```ts
 function isNavSection(item: NavItem | NavSection): item is NavSection
-```
-
-### isQuietAt
-
-`import { isQuietAt } from "@codeatlasdev/ui"`
-
-Whether `at` ("HH:MM") falls in `range`: the start is inside, the end is not.
-
-```ts
-function isQuietAt(range: QuietHours, at: string): boolean
 ```
 
 ### layers
@@ -8180,16 +7695,6 @@ Pick the brand color of a palette: the most vivid cluster that is neither near-w
 function pickBrand(palette: PaletteColor[]): PaletteColor | null
 ```
 
-### placeholderBackground
-
-`import { placeholderBackground } from "@codeatlasdev/ui"`
-
-The `background` shorthand for an `Image` placeholder: a CSS colour stays as it is and an image URL (`data:`, `blob:`, `http(s):`, or a path) covers the box.
-
-```ts
-function placeholderBackground(placeholder: string): string
-```
-
 ### plural
 
 `import { plural } from "@codeatlasdev/ui"`
@@ -8238,16 +7743,6 @@ Puts `emoji` first in the stored recents and keeps at most `max`; returns the ne
 
 ```ts
 function pushRecent(emoji: string, max?: number): string[]
-```
-
-### quietHours
-
-`import { quietHours } from "@codeatlasdev/ui"`
-
-The range from `start` to `end` ("HH:MM", 24-hour), or `null` when a time is not a valid clock time or the two are equal (an empty range). `end` before `start` is a range that crosses midnight, not an error.
-
-```ts
-function quietHours(start: string, end: string): QuietHours | null
 ```
 
 ### radius
@@ -8315,16 +7810,6 @@ Reactive `prefers-reduced-transparency: reduce` (`.value`). Call `reducedTranspa
 
 ```ts
 const reducedTransparency: { readonly value: boolean; init: () => () => void; }
-```
-
-### registerHotkey
-
-`import { registerHotkey } from "@codeatlasdev/ui"`
-
-Same as `hotkeys.register`.
-
-```ts
-const registerHotkey: (options: HotkeyOptions) => (() => void)
 ```
 
 ### registerLocale
@@ -8648,7 +8133,7 @@ function throttle<T extends (...args: unknown[]) => unknown>(fn: T, limit: numbe
 
 `import { toast } from "@codeatlasdev/ui"`
 
-Toast queue: `toast.show(message, opts)` and the `success`/`error`/`warning`/`info` shortcuts push an item, `toast.remove(id)` drops it. An identical message and variant bumps `count` and restarts the timer instead of stacking, at most 3 show at once by default (`setMax`; the oldest plain one goes first), and `{ id }` replaces a specific toast in place. `description` adds a secondary line, `action: { label, onClick }` one inline button (8 s by default) and `actions` several; `icon`, `avatar`, `position`, `onclick` (the message becomes a button), `dismissible: false` and `sticky` shape the rest. `toast.promise(promise, { loading, success, error })` shows a spinner toast and replaces it in place with the result. `pause(id)`/`resume(id)` hold the auto-dismiss timer while a toast is hovered or focused. Render the queue with `<Toaster />` once in the root layout.
+Toast queue: `toast.show(message, opts)` and the `success`/`error`/`warning`/`info` shortcuts push an item, `toast.remove(id)` drops it. An identical message and variant bumps `count` and restarts the timer instead of stacking, at most 3 show at once (the oldest goes), and `{ id }` replaces a specific toast in place. `description` adds a secondary line and `action: { label, onClick }` one inline button (8 s by default). `pause(id)`/`resume(id)` hold the auto-dismiss timer while a toast is hovered or focused. Render the queue with `<Toaster />` once in the root layout.
 
 ```ts
 const toast: {
@@ -8658,23 +8143,11 @@ const toast: {
   resume: (id: string) => void;
   setPageHidden: (hidden: boolean) => void;
   show: (message: string, o?: ToastOptions | undefined) => string;
-  promise: <T>(p: Promise<T>, o: ToastPromiseOptions<T>) => Promise<T>;
-  setMax: (n: number) => void;
   success: (message: string, o?: number | ToastOptions | undefined) => string;
   error: (message: string, o?: number | ToastOptions | undefined) => string;
   warning: (message: string, o?: number | ToastOptions | undefined) => string;
   info: (message: string, o?: number | ToastOptions | undefined) => string;
 }
-```
-
-### TOAST_MAX
-
-`import { TOAST_MAX } from "@codeatlasdev/ui"`
-
-Most toasts on screen at once by default; the oldest is dropped past this.
-
-```ts
-const TOAST_MAX: 3
 ```
 
 ### toCsv
@@ -8745,16 +8218,6 @@ Short random id `"<prefix>-xxxxxxx"` for DOM ids and keys. Not cryptographically
 
 ```ts
 function uid(prefix?: string): string
-```
-
-### unlockOnGesture
-
-`import { unlockOnGesture } from "@codeatlasdev/ui"`
-
-Starts watching for the first trusted pointer, touch or key event on the page. Idempotent; a no-op on the server.
-
-```ts
-function unlockOnGesture(): void
 ```
 
 ### urlParam
@@ -9004,21 +8467,17 @@ Types:
 | `FontFallbackMetrics` | `interface FontFallbackMetrics { sizeAdjust?: string \| number; ascent?: string; descent?: string; lineGap?: string; }` | Metrics of the fallback face, from the font's own tables, so the swap does not shift layout. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
 | `FormatOptions` | `interface FormatOptions { locale?: string; empty?: string; }` | Options every formatter below takes. |
-| `FormattedShortcut` | `interface FormattedShortcut { text: string; spoken: string; aria: string; }` |  |
 | `FormState` | `interface FormState< K extends string, A extends Record<string, unknown> = Record<never, never>, > { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; reset(): void; }` |  |
 | `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
 | `GroupedMessage` | `interface GroupedMessage<T> { item: T; grouped: MessageRun; compact: boolean; dayStart: boolean; }` |  |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
 | `HeadingLevel` | `type HeadingLevel = 2 \| 3 \| 4 \| 5 \| 6;` | Level of a rendered `<h2>`–`<h6>`. `<h1>` is reserved for the page title (`PageShell`). |
-| `HotkeyInfo` | `interface HotkeyInfo { keys: string; scope: string; description?: string; }` |  |
-| `HotkeyOptions` | `interface HotkeyOptions { keys: string; handler: (event: KeyboardEvent) => void; scope?: string; description?: string; allowInInput?: boolean; allowInModal?: boolean; preventDefault?: boolean; }` |  |
 | `IconButtonTokens` | `interface IconButtonTokens { weight?: CssValue; size?: { sm?: CssValue; md?: CssValue; lg?: CssValue }; touchSize?: CssValue; tracking?: CssValue; }` |  |
 | `IconComponent` | `type IconComponent = Component<IconProps>;` | Any Svelte 5 icon component accepting {@link IconProps}. Structural, so `@lucide/svelte` icons (and compatible libraries) fit. |
 | `IconProps` | `type IconProps = { size?: number \| string; class?: string; "stroke-width"?: number \| string; };` | Props the library passes to icon components. |
-| `ImageFormat` | `type ImageFormat = "avif" \| "webp";` | Formats `Image` can offer as `<source>`s, most efficient first. |
-| `ImageVariantUrl` | `type ImageVariantUrl = (src: string, width: number, format?: ImageFormat) => string;` | Builds the URL of one resized file: `(source, width, format?)`. Without a format the source's own format stays. |
 | `Justify` | `type Justify = (typeof JUSTIFY)[number];` |  |
 | `KbdTokens` | `interface KbdTokens { size?: CssValue; fontSize?: CssValue; leading?: CssValue; }` |  |
+| `KeyboardLayout` | `type KeyboardLayout = "qwerty" \| "numeric";` |  |
 | `LayerChange` | `interface LayerChange { layers: LayerInfo[]; count: number; modal: boolean; }` | Detail of the `layerchange` event on `document`. |
 | `LayerInfo` | `interface LayerInfo { kind: LayerKind; rect: DOMRect; history: boolean; }` |  |
 | `LayerKind` | `type LayerKind = "modal" \| "popover" \| "hint";` | The single layer stack. Every overlay (dialog, sheet, menu, popover, tooltip) goes through `openLayer`, so there is one place for the top layer, Escape / outside press / focus-out, focus restoration, scroll lock and the `layerchange` event hosts listen to. |
@@ -9073,7 +8532,6 @@ Types:
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
 | `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
 | `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
-| `QuietHours` | `interface QuietHours { start: string; end: string; crossesMidnight: boolean; }` | A quiet range. `start` and `end` are 24-hour "HH:MM"; `crossesMidnight` is true when `end` is the next day (22:00 to 07:00). |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RailTooltipProps` | `interface RailTooltipProps { modules: NavModule[]; dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). |
@@ -9095,7 +8553,6 @@ Types:
 | `SegmentedTokens` | `interface SegmentedTokens extends SegmentedItemTokens { sm?: SegmentedItemTokens; md?: SegmentedItemTokens; }` |  |
 | `SemanticColors` | `interface SemanticColors { secondary: string; success: string; warning: string; info: string; error: string; }` |  |
 | `ShadowLevel` | `type ShadowLevel = keyof typeof shadows;` |  |
-| `ShortcutNames` | `type ShortcutNames = Record< \| "command" \| "control" \| "shift" \| "option" \| "alt" \| "enter" \| "escape" \| "backspace" \| "delete" \| "tab" \| "space" \| "up" \| "down" \| "left" \| "right", string >;` | Words for the spoken form of a shortcut, from the `shortcut` message group. |
 | `SkinTone` | `type SkinTone = "auto" \| "none" \| 1 \| 2 \| 3 \| 4 \| 5;` | `none`: the yellow default. 1 to 5: light to dark. `auto`: the reader's last choice, kept in storage. |
 | `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
@@ -9121,12 +8578,8 @@ Types:
 | `ThemePreset` | `interface ThemePreset { id: BuiltinPresetId; label: string; swatchColor: string; hue: number; brandLight: BrandColors; brandDark: BrandColors; ramp: NeutralRamp; semanticLight: SemanticColors; semanticDark: SemanticColors; }` |  |
 | `Thickness` | `type Thickness = "ultra-thin" \| "thin" \| "regular" \| "thick" \| "chrome";` |  |
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
-| `ToastAction` | `interface ToastAction { label: string; onClick: () => void; }` |  |
-| `ToastIcon` | `type ToastIcon = Component<{ size?: number; class?: string; "aria-hidden"?: "true" }>;` | A lucide-style icon component. |
-| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; loading?: boolean; }` |  |
-| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; }` |  |
-| `ToastPosition` | `type ToastPosition = \| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right";` | Where a stack sits on the screen. |
-| `ToastPromiseOptions` | `interface ToastPromiseOptions<T> extends Omit<ToastOptions, "variant" \| "duration" \| "sticky"> { loading: string; success: string \| ((value: T) => string); error: string \| ((reason: unknown) => string); duration?: number; }` | What `toast.promise` shows: `success` and `error` are text or a function of the result. |
+| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
+| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
 | `TokenValue` | `type TokenValue = string \| { light?: string; dark?: string };` | One domain token: a single color for both schemes, or one per scheme (a missing side uses the other). |
 | `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
@@ -9618,14 +9071,6 @@ Types:
 | `locale?` | `string` | BCP 47 tag for separators, words and letter case. Default `"pt-BR"`. |
 | `empty?` | `string` | Text for a missing value: `null`, `undefined`, `NaN`, an invalid date, a blank name. Default `"—"`. |
 
-#### FormattedShortcut
-
-| Field | Type | Notes |
-|---|---|---|
-| `text` | `string` | What the keycap shows: `⌘⇧P` on Apple platforms, `Ctrl+Shift+P` elsewhere. |
-| `spoken` | `string` | The same keys in words, for a screen reader: `Command Shift P`. |
-| `aria` | `string` | The `aria-keyshortcuts` value: `Meta+Shift+P` or `Control+Shift+P`. |
-
 #### FormState
 
 | Field | Type | Notes |
@@ -9656,26 +9101,6 @@ Types:
 | `grouped` | `MessageRun` | Position in its run: feeds `MessageBubble`'s `grouped`. |
 | `compact` | `boolean` | A continuation of the run above: feeds `MessageRow`'s `compact` (no avatar, name or full header). |
 | `dayStart` | `boolean` | The first message of its calendar day: where a day separator goes. |
-
-#### HotkeyInfo
-
-| Field | Type | Notes |
-|---|---|---|
-| `keys` | `string` |  |
-| `scope` | `string` |  |
-| `description?` | `string` |  |
-
-#### HotkeyOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `keys` | `string` | Platform-neutral keys: `mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`. `mod` is Command on Apple platforms and Control elsewhere. |
-| `handler` | `(event: KeyboardEvent) => void` |  |
-| `scope?` | `string` | Where it applies. `global` always; any other name only while `hotkeys.pushScope(name)` holds. @default "global" |
-| `description?` | `string` | What it does, for the shortcuts dialog. A hotkey without one is bound but not listed. |
-| `allowInInput?` | `boolean` | Also fires while the focus is in a text field, a select or an editable region. @default false |
-| `allowInModal?` | `boolean` | A global hotkey that still fires while a modal is open. Scoped hotkeys always do. @default false |
-| `preventDefault?` | `boolean` | Calls `preventDefault()` on the event it handled. @default true |
 
 #### IconButtonTokens
 
@@ -10035,14 +9460,6 @@ Types:
 | `prompt` | `string` | What is sent when the chip is picked. |
 | `icon?` | `IconComponent` |  |
 
-#### QuietHours
-
-| Field | Type | Notes |
-|---|---|---|
-| `start` | `string` |  |
-| `end` | `string` |  |
-| `crossesMidnight` | `boolean` |  |
-
 #### RailMoreProps
 
 | Field | Type | Notes |
@@ -10363,13 +9780,6 @@ Types:
 | `semanticLight` | `SemanticColors` |  |
 | `semanticDark` | `SemanticColors` |  |
 
-#### ToastAction
-
-| Field | Type | Notes |
-|---|---|---|
-| `label` | `string` |  |
-| `onClick` | `() => void` |  |
-
 #### ToastItem
 
 | Field | Type | Notes |
@@ -10382,14 +9792,6 @@ Types:
 | `description?` | `string` | Secondary line under the message. |
 | `action?` | `ToastAction` | One inline action; clicking it runs `onClick` and dismisses the toast. |
 | `sound?` | `SoundProp` | Plays `success`, `error` or `warning` by variant (`notify` otherwise; a cue name replaces it) when `@codeatlasdev/ui/sound` is on. |
-| `actions?` | `ToastAction[]` | Several inline buttons; each runs its `onClick` and dismisses the toast. |
-| `icon?` | `ToastIcon` | Replaces the variant icon. |
-| `avatar?` | `Snippet` | Decorative leading content (an `Avatar`); replaces the icon. |
-| `position?` | `ToastPosition` | Stack the toast belongs to; the Toaster's `position` when absent. |
-| `onclick?` | `() => void` | Makes the message a button: runs it and dismisses the toast. |
-| `dismissible?` | `boolean` | `false` removes the close button and the Escape key: the toast goes when you remove it. |
-| `sticky?` | `boolean` | Never auto-dismisses and is the last to be dropped when the stack is full. |
-| `loading?` | `boolean` | A `toast.promise` is pending: shows a spinner. |
 
 #### ToastOptions
 
@@ -10401,22 +9803,6 @@ Types:
 | `description?` | `string` | Secondary, smaller line under the message. |
 | `action?` | `ToastAction` | One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. |
 | `sound?` | `SoundProp` | Plays the cue of the variant (`success`, `error`, `warning`, else `notify`) when the toast appears; a cue name replaces it. Needs `@codeatlasdev/ui/sound`. |
-| `actions?` | `ToastAction[]` | Several inline buttons (label + handler), like `action`; each runs `onClick` and dismisses the toast. |
-| `icon?` | `ToastIcon` | Icon component in place of the variant icon (`Bell`, `Phone`). |
-| `avatar?` | `Snippet` | Leading avatar, rendered decorative (say who in the message). Replaces `icon`. |
-| `position?` | `ToastPosition` | Which stack the toast joins; the `<Toaster position>` when omitted. |
-| `onclick?` | `() => void` | Makes the message a button: runs it and dismisses the toast ("open the conversation"). |
-| `dismissible?` | `boolean` | `false` hides the close button and ignores Escape, for a state the app ends itself. @default true |
-| `sticky?` | `boolean` | No auto-dismiss, no hover timer, and the last to go when the stack is full (a call, a lost connection). |
-
-#### ToastPromiseOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `loading` | `string` |  |
-| `success` | `string \| ((value: T) => string)` |  |
-| `error` | `string \| ((reason: unknown) => string)` |  |
-| `duration?` | `number` | How long the result stays, in ms. @default 4000 |
 
 #### ToolApproved
 
@@ -10670,6 +10056,16 @@ Call synchronously in the click/tap handler that opens a view with an autofocuse
 function primeKeyboard(): void
 ```
 
+### scannerInput
+
+`import { scannerInput } from "@codeatlasdev/ui/actions"`
+
+Barcode readers in keyboard-wedge mode type the code like a keyboard and finish with Enter or Tab. This tells a scan from typing by speed: a code is the characters that came less than `maxGap` ms apart, ended by a terminator, at least `minLength` long. Slow typing, a held key and shortcuts never count, and nothing is read while a text field has focus (the scan lands in the field, as it should). The element only scopes the lifetime: keys are read on the document.
+
+```ts
+const scannerInput: Action<HTMLElement, ScannerInputOptions, Record<never, any>>
+```
+
 ### scrollFocusable
 
 `import { scrollFocusable } from "@codeatlasdev/ui/actions"`
@@ -10678,6 +10074,16 @@ Makes a scroll container keyboard-reachable only while it actually overflows (WC
 
 ```ts
 const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>
+```
+
+### spatialNav
+
+`import { spatialNav } from "@codeatlasdev/ui/actions"`
+
+Remote-control navigation for a TV or kiosk screen: the arrows move focus to the nearest item on that side, Enter activates the focused item and Escape (or the remote's Back) calls `onback`. Text fields keep their caret keys until the caret is at the edge. Pair it with `data-ca-scale="tv"` (`@codeatlasdev/ui/styles/tv.css`) for the 10-foot sizes. Keyboard users get it too.
+
+```ts
+const spatialNav: Action<HTMLElement, SpatialNavOptions | undefined, Record<never, any>>
 ```
 
 ### swipeAction
@@ -10708,6 +10114,8 @@ Types:
 | `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
 | `HeartbeatOptions` | `interface HeartbeatOptions { url: string; intervalMs?: number; pauseHidden?: boolean; onerror?: (error: unknown) => void; }` |  |
 | `RoutePreloader` | `type RoutePreloader = (route: string) => Promise<unknown>;` | The loader a router gives you: SvelteKit's `preloadCode`, or your own `import()` map. |
+| `ScannerInputOptions` | `interface ScannerInputOptions { onScan: (code: string) => void; terminators?: string[]; maxGap?: number; minLength?: number; }` |  |
+| `SpatialNavOptions` | `interface SpatialNavOptions { selector?: string; onback?: (e: KeyboardEvent) => void; autofocus?: boolean; }` |  |
 | `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
 | `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
 | `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
@@ -10737,6 +10145,23 @@ Types:
 | `intervalMs?` | `number` | Time between beats, in ms. Default 30000. |
 | `pauseHidden?` | `boolean` | Send nothing while the tab is hidden (a beat goes out as soon as it shows again). Default true. |
 | `onerror?` | `(error: unknown) => void` | A beat failed (network error or a non-2xx answer). The next one is still sent. |
+
+#### ScannerInputOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `onScan` | `(code: string) => void` | Called once per scan with the characters typed before the terminator. |
+| `terminators?` | `string[]` | Keys that end a scan. Default `["Enter", "Tab"]`. The terminator of a scan is swallowed (no submit, no focus move). |
+| `maxGap?` | `number` | Longest pause in ms between two keys of a scan. A reader types a character every 5-30 ms, a person every 100+. Default 50. |
+| `minLength?` | `number` | Shortest code that counts. Default 3. |
+
+#### SpatialNavOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `selector?` | `string` | What the arrows can land on, inside the element. Default: links, enabled buttons and fields, `[tabindex]` (not -1) and `[data-ca-spatial]`. |
+| `onback?` | `(e: KeyboardEvent) => void` | Escape, or the remote's Back key. Default `history.back()`. Not called when something already handled the key (`defaultPrevented`), like an open overlay. |
+| `autofocus?` | `boolean` | Focus the first item when the element mounts. Default false. |
 
 #### SwipeActionDetail
 
@@ -11382,14 +10807,6 @@ A form of one question per screen; call it while a component initialises (it rea
 function createStepForm(options: StepFormOptions): StepForm
 ```
 
-### cropPlan
-
-`import { cropPlan } from "@codeatlasdev/ui/forms"`
-
-```ts
-function cropPlan(input: CropPlanInput): CropPlan
-```
-
 ### currencyDecimals
 
 `import { currencyDecimals } from "@codeatlasdev/ui/forms"`
@@ -11400,16 +10817,6 @@ Fraction digits of a currency per `Intl` (`USD` 2, `JPY` 0, `BHD` 3).
 function currencyDecimals(currency: string, locale?: string): number
 ```
 
-### enhanceForm
-
-`import { enhanceForm } from "@codeatlasdev/ui/forms"`
-
-Makes `form` validate, send and report itself. Returns the function that takes it all away.
-
-```ts
-function enhanceForm(form: HTMLFormElement, opts?: EnhanceFormOptions): () => void
-```
-
 ### filterOptions
 
 `import { filterOptions } from "@codeatlasdev/ui/forms"`
@@ -11418,26 +10825,6 @@ The options whose label matches `query` ignoring accents and case, best match fi
 
 ```ts
 function filterOptions<T extends { label: string }>(options: readonly T[], query: string): T[]
-```
-
-### FOCAL_STEP
-
-`import { FOCAL_STEP } from "@codeatlasdev/ui/forms"`
-
-The step of one arrow key on the frame.
-
-```ts
-const FOCAL_STEP: 0.02
-```
-
-### focalFromCrop
-
-`import { focalFromCrop } from "@codeatlasdev/ui/forms"`
-
-The focal point that puts the frame where `crop` is: the inverse of `cropPlan`. An axis the frame fills reads `0.5`.
-
-```ts
-function focalFromCrop(src: { width: number; height: number }, crop: CropRect): CropFocal
 ```
 
 ### isEmptyAnswer
@@ -11580,16 +10967,6 @@ function maskRG(raw: string): string
 function maskTime(raw: string): string
 ```
 
-### moveFocal
-
-`import { moveFocal } from "@codeatlasdev/ui/forms"`
-
-Moves the focal point by whole steps (`1` is `FOCAL_STEP` to the right or down), kept inside 0..1.
-
-```ts
-function moveFocal(f: CropFocal, dx: number, dy: number, step?: number): CropFocal
-```
-
 ### parseAmountToCents
 
 `import { parseAmountToCents } from "@codeatlasdev/ui/forms"`
@@ -11630,16 +11007,6 @@ Seeds the form from outside (an AI agent, a link): the answers given are set, st
 function prefillStepForm(form: StepForm, answers: Record<string, unknown>): void
 ```
 
-### renderCrop
-
-`import { renderCrop } from "@codeatlasdev/ui/forms"`
-
-Draws the frame of `img` into a canvas of `plan.output` and encodes it. `quality` is for JPEG. The picture must be same-origin or served with CORS and loaded with `crossorigin`: a tainted canvas cannot be read, and this rejects with the browser's `SecurityError`.
-
-```ts
-function renderCrop(img: CanvasImageSource, plan: CropPlan, mime?: "image/jpeg" | "image/png", quality?: number): Promise<Blob>
-```
-
 ### searchEnterAction
 
 `import { searchEnterAction } from "@codeatlasdev/ui/forms"`
@@ -11665,13 +11032,6 @@ Types:
 | `CepAddress` | `interface CepAddress { logradouro: string; bairro: string; localidade: string; uf: string; }` | Address shape returned by a CEP lookup (ViaCEP field names). |
 | `ChoiceKeyAction` | `type ChoiceKeyAction = \| { kind: "highlight"; index: number } \| { kind: "pick"; index: number } \| { kind: "filter"; text: string } \| { kind: "none" };` |  |
 | `ChoiceKeyInput` | `interface ChoiceKeyInput { key: string; ctrl?: boolean; meta?: boolean; alt?: boolean; highlighted: number; enabled: readonly boolean[]; filter: string; filterable: boolean; }` | What a key press means in a choice list. |
-| `CropFocal` | `interface CropFocal { x: number; y: number; }` | Frame position on each axis, from 0 to 1. |
-| `CropPlan` | `interface CropPlan { crop: CropRect; output: { width: number; height: number }; retina: number; }` |  |
-| `CropPlanInput` | `interface CropPlanInput { src: { width: number; height: number }; aspect: { w: number; h: number }; focal?: CropFocal; retina?: number; longEdge?: number; }` |  |
-| `CropRect` | `interface CropRect { left: number; top: number; width: number; height: number; }` | A rectangle in source pixels. |
-| `EnhanceFormError` | `interface EnhanceFormError { message: string; field?: string; status?: number; }` |  |
-| `EnhanceFormMessages` | `type EnhanceFormMessages = Partial< Pick< FormMessages, \| "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline" > >;` |  |
-| `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
 | `MoneyOptions` | `interface MoneyOptions { currency?: string; locale?: string; }` |  |
 | `SearchEnterAction` | `type SearchEnterAction = \| { kind: "wait" } \| { kind: "use"; index: number } \| { kind: "create"; text: string } \| { kind: "none" };` |  |
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
@@ -11705,61 +11065,6 @@ Types:
 | `enabled` | `readonly boolean[]` | One flag per visible option: `false` for an unavailable one, which is never highlighted or picked. |
 | `filter` | `string` | The filter text typed so far. |
 | `filterable` | `boolean` | The list has a filter field (more options than fit a page). |
-
-#### CropFocal
-
-| Field | Type | Notes |
-|---|---|---|
-| `x` | `number` |  |
-| `y` | `number` |  |
-
-#### CropPlan
-
-| Field | Type | Notes |
-|---|---|---|
-| `crop` | `CropRect` | The part of the source to read, in whole source pixels, always inside the source. |
-| `output` | `{ width: number; height: number }` | The file size to write: the slot at `longEdge` times `retina`. |
-| `retina` | `number` |  |
-
-#### CropPlanInput
-
-| Field | Type | Notes |
-|---|---|---|
-| `src` | `{ width: number; height: number }` | Natural size of the picture. |
-| `aspect` | `{ w: number; h: number }` | The slot: only its ratio sets the frame, and `w`, `h` may be pixels (`1920`, `1080`) or the ratio (`16`, `9`). |
-| `focal?` | `CropFocal` | Frame position. @default { x: 0.5, y: 0.5 } |
-| `retina?` | `number` | Output scale: `2` writes twice the pixels of the slot. @default 2 |
-| `longEdge?` | `number` | CSS pixels of the slot's long edge before the retina scale. @default 1920 |
-
-#### CropRect
-
-| Field | Type | Notes |
-|---|---|---|
-| `left` | `number` |  |
-| `top` | `number` |  |
-| `width` | `number` |  |
-| `height` | `number` |  |
-
-#### EnhanceFormError
-
-| Field | Type | Notes |
-|---|---|---|
-| `message` | `string` | What to show: the API's `error`, or the status message. |
-| `field?` | `string` | The field the API named, when it did. |
-| `status?` | `number` | HTTP status, absent for a network failure. |
-
-#### EnhanceFormOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `endpoint?` | `string` | Where to send the data. Default: the form's `action`. With neither, a valid form submits natively (only validation is enhanced). |
-| `method?` | `string` | Default: the form's `method`, then `POST`. |
-| `json?` | `boolean` | Send `application/json` instead of `FormData`. |
-| `locale?` | `string` | Language of the messages. Default: `<html lang>`, then `en`. |
-| `messages?` | `EnhanceFormMessages` | Replace any of the built-in messages. |
-| `onSuccess?` | `(response: Response, form: HTMLFormElement) => void` | A 2xx came back; the form is already reset and the status is focused. |
-| `onError?` | `(error: EnhanceFormError, form: HTMLFormElement) => void` | The request failed (a status that is not 2xx, or the network). The messages are already shown. |
-| `fetch?` | `typeof fetch` | Default: `globalThis.fetch`. |
 
 #### MoneyOptions
 
@@ -12228,11 +11533,8 @@ Types:
 | `MapColors` | `interface MapColors { brand: Rgba; brandMuted: Rgba; surface: Rgba; text: Rgba; textMuted: Rgba; outline: Rgba; success: Rgba; warning: Rgba; error: Rgba; info: Rgba; }` | Semantic map colors as `[r, g, b, a]`, resolved from the live `--ca-*` tokens. |
 | `MapInstance` | `type MapInstance = import("maplibre-gl").Map;` | The map object of the engine in use (`maplibre-gl` `Map` or `mapbox-gl` `Map`). Both share the methods this entry uses: `setStyle`, `jumpTo`, `flyTo`, `fitBounds`, `zoomIn`, `zoomOut`, `resetNorth`, `getBearing`, `on`/`off`, `addControl`. |
 | `MapPadding` | `interface MapPadding { top: number; right: number; bottom: number; left: number; }` | Pixels the map keeps clear on each side when fitting (UI that covers the stage). |
-| `MapPickInfo` | `interface MapPickInfo { x: number; y: number; object: unknown; index: number; layerId: string \| null; coordinate?: [number, number]; }` | What a pointer is over in a pickable deck.gl layer (`MapStage` `tooltip`, `onlayerhover`, `onlayerclick`). |
-| `MapPoint` | `interface MapPoint { lng: number; lat: number; }` | A point on the map, from `onmapclick` and `onvertexadd`. |
 | `MapStyles` | `interface MapStyles<S = string \| object> { light: S; dark: S; }` | A style URL or an inline style object, for the light and dark scheme. |
 | `MapTheme` | `interface MapTheme { readonly scheme: "light" \| "dark"; readonly colors: MapColors; color: (token: string, alpha?: number) => Rgba; }` | Which basemap style to show and the matching palette. `scheme` is `"light"` or `"dark"`. |
-| `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
 | `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). |
 
 #### MapColors
@@ -12259,24 +11561,6 @@ Types:
 | `bottom` | `number` |  |
 | `left` | `number` |  |
 
-#### MapPickInfo
-
-| Field | Type | Notes |
-|---|---|---|
-| `x` | `number` | Pointer position in pixels, from the top-left of the stage. |
-| `y` | `number` |  |
-| `object` | `unknown` | The datum of the layer under the pointer. |
-| `index` | `number` | Index of `object` in the layer's data. |
-| `layerId` | `string \| null` | `id` of the layer that was hit. |
-| `coordinate?` | `[number, number]` | `[lng, lat]` under the pointer, when the layer knows it. |
-
-#### MapPoint
-
-| Field | Type | Notes |
-|---|---|---|
-| `lng` | `number` |  |
-| `lat` | `number` |  |
-
 #### MapStyles
 
 | Field | Type | Notes |
@@ -12291,200 +11575,6 @@ Types:
 | `scheme` | `"light" \| "dark"` |  |
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
-
-#### MapVertex
-
-| Field | Type | Notes |
-|---|---|---|
-| `index` | `number` |  |
-
-## @codeatlasdev/ui/map/interact
-
-Types:
-
-| Type | Declaration | Notes |
-|---|---|---|
-| `DraftPoint` | `type DraftPoint = [number, number];` | `[lng, lat]`. |
-| `MapEdit` | `interface MapEdit extends MapPoint { type: "move" \| "insert" \| "remove"; index: number; }` | A vertex of `MapDraw`'s `draft` changed while editing; `lng`/`lat` is where it is now (where it was, for `remove`). |
-| `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
-
-#### MapEdit
-
-| Field | Type | Notes |
-|---|---|---|
-| `type` | `"move" \| "insert" \| "remove"` |  |
-| `index` | `number` |  |
-
-#### MapVertex
-
-| Field | Type | Notes |
-|---|---|---|
-| `index` | `number` |  |
-
-## @codeatlasdev/ui/map/layers
-
-### aggregateCells
-
-`import { aggregateCells } from "@codeatlasdev/ui/map/layers"`
-
-Groups `data` by H3 cell and averages the value of each group. Cells keep first-seen order.
-
-```ts
-function aggregateCells<T>(data: Iterable<T>, cell: (d: T) => string, value: (d: T) => number): HexCell[]
-```
-
-### arcLayer
-
-`import { arcLayer } from "@codeatlasdev/ui/map/layers"`
-
-Arcs from `from` to `to`, faint at the start and solid at the end so the direction reads. Needs `@deck.gl/layers`. The picked object is the datum.
-
-```ts
-function arcLayer<T>(options: ArcLayerOptions<T>): Promise<unknown | null>
-```
-
-### columnLayer
-
-`import { columnLayer } from "@codeatlasdev/ui/map/layers"`
-
-Extruded columns as tall as `value`, faint at the lowest value and solid at the highest. The map needs a pitch to show them. Needs `@deck.gl/layers`. The picked object is the datum.
-
-```ts
-function columnLayer<T>(options: ColumnLayerOptions<T>): Promise<unknown | null>
-```
-
-### heatLayer
-
-`import { heatLayer } from "@codeatlasdev/ui/map/layers"`
-
-A kernel-density heatmap in the color of `token`: transparent where nothing is, solid where points pile up. Needs `@deck.gl/aggregation-layers`.
-
-```ts
-function heatLayer<T>(options: HeatLayerOptions<T>): Promise<unknown | null>
-```
-
-### hexLayer
-
-`import { hexLayer } from "@codeatlasdev/ui/map/layers"`
-
-H3 cells filled by the mean `value` of the points inside, faint at the lowest mean and solid at the highest. Needs `h3-js` and `@deck.gl/layers`. The picked object is `{ cell, value, count, polygon }`.
-
-```ts
-function hexLayer<T>(options: HexLayerOptions<T>): Promise<unknown | null>
-```
-
-### pathProgress
-
-`import { pathProgress } from "@codeatlasdev/ui/map/layers"`
-
-The part of `path` already travelled when `progress` (0-1) of its length is done: the points up to there plus the interpolated end. Fewer than two points while nothing has moved.
-
-```ts
-function pathProgress(path: readonly LngLat[], progress: number): LngLat[]
-```
-
-### tripsLayer
-
-`import { tripsLayer } from "@codeatlasdev/ui/map/layers"`
-
-Routes drawn only as far as `currentTime` (0-1 of their length). With reduced motion the whole route shows, whatever `currentTime` says. Needs `@deck.gl/layers`. The picked object is `{ trip, path }`.
-
-```ts
-function tripsLayer<T>(options: TripsLayerOptions<T>): Promise<unknown | null>
-```
-
-### voronoiCells
-
-`import { voronoiCells } from "@codeatlasdev/ui/map/layers"`
-
-The Voronoi cell of every site in the plane of the coordinates (lng/lat as x/y), cut to `clip`. Result `i` belongs to `sites[i]`; it is empty when the cell lies wholly outside `clip` (or the site repeats an earlier one). Each cell starts as `clip` and is trimmed by the bisector against the other sites, nearest first, stopping once no farther site can reach it, so a cell is never larger than `clip` and no vertex falls outside it. Without `clip` the box of the sites plus 10 %.
-
-```ts
-function voronoiCells(sites: readonly LngLat[], clip?: Ring): Ring[]
-```
-
-### voronoiLayer
-
-`import { voronoiLayer } from "@codeatlasdev/ui/map/layers"`
-
-The area nearest to each site, cut to `clip`: no cell leaves it. Cells are computed in the plane of lng/lat, which suits a country or a city, not a hemisphere. Needs `@deck.gl/layers`. The picked object is `{ site, polygon }`.
-
-```ts
-function voronoiLayer<T>(options: VoronoiLayerOptions<T>): Promise<unknown | null>
-```
-
-Types:
-
-| Type | Declaration | Notes |
-|---|---|---|
-| `ArcLayerOptions` | `interface ArcLayerOptions<T> extends Base<T> { from: (d: T) => LngLat; to: (d: T) => LngLat; width?: number \| ((d: T) => number); }` |  |
-| `ColumnLayerOptions` | `interface ColumnLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; value: (d: T) => number; elevationScale?: number; radius?: number; }` |  |
-| `HeatLayerOptions` | `interface HeatLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; weight?: (d: T) => number; radius?: number; intensity?: number; }` |  |
-| `HexCell` | `interface HexCell { cell: string; value: number; count: number; }` | One H3 cell with the mean of the values that fell into it. |
-| `HexLayerOptions` | `interface HexLayerOptions<T> extends Base<T> { position?: (d: T) => LngLat; cell?: (d: T) => string; value?: (d: T) => number; resolution?: number; }` |  |
-| `LngLat` | `type LngLat = [number, number];` | `[lng, lat]`. |
-| `Ring` | `type Ring = LngLat[];` | A polygon boundary as an open ring (the first point is not repeated at the end). |
-| `TripsLayerOptions` | `interface TripsLayerOptions<T> extends Base<T> { path: (d: T) => LngLat[]; currentTime?: number; reducedMotion?: boolean; width?: number; }` |  |
-| `VoronoiLayerOptions` | `interface VoronoiLayerOptions<T> extends Base<T> { position: (d: T) => LngLat; clip?: Ring; }` |  |
-
-#### ArcLayerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `from` | `(d: T) => LngLat` | Where the arc starts, as `[lng, lat]`. |
-| `to` | `(d: T) => LngLat` | Where the arc ends, as `[lng, lat]`. |
-| `width?` | `number \| ((d: T) => number)` | Line width in pixels, one number or one per datum. Default 2. |
-
-#### ColumnLayerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `position` | `(d: T) => LngLat` | Position of a column as `[lng, lat]`. |
-| `value` | `(d: T) => number` | Height of a column. |
-| `elevationScale?` | `number` | Multiplies `value` into meters of height. Default 1. |
-| `radius?` | `number` | Radius of a column in meters (a column is a real extent on the ground, unlike a dot). Default 2000. |
-
-#### HeatLayerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `position` | `(d: T) => LngLat` | Position of a point as `[lng, lat]`. |
-| `weight?` | `(d: T) => number` | Weight of a point. Default 1. |
-| `radius?` | `number` | Radius of influence of a point in pixels. Default 30. |
-| `intensity?` | `number` | Multiplies the weights. Default 1. |
-
-#### HexCell
-
-| Field | Type | Notes |
-|---|---|---|
-| `cell` | `string` |  |
-| `value` | `number` | Mean of the values of the points in the cell. |
-| `count` | `number` | How many points fell into the cell. |
-
-#### HexLayerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `position?` | `(d: T) => LngLat` | Position of a point as `[lng, lat]`. |
-| `cell?` | `(d: T) => string` | H3 index of a point that already has one. Wins over `position`. |
-| `value?` | `(d: T) => number` | What to average per cell. Default 1 (the mean is then 1: use `count` from the pick info for density). |
-| `resolution?` | `number` | H3 resolution of the cells made from `position`, 0-15. Default 7 (about 5 km² cells). |
-
-#### TripsLayerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `path` | `(d: T) => LngLat[]` | The route of a trip as `[lng, lat]` points. |
-| `currentTime?` | `number` | How much of every route is drawn, 0 to 1 of its length. Animate it for a trip that moves. Default 1. |
-| `reducedMotion?` | `boolean` | Draw the whole route with no animation. Default: the user's reduced-motion setting. |
-| `width?` | `number` | Line width in pixels. Default 3. |
-
-#### VoronoiLayerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `position` | `(d: T) => LngLat` | Position of a site as `[lng, lat]`. |
-| `clip?` | `Ring` | Boundary the cells are cut to (for example the outline of a country). Default: the box of the sites plus 10 %. |
 
 ## @codeatlasdev/ui/markdown
 
@@ -12507,136 +11597,6 @@ const isExternalHref: (href: string) => boolean
 ```ts
 function markdownHref(url: string | null | undefined): string | undefined
 ```
-
-## @codeatlasdev/ui/media
-
-### chapterAt
-
-`import { chapterAt } from "@codeatlasdev/ui/media"`
-
-Index of the last chapter that began at or before `time` in a sorted list; `-1` before the first one.
-
-```ts
-function chapterAt(chapters: readonly Chapter[], time: number): number
-```
-
-### createScreenCapture
-
-`import { createScreenCapture } from "@codeatlasdev/ui/media"`
-
-Makes a capture: `const capture = createScreenCapture({ hint: "detail" }); await capture.start();`.
-
-```ts
-function createScreenCapture(options?: ScreenCaptureOptions): ScreenCapture
-```
-
-### cueAt
-
-`import { cueAt } from "@codeatlasdev/ui/media"`
-
-The cue showing at `time` (start inclusive, end exclusive).
-
-```ts
-function cueAt(cues: readonly Cue[], time: number): Cue | undefined
-```
-
-### formatTime
-
-`import { formatTime } from "@codeatlasdev/ui/media"`
-
-`m:ss`, or `h:mm:ss` from one hour.
-
-```ts
-function formatTime(value: number): string
-```
-
-### parseVtt
-
-`import { parseVtt } from "@codeatlasdev/ui/media"`
-
-Parses a WebVTT file into cues. Anything that is not WebVTT (no `WEBVTT` header, such as the HTML of a 404) gives no cues; a block that is a comment, a style or has a bad or backwards timing is skipped.
-
-```ts
-function parseVtt(text: string): Cue[]
-```
-
-### ScreenCapture
-
-`import { ScreenCapture } from "@codeatlasdev/ui/media"`
-
-Screen capture over `getDisplayMedia`, headless and reactive: read `state`, `stream` and `track` in a template. Everything the browser provides is injectable, so it runs under test without a picker.
-
-```ts
-class ScreenCapture
-```
-
-### sortChapters
-
-`import { sortChapters } from "@codeatlasdev/ui/media"`
-
-Chapters by start time. Does not change the input.
-
-```ts
-function sortChapters(chapters: readonly Chapter[]): Chapter[]
-```
-
-Types:
-
-| Type | Declaration | Notes |
-|---|---|---|
-| `CaptureControllerLike` | `interface CaptureControllerLike { setFocusBehavior(behavior: FocusBehavior): void; }` | What Chromium's `CaptureController` offers that this module uses. |
-| `CaptureState` | `type CaptureState = \| "idle" \| "requesting" \| "live" \| "denied" \| "unsupported" \| "ended" \| "error";` | Where a capture is. `denied` is a refusal (or a closed picker), `unsupported` a browser without the API. |
-| `CaptureStats` | `interface CaptureStats { width: number; height: number; frameRate: number; bytesSent: number; codec: string \| null; }` | What the outgoing video is doing right now. |
-| `Chapter` | `interface Chapter { start: number; title: string; }` | A named point of the media. |
-| `Cue` | `interface Cue { start: number; end: number; text: string; }` | One caption: seconds from the start of the media. |
-| `FocusBehavior` | `type FocusBehavior = \| "no-focus-change" \| "focus-capturing-application" \| "focus-captured-surface";` |  |
-| `ScreenCaptureOptions` | `interface ScreenCaptureOptions { hint?: "motion" \| "detail"; cursor?: boolean; maxSize?: { w: number; h: number }; audio?: boolean; getDisplayMedia?: ((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null; RTCPeerConnection?: new ( config?: RTCConfiguration ) => RTCPeerConnection; controller?: CaptureControllerLike \| null; focus?: FocusBehavior; preferH264?: boolean; debug?: (message: string, detail?: unknown) => void; }` |  |
-
-#### CaptureControllerLike
-
-| Field | Type | Notes |
-|---|---|---|
-| `setFocusBehavior` | `(behavior: FocusBehavior) => void` |  |
-
-#### CaptureStats
-
-| Field | Type | Notes |
-|---|---|---|
-| `width` | `number` |  |
-| `height` | `number` |  |
-| `frameRate` | `number` |  |
-| `bytesSent` | `number` |  |
-| `codec` | `string \| null` |  |
-
-#### Chapter
-
-| Field | Type | Notes |
-|---|---|---|
-| `start` | `number` |  |
-| `title` | `string` |  |
-
-#### Cue
-
-| Field | Type | Notes |
-|---|---|---|
-| `start` | `number` |  |
-| `end` | `number` |  |
-| `text` | `string` |  |
-
-#### ScreenCaptureOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `hint?` | `"motion" \| "detail"` | `motion` favours frame rate (video, animation), `detail` favours sharpness (text, slides). Sets `contentHint` and the frame rate. |
-| `cursor?` | `boolean` | Draw the pointer in the capture. @default true |
-| `maxSize?` | `{ w: number; h: number }` | Largest picture to ask for. @default { w: 1920, h: 1080 } |
-| `audio?` | `boolean` | Ask for the tab or system audio too. @default false |
-| `getDisplayMedia?` | `((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null` | Injected for tests or a wrapper. `null` means the API is missing. @default navigator.mediaDevices.getDisplayMedia |
-| `RTCPeerConnection?` | `new ( config?: RTCConfiguration ) => RTCPeerConnection` | Injected for tests. @default the global RTCPeerConnection |
-| `controller?` | `CaptureControllerLike \| null` | Chromium `CaptureController` (or a stand-in). `setFocusBehavior` runs only after `getDisplayMedia` returned, because the browser refuses it before. `null` uses none. @default a new CaptureController where it exists |
-| `focus?` | `FocusBehavior` | Focus behaviour to ask for after the capture starts. @default 'no-focus-change' |
-| `preferH264?` | `boolean` | Prefer H.264 when the peer connection is made (hardware decoders on TVs and boxes). @default false |
-| `debug?` | `(message: string, detail?: unknown) => void` | Where a non-fatal failure goes (a refused focus behaviour, a refused codec preference). @default console.debug |
 
 ## @codeatlasdev/ui/motion
 
@@ -12792,16 +11752,6 @@ A queue of actions that must reach the server even when the user is offline or t
 function createOutbox<T>(options: OutboxOptions<T>): Outbox<T>
 ```
 
-### createPushFlow
-
-`import { createPushFlow } from "@codeatlasdev/ui/offline"`
-
-The page half of web push, with the transport injected: permission and pre-prompt, subscribing with the VAPID key, saving through `api.save`, the denied state, and re-reading it when the user returns from the browser settings. Pair it with `<PushPrompt {flow} />` and, in the service worker, `createPushWorker`.
-
-```ts
-function createPushFlow(options: PushFlowOptions): PushFlow
-```
-
 ### isChunkLoadError
 
 `import { isChunkLoadError } from "@codeatlasdev/ui/offline"`
@@ -12859,11 +11809,6 @@ Types:
 | `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; destroy(): void; }` |  |
 | `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; }` |  |
 | `OutboxOptions` | `interface OutboxOptions<T> { send: (payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>; storageKey?: string; online?: () => boolean; onSent?: (item: OutboxItem<T>, result: unknown) => void; onFailed?: (item: OutboxItem<T>, error: unknown) => void; }` |  |
-| `PushApi` | `interface PushApi { publicKey(): string \| Promise<string>; save(subscription: Record<string, unknown>): unknown \| Promise<unknown>; remove?(endpoint: string): unknown \| Promise<unknown>; }` |  |
-| `PushFlow` | `interface PushFlow { readonly state: PushState; readonly error: unknown; readonly ready: Promise<void>; enable(): Promise<boolean>; disable(): Promise<void>; refresh(): Promise<void>; destroy(): void; }` |  |
-| `PushFlowOptions` | `interface PushFlowOptions { api: PushApi; registration?: () => Promise<PushRegistration \| undefined>; permission?: { get(): NotificationPermission; request(): Promise<NotificationPermission> }; }` |  |
-| `PushRegistration` | `interface PushRegistration { pushManager: { getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }; }` | The part of `ServiceWorkerRegistration` the flow uses. |
-| `PushState` | `type PushState = "unsupported" \| "idle" \| "subscribing" \| "subscribed" \| "denied" \| "error";` | Where the flow is: - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app). - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button. - `subscribing`: the browser prompt or the server call is open. - `subscribed`: the browser has a subscription and the server has it. - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`. - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again. |
 | `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
 | `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| Promise<boolean>; recoverChunks?: boolean; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
 
@@ -12983,40 +11928,6 @@ Types:
 | `onSent?` | `(item: OutboxItem<T>, result: unknown) => void` | An action went through. `result` is what `send` resolved to: swap the pending card for the real one here. |
 | `onFailed?` | `(item: OutboxItem<T>, error: unknown) => void` | An action failed and the queue stopped on it: keep its card with a "try again". |
 
-#### PushApi
-
-| Field | Type | Notes |
-|---|---|---|
-| `publicKey` | `() => string \| Promise<string>` | The VAPID public key (base64url). |
-| `save` | `(subscription: Record<string, unknown>) => unknown \| Promise<unknown>` | Stores the subscription (`PushSubscription.toJSON()`) for the signed-in user. Reject when the server did not take it. |
-| `remove?` | `(endpoint: string) => unknown \| Promise<unknown>` | Forgets one subscription on the server; called by `disable()` with its endpoint. |
-
-#### PushFlow
-
-| Field | Type | Notes |
-|---|---|---|
-| `state` | `PushState` | Reactive. See `PushState`. |
-| `error` | `unknown` | The reason of the last `error`, else `undefined`. Reactive. |
-| `ready` | `Promise<void>` | Settles when the first read of the permission and the subscription is done. |
-| `enable` | `() => Promise<boolean>` | Asks for permission when undecided, subscribes (or reuses the subscription) and saves it. Resolves whether it ended `subscribed`. Run it from a click. |
-| `disable` | `() => Promise<void>` | The user turned push off: `api.remove` with the endpoint, then unsubscribes. Sign-out must not call it (the device keeps its subscription). |
-| `refresh` | `() => Promise<void>` | Reads the permission and the subscription again. Runs by itself when the tab becomes visible, which is when someone comes back from the browser settings. |
-| `destroy` | `() => void` | Removes the listener. |
-
-#### PushFlowOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `api` | `PushApi` |  |
-| `registration?` | `() => Promise<PushRegistration \| undefined>` | The service worker registration, `undefined` when push cannot work. @default `navigator.serviceWorker.ready` when the Push API exists |
-| `permission?` | `{ get(): NotificationPermission; request(): Promise<NotificationPermission> }` | Notification permission. @default `Notification.permission` and `Notification.requestPermission()` |
-
-#### PushRegistration
-
-| Field | Type | Notes |
-|---|---|---|
-| `pushManager` | `{ getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }` |  |
-
 #### ReleaseWatch
 
 | Field | Type | Notes |
@@ -13059,26 +11970,6 @@ Registers the install, activate, message and fetch handlers of an app service wo
 function createAppServiceWorker(options: AppServiceWorkerOptions): void
 ```
 
-### createPushWorker
-
-`import { createPushWorker } from "@codeatlasdev/ui/offline/worker"`
-
-Registers the `push`, `notificationclick` and (with `api`) `pushsubscriptionchange` handlers.
-
-```ts
-function createPushWorker(options: PushWorkerOptions): void
-```
-
-### resolveClickUrl
-
-`import { resolveClickUrl } from "@codeatlasdev/ui/offline/worker"`
-
-The URL a notification click opens, as a path of this origin. A URL that is not a string, names another origin (`//evil.test`, `javascript:`), or whose path is outside `allow` gives `root`: a push payload is data from a server, never a place to send the user to.
-
-```ts
-function resolveClickUrl(url: unknown, origin: string, allow?: readonly (string | RegExp)[], root?: string): string
-```
-
 ### SKIP_WAITING
 
 `import { SKIP_WAITING } from "@codeatlasdev/ui/offline/worker"`
@@ -13104,11 +11995,6 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `AppServiceWorkerOptions` | `interface AppServiceWorkerOptions { version: string; offlineUrl?: string; shell?: string; precache?: readonly string[]; bypass?: readonly (string \| RegExp)[]; isAsset?: (url: URL, request: WorkerRequest) => boolean; maxAssets?: number; maxPrecache?: number; worker?: WorkerScope; }` |  |
-| `PushPayload` | `interface PushPayload { title?: string; body?: string; icon?: string; tag?: string; url?: string; badge?: number; }` | What the server sends in a push: every field is optional, a plain-text payload becomes `body`. |
-| `PushScope` | `interface PushScope { location: { origin: string }; registration: { showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }; clients: { matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` push reads, so this file needs no `lib: webworker`. |
-| `PushSubscriptionRecord` | `type PushSubscriptionRecord = Record<string, unknown>;` | The subscription as the server stores it (`PushSubscription.toJSON()`). |
-| `PushWorkerApi` | `interface PushWorkerApi { publicKey(): string \| Promise<string>; save(subscription: PushSubscriptionRecord): unknown \| Promise<unknown>; }` |  |
-| `PushWorkerOptions` | `interface PushWorkerOptions { title: string; icon?: string; allow?: readonly (string \| RegExp)[]; root?: string; api?: PushWorkerApi; worker?: PushScope; }` |  |
 | `WorkerRequest` | `interface WorkerRequest { url: string; method: string; mode: string; destination: string; }` | The part of `Request` the worker reads. |
 | `WorkerScope` | `interface WorkerScope { location: { origin: string }; registration: { active: unknown }; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> }; caches: { open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }; fetch(request: string \| WorkerRequest): Promise<Response>; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. |
 
@@ -13125,44 +12011,6 @@ Types:
 | `maxAssets?` | `number` | Ceiling of the runtime assets cache; the oldest entries go first. @default 150 |
 | `maxPrecache?` | `number` | Ceiling of `precache`; the rest is dropped with a warning. @default 400 |
 | `worker?` | `WorkerScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
-
-#### PushPayload
-
-| Field | Type | Notes |
-|---|---|---|
-| `title?` | `string` |  |
-| `body?` | `string` |  |
-| `icon?` | `string` |  |
-| `tag?` | `string` | Tag of the notification: a later push with the same tag replaces it. |
-| `url?` | `string` | Where a click goes (a path of this app). Checked against `allow`. |
-| `badge?` | `number` | Unread total for the app icon (Badging API): `0` clears it, absent leaves it alone. |
-
-#### PushScope
-
-| Field | Type | Notes |
-|---|---|---|
-| `location` | `{ origin: string }` |  |
-| `registration` | `{ showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }` |  |
-| `clients` | `{ matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }` |  |
-| `addEventListener` | `(type: string, listener: (event: never) => void) => void` |  |
-
-#### PushWorkerApi
-
-| Field | Type | Notes |
-|---|---|---|
-| `publicKey` | `() => string \| Promise<string>` | The VAPID public key (base64url), used when the old subscription cannot say which key it had. |
-| `save` | `(subscription: PushSubscriptionRecord) => unknown \| Promise<unknown>` | Stores the new subscription after the browser replaced the old one. |
-
-#### PushWorkerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `title` | `string` | Title of a push that carries none ("AC Comercial"): the name of your app. |
-| `icon?` | `string` | Icon of a push that carries none: the 192 px app icon. |
-| `allow?` | `readonly (string \| RegExp)[]` | Where a click may go: a string matches the start of the path (`"/avisos"`), a RegExp is tested against it. Anything else (another origin, a path outside the list, a malformed URL) opens `root`. Unset, every path of this origin is allowed. |
-| `root?` | `string` | Where a click goes when its URL is not allowed. @default "/" |
-| `api?` | `PushWorkerApi` | The same transport as the page. With it the worker handles `pushsubscriptionchange`: it subscribes again with the key of the old subscription and calls `api.save`, so notifications keep coming after the browser rotates it. |
-| `worker?` | `PushScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
 
 #### WorkerRequest
 
@@ -14520,421 +13368,6 @@ Types:
 | `maxAge?` | `number` | A cached value older than this is ignored. @default 24 hours |
 | `throttle?` | `number` | At most one write per this many ms; the last one lands. @default 1500 |
 | `version?` | `number` | Bump it when the shape of the data changes; an older cache is dropped. @default 1 |
-
-## @codeatlasdev/ui/static
-
-### actions
-
-`import { actions } from "@codeatlasdev/ui/static"`
-
-A row of call-to-action links: the first is primary, the others secondary, unless `variant` says.
-
-```ts
-function actions(links: StaticLink[], locale?: string): string
-```
-
-### announce
-
-`import { announce } from "@codeatlasdev/ui/static"`
-
-Speak `message` to assistive technology without moving focus or showing anything. No-op on the server. Announcing the same text twice in a row still re-triggers (the region is emptied first, then filled on the next frame).
-
-```ts
-function announce(message: string, politeness?: Politeness): void
-```
-
-### cardGrid
-
-`import { cardGrid } from "@codeatlasdev/ui/static"`
-
-```ts
-function cardGrid(o: CardGridOptions): string
-```
-
-### contactCards
-
-`import { contactCards } from "@codeatlasdev/ui/static"`
-
-```ts
-function contactCards(o: ContactCardsOptions): string
-```
-
-### enhanceForm
-
-`import { enhanceForm } from "@codeatlasdev/ui/static"`
-
-Makes `form` validate, send and report itself. Returns the function that takes it all away.
-
-```ts
-function enhanceForm(form: HTMLFormElement, opts?: EnhanceFormOptions): () => void
-```
-
-### enhanceSiteNav
-
-`import { enhanceSiteNav } from "@codeatlasdev/ui/static"`
-
-What a `siteHeader()` cannot do without script: - Escape closes the open dropdown and returns focus to its trigger (on a phone: closes the menu and focuses its button); - a click or tap outside closes them; - the menu is open on desktop and closed on a phone, re-synced when the window crosses the breakpoint (a browser without `::details-content` needs it; the others already show the nav).
-
-```ts
-function enhanceSiteNav(root?: ParentNode): () => void
-```
-
-### enhanceVideoFacades
-
-`import { enhanceVideoFacades } from "@codeatlasdev/ui/static"`
-
-Puts the player in place of the poster when a `videoFacade()` is activated (the link is the fallback).
-
-```ts
-function enhanceVideoFacades(root?: ParentNode): () => void
-```
-
-### faq
-
-`import { faq } from "@codeatlasdev/ui/static"`
-
-```ts
-function faq(o: FaqOptions): string
-```
-
-### formCheckbox
-
-`import { formCheckbox } from "@codeatlasdev/ui/static"`
-
-A checkbox with its label: a 24px box in a 44px row.
-
-```ts
-function formCheckbox(o: { name: string; label: Rich; value?: string; required?: boolean; }): string
-```
-
-### formField
-
-`import { formField } from "@codeatlasdev/ui/static"`
-
-```ts
-function formField(o: FormFieldOptions): string
-```
-
-### gallery
-
-`import { gallery } from "@codeatlasdev/ui/static"`
-
-```ts
-function gallery(o: GalleryOptions): string
-```
-
-### hero
-
-`import { hero } from "@codeatlasdev/ui/static"`
-
-```ts
-function hero(o: HeroOptions): string
-```
-
-### logoGrid
-
-`import { logoGrid } from "@codeatlasdev/ui/static"`
-
-```ts
-function logoGrid(o: LogoGridOptions): string
-```
-
-### raw
-
-`import { raw } from "@codeatlasdev/ui/static"`
-
-Marks `html` as trusted markup: it is written as is. Never pass user input.
-
-```ts
-const raw: (html: string) => { html: string; }
-```
-
-### siteFooter
-
-`import { siteFooter } from "@codeatlasdev/ui/static"`
-
-```ts
-function siteFooter(o: FooterOptions): string
-```
-
-### siteHeader
-
-`import { siteHeader } from "@codeatlasdev/ui/static"`
-
-```ts
-function siteHeader(o: SiteHeaderOptions): string
-```
-
-### staticForm
-
-`import { staticForm } from "@codeatlasdev/ui/static"`
-
-```ts
-function staticForm(o: StaticFormOptions): string
-```
-
-### teamGrid
-
-`import { teamGrid } from "@codeatlasdev/ui/static"`
-
-```ts
-function teamGrid(o: TeamGridOptions): string
-```
-
-### videoFacade
-
-`import { videoFacade } from "@codeatlasdev/ui/static"`
-
-A poster and a play button that is a plain link to the video: it works with no script. With `enhanceVideoFacades()` (`@codeatlasdev/ui/static`) the click puts the player in its place instead.
-
-```ts
-function videoFacade(o: VideoFacadeOptions): string
-```
-
-Types:
-
-| Type | Declaration | Notes |
-|---|---|---|
-| `CardGridOptions` | `interface CardGridOptions extends Common { items: CardItem[]; columns?: 2 \| 3 \| 4; headingLevel?: number; }` |  |
-| `CardItem` | `interface CardItem { title: string; text?: Rich; href?: string; external?: boolean; image?: StaticImage; icon?: Rich; meta?: string; }` |  |
-| `ContactCard` | `interface ContactCard { title: string; address?: string[]; phone?: string; email?: string; mapHref?: string; mapLabel?: string; hours?: string; }` |  |
-| `ContactCardsOptions` | `interface ContactCardsOptions extends Common { items: ContactCard[]; headingLevel?: number; }` |  |
-| `EnhanceFormError` | `interface EnhanceFormError { message: string; field?: string; status?: number; }` |  |
-| `EnhanceFormMessages` | `type EnhanceFormMessages = Partial< Pick< FormMessages, \| "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline" > >;` |  |
-| `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
-| `FaqOptions` | `interface FaqOptions extends Common { items: { question: string; answer: Rich; open?: boolean }[]; exclusive?: string; }` |  |
-| `FooterOptions` | `interface FooterOptions extends Common { brand?: { name: string; href?: string; text?: string; logo?: StaticImage }; columns?: { title: string; links: StaticLink[] }[]; socials?: StaticLink[]; legal?: Rich; headingLevel?: number; }` |  |
-| `FormFieldOptions` | `interface FormFieldOptions { name: string; label: string; kind?: FieldKind; required?: boolean; optional?: boolean; description?: string; value?: string; placeholder?: string; options?: { value: string; label: string }[]; attrs?: Record<string, string \| number \| boolean>; locale?: string; class?: string; }` |  |
-| `GalleryOptions` | `interface GalleryOptions extends Common { images: (StaticImage & { alt: string; caption?: string })[]; }` |  |
-| `HeroOptions` | `interface HeroOptions extends Common { title: string; tag?: string; text?: Rich; variant?: "cover" \| "split"; image?: StaticImage; media?: Rich; actions?: StaticLink[]; highlights?: { label: string; value?: string }[]; headingLevel?: number; }` |  |
-| `LogoGridOptions` | `interface LogoGridOptions extends Common { items: LogoItem[]; }` |  |
-| `LogoItem` | `interface LogoItem { name: string; logo: StaticImage; href?: string; external?: boolean; text?: string; }` |  |
-| `NavGroup` | `interface NavGroup { label: string; items: NavLink[]; }` |  |
-| `NavLink` | `interface NavLink extends StaticLink { description?: string; }` |  |
-| `Politeness` | `type Politeness = "polite" \| "assertive";` |  |
-| `Rich` | `type Rich = string \| { html: string };` | Text (escaped) or `{ html }` (trusted markup, written as is). |
-| `SiteHeaderOptions` | `interface SiteHeaderOptions { brand: { name: string; href?: string; logo?: StaticImage }; nav: (StaticLink \| NavGroup)[]; actions?: StaticLink[]; label?: string; locale?: string; id?: string; class?: string; }` |  |
-| `StaticFormOptions` | `interface StaticFormOptions { action: string; method?: "post" \| "get"; fields: string[]; submit: string; label?: string; hidden?: string; class?: string; }` |  |
-| `StaticImage` | `interface StaticImage { src: string; alt?: string; width?: number; height?: number; srcset?: string; sizes?: string; }` |  |
-| `StaticLink` | `interface StaticLink { label: string; href: string; external?: boolean; current?: boolean; variant?: "primary" \| "secondary"; }` |  |
-| `TeamGridOptions` | `interface TeamGridOptions extends Common { members: TeamMember[]; headingLevel?: number; }` |  |
-| `TeamMember` | `interface TeamMember { name: string; role?: string; city?: string; photo?: StaticImage; links?: StaticLink[]; }` |  |
-| `VideoFacadeOptions` | `interface VideoFacadeOptions extends Common { provider: "youtube" \| "vimeo"; id: string; title: string; poster?: StaticImage; ratio?: string; }` |  |
-
-#### CardGridOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `items` | `CardItem[]` |  |
-| `columns?` | `2 \| 3 \| 4` | Columns from the `md` breakpoint up. Default 3; it is 2 from `sm` and 1 below. |
-| `headingLevel?` | `number` | Level of each card's title. Default 3. |
-
-#### CardItem
-
-| Field | Type | Notes |
-|---|---|---|
-| `title` | `string` |  |
-| `text?` | `Rich` |  |
-| `href?` | `string` | Makes the whole card the link, from the title. |
-| `external?` | `boolean` |  |
-| `image?` | `StaticImage` |  |
-| `icon?` | `Rich` | An icon (inline SVG or an emoji), as trusted markup: `raw("<svg …>")`. |
-| `meta?` | `string` | A line under the text: a price, a date, a place. |
-
-#### ContactCard
-
-| Field | Type | Notes |
-|---|---|---|
-| `title` | `string` |  |
-| `address?` | `string[]` | Address lines, in `<address>`. |
-| `phone?` | `string` |  |
-| `email?` | `string` |  |
-| `mapHref?` | `string` | A link to the map; labelled by `mapLabel`. |
-| `mapLabel?` | `string` |  |
-| `hours?` | `string` | Opening hours or a note. |
-
-#### ContactCardsOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `items` | `ContactCard[]` |  |
-| `headingLevel?` | `number` |  |
-
-#### EnhanceFormError
-
-| Field | Type | Notes |
-|---|---|---|
-| `message` | `string` | What to show: the API's `error`, or the status message. |
-| `field?` | `string` | The field the API named, when it did. |
-| `status?` | `number` | HTTP status, absent for a network failure. |
-
-#### EnhanceFormOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `endpoint?` | `string` | Where to send the data. Default: the form's `action`. With neither, a valid form submits natively (only validation is enhanced). |
-| `method?` | `string` | Default: the form's `method`, then `POST`. |
-| `json?` | `boolean` | Send `application/json` instead of `FormData`. |
-| `locale?` | `string` | Language of the messages. Default: `<html lang>`, then `en`. |
-| `messages?` | `EnhanceFormMessages` | Replace any of the built-in messages. |
-| `onSuccess?` | `(response: Response, form: HTMLFormElement) => void` | A 2xx came back; the form is already reset and the status is focused. |
-| `onError?` | `(error: EnhanceFormError, form: HTMLFormElement) => void` | The request failed (a status that is not 2xx, or the network). The messages are already shown. |
-| `fetch?` | `typeof fetch` | Default: `globalThis.fetch`. |
-
-#### FaqOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `items` | `{ question: string; answer: Rich; open?: boolean }[]` |  |
-| `exclusive?` | `string` | Same `name` on every item = opening one closes the others (native, no script). Default: independent. |
-
-#### FooterOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `brand?` | `{ name: string; href?: string; text?: string; logo?: StaticImage }` |  |
-| `columns?` | `{ title: string; links: StaticLink[] }[]` |  |
-| `socials?` | `StaticLink[]` |  |
-| `legal?` | `Rich` | Copyright and legal line. |
-| `headingLevel?` | `number` | Level of the column titles. Default 2. |
-
-#### FormFieldOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `name` | `string` |  |
-| `label` | `string` |  |
-| `kind?` | `FieldKind` |  |
-| `required?` | `boolean` |  |
-| `optional?` | `boolean` | Show "(optional)" after the label. |
-| `description?` | `string` | Help text under the control, read after the label. |
-| `value?` | `string` |  |
-| `placeholder?` | `string` |  |
-| `options?` | `{ value: string; label: string }[]` | `<option>`s of a `select`. |
-| `attrs?` | `Record<string, string \| number \| boolean>` | Any other attribute of the control: `pattern`, `minlength`, `maxlength`, `autocomplete`, `rows`. Overrides the hints of the kind. |
-| `locale?` | `string` | Language of the built-in words. Default `en`. |
-| `class?` | `string` |  |
-
-#### GalleryOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `images` | `(StaticImage & { alt: string; caption?: string })[]` | `alt` is required: say what the photo shows, or `""` for a decoration. |
-
-#### HeroOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `title` | `string` |  |
-| `tag?` | `string` | Small label above the title. |
-| `text?` | `Rich` |  |
-| `variant?` | `"cover" \| "split"` | `cover`: the image fills the band behind the text. `split`: a gradient band, the text left and `media` right. |
-| `image?` | `StaticImage` | The `cover` image. Loaded eagerly: it is the largest paint. |
-| `media?` | `Rich` | The `split` aside: a picture, a video facade, a logo. |
-| `actions?` | `StaticLink[]` |  |
-| `highlights?` | `{ label: string; value?: string }[]` | A strip of facts under the band: `{ value: "20 years", label: "on the road" }`. |
-| `headingLevel?` | `number` | Default 1. |
-
-#### LogoGridOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `items` | `LogoItem[]` |  |
-
-#### LogoItem
-
-| Field | Type | Notes |
-|---|---|---|
-| `name` | `string` |  |
-| `logo` | `StaticImage` |  |
-| `href?` | `string` |  |
-| `external?` | `boolean` |  |
-| `text?` | `string` | A line under the logo. |
-
-#### NavGroup
-
-| Field | Type | Notes |
-|---|---|---|
-| `label` | `string` |  |
-| `items` | `NavLink[]` |  |
-
-#### NavLink
-
-| Field | Type | Notes |
-|---|---|---|
-| `description?` | `string` | A line under the label, in a dropdown. |
-
-#### SiteHeaderOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `brand` | `{ name: string; href?: string; logo?: StaticImage }` |  |
-| `nav` | `(StaticLink \| NavGroup)[]` |  |
-| `actions?` | `StaticLink[]` | Calls to action at the end of the nav (inside the menu on a phone). |
-| `label?` | `string` | Accessible name of the `<nav>`. Default: `Main` / `Principal`. |
-| `locale?` | `string` | Language of the built-in words. Default `en`. |
-| `id?` | `string` | Needed once more than one header is on a page (exclusive groups share it). Default `ca-mk-nav`. |
-| `class?` | `string` |  |
-
-#### StaticFormOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `action` | `string` | Where it posts with no script. |
-| `method?` | `"post" \| "get"` |  |
-| `fields` | `string[]` | The fields, as `formField()` / `formCheckbox()` markup, plus anything else. |
-| `submit` | `string` |  |
-| `label?` | `string` | Accessible name of the form. |
-| `hidden?` | `string` | Hidden honeypot or token inputs, as markup. |
-| `class?` | `string` |  |
-
-#### StaticImage
-
-| Field | Type | Notes |
-|---|---|---|
-| `src` | `string` |  |
-| `alt?` | `string` | Empty (the default) for a decorative image. |
-| `width?` | `number` | Set both: the box is reserved before the image loads. |
-| `height?` | `number` |  |
-| `srcset?` | `string` |  |
-| `sizes?` | `string` |  |
-
-#### StaticLink
-
-| Field | Type | Notes |
-|---|---|---|
-| `label` | `string` |  |
-| `href` | `string` |  |
-| `external?` | `boolean` | Opens in a new tab with `rel="noopener noreferrer"`, and says so to a screen reader. |
-| `current?` | `boolean` | The link to the current page: `aria-current="page"`. |
-| `variant?` | `"primary" \| "secondary"` | For a call to action: `primary` (default) or `secondary`. |
-
-#### TeamGridOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `members` | `TeamMember[]` |  |
-| `headingLevel?` | `number` |  |
-
-#### TeamMember
-
-| Field | Type | Notes |
-|---|---|---|
-| `name` | `string` |  |
-| `role?` | `string` |  |
-| `city?` | `string` |  |
-| `photo?` | `StaticImage` |  |
-| `links?` | `StaticLink[]` | Socials or a mail address: `{ label: "LinkedIn", href }`. The label is the accessible name. |
-
-#### VideoFacadeOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `provider` | `"youtube" \| "vimeo"` |  |
-| `id` | `string` | The video id (`dQw4w9WgXcQ`, `76979871`): letters, digits, `-` and `_`. |
-| `title` | `string` |  |
-| `poster?` | `StaticImage` | The still. YouTube: defaults to its `hqdefault` frame (a request to youtube's image host); pass your own to stay first-party. Vimeo: required. |
-| `ratio?` | `string` | Default `16 / 9`. |
 
 ## @codeatlasdev/ui/table
 

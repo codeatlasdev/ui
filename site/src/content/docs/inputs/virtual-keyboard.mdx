@@ -1,0 +1,54 @@
+---
+title: VirtualKeyboard
+description: An on-screen keyboard for kiosks without a physical one, QWERTY pt-BR with ç and accents or a numeric pad, and PinPad, a PIN entry that works with touch or a remote alone.
+group: Inputs
+order: 20
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { VirtualKeyboard, PinPad } from "@codeatlasdev/ui";
+
+  let name = $state("");
+  let pin = $state("");
+</script>
+
+<input bind:value={name} />
+<VirtualKeyboard bind:value={name} onenter={save} />
+
+<VirtualKeyboard layout="numeric" bind:value={qty} maxlength={3} size="lg" />
+
+<PinPad label="PIN" length={4} bind:value={pin} oncomplete={unlock} />
+```
+
+The default layout is the Brazilian one: letters, digits, `ç`, `-` `.` `@`, Shift, Space, Backspace and Enter, and four accent keys (`´` `` ` `` `^` `~`) that work like the dead keys of an ABNT2 keyboard. Press an accent, then a vowel: `~` then `a` types `ã`, `´` then `e` types `é`. An accent that does not compose with the next key (`~` then `k`) is typed as it is, and an accent then Space types the accent. The armed accent and Shift show as pressed (`aria-pressed`); Shift lasts for one character; Backspace first disarms an accent.
+
+Keys are at least 56 px tall and wide (`size="md"`), 72 px (`"lg"`) or 96 px (`"xl"`), buttons in a named group, so a finger, a mouse, Tab and Enter, or a remote with `spatialNav` all work. A key press never takes focus from the field you type into. `maxlength` stops typing, and a key that would pass it does nothing (an accent and its letter are one or none, never half). The labels of the special keys follow the locale (`virtualKeyboard` group, English and pt-BR).
+
+`PinPad` is a `PinInput` (masked by default, `inputmode="none"` so a touch screen does not open the system keyboard, focused on mount so a physical keyboard still types) over a numeric `VirtualKeyboard`. `oncomplete` runs once with the PIN, whichever way the last digit came. A numeric pad is a 3 by 4 grid: 1 to 9, Clear all, 0 and Delete.
+
+<Props for="VirtualKeyboard" rows={[
+  { name: "value", type: "string", default: "''", description: "Bindable text." },
+  { name: "layout", type: "'qwerty' | 'numeric'", default: "'qwerty'", description: "Brazilian QWERTY with ç and accents, or a 3 by 4 number pad." },
+  { name: "maxlength", type: "number", description: "Longest value; a key that would pass it does nothing." },
+  { name: "size", type: "'md' | 'lg' | 'xl'", default: "'md'", description: "Key size: 56, 72 or 96 px." },
+  { name: "disabled", type: "boolean", default: "false", description: "Disables every key." },
+  { name: "label", type: "string", description: "Accessible name of the group. Default Keyboard or Number pad, from the locale." },
+  { name: "onkey", type: "(key: string, value: string) => void", description: "Every key: the character, or Backspace, Clear, Shift, Enter. The value is already updated." },
+  { name: "onenter", type: "(value: string) => void", description: "The Enter key of the qwerty layout." },
+  { name: "class", type: "string", default: "''", description: "Extra class names on the root." },
+]} />
+
+<Props for="PinPad" rows={[
+  { name: "value", type: "string", default: "''", description: "Bindable PIN." },
+  { name: "length", type: "number", default: "4", description: "Number of digits." },
+  { name: "label", type: "string", description: "Label of the cells." },
+  { name: "description", type: "string", description: "Hint below the cells." },
+  { name: "error", type: "string", description: "Error message (role=\"alert\")." },
+  { name: "mask", type: "boolean", default: "true", description: "Shows a bullet instead of each digit." },
+  { name: "size", type: "'md' | 'lg' | 'xl'", default: "'lg'", description: "Key size: 56, 72 or 96 px." },
+  { name: "disabled", type: "boolean", default: "false", description: "Disables the cells and the keys." },
+  { name: "oncomplete", type: "(value: string) => void", description: "Called once when the last digit is in." },
+  { name: "class", type: "string", default: "''", description: "Extra class names on the root." },
+]} />

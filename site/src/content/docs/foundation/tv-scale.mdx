@@ -1,0 +1,36 @@
+---
+title: TV scale
+description: The 10-foot scale for a TV, a wall display or a kiosk read from a distance, with a safe margin, large text and a visible focus, driven by a remote with spatialNav.
+group: Foundation
+order: 9
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import "@codeatlasdev/ui/styles/tv.css";
+  import { spatialNav } from "@codeatlasdev/ui/actions";
+</script>
+
+<main use:spatialNav={{ autofocus: true }}>
+  <h1>Orders</h1>
+  <button>Search</button>
+</main>
+```
+
+Set `data-ca-scale="tv"` on `<html>` (`<html lang="pt-BR" data-ca-scale="tv">` in `app.html`): the type scale is `rem`-based, and only the root font size moves every `rem` with it. It is an opt-in stylesheet, `@codeatlasdev/ui/styles/tv.css`, in the `ca.utilities` layer: nothing is added to `core.css` or `global.css`.
+
+| | Normal | `data-ca-scale="tv"` |
+|---|---|---|
+| Text | `--ca-font-scale: 1` | `1.4`: body 27px, caption 22px, the smallest token above 18px |
+| Margin | none | 5% of the viewport on each side (`--ca-tv-margin-x` 5vw, `--ca-tv-margin-y` 5vh) as padding, because a TV can crop the edge of the picture |
+| Fixed chrome | `--ca-safe-*` from the device | the same 5% in `--ca-safe-top`, `-right`, `-bottom` and `-left` |
+| Focus ring | 2px, offset 2px | 4px, offset 4px, so the cursor of a remote is visible from the sofa |
+
+A theme that sets `typography.scale` writes an unlayered `--ca-font-scale` that wins over the layer; leave it unset on a TV screen. Navigation is the `spatialNav` action: arrows move focus to the nearest item on that side, Enter activates and Escape goes back. For text entry without a keyboard use `VirtualKeyboard`, and for a barcode reader `scannerInput`.
+
+<Props for="none" title="TV scale" rows={[
+  { name: "data-ca-scale=\"tv\"", type: "attribute", description: "On `html`. Needs `@codeatlasdev/ui/styles/tv.css`." },
+  { name: "--ca-tv-margin-x", type: "length", default: "5vw", description: "Horizontal safe margin." },
+  { name: "--ca-tv-margin-y", type: "length", default: "5vh", description: "Vertical safe margin." },
+]} />

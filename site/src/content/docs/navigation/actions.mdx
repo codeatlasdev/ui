@@ -1,6 +1,6 @@
 ---
 title: Actions
-description: Svelte actions from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard, long press, swipe actions, edge swipe back and a presence heartbeat.
+description: Svelte actions from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard, long press, swipe actions, edge swipe back, a presence heartbeat, remote-control navigation and barcode scanner input.
 group: Navigation
 order: 9
 ---
@@ -19,7 +19,7 @@ import LongpressSrc from "~/demos/navigation/actions/Longpress.svelte?raw";
 
 ```svelte
 <script>
-  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack, heartbeat } from "@codeatlasdev/ui/actions";
+  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack, heartbeat, spatialNav, scannerInput } from "@codeatlasdev/ui/actions";
 </script>
 
 <div use:clickOutside={() => (open = false)}>...</div>
@@ -65,6 +65,25 @@ Actions attach behavior to a plain element with `use:`. They are exported from `
 
 An installed app (home-screen iOS, a PWA window) has no browser Back. In that display mode, a drag from the start edge (the first 20px) across a third of the width calls `onback`, by default `history.back()`, which closes an open Sheet through the overlay history. A vertical drag is a scroll and does not go back. In a normal tab it adds nothing. The edge is a fixed strip (`[data-ca-edge-swipe]`, `touch-action: pan-y`), so keep tap targets off those 20px. Keyboard and screen reader users keep the Back button (`PageBack`).
 
+## Remote control and barcode readers
+
+```svelte
+<script>
+  import { spatialNav, scannerInput } from "@codeatlasdev/ui/actions";
+</script>
+
+<main use:spatialNav={{ autofocus: true, onback: () => goto("/") }}>
+  <button>Orders</button>
+  <button>Stock</button>
+</main>
+
+<div use:scannerInput={{ onScan: (code) => lookup(code) }}>…</div>
+```
+
+`spatialNav` is for a screen driven by a TV remote or the arrows of a keyboard. An arrow moves focus to the nearest focusable item on that side: an item in the same row or column always wins over one that is nearer but off the line, and without one the nearest diagonal counts the sideways miss twice. At the edge nothing moves and the page does not scroll. Enter clicks a focused element that does not click itself (a card with `tabindex="0"`); a button, link or field keeps its own Enter. Escape, and the Back key of a TV browser, call `onback` (default `history.back()`), unless something already handled the key, so an open Dialog closes first. A text field keeps its left and right arrows until the caret is at the edge; `textarea` and editable content keep all four. Disabled, hidden and `inert` items are skipped; `data-ca-spatial` with `tabindex="-1"` makes an element a target that is not a Tab stop. Combine it with `data-ca-scale="tv"` (see TV scale).
+
+`scannerInput` reads a barcode reader that types like a keyboard (keyboard wedge). A code is the characters that arrive less than `maxGap` ms apart (50), ended by Enter or Tab (`terminators`), at least `minLength` long (3): `onScan` runs once with it and the terminator is swallowed, so a form is not submitted. A person typing never reaches that speed, a held key and shortcuts are ignored, and while a text field, `textarea`, `select` or editable content has focus the keys are left alone, so a scan into a search box lands in the box. The element only scopes the lifetime: keys are read on the document.
+
 <Props for="none" title="Actions" rows={[
   { name: "clickOutside", type: "Action<HTMLElement, () => void>", description: "Calls the handler when a click lands outside the element." },
   { name: "focusTrap", type: "Action<HTMLElement, boolean>", description: "Traps Tab focus inside the element while the parameter is true." },
@@ -76,6 +95,8 @@ An installed app (home-screen iOS, a PWA window) has no browser Back. In that di
   { name: "undoable", type: "(message: string, onUndo: () => void, opts?: { duration?, label? }) => string", description: "Helper, not an action. Shows a toast with one Undo button (5000 ms by default; the label follows the locale) and returns its id. Undo runs onUndo." },
   { name: "edgeSwipeBack", type: "Action<HTMLElement, { onback?, edge?, fraction? }>", description: "In standalone display mode only: a drag from the start edge (edge px, default 20) across fraction of the width (default 1/3), mostly sideways, calls onback (default history.back()). Appends a fixed [data-ca-edge-swipe] strip; sets data-ca-swiping-back and --ca-swipe-progress on the element while dragging. Touch and pen only." },
   { name: "heartbeat", type: "Action<Element, { url, intervalMs?, pauseHidden?, onerror? }>", description: "POSTs url at once and every intervalMs (30000) with keepalive, never two at a time, so the server knows this person is here. With pauseHidden (default true) a hidden tab sends nothing and showing it beats again at once. A failed beat (network error or non-2xx) goes to onerror and the next still goes out. See Presence." },
+  { name: "spatialNav", type: "Action<HTMLElement, { selector?, onback?, autofocus? } | undefined>", description: "Remote-control navigation: arrows move focus to the nearest item on that side, Enter clicks a focused non-button, Escape or the TV Back key calls onback (default history.back()) unless the key was already handled. Text fields keep their caret keys until the caret reaches the edge. `selector` replaces the default focus targets, `autofocus` focuses the first item on mount." },
+  { name: "scannerInput", type: "Action<HTMLElement, { onScan, terminators?, maxGap?, minLength? }>", description: "Calls onScan(code) once for a burst of characters less than maxGap ms apart (default 50) ended by a terminator (default Enter and Tab) and at least minLength long (default 3). The terminator of a scan is swallowed. Slow typing, held keys, shortcuts and anything typed while a text field, textarea, select or editable content has focus never count." },
   { name: "scrollFocusable", type: "Action<HTMLElement>", description: "Makes a scroll container keyboard-reachable only while it overflows: sets tabindex=\"0\" when the content is wider or taller than the box and removes it otherwise. SimpleTable and ScrollArea use it." },
   { name: "keyboardAware", type: "Action<HTMLElement>", description: "Pads the element's bottom by --ca-kb-inset and scrolls the focused field into view when the on-screen keyboard opens. Use on composers and sticky action bars." },
   { name: "primeKeyboard", type: "() => void", description: "Helper, not an action. Call synchronously in the tap handler that opens a view with an autofocused field so iOS and Android open the on-screen keyboard. No-op with a fine pointer." },

@@ -9,6 +9,7 @@
  *   bunx @codeatlasdev/ui doctor [--fix] [--dir <path>]
  *   bunx @codeatlasdev/ui compare <urlA> <urlB> [--selector <css,...>] [--viewport 390,1280] [--props <list>] [--tolerance <px>]
  *   bunx @codeatlasdev/ui tokens import <css|json> [--map <json>] [--out <file>] [--force] [--strict]
+ *   bunx @codeatlasdev/ui tokens export --format dart [--theme <file>] [--brand <file>] [--out <file>] [--check]
  *   bunx @codeatlasdev/ui brand [--theme <file>] [--mark <svg>] [--out <dir>] ...
  *   bunx @codeatlasdev/ui theme check [--theme <file>] [--dir <path>]
  *   bunx @codeatlasdev/ui workarounds [--strict] [--pending] [paths...]
@@ -63,6 +64,7 @@ const valueFlags = [
 	"manifest",
 	"name",
 	"short-name",
+	"format",
 	"url",
 	"timeout",
 ];
@@ -77,7 +79,7 @@ const HELP = `codeatlas-ui <command>
   migrate-react  List the shadcn/Radix/Base UI/MUI imports of a React app with their replacement; fix React props in ported .svelte files
   lint     UI guard for the app: no hex colors or raw px, no inline styles, no :global(.ca-*) outside ui-guard.config.json, no literal text in templates, no word from its forbiddenTerms in template text (whole word, any case), no hard navigation (location.href = "/x", also in .ts/.js) to a route outside its reloadRoutes, and the layout rules (off-scale spacing and breakpoints, magic vh offsets, rows that cannot shrink, nested surfaces) and the mobile ones (a height in 100vh instead of var(--ca-vh), a fixed box offset from the bottom by a literal length, a fixed bottom bar without var(--ca-safe-bottom)); --rules a,b picks, bare --rules lists
   doctor   Check peers, theme wiring, viewport meta, root font size and markers; one-line fixes (--fix applies the safe ones)
-  tokens   tokens import <css|json>: turn your design tokens into theme.ts, alpha flattened and every low-contrast pair listed
+  tokens   tokens import <css|json>: turn your design tokens into theme.ts, alpha flattened and every low-contrast pair listed; tokens export --format dart: the theme and the brand as Dart for Flutter (--check fails when the file is out of date)
   theme    theme check: the build's contrast check on src/lib/theme.ts (--theme <file>), exit 1 on a pair under WCAG AA
   brand    Render the brand icons and src/generated/brand.ts without a Vite run (type-check jobs)
   workarounds  List the ca-ui-workaround(#n) markers in src and which issues are closed, and the pending ones (ca-ui-workaround(pending: reason), no issue yet); flag .ca-* selectors that target non-stable parts (read-only)
@@ -94,10 +96,14 @@ Options:
   --map <f>    tokens import: JSON of role -> token name (default: the shadcn names)
   --with <l>   init: also write lint, e2e and/or pwa (manifest, service worker, offline, robots, sitemap) (comma separated)
   --force      tokens import: overwrite --out
+  --format <f> tokens export: dart (the only one)
+  --check      tokens export: write nothing, exit 1 when --out is missing or out of date
   --fix        doctor: apply the safe fixes (TODO(lib#n) to ca-ui-workaround(#n))
   --dir <p>    project directory (init, brand, doctor; default: cwd)
   --url <u>    pick: gallery page to open (default: https://ui.codeatlas.com.br/gallery/)
   --timeout <s>  pick: give up after this many seconds (default: 600)
+
+tokens export options: --theme <file exporting theme> (default src/lib/theme.ts) --brand <file exporting brand, a defineBrand input> --out <file> (default lib/ca_theme.dart)
 
 brand options (same as caBrandPlugin): --theme <file exporting theme> --mark <svg>
   --out <dir> --base <url> --manifest <file> --name <text> --short-name <text>
@@ -181,9 +187,21 @@ if (cmd === "init") {
 	process.exit(runGuard(args.length ? args : ["src"], { ...config, rules }));
 } else if (cmd === "tokens") {
 	const [sub, input] = args;
+	if (sub === "export") {
+		const { runTokensExport } = await import("../src/cli/tokens-export.ts");
+		process.exit(
+			await runTokensExport(resolve(flag("dir") ?? process.cwd()), {
+				format: flag("format"),
+				theme: flag("theme"),
+				brand: flag("brand"),
+				out: flag("out"),
+				check: rest.includes("--check"),
+			})
+		);
+	}
 	if (sub !== "import" || !input) {
 		process.stderr.write(
-			"usage: codeatlas-ui tokens import <css|json> [--map <json>] [--out <file>] [--force] [--strict]\n"
+			"usage: codeatlas-ui tokens import <css|json> [--map <json>] [--out <file>] [--force] [--strict]\n       codeatlas-ui tokens export --format dart [--theme <file>] [--brand <file>] [--out <file>] [--check]\n"
 		);
 		process.exit(1);
 	}

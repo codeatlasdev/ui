@@ -1,0 +1,27 @@
+/* @codeatlasdev/ui — 10-foot scale for a TV or a wall display (#1151). Opt-in (not in core.css, whose size budget is spent):
+ *   import "@codeatlasdev/ui/styles/tv.css";
+ *   <html data-ca-scale="tv">
+ * Text is 1.4x (the smallest token, --ca-font-size-nano, stays above 18px), the page keeps a 5% safe margin on each
+ * side (a TV crops the edge of the picture) that fixed chrome reads through --ca-safe-*, and the focus ring is 4px, so a
+ * remote's cursor is visible from the sofa. Pair it with `spatialNav` (@codeatlasdev/ui/actions) for the arrow keys.
+ * The attribute goes on <html>: the type scale is rem-based, and only the root's font size moves every rem with it.
+ * The margin is padding on <html>, so the body's full-height rule is reduced by it to keep the page from scrolling. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.utilities {
+  html[data-ca-scale="tv"] {
+    --ca-font-scale: 1.4;
+    --ca-tv-margin-x: 5vw;
+    --ca-tv-margin-y: 5vh;
+    --ca-safe-top: var(--ca-tv-margin-y);
+    --ca-safe-bottom: var(--ca-tv-margin-y);
+    --ca-safe-left: var(--ca-tv-margin-x);
+    --ca-safe-right: var(--ca-tv-margin-x);
+    --ca-border-width-focus: 4px;
+    --ca-focus-ring-offset: 4px;
+    box-sizing: border-box;
+    padding: var(--ca-tv-margin-y) var(--ca-tv-margin-x);
+  }
+  html[data-ca-scale="tv"] body {
+    min-height: calc(var(--ca-vh) - 2 * var(--ca-tv-margin-y));
+  }
+}
