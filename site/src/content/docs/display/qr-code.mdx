@@ -1,0 +1,42 @@
+---
+title: QrCode
+description: A QR code drawn by a dependency-free encoder, always dark on a light tile with its quiet zone, with placeholder, expired and too-long states.
+group: Display
+order: 46
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { QrCode } from "@codeatlasdev/ui/qr";
+
+  let expired = $state(false);
+</script>
+
+<QrCode value="https://example.com/pair/8f3a" label="Scan to pair your phone" size={188} {expired} onrefresh={() => (expired = false)} />
+```
+
+A scanner reads dark modules on a light ground, so the code stays black on white in a dark theme too: do not recolour it. The tile carries the quiet zone (4 modules by default, as the standard asks; `margin={1}` for small prints), the image has an accessible name (say what scanning does) and the box is `size` pixels square, or set `--ca-qr-size`. With no `value` it is a busy placeholder while the link is made; `expired` dims the code, says "This code expired" and shows the refresh button; a text that does not fit in a code is an alert, never a broken picture.
+
+The encoder works on its own, in a server or a worker: byte, alphanumeric and numeric modes, versions 1 to 40 at levels L, M, Q and H, the standard's mask penalty rules. Every version and level was read back with an independent decoder, and the tests check published data and check codewords.
+
+```ts
+import { encodeQr, qrDataUrl, qrSvg } from "@codeatlasdev/ui/qr";
+
+const matrix = encodeQr("https://example.com", { ecc: "M" }); // { size, modules, get(x, y) }
+const svg = qrSvg("https://example.com", { margin: 1 });       // a string
+const png = qrDataUrl("https://example.com", { px: 320, margin: 1 }); // browser only
+```
+
+`qrPath(matrix, margin)` is the SVG path, `drawQr(ctx, matrix, px, margin)` paints on a canvas with a whole number of pixels per module, and `encodeQr` throws a `QrError` past version 40 (2953 bytes at level L).
+
+<Props rows={[
+  { name: "value", type: "string", description: "The text to encode. Unset shows the placeholder." },
+  { name: "ecc", type: "'L' | 'M' | 'Q' | 'H'", default: "'M'", description: "Error correction level." },
+  { name: "size", type: "number", default: "188", description: "Side of the tile in CSS pixels." },
+  { name: "margin", type: "number", default: "4", description: "Light modules around the code." },
+  { name: "label", type: "string", description: "Names the image. Default QR code." },
+  { name: "expired", type: "boolean", default: "false", description: "The code can no longer be used." },
+  { name: "onrefresh", type: "() => void", description: "The refresh button of the expired state was pressed." },
+  { name: "class", type: "string", default: "''", description: "Extra classes on the root." },
+]} />

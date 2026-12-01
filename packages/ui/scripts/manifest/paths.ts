@@ -23,6 +23,8 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/forms`]: "forms/index.ts",
 	[`${PKG}/calendar`]: "calendar/index.ts",
 	[`${PKG}/media`]: "media/index.ts",
+	[`${PKG}/commerce`]: "commerce/index.ts",
+	[`${PKG}/qr`]: "qr/index.ts",
 	[`${PKG}/offline`]: "offline/index.ts",
 	[`${PKG}/markdown`]: "markdown/index.ts",
 };
@@ -36,6 +38,8 @@ export const API_ENTRIES: Record<string, string> = {
 	[`${PKG}/vite`]: "vite-plugin.ts",
 	[`${PKG}/astro`]: "astro.ts",
 	[`${PKG}/pwa`]: "pwa/index.ts",
+	[`${PKG}/pdf`]: "pdf/index.ts",
+	[`${PKG}/print`]: "print/index.ts",
 	[`${PKG}/state`]: "state/index.ts",
 	[`${PKG}/actions`]: "actions/index.ts",
 	[`${PKG}/seo`]: "seo/index.ts",

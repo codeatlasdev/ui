@@ -339,6 +339,30 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `.ca-checkout-steps` `.ca-checkout-steps__body` `.ca-checkout-steps__edit` `.ca-checkout-steps__head` `.ca-checkout-steps__marker` `.ca-checkout-steps__step` `.ca-checkout-steps__summary` `.ca-checkout-steps__title`. State on the step: `data-open`, `data-done`. Token: `--ca-checkout-marker` (marker size).
 
+## QtyStepper
+
+`.ca-qty` `.ca-qty__btn` `.ca-qty__input`. State: `data-size="sm|md"`, `data-disabled` on the root, `data-limit` on a button at the minimum or maximum (it stays focusable). Token: `--ca-qty-height` (control height; 44px on a coarse pointer).
+
+## PriceTiers
+
+`.ca-price-tiers` `.ca-price-tiers__price` `.ca-price-tiers__range` `.ca-price-tiers__row` `.ca-price-tiers__unit`. `data-current` and `aria-current="true"` on the row of the current quantity.
+
+## FreeShippingBar
+
+`.ca-free-shipping` `.ca-free-shipping__text`; `data-reached` once the threshold is met. The bar is a `Progress`.
+
+## CartSummary
+
+`.ca-cart-summary` `.ca-cart-summary__actions` `.ca-cart-summary__note` `.ca-cart-summary__row` `.ca-cart-summary__rows` `.ca-cart-summary__title`. `.ca-cart-summary__row--total` is the total row; `data-tone="discount|muted"` on a row; `data-loading` and `aria-busy` on the root.
+
+## ProductCard
+
+`.ca-product-card` `.ca-product-card__actions` `.ca-product-card__add` `.ca-product-card__badge` `.ca-product-card__body` `.ca-product-card__from` `.ca-product-card__link` `.ca-product-card__media` `.ca-product-card__meta` `.ca-product-card__now` `.ca-product-card__price` `.ca-product-card__title` `.ca-product-card__was`. `data-unavailable` on the root. The link's `::after` covers the card; the add button and `actions` sit above it.
+
+## QrCode
+
+`.ca-qr` `.ca-qr__expired` `.ca-qr__note` `.ca-qr__placeholder` `.ca-qr__refresh` `.ca-qr__svg`. `data-state="loading|ready|expired|error"`. Token: `--ca-qr-size` (side, default 188px). The code is always black on white, whatever the theme: scanners need it.
+
 ## OnboardingChecklist
 
 `.ca-onboarding` `.ca-onboarding__count` `.ca-onboarding__desc` `.ca-onboarding__head` `.ca-onboarding__list` `.ca-onboarding__marker` `.ca-onboarding__name` `.ca-onboarding__step` `.ca-onboarding__text` `.ca-onboarding__title`; `data-done` on a finished step.

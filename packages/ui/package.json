@@ -122,6 +122,24 @@
 			"svelte": "./dist/media/index.js",
 			"default": "./dist/media/index.js"
 		},
+		"./commerce": {
+			"types": "./dist/commerce/index.d.ts",
+			"svelte": "./dist/commerce/index.js",
+			"default": "./dist/commerce/index.js"
+		},
+		"./qr": {
+			"types": "./dist/qr/index.d.ts",
+			"svelte": "./dist/qr/index.js",
+			"default": "./dist/qr/index.js"
+		},
+		"./pdf": {
+			"types": "./dist/pdf/index.d.ts",
+			"default": "./dist/pdf/index.js"
+		},
+		"./print": {
+			"types": "./dist/print/index.d.ts",
+			"default": "./dist/print/index.js"
+		},
 		"./forms": {
 			"types": "./dist/forms/index.d.ts",
 			"svelte": "./dist/forms/index.js",
@@ -319,6 +337,8 @@
 		"@resvg/resvg-js": "^2.6.0",
 		"satori": "^0.64.0",
 		"png-to-ico": "^3.0.0",
+		"jspdf": "^3.0.0 || ^4.0.0",
+		"html-to-image": "^1.11.0",
 		"maplibre-gl": "^5.0.0 || ^6.0.0",
 		"mapbox-gl": "^3.0.0",
 		"@deck.gl/core": "~9.4.0",
@@ -361,6 +381,12 @@
 			"optional": true
 		},
 		"typescript": {
+			"optional": true
+		},
+		"jspdf": {
+			"optional": true
+		},
+		"html-to-image": {
 			"optional": true
 		},
 		"maplibre-gl": {

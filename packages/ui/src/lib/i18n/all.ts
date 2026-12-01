@@ -33,6 +33,7 @@ import { colorField } from "./groups/colorField.js";
 import { colorPicker } from "./groups/colorPicker.js";
 import { combobox } from "./groups/combobox.js";
 import { commandPalette } from "./groups/commandPalette.js";
+import { commerce } from "./groups/commerce.js";
 import { common } from "./groups/common.js";
 import { composer } from "./groups/composer.js";
 import { consentBanner } from "./groups/consentBanner.js";
@@ -93,6 +94,7 @@ import { policyGate } from "./groups/policyGate.js";
 import { presence } from "./groups/presence.js";
 import { previewStage } from "./groups/previewStage.js";
 import { propertyList } from "./groups/propertyList.js";
+import { qrCode } from "./groups/qrCode.js";
 import { rail } from "./groups/rail.js";
 import { rangeHistogram } from "./groups/rangeHistogram.js";
 import { rating } from "./groups/rating.js";
@@ -187,6 +189,8 @@ export const groups = {
 	countdownRing,
 	envBanner,
 	checkoutSteps,
+	commerce,
+	qrCode,
 	policyGate,
 	presence,
 	consentBanner,
