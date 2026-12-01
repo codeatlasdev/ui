@@ -289,6 +289,22 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `data-state="waiting|visible|ready"` on the root; `aria-busy` while loading. Token: `--ca-content-loader-min` (height kept, set from `minHeight`). `LoadingBoundary mode="brand"` renders the same `__brand`, `__mark`, `__caption` and `__pulse` inside its pending region.
 
+## EnvBanner
+
+`.ca-env-banner`, tone on `data-tone` (`info`, `success`, `warning`, `danger`). A fixed pill at the bottom-start corner of the viewport (`z-index: var(--ca-z-snackbar)`), `pointer-events: none`, hidden when printing; drawn only after mount, so it is not in the server HTML. Tokens: `--ca-env-banner-fill`, `--ca-env-banner-on`. `TestAccountBanner` renders the same element.
+
+## CountdownRing
+
+`.ca-countdown` `.ca-countdown__arc` `.ca-countdown__svg` `.ca-countdown__text` `.ca-countdown__track`. State on the root: `data-state="running|expired"`, `data-urgent` once at or under the smallest `announceAt`. Dynamic custom properties: `--ca-cd-size` (diameter) and `--ca-cd-fraction` (0 to 1, the part of the ring left). Colour: `--ca-cd-color`.
+
+## PolicyGate
+
+`.ca-policy__error` `.ca-policy__heading` `.ca-policy__list` `.ca-policy__paragraph` `.ca-policy__text`. The modal is a `Dialog` (`size="lg"`); `.ca-policy__text` is the scroll region (half the viewport height, a keyboard stop while it overflows).
+
+## Presence
+
+`.ca-presence` with `data-state="online|idle|offline"` (offline is a hollow ring; all three take the same box) and `data-overlay` to pin it to the bottom-end corner of the positioned parent. Tokens: `--ca-presence-size` (default `0.625rem`), `--ca-presence-color`. `PresenceList`: `.ca-presence-list` `.ca-presence-list__avatar` `.ca-presence-list__detail` `.ca-presence-list__empty` `.ca-presence-list__meta` `.ca-presence-list__name` `.ca-presence-list__row` `.ca-presence-list__state` `.ca-presence-list__text`.
+
 ## ErrorPage
 
 `.ca-error-page` `.ca-error-page__actions` `.ca-error-page__bubble` `.ca-error-page__hint` `.ca-error-page__inner` `.ca-error-page__status` `.ca-error-page__title`

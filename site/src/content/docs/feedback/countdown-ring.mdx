@@ -1,0 +1,35 @@
+---
+title: CountdownRing
+description: A ring that empties over a deadline, with the time left as m:ss, announced once at the thresholds you choose and an expired state.
+group: Feedback
+order: 14
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { CountdownRing } from "@codeatlasdev/ui";
+
+  let code = $state("482 913");
+</script>
+
+<CountdownRing seconds={120} onexpire={() => (code = null)} />
+
+<!-- Joined 33 s into a 120 s window: the ring starts at 72 % -->
+<CountdownRing seconds={87} max={120} announceAt={[30, 10]} />
+```
+
+The ring is a `role="timer"` named "Time left" with no live region of its own, so a screen reader is not read every second. It speaks through the shared announcer instead: politely, once, when the time left reaches each `announceAt` threshold (`[10]` by default: "10 seconds left"), and once more when it runs out. A threshold the ring starts below is not announced. The last threshold also turns the ring urgent (`data-urgent`).
+
+The clock reads the real time every 250 ms, so a throttled background tab catches up instead of running late. `onexpire` runs exactly once per run. A new `seconds` value starts a new run; use `{#key}` to restart with the same value. At zero the ring shows its expired state (`data-state="expired"`, an empty ring and "Expired"); pass an `expired` snippet to show something else there.
+
+<Props for="CountdownRing" rows={[
+  { name: "seconds", type: "number", description: "Seconds left now. Changing it starts a new run." },
+  { name: "max", type: "number", description: "The span the full ring stands for. Default: seconds." },
+  { name: "onexpire", type: "() => void", description: "Runs once when the time is up." },
+  { name: "announceAt", type: "number[]", default: "[10]", description: "Seconds-left thresholds announced once each." },
+  { name: "label", type: "string", description: "Accessible name. Default from the locale (Time left)." },
+  { name: "size", type: "number", default: "56", description: "Diameter in px." },
+  { name: "expired", type: "Snippet", description: "Content shown once expired, instead of Expired." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

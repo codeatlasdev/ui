@@ -1,0 +1,40 @@
+---
+title: PolicyGate
+description: Pauses an action the server refuses until a usage policy is accepted, then runs it again once, without losing the draft behind it.
+group: Feedback
+order: 15
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { Button, PolicyGate, PolicyNotAcceptedError } from "@codeatlasdev/ui";
+
+  let draft = $state("");
+
+  async function publish() {
+    const res = await fetch("/api/posts", { method: "POST", body: draft });
+    if (res.status === 403) throw new PolicyNotAcceptedError("policy");
+    return res.json();
+  }
+</script>
+
+<PolicyGate policy={policyText} onaccept={() => fetch("/api/policy/accept", { method: "POST" })}>
+  {#snippet children(guard)}
+    <textarea bind:value={draft}></textarea>
+    <Button onclick={() => guard(publish)}>Publish</Button>
+  {/snippet}
+</PolicyGate>
+```
+
+`guard(action)` runs the action. When it throws a `PolicyNotAcceptedError` (or an error your `isPolicyError` recognises) a modal shows the policy. The controls behind it stay mounted, so the draft is untouched. **Accept** calls `onaccept` to save the acceptance and, only when that succeeds, runs the action again, exactly once; `guard` resolves with its result. If the second run is refused again, that error is thrown to the caller, never looped. **Not now**, Escape and the close button close the modal and `guard` resolves `undefined`. Any other error passes straight through, with no modal. If `onaccept` fails the modal stays open with an error and the action is not run.
+
+The policy is plain text: `#` lines are headings, `- ` lines are lists, blank lines separate paragraphs (`parsePolicy` does the split; you can also pass the blocks). It is rendered as elements, never as HTML. Long text scrolls inside the modal, which is a keyboard stop while it overflows, and the buttons stay in view on a 390×844 phone.
+
+<Props for="PolicyGate" rows={[
+  { name: "policy", type: "string | PolicyBlock[]", description: "The policy text or ready blocks." },
+  { name: "onaccept", type: "() => void | Promise<void>", description: "Saves the acceptance. A rejection keeps the modal open." },
+  { name: "isPolicyError", type: "(error: unknown) => boolean", description: "Tells a policy refusal from another error. Default: error instanceof PolicyNotAcceptedError." },
+  { name: "title", type: "string", description: "Modal title. Default from the locale." },
+  { name: "children", type: "Snippet<[guard]>", description: "Your controls; guard(action) runs an action behind the gate." },
+]} />

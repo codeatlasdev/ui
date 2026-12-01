@@ -8,6 +8,7 @@
 	import type { Snippet } from "svelte";
 	import type { HTMLDialogAttributes } from "svelte/elements";
 	import { Spring } from "svelte/motion";
+	import { scrollFocusable } from "../../actions/scroll-focusable.js";
 	import { reducedMotion } from "../../stores/reduced-motion.svelte";
 	import "../Dialog/dialog.css";
   const t = useMessages(sheet);
@@ -168,7 +169,7 @@
 				</div>
 			{/if}
 		</div>
-		<div class="ca-sheet__body">
+		<div class="ca-sheet__body" use:scrollFocusable>
 			{@render children()}
 		</div>
 		{#if footer}
