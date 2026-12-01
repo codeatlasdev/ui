@@ -38,6 +38,7 @@ import { commerce } from "./groups/commerce.js";
 import { common } from "./groups/common.js";
 import { composer } from "./groups/composer.js";
 import { consentBanner } from "./groups/consentBanner.js";
+import { consentScreen } from "./groups/consentScreen.js";
 import { copyButton } from "./groups/copyButton.js";
 import { copyField } from "./groups/copyField.js";
 import { cornerAssistant } from "./groups/cornerAssistant.js";
@@ -57,12 +58,14 @@ import { errorPage } from "./groups/errorPage.js";
 import { eventCalendar } from "./groups/eventCalendar.js";
 import { exportMenu } from "./groups/exportMenu.js";
 import { externalLink } from "./groups/externalLink.js";
+import { feedbackPanel } from "./groups/feedbackPanel.js";
 import { feedList } from "./groups/feedList.js";
 import { fieldCounter } from "./groups/fieldCounter.js";
 import { fileUpload } from "./groups/fileUpload.js";
 import { filterBar } from "./groups/filterBar.js";
 import { forms } from "./groups/forms.js";
 import { gestures } from "./groups/gestures.js";
+import { helpOffer } from "./groups/helpOffer.js";
 import { hotkeys } from "./groups/hotkeys.js";
 import { imageCrop } from "./groups/imageCrop.js";
 import { infoTip } from "./groups/infoTip.js";
@@ -116,6 +119,7 @@ import { splashScreen } from "./groups/splashScreen.js";
 import { staticSite } from "./groups/staticSite.js";
 import { stepper } from "./groups/stepper.js";
 import { stepWizard } from "./groups/stepWizard.js";
+import { stories } from "./groups/stories.js";
 import { table } from "./groups/table.js";
 import { textField } from "./groups/textField.js";
 import { themeToggle } from "./groups/themeToggle.js";
@@ -243,6 +247,10 @@ export const groups = {
 	imageCrop,
 	screenCapture,
 	videoPlayer,
+	consentScreen,
+	feedbackPanel,
+	helpOffer,
+	stories,
 	motionStage,
 	localeSwitcher,
 	mediaGrid,

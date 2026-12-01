@@ -1,0 +1,62 @@
+---
+title: ConsentScreen
+description: The "allow this app to connect" screen as presentation only, with both sides of the link, the host the person returns to, an unverified-app warning, permissions with a risk level and fixed actions on a phone.
+group: Feedback
+order: 13
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ConsentScreen, hostOf } from "@codeatlasdev/ui/consent";
+
+  let status = $state("idle");
+</script>
+
+<ConsentScreen
+  app={{ name: "Claude", src: "/clients/claude.svg" }}
+  product={{ name: "Wi" }}
+  returnHost={hostOf(redirectUri)}
+  publisher="anthropic.com"
+  verified={client.verified}
+  permissions={[
+    { id: "read", label: "See your projects", description: "Reads names and dates.", risk: "low" },
+    { id: "delete", label: "Delete data", description: "Removes items for good.", risk: "high" },
+  ]}
+  {status}
+  onallow={async () => { status = "working"; await approve(); status = "success"; }}
+  ondeny={deny}
+/>
+```
+
+It lives in `@codeatlasdev/ui/consent` and holds no OAuth logic: you run the flow in `onallow` and `ondeny` and move `status` (`idle`, `working`, `success`). While `working` Allow shows its spinner and both buttons wait; on `success` the form is replaced by an animated check and a line, announced to screen readers, and you redirect.
+
+## The parts
+
+Each is also exported for a screen that needs only some:
+
+- `AppLinkHeader` — the app's logo (or initials) and the product's, with a connector between them. For a screen reader it is one image, "Claude to Wi". The connector's dot travels while a decision is pending and stops under reduced motion.
+- `RedirectHostCard` — where the person lands, in large monospace type, and optionally who published the app. It is text, never a link.
+- `UnverifiedAppAlert` — the warning for an app that registered itself and is not on your allowlist. It is a `role="note"`: on the page from the start, not a live alert. `ConsentScreen` shows it when `verified` is `false`.
+- `PermissionList` — one row per permission with its level in an icon, a colour and words ("Low risk", "Medium risk", "High risk"), never colour alone, and a plain sentence on what it allows.
+
+`choices` is a snippet between the permissions and the promises, for the organization and the resources. `promises` replaces the two default lines of security promises. On a phone Allow and Deny sit in a `StickyActions` bar fixed to the bottom.
+
+## Showing where the browser really goes
+
+`hostOf(uri)` returns the host as the browser reads it, so `https://claude.ai@evil.example/cb` shows `evil.example`, and an international name comes back as punycode (`xn--pple-43d.com`), so a look-alike is not hidden. It returns an empty string for text that is not an address. `highestRisk(permissions)` gives the most serious level, to tint a heading or decide whether to ask twice.
+
+<Props for="ConsentScreen" rows={[
+  { name: "app", type: "{ name: string; src?: string }", description: "The app asking for access." },
+  { name: "product", type: "{ name: string; src?: string }", description: "Your product." },
+  { name: "permissions", type: "Permission[]", description: "Each has `id`, `label`, `risk` (`low`, `medium`, `high`) and optionally `description`." },
+  { name: "returnHost", type: "string", description: "The host the person returns to; pass `hostOf(redirectUri)`." },
+  { name: "publisher", type: "string", description: "The host that published the app." },
+  { name: "verified", type: "boolean", default: "true", description: "`false` shows the unverified-app warning." },
+  { name: "status", type: "'idle' | 'working' | 'success'", default: "'idle'", description: "Drives the buttons and the success state." },
+  { name: "onallow", type: "() => void", description: "Allow was pressed." },
+  { name: "ondeny", type: "() => void", description: "Deny was pressed." },
+  { name: "title", type: "string", description: "Heading. Default \"Connect {app} to {product}\"." },
+  { name: "promises", type: "string[]", description: "Security promises under the permissions." },
+  { name: "choices", type: "Snippet", description: "Organization and resource choices." },
+]} />

@@ -215,6 +215,18 @@ Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
 
 Parts: `ca-animated-number`
 
+## AnnotationEditor
+
+`import { AnnotationEditor } from "@codeatlasdev/ui/feedback"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `src` | `string` |  | Address of the screenshot (an object URL). |
+| `onsave` | `(png: Blob) => void` |  |  |
+| `oncancel` | `() => void` |  |  |
+
+Parts: `ca-annot` `ca-annot__actions` `ca-annot__cursor` `ca-annot__hint` `ca-annot__img` `ca-annot__surface` `ca-annot__svg` `ca-annot__text` `ca-annot__tools`
+
 ## AppForm
 
 `import { AppForm } from "@codeatlasdev/ui"`
@@ -244,6 +256,27 @@ Internal (may change in any release): `ca-x-aside-split`
 Variables: `--ca-aside-top` `--ca-aside-width` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
 
 Data attributes: `data-aside-bounded`
+
+## AppLinkHeader
+
+`import { AppLinkHeader } from "@codeatlasdev/ui/consent"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `app` | `Party` |  |  |
+| `product` | `Party` |  |  |
+| `settled?` | `boolean` | `false` | Stops the connector's pulse (a decision was made). Default false. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-applink` `ca-applink__dot` `ca-applink__line`
+
+Internal (may change in any release): `ca-applink-run`
+
+Variables: `--ca-applink-run`
+
+Data attributes: `data-settled`
 
 ## AppList
 
@@ -1523,6 +1556,33 @@ Parts: `ca-connection-status__line`
 
 Parts: `ca-consent` `ca-consent__actions` `ca-consent__hint` `ca-consent__link` `ca-consent__option` `ca-consent__options` `ca-consent__text` `ca-consent__title`
 
+## ConsentScreen
+
+`import { ConsentScreen } from "@codeatlasdev/ui/consent"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `app` | `Party` |  |  |
+| `product` | `Party` |  |  |
+| `permissions` | `Permission[]` |  |  |
+| `returnHost` | `string` |  | The host the person returns to. |
+| `publisher?` | `string` |  | The host that published the app. |
+| `verified?` | `boolean` | `true` | `false` shows the unverified-app warning. Default true. |
+| `status?` | `'idle' \| 'working' \| 'success'` | `'idle'` | `idle`, `working` (Allow shows its spinner and both buttons wait) or `success` (an animated check, then you redirect). |
+| `onallow?` | `() => void` |  |  |
+| `ondeny?` | `() => void` |  |  |
+| `title?` | `string` |  | Heading. Default "Connect {app} to {product}". |
+| `promises?` | `string[]` |  | Security promises under the permissions. Default: two lines on access and password. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `choices`: Organization and resource choices, between the permissions and the promises.
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'title'>`
+
+Parts: `ca-consent` `ca-consent__check` `ca-consent__heading` `ca-consent__promises` `ca-consent__success` `ca-consent__title`
+
+Internal (may change in any release): `ca-consent-pop`
+
 ## Container
 
 `import { Container } from "@codeatlasdev/ui"`
@@ -2679,6 +2739,19 @@ Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children' \| 'target' \| '
 
 Parts: `ca-external-link`
 
+## FeedbackPanel
+
+`import { FeedbackPanel } from "@codeatlasdev/ui/feedback"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `open?` | `boolean` | `false` | `bind:` |
+| `capture?` | `FeedbackCapture` |  | `createFeedbackCapture()` started at app start, so the console and request buffers are full. |
+| `transport` | `(report: FeedbackReport) => Promise<void>` |  | Sends the report. A rejection shows the failure and lets the person try again. |
+| `onsent?` | `(report: FeedbackReport) => void` |  |  |
+
+Parts: `ca-feedback` `ca-feedback__note` `ca-feedback__sent` `ca-feedback__shot`
+
 ## FeedList
 
 `import { FeedList } from "@codeatlasdev/ui"` (generic: `T`)
@@ -3025,6 +3098,20 @@ Parts: `ca-heading` `ca-heading--display` `ca-heading--display-2` `ca-heading--d
 | `tooltipFormatter?` | `(value: number) => string` |  |  |
 | `height?` | `string` | `"240px"` |  |
 | `class?` | `string` | `""` |  |
+
+## HelpOffer
+
+`import { HelpOffer } from "@codeatlasdev/ui/feedback"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `signal` | `StruggleKind \| null` |  | What the detector saw; `null` hides the card. |
+| `onaccept?` | `(signal: StruggleKind) => void` |  | The person took the offer. |
+| `ondismiss?` | `() => void` |  |  |
+
+Parts: `ca-help-offer` `ca-help-offer__actions` `ca-help-offer__text`
+
+Internal (may change in any release): `ca-help-in`
 
 ## Highlight
 
@@ -4454,6 +4541,21 @@ Data attributes: `data-layout` (`inline`), `data-on`, `data-score` (`1` `2` `3`)
 
 Tokens: `--ca-pwstrength-empty-bg` `--ca-pwstrength-gap` `--ca-pwstrength-label-leading` `--ca-pwstrength-label-tracking`
 
+## PermissionList
+
+`import { PermissionList } from "@codeatlasdev/ui/consent"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `Permission[]` |  |  |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, 'class' \| 'children'>`
+
+Parts: `ca-perms` `ca-perms__body` `ca-perms__desc` `ca-perms__icon` `ca-perms__item` `ca-perms__label` `ca-perms__risk`
+
+Data attributes: `data-risk` (`high` `low` `medium`)
+
 ## PhoneField
 
 `import { PhoneField } from "@codeatlasdev/ui/forms"`
@@ -5259,6 +5361,20 @@ Also accepts: `Omit<HTMLLiAttributes, 'class' \| 'children'>`
 Parts: `ca-record-row` `ca-record-row__actions` `ca-record-row__cells` `ca-record-row__identity`
 
 Variables: `--ca-record-columns`
+
+## RedirectHostCard
+
+`import { RedirectHostCard } from "@codeatlasdev/ui/consent"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `host` | `string` |  | The host the browser returns to. |
+| `publisher?` | `string` |  | The host that published the app. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-redirect` `ca-redirect__host` `ca-redirect__list` `ca-redirect__publisher` `ca-redirect__row`
 
 ## ReleaseTimeline
 
@@ -6227,6 +6343,46 @@ Snippets: `children`: Bar buttons.
 
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
 
+## StoryRail
+
+`import { StoryRail } from "@codeatlasdev/ui/social"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `StoryAuthor[]` |  |  |
+| `onselect?` | `(item: StoryAuthor, index: number) => void` |  |  |
+| `label?` | `string` |  | Accessible name of the row. Default "Stories". |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onselect'>`
+
+Parts: `ca-avatar` `ca-story-rail` `ca-story-rail__cell` `ca-story-rail__item` `ca-story-rail__name` `ca-story-rail__ring`
+
+Data attributes: `data-seen`
+
+## StoryViewer
+
+`import { StoryViewer } from "@codeatlasdev/ui/social"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `open?` | `boolean` | `false` | `bind:` |
+| `items` | `StoryItem[]` |  |  |
+| `index?` | `number` | `0` | `bind:` The story shown, bindable. |
+| `onindex?` | `(index: number) => void` |  | Called with the new index each time the story changes (tap, key, or the bar running out). |
+| `onclose?` | `() => void` |  |  |
+| `history?` | `boolean` | `true` | Give the layer a browser-history entry so Back closes it. Default true. |
+
+Parts: `ca-story` `ca-story__author` `ca-story__bars` `ca-story__btn` `ca-story__caption` `ca-story__fill` `ca-story__frame` `ca-story__head` `ca-story__media` `ca-story__nav` `ca-story__nav--next` `ca-story__nav--prev` `ca-story__seg` `ca-story__spacer` `ca-story__stage` `ca-story__time` `ca-story__top`
+
+Internal (may change in any release): `ca-story-fill` `ca-story-in` `ca-story-out`
+
+Variables: `--ca-story-ms`
+
+Data attributes: `data-calm`, `data-paused`, `data-state` (`active` `closed` `done` `open`)
+
+Tokens: `--ca-story-ms`
+
 ## StreamControls
 
 `import { StreamControls } from "@codeatlasdev/ui"`
@@ -7004,6 +7160,15 @@ Parts: `ca-turnstile`
 Parts: `ca-typing` `ca-typing--reserve` `ca-typing__dots` `ca-typing__text`
 
 Internal (may change in any release): `ca-typing-bounce`
+
+## UnverifiedAppAlert
+
+`import { UnverifiedAppAlert } from "@codeatlasdev/ui/consent"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `host` | `string` |  |  |
+| `class?` | `string` | `''` |  |
 
 ## UpdateNotice
 
@@ -11828,6 +11993,185 @@ Types:
 | `max?` | `number` | Largest quantity. Default none. |
 | `multiple?` | `number` | Quantities are multiples of this (a box of 6). Default 1. |
 
+## @codeatlasdev/ui/consent
+
+### highestRisk
+
+`import { highestRisk } from "@codeatlasdev/ui/consent"`
+
+The most serious level in a permission list (`low` when empty).
+
+```ts
+function highestRisk(items: readonly { risk: Risk }[]): Risk
+```
+
+### hostOf
+
+`import { hostOf } from "@codeatlasdev/ui/consent"`
+
+The host a redirect address sends the browser to, as the browser reads it: a user name in front of the host is dropped (`https://claude.ai@evil.example` is `evil.example`) and an international name comes back as punycode, so a look-alike is not hidden. Empty when the text is not an address.
+
+```ts
+function hostOf(uri: string): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `Risk` | `type Risk = "low" \| "medium" \| "high";` |  |
+
+## @codeatlasdev/ui/feedback
+
+### createFeedbackCapture
+
+`import { createFeedbackCapture } from "@codeatlasdev/ui/feedback"`
+
+```ts
+function createFeedbackCapture(options?: FeedbackCaptureOptions): FeedbackCapture
+```
+
+### createSessionGate
+
+`import { createSessionGate } from "@codeatlasdev/ui/feedback"`
+
+One signal per browser session: the first `take()` is true, later ones false, also across detectors and page loads (sessionStorage; this gate's own memory when storage is unavailable).
+
+```ts
+function createSessionGate(options?: { key?: string; storage?: Pick<Storage, "getItem" | "setItem">; }): StruggleGate
+```
+
+### createStruggleDetector
+
+`import { createStruggleDetector } from "@codeatlasdev/ui/feedback"`
+
+```ts
+function createStruggleDetector(options: StruggleOptions): StruggleDetector
+```
+
+### redactPii
+
+`import { redactPii } from "@codeatlasdev/ui/feedback"`
+
+Replaces what identifies a person with a label: a bearer token or JWT becomes `[token]`, an e-mail `[email]`, a card number (Luhn-valid, 13 to 19 digits) `[card]` and a CPF `[cpf]`.
+
+```ts
+function redactPii(text: string): string
+```
+
+### redactUrl
+
+`import { redactUrl } from "@codeatlasdev/ui/feedback"`
+
+An address safe to keep: credentials and the fragment dropped, every query value hidden (the names stay, they say what the request was), PII in the path redacted. A relative address stays relative.
+
+```ts
+function redactUrl(url: string): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `ConsoleLine` | `interface ConsoleLine { level: "log" \| "info" \| "warn" \| "error" \| "debug"; text: string; at: number; }` |  |
+| `FeedbackCapture` | `interface FeedbackCapture { start(): void; stop(): void; consoleLines(): ConsoleLine[]; networkEntries(): NetworkEntry[]; screenshot(root?: HTMLElement): Promise<Blob \| null>; }` |  |
+| `FeedbackCaptureOptions` | `interface FeedbackCaptureOptions { ring?: { console?: number; network?: number }; globals?: { console: Console; fetch?: typeof fetch }; exclude?: string; maskSelector?: string; htmlToImage?: () => Promise<HtmlToImageLike>; }` |  |
+| `HtmlToImageLike` | `interface HtmlToImageLike { toCanvas( node: HTMLElement, options?: { filter?: (node: Node) => boolean; pixelRatio?: number; cacheBust?: boolean } ): Promise<HTMLCanvasElement>; }` | The part of `html-to-image` the capture uses. |
+| `NetworkEntry` | `interface NetworkEntry { method: string; url: string; status: number \| null; ms: number; at: number; }` |  |
+| `Point` | `type Point = { x: number; y: number };` |  |
+| `Shape` | `type Shape = \| { kind: "rect"; a: Point; b: Point } \| { kind: "arrow"; a: Point; b: Point } \| { kind: "text"; at: Point; text: string };` |  |
+| `StruggleDetector` | `interface StruggleDetector { click(e: { x: number; y: number; target: unknown; at?: number }): void; invalidSubmit(form: unknown): void; validSubmit(form: unknown): void; attach(root?: Document \| HTMLElement): () => void; reset(): void; }` |  |
+| `StruggleGate` | `interface StruggleGate { take(): boolean; }` | Decides whether a signal may be shown. `take()` is true once per session. |
+| `StruggleKind` | `type StruggleKind = "rage-click" \| "invalid-submit";` |  |
+| `StruggleOptions` | `interface StruggleOptions { rageClicks?: { count?: number; windowMs?: number; radius?: number } \| false; invalidSubmits?: number \| false; onSignal: (signal: StruggleSignal) => void; gate?: boolean \| StruggleGate; now?: () => number; }` |  |
+| `StruggleSignal` | `interface StruggleSignal { kind: StruggleKind; target: unknown; count: number; at: number; }` |  |
+
+#### ConsoleLine
+
+| Field | Type | Notes |
+|---|---|---|
+| `level` | `"log" \| "info" \| "warn" \| "error" \| "debug"` |  |
+| `text` | `string` | Already redacted. |
+| `at` | `number` |  |
+
+#### FeedbackCapture
+
+| Field | Type | Notes |
+|---|---|---|
+| `start` | `() => void` | Starts recording console lines and `fetch` calls. Calling it twice does nothing. |
+| `stop` | `() => void` | Stops and puts `console` and `fetch` back. The buffers keep what they have. |
+| `consoleLines` | `() => ConsoleLine[]` |  |
+| `networkEntries` | `() => NetworkEntry[]` |  |
+| `screenshot` | `(root?: HTMLElement) => Promise<Blob \| null>` | A PNG of `root` (default `document.body`) without your own UI and with fields and PII pixelated, or `null` when `html-to-image` is missing or fails. Never throws; the live page is not touched. |
+
+#### FeedbackCaptureOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `ring?` | `{ console?: number; network?: number }` | Buffer sizes. Defaults: 50 console lines, 30 requests. |
+| `globals?` | `{ console: Console; fetch?: typeof fetch }` | Where `console` and `fetch` are patched. Default `globalThis`. |
+| `exclude?` | `string` | Selector of what a screenshot leaves out (your own UI). Default `[data-ca-feedback-exclude]`, which `FeedbackPanel` carries. |
+| `maskSelector?` | `string` | Selector of what a screenshot pixelates besides the built-in set. |
+| `htmlToImage?` | `() => Promise<HtmlToImageLike>` | Your own `import("html-to-image")`. Default: the library imports it by name; neither found means no screenshot. |
+
+#### HtmlToImageLike
+
+| Field | Type | Notes |
+|---|---|---|
+| `toCanvas` | `(node: HTMLElement, options?: { filter?: (node: Node) => boolean; pixelRatio?: number; cacheBust?: boolean }) => Promise<HTMLCanvasElement>` |  |
+
+#### NetworkEntry
+
+| Field | Type | Notes |
+|---|---|---|
+| `method` | `string` |  |
+| `url` | `string` | Query values hidden, credentials dropped. |
+| `status` | `number \| null` | `null` when the request failed before an answer. |
+| `ms` | `number` |  |
+| `at` | `number` |  |
+
+#### Point
+
+| Field | Type | Notes |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+
+#### StruggleDetector
+
+| Field | Type | Notes |
+|---|---|---|
+| `click` | `(e: { x: number; y: number; target: unknown; at?: number }) => void` | One click. `attach()` calls it for you. |
+| `invalidSubmit` | `(form: unknown) => void` | A submit the form refused (native validation or yours). `attach()` listens for the native one. |
+| `validSubmit` | `(form: unknown) => void` | A submit that went through: the count for that form starts over. |
+| `attach` | `(root?: Document \| HTMLElement) => () => void` | Listens on `root` (default `document`) for clicks, `invalid` and `submit`. Returns the way to stop. |
+| `reset` | `() => void` |  |
+
+#### StruggleGate
+
+| Field | Type | Notes |
+|---|---|---|
+| `take` | `() => boolean` |  |
+
+#### StruggleOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `rageClicks?` | `{ count?: number; windowMs?: number; radius?: number } \| false` | `count` clicks within `windowMs` ms and `radius` px of the first, on the same target. Defaults 3, 800, 40. `false` turns it off. |
+| `invalidSubmits?` | `number \| false` | Invalid submits in a row on one form. Default 2. `false` turns it off. |
+| `onSignal` | `(signal: StruggleSignal) => void` |  |
+| `gate?` | `boolean \| StruggleGate` | `true` lets one signal through per browser session (`createSessionGate()`); or your own gate. Default: every signal. |
+| `now?` | `() => number` | Clock for events without `at`. Default `performance.now()`. |
+
+#### StruggleSignal
+
+| Field | Type | Notes |
+|---|---|---|
+| `kind` | `StruggleKind` |  |
+| `target` | `unknown` | The clicked element, or the form. |
+| `count` | `number` | Clicks, or invalid attempts, that made the signal. |
+| `at` | `number` | `at` of the last click or attempt. |
+
 ## @codeatlasdev/ui/forms
 
 ### centsToDisplay
@@ -15074,6 +15418,56 @@ Types:
 | `width?` | `number` |  |
 | `height?` | `number` |  |
 | `load?` | `(name: string) => Promise<unknown>` | Loads a peer by package name. @default `(name) => import(name)`. Pass your own where a bundler cannot resolve a computed dynamic import (`(n) => n === "satori" ? import("satori") : import("@resvg/resvg-js")`). |
+
+## @codeatlasdev/ui/social
+
+### clampIndex
+
+`import { clampIndex } from "@codeatlasdev/ui/social"`
+
+`index` kept inside `0..count-1` (0 when empty).
+
+```ts
+function clampIndex(index: number, count: number): number
+```
+
+### classifyRelease
+
+`import { classifyRelease } from "@codeatlasdev/ui/social"`
+
+Reads a finished press. `holdMs` or longer is a hold (the story was paused under the finger, the release just resumes it); a mostly vertical drag down of at least `swipe` px closes; a press that stayed within `slop` px is a tap.
+
+```ts
+function classifyRelease(move: { dx: number; dy: number; ms: number }, options?: { holdMs?: number; slop?: number; swipe?: number }): Release
+```
+
+### segmentStates
+
+`import { segmentStates } from "@codeatlasdev/ui/social"`
+
+One state per segment of the progress bar: earlier ones done, the current one active, later ones todo.
+
+```ts
+function segmentStates(index: number, count: number): SegmentState[]
+```
+
+### tapZone
+
+`import { tapZone } from "@codeatlasdev/ui/social"`
+
+Which half of the stage a press at `x` landed on: the right half goes forward, the left back (mirrored in RTL).
+
+```ts
+function tapZone(x: number, rect: { left: number; width: number }, rtl?: boolean): TapZone
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `Release` | `type Release = "tap" \| "hold" \| "close" \| "none";` | What a pointer release means: a tap on a half, the end of a hold, a swipe down, or nothing. |
+| `SegmentState` | `type SegmentState = "done" \| "active" \| "todo";` |  |
+| `TapZone` | `type TapZone = "prev" \| "next";` |  |
 
 ## @codeatlasdev/ui/sound
 

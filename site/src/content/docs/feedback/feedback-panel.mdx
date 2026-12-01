@@ -1,0 +1,55 @@
+---
+title: FeedbackPanel
+description: A problem report with a screenshot that is redacted before it leaves the page, a console and request buffer, an annotation editor for pointer, touch and keyboard, and your own transport.
+group: Feedback
+order: 14
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { createFeedbackCapture, FeedbackPanel } from "@codeatlasdev/ui/feedback";
+
+  const capture = createFeedbackCapture({ maskSelector: ".customer-card" });
+  capture.start();
+  let open = $state(false);
+</script>
+
+<button onclick={() => (open = true)}>Report a problem</button>
+<FeedbackPanel bind:open {capture} transport={(report) => send(report)} />
+```
+
+It lives in `@codeatlasdev/ui/feedback`. `transport` receives one `FeedbackReport` (`message`, `screenshot` as a PNG `Blob` or `null`, `console`, `network`, `page`, `at`) and returns a promise; a rejection shows "The report could not be sent" and leaves the form as it was so the person can try again.
+
+## The screenshot
+
+`html-to-image` draws the page, and it is an **optional peer**: install it (`bun add html-to-image`) to get screenshots, or pass your own import with `htmlToImage: () => import("html-to-image")`. Without it the panel says a screenshot is not available and the report goes without one, with no error.
+
+- **The panel is not in the picture.** Anything inside an element with `data-ca-feedback-exclude` is left out (the panel and `HelpOffer` carry it); `exclude` changes the selector.
+- **Fields are pixelated.** Passwords and every text-like `input`, `textarea`, `select` and editable region, plus any element with `data-ca-mask` or matching `maskSelector`. Text in the page that holds PII (an e-mail, a CPF, a card number) is pixelated line by line.
+- **The live page is not touched.** The boxes are measured, the picture is drawn, and the blocks are painted on the canvas afterwards: no class, style or node is added to the page, so nothing flickers and nothing can be left behind.
+
+The person sees the picture before sending, can leave it out, and can draw on it.
+
+## Console and requests
+
+`capture.start()` keeps the newest 50 console lines and 30 `fetch` calls (`ring: { console, network }` change the sizes) and `capture.stop()` puts `console` and `fetch` back. Text goes through `redactPii` first: `email@x.com` becomes `[email]`, a CPF `[cpf]`, a card number (checksum-valid) `[card]`, a bearer token or JWT `[token]`. A request keeps its method, status and time and its address through `redactUrl`: query values and credentials are dropped, the parameter names stay. The person can leave this activity out with a checkbox.
+
+## The annotation editor
+
+`AnnotationEditor` is also exported. Pick Rectangle, Arrow or Text and draw by pointer or finger (the area has `touch-action: none`, so the dialog does not scroll under the drag, and a tap with no drag draws nothing), or focus the drawing area and use the keyboard: the arrow keys move a pointer **1%** of the picture, **10%** with Shift; Enter sets the first corner and a second Enter finishes the shape; the Text tool opens a field at the pointer and Enter places the note. Escape cancels the shape in progress, and with none it leaves the editor. Undo and Clear all are buttons; Done burns the shapes into the PNG that is sent.
+
+<Props for="FeedbackPanel" rows={[
+  { name: "open", type: "boolean", default: "false", description: "Bindable. Opening takes the screenshot." },
+  { name: "capture", type: "FeedbackCapture", description: "From `createFeedbackCapture()`. Without it the panel is a plain message form." },
+  { name: "transport", type: "(report: FeedbackReport) => Promise<void>", description: "Sends the report." },
+  { name: "onsent", type: "(report: FeedbackReport) => void", description: "Called after `transport` resolved." },
+]} />
+
+<Props title="createFeedbackCapture options" for="none" rows={[
+  { name: "ring", type: "{ console?: number; network?: number }", default: "{ console: 50, network: 30 }", description: "Buffer sizes." },
+  { name: "exclude", type: "string", default: "[data-ca-feedback-exclude]", description: "Selector of what a screenshot leaves out." },
+  { name: "maskSelector", type: "string", description: "Selector of what a screenshot pixelates besides the built-in set." },
+  { name: "htmlToImage", type: "() => Promise<HtmlToImageLike>", description: "Your own `import(\"html-to-image\")`." },
+  { name: "globals", type: "{ console, fetch }", default: "globalThis", description: "Where console and fetch are patched." },
+]} />

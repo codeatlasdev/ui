@@ -1,0 +1,52 @@
+---
+title: HelpOffer
+description: createStruggleDetector senses repeated clicks and repeated refused submits, a session gate keeps it from nagging, and HelpOffer offers help in words from the catalog.
+group: Feedback
+order: 15
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { onMount } from "svelte";
+  import { createStruggleDetector, HelpOffer } from "@codeatlasdev/ui/feedback";
+
+  let signal = $state(null);
+  onMount(() =>
+    createStruggleDetector({ gate: true, onSignal: (s) => (signal = s.kind) }).attach()
+  );
+</script>
+
+<HelpOffer {signal} onaccept={() => (reportOpen = true)} ondismiss={() => (signal = null)} />
+```
+
+It lives in `@codeatlasdev/ui/feedback`, beside `FeedbackPanel`: `onaccept` is a natural place to open it.
+
+## The signals
+
+- **`rage-click`** — `count` clicks (3) within `windowMs` (800 ms) on the same element and within `radius` (40 px) of the first one. Two clicks never fire, however close; three spread over two seconds do not either; a click on another element starts over.
+- **`invalid-submit`** — `invalidSubmits` (2) refused submits in a row on one form. A form with five invalid fields counts as one attempt (the native `invalid` events of one submit are counted once), a submit that goes through starts the count over, and an attempt on another form breaks the run. For a form you validate yourself call `detector.invalidSubmit(form)` and `detector.validSubmit(form)`.
+
+`rageClicks: false` or `invalidSubmits: false` turns one off. `detector.attach(root)` listens on `document` by default and returns the way to stop; `detector.click({ x, y, target })` feeds a click from anywhere else. `onSignal` receives `{ kind, target, count, at }`.
+
+## The gate
+
+`gate: true` lets **one** signal through per browser session, of either kind: the first offer is a courtesy, the second is a nag. It is kept in `sessionStorage`, so a second detector or a page reload in the same session stays quiet; when storage is blocked it still gates in memory. `createSessionGate({ key, storage })` makes one you can name, and any object with `take(): boolean` works as a gate.
+
+## HelpOffer
+
+A card fixed to the bottom end of the screen that shows while `signal` is set. It never takes focus (the person is mid-task), is announced once through the shared live region, closes on Escape and carries `data-ca-feedback-exclude`, so a screenshot does not include it. The two lines come from the `helpOffer` group of the catalog, in `en` and `pt-BR`, and say what was noticed without promising a person on the other end. Override them with `registerLocale` like any other group.
+
+<Props for="HelpOffer" rows={[
+  { name: "signal", type: "'rage-click' | 'invalid-submit' | null", description: "What the detector saw; `null` hides the card." },
+  { name: "onaccept", type: "(signal) => void", description: "The person took the offer." },
+  { name: "ondismiss", type: "() => void", description: "The person said not now, or pressed Escape." },
+]} />
+
+<Props title="createStruggleDetector options" for="none" rows={[
+  { name: "rageClicks", type: "{ count?, windowMs?, radius? } | false", default: "{ count: 3, windowMs: 800, radius: 40 }", description: "Repeated clicks." },
+  { name: "invalidSubmits", type: "number | false", default: "2", description: "Refused submits in a row on one form." },
+  { name: "onSignal", type: "(signal: StruggleSignal) => void", description: "Called with each signal that passes the gate." },
+  { name: "gate", type: "boolean | { take(): boolean }", description: "`true`: one signal per session." },
+  { name: "now", type: "() => number", default: "performance.now", description: "Clock for events without a time." },
+]} />
