@@ -189,13 +189,13 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `target-size-min` | A pointer target is at least 24 by 24 CSS px | Use `Button` or `IconButton` at their own size and never shrink one with app CSS; in a dense row keep `--ca-space-2` or more between controls. |
+| `target-size` | A pointer target is at least 24 by 24 CSS px | Use `Button` or `IconButton` at their own size and never shrink one with app CSS; in a dense row keep `--ca-space-2` or more between controls. |
 | `target-size-coarse` | A target is at least 44 px on a coarse pointer | Leave the global 44 px target of `(pointer: coarse)` alone, grow the hit area with padding rather than the glyph, and never write an override in the app. |
 | `target-spacing` | Targets are separated by at least 8 px | Put `gap: var(--ca-space-2)` or more between adjacent controls, or use `ButtonGroup` and `Stack` which already space them. |
 | `focus-indicator` | A tab stop on screen has an outline or a ring | Keep the core's focus system (`--ca-focus-ring`, `--ca-focus-offset`) and never write `outline: none` on a control; a custom control uses `:focus-visible` with the ring token. |
 | `focus-offscreen` | Tab never lands outside the viewport | Remove `tabindex` or `visibility` tricks on hidden content: use `inert` or `hidden` on what is off screen, and `Drawer` or `Sheet` for panels that slide in. |
 | `focus-after-tap` | Activating a control keeps focus in place | Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back. |
-| `focus-not-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
+| `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
 | `focus-indicator-appearance` | The focus indicator is at least 2 px and 3:1 | Draw focus with `--ca-focus-ring` and `--ca-focus-offset` only; do not thin it or recolor it in the app. |
 
 ### Layout and navigation
@@ -210,7 +210,7 @@ const fullName = $derived(`${first} ${last}`);
 | `window-margins` | Page margins are 16 px at compact and 24 px from medium | Let `PageShell` own the page gutter (`--ca-space-4` then `--ca-space-6`) and never add padding to a page inside it. |
 | `top-leading-importance` | The most important item is top and leading | Put the title and the one primary action in the `PageShell` header, first in the source order and aligned to the leading edge. |
 | `reflow-320` | No two-dimensional scrolling at 320 px | Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container. |
-| `text-200-percent` | The layout survives text at 200% | Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `.ca-clamp` or `ClampedText` instead of a fixed height. |
+| `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `.ca-clamp` or `ClampedText` instead of a fixed height. |
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
@@ -245,7 +245,7 @@ const fullName = $derived(`${first} ${last}`);
 | `line-length` | Body text runs 45 to 75 characters a line | Wrap running text in `.ca-prose` or cap it with `max-width: var(--ca-measure)` (52ch). |
 | `line-length-max` | Text never runs past 80 characters a line | Wrap running text in `.ca-prose` or cap it with `max-width: var(--ca-measure)`. |
 | `body-text-size` | Running text is not smaller than 12 px | Use the type roles (`.ca-text-body`, `.ca-text-caption`) or `--ca-font-size-body1`; keep `--ca-font-size-micro` for non-essential labels. |
-| `type-scale-only` | Font sizes come from the type scale | Use `.ca-text-title`, `.ca-text-heading`, `.ca-text-body`, `.ca-text-label`, `.ca-text-caption` or `--ca-font-size-*` and `--ca-line-height-*`. |
+| `off-scale-type` | Font sizes come from the type scale | Use `.ca-text-title`, `.ca-text-heading`, `.ca-text-body`, `.ca-text-label`, `.ca-text-caption` or `--ca-font-size-*` and `--ca-line-height-*`. |
 | `no-light-small-text` | Small text is not set in a light weight | Use the regular, medium or semibold weights of the type roles; never `font-weight: 300` on body or caption text. |
 | `break-walls-of-text` | A long run of text has headings, lists or emphasis | Break it with headings, short lists and `Callout`; in prose use `.ca-prose` so headings and lists are styled. |
 | `proportional-digits` | Changing numbers use tabular digits | Use `.ca-text-num`, or `Stat`, `KpiCard` and `AnimatedNumber`, which already use tabular digits. |
@@ -273,6 +273,7 @@ const fullName = $derived(`${first} ${last}`);
 | Rule | Correct | Fix |
 |---|---|---|
 | `motion-tokens` | Durations and easings come from tokens | Write `transition: opacity var(--ca-duration-base) var(--ca-ease-standard)`; use `--ca-ease-decelerate` to enter and `--ca-ease-accelerate` to exit. |
+| `off-scale-duration` | Animation durations come from the duration scale | Write `transition-duration: var(--ca-duration-base)`; use `--ca-duration-fast` to exit and `--ca-duration-press` for a press. |
 | `exit-shorter-than-enter` | An exit is shorter than its entrance | Exit with `--ca-duration-fast` and `--ca-ease-accelerate`, enter with `--ca-duration-base` and `--ca-ease-decelerate`. |
 | `reduced-motion-opacity-only` | Under reduced motion only opacity animates | Wrap movement in `@media (prefers-reduced-motion: no-preference)` and fade instead; the core components already switch off their own motion. |
 | `motion-never-blocks` | Motion can be cancelled and is rare on frequent actions | Do not lock the control during a transition; give a frequent action no entrance, or `--ca-duration-press` at most. |
@@ -295,23 +296,24 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `prominent-buttons-per-view` | One or two prominent buttons per view | Keep one `Button variant="filled"` for the main action; make the rest `variant="outlined"` or `"ghost"`, or move them into `DropdownMenu`. |
+| `button-hierarchy` | One or two prominent buttons per region | Keep one `Button variant="filled"` for the main action; make the rest `variant="outlined"` or `"ghost"`, or move them into `DropdownMenu`. |
 | `action-hierarchy` | One group of actions has one primary | Keep one `Button variant="filled"` per group and give the others `variant="outlined"` or `"ghost"`. |
-| `primary-not-destructive` | The primary action is never destructive | Use `Button variant="destructive"` for the destructive action, keep the filled brand button for the safe one, and confirm in `AlertDialog`. |
+| `button-hierarchy-destructive` | The primary action is never destructive | Use `Button variant="destructive"` for the destructive action, keep the filled brand button for the safe one, and confirm in `AlertDialog`. |
 | `preferred-by-style-not-size` | The preferred choice differs by style, not size | Choose `variant` (filled, outlined, ghost) and keep one `size` across the group. |
 | `status-as-action` | A status is quieter than the action beside it | Show state with `StatusChip` or `Badge`, smaller and quieter than the actions. |
-| `default-trailing-cancel-leading` | The default button is trailing, Cancel is leading | Put the default action last in the `actions` snippet of `Dialog` and `AlertDialog`: the footer keeps it trailing, and on top when it stacks; do not reverse it with CSS. |
+| `button-hierarchy-order` | The default button is trailing, Cancel is leading | Put the default action last in the `actions` snippet of `Dialog` and `AlertDialog`: the footer keeps it trailing, and on top when it stacks; do not reverse it with CSS. |
 | `no-alert-at-start` | No alert at start or for an undoable action | Offer undo with a `Toaster` toast; keep `AlertDialog` for an action that cannot be undone. |
-| `one-modal-at-a-time` | One modal at a time | Close the first before opening the next, or replace the second with a step inside the first; the `layers` store tells you whether a modal is open. |
+| `modal-stack` | One modal at a time | Close the first before opening the next, or replace the second with a step inside the first; the `layers` store tells you whether a modal is open. |
 | `done-with-cancel` | A Done button comes with Cancel | Put a Cancel (or Back) button beside the primary action in the `actions` of `Dialog` and `Sheet`. |
-| `one-popover-at-a-time` | One popover at a time, never a cascade | Use one `Popover` per trigger and put nested choices inside it as a list instead of opening another. |
+| `modal-stack-popover` | One popover at a time, never over its anchor | Use one `Popover` per trigger and put nested choices inside it as a list instead of opening another. |
 | `hard-navigation` | In-app links do not reload the page | Call `goto()` (SvelteKit) or use an `<a href>`; list the routes that must reload in `reloadRoutes` of `ui-guard.config.json`. |
 
 ### Surfaces, edges and shape
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `radius-scale` | Corner radii come from the shape scale | Use `--ca-radius-xs` to `--ca-radius-xl`, `--ca-radius-control` or `--ca-radius-pill`; do not write `border-radius: 7px`. |
+| `off-scale-radius` | Corner radii come from the shape scale | Use `--ca-radius-xs` to `--ca-radius-xl`, `--ca-radius-control` or `--ca-radius-pill`; do not write `border-radius: 7px`. |
+| `off-scale-shadow` | Shadows come from the elevation scale | Use `--ca-shadow-xs` to `--ca-shadow-xl` (or `--ca-elevation-*`) and never write the shadow in the app. |
 | `resting-elevation` | Resting elevation stays at levels 0 to 3 | Use `--ca-elevation-0` to `--ca-elevation-3` at rest and `--ca-elevation-4` or `-5` on `:hover` and while dragging; separate surfaces with `--ca-surface-*` tones first. |
 | `glass-control-layer-only` | Blur belongs to the control layer, sparingly | Set `data-ca-blur="<role>"` on chrome only (`SiteHeader`, `GlassAppBar`, overlays); keep content on the default `solid` style. |
 | `nested-surface` | One frame per group | Keep one `Card` per group and separate what is inside it with `Divider` or spacing. |
@@ -333,6 +335,14 @@ const fullName = $derived(`${first} ${last}`);
 | `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
 | `tight-stack` | Stacked fields are at least 8 px apart | Leave the spacing to `FormSection`, or give each pair 12 to 16 px (`--ca-space-3` to `--ca-space-4`). |
+
+### Using the components
+
+| Rule | Correct | Fix |
+|---|---|---|
+| `reimplemented-component` | Markup that copies a component is replaced by the component | Use the component named in the finding: `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list or segmented choice, `AlertDialog` for a native confirm, `ExternalLink` for a link out. |
+| `contract` | A component is used within its contract | Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`. |
+| `part-override` | App CSS restyles a part only through the public API | Use the component's variables and data attributes (`get_component`, `list_parts`), a prop such as `variant` or `size`, or a `--ca-*` token; mark a missing hook with `ca-ui-workaround(#n)` after opening the issue. |
 
 ### Code and tokens
 
