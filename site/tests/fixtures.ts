@@ -138,30 +138,54 @@ export async function expectNoViolations(results: AxeResults, testInfo: TestInfo
  * the capture phase on `document`. `client:visible` islands only hydrate after entering the
  * viewport: the next pending one is scrolled to (nested ones become pending once their parent
  * hydrated), and the scroll position is restored afterwards. Islands inside a closed `<details>`
- * (the demo "Code" panels) are never rendered, so they never intersect and are ignored. The 50ms
- * timeout is only a safety net for a hydration that finished between two checks.
+ * (the demo "Code" panels) and `client:visible` islands with no box (`display: none`) are never
+ * rendered, so they never intersect and are ignored. The 50ms timeout is only a safety net for a
+ * hydration that finished between two checks.
+ *
+ * The wait has a deadline (`timeout`, 15 s): an island that never hydrates (a chunk request that
+ * stalls or fails, #1035) throws an error naming each pending island's `component-url` and `client`
+ * instead of holding the test until its own timeout with no hint of the culprit.
  */
-export async function waitIslands(page: Page, selector = "astro-island") {
-	await page.evaluate(async (sel) => {
-		const y = scrollY;
-		const rendered = (el: HTMLElement) => !el.closest("details:not([open])");
-		const pending = () =>
-			[...document.querySelectorAll<HTMLElement>(`${sel}[ssr]`)].filter(rendered);
-		let wake = () => {};
-		const onHydrate = () => wake();
-		document.addEventListener("astro:hydrate", onHydrate, true);
-		for (let p = pending(); p.length; p = pending()) {
-			const next = p.find((el) => el.getAttribute("client") === "visible");
-			// `astro-island` is `display: contents` (no box), so scroll its first rendered child.
-			if (next) (next.firstElementChild ?? next).scrollIntoView({ block: "center" });
-			await new Promise<void>((resolve) => {
-				wake = resolve;
-				setTimeout(resolve, 50);
-			});
-		}
-		document.removeEventListener("astro:hydrate", onHydrate, true);
-		scrollTo(0, y);
-	}, selector);
+export async function waitIslands(page: Page, selector = "astro-island", timeout = 15_000) {
+	await page.evaluate(
+		async ({ sel, ms }) => {
+			const y = scrollY;
+			const t0 = performance.now();
+			const rendered = (el: HTMLElement) =>
+				!el.closest("details:not([open])") &&
+				(el.getAttribute("client") !== "visible" ||
+					(el.firstElementChild ?? el).getClientRects().length > 0);
+			const pending = () =>
+				[...document.querySelectorAll<HTMLElement>(`${sel}[ssr]`)].filter(rendered);
+			let wake = () => {};
+			const onHydrate = () => wake();
+			document.addEventListener("astro:hydrate", onHydrate, true);
+			try {
+				for (let p = pending(); p.length; p = pending()) {
+					if (performance.now() - t0 > ms)
+						throw new Error(
+							`${p.length} island(s) still not hydrated after ${ms} ms: ${p
+								.map(
+									(el) =>
+										`${el.getAttribute("component-url")} (client:${el.getAttribute("client")})`
+								)
+								.join(", ")}`
+						);
+					const next = p.find((el) => el.getAttribute("client") === "visible");
+					// `astro-island` is `display: contents` (no box), so scroll its first rendered child.
+					if (next) (next.firstElementChild ?? next).scrollIntoView({ block: "center" });
+					await new Promise<void>((resolve) => {
+						wake = resolve;
+						setTimeout(resolve, 50);
+					});
+				}
+			} finally {
+				document.removeEventListener("astro:hydrate", onHydrate, true);
+				scrollTo(0, y);
+			}
+		},
+		{ sel: selector, ms: timeout }
+	);
 }
 
 /** Navigates and waits until the page's islands have hydrated (event handlers attached). */
