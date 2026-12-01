@@ -4359,6 +4359,7 @@ Parts: `ca-pie-center` `ca-pie-center__label` `ca-pie-center__value`
 | `length?` | `number` | `6` |  |
 | `value?` | `string` | `''` | `bind:` |
 | `type?` | `'numeric' \| 'text'` | `'numeric'` |  |
+| `inputmode?` | `'none' \| 'numeric' \| 'text'` |  | Which system keyboard a touch screen opens. "none" keeps it closed (PinPad has its own keys). Default follows `type`. |
 | `label?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `error?` | `string` |  |  |
@@ -4372,6 +4373,25 @@ Parts: `ca-pin` `ca-pin--disabled` `ca-pin--error` `ca-pin__caret` `ca-pin__cell
 Internal (may change in any release): `ca-pin-blink`
 
 Data attributes: `data-active`
+
+## PinPad
+
+`import { PinPad } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` | `""` | `bind:` |
+| `length?` | `number` | `4` |  |
+| `label?` | `string` |  |  |
+| `description?` | `string` |  |  |
+| `error?` | `string` |  |  |
+| `disabled?` | `boolean` | `false` |  |
+| `mask?` | `boolean` | `true` | Show dots instead of digits. Default true. |
+| `size?` | `"md" \| "lg" \| "xl"` | `"lg"` | Key height, see VirtualKeyboard. Default "lg". |
+| `oncomplete?` | `(value: string) => void` |  |  |
+| `class?` | `string` | `""` |  |
+
+Parts: `ca-pinpad`
 
 ## PolicyGate
 
@@ -6804,6 +6824,32 @@ Data attributes: `data-immersive`
 
 Tokens: `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
 
+## VirtualKeyboard
+
+`import { VirtualKeyboard } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` | `""` | `bind:` The text being typed. |
+| `layout?` | `"qwerty" \| "numeric"` | `"qwerty"` |  |
+| `maxlength?` | `number` |  | Longest value; keys that would pass it do nothing. |
+| `size?` | `"md" \| "lg" \| "xl"` | `"md"` | Key height: "md" 56 px, "lg" 72 px, "xl" 96 px. Default "md". |
+| `disabled?` | `boolean` | `false` |  |
+| `label?` | `string` |  | Accessible name of the keyboard. Default "Keyboard" or "Number pad". |
+| `onkey?` | `(key: string, value: string) => void` |  | Runs for every key: the character typed, or "Backspace", "Clear", "Shift", "Enter", " ". `value` is already updated. |
+| `onenter?` | `(value: string) => void` |  | The Enter key of the qwerty layout. |
+| `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Parts: `ca-vkb` `ca-vkb__key` `ca-vkb__row`
+
+Variables: `--ca-vkb-col` `--ca-vkb-columns` `--ca-vkb-gap` `--ca-vkb-key` `--ca-vkb-span`
+
+Data attributes: `data-layout` (`numeric`), `data-size` (`lg` `xl`)
+
+Tokens: `--ca-vkb-span`
+
 ## VirtualList
 
 `import { VirtualList } from "@codeatlasdev/ui"` (generic: `T`)
@@ -6989,8 +7035,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@467: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@469: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@469: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@471: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -9019,6 +9065,7 @@ Types:
 | `ImageVariantUrl` | `type ImageVariantUrl = (src: string, width: number, format?: ImageFormat) => string;` | Builds the URL of one resized file: `(source, width, format?)`. Without a format the source's own format stays. |
 | `Justify` | `type Justify = (typeof JUSTIFY)[number];` |  |
 | `KbdTokens` | `interface KbdTokens { size?: CssValue; fontSize?: CssValue; leading?: CssValue; }` |  |
+| `KeyboardLayout` | `type KeyboardLayout = "qwerty" \| "numeric";` |  |
 | `LayerChange` | `interface LayerChange { layers: LayerInfo[]; count: number; modal: boolean; }` | Detail of the `layerchange` event on `document`. |
 | `LayerInfo` | `interface LayerInfo { kind: LayerKind; rect: DOMRect; history: boolean; }` |  |
 | `LayerKind` | `type LayerKind = "modal" \| "popover" \| "hint";` | The single layer stack. Every overlay (dialog, sheet, menu, popover, tooltip) goes through `openLayer`, so there is one place for the top layer, Escape / outside press / focus-out, focus restoration, scroll lock and the `layerchange` event hosts listen to. |
@@ -10670,6 +10717,16 @@ Call synchronously in the click/tap handler that opens a view with an autofocuse
 function primeKeyboard(): void
 ```
 
+### scannerInput
+
+`import { scannerInput } from "@codeatlasdev/ui/actions"`
+
+Barcode readers in keyboard-wedge mode type the code like a keyboard and finish with Enter or Tab. This tells a scan from typing by speed: a code is the characters that came less than `maxGap` ms apart, ended by a terminator, at least `minLength` long. Slow typing, a held key and shortcuts never count, and nothing is read while a text field has focus (the scan lands in the field, as it should). The element only scopes the lifetime: keys are read on the document.
+
+```ts
+const scannerInput: Action<HTMLElement, ScannerInputOptions, Record<never, any>>
+```
+
 ### scrollFocusable
 
 `import { scrollFocusable } from "@codeatlasdev/ui/actions"`
@@ -10678,6 +10735,16 @@ Makes a scroll container keyboard-reachable only while it actually overflows (WC
 
 ```ts
 const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>
+```
+
+### spatialNav
+
+`import { spatialNav } from "@codeatlasdev/ui/actions"`
+
+Remote-control navigation for a TV or kiosk screen: the arrows move focus to the nearest item on that side, Enter activates the focused item and Escape (or the remote's Back) calls `onback`. Text fields keep their caret keys until the caret is at the edge. Pair it with `data-ca-scale="tv"` (`@codeatlasdev/ui/styles/tv.css`) for the 10-foot sizes. Keyboard users get it too.
+
+```ts
+const spatialNav: Action<HTMLElement, SpatialNavOptions | undefined, Record<never, any>>
 ```
 
 ### swipeAction
@@ -10708,6 +10775,8 @@ Types:
 | `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
 | `HeartbeatOptions` | `interface HeartbeatOptions { url: string; intervalMs?: number; pauseHidden?: boolean; onerror?: (error: unknown) => void; }` |  |
 | `RoutePreloader` | `type RoutePreloader = (route: string) => Promise<unknown>;` | The loader a router gives you: SvelteKit's `preloadCode`, or your own `import()` map. |
+| `ScannerInputOptions` | `interface ScannerInputOptions { onScan: (code: string) => void; terminators?: string[]; maxGap?: number; minLength?: number; }` |  |
+| `SpatialNavOptions` | `interface SpatialNavOptions { selector?: string; onback?: (e: KeyboardEvent) => void; autofocus?: boolean; }` |  |
 | `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
 | `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
 | `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
@@ -10737,6 +10806,23 @@ Types:
 | `intervalMs?` | `number` | Time between beats, in ms. Default 30000. |
 | `pauseHidden?` | `boolean` | Send nothing while the tab is hidden (a beat goes out as soon as it shows again). Default true. |
 | `onerror?` | `(error: unknown) => void` | A beat failed (network error or a non-2xx answer). The next one is still sent. |
+
+#### ScannerInputOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `onScan` | `(code: string) => void` | Called once per scan with the characters typed before the terminator. |
+| `terminators?` | `string[]` | Keys that end a scan. Default `["Enter", "Tab"]`. The terminator of a scan is swallowed (no submit, no focus move). |
+| `maxGap?` | `number` | Longest pause in ms between two keys of a scan. A reader types a character every 5-30 ms, a person every 100+. Default 50. |
+| `minLength?` | `number` | Shortest code that counts. Default 3. |
+
+#### SpatialNavOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `selector?` | `string` | What the arrows can land on, inside the element. Default: links, enabled buttons and fields, `[tabindex]` (not -1) and `[data-ca-spatial]`. |
+| `onback?` | `(e: KeyboardEvent) => void` | Escape, or the remote's Back key. Default `history.back()`. Not called when something already handled the key (`defaultPrevented`), like an open overlay. |
+| `autofocus?` | `boolean` | Focus the first item when the element mounts. Default false. |
 
 #### SwipeActionDetail
 

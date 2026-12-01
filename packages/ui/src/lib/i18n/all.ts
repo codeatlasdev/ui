@@ -122,6 +122,7 @@ import { tour } from "./groups/tour.js";
 import { trendBadge } from "./groups/trendBadge.js";
 import { turnstile } from "./groups/turnstile.js";
 import { videoPlayer } from "./groups/videoPlayer.js";
+import { virtualKeyboard } from "./groups/virtualKeyboard.js";
 import { virtualList } from "./groups/virtualList.js";
 
 export const groups = {
@@ -238,6 +239,7 @@ export const groups = {
 	motionStage,
 	localeSwitcher,
 	mediaGrid,
+	virtualKeyboard,
 	virtualList,
 	charts,
 	activityStrip,

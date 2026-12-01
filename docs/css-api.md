@@ -315,6 +315,18 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 `.ca-countdown` `.ca-countdown__arc` `.ca-countdown__svg` `.ca-countdown__text` `.ca-countdown__track`. State on the root: `data-state="running|expired"`, `data-urgent` once at or under the smallest `announceAt`. Dynamic custom properties: `--ca-cd-size` (diameter) and `--ca-cd-fraction` (0 to 1, the part of the ring left). Colour: `--ca-cd-color`.
 
+## VirtualKeyboard
+
+`.ca-vkb` `.ca-vkb__row` `.ca-vkb__key`. `data-layout="qwerty|numeric"` and `data-size="md|lg|xl"` on the root (keys of 56, 72 and 96 px: `--ca-vkb-key`), `data-kind` on a key (`char`, `accent`, `shift`, `backspace`, `clear`, `space`, `enter`), `aria-pressed` on an armed Shift or accent. Dynamic custom properties: `--ca-vkb-columns` on the root and `--ca-vkb-span` on a key (the grid is 20 columns for qwerty, 3 for numeric). Gap: `--ca-vkb-gap`.
+
+## PinPad
+
+`.ca-pinpad`: a column with the `PinInput` cells above a numeric `VirtualKeyboard`.
+
+## TV scale
+
+`data-ca-scale="tv"` (opt-in `@codeatlasdev/ui/styles/tv.css`, `ca.utilities` layer) on `<html>`: `--ca-font-scale: 1.4` (every text token is at least 18px), a safe margin of `--ca-tv-margin-x` (5vw) and `--ca-tv-margin-y` (5vh) as padding, the same values in `--ca-safe-*` for fixed chrome, and a 4px focus ring with a 4px offset. `spatialNav` (`@codeatlasdev/ui/actions`) moves focus for a remote and reads `[data-ca-spatial]` (with `tabindex="-1"`) as a focus target that is not a Tab stop.
+
 ## PolicyGate
 
 `.ca-policy__error` `.ca-policy__heading` `.ca-policy__list` `.ca-policy__paragraph` `.ca-policy__text`. The modal is a `Dialog` (`size="lg"`); `.ca-policy__text` is the scroll region (half the viewport height, a keyboard stop while it overflows).

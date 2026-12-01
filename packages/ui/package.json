@@ -139,6 +139,7 @@
 		"./styles/static.css": "./dist/styles/static.css",
 		"./styles/breakpoints.css": "./dist/styles/breakpoints.css",
 		"./styles/text.css": "./dist/styles/text.css",
+		"./styles/tv.css": "./dist/styles/tv.css",
 		"./styles/springs.css": "./dist/styles/springs.css",
 		"./styles/type-roles.css": "./dist/styles/type-roles.css",
 		"./tokens": {

@@ -133,6 +133,8 @@ const ENTRIES: Entry[] = [
 	{ name: "./utils/format", js: `export * from "./utils/format.js";`, requires: "utils/format.js" },
 	{ name: "styles/core.css", css: "styles/core.css" },
 	{ name: "styles/global.css", css: "styles/global.css" },
+	// Opt-in 10-foot scale (data-ca-scale="tv"): not in core.css, whose budget is spent.
+	{ name: "styles/tv.css", css: "styles/tv.css" },
 ];
 
 /** Importing `Button` must not drag in other components, stores or the theme engine. */

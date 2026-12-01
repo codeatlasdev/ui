@@ -1,8 +1,12 @@
 <script lang="ts">
+  import { tick, untrack } from 'svelte';
+
   interface Props {
     length?: number;
     value?: string;
     type?: 'numeric' | 'text';
+    /** Which system keyboard a touch screen opens. "none" keeps it closed (PinPad has its own keys). Default follows `type`. */
+    inputmode?: 'none' | 'numeric' | 'text';
     label?: string;
     description?: string;
     error?: string;
@@ -17,6 +21,7 @@
     length = 6,
     value = $bindable(''),
     type = 'numeric',
+    inputmode,
     label,
     description,
     error,
@@ -86,6 +91,14 @@
     placeCaret();
   }
 
+  // A value set from outside (a PinPad key) moves the caret to its end like typing does.
+  $effect(() => {
+    void value;
+    untrack(() => {
+      if (focused) tick().then(placeCaret);
+    });
+  });
+
   function onfocus() {
     focused = true;
     // Defer: the browser places the caret after focus handlers run.
@@ -126,7 +139,7 @@
       {value}
       maxlength={length}
       {disabled}
-      inputmode={type === 'numeric' ? 'numeric' : 'text'}
+      inputmode={inputmode ?? (type === 'numeric' ? 'numeric' : 'text')}
       pattern={type === 'numeric' ? '^[0-9]*$' : undefined}
       autocomplete="one-time-code"
       aria-describedby={describedBy}

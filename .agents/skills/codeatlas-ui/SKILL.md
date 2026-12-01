@@ -149,6 +149,8 @@ Import from the subpath, never copy the logic. Every export:
 | `undoable` | `undoable("Archived", restore)` shows the 5 s Undo toast |
 | `edgeSwipeBack` | `use:edgeSwipeBack` goes back on a left-edge drag, standalone apps only |
 | `heartbeat` | `use:heartbeat={{ url, intervalMs: 30000 }}` POSTs a presence ping, nothing while the tab is hidden |
+| `spatialNav` | `use:spatialNav={{ onback, autofocus }}` on a TV or kiosk screen: arrows move focus to the nearest item that side, Enter activates a focusable non-button, Escape or the TV Back key calls `onback`; pair with `data-ca-scale="tv"` (`styles/tv.css`) |
+| `scannerInput` | `use:scannerInput={{ onScan }}` for a barcode reader in keyboard-wedge mode: a fast burst ended by Enter or Tab is one scan; slow typing and focused text fields never count |
 | `pressable` | `use:pressable` on a tappable non-Button: shrinks while pressed on touch (`--ca-press-scale`, default 0.97), never with a mouse or reduced motion |
 | `scrollFocusable` | `use:scrollFocusable` on a scroll container: tab stop only while it overflows |
 | `createWarmOnIdle` | `createWarmOnIdle(preload)` builds `use:warmOnIdle` for any router (SvelteKit: import `warmOnIdle` from `/kit`): loads likely next routes when the browser is idle, never during a touch or with Save-Data |
