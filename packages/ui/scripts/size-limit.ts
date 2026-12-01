@@ -189,6 +189,13 @@ const ENTRIES: Entry[] = [
 		requires: "state/index.js",
 		external: ["svelte", "svelte/*"],
 	},
+	// One async load as state (`createResource`): Svelte runes, no component.
+	{
+		name: "./resource (own code, Svelte external)",
+		js: `export * from "./resource/index.js";`,
+		requires: "resource/index.js",
+		external: ["svelte", "svelte/*"],
+	},
 	// The page half: UpdateNotice, ConnectionStatus, SendState, the release watcher, the outbox and the event stream.
 	{ name: "./offline", js: `export * from "./offline/index.js";`, requires: "offline/index.js" },
 	// The service worker half: no Svelte and no package import, so a worker bundle loads it alone.

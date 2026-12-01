@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 437,
+	"count": 438,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,13 +8,13 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 398,
+			"component": 399,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
 			"component/display": 81,
-			"component/feedback": 40,
+			"component/feedback": 41,
 			"component/foundation": 19,
 			"component/input": 103,
 			"component/layout": 64,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 420,
+			"default": 421,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 107,
-			"subtle": 270
+			"subtle": 271
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 39,
 			"hover": 83,
-			"keyboard": 310,
+			"keyboard": 311,
 			"none": 84,
-			"press": 265,
+			"press": 266,
 			"scroll": 24
 		},
 		"layout": {
@@ -60,26 +60,26 @@
 			"overlay": 52,
 			"single-column": 143,
 			"split": 18,
-			"stack": 165,
+			"stack": 166,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 435,
+			"both": 436,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 362
+			"regular": 363
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 437,
+			"css": 438,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 397,
+			"css": 398,
 			"js-light": 40
 		},
 		"component": {
@@ -101,9 +101,10 @@
 			"Background": 1,
 			"Badge": 5,
 			"BarChart": 5,
+			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 122,
+			"Button": 123,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -162,7 +163,7 @@
 			"EditableSection": 1,
 			"EmojiButton": 4,
 			"EmptyScene": 1,
-			"EmptyState": 10,
+			"EmptyState": 11,
 			"ErrorPage": 1,
 			"ExportMenu": 1,
 			"ExternalLink": 1,
@@ -262,7 +263,7 @@
 			"Spinner": 2,
 			"SplashScreen": 1,
 			"SpreadsheetGrid": 1,
-			"Stack": 40,
+			"Stack": 41,
 			"Stat": 2,
 			"StatusChip": 3,
 			"Stepper": 3,
@@ -737,6 +738,7 @@
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["InstallGuide"],"aliases":["add to home screen steps","install steps"],"related":["243","244"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5052","path":"feedback/install-prompt/Guide","title":"Steps by browser and system","summary":"The install steps of one browser and system as a carousel with a drawing of each screen, switched between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS.","use":"An install help page or the iOS banner: show the steps of the browser the visitor has, never those of another system.","tags":["install-prompt","pwa","guide","carousel","install"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["drag","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Background","Canvas","CanvasPanel","Controls","Minimap"],"aliases":[],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5053","path":"display/canvas/Journey","title":"Journey","summary":"An infinite canvas with three nodes, edges, a dotted background, a minimap and zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.","use":"Journey and automation maps, org charts, any surface you pan and zoom with nodes and arrows on it.","tags":["canvas","nodes","edges","zoom","pan","minimap","graph","flow","journey"],"names":["Canvas","Mapa infinito","Lienzo infinito"]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["drag","keyboard","press"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Whiteboard"],"aliases":[],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5054","path":"display/whiteboard/Board","title":"Launch board","summary":"A whiteboard with sticky notes, a rectangle and an ellipse drawn on one Canvas2D layer, with tools for notes, shapes, text and a pen, colors, undo and SVG or PNG export.","use":"Planning boards, brainstorming, diagrams and annotations where people place and move notes and shapes freely.","tags":["whiteboard","sticky","notes","shapes","pen","draw","canvas","brainstorm","export"],"names":["Whiteboard","Quadro branco","Pizarra"]},
-		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","CollectionGroup"],"aliases":["empty queues","group empty lists","empty collections line"],"related":["5050","170"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5055","path":"layout/collection-group/Queues","title":"One full queue, four empty","summary":"Five queues side by side: one card for the queue with people and a single line, Nothing pending in, that names the four empty ones.","use":"A work panel with several queues or lists where most are empty most of the time.","tags":["empty-state","collection","queues","grid","grouping"],"names":[]}
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","CollectionGroup"],"aliases":["empty queues","group empty lists","empty collections line"],"related":["5050","170"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5055","path":"layout/collection-group/Queues","title":"One full queue, four empty","summary":"Five queues side by side: one card for the queue with people and a single line, Nothing pending in, that names the four empty ones.","use":"A work panel with several queues or lists where most are empty most of the time.","tags":["empty-state","collection","queues","grid","grouping"],"names":[]},
+		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Boundary","Button","EmptyState","Stack"],"aliases":["data loading states","loading empty error","slow api"],"related":["5055"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5056","path":"feedback/boundary/Invoices","title":"Rows, nothing, failure","summary":"A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error.","use":"Any screen that loads a list or a record from an API and must not shift or leave a state undrawn.","tags":["loading","skeleton","empty-state","error","resource","data"],"names":[]}
 	]
 }

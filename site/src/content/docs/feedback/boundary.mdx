@@ -1,0 +1,77 @@
+---
+title: Boundary
+description: "Draw every state of a data load: a skeleton of the final shape that shows only after a second, then the data, an empty state or an error with a retry, announced to screen readers."
+group: Feedback
+order: 22
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Invoices from "~/demos/feedback/boundary/Invoices.svelte";
+import InvoicesSrc from "~/demos/feedback/boundary/Invoices.svelte?raw";
+
+```svelte
+<script>
+  import { Boundary, EmptyState } from "@codeatlasdev/ui";
+  import { createResource } from "@codeatlasdev/ui/resource";
+
+  const invoices = createResource((signal) => fetch("/api/invoices", { signal }).then((r) => r.json()));
+</script>
+
+<Boundary resource={invoices} shape="list:5">
+  {#snippet empty()}<EmptyState title="No invoices yet" />{/snippet}
+  {#snippet children(rows)}<InvoiceTable {rows} />{/snippet}
+</Boundary>
+```
+
+**A load has four outcomes, and a screen that draws only one of them ships a defect.** `createResource` holds the outcome as `state`: `idle`, `loading`, `ready`, `empty` or `error`. `Boundary` draws all of them in one region, so the empty and the failed case are written when the screen is, not found by a user.
+
+<Demo title="Rows, nothing, failure" description="Each button answers after 1.5 s. The skeleton appears after one second and has the size of the rows." src={InvoicesSrc}><Invoices client:visible /></Demo>
+
+## createResource
+
+`createResource(load, options)` from `@codeatlasdev/ui/resource` calls `load(signal)` at once in the browser (`immediate: false` waits for the first `reload()`). Pass `signal` to `fetch`. It returns `state`, `data`, `error` and `reload()`.
+
+- **Latest wins.** `reload()` aborts the load in flight and drops its answer even when the loader ignores the signal, so two quick reloads or a changing filter never show the older result.
+- **Empty.** An empty array, `Set` or `Map` is `empty`. For another shape give `isEmpty: (page) => page.items.length === 0`; `isEmpty: false` says the data can never be empty.
+- **Error.** A rejected or throwing loader is `error`; `error` holds the reason and `data` is cleared. `reload()` never rejects.
+- **Reload with data.** While a reload runs the previous `data` stays, and `Boundary` keeps showing it (busy, no skeleton), so refreshing moves nothing.
+- Reload when an input changes with `$effect(() => { id; invoices.reload(); })`.
+
+## Loading
+
+While the first load runs the region is `role="group"` with `aria-busy="true"` and a name ("Loading…", `label` replaces it). The skeleton is built from `shape` and holds the final geometry from the first frame; it only paints after `delay` (1000 ms): under about a second progress is noise, beyond it the user needs a sign that something is happening (Miller 1968; Card et al. 1991, via NN/g). Skeleton and spinner do not differ in measured speed (Mejtoft et al. 2018), so the reason to use a skeleton is that nothing moves when the content arrives.
+
+|`shape`|Draws|
+|---|---|
+|`list:5`|five rows|
+|`record:4`|four label and value rows|
+|`cards:3`|three cards in a responsive grid|
+
+Never size the placeholder in `vh`: it is wrong on every screen but one. Rows are `--ca-boundary-row` (3rem) high with `--ca-boundary-gap` between them and cards `--ca-boundary-card` (10rem); give your content the same variables (`block-size: var(--ca-boundary-row, 3rem)`) or set them on the boundary with `class`. A `loading` snippet replaces the skeleton, still hidden until `delay`.
+
+## Empty and error
+
+`empty` is shown for an empty collection and announced once with `announce()` ("Nothing here yet", `emptyLabel` replaces it); without it a plain `EmptyState` is drawn and a collection warns in development, because the useful empty state names the next step. `error` receives the reason and a `retry` function; without it a `QueryError` with a retry button is drawn, which announces itself. A custom `error` snippet is announced by `Boundary`.
+
+## Boundary or LoadingBoundary
+
+[`LoadingBoundary`](/docs/navigation/loading-boundary/) wraps content that suspends on `await` (needs `experimental.async`) and knows nothing about the result. `Boundary` follows a `createResource` you own, so it can draw empty and error and pass the data to its content. Use one per region.
+
+<Props for="Boundary" rows={[
+  { name: "resource", type: "Resource<T>", description: "From `createResource`." },
+  { name: "children", type: "Snippet<[T]>", description: "The content, given the data." },
+  { name: "shape", type: "'list:N' | 'record:N' | 'cards:N'", default: "'list:3'", description: "Final shape of the content; the skeleton takes it." },
+  { name: "empty", type: "Snippet", description: "Shown for an empty collection and announced. Without it a collection warns in dev." },
+  { name: "error", type: "Snippet<[unknown, () => void]>", description: "A failed load: the reason and a retry. Default: QueryError with retry." },
+  { name: "loading", type: "Snippet", description: "Replaces the skeleton; hidden until `delay`." },
+  { name: "delay", type: "number", default: "1000", description: "Milliseconds before the skeleton paints." },
+  { name: "label", type: "string", description: "Accessible name of the busy region. Default: a localised 'Loading…'." },
+  { name: "emptyLabel", type: "string", description: "Title of the default empty state and the announced message." },
+  { name: "class", type: "string", default: "''", description: "Extra class names on the region." },
+]} />
+
+<Props for="none" rows={[
+  { name: "load", type: "(signal: AbortSignal) => Promise<T>", description: "The loader. Pass `signal` to `fetch`." },
+  { name: "isEmpty", type: "boolean | (data: T) => boolean", description: "What counts as empty. Default: an empty array, Set or Map. `false`: never empty." },
+  { name: "immediate", type: "boolean", default: "true", description: "Load when created (browser only)." },
+]} />

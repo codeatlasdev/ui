@@ -93,6 +93,8 @@ export { default as Avatar } from "./components/Avatar/Avatar.svelte";
 export { default as AvatarGroup } from "./components/Avatar/AvatarGroup.svelte";
 export { default as Badge } from "./components/Badge/Badge.svelte";
 export { default as BetaBadge } from "./components/BetaBadge/BetaBadge.svelte";
+export type { BoundaryShape } from "./components/Boundary/Boundary.svelte";
+export { default as Boundary } from "./components/Boundary/Boundary.svelte";
 // ── GLASS SURFACES ────────────────────────────────────────────────────────────
 export { default as Box } from "./components/Box/Box.svelte";
 export { default as BrandMark } from "./components/BrandMark/BrandMark.svelte";

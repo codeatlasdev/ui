@@ -54,5 +54,6 @@
 	"./canvas/board": 63055,
 	"./canvas/board (own code only)": 7755,
 	"./canvas/yjs": 32201,
-	"./canvas/yjs (own code only)": 2130
+	"./canvas/yjs (own code only)": 2130,
+	"./resource (own code, Svelte external)": 617
 }
