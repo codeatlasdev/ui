@@ -9,6 +9,8 @@ const order = (c: Element) => c.querySelector("[data-testid=order]")?.textConten
 const grip = (c: Element, id: string) =>
 	c.querySelector(`[data-dnd-item="${id}"] .grip`) as HTMLElement;
 const row = (c: Element, id: string) => c.querySelector(`[data-dnd-item="${id}"]`) as HTMLElement;
+// One frame of the controlled clock (60 Hz).
+const FRAME_MS = 16;
 const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 // Awaits the condition with Vitest's poll (its timeout is the test's, not a fixed deadline that a starved
 // machine outruns).
@@ -376,6 +378,9 @@ describe("dnd drop: container", () => {
 });
 
 describe("dnd scroller (board edge auto-scroll)", () => {
+	// The speed is px per second on the frames' own clock, so it is measured on a controlled one (16 ms a
+	// frame, as in the test below) and not as px per wall-clock ms, which the poll interval and every
+	// slow frame move (#1531).
 	it("scrolls the board sideways, faster the closer the pointer is to the edge", async () => {
 		const screen = await render(Harness, {
 			props: { scroller: true, initial: { a: ["a1", "a2"], b: ["b1"], c: ["c1"], d: ["d1"] } },
@@ -385,24 +390,38 @@ describe("dnd scroller (board edge auto-scroll)", () => {
 		expect(board.scrollWidth).toBeGreaterThan(board.clientWidth);
 		const br = board.getBoundingClientRect();
 		const [x, y] = center(grip(c, "a1"));
-		pointer("pointerdown", x, y, "mouse", grip(c, "a1"));
-		pointer("pointermove", x, y + 6);
-		const speedAt = async (px: number) => {
-			board.scrollLeft = 0;
-			pointer("pointermove", px, br.top + 20);
-			const t0 = performance.now();
-			await waitFor(() => board.scrollLeft > 20 || performance.now() - t0 > 1500);
-			return board.scrollLeft / Math.max(1, performance.now() - t0);
-		};
-		const slow = await speedAt(br.right - 40);
-		const fast = await speedAt(br.right - 4);
-		expect(slow).toBeGreaterThan(0);
-		expect(fast).toBeGreaterThan(slow);
-		pointer("pointerup", br.right - 4, br.top + 20);
+		vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+		try {
+			pointer("pointerdown", x, y, "mouse", grip(c, "a1"));
+			pointer("pointermove", x, y + 6);
+			// px per second over 10 frames of 16 ms.
+			const speedAt = async (px: number) => {
+				board.scrollLeft = 0;
+				pointer("pointermove", px, br.top + 20);
+				await vi.advanceTimersByTimeAsync(FRAME_MS);
+				const from = board.scrollLeft;
+				await vi.advanceTimersByTimeAsync(10 * FRAME_MS);
+				return ((board.scrollLeft - from) / (10 * FRAME_MS)) * 1000;
+			};
+			// 40 px from the edge the zone is 48 px wide: proximity 1/6, so the 60 px/s floor. 4 px from it: 756 px/s.
+			const slow = await speedAt(br.right - 40);
+			const fast = await speedAt(br.right - 4);
+			expect(slow).toBeGreaterThan(50);
+			expect(slow).toBeLessThan(75);
+			expect(fast).toBeGreaterThan(700);
+			expect(fast).toBeLessThan(800);
+			pointer("pointerup", br.right - 4, br.top + 20);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	// #1049 defect 3: the board sits inside the page gutter, so a pointer pushed to the screen edge
 	// leaves the board's box exactly where the person pushes. Past the edge is proximity 1.
+	// #1531: the speed is px per second (the step is the time since the last frame, up to 50 ms), so the
+	// distance over "the same number of frames" depends on how long those frames took: one slow frame in
+	// the first measurement made the edge look faster than past it. The frames run on a controlled clock,
+	// 16 ms each, so the same time passes in every measurement.
 	it("keeps scrolling at full speed with the pointer past the board's edge", async () => {
 		const screen = await render(Harness, {
 			props: { scroller: true, initial: { a: ["a1", "a2"], b: ["b1"], c: ["c1"], d: ["d1"] } },
@@ -411,27 +430,32 @@ describe("dnd scroller (board edge auto-scroll)", () => {
 		const board = c.querySelector("[data-testid=board]") as HTMLElement;
 		const br = board.getBoundingClientRect();
 		const [x, y] = center(grip(c, "a1"));
-		pointer("pointerdown", x, y, "mouse", grip(c, "a1"));
-		pointer("pointermove", x, y + 6);
-		// Distance over the same frames, not a wall-clock speed: the poll interval would dominate.
-		const max = board.scrollWidth - board.clientWidth;
-		const travel = async (px: number, start: number) => {
-			board.scrollLeft = start;
-			pointer("pointermove", px, br.top + 20);
-			await frame();
-			const from = board.scrollLeft;
-			for (let i = 0; i < 3; i++) await frame();
-			return Math.abs(board.scrollLeft - from);
-		};
-		expect(max).toBeGreaterThan(200);
-		const edge = await travel(br.right - 1, 0);
-		const past = await travel(br.right + 28, 0);
-		expect(edge).toBeGreaterThan(0);
-		// Past the edge is the top speed, never slower than at the edge.
-		expect(past).toBeGreaterThanOrEqual(edge);
-		// And back towards the start, past the left edge.
-		expect(await travel(br.left - 28, max)).toBeGreaterThanOrEqual(edge);
-		pointer("pointerup", br.right + 28, br.top + 20);
+		vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+		try {
+			pointer("pointerdown", x, y, "mouse", grip(c, "a1"));
+			pointer("pointermove", x, y + 6);
+			const max = board.scrollWidth - board.clientWidth;
+			const travel = async (px: number, start: number) => {
+				board.scrollLeft = start;
+				pointer("pointermove", px, br.top + 20);
+				await vi.advanceTimersByTimeAsync(FRAME_MS); // the first frame after a move sets the clock
+				const from = board.scrollLeft;
+				await vi.advanceTimersByTimeAsync(4 * FRAME_MS);
+				return Math.abs(board.scrollLeft - from);
+			};
+			expect(max).toBeGreaterThan(200);
+			const edge = await travel(br.right - 1, 0);
+			const past = await travel(br.right + 28, 0);
+			// 4 frames of 16 ms: at the edge (proximity 47/48) 863 px/s, past it the top 900 px/s.
+			expect(edge).toBeGreaterThanOrEqual(53);
+			expect(past).toBeGreaterThanOrEqual(56);
+			expect(past).toBeGreaterThanOrEqual(edge);
+			// And back towards the start, past the left edge.
+			expect(await travel(br.left - 28, max)).toBeGreaterThanOrEqual(56);
+			pointer("pointerup", br.right + 28, br.top + 20);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 
