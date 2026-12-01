@@ -21,3 +21,4 @@ export { setRouteTheme } from "./theme-route.js";
 export { kitUrl } from "./url-state.js";
 export { useBreadcrumbs } from "./use-breadcrumbs.svelte.js";
 export { usePageTitle } from "./use-page-title.svelte.js";
+export { warmOnIdle } from "./warm-on-idle.js";

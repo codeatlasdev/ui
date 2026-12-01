@@ -5,3 +5,6 @@ export function beforeNavigate(_callback: (navigation: { type: string }) => void
 export function goto(_url: string | URL, _opts?: Record<string, unknown>): Promise<void> {
 	return Promise.resolve();
 }
+export function preloadCode(_route: string): Promise<void> {
+	return Promise.resolve();
+}

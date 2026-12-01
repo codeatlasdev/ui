@@ -78,13 +78,7 @@ SvelteKit builds the worker when `src/service-worker.ts` (Kit 2) or `src/service
 
 Kit 3 removed `$service-worker`: `self` comes from `$app/service-worker`, the file lists from `$app/manifest` (`immutable`, `assets`) and `version` from `$app/env`. `$app/forms`, `$app/navigation` and `$app/state` cannot be imported into a worker (the build fails with `service_worker_invalid_import`), and `tsconfig.json` must list `src/service-worker` in `exclude` (the worker has its own `$app/tsconfig/service-worker`).
 
-The pattern below (Kit 2 imports; the rules are the same on Kit 3) mirrors what works in production apps:
-
-| Request | Strategy | Why |
-|---|---|---|
-| Build files (`/_app/immutable/*`) and static assets | Cache first | Content-hashed, safe forever. |
-| Page navigations | Network first, then the cached offline page | Users always see fresh data; offline shows a real page instead of the browser error. |
-| Everything else (API, auth, form actions) | Untouched | Never cache authenticated data. |
+`createAppServiceWorker` from `@codeatlasdev/ui/offline/worker` holds the cache rules, so the worker is the build lists and one call (Kit 2 imports; the rules are the same on Kit 3):
 
 ```ts
 // src/service-worker.ts
@@ -92,50 +86,13 @@ The pattern below (Kit 2 imports; the rules are the same on Kit 3) mirrors what 
 /// <reference no-default-lib="true"/>
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
+import { createAppServiceWorker } from "@codeatlasdev/ui/offline/worker";
 import { build, files, version } from "$service-worker";
 
-const sw = self as unknown as ServiceWorkerGlobalScope;
-const CACHE = `app-${version}`;
-const ASSETS = [...build, ...files, "/offline"];
-
-sw.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => sw.skipWaiting()),
-  );
-});
-
-sw.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => sw.clients.claim()),
-  );
-});
-
-sw.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
-  const url = new URL(request.url);
-  if (url.origin !== sw.location.origin) return;
-
-  // Network first for pages, offline page when the network fails.
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(async () => (await caches.match("/offline")) ?? Response.error()),
-    );
-    return;
-  }
-
-  // Cache first for hashed build output and static files.
-  if (ASSETS.includes(url.pathname)) {
-    event.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));
-  }
-});
+createAppServiceWorker({ version, precache: [...build, ...files], bypass: ["/api/"] });
 ```
+
+Build files and static assets are cache first, page navigations are network first with the offline page when the network fails, and everything else (API, auth, form actions) is never touched. An update waits until the page asks for it, so a deploy never swaps the code of an open session. See [Offline and updates](/docs/foundation/offline/) for the update notice, the sign-out cleanup, the connection banner and the offline queue.
 
 Create `src/routes/offline/+page.svelte` with a short message and a retry button, and set `export const prerender = true;` in a sibling `+page.ts` so it exists as static HTML when the worker installs. Using `version` in the cache name replaces old caches on every release.
 

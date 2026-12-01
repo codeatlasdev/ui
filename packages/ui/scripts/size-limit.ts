@@ -71,6 +71,14 @@ const ENTRIES: Entry[] = [
 		requires: "motion/index.js",
 		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
 	},
+	// The page half: UpdateNotice, ConnectionStatus, SendState, the release watcher, the outbox and the event stream.
+	{ name: "./offline", js: `export * from "./offline/index.js";`, requires: "offline/index.js" },
+	// The service worker half: no Svelte and no package import, so a worker bundle loads it alone.
+	{
+		name: "./offline/worker",
+		js: `export * from "./offline/worker.js";`,
+		requires: "offline/worker.js",
+	},
 	// Self-contained (no Svelte, no package imports): a Playwright runner imports it alone.
 	{
 		name: "./testing/detectors",

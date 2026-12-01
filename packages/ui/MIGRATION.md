@@ -189,6 +189,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `ScrollerOptions.maxSpeed` is `speed`, frame rate independent (#1043).
 
+### `v5-init-sw-waits`
+
+- **Before** (behavior): codeatlas-ui init --with pwa (src/service-worker.ts)
+- **After**: import createAppServiceWorker from @codeatlasdev/ui/offline/worker in your worker: it skips waiting only on the first install and when the page sends SKIP_WAITING (releaseWatch().apply())
+- **migrate**: no
+- **Why / notes**: The worker `init --with pwa` writes no longer calls `skipWaiting()` on every install: an update waits until the page asks, so a deploy never swaps the code of an open session. An app that kept the old scaffold keeps the old behaviour until it moves to `createAppServiceWorker` (`caServiceWorkerPlugin()` warns at build) and shows `UpdateNotice` (#1110).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

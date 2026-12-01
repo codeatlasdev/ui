@@ -196,6 +196,7 @@ const ENTRY_FILES: Record<string, string> = {
 	"@codeatlasdev/ui/table": join(LIB, "components/DataTable/index.ts"),
 	"@codeatlasdev/ui/code": join(LIB, "components/CodeSnippet/index.ts"),
 	"@codeatlasdev/ui/forms": join(LIB, "forms/index.ts"),
+	"@codeatlasdev/ui/offline": join(LIB, "offline/index.ts"),
 };
 
 /** Names each entry point really exports (components and every other runtime/type export). */

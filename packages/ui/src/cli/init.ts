@@ -407,62 +407,26 @@ const SW_HEAD = `/// <reference types="@sveltejs/kit" />
 /// <reference lib="webworker" />
 `;
 
-/** Cache rules shared by both Kit majors: only \`ASSETS\` and the cache name differ. */
-const SW_BODY = `
-const CACHE = \`app-\${version}\`;
-const ASSETS = [...BUILD, ...FILES, "/offline"];
+/**
+ * Both Kit majors hand the worker the build id and the file lists; \`createAppServiceWorker\` holds the cache
+ * rules: it waits to take over on an update (\`skipWaiting\` only on the first install), keeps the offline page
+ * through a sign-out and never touches API calls.
+ */
+const SW_BODY = `import { createAppServiceWorker } from "@codeatlasdev/ui/offline/worker";
 
-sw.addEventListener("install", (event) => {
-	event.waitUntil(
-		caches
-			.open(CACHE)
-			.then((cache) => cache.addAll(ASSETS))
-			.then(() => sw.skipWaiting())
-	);
-});
-
-sw.addEventListener("activate", (event) => {
-	event.waitUntil(
-		caches
-			.keys()
-			.then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-			.then(() => sw.clients.claim())
-	);
-});
-
-sw.addEventListener("fetch", (event) => {
-	const { request } = event;
-	if (request.method !== "GET") return;
-	const url = new URL(request.url);
-	if (url.origin !== sw.location.origin) return;
-
-	// Pages: network first, the cached offline page when the network fails.
-	if (request.mode === "navigate") {
-		event.respondWith(
-			fetch(request).catch(async () => (await caches.match("/offline")) ?? Response.error())
-		);
-		return;
-	}
-
-	// Hashed build output and static files: cache first. API, auth and form actions are never touched.
-	if (ASSETS.includes(url.pathname))
-		event.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));
-});
+createAppServiceWorker({ version, precache: [...BUILD, ...FILES] });
 `;
 
 /** Kit 2: \`$service-worker\` exports \`build\`, \`files\` and \`version\`. */
 const SW_KIT2 = `${SW_HEAD}import { build as BUILD, files as FILES, version } from "$service-worker";
-
-const sw = self as unknown as ServiceWorkerGlobalScope;
 ${SW_BODY}`;
 
 /**
- * Kit 3 removed \`$service-worker\`: \`self\` is typed by \`$app/service-worker\`, the file lists live in
- * \`$app/manifest\` and \`version\` in \`$app/env\`. \`$app/forms\`, \`/navigation\` and \`/state\` cannot be
- * imported into a worker (the build fails with \`service_worker_invalid_import\`).
+ * Kit 3 removed \`$service-worker\`: the file lists live in \`$app/manifest\` and \`version\` in \`$app/env\`.
+ * \`$app/forms\`, \`/navigation\` and \`/state\` cannot be imported into a worker (the build fails with
+ * \`service_worker_invalid_import\`).
  */
-const SW_KIT3 = `${SW_HEAD}import { self as sw } from "$app/service-worker";
-import { assets, immutable } from "$app/manifest";
+const SW_KIT3 = `${SW_HEAD}import { assets, immutable } from "$app/manifest";
 import { version } from "$app/env";
 
 const BUILD = immutable.map((f) => f.path);

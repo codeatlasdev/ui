@@ -308,7 +308,9 @@ describe("init scaffolds SEO and PWA on SvelteKit (#205)", () => {
 		const root = scaffold(KIT_PKG);
 		const sw = read(root, "src/service-worker.ts");
 		expect(sw).toContain('from "$service-worker"');
-		expect(sw).toContain("/offline");
+		expect(sw).toContain("createAppServiceWorker");
+		// #1110: an update waits for the app; the worker takes over without being asked only on the first install.
+		expect(sw).not.toContain("skipWaiting");
 		expect(existsSync(join(root, "src/service-worker"))).toBe(false);
 		expect(read(root, "src/routes/offline/+page.svelte")).toContain("<h1>");
 		expect(read(root, "src/routes/offline/+page.ts")).toContain("export const prerender = true;");
@@ -317,7 +319,8 @@ describe("init scaffolds SEO and PWA on SvelteKit (#205)", () => {
 	it("Kit 3: service worker at src/service-worker/index.ts on $app/service-worker, $app/manifest and $app/env", () => {
 		const root = scaffold(KIT3_PKG);
 		const sw = read(root, "src/service-worker/index.ts");
-		expect(sw).toContain('from "$app/service-worker"');
+		expect(sw).toContain('from "@codeatlasdev/ui/offline/worker"');
+		expect(sw).not.toContain("skipWaiting");
 		expect(sw).toContain('from "$app/manifest"');
 		expect(sw).toContain('from "$app/env"');
 		expect(sw).not.toContain("$service-worker");
