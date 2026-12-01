@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type ComponentProps } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { offline } from '../i18n/groups/offline.js';
   import Alert from '../components/Alert/Alert.svelte';
   import Button from '../components/Button/Button.svelte';
   import { releaseWatch, type ReleaseWatch } from './release.svelte.js';
 
-  interface Props {
+  /** Other attributes go to the notice's root `<Alert>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof Alert>, 'severity' | 'variant' | 'role' | 'title' | 'class' | 'children'> {
     /** The watcher to follow. Omit it and the notice starts its own `releaseWatch()`. */
     release?: ReleaseWatch;
     /** `banner` spans its container edge to edge; `inline` is a card in the flow. @default "banner" */
@@ -14,7 +15,7 @@
     class?: string;
   }
 
-  let { release: given, variant = 'banner', class: className = '' }: Props = $props();
+  let { release: given, variant = 'banner', class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(offline);
   let own = $state.raw<ReleaseWatch>();
@@ -36,7 +37,7 @@
 </script>
 
 {#if release?.ready && !dismissed}
-  <Alert severity="info" {variant} role="status" title={t().offline.updateTitle} class="ca-update-notice {className}">
+  <Alert {...rest} severity="info" {variant} role="status" title={t().offline.updateTitle} class="ca-update-notice {className}">
     <p class="ca-update-notice__text">{confirming ? t().offline.unsaved : t().offline.updateBody}</p>
     <div class="ca-update-notice__actions">
       {#if confirming}

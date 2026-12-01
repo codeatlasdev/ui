@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import EmptyState from '../EmptyState/EmptyState.svelte';
   import Button from '../Button/Button.svelte';
   import ActiveFilterChips from './ActiveFilterChips.svelte';
@@ -8,7 +9,7 @@
   const t = useMessages(filterBar);
 
   /** The empty result of a filtered list: the filters in force and a way out, remove the last one or clear them all. */
-  interface Props {
+  interface Props extends Omit<ComponentProps<typeof EmptyState>, 'filters' | 'onclear' | 'title' | 'description' | 'class' | 'children'> {
     filters:      ActiveFilter[];
     /** Clears every filter. Without it the "Clear filters" button is left out. */
     onclear?:     () => void;
@@ -16,10 +17,10 @@
     description?: string;
     class?:       string;
   }
-  let { filters, onclear, title, description, class: className = '' }: Props = $props();
+  let { filters, onclear, title, description, class: className = '', ...rest }: Props = $props();
 </script>
 
-<EmptyState class={className} title={title ?? t().filterBar.emptyTitle} description={description ?? t().filterBar.emptyDescription}>
+<EmptyState {...rest} class={className} title={title ?? t().filterBar.emptyTitle} description={description ?? t().filterBar.emptyDescription}>
   {#snippet actions()}
     {#if filters.length}
       <div class="ca-empty-results">

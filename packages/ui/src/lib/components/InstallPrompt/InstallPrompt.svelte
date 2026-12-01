@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Download, X } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -16,7 +17,8 @@
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     /**
      * Which prompt to offer. `auto` picks from the browser: the native install button where
      * `beforeinstallprompt` fires (Chromium), the Share-sheet instructions on iOS Safari (it has no
@@ -56,6 +58,7 @@
     onchoice,
     ondismiss,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(installPrompt);
@@ -179,7 +182,7 @@
 </script>
 
 {#if !hidden}
-  <section class="ca-install {className}" aria-labelledby="ca-install-title">
+  <section {...rest} class="ca-install {className}" aria-labelledby="ca-install-title">
     <span class="ca-install__icon" aria-hidden="true"><Download size={20} stroke-width={2} /></span>
     <div class="ca-install__body">
       <p class="ca-install__title" id="ca-install-title">{t().installPrompt.title}</p>

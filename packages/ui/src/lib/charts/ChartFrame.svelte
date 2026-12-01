@@ -3,10 +3,12 @@
 	// The canvas is a picture (`role="img"` named by `label`); the same data as a table sits next to it,
 	// hidden on screen and read by assistive technology. Not exported.
 	import type { EChartsOption } from "echarts";
+	import type { HTMLAttributes } from "svelte/elements";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import type { ChartTable } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<div>`. */
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> {
 		option: EChartsOption;
 		/** Accessible name of the picture and caption of the table. */
 		name: string;
@@ -18,10 +20,10 @@
 		emptyLabel?: string;
 	}
 
-	let { option, name, table, height, class: className = "", status, ghost = "bar", emptyLabel }: Props = $props();
+	let { option, name, table, height, class: className = "", status, ghost = "bar", emptyLabel, ...rest }: Props = $props();
 </script>
 
-<div class="ca-chart-frame {className}">
+<div {...rest} class="ca-chart-frame {className}">
 	<!-- Only a ready chart is a picture: the loading and empty states name themselves. -->
 	<div role={status === "ready" ? "img" : undefined} aria-label={status === "ready" ? name : undefined}>
 		<ChartCanvas {option} {height} {status} {ghost} {emptyLabel} />

@@ -1,11 +1,13 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { errorPage } from '../../i18n/groups/errorPage.js';
   import Button from '../Button/Button.svelte';
   import { Home, RefreshCw, AlertTriangle, Search, ServerCrash } from '@lucide/svelte';
   const t = useMessages(errorPage);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class'> {
     /** HTTP status shown as the large number. `null` hides it (an error with no status, like a failed query). */
     status?: number | null;
     message?: string;
@@ -37,6 +39,7 @@
     minHeight,
     alert = false,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   // Derived title + icon per status
@@ -59,7 +62,7 @@
   function goHome() { location.href = '/'; }
 </script>
 
-<div
+<div {...rest}
   class="ca-error-page {className}"
   style:--ca-error-page-min={minHeight}
   role={alert ? 'alert' : undefined}

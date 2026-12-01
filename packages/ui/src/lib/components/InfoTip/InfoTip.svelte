@@ -54,7 +54,7 @@
   type="button"
   class="ca-info-tip {className}"
   aria-label={label ?? t().infoTip.label}
-  aria-describedby={open ? id : undefined}
+  aria-describedby={[open ? id : undefined, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
   data-state={open ? 'open' : 'closed'}
   onpointerdown={(e) => (touch = e.pointerType === 'touch')}
   onpointerenter={onenter}

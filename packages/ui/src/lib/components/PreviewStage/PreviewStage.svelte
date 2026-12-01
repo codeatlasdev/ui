@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -27,7 +28,7 @@
    *   </PreviewStage>
    *   <PreviewStage label="Dashboard" src="/templates/app/dashboard/" height={720} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** Frame width in CSS px, or `'fill'` for the whole stage. Bindable. @default 'fill' */
     width?: number | 'fill';
     /** Width presets in px; `Fill` is always offered. @default [390, 768, 1280] */
@@ -63,6 +64,7 @@
     toolbar,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   let canvas = $state<HTMLElement>();
@@ -139,7 +141,7 @@
   const scaled = $derived(scale < 1);
 </script>
 
-<div class="ca-pstage {className}" data-dragging={dragging ? '' : undefined} data-no-motion={reducedMotion.value ? '' : undefined}>
+<div {...rest} class="ca-pstage {className}" data-dragging={dragging ? '' : undefined} data-no-motion={reducedMotion.value ? '' : undefined}>
   <div class="ca-pstage__bar">
     <SegmentedControl
       size="sm"

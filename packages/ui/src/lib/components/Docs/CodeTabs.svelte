@@ -24,6 +24,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
   import type { Snippet } from 'svelte';
@@ -47,7 +48,7 @@
    * each other and persist the choice in localStorage. Panels stay in the DOM (SSR
    * friendly); the strip scrolls horizontally on narrow screens with 44px targets.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** Groups with the same key share the selected tab by label. Default: "lang". Empty string disables sync. */
     sync?: string;
     class?: string;
@@ -60,7 +61,7 @@
     tabs?: CodeTabItem[];
   }
 
-  let { sync = 'lang', class: className = '', children, tabs }: Props = $props();
+  let { sync = 'lang', class: className = '', children, tabs, ...rest }: Props = $props();
 
   const uid = $props.id();
 
@@ -120,7 +121,7 @@
   }
 </script>
 
-<div class="ca-codetabs {className}" bind:this={root} data-active={current}>
+<div {...rest} class="ca-codetabs {className}" bind:this={root} data-active={current}>
   <!-- Panels come first in the DOM so they register their labels before the tab strip is
        emitted during SSR; `order: -1` on the bar restores the visual order. -->
   <div class="ca-codetabs__panels">

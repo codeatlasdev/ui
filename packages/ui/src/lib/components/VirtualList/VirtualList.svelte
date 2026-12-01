@@ -21,6 +21,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -48,7 +49,7 @@
    *     {#snippet item(m)}<Bubble {...m} />{/snippet}
    *   </VirtualList>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** Rows, oldest first. Prepend older history to it; append new messages to it. */
     items: readonly T[];
     /** One row. Rendered inside an `<li>`. */
@@ -138,6 +139,8 @@
     onatbottomchange,
     onrangechange,
     class: className = '',
+    style,
+    ...rest
   }: Props = $props();
 
   /** Distance from the bottom, in px, that still counts as "at the bottom". */
@@ -711,7 +714,7 @@
   });
 </script>
 
-<div class="ca-virtual-list {className}" class:ca-virtual-list--bordered={bordered} style="--ca-virtual-list-h:{height}">
+<div {...rest} class="ca-virtual-list {className}" class:ca-virtual-list--bordered={bordered} style="--ca-virtual-list-h:{height};{style ?? ''}">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={scroller}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ArrowLeft, X } from '@lucide/svelte';
   import { untrack, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -34,7 +35,7 @@
    *     {#snippet empty()}<EmptyState title="Select a conversation" />{/snippet}
    *   </MasterDetail>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onresize' | 'class'> {
     /** Id of the selected row, or `null`. Bindable: the back button and Escape set it to `null`. */
     selected?: string | null;
     /** Container width from which the two columns show: `sm` 600px, `md` 900px, `lg` 1200px. @default 'md' */
@@ -104,6 +105,7 @@
     detail,
     empty,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const MIN: Record<'sm' | 'md' | 'lg', number> = { sm: 600, md: 900, lg: 1200 };
@@ -254,7 +256,7 @@
   }
 </script>
 
-<div bind:this={root} class="ca-md {className}">
+<div {...rest} bind:this={root} class="ca-md {className}">
  <div
   class="ca-md__grid ca-md--{breakpoint}"
   class:ca-md--resizable={resizable}

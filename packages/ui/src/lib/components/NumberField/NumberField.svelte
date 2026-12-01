@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { numberField } from '../../i18n/groups/numberField.js';
   import { Minus, Plus } from '@lucide/svelte';
@@ -12,7 +13,8 @@
   import '../field-ring.css';
   const t = useMessages(numberField, common);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange'> {
     /** Bindable. `null` when the field is empty (the user cleared it). */
     value?:       number | null;
     min?:         number;
@@ -70,6 +72,7 @@
     suffix,
     locale,
     onchange,
+    ...rest
   }: Props = $props();
 
   let inputId = $state(uid('nf'));
@@ -162,7 +165,7 @@
   let atMax = $derived(max !== undefined && value != null && value >= max);
 </script>
 
-<div
+<div {...rest}
   class="ca-nf {className}"
   class:ca-nf--sm={size === 'sm'}
   class:ca-nf--error={!!error}

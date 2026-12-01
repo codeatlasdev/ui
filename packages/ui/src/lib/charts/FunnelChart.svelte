@@ -1,5 +1,6 @@
 <script lang="ts">
 	// ─── FunnelChart: stages from widest to narrowest, with a table for assistive tech ──────────────────
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
@@ -11,7 +12,8 @@
 	import { chartTokens, useChartScope } from "./tokens.js";
 	import type { ChartSlice } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartFrame>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartFrame>, "data" | "label" | "valueFormatter" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "name" | "table" | "status" | "children"> {
 		/** The stages in funnel order; each one is also shown as a share of the first. */
 		data: ChartSlice[];
 		/** Accessible name of the chart. Default: "Funnel chart". */
@@ -27,7 +29,7 @@
 		loading?: boolean;
 	}
 
-	let { data, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false }: Props = $props();
+	let { data, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false, ...rest }: Props = $props();
 	const msg = useMessages(charts);
 	const locale = useLocale();
 	const write = $derived(valueFormatter ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
@@ -67,4 +69,4 @@
 	});
 </script>
 
-<ChartFrame {option} {name} {table} {height} class={className} {status} {emptyLabel} />
+<ChartFrame {...rest} {option} {name} {table} {height} class={className} {status} {emptyLabel} />

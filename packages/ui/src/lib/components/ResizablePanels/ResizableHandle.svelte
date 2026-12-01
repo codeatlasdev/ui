@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { resizablePanels } from '../../i18n/groups/resizablePanels.js';
@@ -10,13 +11,13 @@
    * size (percent) of the panel before it. Arrows move 1%, Shift+arrows 10%, Home and End go to the
    * limits. Place it between two `ResizablePanel`s.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** Accessible name; name what it resizes ("Resize sidebar"). */
     label?: string;
     class?: string;
   }
 
-  let { label, class: className = '' }: Props = $props();
+  let { label, class: className = '', ...rest }: Props = $props();
 
   const ctx = getContext<SplitterContext>(SPLITTER_KEY);
   let el = $state<HTMLElement>();
@@ -85,7 +86,7 @@
 
 <!-- A window splitter (WAI-ARIA APG): a focusable separator is interactive; its value is the size of the panel before it. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-<div
+<div {...rest}
   bind:this={el}
   role="separator"
   tabindex="0"

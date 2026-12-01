@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { notificationPrefs } from "../../i18n/groups/notificationPrefs.js";
 	import { useMessages } from "../../i18n/state.svelte.js";
 	import SegmentedControl from "../ToggleGroup/SegmentedControl.svelte";
@@ -16,7 +17,7 @@
 	 *
 	 *   <ChannelLevels {channels} bind:value onchange={(channel, level) => save(channel, level)} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLUListElement>, "onchange" | "class"> {
 		channels: Channel[];
 		/** Level of each channel by id. Bindable. A channel not in it starts at the first level. */
 		value?: Record<string, string>;
@@ -26,7 +27,7 @@
 		class?: string;
 	}
 
-	let { channels, value = $bindable({}), levels, onchange, class: className = "" }: Props = $props();
+	let { channels, value = $bindable({}), levels, onchange, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(notificationPrefs);
 
 	const items = $derived(
@@ -40,7 +41,7 @@
 	}
 </script>
 
-<ul class="ca-channel-levels {className}">
+<ul {...rest} class="ca-channel-levels {className}">
 	{#each channels as channel (channel.id)}
 		<li class="ca-channel-levels__row">
 			<span class="ca-channel-levels__text">

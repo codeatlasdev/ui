@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { qrCode } from "../i18n/groups/qrCode.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 	import { encodeQr, type QrEcc, type QrMatrix, qrPath } from "./encode.js";
@@ -11,7 +12,7 @@
 	 *
 	 *   <QrCode value={pairingUrl} label="Scan to pair your phone" size={188} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class"> {
 		/** The text to encode (a link, a payload). Unset shows the placeholder. */
 		value?: string;
 		/** Error correction. Default `M`. */
@@ -29,7 +30,7 @@
 		class?: string;
 	}
 
-	let { value, ecc = "M", size = 188, margin = 4, label, expired = false, onrefresh, class: className = "" }: Props = $props();
+	let { value, ecc = "M", size = 188, margin = 4, label, expired = false, onrefresh, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(qrCode);
 
 	const result = $derived.by((): { matrix: QrMatrix } | { error: true } | undefined => {
@@ -44,7 +45,7 @@
 	const side = $derived(matrix ? matrix.size + 2 * margin : 0);
 </script>
 
-<div class="ca-qr {className}" style:--ca-qr-size={`${size}px`} data-state={expired ? "expired" : matrix ? "ready" : result ? "error" : "loading"}>
+<div {...rest} class="ca-qr {className}" style:--ca-qr-size={`${size}px`} data-state={expired ? "expired" : matrix ? "ready" : result ? "error" : "loading"}>
 	{#if matrix}
 		<svg class="ca-qr__svg" viewBox="0 0 {side} {side}" role="img" aria-label={label ?? t().qrCode.label} shape-rendering="crispEdges">
 			<rect width={side} height={side} fill="#fff" />

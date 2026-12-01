@@ -10,10 +10,12 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ChevronRight } from '@lucide/svelte';
   import Spinner from '../Spinner/Spinner.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<ul>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLUListElement>, 'aria-label' | 'onselect' | 'class'> {
     nodes: TreeNode[];
     /** Accessible name of the tree. */
     'aria-label': string;
@@ -35,6 +37,7 @@
     loadChildren,
     onselect,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   // Children fetched by loadChildren, by node id.
@@ -151,7 +154,7 @@
   {/each}
 {/snippet}
 
-<ul bind:this={root} role="tree" aria-label={ariaLabel} class="ca-tree {className}">
+<ul {...rest} bind:this={root} role="tree" aria-label={ariaLabel} class="ca-tree {className}">
   {@render level(nodes, 1)}
 </ul>
 

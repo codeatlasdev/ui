@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
   /**
@@ -13,7 +14,8 @@
    *   </AuthCard>
    */
 
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'class'> {
+    class?: string;
     /**
      * `plain` drops the card width cap and sets `title` at display size, for a
      * left-aligned form (`AuthLayout align="start"`). Default `card`.
@@ -35,11 +37,11 @@
     children?: Snippet;
   }
 
-  let { variant = 'card', title, subtitle, display = false, surface = 'none', footer, children }: Props = $props();
+  let { class: className = '', variant = 'card', title, subtitle, display = false, surface = 'none', footer, children, ...rest }: Props = $props();
 </script>
 
-<div
-  class="ca-auth-card"
+<div {...rest}
+  class="ca-auth-card {className}"
   class:ca-auth-card--plain={variant === 'plain'}
   data-surface={surface === 'frosted' ? 'frosted' : undefined}
   data-ca-blur={surface === 'frosted' ? 'regular' : undefined}

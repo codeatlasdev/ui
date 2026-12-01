@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { onMount, untrack } from "svelte";
 	import { virtualKeyboard } from "../../i18n/groups/virtualKeyboard.js";
 	import { useMessages } from "../../i18n/state.svelte.js";
@@ -13,7 +14,7 @@
 	 *
 	 *   <PinPad bind:value={pin} length={4} label="PIN" oncomplete={unlock} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class"> {
 		value?: string;
 		length?: number;
 		label?: string;
@@ -39,6 +40,7 @@
 		size = "lg",
 		oncomplete,
 		class: className = "",
+		...rest
 	}: Props = $props();
 
 	const t = useMessages(virtualKeyboard);
@@ -59,7 +61,7 @@
 	});
 </script>
 
-<div bind:this={root} class="ca-pinpad {className}">
+<div {...rest} bind:this={root} class="ca-pinpad {className}">
 	<PinInput bind:value {length} {label} {description} {error} {disabled} {mask} inputmode="none" />
 	<VirtualKeyboard
 		layout="numeric"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chat } from '../../i18n/groups/chat.js';
@@ -18,7 +19,7 @@
    *   <ReactionBar {reactions} ontoggle={(emoji, mine) => (mine ? unreact(emoji) : react(emoji))}
    *     onadd={(pick) => react(pick.emoji)} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'ontoggle' | 'class'> {
     /** The chips, in the order to show. */
     reactions: readonly Reaction[];
     /** A chip was pressed: the emoji and whether it was already yours (so the app adds or removes it). */
@@ -31,11 +32,11 @@
     label?: string;
     class?: string;
   }
-  let { reactions, ontoggle, onadd, add, label, class: className = '' }: Props = $props();
+  let { reactions, ontoggle, onadd, add, label, class: className = '', ...rest }: Props = $props();
 </script>
 
 {#if reactions.length > 0 || add || onadd}
-  <div class="ca-reactions {className}" role="group" aria-label={label ?? t().chat.reactions(reactions.length)}>
+  <div {...rest} class="ca-reactions {className}" role="group" aria-label={label ?? t().chat.reactions(reactions.length)}>
     {#each reactions as r (r.emoji)}
       {#if ontoggle}
         <button

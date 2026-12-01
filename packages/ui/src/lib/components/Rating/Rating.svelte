@@ -1,9 +1,11 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Star } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { rating } from '../../i18n/groups/rating.js';
 
-  interface Props {
+  /** Other attributes go to the root `<span>` or `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'onchange'> {
     /** Bindable value, 0 = none. */
     value?: number;
     /** Number of stars. @default 5 */
@@ -37,6 +39,7 @@
     size = 'md',
     class: className = '',
     onchange,
+    ...rest
   }: Props = $props();
 
   const t = useMessages(rating);
@@ -68,7 +71,7 @@
 </script>
 
 {#if readonly}
-  <span
+  <span {...rest}
     class="ca-rating ca-rating--{size} ca-rating--readonly {className}"
     role="img"
     aria-label={t().rating.summary(label, value, max)}
@@ -82,7 +85,7 @@
     {/each}
   </span>
 {:else}
-  <div class="ca-rating ca-rating--{size} {className}" data-disabled={disabled ? '' : undefined}>
+  <div {...rest} class="ca-rating ca-rating--{size} {className}" data-disabled={disabled ? '' : undefined}>
     <span id="{uid}-label" class="ca-rating__label" class:ca-sr-only={hideLabel}>{label}</span>
     <div class="ca-rating__stars" role="radiogroup" aria-labelledby="{uid}-label" aria-disabled={disabled ? 'true' : undefined} {@attach ends}>
       {#each options as v (v)}

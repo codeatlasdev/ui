@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import Slider from '../Slider/Slider.svelte';
   import TextField from '../TextField/TextField.svelte';
   import { uid } from '../../utils/index.js';
@@ -12,7 +13,7 @@
    * want to type. Both write the same `value`; a typed value is clamped and snapped to `step` when
    * the field commits (Enter or blur). `onchange` fires per commit of either control.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange'> {
     /** Visible label and the accessible name of both controls. */
     label: string;
     value?: number;
@@ -39,6 +40,7 @@
     disabled = false,
     class: className = '',
     onchange,
+    ...rest
   }: Props = $props();
 
   const id = uid('sf');
@@ -71,7 +73,7 @@
   }
 </script>
 
-<div class="ca-slider-field {className}" data-disabled={disabled ? '' : undefined}>
+<div {...rest} class="ca-slider-field {className}" data-disabled={disabled ? '' : undefined}>
   <div class="ca-slider-field__head">
     <span id="{id}-l" class="ca-slider-field__label">{label}</span>
     <span class="ca-slider-field__value">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { FileText, X, TriangleAlert } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { composer } from '../../i18n/groups/composer.js';
@@ -13,7 +14,7 @@
    * Usage:
    *   <ComposerAttachment name="plan.pdf" size={48213} progress={0.4} onremove={cancel} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     name: string;
     /** Size in bytes. */
     size?: number;
@@ -27,13 +28,13 @@
     onremove?: () => void;
     class?: string;
   }
-  let { name, size, preview, progress, error, onremove, class: className = '' }: Props = $props();
+  let { name, size, preview, progress, error, onremove, class: className = '', ...rest }: Props = $props();
 
   const pct = $derived(progress === undefined ? undefined : Math.round(Math.min(1, Math.max(0, progress)) * 100));
   const busy = $derived(!error && pct !== undefined && pct < 100);
 </script>
 
-<div class="ca-attach {className}" class:ca-attach--error={!!error} role="group" aria-label={name}>
+<div {...rest} class="ca-attach {className}" class:ca-attach--error={!!error} role="group" aria-label={name}>
   <span class="ca-attach__thumb" aria-hidden="true">
     {#if preview}<img src={preview} alt="" draggable="false" />{:else}<FileText size={18} />{/if}
   </span>

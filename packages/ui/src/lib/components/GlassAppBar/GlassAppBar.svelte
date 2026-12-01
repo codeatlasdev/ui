@@ -1,17 +1,19 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<header>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> {
     class?: string;
     children?: Snippet;
     leading?: Snippet;
     trailing?: Snippet;
   }
 
-  let { class: className = '', children, leading, trailing }: Props = $props();
+  let { class: className = '', children, leading, trailing, ...rest }: Props = $props();
 </script>
 
-<header class="ca-app-bar {className}" data-ca-blur-layer="chrome">
+<header {...rest} class="ca-app-bar {className}" data-ca-blur-layer="chrome">
   <div class="ca-app-bar__leading">
     {@render leading?.()}
   </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// ─── GaugeChart — KPI gauge, progress ring ───────────────────────────────────
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { withChartTheme } from "./theme.js";
@@ -13,7 +14,8 @@
 		{ until: 1, color: "success" },
 	];
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "value" | "min" | "max" | "variant" | "zones" | "label" | "formatter" | "animated" | "height" | "class" | "option" | "children"> {
 		value: number;
 		min?: number;
 		max?: number;
@@ -37,6 +39,7 @@
 		animated = true,
 		height = "280px",
 		class: className = "",
+		...rest
 	}: Props = $props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
@@ -120,4 +123,4 @@
 	});
 </script>
 
-<ChartCanvas {option} {height} class={className} />
+<ChartCanvas {...rest} {option} {height} class={className} />

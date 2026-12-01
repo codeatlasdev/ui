@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+	import type { HTMLDialogAttributes } from 'svelte/elements';
 	import { ChevronLeft, ChevronRight, Download, X } from "@lucide/svelte";
 	import { useMessages } from '../../i18n/state.svelte.js';
 	import { lightbox } from '../../i18n/groups/lightbox.js';
@@ -35,7 +36,8 @@
 	 *   <Lightbox bind:open src={url} alt="Foto enviada por Maria" />
 	 *   <Lightbox bind:open bind:index {items} ondownload={(item) => save(item)} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onclose' | 'class'> {
+		class?: string;
 		open?: boolean;
 		/** Single-item sugar: same as `items={[{ src, alt }]}`. */
 		src?: string;
@@ -52,6 +54,7 @@
 	}
 
 	let {
+		class: className = '',
 		open = $bindable(false),
 		src,
 		alt = "",
@@ -60,6 +63,7 @@
 		ondownload,
 		onclose,
 		history = true,
+		...rest
 	}: Props = $props();
 
 	const list = $derived<LightboxItem[]>(items ?? (src ? [{ src, alt }] : []));
@@ -116,8 +120,8 @@
 {#if presence.present}
 	<!-- An explicit role keeps `[role="dialog"]` selectors (and every engine) seeing the dialog. -->
 	<!-- svelte-ignore a11y_no_redundant_roles -->
-	<dialog
-		class="ca-lightbox"
+	<dialog {...rest}
+		class="ca-lightbox {className}"
 		role="dialog"
 		aria-labelledby={ids.part("title")}
 		data-state={open ? "open" : "closed"}

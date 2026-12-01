@@ -2,6 +2,7 @@
 import type { Manifest } from "./components.ts";
 import type { ManifestDemo } from "./demos.ts";
 import { API_PATHS, apiUrl } from "./paths.ts";
+import { restLine } from "./rest.ts";
 import type { ManifestDataAttribute, ManifestPart, ManifestStyling } from "./styling.ts";
 
 export function demosMarkdown(demos: ManifestDemo[]): string {
@@ -112,6 +113,7 @@ export function skillMarkdown(m: Manifest): string {
 				""
 			);
 		if (c.extends) out.push(`Also accepts: \`${cell(c.extends)}\``, "");
+		if (c.rest) out.push(restLine(c.rest), "");
 		out.push(...stylingLines(c.styling));
 		if (c.tokens.length) out.push(`Tokens: ${c.tokens.map((x) => `\`${x}\``).join(" ")}`, "");
 	}

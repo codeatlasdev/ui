@@ -11,10 +11,12 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Check } from '@lucide/svelte';
   import { rovingFocus } from '../../primitives/index.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange'> {
     /** Selected `value`; leave unset or empty for "none" (for example while a custom color is active). */
     value?: string;
     items: SwatchItem[];
@@ -33,6 +35,7 @@
     class: className = '',
     'aria-label': ariaLabel,
     onchange,
+    ...rest
   }: Props = $props();
 
   function select(item: SwatchItem) {
@@ -46,7 +49,7 @@
   }
 </script>
 
-<div
+<div {...rest}
   role="radiogroup"
   aria-label={ariaLabel}
   aria-disabled={disabled ? 'true' : undefined}

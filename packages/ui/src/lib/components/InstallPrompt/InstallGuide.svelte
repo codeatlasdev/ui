@@ -8,6 +8,7 @@
    *   <InstallGuide />                         the page's own browser and system
    *   <InstallGuide env={{ platform: "android", browser: "samsung" }} />
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Share, SquarePlus } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { installPrompt } from '../../i18n/groups/installPrompt.js';
@@ -17,13 +18,14 @@
   import CarouselItem from '../Carousel/CarouselItem.svelte';
   import InstallMock from './InstallMock.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** The browser and system to show the steps of. Default: this page's, from `detectEnv()`. */
     env?: Pick<Env, 'platform' | 'browser'>;
     class?: string;
   }
 
-  let { env, class: className = '' }: Props = $props();
+  let { env, class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(installPrompt);
   const here = $derived(env ?? detectEnv());
@@ -41,7 +43,7 @@
 </script>
 
 {#if guide}
-  <div class="ca-install-guide ca-install__steps {className}" data-device={guide.device} data-browser={here.browser} data-system={here.platform}>
+  <div {...rest} class="ca-install-guide ca-install__steps {className}" data-device={guide.device} data-browser={here.browser} data-system={here.platform}>
     <Carousel label={t().installPrompt.guide} dots={guide.steps.length > 1} arrows={guide.steps.length > 1}>
       {#each guide.steps as id (id)}
         <CarouselItem>

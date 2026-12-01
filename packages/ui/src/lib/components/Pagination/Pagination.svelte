@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { pagination } from '../../i18n/groups/pagination.js';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   const t = useMessages(pagination);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     count: number;
     perPage?: number;
     page?: number;
@@ -22,6 +24,7 @@
     siblingCount = 1,
     onPageChange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const totalPages = $derived(count === 0 ? 1 : Math.ceil(count / perPage));
@@ -86,7 +89,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- Keydown only coordinates focus between the real <button> children. -->
-<div class="ca-pagination {className}" data-orientation="horizontal" {onkeydown}>
+<div {...rest} class="ca-pagination {className}" data-orientation="horizontal" {onkeydown}>
   <button
     type="button"
     class="ca-pagination__nav"

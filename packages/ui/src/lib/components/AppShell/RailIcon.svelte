@@ -93,7 +93,7 @@
           class="ca-rail-icon__tile"
           aria-label={name}
           aria-current={selected ? 'page' : undefined}
-          aria-describedby={list?.instructionsId}
+          aria-describedby={[list?.instructionsId, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
           {onclick}
         >{@render body()}</a>
       {:else}
@@ -104,7 +104,7 @@
           class="ca-rail-icon__tile"
           aria-label={name}
           aria-current={selected ? 'true' : undefined}
-          aria-describedby={list?.instructionsId}
+          aria-describedby={[list?.instructionsId, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
           {onclick}
         >{@render body()}</button>
       {/if}

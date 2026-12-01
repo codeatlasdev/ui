@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import type { Snippet } from "svelte";
 	import { commerce } from "../i18n/groups/commerce.js";
 	import { useMessages } from "../i18n/state.svelte.js";
@@ -28,7 +29,7 @@
 	 *     <Button fullWidth>Checkout</Button>
 	 *   </CartSummary>
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "title" | "children" | "class"> {
 		/** ISO 4217 code. Default `BRL`. */
 		currency?: string;
 		/** BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. */
@@ -56,6 +57,7 @@
 		locale,
 		children,
 		class: className = "",
+		...rest
 	}: Props = $props();
 	const t = useMessages(commerce);
 	const money = useMoney(() => ({ currency, locale }));
@@ -64,7 +66,7 @@
 		line.display ?? (Number(line.amountCents ?? 0) === 0 ? t().commerce.free : money(line.amountCents ?? 0));
 </script>
 
-<section class="ca-cart-summary {className}" aria-busy={loading || undefined} data-loading={loading ? "" : undefined}>
+<section {...rest} class="ca-cart-summary {className}" aria-busy={loading || undefined} data-loading={loading ? "" : undefined}>
 	<svelte:element this={`h${headingLevel}`} class="ca-cart-summary__title">{title ?? t().commerce.summary}</svelte:element>
 	<dl class="ca-cart-summary__rows">
 		{#each lines as line, i (i)}

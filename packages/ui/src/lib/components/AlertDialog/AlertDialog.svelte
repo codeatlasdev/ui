@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLDialogAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { alertDialog } from '../../i18n/groups/alertDialog.js';
   import type { Snippet } from 'svelte';
@@ -46,7 +47,8 @@
     [data: `data-${string}`]: string | number | boolean | undefined;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<dialog>`. */
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'title' | 'children' | 'oncancel' | 'class'> {
     open?:         boolean;
     title:         string;
     /** Plain text, or a snippet for rich text (links, emphasis). */
@@ -92,6 +94,7 @@
     oncancel,
     history      = true,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   let internalPending = $state(false);
@@ -127,13 +130,13 @@
 </script>
 
 {#if presence.present}
-  <dialog
+  <dialog {...rest}
     class="ca-overlay ca-dialog ca-dialog--sm ca-alert-dialog {className}"
     role="alertdialog"
     tabindex="-1"
     data-ca-blur="sheet"
     aria-labelledby={ids.part('title')}
-    aria-describedby={description ? ids.part('description') : undefined}
+    aria-describedby={[description ? ids.part('description') : '', rest['aria-describedby'] ?? ''].filter(Boolean).join(' ') || undefined}
     aria-busy={isPending}
     data-state={open ? 'open' : 'closed'}
     style="--dialog-max-w:400px"

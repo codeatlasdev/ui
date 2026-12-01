@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import { charts } from '../i18n/groups/charts.js';
   import { useMessages } from '../i18n/state.svelte.js';
 	// ─── HeatmapChart — calendar or matrix heatmap ───────────────────────────────
@@ -11,7 +12,8 @@
 	import type { CalendarHeatmapPoint, MatrixHeatmapPoint } from "./types.js";
   const msg = useMessages(charts);
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, 'variant' | 'data' | 'range' | 'matrixData' | 'xCategories' | 'yCategories' | 'bands' | 'legend' | 'emptyColor' | 'color' | 'max' | 'tooltipFormatter' | 'height' | 'class' | 'option' | 'children'> {
 		variant: "calendar" | "matrix";
 		// calendar
 		data?: CalendarHeatmapPoint[];
@@ -50,6 +52,7 @@
 		tooltipFormatter,
 		height = "240px",
 		class: className = "",
+		...rest
 	}: Props = $props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
@@ -175,4 +178,4 @@
 	});
 </script>
 
-<ChartCanvas {option} {height} class={className} />
+<ChartCanvas {...rest} {option} {height} class={className} />

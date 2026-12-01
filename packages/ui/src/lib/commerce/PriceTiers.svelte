@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import { commerce } from "../i18n/groups/commerce.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 	import { currentTier, type PriceTier, tierRanges } from "./model.js";
@@ -11,7 +12,7 @@
 	 *
 	 *   <PriceTiers tiers={[{ from: 1, priceCents: 1000 }, { from: 10, priceCents: 900 }]} qty={qty} unit="box" />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLUListElement>, "class"> {
 		/** ISO 4217 code. Default `BRL`. */
 		currency?: string;
 		/** BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. */
@@ -27,7 +28,7 @@
 		class?: string;
 	}
 
-	let { tiers, qty, unit, label, currency, locale, class: className = "" }: Props = $props();
+	let { tiers, qty, unit, label, currency, locale, class: className = "", ...rest }: Props = $props();
 	const t = useMessages(commerce);
 	const money = useMoney(() => ({ currency, locale }));
 
@@ -39,7 +40,7 @@
 	const currentFrom = $derived(current < 0 ? undefined : tiers[current].from);
 </script>
 
-<ul class="ca-price-tiers {className}" aria-label={label ?? t().commerce.tiersLabel}>
+<ul {...rest} class="ca-price-tiers {className}" aria-label={label ?? t().commerce.tiersLabel}>
 	{#each rows as { tier, range } (tier.from)}
 		{@const isCurrent = tier.from === currentFrom}
 		<li class="ca-price-tiers__row" data-current={isCurrent ? "" : undefined} aria-current={isCurrent ? "true" : undefined}>

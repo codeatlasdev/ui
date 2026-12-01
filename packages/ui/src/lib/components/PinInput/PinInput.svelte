@@ -1,7 +1,9 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'inputmode' | 'class'> {
     length?: number;
     value?: string;
     type?: 'numeric' | 'text';
@@ -29,6 +31,7 @@
     mask = false,
     class: className = '',
     oncomplete,
+    ...rest
   }: Props = $props();
 
   const id = $props.id();
@@ -115,7 +118,7 @@
   );
 </script>
 
-<div class="ca-pin {className}" class:ca-pin--error={!!error} class:ca-pin--disabled={disabled}>
+<div {...rest} class="ca-pin {className}" class:ca-pin--error={!!error} class:ca-pin--disabled={disabled}>
   {#if label}
     <label for="{id}-input" class="ca-pin__label">{label}</label>
   {/if}

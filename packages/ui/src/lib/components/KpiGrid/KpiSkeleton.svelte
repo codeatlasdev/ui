@@ -5,10 +5,12 @@
    *
    *   {#if loading}<KpiSkeleton count={4} variant="strip" />{:else}<KpiGrid variant="strip">…</KpiGrid>{/if}
    */
+  import type { ComponentProps } from 'svelte';
   import KpiCard from '../KpiCard/KpiCard.svelte';
   import KpiGrid from './KpiGrid.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<KpiGrid>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof KpiGrid>, 'count' | 'variant' | 'hint' | 'gridClassName' | 'class' | 'children'> {
     /** How many placeholders. Default 4. */
     count?: number;
     /** Same as `KpiGrid`. Default `'cards'`. */
@@ -19,10 +21,10 @@
     gridClassName?: string;
   }
 
-  let { count = 4, variant = 'cards', hint = true, gridClassName = '' }: Props = $props();
+  let { count = 4, variant = 'cards', hint = true, gridClassName = '', ...rest }: Props = $props();
 </script>
 
-<KpiGrid {variant} class={gridClassName}>
+<KpiGrid {...rest} {variant} class={gridClassName}>
   {#each { length: count } as _, i (i)}
     <KpiCard skeleton title="Loading" value="0" hint={hint ? 'Loading' : ''} animate={false} />
   {/each}

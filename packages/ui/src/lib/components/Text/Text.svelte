@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
   /**
@@ -11,7 +12,8 @@
    */
   type Role = 'title' | 'heading' | 'body' | 'label' | 'caption' | 'num';
 
-  interface Props {
+  /** Other attributes go to the root `<svelte:element>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'role' | 'class' | 'children'> {
     /** Type role. Defaults to `body`. */
     role?:     Role;
     /** Element to render. Only the tag changes, never the look. Defaults to `span`. */
@@ -20,10 +22,10 @@
     children?: Snippet;
   }
 
-  let { role = 'body', as = 'span', class: className = '', children }: Props = $props();
+  let { role = 'body', as = 'span', class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<svelte:element this={as} class="ca-text ca-text-{role} {className}">
+<svelte:element {...rest} this={as} class="ca-text ca-text-{role} {className}">
   {@render children?.()}
 </svelte:element>
 

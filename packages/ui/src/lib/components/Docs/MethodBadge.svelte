@@ -3,16 +3,17 @@
    * MethodBadge: HTTP method label (GET/POST/PUT/PATCH/DELETE), mono, semantic colour.
    * `variant="plain"` drops the tinted pill (for tight lists like a sidebar).
    */
-  interface Props {
+  import type { HTMLAttributes } from "svelte/elements";
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "class"> {
     method: string;
     variant?: 'pill' | 'plain';
     class?: string;
   }
 
-  let { method, variant = 'pill', class: className = '' }: Props = $props();
+  let { method, variant = 'pill', class: className = '', ...rest }: Props = $props();
 </script>
 
-<span class="ca-method ca-method--{variant} {className}" data-method={method.toUpperCase()}>{method}</span>
+<span {...rest} class="ca-method ca-method--{variant} {className}" data-method={method.toUpperCase()}>{method}</span>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

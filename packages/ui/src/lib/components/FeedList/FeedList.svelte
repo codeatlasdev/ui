@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { onDestroy, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -24,7 +25,7 @@
    *     {#snippet item(post)}<PostCard {post} />{/snippet}
    *   </FeedList>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** Every item received, newest first. Prepend new arrivals; append older pages. */
     items: readonly T[];
     /** One item, rendered inside an `<article>`. */
@@ -66,6 +67,7 @@
     announceDelay = 600,
     empty,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   /** Distance from the top, in px, that still counts as "at the top". */
@@ -150,7 +152,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div class="ca-feed-list {className}">
+<div {...rest} class="ca-feed-list {className}">
   <div class="ca-feed-list__frame">
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div

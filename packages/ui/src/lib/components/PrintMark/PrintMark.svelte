@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { SVGAttributes } from 'svelte/elements';
   import { type BrandDefinition, rankGlyphs } from '../../brand-model.js';
 
   /**
@@ -10,7 +11,7 @@
    *
    * With `label` it is `role="img"` with that name; without it, `aria-hidden`.
    */
-  interface Props {
+  interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class'> {
     /** The brand from `defineBrand`; its `bar` glyphs are drawn. */
     brand: BrandDefinition;
     /** Width: a number is px, a string is any CSS length. */
@@ -20,15 +21,15 @@
     class?: string;
   }
 
-  let { brand, size = 32, label, class: className = '' }: Props = $props();
+  let { brand, size = 32, label, class: className = '', style, ...rest }: Props = $props();
 
   let bars = $derived(rankGlyphs(brand).filter((g) => g.role === 'bar'));
 </script>
 
-<svg
+<svg {...rest}
   class="ca-print-mark {className}"
   viewBox={brand.mark.viewBox}
-  style="--ca-print-mark-size:{typeof size === 'number' ? `${size}px` : size}"
+  style="--ca-print-mark-size:{typeof size === 'number' ? `${size}px` : size};{style ?? ''}"
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}

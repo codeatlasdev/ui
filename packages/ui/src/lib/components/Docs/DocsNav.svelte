@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
   import MethodBadge from './MethodBadge.svelte';
@@ -9,7 +10,8 @@
    * DocsNav: sidebar tree: labelled groups of page links, current page marked with
    * aria-current. Used by DocsShell in the desktop rail and in the mobile Sheet.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+    class?: string;
     groups: DocsNavGroup[];
     pathname: string;
     label?: string;
@@ -17,10 +19,10 @@
     onNavigate?: () => void;
   }
 
-  let { groups, pathname, label, onNavigate }: Props = $props();
+  let { class: className = '', groups, pathname, label, onNavigate, ...rest }: Props = $props();
 </script>
 
-<nav class="ca-docs-nav" aria-label={label ?? t().docs.nav}>
+<nav {...rest} class="ca-docs-nav {className}" aria-label={label ?? t().docs.nav}>
   {#each groups as group, i (group.label ?? i)}
     {#if group.items.length}
       <div class="ca-docs-nav__group">

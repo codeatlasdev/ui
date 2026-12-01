@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { stepper } from '../../i18n/groups/stepper.js';
   import { Check } from '@lucide/svelte';
@@ -9,7 +10,8 @@
     description?: string;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<nav>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     steps: StepItem[];
     current?: number; // 0-indexed, bindable
     /**
@@ -24,14 +26,14 @@
     class?: string;
   }
 
-  let { steps, current = $bindable(0), orientation = 'auto', showDescriptions = true, class: className = '' }: Props = $props();
+  let { steps, current = $bindable(0), orientation = 'auto', showDescriptions = true, class: className = '', ...rest }: Props = $props();
 
   const count = $derived(t().stepper.progress(Math.min(current + 1, steps.length), steps.length));
 </script>
 
 {#if orientation === 'compact'}
   {@const step = steps[current]}
-  <nav aria-label={t().stepper.label} class="ca-stepper ca-stepper--compact {className}">
+  <nav {...rest} aria-label={t().stepper.label} class="ca-stepper ca-stepper--compact {className}">
     <p class="ca-stepper__summary">
       <span class="ca-stepper__count">{count}</span>
       {#if step}<span class="ca-stepper__label">{step.label}</span>{/if}
@@ -47,7 +49,7 @@
     ><span class="ca-stepper__bar-fill"></span></div>
   </nav>
 {:else}
-<nav aria-label={t().stepper.label} class="ca-stepper {className}">
+<nav {...rest} aria-label={t().stepper.label} class="ca-stepper {className}">
   <ol class="ca-stepper__list" data-orientation={orientation}>
   {#each steps as step, i}
     {@const done = i < current}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import type { DateValue } from '@internationalized/date';
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
@@ -14,7 +15,8 @@
   import type { CalendarEvent, CalendarView } from './types.js';
   import './event-calendar.css';
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     /** The events, as data. Bindable: a move or a resize replaces the event. */
     events?: CalendarEvent[];
     /** `month`, `week`, `day` or `agenda`. Bindable. */
@@ -64,6 +66,7 @@
     onSlotClick,
     onEventChange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(eventCalendar);
@@ -99,7 +102,7 @@
   const items = $derived(views.map((v) => ({ value: v, label: t().eventCalendar[v] })));
 </script>
 
-<section class="ca-evcal {className}" aria-label={label ?? t().eventCalendar.label} data-view={view}>
+<section {...rest} class="ca-evcal {className}" aria-label={label ?? t().eventCalendar.label} data-view={view}>
   <DndLayer dnd={cal.dnd} />
   <p id={helpId} class="ca-sr-only">{t().eventCalendar.instructions}</p>
   {#if toolbar}

@@ -1,14 +1,21 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
 
   /**
    * CardGrid: responsive auto-fill grid for LinkCard or any cards. `minItemWidth` (any CSS length,
    * default `16rem`) is the narrowest a column gets: a wide area holds more columns, a phone one.
    */
-  let { minItemWidth, children }: { minItemWidth?: string; children?: Snippet } = $props();
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+    minItemWidth?: string;
+    class?: string;
+    children?: Snippet;
+  }
+
+  let { minItemWidth, class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<div class="ca-card-grid" style:--ca-card-grid-min={minItemWidth}>
+<div {...rest} class="ca-card-grid {className}" style:--ca-card-grid-min={minItemWidth}>
   {@render children?.()}
 </div>
 

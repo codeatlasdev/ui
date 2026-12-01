@@ -1,7 +1,9 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<span>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class'> {
     /** Rendered while the light scheme is active. */
     light: Snippet;
     /** Rendered while the dark scheme is active. */
@@ -9,12 +11,12 @@
     class?: string;
   }
 
-  let { light, dark, class: className = '' }: Props = $props();
+  let { light, dark, class: className = '', ...rest }: Props = $props();
 </script>
 
 <!-- Both variants are in the markup and CSS picks one from the kit's scheme (`.dark` on <html>, or a
      `data-theme-scope` island): correct in SSR and on first paint, no store read, no flash. -->
-<span class="ca-scheme-asset {className}">
+<span {...rest} class="ca-scheme-asset {className}">
   <span class="ca-scheme-asset__light">{@render light()}</span>
   <span class="ca-scheme-asset__dark">{@render dark()}</span>
 </span>

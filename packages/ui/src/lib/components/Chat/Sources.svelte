@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
   import ExternalLink from '../ExternalLink/ExternalLink.svelte';
@@ -14,18 +15,18 @@
    * Usage:
    *   <Sources sources={[{ title: 'Pricing guide', url: 'https://example.com/pricing' }]} idPrefix={message.id} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     sources: readonly ChatSource[];
     /** Prefix of the row ids, so `InlineCitation` can find them. Use one per message. Default `chat`. */
     idPrefix?: string;
     class?: string;
   }
-  let { sources, idPrefix = 'chat', class: className = '' }: Props = $props();
+  let { sources, idPrefix = 'chat', class: className = '', ...rest }: Props = $props();
   const uid = $props.id();
 </script>
 
 {#if sources.length > 0}
-  <section class="ca-sources {className}" aria-labelledby="{uid}-title">
+  <section {...rest} class="ca-sources {className}" aria-labelledby="{uid}-title">
     <p id="{uid}-title" class="ca-sources__title">{t().aiChat.sources.title}</p>
     <ol class="ca-sources__list">
       {#each sources as source, i (i)}

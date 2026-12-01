@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { spinner } from '../../i18n/groups/spinner.js';
@@ -20,7 +21,7 @@
    *     <Invoices />   <!-- contains `await load()` -->
    *   </LoadingBoundary>
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     /** The suspending content. */
     children: Snippet;
     /** What to show while waiting. Defaults to `rows` skeleton lines. */
@@ -50,6 +51,7 @@
     mode = 'skeleton',
     captionAfterMs = 3000,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   // `hold` is the minimum-duration gate: while true the resolved content stays hidden
@@ -106,7 +108,7 @@
   }
 </script>
 
-<div
+<div {...rest}
   class="ca-loading-boundary {className}"
   aria-busy={waiting || hold ? 'true' : undefined}
   aria-label={waiting || hold ? (label ?? t().spinner.label) : undefined}

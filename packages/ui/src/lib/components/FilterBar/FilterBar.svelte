@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { ListFilter } from '@lucide/svelte';
   import Select from '../Select/Select.svelte';
@@ -19,7 +20,7 @@
    * `apply` (the default below it): one "Filters" button opens a sheet with a draft; nothing changes until
    * "Show N results", and closing the sheet drops the draft.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'class'> {
     filters:  FilterSpec[];
     /** The filters in force, by `id`. Keys it has no spec for are ignored. */
     value?:   FilterValues;
@@ -33,7 +34,7 @@
     class?:   string;
   }
 
-  let { filters, value = $bindable({}), onchange, mode, count, previewCount, class: className = '' }: Props = $props();
+  let { filters, value = $bindable({}), onchange, mode, count, previewCount, class: className = '', ...rest }: Props = $props();
 
   // The default follows the viewport; an explicit `mode` always wins.
   $effect(() => (mode ? undefined : responsive.init()));
@@ -86,7 +87,7 @@
   const inForce = $derived(chips.length);
 </script>
 
-<div class="ca-filter-bar {className}">
+<div {...rest} class="ca-filter-bar {className}">
   {#if effective === 'instant'}
     <div class="ca-filter-bar__controls" role="group" aria-label={t().filterBar.filters}>
       {#each filters as f (f.id)}

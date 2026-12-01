@@ -1,7 +1,9 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     type?: 'hover' | 'scroll' | 'auto' | 'always';
     orientation?: 'vertical' | 'horizontal' | 'both';
     maxHeight?: string;
@@ -17,13 +19,15 @@
     maxWidth,
     class: className = '',
     children,
+    style: userStyle,
+    ...rest
   }: Props = $props();
 
   const HIDE_DELAY = 600;
   const MIN_THUMB = 18;
 
   let style = $derived(
-    [maxHeight && `max-height:${maxHeight}`, maxWidth && `max-width:${maxWidth}`]
+    [maxHeight && `max-height:${maxHeight}`, maxWidth && `max-width:${maxWidth}`, userStyle]
       .filter(Boolean)
       .join(';')
   );
@@ -151,7 +155,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
+<div {...rest}
   class="ca-scroll-area {className}"
   data-scroll-area-root=""
   {style}

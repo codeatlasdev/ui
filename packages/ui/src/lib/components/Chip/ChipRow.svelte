@@ -1,7 +1,9 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** Accessible name of the group ("Filter chats"). */
     label: string;
     /** Wrap onto several lines instead of scrolling sideways. No scroller, so nothing clips. */
@@ -14,12 +16,12 @@
     children: Snippet;
   }
 
-  let { label, wrap = false, size = 'md', fade = false, class: className = '', children }: Props = $props();
+  let { label, wrap = false, size = 'md', fade = false, class: className = '', children, ...rest }: Props = $props();
 </script>
 
 <!-- A group of chips. The scroller reserves the vertical room of the chips' touch hit area itself (and
      cancels it with a negative margin), because a scroller clips and hit-tests only inside its padding box. -->
-<div
+<div {...rest}
   class="ca-chip-row {className}"
   class:ca-chip-row--wrap={wrap}
   class:ca-chip-row--sm={size === 'sm'}

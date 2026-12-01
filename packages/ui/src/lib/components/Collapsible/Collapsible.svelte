@@ -1,9 +1,11 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ChevronDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { createIds, createPresence } from '../../primitives/index.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'> {
     title: string;
     open?: boolean;
     disabled?: boolean;
@@ -25,6 +27,7 @@
     onOpenChange,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -50,7 +53,7 @@
   });
 </script>
 
-<div
+<div {...rest}
   class="ca-collapsible {className}"
   data-state={dataState}
   data-variant={variant}

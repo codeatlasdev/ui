@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { focusTextField, primeKeyboard } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -38,7 +39,8 @@
     total?: number;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' | 'class' | 'onchange'> {
     /** When `true`, `value` is `string[]` and the list stays open after each pick. */
     multiple?:          boolean;
     value?:             string | string[];
@@ -125,6 +127,7 @@
     minChars          = 0,
     virtualize        = false,
     sheet             = false,
+    ...rest
   }: Props = $props();
 
   // ── Selection ──────────────────────────────────────────────────────────────
@@ -467,7 +470,7 @@
   }
 </script>
 
-<div class={rootClass} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant}>
+<div {...rest} class={[rootClass, className]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant}>
   {#if label}
     <label for={triggerId} class="ca-combobox__label" class:ca-sr-only={hideLabel}>
       {label}{#if required}<span class="ca-combobox__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().combobox.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}

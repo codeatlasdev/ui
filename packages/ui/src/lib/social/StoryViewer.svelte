@@ -21,6 +21,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLDialogAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { ChevronLeft, ChevronRight, Pause, Play, X } from '@lucide/svelte';
   import Avatar from '../components/Avatar/Avatar.svelte';
@@ -43,7 +44,8 @@
    *
    * <StoryViewer bind:open bind:index {items} onclose={() => markSeen()} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onclose' | 'class'> {
+    class?: string;
     open?: boolean;
     items: StoryItem[];
     /** The story shown, bindable. */
@@ -56,12 +58,14 @@
   }
 
   let {
+    class: className = '',
     open = $bindable(false),
     items,
     index = $bindable(0),
     onindex,
     onclose,
     history = true,
+    ...rest
   }: Props = $props();
 
   const at = $derived(clampIndex(index, items.length));
@@ -171,8 +175,8 @@
 {#if presence.present}
   <!-- An explicit role keeps `[role="dialog"]` selectors (and every engine) seeing the dialog. -->
   <!-- svelte-ignore a11y_no_redundant_roles -->
-  <dialog
-    class="ca-story"
+  <dialog {...rest}
+    class="ca-story {className}"
     role="dialog"
     aria-labelledby={ids.part('title')}
     data-state={open ? 'open' : 'closed'}

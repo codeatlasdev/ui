@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLOlAttributes } from "svelte/elements";
 	import { Check } from "@lucide/svelte";
 	import { type Snippet, tick, untrack } from "svelte";
 	import { checkoutSteps } from "../../i18n/groups/checkoutSteps.js";
@@ -27,7 +28,7 @@
 	 *     {#snippet step(item)}<Fields {item} /><Button onclick={() => advance(item.id)}>Continue</Button>{/snippet}
 	 *   </CheckoutSteps>
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLOlAttributes, "autofocus" | "class"> {
 		steps: CheckoutStepItem[];
 		/** Id of the open step. Bindable; `undefined` closes every step. */
 		open?: string;
@@ -50,6 +51,7 @@
 		autofocus = true,
 		headingLevel = 3,
 		class: className = "",
+		...rest
 	}: Props = $props();
 	const t = useMessages(checkoutSteps);
 
@@ -80,7 +82,7 @@
 	}
 </script>
 
-<ol bind:this={root} class="ca-checkout-steps {className}">
+<ol {...rest} bind:this={root} class="ca-checkout-steps {className}">
 	{#each steps as item, i (item.id)}
 		{@const isOpen = open === item.id}
 		<li

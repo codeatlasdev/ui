@@ -1,15 +1,17 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     class?: string;
     children?: Snippet;
   }
 
-  let { class: className = '', children }: Props = $props();
+  let { class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<div class="ca-dropdown-label {className}">
+<div {...rest} class="ca-dropdown-label {className}">
   {@render children?.()}
 </div>
 

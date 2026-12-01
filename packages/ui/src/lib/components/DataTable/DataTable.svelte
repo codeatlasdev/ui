@@ -38,7 +38,8 @@
   const tm = $derived(tableMessages(locale()));
 
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     columns:               ColumnDef<typeof caTableFeatures, TData>[];
     data:                  TData[];
 
@@ -151,6 +152,7 @@
     mobileLayout = 'cards',
     class: className = '',
     labels,
+    ...rest
   }: Props = $props();
 
   // ── Simple vs server mode ─────────────────────────────────────────────────
@@ -495,7 +497,7 @@
   </button>
 {/snippet}
 
-<div class="ca-datatable {className}">
+<div {...rest} class="ca-datatable {className}">
   <DataTableToolbar
     {table}
     total={resolvedTotal}

@@ -941,6 +941,7 @@ Every app that consumes the package must:
 - No Tailwind: styles via CSS vars and classes
 - No MUI in this package: it is pure Svelte on its own primitives layer (`src/lib/primitives`)
 - No inline CSS except dynamic CSS custom properties (`style="--bar-w:{pct}%"`)
+- A component whose root is one element extends that element's attribute type in `Props`, takes `...rest` in `$props()` and spreads `{...rest}` on the root before its own attributes (#1066); `class` and `style` merge with the component's own, an `aria-describedby` it manages is merged with the caller's. No single root (menu host, fragment, snippet-only): list it with the reason in `NO_REST` of `components/RestContract.svelte.test.ts`, which renders every manifest component and fails when one drops `...rest`.
 
 
 ## Performance (package guards)

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLOlAttributes } from 'svelte/elements';
   import { ChevronDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { createIds } from '../../primitives/index.js';
@@ -19,12 +20,13 @@
     open?: boolean;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<ol>`. */
+  interface Props extends Omit<HTMLOlAttributes, 'class'> {
     items: TimelineItem[];
     class?: string;
   }
 
-  let { items, class: className = '' }: Props = $props();
+  let { items, class: className = '', ...rest }: Props = $props();
 
   const uid = $props.id();
   const ids = createIds(uid);
@@ -33,7 +35,7 @@
   const isOpen = (item: TimelineItem, i: number) => toggled[i] ?? item.open ?? false;
 </script>
 
-<ol class="ca-timeline {className}">
+<ol {...rest} class="ca-timeline {className}">
   {#each items as item, i}
     {@const Icon = item.icon}
     {@const expanded = isOpen(item, i)}

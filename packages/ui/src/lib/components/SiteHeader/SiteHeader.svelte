@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import { breadcrumb } from '../../i18n/groups/breadcrumb.js';
@@ -8,7 +9,8 @@
   import type { SidebarState } from '../AppShell/types.js';
   const t = useMessages(appShell, breadcrumb);
 
-  interface Props {
+  /** Other attributes go to the root `<header>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     /**
      * The end of the bar: a `LocaleSwitcher`, a primary CTA, a user menu. Stays on the right and
      * shrinks the breadcrumb first, so it fits at 390px. A `NavigationMenu` placed directly here is
@@ -32,7 +34,7 @@
     class?:    string;
   }
 
-  let { trailing, labels, resolveSegment, display = false, class: className = '' }: Props = $props();
+  let { trailing, labels, resolveSegment, display = false, class: className = '', ...rest }: Props = $props();
 
   const shell = getContext<SidebarState>('appshell');
 
@@ -53,7 +55,7 @@
   });
 </script>
 
-<header class="ca-site-header {className}" data-ca-blur-layer="mat-regular">
+<header {...rest} class="ca-site-header {className}" data-ca-blur-layer="mat-regular">
   <div class="ca-site-header__inner">
     <!-- Left: panel toggle + separator + breadcrumb -->
     <div class="ca-site-header__left">

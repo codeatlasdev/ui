@@ -1,12 +1,15 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Dnd } from '../../primitives/dnd.svelte.js';
 
-  interface Props {
+  /** Other attributes go to the root `<p>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLParagraphElement>, 'class'> {
+    class?: string;
     /** The instance returned by `useDnd()`. */
     dnd: Dnd;
   }
 
-  let { dnd }: Props = $props();
+  let { class: className = '', dnd, ...rest }: Props = $props();
 </script>
 
 <!--
@@ -14,7 +17,7 @@
   aria-describedby at `dnd.instructionsId`) and the styles of the overlay, the drop indicator and the
   data-dnd-* states, so apps that never drag pay nothing for them.
 -->
-<p id={dnd.instructionsId} class="ca-sr-only">{dnd.instructions}</p>
+<p {...rest} id={dnd.instructionsId} class="ca-sr-only {className}">{dnd.instructions}</p>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

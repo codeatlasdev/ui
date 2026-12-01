@@ -1,18 +1,20 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
   import type { Snippet } from 'svelte';
   import { ChevronDown } from '@lucide/svelte';
   import { createIds, createPresence } from '../../primitives/index.js';
   import { ACCORDION_KEY, type AccordionContext } from './Accordion.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'> {
     value: string;
     title: string;
     class?: string;
     children?: Snippet;
   }
 
-  let { value, title, class: className = '', children }: Props = $props();
+  let { value, title, class: className = '', children, ...rest }: Props = $props();
 
   const accordion = getContext<AccordionContext | undefined>(ACCORDION_KEY);
   if (!accordion) throw new Error('AccordionItem must be used inside <Accordion>');
@@ -33,7 +35,7 @@
   });
 </script>
 
-<div class="ca-accordion-item {className}" data-ca-blur="ultra-thin" data-state={dataState} data-orientation="vertical">
+<div {...rest} class="ca-accordion-item {className}" data-ca-blur="ultra-thin" data-state={dataState} data-orientation="vertical">
   <h2 class="ca-accordion-item__header" data-state={dataState} data-orientation="vertical">
     <button
       type="button"

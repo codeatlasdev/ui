@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack, type Snippet } from 'svelte';
   import { Check } from '@lucide/svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -15,7 +16,7 @@
    * filter is empty, a letter filters, Esc clears the filter. An unavailable option is shown but never
    * focused or picked. State (filter, page, highlight) belongs to this list: render it with a `{#key}` per step.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class'> {
     options: readonly StepChoice[];
     /** The chosen option's `value`: it starts highlighted and carries `aria-selected`. */
     value?: string;
@@ -47,6 +48,7 @@
     autofocus = false,
     option,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -112,7 +114,7 @@
   const activedescendant = $derived(highlighted >= 0 && highlighted < visible.length ? optId(highlighted) : undefined);
 </script>
 
-<div class="ca-choice {className}">
+<div {...rest} class="ca-choice {className}">
   {#if filterable}
     <input
       bind:this={input}

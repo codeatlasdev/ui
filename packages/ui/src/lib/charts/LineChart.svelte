@@ -3,6 +3,7 @@
 	// No style/color/font props on purpose: the design system owns presentation.
 	// Escape hatch: `option` merges raw ECharts overrides last, for the rare case
 	// this component's surface doesn't cover.
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { lineSeries } from "./series/line.js";
@@ -10,7 +11,8 @@
 	import { useChartScope } from "./tokens.js";
 	import type { ChartSeries } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "valueFormatter" | "axisFormatter" | "area" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "gradientSeries" | "status" | "ghost" | "children"> {
 		/** One or more named series sharing the same category axis. */
 		series: ChartSeries[];
 		/** X-axis labels, one per data point. */
@@ -31,7 +33,7 @@
 		loading?: boolean;
 	}
 
-	let { series, categories, valueFormatter, axisFormatter, area = false, height = "320px", class: className = "", empty = false, emptyLabel, loading = false }: Props = $props();
+	let { series, categories, valueFormatter, axisFormatter, area = false, height = "320px", class: className = "", empty = false, emptyLabel, loading = false, ...rest }: Props = $props();
 	const status = $derived(
 		loading ? "loading" : empty || series.every((s) => !s.data.length) ? "empty" : "ready"
 	);
@@ -63,4 +65,4 @@
 	const gradientSeries = $derived(area ? series.map((_, i) => i) : []);
 </script>
 
-<ChartCanvas {option} {height} class={className} {gradientSeries} {status} ghost="line" {emptyLabel} />
+<ChartCanvas {...rest} {option} {height} class={className} {gradientSeries} {status} ghost="line" {emptyLabel} />

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<span>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'children'> {
     /** Colour of the 9px dot before the label (a label or priority colour): any CSS colour or token. Only the dot and the icon carry colour. */
     dot?: string;
     /** A 14px icon before the label (an `@lucide/svelte` icon, `aria-hidden`). */
@@ -10,11 +12,11 @@
     children?: Snippet;
   }
 
-  let { dot, icon, class: className = '', children }: Props = $props();
+  let { dot, icon, class: className = '', children, ...rest }: Props = $props();
 </script>
 
 <!-- A quiet chip for a card: 24px (20px in `density="compact"`), no fill of its own on the card. -->
-<span class="ca-card-chip {className}">
+<span {...rest} class="ca-card-chip {className}">
   {#if dot}
     <span class="ca-card-chip__dot" style:--ca-card-chip-color={dot} aria-hidden="true"></span>
   {/if}

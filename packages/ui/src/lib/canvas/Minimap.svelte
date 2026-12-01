@@ -1,14 +1,16 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../i18n/state.svelte.js';
   import { canvas as canvasMessages } from '../i18n/groups/canvas.js';
   import { useCanvas } from './context.js';
   import './canvas.css';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     class?: string;
   }
 
-  let { class: className = '' }: Props = $props();
+  let { class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(canvasMessages);
   const canvas = useCanvas();
@@ -50,7 +52,7 @@
 {#if canvas.minimap}
   <!-- A pointer aid: the keyboard has arrows, Home and End and F, so the map is hidden from assistive technology. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="ca-canvas__minimap {className}" aria-hidden="true" data-nodrag>
+  <div {...rest} class="ca-canvas__minimap {className}" aria-hidden="true" data-nodrag>
     <svg
       bind:this={svg}
       viewBox="{bounds.x} {bounds.y} {bounds.w} {bounds.h}"

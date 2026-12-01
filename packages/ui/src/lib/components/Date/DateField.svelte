@@ -1,5 +1,7 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { parseDate, toCalendarDate, type DateValue } from '@internationalized/date';
+  import type { ComponentProps } from 'svelte';
   import TextField from '../TextField/TextField.svelte';
   import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
@@ -10,7 +12,8 @@
   import { FieldState } from './field-state.svelte.js';
   import './date.css';
 
-  interface Props {
+  /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'onchange' | 'placeholder'> {
     label?:        string;
     /** Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. */
     hideLabel?:    boolean;
@@ -67,6 +70,7 @@
     native      = false,
     onchange,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   /** `YYYY-MM-DD`, the only format `<input type="date">` reads and writes. */
@@ -109,10 +113,13 @@
   });
 
   $effect(() => field.sync(value));
+  // The native branch is an `<input>`: the segment group's attribute type is read as the input's.
+  const nativeRest = $derived(rest as ComponentProps<typeof TextField>);
 </script>
 
 {#if native && granularity === 'day'}
   <TextField
+    {...nativeRest}
     type="date"
     class="ca-date-native {className}"
     {label}
@@ -133,6 +140,7 @@
   />
 {:else}
 <DateFieldShell
+  {...rest}
   {id}
   {field}
   {label}

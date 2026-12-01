@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, tick, untrack } from 'svelte';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { emoji as emojiMessages } from '../../i18n/groups/emoji.js';
@@ -22,7 +23,7 @@
    * Usage:
    *   <EmojiPicker onpick={(e) => react(e.emoji)} locale="pt-BR" />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class'> {
     /** An emoji was chosen. `emoji` is the character (with the chosen skin tone), or `:id:` for a custom one. */
     onpick: (pick: EmojiPick) => void;
     /** How many recently used emoji to keep and show (stored in the browser). 0 turns the section off. */
@@ -48,6 +49,7 @@
     label,
     autofocus = false,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const COLS = 8;
@@ -343,7 +345,7 @@
   const rowCount = $derived(layout.rows.length);
 </script>
 
-<div class="ca-emoji {className}" role="group" aria-label={label ?? t().emoji.label} aria-busy={data ? undefined : 'true'}>
+<div {...rest} class="ca-emoji {className}" role="group" aria-label={label ?? t().emoji.label} aria-busy={data ? undefined : 'true'}>
   <div class="ca-emoji__search">
     <input
       bind:this={search}

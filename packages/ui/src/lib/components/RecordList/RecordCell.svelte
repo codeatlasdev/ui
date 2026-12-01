@@ -4,19 +4,21 @@
    * on wide rows (the column header is `aria-hidden`) and painted above the value when the row is
    * stacked on a phone.
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** The column name, repeated per cell so the value is still named once the header is gone. */
     label: string;
     class?: string;
     children?: Snippet;
   }
 
-  let { label, class: className = '', children }: Props = $props();
+  let { label, class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<div class="ca-record-cell {className}">
+<div {...rest} class="ca-record-cell {className}">
   <dt>{label}</dt>
   <dd>{@render children?.()}</dd>
 </div>

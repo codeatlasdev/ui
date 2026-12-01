@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import type { Snippet } from "svelte";
 	import Image from "../components/Image/Image.svelte";
 	import { commerce } from "../i18n/groups/commerce.js";
@@ -16,7 +17,7 @@
 	 *   <ProductCard title="Oak table" href="/p/oak-table" image={{ src: "/oak.jpg", alt: "", width: 640, height: 480 }}
 	 *     priceCents={129900} compareAtCents={159900} badge="-19%" onadd={() => cart.add("oak-table")} />
 	 */
-	interface Props {
+	interface Props extends Omit<HTMLAttributes<HTMLElement>, "title" | "class"> {
 		/** ISO 4217 code. Default `BRL`. */
 		currency?: string;
 		/** BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. */
@@ -69,12 +70,13 @@
 		currency,
 		locale,
 		class: className = "",
+		...rest
 	}: Props = $props();
 	const t = useMessages(commerce);
 	const money = useMoney(() => ({ currency, locale }));
 </script>
 
-<article class="ca-product-card {className}" data-unavailable={unavailable ? "" : undefined}>
+<article {...rest} class="ca-product-card {className}" data-unavailable={unavailable ? "" : undefined}>
 	{#if image}
 		<div class="ca-product-card__media">
 			<Image src={image.src} alt={image.alt ?? ""} decorative={!image.alt} width={image.width} height={image.height} {ratio} />

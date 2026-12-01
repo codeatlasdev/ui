@@ -21,6 +21,10 @@ AccessDenied: "No access" with status 403, for a signed-in person who lacks the 
 | `hideActions?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof ErrorPage>, 'message' \| 'title' \| 'inline' \| 'minHeight' \| 'hideActions' \| 'class' \| 'status' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 ## Accordion
 
 `import { Accordion } from "@codeatlasdev/ui"`
@@ -35,6 +39,10 @@ AccessDenied: "No access" with status 403, for a signed-in person who lacks the 
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-accordion`
 
@@ -51,6 +59,10 @@ Data attributes: `data-variant` (`flush`)
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-accordion` `ca-accordion-item` `ca-accordion-item__body` `ca-accordion-item__chevron` `ca-accordion-item__content` `ca-accordion-item__header` `ca-accordion-item__title` `ca-accordion-item__trigger`
 
@@ -94,6 +106,10 @@ Parts: `ca-account-menu__email` `ca-account-menu__head` `ca-account-menu__identi
 
 Snippets: `fixed`: Controls that never collapse and sit after the actions (an avatar, an account menu).
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-action-bar` `ca-action-bar__fixed` `ca-action-bar__list` `ca-action-bar__ruler` `ca-action-bar__slot`
 
 ## ActiveFilterChips
@@ -105,6 +121,10 @@ Parts: `ca-action-bar` `ca-action-bar__fixed` `ca-action-bar__list` `ca-action-b
 | `filters` | `ActiveFilter[]` |  | One chip each; `activeFilters()` builds them from a spec list. |
 | `onclear?` | `() => void` |  | Adds the "Clear all" button. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-filter-chips`
 
@@ -130,6 +150,8 @@ ActivityStrip: a row of columns mirrored on an axis (received above, sent below)
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-activity-strip` `ca-activity-strip__bar` `ca-activity-strip__bar--a` `ca-activity-strip__bar--b` `ca-activity-strip__caption` `ca-activity-strip__col` `ca-activity-strip__empty` `ca-activity-strip__empty-label` `ca-activity-strip__ghost` `ca-activity-strip__loading` `ca-activity-strip__plot` `ca-activity-strip__tick` `ca-activity-strip__ticks`
 
 Internal (may change in any release): `ca-strip-grow`
@@ -154,6 +176,8 @@ Data attributes: `data-active`
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'title'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-alert` `ca-alert--banner` `ca-alert--error` `ca-alert--info` `ca-alert--success` `ca-alert--warning` `ca-alert__bar` `ca-alert__body` `ca-alert__close` `ca-alert__content` `ca-alert__icon` `ca-alert__title`
 
@@ -185,6 +209,10 @@ AlertDialog: confirmation that requires an explicit answer (role="alertdialog").
 
 Snippets: `children`: Body between the description and the buttons: a confirmation field or a choice.
 
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'title' \| 'children' \| 'oncancel' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
+
 Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet`
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out`
@@ -211,6 +239,8 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<span>`.
+
 Parts: `ca-animated-number`
 
 ## AnnotationEditor
@@ -219,9 +249,14 @@ Parts: `ca-animated-number`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `src` | `string` |  | Address of the screenshot (an object URL). |
 | `onsave` | `(png: Blob) => void` |  |  |
 | `oncancel` | `() => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'oncancel' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-annot` `ca-annot__actions` `ca-annot__cursor` `ca-annot__hint` `ca-annot__img` `ca-annot__surface` `ca-annot__svg` `ca-annot__text` `ca-annot__tools`
 
@@ -247,6 +282,10 @@ AppForm: page-level form layout.
 
 Snippets: `leading`: Left side of header: back button, breadcrumb. When present, overrides backHref.; `trailing`: Right side of header: status chip, secondary actions; `footer`: Sticky bottom bar: cancel / save / delete; `aside`: Companion column (preview, help, status). Beside the form from a 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.; `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-app-form` `ca-app-form--embedded` `ca-app-form__aside` `ca-app-form__body` `ca-app-form__desc` `ca-app-form__footer` `ca-app-form__footer-inner` `ca-app-form__header` `ca-app-form__header-inner` `ca-app-form__inner` `ca-app-form__leading` `ca-app-form__meta` `ca-app-form__title` `ca-app-form__trailing`
 
 Internal (may change in any release): `ca-x-aside-split`
@@ -267,6 +306,8 @@ Data attributes: `data-aside-bounded`
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-applink` `ca-applink__dot` `ca-applink__line`
 
@@ -300,6 +341,10 @@ AppList: fullscreen CRUD/list layout.
 
 Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered after the search input. Receives list context.; `children` (`Snippet<[ListCtx<T>, PropertyVisible]> \| Snippet`): Table/grid content. Receives list context when `data` is provided.; `actions`: Top-right: primary CTA, export, etc.; `toolbar`: Manual toolbar, only used when `data` is NOT provided.; `empty` (`Snippet<[ListCtx<T>]> \| Snippet`): Empty state shown when filtered rows = 0. Receives list context.; `footer`: Manual footer, only used when `data` is NOT provided.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
 
 ## AppMenu
@@ -331,6 +376,10 @@ Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list
 | `restoreFocus?` | `() => HTMLElement \| null \| undefined` |  | Where focus goes once the user decides: the composer. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-approval` `ca-approval__actions` `ca-approval__details` `ca-approval__failed` `ca-approval__head` `ca-approval__outcome` `ca-approval__summary`
 
 Data attributes: `data-outcome` (`partial`)
@@ -360,6 +409,10 @@ AppSettings: settings/preferences page layout.
 | `class?` | `string` | `''` |  |
 
 Snippets: `actions`: Top-right slot: save / cancel buttons; `aside`: Companion column (preview, help, status). Beside the content from a 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.; `children` (`Snippet<[string]>`): Receives the active tab value as its first argument
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-app-settings` `ca-app-settings--embedded` `ca-app-settings__actions` `ca-app-settings__aside` `ca-app-settings__body` `ca-app-settings__content` `ca-app-settings__desc` `ca-app-settings__header` `ca-app-settings__leading` `ca-app-settings__meta` `ca-app-settings__nav` `ca-app-settings__nav-badge` `ca-app-settings__nav-icon` `ca-app-settings__nav-item` `ca-app-settings__nav-label` `ca-app-settings__title`
 
@@ -433,6 +486,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-aspect`
 
 Variables: `--ca-aspect`
@@ -459,6 +514,10 @@ Tokens: `--ca-aspect`
 | `variant?` | `'default' \| 'voice'` | `'default'` | `voice` draws a round, filled play button (the text colour as fill, `--ca-audio-surface` for the glyph). |
 | `class?` | `string` | `''` | Extra class on the root. |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onplay' \| 'onpause' \| 'onended' \| 'onerror' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-audio` `ca-audio--inherit` `ca-audio--voice` `ca-audio__bar` `ca-audio__bar--played` `ca-audio__error` `ca-audio__meta` `ca-audio__rate` `ca-audio__scrub` `ca-audio__wave`
 
 Variables: `--ca-audio-bar-gap` `--ca-audio-bar-w` `--ca-audio-max-w` `--ca-audio-min-w` `--ca-audio-surface` `--ca-audio-wave-h`
@@ -473,6 +532,7 @@ AuthCard: authentication form card.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `variant?` | `'card' \| 'plain'` | `'card'` | `plain` drops the card width cap and sets `title` at display size, for a left-aligned form (`AuthLayout align="start"`). Default `card`. |
 | `title?` | `string` |  |  |
 | `subtitle?` | `string` |  |  |
@@ -480,6 +540,10 @@ AuthCard: authentication form card.
 | `surface?` | `'none' \| 'frosted'` | `'none'` | `frosted` wraps the form in a translucent card with a hairline, a brand glow (`--ca-auth-glow`) and its own padding (16 px on a phone, 32 px from 600 px): for a form over an aurora or a WebGL scene. The blur comes from the theme through `data-ca-blur`: none under `solid`, `flat` and the low performance mode. Default `none`: transparent, no padding. |
 
 Snippets: `footer`: Content below the form: links, terms, etc.; `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-auth-card` `ca-auth-card--plain` `ca-auth-card__body` `ca-auth-card__footer` `ca-auth-card__header` `ca-auth-card__subtitle` `ca-auth-card__title` `ca-auth-card__title--display`
 
@@ -534,6 +598,8 @@ AvailabilityBar: one bar for a stretch of time, cut by interval into available, 
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-availability` `ca-availability__seg`
 
 Variables: `--ca-availability-height` `--ca-availability-share`
@@ -568,6 +634,8 @@ Avatar: user identity display component.
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'onerror'>`
 
+Forwards other attributes to `<span>`.
+
 Parts: `ca-avatar` `ca-avatar__fallback` `ca-avatar__fallback--covered` `ca-avatar__img` `ca-avatar__ring` `ca-avatar__status` `ca-avatar__status--away` `ca-avatar__status--busy` `ca-avatar__status--offline` `ca-avatar__status--online`
 
 Internal (may change in any release): `ca-avatar-ring`
@@ -596,6 +664,10 @@ AvatarGroup: overlapping avatars with a "+N" chip for the ones `max` hides.
 
 Snippets: `children`: Avatars drawn by the caller instead of `items`; they overlap like `items` do, and `max` does not apply.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-avatar-group` `ca-avatar-group__item`
 
 Variables: `--ca-avatar-group-overlap` `--ca-avatar-group-radius` `--ca-avatar-group-ring` `--ca-avatar-group-shift` `--ca-avatar-group-size` `--ca-bg-body`
@@ -608,8 +680,13 @@ Tokens: `--ca-avatar-group-overlap` `--ca-avatar-group-ring`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `variant?` | `'dots' \| 'lines' \| 'cross'` | `'dots'` | `dots` (default), `lines` or `cross`. |
 | `gap?` | `number` | `24` | Distance between marks, in world units. Default 24. |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
@@ -637,6 +714,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'color'>`
 
+Forwards other attributes to `<span>`.
+
 Parts: `ca-badge` `ca-badge--brand` `ca-badge--custom` `ca-badge--danger` `ca-badge--dot` `ca-badge--error` `ca-badge--info` `ca-badge--inline` `ca-badge--md` `ca-badge--neutral` `ca-badge--subtle` `ca-badge--success` `ca-badge--warning` `ca-badge-wrapper` `ca-badge__dot`
 
 Variables: `--ca-badge-border` `--ca-badge-custom` `--ca-badge-fg` `--ca-badge-fill` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-muted` `--ca-badge-on` `--ca-badge-tone` `--ca-badge-weight` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-fill` `--ca-semantic-info-muted` `--ca-semantic-neutral-fg` `--ca-semantic-neutral-muted` `--ca-semantic-success-fg` `--ca-semantic-success-fill` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-fill` `--ca-semantic-warning-muted`
@@ -663,6 +742,10 @@ Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-we
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "categories" \| "valueFormatter" \| "axisFormatter" \| "horizontal" \| "stacked" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "status" \| "ghost" \| "children">`
+
+Forwards other attributes to `<div>`.
+
 ## BetaBadge
 
 `import { BetaBadge } from "@codeatlasdev/ui"`
@@ -675,6 +758,8 @@ BetaBadge: the "this feature is new or unfinished" pill. A Badge (`tone="info"`,
 | `label?` | `string` |  | The pill text. Default: "Beta" from the i18n catalog. |
 
 Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
+
+Forwards other attributes to `<span>`.
 
 ## BlockEditor
 
@@ -697,6 +782,10 @@ BlockEditor: edits a document of blocks (`{ id, type, ...fields }`) described by
 | `optionLabel?` | `(name: string, option: string) => string` |  | Name of an option of an `enum` field. Default: the option itself (callout tones are translated). |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class'>`
+
+Forwards other attributes to `<section>`.
+
 Parts: `ca-block-editor` `ca-block-editor__actions` `ca-block-editor__block` `ca-block-editor__empty` `ca-block-editor__hint` `ca-block-editor__issue` `ca-block-editor__issues` `ca-block-editor__issues-title` `ca-block-editor__main` `ca-block-editor__note` `ca-block-editor__preview` `ca-block-editor__type`
 
 Data attributes: `data-preview`
@@ -716,6 +805,8 @@ BlockRenderer: draws a block document as the page a reader sees.
 Snippets: `fallback` (`Snippet<[Block]>`): Draws a block whose type the standard set does not know. Without it such a block is skipped.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-blocks__callout` `ca-blocks__callout-label` `ca-blocks__checklist` `ca-blocks__code` `ca-blocks__faq` `ca-blocks__figure` `ca-blocks__link` `ca-blocks__missing` `ca-blocks__step-title` `ca-blocks__steps` `ca-blocks__sub`
 
@@ -768,6 +859,8 @@ Snippets: `children`
 
 Also accepts: `PolymorphicAttributes<T>`
 
+Forwards other attributes to its root element.
+
 Parts: `ca-box`
 
 ## BrandMark
@@ -783,6 +876,10 @@ Parts: `ca-box`
 | `interval?` | `readonly [number, number]` | `[3000, 5000]` | `[min, max]` ms between moods in `auto`. |
 | `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the mark is decorative (`aria-hidden`). |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class'>`
+
+Forwards other attributes to `<svg>`.
 
 Parts: `ca-brand-mark` `ca-brand-mark__glyph` `ca-brand-mark__scan`
 
@@ -805,6 +902,10 @@ Tokens: `--ca-brand-mark-size`
 | `class?` | `string` | `''` |  |
 
 Snippets: `link` (`Snippet<[BreadcrumbItem]>`): Renders the anchor of every non-current item with an `href`, so a client router link can be used.
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<nav>`.
 
 Parts: `ca-breadcrumb__current` `ca-breadcrumb__item` `ca-breadcrumb__link` `ca-breadcrumb__list` `ca-breadcrumb__sep`
 
@@ -840,6 +941,8 @@ Snippets: `children`; `leading`; `trailing`
 
 Also accepts: `AnchorAttributes \| ButtonAttributes`
 
+Forwards other attributes to `<a>` or `<button>`.
+
 Parts: `ca-btn` `ca-btn--between` `ca-btn--danger` `ca-btn--destructive` `ca-btn--filled` `ca-btn--full-width` `ca-btn--ghost` `ca-btn--glass` `ca-btn--lg` `ca-btn--loading` `ca-btn--md` `ca-btn--neutral` `ca-btn--outlined` `ca-btn--sm` `ca-btn--start` `ca-btn__leading` `ca-btn__trailing` `ca-btn__trailing--hint`
 
 Variables: `--ca-btn-disabled-bg` `--ca-btn-disabled-border-color` `--ca-btn-disabled-border-width` `--ca-btn-disabled-color` `--ca-btn-disabled-opacity` `--ca-btn-font-weight` `--ca-btn-gap` `--ca-btn-ghost-border-width` `--ca-btn-letter-spacing` `--ca-btn-lg-font-size` `--ca-btn-lg-font-weight` `--ca-btn-lg-gap` `--ca-btn-lg-height` `--ca-btn-lg-letter-spacing` `--ca-btn-lg-padding-x` `--ca-btn-line-height` `--ca-btn-md-font-size` `--ca-btn-md-font-weight` `--ca-btn-md-gap` `--ca-btn-md-height` `--ca-btn-md-letter-spacing` `--ca-btn-md-padding-x` `--ca-btn-sm-font-size` `--ca-btn-sm-font-weight` `--ca-btn-sm-gap` `--ca-btn-sm-height` `--ca-btn-sm-letter-spacing` `--ca-btn-sm-padding-x` `--ca-btn-touch-height`
@@ -860,6 +963,8 @@ Tokens: `--ca-btn-disabled-bg` `--ca-btn-disabled-border-color` `--ca-btn-disabl
 Snippets: `children`: `Button`, `IconButton` or a `DropdownMenu` whose `triggerChild` is one of them.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-btn-group`
 
@@ -888,6 +993,10 @@ Data attributes: `data-orientation` (`vertical`)
 | `onchange?` | `(value: DateValue \| undefined) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof CalendarFrame>, 'value' \| 'placeholder' \| 'minValue' \| 'maxValue' \| 'disabled' \| 'readonly' \| 'locale' \| 'weekStartsOn' \| 'numberOfMonths' \| 'fixedWeeks' \| 'fill' \| 'isDateDisabled' \| 'isDateUnavailable' \| 'label' \| 'onchange' \| 'class' \| 'state' \| 'standalone' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
@@ -911,6 +1020,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-call-controls`
 
 ## Callout
@@ -924,6 +1035,10 @@ Parts: `ca-call-controls`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<ComponentProps<typeof Alert>, 'type' \| 'title' \| 'class' \| 'children' \| 'severity'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-alert__content` `ca-callout`
 
@@ -941,6 +1056,8 @@ Parts: `ca-alert__content` `ca-callout`
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'aria-label' \| 'aria-pressed'>`
+
+Forwards other attributes to `<button>`.
 
 Parts: `ca-call-toggle`
 
@@ -960,6 +1077,10 @@ Data attributes: `data-compact`, `data-danger`
 | `empty?` | `boolean` | `false` | No data yet: a dashed placeholder in the same box. A chart with no candles is empty without it. |
 | `emptyLabel?` | `string` |  |  |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
+
+Also accepts: `Omit<ComponentProps<typeof ChartFrame>, "data" \| "label" \| "valueFormatter" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "name" \| "table" \| "status" \| "ghost" \| "children">`
+
+Forwards other attributes to `<div>`.
 
 ## Canvas
 
@@ -997,6 +1118,10 @@ Data attributes: `data-compact`, `data-danger`
 
 Snippets: `node` (`Snippet<[CanvasNode, NodeInfo]>`): The content of a node. The canvas draws the box, the handles and the focus.; `children`: Panels and the background: `Background`, `CanvasPanel`, `Controls`, `Minimap`.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'oncontextmenu' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
 Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
@@ -1015,6 +1140,8 @@ Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
@@ -1037,6 +1164,8 @@ Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-caption` `ca-caption__glyph` `ca-captions`
 
@@ -1069,6 +1198,8 @@ Snippets: `headerActions`: Actions aligned to the end of the header.; `children`
 
 Also accepts: `Omit<ComponentProps<typeof Surface>, 'as' \| 'children'>`
 
+Forwards other attributes to its root element.
+
 Parts: `ca-card` `ca-card--flush` `ca-card--full` `ca-card__header` `ca-card__header-actions` `ca-card__title`
 
 Variables: `--ca-card-bg` `--ca-card-border` `--ca-card-gap` `--ca-card-radius` `--ca-card-shadow`
@@ -1088,6 +1219,10 @@ Tokens: `--ca-card-bg` `--ca-card-border` `--ca-card-gap` `--ca-card-radius` `--
 
 Snippets: `icon`: A 14px icon before the label (an `@lucide/svelte` icon, `aria-hidden`).; `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<span>`.
+
 Parts: `ca-card-chip` `ca-card-chip__dot` `ca-card-chip__icon`
 
 Variables: `--ca-card-chip-color` `--ca-kanban-chip-h` `--ca-kanban-text-weight`
@@ -1099,8 +1234,13 @@ Variables: `--ca-card-chip-color` `--ca-kanban-chip-h` `--ca-kanban-text-weight`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `minItemWidth?` | `string` |  |  |
+| `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-card-grid`
 
@@ -1120,6 +1260,10 @@ Tokens: `--ca-card-grid-min`
 | `chevron?` | `boolean` | `false` | Reserve the trailing chevron. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof SettingGroup>, 'rows' \| 'description' \| 'icon' \| 'chevron' \| 'class' \| 'aria-busy' \| 'children'>`
+
+Forwards other attributes to its root element.
+
 ## CardMeta
 
 `import { CardMeta } from "@codeatlasdev/ui"`
@@ -1129,6 +1273,10 @@ Tokens: `--ca-card-grid-min`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-card-meta`
 
@@ -1154,6 +1302,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'aria-label' \| 'role' \| 'onchange'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-carousel` `ca-carousel__controls` `ca-carousel__dot` `ca-carousel__dots` `ca-carousel__nav` `ca-carousel__play` `ca-carousel__track` `ca-carousel__viewport`
 
 Variables: `--ca-state-hover`
@@ -1169,6 +1319,8 @@ Variables: `--ca-state-hover`
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-carousel__item`
 
@@ -1193,6 +1345,10 @@ Tokens: `--ca-carousel-per-view`
 
 Snippets: `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "title" \| "children" \| "class">`
+
+Forwards other attributes to `<section>`.
+
 Parts: `ca-cart-summary` `ca-cart-summary__actions` `ca-cart-summary__note` `ca-cart-summary__row` `ca-cart-summary__row--total` `ca-cart-summary__rows` `ca-cart-summary__title`
 
 Data attributes: `data-loading`, `data-tone` (`discount` `muted`)
@@ -1211,6 +1367,10 @@ Data attributes: `data-loading`, `data-tone` (`discount` `muted`)
 | `class?` | `string` | `''` |  |
 
 Snippets: `brand`: Rendered above the column, linked to `brandHref`. The library draws no default logo.; `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<main>` or `<div>`.
 
 Parts: `ca-centered` `ca-centered__brand` `ca-centered__column`
 
@@ -1242,6 +1402,8 @@ Data attributes: `data-surface` (`mesh`)
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
 
+Forwards other attributes to `<input>`.
+
 ## ChannelLevels
 
 `import { ChannelLevels } from "@codeatlasdev/ui"`
@@ -1253,6 +1415,10 @@ Data attributes: `data-surface` (`mesh`)
 | `levels?` | `{ value: string; label: string }[]` |  | Own levels; the labels are yours. |
 | `onchange?` | `(channel: string, level: string) => void` |  |  |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, "onchange" \| "class">`
+
+Forwards other attributes to `<ul>`.
 
 Parts: `ca-channel-levels` `ca-channel-levels__desc` `ca-channel-levels__label` `ca-channel-levels__row` `ca-channel-levels__text`
 
@@ -1275,6 +1441,10 @@ Parts: `ca-channel-levels` `ca-channel-levels__desc` `ca-channel-levels__label` 
 
 Snippets: `actions`: Actions aligned to the end of the header.; `children`: The chart.
 
+Also accepts: `Omit<ComponentProps<typeof Card>, "title" \| "headingLevel" \| "series" \| "legend" \| "status" \| "height" \| "emptyLabel" \| "errorLabel" \| "onretry" \| "actions" \| "class" \| "children" \| "headerActions" \| "style">`
+
+Forwards other attributes to its root element.
+
 Parts: `ca-chart-card__body` `ca-chart-card__dot` `ca-chart-card__empty` `ca-chart-card__legend` `ca-chart-card__legend-item` `ca-chart-card__skeleton` `ca-chart-card__state`
 
 Variables: `--ca-chart-accent` `--ca-chart-card-dot` `--ca-chart-card-h` `--ca-skeleton-bg`
@@ -1292,6 +1462,10 @@ Tokens: `--ca-chart-card-dot` `--ca-chart-card-h`
 
 Snippets: `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-chart-scope`
 
 ## ChatError
@@ -1306,6 +1480,10 @@ Parts: `ca-chart-scope`
 | `id?` | `string` |  | Identity of this failure: throttles the sound. |
 | `sound?` | `SoundProp` |  | Play the `error` cue (needs `@codeatlasdev/ui/sound`), once per `id`. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'id' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-chat-error` `ca-chat-error__text`
 
@@ -1356,6 +1534,8 @@ Also accepts: `Omit<
 			"checked" \| "class" \| "children" \| "onchange" \| "type" \| "value" \| "group" \| "aria-label" \| "aria-labelledby"
 		>`
 
+Forwards other attributes to `<input>`.
+
 Parts: `ca-checkbox` `ca-checkbox-wrapper` `ca-checkbox__indicator` `ca-checkbox__input` `ca-checkbox__label` `ca-checkbox__label--disabled`
 
 Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate`)
@@ -1374,6 +1554,10 @@ Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate`)
 | `class?` | `string` | `""` |  |
 
 Snippets: `step` (`Snippet<[CheckoutStepItem, number]>`): The body of the open step.
+
+Also accepts: `Omit<HTMLOlAttributes, "autofocus" \| "class">`
+
+Forwards other attributes to `<ol>`.
 
 Parts: `ca-checkout-steps` `ca-checkout-steps__body` `ca-checkout-steps__head` `ca-checkout-steps__marker` `ca-checkout-steps__step` `ca-checkout-steps__summary` `ca-checkout-steps__title`
 
@@ -1399,6 +1583,8 @@ Data attributes: `data-done`, `data-open`
 | `skeleton?` | `boolean` | `false` | Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden, busy and inert (#1068). |
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex' \| 'aria-pressed'>`
+
+Forwards other attributes to `<span>`.
 
 Parts: `ca-chip` `ca-chip--brand` `ca-chip--error` `ca-chip--info` `ca-chip--interactive` `ca-chip--selected` `ca-chip--sm` `ca-chip--success` `ca-chip--warning` `ca-chip__delete` `ca-chip__icon` `ca-chip__label`
 
@@ -1427,6 +1613,8 @@ Data attributes: `data-theme-scope` (`dark` `light`)
 | `value?` | `Value` | `'' as Value` | `bind:` Selected value: a string (`''` = none), or `string[]` with `multiple`. |
 | `onchange?` | `(value: Value) => void` |  |  |
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-chip-group` `ca-chip-group__check` `ca-chip-group__chip` `ca-chip-group__hint` `ca-chip-group__hint--error` `ca-chip-group__input` `ca-chip-group__label` `ca-chip-group__list` `ca-chip-group__req` `ca-chip-group__text`
 
 Data attributes: `data-disabled`, `data-invalid`, `data-size` (`sm`), `data-state` (`checked`)
@@ -1444,6 +1632,10 @@ Data attributes: `data-disabled`, `data-invalid`, `data-size` (`sm`), `data-stat
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-chip-row` `ca-chip-row--fade` `ca-chip-row--sm` `ca-chip-row--wrap`
 
@@ -1468,6 +1660,10 @@ Variables: `--ca-chip-row-h`
 
 Snippets: `option` (`Snippet<[StepChoice]>`): Replaces the content of an option (a card with media): the label and hint are yours to draw.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-choice` `ca-choice__badge` `ca-choice__check` `ca-choice__empty` `ca-choice__filter` `ca-choice__hint` `ca-choice__label` `ca-choice__list` `ca-choice__more` `ca-choice__num` `ca-choice__option` `ca-choice__text`
 
 Variables: `--ca-field-border-width`
@@ -1490,6 +1686,8 @@ Snippets: `children`: The text: inline content or paragraphs.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-clamped-text` `ca-clamped-text__content` `ca-clamped-text__toggle`
 
 Internal (may change in any release): `ca-x-anchor-off` `ca-x-measure`
@@ -1506,6 +1704,10 @@ Data attributes: `data-state` (`collapsed`)
 | `language?` | `string` | `'svelte'` |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-code-snippet` `ca-code-snippet__copy` `ca-code-snippet__lang` `ca-code-snippet__pre` `ca-code-snippet__pre--raw` `ca-code-snippet__toolbar`
 
 ## CodeTab
@@ -1515,8 +1717,13 @@ Parts: `ca-code-snippet` `ca-code-snippet__copy` `ca-code-snippet__lang` `ca-cod
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  |  |
+| `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-codetab`
 
@@ -1531,6 +1738,10 @@ Parts: `ca-codetab`
 | `tabs?` | `CodeTabItem[]` |  | Tabs as data instead of children. Use it where Svelte context cannot reach the children, e.g. Astro/MDX pages (each island is its own Svelte tree). |
 
 Snippets: `children`: `<CodeTab>` children.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-codetabs` `ca-codetabs__bar` `ca-codetabs__copy` `ca-codetabs__panels` `ca-codetabs__tab` `ca-codetabs__tabs`
 
@@ -1549,6 +1760,10 @@ Parts: `ca-codetabs` `ca-codetabs__bar` `ca-codetabs__copy` `ca-codetabs__panels
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-collapsible` `ca-collapsible__body` `ca-collapsible__chevron` `ca-collapsible__content` `ca-collapsible__title` `ca-collapsible__trigger`
 
@@ -1600,6 +1815,10 @@ Parts: `ca-collection-group__empty` `ca-collection-group__name`
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: string) => void` |  |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'role' \| 'class' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-color-field` `ca-color-field__contrast` `ca-color-field__level` `ca-color-field__native` `ca-color-field__pick` `ca-color-field__popover` `ca-color-field__ratio` `ca-color-field__swatch`
 
 Variables: `--ca-color-field-fill` `--ca-color-field-popover-width` `--ca-field-width`
@@ -1622,6 +1841,10 @@ Tokens: `--ca-color-field-popover-width`
 | `disabled?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: string) => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-color-picker` `ca-color-picker__alpha` `ca-color-picker__area` `ca-color-picker__hue` `ca-color-picker__slice` `ca-color-picker__thumb` `ca-color-picker__track`
 
@@ -1667,6 +1890,10 @@ Tokens: `--ca-color-picker-gap` `--ca-color-picker-pos` `--ca-color-picker-radiu
 | `virtualize?` | `boolean` | `false` | Renders only the rows in view (a list of thousands). Rows have one fixed height and `group` headers are not drawn. |
 | `sheet?` | `false \| 'coarse'` | `false` | `'coarse'`: on a touch screen (`pointer: coarse`) the list opens in a full-width `Sheet` with the field focused and 44px rows, instead of a popover. |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'class' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-combobox` `ca-combobox--error` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item--virtual` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__panel--sheet` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__retry` `ca-combobox__search-wrap` `ca-combobox__spacer` `ca-combobox__status` `ca-combobox__status--error` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-combobox__viewport--virtual` `ca-date` `ca-date__wrap` `ca-field-optional` `ca-nf` `ca-nf__wrap` `ca-sel` `ca-sel__trigger` `ca-tf` `ca-tf__wrap` `ca-validity-proxy`
 
 Variables: `--ca-anchor-width` `--ca-cb-count` `--ca-cb-gap` `--ca-cb-hint-leading` `--ca-cb-hint-tracking` `--ca-cb-label-line-height` `--ca-cb-label-tracking` `--ca-cb-letter-spacing` `--ca-cb-line-height` `--ca-cb-row` `--ca-cb-top` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-surface-floating`
@@ -1679,6 +1906,7 @@ Data attributes: `data-ca-field` (`filled` `underline`), `data-ca-field-ring`, `
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `modules` | `NavModule[]` |  |  |
 | `commands?` | `PaletteCommand[]` | `[]` | Actions listed before the routes of `modules`, under their `group`. |
 | `onNavigate` | `(path: string) => void` |  |  |
@@ -1690,6 +1918,10 @@ Data attributes: `data-ca-field` (`filled` `underline`), `data-ca-field-ring`, `
 | `searchDebounce?` | `number` | `200` | Debounce delay (ms) before `search` is called after the last keystroke. Default 200. |
 | `shortcut?` | `boolean` | `true` | Opens and closes on Mod+K (Cmd+K / Ctrl+K) anywhere in the window. Turn it off for every palette but one when a page has several, or when the app binds its own shortcut. |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
+
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-cmd-dialog` `ca-cmd-empty` `ca-cmd-error` `ca-cmd-group__label` `ca-cmd-item` `ca-cmd-item--active` `ca-cmd-item__description` `ca-cmd-item__icon` `ca-cmd-item__label` `ca-cmd-item__module` `ca-cmd-list` `ca-cmd-loading` `ca-cmd-overlay` `ca-cmd-search` `ca-cmd-search__hint` `ca-cmd-search__icon` `ca-cmd-search__input` `ca-cmd-search__spinner` `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet`
 
@@ -1712,6 +1944,8 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 
+Forwards other attributes to `<button>`.
+
 Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
 
 ## ComposerAttachment
@@ -1727,6 +1961,10 @@ Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
 | `error?` | `string` |  | What went wrong. Shown in the error colour, in place of the progress. |
 | `onremove?` | `() => void` |  | The remove button was pressed. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-attach` `ca-attach--error` `ca-attach__bar` `ca-attach__meta` `ca-attach__name` `ca-attach__remove` `ca-attach__sub` `ca-attach__sub--error` `ca-attach__thumb`
 
@@ -1744,6 +1982,10 @@ Parts: `ca-attach` `ca-attach--error` `ca-attach__bar` `ca-attach__meta` `ca-att
 
 Snippets: `children`: Preview of the message, one line.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onclose' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-reply` `ca-reply__body` `ca-reply__close` `ca-reply__preview` `ca-reply__title`
 
 ## ConnectionStatus
@@ -1759,6 +2001,10 @@ Parts: `ca-reply` `ca-reply__body` `ca-reply__close` `ca-reply__preview` `ca-rep
 | `variant?` | `'inline' \| 'banner'` | `'banner'` | `banner` spans its container edge to edge; `inline` is a card in the flow. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof Alert>, 'severity' \| 'variant' \| 'role' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-connection-status__line`
 
 ## ConsentBanner
@@ -1770,6 +2016,10 @@ Parts: `ca-connection-status__line`
 | `consent` | `Consent` |  | The visitor's consent, from `createConsent()` in `@codeatlasdev/ui/analytics`. The banner shows while it is undecided. |
 | `privacyHref?` | `string` |  | Link to the privacy policy, shown inside the banner. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-consent` `ca-consent__actions` `ca-consent__hint` `ca-consent__link` `ca-consent__option` `ca-consent__options` `ca-consent__text` `ca-consent__title`
 
@@ -1796,6 +2046,8 @@ Snippets: `choices`: Organization and resource choices, between the permissions 
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'title'>`
 
+Forwards other attributes to `<section>`.
+
 Parts: `ca-consent` `ca-consent__check` `ca-consent__heading` `ca-consent__promises` `ca-consent__success` `ca-consent__title`
 
 Internal (may change in any release): `ca-consent-pop`
@@ -1817,6 +2069,8 @@ Container — centered, width-capped column with the fluid page gutter.
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to its root element.
 
 Parts: `ca-container`
 
@@ -1841,6 +2095,10 @@ Tokens: `--ca-container-max`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`: The content, rendered (hidden) while loading and shown once `loading` is false.; `mark`: The brand mark. Defaults to a pulsing brand dot.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-content-loader` `ca-content-loader__content`
 
@@ -1868,6 +2126,8 @@ Snippets: `children`: The region the menu belongs to. Right-click, long-press an
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'oncontextmenu' \| 'onkeydown'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-contextmenu`
 
 ## Controls
@@ -1878,6 +2138,10 @@ Parts: `ca-contextmenu`
 |---|---|---|---|
 | `minimapToggle?` | `boolean` | `true` | Show the button that shows and hides the minimap. Default true. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
@@ -1906,6 +2170,8 @@ Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data
 
 Snippets: `previewIcon`: Leading icon or ticks rendered before the preview.; `meta`: A third line inside the card (context, stage, owner, status badges), so the whole card is one click target (#1022). Text and badges only: a control here would nest inside the row's button or link.; `avatar`: Avatar slot.
 
+Forwards other attributes to `<a>` or `<button>`.
+
 Parts: `ca-conversation` `ca-conversation--active` `ca-conversation--unread` `ca-conversation__avatar` `ca-conversation__flags` `ca-conversation__line` `ca-conversation__main` `ca-conversation__meta` `ca-conversation__preview` `ca-conversation__preview--typing` `ca-conversation__previewicon` `ca-conversation__previewrow` `ca-conversation__time` `ca-conversation__title` `ca-conversation__unread` `ca-conversation__unread--muted`
 
 ## CopyButton
@@ -1925,6 +2191,8 @@ Parts: `ca-conversation` `ca-conversation--active` `ca-conversation--unread` `ca
 | `oncopy?` | `(value: string) => void` |  |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'onclick' \| 'oncopy' \| 'aria-label'>`
+
+Forwards other attributes to `<a>` or `<button>`.
 
 ## CopyField
 
@@ -1946,6 +2214,10 @@ CopyField: a read-only value (an API key, a webhook URL, a recovery code, a curl
 | `size?` | `'sm' \| 'md'` | `'md'` |  |
 | `class?` | `string` | `''` |  |
 | `oncopy?` | `(value: string) => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'oncopy'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-cf` `ca-cf--multiline` `ca-cf--sm` `ca-cf__desc` `ca-cf__label` `ca-cf__row` `ca-cf__value`
 
@@ -1969,6 +2241,8 @@ Tokens: `--ca-cf-gap`
 Snippets: `character`: The character: any markup. It is decoration (hidden from assistive tech); the bubble carries the words.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-corner` `ca-corner__bubble` `ca-corner__character` `ca-corner__close` `ca-corner__slot`
 
@@ -1995,6 +2269,8 @@ Tokens: `--ca-corner-size` `--ca-corner-walk`
 Snippets: `expired`: What the ring shows once expired, instead of "Expired".
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-countdown` `ca-countdown__arc` `ca-countdown__svg` `ca-countdown__text` `ca-countdown__track`
 
@@ -2044,6 +2320,10 @@ Data attributes: `data-state` (`expired`), `data-urgent`
 
 Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActionsCell` (`Snippet<[row: TData]>`): Custom content of the actions column, before the menu.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__card-list` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__sheet` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__spacer` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
 Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-spacer` `--ca-datatable-w`
@@ -2060,6 +2340,10 @@ Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
 | `title` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
+
+Forwards other attributes to `<span>` or `<button>`.
+
 Parts: `ca-col-header` `ca-col-header__idle`
 
 ## DataTableColumnResize
@@ -2068,9 +2352,14 @@ Parts: `ca-col-header` `ca-col-header__idle`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `column` | `CaColumn<TData, TValue>` |  |  |
 | `label` | `string` |  | Accessible name, e.g. "Resize Title". |
 | `step?` | `number` | `10` | Keyboard step in px (Shift uses 4x). |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-datatable__resize` `ca-datatable__resize--active`
 
@@ -2104,8 +2393,13 @@ Parts: `ca-facet__badge` `ca-facet__check` `ca-facet__clear` `ca-facet__content`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `table` | `CaTable<TData>` |  |  |
 | `total` | `number` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-dt-pagination` `ca-dt-pagination__btn` `ca-dt-pagination__count` `ca-dt-pagination__label` `ca-dt-pagination__nav` `ca-dt-pagination__select` `ca-dt-pagination__size`
 
@@ -2115,6 +2409,7 @@ Parts: `ca-dt-pagination` `ca-dt-pagination__btn` `ca-dt-pagination__count` `ca-
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `table` | `CaTable<TData>` |  |  |
 | `total` | `number` |  |  |
 | `globalFilter` | `string` |  |  |
@@ -2128,6 +2423,10 @@ Parts: `ca-dt-pagination` `ca-dt-pagination__btn` `ca-dt-pagination__count` `ca-
 | `onDensityChange?` | `(v: DataTableDensity) => void` |  |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__density` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
 
@@ -2160,6 +2459,10 @@ Internal (may change in any release): `ca-spin`
 | `native?` | `boolean` | `false` | The system date picker (`<input type="date">`, a wheel on a phone) instead of typed segments, with `min` and `max` from `minValue` / `maxValue`; `value` stays a `DateValue` (a `CalendarDate`). Day granularity only (#1216). |
 | `onchange?` | `(value: DateValue \| undefined) => void` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
+Forwards other attributes to `<input>` or `<div>`.
 
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
@@ -2204,6 +2507,10 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 | `clearable?` | `boolean` | `false` | A "Clear date" button while there is a value: back to no date, `onchange(undefined)` (#1210). |
 | `onchange?` | `(value: DateValue \| undefined) => void` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
@@ -2250,6 +2557,10 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 | `onchange?` | `(value: DateRange) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
@@ -2272,6 +2583,10 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 | `label?` | `string` |  | Accessible name of the list. Default "Devices". |
 | `empty?` | `string` |  | Shown when there is none. Default from the locale. |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "class">`
+
+Forwards other attributes to `<ul>` or `<p>`.
 
 Parts: `ca-device-list` `ca-device-list__detail` `ca-device-list__empty` `ca-device-list__name` `ca-device-list__row` `ca-device-list__text`
 
@@ -2301,6 +2616,8 @@ Dialog: second-layer modal.
 Snippets: `children`; `actions`
 
 Also accepts: `Omit<HTMLDialogAttributes, 'children' \| 'open' \| 'title' \| 'class' \| 'role' \| 'onclose' \| 'oncancel'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet`
 
@@ -2334,6 +2651,8 @@ DiffBars: gains above the axis, losses below it, one column per period, on one s
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-diff-bars`
 
 Variables: `--ca-strip-a` `--ca-strip-b` `--ca-strip-b-opacity`
@@ -2345,6 +2664,10 @@ Variables: `--ca-strip-a` `--ca-strip-b` `--ca-strip-b-opacity`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `guard` | `DirtyGuard` |  |  |
+
+Also accepts: `Omit<ComponentProps<typeof AlertDialog>, 'guard' \| 'open' \| 'title' \| 'description' \| 'confirmLabel' \| 'cancelLabel' \| 'destructive' \| 'onconfirm' \| 'oncancel' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
 
 ## DisplayOptions
 
@@ -2382,6 +2705,8 @@ Variables: `--ca-popover-max-width` `--ca-popover-padding`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-orientation'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-divider` `ca-divider--horizontal` `ca-divider--vertical`
 
 ## DndLayer
@@ -2390,7 +2715,12 @@ Parts: `ca-divider` `ca-divider--horizontal` `ca-divider--vertical`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `dnd` | `Dnd` |  | The instance returned by `useDnd()`. |
+
+Also accepts: `Omit<HTMLAttributes<HTMLParagraphElement>, 'class'>`
+
+Forwards other attributes to `<p>`.
 
 Parts: `ca-dnd-indicator` `ca-dnd-overlay`
 
@@ -2423,10 +2753,15 @@ Variables: `--ca-docs-header-h` `--ca-docs-max-w`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `groups` | `DocsNavGroup[]` |  |  |
 | `pathname` | `string` |  |  |
 | `label?` | `string` |  |  |
 | `onNavigate?` | `() => void` |  | Called after a link is followed (closes the mobile Sheet). |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<nav>`.
 
 Parts: `ca-docs-nav` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__title`
 
@@ -2441,7 +2776,11 @@ Parts: `ca-docs-nav` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__titl
 | `onselect` | `(href: string) => void` |  |  |
 | `placeholder?` | `string` |  |  |
 | `hint?` | `string` |  |  |
-| `class?` | `string` |  |  |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onselect' \| 'placeholder' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-docs-search` `ca-docs-search__bar` `ca-docs-search__body` `ca-docs-search__cancel` `ca-docs-search__context` `ca-docs-search__empty` `ca-docs-search__enter` `ca-docs-search__esc` `ca-docs-search__icon` `ca-docs-search__input` `ca-docs-search__result` `ca-docs-search__result--on` `ca-docs-search__results` `ca-docs-search__text` `ca-docs-search__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet`
 
@@ -2507,6 +2846,8 @@ Snippets: `children`; `actions`
 
 Also accepts: `Omit<HTMLDialogAttributes, 'children' \| 'open' \| 'title' \| 'class' \| 'role' \| 'onclose' \| 'oncancel'>`
 
+Forwards other attributes to `<dialog>`.
+
 Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-drawer--left` `ca-drawer--right` `ca-drawer__actions` `ca-drawer__body` `ca-drawer__header` `ca-drawer__header--bare` `ca-drawer__title` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet`
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-drawer-bottom-in` `ca-drawer-bottom-out` `ca-drawer-left-in` `ca-drawer-left-out` `ca-drawer-right-in` `ca-drawer-right-out` `ca-overlay-in` `ca-overlay-out`
@@ -2563,6 +2904,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__shortcut`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
@@ -2584,6 +2927,8 @@ Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__shortcut`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
@@ -2597,6 +2942,10 @@ Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-dropdown-label`
 
@@ -2614,6 +2963,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
 
+Forwards other attributes to `<div>`.
+
 ## DropdownMenuRadioItem
 
 `import { DropdownMenuRadioItem } from "@codeatlasdev/ui"`
@@ -2629,6 +2980,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__shortcut`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
@@ -2636,6 +2989,14 @@ Data attributes: `data-brand`, `data-disabled`, `data-highlighted`
 ## DropdownMenuSeparator
 
 `import { DropdownMenuSeparator } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-dropdown-sep`
 
@@ -2670,6 +3031,8 @@ Parts: `ca-dropdown-sub`
 Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays the accessible name).; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item--sub-trigger` `ca-dropdown-item__chevron` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__label` `ca-dropdown-item__shortcut`
 
@@ -2719,6 +3082,10 @@ Tokens: `--ca-editable-list-max-height`
 
 Snippets: `summary`: What the row is, in one line (a name, a colour dot). Always visible.; `children`: The fields. Beside the summary from `sm` of the row's own width; below it they open under an Edit button.; `actions`: Right-aligned actions (delete, duplicate). Always visible.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-editable-row` `ca-editable-row__actions` `ca-editable-row__fields` `ca-editable-row__summary` `ca-editable-row__toggle`
 
 Variables: `--ca-field-min`
@@ -2743,6 +3110,10 @@ Data attributes: `data-open`
 
 Snippets: `read`: Replaces the default read view. Set `empty` when nothing is filled in.; `edit` (`Snippet<[{ draft: Values }]>`): The fields, bound to `draft` (`bind:value={draft.name}`). Receives the draft, created on entering and dropped on leaving.
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
+
+Forwards other attributes to `<section>`.
+
 Parts: `ca-editable-section` `ca-editable-section__actions` `ca-editable-section__empty` `ca-editable-section__error` `ca-editable-section__fields` `ca-editable-section__form` `ca-editable-section__header` `ca-editable-section__item` `ca-editable-section__mode` `ca-editable-section__read` `ca-editable-section__title`
 
 Data attributes: `data-editing`
@@ -2759,6 +3130,10 @@ EmailBuilder: builds an email from blocks (heading, text, button, image, divider
 | `label` | `string` |  | Accessible name of the builder. |
 | `onchange?` | `(design: EmailDesign) => void` |  | Every change of the design. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-email-builder` `ca-email-builder__bar` `ca-email-builder__colors` `ca-email-builder__edit` `ca-email-builder__frame` `ca-email-builder__scroll` `ca-email-builder__title` `ca-email-builder__view`
 
@@ -2802,6 +3177,10 @@ Variables: `--ca-popover-max-width` `--ca-popover-padding`
 | `autofocus?` | `boolean` | `false` | Move focus to the search field when the picker mounts (a popover does). |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-emoji` `ca-emoji__btn` `ca-emoji__cat` `ca-emoji__cats` `ca-emoji__cell` `ca-emoji__foot` `ca-emoji__glyph` `ca-emoji__grid` `ca-emoji__head` `ca-emoji__head--pinned` `ca-emoji__hint` `ca-emoji__img` `ca-emoji__input` `ca-emoji__note` `ca-emoji__pin` `ca-emoji__probe` `ca-emoji__probe--cell` `ca-emoji__probe--head` `ca-emoji__row` `ca-emoji__row--head` `ca-emoji__search` `ca-emoji__space` `ca-emoji__tone` `ca-emoji__tones`
 
 Variables: `--ca-emoji-cell` `--ca-emoji-head`
@@ -2817,6 +3196,10 @@ Variables: `--ca-emoji-cell` `--ca-emoji-head`
 | `title?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<ComponentProps<typeof EmptyState>, 'filters' \| 'onclear' \| 'title' \| 'description' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-empty-results` `ca-empty-results__actions`
 
@@ -2834,6 +3217,8 @@ EmptyScene: a small line drawing for an empty state, by subject, drawn only with
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<svg>`.
 
 Parts: `ca-empty-scene`
 
@@ -2868,6 +3253,8 @@ Snippets: `art`: Your own drawing, same slot and rules as a `scene` snippet; win
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'title'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-empty` `ca-empty--bare` `ca-empty--fill` `ca-empty--hero` `ca-empty--row` `ca-empty__actions` `ca-empty__description` `ca-empty__guide` `ca-empty__icon` `ca-empty__scene` `ca-empty__title` `ca-empty__title--display`
 
 Variables: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-scene-size` `--ca-empty-scene-step` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
@@ -2887,6 +3274,8 @@ Tokens: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty
 | `class?` | `string` | `""` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-env-banner`
 
@@ -2912,6 +3301,10 @@ Tokens: `--ca-env-banner-fill` `--ca-env-banner-on`
 | `minHeight?` | `string` |  | Height to keep, any CSS length (the content it replaces), so nothing shifts. |
 | `alert?` | `boolean` | `false` | `role="alert"`: only for an error that appears after the user did something. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-error-page` `ca-error-page__actions` `ca-error-page__bubble` `ca-error-page__hint` `ca-error-page__inner` `ca-error-page__status` `ca-error-page__title`
 
@@ -2943,6 +3336,10 @@ Tokens: `--ca-error-page-min`
 | `onSlotClick?` | `(slot: { start: Date; allDay: boolean }) => void` |  | An empty day (month) or slot (week, day) was clicked; Enter on a month cell too. |
 | `onEventChange?` | `(event: CalendarEvent, previous: CalendarEvent) => void` |  | An event was moved or resized: the new one and the one it replaces. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-evcal` `ca-evcal__agenda` `ca-evcal__agenda-day` `ca-evcal__agenda-desc` `ca-evcal__agenda-head` `ca-evcal__agenda-list` `ca-evcal__allday` `ca-evcal__allday-cell` `ca-evcal__body` `ca-evcal__cell` `ca-evcal__col` `ca-evcal__dayhead` `ca-evcal__daynum` `ca-evcal__empty` `ca-evcal__event` `ca-evcal__events` `ca-evcal__grid` `ca-evcal__gutter` `ca-evcal__head` `ca-evcal__hour` `ca-evcal__month` `ca-evcal__more` `ca-evcal__nav` `ca-evcal__now` `ca-evcal__placed` `ca-evcal__resize` `ca-evcal__slot` `ca-evcal__time` `ca-evcal__title` `ca-evcal__title-text` `ca-evcal__toolbar` `ca-evcal__week` `ca-evcal__weekdays`
 
@@ -2984,6 +3381,8 @@ Snippets: `children`: Link text.
 
 Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children' \| 'target' \| 'rel' \| 'href'>`
 
+Forwards other attributes to `<a>`.
+
 Parts: `ca-external-link`
 
 ## FeedbackPanel
@@ -2996,6 +3395,10 @@ Parts: `ca-external-link`
 | `capture?` | `FeedbackCapture` |  | `createFeedbackCapture()` started at app start, so the console and request buffers are full. |
 | `transport` | `(report: FeedbackReport) => Promise<void>` |  | Sends the report. A rejection shows the failure and lets the person try again. |
 | `onsent?` | `(report: FeedbackReport) => void` |  |  |
+
+Also accepts: `Omit<ComponentProps<typeof Dialog>, 'open' \| 'capture' \| 'transport' \| 'onsent' \| 'size' \| 'title' \| 'data-ca-feedback-exclude' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-feedback` `ca-feedback__note` `ca-feedback__sent` `ca-feedback__shot`
 
@@ -3019,6 +3422,10 @@ Parts: `ca-feedback` `ca-feedback__note` `ca-feedback__sent` `ca-feedback__shot`
 
 Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>`.; `empty`: Shown while there are no items.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__scroller`
 
 Variables: `--ca-feed-list-h`
@@ -3038,6 +3445,10 @@ Variables: `--ca-feed-list-h`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children` (`Snippet<[FieldControlProps]>`): The control. Spread the props it receives onto the element that takes the value.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-field` `ca-field__description` `ca-field__error`
 
@@ -3059,6 +3470,10 @@ Tokens: `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLFieldsetAttributes, 'disabled' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<fieldset>`.
 
 Parts: `ca-fieldset` `ca-fieldset__body` `ca-fieldset__description` `ca-fieldset__error` `ca-fieldset__legend`
 
@@ -3091,6 +3506,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLInputAttributes, 'type' \| 'value' \| 'files' \| 'class' \| 'children' \| 'onchange' \| 'list'>`
 
+Forwards other attributes to `<input>`.
+
 Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__alt` `ca-file-upload__alt-hint` `ca-file-upload__alt-label` `ca-file-upload__attachment` `ca-file-upload__attachment-body` `ca-file-upload__errors` `ca-file-upload__file` `ca-file-upload__file-icon` `ca-file-upload__file-name` `ca-file-upload__file-size` `ca-file-upload__hint` `ca-file-upload__icon` `ca-file-upload__input` `ca-file-upload__label` `ca-file-upload__list` `ca-file-upload__preview` `ca-file-upload__progress` `ca-file-upload__remove` `ca-file-upload__status` `ca-file-upload__status--error` `ca-file-upload__thumb` `ca-file-upload__tray` `ca-file-upload__zone` `ca-file-upload__zone--dragging`
 
 Variables: `--ca-field-border-width`
@@ -3111,11 +3528,17 @@ Data attributes: `data-state` (`error`)
 | `previewCount?` | `(draft: FilterValues) => number \| Promise<number>` |  | Results the draft would give, for "Show N results" in `apply` mode. A newer draft wins over an older, slower answer. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-filter-bar` `ca-filter-bar__controls` `ca-filter-bar__count` `ca-filter-bar__footer` `ca-filter-bar__sheet`
 
 ## FilterGroup
 
 `import { FilterGroup } from "@codeatlasdev/ui"`
+
+FilterGroup: inline filter chips for list toolbars.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -3124,6 +3547,10 @@ Parts: `ca-filter-bar` `ca-filter-bar__controls` `ca-filter-bar__count` `ca-filt
 | `value?` | `string` | `'all'` | `bind:` |
 | `onchange?` | `(value: string) => void` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-filter-group` `ca-filter-group__item` `ca-filter-group__label`
 
@@ -3150,6 +3577,8 @@ Snippets: `children`
 
 Also accepts: `PolymorphicAttributes<T>`
 
+Forwards other attributes to its root element.
+
 Parts: `ca-flex`
 
 ## FlowEditor
@@ -3173,6 +3602,10 @@ Parts: `ca-flex`
 
 Snippets: `toolbar`: Extra controls in the top corner.; `panel` (`Snippet<[CanvasNode]>`): The editor of the selected block: a column beside the map, a `Sheet` below 900px.; `card` (`Snippet<[CanvasNode, NodeInfo]>`): The inside of a block card. Default: icon, title and summary.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-flow` `ca-flow__add` `ca-flow__badge` `ca-flow__bar` `ca-flow__card` `ca-flow__card-icon` `ca-flow__card-summary` `ca-flow__card-text` `ca-flow__card-title` `ca-flow__empty` `ca-flow__issues` `ca-flow__link` `ca-flow__link-go` `ca-flow__list` `ca-flow__list-wrap` `ca-flow__main` `ca-flow__note` `ca-flow__out` `ca-flow__out-label` `ca-flow__outs` `ca-flow__panel` `ca-flow__panel-body` `ca-flow__panel-head` `ca-flow__panel-title` `ca-flow__rail` `ca-flow__rail-btn` `ca-flow__rail-label` `ca-flow__row` `ca-flow__row-error` `ca-flow__row-head` `ca-flow__row-main` `ca-flow__row-title` `ca-flow__row-type` `ca-flow__rows` `ca-flow__select` `ca-flow__stage`
 
 Variables: `--ca-bg-default` `--ca-canvas-error` `--ca-flow-panel-w` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-space-14`
@@ -3188,6 +3621,10 @@ Data attributes: `data-count` (`0`), `data-error`, `data-expanded`, `data-select
 | `errors` | `FormError[]` |  |  |
 | `title?` | `string` |  | Heading of the summary. Default: "Fix N fields to continue" (localized). |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-form-errors__link` `ca-form-errors__list`
 
@@ -3208,6 +3645,10 @@ FormSection: form section with a title, description and field layout.
 
 Snippets: `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<section>`.
+
 Parts: `ca-form-section` `ca-form-section--grid` `ca-form-section--list` `ca-form-section--stack` `ca-form-section__desc` `ca-form-section__fields` `ca-form-section__header` `ca-form-section__title`
 
 ## FreeShippingBar
@@ -3222,6 +3663,10 @@ Parts: `ca-form-section` `ca-form-section--grid` `ca-form-section--list` `ca-for
 | `threshold` | `Cents` |  | The amount that unlocks free shipping, minor units. |
 | `remaining?` | `Cents` |  | What is missing, when the server says so. Default `threshold - subtotal`. |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-free-shipping` `ca-free-shipping__text`
 
@@ -3242,6 +3687,10 @@ Data attributes: `data-reached`
 | `emptyLabel?` | `string` |  |  |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Also accepts: `Omit<ComponentProps<typeof ChartFrame>, "data" \| "label" \| "valueFormatter" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "name" \| "table" \| "status" \| "children">`
+
+Forwards other attributes to `<div>`.
+
 ## GaugeChart
 
 `import { GaugeChart } from "@codeatlasdev/ui/charts"`
@@ -3259,6 +3708,10 @@ Data attributes: `data-reached`
 | `height?` | `string` | `"280px"` |  |
 | `class?` | `string` | `""` |  |
 
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "value" \| "min" \| "max" \| "variant" \| "zones" \| "label" \| "formatter" \| "animated" \| "height" \| "class" \| "option" \| "children">`
+
+Forwards other attributes to `<div>`.
+
 ## GlassAppBar
 
 `import { GlassAppBar } from "@codeatlasdev/ui"`
@@ -3268,6 +3721,10 @@ Data attributes: `data-reached`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`; `leading`; `trailing`
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<header>`.
 
 Parts: `ca-app-bar` `ca-app-bar__content` `ca-app-bar__leading` `ca-app-bar__trailing`
 
@@ -3294,6 +3751,10 @@ Parts: `ca-app-bar` `ca-app-bar__content` `ca-app-bar__leading` `ca-app-bar__tra
 
 Snippets: `headerActions`; `children`
 
+Also accepts: `Omit<ComponentProps<typeof Card>, 'thickness' \| 'tinted' \| 'glowing' \| 'href' \| 'target' \| 'padding' \| 'flush' \| 'full' \| 'skeleton' \| 'title' \| 'headingLevel' \| 'headerActions' \| 'class' \| 'children' \| 'elevation' \| 'style'>`
+
+Forwards other attributes to its root element.
+
 Parts: `ca-glass-card` `ca-glass-card--flush` `ca-glass-card--full` `ca-glass-card__header` `ca-glass-card__header-actions` `ca-glass-card__title`
 
 ## GlassSurface
@@ -3312,6 +3773,8 @@ Parts: `ca-glass-card` `ca-glass-card--flush` `ca-glass-card--full` `ca-glass-ca
 | `style?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Forwards other attributes to its root element.
 
 ## Grid
 
@@ -3334,6 +3797,8 @@ Snippets: `children`
 
 Also accepts: `PolymorphicAttributes<T>`
 
+Forwards other attributes to its root element.
+
 Parts: `ca-grid`
 
 ## Heading
@@ -3347,6 +3812,10 @@ Parts: `ca-grid`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to its root element.
 
 Parts: `ca-heading` `ca-heading--display` `ca-heading--display-2` `ca-heading--display-3` `ca-heading--h1` `ca-heading--h2` `ca-heading--h3` `ca-heading--h4` `ca-heading--h5` `ca-heading--h6`
 
@@ -3371,15 +3840,24 @@ Parts: `ca-heading` `ca-heading--display` `ca-heading--display-2` `ca-heading--d
 | `height?` | `string` | `"240px"` |  |
 | `class?` | `string` | `""` |  |
 
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, 'variant' \| 'data' \| 'range' \| 'matrixData' \| 'xCategories' \| 'yCategories' \| 'bands' \| 'legend' \| 'emptyColor' \| 'color' \| 'max' \| 'tooltipFormatter' \| 'height' \| 'class' \| 'option' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 ## HelpOffer
 
 `import { HelpOffer } from "@codeatlasdev/ui/feedback"`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `signal` | `StruggleKind \| null` |  | What the detector saw; `null` hides the card. |
 | `onaccept?` | `(signal: StruggleKind) => void` |  | The person took the offer. |
 | `ondismiss?` | `() => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-help-offer` `ca-help-offer__actions` `ca-help-offer__text`
 
@@ -3395,6 +3873,10 @@ Internal (may change in any release): `ca-help-in`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<mark>`.
 
 Parts: `ca-highlight` `ca-highlight--animated`
 
@@ -3440,6 +3922,8 @@ HtmlContent: renders HTML your own system wrote (a note, a CMS body, a legal tex
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 ## I18nProvider
 
 `import { I18nProvider } from "@codeatlasdev/ui"`
@@ -3475,6 +3959,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'onclick' \| 'aria-label'>`
 
+Forwards other attributes to `<a>` or `<button>`.
+
 Parts: `ca-icon-btn` `ca-icon-btn--danger` `ca-icon-btn--filled` `ca-icon-btn--glass` `ca-icon-btn--lg` `ca-icon-btn--loading` `ca-icon-btn--md` `ca-icon-btn--neutral` `ca-icon-btn--outlined` `ca-icon-btn--sm` `ca-icon-btn--text`
 
 Variables: `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-width` `--ca-icon-btn-disabled-color` `--ca-icon-btn-disabled-opacity` `--ca-icon-btn-font-weight` `--ca-icon-btn-letter-spacing` `--ca-icon-btn-size-lg` `--ca-icon-btn-size-md` `--ca-icon-btn-size-sm` `--ca-icon-btn-touch-size`
@@ -3505,6 +3991,8 @@ Tokens: `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-wid
 
 Also accepts: `Omit<HTMLImgAttributes, 'src' \| 'alt' \| 'width' \| 'height' \| 'class' \| 'loading' \| 'decoding' \| 'fetchpriority'>`
 
+Forwards other attributes to `<img>`.
+
 Parts: `ca-image` `ca-image--contain` `ca-image--cover` `ca-image--ratio` `ca-image-picture`
 
 Variables: `--ca-aspect` `--ca-image-placeholder`
@@ -3533,6 +4021,10 @@ Data attributes: `data-loaded`, `data-placeholder`
 | `onerror?` | `(error: Error) => void` |  | The picture did not load, or the canvas could not be written. |
 | `class?` | `string` | `''` | Extra class on the root. |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-crop` `ca-crop__actions` `ca-crop__error` `ca-crop__frame` `ca-crop__hint` `ca-crop__img` `ca-crop__loading` `ca-crop__stage`
 
 Variables: `--ca-crop-ratio`
@@ -3552,6 +4044,8 @@ InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it als
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 
+Forwards other attributes to `<button>`.
+
 Parts: `ca-info-tip` `ca-info-tip-content`
 
 Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
@@ -3570,6 +4064,10 @@ Data attributes: `data-state` (`closed` `open`)
 | `onselect?` | `(n: number) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLButtonAttributes, 'title' \| 'onselect' \| 'class'>`
+
+Forwards other attributes to `<button>`.
+
 Parts: `ca-citation`
 
 ## InputGroup
@@ -3583,6 +4081,8 @@ Parts: `ca-citation`
 Snippets: `children`: A `TextField`, `Select` or `NumberField` and `Button` / `IconButton`s, joined into one control.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-btn` `ca-icon-btn` `ca-input-group`
 
@@ -3598,6 +4098,10 @@ InstalledWelcome: a one-time card for the first time the installed app is opened
 | `onclose?` | `() => void` |  | Called when the user closes the card. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onclose' \| 'class'>`
+
+Forwards other attributes to `<section>`.
+
 Parts: `ca-install-welcome` `ca-install-welcome__body` `ca-install-welcome__icon` `ca-install-welcome__text` `ca-install-welcome__title`
 
 ## InstallGuide
@@ -3610,6 +4114,10 @@ InstallGuide: the steps that install the app in the browser and system this page
 |---|---|---|---|
 | `env?` | `Pick<Env, 'platform' \| 'browser'>` |  | The browser and system to show the steps of. Default: this page's, from `detectEnv()`. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-install-guide` `ca-install-guide__step` `ca-install-guide__text` `ca-install-guide__where` `ca-install__glyph` `ca-install__steps`
 
@@ -3627,6 +4135,10 @@ Parts: `ca-install-guide` `ca-install-guide__step` `ca-install-guide__text` `ca-
 | `onchoice?` | `(outcome: 'accepted' \| 'dismissed') => void` |  | Called with the user's choice in the browser's install dialog. |
 | `ondismiss?` | `() => void` |  | Called when the user closes the banner with the close button. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-install` `ca-install__actions` `ca-install__body` `ca-install__close` `ca-install__error` `ca-install__icon` `ca-install__text` `ca-install__title`
 
@@ -3677,6 +4189,10 @@ Variables: `--ca-error-main`
 
 Snippets: `columnMenu` (`Snippet<[KanbanColumn<T>]>`): Extra items at the top of the column's "…" menu (a `DropdownMenuItem` each). Shows the menu.; `peek` (`Snippet<[T]>`): Space on a card opens this preview (a non-modal dialog by the card; Escape or a press outside closes it). Space no longer lifts the card: Enter does, and a link card is lifted by drag or "Move to…".; `rowHeader` (`Snippet<[KanbanRow]>`): Replaces the label of a row head (the dot, the name and the count stay around it).; `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean; dragging: boolean }]>`): Shown in an empty, expanded column; `dragging` is true while a card is being dragged. Without it the column is a quiet line that says where to drop only during a drag.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onselectionchange' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-dnd-overlay` `ca-kanban` `ca-kanban--bare` `ca-kanban--fade` `ca-kanban--flat` `ca-kanban--mobile` `ca-kanban--move-hover` `ca-kanban--quiet` `ca-kanban--rows` `ca-kanban--snap` `ca-kanban--swipe` `ca-kanban--tight` `ca-kanban__board` `ca-kanban__body` `ca-kanban__card` `ca-kanban__cell` `ca-kanban__cells` `ca-kanban__check` `ca-kanban__col` `ca-kanban__colhead` `ca-kanban__colheads` `ca-kanban__count` `ca-kanban__count--toggle` `ca-kanban__dot` `ca-kanban__empty` `ca-kanban__fold` `ca-kanban__fold-drop` `ca-kanban__fold-name` `ca-kanban__grid` `ca-kanban__grip` `ca-kanban__group` `ca-kanban__grouphead` `ca-kanban__hbtn` `ca-kanban__head` `ca-kanban__hidden` `ca-kanban__hidden-btn` `ca-kanban__hidden-name` `ca-kanban__hidden-row` `ca-kanban__hidden-title` `ca-kanban__list` `ca-kanban__minibar` `ca-kanban__minicount` `ca-kanban__more` `ca-kanban__move` `ca-kanban__nav` `ca-kanban__nav--next` `ca-kanban__nav--prev` `ca-kanban__peek` `ca-kanban__pick` `ca-kanban__picker` `ca-kanban__rail` `ca-kanban__row` `ca-kanban__rowbtn` `ca-kanban__rowhead` `ca-kanban__rowhead-in` `ca-kanban__rowname` `ca-kanban__selbar` `ca-kanban__selclear` `ca-kanban__select` `ca-kanban__skeleton` `ca-kanban__stages-more` `ca-kanban__status` `ca-kanban__strip` `ca-kanban__summary` `ca-kanban__summary--row` `ca-kanban__tab` `ca-kanban__tabs` `ca-kanban__title`
 
 Variables: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-chip-h` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-fold-track` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-gutter` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-sticky-bg` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-text-weight` `--ca-kanban-tracks`
@@ -3696,6 +4212,8 @@ Tokens: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<kbd>`.
 
 Parts: `ca-kbd`
 
@@ -3726,6 +4244,10 @@ Tokens: `--ca-kbd-font-size` `--ca-kbd-line-height` `--ca-kbd-size`
 
 Snippets: `chart`: A chart under the number, usually `<Sparkline data={...} />` from `@codeatlasdev/ui/charts`. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
 
+Also accepts: `Omit<ComponentProps<typeof Card>, 'title' \| 'value' \| 'format' \| 'currency' \| 'animate' \| 'unit' \| 'hint' \| 'trend' \| 'trendTone' \| 'icon' \| 'iconStyle' \| 'tone' \| 'chart' \| 'skeleton' \| 'class' \| 'elevation' \| 'gap' \| 'children'>`
+
+Forwards other attributes to its root element.
+
 Parts: `ca-kpi` `ca-kpi__chart` `ca-kpi__icon` `ca-kpi__inner`
 
 Variables: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-kpi-tile-tone`
@@ -3749,6 +4271,10 @@ KpiGrid: a row of KpiCards (or any equal-weight tiles) that never ends on a part
 
 Snippets: `children`
 
+Also accepts: `Omit<ComponentProps<typeof Card>, 'class' \| 'children' \| 'gap' \| 'variant' \| 'flush' \| 'elevation'>`
+
+Forwards other attributes to its root element or `<div>`.
+
 Parts: `ca-card` `ca-kpi` `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid--strip` `ca-kpi-grid__grid` `ca-stat`
 
 Variables: `--ca-card-radius` `--ca-card-shadow` `--ca-stat-gap` `--ca-stat-value-size`
@@ -3766,6 +4292,10 @@ KpiSkeleton: the loading placeholder of a KpiGrid. It renders real KpiCards in `
 | `hint?` | `boolean` | `true` | Reserve the context line (`hint`) of the loaded cards. Default true. |
 | `gridClassName?` | `string` | `''` | Extra class names on the grid. |
 
+Also accepts: `Omit<ComponentProps<typeof KpiGrid>, 'count' \| 'variant' \| 'hint' \| 'gridClassName' \| 'class' \| 'children'>`
+
+Forwards other attributes to its root element or `<div>`.
+
 ## Label
 
 `import { Label } from "@codeatlasdev/ui"`
@@ -3781,6 +4311,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLLabelAttributes, 'class' \| 'children' \| 'hidden'>`
 
+Forwards other attributes to `<label>`.
+
 Parts: `ca-field-optional` `ca-label` `ca-label__req`
 
 Variables: `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-required-color`
@@ -3791,10 +4323,15 @@ Variables: `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-re
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `title` | `string` |  | The bar's title: the page's name, shown in the bar once the `<h1>` has left the screen. |
 | `pathname?` | `string` |  | Current path, to look for the new page's `<h1>`; defaults to the one of the enclosing `AppShellLayout`. |
 
 Snippets: `titleSlot`; `leading`: Brand mark before the title.; `trailing`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-large-title`
 
@@ -3808,6 +4345,7 @@ Data attributes: `data-title` (`hidden`)
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `open?` | `boolean` | `false` | `bind:` |
 | `src?` | `string` |  | Single-item sugar: same as `items={[{ src, alt }]}`. |
 | `alt?` | `string` | `""` |  |
@@ -3816,6 +4354,10 @@ Data attributes: `data-title` (`hidden`)
 | `ondownload?` | `(item: LightboxItem, index: number) => void` |  | Called instead of the default `<a download>` when the user taps Download. |
 | `onclose?` | `() => void` |  |  |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
+
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onclose' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-lightbox` `ca-lightbox__action` `ca-lightbox__caption` `ca-lightbox__caption-text` `ca-lightbox__close` `ca-lightbox__counter` `ca-lightbox__img` `ca-lightbox__meta` `ca-lightbox__nav` `ca-lightbox__nav--next` `ca-lightbox__nav--prev` `ca-lightbox__stage` `ca-lightbox__tools` `ca-lightbox__video`
 
@@ -3840,15 +4382,24 @@ Data attributes: `data-state` (`closed` `open`)
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "categories" \| "valueFormatter" \| "axisFormatter" \| "area" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "gradientSeries" \| "status" \| "ghost" \| "children">`
+
+Forwards other attributes to `<div>`.
+
 ## LinkCard
 
 `import { LinkCard } from "@codeatlasdev/ui"`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `title` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `href` | `string` |  |  |
+
+Also accepts: `Omit<HTMLAnchorAttributes, 'title' \| 'href' \| 'class'>`
+
+Forwards other attributes to `<a>`.
 
 Parts: `ca-link-card` `ca-link-card__desc` `ca-link-card__title`
 
@@ -3861,6 +4412,10 @@ Parts: `ca-link-card` `ca-link-card__desc` `ca-link-card__title`
 | `optics` | `{ frost: number; bend: number; depth: number; curvature: number; sheen: number; dispersion: number; }` |  |  |
 | `style?` | `string` | `''` |  |
 
+Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'style'>`
+
+Forwards other attributes to `<svg>`.
+
 ## ListSkeleton
 
 `import { ListSkeleton } from "@codeatlasdev/ui"`
@@ -3872,6 +4427,10 @@ Parts: `ca-link-card` `ca-link-card__desc` `ca-link-card__title`
 | `icon?` | `boolean` | `false` | Reserve the leading icon of the loaded rows. |
 | `chevron?` | `boolean` | `false` | Reserve the trailing chevron. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 ## LiveList
 
@@ -3890,6 +4449,10 @@ Parts: `ca-link-card` `ca-link-card__desc` `ca-link-card__title`
 | `class?` | `string` | `''` |  |
 
 Snippets: `item` (`Snippet<[T, number]>`): One row. Rendered inside an `<li>`.; `empty`: Shown while there are no rows. Defaults to a localised "Waiting for results…".
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-live-list` `ca-live-list__count` `ca-live-list__empty` `ca-live-list__frame` `ca-live-list__head` `ca-live-list__item` `ca-live-list__jump` `ca-live-list__list` `ca-live-list__scroller`
 
@@ -3910,6 +4473,10 @@ Variables: `--ca-live-list-h`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`: The suspending content.; `pending`: What to show while waiting. Defaults to `rows` skeleton lines.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-loading-boundary` `ca-loading-boundary__content`
 
@@ -3947,6 +4514,10 @@ Tokens: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `
 | `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Button size, for dense products. Default `'lg'`. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-map-controls` `ca-map-controls--bottom-left` `ca-map-controls--bottom-right` `ca-map-controls--top-left` `ca-map-controls--top-right` `ca-map-controls__needle`
 
 Variables: `--ca-map-bearing`
@@ -3957,6 +4528,7 @@ Variables: `--ca-map-bearing`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `mode?` | `'draw' \| 'edit'` | `'draw'` | `'draw'` (default): clicks add vertices. `'edit'`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); with the keyboard PageDown/PageUp select, arrows move, Enter inserts, Delete removes. |
 | `onedit?` | `(edit: MapEdit) => void` |  | A vertex of `draft` was moved, inserted or removed (`mode="edit"`). |
 | `active?` | `boolean` | `true` | Whether clicks add vertices. Default `true`; mount the component only while the user draws, or switch this off to keep showing `draft`. |
@@ -3965,6 +4537,10 @@ Variables: `--ca-map-bearing`
 | `onvertexadd?` | `(vertex: MapVertex) => void` |  | A vertex was added by a click or by Enter. |
 | `ondrawcancel?` | `() => void` |  | Escape was pressed while drawing; `draft` is cleared. |
 | `ondrawfinish?` | `(vertices: DraftPoint[]) => void` |  | The polygon was finished (Shift+Enter, or a click on the first vertex) with at least `minVertices` vertices. `draft` is kept. |
+
+Also accepts: `Omit<HTMLAttributes<HTMLParagraphElement>, 'class'>`
+
+Forwards other attributes to `<p>`.
 
 Parts: `ca-map`
 
@@ -3976,11 +4552,16 @@ Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `onhover?` | `(info: MapPickInfo \| null) => void` |  | The pointer moved over a `pickable` layer (the picked object) or left it (`null`). |
 | `onclick?` | `(info: MapPickInfo) => void` |  | A click on an object of a `pickable` layer. A click on it is not a map click. |
 | `onmapclick?` | `(point: MapPoint) => void` |  | A click on the map that did not hit a pickable object: the longitude and latitude under the pointer. |
 
 Snippets: `tooltip` (`Snippet<[MapPickInfo]>`): Content shown next to the pointer while it is over an object of a `pickable` layer.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onclick' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-map__overlay` `ca-map__tooltip`
 
@@ -4012,6 +4593,8 @@ Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-map` `ca-map__canvas` `ca-map__engine` `ca-map__overlay`
 
 ## Markdown
@@ -4029,6 +4612,8 @@ Markdown: renders a Markdown source safely, also while it is still streaming in.
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-markdown` `ca-table-wrap`
 
@@ -4063,6 +4648,8 @@ Data attributes: `data-align` (`center` `left` `right`), `data-size` (`compact`)
 
 Snippets: `leading`; `trailing`
 
+Forwards other attributes to `<input>`.
+
 Parts: `ca-masked`
 
 ## MasterDetail
@@ -4091,6 +4678,10 @@ Parts: `ca-masked`
 | `class?` | `string` | `''` |  |
 
 Snippets: `aside`: A context panel to the right of the detail, rendered only while a row is selected.; `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onresize' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
 
@@ -4128,6 +4719,8 @@ Variables: `--ca-media-grid-cols`
 Snippets: `children`: `MenubarMenu`s.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-menubar`
 
@@ -4181,6 +4774,8 @@ Snippets: `avatar`: Avatar beside incoming bubbles. Shown on `single` and `last`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-bubble` `ca-bubble--in` `ca-bubble--out` `ca-bubble-row` `ca-bubble-row--in` `ca-bubble-row--out` `ca-bubble-row--reacted` `ca-bubble-row__avatar` `ca-bubble__actions` `ca-bubble__body` `ca-bubble__meta` `ca-bubble__quote` `ca-bubble__quote--button` `ca-bubble__reaction` `ca-bubble__reaction--mine` `ca-bubble__reactions` `ca-bubble__retry` `ca-bubble__sender` `ca-bubble__status` `ca-bubble__status--failed` `ca-bubble__status--read`
 
 Variables: `--ca-audio-surface` `--ca-bubble-avatar` `--ca-bubble-radius` `--ca-bubble-tail`
@@ -4221,6 +4816,10 @@ Data attributes: `data-actions-open`, `data-grouped` (`last` `middle` `single`),
 
 Snippets: `banner`: Above the row: a `ComposerReply`.; `attachments`: In the attachment strip, after the files: uploads you track yourself (`ComposerAttachment`).; `leading`: Before the field (a "+" tools menu).; `trailing`: After the field, before send (an `EmojiButton`).; `option` (`Snippet<[ComposerSuggestion]>`): The suggestion row. Default: the label, and the hint after it.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-composer` `ca-composer__btn` `ca-composer__btn--send` `ca-composer__caret` `ca-composer__count` `ca-composer__count--low` `ca-composer__field` `ca-composer__grow` `ca-composer__grow-in` `ca-composer__input` `ca-composer__list` `ca-composer__note` `ca-composer__opt` `ca-composer__opt-hint` `ca-composer__opt-label` `ca-composer__row` `ca-composer__strip`
 
 Internal (may change in any release): `ca-composer-open`
@@ -4244,6 +4843,10 @@ Tokens: `--ca-composer-h`
 | `onreason?` | `(reason: string) => void` |  |  |
 | `copy?` | `string` |  | Text the Copy button copies. Without it there is no Copy button. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-feedback` `ca-feedback__rate` `ca-feedback__reasons`
 
@@ -4272,6 +4875,8 @@ Snippets: `avatar`: Avatar beside the first message of a run; continuation rows 
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<article>`.
+
 Parts: `ca-msg-row` `ca-msg-row--compact` `ca-msg-row__actions` `ca-msg-row__author` `ca-msg-row__body` `ca-msg-row__edited` `ca-msg-row__gutter` `ca-msg-row__gutter-time` `ca-msg-row__head` `ca-msg-row__main` `ca-msg-row__reactions` `ca-msg-row__reply` `ca-msg-row__reply--button` `ca-msg-row__retry` `ca-msg-row__state` `ca-msg-row__time`
 
 Variables: `--ca-msg-gutter`
@@ -4282,11 +4887,17 @@ Data attributes: `data-actions-open`, `data-highlighted`, `data-state` (`failed`
 
 `import { MethodBadge } from "@codeatlasdev/ui"`
 
+MethodBadge: HTTP method label (GET/POST/PUT/PATCH/DELETE), mono, semantic colour. `variant="plain"` drops the tinted pill (for tight lists like a sidebar).
+
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `method` | `string` |  |  |
 | `variant?` | `'pill' \| 'plain'` | `'pill'` |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, "class">`
+
+Forwards other attributes to `<span>`.
 
 Parts: `ca-method` `ca-method--pill` `ca-method--plain`
 
@@ -4299,6 +4910,10 @@ Data attributes: `data-method` (`DELETE` `PATCH` `POST` `PUT`)
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
@@ -4317,6 +4932,10 @@ Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data
 
 Snippets: `leading`: Brand mark before the title.; `titleSlot`: Replaces the plain title text (e.g. a tappable session title).; `trailing`
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
+
+Forwards other attributes to `<header>`.
+
 Parts: `ca-mobile-header` `ca-mobile-header__inner` `ca-mobile-header__leading` `ca-mobile-header__title` `ca-mobile-header__title--custom` `ca-mobile-header__trailing`
 
 ## MobilePane
@@ -4333,6 +4952,10 @@ Parts: `ca-mobile-header` `ca-mobile-header__inner` `ca-mobile-header__leading` 
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`: Scrollable body.; `actions`: Right side of the header.; `headerTitle`: Replaces the title text in the header (e.g. avatar + name); `title` remains the accessible name.
+
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'title' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-mobile-pane` `ca-mobile-pane__body` `ca-mobile-pane__body--fixed`
 
@@ -4369,6 +4992,8 @@ Variables: `--ca-app-top`
 
 Snippets: `leading`; `trailing`
 
+Forwards other attributes to `<input>`.
+
 Parts: `ca-money__sign`
 
 Variables: `--ca-tf-reveal-radius` `--ca-tf-reveal-size`
@@ -4400,6 +5025,10 @@ Variables: `--ca-tf-reveal-radius` `--ca-tf-reveal-size`
 | `onchange?` | `(value: CalendarDate \| undefined) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
@@ -4416,12 +5045,17 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `label` | `string` |  | Accessible name of the stage (what the demo shows). |
 | `loop?` | `number` | `3200` | Autoplay loop length in ms; `ctx.cycle` increments once per loop. |
 | `pauseLabel?` | `string` |  | Label of the pause button. |
 | `replayLabel?` | `string` |  | Label of the replay button. |
 
 Snippets: `children` (`Snippet<[MotionCtx]>`): The demo. Receives the stage state (`playing`, `reduced`, `cycle`, `takeover`, `play`, `pause`).
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-motion-stage` `ca-motion-stage__bar` `ca-motion-stage__canvas`
 
@@ -4440,6 +5074,8 @@ Parts: `ca-motion-stage` `ca-motion-stage__bar` `ca-motion-stage__canvas`
 Snippets: `children`: `NavigationMenuItem`s (a button with a panel) and `NavigationMenuLink`s (a plain link).
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<nav>`.
 
 Parts: `ca-navmenu` `ca-navmenu__list`
 
@@ -4485,6 +5121,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children'>`
 
+Forwards other attributes to `<a>`.
+
 Parts: `ca-navmenu__block` `ca-navmenu__desc` `ca-navmenu__link` `ca-navmenu__text` `ca-navmenu__title`
 
 Data attributes: `data-current`
@@ -4502,6 +5140,8 @@ Snippets: `children`: `NavigationMenuLink`s.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-navmenu__section` `ca-navmenu__section-title`
 
 ## NavigationProgress
@@ -4518,6 +5158,10 @@ Parts: `ca-navmenu__section` `ca-navmenu__section-title`
 | `fadeMs?` | `number` | `300` | Determinate: ms of the fade-out after the hold. Instant under reduced motion. |
 | `label?` | `string` |  | Accessible name. Defaults to a localised "Loading…". |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-nav-progress__bar`
 
@@ -4563,6 +5207,10 @@ Data attributes: `data-tone` (`brand` `error` `info` `neutral` `success` `warnin
 | `max?` | `number` | `99` | Above this the pill reads `99+` (its name keeps the same cap). |
 | `onclick?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLButtonAttributes, 'onclick' \| 'class'>`
+
+Forwards other attributes to `<button>`.
 
 Parts: `ca-new-items`
 
@@ -4647,6 +5295,10 @@ Tokens: `--ca-notif-center-width`
 
 Snippets: `suffix`: A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`).
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-combobox` `ca-combobox__trigger` `ca-date` `ca-date__wrap` `ca-field-optional` `ca-nf` `ca-nf--disabled` `ca-nf--sm` `ca-nf__btn` `ca-nf__hint` `ca-nf__hint--error` `ca-nf__input` `ca-nf__label` `ca-nf__req` `ca-nf__row` `ca-nf__suffix` `ca-nf__wrap` `ca-nf__wrap--error` `ca-sel` `ca-sel__trigger` `ca-tf` `ca-tf__wrap`
 
 Variables: `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-label-line-height` `--ca-nf-label-tracking` `--ca-nf-letter-spacing` `--ca-nf-line-height`
@@ -4667,6 +5319,10 @@ Tokens: `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-la
 | `onstep?` | `(step: ChecklistStep) => void` |  | A step without `href` was started (its button was pressed). |
 | `ondismiss?` | `() => void` |  | Shows a Dismiss button. |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "role" \| "title" \| "class">`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-onboarding` `ca-onboarding__count` `ca-onboarding__desc` `ca-onboarding__head` `ca-onboarding__list` `ca-onboarding__marker` `ca-onboarding__name` `ca-onboarding__step` `ca-onboarding__text` `ca-onboarding__title`
 
@@ -4699,6 +5355,10 @@ Data attributes: `data-done`
 | `class?` | `string` | `''` |  |
 
 Snippets: `header`: Title, description and actions.; `toolbar`: Fixed row under the header: search, filters, tabs.; `footer`: Fixed row at the bottom: primary actions.; `aside`: `mode="page"` only: companion column (preview, help, status). Beside the content from a 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.; `children`: Scrolling body.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-page-frame` `ca-page-frame__aside` `ca-page-frame__body` `ca-page-frame__footer` `ca-page-frame__grip` `ca-page-frame__handle` `ca-page-frame__header` `ca-page-frame__panel` `ca-page-frame__toolbar`
 
@@ -4740,6 +5400,10 @@ Data attributes: `data-aside`, `data-aside-bounded`, `data-bordered`, `data-dete
 
 Snippets: `titleExtra`: Anything else inline with the title, after the count (a status badge, a filter chip).; `status`: A row of status chips under the title and description (plan, health, overdue…). The row keeps one chip's height (`--ca-page-status-h`) even while the snippet renders nothing, and never wraps: it scrolls sideways on a narrow column. Data that arrives late fills it without moving the page (#1068).; `filters`: Filter controls, shown in a popover behind a Filters button on the header line. The button counts `activeFilters`.; `view`: View controls (a segmented Board/List, display options) at the end of the header line.; `actions`; `aside`: Companion column (in-page index, summary, help, preview). Next to the content (sticky) when the shell is wide enough, after the content below that. Rendered as `<aside>`.; `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__filter-count` `ca-page-shell__filters` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__title` `ca-page-shell__title--display` `ca-page-shell__tools`
 
 Variables: `--ca-aside-top` `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-reading-width` `--ca-screen-h` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
@@ -4758,6 +5422,10 @@ Data attributes: `data-aside-bounded`, `data-collapse`, `data-density` (`compact
 | `siblingCount?` | `number` | `1` |  |
 | `onPageChange?` | `(page: number) => void` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-pagination` `ca-pagination__ellipsis` `ca-pagination__nav` `ca-pagination__page`
 
@@ -4784,6 +5452,10 @@ Parts: `ca-pagination` `ca-pagination__ellipsis` `ca-pagination__nav` `ca-pagina
 
 Snippets: `context`: Sits at the top of the panel, above the module header (`AppShellLayout.context`).; `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<aside>`.
+
 Parts: `ca-panel` `ca-panel__close` `ca-panel__context` `ca-panel__footer` `ca-panel__header` `ca-panel__nav` `ca-panel__override` `ca-panel__title`
 
 ## PanelNavItem
@@ -4798,6 +5470,10 @@ Parts: `ca-panel` `ca-panel__close` `ca-panel__context` `ca-panel__footer` `ca-p
 | `grip?` | `boolean` | `false` | Adds the drag grip (the list this row sits in is reorderable). Set by `SectionGroup`/`Panel`. |
 | `describedby?` | `string` |  | `id` of the node that describes the keyboard drag (`dnd.instructionsId`). |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-nav-item` `ca-nav-item--active` `ca-nav-item--grip` `ca-nav-item__actions` `ca-nav-item__badge` `ca-nav-item__color` `ca-nav-item__count` `ca-nav-item__dot` `ca-nav-item__grip` `ca-nav-item__icon` `ca-nav-item__label` `ca-nav-item__leading` `ca-nav-item__link` `ca-nav-item__pip`
 
@@ -4819,6 +5495,10 @@ Data attributes: `data-tone` (`error` `neutral` `warning`)
 | `id?` | `string` |  | Set it to point a field's `aria-describedby` at the meter. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'id' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-pwstrength` `ca-pwstrength__bar` `ca-pwstrength__label` `ca-pwstrength__seg`
 
 Variables: `--ca-pwstrength-empty-bg` `--ca-pwstrength-gap` `--ca-pwstrength-label-leading` `--ca-pwstrength-label-tracking`
@@ -4837,6 +5517,8 @@ Tokens: `--ca-pwstrength-empty-bg` `--ca-pwstrength-gap` `--ca-pwstrength-label-
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<ul>`.
 
 Parts: `ca-perms` `ca-perms__body` `ca-perms__desc` `ca-perms__icon` `ca-perms__item` `ca-perms__label` `ca-perms__risk`
 
@@ -4866,6 +5548,8 @@ Data attributes: `data-risk` (`high` `low` `medium`)
 
 Snippets: `leading`; `trailing`
 
+Forwards other attributes to `<input>`.
+
 ## PieChart
 
 `import { PieChart } from "@codeatlasdev/ui/charts"`
@@ -4878,6 +5562,10 @@ Snippets: `leading`; `trailing`
 | `centerLabel?` | `{ value: string; label: string }` |  | Overlay text centered in a donut (e.g. a KPI total). Requires `donut`. |
 | `height?` | `string` | `"300px"` |  |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "option" \| "height" \| "class" \| "children" \| "overlay" \| "gradientSeries">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-pie-center` `ca-pie-center__label` `ca-pie-center__value`
 
@@ -4898,6 +5586,10 @@ Parts: `ca-pie-center` `ca-pie-center__label` `ca-pie-center__value`
 | `mask?` | `boolean` | `false` | Mask entered characters (one-time codes are usually fine unmasked). |
 | `class?` | `string` | `''` |  |
 | `oncomplete?` | `(value: string) => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'inputmode' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-pin` `ca-pin--disabled` `ca-pin--error` `ca-pin__caret` `ca-pin__cell` `ca-pin__cells` `ca-pin__hint` `ca-pin__hint--error` `ca-pin__input` `ca-pin__label` `ca-pin__root`
 
@@ -4921,6 +5613,10 @@ Data attributes: `data-active`
 | `size?` | `"md" \| "lg" \| "xl"` | `"lg"` | Key height, see VirtualKeyboard. Default "lg". |
 | `oncomplete?` | `(value: string) => void` |  |  |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-pinpad`
 
@@ -4984,6 +5680,8 @@ Tokens: `--ca-popover-bg` `--ca-popover-max-width` `--ca-popover-padding` `--ca-
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, "class" \| "children">`
 
+Forwards other attributes to `<span>`.
+
 Parts: `ca-presence`
 
 Variables: `--ca-bg-body` `--ca-presence-color` `--ca-presence-size`
@@ -5005,6 +5703,8 @@ Tokens: `--ca-presence-color` `--ca-presence-size`
 
 Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, "class" \| "children">`
 
+Forwards other attributes to `<ul>`.
+
 Parts: `ca-presence-list` `ca-presence-list__avatar` `ca-presence-list__empty` `ca-presence-list__meta` `ca-presence-list__name` `ca-presence-list__row` `ca-presence-list__text`
 
 ## PreviewStage
@@ -5025,6 +5725,10 @@ Parts: `ca-presence-list` `ca-presence-list__avatar` `ca-presence-list__empty` `
 
 Snippets: `toolbar`: Extra controls rendered in the toolbar, after the width control.; `children`: Inline content (instead of `src`).
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-pstage` `ca-pstage__bar` `ca-pstage__canvas` `ca-pstage__content` `ca-pstage__frame` `ca-pstage__handle` `ca-pstage__iframe` `ca-pstage__loading` `ca-pstage__readout` `ca-pstage__viewport`
 
 Data attributes: `data-active`, `data-dragging`, `data-loaded`
@@ -5043,6 +5747,10 @@ Data attributes: `data-active`, `data-dragging`, `data-loaded`
 | `label?` | `string` |  | Names the list for assistive tech. Default "Price by quantity". |
 | `class?` | `string` | `""` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, "class">`
+
+Forwards other attributes to `<ul>`.
+
 Parts: `ca-price-tiers` `ca-price-tiers__price` `ca-price-tiers__row` `ca-price-tiers__unit`
 
 Data attributes: `data-current`
@@ -5057,6 +5765,10 @@ Data attributes: `data-current`
 | `size?` | `number \| string` | `32` | Width: a number is px, a string is any CSS length. |
 | `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the loader is decorative (`aria-hidden`). |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class'>`
+
+Forwards other attributes to `<svg>`.
 
 Parts: `ca-print-mark` `ca-print-mark__bar`
 
@@ -5090,6 +5802,10 @@ Tokens: `--ca-print-mark-size`
 
 Snippets: `actions`: Replaces the add button, for a `QtyStepper` or a variant picker.; `meta`: A line under the price: rating, delivery, stock.
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "title" \| "class">`
+
+Forwards other attributes to `<article>`.
+
 Parts: `ca-product-card` `ca-product-card__actions` `ca-product-card__add` `ca-product-card__badge` `ca-product-card__body` `ca-product-card__from` `ca-product-card__link` `ca-product-card__media` `ca-product-card__meta` `ca-product-card__now` `ca-product-card__price` `ca-product-card__title` `ca-product-card__was`
 
 Data attributes: `data-unavailable`
@@ -5108,6 +5824,8 @@ Data attributes: `data-unavailable`
 | `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Bar height: `'sm'` (4px), `'md'` (6px) or `'lg'` (8px, the default). For another height set `--ca-progress-height` on the element or an ancestor; the ends stay pill-shaped. |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-valuenow' \| 'aria-valuemin' \| 'aria-valuemax'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-progress` `ca-progress__indicator` `ca-progress__indicator--indeterminate` `ca-progress__track`
 
@@ -5131,6 +5849,10 @@ Tokens: `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track`
 | `label?` | `string` |  | Name of the group. Default: localized "Suggestions". |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-suggestion` `ca-suggestions`
 
 ## PropertyList
@@ -5148,6 +5870,10 @@ Parts: `ca-suggestion` `ca-suggestions`
 | `class?` | `string` | `''` |  |
 
 Snippets: `actions`: An icon button or link at the right of the header.; `children`: `PropertyRow`s.
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-property-list` `ca-property-list__actions` `ca-property-list__count` `ca-property-list__header` `ca-property-list__rows` `ca-property-list__text` `ca-property-list__title` `ca-property-list__toggle`
 
@@ -5170,6 +5896,10 @@ Data attributes: `data-density` (`compact`)
 | `class?` | `string` | `''` |  |
 
 Snippets: `value`: The value. Leave it out when the property has no value yet.; `editor` (`Snippet<[EditorArgs]>`): Makes the row editable: the content of the popover (or of the row, with `inline`).; `actions`: Per-row actions (copy, call, open): shown on hover and focus, always on touch.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-property-row` `ca-property-row__actions` `ca-property-row__button` `ca-property-row__inline` `ca-property-row__label` `ca-property-row__text` `ca-property-row__text--empty` `ca-property-row__value`
 
@@ -5195,6 +5925,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "children" \| "class" \| "onrefresh">`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
 
 Data attributes: `data-ready`
@@ -5215,6 +5947,8 @@ PulseDot: a status dot whose ring pulses to say "live". The pulse runs only whil
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<span>`.
+
 Parts: `ca-pulse-dot`
 
 Internal (may change in any release): `ca-pulse-ring`
@@ -5234,6 +5968,10 @@ Tokens: `--ca-pulse-dot-size`
 | `flow` | `PushFlow` |  | The flow to drive: `createPushFlow({ api })`. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-push-prompt__copy` `ca-push-prompt__row` `ca-push-prompt__text` `ca-push-prompt__title`
 
 ## QrCode
@@ -5250,6 +5988,10 @@ Parts: `ca-push-prompt__copy` `ca-push-prompt__row` `ca-push-prompt__text` `ca-p
 | `expired?` | `boolean` | `false` | The code can no longer be used: it is dimmed, "expired" is announced and the refresh button appears. |
 | `onrefresh?` | `() => void` |  | The refresh button was pressed. |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-qr` `ca-qr__expired` `ca-qr__note` `ca-qr__placeholder` `ca-qr__refresh` `ca-qr__svg`
 
@@ -5277,6 +6019,10 @@ Tokens: `--ca-qr-size`
 | `onchange?` | `(value: number) => void` |  | The value changed to a valid quantity (a click, a key, or a typed number accepted). |
 | `class?` | `string` | `""` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class">`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-qty` `ca-qty__btn` `ca-qty__input`
 
 Variables: `--ca-qty-height`
@@ -5299,6 +6045,10 @@ QueryError: a failed data fetch, in the place of the content it could not load. 
 | `alert?` | `boolean` | `false` | `role="alert"`: the error appeared after an interaction. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof ErrorPage>, 'onretry' \| 'message' \| 'title' \| 'retryLabel' \| 'minHeight' \| 'alert' \| 'class' \| 'status' \| 'inline' \| 'hideActions' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 ## QuietHoursField
 
 `import { QuietHoursField } from "@codeatlasdev/ui"`
@@ -5309,6 +6059,10 @@ QueryError: a failed data fetch, in the place of the content it could not load. 
 | `onchange?` | `(value: QuietHours \| null) => void` |  | A valid range, or `null` when the switch is turned off. Not called for an empty range. |
 | `label?` | `string` |  | Label of the switch. Default "Quiet hours". |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-quiet-hours` `ca-quiet-hours__field` `ca-quiet-hours__fields` `ca-quiet-hours__hint` `ca-quiet-hours__next`
 
@@ -5322,6 +6076,10 @@ Parts: `ca-quiet-hours` `ca-quiet-hours__field` `ca-quiet-hours__fields` `ca-qui
 | `series` | `RadarSeries[]` |  |  |
 | `height?` | `string` | `"340px"` |  |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "indicators" \| "series" \| "height" \| "class" \| "option" \| "children">`
+
+Forwards other attributes to `<div>`.
 
 ## RadioGroup
 
@@ -5339,6 +6097,10 @@ Parts: `ca-quiet-hours` `ca-quiet-hours__field` `ca-quiet-hours__fields` `ca-qui
 | `class?` | `string` | `''` |  |
 | `aria-label?` | `string` |  |  |
 | `onchange?` | `(value: string) => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "aria-label" \| "onchange">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-radio-card` `ca-radio-card__desc` `ca-radio-card__head` `ca-radio-card__input` `ca-radio-card__label` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item` `ca-radio-label` `ca-radio-label--disabled`
 
@@ -5363,6 +6125,10 @@ Data attributes: `data-columns` (`2` `3`), `data-disabled`, `data-state` (`check
 
 Snippets: `brand`: Brand mark at the top of the rail. Defaults to the "CA" wordmark.; `top`: Control between the brand and the modules, e.g. a search / ⌘K trigger.; `bottom`: Items pinned to the bottom of the rail (avatar, notifications, etc.)
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<nav>`.
+
 Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rail__dock--down` `ca-rail__dock--up` `ca-rail__dock-wrap` `ca-rail__icon` `ca-rail__icon--active` `ca-rail__icon--labeled` `ca-rail__label` `ca-rail__li--group-start` `ca-rail__logo` `ca-rail__logo-mark` `ca-rail__pip` `ca-rail__scroll` `ca-rail__scroll--down` `ca-rail__scroll--up` `ca-rail__sep` `ca-rail__top`
 
 Variables: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
@@ -5384,6 +6150,10 @@ Tokens: `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
 | `class?` | `string` | `''` |  |
 
 Snippets: `icon`: The folder's picture; a folder icon by default.; `children`
+
+Also accepts: `Omit<HTMLLiAttributes, 'children' \| 'class'>`
+
+Forwards other attributes to `<li>`.
 
 Parts: `ca-rail-group` `ca-rail-group__list`
 
@@ -5408,6 +6178,8 @@ Parts: `ca-rail-group` `ca-rail-group__list`
 Snippets: `children`: The picture: an icon or an `Avatar`. Decorative; `label` is the name.
 
 Also accepts: `Rest`
+
+Forwards other attributes to `<a>` or `<button>`.
 
 Parts: `ca-rail-icon` `ca-rail-icon__badge` `ca-rail-icon__pill` `ca-rail-icon__tile`
 
@@ -5471,6 +6243,10 @@ Parts: `ca-kbd` `ca-rail-tip` `ca-rail-tip__description` `ca-rail-tip__label`
 | `onchange?` | `(value: DateRange) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof CalendarFrame>, 'value' \| 'placeholder' \| 'minValue' \| 'maxValue' \| 'disabled' \| 'readonly' \| 'locale' \| 'weekStartsOn' \| 'numberOfMonths' \| 'fixedWeeks' \| 'fill' \| 'isDateDisabled' \| 'isDateUnavailable' \| 'label' \| 'onchange' \| 'class' \| 'state' \| 'range' \| 'standalone' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
@@ -5503,6 +6279,8 @@ RangeHistogram: a histogram with a two-handle range over it, to pick a stretch o
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onchange'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-range-histogram` `ca-range-histogram__bar` `ca-range-histogram__bar--played` `ca-range-histogram__bars` `ca-range-histogram__playhead`
 
 Variables: `--ca-rh-at` `--ca-rh-count` `--ca-rh-h` `--ca-rh-height` `--ca-rh-slot` `--ca-rh-thumb` `--ca-slider-thumb-size` `--ca-slider-track-height`
@@ -5526,6 +6304,8 @@ RankedBar: a ranking where every row is `label · bar · number`: the number is 
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLOListElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<ol>`.
 
 Parts: `ca-ranked-bar` `ca-ranked-bar__label` `ca-ranked-bar__row` `ca-ranked-bar__value`
 
@@ -5551,6 +6331,10 @@ Data attributes: `data-empty`
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: number) => void` |  |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'onchange'>`
+
+Forwards other attributes to `<span>` or `<div>`.
+
 Parts: `ca-rating` `ca-rating--md` `ca-rating--readonly` `ca-rating--sm` `ca-rating__glyph` `ca-rating__input` `ca-rating__label` `ca-rating__option` `ca-rating__option--half` `ca-rating__star` `ca-rating__stars`
 
 Variables: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-fill` `--ca-rating-size`
@@ -5573,6 +6357,10 @@ Tokens: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-size`
 
 Snippets: `add`: After the chips: your own "add reaction" control.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'ontoggle' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-reactions` `ca-reactions__chip` `ca-reactions__chip--mine` `ca-reactions__count`
 
 ## Reasoning
@@ -5587,6 +6375,10 @@ Parts: `ca-reactions` `ca-reactions__chip` `ca-reactions__chip--mine` `ca-reacti
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-reasoning` `ca-reasoning__shimmer`
 
@@ -5604,6 +6396,10 @@ RecordCell: one column value of a `RecordRow`. `label` names it: it is kept for 
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-record-cell`
 
@@ -5623,6 +6419,8 @@ RecordList: records as dense rows (identity | a few columns | row menu) that re-
 Snippets: `children`: The `RecordRow`s.
 
 Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<ul>`.
 
 Parts: `ca-record-list` `ca-record-list__body` `ca-record-list__head`
 
@@ -5644,6 +6442,8 @@ Snippets: `identity`: First column: what the record is. Heads the stacked row.; 
 
 Also accepts: `Omit<HTMLLiAttributes, 'class' \| 'children'>`
 
+Forwards other attributes to `<li>`.
+
 Parts: `ca-record-row` `ca-record-row__actions` `ca-record-row__cells` `ca-record-row__identity`
 
 Variables: `--ca-record-columns`
@@ -5660,6 +6460,8 @@ Variables: `--ca-record-columns`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-redirect` `ca-redirect__host` `ca-redirect__list` `ca-redirect__publisher` `ca-redirect__row`
 
 ## ReleaseTimeline
@@ -5675,6 +6477,10 @@ Parts: `ca-redirect` `ca-redirect__host` `ca-redirect__list` `ca-redirect__publi
 | `headingLevel?` | `2 \| 3 \| 4 \| 5` | `3` | Heading level of a date (2 to 5); a release title is one level below. Default 3. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-releases` `ca-releases__body` `ca-releases__change` `ca-releases__changes` `ca-releases__date` `ca-releases__empty` `ca-releases__groups` `ca-releases__head` `ca-releases__list` `ca-releases__release` `ca-releases__title` `ca-releases__type` `ca-releases__version`
 
 Data attributes: `data-type` (`fixed` `improved` `new` `removed`)
@@ -5685,7 +6491,12 @@ Data attributes: `data-type` (`fixed` `improved` `new` `removed`)
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `cursors` | `RemoteCursor[]` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
@@ -5715,6 +6526,10 @@ Snippets: `children`; `denied`: Replaces the default `AccessDenied`.
 | `label?` | `string` |  | Accessible name; name what it resizes ("Resize sidebar"). |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-resizable__handle`
 
 Data attributes: `data-active`, `data-direction` (`horizontal` `vertical`)
@@ -5734,6 +6549,8 @@ Data attributes: `data-active`, `data-direction` (`horizontal` `vertical`)
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'id'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-resizable__panel`
 
@@ -5755,6 +6572,8 @@ Variables: `--ca-panel-size`
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'aria-label'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-resizable`
 
@@ -5782,6 +6601,10 @@ RichTextEditor: a message template editor with variables as tokens.
 | `rows?` | `number` | `4` | Rows of height the box starts with. Default 4. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'onchange' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-rte` `ca-rte__box` `ca-rte__field` `ca-rte__hint` `ca-rte__hint--error` `ca-rte__input` `ca-rte__insert` `ca-rte__label` `ca-rte__list` `ca-rte__loading` `ca-rte__missing` `ca-rte__none` `ca-rte__opt-key` `ca-rte__placeholder`
 
 Variables: `--ca-field-gap` `--ca-rte-rows` `--ca-rte-x` `--ca-rte-y`
@@ -5798,6 +6621,10 @@ Tokens: `--ca-rte-rows`
 |---|---|---|---|
 | `risk` | `"read" \| "write" \| "send" \| "delete"` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<ComponentProps<typeof Badge>, 'risk' \| 'class' \| 'tone' \| 'subtle' \| 'children'>`
+
+Forwards other attributes to `<span>`.
 
 Parts: `ca-risk`
 
@@ -5823,6 +6650,10 @@ RouteError: the error page of a route (`+error.svelte`, an `errorComponent`). Th
 | `retryLabel?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof ErrorPage>, 'error' \| 'onretry' \| 'status' \| 'retryLabel' \| 'class' \| 'message' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 ## RouteHeader
 
 `import { RouteHeader } from "@codeatlasdev/ui"`
@@ -5839,6 +6670,10 @@ The mobile header driven by a route registry (`defineRoutes`): the route's `titl
 | `title?` | `string` |  | Shown when the path has no entry in `routes`. |
 
 Snippets: `leading`: Brand mark, shown where there is no Back button (give the one you give the shell's `brand`).; `titleSlot`; `trailing`
+
+Also accepts: `Omit<ComponentProps<typeof MobileHeader>, 'routes' \| 'pathname' \| 'onBack' \| 'backLabel' \| 'onNavigate' \| 'leading' \| 'title' \| 'titleSlot' \| 'trailing' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<header>`.
 
 Parts: `ca-route-header__back` `ca-route-header__create`
 
@@ -5858,6 +6693,10 @@ Parts: `ca-route-header__back` `ca-route-header__create`
 
 Snippets: `children`
 
+Also accepts: `Omit<ComponentProps<typeof Flex>, 'gap' \| 'align' \| 'justify' \| 'wrap' \| 'class' \| 'children' \| 'direction'>`
+
+Forwards other attributes to its root element.
+
 ## SankeyChart
 
 `import { SankeyChart } from "@codeatlasdev/ui/charts"`
@@ -5873,6 +6712,10 @@ Snippets: `children`
 | `emptyLabel?` | `string` |  |  |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Also accepts: `Omit<ComponentProps<typeof ChartFrame>, "links" \| "label" \| "valueFormatter" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "name" \| "table" \| "status" \| "children">`
+
+Forwards other attributes to `<div>`.
+
 ## ScatterChart
 
 `import { ScatterChart } from "@codeatlasdev/ui/charts"`
@@ -5887,6 +6730,10 @@ Snippets: `children`
 | `valueFormatter?` | `(v: number) => string` |  |  |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
+
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "xName" \| "yName" \| "xFormatter" \| "yFormatter" \| "valueFormatter" \| "height" \| "class" \| "option" \| "children">`
+
+Forwards other attributes to `<div>`.
 
 ## SceneHost
 
@@ -5906,6 +6753,8 @@ Snippets: `fallback`: Static stand-in, shown until the scene is live and for goo
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-scene-host`
 
 ## SchemeAsset
@@ -5917,6 +6766,10 @@ Parts: `ca-scene-host`
 | `class?` | `string` | `''` |  |
 
 Snippets: `light`: Rendered while the light scheme is active.; `dark`: Rendered while the dark scheme is active.
+
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class'>`
+
+Forwards other attributes to `<span>`.
 
 Parts: `ca-scheme-asset` `ca-scheme-asset__dark` `ca-scheme-asset__light`
 
@@ -5935,6 +6788,10 @@ Data attributes: `data-theme-scope` (`dark` `light`)
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-scroll-area` `ca-scroll-area__scrollbar` `ca-scroll-area__scrollbar--h` `ca-scroll-area__scrollbar--v` `ca-scroll-area__thumb` `ca-scroll-area__viewport`
 
@@ -5959,6 +6816,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-scroll-row` `ca-scroll-row__track`
 
 Variables: `--ca-scroll-row-fade` `--ca-scroll-row-h` `--ca-scroll-row-ring` `--ca-scroll-row-room`
@@ -5968,6 +6827,14 @@ Data attributes: `data-fade` (`both` `end` `start`), `data-gutter`, `data-size` 
 ## ScrollRowDivider
 
 `import { ScrollRowDivider } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<ComponentProps<typeof Divider>, 'orientation' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-divider` `ca-scroll-row-divider`
 
@@ -5986,6 +6853,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-scroll-row-group`
 
 ## SearchField
@@ -6002,6 +6871,8 @@ Parts: `ca-scroll-row-group`
 | `count?` | `number` |  | Results of the last search: announced once, as "3 results" or "No results". Leave it out to say nothing. |
 
 Also accepts: `Omit<ComponentProps<typeof TextField>, 'value' \| 'type' \| 'label' \| 'hideLabel' \| 'leading' \| 'trailing' \| 'revealable' \| 'oninput' \| 'onchange' \| 'error' \| 'required' \| 'optional' \| 'counter' \| 'prefix' \| 'suffix' \| 'below'>`
+
+Forwards other attributes to `<input>`.
 
 Parts: `ca-search` `ca-search__clear`
 
@@ -6024,6 +6895,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
 
+Forwards other attributes to its root element.
+
 Parts: `ca-layout-section`
 
 Variables: `--ca-section-intrinsic-size`
@@ -6043,6 +6916,10 @@ Data attributes: `data-lazy` (`lg` `sm`), `data-lg-py`, `data-md-py`, `data-py`,
 | `defaultOpen?` | `boolean` | `true` | Open state when `section.defaultOpen` is not set (`AppShellLayout` passes `sectionsDefaultOpen`). |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-section` `ca-section__chevron` `ca-section__chevron--open` `ca-section__header` `ca-section__label` `ca-section__trigger`
 
 ## SegmentedBar
@@ -6060,6 +6937,8 @@ SegmentedBar: one bar split into parts of a whole (payment methods, status mix),
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-segmented-bar` `ca-segmented-bar__bar` `ca-segmented-bar__item` `ca-segmented-bar__list` `ca-segmented-bar__name` `ca-segmented-bar__pct` `ca-segmented-bar__seg` `ca-segmented-bar__swatch` `ca-segmented-bar__value`
 
@@ -6080,6 +6959,10 @@ Variables: `--ca-seg-color` `--ca-seg-grow`
 | `class?` | `string` | `''` |  |
 | `aria-label?` | `string` |  |  |
 | `onchange?` | `(value: T) => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-seg` `ca-seg--md` `ca-seg--sm` `ca-seg__item` `ca-seg__thumb`
 
@@ -6117,6 +7000,8 @@ Tokens: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--
 
 Also accepts: `Omit<HTMLButtonAttributes, 'value' \| 'class' \| 'children' \| 'type' \| 'name' \| 'disabled' \| 'onchange' \| 'onclick' \| 'onkeydown' \| 'aria-label' \| 'aria-labelledby' \| 'aria-haspopup' \| 'aria-expanded' \| 'aria-controls' \| 'aria-invalid'>`
 
+Forwards other attributes to `<button>`.
+
 Parts: `ca-combobox` `ca-combobox__trigger` `ca-date` `ca-date__wrap` `ca-field-optional` `ca-nf` `ca-nf__wrap` `ca-sel` `ca-sel--sm` `ca-sel__check` `ca-sel__content` `ca-sel__group-label` `ca-sel__hint` `ca-sel__hint--error` `ca-sel__icon` `ca-sel__item` `ca-sel__item-label` `ca-sel__label` `ca-sel__req` `ca-sel__trigger` `ca-sel__value` `ca-sel__value--placeholder` `ca-tf` `ca-tf__wrap` `ca-validity-proxy`
 
 Variables: `--ca-anchor-width` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-sel-gap` `--ca-sel-hint-leading` `--ca-sel-hint-tracking` `--ca-sel-label-line-height` `--ca-sel-label-tracking` `--ca-sel-letter-spacing` `--ca-sel-line-height` `--ca-surface-floating`
@@ -6135,6 +7020,10 @@ Tokens: `--ca-sel-gap` `--ca-sel-hint-leading` `--ca-sel-hint-tracking` `--ca-se
 | `onretry?` | `() => void` |  | Try the send again. Shown on `failed`. |
 | `ondiscard?` | `() => void` |  | Give the action up. Shown on `failed`. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class'>`
+
+Forwards other attributes to `<span>`.
 
 Parts: `ca-send-state` `ca-send-state--failed` `ca-send-state__text`
 
@@ -6168,6 +7057,8 @@ Parts: `ca-send-state` `ca-send-state--failed` `ca-send-state__text`
 
 Also accepts: `Omit<ComponentProps<typeof Card>, 'flush' \| 'padding' \| 'title' \| 'headerActions' \| 'role' \| 'aria-label'>`
 
+Forwards other attributes to its root element.
+
 Parts: `ca-setting-group` `ca-setting-item` `ca-setting-item__rule`
 
 Variables: `--ca-setting-item-px`
@@ -6188,6 +7079,10 @@ Variables: `--ca-setting-item-px`
 
 Snippets: `children`: The control (Switch, Button, etc.). In a link or button row it is a value, never a second control.; `icon`: Leading icon. The separator under the row starts after it.
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'onclick'>`
+
+Forwards other attributes to `<a>` or `<button>` or `<div>` or `<label>`.
+
 Parts: `ca-setting-item` `ca-setting-item--icon` `ca-setting-item--press` `ca-setting-item__chevron` `ca-setting-item__control` `ca-setting-item__desc` `ca-setting-item__icon` `ca-setting-item__label` `ca-setting-item__rule` `ca-setting-item__text`
 
 Variables: `--ca-setting-item-gap` `--ca-setting-item-icon` `--ca-setting-item-px`
@@ -6197,6 +7092,14 @@ Tokens: `--ca-setting-item-px`
 ## ShapeLayer
 
 `import { ShapeLayer } from "@codeatlasdev/ui/canvas/board"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLCanvasAttributes, 'class' \| 'children'>`
+
+Forwards other attributes to `<canvas>`.
 
 Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
 
@@ -6222,6 +7125,8 @@ Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data
 Snippets: `children`; `footer`
 
 Also accepts: `Omit<HTMLDialogAttributes, "children" \| "open" \| "title" \| "class" \| "role" \| "onclose" \| "oncancel">`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet` `ca-sheet__body` `ca-sheet__close` `ca-sheet__description` `ca-sheet__footer` `ca-sheet__grab` `ca-sheet__grab--active` `ca-sheet__handle` `ca-sheet__header` `ca-sheet__meta` `ca-sheet__title`
 
@@ -6249,6 +7154,8 @@ Snippets: `leading`: Mark before the name (an avatar, a logo).
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children'>`
 
+Forwards other attributes to `<button>`.
+
 Parts: `ca-mobile-header__title` `ca-rail__top` `ca-shell-context` `ca-shell-context__band` `ca-shell-context__button` `ca-shell-context__caption` `ca-shell-context__chevron` `ca-shell-context__label` `ca-shell-context__mark` `ca-shell-context__text`
 
 Variables: `--ca-semantic-warning-fill`
@@ -6265,6 +7172,10 @@ Data attributes: `data-elevated`
 | `scopeLabels?` | `Record<string, string>` | `{}` | Heading text per scope name (`{ global: "Everywhere", composer: "Writing" }`). A scope without one shows its name; `global` its translation. |
 | `title?` | `string` |  | Replaces the localized title. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<ComponentProps<typeof Dialog>, 'open' \| 'scopeLabels' \| 'title' \| 'class' \| 'size' \| 'children'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-shortcuts__empty` `ca-shortcuts__group` `ca-shortcuts__heading` `ca-shortcuts__list` `ca-shortcuts__row`
 
@@ -6285,6 +7196,10 @@ Parts: `ca-shortcuts__empty` `ca-shortcuts__group` `ca-shortcuts__heading` `ca-s
 | `hover?` | `boolean` | `true` | `true` (default): body rows tint on hover and show a pointer. `false`: no tint and no pointer on a plain row (an interactive `TableRow onactivate` keeps its pointer and focus ring). |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-table` `ca-table--bare` `ca-table--cards` `ca-table--compact` `ca-table--no-hover` `ca-table--pinned` `ca-table--sentence` `ca-table-root` `ca-table-root--static`
 
@@ -6307,6 +7222,10 @@ Tokens: `--ca-table-cell-color` `--ca-table-cell-px` `--ca-table-cell-py` `--ca-
 
 Snippets: `trailing`: The end of the bar: a `LocaleSwitcher`, a primary CTA, a user menu. Stays on the right and shrinks the breadcrumb first, so it fits at 390px. A `NavigationMenu` placed directly here is hidden below 600px (it never fits beside a CTA): give phones the same links in a menu of your own.
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<header>`.
+
 Parts: `ca-site-header` `ca-site-header__bc-sep` `ca-site-header__breadcrumb` `ca-site-header__current--display` `ca-site-header__inner` `ca-site-header__left` `ca-site-header__sep` `ca-site-header__toggle` `ca-site-header__trailing`
 
 ## Skeleton
@@ -6323,6 +7242,8 @@ Parts: `ca-site-header` `ca-site-header__bc-sep` `ca-site-header__breadcrumb` `c
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'aria-hidden'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-skeleton` `ca-skeleton--circular` `ca-skeleton--rectangular` `ca-skeleton--rounded` `ca-skeleton--text` `ca-skeleton-rows`
 
 Data attributes: `data-style` (`flat` `outlined` `solid`)
@@ -6337,6 +7258,10 @@ Data attributes: `data-style` (`flat` `outlined` `solid`)
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`: Replaces the localized "Skip to content" label.
+
+Also accepts: `Omit<HTMLAnchorAttributes, 'href' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<a>`.
 
 Parts: `ca-skip-link`
 
@@ -6360,6 +7285,10 @@ Slider — single or range value input.
 | `crossing?` | `'swap' \| 'stop'` | `'swap'` | Range mode, a thumb dragged onto the other: `'swap'` (default) hands the drag to the other thumb, `'stop'` holds it against the other, so the range never flips. |
 | `onchange?` | `(value: number[]) => void` |  | Called on change. Always receives array regardless of single/range mode. |
 | `sound?` | `SoundProp` |  | Plays `tick` for each step the user crosses (a cue name replaces it). Needs `@codeatlasdev/ui/sound`. |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-slider` `ca-slider--sm` `ca-slider__range` `ca-slider__thumb` `ca-slider__track`
 
@@ -6385,6 +7314,10 @@ Tokens: `--ca-slider-height` `--ca-slider-thumb-size` `--ca-slider-track-height`
 | `disabled?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: number) => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-slider-field` `ca-slider-field__head` `ca-slider-field__hint` `ca-slider-field__label` `ca-slider-field__value`
 
@@ -6425,6 +7358,10 @@ Data attributes: `data-dragging`, `data-variant` (`rows`)
 | `volume?` | `boolean` | `false` | Adds a volume slider beside the button. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class'>`
+
+Forwards other attributes to `<span>`.
+
 Parts: `ca-sound-toggle` `ca-sound-toggle__btn` `ca-sound-toggle__volume`
 
 ## Sources
@@ -6436,6 +7373,10 @@ Parts: `ca-sound-toggle` `ca-sound-toggle__btn` `ca-sound-toggle__volume`
 | `sources` | `readonly ChatSource[]` |  |  |
 | `idPrefix?` | `string` | `'chat'` | Prefix of the row ids, so `InlineCitation` can find them. Use one per message. Default `chat`. |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-sources` `ca-sources__body` `ca-sources__host` `ca-sources__item` `ca-sources__list` `ca-sources__n` `ca-sources__text` `ca-sources__title`
 
@@ -6455,6 +7396,10 @@ Parts: `ca-sources` `ca-sources__body` `ca-sources__host` `ca-sources__item` `ca
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "data" \| "variant" \| "trend" \| "color" \| "height" \| "class" \| "minPoints" \| "emptyLabel" \| "loading" \| "option" \| "status" \| "ghost" \| "children">`
+
+Forwards other attributes to `<div>`.
+
 ## Spinner
 
 `import { Spinner } from "@codeatlasdev/ui"`
@@ -6466,6 +7411,8 @@ Parts: `ca-sources` `ca-sources__body` `ca-sources__host` `ca-sources__item` `ca
 | `label?` | `string` |  |  |
 
 Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'class' \| 'children' \| 'viewBox' \| 'fill' \| 'xmlns'>`
+
+Forwards other attributes to `<svg>`.
 
 Parts: `ca-spinner` `ca-spinner__arc` `ca-spinner__track`
 
@@ -6489,6 +7436,10 @@ Internal (may change in any release): `ca-spin`
 
 Snippets: `logo`: Brand mark shown in the middle.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-splash` `ca-splash__logo`
 
 Internal (may change in any release): `ca-splash-in` `ca-splash-pulse`
@@ -6510,6 +7461,10 @@ Data attributes: `data-leaving`
 | `readonly?` | `boolean` | `false` | No cell can be edited; the keyboard still moves and copies. |
 | `rowNumbers?` | `boolean` | `true` | A first column with row numbers (default true). |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-spreadsheet` `ca-spreadsheet__cell` `ca-spreadsheet__cell--readonly` `ca-spreadsheet__error` `ca-spreadsheet__grid` `ca-spreadsheet__input` `ca-spreadsheet__num` `ca-spreadsheet__rownum`
 
@@ -6536,6 +7491,8 @@ Snippets: `children`
 
 Also accepts: `PolymorphicAttributes<T>`
 
+Forwards other attributes to its root element.
+
 Parts: `ca-stack`
 
 ## StageGrid
@@ -6561,6 +7518,8 @@ Parts: `ca-stack`
 Snippets: `tile` (`Snippet<[T, TileInfo]>`): Renders one tile. Put a `StageTile` in it: the cell sizes it.; `overflow` (`Snippet<[number, T[]]>`): Content of the "+N" tile. Default: "+N".
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-stage` `ca-stage__cell` `ca-stage__grid` `ca-stage__main` `ca-stage__more` `ca-stage__spot` `ca-stage__strip` `ca-stage__thumb`
 
@@ -6590,6 +7549,8 @@ Data attributes: `data-side` (`end`)
 Snippets: `media`: The picture: a `<video>`, a canvas. Shown while `video` is `true`.; `fallback`: Shown while `video` is `false`, or when there is no `media`. Default: the person's initials in an `Avatar`.; `children`: Extra overlay content next to the name (a connection badge).
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-label'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-stage-tile` `ca-stage-tile__actions` `ca-stage-tile__bar` `ca-stage-tile__btn` `ca-stage-tile__live` `ca-stage-tile__media` `ca-stage-tile__name` `ca-stage-tile__ring`
 
@@ -6622,6 +7583,8 @@ Stat — a card-less statistic: label, big number, optional unit, trend and hint
 
 Also accepts: `Omit<HTMLAttributes<HTMLDListElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<dl>`.
+
 Parts: `ca-stat` `ca-stat__hint` `ca-stat__label` `ca-stat__trend` `ca-stat__unit` `ca-stat__value`
 
 Variables: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-size` `--ca-stat-value-weight`
@@ -6643,6 +7606,8 @@ Tokens: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-st
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
 
+Forwards other attributes to `<span>`.
+
 Parts: `ca-status-chip` `ca-status-chip--error` `ca-status-chip--info` `ca-status-chip--neutral` `ca-status-chip--success` `ca-status-chip--warning` `ca-status-chip__label`
 
 Variables: `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
@@ -6661,6 +7626,10 @@ Variables: `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-i
 | `autofocus?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'autofocus' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-step-list` `ca-step-list__btn` `ca-step-list__btn--add` `ca-step-list__btn--danger` `ca-step-list__btn--primary` `ca-step-list__control` `ca-step-list__count` `ca-step-list__error` `ca-step-list__field` `ca-step-list__form` `ca-step-list__item` `ca-step-list__item-text` `ca-step-list__items` `ca-step-list__label`
 
 Variables: `--ca-field-border-width`
@@ -6677,6 +7646,10 @@ Variables: `--ca-field-border-width`
 | `showDescriptions?` | `boolean` | `true` | `false` keeps only the labels (the descriptions take a line each under them). |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<nav>`.
+
 Parts: `ca-stepper` `ca-stepper--compact` `ca-stepper__bar` `ca-stepper__bar-fill` `ca-stepper__bubble` `ca-stepper__count` `ca-stepper__desc` `ca-stepper__label` `ca-stepper__line` `ca-stepper__line--done` `ca-stepper__list` `ca-stepper__step` `ca-stepper__step--active` `ca-stepper__step--done` `ca-stepper__summary` `ca-stepper__text`
 
 Variables: `--ca-stepper-progress` `--ca-stepper-text-max`
@@ -6689,7 +7662,15 @@ Tokens: `--ca-stepper-progress` `--ca-stepper-text-max`
 
 `import { Steps } from "@codeatlasdev/ui"`
 
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `class?` | `string` | `''` |  |
+
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-steps`
 
@@ -6710,6 +7691,10 @@ Parts: `ca-steps`
 | `debounce?` | `number` | `250` | Milliseconds to wait after the last key before asking. |
 | `autofocus?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onselect' \| 'placeholder' \| 'autofocus' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-step-search` `ca-step-search__input` `ca-step-search__list` `ca-step-search__option` `ca-step-search__option--new` `ca-step-search__status` `ca-step-search__status--error`
 
@@ -6732,6 +7717,10 @@ Data attributes: `data-highlighted`
 
 Snippets: `customInput` (`Snippet<[StepDef, StepInputContext]>`): The field of a `custom` step.; `headerExtra`: Above the chips: a title, a progress note, a close button.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-step-wizard` `ca-step-wizard--fill` `ca-step-wizard--top` `ca-step-wizard__actions` `ca-step-wizard__body` `ca-step-wizard__change` `ca-step-wizard__chip` `ca-step-wizard__chip-label` `ca-step-wizard__chip-value` `ca-step-wizard__chips` `ca-step-wizard__error` `ca-step-wizard__field` `ca-step-wizard__footer` `ca-step-wizard__hint` `ca-step-wizard__hints` `ca-step-wizard__inner` `ca-step-wizard__input` `ca-step-wizard__input--area` `ca-step-wizard__progress` `ca-step-wizard__question` `ca-step-wizard__review` `ca-step-wizard__row` `ca-step-wizard__row-label` `ca-step-wizard__row-value` `ca-step-wizard__rows`
 
 Variables: `--ca-field-border-width` `--ca-step-wizard-height` `--ca-step-wizard-width` `--ca-surface-floating`
@@ -6752,6 +7741,10 @@ Tokens: `--ca-step-wizard-height` `--ca-step-wizard-width`
 
 Snippets: `children`: Bar buttons.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
 
 ## StoryRail
@@ -6767,6 +7760,8 @@ Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onselect'>`
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-avatar` `ca-story-rail` `ca-story-rail__cell` `ca-story-rail__item` `ca-story-rail__name` `ca-story-rail__ring`
 
 Data attributes: `data-seen`
@@ -6777,12 +7772,17 @@ Data attributes: `data-seen`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `open?` | `boolean` | `false` | `bind:` |
 | `items` | `StoryItem[]` |  |  |
 | `index?` | `number` | `0` | `bind:` The story shown, bindable. |
 | `onindex?` | `(index: number) => void` |  | Called with the new index each time the story changes (tap, key, or the bar running out). |
 | `onclose?` | `() => void` |  |  |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry so Back closes it. Default true. |
+
+Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onclose' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
 
 Parts: `ca-story` `ca-story__author` `ca-story__bars` `ca-story__btn` `ca-story__caption` `ca-story__fill` `ca-story__frame` `ca-story__head` `ca-story__media` `ca-story__nav` `ca-story__nav--next` `ca-story__nav--prev` `ca-story__seg` `ca-story__spacer` `ca-story__stage` `ca-story__time` `ca-story__top`
 
@@ -6806,6 +7806,10 @@ Tokens: `--ca-story-ms`
 | `onregenerate?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-stream`
 
 ## StrikeThrough
@@ -6818,6 +7822,10 @@ Parts: `ca-stream`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<del>`.
 
 Parts: `ca-strike` `ca-strike--animated`
 
@@ -6853,6 +7861,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
 
+Forwards other attributes to its root element.
+
 ## SurfacePanel
 
 `import { SurfacePanel } from "@codeatlasdev/ui"`
@@ -6860,6 +7870,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
 SurfacePanel — a raised `<section>` (elevation 2; with an accessible name it is a region landmark) for a labelled block of a page: a filter bar, a settings group, a side summary. Give it an accessible name.
 
 Also accepts: `Omit<ComponentProps<typeof Surface>, 'as'>`
+
+Forwards other attributes to its root element.
 
 ## SwatchGroup
 
@@ -6874,6 +7886,10 @@ Also accepts: `Omit<ComponentProps<typeof Surface>, 'as'>`
 | `class?` | `string` | `''` |  |
 | `aria-label?` | `string` |  |  |
 | `onchange?` | `(value: string) => void` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-swatch` `ca-swatch-group` `ca-swatch-group--sm`
 
@@ -6904,6 +7920,8 @@ Tokens: `--ca-swatch-color`
 
 Also accepts: `Omit<HTMLInputAttributes, 'checked' \| 'class' \| 'children' \| 'onchange' \| 'type' \| 'value' \| 'group' \| 'size' \| 'role' \| 'aria-checked' \| 'aria-label' \| 'aria-labelledby'>`
 
+Forwards other attributes to `<input>`.
+
 Parts: `ca-switch` `ca-switch-wrapper` `ca-switch__input` `ca-switch__label` `ca-switch__label--disabled` `ca-switch__thumb`
 
 Variables: `--ca-switch-border-color` `--ca-switch-border-width` `--ca-switch-on-bg` `--ca-switch-padding` `--ca-switch-sm-padding` `--ca-switch-sm-thumb-size` `--ca-switch-sm-track-height` `--ca-switch-sm-track-width` `--ca-switch-thumb-bg` `--ca-switch-thumb-shadow` `--ca-switch-thumb-size` `--ca-switch-track-height` `--ca-switch-track-width`
@@ -6919,6 +7937,8 @@ Tokens: `--ca-switch-border-color` `--ca-switch-border-width` `--ca-switch-on-bg
 Snippets: `children`
 
 Also accepts: `HTMLTableAttributes`
+
+Forwards other attributes to `<table>`.
 
 Parts: `ca-table` `ca-table-container` `ca-table-root`
 
@@ -6936,6 +7956,10 @@ Parts: `ca-table` `ca-table-container` `ca-table-root`
 
 Snippets: `label`: Group title and count.
 
+Also accepts: `Omit<HTMLAttributes<HTMLTableRowElement>, 'class'>`
+
+Forwards other attributes to `<tr>`.
+
 ## TableOfContents
 
 `import { TableOfContents } from "@codeatlasdev/ui"`
@@ -6946,6 +7970,10 @@ Snippets: `label`: Group title and count.
 | `label?` | `string` |  |  |
 | `variant?` | `'rail' \| 'inline'` | `'rail'` |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+
+Forwards other attributes to `<details>` or `<nav>`.
 
 Parts: `ca-toc` `ca-toc--inline` `ca-toc--rail` `ca-toc__current` `ca-toc__label` `ca-toc__list` `ca-toc__sub` `ca-toc__summary-label`
 
@@ -6962,6 +7990,8 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLTableRowElement>, 'children' \| 'onclick' \| 'onkeydown'>`
 
+Forwards other attributes to `<tr>`.
+
 ## TableSortHeader
 
 `import { TableSortHeader } from "@codeatlasdev/ui"`
@@ -6975,6 +8005,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLTableRowElement>, 'children' \| 'onclick'
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`: Column label.
+
+Also accepts: `Omit<HTMLThAttributes, 'children' \| 'align' \| 'class'>`
+
+Forwards other attributes to `<th>`.
 
 ## Tabs
 
@@ -6993,6 +8027,10 @@ Snippets: `children`: Column label.
 
 Snippets: `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-tabs`
 
 ## TabsContent
@@ -7005,6 +8043,10 @@ Parts: `ca-tabs`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-tabs-content`
 
@@ -7020,6 +8062,8 @@ Parts: `ca-tabs-content`
 Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-tabs-list`
 
@@ -7042,6 +8086,8 @@ Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'value' \| 'type' \| 'role'>`
 
+Forwards other attributes to `<button>`.
+
 Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
 
 Variables: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
@@ -7060,6 +8106,8 @@ Tokens: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trig
 
 Also accepts: `Omit<ComponentProps<typeof EnvBanner>, "label">`
 
+Forwards other attributes to `<div>`.
+
 ## Text
 
 `import { Text } from "@codeatlasdev/ui"`
@@ -7071,6 +8119,10 @@ Also accepts: `Omit<ComponentProps<typeof EnvBanner>, "label">`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'role' \| 'class' \| 'children'>`
+
+Forwards other attributes to its root element.
 
 Parts: `ca-text` `ca-text-body` `ca-text-caption` `ca-text-heading` `ca-text-label` `ca-text-num` `ca-text-title`
 
@@ -7110,6 +8162,8 @@ Tokens: `--ca-text-body-leading` `--ca-text-body-tracking` `--ca-text-body-weigh
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
 
 Also accepts: `Omit<HTMLTextareaAttributes, 'value' \| 'class' \| 'children' \| 'rows' \| 'oninput' \| 'onchange' \| 'onfocus' \| 'onblur'>`
+
+Forwards other attributes to `<textarea>`.
 
 Parts: `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-ta` `ca-ta--disabled` `ca-ta__hint` `ca-ta__hint--error` `ca-ta__input` `ca-ta__label` `ca-ta__req` `ca-ta__wrap` `ca-ta__wrap--error`
 
@@ -7163,6 +8217,8 @@ Snippets: `leading`; `trailing`; `below`: Content under the field and its hint, 
 
 Also accepts: `Omit<HTMLInputAttributes, 'value' \| 'class' \| 'children' \| 'size' \| 'prefix' \| 'oninput' \| 'onchange' \| 'onfocus' \| 'onblur'>`
 
+Forwards other attributes to `<input>`.
+
 Parts: `ca-combobox` `ca-combobox__trigger` `ca-date` `ca-date__wrap` `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-nf` `ca-nf__wrap` `ca-sel` `ca-sel__trigger` `ca-tf` `ca-tf--disabled` `ca-tf--sm` `ca-tf__addon` `ca-tf__addon--prefix` `ca-tf__addon--suffix` `ca-tf__addon--text` `ca-tf__adorn` `ca-tf__adorn--trail` `ca-tf__below` `ca-tf__hint` `ca-tf__hint--error` `ca-tf__input` `ca-tf__label` `ca-tf__req` `ca-tf__reveal` `ca-tf__wrap` `ca-tf__wrap--addons` `ca-tf__wrap--error`
 
 Variables: `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-tf-addon-bg` `--ca-tf-error-ring` `--ca-tf-gap` `--ca-tf-hint-leading` `--ca-tf-hint-tracking` `--ca-tf-label-line-height` `--ca-tf-label-tracking` `--ca-tf-letter-spacing` `--ca-tf-line-height` `--ca-tf-reveal-icon-size` `--ca-tf-reveal-radius` `--ca-tf-reveal-size`
@@ -7184,6 +8240,10 @@ Tokens: `--ca-tf-addon-bg` `--ca-tf-error-ring` `--ca-tf-gap` `--ca-tf-hint-lead
 
 Snippets: `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-theme-island`
 
 ## ThemeToggle
@@ -7195,6 +8255,10 @@ Parts: `ca-theme-island`
 | `label?` | `string` |  | Accessible name and tooltip. |
 | `size?` | `number` | `18` |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLButtonAttributes, 'class'>`
+
+Forwards other attributes to `<button>`.
 
 Parts: `ca-theme-toggle__icon` `ca-theme-toggle__icon--dark` `ca-theme-toggle__icon--light`
 
@@ -7225,6 +8289,10 @@ Parts: `ca-theme-toggle__icon` `ca-theme-toggle__icon--dark` `ca-theme-toggle__i
 | `onchange?` | `(value: Time \| undefined) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
@@ -7243,6 +8311,10 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 |---|---|---|---|
 | `items` | `TimelineItem[]` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLOlAttributes, 'class'>`
+
+Forwards other attributes to `<ol>`.
 
 Parts: `ca-timeline` `ca-timeline__connector` `ca-timeline__content` `ca-timeline__date` `ca-timeline__desc` `ca-timeline__detail` `ca-timeline__dot` `ca-timeline__dot--default` `ca-timeline__dot--error` `ca-timeline__dot--info` `ca-timeline__dot--success` `ca-timeline__dot--warning` `ca-timeline__header` `ca-timeline__icon` `ca-timeline__icon--error` `ca-timeline__icon--info` `ca-timeline__icon--success` `ca-timeline__icon--warning` `ca-timeline__item` `ca-timeline__label` `ca-timeline__meta` `ca-timeline__toggle` `ca-timeline__track`
 
@@ -7276,6 +8348,10 @@ Parts: `ca-timeline` `ca-timeline__connector` `ca-timeline__content` `ca-timelin
 | `onchange?` | `(value: Time \| undefined) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--disabled` `ca-date--error` `ca-date--sm` `ca-date-native` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap` `ca-mp__cell` `ca-mp__grid` `ca-mp__month` `ca-mp__value` `ca-tf__input` `ca-tf__wrap` `ca-tp__item`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
@@ -7300,6 +8376,10 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 
 Snippets: `children`
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, "id" \| "title" \| "children" \| "class">`
+
+Forwards other attributes to `<aside>`.
+
 Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
 
 ## TitleRow
@@ -7318,6 +8398,8 @@ Parts: `ca-tip` `ca-tip__body` `ca-tip__content` `ca-tip__icon` `ca-tip__title`
 Snippets: `leading`: Before the title: a sidebar toggle, back and forward.; `title`: The window title; takes the space left and truncates.; `trailing`: After the title: the `⋯` app menu, search, a status.
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'title'>`
+
+Forwards other attributes to `<header>`.
 
 Parts: `ca-title-row` `ca-title-row__slot` `ca-title-row__title`
 
@@ -7362,6 +8444,8 @@ Snippets: `children`: Content after the icon and label.
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'onchange' \| 'onclick'>`
 
+Forwards other attributes to `<button>`.
+
 Parts: `ca-toggle-group` `ca-toggle-group--md` `ca-toggle-group--outlined` `ca-toggle-group--sm` `ca-toggle-group__item`
 
 Data attributes: `data-orientation` (`vertical`), `data-state` (`on`)
@@ -7384,6 +8468,8 @@ Data attributes: `data-orientation` (`vertical`), `data-state` (`on`)
 | `value?` | `T \| '' \| T[]` |  | `bind:` Bindable. `T` for single (`''` once cleared), `T[]` for multiple. |
 | `onchange?` | `(value: T \| '' \| T[]) => void` |  |  |
 
+Forwards other attributes to `<div>`.
+
 Parts: `ca-toggle-group` `ca-toggle-group--md` `ca-toggle-group--outlined` `ca-toggle-group--sm` `ca-toggle-group__item`
 
 Data attributes: `data-orientation` (`vertical`), `data-state` (`on`)
@@ -7403,6 +8489,8 @@ Data attributes: `data-orientation` (`vertical`), `data-state` (`on`)
 Snippets: `children`: Fields (`TextField`, `Select`, `Combobox`, `NumberField`), buttons, `ButtonGroup`s and `ca-toolbar-spacer`.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-toolbar` `ca-toolbar__more`
 
@@ -7426,6 +8514,10 @@ Tokens: `--ca-toolbar-gap`
 | `class?` | `string` | `''` |  |
 
 Snippets: `result`: Rich result (an image, a card) shown instead of the JSON of the output.; `approval`: Shown while the call waits for approval: an `ApprovalCard`.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'part' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-toolcall--error` `ca-toolcall--running` `ca-toolcall__error` `ca-toolcall__head` `ca-toolcall__icon` `ca-toolcall__label` `ca-toolcall__names` `ca-toolcall__output` `ca-toolcall__spin` `ca-toolcall__state` `ca-toolcall__still` `ca-toolcall__tech` `ca-toolcall__toggle`
 
@@ -7502,6 +8594,10 @@ Tokens: `--ca-tour-width`
 | `label?` | `string` |  | Accessible name of the preview. Defaults to the localized "Screen preview". |
 | `class?` | `string` | `''` | Extra class on the root. |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-trackpreview` `ca-trackpreview__region` `ca-trackpreview__stage` `ca-trackpreview__video` `ca-trackpreview__wait`
 
 Variables: `--ca-trackpreview-ratio`
@@ -7521,6 +8617,10 @@ Variables: `--ca-trackpreview-ratio`
 | `emptyLabel?` | `string` |  |  |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Also accepts: `Omit<ComponentProps<typeof ChartFrame>, "data" \| "label" \| "valueFormatter" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "name" \| "table" \| "status" \| "children">`
+
+Forwards other attributes to `<div>`.
+
 ## TreeView
 
 `import { TreeView } from "@codeatlasdev/ui"`
@@ -7534,6 +8634,10 @@ Variables: `--ca-trackpreview-ratio`
 | `loadChildren?` | `(node: TreeNode) => Promise<TreeNode[]>` |  | Loads a node's children on first expand (lazy tree). |
 | `onselect?` | `(node: TreeNode) => void` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLUListElement>, 'aria-label' \| 'onselect' \| 'class'>`
+
+Forwards other attributes to `<ul>`.
 
 Parts: `ca-tree` `ca-tree__group` `ca-tree__item` `ca-tree__label` `ca-tree__row` `ca-tree__toggle`
 
@@ -7555,6 +8659,8 @@ TrendBadge: a signed percentage change as a Badge pill. The tone follows which d
 | `subtle?` | `boolean` | `true` | Translucent tint (default) or a solid fill. |
 
 Also accepts: `Omit<ComponentProps<typeof Badge>, 'tone' \| 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
+
+Forwards other attributes to `<span>`.
 
 Parts: `ca-badge--inline` `ca-trend-badge`
 
@@ -7579,6 +8685,10 @@ Parts: `ca-badge--inline` `ca-trend-badge`
 | `nonce?` | `string` |  | CSP nonce for the vendor script tag. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-turnstile`
 
 ## TypingIndicator
@@ -7593,6 +8703,10 @@ Parts: `ca-turnstile`
 | `reserve?` | `boolean` | `true` | Keep one line of height while nobody is typing. Default true. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-typing` `ca-typing--reserve` `ca-typing__dots` `ca-typing__text`
 
 Internal (may change in any release): `ca-typing-bounce`
@@ -7606,6 +8720,10 @@ Internal (may change in any release): `ca-typing-bounce`
 | `host` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof Alert>, 'host' \| 'class' \| 'severity' \| 'role' \| 'aria-live' \| 'title' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 ## UpdateNotice
 
 `import { UpdateNotice } from "@codeatlasdev/ui/offline"`
@@ -7616,6 +8734,10 @@ Internal (may change in any release): `ca-typing-bounce`
 | `variant?` | `'inline' \| 'banner'` | `'banner'` | `banner` spans its container edge to edge; `inline` is a card in the flow. |
 | `class?` | `string` | `''` |  |
 
+Also accepts: `Omit<ComponentProps<typeof Alert>, 'severity' \| 'variant' \| 'role' \| 'title' \| 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-update-notice__actions` `ca-update-notice__text`
 
 ## UserCell
@@ -7624,10 +8746,15 @@ Parts: `ca-update-notice__actions` `ca-update-notice__text`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `class?` | `string` | `''` |  |
 | `name` | `string` |  |  |
 | `email?` | `string` |  |  |
 | `src?` | `string` |  |  |
 | `size?` | `'sm' \| 'md'` | `'sm'` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-user-cell` `ca-user-cell__email` `ca-user-cell__info` `ca-user-cell__name`
 
@@ -7646,6 +8773,8 @@ VersionDiff: what changed between two versions of a block document, block by blo
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-version-diff__empty` `ca-version-diff__entry` `ca-version-diff__head` `ca-version-diff__list` `ca-version-diff__new` `ca-version-diff__old` `ca-version-diff__status` `ca-version-diff__text`
 
@@ -7704,6 +8833,10 @@ Variables: `--ca-video-aspect`
 | `onerror?` | `(e: Event) => void` |  | The video cannot be loaded or played. |
 | `class?` | `string` | `''` | Extra class on the root. |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onplay' \| 'onpause' \| 'onprogress' \| 'onended' \| 'onerror' \| 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video__chapter` `ca-video__chapter-title` `ca-video__close` `ca-video__cue` `ca-video__error` `ca-video__fill` `ca-video__frame` `ca-video__lang` `ca-video__media` `ca-video__overlay` `ca-video__play` `ca-video__play-icon` `ca-video__row` `ca-video__scrub` `ca-video__spacer` `ca-video__track`
 
 Variables: `--ca-video-aspect` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
@@ -7729,6 +8862,8 @@ Tokens: `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-vide
 | `class?` | `string` | `""` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-vkb` `ca-vkb__key` `ca-vkb__row`
 
@@ -7767,6 +8902,10 @@ Tokens: `--ca-vkb-span`
 
 Snippets: `item` (`Snippet<[T, number]>`): One row. Rendered inside an `<li>`.; `empty`: Shown while there are no rows.; `separator` (`Snippet<[prev: T \| undefined, next: T]>`): Content of a separator. Needs `separated`.
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+
+Forwards other attributes to `<div>`.
+
 Parts: `ca-virtual-list` `ca-virtual-list--bordered` `ca-virtual-list__empty` `ca-virtual-list__head` `ca-virtual-list__item` `ca-virtual-list__list` `ca-virtual-list__loading` `ca-virtual-list__older` `ca-virtual-list__pin` `ca-virtual-list__scroller` `ca-virtual-list__sticky`
 
 Internal (may change in any release): `ca-virtual-list-flash`
@@ -7789,6 +8928,10 @@ Data attributes: `data-ca-flash`
 | `title?` | `string` |  |  |
 | `onseen?` | `(version: string) => void` |  | Called with the newest version listed, when the modal closes and it is marked as seen. |
 
+Also accepts: `Omit<ComponentProps<typeof Dialog>, 'releases' \| 'storageKey' \| 'open' \| 'auto' \| 'max' \| 'title' \| 'onseen' \| 'size' \| 'children' \| 'class'>`
+
+Forwards other attributes to `<dialog>`.
+
 ## Whiteboard
 
 `import { Whiteboard } from "@codeatlasdev/ui/canvas/board"`
@@ -7803,6 +8946,10 @@ Data attributes: `data-ca-flash`
 | `grid?` | `number` | `8` | Snap to this grid while dragging (world units). Default 8. |
 | `onchange?` | `(doc: CanvasDoc, previous: CanvasDoc) => void` |  |  |
 | `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class'>`
+
+Forwards other attributes to `<div>`.
 
 Parts: `ca-board` `ca-board__bar` `ca-board__edit` `ca-board__ink` `ca-board__item` `ca-board__resize` `ca-board__sep` `ca-board__swatch` `ca-canvas` `ca-canvas__node` `ca-canvas__shapes`
 
@@ -7828,6 +8975,10 @@ Data attributes: `data-none`, `data-tool` (`ellipse` `hand` `pen` `rect` `sticky
 | `class?` | `string` | `''` |  |
 
 Snippets: `barStart`: Left of the bar: the way back, a `Breadcrumb` or a switcher.; `barCenter`: Middle of the bar: a title, a tool group.; `barEnd`: Right of the bar: actions. Status chips come first.; `rail`: Tools column (a row under the bar below 900px).; `side`: A side panel: a column that pushes the surface (`push`, default) or covers it (`overlay`). Below 900px it is a `Sheet`.; `overlay`: Floating controls over the surface. Place each child with `data-corner="top-start \| top-end \| bottom-start \| bottom-end"` (also `top-center`, `bottom-center`).; `children`: The surface: a canvas, a board, a sheet. It gets the rest of the space and never scrolls the page.
+
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
+
+Forwards other attributes to `<section>`.
 
 Parts: `ca-wsf` `ca-wsf__bar` `ca-wsf__chip` `ca-wsf__overlay` `ca-wsf__rail` `ca-wsf__side` `ca-wsf__side-body` `ca-wsf__side-head` `ca-wsf__side-title` `ca-wsf__surface` `ca-wsf__zone` `ca-wsf__zone--center` `ca-wsf__zone--end`
 

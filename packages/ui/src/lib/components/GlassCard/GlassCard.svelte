@@ -4,7 +4,7 @@
    * chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`. Removed in the next major;
    * `bunx @codeatlasdev/ui migrate --write` rewrites usages.
    */
-  import type { Snippet } from 'svelte';
+  import type { ComponentProps, Snippet } from 'svelte';
   import type { Thickness } from '../../tokens/materials.js';
   import type { HeadingLevel } from '../../types.js';
   import Card from '../Card/Card.svelte';
@@ -12,7 +12,8 @@
   import { GLASS_OPTICS } from '../../tokens/materials.js';
   import { devWarn } from '../../utils/dev-warn.js';
 
-  interface Props {
+  /** Other attributes go to the root `<Card>`, which forwards them to its element. */
+  interface Props extends Omit<ComponentProps<typeof Card>, 'thickness' | 'tinted' | 'glowing' | 'href' | 'target' | 'padding' | 'flush' | 'full' | 'skeleton' | 'title' | 'headingLevel' | 'headerActions' | 'class' | 'children' | 'elevation' | 'style'> {
     thickness?:     Thickness;
     tinted?:        boolean;
     glowing?:       boolean;
@@ -54,6 +55,7 @@
     headerActions,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   $effect.pre(() => {
@@ -85,7 +87,7 @@
 </script>
 
 <!-- Same look as GlassCard had: material follows the theme, elevation is the old thickness tier. -->
-<Card {href} {target} elevation={ELEVATION[thickness]} class={cls} style={paddingVar} {skeleton}>
+<Card {...rest} {href} {target} elevation={ELEVATION[thickness]} class={cls} style={paddingVar} {skeleton}>
   <LiquidGlass optics={GLASS_OPTICS[thickness]} />
   {#if title || headerActions}
     <div class="ca-glass-card__header">

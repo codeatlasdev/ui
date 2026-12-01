@@ -14,10 +14,12 @@
 
 <script lang="ts" generics="T extends string = string">
   import { untrack } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { rovingFocus } from '../../primitives/index.js';
   import './toggle-group.css';
 
-  interface Common {
+  /** Other attributes go to the root `<div>`. */
+  interface Common extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange'> {
     items: ToggleGroupItem<T>[];
     size?: 'sm' | 'md';
     variant?: 'outlined' | 'ghost';
@@ -62,6 +64,7 @@
     class: className = '',
     'aria-label': ariaLabel,
     onchange,
+    ...rest
   }: Props = $props();
   // The union is for callers; inside, one callback shape for both modes.
   const emit = (next: T | '' | T[]) => (onchange as ((v: T | '' | T[]) => void) | undefined)?.(next);
@@ -106,7 +109,7 @@
   {#if item.label}<span>{item.label}</span>{/if}
 {/snippet}
 
-<div
+<div {...rest}
   role="group"
   aria-label={ariaLabel}
   data-orientation={orientation}

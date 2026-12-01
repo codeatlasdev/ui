@@ -6,6 +6,7 @@
    *
    *   <InstalledWelcome onclose={() => analytics.track("install:welcome")} />
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import { CircleCheck } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -14,7 +15,8 @@
   import { storageGet, storageSet } from '../../utils/local-storage.js';
   import Button from '../Button/Button.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onclose' | 'class'> {
     /** `localStorage` key that remembers it was shown. @default "ca-install-welcomed" */
     storageKey?: string;
     /** Called when the user closes the card. */
@@ -22,7 +24,7 @@
     class?: string;
   }
 
-  let { storageKey = 'ca-install-welcomed', onclose, class: className = '' }: Props = $props();
+  let { storageKey = 'ca-install-welcomed', onclose, class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(installPrompt);
   let open = $state(false);
@@ -39,7 +41,7 @@
 </script>
 
 {#if open}
-  <section class="ca-install-welcome {className}" aria-labelledby="ca-install-welcome-title">
+  <section {...rest} class="ca-install-welcome {className}" aria-labelledby="ca-install-welcome-title">
     <span class="ca-install-welcome__icon" aria-hidden="true"><CircleCheck size={24} /></span>
     <div class="ca-install-welcome__body">
       <p class="ca-install-welcome__title" id="ca-install-welcome-title">{t().installPrompt.welcome.title}</p>

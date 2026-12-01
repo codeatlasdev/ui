@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onMount } from 'svelte';
   import type { Consent, ConsentChoices } from '../../analytics/consent.js';
   import { consentBanner } from '../../i18n/groups/consentBanner.js';
@@ -7,7 +8,8 @@
   import Button from '../Button/Button.svelte';
   import Checkbox from '../Checkbox/Checkbox.svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     /** The visitor's consent, from `createConsent()` in `@codeatlasdev/ui/analytics`. The banner shows while it is undecided. */
     consent: Consent;
     /** Link to the privacy policy, shown inside the banner. */
@@ -15,7 +17,7 @@
     class?: string;
   }
 
-  let { consent, privacyHref, class: className = '' }: Props = $props();
+  let { consent, privacyHref, class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(consentBanner);
 
@@ -51,7 +53,7 @@
 </script>
 
 {#if open}
-  <section class="ca-consent {className}" aria-labelledby="ca-consent-title" aria-describedby="ca-consent-text">
+  <section {...rest} class="ca-consent {className}" aria-labelledby="ca-consent-title" aria-describedby="ca-consent-text{rest['aria-describedby'] ? ' ' + rest['aria-describedby'] : ''}">
     <p class="ca-consent__title" id="ca-consent-title">{t().consentBanner.title}</p>
     <p class="ca-consent__text" id="ca-consent-text">
       {t().consentBanner.description}

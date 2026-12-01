@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ChevronRight } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
 
@@ -8,7 +9,7 @@
    * coarse pointer the row fills while it is pressed. Put the rows in a `SettingGroup` for the grouped
    * look: an inset separator that starts after the icon.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'onclick'> {
     label: string;
     description?: string;
     class?: string;
@@ -36,6 +37,7 @@
     onclick,
     chevron,
     skeleton = false,
+    ...rest
   }: Props = $props();
 
   const kind = $derived(skeleton ? 'div' : href !== undefined ? 'a' : onclick ? 'button' : 'label');
@@ -65,15 +67,15 @@
 {/snippet}
 
 {#if kind === 'a'}
-  <a class={cls} {href}>{@render inner()}</a>
+  <a {...rest} class={[cls, className]} {href}>{@render inner()}</a>
 {:else if kind === 'button'}
-  <button class={cls} type="button" {onclick}>{@render inner()}</button>
+  <button {...rest} class={[cls, className]} type="button" {onclick}>{@render inner()}</button>
 {:else if kind === 'div'}
-  <div class={cls} data-skeleton aria-busy="true">{@render inner()}</div>
+  <div {...rest} class={[cls, className]} data-skeleton aria-busy="true">{@render inner()}</div>
 {:else}
   <!-- A wrapping <label> names the first labelable control inside (Switch, input,
        select, button) and makes the text clickable, with no id plumbing. -->
-  <label class={cls}>{@render inner()}</label>
+  <label {...rest} class={[cls, className]}>{@render inner()}</label>
 {/if}
 
 <style>

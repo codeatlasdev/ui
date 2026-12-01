@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../i18n/state.svelte.js';
   import { screenCapture } from '../i18n/groups/screenCapture.js';
   const t = useMessages(screenCapture);
@@ -24,7 +25,7 @@
    * Usage:
    *   <TrackPreview track={capture.track} bind:region size={{ width: 1280, height: 720 }} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** The video track to show, or `null` while nothing is captured. */
     track: MediaStreamTrack | null;
     /** Rectangle in picture pixels. */
@@ -37,7 +38,7 @@
     class?: string;
   }
 
-  let { track, region = $bindable(null), size = { width: 1920, height: 1080 }, label, class: className = '' }: Props = $props();
+  let { track, region = $bindable(null), size = { width: 1920, height: 1080 }, label, class: className = '', ...rest }: Props = $props();
 
   let video = $state<HTMLVideoElement>();
   let stage = $state<HTMLElement>();
@@ -107,7 +108,7 @@
   const now = $derived(region && room > 0 ? Math.round((region.x / room) * 100) : 50);
 </script>
 
-<div class="ca-trackpreview {className}" role="group" aria-label={label ?? t().screenCapture.preview}>
+<div {...rest} class="ca-trackpreview {className}" role="group" aria-label={label ?? t().screenCapture.preview}>
   <div bind:this={stage} class="ca-trackpreview__stage" style:--ca-trackpreview-ratio={dims ? dims.w / dims.h : 16 / 9}>
     <!-- The rectangle is the control and says what is in view; the picture itself carries no information to announce. -->
     <video

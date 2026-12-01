@@ -1,23 +1,25 @@
 <script lang="ts">
+  import type { HTMLButtonAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { themeToggle } from '../../i18n/groups/themeToggle.js';
   import { Moon, Sun } from '@lucide/svelte';
   import { colorScheme } from '../../stores/color-scheme.svelte.js';
   const t = useMessages(themeToggle);
 
-  interface Props {
+  /** Other attributes go to the root `<button>`. */
+  interface Props extends Omit<HTMLButtonAttributes, 'class'> {
     /** Accessible name and tooltip. */
     label?: string;
     size?:  number;
     class?: string;
   }
 
-  let { label, size = 18, class: className = '' }: Props = $props();
+  let { label, size = 18, class: className = '', ...rest }: Props = $props();
 </script>
 
 <!-- Icon visibility follows the .dark class (set before paint by the theme
      script), not store state, so SSR output always matches the client. -->
-<button
+<button {...rest}
   type="button"
   class="ca-rail-btn ca-theme-toggle {className}"
   aria-label={label ?? t().themeToggle.label}

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<header>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class'> {
     /** Brand mark before the title. */
     leading?:  Snippet;
     title?:    string;
@@ -11,10 +13,10 @@
     class?:    string;
   }
 
-  let { leading, title, titleSlot, trailing, class: className = '' }: Props = $props();
+  let { leading, title, titleSlot, trailing, class: className = '', ...rest }: Props = $props();
 </script>
 
-<header class="ca-mobile-header {className}">
+<header {...rest} class="ca-mobile-header {className}">
   <div class="ca-mobile-header__inner">
     {#if leading}
       <div class="ca-mobile-header__leading">{@render leading()}</div>

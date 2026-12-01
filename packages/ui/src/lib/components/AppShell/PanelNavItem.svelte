@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
   import { GripVertical } from '@lucide/svelte';
   import { DEV } from 'esm-env';
@@ -9,7 +10,8 @@
   const t = useMessages(appShell);
   const extras = getContext<NavExtras | undefined>('appshell-nav-extras');
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     item:     NavItem;
     isActive: boolean;
     href:     string;
@@ -20,7 +22,7 @@
     class?:   string;
   }
 
-  let { item, isActive, href, grip = false, describedby, class: className = '' }: Props = $props();
+  let { item, isActive, href, grip = false, describedby, class: className = '', ...rest }: Props = $props();
 
   /** 1200 -> `1.2k`; below 1000 as is. The full number stays in the accessible name. */
   function compact(n: number): string {
@@ -37,7 +39,7 @@
   The row is a box with the link inside it: a link cannot contain the actions button or the grip,
   so those are siblings of the <a>. The <a> fills the row and carries the name and aria-current.
 -->
-<div
+<div {...rest}
   class="ca-nav-item {className}"
   class:ca-nav-item--active={isActive}
   class:ca-nav-item--grip={grip}

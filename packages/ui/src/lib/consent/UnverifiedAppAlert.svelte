@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import Alert from '../components/Alert/Alert.svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { consentScreen } from '../i18n/groups/consentScreen.js';
@@ -10,13 +11,13 @@
    *
    * <UnverifiedAppAlert host="app.example" />
    */
-  interface Props {
+  interface Props extends Omit<ComponentProps<typeof Alert>, 'host' | 'class' | 'severity' | 'role' | 'aria-live' | 'title' | 'children'> {
     host: string;
     class?: string;
   }
-  let { host, class: className = '' }: Props = $props();
+  let { host, class: className = '', ...rest }: Props = $props();
 </script>
 
-<Alert severity="warning" role="note" aria-live="off" title={t().consentScreen.unverifiedTitle} class="ca-unverified {className}">
+<Alert {...rest} severity="warning" role="note" aria-live="off" title={t().consentScreen.unverifiedTitle} class="ca-unverified {className}">
   {t().consentScreen.unverified(host)}
 </Alert>

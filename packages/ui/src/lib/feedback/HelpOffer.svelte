@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { LifeBuoy } from '@lucide/svelte';
   import Button from '../components/Button/Button.svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -14,14 +15,15 @@
    *
    * <HelpOffer {signal} onaccept={() => (reportOpen = true)} ondismiss={() => (signal = null)} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+    class?: string;
     /** What the detector saw; `null` hides the card. */
     signal: StruggleKind | null;
     /** The person took the offer. */
     onaccept?: (signal: StruggleKind) => void;
     ondismiss?: () => void;
   }
-  let { signal, onaccept, ondismiss }: Props = $props();
+  let { class: className = '', signal, onaccept, ondismiss, ...rest }: Props = $props();
 
   const text = $derived(signal === 'rage-click' ? t().helpOffer.rageClick : signal ? t().helpOffer.invalidSubmit : '');
 
@@ -33,8 +35,8 @@
 {#if signal}
   <!-- Escape from a button inside the card dismisses it; the card itself is not a widget. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <section
-    class="ca-help-offer"
+  <section {...rest}
+    class="ca-help-offer {className}"
     aria-label={t().helpOffer.label}
     data-signal={signal}
     data-ca-feedback-exclude

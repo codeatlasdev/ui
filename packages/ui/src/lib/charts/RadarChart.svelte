@@ -1,5 +1,6 @@
 <script lang="ts">
 	// ─── RadarChart — indicators + multi-series ─────────────────────────────────
+	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { withChartTheme } from "./theme.js";
@@ -7,14 +8,15 @@
 	import { chartTokens } from "./tokens.js";
 	import type { RadarIndicator, RadarSeries } from "./types.js";
 
-	interface Props {
+	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "indicators" | "series" | "height" | "class" | "option" | "children"> {
 		indicators: RadarIndicator[];
 		series: RadarSeries[];
 		height?: string;
 		class?: string;
 	}
 
-	let { indicators, series, height = "340px", class: className = "" }: Props = $props();
+	let { indicators, series, height = "340px", class: className = "", ...rest }: Props = $props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
 
@@ -48,4 +50,4 @@
 	});
 </script>
 
-<ChartCanvas {option} {height} class={className} />
+<ChartCanvas {...rest} {option} {height} class={className} />

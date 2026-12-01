@@ -5,6 +5,7 @@
 	// consumers never touch ECharts directly.
 	import { onDestroy, onMount } from "svelte";
 	import type { Snippet } from "svelte";
+	import type { HTMLAttributes } from "svelte/elements";
 	import type { ECharts, EChartsOption } from "echarts";
 	import { chartGradient } from "./gradient.js";
 	import { chartPalette } from "./palette.js";
@@ -12,7 +13,8 @@
 	import { charts } from "../i18n/groups/charts.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 
-	interface Props {
+	/** Other attributes go to the root `<div>`. */
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> {
 		option: EChartsOption;
 		height?: string;
 		class?: string;
@@ -45,6 +47,8 @@
 		status = "ready",
 		ghost = "line",
 		emptyLabel,
+		style,
+		...rest
 	}: Props = $props();
 	const msg = useMessages(charts);
 	/** Bar heights of the bar placeholder, a fixed shape: never a value. */
@@ -108,7 +112,7 @@
 	});
 </script>
 
-<div class="ca-chart-wrap {className}" style="--chart-h:{height}" aria-busy={status === "loading" || undefined}>
+<div {...rest} class="ca-chart-wrap {className}" style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
 	<div bind:this={container} class="ca-chart-container" class:ca-x-chart-hidden={status !== "ready"}></div>
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { passwordStrength } from '../../i18n/groups/passwordStrength.js';
   import { type PasswordScore, passwordScore } from './score.js';
@@ -14,7 +15,7 @@
    *   <TextField label="Password" type="password" bind:value />
    *   <PasswordStrength {value} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'class'> {
     /** The password being typed. It is only read to compute the score and never stored or sent. */
     value?: string;
     /** Replaces the built-in `passwordScore`. Return 0 (empty) to 3 (strong). */
@@ -40,7 +41,8 @@
     layout = 'stacked',
     hideWhenEmpty = false,
     id,
-    class: className = ''
+    class: className = '',
+    ...rest
   }: Props = $props();
 
   const level = $derived(score(value));
@@ -49,7 +51,7 @@
   const text = $derived(hidden ? '' : (labels?.[KEYS[level]] ?? t().passwordStrength[KEYS[level]]));
 </script>
 
-<div
+<div {...rest}
   class="ca-pwstrength {hidden ? 'ca-sr-only ' : ''}{className}"
   {id}
   data-score={level}

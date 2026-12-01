@@ -1,8 +1,10 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { ChevronDown } from '@lucide/svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'class'> {
     /** Title of the section. Names the list. */
     label: string;
     /** Number shown after the title (tabular numerals). */
@@ -32,13 +34,14 @@
     actions,
     children,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
   const shown = $derived(!collapsible || open);
 </script>
 
-<section class="ca-property-list {className}" data-density={density} aria-labelledby="{uid}-title">
+<section {...rest} class="ca-property-list {className}" data-density={density} aria-labelledby="{uid}-title">
   <header class="ca-property-list__header">
     <svelte:element this={`h${level}`} class="ca-property-list__title" id="{uid}-title">
       {#if collapsible}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { setChartScope, type ChartScopeRef } from './tokens.js';
 
@@ -10,13 +11,13 @@
    * chart would paint the page's colors. Wrap the island's content in this and its charts follow it.
    * `ThemeIsland` already does.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** The element to read tokens from. Omit to use the wrapper div this component renders. */
     scope?: HTMLElement | null;
     class?: string;
     children?: Snippet;
   }
-  let { scope = null, class: className = '', children }: Props = $props();
+  let { scope = null, class: className = '', children, ...rest }: Props = $props();
 
   let host = $state<HTMLElement | null>(null);
   const ref: ChartScopeRef = $state({ el: null });
@@ -27,7 +28,7 @@
   setChartScope(ref);
 </script>
 
-<div bind:this={host} class="ca-chart-scope {className}">{@render children?.()}</div>
+<div {...rest} bind:this={host} class="ca-chart-scope {className}">{@render children?.()}</div>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

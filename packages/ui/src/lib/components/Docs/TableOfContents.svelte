@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
   import { ChevronDown } from '@lucide/svelte';
@@ -13,14 +14,14 @@
    * section in its summary, so the reader always knows where they are.
    * Renders nothing for pages with fewer than 2 headings.
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     headings: DocsHeading[];
     label?: string;
     variant?: 'rail' | 'inline';
     class?: string;
   }
 
-  let { headings, label, variant = 'rail', class: className = '' }: Props = $props();
+  let { headings, label, variant = 'rail', class: className = '', ...rest }: Props = $props();
 
   let active = $state<string | null>(null);
   let details = $state<HTMLDetailsElement | null>(null);
@@ -59,7 +60,7 @@
 
 {#if headings.length > 1}
   {#if variant === 'inline'}
-    <details class="ca-toc ca-toc--inline {className}" bind:this={details}>
+    <details {...rest} class="ca-toc ca-toc--inline {className}" bind:this={details}>
       <summary>
         <span class="ca-toc__summary-label">{label ?? t().docs.toc}</span>
         <span class="ca-toc__current">{activeHeading?.text}</span>
@@ -68,7 +69,7 @@
       <nav aria-label={label ?? t().docs.toc}>{@render list()}</nav>
     </details>
   {:else}
-    <nav class="ca-toc ca-toc--rail {className}" aria-label={label ?? t().docs.toc}>
+    <nav {...rest} class="ca-toc ca-toc--rail {className}" aria-label={label ?? t().docs.toc}>
       <p class="ca-toc__label">{label ?? t().docs.toc}</p>
       {@render list()}
     </nav>

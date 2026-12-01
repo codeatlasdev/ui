@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { playwright } from "@vitest/browser-playwright";
-import { searchForWorkspaceRoot } from "vite";
+import { type Plugin, searchForWorkspaceRoot } from "vite";
 import { defaultExclude, defineConfig } from "vitest/config";
 import { cpuCap } from "../../scripts/cpu-cap.ts";
 import TimingReporter from "./tests/timing-reporter.ts";
@@ -82,6 +82,35 @@ function browserDeps(): string[] {
 	return [...new Set([...deps, ...subpaths, ...tested])];
 }
 
+/**
+ * `virtual:ca-manifest`: the components the manifest lists (name, entry, source, rest target, required props), built when a test
+ * imports it. The rest-props contract test enumerates from it, so a component added to an entry is covered with
+ * no edit to the test (#1066). Built on demand: no other run pays for the manifest.
+ */
+const manifestId = "virtual:ca-manifest";
+function manifestModule(): Plugin {
+	return {
+		name: "ca-manifest",
+		resolveId: (id) => (id === manifestId ? `\0${manifestId}` : undefined),
+		async load(id) {
+			if (id !== `\0${manifestId}`) return undefined;
+			const { buildManifest } = await import("./scripts/build-manifest.ts");
+			const list = buildManifest().components.map((c) => ({
+				name: c.name,
+				import: c.import,
+				source: c.source,
+				rest: c.rest ?? null,
+				// What a render needs: the required props (no default, not optional) and which of them are snippets.
+				required: c.props
+					.filter((p) => !p.optional && p.default === undefined)
+					.map((p) => ({ name: p.name, type: p.type })),
+				snippets: c.snippets.filter((p) => !p.optional).map((p) => p.name),
+			}));
+			return `export default ${JSON.stringify(list)};`;
+		},
+	};
+}
+
 const browserPattern = "src/**/*.svelte.test.ts";
 const vrtPattern = "src/**/*.vrt.test.ts";
 // Frame-time benchmarks: a run of its own (`bun run test:bench`, part of the release checklist), never in the
@@ -118,7 +147,7 @@ const browserWarmup = [
 ];
 
 export default defineConfig({
-	plugins: [svelte()],
+	plugins: [svelte(), manifestModule()],
 	server: {
 		fs: { allow: [searchForWorkspaceRoot(process.cwd()), ...fontDirs] },
 		// Every browser page imports these first, all pages at once, against a server that has transformed

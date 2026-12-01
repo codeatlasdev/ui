@@ -1,8 +1,10 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { ChevronDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<tr>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLTableRowElement>, 'class'> {
     /** Number of columns to span (the table's column count). */
     colspan: number;
     /** Renders the label as a toggle button with `aria-expanded`. Without it the row is a static section label. */
@@ -15,10 +17,10 @@
     accent?: string;
     class?: string;
   }
-  let { colspan, collapsible = false, open = $bindable(true), label, accent, class: className = '' }: Props = $props();
+  let { colspan, collapsible = false, open = $bindable(true), label, accent, class: className = '', ...rest }: Props = $props();
 </script>
 
-<tr class="ca-table-group {className}" data-accent={accent ? '' : undefined} style:--ca-table-group-accent={accent}>
+<tr {...rest} class="ca-table-group {className}" data-accent={accent ? '' : undefined} style:--ca-table-group-accent={accent}>
   <th scope="rowgroup" {colspan}>
     {#if collapsible}
       <button type="button" class="ca-table-group__toggle" aria-expanded={open} onclick={() => (open = !open)}>

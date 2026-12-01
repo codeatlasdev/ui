@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onMount } from 'svelte';
   import { Ban, Check, TriangleAlert } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -23,7 +24,7 @@
    *   <ApprovalCard summary="Send this message to Ana" risk="send" details={[{ label: 'To', value: 'Ana' }]}
    *     onapprove={run} ondeny={(r) => addToolResult(r)} restoreFocus={() => composer} />
    */
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class'> {
     /** One sentence: what will happen. */
     summary: string;
     details?: { label: string; value: string }[];
@@ -56,6 +57,7 @@
     autofocus: focusOnMount = true,
     restoreFocus,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -76,7 +78,7 @@
   }
 </script>
 
-<div bind:this={root} class="ca-approval ca-approval--{risk ?? 'none'}" role="group" aria-labelledby="{uid}-summary" tabindex="-1" data-outcome={outcome}>
+<div {...rest} bind:this={root} class="ca-approval ca-approval--{risk ?? 'none'} {className}" role="group" aria-labelledby="{uid}-summary" tabindex="-1" data-outcome={outcome}>
   <div class="ca-approval__head">
     <p id="{uid}-summary" class="ca-approval__summary">{summary}</p>
     {#if risk}<RiskBadge {risk} />{/if}

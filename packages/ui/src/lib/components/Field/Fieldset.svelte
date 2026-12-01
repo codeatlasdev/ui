@@ -1,7 +1,9 @@
 <script lang="ts">
+  import type { HTMLFieldsetAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
-  interface Props {
+  /** Other attributes go to the root `<fieldset>`. */
+  interface Props extends Omit<HTMLFieldsetAttributes, 'disabled' | 'class' | 'children'> {
     /** The group's name: a `<legend>`. */
     legend: string;
     hideLegend?: boolean;
@@ -13,14 +15,14 @@
     children: Snippet;
   }
 
-  let { legend, hideLegend = false, description, error, disabled = false, class: className = '', children }: Props = $props();
+  let { legend, hideLegend = false, description, error, disabled = false, class: className = '', children, ...rest }: Props = $props();
   const uid = $props.id();
   const describedBy = $derived(
     [description ? `${uid}-desc` : '', error ? `${uid}-err` : ''].filter(Boolean).join(' ') || undefined
   );
 </script>
 
-<fieldset class="ca-fieldset {className}" {disabled} aria-describedby={describedBy}>
+<fieldset {...rest} class="ca-fieldset {className}" {disabled} aria-describedby={[describedBy, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}>
   <legend class="ca-fieldset__legend" class:ca-sr-only={hideLegend}>{legend}</legend>
   {#if description}<p id="{uid}-desc" class="ca-fieldset__description">{description}</p>{/if}
   <div class="ca-fieldset__body">{@render children()}</div>

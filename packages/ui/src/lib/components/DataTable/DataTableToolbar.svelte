@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends RowData">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import type { Snippet } from 'svelte';
@@ -9,7 +10,9 @@
   import DataTableColumnToggle from './DataTableColumnToggle.svelte';
   const t = useMessages(dataTable);
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
+    class?: string;
     table:                CaTable<TData>;
     total:                number;
     globalFilter:         string;
@@ -26,6 +29,7 @@
   }
 
   let {
+    class: className = '',
     table,
     total,
     globalFilter,
@@ -38,10 +42,11 @@
     onDensityChange,
     onExport,
     children,
+    ...rest
   }: Props = $props();
 </script>
 
-<div class="ca-dt-toolbar">
+<div {...rest} class="ca-dt-toolbar {className}">
   <!-- Left: search + filter slots -->
   <div class="ca-dt-toolbar__left">
     <div class="ca-dt-toolbar__search">

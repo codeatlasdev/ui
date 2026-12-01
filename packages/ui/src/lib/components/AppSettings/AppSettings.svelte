@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { asideColumn, type AsideKind } from '../../utils/aside.js';
   import { scrollFocusable as asideScroll } from '../../actions/scroll-focusable.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -62,7 +63,8 @@
     danger?: boolean;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'> {
     title?:        string;
     description?:  string;
     tabs:          SettingsTab[];
@@ -123,6 +125,7 @@
     asideWidth, asideKind, stickyOffset,
     class: className = '',
     children,
+    ...rest
   }: Props = $props();
 
   function selectTab(value: string) {
@@ -131,7 +134,7 @@
   }
 </script>
 
-<div class="ca-app-settings {className}" class:ca-app-settings--embedded={embedded}>
+<div {...rest} class="ca-app-settings {className}" class:ca-app-settings--embedded={embedded}>
 
   <!-- ── Header ─────────────────────────────────────────────────── -->
   {#if !embedded && (title || description || actions || backHref)}

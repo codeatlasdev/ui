@@ -12,6 +12,7 @@
    * The engine (Lexical) is an optional peer, loaded when the editor mounts: pass `engine` with your own
    * imports so your bundler includes it.
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import { Bold, Braces, Code, Italic } from '@lucide/svelte';
   import type { LexicalCommand } from 'lexical';
   import Toggle from '../components/Toggle/Toggle.svelte';
@@ -24,7 +25,8 @@
   import { type Engine, type EngineLoader, loadEngine } from './engine.js';
   import { matchVariables, parseRich, type RichDoc, serializeRich, type Variable } from './rich.js';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' | 'onchange' | 'class'> {
     /** Bindable. The saved text: inline Markdown with `{{key}}` for each variable. */
     value?: string;
     /** The variables the app allows. A key that is not here cannot be inserted. */
@@ -60,6 +62,7 @@
     onchange,
     rows = 4,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(editorMessages);
@@ -287,7 +290,7 @@
   });
 </script>
 
-<div class="ca-rte {className}" data-status={status} data-disabled={disabled ? '' : undefined}>
+<div {...rest} class="ca-rte {className}" data-status={status} data-disabled={disabled ? '' : undefined}>
   <p id="{uid}-label" class="ca-rte__label" class:ca-sr-only={hideLabel}>{label}</p>
   {#if status === 'missing'}
     <p class="ca-rte__missing" role="alert">{t().editor.richText.missing('lexical, @lexical/rich-text, @lexical/history')}</p>

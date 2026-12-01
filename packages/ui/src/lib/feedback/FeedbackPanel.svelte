@@ -18,6 +18,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
+  import type { ComponentProps } from 'svelte';
   import Alert from '../components/Alert/Alert.svelte';
   import Button from '../components/Button/Button.svelte';
   import Checkbox from '../components/Checkbox/Checkbox.svelte';
@@ -39,7 +40,7 @@
    *
    * <FeedbackPanel bind:open {capture} transport={(r) => fetch('/api/report', { method: 'POST', body: toForm(r) })} />
    */
-  interface Props {
+  interface Props extends Omit<ComponentProps<typeof Dialog>, 'open' | 'capture' | 'transport' | 'onsent' | 'size' | 'title' | 'data-ca-feedback-exclude' | 'children' | 'class'> {
     open?: boolean;
     /** `createFeedbackCapture()` started at app start, so the console and request buffers are full. */
     capture?: FeedbackCapture;
@@ -48,7 +49,7 @@
     onsent?: (report: FeedbackReport) => void;
   }
 
-  let { open = $bindable(false), capture, transport, onsent }: Props = $props();
+  let { open = $bindable(false), capture, transport, onsent, ...rest }: Props = $props();
 
   let message = $state('');
   let shot = $state<Blob | null>(null);
@@ -115,7 +116,7 @@
   }
 </script>
 
-<Dialog bind:open size="lg" title={t().feedbackPanel.title} data-ca-feedback-exclude>
+<Dialog {...rest} bind:open size="lg" title={t().feedbackPanel.title} data-ca-feedback-exclude>
   {#if status === 'sent'}
     <p class="ca-feedback__sent">{t().feedbackPanel.sent}</p>
   {:else if editing && shotUrl}

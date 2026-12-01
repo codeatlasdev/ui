@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLDialogAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { focusTextField } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -45,7 +46,9 @@
     description?: string;
   }
 
-  interface Props {
+  /** Other attributes go to the root `<dialog>`. */
+  interface Props extends Omit<HTMLDialogAttributes, 'open' | 'class'> {
+    class?: string;
     modules: NavModule[];
     /** Actions listed before the routes of `modules`, under their `group`. */
     commands?: PaletteCommand[];
@@ -75,6 +78,7 @@
   }
 
   let {
+    class: className = '',
     modules,
     commands           = [],
     onNavigate,
@@ -86,6 +90,7 @@
     searchDebounce     = 200,
     shortcut           = true,
     history            = true,
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -315,8 +320,8 @@
 
 {#if presence.present}
   <!-- svelte-ignore a11y_no_redundant_roles -->
-  <dialog
-    class="ca-overlay ca-cmd-overlay ca-cmd-dialog glass-panel"
+  <dialog {...rest}
+    class="ca-overlay ca-cmd-overlay ca-cmd-dialog glass-panel {className}"
     role="dialog"
     aria-label={t().commandPalette.dialog}
     data-state={open ? 'open' : 'closed'}

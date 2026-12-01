@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLLiAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { Folder } from '@lucide/svelte';
   import RailIcon from './RailIcon.svelte';
@@ -7,7 +8,7 @@
    * RailGroup: a folder of rail tiles. Closed it is one tile (the folder, with the mentions of everything inside);
    * open it lists its tiles under it. Put `RailIcon`s inside; it goes in the same `<ul>` as them.
    */
-  interface Props {
+  interface Props extends Omit<HTMLLiAttributes, 'children' | 'class'> {
     /** Name of the folder ("Work"). */
     label: string;
     /** Bindable. Whether the folder shows its tiles. @default false */
@@ -21,13 +22,13 @@
     children: Snippet;
     class?: string;
   }
-  let { label, open = $bindable(false), badge, unread = false, icon, children, class: className = '' }: Props = $props();
+  let { label, open = $bindable(false), badge, unread = false, icon, children, class: className = '', ...rest }: Props = $props();
 
   const uid = $props.id();
   const listId = `${uid}-list`;
 </script>
 
-<li class="ca-rail-group {className}">
+<li {...rest} class="ca-rail-group {className}">
   <ul class="ca-rail-list ca-rail-group__list" id={listId}>
     <RailIcon
       {label}

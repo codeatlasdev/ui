@@ -109,6 +109,7 @@ If you find the issue is already fixed or obsolete, prove it with a test that pa
 - **Svelte 5 runes only:** Use `$state`, `$derived`, `$effect`, `$props`. Do not use legacy `export let`, stores-as-props, or the Options API.
 - **CSS custom properties:** All design values come from `--ca-*` tokens. Do not hardcode colors, radii, or spacing.
 - **No Tailwind:** Utility classes are not used anywhere in this project.
+- **Forward attributes:** a single-element root extends the element's attribute type, collects `...rest` and spreads it on the root before its own attributes (`<Badge data-testid="x">` must reach the DOM); `class` and `style` merge. No single root: list it with the reason in `NO_REST` of `components/RestContract.svelte.test.ts`.
 
 ## Before submitting a PR
 

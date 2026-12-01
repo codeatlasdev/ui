@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack, type Snippet } from 'svelte';
   import { longpress } from '../actions/longpress.js';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -27,7 +28,8 @@
   import { anchorOf } from './core/ports.js';
   import './canvas.css';
 
-  interface Props {
+  /** Other attributes go to the root `<div>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'oncontextmenu' | 'class' | 'children'> {
     /** The document: `{ nodes, edges }`, immutable. Bindable: every change replaces it. */
     doc?: CanvasDoc;
     /** Ids of the selected nodes and edges. Bindable. */
@@ -114,6 +116,8 @@
     class: className = '',
     node,
     children,
+    style,
+    ...rest
   }: Props = $props();
 
   const t = useMessages(canvasMessages);
@@ -260,19 +264,19 @@
 
 <!-- One tab stop for the whole canvas: the roving node, or the canvas itself while it is empty. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div
+<div {...rest}
   bind:this={viewport}
   class="ca-canvas {className}"
   role="group"
   aria-roledescription="canvas"
   aria-label={label ?? t().canvas.label}
-  aria-describedby="{uid}-help"
+  aria-describedby="{uid}-help{rest['aria-describedby'] ? ' ' + rest['aria-describedby'] : ''}"
   tabindex={nodeCount === 0 ? 0 : -1}
   data-ca-canvas
   data-readonly={readonly ? '' : undefined}
   data-panning={canvas.panning || canvas.spaceDown ? '' : undefined}
   data-dragging={canvas.dragging ? '' : undefined}
-  style="--ca-canvas-x:{camera.x}px;--ca-canvas-y:{camera.y}px;--ca-canvas-z:{camera.z}"
+  style="--ca-canvas-x:{camera.x}px;--ca-canvas-y:{camera.y}px;--ca-canvas-z:{camera.z};{style ?? ''}"
   use:longpress
   onlongpress={longPressed}
 >

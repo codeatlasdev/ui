@@ -11,6 +11,7 @@
    * device and a reload offers to restore it. `onpublish` may throw a `BlockConflictError`: the editor then
    * says so and keeps what you wrote.
    */
+  import type { HTMLAttributes } from 'svelte/elements';
   import { onMount, tick, type Snippet } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { Plus } from '@lucide/svelte';
@@ -30,7 +31,8 @@
 
   type AnySet = BlockSet<Readonly<Record<string, BlockDef>>>;
 
-  interface Props {
+  /** Other attributes go to the root `<section>`. */
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange' | 'class'> {
     /** Bindable. The document. */
     blocks: Block[];
     /** The block types. Default: the 13 standard content blocks. */
@@ -69,6 +71,7 @@
     fieldLabel,
     optionLabel,
     class: className = '',
+    ...rest
   }: Props = $props();
 
   const t = useMessages(content);
@@ -225,7 +228,7 @@
   }
 </script>
 
-<section bind:this={root} class="ca-block-editor {className}" aria-label={label} data-preview={preview ? '' : undefined}>
+<section {...rest} bind:this={root} class="ca-block-editor {className}" aria-label={label} data-preview={preview ? '' : undefined}>
   <div class="ca-block-editor__main">
     {#if recover}
       <Alert severity="info" role="status" aria-live="polite">
