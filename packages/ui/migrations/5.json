@@ -201,6 +201,15 @@
 			"replacement": "the arrow keys ↑ ↓ Home End move focus along the rail dock; Tab enters it once and leaves it once, so a test or a script that tabbed from module to module presses the arrows instead",
 			"codemod": "no",
 			"note": "The rail dock is one tab stop (roving tabindex) instead of one per module, as the WAI-ARIA toolbar and menu patterns ask, so ten modules no longer cost ten Tab presses to cross. The module that is current, or the last one focused, takes the stop (#820)."
+		},
+		{
+			"id": "v5-datatable-mobile-cards",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "DataTable mobileLayout",
+			"replacement": "pass mobileLayout=\"table\" to keep the scrolling table below 900px",
+			"codemod": "no",
+			"note": "`DataTable` (`@codeatlasdev/ui/table`) renders each row as a card below `md` (900px) by default, with every column on it (`meta.mobile` gives a column its role); it used to render the scrolling table at every width (#1196). `rowActions` is now `(row) => DataTableRowAction[]`; the custom cell snippet of #1193 is `rowActionsCell`."
 		}
 	]
 }

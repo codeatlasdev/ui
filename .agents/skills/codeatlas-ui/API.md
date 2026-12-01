@@ -1279,6 +1279,7 @@ Tokens: `--ca-cf-gap`
 | `rowLabel?` | `(row: TData) => string` |  | Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. |
 | `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
 | `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
+| `rowActions?` | `(row: TData) => DataTableRowAction[]` |  | The actions of a row. `primary` ones are shortcuts (on row hover and keyboard focus; always on a card); every visible one is in a menu button that is always there. Adds an actions column pinned to the right whose cells never reach `onRowClick`. `confirm` asks in one dialog shared by the table. |
 | `maxHeight?` | `string` |  | CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. |
 | `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder`. |
 | `groupBy?` | `(row: TData) => string` |  | Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. |
@@ -1290,12 +1291,15 @@ Tokens: `--ca-cf-gap`
 | `onExport?` | `() => void` |  |  |
 | `hasActiveFilters?` | `boolean` |  |  |
 | `onClearFilters?` | `() => void` |  | Makes the clear button of the empty state a "Clear filters" that also runs this (reset your facets here); it clears the search itself. Without it the button only clears the search. |
+| `density?` | `"default" \| "compact"` |  | `bind:` Row height: `compact` for dense work. With `density` (or `persistKey`) the toolbar gets a toggle; bind it to follow the user's choice. |
+| `persistKey?` | `string` |  | Remembers the density and the hidden columns of this table in `localStorage` under this key (unique per table). Without it nothing is stored; blocked storage is ignored. |
+| `mobileLayout?` | `'cards' \| 'table'` | `'cards'` | Below `md` a row is a card showing every column (see `meta.mobile`); `'table'` keeps the scrolling table. Default `'cards'`. |
 | `class?` | `string` | `''` |  |
 | `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; noRecords?: string; noRecordsSub?: string; clearFilters?: string; actions?: string; }` |  |  |
 
-Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActions` (`Snippet<[row: TData]>`): Trailing actions column, pinned to the right. Its cells never reach `onRowClick`.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
+Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActionsCell` (`Snippet<[row: TData]>`): Custom content of the actions column, before the menu.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
 
-Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__skeleton` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__card-list` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__sheet` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
 Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w` `--ca-focus-offset`
 
@@ -1374,10 +1378,13 @@ Parts: `ca-dt-pagination` `ca-dt-pagination__btn` `ca-dt-pagination__count` `ca-
 | `isLoading?` | `boolean` |  |  |
 | `isExporting?` | `boolean` |  |  |
 | `onExport?` | `() => void` |  |  |
+| `showDensity?` | `boolean` | `false` | Shows the density toggle. |
+| `density?` | `"default" \| "compact"` | `'default'` |  |
+| `onDensityChange?` | `(v: DataTableDensity) => void` |  |  |
 
 Snippets: `children`
 
-Parts: `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
+Parts: `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__density` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
 
 Internal (may change in any release): `ca-spin`
 
@@ -6416,7 +6423,7 @@ const stageInsets: {
 
 `import { storageGet } from "@codeatlasdev/ui"`
 
-Reads and JSON-parses `key`; returns `fallback` on the server, when missing or when parsing fails.
+Reads and JSON-parses `key`; returns `fallback` on the server, when storage is blocked, when missing or when parsing fails.
 
 ```ts
 function storageGet<T>(key: string, fallback: T): T
@@ -6426,7 +6433,7 @@ function storageGet<T>(key: string, fallback: T): T
 
 `import { storageRemove } from "@codeatlasdev/ui"`
 
-Removes `key` from `localStorage`; no-op on the server.
+Removes `key` from `localStorage`; no-op on the server and where storage is blocked.
 
 ```ts
 function storageRemove(key: string): void
@@ -6436,7 +6443,7 @@ function storageRemove(key: string): void
 
 `import { storageSet } from "@codeatlasdev/ui"`
 
-JSON-stringifies `value` into `localStorage[key]`; no-op on the server.
+JSON-stringifies `value` into `localStorage[key]`; no-op on the server and where storage is blocked.
 
 ```ts
 function storageSet<T>(key: string, value: T): void
@@ -9512,10 +9519,12 @@ Types:
 |---|---|---|
 | `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column< CaTableFeatures, TData, TValue >;` | Use in column-header components. |
 | `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef< CaTableFeatures, TData, TValue >;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
-| `CaColumnMeta` | `interface CaColumnMeta { label?: string; resizable?: boolean; }` |  |
+| `CaColumnMeta` | `interface CaColumnMeta { label?: string; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; }` |  |
 | `CaTable` | `type CaTable<TData extends RowData> = SvelteTable<CaTableFeatures, TData>;` | Use when a component receives a table instance. |
 | `CaTableFeatures` | `type CaTableFeatures = typeof caTableFeatures;` |  |
+| `DataTableDensity` | `type DataTableDensity = "default" \| "compact";` |  |
 | `DataTableReorderEvent` | `interface DataTableReorderEvent { id: string; from: { group?: string; index: number }; to: { group?: string; index: number }; }` | A row move reported by `DataTable`'s `onReorder`: `from` and `to` are positions inside a group (`group` is undefined without `groupBy`). |
+| `DataTableRowAction` | `interface DataTableRowAction { label: string; icon?: IconComponent; primary?: boolean; destructive?: boolean; hidden?: boolean; confirm?: { title: string; description: string; confirmLabel?: string }; onSelect: () => void \| Promise<void>; }` | One action of a row, from `DataTable`'s `rowActions`. |
 
 #### CaColumnMeta
 
@@ -9523,6 +9532,7 @@ Types:
 |---|---|---|
 | `label?` | `string` | Human-readable label shown in the column-visibility toggle. |
 | `resizable?` | `boolean` | Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. |
+| `mobile?` | `"title" \| "subtitle" \| "meta" \| "hidden"` | What the column is in the card a row becomes below `md`: `title` (the card's heading; default for the first column), `subtitle` (a line under it), `meta` (a labelled value; default for every other column) or `hidden` (left out). Metas beyond the first three move into a "more" disclosure on the card: no column is ever dropped but `hidden`. |
 
 #### DataTableReorderEvent
 
@@ -9531,6 +9541,18 @@ Types:
 | `id` | `string` |  |
 | `from` | `{ group?: string; index: number }` |  |
 | `to` | `{ group?: string; index: number }` |  |
+
+#### DataTableRowAction
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `icon?` | `IconComponent` |  |
+| `primary?` | `boolean` | Also a shortcut next to the menu: on row hover and keyboard focus in the table, always on a card. |
+| `destructive?` | `boolean` |  |
+| `hidden?` | `boolean` | Leaves the action out of the menu and the shortcuts (the user may not do it on this row). |
+| `confirm?` | `{ title: string; description: string; confirmLabel?: string }` | Asks first, in one dialog shared by the whole table; cancelling runs nothing. |
+| `onSelect` | `() => void \| Promise<void>` |  |
 
 ## @codeatlasdev/ui/tokens
 

@@ -4,7 +4,8 @@
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { tableMessages } from './table-messages.js';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
   import {
     FlexRender,
     type ColumnDef,
@@ -12,15 +13,24 @@
     type PaginationState,
     type Updater,
     type RowData,
+    type ColumnVisibilityState,
   } from '@tanstack/svelte-table';
   import { ChevronDown, GripVertical, Inbox, SearchX } from '@lucide/svelte';
   import { useDnd } from '../../primitives/dnd.svelte.js';
   import type { DndDropEvent } from '../../primitives/dnd.js';
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
-  import { caTableFeatures, createCaTable, type DataTableReorderEvent } from './table-hook.svelte.js';
+  import { caTableFeatures, createCaTable, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
   import DataTableColumnResize from './DataTableColumnResize.svelte';
   import DataTableToolbar from './DataTableToolbar.svelte';
   import DataTablePagination from './DataTablePagination.svelte';
+  import AlertDialog from '../AlertDialog/AlertDialog.svelte';
+  import Button from '../Button/Button.svelte';
+  import Drawer from '../Drawer/Drawer.svelte';
+  import { BREAKPOINTS } from '../Layout/layout.js';
+  import DataTableCard from './DataTableCard.svelte';
+  import DataTableRowActions from './DataTableRowActions.svelte';
+  import { columnLabel } from './table-cards.js';
+  import { readPersisted, writePersisted, type DataTableDensity } from './table-persist.js';
   const t = useMessages(dataTable, tableGroup);
   const locale = useLocale();
   const tm = $derived(tableMessages(locale()));
@@ -54,8 +64,10 @@
     stickyHeader?:         boolean;
     /** Pins the first column (after the drag grip) to the left while the table scrolls sideways. */
     pinFirstColumn?:       boolean;
-    /** Trailing actions column, pinned to the right. Its cells never reach `onRowClick`. */
-    rowActions?:           Snippet<[row: TData]>;
+    /** The actions of a row. `primary` ones are shortcuts (on row hover and keyboard focus; always on a card); every visible one is in a menu button that is always there. Adds an actions column pinned to the right whose cells never reach `onRowClick`. `confirm` asks in one dialog shared by the table. */
+    rowActions?:           (row: TData) => DataTableRowAction[];
+    /** Custom content of the actions column, before the menu. */
+    rowActionsCell?:       Snippet<[row: TData]>;
     /** CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. */
     maxHeight?:            string;
     /** Stable id of a row (default: its index). Needed for `onReorder`. */
@@ -75,6 +87,12 @@
     hasActiveFilters?:     boolean;
     /** Makes the clear button of the empty state a "Clear filters" that also runs this (reset your facets here); it clears the search itself. Without it the button only clears the search. */
     onClearFilters?:       () => void;
+    /** Row height: `compact` for dense work. With `density` (or `persistKey`) the toolbar gets a toggle; bind it to follow the user's choice. */
+    density?:              DataTableDensity;
+    /** Remembers the density and the hidden columns of this table in `localStorage` under this key (unique per table). Without it nothing is stored; blocked storage is ignored. */
+    persistKey?:           string;
+    /** Below `md` a row is a card showing every column (see `meta.mobile`); `'table'` keeps the scrolling table. Default `'cards'`. */
+    mobileLayout?:         'cards' | 'table';
     class?:                string;
 
     // ── i18n ─────────────────────────────────────────────────────────────────
@@ -107,6 +125,7 @@
     stickyHeader = true,
     pinFirstColumn = false,
     rowActions,
+    rowActionsCell,
     maxHeight,
     rowId,
     groupBy,
@@ -119,6 +138,9 @@
     onExport,
     hasActiveFilters,
     onClearFilters,
+    density = $bindable(),
+    persistKey,
+    mobileLayout = 'cards',
     class: className = '',
     labels,
   }: Props = $props();
@@ -190,6 +212,36 @@
     else onSortingChange?.(v);
   }
 
+  // ── Column visibility, density and what is remembered ─────────────────────
+  let _visibility = $state<ColumnVisibilityState>({});
+  function handleVisibilityChange(v: Updater<ColumnVisibilityState>) {
+    _visibility = typeof v === 'function' ? v(_visibility) : v;
+    if (persistKey) writePersisted(persistKey, { columns: _visibility });
+  }
+  function setDensity(next: DataTableDensity) {
+    density = next;
+    if (persistKey) writePersisted(persistKey, { density: next });
+  }
+  const densityEnabled = $derived(density !== undefined || !!persistKey);
+  // Restored after mount: the server and the first client render never read storage (no hydration mismatch).
+  onMount(() => {
+    if (!persistKey) return;
+    const saved = readPersisted(persistKey);
+    if (saved.density) density = saved.density;
+    if (saved.columns) _visibility = saved.columns;
+  });
+
+  // Below `md` a row is a card. Measured after mount, so the server HTML is the table.
+  let narrow = $state(false);
+  onMount(() => {
+    const mq = matchMedia(`(max-width: ${BREAKPOINTS.md - 0.02}px)`);
+    narrow = mq.matches;
+    const on = (e: MediaQueryListEvent) => (narrow = e.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  });
+  const cards = $derived(narrow && mobileLayout === 'cards');
+
   // ── Table instance ────────────────────────────────────────────────────────
   const table = createCaTable({
     get columns()            { return columns; },
@@ -206,11 +258,13 @@
       get globalFilter()   { return resolvedFilter; },
       get pagination()     { return resolvedPagination; },
       get sorting()        { return resolvedSorting; },
+      get columnVisibility() { return _visibility; },
     },
     onGlobalFilterChange: (v) =>
       handleFilterChange(typeof v === 'function' ? v(resolvedFilter) : v),
     onPaginationChange:   handlePaginationChange,
     onSortingChange:      handleSortingChange,
+    onColumnVisibilityChange: handleVisibilityChange,
   });
 
   const rows         = $derived(table.getRowModel().rows);
@@ -233,12 +287,18 @@
     return Array.from(map, ([key, list]) => ({ key: key as string | undefined, rows: list }));
   });
   let collapsed = $state<Record<string, boolean>>({});
-  /** Width of the `rowActions` column when the table has a fixed layout (resizable columns). */
+  /** Width of the actions column when the table has a fixed layout (resizable columns), before its shortcuts. */
   const ACTIONS_W = 96;
-  const colCount = $derived(table.getVisibleLeafColumns().length + (onReorder ? 1 : 0) + (rowActions ? 1 : 0));
+  const hasActionsCol = $derived(!!rowActions || !!rowActionsCell);
+  /** A row's actions without the `hidden` ones. */
+  const actionsOf = (row: TData) => (rowActions?.(row) ?? []).filter((a) => !a.hidden);
+  const actionsW = $derived(
+    ACTIONS_W + 48 * Math.max(0, ...rows.map((r) => actionsOf(r.original).filter((a) => a.primary).length))
+  );
+  const colCount = $derived(table.getVisibleLeafColumns().length + (onReorder ? 1 : 0) + (hasActionsCol ? 1 : 0));
   // A fixed layout is exactly as wide as its columns; `width: 100%` would stretch them past their size.
   const tableWidth = $derived(
-    table.getVisibleLeafColumns().reduce((sum, c) => sum + c.getSize(), 0) + (onReorder ? 44 : 0) + (rowActions ? ACTIONS_W : 0)
+    table.getVisibleLeafColumns().reduce((sum, c) => sum + c.getSize(), 0) + (onReorder ? 44 : 0) + (hasActionsCol ? actionsW : 0)
   );
   const resizable = $derived(table.getAllLeafColumns().some((c) => c.columnDef.meta?.resizable));
 
@@ -255,6 +315,39 @@
       from: { group: groupBy ? e.from.container : undefined, index: e.from.index },
       to: { group: groupBy ? e.to.container : undefined, index: e.to.index },
     });
+  }
+
+  // ── Row actions: one confirmation dialog and one action sheet per table ───
+  let confirming = $state<DataTableRowAction | null>(null);
+  let confirmOpen = $state(false);
+  function runAction(action: DataTableRowAction) {
+    if (!action.confirm) {
+      action.onSelect();
+      return;
+    }
+    confirming = action;
+    confirmOpen = true;
+  }
+  const actionsLabelOf = (row: { id: string }) => t().dataTable.actionsFor(labelOf(row.id));
+
+  // The sheet a long press on a card opens: the same actions, as full-width buttons.
+  let sheet = $state<{ id: string; actions: DataTableRowAction[] } | null>(null);
+  let sheetOpen = $state(false);
+  function openSheet(row: { id: string; original: TData }) {
+    const actions = actionsOf(row.original);
+    if (!actions.length || sheetOpen) return;
+    sheet = { id: row.id, actions };
+    sheetOpen = true;
+  }
+
+  // Cards have no header row to sort by: a select takes its place.
+  const sortable = $derived(table.getVisibleLeafColumns().filter((c) => c.getCanSort()));
+  const sortValue = $derived(
+    resolvedSorting[0] ? `${resolvedSorting[0].id}:${resolvedSorting[0].desc ? 'desc' : 'asc'}` : ''
+  );
+  function sortBy(value: string) {
+    const at = value.lastIndexOf(':');
+    handleSortingChange(at < 0 ? [] : [{ id: value.slice(0, at), desc: value.slice(at + 1) === 'desc' }]);
   }
 
   /** Clicks that belong to a control inside the cell are not row clicks. */
@@ -280,6 +373,20 @@
     intentRow = e.currentTarget;
     onRowIntent?.(row);
   }
+
+  /** Attributes a row and a card share: tab stop, name, click, keys, intent. */
+  function rowProps(row: Row_): HTMLAttributes<HTMLElement> {
+    return {
+      class: onRowClick ? 'ca-datatable__row--clickable' : undefined,
+      tabindex: onRowClick ? 0 : undefined,
+      'aria-label': onRowClick && rowLabel ? rowLabel(row.original) : undefined,
+      onclick: onRowClick ? (e) => rowClick(e, row.original) : undefined,
+      onkeydown: onRowClick ? (e) => rowKey(e, row.original) : undefined,
+      onpointerenter: onRowIntent ? (e) => intend(e, row.original) : undefined,
+      onpointerdown: onRowIntent ? (e) => intend(e, row.original) : undefined,
+      onpointerleave: onRowIntent ? leave : undefined,
+    };
+  }
   function leave(e: PointerEvent) {
     if (intentRow === e.currentTarget) intentRow = null;
   }
@@ -288,6 +395,62 @@
   const skeletonRows  = $derived(Array.from({ length: resolvedPagination.pageSize }, (_, i) => i));
   const skeletonCells = $derived(Array.from({ length: colCount }, (_, i) => i));
 </script>
+
+{#snippet noResults()}
+  <div class="ca-datatable__no-results-inner">
+    <div class="ca-datatable__no-results-icon">
+      {#if isFiltered}
+        <SearchX size={20} stroke-width={1.5} />
+      {:else}
+        <Inbox size={20} stroke-width={1.5} />
+      {/if}
+    </div>
+    <p class="ca-datatable__no-results-title">
+      {#if isFiltered}
+        {labels?.noResults ?? t().dataTable.noResults}
+      {:else}
+        {labels?.noRecords ?? t().dataTable.noRecords}
+      {/if}
+    </p>
+    <p class="ca-datatable__no-results-sub">
+      {#if isFiltered}
+        {labels?.noResultsSub ?? t().dataTable.noResultsSub}
+      {:else}
+        {labels?.noRecordsSub ?? t().dataTable.noRecordsSub}
+      {/if}
+    </p>
+    {#if onClearFilters && isFiltered}
+      <button
+        class="ca-datatable__clear"
+        onclick={() => { handleFilterChange(''); onClearFilters(); }}
+        type="button"
+      >{labels?.clearFilters ?? t().dataTable.clearFilters}</button>
+    {:else if resolvedFilter}
+      <button
+        class="ca-datatable__clear"
+        onclick={() => handleFilterChange('')}
+        type="button"
+      >{labels?.clearSearch ?? t().dataTable.clearSearch}</button>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet groupButton(group: string, count: number, open: boolean)}
+  <button
+    type="button"
+    class="ca-datatable__group-toggle"
+    aria-expanded={open}
+    onclick={() => (collapsed = { ...collapsed, [group]: open })}
+  >
+    <ChevronDown size={14} aria-hidden="true" class="ca-datatable__group-chevron" />
+    {#if groupLabel}
+      {@render groupLabel({ group, count })}
+    {:else}
+      <span>{group}</span>
+      <span class="ca-datatable__group-count">{count}</span>
+    {/if}
+  </button>
+{/snippet}
 
 <div class="ca-datatable {className}">
   <DataTableToolbar
@@ -298,6 +461,9 @@
     {searchPlaceholder}
     {isLoading}
     {isExporting}
+    showDensity={densityEnabled && !cards}
+    density={density ?? 'default'}
+    onDensityChange={setDensity}
     {onExport}
   >
     {@render children?.()}
@@ -311,6 +477,53 @@
   {:else}
     <div class="ca-datatable__glass">
       {#if isLoading && !isEmpty}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
+      {#if cards}
+        <div class="ca-datatable__cards" class:ca-datatable__cards--busy={isLoading && !isEmpty} aria-busy={isLoading ? 'true' : undefined}>
+          {#if sortable.length}
+            <label class="ca-datatable__sort">
+              <span>{t().dataTable.sortBy}</span>
+              <select aria-label={t().dataTable.sortBy} value={sortValue} onchange={(e) => sortBy(e.currentTarget.value)}>
+                <option value="">{t().dataTable.sortDefault}</option>
+                {#each sortable as c (c.id)}
+                  <option value="{c.id}:asc">{t().dataTable.sortAscending(columnLabel(c))}</option>
+                  <option value="{c.id}:desc">{t().dataTable.sortDescending(columnLabel(c))}</option>
+                {/each}
+              </select>
+            </label>
+          {/if}
+          {#if isEmpty && isLoading}
+            <ul class="ca-datatable__card-list" aria-hidden="true">
+              {#each skeletonRows as n (n)}
+                <li class="ca-datatable__card-skeleton"><span class="ca-datatable__skeleton">&nbsp;</span></li>
+              {/each}
+            </ul>
+          {:else if isEmpty}
+            {@render noResults()}
+          {:else}
+            {#each sections as section (section.key ?? '')}
+              {@const group = section.key}
+              {@const open = group === undefined || !collapsed[group]}
+              {#if group !== undefined}
+                <div class="ca-datatable__group-bar">{@render groupButton(group, section.rows.length, open)}</div>
+              {/if}
+              {#if open}
+                <ul class="ca-datatable__card-list">
+                  {#each section.rows as row (row.id)}
+                    <DataTableCard
+                      {row}
+                      rowProps={rowProps(row)}
+                      actions={actionsOf(row.original)}
+                      actionsLabel={actionsLabelOf(row)}
+                      onrun={runAction}
+                      onsheet={() => openSheet(row)}
+                    />
+                  {/each}
+                </ul>
+              {/if}
+            {/each}
+          {/if}
+        </div>
+      {:else}
       <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
@@ -330,6 +543,7 @@
           class:ca-datatable__table--sticky={stickyHeader}
           class:ca-datatable__table--pinned={pinFirstColumn}
           class:ca-datatable__table--grip={!!onReorder}
+          class:ca-datatable__table--compact={density === 'compact'}
           style:--ca-datatable-w={resizable ? `${tableWidth}px` : undefined}
         >
           {#if resizable}
@@ -338,7 +552,7 @@
               {#each table.getVisibleLeafColumns() as column (column.id)}
                 <col style:--ca-col-w="{column.getSize()}px" />
               {/each}
-              {#if rowActions}<col style:--ca-col-w="{ACTIONS_W}px" />{/if}
+              {#if hasActionsCol}<col style:--ca-col-w="{actionsW}px" />{/if}
             </colgroup>
           {/if}
           <thead class="ca-datatable__thead">
@@ -367,7 +581,7 @@
                     {/if}
                   </th>
                 {/each}
-                {#if rowActions}
+                {#if hasActionsCol}
                   <th class="ca-datatable__pin-end" scope="col"><span class="ca-sr-only">{labels?.actions ?? t().dataTable.actions}</span></th>
                 {/if}
               </tr>
@@ -387,42 +601,7 @@
             <tbody class="ca-datatable__tbody">
               <tr>
                 <td class="ca-datatable__no-results" colspan={colCount}>
-                  <div class="ca-datatable__no-results-inner">
-                    <div class="ca-datatable__no-results-icon">
-                      {#if isFiltered}
-                        <SearchX size={20} stroke-width={1.5} />
-                      {:else}
-                        <Inbox size={20} stroke-width={1.5} />
-                      {/if}
-                    </div>
-                    <p class="ca-datatable__no-results-title">
-                      {#if isFiltered}
-                        {labels?.noResults ?? t().dataTable.noResults}
-                      {:else}
-                        {labels?.noRecords ?? t().dataTable.noRecords}
-                      {/if}
-                    </p>
-                    <p class="ca-datatable__no-results-sub">
-                      {#if isFiltered}
-                        {labels?.noResultsSub ?? t().dataTable.noResultsSub}
-                      {:else}
-                        {labels?.noRecordsSub ?? t().dataTable.noRecordsSub}
-                      {/if}
-                    </p>
-                    {#if onClearFilters && isFiltered}
-                      <button
-                        class="ca-datatable__clear"
-                        onclick={() => { handleFilterChange(''); onClearFilters(); }}
-                        type="button"
-                      >{labels?.clearFilters ?? t().dataTable.clearFilters}</button>
-                    {:else if resolvedFilter}
-                      <button
-                        class="ca-datatable__clear"
-                        onclick={() => handleFilterChange('')}
-                        type="button"
-                      >{labels?.clearSearch ?? t().dataTable.clearSearch}</button>
-                    {/if}
-                  </div>
+                  {@render noResults()}
                 </td>
               </tr>
             </tbody>
@@ -446,38 +625,14 @@
                 {#if group !== undefined}
                   <tr class="ca-datatable__group-row">
                     <th scope="rowgroup" colspan={colCount} class="ca-datatable__group">
-                      <button
-                        type="button"
-                        class="ca-datatable__group-toggle"
-                        aria-expanded={open}
-                        onclick={() => (collapsed = { ...collapsed, [group]: open })}
-                      >
-                        <ChevronDown size={14} aria-hidden="true" class="ca-datatable__group-chevron" />
-                        {#if groupLabel}
-                          {@render groupLabel({ group, count: section.rows.length })}
-                        {:else}
-                          <span>{group}</span>
-                          <span class="ca-datatable__group-count">{section.rows.length}</span>
-                        {/if}
-                      </button>
+                      {@render groupButton(group, section.rows.length, open)}
                     </th>
                   </tr>
                 {/if}
                 {#if open}
                   {#each section.rows as row (row.id)}
                     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-                    <tr
-                      data-row
-                      data-dnd-item={onReorder ? row.id : undefined}
-                      class:ca-datatable__row--clickable={!!onRowClick}
-                      tabindex={onRowClick ? 0 : undefined}
-                      aria-label={onRowClick && rowLabel ? rowLabel(row.original) : undefined}
-                      onclick={onRowClick ? (e) => rowClick(e, row.original) : undefined}
-                      onkeydown={onRowClick ? (e) => rowKey(e, row.original) : undefined}
-                      onpointerenter={onRowIntent ? (e) => intend(e, row.original) : undefined}
-                      onpointerdown={onRowIntent ? (e) => intend(e, row.original) : undefined}
-                      onpointerleave={onRowIntent ? leave : undefined}
-                    >
+                    <tr {...rowProps(row)} data-row data-dnd-item={onReorder ? row.id : undefined}>
                       {#if onReorder}
                         <td class="ca-datatable__grip-cell">
                           <button
@@ -493,8 +648,12 @@
                       {#each row.getVisibleCells() as cell, ci (cell.id)}
                         <td class:ca-datatable__pin-start={pinFirstColumn && ci === 0}><FlexRender {cell} /></td>
                       {/each}
-                      {#if rowActions}
-                        <td class="ca-datatable__pin-end" data-no-row-click>{@render rowActions(row.original)}</td>
+                      {#if hasActionsCol}
+                        {@const acts = actionsOf(row.original)}
+                        <td class="ca-datatable__pin-end" data-no-row-click>
+                          {@render rowActionsCell?.(row.original)}
+                          {#if acts.length}<DataTableRowActions actions={acts} label={actionsLabelOf(row)} onrun={runAction} />{/if}
+                        </td>
                       {/if}
                     </tr>
                   {/each}
@@ -504,10 +663,43 @@
           {/if}
         </table>
       </div>
+      {/if}
     </div>
   {/if}
 
   <DataTablePagination {table} total={resolvedTotal} />
+
+  {#if confirming}
+    <AlertDialog
+      bind:open={confirmOpen}
+      title={confirming.confirm?.title ?? confirming.label}
+      description={confirming.confirm?.description}
+      confirmLabel={confirming.confirm?.confirmLabel}
+      destructive={confirming.destructive}
+      onconfirm={() => confirming?.onSelect()}
+    />
+  {/if}
+  {#if cards && sheet}
+    <Drawer bind:open={sheetOpen} side="bottom" title={labelOf(sheet.id)}>
+      <ul class="ca-datatable__sheet">
+        {#each sheet.actions as action (action.label)}
+          {@const Icon = action.icon}
+          <li>
+            <Button
+              variant="ghost"
+              tone={action.destructive ? 'danger' : 'brand'}
+              fullWidth
+              align="start"
+              onclick={() => { sheetOpen = false; runAction(action); }}
+            >
+              {#snippet leading()}{#if Icon}<Icon size={16} />{/if}{/snippet}
+              {action.label}
+            </Button>
+          </li>
+        {/each}
+      </ul>
+    </Drawer>
+  {/if}
 </div>
 
 <style>
@@ -787,5 +979,37 @@
     }
 
     .ca-datatable__clear:hover { background: var(--ca-action-hover); }
+
+    /* ── Compact density ──────────────────────────────────────────────────── */
+    .ca-datatable__table--compact .ca-datatable__thead th { height: var(--ca-control-height-sm); }
+    .ca-datatable__table--compact .ca-datatable__tbody td { padding-block: var(--ca-space-1); }
+
+    /* ── Cards (below md) ─────────────────────────────────────────────────── */
+    .ca-datatable__cards { display: flex; flex-direction: column; min-width: 0; }
+    .ca-datatable__cards--busy { opacity: 0.7; }
+    .ca-datatable__card-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+    .ca-datatable__card-skeleton { padding: var(--ca-space-4) var(--ca-space-3); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
+    .ca-datatable__sort {
+      display: flex;
+      align-items: center;
+      gap: var(--ca-space-2);
+      padding: var(--ca-space-2) var(--ca-space-3);
+      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-text-secondary);
+    }
+    .ca-datatable__sort select {
+      flex: 1;
+      min-width: 0;
+      min-height: var(--ca-touch-target);
+      padding: 0 var(--ca-space-2);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
+      border-radius: var(--ca-radius-control);
+      background: var(--ca-surface-raised);
+      color: var(--ca-text-primary);
+      font: inherit;
+    }
+    .ca-datatable__group-bar { background: var(--ca-surface-sunken, var(--ca-action-hover)); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); font-weight: var(--ca-font-weight-semibold); font-size: var(--ca-font-size-label); color: var(--ca-text-secondary); }
+    .ca-datatable__sheet { display: flex; flex-direction: column; gap: var(--ca-space-1); margin: 0; padding: 0; list-style: none; }
 }
 </style>
