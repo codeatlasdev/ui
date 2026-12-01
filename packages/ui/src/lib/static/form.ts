@@ -2,7 +2,7 @@
 //
 // `staticForm` + `formField` write the HTML a form needs to work and look right before any script loads
 // (`ca-sform*` classes in `styles/static.css`): labelled controls, the right mobile keyboard, an empty
-// `role="status"` region ready to be filled. `enhanceForm()` (`@codeatlasdev/ui/forms`) then adds the
+// focusable status line ready to be filled (spoken through `announce()` by `enhanceForm`). `enhanceForm()` (`@codeatlasdev/ui/forms`) then adds the
 // per-field messages, focus and the request on top of the same markup.
 
 import { getGroup } from "../i18n/catalog.js";
@@ -111,6 +111,6 @@ export function staticForm(o: StaticFormOptions): string {
 		"form",
 		`ca-sform${o.class ? ` ${o.class}` : ""}`,
 		{ action: o.action, method: o.method ?? "post", "aria-label": o.label },
-		`${o.hidden ?? ""}${o.fields.join("")}<button class="ca-mk-btn ca-mk-btn--primary ca-sform__submit" type="submit">${esc(o.submit)}</button><p class="ca-sform__status" data-ca-form-status role="status" tabindex="-1"></p>`
+		`${o.hidden ?? ""}${o.fields.join("")}<button class="ca-mk-btn ca-mk-btn--primary ca-sform__submit" type="submit">${esc(o.submit)}</button><p class="ca-sform__status" data-ca-form-status tabindex="-1"></p>`
 	)}`;
 }

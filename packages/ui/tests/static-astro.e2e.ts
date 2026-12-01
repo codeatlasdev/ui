@@ -350,6 +350,13 @@ describe("the optional scripts add Escape, click-outside, the player and the mes
 		expect(await page.locator("[data-ca-form-status]").textContent()).toBe(
 			"Fix 3 fields to continue"
 		);
+		expect(await page.locator("[data-ca-form-status]").getAttribute("role")).toBeNull();
+		// `announce()` fills its region on the next frame: wait for the text, not for a time.
+		await page.waitForFunction(
+			() =>
+				document.querySelector('[data-ca-announcer="assertive"]')?.textContent ===
+				"Fix 3 fields to continue"
+		);
 		await axe(page, "form with errors");
 		await ctx.close();
 	});

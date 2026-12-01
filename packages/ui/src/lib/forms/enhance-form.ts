@@ -2,11 +2,12 @@
 //
 // The form is server-rendered markup that submits on its own. This adds what a page can do better with
 // script: one message per invalid field (`aria-invalid`, `aria-describedby`), focus on the first
-// invalid control, a `role="status"` summary, a request that keeps the page, and focus on the result.
+// invalid control, a summary spoken through the shared `announce()` and shown as plain text, a request that keeps the page, and focus on the result.
 // Plain TypeScript, no Svelte: a page script imports it from `@codeatlasdev/ui/static` (the same function is exported by `@codeatlasdev/ui/forms`).
 
 import { getGroup } from "../i18n/catalog.js";
 import { forms } from "../i18n/groups/forms.js";
+import { announce } from "../utils/announce.js";
 
 type FormMessages = ReturnType<typeof getGroup<typeof forms>>;
 
@@ -76,7 +77,7 @@ function fields(form: HTMLFormElement): Control[] {
  *
  *   const off = enhanceForm(document.querySelector("form"), { endpoint: "/api/lead" });
  *
- * Markup it uses when present, and creates when not: `[data-ca-form-status]` (the live region, focusable)
+ * Markup it uses when present, and creates when not: `[data-ca-form-status]` (plain text, focusable: not a live region, `announce()` speaks)
  * and, next to each control, `[data-ca-error-for="<name>"]`.
  */
 export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}): () => void {
@@ -98,7 +99,6 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 			el.setAttribute("data-ca-form-status", "");
 			form.append(el);
 		}
-		el.setAttribute("role", "status");
 		el.setAttribute("tabindex", "-1");
 		return el;
 	};
@@ -107,6 +107,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 		const el = statusEl();
 		el.textContent = text;
 		el.setAttribute("data-state", state);
+		announce(text, state === "error" ? "assertive" : "polite");
 		if (focus) el.focus();
 	}
 

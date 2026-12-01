@@ -339,7 +339,7 @@ describe("static form markup (#755)", () => {
 		).not.toBeNull();
 	});
 
-	it("the form posts by itself and carries a ready, focusable status region", () => {
+	it("the form posts by itself and carries a focusable status line that is not a live region", () => {
 		const root = mount(
 			S.staticForm({
 				action: "/api/lead",
@@ -356,7 +356,8 @@ describe("static form markup (#755)", () => {
 		expect(f?.getAttribute("method")).toBe("post");
 		expect(f?.getAttribute("aria-label")).toBe("Contact");
 		const s = root.querySelector("[data-ca-form-status]");
-		expect(s?.getAttribute("role")).toBe("status");
+		expect(s?.hasAttribute("role")).toBe(false);
+		expect(s?.hasAttribute("aria-live")).toBe(false);
 		expect(s?.getAttribute("tabindex")).toBe("-1");
 		expect(root.querySelector('input[type="checkbox"]')?.hasAttribute("required")).toBe(true);
 		expect(root.querySelector('button[type="submit"]')?.textContent).toBe("Send");

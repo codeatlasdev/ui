@@ -767,7 +767,7 @@ Opt-in sheet `@codeatlasdev/ui/styles/static.css` (a layer of `ca.components`); 
 
 `.ca-sform` `.ca-sform__check` `.ca-sform__control` `.ca-sform__error` `.ca-sform__field` `.ca-sform__field--check` `.ca-sform__hint` `.ca-sform__label` `.ca-sform__optional` `.ca-sform__status` `.ca-sform__submit`
 
-`[data-ca-form-status]` is the live region (`role="status"`, `tabindex="-1"`), with `[data-state="sending|success|error"]` set by `enhanceForm`; `[data-ca-error-for="<name>"]` marks a field's message and `aria-busy` the form while it sends.
+`[data-ca-form-status]` is the status line (plain text, `tabindex="-1"`: it takes focus on success; `announce()` speaks the same text), with `[data-state="sending|success|error"]` set by `enhanceForm`; `[data-ca-error-for="<name>"]` marks a field's message and `aria-busy` the form while it sends.
 
 ## Stack
 

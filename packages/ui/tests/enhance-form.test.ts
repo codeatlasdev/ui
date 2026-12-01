@@ -38,7 +38,16 @@ const fetching =
 	};
 let off: () => void = () => {};
 
+/** What the shared `announce()` region holds, per politeness. */
+const spoken = (p: "polite" | "assertive") =>
+	document.querySelector(`[data-ca-announcer="${p}"]`)?.textContent ?? "";
+
 beforeEach(() => {
+	// `announce()` fills its region on the next frame: run frames at once.
+	(globalThis as { requestAnimationFrame: unknown }).requestAnimationFrame = (cb: () => void) => {
+		cb();
+		return 0;
+	};
 	document.body.innerHTML = MARKUP;
 	document.documentElement.lang = "en";
 	calls = [];
@@ -66,11 +75,13 @@ describe("enhanceForm: validation (#755)", () => {
 		expect(field("email").getAttribute("aria-describedby")?.split(" ")).toContain("hint");
 	});
 
-	it("focuses the first invalid field and summarises in the live region", () => {
+	it("focuses the first invalid field, shows the summary and announces it assertively", () => {
 		off = enhanceForm(form());
 		submit();
 		expect(document.activeElement).toBe(field("name"));
-		expect(status().getAttribute("role")).toBe("status");
+		expect(status().hasAttribute("role")).toBe(false);
+		expect(status().hasAttribute("aria-live")).toBe(false);
+		expect(spoken("assertive")).toBe("Fix 2 fields to continue");
 		expect(status().textContent).toBe("Fix 2 fields to continue");
 		expect(status().getAttribute("data-state")).toBe("error");
 	});
@@ -118,6 +129,7 @@ describe("enhanceForm: sending (#755)", () => {
 		const e = submit();
 		expect(e.defaultPrevented).toBe(true);
 		expect(status().textContent).toBe("Sending…");
+		expect(spoken("polite")).toBe("Sending…");
 		expect(form().getAttribute("aria-busy")).toBe("true");
 		await Bun.sleep(0);
 		expect(calls).toHaveLength(1);
@@ -128,6 +140,7 @@ describe("enhanceForm: sending (#755)", () => {
 		);
 		expect(field("name").value).toBe("");
 		expect(status().textContent).toBe("Sent. Thank you!");
+		expect(spoken("polite")).toBe("Sent. Thank you!");
 		expect(status().getAttribute("data-state")).toBe("success");
 		expect(status().getAttribute("tabindex")).toBe("-1");
 		expect(document.activeElement).toBe(status());
@@ -191,6 +204,7 @@ describe("enhanceForm: sending (#755)", () => {
 		submit();
 		await Bun.sleep(0);
 		expect(status().textContent).toBe("Mail is down");
+		expect(spoken("assertive")).toBe("Mail is down");
 	});
 
 	it("calls onSuccess with the response and the form", async () => {

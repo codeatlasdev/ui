@@ -1,6 +1,6 @@
 ---
 title: Static forms
-description: "A form that is server-rendered HTML and submits with no script, plus enhanceForm(form, options): one message per field, focus on the first invalid field, a live status, a request that keeps the page. No framework."
+description: "A form that is server-rendered HTML and submits with no script, plus enhanceForm(form, options): one message per field, focus on the first invalid field, a status line spoken through announce, a request that keeps the page. No framework."
 group: Inputs
 order: 70
 ---
@@ -41,7 +41,7 @@ The markup posts to `action` and the browser validates (`required`, `type`, `pat
 - the control is at least 44px tall and 16px in size (no zoom when it takes focus on iOS), the checkbox is 24px in a 44px row;
 - each kind brings its mobile keyboard: `email` is `type=email`, `inputmode=email`, no auto-capital, `autocomplete=email`; `tel` is `type=tel`, `inputmode=tel`; `url` the same way; `number` is `inputmode=numeric` (pass `pattern`). Every text control gets `enterkeyhint=next`. `attrs` overrides any of it (`autocomplete`, `pattern`, `maxlength`);
 - the label is tied to the control, the `description` is its `aria-describedby`, `optional` writes "(optional)" in the page language;
-- the form ends with an empty `role="status"` region with `tabindex="-1"`, ready to be filled.
+- the form ends with an empty status line with `tabindex="-1"`, ready to be filled. It is plain text, not a live region: what is spoken goes through `announce()`, which `enhanceForm` calls.
 
 ## With `enhanceForm`
 
@@ -49,10 +49,10 @@ The markup posts to `action` and the browser validates (`required`, `type`, `pat
 
 | When | What happens |
 |---|---|
-| Submit with invalid fields | The submit is stopped. Each bad field gets `aria-invalid` and a `p.ca-sform__error` joined to its `aria-describedby` (what the field already referenced is kept). Focus moves to the first bad field and the status says how many to fix. |
+| Submit with invalid fields | The submit is stopped. Each bad field gets `aria-invalid` and a `p.ca-sform__error` joined to its `aria-describedby` (what the field already referenced is kept). Focus moves to the first bad field, the status says how many to fix and `announce()` speaks it assertively. |
 | A field is edited | Its message goes as soon as it is valid, and only its own reference is removed. |
-| Submit, all valid | The request is sent once (a second submit while it is in flight is ignored), `aria-busy` is on the form, the status says it is sending. |
-| 2xx | The form is reset, the status says it was sent and **takes focus**, so a keyboard or screen reader user learns the result. |
+| Submit, all valid | The request is sent once (a second submit while it is in flight is ignored), `aria-busy` is on the form, the status says it is sending (and `announce()` speaks it). |
+| 2xx | The form is reset, the status says it was sent and **takes focus**, so a keyboard or screen reader user learns the result; the same text is announced. |
 | 4xx or 5xx with `{ error, field }` | `field` gets the message and focus; without `field` the message is in the status. The typed data stays. |
 | 429 | A "too many attempts" status; the data stays. |
 | The request throws | A "no connection" status; the data stays. |
