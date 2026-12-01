@@ -125,6 +125,11 @@ describe("codeatlas-ui SKILL.md", () => {
 	const viteBlock =
 		blocks.find((b) => b.lang === "ts" && b.code.includes("caThemePlugin"))?.code ?? "";
 
+	it("lists every table row once (a rebase can merge a row in twice, #1514)", () => {
+		const rows = doc.split("\n").filter((l) => /^\| `[^`]+` \|/.test(l));
+		expect(rows.filter((r, i) => rows.indexOf(r) !== i)).toEqual([]);
+	});
+
 	it("passes the shared theme to caThemePlugin and caThemeHandle in the setup block", () => {
 		// Agents copy this block, so a bare caThemePlugin()/caThemeHandle() ships the default brand.
 		expect(viteBlock).toMatch(/caThemePlugin\(theme\)/);
