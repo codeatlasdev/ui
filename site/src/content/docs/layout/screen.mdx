@@ -1,0 +1,70 @@
+---
+title: Screen
+description: "A screen declared by what it is: its kind, its entity and its actions. One primary, secondaries by width, destructive behind a confirmation, status as chips."
+group: Layout
+order: 41
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Deal from "~/demos/layout/screen/Deal.svelte";
+import DealSrc from "~/demos/layout/screen/Deal.svelte?raw";
+
+```svelte
+<script>
+  import { Screen } from "@codeatlasdev/ui";
+</script>
+
+<Screen
+  kind="record"
+  entity={{ title: deal.name, id: deal.shortId, type: "Deal" }}
+  primary={{ id: "send", label: "Send proposal", run: send }}
+  secondary={[{ id: "export", label: "Export", run: exportDeal }]}
+  destructive={[{ id: "delete", label: "Delete deal", run: remove, confirm: "Delete this deal?" }]}
+  status={[{ tone: "warning", label: "Overdue invoice" }]}
+>
+  <!-- the body: an AppList, AppForm or AppSettings with embedded, or any content -->
+</Screen>
+```
+
+**`Screen` is the screen you declare; `AppList`, `AppForm`, `AppSettings` and `PageShell` stay public as its building blocks.** It renders a [PageShell](/docs/layout/page-shell/) for the header and the page width and puts the actions of the contract in it. Put the content in the body; a list, form or settings layout goes there with `embedded`, so the page has one header and one gutter.
+
+<Demo title="A deal" description="Resize the frame: Share goes to the menu when the header cannot hold it. Delete asks first." src={DealSrc}><Deal /></Demo>
+
+## The rules
+
+- **One primary.** `primary` is the one prominent action, in the header. Below 900 px it moves to the bar at the bottom of the screen ([StickyActions](/docs/layout/sticky-actions/)), where a thumb reaches it. Two filled buttons on one screen warn in development.
+- **Secondaries by width.** `secondary` actions stay in the header while the header's width holds them; the first one that does not fit and every one after it moves to the "More actions" menu, in the same order. The set of actions never changes with the width, only where they sit.
+- **Destructive in the menu.** `destructive` actions are never in the header. With `confirm` set, choosing one opens an `AlertDialog` first; the action runs only on its confirm button. The confirm button is the destructive variant.
+- **Status is not a button.** `status` renders `StatusChip`s (see [Badge](/docs/display/badge/) for the other pill) under the title. A chip is a fact; it takes no click and no focus.
+- **A human title.** `entity.title` is the `<h1>`. A title that looks like an id or a slug (`d1f21275`, `acme-corp-renewal`) warns in development, the same test as the `raw-text` detector. Pass the id as `entity.id`: it is shown beside the title as metadata.
+
+## Why an action went where it did
+
+`ondecisions` is called with one entry per action: `{ action, placement, reason }`. `placement` is `header`, `overflow` or `bottom`. `reason` is `primary`, `fits`, `container-width` (a secondary the header's width could not hold), `destructive` or `narrow-viewport` (the primary on a phone). It is called when the screen first renders and whenever a move changes it. In development the root also carries `data-ca-kind` and `data-ca-decisions` (the same list as JSON), so a test or an audit reads the decision without running your code.
+
+```svelte
+<Screen kind="list" entity={{ title: "Deals" }} {secondary} ondecisions={(d) => log(d)} />
+```
+
+## Kinds
+
+`kind` is one of `list`, `form`, `settings`, `record`, `dashboard` and `custom`. Today it sets the page width through `PageShell`'s `layout` (a list is wide and anchored at the start, a form is a reading column, the others are centred); recipes for the rest of a kind, panes, navigation, scroll and states, are added to the same map. `custom` takes the default width and requires `reason`: one sentence on why none of the other kinds fits. Without it the screen warns in development, so the next person reads why it is hand-made.
+
+## Accessibility
+
+The title is the page `<h1>` and names the region. Actions are real buttons with their own names; the menu button is named "More actions" (`screen.more`, "Mais ações" in pt-BR). An action with `disabledReason` stays focusable and says why when pressed, as [Button](/docs/inputs/button/) does. The confirmation is an `alertdialog` that returns focus to the menu button. The bar at the bottom is a `role="group"` named "Screen actions".
+
+<Props rows={[
+  { name: "kind", type: "'list' | 'form' | 'settings' | 'record' | 'dashboard' | 'custom'", description: "What the screen is; sets its page width." },
+  { name: "entity", type: "{ title: string; id?: string; type?: string }", description: "The thing on screen. `title` is the human title, `type` a word before it, `id` metadata beside the title." },
+  { name: "primary", type: "ScreenAction", description: "The one prominent action: in the header, at the bottom below 900 px." },
+  { name: "secondary", type: "ScreenAction[]", default: "[]", description: "Header actions while they fit; the rest in the menu." },
+  { name: "destructive", type: "ScreenAction[]", default: "[]", description: "Always in the menu; asks first when `confirm` is set." },
+  { name: "status", type: "{ tone: 'success' | 'warning' | 'error' | 'info' | 'neutral'; label: string }[]", default: "[]", description: "Chips under the title, never buttons." },
+  { name: "reason", type: "string", description: "Why no kind fits. Required with `kind=custom`." },
+  { name: "ondecisions", type: "(decisions: ScreenDecision[]) => void", description: "Where each action went and why." },
+  { name: "class", type: "string", default: "''", description: "Extra class names on the page." },
+  { name: "children", type: "Snippet", description: "The body of the screen." },
+]} />
+
+Each action is `{ id, label, run, icon?, disabled?, disabledReason?, confirm? }`; `confirm` is the question as a string, or `{ title, description?, confirmLabel? }`.

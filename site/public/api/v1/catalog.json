@@ -17,8 +17,8 @@
 		{
 			"slug": "feedback",
 			"first": "080",
-			"last": "5056",
-			"count": 41
+			"last": "5052",
+			"count": 40
 		},
 		{
 			"slug": "display",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5055",
-			"count": 64
+			"last": "5056",
+			"count": 65
 		},
 		{
 			"slug": "charts",
@@ -39010,39 +39010,37 @@
 		},
 		{
 			"id": "5056",
-			"group": "feedback",
-			"page": "boundary",
-			"variant": "Invoices",
-			"slug": "rows-nothing-failure",
-			"title": "Rows, nothing, failure",
-			"description": "Each button answers after 1.5 s. The skeleton appears after one second and has the size of the rows.",
-			"summary": "A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error.",
-			"use": "Any screen that loads a list or a record from an API and must not shift or leave a state undrawn.",
+			"group": "layout",
+			"page": "screen",
+			"variant": "Deal",
+			"slug": "a-deal",
+			"title": "A deal",
+			"description": "Resize the frame: Share goes to the menu when the header cannot hold it. Delete asks first.",
+			"summary": "A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips.",
+			"use": "The header of a record, list or settings screen where the actions must stay ordered at any width.",
 			"spec": [
-				"`createResource<string[]>((signal) =>` from `@codeatlasdev/ui/resource`, loaded from a 1.5 s timer that `signal` cancels",
-				"`<Boundary resource={invoices} shape=\"list:4\" label=\"Loading invoices\">` with an `{#snippet empty()}` and an `{#snippet children(rows)}`",
-				"Row height and gap read `--ca-boundary-row` and `--ca-boundary-gap`, the same variables the skeleton uses, so both have one box",
-				"Three buttons answer with rows, nothing or a failure; each calls `invoices.reload()`, which aborts the load in flight"
+				"`kind=\"record\"` with `id: 'd1f21275'` as metadata beside the title, one `primary`, three `secondary` actions and a `destructive` one with `confirm`",
+				"`ondecisions={(d) => (decisions = d)}` reads where each action went; `container-width` is a secondary the header could not hold"
 			],
 			"tags": [
-				"loading",
-				"skeleton",
-				"empty-state",
-				"error",
-				"resource",
-				"data"
+				"screen",
+				"actions",
+				"header",
+				"overflow",
+				"confirmation",
+				"status"
 			],
 			"shape": "wide",
 			"index": {
 				"kind": "component",
-				"subtype": "feedback",
+				"subtype": "layout",
 				"industry": [
-					"general"
+					"saas"
 				],
 				"style": [
 					"default"
 				],
-				"motion": "subtle",
+				"motion": "none",
 				"interaction": [
 					"press",
 					"keyboard"
@@ -39055,18 +39053,18 @@
 				],
 				"cost": "css",
 				"components": [
-					"Boundary",
-					"Button",
-					"EmptyState",
-					"Stack"
+					"Card",
+					"Screen"
 				],
 				"aliases": [
-					"data loading states",
-					"loading empty error",
-					"slow api"
+					"record header",
+					"action bar",
+					"overflow actions",
+					"confirm delete"
 				],
 				"related": [
-					"5055"
+					"187",
+					"188"
 				],
 				"a11y": {
 					"reducedMotion": true,
@@ -39078,30 +39076,21 @@
 				}
 			},
 			"components": [
-				"Boundary",
-				"Button",
-				"EmptyState",
-				"Stack"
+				"Card",
+				"Screen"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Boundary",
-						"Button",
-						"EmptyState",
-						"Stack"
-					]
-				},
-				{
-					"from": "@codeatlasdev/ui/resource",
-					"names": [
-						"createResource"
+						"Card",
+						"Screen",
+						"ScreenDecision"
 					]
 				}
 			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/feedback/boundary#rows-nothing-failure",
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen#a-deal",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

@@ -854,6 +854,12 @@ Re-flow: the list is a size container (`container-type: inline-size`), rows stac
 
 `data-direction="horizontal|vertical"` on `.ca-resizable` and `.ca-resizable__handle`; `data-dragging` on the group and `data-active` on the handle while it holds the pointer. `--ca-panel-size` (percent) is set inline on each panel.
 
+## Screen
+
+`.ca-screen` `.ca-screen__actions` `.ca-screen__id` `.ca-screen__more`
+
+`Screen` (#1588) renders a `PageShell`, so the page, its header, title and status row are `.ca-page-shell*`; `.ca-screen` is the extra class on that root. `.ca-screen__actions` is the header's action row: one line, every item `flex: none`, an item that does not fit carries `data-overflowed` (`display: none`, it stays in the DOM and its menu entry clicks it). `.ca-screen__more` wraps the "More actions" `IconButton`; it is shown (`data-shown`) while an item is hidden and always (`data-always`) while the screen has a destructive action. `.ca-screen__id` is the entity id beside the title (secondary text, monospace). In development the root has `data-ca-kind` and `data-ca-decisions`. Below 900 px the primary is in a `.ca-sticky-actions` bar at the end of the body.
+
 ## ScrollRow
 
 `.ca-scroll-row` `.ca-scroll-row-group` `.ca-scroll-row__track` `.ca-divider.ca-scroll-row-divider`

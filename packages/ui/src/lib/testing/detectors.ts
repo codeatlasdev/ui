@@ -1,3 +1,5 @@
+import { RAW_TEXT } from "../utils/raw-text.js";
+
 /**
  * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Eighteen checks that run on ANY page
  * (nothing here knows the kit's DOM), in Chromium and WebKit, from Playwright or from a DOM test:
@@ -290,7 +292,11 @@ interface Tap {
  * Every static detector, and the controls `focus-after-tap` will activate. Runs in the page and
  * only reads. Self-contained: Playwright serialises it, so it may not use anything from outside.
  */
-function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
+function inPage([only, o, rawText]: [
+	readonly string[] | null,
+	DetectorThresholds,
+	readonly RegExp[],
+]): {
 	findings: Finding[];
 	taps: Tap[];
 } {
@@ -524,21 +530,16 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 	// ── raw-text ──────────────────────────────────────────────────────────────────────────────────
 	// Heuristic: in the places a person reads (headings, buttons, labels, tabs, menu items, table
 	// headers, legends, summaries), a text that is a bare identifier: snake_case (`user_profile`),
-	// kebab-case with 2+ lowercase words (`user-profile-card`), a UUID, or a long hex id. Real
+	// kebab-case with 2+ lowercase words (`user-profile-card`), a UUID, or a hex id (`utils/raw-text.ts`). Real
 	// prose, single words and anything with a space are left alone.
 	if (want("raw-text")) {
 		const PLACES =
 			"h1,h2,h3,h4,h5,h6,button,[role=button],[role=tab],[role=menuitem],label,th,legend,summary,[role=heading]";
-		const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-		const raw = (s: string) =>
-			UUID.test(s) ||
-			/^[a-z][a-z0-9]*(_[a-z0-9]+)+$/.test(s) ||
-			/^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(s) ||
-			/^[0-9a-f]{16,}$/i.test(s);
+		// The patterns arrive as an argument: this function is serialised into the page and cannot import.
 		for (const el of document.body.querySelectorAll(PLACES)) {
 			if (!visible(el)) continue;
 			const t = text(el);
-			if (t && t.length <= 80 && raw(t))
+			if (t && t.length <= 80 && rawText.some((r) => r.test(t)))
 				add("raw-text", "error", `"${t}" looks like an internal identifier`, el);
 		}
 	}
@@ -1155,9 +1156,10 @@ export async function detect(
 			: Promise.resolve(fn(arg as A));
 
 	await run(() => window.scrollTo(0, 0));
-	const { findings, taps } = await run(inPage, [only, o] as [
+	const { findings, taps } = await run(inPage, [only, o, RAW_TEXT] as [
 		readonly string[] | null,
 		DetectorThresholds,
+		readonly RegExp[],
 	]);
 	const out = [...findings];
 

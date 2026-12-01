@@ -467,7 +467,7 @@ Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel titl
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
-Variables: `--ca-inset-bottom` `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top`
+Variables: `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top`
 
 Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-panel` (`closed`), `data-ca-shell` (`mobile`)
 
@@ -840,33 +840,6 @@ Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bot
 Variables: `--ca-nav-i` `--ca-nav-n`
 
 Data attributes: `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`)
-
-## Boundary
-
-`import { Boundary } from "@codeatlasdev/ui"` (generic: `T`)
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `resource` | `Resource<T>` |  | What to draw: a `createResource(...)`. |
-| `shape?` | `BoundaryShape` | `'list:3'` | Final shape of the content, so the skeleton has its geometry. |
-| `delay?` | `number` | `1000` | Wait this long (ms) before the skeleton shows. |
-| `label?` | `string` |  | Accessible name of the busy region. Default: a localised "Loading…". |
-| `emptyLabel?` | `string` |  | Title of the default empty state and the message announced when the resource is empty. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `children` (`Snippet<[T]>`): The content, given the data.; `loading`: Replaces the skeleton. It is still hidden until `delay`, so give it the geometry of the content.; `empty`: The resource is a collection (or `isEmpty` says so) and holds nothing. Without it a collection warns in dev.; `error` (`Snippet<[unknown, () => void]>`): A failed load. Gets the error and `retry`. Default: `QueryError` with a retry button.
-
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'resource' \| 'aria-busy' \| 'aria-label' \| 'role'>`
-
-Forwards other attributes to `<div>`.
-
-Parts: `ca-boundary` `ca-boundary__cards` `ca-boundary__list` `ca-boundary__loading` `ca-boundary__record-row`
-
-Variables: `--ca-boundary-gap`
-
-Data attributes: `data-shown` (`false`)
-
-Tokens: `--ca-boundary-gap`
 
 ## Box
 
@@ -2273,7 +2246,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-corner` `ca-corner__bubble` `ca-corner__character` `ca-corner__close` `ca-corner__slot`
 
-Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-float-bottom` `--ca-shell-inset-bottom` `--ca-surface-floating`
+Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-shell-inset-bottom` `--ca-surface-floating`
 
 Data attributes: `data-ca-keyboard`, `data-side` (`left` `right`), `data-walking`
 
@@ -6802,6 +6775,32 @@ Parts: `ca-scheme-asset` `ca-scheme-asset__dark` `ca-scheme-asset__light`
 
 Data attributes: `data-theme-scope` (`dark` `light`)
 
+## Screen
+
+`import { Screen } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `kind` | `ScreenKind` |  | What the screen is. It sets the page width (a list is wide, a form is a reading column) and, with #1589, the rest of the recipe. |
+| `entity?` | `{ title: string; id?: string; type?: string }` |  | The thing on screen: `title` is the human title (the `<h1>`), `type` a word before it ("Deal"), `id` shown beside the title as metadata, never as the title. |
+| `primary?` | `ScreenAction` |  | The one prominent action. In the header; below 900px in the bar at the bottom (`StickyActions`). |
+| `secondary?` | `ScreenAction[]` | `[]` | Other actions, in the header while the header's width holds them, the rest in the "More actions" menu (see `ondecisions`). |
+| `destructive?` | `ScreenAction[]` | `[]` | Actions that cannot be undone: always in the menu, with a confirmation when `confirm` is set. |
+| `status?` | `ScreenStatus[]` | `[]` | Facts about the entity, as chips under the title. |
+| `reason?` | `string` |  | Why no kind fits. Required with `kind="custom"` (a dev warning without it): the next person reads why this screen is hand-made. |
+| `ondecisions?` | `(decisions: ScreenDecision[]) => void` |  | Called with where each action went and why, when it first renders and whenever a move changes it. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`: The body: an `AppList`, `AppForm` or `AppSettings` with `embedded`, or any content.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children' \| 'role' \| 'aria-labelledby' \| 'tabindex'>`
+
+Forwards other attributes to `<div>`.
+
+Parts: `ca-screen__actions` `ca-screen__id` `ca-screen__more`
+
+Data attributes: `data-always`, `data-measuring`, `data-overflowed`, `data-shown`
+
 ## ScrollArea
 
 `import { ScrollArea } from "@codeatlasdev/ui"`
@@ -7159,7 +7158,7 @@ Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__action
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-viewport-gap`
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-viewport-gap`
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
 
@@ -7773,8 +7772,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
-
-Variables: `--ca-sticky-clear`
 
 ## StoryRail
 
@@ -8448,7 +8445,7 @@ Data attributes: `data-caption-end`, `data-caption-start`, `data-opaque`, `data-
 
 Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`
 
-Variables: `--ca-float-bottom` `--ca-float-top` `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
+Variables: `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
 
 Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 
@@ -9097,21 +9094,6 @@ Replaces `start..caret` with `insertion`; returns the new text and where the car
 function applyTrigger(text: string, caret: number, start: number, insertion: string): { text: string; caret: number }
 ```
 
-### barInsets
-
-`import { barInsets } from "@codeatlasdev/ui"`
-
-```ts
-const barInsets: {
-  readonly top: number;
-  readonly bottom: number;
-  readonly floatTop: number;
-  readonly floatBottom: number;
-  register: (el: HTMLElement, edge: BarEdge, options?: BarOptions) => () => void;
-  measure: () => void;
-}
-```
-
 ### bridgeOverlaysToHistory
 
 `import { bridgeOverlaysToHistory } from "@codeatlasdev/ui"`
@@ -9166,8 +9148,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@513: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@515: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@483: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@485: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -9625,16 +9607,6 @@ First navigable path inside a module (used by Rail/BottomNav on tap).
 
 ```ts
 function firstModulePath(mod: NavModule): string
-```
-
-### fixedBar
-
-`import { fixedBar } from "@codeatlasdev/ui"`
-
-`{@attach fixedBar("bottom")}` on a bar: registers its size on that edge for as long as it is mounted (`reserve: false` for a sticky or dismissible bar).
-
-```ts
-function fixedBar(edge: BarEdge, options?: BarOptions): Attachment<HTMLElement>
 ```
 
 ### focusField
@@ -11157,8 +11129,6 @@ Types:
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BackAction` | `type BackAction = \| { kind: "overlay" } \| { kind: "history" } \| { kind: "parent"; to: string } \| { kind: "none" };` |  |
 | `BackState` | `interface BackState { overlay: boolean; depth: number; parent?: string; }` | What the app knows when Back is pressed. |
-| `BarEdge` | `type BarEdge = "top" \| "bottom";` |  |
-| `BarOptions` | `interface BarOptions { reserve?: boolean; }` |  |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
 | `Breakpoint` | `type Breakpoint = "xs" \| keyof typeof SCALE;` |  |
 | `BuiltinPresetId` | `type BuiltinPresetId = (typeof BUILTIN_PRESETS)[number]["id"];` | Presets shipped in global.css: the ids of `BUILTIN_PRESETS` (theme/builtins.ts). |
@@ -11432,12 +11402,6 @@ Types:
 | `overlay` | `boolean` | A modal layer was open (and has just been asked to close). |
 | `depth` | `number` | In-app steps the user can go back (`navigationDepth()` in the kit). |
 | `parent?` | `string` | The declared parent of the current route. |
-
-#### BarOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `reserve?` | `boolean` | `true` (default): a fixed bar that takes the page's edge, so the page pads for it (BottomNav). `false`: a sticky or dismissible bar that is in the page's flow or may come and go; only floating layers clear it. |
 
 #### BrandColors
 

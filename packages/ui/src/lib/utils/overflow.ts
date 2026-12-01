@@ -14,6 +14,8 @@ export interface OverflowOptions {
 	gap: number;
 	/** An item that never moves (a primary action). It still takes room. */
 	pinned?: (el: HTMLElement) => boolean;
+	/** The "More" trigger is shown even when nothing moves: its width and one gap are taken off the room before anything fits. */
+	reserveAlways?: boolean;
 }
 
 /**
@@ -27,13 +29,14 @@ export function measureOverflow({
 	reserve,
 	gap,
 	pinned,
+	reserveAlways,
 }: OverflowOptions): Set<number> {
 	const widths = items.map((el) => el.getBoundingClientRect().width);
 	const room = container.clientWidth;
 	const total = (idx: number[]) =>
 		idx.reduce((sum, i) => sum + widths[i], 0) + gap * Math.max(0, idx.length - 1);
 	const all = items.map((_, i) => i);
-	if (total(all) <= room + 0.5) return new Set();
+	if (total(all) + (reserveAlways ? reserve + gap : 0) <= room + 0.5) return new Set();
 
 	const keep = all.filter((i) => pinned?.(items[i]));
 	const budget = room - reserve - gap;
@@ -64,6 +67,8 @@ export interface LayoutOverflowOptions {
 	trigger?: HTMLElement | null;
 	/** Extra items that never move, besides spacers, `data-priority="primary"` and what cannot be clicked from a menu. */
 	pinned?: (el: HTMLElement) => boolean;
+	/** The trigger stays visible with nothing moved (a menu that also holds items of its own): see {@link OverflowOptions.reserveAlways}. */
+	reserveAlways?: boolean;
 	/** The currently listed items; the result is `null` when nothing changed, so a caller can skip a state write. */
 	previous?: readonly MovedItem[];
 }
@@ -77,13 +82,14 @@ const targetOf = (el: HTMLElement) =>
 const labelOf = (el: HTMLElement) =>
 	el.dataset.overflow || el.getAttribute("aria-label") || el.textContent?.trim() || "";
 
-/** The row's own children, never the trigger wrapper (`ca-toolbar__more`, `ca-page-shell__more`). A spacer stays in the list: it takes a gap slot. */
+/** The row's own children, never the trigger wrapper (`ca-toolbar__more`, `ca-page-shell__more`, `ca-screen__more`). A spacer stays in the list: it takes a gap slot. */
 export function overflowItems(row: HTMLElement): HTMLElement[] {
 	return Array.from(row.children).filter(
 		(el): el is HTMLElement =>
 			el instanceof HTMLElement &&
 			!el.classList.contains("ca-toolbar__more") &&
-			!el.classList.contains("ca-page-shell__more")
+			!el.classList.contains("ca-page-shell__more") &&
+			!el.classList.contains("ca-screen__more")
 	);
 }
 
@@ -96,7 +102,7 @@ export function overflowItems(row: HTMLElement): HTMLElement[] {
  */
 export function layoutOverflow(
 	row: HTMLElement,
-	{ trigger, pinned, previous = [] }: LayoutOverflowOptions = {}
+	{ trigger, pinned, reserveAlways, previous = [] }: LayoutOverflowOptions = {}
 ): MovedItem[] | null {
 	const items = overflowItems(row);
 	for (const el of items) el.removeAttribute("data-overflowed");
@@ -111,6 +117,7 @@ export function layoutOverflow(
 		container: row,
 		reserve,
 		gap,
+		reserveAlways,
 		pinned: (el) =>
 			el.classList.contains("ca-toolbar-spacer") ||
 			el.dataset.priority === "primary" ||

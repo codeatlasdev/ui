@@ -14,10 +14,10 @@
 		"subtype": {
 			"component/chart": 30,
 			"component/display": 81,
-			"component/feedback": 41,
+			"component/feedback": 40,
 			"component/foundation": 19,
 			"component/input": 103,
-			"component/layout": 64,
+			"component/layout": 65,
 			"component/map": 1,
 			"component/navigation": 41,
 			"component/surface": 19,
@@ -41,8 +41,8 @@
 		"motion": {
 			"expressive": 51,
 			"immersive": 9,
-			"none": 107,
-			"subtle": 271
+			"none": 108,
+			"subtle": 270
 		},
 		"interaction": {
 			"cursor": 13,
@@ -101,16 +101,15 @@
 			"Background": 1,
 			"Badge": 5,
 			"BarChart": 5,
-			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 123,
+			"Button": 122,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
 			"Canvas": 1,
 			"CanvasPanel": 1,
-			"Card": 76,
+			"Card": 77,
 			"CardGrid": 1,
 			"Carousel": 3,
 			"CarouselItem": 3,
@@ -163,7 +162,7 @@
 			"EditableSection": 1,
 			"EmojiButton": 4,
 			"EmptyScene": 1,
-			"EmptyState": 11,
+			"EmptyState": 10,
 			"ErrorPage": 1,
 			"ExportMenu": 1,
 			"ExternalLink": 1,
@@ -245,6 +244,7 @@
 			"ResizablePanels": 2,
 			"ScatterChart": 4,
 			"SchemeAsset": 2,
+			"Screen": 1,
 			"ScrollArea": 2,
 			"SearchField": 1,
 			"Section": 1,
@@ -263,7 +263,7 @@
 			"Spinner": 2,
 			"SplashScreen": 1,
 			"SpreadsheetGrid": 1,
-			"Stack": 41,
+			"Stack": 40,
 			"Stat": 2,
 			"StatusChip": 3,
 			"Stepper": 3,
@@ -739,6 +739,6 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["drag","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Background","Canvas","CanvasPanel","Controls","Minimap"],"aliases":[],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5053","path":"display/canvas/Journey","title":"Journey","summary":"An infinite canvas with three nodes, edges, a dotted background, a minimap and zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.","use":"Journey and automation maps, org charts, any surface you pan and zoom with nodes and arrows on it.","tags":["canvas","nodes","edges","zoom","pan","minimap","graph","flow","journey"],"names":["Canvas","Mapa infinito","Lienzo infinito"]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["drag","keyboard","press"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Whiteboard"],"aliases":[],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5054","path":"display/whiteboard/Board","title":"Launch board","summary":"A whiteboard with sticky notes, a rectangle and an ellipse drawn on one Canvas2D layer, with tools for notes, shapes, text and a pen, colors, undo and SVG or PNG export.","use":"Planning boards, brainstorming, diagrams and annotations where people place and move notes and shapes freely.","tags":["whiteboard","sticky","notes","shapes","pen","draw","canvas","brainstorm","export"],"names":["Whiteboard","Quadro branco","Pizarra"]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","CollectionGroup"],"aliases":["empty queues","group empty lists","empty collections line"],"related":["5050","170"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5055","path":"layout/collection-group/Queues","title":"One full queue, four empty","summary":"Five queues side by side: one card for the queue with people and a single line, Nothing pending in, that names the four empty ones.","use":"A work panel with several queues or lists where most are empty most of the time.","tags":["empty-state","collection","queues","grid","grouping"],"names":[]},
-		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Boundary","Button","EmptyState","Stack"],"aliases":["data loading states","loading empty error","slow api"],"related":["5055"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5056","path":"feedback/boundary/Invoices","title":"Rows, nothing, failure","summary":"A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error.","use":"Any screen that loads a list or a record from an API and must not shift or leave a state undrawn.","tags":["loading","skeleton","empty-state","error","resource","data"],"names":[]}
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","Screen"],"aliases":["record header","action bar","overflow actions","confirm delete"],"related":["187","188"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5056","path":"layout/screen/Deal","title":"A deal","summary":"A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips.","use":"The header of a record, list or settings screen where the actions must stay ordered at any width.","tags":["screen","actions","header","overflow","confirmation","status"],"names":[]}
 	]
 }
