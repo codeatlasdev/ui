@@ -1,6 +1,6 @@
 ---
 title: MasterDetail
-description: "A list and the detail of the selected row. Two columns when wide, a full-screen pane with a back button on a phone, from one mount and one container query."
+description: "A list, the detail of the selected row and an optional context panel. Fixed-width columns that never move with the selection; a drawer and then a full-screen pane as the container narrows, from one mount."
 group: Layout
 order: 21
 ---
@@ -27,6 +27,25 @@ import InboxPageSrc from "~/demos/layout/master-detail/InboxPage.svelte?raw";
 Wide: the master next to the detail, with `empty` until a row is selected. Narrow: the master fills the container and the detail becomes a full-screen modal layer while `selected` is set. Escape and the back button close it, focus returns to the row, and with the [overlay-history bridge](/docs/getting-started/mobile/#back-button-on-mobile) the browser's Back closes it too.
 
 The detail is one DOM node and the split is a container query, so the first paint is right (no squeezed desktop layout flashing before hydration) and a draft in the composer survives crossing the breakpoint. The breakpoint is measured on the component's own width, so it works inside a shell with a panel.
+
+## Three regions
+
+Add `aside` for a context panel (contact, order, ticket). The columns keep their width whatever is selected or closed: `listWidth` and `asideWidth` are fixed lengths (px, rem or `clamp()`), the detail is the rest with a floor of `detailMin`, and the aside column stays reserved (blank) while no row is selected or the panel is closed, so opening a conversation never moves the list or the detail (`reserve={false}` gives the room back to the detail).
+
+The step is chosen by the container, not the window, from the lengths you set: `three` while it holds `listWidth + detailMin + asideWidth`, `two` below that (the aside becomes a drawer on the right edge), `one` below the `breakpoint` (the list fills the container and the detail is the full-screen pane). Read it with `bind:mode` or `onmodechange`. The aside is one DOM node in all three, so its state survives a resize. In `three` it shows unless `asideOpen` is `false`; in `two` and `one` it is a drawer that opens only while `asideOpen` is `true`, and Escape, the scrim, the close button and (under the overlay-history bridge) Back set it back to `false`.
+
+```svelte
+<MasterDetail bind:selected={id} bind:asideOpen bind:mode detailTitle={name} asideTitle="Contact"
+  listWidth="22rem" asideWidth="20rem" detailMin="24rem" persist="inbox-list">
+  {#snippet master()}<ConversationList />{/snippet}
+  {#snippet detail()}<Thread />{/snippet}
+  {#snippet aside()}<ContactCard />{/snippet}
+  {#snippet empty()}<EmptyState title="Select a conversation" />{/snippet}
+</MasterDetail>
+{#if mode !== "three"}<Button onclick={() => (asideOpen = true)}>Contact</Button>{/if}
+```
+
+With `resizable`, `persist="key"` saves the list width in px (not a percentage) to `localStorage` when a drag or key press settles, and restores it on mount; `onresize` reports the same px. The mode is measured in the browser, so the server HTML and the first paint show the two-column layout with the aside closed, and the aside column appears once the width is known.
 
 <Demo title="Inbox" description="Narrow the window below 900px to see the detail become a full-screen pane." src={InboxSrc}><Inbox client:visible /></Demo>
 
@@ -112,6 +131,16 @@ Put this page in a layout whose `<main>` has no padding of its own, or inside th
   { name: "onback", type: "() => void", description: "Called after Back or Escape closes the pane." },
   { name: "resizable", type: "boolean", default: "false", description: "Wide only: a splitter (drag or arrow keys)." },
   { name: "history", type: "boolean", default: "true", description: "Give the pane a history entry under the overlay-history bridge." },
+  { name: "persist", type: "string", description: "`localStorage` key for the list width in px (with `resizable`)." },
+  { name: "onresize", type: "(px: number) => void", description: "The list width in px when a drag or key press settles." },
+  { name: "aside", type: "Snippet", description: "A context panel beside the detail (`three`) or a drawer (`two`, `one`). Rendered only while a row is selected." },
+  { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside column and of the drawer." },
+  { name: "detailMin", type: "string", default: "'24rem'", description: "Smallest the detail may get before the aside becomes a drawer." },
+  { name: "asideOpen", type: "boolean", description: "Bindable. `three`: shown unless `false`. `two`/`one`: the drawer is open while `true`." },
+  { name: "asideTitle", type: "string", description: "Header title and accessible name of the aside." },
+  { name: "reserve", type: "boolean", default: "true", description: "`three`: keep the aside column (blank) while it is closed or nothing is selected." },
+  { name: "mode", type: "'three' | 'two' | 'one'", description: "Bindable, read-only: the layout in use." },
+  { name: "onmodechange", type: "(mode) => void", description: "Called when the mode changes, and once on mount." },
   { name: "masterLabel", type: "string", description: "Accessible name of the master region." },
   { name: "master", type: "Snippet", description: "Required. The list." },
   { name: "detail", type: "Snippet", description: "Required. The selected row's detail." },

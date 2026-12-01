@@ -1,6 +1,7 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 import Harness from "./MasterDetail.test.svelte";
+import Aside from "./MasterDetailAside.test.svelte";
 
 // #744: the server cannot know the width (`responsive.width` is undefined until hydration), so
 // the server HTML alone must already hold the structure that CSS turns into list-only or split.
@@ -25,5 +26,12 @@ describe("MasterDetail on the server (#744)", () => {
 		const body = html({});
 		expect(body).toContain("ca-md--md");
 		expect(body).not.toContain('data-state="modal"');
+	});
+
+	it("#1021: the aside is in the server HTML once, closed, with its column reserved by CSS", () => {
+		const body = render(Aside, { props: { selected: "maria" } }).body;
+		expect(body.match(/data-testid="contact"/g)).toHaveLength(1);
+		expect(body).toContain("ca-md__aside");
+		expect(body).toContain('data-state="closed"');
 	});
 });

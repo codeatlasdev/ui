@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { ArrowLeft } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { ArrowLeft, X } from '@lucide/svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { masterDetail } from '../../i18n/groups/masterDetail.js';
   import { keyboardAware } from '../../actions/keyboard-aware.js';
   import { openLayer, type LayerHandle } from '../../primitives/index.js';
   import IconButton from '../Button/IconButton.svelte';
+  import { storageGet, storageSet } from '../../utils/local-storage.js';
   const t = useMessages(masterDetail);
 
   /**
@@ -16,6 +17,11 @@
    * - Narrow: the master fills the container; the detail becomes a full-screen modal layer (the
    *   same registration as MobilePane: Escape and the back button close it, focus returns to the
    *   row, and with the overlay-history bridge the browser's Back closes it) while `selected` is set.
+   *
+   * - Three regions: pass `aside` (a context panel) and it sits to the right of the detail while the container
+   *   holds `listWidth + detailMin + asideWidth` (`mode` is `three`); below that it is a drawer you open with
+   *   `asideOpen` (`two`, `one`). Every column keeps its width whatever is selected or closed: the aside column
+   *   stays reserved (`reserve`), so opening or closing a row never moves the list or the detail.
    *
    * The detail is ONE DOM node: the split is a container query, so the first paint is right (no
    * flash of the squeezed desktop layout) and a draft in the composer survives crossing the
@@ -45,6 +51,29 @@
     history?: boolean;
     /** Accessible name of the master region. */
     masterLabel?: string;
+    /** `localStorage` key: the list width (px) a drag or key press leaves is saved there and restored on mount. Needs `resizable`. */
+    persist?: string;
+    /** Called with the list width in px when a drag or key press settles. */
+    onresize?: (px: number) => void;
+    /** A context panel to the right of the detail, rendered only while a row is selected. */
+    aside?: Snippet;
+    /** Width of the aside column when `three`, and of the drawer. Any CSS length. @default '20rem' */
+    asideWidth?: string;
+    /** Smallest the detail may get before the aside leaves its column for a drawer. Any CSS length. @default '24rem' */
+    detailMin?: string;
+    /**
+     * `three`: the aside shows in its column unless this is `false`. `two` / `one`: the aside is a drawer that
+     * opens only while this is `true` (Escape, Back and the scrim set it to `false`). Bindable.
+     */
+    asideOpen?: boolean;
+    /** Header title and accessible name of the aside. */
+    asideTitle?: string;
+    /** `three`: keep the aside column (blank) while it is closed or no row is selected, so nothing moves. @default true */
+    reserve?: boolean;
+    /** The layout in use: `three` (list, detail, aside), `two` (list, detail) or `one` (list, then a full-screen detail). Bindable, read-only. */
+    mode?: 'three' | 'two' | 'one';
+    /** Called when `mode` changes (and once on mount with the measured mode). */
+    onmodechange?: (mode: 'three' | 'two' | 'one') => void;
     master: Snippet;
     detail: Snippet;
     /** Wide only: shown in the detail column while nothing is selected. */
@@ -61,6 +90,16 @@
     resizable = false,
     history = true,
     masterLabel,
+    persist,
+    onresize,
+    aside,
+    asideWidth = '20rem',
+    detailMin = '24rem',
+    asideOpen = $bindable(),
+    asideTitle = '',
+    reserve = true,
+    mode = $bindable('two'),
+    onmodechange,
     master,
     detail,
     empty,
@@ -72,19 +111,65 @@
   let root = $state<HTMLElement>();
   let pane = $state<HTMLDialogElement>();
   let width = $state(0);
-  let dragWidth = $state<number>();
+  // A persisted width (px) wins over `listWidth` once restored; a number below the floor is a stale or hand-edited value.
+  let dragWidth = $state<number | undefined>(
+    untrack(() => {
+      const saved = persist ? storageGet<unknown>(persist, null) : null;
+      return typeof saved === 'number' && Number.isFinite(saved) && saved >= 160 ? saved : undefined;
+    })
+  );
+  function settle() {
+    if (dragWidth === undefined) return;
+    const px = Math.round(dragWidth);
+    if (persist) storageSet(persist, px);
+    onresize?.(px);
+  }
+  let probe = $state<HTMLElement>();
+  let asideEl = $state<HTMLDialogElement>();
+  // list + detailMin + aside in px, measured on a hidden element so rem, px and clamp() all resolve.
+  let threePx = $state(Number.POSITIVE_INFINITY);
   const wide = $derived(width >= MIN[breakpoint]);
   const hasDetail = $derived(selected !== null && selected !== undefined);
   const modal = $derived(!wide && hasDetail);
+  const measured = $derived(!wide ? 'one' : aside && width >= threePx ? 'three' : 'two');
   const splitId = $props.id();
+  const asideId = `${splitId}-aside`;
+
+  // The aside is a column, a drawer or hidden; the DOM node is the same in all three.
+  const asideState = $derived(
+    !aside || !hasDetail
+      ? 'closed'
+      : measured === 'three'
+        ? asideOpen === false
+          ? 'closed'
+          : 'inline'
+        : asideOpen === true
+          ? 'drawer'
+          : 'closed'
+  );
+  // The column exists in `three` while it shows, and stays (blank) when `reserve` is on.
+  const asideColumn = $derived(measured === 'three' && (reserve || asideState === 'inline'));
+
+  $effect(() => {
+    if (mode === measured) return;
+    mode = measured;
+    onmodechange?.(measured);
+  });
 
   $effect(() => {
     if (!root) return;
     width = root.getBoundingClientRect().width;
-    const ro = new ResizeObserver(([entry]) => {
-      width = entry.contentRect.width;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === root) width = entry.contentRect.width;
+        else threePx = entry.target.getBoundingClientRect().width;
+      }
     });
     ro.observe(root);
+    if (probe) {
+      threePx = probe.getBoundingClientRect().width;
+      ro.observe(probe);
+    }
     return () => ro.disconnect();
   });
 
@@ -116,6 +201,30 @@
     return () => layer?.close();
   });
 
+  // After the detail's effect on purpose: both can open on mount (narrow, row selected, `asideOpen`), and the later layer is the top one.
+  function closeAside() {
+    asideOpen = false;
+  }
+
+  $effect(() => {
+    const el = asideEl;
+    if (!el) return;
+    let layer: LayerHandle | undefined;
+    if (asideState === 'drawer') {
+      if (el.open) el.close();
+      layer = openLayer(el, {
+        kind: 'modal',
+        inPlace: true,
+        initialFocus: 'container',
+        history,
+        onDismiss: closeAside,
+      });
+    } else if (asideState === 'inline') {
+      if (!el.open) el.show();
+    } else if (el.open) el.close();
+    return () => layer?.close();
+  });
+
   function onSplitKey(e: KeyboardEvent) {
     const step = e.shiftKey ? 48 : 16;
     const current = dragWidth ?? (root?.querySelector<HTMLElement>('.ca-md__master')?.getBoundingClientRect().width ?? 0);
@@ -123,6 +232,7 @@
     else if (e.key === 'ArrowRight') dragWidth = Math.min(width - 240, current + step);
     else return;
     e.preventDefault();
+    settle();
   }
 
   function onSplitPointer(e: PointerEvent) {
@@ -133,6 +243,7 @@
       dragWidth = Math.min(Math.max(ev.clientX - left, 160), width - 240);
     };
     const up = () => {
+      settle();
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
       handle.removeEventListener('pointercancel', up);
@@ -147,8 +258,13 @@
  <div
   class="ca-md__grid ca-md--{breakpoint}"
   class:ca-md--resizable={resizable}
-  style={dragWidth !== undefined ? `--ca-md-list:${dragWidth}px` : `--ca-md-list:${listWidth}`}
+  data-aside={asideColumn ? 'column' : undefined}
+  style="--ca-md-list:{dragWidth !== undefined ? `${dragWidth}px` : listWidth};--ca-md-aside:{asideWidth};--ca-md-detail-min:{detailMin}"
  >
+  {#if aside}
+    <!-- Zero-size and clipped: only its resolved width is read, to know when the aside fits beside the detail. -->
+    <div class="ca-md__probe" aria-hidden="true"><div bind:this={probe}></div></div>
+  {/if}
   <section class="ca-md__master" aria-label={masterLabel}>{@render master()}</section>
 
   {#if resizable}
@@ -190,6 +306,30 @@
       {#if hasDetail}{@render detail()}{:else if empty}{@render empty()}{/if}
     </div>
   </dialog>
+
+  {#if aside}
+    <!-- Beside the detail when it fits, otherwise a drawer: the same node, so the aside keeps its state. -->
+    <!-- svelte-ignore a11y_no_redundant_roles -->
+    <dialog
+      bind:this={asideEl}
+      id={asideId}
+      class="ca-md__aside"
+      role="dialog"
+      aria-modal={asideState === 'drawer' ? 'true' : 'false'}
+      aria-label={asideTitle || undefined}
+      data-state={asideState}
+    >
+      {#if asideState === 'drawer'}
+        <header class="ca-md__header">
+          <span class="ca-md__title">{asideTitle}</span>
+          <IconButton variant="ghost" aria-label={t().masterDetail.closeAside} onclick={closeAside}>
+            <X size={20} aria-hidden="true" />
+          </IconButton>
+        </header>
+      {/if}
+      <div class="ca-md__body">{#if hasDetail}{@render aside()}{/if}</div>
+    </dialog>
+  {/if}
  </div>
 </div>
 
@@ -239,6 +379,60 @@
       display: none;
     }
 
+    /* The aside is a <dialog> for the same reason: column, drawer or hidden without a remount. */
+    .ca-md__aside {
+      position: static;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      color: inherit;
+      background: transparent;
+      min-width: 0;
+      min-height: 0;
+      display: none;
+    }
+
+    .ca-md__aside[data-state='inline'] {
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset var(--ca-border-width) 0 0 var(--ca-outline-subtle);
+    }
+
+    .ca-md__aside[data-state='drawer'][open] {
+      position: fixed;
+      inset-block: 0;
+      inset-inline: auto 0;
+      width: min(var(--ca-md-aside), 100%);
+      height: var(--ca-vh);
+      display: flex;
+      flex-direction: column;
+      background: var(--ca-sheet-bg);
+      box-shadow: var(--ca-sheet-shadow);
+      padding-bottom: var(--ca-safe-bottom);
+      padding-right: var(--ca-safe-right);
+    }
+
+    /* Focus lands on the layer itself when it opens: the ring belongs to what is inside. */
+    .ca-md__detail[data-state='modal'][open],
+    .ca-md__aside[data-state='drawer'][open] { outline: none; }
+
+    .ca-md__aside[data-state='drawer']::backdrop { background: var(--ca-scrim-color); }
+
+    .ca-md__probe {
+      position: absolute;
+      inline-size: 0;
+      block-size: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ca-md__probe > div { inline-size: calc(var(--ca-md-list) + var(--ca-md-aside) + var(--ca-md-detail-min)); }
+
     .ca-md__body {
       flex: 1;
       min-height: 0;
@@ -258,7 +452,6 @@
       display: flex;
       flex-direction: column;
       background: var(--ca-surface-base);
-      outline: none;
       padding-bottom: var(--ca-safe-bottom);
       padding-left: var(--ca-safe-left);
       padding-right: var(--ca-safe-right);
@@ -290,6 +483,8 @@
       .ca-md--sm .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
       .ca-md--sm.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
       .ca-md--sm .ca-md__split { display: block; }
+      .ca-md--sm[data-aside='column'] { grid-template-columns: var(--ca-md-list) minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
+      .ca-md--sm[data-aside='column'].ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
     }
 
     @container ca-md (min-width: 900px) {
@@ -297,6 +492,8 @@
       .ca-md--md .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
       .ca-md--md.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
       .ca-md--md .ca-md__split { display: block; }
+      .ca-md--md[data-aside='column'] { grid-template-columns: var(--ca-md-list) minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
+      .ca-md--md[data-aside='column'].ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
     }
 
     @container ca-md (min-width: 1200px) {
@@ -304,6 +501,8 @@
       .ca-md--lg .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
       .ca-md--lg.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
       .ca-md--lg .ca-md__split { display: block; }
+      .ca-md--lg[data-aside='column'] { grid-template-columns: var(--ca-md-list) minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
+      .ca-md--lg[data-aside='column'].ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
     }
 
     .ca-md__split {
