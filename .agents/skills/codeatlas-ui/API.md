@@ -154,24 +154,6 @@ Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), 
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
 
-## AnimatedNumber
-
-`import { AnimatedNumber } from "@codeatlasdev/ui/motion"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `value` | `number` |  | The number to show. A new value counts from the one on screen. |
-| `from?` | `number` |  | Where the first count starts. Without it the first render shows `value` as is; with it (`from={0}`) the number counts up on mount. The server always renders `value`. |
-| `duration?` | `number` | `700` | Count time in ms (ease-out cubic). Default 700. |
-| `format?` | `CountFormat \| ((n: number) => string)` |  | How the number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`), `'percent'` (the value is in percent points), or a function that writes it yourself. |
-| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
-| `flash?` | `boolean` | `false` | Flash the number for 1.2 s when `value` changes (the `liveFlash` action). Default false. |
-| `class?` | `string` | `''` |  |
-
-Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
-
-Parts: `ca-animated-number`
-
 ## AppForm
 
 `import { AppForm } from "@codeatlasdev/ui"`
@@ -219,12 +201,11 @@ AppList: fullscreen CRUD/list layout.
 | `idKey?` | `NoInfer<keyof T>` |  | Row identifier field. Default: 'id'. |
 | `searchPlaceholder?` | `string` |  | Placeholder for the auto-rendered search input. Default: 'Search…' |
 | `ofLabel?` | `string` |  | Word between the numbers in the auto count and page info ("8 of 24"). Default: 'of'; use 'de' in pt-BR. |
-| `properties?` | `DisplayProperties` |  | The row properties the view shows (the `chips` value of a `DisplayOptions`: a `Set`, a list of keys, or `{ key: boolean }`). `children` gets `visible(key)` as its second argument, so the row can hide what is off. Without it every key is visible. |
 | `maxWidth?` | `string` |  |  |
 | `embedded?` | `boolean` | `false` | Inside a page that already has its own gutter and header (a `PageShell`): no header of its own and no horizontal or top page padding, so the list aligns with the shell's content. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered after the search input. Receives list context.; `children` (`Snippet<[ListCtx<T>, PropertyVisible]> \| Snippet`): Table/grid content. Receives list context when `data` is provided.; `actions`: Top-right: primary CTA, export, etc.; `toolbar`: Manual toolbar, only used when `data` is NOT provided.; `empty` (`Snippet<[ListCtx<T>]> \| Snippet`): Empty state shown when filtered rows = 0. Receives list context.; `footer`: Manual footer, only used when `data` is NOT provided.
+Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered after the search input. Receives list context.; `children` (`Snippet<[ListCtx<T>]> \| Snippet`): Table/grid content. Receives list context when `data` is provided.; `actions`: Top-right: primary CTA, export, etc.; `toolbar`: Manual toolbar, only used when `data` is NOT provided.; `empty` (`Snippet<[ListCtx<T>]> \| Snippet`): Empty state shown when filtered rows = 0. Receives list context.; `footer`: Manual footer, only used when `data` is NOT provided.
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
 
@@ -564,9 +545,9 @@ Snippets: `overflow`: Extra content in the "More" sheet under the modules (searc
 
 Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
 
-Variables: `--ca-focus-offset` `--ca-nav-i` `--ca-nav-n`
+Variables: `--ca-focus-offset`
 
-Data attributes: `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`)
+Data attributes: `data-ca-shell` (`desktop` `mobile`)
 
 ## Box
 
@@ -737,21 +718,6 @@ Data attributes: `data-gap` (`lg` `md` `sm`), `data-padding` (`lg` `md` `none` `
 
 Tokens: `--ca-card-bg` `--ca-card-border` `--ca-card-gap` `--ca-card-radius` `--ca-card-shadow`
 
-## CardChip
-
-`import { CardChip } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `dot?` | `string` |  | Colour of the 9px dot before the label (a label or priority colour): any CSS colour or token. Only the dot and the icon carry colour. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `icon`: A 14px icon before the label (an `@lucide/svelte` icon, `aria-hidden`).; `children`
-
-Parts: `ca-card-chip` `ca-card-chip__dot` `ca-card-chip__icon`
-
-Variables: `--ca-card-chip-color` `--ca-kanban-chip-h` `--ca-kanban-text-weight`
-
 ## CardGrid
 
 `import { CardGrid } from "@codeatlasdev/ui"`
@@ -767,20 +733,6 @@ Parts: `ca-card-grid`
 Variables: `--ca-card-grid-min`
 
 Tokens: `--ca-card-grid-min`
-
-## CardMeta
-
-`import { CardMeta } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `class?` | `string` | `''` |  |
-
-Snippets: `children`
-
-Parts: `ca-card-meta`
-
-Variables: `--ca-kanban-text-weight`
 
 ## Carousel
 
@@ -1231,6 +1183,18 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 
 Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
 
+## ConsentBanner
+
+`import { ConsentBanner } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `consent` | `Consent` |  | The visitor's consent, from `createConsent()` in `@codeatlasdev/ui/analytics`. The banner shows while it is undecided. |
+| `privacyHref?` | `string` |  | Link to the privacy policy, shown inside the banner. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-consent` `ca-consent__actions` `ca-consent__hint` `ca-consent__link` `ca-consent__option` `ca-consent__options` `ca-consent__text` `ca-consent__title`
+
 ## Container
 
 `import { Container } from "@codeatlasdev/ui"`
@@ -1669,31 +1633,6 @@ Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-heig
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `guard` | `DirtyGuard` |  |  |
-
-## DisplayOptions
-
-`import { DisplayOptions } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `sections` | `DisplaySection[]` |  |  |
-| `value` | `DisplayValue` |  | `bind:` Bindable. Serializable: a string per select and layout, a boolean per switch, `{ key: boolean }` per chips section. |
-| `defaults?` | `DisplayValue` |  | What the product ships. With it the button shows the "modified" dot and "Reset" appears. |
-| `modified?` | `boolean` |  | Overrides the comparison with `defaults` (the hook's `modified`). |
-| `onchange?` | `(value: DisplayValue, id: string) => void` |  | The value changed, with the id of the section that did. |
-| `onreset?` | `() => void` |  | "Reset to default" was pressed. Without it the popover resets `value` to `defaults` itself. |
-| `onsavedefault?` | `(value: DisplayValue) => void` |  | Shows "Save as default": the current value should become the default for everyone. |
-| `layoutShortcut?` | `string` |  | Switches the `layout` section, anywhere on the page outside a text field: `Mod+B` (Command on a Mac). |
-| `openShortcut?` | `string` |  | Opens the popover, anywhere outside a text field: `Shift+V`. |
-| `open?` | `boolean` | `false` | `bind:` Bindable. |
-| `label?` | `string` |  | Accessible name of the trigger and the dialog. Default: "Display options". |
-| `side?` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` |  |
-| `align?` | `'start' \| 'center' \| 'end'` | `'end'` |  |
-| `class?` | `string` | `''` |  |
-
-Parts: `ca-display-options` `ca-display-options__body` `ca-display-options__chip` `ca-display-options__chiplist` `ca-display-options__chips` `ca-display-options__control` `ca-display-options__dot` `ca-display-options__flip` `ca-display-options__foot` `ca-display-options__hint` `ca-display-options__label` `ca-display-options__layout` `ca-display-options__link` `ca-display-options__row` `ca-display-options__title` `ca-display-options__trigger`
-
-Variables: `--ca-popover-max-width` `--ca-popover-padding`
 
 ## Divider
 
@@ -2642,24 +2581,7 @@ Variables: `--ca-error-main`
 | `canMove?` | `boolean` | `true` | Cards can be moved. `false` hides the menu and turns dragging off. Default true. |
 | `drop?` | `'container' \| 'position'` | `'container'` | `container` (default): the column is the drop target, no insertion line, `to.index` is 0: right for columns the server orders (newest first). `position`: the card lands between cards. |
 | `compact?` | `boolean` |  | Force the mobile layout (one column at a time, tab strip). Default: automatic below the `sm` breakpoint (600px) of the board's own width. |
-| `emptyColumns?` | `'show' \| 'collapse' \| 'hide'` | `'collapse'` | Desktop board, columns without cards. `collapse` (default): a narrow strip that still takes a drop and opens (all strips open while a card is dragged). `show`: the full column. `hide`: off the board, listed in a "Hidden columns" panel that still takes a drop. A column that sets `collapsed` is never touched by this rule. The compact layout puts empty stages at the end of the tab strip (`hide`: behind "+N"). |
-| `oncollapsechange?` | `(columnId: string, collapsed: boolean) => void` |  | A column was collapsed or expanded (strip, "…" menu, "Collapse all"). With it, each header gets a "…" menu. |
-| `onadd?` | `(columnId: string) => void` |  | Shows a "+" button in each column header: add a card to that column. |
-| `onsummarychange?` | `(columnId: string, shown: boolean) => void` |  | With a `summary`: the count becomes a button that swaps the count and the summary. |
-| `wheelPan?` | `'native' \| 'horizontal'` | `'native'` | Wheel over the board. `native` (default): only `deltaX`, Shift+wheel and a drag of the background move it sideways; a vertical wheel over the background does nothing, over a list it scrolls the list. `horizontal`: a vertical wheel over the gaps and empty lists also pans the board sideways. |
-| `edgeFade?` | `boolean` | `false` | Desktop: fade the board edge that hides columns. Default false (the stage arrows still show). |
-| `autoScroll?` | `{ edge?: number; speed?: number } \| false` | `{}` | A drag near the edge of the board, or of a column list, scrolls it. `edge`: width of the zone (px, default 48). `speed`: top speed at the very edge (px per second, default 900). `false`: off. |
-| `selection?` | `'none' \| 'multiple'` | `'none'` | `multiple`: X toggles the focused card, Shift+X and Shift+click add to the selection, Ctrl/Cmd+A selects the column, Escape clears it, a touch screen gets a checkbox per card. Dragging a selected card (or "Move to…") moves all of them: `onmove` receives a `KanbanMoveMany`. Default `none`. |
-| `selected?` | `Set<string>` |  | The selected card ids. Pass it to control the selection; without it the board keeps its own. |
-| `onselectionchange?` | `(ids: Set<string>) => void` |  |  |
-| `variant?` | `'card' \| 'flat' \| 'quiet'` | `'card'` | `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). `quiet`: flat columns with a status dot before the name (no rail), cards with a hairline ring instead of a border, hover that only lightens the card, 13px/500 titles, no weight above 500. |
-| `properties?` | `DisplayProperties` |  | The card properties the view shows (the `chips` value of a `DisplayOptions`: a `Set`, a list of keys or `{ key: boolean }`). The `card` snippet gets `visible(key)` in its state to hide what is off. |
-| `density?` | `'comfortable' \| 'compact'` | `'comfortable'` | `comfortable` (default) or `compact`: tighter card padding, list gap and chips (`CardChip`), about a fifth more cards per screen. |
-| `moveVisibility?` | `'always' \| 'hover'` | `'always'` | `always` (default): the card's "Move to…" button sits in the row. `hover`: with a fine pointer it leaves the row, shows on hover, focus and while its menu is open, and its room is always reserved (the body pads by `--ca-kanban-move-gutter`, so nothing shifts or hides under it); touch keeps the row. |
-| `rows?` | `KanbanRow[]` |  | Swimlanes: a second axis across every column. Each column keeps all of its cards in `items`; `getRow` says which row a card sits in (a card with no row is in the first one, a card whose row is not listed is not drawn). `from.index` and `to.index` count inside the cell (column by row). Desktop: one sideways scroll, the column heads stick to the top, each row head sticks under them and its label to the left; a card dropped in another row and column reports both in `onmove` (`to.row`). Phone: the tabs stay one per column and each row is a collapsible group inside the active column. |
-| `getRow?` | `(card: T) => string \| undefined` |  | Row id of a card, with `rows`. |
-| `emptyRows?` | `'show' \| 'collapse' \| 'hide'` | `'hide'` | Rows with no cards: `hide` (default) takes no height, `collapse` keeps the head, `show` draws the cells. |
-| `onrowcollapse?` | `(rowId: string, collapsed: boolean) => void` |  | A row was collapsed or expanded (its head, the `T` key, a "Collapse all rows" menu entry). |
+| `variant?` | `'card' \| 'flat'` | `'card'` | `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). |
 | `cardChrome?` | `'box' \| 'none'` | `'box'` | `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. |
 | `cardHref?` | `(card: T) => string \| undefined` |  | Link target of a card. With it the card body is an `<a href>` (Enter follows the link, Space lifts the card) instead of `div[role=button]`, so a card that is a link has no nested interactive control. |
 | `swipeStages?` | `boolean` | `true` | Mobile only. `true` (default): the stages are one horizontal swipe track (scroll-snap, one column per screen) and the tab strip follows it. `false`: one column at a time, the tab strip is the only way to change stage. |
@@ -2672,15 +2594,15 @@ Variables: `--ca-error-main`
 | `nearEnd?` | `number` | `240` | Distance from the end of a column list (px) at which `onloadmore` fires. Default 240. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `columnMenu` (`Snippet<[KanbanColumn<T>]>`): Extra items at the top of the column's "…" menu (a `DropdownMenuItem` each). Shows the menu.; `peek` (`Snippet<[T]>`): Space on a card opens this preview (a non-modal dialog by the card; Escape or a press outside closes it). Space no longer lifts the card: Enter does, and a link card is lifted by drag or "Move to…".; `rowHeader` (`Snippet<[KanbanRow]>`): Replaces the label of a row head (the dot, the name and the count stay around it).; `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean; dragging: boolean }]>`): Shown in an empty, expanded column; `dragging` is true while a card is being dragged. Without it the column is a quiet line that says where to drop only during a drag.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
+Snippets: `card` (`Snippet<[T, KanbanCardState]>`): Card content. The card wrapper, handle, drag state and "Move to…" button are the board's.; `empty` (`Snippet<[KanbanColumn<T>, { canMove: boolean }]>`): Shown in an empty column.; `header` (`Snippet<[KanbanColumn<T>]>`): Replaces the column title row (colour rail, title, count).; `summary` (`Snippet<[KanbanColumn<T>]>`): Extra content for each column, rendered after the count (a money total, a weight, a progress hint) while the colour rail, title and count stay. On the mobile tab layout it shows as a row above the active column's cards. Ignored when `header` replaces the title row.
 
-Parts: `ca-dnd-overlay` `ca-kanban` `ca-kanban--bare` `ca-kanban--fade` `ca-kanban--flat` `ca-kanban--mobile` `ca-kanban--move-hover` `ca-kanban--quiet` `ca-kanban--rows` `ca-kanban--snap` `ca-kanban--swipe` `ca-kanban--tight` `ca-kanban__board` `ca-kanban__body` `ca-kanban__card` `ca-kanban__cell` `ca-kanban__cells` `ca-kanban__check` `ca-kanban__col` `ca-kanban__colhead` `ca-kanban__colheads` `ca-kanban__count` `ca-kanban__count--toggle` `ca-kanban__dot` `ca-kanban__empty` `ca-kanban__fold` `ca-kanban__fold-drop` `ca-kanban__fold-name` `ca-kanban__grid` `ca-kanban__grip` `ca-kanban__group` `ca-kanban__grouphead` `ca-kanban__hbtn` `ca-kanban__head` `ca-kanban__hidden` `ca-kanban__hidden-btn` `ca-kanban__hidden-name` `ca-kanban__hidden-row` `ca-kanban__hidden-title` `ca-kanban__list` `ca-kanban__minibar` `ca-kanban__minicount` `ca-kanban__more` `ca-kanban__move` `ca-kanban__nav` `ca-kanban__nav--next` `ca-kanban__nav--prev` `ca-kanban__peek` `ca-kanban__pick` `ca-kanban__picker` `ca-kanban__rail` `ca-kanban__row` `ca-kanban__rowbtn` `ca-kanban__rowhead` `ca-kanban__rowhead-in` `ca-kanban__rowname` `ca-kanban__selbar` `ca-kanban__selclear` `ca-kanban__select` `ca-kanban__skeleton` `ca-kanban__stages-more` `ca-kanban__status` `ca-kanban__strip` `ca-kanban__summary` `ca-kanban__summary--row` `ca-kanban__tab` `ca-kanban__tabs` `ca-kanban__title`
+Parts: `ca-kanban` `ca-kanban--bare` `ca-kanban--flat` `ca-kanban--mobile` `ca-kanban--snap` `ca-kanban--swipe` `ca-kanban__board` `ca-kanban__body` `ca-kanban__card` `ca-kanban__col` `ca-kanban__count` `ca-kanban__dot` `ca-kanban__empty` `ca-kanban__grip` `ca-kanban__head` `ca-kanban__list` `ca-kanban__more` `ca-kanban__move` `ca-kanban__nav` `ca-kanban__nav--next` `ca-kanban__nav--prev` `ca-kanban__pick` `ca-kanban__picker` `ca-kanban__rail` `ca-kanban__skeleton` `ca-kanban__stages-more` `ca-kanban__strip` `ca-kanban__summary` `ca-kanban__summary--row` `ca-kanban__tab` `ca-kanban__tabs` `ca-kanban__title`
 
-Variables: `--ca-focus-offset` `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-chip-h` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-fold-track` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-gutter` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-sticky-bg` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-text-weight` `--ca-kanban-tracks`
+Variables: `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-peek`
 
-Data attributes: `data-collapsed`, `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-over-limit`, `data-panning`, `data-selected`
+Data attributes: `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-panning`
 
-Tokens: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-text-weight`
+Tokens: `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-peek`
 
 ## Kbd
 
@@ -3780,26 +3702,6 @@ Data attributes: `data-pending`
 
 Tokens: `--ca-property-row-height`
 
-## PullToRefresh
-
-`import { PullToRefresh } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `onrefresh` | `() => void \| Promise<void>` |  | Runs on a pull past `threshold`, and on the Refresh button. Return a promise to keep the indicator until it settles. |
-| `threshold?` | `number` | `80` | Pull distance that refreshes, in px. Default 80. |
-| `disabled?` | `boolean` | `false` | Turns the gesture and the button off. Default false. |
-| `label?` | `string` |  | Name of the Refresh button. Default from the active locale. |
-| `class?` | `string` | `""` |  |
-
-Snippets: `children`
-
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "children" \| "class" \| "onrefresh">`
-
-Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
-
-Data attributes: `data-ready`
-
 ## QueryError
 
 `import { QueryError } from "@codeatlasdev/ui"`
@@ -4379,6 +4281,7 @@ Tokens: `--ca-sel-gap` `--ca-sel-hint-leading` `--ca-sel-hint-tracking` `--ca-se
 | `twitter?` | `SeoProps['twitter']` |  |  |
 | `jsonLd?` | `SeoProps['jsonLd']` |  | One node, an array, or a `graph()` document. |
 | `manifest?` | `SeoProps['manifest']` |  | Link to the web app manifest, e.g. `"/manifest.webmanifest"`. |
+| `markdown?` | `SeoProps['markdown']` |  | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `SeoProps['lang']` |  | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` and keeps `<html lang>` in sync on the client. |
 
 ## SettingItem
@@ -5011,11 +4914,11 @@ Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'value' \| 'type' \| 'role'>`
 
-Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
+Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon`
 
 Variables: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 
-Data attributes: `data-brand`, `data-ca-markers`, `data-state` (`active`), `data-variant` (`line`)
+Data attributes: `data-brand`, `data-state` (`active`), `data-variant` (`line`)
 
 Tokens: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 
@@ -5613,8 +5516,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@385: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@387: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@371: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@373: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7124,16 +7027,6 @@ const urlParam: {
 }
 ```
 
-### useDisplayOptions
-
-`import { useDisplayOptions } from "@codeatlasdev/ui"`
-
-`defaults` may be a getter, so the defaults the app saves for everyone can change while the page lives. Call during component init. The stored value is read after hydration (never during server rendering), so a server-rendered page and the first client render agree.
-
-```ts
-function useDisplayOptions<V extends DisplayValue>(key: string, defaultsOrGetter: V | (() => V), config?: UseDisplayOptionsConfig<V>): DisplayOptionsState<V>
-```
-
 ### useDnd
 
 `import { useDnd } from "@codeatlasdev/ui"`
@@ -7293,11 +7186,6 @@ Types:
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `Direction` | `type Direction = (typeof DIRECTION)[number];` |  |
 | `DirtyGuardOptions` | `interface DirtyGuardOptions { onstay?: () => void; }` |  |
-| `DisplayOptionsState` | `interface DisplayOptionsState<V extends DisplayValue> { readonly value: V; readonly modified: boolean; set(id: string, next: DisplayScalar \| Record<string, boolean>): void; toggle(group: string, key: string): void; reset(): void; readonly defaults: V; }` |  |
-| `DisplayProperties` | `type DisplayProperties = \| ReadonlySet<string> \| readonly string[] \| Readonly<Record<string, boolean>>;` | The card properties a view shows: the keys that are on (a `Set`, a list, or the chips record `{ key: boolean }`). |
-| `DisplayScalar` | `type DisplayScalar = string \| boolean;` |  |
-| `DisplayStorage` | `interface DisplayStorage { get(key: string): string \| null \| Promise<string \| null>; set(key: string, raw: string): void \| Promise<void>; remove(key: string): void \| Promise<void>; }` | Where a preference lives. The default is `localStorage`; give a server adapter for a per-account preference. |
-| `DisplayValue` | `type DisplayValue = Record<string, DisplayScalar \| Record<string, boolean>>;` |  |
 | `Dnd` | `interface Dnd { readonly controller: DndController; readonly instructionsId: string; readonly instructions: string; readonly active: string \| null; sortable(getOptions: () => SortableOptions): (node: HTMLElement) => () => void; dropzone(getOptions: () => DropzoneOptions): (node: HTMLElement) => () => void; scroller(getOptions?: () => ScrollerOptions): (node: HTMLElement) => () => void; draggable<T>(getOptions: () => DraggableOptions<T>): (node: HTMLElement) => () => void; cancel(): void; }` |  |
 | `DndDropEvent` | `interface DndDropEvent<T = unknown> { id: string; data: T \| undefined; from: DndPosition; to: DndPosition; }` |  |
 | `DndMessages` | `interface DndMessages { instructions: string; lifted: (label: string, position: number, total: number) => string; moved: (label: string, position: number, total: number, container?: string) => string; over: (label: string, zone: string) => string; dropped: (label: string, position: number, total: number, container?: string) => string; cancelled: (label: string) => string; }` | Screen reader strings. `i18n` fills them from the locale catalog; each is optional. |
@@ -7384,7 +7272,6 @@ Types:
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
 | `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
-| `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
@@ -7403,7 +7290,7 @@ Types:
 | `SegmentedTokens` | `interface SegmentedTokens extends SegmentedItemTokens { sm?: SegmentedItemTokens; md?: SegmentedItemTokens; }` |  |
 | `SemanticColors` | `interface SemanticColors { secondary: string; success: string; warning: string; info: string; error: string; }` |  |
 | `ShadowLevel` | `type ShadowLevel = keyof typeof shadows;` |  |
-| `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
+| `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; onDrop: (e: DndDropEvent) => void; }` |  |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
 | `Space` | `type Space = (typeof SPACE)[number] \| `${(typeof SPACE)[number]}`;` |  |
 | `SpringConfig` | `interface SpringConfig { readonly damping: number; readonly stiffness: number; readonly mass: number; }` | A damped spring in physical units, the convention of Motion and of most spring APIs: `damping` (friction against speed), `stiffness` (pull toward the target), `mass`. |
@@ -7446,7 +7333,6 @@ Types:
 | `UrlSchema` | `type UrlSchema = Record<string, UrlParam<unknown>>;` |  |
 | `UrlState` | `interface UrlState<S extends UrlSchema> { readonly values: UrlValues<S>; set(patch: Partial<UrlValues<S>>): void; field<K extends keyof S & string>(key: K): { value: UrlValues<S>[K] }; }` |  |
 | `UrlValues` | `type UrlValues<S extends UrlSchema> = { [K in keyof S]: S[K] extends UrlParam<infer T> ? T : never; };` |  |
-| `UseDisplayOptionsConfig` | `interface UseDisplayOptionsConfig<V extends DisplayValue> { userId?: string; storage?: DisplayStorage; version?: number; parse?: (raw: unknown) => V \| undefined; }` |  |
 | `UseDndOptions` | `interface UseDndOptions { messages?: Partial<DndMessages>; threshold?: number; holdMs?: number; edge?: number; id?: string; }` |  |
 | `UseListStateOptions` | `interface UseListStateOptions<T extends object> { data: T[]; perPage?: number; searchKeys?: (keyof T)[]; idKey?: keyof T; ofLabel?: string; }` | useListState — eliminates boilerplate state management in list/CRUD pages. |
 | `UseListStateReturn` | `interface UseListStateReturn<T> { get search(): string; set search(v: string); readonly filters: Record<string, string>; setFilter(key: string, value: string \| undefined): void; clearFilters(): void; readonly hasFilters: boolean; readonly filtered: T[]; readonly count: string; readonly rows: T[]; get page(): number; set page(v: number); readonly pageCount: number; readonly pageInfo: string; readonly selected: Set<T[keyof T]>; readonly allPageSelected: boolean; toggleAll(): void; toggleRow(id: T[keyof T]): void; clearSelection(): void; }` |  |
@@ -7643,25 +7529,6 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `onstay?` | `() => void` | Called when the user chooses to stay (the dialog's Keep editing): give the focus back to the form. |
-
-#### DisplayOptionsState
-
-| Field | Type | Notes |
-|---|---|---|
-| `value` | `V` |  |
-| `modified` | `boolean` | The value differs from `defaults` (the view the product ships). |
-| `set` | `(id: string, next: DisplayScalar \| Record<string, boolean>) => void` |  |
-| `toggle` | `(group: string, key: string) => void` | Flips one chip of a `chips` section. |
-| `reset` | `() => void` | Back to `defaults`, and forget the stored value. |
-| `defaults` | `V` | The defaults in use now (they follow a getter, see `useDisplayOptions`). |
-
-#### DisplayStorage
-
-| Field | Type | Notes |
-|---|---|---|
-| `get` | `(key: string) => string \| null \| Promise<string \| null>` |  |
-| `set` | `(key: string, raw: string) => void \| Promise<void>` |  |
-| `remove` | `(key: string) => void \| Promise<void>` |  |
 
 #### Dnd
 
@@ -8393,7 +8260,6 @@ Types:
 | `touchHold?` | `boolean` | Touch needs a press and hold (`holdMs`) before the drag starts, so a swipe still scrolls. Default `true`. `false` starts a touch drag after `threshold` px, like a mouse: for a `handle` that is a grip with `touch-action: none`, which cannot scroll anyway. |
 | `instantTouch?` | `string` | CSS selector of elements inside an item whose touch drags start at once (no hold), while the rest of the item keeps the press and hold. Use it for a grip with `touch-action: none` on an item that must still scroll or swipe by its body. |
 | `disabled?` | `boolean` |  |
-| `navigate?` | `(key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined` | A list that takes the drop as a whole (`drop: "container"`) sits in a grid of lists (a board with rows). While one of its items is lifted from the keyboard, the arrow keys ask here where to go: return the `id` of the list to move to, or `undefined` to stay. Without it the arrows only cross to the next list in document order. |
 | `onDrop` | `(e: DndDropEvent) => void` | Commit the move (same container: reorder; another container: move). |
 
 #### SpringConfig
@@ -8619,15 +8485,6 @@ Types:
 | `set` | `(patch: Partial<UrlValues<S>>) => void` | Change some values. Calls in the same tick become one navigation; a default leaves the URL. |
 | `field` | `(key: K) => { value: UrlValues<S>[K] }` | A text field's value (`<TextField bind:value={state.field("q").value}>`): kept locally, so no keystroke is lost while the URL follows; it takes the URL's value again on back or forward. |
 
-#### UseDisplayOptionsConfig
-
-| Field | Type | Notes |
-|---|---|---|
-| `userId?` | `string` | Scopes the stored value to a person: `<key>:<userId>`. |
-| `storage?` | `DisplayStorage` |  |
-| `version?` | `number` | Bump it when the shape of the value changes: an older stored value is dropped. Default 1. |
-| `parse?` | `(raw: unknown) => V \| undefined` | Replaces the field-by-field check: return the value to use, or `undefined` for the defaults. |
-
 #### UseDndOptions
 
 | Field | Type | Notes |
@@ -8697,16 +8554,6 @@ Copies `text` to clipboard on click; fires 'copy' custom event.
 
 ```ts
 const clipboard: Action<HTMLElement, string, { oncopy: (e: CustomEvent<string>) => void; }>
-```
-
-### edgeSwipeBack
-
-`import { edgeSwipeBack } from "@codeatlasdev/ui/actions"`
-
-Back by dragging from the start edge, for an app installed to the home screen: there is no browser Back there (iOS draws none), so the gesture the browser would give is brought in. Put it on the app root. Only runs in standalone display mode (a PWA window or iOS home-screen app); in a normal tab it adds nothing.
-
-```ts
-const edgeSwipeBack: Action<HTMLElement, EdgeSwipeBackOptions | undefined, Record<never, any>>
 ```
 
 ### focusTextField
@@ -8779,63 +8626,151 @@ Makes a scroll container keyboard-reachable only while it actually overflows (WC
 const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>
 ```
 
-### swipeAction
+## @codeatlasdev/ui/analytics
 
-`import { swipeAction } from "@codeatlasdev/ui/actions"`
+### consentBootstrap
 
-Swipe a list row to run its action (archive, delete): fires a `swipeaction` CustomEvent when the row is dragged `threshold` px against the reading direction with at most `maxDrift` px of vertical drift. The row follows the finger (`translate`, plus `--ca-swipe-progress` 0 to 1 for a backdrop) and springs back on release, whether it fired or not: the handler removes or marks the row. Touch and pen only.
+`import { consentBootstrap } from "@codeatlasdev/ui/analytics"`
+
+Script for the `<head>`, before Google Tag Manager or gtag.js: sets Consent Mode v2 to denied (`gtag("consent", "default", ...)`) and, for a returning visitor, right after it the stored choice (`"update"`), so tags never fire on a race between the default and the stored choice. In Astro: `<script is:inline set:html={consentBootstrap()} />`.
 
 ```ts
-const swipeAction: Action<HTMLElement, SwipeActionOptions | undefined, { onswipeaction?: (e: CustomEvent<SwipeActionDetail>) => void; }>
+function consentBootstrap(o?: ConsentBootstrapOptions): string
 ```
 
-### undoable
+### consentSignals
 
-`import { undoable } from "@codeatlasdev/ui/actions"`
+`import { consentSignals } from "@codeatlasdev/ui/analytics"`
 
-The toast that follows a destructive action (an archive by swipe, a delete): `message` and one Undo button for `duration` ms. Undo runs `onUndo` and dismisses the toast; the action itself is already done, so `onUndo` puts it back. Returns the toast id.
+Consent Mode v2 signals for `choices`: analytics drives `analytics_storage`, marketing the three ad signals.
 
 ```ts
-function undoable(message: string, onUndo: () => void, opts?: UndoableOptions): string
+function consentSignals(choices: Readonly<ConsentChoices>): ConsentSignals
+```
+
+### createAnalytics
+
+`import { createAnalytics } from "@codeatlasdev/ui/analytics"`
+
+Events from a fixed contract, sent only while `consent` allows analytics, never with an email or phone. Every consent change is forwarded to the transport as Consent Mode v2 signals.
+
+```ts
+function createAnalytics<const E extends AnalyticsEvents>(o: AnalyticsOptions<E>): Analytics<E>
+```
+
+### createConsent
+
+`import { createConsent } from "@codeatlasdev/ui/analytics"`
+
+The visitor's consent. Nothing is allowed until they choose; the choice persists in `localStorage` (in memory where storage is blocked, and denied on the server), so the banner does not return.
+
+```ts
+function createConsent(o?: ConsentOptions): Consent
+```
+
+### dataLayerTransport
+
+`import { dataLayerTransport } from "@codeatlasdev/ui/analytics"`
+
+Google Tag Manager / gtag.js: events as `{ event, ...params }`, consent as `gtag("consent", "update", signals)`.
+
+```ts
+function dataLayerTransport(win?: DataLayerWindow): AnalyticsTransport
+```
+
+### findPii
+
+`import { findPii } from "@codeatlasdev/ui/analytics"`
+
+Path of the first personal datum in `value` (`"items.1.note"`), or `undefined`. Strings are matched for emails, phone numbers, CPF and CNPJ; a key named `email`, `phone`, `telefone`, `cpf`... is flagged whatever its value. Numbers and booleans are never matched by value (prices, quantities, ids).
+
+```ts
+function findPii(value: unknown, path?: string): string | undefined
 ```
 
 Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
-| `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
-| `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
-| `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
+| `Analytics` | `interface Analytics<E extends AnalyticsEvents> { track<N extends keyof E & string>( name: N, params?: { [P in E[N][number]]?: unknown } ): TrackResult; }` |  |
+| `AnalyticsDrop` | `interface AnalyticsDrop { reason: Exclude<TrackResult, "sent">; name: string; detail?: string; }` |  |
+| `AnalyticsEvents` | `type AnalyticsEvents = Record<string, readonly string[]>;` | `name -> allowed param names`. |
+| `AnalyticsOptions` | `interface AnalyticsOptions<E extends AnalyticsEvents> { consent: Consent; events: E; transport?: AnalyticsTransport; ondrop?: (drop: AnalyticsDrop) => void; }` |  |
+| `AnalyticsTransport` | `interface AnalyticsTransport { event(name: string, params: Record<string, unknown>): void; consent(signals: ConsentSignals): void; }` | Where events and consent updates go. |
+| `Consent` | `interface Consent { readonly choices: Readonly<ConsentChoices>; readonly decided: boolean; has(category: ConsentCategory): boolean; accept(): void; reject(): void; save(choices: Partial<ConsentChoices>): void; reset(): void; subscribe(fn: (choices: Readonly<ConsentChoices>) => void): () => void; }` |  |
+| `ConsentBootstrapOptions` | `interface ConsentBootstrapOptions { storageKey?: string; version?: number; waitForUpdate?: number; }` |  |
+| `ConsentCategory` | `type ConsentCategory = "analytics" \| "marketing";` |  |
+| `ConsentChoices` | `type ConsentChoices = Record<ConsentCategory, boolean>;` |  |
+| `ConsentOptions` | `interface ConsentOptions { storageKey?: string; version?: number; }` |  |
+| `ConsentSignals` | `interface ConsentSignals { analytics_storage: "granted" \| "denied"; ad_storage: "granted" \| "denied"; ad_user_data: "granted" \| "denied"; ad_personalization: "granted" \| "denied"; }` | The four Consent Mode v2 signals. |
+| `TrackResult` | `type TrackResult = "sent" \| "no-consent" \| "unknown-event" \| "unknown-param" \| "pii";` | What `track` did. Anything but `"sent"` means the event went nowhere. |
 
-#### EdgeSwipeBackOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `onback?` | `() => void` | Goes back. Default `history.back()`, which the overlay-history bridge turns into "close the open Sheet". |
-| `edge?` | `number` | Width of the strip along the start edge that takes the gesture, in px. Default 20. |
-| `fraction?` | `number` | Share of the viewport width the drag must cover. Default 1/3. |
-
-#### SwipeActionDetail
-
-| Field | Type | Notes |
-|---|---|---|
-| `source` | `"swipe" \| "button"` |  |
-
-#### SwipeActionOptions
+#### Analytics
 
 | Field | Type | Notes |
 |---|---|---|
-| `threshold?` | `number` | Pixels the row must be dragged to the left (to the right in RTL). Default 96. |
-| `maxDrift?` | `number` | Vertical drift that cancels the swipe, in pixels: a finger that is scrolling, not swiping. Default 24. |
-| `pointerTypes?` | `string[]` | Pointer types that swipe. Default `["touch", "pen"]`: a mouse has the button. |
+| `track` | `(name: N, params?: { [P in E[N][number]]?: unknown }) => TrackResult` | Sends `name` when analytics is allowed, the event and its params are in the contract and no param carries personal data. Otherwise nothing is sent and the reason comes back (and goes to `ondrop`). |
 
-#### UndoableOptions
+#### AnalyticsDrop
 
 | Field | Type | Notes |
 |---|---|---|
-| `duration?` | `number` | How long Undo stays on screen, in ms. Default 5000. |
-| `label?` | `string` | The button label. Default "Undo" in the active locale. |
+| `reason` | `Exclude<TrackResult, "sent">` |  |
+| `name` | `string` |  |
+| `detail?` | `string` | The param (`"items.0.note"`) behind `pii` and `unknown-param`. |
+
+#### AnalyticsOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `consent` | `Consent` |  |
+| `events` | `E` | The contract: every event and the params it may carry. `{ purchase: ["value", "currency", "items"] }` |
+| `transport?` | `AnalyticsTransport` |  |
+| `ondrop?` | `(drop: AnalyticsDrop) => void` | Called for every event that was not sent: log it in development, count it in a test. |
+
+#### AnalyticsTransport
+
+| Field | Type | Notes |
+|---|---|---|
+| `event` | `(name: string, params: Record<string, unknown>) => void` |  |
+| `consent` | `(signals: ConsentSignals) => void` |  |
+
+#### Consent
+
+| Field | Type | Notes |
+|---|---|---|
+| `choices` | `Readonly<ConsentChoices>` | What is allowed now: everything `false` until the visitor decides. A new object on each change. |
+| `decided` | `boolean` | `true` once the visitor chose (or a stored choice of this `version` was found). |
+| `has` | `(category: ConsentCategory) => boolean` |  |
+| `accept` | `() => void` | Allows every category. |
+| `reject` | `() => void` | Denies every category (still a decision: the banner stays away). |
+| `save` | `(choices: Partial<ConsentChoices>) => void` | Sets some categories and denies the rest that were never allowed. |
+| `reset` | `() => void` | Withdraws the choice: everything denied, the banner can ask again. |
+| `subscribe` | `(fn: (choices: Readonly<ConsentChoices>) => void) => () => void` | Called after each change, not on subscribe. Returns the unsubscribe. |
+
+#### ConsentBootstrapOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `storageKey?` | `string` | Same as `createConsent`. @default "ca-consent" |
+| `version?` | `number` | Same as `createConsent`. @default 1 |
+| `waitForUpdate?` | `number` | Milliseconds tags wait for the stored choice or the banner before using the default. @default 500 |
+
+#### ConsentOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `storageKey?` | `string` | `localStorage` key of the choice. @default "ca-consent" |
+| `version?` | `number` | Bump it when the purposes change: everyone is asked again. @default 1 |
+
+#### ConsentSignals
+
+| Field | Type | Notes |
+|---|---|---|
+| `analytics_storage` | `"granted" \| "denied"` |  |
+| `ad_storage` | `"granted" \| "denied"` |  |
+| `ad_user_data` | `"granted" \| "denied"` |  |
+| `ad_personalization` | `"granted" \| "denied"` |  |
 
 ## @codeatlasdev/ui/astro
 
@@ -8847,6 +8782,16 @@ Markup for the start of `<head>`: font preloads, the theme `<style>`, the init s
 
 ```ts
 function astroHead(options?: ThemeOptions): string
+```
+
+### caAeo
+
+`import { caAeo } from "@codeatlasdev/ui/astro"`
+
+Answer-engine discovery for an Astro site (`@codeatlasdev/ui/seo/aeo`):
+
+```ts
+function caAeo(options?: AeoOptions): AstroIntegration
 ```
 
 ### caUI
@@ -9661,108 +9606,6 @@ Types:
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
 
-## @codeatlasdev/ui/motion
-
-### celebrate
-
-`import { celebrate } from "@codeatlasdev/ui/motion"`
-
-Confetti on demand, on a canvas of its own that is removed when it ends. The engine is imported the first time it runs, so it is not in your initial bundle. Under `prefers-reduced-motion` it draws nothing. Resolves with the running burst, or `undefined` when nothing ran (reduced motion, or the `key` was already celebrated).
-
-```ts
-function celebrate(options?: CelebrateOptions): Promise<Celebration | undefined>
-```
-
-### fadeIn
-
-`import { fadeIn } from "@codeatlasdev/ui/motion"`
-
-Svelte transition: fade in while rising `y` px (default 8) over `--ca-duration-base`. No duration under reduced motion.
-
-```ts
-function fadeIn(node: Element, options?: { y?: number; delay?: number; duration?: number }): TransitionConfig
-```
-
-### liveFlash
-
-`import { liveFlash } from "@codeatlasdev/ui/motion"`
-
-Flashes the element for 1.2 s each time the value changes, to say "this just updated" on a live dashboard. The first value and `undefined` (no data yet) never flash; with reduced motion nothing does. The tint is `--ca-live-flash-color` (default: the brand at 30%); `data-ca-flash` marks the element while it plays.
-
-```ts
-function liveFlash(node: HTMLElement, value?: unknown): { update(next?: unknown): void; destroy(): void; }
-```
-
-### reveal
-
-`import { reveal } from "@codeatlasdev/ui/motion"`
-
-Fades the element in and up once, when 15% of it first enters the viewport. Plays once, ignores `prefers-reduced-motion: reduce` by not animating at all, and shows the element as it is without JavaScript.
-
-```ts
-function reveal(node: HTMLElement, options?: RevealOptions): { destroy(): void; } | undefined
-```
-
-### slideMarkers
-
-`import { slideMarkers } from "@codeatlasdev/ui/motion"`
-
-Makes the active marker slide: the rail and panel pip, the bottom bar indicator, the pill or underline of `Tabs`, and the panel content when the module changes (old list out, new list in by 8 px, 120 ms, in the direction of the rail). Call once in the root layout; it returns the cleanup. Reduced motion, or a zero `--ca-motion-scale`, leaves every marker jumping as before.
-
-```ts
-function slideMarkers(): () => void
-```
-
-### stagger
-
-`import { stagger } from "@codeatlasdev/ui/motion"`
-
-Cascades the children of the element: each fades in and up 40 ms after the one before it. Children present when the action runs take part. Reduced motion shows them all at once.
-
-```ts
-function stagger(node: HTMLElement, options?: StaggerOptions): { destroy(): void; } | undefined
-```
-
-Types:
-
-| Type | Declaration | Notes |
-|---|---|---|
-| `CelebrateOptions` | `interface CelebrateOptions { particles?: number; spread?: number; origin?: { x: number; y: number }; colors?: string[]; key?: string; once?: { has(key: string): boolean; add(key: string): unknown }; }` |  |
-| `EntranceOptions` | `interface EntranceOptions { y?: number; duration?: string; }` |  |
-| `RevealOptions` | `interface RevealOptions extends EntranceOptions { threshold?: number; }` |  |
-| `StaggerOptions` | `interface StaggerOptions extends EntranceOptions { step?: number; on?: "mount" \| "view"; }` |  |
-
-#### CelebrateOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `particles?` | `number` | Particles in the burst. Default 120. |
-| `spread?` | `number` | Fan width in degrees. Default 80. |
-| `origin?` | `{ x: number; y: number }` | Where it starts, as a share of the viewport. Default the bottom center. |
-| `colors?` | `string[]` | Fill colors. Default the brand and the four semantic tones. |
-| `key?` | `string` | Name of the milestone. A key celebrates once: a second call (an effect that ran twice, a remount) does nothing, also after the first one ended. |
-| `once?` | `{ has(key: string): boolean; add(key: string): unknown }` | Where the seen keys live, to carry "already celebrated" across reloads: any `Set`, or a persisted store with `has` and `add`. Without it the keys last until the page does. |
-
-#### EntranceOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `y?` | `number` | Rise in px the element travels while it fades in. Default 8. |
-| `duration?` | `string` | Duration as a CSS time or token. Default `var(--ca-duration-base)`. |
-
-#### RevealOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `threshold?` | `number` | Share of the element that must be in view before it plays, 0 to 1. Default 0.15. |
-
-#### StaggerOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `step?` | `number` | Delay in ms between one child and the next. Default 40. |
-| `on?` | `"mount" \| "view"` | `'mount'` (default) plays at once; `'view'` waits until the parent is 15% in view, once. |
-
 ## @codeatlasdev/ui/pwa
 
 ### androidChromeIntent
@@ -10184,7 +10027,7 @@ Types:
 | `RenderOgOptions` | `interface RenderOgOptions { format?: "jpeg" \| "png"; quality?: number; }` |  |
 | `RobotsOptions` | `interface RobotsOptions { sitemap?: string \| string[]; disallow?: string[]; allow?: string[]; }` |  |
 | `SeoOpenGraph` | `interface SeoOpenGraph { type?: string; image?: string; defaultImage?: string; imageAlt?: string; imageType?: string; imageWidth?: number; imageHeight?: number; locale?: string; localeAlternates?: string[]; siteName?: string; }` |  |
-| `SeoProps` | `interface SeoProps { title: string; titleTemplate?: string; description?: string; canonical?: string; robots?: string; noindex?: boolean; alternates?: { hreflang: string; href: string }[]; og?: SeoOpenGraph; twitter?: SeoTwitter; jsonLd?: object \| object[]; manifest?: string; lang?: string; }` |  |
+| `SeoProps` | `interface SeoProps { title: string; titleTemplate?: string; description?: string; canonical?: string; robots?: string; noindex?: boolean; alternates?: { hreflang: string; href: string }[]; og?: SeoOpenGraph; twitter?: SeoTwitter; jsonLd?: object \| object[]; manifest?: string; markdown?: string; lang?: string; }` |  |
 | `SeoTag` | `interface SeoTag { tag: "meta" \| "link"; attrs: Record<string, string>; }` | A `<meta>` or `<link>` of the head, as data. |
 | `SeoTags` | `interface SeoTags { title: string; tags: SeoTag[]; jsonLd?: string; indexable: boolean; }` |  |
 | `SeoTwitter` | `interface SeoTwitter { card?: "summary" \| "summary_large_image"; site?: string; }` |  |
@@ -10405,6 +10248,7 @@ Types:
 | `twitter?` | `SeoTwitter` |  |
 | `jsonLd?` | `object \| object[]` | One node, an array, or a `graph()` document. |
 | `manifest?` | `string` | Link to the web app manifest, e.g. `"/manifest.webmanifest"`. |
+| `markdown?` | `string` | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `string` | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` (`pt_BR`) when `og.locale` is not given and keeps `<html lang>` in sync on the client. The server-rendered `<html lang>` belongs in `app.html` (SvelteKit) or the layout's `<html lang>` (Astro). |
 
 #### SeoTag
@@ -10464,6 +10308,321 @@ Types:
 | `publisher?` | `JsonLdRef` |  |
 | `searchUrlTemplate?` | `string` | Sitelinks search box. `{query}` in the template is the search term placeholder, e.g. `https://example.com/search?q={query}`. |
 | `extra?` | `Extra` |  |
+
+## @codeatlasdev/ui/seo/aeo
+
+### aeoAssets
+
+`import { aeoAssets } from "@codeatlasdev/ui/seo/aeo"`
+
+Every static file the options produce, by URL path: the `llms.txt` files and the `.md` twins.
+
+```ts
+function aeoAssets(o: AeoOptions): Record<string, { body: string; type: string }>
+```
+
+### aeoHandle
+
+`import { aeoHandle } from "@codeatlasdev/ui/seo/aeo"`
+
+Request handler behind `caAeo`: serves the `llms.txt` files, answers `Accept: text/markdown` (and AI bots) with the page's twin, and adds the discovery link to the HTML of pages that have one.
+
+```ts
+function aeoHandle(o: AeoOptions): (ctx: Ctx, next: () => Promise<Response>) => Promise<Response>
+```
+
+### llmsFiles
+
+`import { llmsFiles } from "@codeatlasdev/ui/seo/aeo"`
+
+`{ "/llms.txt": site index, "/<slug>/llms.txt": one file per section }`. The site file links to the sections' files.
+
+```ts
+function llmsFiles(i: AeoLlmsInput): Record<string, string>
+```
+
+### markdownTwinHref
+
+`import { markdownTwinHref } from "@codeatlasdev/ui/seo/aeo"`
+
+Where a page's Markdown twin lives: `/` is `/index.md`, `/a/b/` is `/a/b.md`.
+
+```ts
+function markdownTwinHref(pathname: string): string
+```
+
+### withMarkdownAlternate
+
+`import { withMarkdownAlternate } from "@codeatlasdev/ui/seo/aeo"`
+
+Adds `<link rel="alternate" type="text/markdown">` before `</head>`. Idempotent; leaves fragments alone.
+
+```ts
+function withMarkdownAlternate(html: string, href: string): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `AeoLlmsInput` | `interface AeoLlmsInput { title: string; summary: string; intro?: string[]; site?: string; sections: AeoSection[]; }` |  |
+| `AeoOptions` | `interface AeoOptions { llms?: AeoLlmsInput; twins?: Record<string, string>; }` |  |
+| `AeoSection` | `interface AeoSection extends LlmsSection { slug: string; summary?: string; }` |  |
+
+#### AeoLlmsInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` |  |
+| `summary` | `string` |  |
+| `intro?` | `string[]` |  |
+| `site?` | `string` | Origin put before every path of the `llms.txt` files (`"https://acme.test"`): llms.txt links should be absolute. |
+| `sections` | `AeoSection[]` |  |
+
+#### AeoOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `llms?` | `AeoLlmsInput` |  |
+| `twins?` | `Record<string, string>` | Markdown of each page by pathname (`"/produtos"`, `"/"`). Pages listed here get a `.md` twin and the discovery link. |
+
+#### AeoSection
+
+| Field | Type | Notes |
+|---|---|---|
+| `slug` | `string` | Path of the section without slashes at the ends, e.g. `"produtos"` or `"blog/guias"`. Its file is `/<slug>/llms.txt`. |
+| `summary?` | `string` | Blockquote of the section's file and its description in the site's. @default the site's summary (file only) |
+
+## @codeatlasdev/ui/seo/feeds
+
+### indexNow
+
+`import { indexNow } from "@codeatlasdev/ui/seo/feeds"`
+
+Tells IndexNow search engines about changed URLs. Validates the key and that every URL is absolute and on `host` before sending anything; sends batches of at most 10,000 URLs.
+
+```ts
+function indexNow(c: IndexNowConfig, urls: string[]): Promise<IndexNowResult>
+```
+
+### merchantFeed
+
+`import { merchantFeed } from "@codeatlasdev/ui/seo/feeds"`
+
+Builds a Google Merchant Center product feed (RSS 2.0 with the `g:` namespace). Validates every product against the product data specification (required attributes, enums, lengths, price format, GTIN check digit) and throws naming the product, so a bad row fails the build instead of the Merchant Center upload. Products without `gtin` and `mpn` get `identifier_exists` = `no`.
+
+```ts
+function merchantFeed(products: MerchantProduct[], o: MerchantFeedOptions): string
+```
+
+### sitemap
+
+`import { sitemap } from "@codeatlasdev/ui/seo/feeds"`
+
+`sitemapXml` for any number of entries: up to `limit` URLs go in one file (`name.xml`); more are split into `name-1.xml`, `name-2.xml`... Feed every file to `sitemapIndex`.
+
+```ts
+function sitemap(entries: SitemapEntry[], o: SitemapOptions): SitemapFile[]
+```
+
+### sitemapIndex
+
+`import { sitemapIndex } from "@codeatlasdev/ui/seo/feeds"`
+
+Builds a `<sitemapindex>` listing segmented sitemaps (the `SitemapFile`s of `sitemap()` fit as they are).
+
+```ts
+function sitemapIndex(sitemaps: { loc: string; lastmod?: string | Date }[]): string
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `IndexNowConfig` | `interface IndexNowConfig { host: string; key: string; keyLocation?: string; endpoint?: string; fetch?: (url: string, init: RequestInit) => Promise<Response>; }` |  |
+| `IndexNowResult` | `interface IndexNowResult { submitted: number; requests: number; ok: boolean; status: number; }` |  |
+| `MerchantFeedOptions` | `interface MerchantFeedOptions { title: string; link: string; description: string; }` |  |
+| `MerchantPrice` | `interface MerchantPrice { amount: number \| string; currency: string; }` |  |
+| `MerchantProduct` | `interface MerchantProduct { id: string; title: string; description: string; link: string; imageLink: string; additionalImageLinks?: string[]; availability: (typeof AVAILABILITY)[number]; price: MerchantPrice; salePrice?: MerchantPrice; condition?: (typeof CONDITION)[number]; brand?: string; gtin?: string; mpn?: string; googleProductCategory?: string; productType?: string; itemGroupId?: string; color?: string; size?: string; gender?: (typeof GENDER)[number]; ageGroup?: (typeof AGE_GROUP)[number]; material?: string; pattern?: string; }` | One product of a Google Merchant Center feed (product data specification). |
+| `SitemapFile` | `interface SitemapFile { file: string; loc: string; lastmod?: string; xml: string; }` | One generated sitemap file: write `xml` as `file`, list `loc` in the index. |
+| `SitemapOptions` | `interface SitemapOptions { name: string; site: string; limit?: number; }` |  |
+
+#### IndexNowConfig
+
+| Field | Type | Notes |
+|---|---|---|
+| `host` | `string` | Host the URLs belong to, e.g. `"acme.test"`. |
+| `key` | `string` | 8 to 128 characters of `a-z A-Z 0-9 -`. Serve it as `/<key>.txt` (the file's text is the key). |
+| `keyLocation?` | `string` | Where the key file is served. @default `https://<host>/<key>.txt` |
+| `endpoint?` | `string` |  |
+| `fetch?` | `(url: string, init: RequestInit) => Promise<Response>` |  |
+
+#### IndexNowResult
+
+| Field | Type | Notes |
+|---|---|---|
+| `submitted` | `number` | URLs sent. |
+| `requests` | `number` | HTTP requests made (batches of 10,000). |
+| `ok` | `boolean` | `false` when a batch was not accepted (HTTP 200 and 202 are). |
+| `status` | `number` | Status of the first rejected batch, else of the last one (200 when nothing was sent). |
+
+#### MerchantFeedOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` | Channel title, usually the store name. |
+| `link` | `string` | Absolute URL of the store. |
+| `description` | `string` |  |
+
+#### MerchantPrice
+
+| Field | Type | Notes |
+|---|---|---|
+| `amount` | `number \| string` | Decimal amount: `79.9` or `"79.90"`. |
+| `currency` | `string` | ISO 4217 code, e.g. `"BRL"`. |
+
+#### MerchantProduct
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Unique and stable, up to 50 characters. |
+| `title` | `string` | Up to 150 characters. |
+| `description` | `string` | Up to 5,000 characters. |
+| `link` | `string` | Absolute URL of the product page. |
+| `imageLink` | `string` | Absolute URL of the main image. |
+| `additionalImageLinks?` | `string[]` | Up to 10 more images. |
+| `availability` | `(typeof AVAILABILITY)[number]` |  |
+| `price` | `MerchantPrice` |  |
+| `salePrice?` | `MerchantPrice` | Must not exceed `price`, same currency. |
+| `condition?` | `(typeof CONDITION)[number]` |  |
+| `brand?` | `string` |  |
+| `gtin?` | `string` | 8, 12, 13 or 14 digits with a valid GS1 check digit. |
+| `mpn?` | `string` |  |
+| `googleProductCategory?` | `string` |  |
+| `productType?` | `string` |  |
+| `itemGroupId?` | `string` |  |
+| `color?` | `string` |  |
+| `size?` | `string` |  |
+| `gender?` | `(typeof GENDER)[number]` |  |
+| `ageGroup?` | `(typeof AGE_GROUP)[number]` |  |
+| `material?` | `string` |  |
+| `pattern?` | `string` |  |
+
+#### SitemapFile
+
+| Field | Type | Notes |
+|---|---|---|
+| `file` | `string` |  |
+| `loc` | `string` | Absolute URL of the file. |
+| `lastmod?` | `string` | Newest `lastmod` of its entries, when any has one. |
+| `xml` | `string` |  |
+
+#### SitemapOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` | File name without `.xml`, e.g. `"sitemap-products"`. Numbered (`-1`, `-2`) when the entries are split. |
+| `site` | `string` | Origin the files are served from, e.g. `"https://acme.test"`. |
+| `limit?` | `number` | URLs per file. @default 50000 (the protocol's maximum) |
+
+## @codeatlasdev/ui/seo/og
+
+### h
+
+`import { h } from "@codeatlasdev/ui/seo/og"`
+
+Builds an `OgNode` without a JSX runtime: `h("div", { style }, "text", h("span", null, "more"))`.
+
+```ts
+function h(type: string, props: Omit<OgNode["props"], "children"> | null, ...children: unknown[]): OgNode
+```
+
+### ogCardTemplate
+
+`import { ogCardTemplate } from "@codeatlasdev/ui/seo/og"`
+
+A ready social-card template. Title and description are clamped (2 and 3 lines, ending in an ellipsis), so any length stays inside the card.
+
+```ts
+function ogCardTemplate(o: OgCardTemplateOptions): OgNode
+```
+
+### ogTags
+
+`import { ogTags } from "@codeatlasdev/ui/seo/og"`
+
+The `og` prop of `<Seo>` / `seoTags` for a card: `<Seo og={ogTags({ url })} />` emits `og:image` and `twitter:image`. Throws unless `url` is an absolute `https://` URL, which crawlers require.
+
+```ts
+function ogTags(c: OgTagsInput): SeoOpenGraph
+```
+
+### renderOgCard
+
+`import { renderOgCard } from "@codeatlasdev/ui/seo/og"`
+
+Renders `template` to a PNG (1200x630 unless `width`/`height` say otherwise).
+
+```ts
+function renderOgCard(o: RenderOgCardOptions): Promise<Uint8Array>
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `OgCardTemplateOptions` | `interface OgCardTemplateOptions { title: string; description?: string; eyebrow?: string; siteName: string; colors: { ink: string; spark: string; surface: string }; fontFamily?: string; }` |  |
+| `OgFont` | `interface OgFont { name: string; data: ArrayBuffer \| Uint8Array; weight?: 100 \| 200 \| 300 \| 400 \| 500 \| 600 \| 700 \| 800 \| 900; style?: "normal" \| "italic"; }` | A font to embed: TTF, OTF or WOFF bytes (not WOFF2). |
+| `OgNode` | `interface OgNode { type: string; props: { style?: Record<string, string \| number>; children?: unknown; [prop: string]: unknown }; }` | A node of the template: `{ type: "div", props: { style, children } }`, the shape JSX produces. |
+| `OgTagsInput` | `interface OgTagsInput { url: string; alt?: string; width?: number; height?: number; type?: string; }` |  |
+| `RenderOgCardOptions` | `interface RenderOgCardOptions { template: OgNode; fonts: OgFont[]; width?: number; height?: number; load?: (name: string) => Promise<unknown>; }` |  |
+
+#### OgCardTemplateOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` |  |
+| `description?` | `string` |  |
+| `eyebrow?` | `string` | Small label above the title. |
+| `siteName` | `string` |  |
+| `colors` | `{ ink: string; spark: string; surface: string }` | Literal `#rrggbb` colors, usually `resolveBrand(theme).dark`. |
+| `fontFamily?` | `string` | `fontFamily` of the embedded font. @default "Inter" |
+
+#### OgFont
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` | The `fontFamily` the template uses. |
+| `data` | `ArrayBuffer \| Uint8Array` |  |
+| `weight?` | `100 \| 200 \| 300 \| 400 \| 500 \| 600 \| 700 \| 800 \| 900` |  |
+| `style?` | `"normal" \| "italic"` |  |
+
+#### OgNode
+
+| Field | Type | Notes |
+|---|---|---|
+| `type` | `string` |  |
+| `props` | `{ style?: Record<string, string \| number>; children?: unknown; [prop: string]: unknown }` |  |
+
+#### OgTagsInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | `string` | Absolute `https://` URL of the rendered card. |
+| `alt?` | `string` |  |
+| `width?` | `number` |  |
+| `height?` | `number` |  |
+| `type?` | `string` |  |
+
+#### RenderOgCardOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `template` | `OgNode` |  |
+| `fonts` | `OgFont[]` | At least one: there is no system-font fallback. |
+| `width?` | `number` |  |
+| `height?` | `number` |  |
+| `load?` | `(name: string) => Promise<unknown>` | Loads a peer by package name. @default `(name) => import(name)`. Pass your own where a bundler cannot resolve a computed dynamic import (`(n) => n === "satori" ? import("satori") : import("@resvg/resvg-js")`). |
 
 ## @codeatlasdev/ui/sound
 

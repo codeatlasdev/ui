@@ -402,6 +402,99 @@ Pass `lang: "pt-BR"` (default `"en"`) when the card is not English: it sets `<ht
 
 `@codeatlasdev/ui/vite` re-exports `ogCard`, `renderOgImage` and `OG_SIZE` for build scripts: Node cannot load the `seo` entry because it also exports the `Seo` component. This site does exactly that: `site/scripts/og-integration.ts` renders every page's card after `astro build`, and `site/tests/brand.spec.ts` fails when a page has no card of its own, when the favicon colors differ from the theme, or when `/brand/*` is not immutable.
 
+## Segmented sitemaps, product feed and IndexNow
+
+`@codeatlasdev/ui/seo/feeds` (no Svelte, a server imports it alone). `sitemap()` takes any number of entries and splits them at 50,000 URLs per file (the protocol's limit; `limit` lowers it): `sitemap-products.xml` when it fits, `sitemap-products-1.xml`, `sitemap-products-2.xml`... when it does not. Each file comes back with its `loc` and the newest `lastmod` of its entries, which is what `sitemapIndex()` lists.
+
+```ts
+// src/routes/sitemap.xml/+server.ts
+import { sitemap, sitemapIndex } from "@codeatlasdev/ui/seo/feeds";
+
+const site = "https://acme.com";
+const files = [
+  ...sitemap(pages, { name: "sitemap-pages", site }),
+  ...sitemap(products, { name: "sitemap-products", site }), // 120,000 URLs -> three files
+];
+// Serve each `file.xml` at `/${file.file}`, and the index at /sitemap.xml:
+export const GET = () => new Response(sitemapIndex(files), { headers: { "content-type": "application/xml" } });
+```
+
+`merchantFeed(products, { title, link, description })` builds a Google Merchant Center product feed (RSS 2.0, `g:` namespace) and validates every product against the product data specification before it writes anything: `id` (up to 50 characters), `title` (150), `description` (5,000), absolute `link` and `imageLink`, `availability` and `condition` from their enums, the `79.90 BRL` price format with an ISO 4217 currency, a `salePrice` that does not exceed `price`, a GTIN of 8, 12, 13 or 14 digits with a valid check digit, and up to ten additional images. A bad row throws an error that names the product, so the build fails and not the Merchant Center upload. A product with neither `gtin` nor `mpn` gets `identifier_exists` = `no`; duplicate ids are rejected.
+
+`indexNow({ host, key }, urls)` tells IndexNow search engines about changed URLs. Serve the key as `/<key>.txt` (its text is the key). It checks the key and that every URL is absolute and on `host` before it sends, in batches of at most 10,000, and returns `{ submitted, requests, ok, status }`.
+
+## AEO for Astro: `llms.txt` per section and Markdown twins
+
+`caAeo({ llms, twins })` from `@codeatlasdev/ui/astro` builds on `llmsTxt` and `markdownNegotiation`:
+
+```js
+// astro.config.mjs
+import { caUI, caAeo } from "@codeatlasdev/ui/astro";
+
+export default defineConfig({
+  integrations: [svelte(), caUI(theme), caAeo({
+    llms: {
+      title: "Acme", summary: "Plain tees.", site: "https://acme.com",
+      sections: [
+        { slug: "produtos", heading: "Produtos", links: [{ title: "Camiseta", href: "https://acme.com/p/camiseta" }] },
+      ],
+    },
+    twins: { "/": homeMarkdown, "/produtos": produtosMarkdown }, // pathname -> Markdown
+  })],
+});
+```
+
+- `/llms.txt` indexes the sections; each section has its own `/<slug>/llms.txt` (a slug may be a path, `blog/guias`). Written to the build output and served in `astro dev`.
+- Each page in `twins` gets `/<path>.md` (`/` is `/index.md`) in the build output.
+- Where a server runs the middleware (SSR, `astro dev`), `Accept: text/markdown` and known AI crawlers get the twin, with `Vary: Accept, User-Agent`.
+- Every HTML page that has a twin carries `<link rel="alternate" type="text/markdown" href="/produtos.md">`, in prerendered pages too.
+
+Outside Astro, `aeoHandle(options)` and `llmsFiles(llms)` from `@codeatlasdev/ui/seo/aeo` are the same pieces. In a layout that renders its own head, `seoHead({ title, markdown: "/produtos.md" })` (and `<Seo markdown=...>`) emits the link.
+
+## Social cards without a browser
+
+`@codeatlasdev/ui/seo/og` renders an element tree (what JSX compiles to, or `h()`) to a PNG with [`satori`](https://github.com/vercel/satori) and `@resvg/resvg-js`, both optional peers (`bun add satori @resvg/resvg-js`). Fonts are embedded as outlines and resvg never loads system fonts, so the card is the same on every machine: pass at least one `fonts` entry (TTF, OTF or WOFF, not WOFF2). Without a font, or without a peer, `renderOgCard` throws an error that says what to install.
+
+```ts
+import { readFileSync } from "node:fs";
+import { renderOgCard, ogCardTemplate, ogTags } from "@codeatlasdev/ui/seo/og";
+
+const png = await renderOgCard({
+  fonts: [{ name: "Inter", data: readFileSync("Inter-Bold.woff"), weight: 700 }],
+  template: ogCardTemplate({ title, description, siteName: "Acme", colors: { ink, spark, surface } }),
+}); // 1200x630; `width` and `height` change it
+```
+
+`ogCardTemplate` clamps the title to two lines and the description to three, ending in an ellipsis, so long text never leaves the box. `ogTags({ url, alt })` returns the `og` prop for `<Seo>` / `seoHead` (`og:image`, `twitter:image`, 1200x630, `image/png`) and throws unless `url` is an absolute `https://` URL, which crawlers require.
+
+## Consent and analytics
+
+`@codeatlasdev/ui/analytics` (no Svelte). `createConsent()` is denied for every category until the visitor chooses, persists the choice in `localStorage` (`storageKey`, and `version`: bump it and everyone is asked again) and tells subscribers about each change. `createAnalytics({ consent, events })` takes a fixed contract of events and their params and sends only while analytics is allowed:
+
+```ts
+import { createAnalytics, createConsent, consentBootstrap } from "@codeatlasdev/ui/analytics";
+
+export const consent = createConsent();
+export const analytics = createAnalytics({
+  consent,
+  events: { purchase: ["value", "currency", "items"], signup: ["method"] },
+  ondrop: (d) => console.debug("not sent", d), // { reason, name, detail? }
+});
+
+analytics.track("signup", { method: "email" }); // "no-consent" until the choice, then "sent"
+analytics.track("signup", { method: "ana@acme.com" }); // "pii": blocked, never sent
+```
+
+`track` returns `"sent"`, `"no-consent"`, `"unknown-event"`, `"unknown-param"` or `"pii"`. An event whose params carry an email, a phone number, a CPF or a CNPJ (in a string, or under a key named `email`, `phone`, `telefone`, `cpf`...) is dropped whole. Each consent change goes to the transport as the four Consent Mode v2 signals (`analytics_storage` follows analytics; `ad_storage`, `ad_user_data` and `ad_personalization` follow marketing); the default transport is `dataLayerTransport()` for Tag Manager and gtag.js.
+
+Put `consentBootstrap()` in the `<head>` before any tag: it sets all four signals to `denied` and, for a returning visitor, applies the stored choice right after.
+
+```astro
+<script is:inline set:html={consentBootstrap()} />
+```
+
+[`ConsentBanner`](/docs/feedback/consent-banner/) is the banner that records the choice.
+
 ## Checklist
 
 | Check | Where |
@@ -411,5 +504,6 @@ Pass `lang: "pt-BR"` (default `"en"`) when the card is not English: it sets `<ht
 | One `canonical` per indexable page, absolute | `Seo` |
 | `noindex` on private routes | `Seo` |
 | `sitemap.xml`, `robots.txt` and `llms.txt` prerendered | `+server.ts` routes |
+| Sitemaps above 50,000 URLs split, listed in an index | `sitemap` + `sitemapIndex` |
 | Social image 1200x630 with `imageAlt`, one per page | `ogCard` + `renderOgImage` or `ogImageRoute` |
 | Favicon, `apple-touch-icon` (180) and manifest icons from one mark | `caBrandPlugin` |

@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 421,
+	"count": 422,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -17,8 +17,8 @@
 		{
 			"slug": "feedback",
 			"first": "080",
-			"last": "989",
-			"count": 38
+			"last": "5040",
+			"count": 39
 		},
 		{
 			"slug": "display",
@@ -37562,6 +37562,100 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/editable-list#pipeline-stages-24-rows",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5040",
+			"group": "feedback",
+			"page": "consent-banner",
+			"variant": "Choice",
+			"slug": "choose",
+			"title": "Choose",
+			"description": "Nothing is sent until you choose; the log shows what the analytics gate did. Reset withdraws the choice.",
+			"summary": "The consent banner over a stand-in analytics gate: nothing is sent before the choice, an event with an email is blocked, Reset withdraws the choice.",
+			"use": "Recording a visitor's privacy choice before any analytics or marketing tag runs, with Reject all as easy as Accept all.",
+			"spec": [
+				"`<ConsentBanner {consent} class=\"demo-consent\" />` shows while `createConsent({ storageKey: 'demo-consent' })` is undecided",
+				"`events: { signup: ['method'] }` is the whole contract: `analytics.track('signup', { method })` sends only after analytics is allowed",
+				"`track('ana@acme.com')` puts an email in `method`, so the event is blocked (`blocked: ${d.reason}`)",
+				"`consent.reset()` withdraws the choice and the banner returns",
+				"Wrapped in `<div class=\"stage\">` with `min-height: calc(var(--ca-space-8) * 6)`; the banner is `position: static` inside it"
+			],
+			"tags": [
+				"consent-banner",
+				"consent",
+				"privacy",
+				"cookies",
+				"analytics",
+				"gdpr",
+				"lgpd"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "feedback",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"ConsentBanner"
+				],
+				"aliases": [
+					"cookie banner",
+					"cookie consent",
+					"privacy banner",
+					"consent mode"
+				],
+				"related": [
+					"243"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-11-30",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"ConsentBanner"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"ConsentBanner"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/analytics",
+					"names": [
+						"createAnalytics",
+						"createConsent"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/feedback/consent-banner#choose",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

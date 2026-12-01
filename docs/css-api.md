@@ -344,6 +344,10 @@ The modifier is the look (`size`, default the `level`), independent of the `h1`-
 
 `.ca-image--ratio` is set with the `ratio` prop, plus `.ca-image--cover` or `.ca-image--contain` from `fit`.
 
+## ConsentBanner
+
+`.ca-consent` `.ca-consent__actions` `.ca-consent__hint` `.ca-consent__link` `.ca-consent__option` `.ca-consent__options` `.ca-consent__text` `.ca-consent__title`
+
 ## InstallPrompt
 
 `.ca-install` `.ca-install-dismissed` `.ca-install-title` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`

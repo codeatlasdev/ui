@@ -47,6 +47,8 @@ export interface SeoProps {
 	jsonLd?: object | object[];
 	/** Link to the web app manifest, e.g. `"/manifest.webmanifest"`. */
 	manifest?: string;
+	/** URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. */
+	markdown?: string;
 	/**
 	 * BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` (`pt_BR`) when `og.locale` is
 	 * not given and keeps `<html lang>` in sync on the client. The server-rendered `<html lang>`
@@ -80,7 +82,7 @@ const link = (attrs: Record<string, string>): SeoTag => ({ tag: "link", attrs })
 
 /** Head tags for a page, from the same props `<Seo>` takes. Pure: no DOM, no Svelte. */
 export function seoTags(props: SeoProps): SeoTags {
-	const { description, canonical, og, twitter, alternates, manifest, lang } = props;
+	const { description, canonical, og, twitter, alternates, manifest, lang, markdown } = props;
 	const title = (props.titleTemplate ?? "%s").replace("%s", props.title);
 	const directives = props.noindex ? "noindex,nofollow" : (props.robots ?? "index,follow");
 	const image = og?.image ?? og?.defaultImage;
@@ -117,6 +119,7 @@ export function seoTags(props: SeoProps): SeoTags {
 	if (twitter?.site) tags.push(meta("name", "twitter:site", twitter.site));
 
 	if (manifest) tags.push(link({ rel: "manifest", href: manifest }));
+	if (markdown) tags.push(link({ rel: "alternate", type: "text/markdown", href: markdown }));
 
 	return {
 		title,

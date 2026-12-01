@@ -10,7 +10,7 @@ export interface SitemapEntry {
 	alternates?: { hreflang: string; href: string }[];
 }
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
 	s
 		.replace(/&/g, "&amp;")
 		.replace(/</g, "&lt;")

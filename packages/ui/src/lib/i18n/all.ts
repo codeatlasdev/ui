@@ -32,6 +32,7 @@ import { colorPicker } from "./groups/colorPicker.js";
 import { combobox } from "./groups/combobox.js";
 import { commandPalette } from "./groups/commandPalette.js";
 import { common } from "./groups/common.js";
+import { consentBanner } from "./groups/consentBanner.js";
 import { copyButton } from "./groups/copyButton.js";
 import { copyField } from "./groups/copyField.js";
 import { dataTable } from "./groups/dataTable.js";
@@ -150,6 +151,7 @@ export const groups = {
 	filterBar,
 	forms,
 	gestures,
+	consentBanner,
 	installPrompt,
 	lightbox,
 	masterDetail,
