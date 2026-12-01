@@ -482,3 +482,68 @@ describe("AuthLayout mobile brand mark contrast (#472)", () => {
 		expect(await checkA11y(mark, { runOnly: ["color-contrast"] })).toHaveNoViolations();
 	});
 });
+
+describe("AuthCard surface (#746)", () => {
+	const card = (c: HTMLElement) => c.querySelector(".ca-auth-card") as HTMLElement;
+	const size = (name: string) => {
+		const probe = document.createElement("div");
+		probe.style.width = `var(${name})`;
+		document.body.append(probe);
+		const w = probe.getBoundingClientRect().width;
+		probe.remove();
+		return w;
+	};
+	afterEach(() => {
+		delete document.documentElement.dataset.style;
+	});
+
+	it("is transparent and unblurred by default", async () => {
+		const screen = await render(AuthCard, { title: "Join" });
+		expect(card(screen.container).hasAttribute("data-surface")).toBe(false);
+		expect(card(screen.container).hasAttribute("data-ca-blur")).toBe(false);
+		expect(getComputedStyle(card(screen.container)).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+	});
+
+	it("frosted blurs through data-ca-blur under glass and not under solid", async () => {
+		document.documentElement.dataset.style = "glass";
+		const screen = await render(AuthCard, { title: "Join", surface: "frosted" });
+		const el = card(screen.container);
+		expect(el.getAttribute("data-ca-blur")).toBe("regular");
+		await expect.poll(() => getComputedStyle(el).backdropFilter).toContain("blur");
+		document.documentElement.dataset.style = "solid";
+		await expect.poll(() => getComputedStyle(el).backdropFilter).toBe("none");
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("frosted paints a fill, a hairline and the glow token", async () => {
+		const screen = await render(AuthCard, { title: "Join", surface: "frosted" });
+		const el = card(screen.container);
+		const cs = getComputedStyle(el);
+		expect(cs.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+		expect(Number.parseFloat(cs.borderTopWidth)).toBeGreaterThan(0);
+		el.style.setProperty("--ca-auth-glow", "rgb(1, 2, 3)");
+		expect(getComputedStyle(el).boxShadow).toContain("rgb(1, 2, 3)");
+	});
+
+	it("frosted pads 16 px on a phone and 32 px from 600 px up", async () => {
+		await page.viewport(390, 800);
+		const phone = await render(AuthCard, { title: "Join", surface: "frosted" });
+		expect(getComputedStyle(card(phone.container)).paddingLeft).toBe(`${size("--ca-space-4")}px`);
+		phone.unmount();
+		await page.viewport(1280, 800);
+		const wide = await render(AuthCard, { title: "Join", surface: "frosted" });
+		expect(getComputedStyle(card(wide.container)).paddingLeft).toBe(`${size("--ca-space-8")}px`);
+	});
+
+	it("frosted drops the glow under the low performance mode", async () => {
+		document.documentElement.setAttribute("data-ca-perf", "low");
+		try {
+			const screen = await render(AuthCard, { title: "Join", surface: "frosted" });
+			const el = card(screen.container);
+			el.style.setProperty("--ca-auth-glow", "rgb(1, 2, 3)");
+			expect(getComputedStyle(el).boxShadow).not.toContain("rgb(1, 2, 3)");
+		} finally {
+			document.documentElement.removeAttribute("data-ca-perf");
+		}
+	});
+});

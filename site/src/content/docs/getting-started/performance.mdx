@@ -279,7 +279,7 @@ Per-engine frame-time and compositing numbers for WebKitGTK, WebView2 and WKWebV
 </SceneHost>
 ```
 
-On a screen where the scene decorates content the person came for (a dashboard card that is already in the first viewport), the observer fires at once and the chunk competes with the data request for CPU and network. Measured on a home screen at 1440 by 900, the first contentful paint was 22% worse until the chunk was held back; with the hold, the difference was 0%. So: **hold a decorative scene until the content answers.** `hold` stays `undefined` where the scene is the content (a login).
+On a screen where the scene decorates content the person came for (a dashboard card that is already in the first viewport), the observer fires at once and the chunk competes with the data request for CPU and network. Measured on a home screen at 1440 by 900, the first contentful paint was 22% worse until the chunk was held back; with the hold, the difference was 0%. So: **hold a decorative scene until the content answers.** The package measures it (`scene-fcp.e2e.ts`, Chromium, 4x CPU, a 10 Mbit link, an API answering in 800 ms, a scene chunk of a few hundred KB that works for about a second on evaluation, median of 11 loads in turns): no scene 1,092 ms; held until the data answered 1,100 ms (+0.7%); the same host without `hold` 1,520 ms (+39.2%). `hold` stays `undefined` where the scene is the content (a login).
 
 ## Checklist
 

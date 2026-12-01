@@ -469,10 +469,15 @@ AuthCard: authentication form card.
 | `title?` | `string` |  |  |
 | `subtitle?` | `string` |  |  |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
+| `surface?` | `'none' \| 'frosted'` | `'none'` | `frosted` wraps the form in a translucent card with a hairline, a brand glow (`--ca-auth-glow`) and its own padding (16 px on a phone, 32 px from 600 px): for a form over an aurora or a WebGL scene. The blur comes from the theme through `data-ca-blur`: none under `solid`, `flat` and the low performance mode. Default `none`: transparent, no padding. |
 
 Snippets: `footer`: Content below the form: links, terms, etc.; `children`
 
 Parts: `ca-auth-card` `ca-auth-card--plain` `ca-auth-card__body` `ca-auth-card__footer` `ca-auth-card__header` `ca-auth-card__subtitle` `ca-auth-card__title` `ca-auth-card__title--display`
+
+Variables: `--ca-auth-glow`
+
+Data attributes: `data-ca-perf` (`low`), `data-surface` (`frosted`)
 
 ## AuthLayout
 

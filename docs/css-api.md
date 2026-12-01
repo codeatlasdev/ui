@@ -56,7 +56,7 @@ Top navigation, action bar, rail tooltip, context and large title (opt-in compon
 
 `.ca-auth` `.ca-auth--right` `.ca-auth-card` `.ca-auth-card--plain` `.ca-auth-card__body` `.ca-auth-card__footer` `.ca-auth-card__header` `.ca-auth-card__subtitle` `.ca-auth-card__title` `.ca-auth-card__title--display` `.ca-auth-float` `.ca-auth__blob` `.ca-auth__blob--a` `.ca-auth__blob--b` `.ca-auth__blob--c` `.ca-auth__blobs` `.ca-auth__col` `.ca-auth__col--framed` `.ca-auth__col--start` `.ca-auth__header` `.ca-auth__logo` `.ca-auth__main` `.ca-auth__mark` `.ca-auth__mobile-brand` `.ca-auth__mobile-mark` `.ca-auth__mobile-name` `.ca-auth__name` `.ca-auth__panel` `.ca-auth__panel--bleed` `.ca-auth__panel-inner` `.ca-auth__slot`
 
-Tokens: `--ca-auth-panel-bg` (any tone: overrides the panel background, a color or gradient) and `--ca-auth-panel-fg` (panel text base color; the slot's `--panel-*` vars derive from it). `data-panel-tone="auto|brand|flat|none"` on `.ca-auth` selects the tone (`none` paints nothing: the `panel` snippet owns the backdrop).
+Tokens: `--ca-auth-panel-bg` (any tone: overrides the panel background, a color or gradient) and `--ca-auth-panel-fg` (panel text base color; the slot's `--panel-*` vars derive from it). `data-panel-tone="auto|brand|flat|none"` on `.ca-auth` selects the tone (`none` paints nothing: the `panel` snippet owns the backdrop). `data-surface="frosted"` on `.ca-auth-card` (`AuthCard surface="frosted"`): fill, hairline, padding (`--ca-space-4`, `--ca-space-8` from 600px) and a glow from `--ca-auth-glow` (default the brand at 20%); the blur is `data-ca-blur="regular"`, and forced colors draw `Canvas` with a `CanvasText` border.
 
 ## AspectRatio
 

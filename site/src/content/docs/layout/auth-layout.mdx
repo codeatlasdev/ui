@@ -93,6 +93,7 @@ A branded login with a live globe or shader in the panel is the one place a deco
 - **Static first.** `fallback` (a CSS sphere or gradient, no image request) paints at once and stays for good where the scene is not worth it.
 - **Four gates, one verdict.** `SceneHost` asks for the chunk only when `perf.allowHeavyEffects` is true (no reduced motion, no data saver or 2G, more than 2 cores and 2 GB, `data-ca-perf` not `low`, a WebGL context can be created), the host is visible and the page is not hidden. Verified with a context probe that releases its own context.
 - **Pause.** The scene receives `paused`: stop the render loop while it is `true` (another tab, scrolled off).
+- **A frosted card on the form.** `<AuthCard surface="frosted">` replaces the wrapper an app would draw: a translucent fill, a hairline, a brand glow you can recolor with `--ca-auth-glow` and the mobile padding in one place. It never declares `backdrop-filter`: the blur is the theme's (`data-ca-blur="regular"`), so it is off under `solid` and `flat`, in the low performance mode (the glow goes too) and under forced colors (an opaque `Canvas` card with a `CanvasText` border).
 - **Not on a work screen.** When the scene only decorates content the person came for, pass `hold` until that content answers (`hold={!loaded}`); the request then waits `holdDelay` (400 ms) more, so it never competes with the first paint. See [Performance](/docs/getting-started/performance/#decorative-webgl-scenes).
 
 <Props for="AuthLayout" title="AuthLayout props" rows={[
@@ -115,6 +116,7 @@ A branded login with a live globe or shader in the panel is the one place a deco
   { name: "variant", type: "'card' | 'plain'", default: "'card'", description: "`plain` sets the title at display size and drops the footer centering, for a left-aligned form." },
   { name: "title", type: "string", description: "Heading of the card." },
   { name: "subtitle", type: "string", description: "Text under the heading." },
+  { name: "surface", type: "'none' | 'frosted'", default: "'none'", description: "`frosted` wraps the form in a translucent card with a hairline, a brand glow (`--ca-auth-glow`) and its own padding (16 px on a phone, 32 px from 600 px). The blur is the theme's `data-ca-blur` role: none under `solid`, `flat` and the low performance mode." },
   { name: "footer", type: "Snippet", description: "Links under the form, such as sign up." },
   { name: "children", type: "Snippet", description: "The form." },
 ]} />
