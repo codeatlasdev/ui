@@ -161,8 +161,10 @@
      * none and sets `--ca-shell-inset-top: 0`: for a design that puts the page title inside the
      * page itself. Without a header the brand and `mobileHeaderActions` are not shown on mobile,
      * so keep an account entry point elsewhere (`bottomNavOverflow`).
+     * A snippet replaces the header with your own: pass the opt-in `RouteHeader` for a Back button, the
+     * route's title and its "+" from a `defineRoutes` registry (opt-in, so none of it weighs on the shell).
      */
-    mobileHeader?:  boolean;
+    mobileHeader?:  boolean | Snippet;
     /**
      * Most tabs on the mobile bottom navigation. With more modules the first `bottomNavPrimary - 1`
      * stay and the last tab is "More", a dialog with the rest. Default 5.
@@ -335,8 +337,7 @@
     for (const entry of mod.items) leaves += isNavSection(entry) ? entry.items.length : 1;
     return leaves > (collapseShortPanel ? 2 : 1) || (panelForSingleItem && leaves === 1);
   }
-  let selectedHasChoices = $derived(hasChoices(modules[selectedIndex]));
-  let panelVisible = $derived((panelOpen && selectedHasChoices) || !!panelOverride);
+  let panelVisible = $derived((panelOpen && hasChoices(modules[selectedIndex])) || !!panelOverride);
 
   // One spring drives the panel width and the main margin so they stay in lock-step.
   // precision 0.5px: a layout pixel is the smallest visible step, and the Spring snaps to
@@ -431,6 +432,10 @@
   const linkedBrand = $derived(brandHref && brand ? linkedBrandView : brand);
 </script>
 
+{#snippet defaultMobileHeader()}
+  <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle} trailing={mobileHeaderActions} />
+{/snippet}
+
 {#snippet linkedBrandView()}
   <ShellBrand href={brandHref ?? '/'} label={brandLabel}>{@render brand?.()}</ShellBrand>
 {/snippet}
@@ -509,7 +514,7 @@
       <!-- Mobile header -->
       {#if mobileHeader}
         <div class="ca-shell__mobile-header">
-          <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle} trailing={mobileHeaderActions} />
+          {@render (mobileHeader === true ? defaultMobileHeader : mobileHeader)()}
         </div>
       {/if}
     {/if}

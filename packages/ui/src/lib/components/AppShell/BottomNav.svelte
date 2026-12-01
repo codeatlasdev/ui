@@ -81,13 +81,11 @@
   });
   let restIdx = $derived(items.map((_, i) => i).filter((i) => !visibleIdx.includes(i)));
   let overflowing = $derived(restIdx.length > 0);
-  let visibleCount = $derived(visibleIdx.length);
   let rest = $derived(restIdx.map((i) => items[i]));
   // The More tab is current when the active module lives in the sheet.
   let moreActive = $derived(restIdx.includes(current));
   // The More dot wears the tone of the first hidden module that has a badge (not of `rest[0]`, which may have none).
   let moreMarker = $derived(rest.find((m) => hasModuleBadge(m)));
-  let moreBadge = $derived(!!moreMarker);
 
   let moreOpen = $state(false);
   const uid = $props.id();
@@ -162,7 +160,7 @@
       type="button"
       aria-current={moreActive ? 'page' : undefined}
       aria-haspopup="dialog"
-      aria-label={moreBadge ? `${t().appShell.more}, ${t().appShell.new}` : undefined}
+      aria-label={moreMarker ? `${t().appShell.more}, ${t().appShell.new}` : undefined}
       onclick={() => (moreOpen = true)}
     >
       <span class="ca-bottom-nav__icon">
@@ -181,7 +179,7 @@
     title={t().appShell.more}
     modules={items}
     {rest}
-    {visibleCount}
+    visibleCount={visibleIdx.length}
     activeIndex={current}
     close={() => (moreOpen = false)}
     {groups}

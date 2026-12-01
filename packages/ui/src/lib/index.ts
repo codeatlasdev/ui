@@ -35,6 +35,7 @@ export { default as Panel } from "./components/AppShell/Panel.svelte";
 export { default as PanelNavItem } from "./components/AppShell/PanelNavItem.svelte";
 export { default as Rail } from "./components/AppShell/Rail.svelte";
 export { default as RailMore } from "./components/AppShell/RailMore.svelte";
+export { default as RouteHeader } from "./components/AppShell/RouteHeader.svelte";
 export { default as SectionGroup } from "./components/AppShell/SectionGroup.svelte";
 export type {
 	NavBadgeTone,
@@ -567,5 +568,18 @@ export type { OverlayBridge, OverlayHistoryAdapter } from "./utils/overlay-histo
 export { bridgeOverlaysToHistory, overlayStep } from "./utils/overlay-history.js";
 export type { PerfMode, PerfPreference, PerfSignals } from "./utils/perf.js";
 export { lowPerformance } from "./utils/perf.js";
+export type {
+	BackAction,
+	BackState,
+	ResolvedRoute,
+	RouteCommand,
+	RouteCreate,
+	RouteEntry,
+	RouteMap,
+	Routes,
+} from "./utils/routes.js";
+export { decideBack, defineRoutes } from "./utils/routes.js";
 export type { CueName, SoundProp } from "./utils/sound-bus.js";
 export { soundBus } from "./utils/sound-bus.js";
+export type { TabMemory, TabMemoryOptions, TabMove, TabStacks } from "./utils/tab-memory.js";
+export { createTabMemory, decideTab, tabOf } from "./utils/tab-memory.js";
