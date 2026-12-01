@@ -235,7 +235,9 @@
 
     /* ── Body ───────────────────────────────────────────────────── */
     :global(.ca-drawer__body) {
-      flex: 1;
+      /* Content-sized base, not `flex: 1` (base 0): a bottom panel has no height of its own, and Safari
+         on iOS 26 sized it from that 0 base, collapsing the body (#1535). min-height: 0 still scrolls it. */
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       overflow-y: auto;

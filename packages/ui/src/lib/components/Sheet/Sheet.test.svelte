@@ -7,8 +7,10 @@
 		description?: string;
 		onclose?: () => void;
 		swipeToDismiss?: boolean;
+		/** Extra paragraphs in the body, to make it taller than the panel's max-height. */
+		rows?: number;
 	}
-	let { title = "Switch session", description = "Choose the active account", onclose, swipeToDismiss = true }: Props = $props();
+	let { title = "Switch session", description = "Choose the active account", onclose, swipeToDismiss = true, rows = 0 }: Props = $props();
 	let open = $state(false);
 </script>
 
@@ -18,6 +20,7 @@
 		<li><button type="button">Account A</button></li>
 		<li><button type="button">Account B</button></li>
 	</ul>
+	{#each { length: rows }, i (i)}<p>Row {i + 1}</p>{/each}
 	{#snippet footer()}
 		<Button>New session</Button>
 	{/snippet}
