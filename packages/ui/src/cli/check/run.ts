@@ -48,6 +48,23 @@ export function changedFiles(cwd: string, run: Git = git): string[] {
 	return [...new Set([...tracked, ...untracked])].filter((f) => CHECKED.test(f)).sort();
 }
 
+/**
+ * Every file the check reads in the project: the tracked ones plus the untracked ones git does not ignore, as
+ * `changedFiles` sees them, and only those that exist. The baseline is taken over this set so that `--changed`
+ * compares like with like. Outside a repository: nothing is guessed, the caller gets an empty list.
+ */
+export function projectFiles(cwd: string, run: Git = git): string[] {
+	try {
+		const all = [
+			...run(["ls-files", "--cached"], cwd),
+			...run(["ls-files", "--others", "--exclude-standard"], cwd),
+		];
+		return [...new Set(all)].filter((f) => CHECKED.test(f) && existsSync(resolve(cwd, f))).sort();
+	} catch {
+		return [];
+	}
+}
+
 export interface RunOptions extends GuardOptions {
 	cwd?: string;
 	/** Skip the `ui-guard` rules. */

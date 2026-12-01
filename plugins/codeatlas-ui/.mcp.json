@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"codeatlas-ui": {
+			"command": "npx",
+			"args": ["-y", "-p", "@codeatlasdev/ui@4.6.0", "ca-ui-mcp"]
+		}
+	}
+}

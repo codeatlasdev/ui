@@ -45,3 +45,6 @@ site/src/generated/
 
 # docs sample type-check output
 /site/.cache/
+
+# Built copy of .agents/skills shipped in the package (packages/ui/scripts/build-skills.ts)
+packages/ui/skills/

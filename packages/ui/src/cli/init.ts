@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { CONSUMER_GUIDE, GUIDE_END, GUIDE_START } from "./agent-guide.ts";
+import { withGuide } from "./agent-guide.ts";
+import { initAgents } from "./agents/index.ts";
 import { unifiedDiff } from "./diff.ts";
 import { relPosix } from "./paths.ts";
 
@@ -716,19 +717,7 @@ function layoutTsPatch(src: string): string | null {
  * gets the block appended; one with them has only that block replaced, so the app's own rules stay.
  */
 export function agentsStep(): Step {
-	const block = `${GUIDE_START}\n${CONSUMER_GUIDE.trim()}\n${GUIDE_END}\n`;
-	return {
-		path: "AGENTS.md",
-		create: block,
-		patch: (src) => {
-			const start = src.indexOf(GUIDE_START);
-			const end = src.indexOf(GUIDE_END);
-			if (start >= 0 && end > start) {
-				return `${src.slice(0, start)}${block.trimEnd()}${src.slice(end + GUIDE_END.length)}`;
-			}
-			return `${src.trimEnd()}\n\n${block}`;
-		},
-	};
+	return { path: "AGENTS.md", create: withGuide(null), patch: withGuide };
 }
 
 function sveltekitSteps(root: string, pwa: boolean): Step[] {
@@ -1048,13 +1037,15 @@ export interface InitOptions {
 	write?: boolean;
 	/** Opt-in extras: `lint` (UI guard scripts) and `e2e` (Playwright matrix and axe spec). */
 	with?: string[];
+	/** `--agents`: the coding agents to wire (hooks, MCP, skills, AGENTS.md), or `["auto"]` (see `agents/`). */
+	agents?: string[];
 	log?: (line: string) => void;
 }
 
 /** Returns false when the project type is unknown or an existing file could not be patched. */
 export function init(
 	root: string,
-	{ write = false, with: extras = [], log = console.log }: InitOptions = {}
+	{ write = false, with: extras = [], agents, log = console.log }: InitOptions = {}
 ): boolean {
 	const unknown = extras.find((f) => !(WITH_FEATURES as readonly string[]).includes(f));
 	if (unknown) {
@@ -1128,6 +1119,11 @@ export function init(
 		...(fw === "astro" ? astroNotes(root) : []),
 	];
 	for (const n of notes) log(`\n  note    ${n}`);
+	if (agents?.length) {
+		log("");
+		if (!initAgents(root, { agents, write, log })) ok = false;
+		return ok;
+	}
 	if (ok && !pending && !notes.length)
 		log("\nDone. Run your dev server: the theme paints on the first frame.");
 	return ok;

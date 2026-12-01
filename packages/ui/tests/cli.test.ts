@@ -758,6 +758,41 @@ describe("init leaves the next agent instructions (#384)", () => {
 		expect(read(root, "AGENTS.md")).toBe(once);
 	});
 
+	it("routes to the skill and states the definition of done, once, however often it runs (#1586)", () => {
+		const root = project({ "package.json": KIT_PKG });
+		init(root, { ...quiet, write: true });
+		init(root, { ...quiet, write: true });
+		const md = read(root, "AGENTS.md");
+		expect(md.match(/<!-- codeatlas-ui:start -->/g)).toHaveLength(1);
+		for (const word of [
+			"`codeatlas-ui` skill",
+			"`check_svelte`",
+			"`audit_screen`",
+			"At most 3 rounds",
+			"Made / Decisions / Checked / Left open",
+		])
+			expect(md, word).toContain(word);
+	});
+
+	it("with agents, also wires them (the files init --agents writes) and stays idempotent (#1596)", () => {
+		const root = project({ "package.json": KIT_PKG });
+		const lines: string[] = [];
+		const log = (l: string) => lines.push(l);
+		expect(init(root, { log, write: true, agents: ["cursor"] })).toBe(true);
+		for (const f of [
+			".cursor/mcp.json",
+			".cursor/hooks.json",
+			".agents/skills/codeatlas-ui/SKILL.md",
+		])
+			expect(existsSync(join(root, f)), f).toBe(true);
+		const before = read(root, ".cursor/hooks.json");
+		lines.length = 0;
+		init(root, { log, write: true, agents: ["cursor"] });
+		expect(read(root, ".cursor/hooks.json")).toBe(before);
+		expect(lines.join("\n")).not.toMatch(/\b(create|patch|update)\b/);
+		expect(init(root, { ...quiet, agents: ["nope"] })).toBe(false);
+	}, 15000);
+
 	it("is a dry run without --write", () => {
 		const root = project({ "package.json": KIT_PKG });
 		init(root, quiet);

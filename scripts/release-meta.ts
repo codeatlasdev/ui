@@ -15,6 +15,8 @@ export const PREFIX = "@codeatlasdev/ui@";
 export function versionSteps(): string[][] {
 	return [
 		["bun", "run", "version"],
+		// The Claude Code plugin names the package version in three places (packages/ui/scripts/sync-plugin.ts).
+		["bun", "packages/ui/scripts/sync-plugin.ts"],
 		["bun", "run", "--cwd", "packages/ui", "manifest", "--", "--skill"],
 	];
 }

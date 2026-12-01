@@ -1,0 +1,88 @@
+---
+title: Coding agents
+description: "One command wires Claude Code, Codex, omp, Cursor, Gemini CLI, Copilot and OpenCode to the library: the skills, the MCP server, and a hook that feeds new findings back before the agent says done."
+group: Getting started
+order: 35
+---
+
+An agent that builds with `@codeatlasdev/ui` needs three things: the skill that tells it how to work, the MCP server that answers for the installed version, and a check that runs after it edits and tells it what is wrong. One command installs all three for the agents you use:
+
+```bash
+./node_modules/.bin/codeatlas-ui init --agents auto --write
+```
+
+Without a package in `node_modules`, write the package in the command (`npx -y -p @codeatlasdev/ui codeatlas-ui init --agents auto --write`): `bunx codeatlas-ui` on its own downloads a different package.
+
+| Option | Does |
+|---|---|
+| `--agents claude,codex,omp,cursor,gemini,copilot,opencode` | Wires exactly those agents. |
+| `--agents auto` (or `--agents` alone) | Wires the agents it finds: a config directory in the project, the agent's binary on `PATH`, or its directory in your home. It prints why it picked each one, and stops with the list of names when it finds none. |
+| no `--write` | A dry run: the files it would create, and a diff of every file it would change. |
+
+Run it again after an upgrade and only what is out of date changes. It never overwrites what is yours: JSON and TOML files are edited key by key, markdown and `.gitignore` get a fenced block, a server, skill or hook module of yours under the same name is left alone, and a JSON file with comments is not rewritten at all (it says what to add by hand).
+
+```bash
+codeatlas-ui doctor --agents
+```
+
+lists, per installed agent, the version that wrote its files, the version of the package, and every file that `init --agents` would change.
+
+## What it writes
+
+Every agent gets the same three skills (`codeatlas-ui`, and the two commands `ca-build-screen` and `ca-audit`), copied from the installed package so they always match its code, and the routing block in `AGENTS.md` with the definition of done. Skills go in `.agents/skills`, which Codex, Cursor, Gemini CLI, Copilot, OpenCode and omp read; Claude Code reads `.claude/skills` instead. The hooks write the session baseline to `.codeatlas/`, which `init` adds to `.gitignore`.
+
+| Agent | Files | Hooks |
+|---|---|---|
+| Claude Code | `.mcp.json`, `.claude/settings.json`, `.claude/skills/` | `SessionStart`, `PostToolUse` (`Edit`, `Write`, `MultiEdit`), `Stop` |
+| Codex | `.codex/config.toml`, `.codex/hooks.json`, `.agents/skills/` | `SessionStart`, `PostToolUse` (`apply_patch`, `Edit`, `Write`), `Stop` |
+| omp | `.mcp.json`, `.omp/hooks/post/codeatlas-ui.ts`, `.agents/skills/` | `session_start`, `tool_result` (after `edit`, `write`) |
+| Cursor | `.cursor/mcp.json`, `.cursor/hooks.json`, `.agents/skills/` | `sessionStart`, `postToolUse` (`Write`), `stop` |
+| Gemini CLI | `.gemini/settings.json` (servers, hooks, and `AGENTS.md` as context), `.agents/skills/` | `SessionStart`, `AfterTool` (`write_file`, `replace`), `AfterAgent` |
+| Copilot | `.github/mcp.json`, `.github/hooks/codeatlas-ui.json`, `.agents/skills/` | `sessionStart`, `postToolUse` (`edit`, `create`, `apply_patch`), `agentStop` |
+| OpenCode | `opencode.json` (or `opencode.jsonc` when that is the file you have), `.agents/skills/` | none |
+
+Every hook is one command, `codeatlas-ui check --changed --emit` followed by the agent and the moment (`claude`, `claude-stop`, `claude-start`). It is `node_modules/.bin/codeatlas-ui` when your app depends on the package, and `npx -y -p @codeatlasdev/ui@version` pinned to the version that wrote it when it does not (slower: it starts `npx` on every edit). The MCP server is always the pinned `npx -y -p @codeatlasdev/ui@version ca-ui-mcp`.
+
+## How findings reach the model
+
+`--emit` prints the envelope each agent's hook reads, and exits 0: the finding is the message, not a failed hook. A clean check prints `{}`.
+
+| Agent | After an edit | Before it stops | Limit |
+|---|---|---|---|
+| Claude Code | `additionalContext` | `decision: "block"` with `reason` | 10,000 characters; ours stops at 9,000 |
+| Codex | `additionalContext` | `decision: "block"` with `reason` | about 2,500 tokens; ours stops at 6,000 characters |
+| omp | `additionalContext` of `tool_result` | none: omp documents no hook before it stops | not documented |
+| Cursor | `additional_context` | `followup_message`, with `loop_limit: 3` | not documented |
+| Gemini CLI | `additionalContext` | `AfterAgent` `decision: "deny"` with `reason` | not documented |
+| Copilot | `additionalContext` | `agentStop` `decision: "block"` with `reason` | 10 KB for all hooks together |
+
+When the findings do not fit, the message lists the errors first and puts the full list in a file in the temp directory, named in the message.
+
+### Only what is new
+
+At the start of a session the `*-start` hook runs the check over the whole project and records what it found in `.codeatlas/check-baseline.json`. From then on the hook after an edit lists only the findings that are not in that file, so an agent is never asked to fix a defect it did not write, and the message says how many it left out. A finding is matched by file, rule and what was measured, not by line, so an edit above it does not make it look new. Without a baseline every finding is listed and the message says so. `codeatlas-ui check --baseline` records one by hand.
+
+### The stop hook gives up after 3 rounds
+
+The hook before the agent stops sends it back at most 3 times in a row. The fourth stop is let through, and the findings that are left are shown to you (`systemMessage` in Claude Code, Codex and Gemini CLI, standard error in Cursor and Copilot) and not sent back to the agent. Claude Code and Copilot stop a loop after 8 rounds and Cursor after 5 (its `loop_limit` default); 3 is under all of them.
+
+## Limits
+
+| Agent | What to know |
+|---|---|
+| Claude Code | Approve the `codeatlas-ui` server from `.mcp.json` the first time it asks. |
+| Codex | A hook runs only after you review and trust it in `/hooks`, and again after any change to it. `.codex/config.toml` loads only in a trusted project. |
+| omp | The hook is a module, not a settings entry; omp has no verified hook that runs before it stops, so only the edit check runs. |
+| Cursor, Gemini CLI | Confirm the project hooks when the tool asks. Gemini CLI fingerprints them and asks again when they change. |
+| OpenCode | Skills, the MCP server and the `AGENTS.md` block only: its plugin hook format is not verified, so nothing runs the check for it. |
+
+## The Claude Code plugin
+
+For Claude Code, the repository is also a plugin marketplace. The plugin carries the skills, the MCP server, the same three hooks (`SessionStart`, `PostToolUse`, `Stop`) and a read-only subagent, `ca-ui-reviewer`, that runs `check_svelte` and `audit_screen` and reports with the critique playbook.
+
+```bash
+claude plugin marketplace add codeatlasdev/ui
+claude plugin install codeatlas-ui@codeatlas
+```
+
+The plugin version is pinned to the package version: Claude Code keeps a plugin on the version in its manifest until that number changes. Use either the plugin or `init --agents claude`, not both: both register the hooks, and the check would run twice.

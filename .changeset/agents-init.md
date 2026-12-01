@@ -1,0 +1,5 @@
+---
+"@codeatlasdev/ui": minor
+---
+
+Native integration with coding agents. `codeatlas-ui init --agents claude,codex,omp,cursor,gemini,copilot,opencode` (or `auto`) writes, per agent and without overwriting anything of yours, the MCP server entry, the skills (copied from the package, so they match the installed code), the `AGENTS.md` routing block with the definition of done, and hooks that run `codeatlas-ui check --emit` at session start, after an edit and before the agent stops; `codeatlas-ui doctor --agents` says what is installed, at which version and what is stale. `check --emit` reports only the findings that are new against a baseline recorded at session start (`check --baseline`, `.codeatlas/`), and a stop hook sends the agent back at most 3 times. The package ships `skills/` (built from `.agents/skills`, with the new `ca-build-screen` and `ca-audit` commands), and the repository is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, `plugins/codeatlas-ui`) with the skills, the MCP server, the hooks and a read-only `ca-ui-reviewer` subagent.
