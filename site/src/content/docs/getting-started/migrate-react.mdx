@@ -353,7 +353,7 @@ There is one `ThemeOptions` object in `src/lib/theme.ts`. Map your design tokens
 | React source | `ThemeOptions` |
 |---|---|
 | MUI `palette.primary.main`, Tailwind `primary`, Chakra `brand.500` | `presets: [{ id: "app", color: "#rrggbb" }]` and `defaultPreset: "app"`. The library derives the full light and dark ramp in OKLCH. |
-| Per-role colors (`background`, `text`, `error`) | `presets[].colors.light` and `.dark`, see [Theming](/docs/getting-started/theming/#porting-a-palette-by-role). |
+| Per-role colors (`background`, `text`, `error`) | `presets[].colors.light` and `.dark`, see [Theming](/docs/getting-started/preset-roles/#porting-a-palette-by-role). |
 | MUI `palette.mode`, `next-themes`, Chakra `colorMode` | `defaultScheme: "system"` and the `colorScheme` store (`colorScheme.toggle()`, or the `ThemeToggle` component). |
 | MUI `shape.borderRadius`, Tailwind `rounded-*` | `radius` (multiplier) and `controlRadius`. |
 | MUI `spacing`, Tailwind spacing scale, Chakra `space` | `density`: `compact`, `comfortable` or `airy`. |

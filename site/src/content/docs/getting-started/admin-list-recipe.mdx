@@ -214,7 +214,7 @@ A page that says whether something is up carries three small pieces, none of whi
 - **[Sparkline](/docs/charts/sparklines/#gaps) with gaps**: a `null` in the data breaks the line instead of joining its neighbours.
 - **[PulseDot](/docs/feedback/pulse-dot/)**: a status dot whose ring pulses to say live. It moves only while it is on screen and never under `prefers-reduced-motion`.
 
-Write every time on the page with a zone: a server renders in UTC, so `12:10` there is `09:10` in São Paulo. `formatTimeInZone(instant, { timeZone })` and the other `*InZone` helpers ([formatters](/docs/getting-started/i18n/#formatters-for-pt-br)) print the same text on the server and in the browser.
+Write every time on the page with a zone: a server renders in UTC, so `12:10` there is `09:10` in São Paulo. `formatTimeInZone(instant, { timeZone })` and the other `*InZone` helpers ([formatters](/docs/getting-started/formatting/#formatters-for-pt-br)) print the same text on the server and in the browser.
 
 <Demo title="Status card" description="A live dot, the availability bar with a stretch of no data, a sparkline that breaks at missing hours and a time in a fixed zone." src={LivePiecesSrc}><LivePieces client:visible /></Demo>
 

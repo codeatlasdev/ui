@@ -9,9 +9,12 @@ import { demoSources, mdxToMarkdown } from "../scripts/mdx-to-markdown.ts";
 // the reader, not a style preference: past a few hundred KB it stops fitting next to the task. That is why this
 // is a CAP and not a snapshot of today's size. Pages come and go, so the file does not grow with them: the pages
 // of CORE_PAGES are in full, every other page is a heading, its prop names and a link to its own file.
-// The cap leaves real headroom (the file is ~270 KB), so an ordinary docs PR never trips it; if it does, a core
-// page grew too much (props are one line of names per table, #989).
-const CAP = 360_000;
+// Measured at #1549: 335 KB total, 209 KB of it the eleven CORE_PAGES; the cap leaves ~23 KB of headroom, so an
+// ordinary docs PR never trips it. The rule: a PR that trips the cap moves reference detail (catalogs, long tables,
+// option lists) out of a core page into its own non-core page, leaving a one-line pointer under the same heading so
+// the anchor still resolves. It does not raise the cap (it went 358000, 360000, 363000 in one batch before #1549,
+// while theming `## Presets` grew to 15 KB and i18n `## Dates` to 7 KB). Props are one line of names per table (#989).
+const CAP = 358_000;
 const DOCS = join(import.meta.dir, "../../../site/src/content/docs");
 const DEMOS = join(import.meta.dir, "../../../site/src/demos");
 

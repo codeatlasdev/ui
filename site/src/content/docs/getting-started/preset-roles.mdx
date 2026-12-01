@@ -1,0 +1,187 @@
+---
+title: Theme preset roles and tokens
+description: Set role colors per scheme on a preset, import an existing design system, fill buttons with the brand, add status and domain tokens, and use the sketchbook marks and editorial tokens.
+group: Getting started
+order: 30
+---
+import Demo from "~/components/docs/Demo.astro";
+import StatusTokens from "~/demos/layout/domain-tokens/StatusTokens.svelte";
+import StatusTokensSrc from "~/demos/layout/domain-tokens/StatusTokens.svelte?raw";
+
+Reference for the options a brand preset takes beyond `id` and `color`. The preset itself, `defineTheme` and the `colorScheme` store are in [Theming](/docs/getting-started/theming/#presets).
+
+## Porting a palette by role
+
+To bring an existing palette (a terminal or editor theme) into a preset, set role colors per scheme. Unset roles keep the generated value; a per-scheme `brand` regenerates that scheme's brand ramp, and `background` also drives `<meta name="theme-color">`. Roles are scoped to the preset, so switching presets and theme islands keep working.
+
+```ts
+presets: [{
+  id: "tokyo",
+  color: "#7aa2f7",
+  colors: {
+    light: { brand: "#34548a" },
+    dark: { background: "#1a1b26", surface: "#232430", text: "#c0caf5", border: "#565f89", error: "#f7768e" },
+  },
+}],
+```
+
+Roles: `brand`, `brandFill`, `brandFillHover`, `brandContrast`, `background`, `sunken`, `surface`, `overlay`, `text`, `textSecondary`, `textHint`, `textDisabled`, `borderSubtle`, `border`, `borderStrong`, `borderControl`, `brandText`, `focusRing`, `hover`, `selected`, `floating`, `success`, `warning`, `info`, `error`, `errorFill`, `errorContrast`, and `<tone>Muted`/`<tone>Fg` (below). `floating` is a fourth surface step above `overlay` (`--ca-surface-floating`), read by Popover, DropdownMenu, Select, Combobox, Dialog and Toast, so a popover that sits on a card can be one step lighter; unset, they keep `overlay`. `hover` and `selected` may be translucent (`oklch(1 0 0 / 0.045)`); `brandText` and `focusRing` replace the values solved from the brand. `error` is the feedback colour (text, borders, light on dark); `errorFill` is the solid destructive fill of `Button variant="destructive"` and error badges, and `errorContrast` its label (unset: white or ink, whichever reads better on the fill). Except `brand` (`#rrggbb`), a role is any CSS color: `#rrggbb`, `rgb()`, `oklch(1 0 0 / 0.62)`, `color-mix(in oklab, white 10%, transparent)`, or `{ color: "#fff", alpha: 0.1 }`. A translucent role follows the surface behind it instead of being flattened onto one background, so keep alpha in the theme, not in a hex computed by hand. A value that is not a single CSS color (`red; --x: 1`) throws at build time.
+
+`caThemePlugin` and `caUI` print a warning at startup when a `text`, `textSecondary` or `textHint` you set is under 4.5:1 on any of the four surfaces **after compositing its alpha** over that surface; `borderControl` (the edge of fields and neutral outlined buttons, `--ca-outline-control`) is measured the same way against the 3:1 floor for control edges, `focusRing` against 3:1 and `brandText` against 4.5:1, and the text roles are measured over the composited `hover` and `selected` fills. Colors the build cannot evaluate (`var()`, other keywords) are skipped. The generated palette guarantees AA; hand-picked roles are measured, not corrected.
+
+## Importing an existing design system
+
+`bunx @codeatlasdev/ui tokens import src/app.css --out src/lib/theme.ts` reads the custom properties of a CSS file (one rule per theme: `:root`, `.dark`, `[data-theme="paper"]`) or a `{ theme: { token: color } }` JSON, in hex, `rgb()`, `hsl()` or `oklch()` with or without alpha, and writes a `theme.ts` with one preset per theme. Presets take opaque `#rrggbb`, so a translucent token is composited over its theme's background, listed as flattened, and every text pair under 4.5:1 and outline under 3:1 is reported:
+
+```txt
+flattened app textSecondary: alpha 0.35 over background -> #5e6064
+app textSecondary on background: 2.98:1, below 4.5:1
+```
+
+`--map <json>` maps roles to token names (default: the shadcn names), `--out` refuses to overwrite without `--force`, `--strict` exits 1 on a failing pair. A role the source lacks is listed as `missing` and keeps the generated value; `var()` and `color-mix()` are listed as `unresolved`. A Tailwind config is JavaScript: export its colors to CSS or JSON first.
+
+## Exporting the theme to Flutter
+
+An app that stays in Flutter should not copy the theme by hand: `bunx @codeatlasdev/ui tokens export --format dart --theme src/lib/theme.ts --brand src/lib/brand.ts --out lib/ca_theme.dart` writes the colours the web reads, resolved to 8-bit sRGB (`Color(0xAARRGGBB)`, alpha kept for translucent tokens), light and dark. The file has `CaColors`, a `ThemeExtension` with `copyWith` and `lerp` (`Theme.of(context).extension<CaColors>()`), `caThemeData(Brightness)` and, with `--brand` (a module exporting `brand`, the input of `defineBrand`), `CaBrand` with the viewBox, the colours of the mark and the canvas, and the paths of every glyph with role, order and tone, equal to the ones `defineBrand` has. Only the default preset of the theme is exported, and `--theme` defaults to `src/lib/theme.ts` (the default theme when that file does not exist). The output is deterministic; `--check` writes nothing and exits 1 when the file is missing or out of date, so a CI step catches a theme change that was not exported.
+
+## Theming from an existing design system
+
+An app that already has its tokens (`--acme-primary`, `--acme-bg`, one `--radius`) should not repeat 80 `--ca-*` declarations by hand. Map them with `aliases`:
+
+```ts
+// theme.ts
+export const theme = {
+  aliases: {
+    // colour roles: the foreign variable follows its own light and dark
+    "--ca-brand-main": "var(--acme-primary)",
+    "--ca-brand-fill": "var(--acme-primary)",
+    "--ca-brand-contrast": "var(--acme-on-primary)",
+    "--ca-surface-base": "var(--acme-bg)",
+    "--ca-surface-raised": "var(--acme-card)",
+    "--ca-text-primary": "var(--acme-fg)",
+    "--ca-text-secondary": "var(--acme-fg-muted)",
+    "--ca-outline-default": "var(--acme-border)",
+    "--ca-focus-ring": "var(--acme-ring)",
+    "--ca-semantic-error": "var(--acme-danger)",
+    // shape and type: one radius, one family
+    "--ca-radius-base": "var(--acme-radius)",
+    "--ca-font-sans": "var(--acme-font)",
+  },
+};
+```
+
+Pass it to `caThemePlugin`, `caThemeHandle` or `caUI` like any other option. `themeCSS` emits one block on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it applies on the page, in every preset and inside theme islands without repeating the selector list, and it comes before `overrides`, which still win:
+
+```css
+:root,
+[data-preset],
+[data-theme-scope],
+[data-ca-tokens] {
+  --ca-brand-main: var(--acme-primary);
+  /* ... */
+}
+```
+
+What is checked, at build:
+
+- **Keys must be public tokens.** `"--ca-brand-mian"` throws and names the key. A token is public when `tokens.json` marks it `"public": true` (`search_tokens` in the MCP server lists only those): the `--ca-*` the core stylesheets declare and every token `defineTheme` writes. The per-material and per-component locals (`--ca-chip-bg`, `--ca-btn-*`) are internal: a style switch rewrites them, so set component tokens through [`components`](/docs/getting-started/component-tokens/).
+- **A half-mapped palette is reported.** When `aliases` maps some colour roles (the brand, surfaces, text, outlines, focus ring, status tones), `caThemePlugin` and `caUI` print the roles it leaves to the preset, so the preset's colours do not show next to yours by accident. A map that only sets radius or fonts is complete.
+- **Values are one CSS value.** `;`, `{`, `}` and `<` are rejected, so a mapping cannot leave its declaration.
+- **Contrast stays yours.** `tokens.json` gives each colour role its pair (`--ca-text-primary`: 4.5:1 on any surface; `--ca-outline-control` and `--ca-focus-ring`: 3:1; `--ca-brand-contrast`: 4.5:1 on `--ca-brand-fill`). The kit cannot measure a `var()` at build, so check the foreign palette against these pairs.
+
+A brand preset of your own is emitted unlayered and, in its own scope, wins over an alias of the same token in dark mode: map a token with `aliases` or with a preset role, not both.
+
+#### One radius for the whole scale
+
+`--ca-radius-base` (default `10px`, the `md` step; px or rem) is the one knob the scale reads: `xs`, `sm`, `md`, `lg` and `xl` are 0.4, 0.6, 1, 1.4 and 2 times the base, times `--ca-radius-scale`. An app with a single `--radius` maps it once and keeps the kit's proportions:
+
+```css
+:root { --ca-radius-base: var(--radius); }
+```
+
+The defaults compute to the same pixels as before (`--ca-radius-md` is 8px at the default scale). `--ca-radius-control` follows `--ca-radius-md`, `--ca-radius-pill` stays `999px`, and `defineTheme({ radius })` still multiplies the scale.
+
+## Brand-colored buttons and field size
+
+The generated primary button darkens the brand until white text reaches AA. A product with a dark, brand-forward area can ask for the brand itself as the fill, with dark text, and a smaller field font, per preset. No app CSS and no repeated `[data-preset]` selectors: the roles are emitted with the same selectors as the other roles.
+
+```ts
+presets: [{
+  id: "night",
+  color: "#f27636",
+  colors: {
+    dark: {
+      brandFill: "#f27636",       // Button variant="filled" background
+      brandFillHover: "#f5934f",  // hover and pressed
+      brandContrast: "#1a1208",   // text on brandFill
+    },
+  },
+  sizes: { inputFontSize: "0.875rem" }, // both schemes
+}],
+```
+
+`caThemePlugin` (SvelteKit, Vite) and `caUI` (Astro) print a warning at startup when `brandContrast` on `brandFill`, or `errorContrast` on `errorFill`, is under 4.5:1 (a role left unset is measured from the generated one); with `contrast: "error"` the build fails instead. `sizes.inputFontSize` takes a plain length (`px`, `rem`, `em`); touch devices and screens under 900px still get `max(16px, …)`, so iOS Safari does not zoom into focused fields, and the 44px touch targets do not change.
+
+## Status colours: muted background and on-muted text
+
+Subtle `Badge`, `Alert` (and `Callout`), `Chip` and `StatusChip` derive their tint and text from the one solid hue of a status. A product with a verified pair per status sets it per scheme, with no selector override:
+
+```ts
+colors: {
+  light: { warningMuted: "oklch(0.95 0.06 88)", warningFg: "oklch(0.38 0.08 88)" },
+  dark:  { warningMuted: "oklch(0.32 0.07 88)", warningFg: "oklch(0.92 0.13 88)" },
+},
+```
+
+Roles `<tone>Muted` / `<tone>Fg` for `success`, `warning`, `info`, `error` and `neutral` emit `--ca-semantic-<tone>-muted` and `-fg` (or set them on `:root` and `.dark`); `Badge tone="danger"` reads `error`. The build warns under 4.5:1.
+
+## Domain tokens: status, tier, channel
+
+Colors that are not UI roles (funnel status, lead score tier, contact channel, map pins) belong to the preset too, so they follow the scheme and the preset with no parallel stylesheet. Declare them under `tokens` as `group → name → color`; one value serves both schemes, or give `{ light, dark }`.
+
+```ts
+presets: [{
+  id: "app",
+  color: "#3b82f6",
+  tokens: {
+    status:  { new: { dark: "oklch(0.76 0.11 245)", light: "oklch(0.45 0.14 245)" }, won: "oklch(0.7 0.13 155)" },
+    channel: { whatsapp: "#25d366" },
+  },
+}],
+```
+
+`tokens.status.new` emits `--ca-token-status-new` plus two derived tokens per scheme: `--ca-token-status-new-subtle` (a 16% tint, for a badge or row background) and `--ca-token-status-new-contrast` (white or ink, whichever reads at 4.5:1 on the token). Group and name match `[a-z][a-z0-9-]*`; anything else throws. To type the names, augment the registry once: `declare module "@codeatlasdev/ui" { interface CaTokenRegistry { "status.new": true } }`.
+
+Canvas, WebGL and map code cannot read `oklch()`. `tokenRgba("status.new")` (from `@codeatlasdev/ui` or `@codeatlasdev/ui/tokens`) returns `[r, g, b, a]` for a domain token, any `--ca-*` custom property or a CSS color, within 1/255 of what CSS paints. Read it inside a `$derived` or `$effect` together with `colorScheme.resolved`, or call `onTokensChange(fn)` outside Svelte; both re-run on scheme and preset changes. It replaces the 1×1-canvas helper an app would write.
+
+<Demo title="Status tokens" description="Pills colored by --ca-token-status-*, and a canvas colored with tokenRgba. Toggle the theme: both follow." src={StatusTokensSrc}><StatusTokens client:visible /></Demo>
+
+## Sketchbook style and hand-drawn marks
+
+`designStyle("sketchbook", { ... })` is a journal look: grid paper, serif display, square outlined cards with hard shadows. It pairs with the opt-in marks stylesheet:
+
+```ts
+import "@codeatlasdev/ui/styles/marks.css";
+```
+
+```html
+<span class="ca-mark-underline">already knows.</span>
+<p class="ca-mark-note">A margin note with a sketched arrow.</p>
+```
+
+Marks are SVG masks painted with `--ca-mark-color` (brand by default); swap the shapes with `--ca-mark-scribble` and `--ca-mark-arrow`. In forced-colors mode they paint in `CanvasText`.
+
+## Editorial tokens
+
+For marketing and editorial pages the kit ships the pieces a cover needs, so none of them is local CSS:
+
+| Token | Value | Use |
+|---|---|---|
+| `--ca-font-size-display-hero` | `clamp(3.75rem, min(15vw, 21dvh), 13.5rem)` | One-screen headline, 60px to 216px, capped by viewport height. Pair it with `--ca-display-tracking` and `--ca-display-leading` (`typography.displayTracking`, `typography.displayLeading`). |
+| `--ca-ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances that start fast and settle. |
+| `--ca-ease-out-quart` | `cubic-bezier(0.25, 1, 0.5, 1)` | Softer entrances, the strike draw. |
+| `--ca-ease-in-out-quart` | `cubic-bezier(0.76, 0, 0.24, 1)` | Symmetric moves. |
+| `--ca-grain-opacity`, `--ca-grain-size` | `0.08`, `160px` | Strength and tile of `<Surface grain>`. |
+| `--ca-highlight-color`, `--ca-strike-color` | brand tint, error | Colors of `Highlight` and `StrikeThrough`. |
+
+`<Highlight animated>` and `<StrikeThrough animated>` render their final state under `prefers-reduced-motion: reduce`. `--ca-font-mono` starts with the system monospace (`ui-monospace`, SF Mono, Menlo, Consolas) because the kit does not load JetBrains Mono; set `fonts.mono` to use another.
