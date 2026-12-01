@@ -194,14 +194,20 @@ describe("issue-land.ts", () => {
 	it("rebuilds generated files and never picks a side of hand-written ones (#241)", () => {
 		for (const p of [
 			"bun.lock",
-			".agents/skills/codeatlas-ui/API.md",
-			".agents/skills/codeatlas-ui/DEMOS.md",
+			".agents/skills/codeatlas-ui/references/components/Button.md",
+			".agents/skills/codeatlas-ui/references/exports/root-utils.md",
+			".agents/skills/codeatlas-ui/references/components.md",
+			".agents/skills/codeatlas-ui/references/rules.md",
+			".agents/skills/codeatlas-ui/references/demos.md",
 			"packages/ui/components.json",
 			"site/public/api/v1/catalog.json",
 			"site/public/api/v1/en/e/237.txt",
 		])
 			expect(generated(p)).toBe(true);
 		for (const p of [
+			".agents/skills/codeatlas-ui/SKILL.md",
+			".agents/skills/codeatlas-ui/playbooks/build-screen.md",
+			".agents/skills/codeatlas-ui/references/layout.md",
 			"docs/css-api.md",
 			"site/src/demos/catalog.ts",
 			"packages/ui/src/lib/index.ts",

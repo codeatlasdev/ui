@@ -2,12 +2,15 @@ import { describe, expect, it } from "bun:test";
 import {
 	buildManifest,
 	buildTokens,
+	componentMarkdown,
+	componentsIndexMarkdown,
 	type ExportKind,
+	exportGroups,
+	exportsMarkdown,
 	extractClasses,
 	extractComponentTokens,
 	extractTokens,
 	type ManifestToken,
-	skillMarkdown,
 } from "../scripts/build-manifest.ts";
 
 const manifest = buildManifest();
@@ -138,9 +141,7 @@ describe("prop types spell out their union values (#509)", () => {
 		const skip = byName("SkipLink");
 		expect(skip?.snippets.map((x) => x.name)).toContain("children");
 		expect(skip?.snippets.find((x) => x.name === "children")?.description).toContain("label");
-		const md = skillMarkdown(manifest);
-		const section = md.slice(md.indexOf("## SkipLink"), md.indexOf("## Slider"));
-		expect(section).toContain("Replaces the localized");
+		expect(componentMarkdown(skip as NonNullable<typeof skip>)).toContain("Replaces the localized");
 	});
 });
 
@@ -215,12 +216,19 @@ describe("non-component exports (#57)", () => {
 			expect(imports.has(entry), entry).toBe(true);
 	});
 
-	it("renders them in API.md under their import path", () => {
-		const md = skillMarkdown(manifest);
-		expect(md).toContain("# Non-component exports");
-		expect(md).toContain('`import { setLocale } from "@codeatlasdev/ui"`');
-		expect(md).toContain('`import { caErrorPlugin } from "@codeatlasdev/ui/vite"`');
-		expect(md).toContain("function primeKeyboard(): void");
+	it("renders them in one skill file per import path", () => {
+		const groups = exportGroups(manifest.exports);
+		const file = (key: string) => {
+			const g = groups.get(key);
+			return g ? exportsMarkdown(g.entry, g.items) : "";
+		};
+		const root = [...groups]
+			.filter(([k]) => k.startsWith("root-"))
+			.map(([k]) => file(k))
+			.join("\n");
+		expect(root).toContain('`import { setLocale } from "@codeatlasdev/ui"`');
+		expect(file("vite")).toContain('`import { caErrorPlugin } from "@codeatlasdev/ui/vite"`');
+		expect(file("actions")).toContain("function primeKeyboard(): void");
 	});
 
 	it("lists the fields of an exported interface with type, optionality and JSDoc (#508)", () => {
@@ -248,17 +256,18 @@ describe("non-component exports (#57)", () => {
 		expect(exp("setLocale")?.members).toBeUndefined();
 	});
 
-	it("renders interface fields as a table in API.md (#508)", () => {
-		const md = skillMarkdown(manifest);
-		expect(md).toContain("#### NavModule");
+	it("renders interface fields as a table in the skill's exports file (#508)", () => {
+		const root = [...exportGroups(manifest.exports)].filter(([k]) => k.startsWith("root-"));
+		const md = root.map(([, g]) => exportsMarkdown(g.entry, g.items)).join("\n");
+		expect(md).toContain("### NavModule");
 		expect(md).toContain('| `badge?` | `number \\| "dot"` |');
 	});
 
 	it("states the version it describes and how to get the installed one (#272)", () => {
-		const header = skillMarkdown(manifest).split("\n").slice(0, 8).join("\n");
-		expect(header).toContain(`@codeatlasdev/ui@${manifest.version}`);
-		expect(header).toContain("ca-ui-mcp");
-		expect(header).toContain("components.json");
+		const index = componentsIndexMarkdown(manifest).split("\n").slice(0, 8).join("\n");
+		expect(index).toContain(`@codeatlasdev/ui@${manifest.version}`);
+		expect(index).toContain("ca-ui-mcp");
+		expect(index).toContain("components.json");
 	});
 });
 

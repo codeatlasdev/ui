@@ -1,0 +1,59 @@
+---
+title: Agent skills
+description: "What the codeatlas-ui skill makes an agent do: a short router, four playbooks, the definition of done and the generated references."
+group: Getting started
+order: 33
+---
+
+The `codeatlas-ui` skill is a process an agent follows, with the library's checks at the end of it. It is short on purpose: the file the agent loads is a router, and the work is in playbooks and generated references one level below it. Install it with `npx skills add codeatlasdev/ui` (see [AI agents](/docs/getting-started/ai-agents/#install-the-skills)).
+
+## What an agent reads
+
+```
+.agents/skills/codeatlas-ui/
+  SKILL.md        the router: 250 lines at most
+  playbooks/      build-screen.md, critique.md, polish.md, states.md
+  references/     generated and hand-written reference files
+```
+
+`SKILL.md` has a description that starts with "Use when" and names the verbs (build, review, polish, fix), 220 characters at most because that is the part an agent sees before it loads the skill. Then a start-here section with the definition of done, a table from a need to a component, a table of the thoughts that lead to a workaround, and the links.
+
+## Definition of done
+
+A screen is done when all of this holds:
+
+1. It compiles and renders.
+2. `check_svelte` finds no unknown component, prop or snippet.
+3. `audit_screen` is clean, or every finding is answered: fixed, or kept with its rule id and a reason.
+4. At most 3 rounds of check, fix, check again. A revision is kept only when it has fewer findings and no new one.
+5. The closing summary has four parts: **Made**, **Decisions**, **Checked**, **Left open**.
+
+The detectors decide whether a defect exists; the model only fixes what a finding names. The reason is in [ADR 0004](https://github.com/codeatlasdev/ui/blob/main/docs/adr/0004-agent-experience.md): models are close to chance at spotting layout defects by sight, and a checker's report fed back fixes most simple violations.
+
+## Playbooks
+
+| Playbook | It makes the agent |
+|---|---|
+| `build-screen` | Write the brief, pick the kind of screen, use the `Screen` recipe, walk the state catalogue, try pt-BR and en data that breaks things (long names, `R$ 1.234.567,89`, 40 rows, empty, error), build only with library pieces, then check, fix what a finding names and close with the fixed summary. |
+| `critique` | Review (report, change nothing) or refine (fix only what a finding names). A finding of the agent's own needs a rule, a measured value and one change. Ranked by what it costs the person: blocks, slows, looks careless. |
+| `polish` | Finish a working screen: one primary action, a human title, labels that meet their fields, numbers that do not jiggle, copy that says what to do. |
+| `states` | Walk a catalogue of states item by item: each one applies (and what it shows) or does not apply (and why). |
+
+## References
+
+The generated files are rewritten by the manifest build (`bun run --cwd packages/ui manifest -- --skill`) and a test fails when one is out of date.
+
+| File | Generated from |
+|---|---|
+| `references/components/<Name>.md` | The component source: props, defaults, snippets, parts. One file per component, so an agent reads one screen's worth and not a 1 MB file. |
+| `references/exports/<path>.md` | Every function, store, constant and type a subpath exports besides components. |
+| `references/components.md`, `references/exports.md` | The indexes, with the version the files describe. |
+| `references/rules.md` | The rules registry: Check, Why, Fix, strength and sources of every rule. A finding names a rule id from it. |
+| `references/incorrect-correct.md` | Code pairs of what not to write, and the fix of every rule. |
+| The Need to Component table in `SKILL.md` | The manifest and a short hand-written map. |
+
+The installed package outranks every one of these files: `ca-ui-mcp` (`get_component`, `get_export`) answers for the version the project compiles against.
+
+## Checked like code
+
+`packages/ui/tests/skills.test.ts` is the skill linter, part of the unit suite: `SKILL.md` at 250 lines or fewer, a description that starts with "Use when" and fits 220 characters, frontmatter with exactly `name` and `description`, every relative link resolving, playbooks and references one level deep, no file over 100 KB, and a freshness check for every generated file.
