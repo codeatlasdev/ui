@@ -177,7 +177,8 @@ for (let i = 0; i < Number(process.env.ROUNDS); i++) {
 	if (mine) rmSync(crit, { force: true });
 	releaseLock(process.pid);
 }
-console.log(overlaps);
+// A string, not a number: under FORCE_COLOR (validate sets it) Bun's console.log paints numbers with ANSI codes.
+process.stdout.write(\`\${overlaps}\\n\`);
 `;
 
 describe("test-run lock hand-off", () => {
