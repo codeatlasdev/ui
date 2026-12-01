@@ -16,14 +16,4 @@ describe("Kbd", () => {
 		await expect.element(screen.getByText("⌘K")).toBeVisible();
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
-
-	it("renders an empty kbd without children", async () => {
-		const screen = await render(Kbd, {});
-		expect(q(screen.container, "kbd").textContent).toBe("");
-	});
-
-	it("merges a custom class", async () => {
-		const screen = await render(Kbd, { children: text("Esc"), class: "custom" });
-		expect(q(screen.container, "kbd").classList.contains("custom")).toBe(true);
-	});
 });

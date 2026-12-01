@@ -7,55 +7,6 @@ import { q } from "../../../../tests/dom";
 import Chip from "./Chip.svelte";
 
 describe("Chip", () => {
-	it("static chip renders its label with no button role", async () => {
-		const screen = await render(Chip, { label: "Design" });
-		await expect.element(screen.getByText("Design")).toBeVisible();
-		await expect.element(screen.getByRole("button")).not.toBeInTheDocument();
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-	});
-
-	it("onclick makes it a focusable toggle button with aria-pressed", async () => {
-		const onclick = vi.fn();
-		const screen = await render(Chip, { label: "Design", onclick });
-		const chip = screen.getByRole("button", { name: "Design" });
-		await expect.element(chip).toHaveAttribute("tabindex", "0");
-		await expect.element(chip).toHaveAttribute("aria-pressed", "false");
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-		await chip.click();
-		expect(onclick).toHaveBeenCalledOnce();
-	});
-
-	it("selected reflects aria-pressed=true", async () => {
-		const screen = await render(Chip, { label: "Design", onclick: () => {}, selected: true });
-		await expect
-			.element(screen.getByRole("button", { name: "Design" }))
-			.toHaveAttribute("aria-pressed", "true");
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-	});
-
-	it("Enter and Space activate an interactive chip", async () => {
-		const onclick = vi.fn();
-		const screen = await render(Chip, { label: "Design", onclick });
-		(screen.getByRole("button", { name: "Design" }).element() as HTMLElement).focus();
-		await userEvent.keyboard("{Enter}");
-		expect(onclick).toHaveBeenCalledTimes(1);
-		await userEvent.keyboard(" ");
-		expect(onclick).toHaveBeenCalledTimes(2);
-		await userEvent.keyboard("a");
-		expect(onclick).toHaveBeenCalledTimes(2);
-	});
-
-	it("deletable renders a labelled remove button that calls ondelete only", async () => {
-		const ondelete = vi.fn();
-		const onclick = vi.fn();
-		const screen = await render(Chip, { label: "Design", deletable: true, ondelete, onclick });
-		const remove = screen.getByRole("button", { name: "Remove Design" });
-		await expect.element(remove).toBeVisible();
-		await remove.click();
-		expect(ondelete).toHaveBeenCalledOnce();
-		expect(onclick).not.toHaveBeenCalled();
-	});
-
 	it("deletable non-interactive chip passes axe and the delete is keyboard reachable", async () => {
 		const ondelete = vi.fn();
 		const screen = await render(Chip, { label: "Design", deletable: true, ondelete });
@@ -64,19 +15,6 @@ describe("Chip", () => {
 		await expect.element(screen.getByRole("button", { name: "Remove Design" })).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		expect(ondelete).toHaveBeenCalledOnce();
-	});
-
-	it("does not render a remove button unless deletable", async () => {
-		const screen = await render(Chip, { label: "Design", ondelete: () => {} });
-		await expect.element(screen.getByRole("button")).not.toBeInTheDocument();
-	});
-
-	it("renders a decorative icon", async () => {
-		const screen = await render(Chip, { label: "Fav", icon: Star });
-		const icon = screen.container.querySelector(".ca-chip__icon");
-		expect(icon?.getAttribute("aria-hidden")).toBe("true");
-		expect(icon?.querySelector("svg")).not.toBeNull();
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
 	it.each(["default", "success", "error", "warning", "info", "brand"] as const)(
@@ -117,4 +55,26 @@ describe("Chip", () => {
 			expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
 		}
 	);
+});
+
+// Contrast of the states the DOM layer checks without it (static, interactive, selected, with an icon): axe `color-contrast` needs real paint.
+describe("Chip contrast", () => {
+	it("static, interactive, selected and icon chips pass axe with contrast", async () => {
+		const states = [
+			{ label: "Design" },
+			{ label: "Design", onclick: () => {} },
+			{ label: "Design", onclick: () => {}, selected: true },
+			{ label: "Fav", icon: Star },
+			{ label: "Design", deletable: true, ondelete: () => {} },
+		];
+		for (const props of states) {
+			const screen = await render(Chip, props);
+			await expect.element(screen.getByText(props.label)).toBeVisible();
+			expect(
+				await checkA11y(screen.container),
+				JSON.stringify(Object.keys(props))
+			).toHaveNoViolations();
+			screen.unmount();
+		}
+	});
 });
