@@ -20,7 +20,7 @@ export function warnSmallBrand(wrappers: Iterable<Element | null | undefined>): 
 		if (r.width < min || r.height < min) {
 			devWarn(
 				"small-shell-brand",
-				`The AppShellLayout \`brand\` snippet holds a link or button of ${Math.round(r.width)}x${Math.round(r.height)}px, under the ${Math.round(min)}px touch target. Set \`brandHref\` and \`brandLabel\` on AppShellLayout instead: the shell then owns the link and its hit area.`
+				`AppShellLayout \`brand\`: a link or button of ${Math.round(r.width)}x${Math.round(r.height)}px is under the ${Math.round(min)}px touch target. Set \`brandHref\` and \`brandLabel\` instead.`
 			);
 			return;
 		}

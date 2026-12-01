@@ -427,3 +427,5 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5038 | Contact section | inputs/editable-section | DirtyGuardDialog, Button, EditableSection, Select, TextField, Toaster |
 | 5039 | Pipeline stages, 24 rows | layout/editable-list | EditableList, Select, TextField, Toaster |
 | 5040 | Choose | feedback/consent-banner | Button, ConsentBanner |
+| 5041 | Wide | layout/admin-list | Button, Card, Drawer, EmptyState, FilterBar, PageShell, Pagination, RecordCell, RecordList, RecordRow, SearchField |
+| 5042 | Phone | layout/admin-list |  |

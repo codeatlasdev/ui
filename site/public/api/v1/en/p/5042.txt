@@ -1,0 +1,12 @@
+Use @codeatlasdev/ui demo #5042 "Phone" (layout/admin-list).
+What it shows: The admin list in a 360px slot: the rows stack to two lines and the filters collect in a single sheet. When to use: Checking an admin list on a phone before shipping it, without resizing the browser.
+Spec:
+- Wrapper `<div class="admin-phone">` with `inline-size: min(100%, 22.5rem)`
+- Renders the wide demo with `<Wide mode="apply" />`: one Filters button opens the sheet
+- The record list reads its own width and shows two-line rows
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5042 Phone → file, what changed, https://ui.codeatlas.com.br/docs/layout/admin-list#phone; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5042.txt   Components API: ca-ui-mcp get_component(…)

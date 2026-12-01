@@ -1,0 +1,49 @@
+{
+	"summary": "A back-office customer list: header with a primary action, search and filter bar, a RecordList, server-style paging and a detail drawer whose sections each carry their own empty state.",
+	"use": "Admin screens where an operator filters a long list, opens a record without leaving the page and must never see a blank panel.",
+	"spec": [
+		"`<PageShell title=\"Customers\"` with `{#snippet actions()}` holding a `<Button size=\"sm\">`",
+		"`<SearchField label=\"Search customers\"` and `<FilterBar {filters}`; both reset `page` to 1",
+		"`<RecordList columns=\"minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 7rem\" actions` inside `<Card full flush>`",
+		"`<Pagination count={matches.length} {perPage} {page}` under the list; the rows are one slice of the matches",
+		"`<Drawer open={openId !== null} inline` with 4 sections (Summary, Related, History, Activity); an empty section renders `<EmptyState size=\"row\"`"
+	],
+	"tags": ["admin", "list", "drawer", "filter-bar", "pagination", "empty-state", "recipe"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [
+			"Button",
+			"Card",
+			"Drawer",
+			"EmptyState",
+			"FilterBar",
+			"PageShell",
+			"Pagination",
+			"RecordCell",
+			"RecordList",
+			"RecordRow",
+			"SearchField"
+		],
+		"aliases": ["admin list", "back office list", "records list with drawer"],
+		"related": ["245", "5027"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

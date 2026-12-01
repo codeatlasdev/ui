@@ -1,12 +1,12 @@
 <script lang="ts">
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
-  import { onMount, tick } from 'svelte';
+  import { tick } from 'svelte';
   import type { Snippet } from 'svelte';
   import { Ellipsis } from '@lucide/svelte';
   import type { Component } from 'svelte';
   import { roving } from './rail-keys.js';
-  import type { NavModule, RailMoreProps } from './types.js';
+  import type { NavModule, RailMoreProps, RailTooltipProps } from './types.js';
   import { hasModuleBadge, moduleName, startsGroup } from './types.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
@@ -32,10 +32,12 @@
      * into a trailing "More" menu.
      */
     overflow?:   Component<RailMoreProps>;
+    /** The exported `RailTooltip`: a styled tooltip on each icon, in place of the browser's `title`. */
+    tooltip?:    Component<RailTooltipProps>;
     class?:      string;
   }
 
-  let { modules, activeIndex, onSelect, brand, top, bottom, labels = false, separators = true, overflow, class: className = '' }: Props = $props();
+  let { modules, activeIndex, onSelect, brand, top, bottom, labels = false, separators = true, overflow, tooltip, class: className = '' }: Props = $props();
 
   // Dock magnification: track mouseY, scale the glyph near the cursor. The button keeps its
   // box (a scaled button would cover the active neighbour), and the amount follows
@@ -72,14 +74,13 @@
     dock?.scrollBy({ top: dir * dock.clientHeight * 0.8, behavior: reducedMotion.value ? 'auto' : 'smooth' });
   }
 
-  onMount(() => {
-    const ro = new ResizeObserver(measureScroll);
-    if (dock) ro.observe(dock);
-    return () => ro.disconnect();
-  });
   $effect(() => {
     void [modules, labels, overflow];
+    if (!dock) return;
     tick().then(measureScroll);
+    const ro = new ResizeObserver(measureScroll);
+    ro.observe(dock);
+    return () => ro.disconnect();
   });
   // The current module stays in view when the dock scrolls. Moves the dock's own scroll only:
   // `scrollIntoView` would also move the page's tab starting point.
@@ -159,7 +160,7 @@
             class:ca-rail__icon--labeled={labels}
             aria-label={name(mod)}
             aria-current={active ? 'page' : undefined}
-            title={mod.fullLabel ?? mod.label}
+            title={tooltip ? undefined : mod.fullLabel ?? mod.label}
             type="button"
             data-ca-i={i}
             tabindex={i === tabStop ? 0 : -1}
@@ -203,6 +204,10 @@
     </ul>
     {#if canDown}
       <button type="button" class="ca-rail__scroll ca-rail__scroll--down" tabindex="-1" aria-hidden="true" onclick={() => scrollDock(1)}></button>
+    {/if}
+    {#if tooltip}
+      {@const Tip = tooltip}
+      <Tip {modules} {dock} />
     {/if}
     {#if overflow}
       {@const More = overflow}

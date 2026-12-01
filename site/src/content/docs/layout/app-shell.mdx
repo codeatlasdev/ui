@@ -64,6 +64,8 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "collapseShortPanel", type: "boolean", default: "false", description: "Collapses the panel to the rail for a module with 2 destinations or fewer, so a short list does not reserve a 200px column. A module with a single destination never shows a panel either way; with three or more it stays open." },
   { name: "sectionsDefaultOpen", type: "boolean", default: "true", description: "Open state of a panel section that sets no `defaultOpen` of its own. `false` starts those sections closed, for a long panel that should show only its section titles. The section holding the current page still opens, and so does a closed one when the user navigates to a page inside it. A section's own `defaultOpen` and the user's stored choice win over it." },
   { name: "railOverflow", type: "Component", description: "What a rail too short for every module does. Unset, the dock scrolls with an edge fade, a chevron button where more lies beyond and the active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go to a trailing More menu (label, badge, shortcut), so none is unreachable. Opt-in so the measuring and the menu are only bundled by apps that use them. Either way the dock is one tab stop with ArrowUp, ArrowDown, Home and End." },
+  { name: "navigation", type: "'rail' | 'top'", default: "'rail'", description: "`'top'` replaces the rail and the panel with a horizontal bar of the modules: put the exported `TopNav` in `header`. The bar's height becomes `--ca-shell-inset-top` and nothing offsets the content from the left. Below the mobile breakpoint the mobile header and the bottom navigation take over, as with the rail. Skip link, `<main>`, stage, banner and persistence are the same in both modes." },
+  { name: "railTooltip", type: "Component", description: "Pass the exported `RailTooltip` for a styled tooltip on every rail icon in place of the browser's `title`: the module's full label, its `description` (192px wide at most) and its `shortcut` as a keycap. It opens after 400ms of hover (at once when moving from one icon to the next) and immediately on keyboard focus, never for touch. The name stays the icon's `aria-label`. Opt-in so the floating layer is only bundled by apps that use it." },
   { name: "navigateOnSelect", type: "boolean", default: "true", description: "`false` makes a click on a module in the rail only select it: the panel shows its items and `onNavigate` is not called until an item is clicked. A module whose panel would not open (a single destination without `panelForSingleItem`) still navigates, or it could not be reached." },
   { name: "panelForSingleItem", type: "boolean", default: "false", description: "Opens the panel for a module with a single destination, with its title and the one item. By default that panel is skipped." },
   { name: "autoCollapseBelow", type: "number", description: "Window width in px under which a session starts with the panel closed. It sets the initial state only and writes nothing to storage, so the stored preference survives and applies again on a wider window; opening or closing the panel stores the choice as usual." },
@@ -93,6 +95,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "railBottom", type: "Snippet", description: "Items pinned to the bottom of the rail, such as an avatar or notifications." },
   { name: "mobileHeaderActions", type: "Snippet", description: "Controls at the trailing edge of the mobile header. Use it for anything that must stay reachable in the mobile layout, and for the context of the page (the active session or workspace, as a compact pill): the title names the page, the trailing edge says where it applies." },
   { name: "mobileTitle", type: "Snippet", description: "Replaces the plain page title in the mobile header, for example a tappable title that opens a sheet. Keep it the page's name, one line: a context switcher goes in `mobileHeaderActions`, not beside the title." },
+  { name: "context", type: "Snippet", description: "The current context of the app (the workspace, the tenant an admin acts as): pass the exported `ShellContext`. It sits at the top of the panel and is the title of the mobile header (a `mobileTitle` wins there). For the rail put it in `railTop`. See Context and administrative mode." },
   { name: "banner", type: "Snippet", description: "A notice above every page (lost connection, unlinked account, plan limit). It sits at the top of the content region in the `PageShell` column (`--ca-page-max`, `--ca-page-px`), so it starts on the page title's edge, and scrolls with the page. Class `ca-shell__banner`." },
   { name: "mainId", type: "string | null", default: "'main'", description: "`id` of the content region, which is the page `<main tabindex=\"-1\">` landmark and the skip link target. Pass `null` when your page renders its own `<main id=\"main\" tabindex=\"-1\">`: the region becomes a plain `div`." },
   { name: "skipLink", type: "boolean", default: "true", description: "Renders the SkipLink. Turn it off when the shell is embedded in a page that already has one." },
@@ -305,6 +308,135 @@ A literal key wins over a `:param` key, query and hash are ignored, and a path w
 ```
 
 Everything here is opt-in: the shell's own bundle does not grow, `RouteHeader`, `useAppBack` and `createTabMemory` weigh only in the apps that import them.
+
+## Top navigation
+
+A CRM with nine sections and a cluster of tools wants a bar, not a rail. `navigation="top"` drops the rail and the panel; the exported `TopNav` goes in `header` and shares the modules, the active matching (`basePath` and `pathPrefixes`) and the bottom-navigation handoff with the rest of the shell. Below 900px the bar is hidden and the mobile header and the bottom navigation show, so the same `modules` serve both.
+
+```svelte
+<script lang="ts">
+  import { ActionBar, AppShellLayout, TopNav, type ActionBarItem, type NavModule } from "@codeatlasdev/ui";
+  import { Bell, Search, Settings } from "@lucide/svelte";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+
+  let { children } = $props();
+
+  const modules: NavModule[] = [
+    { id: "deals", label: "Deals", icon: Search, basePath: "/deals", primary: true, items: [] },
+    { id: "reports", label: "Reports", icon: Bell, basePath: "/reports", items: [] },
+    { id: "audit", label: "Audit", icon: Settings, basePath: "/audit", moreOnly: true, items: [] },
+  ];
+  const tools: ActionBarItem[] = [
+    { id: "search", label: "Search", icon: Search, onclick: () => goto("/search") },
+    { id: "alerts", label: "Notifications", icon: Bell, onclick: () => goto("/alerts") },
+  ];
+</script>
+
+<AppShellLayout {modules} pathname={page.url.pathname} onNavigate={(p) => goto(p)} navigation="top">
+  {#snippet header()}
+    <TopNav {modules}>
+      {#snippet brand()}Acme{/snippet}
+      {#snippet actions()}<ActionBar actions={tools} />{/snippet}
+    </TopNav>
+  {/snippet}
+  {@render children()}
+</AppShellLayout>
+```
+
+A bar that is too short for its modules sends the rest to a trailing More menu. The split is measured on a hidden copy of every link, so it depends on the room only: the same window gives the same bar after any number of resizes, and before the first measurement every module is on the bar. Items leave from the end, the ones that are not `primary` first, then the `primary` ones; a `moreOnly` module starts in the menu and stands on the bar only while it is the current one; the current module never leaves. When modules inside the menu carry a badge, More shows a dot and its name carries the sum ("More, 99+ unread"). The menu is a native popover: Escape and an outside press close it, and the arrow keys move between rows.
+
+`--ca-shell-inset-top` is the bar's height (52px), so `PageFrame`, a stage and a sticky page header offset below it with no code of yours. It is the bar that sets it: if you replace the `header` with a bar of another height, set the variable on the shell.
+
+## Actions that fit the mobile bar
+
+Six tools do not fit 390px beside a brand and a title. `ActionBar` takes the same actions once and fits them to its room: as many icon buttons as fit, the rest in one "More actions" menu, with `pinned` actions leaving last. Put it in `mobileHeaderActions`; the header gives it the width the title leaves. `fixed` holds controls that never collapse (an avatar, the account menu). The same component works in `TopNav`'s `actions`.
+
+```svelte
+<script lang="ts">
+  import { ActionBar, AppShellLayout, type ActionBarItem, type NavModule } from "@codeatlasdev/ui";
+  import { Bell, CircleHelp, Palette, Search, Settings } from "@lucide/svelte";
+
+  let { modules, pathname }: { modules: NavModule[]; pathname: string } = $props();
+  const tools: ActionBarItem[] = [
+    { id: "search", label: "Search", icon: Search, pinned: true, onclick: () => {} },
+    { id: "alerts", label: "Notifications", icon: Bell, onclick: () => {} },
+    { id: "settings", label: "Settings", icon: Settings, onclick: () => {} },
+    { id: "help", label: "Help", icon: CircleHelp, onclick: () => {} },
+    { id: "theme", label: "Theme", icon: Palette, onclick: () => {} },
+  ];
+</script>
+
+<AppShellLayout {modules} {pathname}>
+  {#snippet mobileHeaderActions()}
+    <ActionBar actions={tools}>
+      {#snippet fixed()}<button type="button" aria-label="Account">A</button>{/snippet}
+    </ActionBar>
+  {/snippet}
+</AppShellLayout>
+```
+
+## Rail tooltips
+
+The rail icon carries the browser's `title` by default: no styling, nothing on keyboard focus, nothing on touch. `railTooltip={RailTooltip}` replaces it. The tooltip shows the module's full label and, when set, its `shortcut` as a keycap and its one-line `description` (192px wide at most). It listens on the dock, opens after 400ms of real pointer movement (not on `pointerenter`, which a moving layout fires by itself), opens at once when you move from one icon to the next or Tab onto one, closes on Escape, blur and a press, and never opens for touch. While it is open it is the icon's description; the name stays the `aria-label`.
+
+```svelte
+<script lang="ts">
+  import { AppShellLayout, RailTooltip, type NavModule } from "@codeatlasdev/ui";
+  import { Inbox } from "@lucide/svelte";
+
+  let { pathname }: { pathname: string } = $props();
+  const modules: NavModule[] = [
+    { id: "inbox", label: "Inbox", fullLabel: "Shared inbox", description: "Everything your team has to answer today", shortcut: "G I", icon: Inbox, basePath: "/inbox", items: [] },
+  ];
+</script>
+
+<AppShellLayout {modules} {pathname} railTooltip={RailTooltip} />
+```
+
+## Context and administrative mode
+
+`context` is the workspace, the account or the tenant the person is acting in. One snippet stands in two places: at the top of the panel on desktop and as the title of the mobile header (a tappable title, one line). Pass the exported `ShellContext`: a button named by `label`, with an optional `caption`, a `leading` mark and every button attribute (`aria-haspopup`, `aria-expanded`, `onclick`) for whatever switches it. In `railTop` it shows its mark only.
+
+While the context is elevated (an administrator acting as another tenant) set `elevated` and an `elevatedLabel`: a band in the warning colour with the words in it ("Admin mode") sits under the control, in the panel and in the mobile header, so it is never missed and never colour alone. Translate the label yourself: the shell cannot.
+
+```svelte
+<script lang="ts">
+  import { AppShellLayout, ShellContext, type NavModule } from "@codeatlasdev/ui";
+
+  let { modules, pathname, elevated }: { modules: NavModule[]; pathname: string; elevated: boolean } = $props();
+  let switching = $state(false);
+</script>
+
+<AppShellLayout {modules} {pathname}>
+  {#snippet context()}
+    <ShellContext
+      label="Acme Corp"
+      caption="Owner"
+      {elevated}
+      elevatedLabel="Admin mode"
+      aria-haspopup="dialog"
+      aria-expanded={switching}
+      onclick={() => (switching = true)}
+    />
+  {/snippet}
+</AppShellLayout>
+```
+
+## A large title that gives way to the bar
+
+A mobile page that carries its own large title (its `<h1>`) does not need the same words in the bar at the top. `LargeTitleHeader`, passed as the `mobileHeader` snippet, leaves the bar without a title and without a hairline at scroll 0; as the page scrolls, the bar gains a hairline and the chrome blur, and once the `<h1>` has left the screen its title arrives in the bar. `--ca-title-progress` (0 to 1) is set on the bar for your own styling. The blur is the `data-ca-blur-layer="chrome"` role (so `data-style="solid"`, `prefers-reduced-transparency` and the performance mode decide whether it blurs); the component CSS never declares a `backdrop-filter`. A page without an `<h1>` keeps the title in the bar, as the default header does.
+
+```svelte
+<script lang="ts">
+  import { AppShellLayout, LargeTitleHeader, type NavModule } from "@codeatlasdev/ui";
+
+  let { modules, pathname, title }: { modules: NavModule[]; pathname: string; title: string } = $props();
+</script>
+
+{#snippet header()}<LargeTitleHeader {title} />{/snippet}
+<AppShellLayout {modules} {pathname} mobileHeader={header} />
+```
 
 ## Fitting the shell to your design
 

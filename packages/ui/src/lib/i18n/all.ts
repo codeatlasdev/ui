@@ -81,6 +81,7 @@ import { resizablePanels } from "./groups/resizablePanels.js";
 import { searchField } from "./groups/searchField.js";
 import { select } from "./groups/select.js";
 import { sheet } from "./groups/sheet.js";
+import { shellBar } from "./groups/shellBar.js";
 import { shortcut } from "./groups/shortcut.js";
 import { skipLink } from "./groups/skipLink.js";
 import { slider } from "./groups/slider.js";
@@ -172,6 +173,7 @@ export const groups = {
 	searchField,
 	select,
 	sheet,
+	shellBar,
 	slider,
 	sortableList,
 	editableRow,

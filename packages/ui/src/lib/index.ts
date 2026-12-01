@@ -24,9 +24,12 @@ export { default as AppForm } from "./components/AppForm/AppForm.svelte";
 // ── PAGE LAYOUTS (use these to compose screens) ───────────────────────────────
 export { default as AppList } from "./components/AppList/AppList.svelte";
 export { default as AppSettings } from "./components/AppSettings/AppSettings.svelte";
+export type { ActionBarItem } from "./components/AppShell/ActionBar.svelte";
+export { default as ActionBar } from "./components/AppShell/ActionBar.svelte";
 // ── APP SHELL (authenticated root layout) ────────────────────────────────────
 export { default as AppShellLayout } from "./components/AppShell/AppShellLayout.svelte";
 export { default as BottomNav } from "./components/AppShell/BottomNav.svelte";
+export { default as LargeTitleHeader } from "./components/AppShell/LargeTitleHeader.svelte";
 export { default as MobileHeader } from "./components/AppShell/MobileHeader.svelte";
 export { default as NavItemMenu } from "./components/AppShell/NavItemMenu.svelte";
 export { default as NavMoreSheet } from "./components/AppShell/NavMoreSheet.svelte";
@@ -35,8 +38,11 @@ export { default as Panel } from "./components/AppShell/Panel.svelte";
 export { default as PanelNavItem } from "./components/AppShell/PanelNavItem.svelte";
 export { default as Rail } from "./components/AppShell/Rail.svelte";
 export { default as RailMore } from "./components/AppShell/RailMore.svelte";
+export { default as RailTooltip } from "./components/AppShell/RailTooltip.svelte";
 export { default as RouteHeader } from "./components/AppShell/RouteHeader.svelte";
 export { default as SectionGroup } from "./components/AppShell/SectionGroup.svelte";
+export { default as ShellContext } from "./components/AppShell/ShellContext.svelte";
+export { default as TopNav } from "./components/AppShell/TopNav.svelte";
 export type {
 	NavBadgeTone,
 	NavDestination,
@@ -53,6 +59,8 @@ export type {
 	PanelOverride,
 	PanelSlotContext,
 	RailMoreProps,
+	RailTooltipProps,
+	TopNavProps,
 } from "./components/AppShell/types.js";
 export {
 	collectPaths,

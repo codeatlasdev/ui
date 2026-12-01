@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 422,
+	"count": 424,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 383,
+			"component": 385,
 			"motion": 39
 		},
 		"subtype": {
@@ -17,7 +17,7 @@
 			"component/feedback": 39,
 			"component/foundation": 19,
 			"component/input": 101,
-			"component/layout": 58,
+			"component/layout": 60,
 			"component/map": 1,
 			"component/navigation": 41,
 			"component/surface": 19,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 405,
+			"default": 407,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 106,
-			"subtle": 256
+			"subtle": 258
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 36,
 			"hover": 81,
-			"keyboard": 298,
+			"keyboard": 300,
 			"none": 82,
-			"press": 253,
+			"press": 255,
 			"scroll": 22
 		},
 		"layout": {
@@ -60,26 +60,26 @@
 			"overlay": 52,
 			"single-column": 141,
 			"split": 18,
-			"stack": 156,
+			"stack": 158,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 420,
+			"both": 422,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
-			"compact": 57,
-			"regular": 352
+			"compact": 58,
+			"regular": 353
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 422,
+			"css": 424,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 382,
+			"css": 384,
 			"js-light": 40
 		},
 		"component": {
@@ -101,11 +101,11 @@
 			"BarChart": 5,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 119,
+			"Button": 120,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
-			"Card": 72,
+			"Card": 73,
 			"CardGrid": 1,
 			"Carousel": 3,
 			"CarouselItem": 3,
@@ -140,7 +140,7 @@
 			"DndLayer": 3,
 			"DocsNav": 1,
 			"DocsSearch": 1,
-			"Drawer": 6,
+			"Drawer": 7,
 			"DropdownMenu": 10,
 			"DropdownMenuCheckboxItem": 3,
 			"DropdownMenuItem": 14,
@@ -153,11 +153,12 @@
 			"EditableList": 1,
 			"EditableRow": 2,
 			"EditableSection": 1,
-			"EmptyState": 8,
+			"EmptyState": 9,
 			"ErrorPage": 1,
 			"ExportMenu": 1,
 			"ExternalLink": 1,
 			"FileUpload": 3,
+			"FilterBar": 1,
 			"FilterGroup": 3,
 			"Flex": 19,
 			"FormSection": 5,
@@ -205,8 +206,8 @@
 			"NotificationBell": 2,
 			"NumberField": 5,
 			"PageFrame": 1,
-			"PageShell": 12,
-			"Pagination": 3,
+			"PageShell": 13,
+			"Pagination": 4,
 			"PasswordStrength": 2,
 			"PhoneField": 1,
 			"PieChart": 5,
@@ -220,15 +221,16 @@
 			"RadioGroup": 4,
 			"RangeCalendar": 2,
 			"Rating": 1,
-			"RecordCell": 4,
-			"RecordList": 4,
-			"RecordRow": 4,
+			"RecordCell": 5,
+			"RecordList": 5,
+			"RecordRow": 5,
 			"ResizableHandle": 2,
 			"ResizablePanel": 2,
 			"ResizablePanels": 2,
 			"ScatterChart": 4,
 			"SchemeAsset": 2,
 			"ScrollArea": 2,
+			"SearchField": 1,
 			"Section": 1,
 			"SegmentedControl": 8,
 			"Select": 12,
@@ -702,6 +704,8 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","keyboard","hover"],"layout":"single-column","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Chip","IconButton","NumberField","PropertyList","PropertyRow","Select","TextField"],"aliases":["properties panel","label value list","description list","detail panel"],"related":["996"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5037","path":"display/property-list/Panel","title":"Deal panel","summary":"A 340px detail panel of label-value rows with inline editing: text, money, single and multiple choice, an empty row that invites, a read-only dash, a copy action on hover and a collapsible section with its count.","use":"The side panel or drawer of a record (deal, contact, ticket) where every property is edited in place and the values stay text at rest.","tags":["property-list","property-row","detail-panel","inline-edit","key-value","drawer"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Button","DirtyGuardDialog","EditableSection","Select","TextField","Toaster"],"aliases":["edit in place","read edit form","section form","unsaved changes guard"],"related":["5026"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5038","path":"inputs/editable-section/Contact","title":"Contact section","summary":"A contact section that reads as a list of the filled fields, becomes a form on Edit with a draft, a Save that sends only what changed, Esc to cancel, Ctrl+Enter to save and a Discard changes dialog when leaving.","use":"A record detail tab split into sections, so a person reads the data first and edits one section at a time instead of facing a wall of fields.","tags":["editable-section","draft","dirty","form","unsaved-changes","read-edit"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"single-column","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["EditableList","Select","TextField","Toaster"],"aliases":["settings list","stage editor","reorderable list editor","list at scale"],"related":["997","5026"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5039","path":"layout/editable-list/Stages","title":"Pipeline stages, 24 rows","summary":"A settings list of 24 pipeline stages with Add in the header, search from 16 items, a drag handle plus Move to position, a row menu for Edit, Add below and Delete, a side panel or bottom sheet for the fields, and a delete that asks where the deals go.","use":"Settings screens that edit an ordered list at scale (stages, tags, loss reasons, services) where Add, reorder and delete must stay reachable at 100 rows and on a phone.","tags":["editable-list","sortable-list","settings","reorder","search","delete","stages"],"names":[]},
-		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Button","ConsentBanner"],"aliases":["cookie banner","cookie consent","privacy banner","consent mode"],"related":["243"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5040","path":"feedback/consent-banner/Choice","title":"Choose","summary":"The consent banner over a stand-in analytics gate: nothing is sent before the choice, an event with an email is blocked, Reset withdraws the choice.","use":"Recording a visitor's privacy choice before any analytics or marketing tag runs, with Reject all as easy as Accept all.","tags":["consent-banner","consent","privacy","cookies","analytics","gdpr","lgpd"],"names":[]}
+		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Button","ConsentBanner"],"aliases":["cookie banner","cookie consent","privacy banner","consent mode"],"related":["243"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5040","path":"feedback/consent-banner/Choice","title":"Choose","summary":"The consent banner over a stand-in analytics gate: nothing is sent before the choice, an event with an email is blocked, Reset withdraws the choice.","use":"Recording a visitor's privacy choice before any analytics or marketing tag runs, with Reject all as easy as Accept all.","tags":["consent-banner","consent","privacy","cookies","analytics","gdpr","lgpd"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","Card","Drawer","EmptyState","FilterBar","PageShell","Pagination","RecordCell","RecordList","RecordRow","SearchField"],"aliases":["admin list","back office list","records list with drawer"],"related":["245","5027"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5041","path":"layout/admin-list/Wide","title":"Wide","summary":"A back-office customer list: header with a primary action, search and filter bar, a RecordList, server-style paging and a detail drawer whose sections each carry their own empty state.","use":"Admin screens where an operator filters a long list, opens a record without leaving the page and must never see a blank panel.","tags":["admin","list","drawer","filter-bar","pagination","empty-state","recipe"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":[],"aliases":["admin list","back office list","records list with drawer"],"related":["245","5027"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-11-30","review":{"industry":"pending"},"id":"5042","path":"layout/admin-list/Phone","title":"Phone","summary":"The admin list in a 360px slot: the rows stack to two lines and the filters collect in a single sheet.","use":"Checking an admin list on a phone before shipping it, without resizing the browser.","tags":["admin","list","phone","responsive","filter-bar","recipe"],"names":[]}
 	]
 }

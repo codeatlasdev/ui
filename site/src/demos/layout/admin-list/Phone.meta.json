@@ -1,0 +1,35 @@
+{
+	"summary": "The admin list in a 360px slot: the rows stack to two lines and the filters collect in a single sheet.",
+	"use": "Checking an admin list on a phone before shipping it, without resizing the browser.",
+	"spec": [
+		"Wrapper `<div class=\"admin-phone\">` with `inline-size: min(100%, 22.5rem)`",
+		"Renders the wide demo with `<Wide mode=\"apply\" />`: one Filters button opens the sheet",
+		"The record list reads its own width and shows two-line rows"
+	],
+	"tags": ["admin", "list", "phone", "responsive", "filter-bar", "recipe"],
+	"shape": "square",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "compact",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [],
+		"aliases": ["admin list", "back office list", "records list with drawer"],
+		"related": ["245", "5027"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-11-30",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

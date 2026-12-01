@@ -85,6 +85,19 @@ Parts: `ca-account-menu__email` `ca-account-menu__head` `ca-account-menu__identi
 
 Variables: `--ca-focus-offset`
 
+## ActionBar
+
+`import { ActionBar } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `actions` | `ActionBarItem[]` |  |  |
+| `class?` | `string` | `''` |  |
+
+Snippets: `fixed`: Controls that never collapse and sit after the actions (an avatar, an account menu).
+
+Parts: `ca-action-bar` `ca-action-bar__fixed` `ca-action-bar__list` `ca-action-bar__ruler` `ca-action-bar__slot`
+
 ## ActiveFilterChips
 
 `import { ActiveFilterChips } from "@codeatlasdev/ui"`
@@ -306,6 +319,8 @@ Data attributes: `data-aside-bounded`
 | `autoCollapseBelow?` | `number` |  | Window width in px under which a session starts with the panel closed. It only sets the initial state: nothing is written to storage, so the stored preference survives and applies again on a wider window; opening or closing the panel stores the choice as usual. Resizing the window later does not move the panel. |
 | `panelOverride?` | `PanelOverride \| null` | `null` | `bind:` Replaces the whole panel (header, list and footer) with `content`, without a route change: an account panel opened from `railBottom`. Bind it (`bind:panelOverride`) and set it to open; the panel's close button, Escape and a click on a module in the rail set it back to `null`, which shows the active module again. It opens the panel when it was closed. |
 | `railOverflow?` | `Component<RailMoreProps>` |  | What a rail too short for every module does. Unset it scrolls: an edge fade, a chevron button and the active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go to a trailing "More" menu (label, badge, shortcut). Opt-in so the measuring and the menu are only bundled by apps that use them. |
+| `railTooltip?` | `Component<RailTooltipProps>` |  | Pass the exported `RailTooltip` for a styled tooltip on each rail icon (the module's full label, its `description` and its `shortcut`) in place of the browser's `title`. Opens on hover after 400ms and at once on keyboard focus; touch never opens it, and the name stays the icon's `aria-label`. Opt-in so the floating layer is only bundled by apps that use it. |
+| `navigation?` | `'rail' \| 'top'` |  | `'top'` replaces the rail and the panel with a horizontal bar: put the exported `TopNav` (with the same `modules`) in `header`. The bar's height is the content's top inset (`--ca-shell-inset-top`) and nothing offsets the content from the left. Below the mobile breakpoint the mobile header and the bottom navigation take over as with the rail; skip link, `<main>`, stage and banner are unchanged. |
 | `reorder?` | `NavExtras['reorder']` |  | Enables `onReorder` on sections and modules: pass the exported `NavReorder` component. Opt-in so the drag engine is only bundled by apps that reorder. |
 | `itemMenu?` | `NavExtras['itemMenu']` |  | Renders `NavItem.actions` as a "…" menu: pass the exported `NavItemMenu` component. Opt-in so DropdownMenu is only bundled by apps that use per-item menus. |
 | `stageVisible?` | `boolean` | `true` | `false` hides the stage (`visibility: hidden`, `inert`) and tells it to pause, without unmounting it: for a full-page route that covers it. A page can also set `data-ca-stage="hidden"` on `<html>` (what `PageFrame mode="page"` does). |
@@ -324,13 +339,13 @@ Data attributes: `data-aside-bounded`
 | `skipLink?` | `boolean` | `true` | Render the "Skip to content" link. Turn it off when the shell is embedded in a page that already has one (a framed demo, a preview), so the page does not get two. |
 | `fullscreen?` | `boolean` | `false` | First-run mode: no rail, panel, headers or bottom navigation; the page fills the viewport, so a Continue or Skip button is never under a bar. The first run belongs to the shell, not to a tab. The page snippet stays mounted, so flipping this to `false` when the flow ends reveals the navigation over a page that has been loading all along. Decide it with one rule (nothing paired yet), derived from state, not written from the page. |
 
-Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel title with your own header (a greeting, a workspace switcher). It receives the module the panel is showing.; `panelFooter` (`Snippet<[PanelSlotContext]>`): Content pinned to the end of the panel under the list (shortcuts, quick actions).; `stage` (`Snippet<[{ hidden: boolean }]>`): A persistent background layer (map, canvas, video, 3D scene) rendered ONCE, full-bleed under the content and beside the Rail / above the BottomNav, so it keeps its state (camera, GPU context, selection) while the pages change. The snippet receives `{ hidden }`: pause rendering while it is true. The content region passes pointer events through to the stage; give a page's panels `class="ca-stage-panel"` (or `pointer-events: auto`) to keep them interactive. The shell paints nothing behind the content when a stage is set, so the stage shows.; `header`; `brand`: Brand mark (logo) shown at the top of the Rail and in the mobile header.; `railBottom`: Items pinned to the bottom of the Rail (avatar, notifications…); `railTop`: Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger.; `bottomNavOverflow`: Extra content in the "More" dialog under the modules (search, account, sign out).; `mobileHeaderActions`: Compact controls rendered at the trailing edge of the single mobile header (session/workspace switcher, account menu…). In the mobile layout the desktop `header` snippet is hidden, so put anything that must stay reachable here.; `mobileTitle`: Replaces the plain page-title text in the mobile header, e.g. a tappable session title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.; `banner`: A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at the top of the content region in the page column, so it starts on the same edge as a default `PageShell` title and body, and scrolls with the page (#1337).; `children`
+Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel title with your own header (a greeting, a workspace switcher). It receives the module the panel is showing.; `panelFooter` (`Snippet<[PanelSlotContext]>`): Content pinned to the end of the panel under the list (shortcuts, quick actions).; `stage` (`Snippet<[{ hidden: boolean }]>`): A persistent background layer (map, canvas, video, 3D scene) rendered ONCE, full-bleed under the content and beside the Rail / above the BottomNav, so it keeps its state (camera, GPU context, selection) while the pages change. The snippet receives `{ hidden }`: pause rendering while it is true. The content region passes pointer events through to the stage; give a page's panels `class="ca-stage-panel"` (or `pointer-events: auto`) to keep them interactive. The shell paints nothing behind the content when a stage is set, so the stage shows.; `header`; `brand`: Brand mark (logo) shown at the top of the Rail and in the mobile header.; `railBottom`: Items pinned to the bottom of the Rail (avatar, notifications…); `railTop`: Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger.; `bottomNavOverflow`: Extra content in the "More" dialog under the modules (search, account, sign out).; `mobileHeaderActions`: Compact controls rendered at the trailing edge of the single mobile header (session/workspace switcher, account menu…). In the mobile layout the desktop `header` snippet is hidden, so put anything that must stay reachable here.; `mobileTitle`: Replaces the plain page-title text in the mobile header, e.g. a tappable session title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.; `context`: The current context of the app (the workspace, the tenant an admin acts as): the exported `ShellContext`. It sits at the top of the panel and is the title of the mobile header (a `mobileTitle` wins there), so one tappable control stands in both. For the rail put it in `railTop`; it shows its mark only. `ShellContext`'s `elevated` draws the administrative band while the context is elevated.; `banner`: A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at the top of the content region in the page column, so it starts on the same edge as a default `PageShell` title and body, and scrolls with the page (#1337).; `children`
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
 Variables: `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top`
 
-Data attributes: `data-ca-hydrated`, `data-ca-panel` (`closed`), `data-ca-shell` (`mobile`)
+Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-panel` (`closed`), `data-ca-shell` (`mobile`)
 
 Tokens: `--ca-main-ml`
 
@@ -2809,6 +2824,23 @@ Parts: `ca-field-optional` `ca-label` `ca-label__req`
 
 Variables: `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-required-color`
 
+## LargeTitleHeader
+
+`import { LargeTitleHeader } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` |  | The bar's title: the page's name, shown in the bar once the `<h1>` has left the screen. |
+| `pathname?` | `string` |  | Current path, to look for the new page's `<h1>`; defaults to the one of the enclosing `AppShellLayout`. |
+
+Snippets: `titleSlot`; `leading`: Brand mark before the title.; `trailing`
+
+Parts: `ca-large-title`
+
+Variables: `--ca-title-progress`
+
+Data attributes: `data-title` (`hidden`)
+
 ## Lightbox
 
 `import { Lightbox } from "@codeatlasdev/ui"`
@@ -3563,9 +3595,9 @@ Parts: `ca-pagination` `ca-pagination__ellipsis` `ca-pagination__nav` `ca-pagina
 | `onCloseOverride?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Snippets: `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
+Snippets: `context`: Sits at the top of the panel, above the module header (`AppShellLayout.context`).; `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
 
-Parts: `ca-panel` `ca-panel__close` `ca-panel__footer` `ca-panel__header` `ca-panel__nav` `ca-panel__override` `ca-panel__title`
+Parts: `ca-panel` `ca-panel__close` `ca-panel__context` `ca-panel__footer` `ca-panel__header` `ca-panel__nav` `ca-panel__override` `ca-panel__title`
 
 ## PanelNavItem
 
@@ -3889,6 +3921,7 @@ Data attributes: `data-columns` (`2` `3`), `data-disabled`, `data-state` (`check
 | `labels?` | `boolean` | `false` | Shows the module label under each icon (small caption). The button's name is the same either way. |
 | `separators?` | `boolean` | `true` | The hairline under the brand and the one above the bottom slot. |
 | `overflow?` | `Component<RailMoreProps>` |  | What a dock too short for every module does. Unset it scrolls, with an edge fade and a chevron button where more lies beyond. Pass the exported `RailMore` to keep the modules that fit and move the rest into a trailing "More" menu. |
+| `tooltip?` | `Component<RailTooltipProps>` |  | The exported `RailTooltip`: a styled tooltip on each icon, in place of the browser's `title`. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `brand`: Brand mark at the top of the rail. Defaults to the "CA" wordmark.; `top`: Control between the brand and the modules, e.g. a search / ⌘K trigger.; `bottom`: Items pinned to the bottom of the rail (avatar, notifications, etc.)
@@ -3912,6 +3945,12 @@ Variables: `--ca-focus-offset` `--ca-rail-menu-b` `--ca-rail-menu-x`
 Data attributes: `data-shortcut`
 
 Tokens: `--ca-rail-menu-b` `--ca-rail-menu-x`
+
+## RailTooltip
+
+`import { RailTooltip } from "@codeatlasdev/ui"`
+
+Parts: `ca-kbd` `ca-rail-tip` `ca-rail-tip__description` `ca-rail-tip__label`
 
 ## RangeCalendar
 
@@ -4464,6 +4503,28 @@ Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
+
+## ShellContext
+
+`import { ShellContext } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` |  | Name of the context ("Acme Corp"). It is the button's name. |
+| `caption?` | `string` |  | A second line (the role, the plan). Hidden in the mobile header and the rail. |
+| `elevated?` | `boolean` | `false` | The context is elevated (acting as an administrator, as another tenant). |
+| `elevatedLabel?` | `string` |  | The words of the band while `elevated` ("Admin mode"). Translate it yourself: the shell cannot. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `leading`: Mark before the name (an avatar, a logo).
+
+Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children'>`
+
+Parts: `ca-mobile-header__title` `ca-rail__top` `ca-shell-context` `ca-shell-context__band` `ca-shell-context__button` `ca-shell-context__caption` `ca-shell-context__chevron` `ca-shell-context__label` `ca-shell-context__mark` `ca-shell-context__text`
+
+Variables: `--ca-semantic-warning-fill`
+
+Data attributes: `data-elevated`
 
 ## SimpleTable
 
@@ -5409,6 +5470,16 @@ Internal (may change in any release): `ca-tooltip-in` `ca-tooltip-out`
 
 Data attributes: `data-state` (`closed`)
 
+## TopNav
+
+`import { TopNav } from "@codeatlasdev/ui"`
+
+Parts: `ca-top-nav` `ca-top-nav__actions` `ca-top-nav__brand` `ca-top-nav__dot` `ca-top-nav__link` `ca-top-nav__link--active` `ca-top-nav__list` `ca-top-nav__menu` `ca-top-nav__menu-item` `ca-top-nav__menu-label` `ca-top-nav__nav` `ca-top-nav__ruler`
+
+Variables: `--ca-focus-offset` `--ca-top-menu-x` `--ca-top-menu-y`
+
+Data attributes: `data-shortcut`
+
 ## Tour
 
 `import { Tour } from "@codeatlasdev/ui"`
@@ -5666,8 +5737,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@385: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@387: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@388: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@390: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -7406,7 +7477,7 @@ Types:
 | `NavDestination` | `interface NavDestination { label: string; href: string; icon: IconComponent; shortLabel?: string; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | A destination of the bottom bar that is a route: a real link, active by route prefix (`BottomNav.destinations`). |
 | `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
 | `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
-| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; shortcut?: string; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
+| `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; shortcut?: string; description?: string; primary?: boolean; moreOnly?: boolean; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
 | `NavMoreGroup` | `interface NavMoreGroup { title?: string; rows: NavMoreRow[]; }` | A titled list of rows in the "More" sheet (`BottomNav.groups`). |
 | `NavMoreRow` | `interface NavMoreRow { label: string; href: string; icon?: IconComponent; external?: boolean; tone?: NavMoreRowTone; badge?: number \| string; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. |
 | `NavMoreRowTone` | `type NavMoreRowTone = "brand" \| "success" \| "warning" \| "error" \| "info";` | Tint of a `NavMoreRow` icon. |
@@ -7440,6 +7511,7 @@ Types:
 | `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
+| `RailTooltipProps` | `interface RailTooltipProps { modules: NavModule[]; dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
 | `ResolvedRoute` | `interface ResolvedRoute<Mode extends string = string> { path: string; pattern: string; params: Readonly<Record<string, string>>; title: string; parent?: string; tab: boolean; mode?: Mode; create?: { label: string; href: string }; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
@@ -7490,6 +7562,7 @@ Types:
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
 | `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
 | `ToolState` | `type ToolState = "pending" \| "running" \| "awaiting_approval" \| "done" \| "error";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
+| `TopNavProps` | `interface TopNavProps { modules: NavModule[]; pathname?: string; onNavigate?: (path: string) => void; brand?: Snippet; actions?: Snippet; class?: string; }` | Props of the opt-in `TopNav` (see `AppShellLayout.navigation`). |
 | `TypeRole` | `type TypeRole = (typeof TYPE_ROLES)[number];` |  |
 | `TypeRoleSpec` | `interface TypeRoleSpec { size?: string; leading?: number \| string; tracking?: string; weight?: number; }` | One type role. Every part is optional: unset parts keep the default of the role. |
 | `TypeScale` | `type TypeScale = Partial<Record<TypeRole, TypeRoleSpec>>;` | The type scale by role: `title`, `heading`, `body`, `label`, `caption` and `num` (counts and times, with tabular digits). Library components that read `--ca-font-size-label`, `-body1` and `-caption` or `--ca-label-tracking` follow, so one entry restyles the app. |
@@ -8096,6 +8169,9 @@ Types:
 | `basePath` | `string` |  |
 | `group?` | `string` | Name of the group the module belongs to. Neighbouring modules with the same `group` stay together and a hairline separates one group from the next in the rail, the bottom navigation "More" list and the rail "More" menu. Set it on every module of the group; the order of `modules` is the order of the groups. |
 | `shortcut?` | `string` | Keyboard shortcut shown beside the module in the rail "More" menu (`"G I"`). Display only: the shell registers no key. |
+| `description?` | `string` | One line about the module, shown in its rail tooltip (`railTooltip`) next to the `shortcut`: what is behind the icon. Not part of the accessible name; keep it short (the tooltip is 192px wide). |
+| `primary?` | `boolean` | Top navigation only (`AppShellLayout.topNav`): when the bar is too short for every module, items leave it from the end, the ones that are not `primary` first. The current module never leaves. |
+| `moreOnly?` | `boolean` | Top navigation only: lives in the "More" menu, and on the bar only while it is the current module. |
 | `pathPrefixes?` | `string[]` | Extra URL prefixes that also activate this module in the Rail |
 | `items` | `(NavItem \| NavSection)[]` |  |
 | `onReorder?` | `(e: NavReorderEvent) => void` | Same as `NavSection.onReorder`, for the items that sit directly in `items` (outside any section). |
@@ -8295,6 +8371,14 @@ Types:
 | `activeIndex` | `number` |  |
 | `labels` | `boolean` |  |
 | `onSelect` | `(index: number) => void` |  |
+
+#### RailTooltipProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `modules` | `NavModule[]` |  |
+| `dock` | `HTMLElement \| null` | The rail dock, which the tooltip listens on and anchors to the icon under the pointer or focus. |
+| `delay?` | `number` | Hover delay in ms. Default 400; moving from one icon to the next opens at once. |
 
 #### RelativeTimeShortOptions
 
@@ -8621,6 +8705,17 @@ Types:
 | `input?` | `unknown` |  |
 | `output?` | `unknown` |  |
 | `errorText?` | `string` | Message of a failed call (`output-error`). |
+
+#### TopNavProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `modules` | `NavModule[]` | The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). |
+| `pathname?` | `string` | Current path; defaults to the one of the enclosing `AppShellLayout`. |
+| `onNavigate?` | `(path: string) => void` | A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
+| `brand?` | `Snippet` | Brand mark at the start of the bar (give the one you give the shell's `brand`). |
+| `actions?` | `Snippet` | Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them. |
+| `class?` | `string` |  |
 
 #### TypeRoleSpec
 

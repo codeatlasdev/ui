@@ -3,7 +3,7 @@
   import { setContext } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import type { NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps } from './types.js';
+  import type { NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps } from './types.js';
   import { clampPanelWidth, findActiveItem, firstModulePath, isNavSection, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
   import ShellBrand from './ShellBrand.svelte';
@@ -95,6 +95,20 @@
      * bundled by apps that use them.
      */
     railOverflow?: Component<RailMoreProps>;
+    /**
+     * Pass the exported `RailTooltip` for a styled tooltip on each rail icon (the module's full label, its
+     * `description` and its `shortcut`) in place of the browser's `title`. Opens on hover after 400ms and at
+     * once on keyboard focus; touch never opens it, and the name stays the icon's `aria-label`. Opt-in so
+     * the floating layer is only bundled by apps that use it.
+     */
+    railTooltip?: Component<RailTooltipProps>;
+    /**
+     * `'top'` replaces the rail and the panel with a horizontal bar: put the exported `TopNav` (with the same
+     * `modules`) in `header`. The bar's height is the content's top inset (`--ca-shell-inset-top`) and nothing
+     * offsets the content from the left. Below the mobile breakpoint the mobile header and the bottom
+     * navigation take over as with the rail; skip link, `<main>`, stage and banner are unchanged.
+     */
+    navigation?: 'rail' | 'top';
     /**
      * Enables `onReorder` on sections and modules: pass the exported `NavReorder` component.
      * Opt-in so the drag engine is only bundled by apps that reorder.
@@ -202,6 +216,13 @@
      */
     mobileTitle?: Snippet;
     /**
+     * The current context of the app (the workspace, the tenant an admin acts as): the exported `ShellContext`.
+     * It sits at the top of the panel and is the title of the mobile header (a `mobileTitle` wins there), so
+     * one tappable control stands in both. For the rail put it in `railTop`; it shows its mark only.
+     * `ShellContext`'s `elevated` draws the administrative band while the context is elevated.
+     */
+    context?: Snippet;
+    /**
      * A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at
      * the top of the content region in the page column, so it starts on the same edge as a default
      * `PageShell` title and body, and scrolls with the page (#1337).
@@ -248,6 +269,8 @@
     panelFooter,
     panelOverride = $bindable(null),
     railOverflow,
+    railTooltip,
+    navigation,
     reorder,
     itemMenu,
     stage,
@@ -270,6 +293,7 @@
     bottomNavOverflow,
     mobileHeaderActions,
     mobileTitle,
+    context,
     banner,
     mainId = 'main',
     skipLink = true,
@@ -358,7 +382,8 @@
     if (persistPanel) writeShellState({ panelWidth: next });
   }
 
-  // Keep <html data-ca-*> in step with the live state so CSS and the next page load agree.
+  // Keep <html data-ca-*> in step with the live state so CSS and the next page load agree, and persist the
+  // selected module whenever the URL moves it (a link, back/forward), not only Rail clicks.
   $effect(() => {
     if (!persistPanel) return;
     const root = document.documentElement;
@@ -366,16 +391,12 @@
     const id = modules[selectedIndex]?.id;
     // The inline script wrote the stored module without knowing this shell's modules: keep it only
     // when it is one of them (`id` is the module that is live now).
-    if (id) root.setAttribute('data-ca-module', id);
-    else root.removeAttribute('data-ca-module');
+    if (id) {
+      root.setAttribute('data-ca-module', id);
+      writeShellState({ module: id });
+    } else root.removeAttribute('data-ca-module');
     root.setAttribute('data-ca-hydrated', '');
-  });
-  $effect(() => () => document.documentElement.removeAttribute('data-ca-hydrated'));
-
-  // Persist the selected module whenever the URL moves it (a link, back/forward), not only Rail clicks.
-  $effect(() => {
-    const id = modules[selectedIndex]?.id;
-    if (persistPanel && id) writeShellState({ module: id });
+    return () => root.removeAttribute('data-ca-hydrated');
   });
 
   // `mobileBreakpoint` (#1172): a media query cannot read a prop, so the shell matches the width
@@ -433,7 +454,7 @@
 </script>
 
 {#snippet defaultMobileHeader()}
-  <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle} trailing={mobileHeaderActions} />
+  <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle ?? context} trailing={mobileHeaderActions} />
 {/snippet}
 
 {#snippet linkedBrandView()}
@@ -453,6 +474,7 @@
   class:ca-shell--stage={!!stage}
   class:ca-shell--no-mobile-header={!mobileHeader}
   class:ca-shell--fullscreen={fullscreen}
+  data-ca-nav={navigation}
   data-ca-shell={shellMode}
   style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}"
 >
@@ -468,6 +490,7 @@
       separators={railSeparators}
       bottom={railBottom}
       overflow={railOverflow}
+      tooltip={railTooltip}
       onSelect={(i) => {
         panelOverride = null;
         if (i !== selectedIndex) {
@@ -490,6 +513,7 @@
       onCommit={commitWidth}
       onResizing={(v) => (resizing = v)}
       {sectionsDefaultOpen}
+      {context}
       header={panelHeader}
       footer={panelFooter}
       override={panelOverride}
@@ -623,6 +647,20 @@
 
     .ca-shell__desktop-header {
       display: block;
+    }
+
+    /* Top navigation (`navigation="top"`): no rail or panel, so nothing offsets the content from the left, and the bar is
+       the top inset on desktop. Before the media blocks: the mobile layout sets its own insets after it.
+       `html` raises it above the pre-hydration panel rules. */
+    .ca-shell[data-ca-nav='top'] {
+      --ca-shell-inset-left: 0px !important;
+      --ca-shell-inset-top: var(--ca-header-height);
+    }
+    :global(html) .ca-shell[data-ca-nav='top'] .ca-main {
+      margin-left: 0 !important;
+    }
+    .ca-shell[data-ca-nav='top'] .ca-sidebar {
+      display: none;
     }
 
     .ca-shell__mobile-header {
