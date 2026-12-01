@@ -15,6 +15,7 @@
  *   bunx @codeatlasdev/ui theme check [--theme <file>] [--dir <path>]
  *   bunx @codeatlasdev/ui workarounds [--strict] [--pending] [paths...]
  *   bunx @codeatlasdev/ui pick [ids...] [--url <gallery>] [--timeout <seconds>]
+ *   bunx @codeatlasdev/ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>]
  *
  * `init` is a dry run unless `--write` is passed: it reports the files it would create and prints a
  * unified diff of the change it proposes to existing ones. Files that already exist are never
@@ -40,6 +41,7 @@ import {
 	runGuard,
 } from "../src/cli/ui-guard.ts";
 import { type PartsData, runWorkarounds } from "../src/cli/workarounds.ts";
+import type { PartsData as PagePartsData } from "../src/lib/testing/detectors/page.ts";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const write = rest.includes("--write");
@@ -71,6 +73,9 @@ const valueFlags = [
 	"emit",
 	"url",
 	"timeout",
+	"viewports",
+	"schemes",
+	"baseline",
 ];
 const isFlagValue = (i: number) => valueFlags.some((f) => rest[i - 1] === `--${f}`);
 const args = rest.filter((a, i) => !a.startsWith("--") && !isFlagValue(i));
@@ -88,6 +93,7 @@ const HELP = `codeatlas-ui <command>
   theme    theme check: the build's contrast check on src/lib/theme.ts (--theme <file>), exit 1 on a pair under WCAG AA
   brand    Render the brand icons and src/generated/brand.ts without a Vite run (type-check jobs)
   workarounds  List the ca-ui-workaround(#n) markers in src and which issues are closed, and the pending ones (ca-ui-workaround(pending: reason), no issue yet); flag .ca-* selectors that target non-stable parts (read-only)
+  audit    audit <url> [routes...]: render each route at 320 (reflow), 360, 390, 768 and 1280 px in light and dark, scroll to the end, run every detector and print the findings with their rule's Check, Why and Fix (exit 0 clean, 2 findings, 1 a route did not render); needs playwright and a Chromium
   pick     Open the gallery, pick numbered demos, print their ids (e.g. #012 #045) for your AI
 
 Options:
@@ -108,7 +114,13 @@ Options:
   --fix        doctor: apply the safe fixes (TODO(lib#n) to ca-ui-workaround(#n))
   --dir <p>    project directory (init, brand, doctor; default: cwd)
   --url <u>    pick: gallery page to open (default: https://ui.codeatlas.com.br/gallery/)
-  --timeout <s>  pick: give up after this many seconds (default: 600)
+  --timeout <s>  pick: give up after this many seconds (default: 600); audit: one page load (default: 30)
+  --viewports <l>  audit: widths, comma separated (default: 360,390,768,1280; 320 always runs the reflow check)
+  --schemes <l>  audit: light, dark or both (default: both)
+  --format <f> audit: text (default), json or sarif (2.1.0); --json and --sarif are the short forms
+  --baseline <f>  audit: write the findings to this file when it does not exist; later runs mark the findings it lacks NEW and exit 2 only for those
+  --no-tap     audit: do not activate buttons to check that focus stays on them
+  --out <dir>  audit: screenshots (top and end of each route, width and scheme) and report.json (default: .cache/codeatlas-ui-audit)
 
 tokens export options: --theme <file exporting theme> (default src/lib/theme.ts) --brand <file exporting brand, a defineBrand input> --out <file> (default lib/ca_theme.dart)
 
@@ -258,6 +270,33 @@ if (cmd === "init") {
 		: undefined;
 	const pendingOnly = rest.includes("--pending");
 	process.exit(await runWorkarounds(args.length ? args : ["src"], { parts, strict, pendingOnly }));
+} else if (cmd === "audit") {
+	// Built to dist/bin/codeatlas-ui.js; the manifests sit one level up in dist/. Lazy: only `audit` needs the engine.
+	const dist = join(dirname(fileURLToPath(import.meta.url)), "..");
+	const readDist = <T>(file: string): T | undefined =>
+		existsSync(join(dist, file)) ? JSON.parse(readFileSync(join(dist, file), "utf8")) : undefined;
+	const { runAuditCommand } = await import("../src/cli/audit/command.ts");
+	process.exit(
+		await runAuditCommand(
+			{
+				url: args[0],
+				routes: args.slice(1),
+				viewports: flag("viewports"),
+				schemes: flag("schemes"),
+				format: flag("format"),
+				baseline: flag("baseline"),
+				out: flag("out"),
+				timeout: flag("timeout"),
+				json: rest.includes("--json"),
+				sarif: rest.includes("--sarif"),
+				noTap: rest.includes("--no-tap"),
+			},
+			{
+				version: readDist<{ version: string }>("components.json")?.version ?? "0.0.0",
+				parts: readDist<PagePartsData>("parts.json"),
+			}
+		)
+	);
 } else if (cmd === "pick") {
 	const ids = args.length ? parseIds(args.join(",")) : [];
 	if (!ids) {

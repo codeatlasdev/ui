@@ -1,0 +1,65 @@
+import type { RuleFinding } from "../../lib/rules/index.ts";
+
+/** The audit could not start or the input is wrong: no Playwright, no Chromium, a bad option or baseline. Not a result about a screen. */
+export class AuditSetupError extends Error {}
+
+export type Scheme = "light" | "dark";
+
+/** A finding of the registry (check, why, fix, measured value) plus where it was seen. */
+export interface AuditFinding extends Omit<RuleFinding, "viewport"> {
+	/** The route as given (`/orders`), or the path of the URL when no route was given. */
+	route: string;
+	/** The name of the state this visit reached (`states` option), when it was not the route itself. */
+	state?: string;
+	scheme: Scheme;
+	viewport: { width: number; height: number };
+	/** Against a baseline: true for a finding that is not in it. Absent without one. */
+	new?: boolean;
+}
+
+/** The two screenshots of one route at one viewport and scheme: the top and the end of the page. */
+export interface Capture {
+	viewport: number;
+	scheme: Scheme;
+	top: string;
+	end: string;
+}
+
+/** What happened to one route. A route that did not render has a `reason` and is never critiqued. */
+export interface RouteReport {
+	route: string;
+	state?: string;
+	url: string;
+	rendered: boolean;
+	/** Why it did not render: `HTTP 500`, a timeout, a crash. */
+	reason?: string;
+	findings: AuditFinding[];
+	captures: Capture[];
+	/** Things that did not fail the audit but the reader should know (a skeleton still busy at the deadline). */
+	notes: string[];
+}
+
+export interface BaselineInfo {
+	file: string;
+	/**
+	 * `written`: the file did not exist and now holds the current findings; `compared`: it was read;
+	 * `skipped`: the file did not exist and a route did not render, so the findings are not complete and nothing was written.
+	 */
+	mode: "written" | "compared" | "skipped";
+	/** Findings that are in the baseline. */
+	existing: number;
+	/** Findings that are not (always 0 when written). */
+	new: number;
+}
+
+export interface AuditReport {
+	url: string;
+	viewports: number[];
+	reflow: number;
+	schemes: Scheme[];
+	out: string;
+	routes: RouteReport[];
+	/** Every finding of every rendered route, errors first. */
+	findings: AuditFinding[];
+	baseline?: BaselineInfo;
+}

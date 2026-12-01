@@ -1,0 +1,102 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { PartsData } from "../../lib/testing/detectors/page.ts";
+import {
+	type AuditOptions,
+	AuditSetupError,
+	auditScreens,
+	DEFAULT_SCHEMES,
+	DEFAULT_VIEWPORTS,
+} from "./engine.ts";
+import { exitCodeOf, formatJson, formatSarif, formatText } from "./format.ts";
+import type { Scheme } from "./types.ts";
+
+export const AUDIT_USAGE =
+	"usage: codeatlas-ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>]";
+
+export interface AuditArgs {
+	url?: string;
+	routes?: string[];
+	viewports?: string;
+	schemes?: string;
+	format?: string;
+	baseline?: string;
+	out?: string;
+	timeout?: string;
+	json?: boolean;
+	sarif?: boolean;
+	noTap?: boolean;
+}
+
+export interface AuditCommandIO {
+	version: string;
+	parts?: PartsData;
+	cwd?: string;
+	/** Replaces the Playwright launch (tests). */
+	launch?: AuditOptions["launch"];
+	stdout?: (text: string) => void;
+	stderr?: (text: string) => void;
+}
+
+/** `codeatlas-ui audit`: prints the report and returns the exit code: 0 clean, 2 findings, 1 a route did not render or the audit could not run. */
+export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise<number> {
+	const stdout = io.stdout ?? ((t: string) => process.stdout.write(`${t}\n`));
+	const stderr = io.stderr ?? ((t: string) => process.stderr.write(`${t}\n`));
+	const fail = (message: string) => {
+		stderr(`audit: ${message}`);
+		return 1;
+	};
+	if (!a.url) return fail(AUDIT_USAGE);
+	const format = a.format ?? (a.sarif ? "sarif" : a.json ? "json" : "text");
+	if (format !== "text" && format !== "json" && format !== "sarif")
+		return fail(`--format must be text, json or sarif, got "${format}"`);
+	const list = (raw: string | undefined) =>
+		raw
+			?.split(",")
+			.map((s) => s.trim())
+			.filter(Boolean);
+	const viewports = list(a.viewports)?.map(Number);
+	if (viewports && (viewports.length === 0 || viewports.some((w) => !Number.isInteger(w))))
+		return fail(
+			`--viewports must be whole widths, comma separated (default ${DEFAULT_VIEWPORTS.join(",")})`
+		);
+	const schemes = list(a.schemes);
+	if (schemes && (schemes.length === 0 || schemes.some((s) => s !== "light" && s !== "dark")))
+		return fail(`--schemes must be light, dark or both (default ${DEFAULT_SCHEMES.join(",")})`);
+	const seconds = a.timeout === undefined ? undefined : Number(a.timeout);
+	if (seconds !== undefined && !(seconds > 0))
+		return fail("--timeout must be a positive number of seconds");
+	try {
+		const report = await auditScreens({
+			url: a.url,
+			routes: a.routes ?? [],
+			viewports,
+			schemes: schemes as Scheme[] | undefined,
+			baseline: a.baseline,
+			out: a.out ?? join(io.cwd ?? process.cwd(), ".cache", "codeatlas-ui-audit"),
+			parts: io.parts,
+			tap: !a.noTap,
+			timeoutMs: seconds ? seconds * 1000 : undefined,
+			cwd: io.cwd,
+			launch: io.launch,
+			log: (line) => stderr(line),
+		});
+		stdout(
+			format === "json"
+				? formatJson(report)
+				: format === "sarif"
+					? formatSarif(report, io.version)
+					: formatText(report)
+		);
+		return exitCodeOf(report);
+	} catch (e) {
+		if (e instanceof AuditSetupError) return fail(e.message);
+		throw e;
+	}
+}
+
+/** A fresh directory for the files of one audit, for callers that did not choose one (the MCP tool). */
+export function tempAuditDir(): string {
+	return mkdtempSync(join(tmpdir(), "ca-ui-audit-"));
+}

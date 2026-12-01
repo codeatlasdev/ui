@@ -24,6 +24,7 @@
 		"tests/*.test.ts",
 		"tests/*.e2e.ts",
 		"tests/*.slow.ts",
+		"tests/fixtures/audit-app.ts",
 		"tests/setup.unit.ts",
 		"tests/stub-global.ts",
 		"tests/dom-layer/*.ts",
