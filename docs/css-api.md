@@ -568,11 +568,15 @@ The trend element (`.ca-kpi__trend`, `.ca-stat__trend`) carries `data-tone="good
 
 `.ca-loading-boundary` `.ca-loading-boundary__content` `.ca-loading-boundary__pending`
 
-`.ca-locale` `.ca-locale--compact` `.ca-locale--sm` `.ca-locale__chevron` `.ca-locale__code` `.ca-locale__icon` `.ca-locale__name` `.ca-map` `.ca-map-controls` `.ca-map-controls--bottom-left` `.ca-map-controls--bottom-right` `.ca-map-controls--top-left` `.ca-map-controls--top-right` `.ca-map-controls__needle` `.ca-map__canvas` `.ca-map__engine` `.ca-map__overlay` `.ca-map__tooltip`
+`.ca-locale` `.ca-locale--compact` `.ca-locale--sm` `.ca-locale__chevron` `.ca-locale__code` `.ca-locale__icon` `.ca-locale__name` `.ca-map` `.ca-map-controls` `.ca-map-controls--bottom-left` `.ca-map-controls--bottom-right` `.ca-map-controls--top-left` `.ca-map-controls--top-right` `.ca-map-controls__needle` `.ca-map__canvas` `.ca-map__engine` `.ca-map__overlay`
 
 ## LocaleSwitcher
 
 `.ca-locale` `.ca-locale--compact` `.ca-locale--sm` `.ca-locale__code` `.ca-locale__name`
+
+## MapPick
+
+`.ca-map__tooltip` (`@codeatlasdev/ui/map/interact`): follows the pointer; `data-flip-x` / `data-flip-y` flip it away from the stage edge. `MapDraw` previews the shape with `--ca-map-draft-stroke`, `--ca-map-draft-fill` and `--ca-map-draft-handle`, set on the stage.
 
 ## MapControls
 
@@ -580,7 +584,7 @@ The trend element (`.ca-kpi__trend`, `.ca-stat__trend`) carries `data-tone="good
 
 ## MapStage
 
-`.ca-map` `.ca-map__canvas` `.ca-map__engine` `.ca-map__overlay` `.ca-map__tooltip` (`@codeatlasdev/ui/map`): `.ca-map__engine` is the box the engine draws into, inside `.ca-map__canvas`. Tokens for the shape being drawn (`drawMode`): `--ca-map-draft-stroke`, `--ca-map-draft-fill`, `--ca-map-draft-handle`; `data-flip-x` / `data-flip-y` on `.ca-map__tooltip` flip it away from the stage edge.
+`.ca-map` `.ca-map__canvas` `.ca-map__engine` `.ca-map__overlay` (`@codeatlasdev/ui/map`): `.ca-map__engine` is the box the engine draws into, inside `.ca-map__canvas`.
 
 ## MaskedField
 

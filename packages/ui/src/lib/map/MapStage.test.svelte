@@ -2,6 +2,7 @@
   // Harness: MapStage + MapControls with an offline style per scheme, exposing the map handle.
   import MapStage from './MapStage.svelte';
   import MapControls from './MapControls.svelte';
+  import { MapDraw, MapPick } from './interact/index.js';
   import { setWorkerUrl, type Map as GlMap } from 'maplibre-gl';
   // The engine's own stylesheet is unlayered, like the one an app loads: it must not win over the stage's rules.
   import 'maplibre-gl/dist/maplibre-gl.css';
@@ -14,14 +15,21 @@
     onready,
     height = 300,
     controls,
-    withTooltip = false,
+    tooltip = false,
+    pick,
+    draw,
     ondraft,
     ...rest
   }: {
     onready?: (m: GlMap) => void;
     height?: number;
     controls?: Record<string, unknown>;
-    withTooltip?: boolean;
+    /** Render MapPick with a tooltip snippet. */
+    tooltip?: boolean;
+    /** Props of MapPick; rendered when set. */
+    pick?: Record<string, unknown>;
+    /** Props of MapDraw; rendered when set. */
+    draw?: Record<string, unknown>;
     ondraft?: (d: [number, number][]) => void;
     [k: string]: unknown;
   } = $props();
@@ -49,10 +57,14 @@
     zoom={4}
     label="Test map"
     onmapready={(m) => onready?.(m as GlMap)}
-    tooltip={withTooltip ? tip : undefined}
-    bind:draft
     {...rest}
   >
     <MapControls {...controls} />
+    {#if pick || tooltip}
+      <MapPick tooltip={tooltip ? tip : undefined} {...pick} />
+    {/if}
+    {#if draw}
+      <MapDraw bind:draft {...draw} />
+    {/if}
   </MapStage>
 </div>

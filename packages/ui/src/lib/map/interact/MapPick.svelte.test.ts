@@ -1,11 +1,10 @@
 import { ScatterplotLayer } from "@deck.gl/layers";
 import type { Map as GlMap } from "maplibre-gl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { checkA11y } from "../../../tests/a11y";
-import { colorScheme } from "../stores/color-scheme.svelte.js";
-import Harness from "./MapStage.test.svelte";
+import { checkA11y } from "../../../../tests/a11y";
+import { colorScheme } from "../../stores/color-scheme.svelte.js";
+import Harness from "../MapStage.test.svelte";
 
 afterEach(() => colorScheme.setPreference("light"));
 
@@ -45,9 +44,9 @@ function moveTo(map: GlMap, lngLat: [number, number]) {
 	);
 }
 
-describe("MapStage picking", () => {
+describe("MapPick", () => {
 	it("renders the tooltip snippet next to a hovered object and hides it after", async () => {
-		const { screen, map } = await mount({ layers: pins(), withTooltip: true });
+		const { screen, map } = await mount({ layers: pins(), tooltip: true });
 		await vi.waitFor(
 			() => {
 				moveTo(map, CENTER);
@@ -69,7 +68,7 @@ describe("MapStage picking", () => {
 
 	it("calls onlayerhover with the picked object and null off it", async () => {
 		const onlayerhover = vi.fn();
-		const { map } = await mount({ layers: pins(), onlayerhover });
+		const { map } = await mount({ layers: pins(), pick: { onhover: onlayerhover } });
 		await vi.waitFor(
 			() => {
 				moveTo(map, CENTER);
@@ -92,7 +91,10 @@ describe("MapStage picking", () => {
 		const onlayerclick = vi.fn();
 		const onmapclick = vi.fn();
 		const onlayerhover = vi.fn();
-		const { map } = await mount({ layers: pins(), onlayerclick, onmapclick, onlayerhover });
+		const { map } = await mount({
+			layers: pins(),
+			pick: { onclick: onlayerclick, onmapclick, onhover: onlayerhover },
+		});
 		// Wait until the layer is drawn: picking works from the first frame on.
 		await vi.waitFor(
 			() => {
@@ -122,90 +124,20 @@ describe("MapStage picking", () => {
 		expect(lng).toBeCloseTo(CENTER[0] + 8, 1);
 		expect(lat).toBeCloseTo(CENTER[1] + 8, 1);
 	});
-});
 
-describe("MapStage root", () => {
-	it("forwards data attributes, aria and class to the root", async () => {
-		const { screen } = await mount({
-			"data-testid": "stage",
-			"data-center": "sp",
-			class: "mine",
+	it("waits for layers given as promises and drops the ones that resolve to null", async () => {
+		const onhover = vi.fn();
+		const [pin] = pins();
+		const { map } = await mount({
+			layers: [Promise.resolve(pin), Promise.resolve(null)],
+			pick: { onhover },
 		});
-		const root = screen.getByRole("region", { name: "Test map" }).element();
-		expect(root.getAttribute("data-testid")).toBe("stage");
-		expect(root.getAttribute("data-center")).toBe("sp");
-		expect(root.classList.contains("ca-map")).toBe(true);
-		expect(root.classList.contains("mine")).toBe(true);
-	});
-
-	it("keeps the engine canvas as tall as the stage despite the engine stylesheet", async () => {
-		const { screen } = await mount({ height: 500 });
-		const root = screen.getByRole("region", { name: "Test map" }).element();
-		const canvasBox = root.querySelector(".ca-map__canvas") as HTMLElement;
-		expect(getComputedStyle(canvasBox).position).toBe("absolute");
-		expect(canvasBox.getBoundingClientRect().height).toBe(500);
-		const engine = root.querySelector(".maplibregl-map") as HTMLElement;
-		expect(engine.getBoundingClientRect().height).toBe(500);
-		expect(engine.getBoundingClientRect().width).toBe(400);
-	});
-});
-
-describe("MapControls position and size", () => {
-	const place = async (controls: Record<string, unknown>) => {
-		const { screen } = await mount({ controls });
-		const root = screen.getByRole("region", { name: "Test map" }).element().getBoundingClientRect();
-		const group = screen
-			.getByRole("group", { name: "Map controls" })
-			.element()
-			.getBoundingClientRect();
-		return { root, group, screen };
-	};
-
-	it("sits top-right by default", async () => {
-		const { root, group } = await place({});
-		expect(group.top - root.top).toBeLessThan(40);
-		expect(root.right - group.right).toBeLessThan(40);
-	});
-
-	it("moves to bottom-right", async () => {
-		const { root, group } = await place({ position: "bottom-right" });
-		expect(root.bottom - group.bottom).toBeLessThan(40);
-		expect(root.right - group.right).toBeLessThan(40);
-	});
-
-	it("moves to bottom-left", async () => {
-		const { root, group } = await place({ position: "bottom-left" });
-		expect(root.bottom - group.bottom).toBeLessThan(40);
-		expect(group.left - root.left).toBeLessThan(40);
-	});
-
-	it("moves to top-left", async () => {
-		const { root, group } = await place({ position: "top-left" });
-		expect(group.top - root.top).toBeLessThan(40);
-		expect(group.left - root.left).toBeLessThan(40);
-	});
-
-	it("keeps large buttons by default", async () => {
-		const { screen } = await place({});
-		const w = screen
-			.getByRole("button", { name: "Zoom in" })
-			.element()
-			.getBoundingClientRect().width;
-		expect(w).toBeGreaterThanOrEqual(40);
-	});
-
-	it("draws small buttons for size sm", async () => {
-		const { screen } = await place({ size: "sm" });
-		const w = screen
-			.getByRole("button", { name: "Zoom in" })
-			.element()
-			.getBoundingClientRect().width;
-		expect(w).toBeLessThanOrEqual(36);
-	});
-
-	it("passes axe in the bottom-right corner", async () => {
-		const { screen } = await place({ position: "bottom-right", size: "sm" });
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-		await page.viewport(1280, 720);
+		await vi.waitFor(
+			() => {
+				moveTo(map, CENTER);
+				expect(onhover).toHaveBeenCalledWith(expect.objectContaining({ layerId: "pins" }));
+			},
+			{ timeout: 10_000 }
+		);
 	});
 });

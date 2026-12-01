@@ -47,10 +47,3 @@ export interface MapPoint {
 export interface MapVertex extends MapPoint {
 	index: number;
 }
-
-/** Turns clicks into the vertices of a polygon. */
-export interface DrawMode {
-	shape: "polygon";
-	/** Vertices needed before the polygon can be finished. Default and floor: 3. */
-	minVertices?: number;
-}

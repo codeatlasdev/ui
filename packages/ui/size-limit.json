@@ -5,7 +5,7 @@
 	"styles/core.css": 15097,
 	"styles/global.css": 18128,
 	"./seo": 36265,
-	"./map": 43851,
+	"./map": 39814,
 	"./media": 58770,
 	"./sound": 36499,
 	"./sound (own code, Svelte external)": 4096,
@@ -29,5 +29,6 @@
 	"./testing/detectors": 8800,
 	"./testing/audit": 5989,
 	"./testing/audit/node": 5090,
-	"./map/layers": 24209
+	"./map/layers": 24209,
+	"./map/interact": 31213
 }

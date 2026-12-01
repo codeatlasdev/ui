@@ -43,13 +43,20 @@ deck.gl takes `[r, g, b, a]` and MapLibre paint wants `rgba()`, but the tokens a
 
 ## Tooltip and picking
 
-Mark a deck.gl layer `pickable: true` and `MapStage` reports it: `tooltip` is a snippet drawn next to the pointer while it is over an object (placed beside it, flipped away from the stage edge, never under it), `onlayerhover` gets the picked object or `null`, and `onlayerclick` a click on one. A click that hits an object is not a map click and adds no vertex; every other click is `onmapclick({ lng, lat })`, also when you are not drawing. A pan is never a click.
+`MapStage` itself stays small: picking and drawing live in `@codeatlasdev/ui/map/interact`, which only the pages that use them import. Put `MapPick` inside the stage and mark a deck.gl layer `pickable: true`: `tooltip` is a snippet drawn next to the pointer while it is over an object (placed beside it, flipped away from the stage edge, never under it), `onhover` gets the picked object or `null`, and `onclick` a click on one. A click that hits an object is not a map click and adds no vertex; every other click is `onmapclick({ lng, lat })`, also when you are not drawing. A pan is never a click.
 
 ```svelte
-<MapStage {styles} {layers} onmapclick={({ lng, lat }) => addPin(lng, lat)}>
-  {#snippet tooltip(info)}
-    <strong>{info.object.name}</strong> {info.object.sales}
-  {/snippet}
+<script>
+  import { MapStage } from "@codeatlasdev/ui/map";
+  import { MapPick } from "@codeatlasdev/ui/map/interact";
+</script>
+
+<MapStage {styles} {layers}>
+  <MapPick onmapclick={({ lng, lat }) => addPin(lng, lat)}>
+    {#snippet tooltip(info)}
+      <strong>{info.object.name}</strong> {info.object.sales}
+    {/snippet}
+  </MapPick>
 </MapStage>
 ```
 
@@ -57,11 +64,12 @@ Mark a deck.gl layer `pickable: true` and `MapStage` reports it: `tooltip` is a 
 
 ## Draw a polygon
 
-`drawMode={{ shape: 'polygon' }}` turns clicks into vertices of `draft`, a `[lng, lat][]` you bind. While drawing the cursor is a crosshair, double-click zoom is off (a double click is two vertices) and the shape is previewed: a line under three vertices, a polygon from three, a handle on each vertex, following the pointer. The keys work with the map focused: Enter adds a vertex at the map center (drawing without a pointer), Backspace removes the last vertex, Escape cancels and clears `draft`, Shift+Enter finishes once there are `minVertices` (3 or more); so does a click on the first vertex. Each step is announced to screen readers. The preview reads `--ca-map-draft-stroke`, `--ca-map-draft-fill` and `--ca-map-draft-handle` from the stage; it needs `@deck.gl/layers`.
+`MapDraw`, inside the stage, turns clicks into vertices of `draft`, a `[lng, lat][]` you bind. While it is `active` the cursor is a crosshair, double-click zoom is off (a double click is two vertices) and the shape is previewed: a line under three vertices, a polygon from three, a handle on each vertex, following the pointer. The keys work with the map focused: Enter adds a vertex at the map center (drawing without a pointer), Backspace removes the last vertex, Escape cancels and clears `draft`, Shift+Enter finishes once there are `minVertices` (3 or more); so does a click on the first vertex. Each step is announced to screen readers. The preview reads `--ca-map-draft-stroke`, `--ca-map-draft-fill` and `--ca-map-draft-handle` from the stage; it needs `@deck.gl/layers`.
 
 ```svelte
 <script>
   import { MapStage } from "@codeatlasdev/ui/map";
+  import { MapDraw } from "@codeatlasdev/ui/map/interact";
   let drawing = $state(false);
   let vertices = $state([]);
   function save(polygon) {
@@ -72,17 +80,14 @@ Mark a deck.gl layer `pickable: true` and `MapStage` reports it: `tooltip` is a 
 </script>
 
 <Button onclick={() => (drawing = true)}>Draw territory</Button>
-<MapStage
-  {styles}
-  {layers}
-  drawMode={drawing ? { shape: "polygon", minVertices: 3 } : null}
-  bind:draft={vertices}
-  ondrawfinish={save}
-  ondrawcancel={() => (drawing = false)}
-/>
+<MapStage {styles} {layers}>
+  {#if drawing}
+    <MapDraw bind:draft={vertices} minVertices={3} ondrawfinish={save} ondrawcancel={() => (drawing = false)} />
+  {/if}
+</MapStage>
 ```
 
-Editing a saved polygon (dragging vertices, inserting midpoints) is not part of `MapStage`: set `draft` to the ring of the territory and draw again.
+Mount it only while the user draws, or set `active={false}` to keep showing `draft`. Editing a saved polygon (dragging vertices, inserting midpoints) is not part of `MapDraw`: set `draft` to the ring of the territory and draw again.
 
 ## Ready-made layers
 
@@ -127,14 +132,21 @@ All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what 
   { name: "onmapready", type: "(map) => void", description: "Called once with the engine's map after the first style loads. Use it for engine-specific work (sources, events)." },
   { name: "class", type: "string", description: "Extra classes on the stage." },
   { name: "children", type: "Snippet", description: "Overlay content: MapControls, a legend." },
+]} />
+
+<Props for="MapPick" rows={[
   { name: "tooltip", type: "Snippet<[info]>", description: "Shown next to the pointer while it is over an object of a `pickable` layer. `info` is `{ x, y, object, index, layerId, coordinate }`." },
-  { name: "onlayerhover", type: "(info | null) => void", description: "The pointer entered an object of a `pickable` layer (the info) or left it (null)." },
-  { name: "onlayerclick", type: "(info) => void", description: "A click on an object of a `pickable` layer." },
+  { name: "onhover", type: "(info | null) => void", description: "The pointer entered an object of a `pickable` layer (the info) or left it (null)." },
+  { name: "onclick", type: "(info) => void", description: "A click on an object of a `pickable` layer." },
   { name: "onmapclick", type: "({ lng, lat }) => void", description: "A click on the map that did not hit a pickable object. Also while drawing." },
-  { name: "drawMode", type: "{ shape: 'polygon'; minVertices?: number } | null", description: "Turns clicks into vertices of `draft`: crosshair, no double-click zoom, Escape cancels, Backspace removes the last vertex, Enter adds one at the center, Shift+Enter finishes." },
+]} />
+
+<Props for="MapDraw" rows={[
+  { name: "active", type: "boolean", default: "true", description: "Whether clicks and keys add vertices. Off, the draft is still drawn." },
+  { name: "minVertices", type: "number", default: "3", description: "Vertices needed before the polygon can be finished. Never below 3." },
   { name: "draft", type: "[lng, lat][]", default: "[]", description: "The vertices drawn so far. Bind it to read, edit or clear them; it is drawn as a preview." },
   { name: "onvertexadd", type: "({ lng, lat, index }) => void", description: "A vertex was added by a click or by Enter." },
-  { name: "ondrawcancel", type: "() => void", description: "Escape was pressed while drawing; `draft` is cleared." },
+  { name: "ondrawcancel", type: "() => void", description: "Escape was pressed; `draft` is cleared." },
   { name: "ondrawfinish", type: "(vertices) => void", description: "The polygon was finished with at least `minVertices` vertices. `draft` is kept." },
 ]} />
 

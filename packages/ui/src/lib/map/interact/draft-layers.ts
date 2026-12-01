@@ -2,7 +2,7 @@
 // `@deck.gl/layers` is an optional peer, loaded when a draft first shows; without it the error
 // says so and the map keeps working without the preview.
 
-import type { Rgba } from "./color.js";
+import type { Rgba } from "../color.js";
 import type { DraftShape } from "./draft.js";
 
 /** deck.gl colors (alpha 0-255) for the parts of the draft. */
@@ -72,7 +72,7 @@ export async function draftLayers(shape: DraftShape, colors: DraftColors): Promi
 		if (warned) return [];
 		warned = true;
 		console.error(
-			'[ca-ui] <MapStage drawMode> needs the optional peer "@deck.gl/layers" to preview the shape: install it.',
+			'[ca-ui] <MapDraw> needs the optional peer "@deck.gl/layers" to preview the shape: install it.',
 			cause
 		);
 		return [];

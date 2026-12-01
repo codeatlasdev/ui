@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { canFinish, type DraftPoint, draftShape } from "../src/lib/map/draft.ts";
+import { canFinish, type DraftPoint, draftShape } from "../src/lib/map/interact/draft.ts";
 
 const a: DraftPoint = [0, 0];
 const b: DraftPoint = [1, 0];

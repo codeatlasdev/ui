@@ -1,4 +1,4 @@
-// ─── The geometry of a polygon being drawn (`MapStage drawMode`) ─────────────
+// ─── The geometry of a polygon being drawn (`MapDraw`) ─────────────
 // Pure: no deck.gl, no DOM. `draft-layers.ts` turns the result into layers.
 
 /** `[lng, lat]`. */

@@ -2,9 +2,9 @@ import { ScatterplotLayer } from "@deck.gl/layers";
 import type { Map as GlMap } from "maplibre-gl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { checkA11y } from "../../../tests/a11y";
-import { colorScheme } from "../stores/color-scheme.svelte.js";
-import Harness from "./MapStage.test.svelte";
+import { checkA11y } from "../../../../tests/a11y";
+import { colorScheme } from "../../stores/color-scheme.svelte.js";
+import Harness from "../MapStage.test.svelte";
 
 afterEach(() => colorScheme.setPreference("light"));
 
@@ -52,16 +52,16 @@ async function mount(props: Record<string, unknown> = {}) {
 	};
 }
 
-const polygon = { shape: "polygon" as const };
+const polygon = {};
 // Three points that are far apart on screen at zoom 4.
 const A: Pt = [-50, -20];
 const B: Pt = [-42, -20];
 const C: Pt = [-46, -27];
 
-describe("onmapclick", () => {
+describe("MapPick onmapclick", () => {
 	it("reports the lng/lat of a plain click when not drawing", async () => {
 		const onmapclick = vi.fn();
-		const { click, draft } = await mount({ onmapclick });
+		const { click, draft } = await mount({ pick: { onmapclick } });
 		click(A);
 		await vi.waitFor(() => expect(onmapclick).toHaveBeenCalledTimes(1));
 		const e = onmapclick.mock.calls[0]?.[0] as { lng: number; lat: number };
@@ -72,17 +72,17 @@ describe("onmapclick", () => {
 
 	it("does not fire for a pan", async () => {
 		const onmapclick = vi.fn();
-		const { drag } = await mount({ onmapclick, drawMode: polygon });
+		const { drag } = await mount({ pick: { onmapclick }, draw: polygon });
 		drag(A, B);
 		await new Promise((r) => requestAnimationFrame(() => r(null)));
 		expect(onmapclick).not.toHaveBeenCalled();
 	});
 });
 
-describe("drawMode", () => {
+describe("MapDraw", () => {
 	it("adds a vertex per click and reports it", async () => {
 		const onvertexadd = vi.fn();
-		const { click, draft } = await mount({ drawMode: polygon, onvertexadd });
+		const { click, draft } = await mount({ draw: { onvertexadd } });
 		click(A);
 		await vi.waitFor(() => expect(draft()).toHaveLength(1));
 		click(B);
@@ -93,8 +93,8 @@ describe("drawMode", () => {
 		expect(onvertexadd.mock.calls[1]?.[0]).toMatchObject({ index: 1 });
 	});
 
-	it("adds nothing when drawMode is off", async () => {
-		const { click, draft } = await mount();
+	it("adds nothing when the draw mode is off", async () => {
+		const { click, draft } = await mount({ draw: { active: false } });
 		click(A);
 		await new Promise((r) => requestAnimationFrame(() => r(null)));
 		expect(draft()).toEqual([]);
@@ -115,10 +115,9 @@ describe("drawMode", () => {
 		];
 		const onlayerhover = vi.fn();
 		const { map, click, draft } = await mount({
-			drawMode: polygon,
+			draw: polygon,
 			layers,
-			onmapclick,
-			onlayerhover,
+			pick: { onmapclick, onhover: onlayerhover },
 		});
 		// Wait until the layer is drawn: it can be picked from the first frame on.
 		await vi.waitFor(
@@ -144,7 +143,7 @@ describe("drawMode", () => {
 	});
 
 	it("does not add a vertex for a pan", async () => {
-		const { drag, draft } = await mount({ drawMode: polygon });
+		const { drag, draft } = await mount({ draw: polygon });
 		drag(A, B);
 		await new Promise((r) => requestAnimationFrame(() => r(null)));
 		expect(draft()).toEqual([]);
@@ -152,7 +151,7 @@ describe("drawMode", () => {
 
 	it("Escape clears the draft and calls ondrawcancel", async () => {
 		const ondrawcancel = vi.fn();
-		const { click, key, draft } = await mount({ drawMode: polygon, ondrawcancel });
+		const { click, key, draft } = await mount({ draw: { ondrawcancel } });
 		click(A);
 		click(B);
 		await vi.waitFor(() => expect(draft()).toHaveLength(2));
@@ -162,7 +161,7 @@ describe("drawMode", () => {
 	});
 
 	it("Backspace removes the last vertex, and does nothing on an empty draft", async () => {
-		const { click, key, draft } = await mount({ drawMode: polygon });
+		const { click, key, draft } = await mount({ draw: polygon });
 		key("Backspace");
 		click(A);
 		click(B);
@@ -178,7 +177,7 @@ describe("drawMode", () => {
 
 	it("ignores the keys when not drawing", async () => {
 		const ondrawcancel = vi.fn();
-		const { key, draft } = await mount({ ondrawcancel });
+		const { key, draft } = await mount({ draw: { active: false, ondrawcancel } });
 		key("Escape");
 		key("Enter");
 		expect(ondrawcancel).not.toHaveBeenCalled();
@@ -186,16 +185,16 @@ describe("drawMode", () => {
 	});
 
 	it("suspends double-click zoom and shows a crosshair only while drawing", async () => {
-		const { map, screen } = await mount({ drawMode: polygon });
+		const { map, screen } = await mount({ draw: polygon });
 		expect(map.doubleClickZoom.isEnabled()).toBe(false);
 		expect(map.getCanvas().style.cursor).toBe("crosshair");
-		await screen.rerender({ drawMode: undefined });
+		await screen.rerender({ draw: undefined });
 		await vi.waitFor(() => expect(map.doubleClickZoom.isEnabled()).toBe(true));
 		expect(map.getCanvas().style.cursor).not.toBe("crosshair");
 	});
 
 	it("adds a vertex at the map center with Enter (no pointer needed)", async () => {
-		const { map, key, draft } = await mount({ drawMode: polygon });
+		const { map, key, draft } = await mount({ draw: polygon });
 		key("Enter");
 		await vi.waitFor(() => expect(draft()).toHaveLength(1));
 		const c = map.getCenter();
@@ -205,7 +204,7 @@ describe("drawMode", () => {
 
 	it("finishes with Shift+Enter only from three vertices", async () => {
 		const ondrawfinish = vi.fn();
-		const { click, key, draft } = await mount({ drawMode: polygon, ondrawfinish });
+		const { click, key, draft } = await mount({ draw: { ondrawfinish } });
 		click(A);
 		click(B);
 		await vi.waitFor(() => expect(draft()).toHaveLength(2));
@@ -220,10 +219,7 @@ describe("drawMode", () => {
 
 	it("honors minVertices for finishing", async () => {
 		const ondrawfinish = vi.fn();
-		const { click, key, draft } = await mount({
-			drawMode: { shape: "polygon", minVertices: 4 },
-			ondrawfinish,
-		});
+		const { click, key, draft } = await mount({ draw: { minVertices: 4, ondrawfinish } });
 		for (const p of [A, B, C]) click(p);
 		await vi.waitFor(() => expect(draft()).toHaveLength(3));
 		key("Enter", { shiftKey: true });
@@ -232,7 +228,7 @@ describe("drawMode", () => {
 
 	it("finishes by clicking the first vertex once there are enough", async () => {
 		const ondrawfinish = vi.fn();
-		const { click, draft } = await mount({ drawMode: polygon, ondrawfinish });
+		const { click, draft } = await mount({ draw: { ondrawfinish } });
 		click(A);
 		click(B);
 		click(A);
@@ -245,7 +241,7 @@ describe("drawMode", () => {
 	});
 
 	it("describes the keys to assistive technology and passes axe", async () => {
-		const { map, screen } = await mount({ drawMode: polygon });
+		const { map, screen } = await mount({ draw: polygon });
 		const id = map.getCanvas().getAttribute("aria-describedby");
 		expect(id).toBeTruthy();
 		const hint = document.getElementById(id as string);
@@ -255,7 +251,7 @@ describe("drawMode", () => {
 	});
 
 	it("announces each vertex and the cancel", async () => {
-		const { click, key, draft } = await mount({ drawMode: polygon });
+		const { click, key, draft } = await mount({ draw: polygon });
 		click(A);
 		await vi.waitFor(() => expect(draft()).toHaveLength(1));
 		await vi.waitFor(() =>
@@ -275,7 +271,7 @@ describe("drawMode", () => {
 			errors.push(a.map(String).join(" "));
 		});
 		try {
-			const { map, click, draft } = await mount({ drawMode: polygon });
+			const { map, click, draft } = await mount({ draw: polygon });
 			click(A);
 			click(B);
 			click(C);

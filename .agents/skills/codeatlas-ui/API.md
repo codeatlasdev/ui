@@ -3449,6 +3449,41 @@ Parts: `ca-map-controls` `ca-map-controls--bottom-left` `ca-map-controls--bottom
 
 Variables: `--ca-map-bearing`
 
+## MapDraw
+
+`import { MapDraw } from "@codeatlasdev/ui/map/interact"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `active?` | `boolean` | `true` | Whether clicks add vertices. Default `true`; mount the component only while the user draws, or switch this off to keep showing `draft`. |
+| `minVertices?` | `number` |  | Vertices needed before the polygon can be finished. Default and floor: 3. |
+| `draft?` | `DraftPoint[]` | `[]` | `bind:` The vertices drawn so far as `[lng, lat]`. Bind it to read, edit or clear them; it is drawn as a preview with a handle per vertex. |
+| `onvertexadd?` | `(vertex: MapVertex) => void` |  | A vertex was added by a click or by Enter. |
+| `ondrawcancel?` | `() => void` |  | Escape was pressed while drawing; `draft` is cleared. |
+| `ondrawfinish?` | `(vertices: DraftPoint[]) => void` |  | The polygon was finished (Shift+Enter, or a click on the first vertex) with at least `minVertices` vertices. `draft` is kept. |
+
+Parts: `ca-map`
+
+Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke`
+
+## MapPick
+
+`import { MapPick } from "@codeatlasdev/ui/map/interact"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onhover?` | `(info: MapPickInfo \| null) => void` |  | The pointer moved over a `pickable` layer (the picked object) or left it (`null`). |
+| `onclick?` | `(info: MapPickInfo) => void` |  | A click on an object of a `pickable` layer. A click on it is not a map click. |
+| `onmapclick?` | `(point: MapPoint) => void` |  | A click on the map that did not hit a pickable object: the longitude and latitude under the pointer. |
+
+Snippets: `tooltip` (`Snippet<[MapPickInfo]>`): Content shown next to the pointer while it is over an object of a `pickable` layer.
+
+Parts: `ca-map__overlay` `ca-map__tooltip`
+
+Variables: `--ca-map-tip-x` `--ca-map-tip-y`
+
+Data attributes: `data-flip-x`, `data-flip-y`
+
 ## MapStage
 
 `import { MapStage } from "@codeatlasdev/ui/map"`
@@ -3460,14 +3495,6 @@ Variables: `--ca-map-bearing`
 | `accessToken?` | `string` |  | Mapbox access token. Required for `engine="mapbox"`. |
 | `styles` | `MapStyles` |  | Basemap style per color scheme. The map switches style when `colorScheme.resolved` changes, without being recreated. |
 | `layers?` | `unknown[]` |  | deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. An entry may be a promise (the layers of `@codeatlasdev/ui/map/layers`): the stage waits for it and drops it when it resolves to `null`. |
-| `onlayerhover?` | `(info: MapPickInfo \| null) => void` |  | The pointer moved over a `pickable` layer (the picked object) or left it (`null`). |
-| `onlayerclick?` | `(info: MapPickInfo) => void` |  | A click on an object of a `pickable` layer. A click on it is not a map click and adds no vertex. |
-| `onmapclick?` | `(point: MapPoint) => void` |  | A click on the map, not on a pickable object: the longitude and latitude under the pointer. Also while drawing. |
-| `drawMode?` | `DrawMode \| null` |  | Turns clicks into the vertices of a polygon: crosshair, no double-click zoom, Escape cancels, Backspace removes the last vertex, Enter adds one at the center, Shift+Enter finishes. |
-| `draft?` | `DraftPoint[]` | `[]` | `bind:` The vertices drawn so far as `[lng, lat]`. Bind it to read, edit or clear them; the stage draws it as a preview with a handle per vertex. |
-| `onvertexadd?` | `(vertex: MapVertex) => void` |  | A vertex was added by a click or by Enter. |
-| `ondrawcancel?` | `() => void` |  | Escape was pressed while drawing; `draft` is cleared. |
-| `ondrawfinish?` | `(vertices: DraftPoint[]) => void` |  | The polygon was finished (Shift+Enter, or a click on the first vertex) with at least `minVertices` vertices. `draft` is kept. |
 | `fit?` | `MapBounds` |  | Bounds to fit, with `padding`. Changing it fits again. |
 | `padding?` | `Partial<MapPadding>` |  | Pixels covered by UI on each side (a sidebar, a bottom sheet), kept clear when fitting. Each side defaults to the active `PageFrame`'s `stageInsets`, or 0 without one. |
 | `center?` | `[number, number]` |  |  |
@@ -3477,15 +3504,11 @@ Variables: `--ca-map-bearing`
 | `onmapready?` | `(map: MapInstance) => void` |  | Called once with the engine's map object after the first style loads. |
 | `mapOptions?` | `Record<string, unknown>` |  | Extra constructor options passed to the engine's `Map` (for example `maxZoom`, `projection`). |
 
-Snippets: `tooltip` (`Snippet<[MapPickInfo]>`): Content shown next to the pointer while it is over an object of a `pickable` layer.; `children`: Overlay content: `<MapControls />`, legends, attribution.
+Snippets: `children`: Overlay content: `<MapControls />`, legends, attribution.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
-Parts: `ca-map` `ca-map__canvas` `ca-map__engine` `ca-map__overlay` `ca-map__tooltip`
-
-Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke` `--ca-map-tip-x` `--ca-map-tip-y`
-
-Data attributes: `data-flip-x`, `data-flip-y`
+Parts: `ca-map` `ca-map__canvas` `ca-map__engine` `ca-map__overlay`
 
 ## Markdown
 
@@ -12198,8 +12221,6 @@ Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `DraftPoint` | `type DraftPoint = [number, number];` | `[lng, lat]`. |
-| `DrawMode` | `interface DrawMode { shape: "polygon"; minVertices?: number; }` | Turns clicks into the vertices of a polygon. |
 | `EngineLoader` | `type EngineLoader = () => Promise<unknown>;` | The app's own import of the engine, for example `() => import("mapbox-gl")`. The library cannot name an optional peer for the bundler (apps without it would fail to build), and hiding the import from Vite left a bare specifier in the client chunk that browsers cannot resolve (#712). A loader written in the app is bundled by the app's bundler. |
 | `MapBounds` | `type MapBounds = [[number, number], [number, number]];` | `[[west, south], [east, north]]` in lng/lat. |
 | `MapColors` | `interface MapColors { brand: Rgba; brandMuted: Rgba; surface: Rgba; text: Rgba; textMuted: Rgba; outline: Rgba; success: Rgba; warning: Rgba; error: Rgba; info: Rgba; }` | Semantic map colors as `[r, g, b, a]`, resolved from the live `--ca-*` tokens. |
@@ -12211,13 +12232,6 @@ Types:
 | `MapTheme` | `interface MapTheme { readonly scheme: "light" \| "dark"; readonly colors: MapColors; color: (token: string, alpha?: number) => Rgba; }` | Which basemap style to show and the matching palette. `scheme` is `"light"` or `"dark"`. |
 | `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
 | `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). |
-
-#### DrawMode
-
-| Field | Type | Notes |
-|---|---|---|
-| `shape` | `"polygon"` |  |
-| `minVertices?` | `number` | Vertices needed before the polygon can be finished. Default and floor: 3. |
 
 #### MapColors
 
@@ -12281,6 +12295,14 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `index` | `number` |  |
+
+## @codeatlasdev/ui/map/interact
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `DraftPoint` | `type DraftPoint = [number, number];` | `[lng, lat]`. |
 
 ## @codeatlasdev/ui/map/layers
 
