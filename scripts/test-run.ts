@@ -229,30 +229,41 @@ function holderless(): boolean {
 }
 
 /**
- * Removes a lock whose holder `dead` (a pid, or undefined for a holderless one) is gone. The lock is first moved to a
- * name of our own (atomic: of two waiters only one moves it), and only then judged: if the one we moved is not the dead
- * lock we looked at but a live one, another waiter took the lock between our look and our move, so it goes back
- * instead of being deleted. Returns whether a stale lock was removed.
+ * Removes a lock whose holder `dead` (a pid, or undefined for one with no holder) is gone. Takeovers are serialized by
+ * a mutex directory and the lock is judged again inside it: a dead lock cannot be replaced or released by anyone else
+ * (a publisher's `rename` fails while it exists, and its holder is dead), so what was judged is what gets moved. Moving
+ * a lock first and judging it after would take a LIVE lock out of place for a moment: its holder's release finds
+ * nothing to release, and another run publishes beside it (two runs inside at once, #952). Returns false when another
+ * waiter is doing it (wait and look again), true when the lock is gone or was not stale (look again now).
  */
 function takeOver(dead: number | undefined): boolean {
-	const moved = `${lockDir}.${process.pid}.stale`;
+	const mutex = `${lockDir}.takeover`;
 	try {
-		renameSync(lockDir, moved);
+		mkdirSync(mutex);
 	} catch {
-		return true; // gone already: try to take it
-	}
-	let h: Holder | undefined;
-	try {
-		h = JSON.parse(readFileSync(join(moved, "holder.json"), "utf8")) as Holder;
-	} catch {}
-	if (h && h.pid !== dead && alive(h.pid)) {
+		// A taker that crashed inside would block everyone: the mutex is held for microseconds, so an old one is leftover.
 		try {
-			renameSync(moved, lockDir);
-			return false;
+			if (Date.now() - statSync(mutex).mtimeMs > 10_000)
+				rmSync(mutex, { recursive: true, force: true });
 		} catch {}
+		return false;
 	}
-	rmSync(moved, { recursive: true, force: true });
-	return true;
+	try {
+		const h = holder();
+		const stale =
+			dead === undefined ? h === undefined && holderless() : h?.pid === dead && !alive(dead);
+		if (!stale) return true;
+		const moved = `${lockDir}.${process.pid}.stale`;
+		try {
+			renameSync(lockDir, moved);
+		} catch {
+			return true;
+		}
+		rmSync(moved, { recursive: true, force: true });
+		return true;
+	} finally {
+		rmSync(mutex, { recursive: true, force: true });
+	}
 }
 
 /** Gives the lock up atomically: moved away whole, then deleted, so a waiter never sees a lock with its holder file

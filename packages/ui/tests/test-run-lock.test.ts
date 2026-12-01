@@ -187,14 +187,14 @@ describe("test-run lock hand-off", () => {
 		// A file, not `bun -e`: Bun 1.4.5 crashes at startup on `-e` scripts now and then (Trap instruction, 0 ms).
 		const script = join(tmpDir("ca-lock-w-"), "worker.ts");
 		writeFileSync(script, WORKER);
-		const workers = Array.from({ length: 4 }, () => {
+		const workers = Array.from({ length: 6 }, (_, n) => {
 			const p = Bun.spawn([process.execPath, script], {
 				env: {
 					...inherited,
 					CA_TEST_LOCK_DIR: lock,
 					RUNNER: SCRIPT,
 					CRIT: join(base, "crit"),
-					ROUNDS: "25",
+					ROUNDS: String(4 + n * 8), // uneven: a run that ends leaves its pid dead behind a lock others took
 				},
 				stdout: "pipe",
 				stderr: "pipe",
