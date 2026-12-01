@@ -137,7 +137,7 @@ AlertDialog: confirmation that requires an explicit answer (role="alertdialog").
 | `cancelProps?` | `ButtonExtras` |  | Attributes for the cancel button. |
 | `destructive?` | `boolean` | `false` | Confirm button uses the destructive variant. |
 | `pending?` | `boolean` | `false` | Controlled pending state. When omitted, pending is tracked while `onconfirm` is awaited. |
-| `onconfirm` | `() => void \| boolean \| Promise<void \| boolean>` |  | Runs on confirm. Dialog closes when it resolves (sync or async), unless it resolves `false`: the dialog stays open (a refused request that shows its own error in the body). |
+| `onconfirm` | `() => void \| Promise<void>` |  | Runs on confirm. Dialog closes when it resolves (sync or async). |
 | `oncancel?` | `() => void` |  |  |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 | `class?` | `string` | `''` |  |
@@ -208,6 +208,27 @@ AppList: fullscreen CRUD/list layout.
 Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered after the search input. Receives list context.; `children` (`Snippet<[ListCtx<T>]> \| Snippet`): Table/grid content. Receives list context when `data` is provided.; `actions`: Top-right: primary CTA, export, etc.; `toolbar`: Manual toolbar, only used when `data` is NOT provided.; `empty` (`Snippet<[ListCtx<T>]> \| Snippet`): Empty state shown when filtered rows = 0. Receives list context.; `footer`: Manual footer, only used when `data` is NOT provided.
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
+
+## ApprovalCard
+
+`import { ApprovalCard } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `summary` | `string` |  | One sentence: what will happen. |
+| `details?` | `{ label: string; value: string }[]` | `[]` |  |
+| `risk?` | `"read" \| "write" \| "send" \| "delete"` |  |  |
+| `state?` | `'pending' \| 'approved' \| 'denied'` | `'pending'` | `pending` asks; `approved` and `denied` show the outcome and drop the buttons. |
+| `failed?` | `string[]` | `[]` | Items that failed after an approved run, one line each. |
+| `onapprove?` | `() => void` |  |  |
+| `ondeny?` | `(result: ToolDenied) => void` |  |  |
+| `autofocus?` | `boolean` | `true` | Move focus to the card when it appears. Default true. |
+| `restoreFocus?` | `() => HTMLElement \| null \| undefined` |  | Where focus goes once the user decides: the composer. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-approval` `ca-approval__actions` `ca-approval__details` `ca-approval__failed` `ca-approval__head` `ca-approval__outcome` `ca-approval__summary`
+
+Data attributes: `data-outcome` (`partial`)
 
 ## AppSettings
 
@@ -811,6 +832,44 @@ Snippets: `children`
 
 Parts: `ca-chart-scope`
 
+## ChatError
+
+`import { ChatError } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `code` | `"run_in_progress" \| "rate_limited" \| "network" \| "timeout" \| "unknown"` |  |  |
+| `message?` | `string` |  |  |
+| `onretry?` | `() => void` |  |  |
+| `id?` | `string` |  | Identity of this failure: throttles the sound. |
+| `sound?` | `SoundProp` |  | Play the `error` cue (needs `@codeatlasdev/ui/sound`), once per `id`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-chat-error` `ca-chat-error__text`
+
+## ChatThreadList
+
+`import { ChatThreadList } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `threads` | `readonly ChatThread[]` |  |  |
+| `activeId?` | `string` |  |  |
+| `running?` | `string` |  | Id of the thread that is answering now. |
+| `onselect?` | `(id: string) => void` |  |  |
+| `onnew?` | `() => void` |  | Shows the New chat button. |
+| `onrename?` | `(id: string, title: string) => void` |  |  |
+| `ondelete?` | `(id: string) => void` |  |  |
+| `searchable?` | `boolean` | `false` |  |
+| `virtualizeAbove?` | `number` | `100` | Rows above which the list is virtualized. Default 100. |
+| `height?` | `string` | `'24rem'` | Height of the scrolling area when virtualized (any CSS length). Default `24rem`. |
+| `label?` | `string` |  | Name of the list. Default: localized "Conversations". |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-threads` `ca-threads__actions` `ca-threads__edit` `ca-threads__group` `ca-threads__input` `ca-threads__list` `ca-threads__none` `ca-threads__row` `ca-threads__spin`
+
+Internal (may change in any release): `ca-threads-spin`
+
 ## Checkbox
 
 `import { Checkbox } from "@codeatlasdev/ui"`
@@ -1206,6 +1265,7 @@ Parts: `ca-contextmenu`
 | `muted?` | `boolean` | `false` | Show the muted indicator and quiet the unread pill. |
 | `active?` | `boolean` | `false` | Selected row: `aria-current="true"` and a selected background. |
 | `typing?` | `boolean` | `false` | Replace the preview with the typing label. |
+| `disabled?` | `boolean` | `false` | Not available now (another conversation is responding): a disabled button, or an `aria-disabled` link out of the Tab order. |
 | `href?` | `string` |  | Renders an `<a>` instead of a button. |
 | `onclick?` | `(event: MouseEvent) => void` |  | Click handler. |
 | `class?` | `string` | `''` | Extra class on the row. |
@@ -1279,7 +1339,6 @@ Tokens: `--ca-cf-gap`
 | `rowLabel?` | `(row: TData) => string` |  | Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. |
 | `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
 | `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
-| `rowActions?` | `(row: TData) => DataTableRowAction[]` |  | The actions of a row. `primary` ones are shortcuts (on row hover and keyboard focus; always on a card); every visible one is in a menu button that is always there. Adds an actions column pinned to the right whose cells never reach `onRowClick`. `confirm` asks in one dialog shared by the table. |
 | `maxHeight?` | `string` |  | CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. |
 | `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder`. |
 | `groupBy?` | `(row: TData) => string` |  | Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. |
@@ -1291,15 +1350,12 @@ Tokens: `--ca-cf-gap`
 | `onExport?` | `() => void` |  |  |
 | `hasActiveFilters?` | `boolean` |  |  |
 | `onClearFilters?` | `() => void` |  | Makes the clear button of the empty state a "Clear filters" that also runs this (reset your facets here); it clears the search itself. Without it the button only clears the search. |
-| `density?` | `"default" \| "compact"` |  | `bind:` Row height: `compact` for dense work. With `density` (or `persistKey`) the toolbar gets a toggle; bind it to follow the user's choice. |
-| `persistKey?` | `string` |  | Remembers the density and the hidden columns of this table in `localStorage` under this key (unique per table). Without it nothing is stored; blocked storage is ignored. |
-| `mobileLayout?` | `'cards' \| 'table'` | `'cards'` | Below `md` a row is a card showing every column (see `meta.mobile`); `'table'` keeps the scrolling table. Default `'cards'`. |
 | `class?` | `string` | `''` |  |
 | `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; noRecords?: string; noRecordsSub?: string; clearFilters?: string; actions?: string; }` |  |  |
 
-Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActionsCell` (`Snippet<[row: TData]>`): Custom content of the actions column, before the menu.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
+Snippets: `emptyState`: Shown when truly empty (no active filter); `children`: Filter chips: DataTableFacetedFilter components; `rowActions` (`Snippet<[row: TData]>`): Trailing actions column, pinned to the right. Its cells never reach `onRowClick`.; `groupLabel` (`Snippet<[{ group: string; count: number }]>`): Custom group header content.
 
-Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__card-list` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__sheet` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__skeleton` `ca-datatable__table` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
 Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-w` `--ca-focus-offset`
 
@@ -1378,13 +1434,10 @@ Parts: `ca-dt-pagination` `ca-dt-pagination__btn` `ca-dt-pagination__count` `ca-
 | `isLoading?` | `boolean` |  |  |
 | `isExporting?` | `boolean` |  |  |
 | `onExport?` | `() => void` |  |  |
-| `showDensity?` | `boolean` | `false` | Shows the density toggle. |
-| `density?` | `"default" \| "compact"` | `'default'` |  |
-| `onDensityChange?` | `(v: DataTableDensity) => void` |  |  |
 
 Snippets: `children`
 
-Parts: `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__density` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
+Parts: `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
 
 Internal (may change in any release): `ca-spin`
 
@@ -1551,14 +1604,6 @@ Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
-
-## DirtyGuardDialog
-
-`import { DirtyGuardDialog } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `guard` | `DirtyGuard` |  |  |
 
 ## Divider
 
@@ -1866,38 +1911,6 @@ Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item--sub
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`, `data-state` (`open`)
 
-## EditableList
-
-`import { EditableList } from "@codeatlasdev/ui"` (generic: `T`)
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `items` | `T[]` |  |  |
-| `getId` | `(item: T) => string` |  | Stable id of an item. |
-| `label` | `string` |  | Accessible name of the list; also its title. |
-| `getLabel?` | `(item: T) => string` |  | Name of a row (the name column, the menu, the panel and the dialogs). Default: `searchText`, else the id. |
-| `searchText?` | `(item: T) => string` |  | Text the search matches (accents and case ignored). Default: `getLabel`. |
-| `addLabel?` | `string` |  | Text of the header's add button. Default: Add. |
-| `onadd?` | `(afterId?: string) => string \| void \| Promise<string \| void>` |  | The header button (`afterId` undefined, at the end) or a row's "Add below" (the id of that row). Create the item in your data and return its id: the list opens it in the panel with its first field focused. |
-| `onreorder?` | `(ids: string[]) => void` |  | The whole new order, as ids. Leave it out for a list that does not reorder. |
-| `searchFrom?` | `number` | `15` | Search shows above this many items. Default 15. |
-| `canRemove?` | `(item: T) => boolean` |  | Can this row be deleted? When not, "Delete" is disabled and shows `removeBlockedReason`. |
-| `removeBlockedReason?` | `string` |  |  |
-| `onremove?` | `(item: T) => Promise<boolean \| void> \| boolean \| void` |  | Awaited. Reject (or resolve `false`) and the dialog stays open with an error. |
-| `needsConfirm?` | `(item: T) => boolean` |  | Does deleting this row need a confirmation? When not (empty and reversible), it goes at once with an Undo toast. Default: always. |
-| `onundo?` | `(item: T) => void` |  | Undo of a delete that skipped the dialog: put the item back. |
-| `editingId?` | `string` |  | `bind:` Bindable. Id of the row open in the panel. |
-| `deleteText?` | `(item: T) => string` |  | Text of the delete dialog under its title. Default: "This cannot be undone." |
-| `class?` | `string` | `''` |  |
-
-Snippets: `leading` (`Snippet<[T]>`): Before the name: a colour dot or an icon.; `tag` (`Snippet<[T]>`): After the name: a discreet tag (hidden under 480px of list width).; `meta` (`Snippet<[T]>`): Right of the name: a count, tabular.; `detail` (`Snippet<[T]>`): The fields of a row: a side panel from 900px, a bottom sheet below. Without it rows have no Edit.; `deleteBody` (`Snippet<[T]>`): Extra content of the delete dialog (a destination to move dependents to).
-
-Parts: `ca-editable-list` `ca-editable-list__count` `ca-editable-list__empty` `ca-editable-list__error` `ca-editable-list__header` `ca-editable-list__leading` `ca-editable-list__meta` `ca-editable-list__name` `ca-editable-list__panel` `ca-editable-list__reason` `ca-editable-list__row` `ca-editable-list__scroll` `ca-editable-list__search` `ca-editable-list__tag` `ca-editable-list__title`
-
-Variables: `--ca-editable-list-max-height` `--ca-focus-offset`
-
-Tokens: `--ca-editable-list-max-height`
-
 ## EditableRow
 
 `import { EditableRow } from "@codeatlasdev/ui"`
@@ -1915,28 +1928,6 @@ Parts: `ca-editable-row` `ca-editable-row__actions` `ca-editable-row__fields` `c
 Variables: `--ca-field-min`
 
 Data attributes: `data-open`
-
-## EditableSection
-
-`import { EditableSection } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `title` | `string` |  | Title of the section: its heading and the name of the Edit button. |
-| `values` | `Values` |  | The saved data. The draft is copied from it when editing starts and never follows it afterwards. |
-| `fields?` | `EditableSectionField[]` | `[]` | The fields of the default read view (a `<dl>` of the filled ones). Not needed with `read`. |
-| `empty?` | `boolean` |  | With a custom `read`: nothing is filled in (shows "Nothing filled in yet" and Fill in). |
-| `onsave` | `(patch: Values) => Promise<boolean \| void> \| boolean \| void` |  | Save the fields that changed (`patch`, only those keys). Resolve `true` to go back to reading; `false` or a throw keeps the draft and says so. |
-| `dirty?` | `boolean` | `false` | `bind:` Bindable. Editing and different from `values`. |
-| `editing?` | `boolean` | `false` | `bind:` Bindable. The section is a form. |
-| `level?` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Heading level of the title. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `read`: Replaces the default read view. Set `empty` when nothing is filled in.; `edit` (`Snippet<[{ draft: Values }]>`): The fields, bound to `draft` (`bind:value={draft.name}`). Receives the draft, created on entering and dropped on leaving.
-
-Parts: `ca-editable-section` `ca-editable-section__actions` `ca-editable-section__empty` `ca-editable-section__error` `ca-editable-section__fields` `ca-editable-section__form` `ca-editable-section__header` `ca-editable-section__item` `ca-editable-section__mode` `ca-editable-section__read` `ca-editable-section__title`
-
-Data attributes: `data-editing`
 
 ## EmptyResults
 
@@ -2447,6 +2438,20 @@ Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
 
 Data attributes: `data-state` (`closed` `open`)
 
+## InlineCitation
+
+`import { InlineCitation } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `n` | `number` |  | Position in the sources list, from 1. |
+| `title` | `string` |  | Title of the source, for the accessible name. |
+| `idPrefix?` | `string` | `'chat'` | Same prefix as the `Sources` list of this message. Default `chat`. |
+| `onselect?` | `(n: number) => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-citation`
+
 ## InputGroup
 
 `import { InputGroup } from "@codeatlasdev/ui"`
@@ -2913,6 +2918,22 @@ Parts: `ca-bubble` `ca-bubble--in` `ca-bubble--out` `ca-bubble-row` `ca-bubble-r
 Variables: `--ca-audio-surface` `--ca-bubble-avatar` `--ca-bubble-radius` `--ca-bubble-tail`
 
 Data attributes: `data-grouped` (`last` `middle` `single`), `data-variant` (`solid`)
+
+## MessageFeedback
+
+`import { MessageFeedback } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `Feedback \| null` | `null` | `bind:` |
+| `onchange?` | `(value: Feedback \| null) => void` |  |  |
+| `rating?` | `boolean` | `true` | Show the rating buttons. Default true. |
+| `reasons?` | `readonly string[]` | `[]` | Reasons offered after a thumbs down. |
+| `onreason?` | `(reason: string) => void` |  |  |
+| `copy?` | `string` |  | Text the Copy button copies. Without it there is no Copy button. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-feedback` `ca-feedback__rate` `ca-feedback__reasons`
 
 ## MethodBadge
 
@@ -3473,7 +3494,6 @@ Data attributes: `data-active`
 | `density?` | `'default' \| 'compact'` | `'default'` | `compact` sets 8px padding for menu-like content (`--ca-popover-padding` still wins). Default `default`. |
 | `mobile?` | `'popover' \| 'sheet'` | `'popover'` | `sheet`: below 900px the content opens in a bottom `Sheet` (full width, handle, close button, Back closes it) instead of a panel anchored to the trigger, which on a phone covers what sits beside it. Same trigger, body and `open`; from 900px it is the popover. Needs `title`. Default `popover`. |
 | `title?` | `string` |  | Title of the sheet in `mobile="sheet"` (its accessible name). |
-| `label?` | `string` |  | Accessible name of the panel. Without it the panel is named by its trigger's text. |
 
 Snippets: `trigger`: Non-interactive trigger content (text, icon). Wrapped in the popover's own button.; `triggerChild` (`Snippet<[Record<string, unknown>]>`): Interactive trigger (a Button/IconButton): receives the trigger `props` to spread onto it.; `children` (`Snippet<[{ close: () => void }]>`): Popover content. Receives `close`, which closes the popover and returns focus to the trigger.
 
@@ -3534,51 +3554,19 @@ Data attributes: `data-size` (`lg` `md` `sm`)
 
 Tokens: `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track`
 
-## PropertyList
+## PromptSuggestions
 
-`import { PropertyList } from "@codeatlasdev/ui"`
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `label` | `string` |  | Title of the section. Names the list. |
-| `count?` | `number` |  | Number shown after the title (tabular numerals). |
-| `density?` | `'compact' \| 'comfortable'` | `'comfortable'` | `compact` is a 32px row, `comfortable` 36px. Set `--ca-property-row-height` to tune either. |
-| `collapsible?` | `boolean` | `false` | The header toggles the rows (`aria-expanded`). |
-| `open?` | `boolean` | `true` | `bind:` Bindable. Whether the rows show; only when `collapsible`. |
-| `level?` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Heading level of the title. |
-| `class?` | `string` | `''` |  |
-
-Snippets: `actions`: An icon button or link at the right of the header.; `children`: `PropertyRow`s.
-
-Parts: `ca-property-list` `ca-property-list__actions` `ca-property-list__count` `ca-property-list__header` `ca-property-list__rows` `ca-property-list__text` `ca-property-list__title` `ca-property-list__toggle`
-
-Variables: `--ca-focus-offset` `--ca-property-row-height`
-
-Data attributes: `data-density` (`compact`)
-
-## PropertyRow
-
-`import { PropertyRow } from "@codeatlasdev/ui"`
+`import { PromptSuggestions } from "@codeatlasdev/ui"`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `label` | `string` |  | Name of the property. Part of the row's accessible name. |
-| `inline?` | `boolean` | `false` | Edit in the row itself instead of a popover (text, money). |
-| `empty?` | `string` |  | The invitation of an editable row with no value. Default: Add. |
-| `onsave?` | `(value: unknown) => Promise<boolean \| void> \| boolean \| void` |  | Called by `save(value)`. Resolve `false` or throw to refuse. |
-| `onerror?` | `(error: unknown) => void` |  | `onsave` refused or threw: put the old value back and tell the user. |
-| `open?` | `boolean` | `false` | `bind:` Bindable. The editor is open. |
+| `items` | `readonly PromptSuggestion[]` |  |  |
+| `disabled?` | `boolean` | `false` |  |
+| `onpick?` | `(prompt: string) => void` |  | Called once with the prompt of the chosen chip. |
+| `label?` | `string` |  | Name of the group. Default: localized "Suggestions". |
 | `class?` | `string` | `''` |  |
 
-Snippets: `value`: The value. Leave it out when the property has no value yet.; `editor` (`Snippet<[EditorArgs]>`): Makes the row editable: the content of the popover (or of the row, with `inline`).; `actions`: Per-row actions (copy, call, open): shown on hover and focus, always on touch.
-
-Parts: `ca-property-row` `ca-property-row__actions` `ca-property-row__button` `ca-property-row__inline` `ca-property-row__label` `ca-property-row__text` `ca-property-row__text--empty` `ca-property-row__value`
-
-Variables: `--ca-focus-offset` `--ca-property-row-height`
-
-Data attributes: `data-pending`
-
-Tokens: `--ca-property-row-height`
+Parts: `ca-suggestion` `ca-suggestions`
 
 ## QueryError
 
@@ -3749,6 +3737,23 @@ Data attributes: `data-disabled`, `data-on`
 
 Tokens: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-size`
 
+## Reasoning
+
+`import { Reasoning } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `streaming?` | `boolean` | `false` |  |
+| `durationMs?` | `number` |  | How long the model thought, in milliseconds. Unset while unknown: the title is just "Reasoning". |
+| `open?` | `boolean` | `untrack(() => streaming)` | `bind:` The text is shown. Bindable. Opens while streaming, folds after it. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Parts: `ca-reasoning` `ca-reasoning__shimmer`
+
+Internal (may change in any release): `ca-reasoning-shimmer`
+
 ## RecordCell
 
 `import { RecordCell } from "@codeatlasdev/ui"`
@@ -3871,6 +3876,17 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'ar
 Parts: `ca-resizable`
 
 Data attributes: `data-direction` (`vertical`), `data-dragging`
+
+## RiskBadge
+
+`import { RiskBadge } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `risk` | `"read" \| "write" \| "send" \| "delete"` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-risk`
 
 ## RouteAnnouncer
 
@@ -4291,18 +4307,13 @@ Data attributes: `data-disabled`
 | `onreorder` | `(move: SortableListReorder) => void` |  | A row moved (drag, keyboard or the "Reorder" menu). Apply it to your data: the list does not reorder `items` itself, so you can persist first and roll back on failure. |
 | `label` | `string` |  | Accessible name of the list. |
 | `getLabel?` | `(item: T) => string` |  | Name of a row, for the handle, the menu and the announcements. Default: the row's text. |
-| `reorderable?` | `boolean` | `true` | `false` takes the grip and every move item away (a list that cannot reorder: one row, or no `onreorder`). Rows still carry `menuItems`. Default true. |
-| `dragDisabled?` | `boolean` | `false` | Turns dragging off and hides the grip while the menu keeps "Move to position…" (a filtered view, where a drop index is not the real one). Default false. |
-| `total?` | `number` |  | Size of the whole list when `items` is a filtered view of it. Rows then report their real position (`position`) of this total, and the menu offers only "Move to position…". Default `items.length`. |
-| `position?` | `(item: T, index: number) => number` |  | Real 1-based position of a row in the whole list. Default: its index + 1. Needed with `total`. |
-| `variant?` | `'cards' \| 'rows'` | `'cards'` | `rows`: flat 44px rows with a hairline between them (a settings list); `cards` (default): each row a bordered card. |
 | `class?` | `string` | `''` | Heading level is the app's: the list renders none. |
 
-Snippets: `item` (`Snippet<[T, SortableListRowState]>`): Row content. The grip and the reorder menu are the list's.; `menuItems` (`Snippet<[T, SortableListRowState]>`): More items for the row's menu, after the move items. With them the menu button is named "More actions for X".
+Snippets: `item` (`Snippet<[T, SortableListRowState]>`): Row content. The grip and the reorder menu are the list's.
 
 Parts: `ca-sortable` `ca-sortable__content` `ca-sortable__grip` `ca-sortable__menu` `ca-sortable__row`
 
-Data attributes: `data-dragging`, `data-variant` (`rows`)
+Data attributes: `data-dragging`
 
 ## SoundToggle
 
@@ -4316,6 +4327,18 @@ Data attributes: `data-dragging`, `data-variant` (`rows`)
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-sound-toggle` `ca-sound-toggle__btn` `ca-sound-toggle__volume`
+
+## Sources
+
+`import { Sources } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `sources` | `readonly ChatSource[]` |  |  |
+| `idPrefix?` | `string` | `'chat'` | Prefix of the row ids, so `InlineCitation` can find them. Use one per message. Default `chat`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-sources` `ca-sources__body` `ca-sources__host` `ca-sources__item` `ca-sources__list` `ca-sources__n` `ca-sources__text` `ca-sources__title`
 
 ## Sparkline
 
@@ -4483,6 +4506,20 @@ Parts: `ca-steps`
 Snippets: `children`: Bar buttons.
 
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
+
+## StreamControls
+
+`import { StreamControls } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `status` | `"ready" \| "submitted" \| "streaming" \| "error"` |  |  |
+| `onstop?` | `() => void` |  |  |
+| `onretry?` | `() => void` |  |  |
+| `onregenerate?` | `() => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-stream`
 
 ## StrikeThrough
 
@@ -5035,6 +5072,27 @@ Data attributes: `data-measuring`, `data-overflow` (`menu` `scroll`), `data-over
 
 Tokens: `--ca-toolbar-gap`
 
+## ToolCallCard
+
+`import { ToolCallCard } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `part` | `ToolPart` |  |  |
+| `label?` | `string` |  | Human name of the tool. Default: `part.name`. |
+| `errorFrom?` | `(output: unknown) => string \| null \| undefined` |  | Reads a failure out of a finished output: the message, or `null` when the output is fine. |
+| `timeoutMs?` | `number` | `30_000` | Milliseconds a pending or running call may take before it fails. `0` never times out. Default 30000. |
+| `open?` | `boolean` | `false` | `bind:` The result is shown. Bindable. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `result`: Rich result (an image, a card) shown instead of the JSON of the output.; `approval`: Shown while the call waits for approval: an `ApprovalCard`.
+
+Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-toolcall--error` `ca-toolcall--running` `ca-toolcall__error` `ca-toolcall__head` `ca-toolcall__icon` `ca-toolcall__label` `ca-toolcall__names` `ca-toolcall__output` `ca-toolcall__spin` `ca-toolcall__state` `ca-toolcall__still` `ca-toolcall__tech` `ca-toolcall__toggle`
+
+Internal (may change in any release): `ca-toolcall-spin`
+
+Variables: `--ca-toolcall-accent`
+
 ## Tooltip
 
 `import { Tooltip } from "@codeatlasdev/ui"`
@@ -5299,8 +5357,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@344: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@346: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@346: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@348: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -5365,14 +5423,6 @@ Copies `text` with the Clipboard API, falling back to `execCommand("copy")`. Res
 
 ```ts
 function copyToClipboard(text: string): Promise<boolean>
-```
-
-### createDirtyGuard
-
-`import { createDirtyGuard } from "@codeatlasdev/ui"`
-
-```ts
-const createDirtyGuard: (isDirty: () => boolean, opts?: DirtyGuardOptions) => DirtyGuard
 ```
 
 ### createMenu
@@ -5496,16 +5546,6 @@ Design knobs → root custom properties. Only values that differ from the styles
 
 ```ts
 function designTokens(t: Pick< ResolvedTheme, | "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle" >): Record<string, string>
-```
-
-### DirtyGuard
-
-`import { DirtyGuard } from "@codeatlasdev/ui"`
-
-Leave-with-unsaved-changes guard (#1077): `leave(go)` runs `go` at once when nothing is unsaved, otherwise opens the confirmation (render it with `DirtyGuardDialog`) and runs `go` only if the user discards. While `isDirty()` is true the browser's own `beforeunload` prompt is on too. Create it during component setup.
-
-```ts
-class DirtyGuard
 ```
 
 ### dismissTopLayer
@@ -5956,6 +5996,16 @@ The browser's History API: `pushState`/`replaceState`, back and forward through 
 const historyUrl: UrlAdapter
 ```
 
+### hostOf
+
+`import { hostOf } from "@codeatlasdev/ui"`
+
+The host of an absolute http(s) link, without `www.`.
+
+```ts
+function hostOf(url: string | null | undefined): string | undefined
+```
+
 ### isItemActive
 
 `import { isItemActive } from "@codeatlasdev/ui"`
@@ -6365,6 +6415,16 @@ const responsive: {
 }
 ```
 
+### safeHref
+
+`import { safeHref } from "@codeatlasdev/ui"`
+
+`url` when it is an http(s) or relative link, `undefined` for anything else (`javascript:`, `data:`…).
+
+```ts
+function safeHref(url: string | null | undefined): string | undefined
+```
+
 ### searchDocs
 
 `import { searchDocs } from "@codeatlasdev/ui"`
@@ -6555,7 +6615,7 @@ const stageInsets: {
 
 `import { storageGet } from "@codeatlasdev/ui"`
 
-Reads and JSON-parses `key`; returns `fallback` on the server, when storage is blocked, when missing or when parsing fails.
+Reads and JSON-parses `key`; returns `fallback` on the server, when missing or when parsing fails.
 
 ```ts
 function storageGet<T>(key: string, fallback: T): T
@@ -6565,7 +6625,7 @@ function storageGet<T>(key: string, fallback: T): T
 
 `import { storageRemove } from "@codeatlasdev/ui"`
 
-Removes `key` from `localStorage`; no-op on the server and where storage is blocked.
+Removes `key` from `localStorage`; no-op on the server.
 
 ```ts
 function storageRemove(key: string): void
@@ -6575,7 +6635,7 @@ function storageRemove(key: string): void
 
 `import { storageSet } from "@codeatlasdev/ui"`
 
-JSON-stringifies `value` into `localStorage[key]`; no-op on the server and where storage is blocked.
+JSON-stringifies `value` into `localStorage[key]`; no-op on the server.
 
 ```ts
 function storageSet<T>(key: string, value: T): void
@@ -6680,6 +6740,16 @@ OKLCH of any evaluable CSS color (alpha dropped). Null if it cannot be evaluated
 
 ```ts
 function toOklch(color: string): Oklch | null
+```
+
+### trimFailedTurn
+
+`import { trimFailedTurn } from "@codeatlasdev/ui"`
+
+Drops the failed answer, keeping everything up to and including the last user message, so a retry resends that question without adding it a second time.
+
+```ts
+function trimFailedTurn<T extends { role: string }>(messages: readonly T[]): T[]
 ```
 
 ### uid
@@ -6844,6 +6914,9 @@ Types:
 | `CardTokens` | `interface CardTokens { bg?: CssValue; radius?: CssValue; border?: CssValue; shadow?: CssValue; }` |  |
 | `CaTokenName` | `type CaTokenName = keyof CaTokenRegistry extends never ? never : keyof CaTokenRegistry & string;` | Names declared through `CaTokenRegistry`, else any `group.name` string. |
 | `CaTokenRegistry` | `interface CaTokenRegistry {}` | Registry of domain tokens an app declares, for typed names. Augment it to get autocomplete in `tokenRgba("status.new")`: |
+| `ChatErrorCode` | `type ChatErrorCode = "run_in_progress" \| "rate_limited" \| "network" \| "timeout" \| "unknown";` |  |
+| `ChatSource` | `interface ChatSource { title: string; url?: string; }` |  |
+| `ChatThread` | `interface ChatThread { id: string; title: string; updatedAt?: Date \| string \| number; }` |  |
 | `ColorScheme` | `type ColorScheme = "light" \| "dark" \| "system";` |  |
 | `ColorValue` | `type ColorValue = string \| { color: string; alpha: number };` | One color: any CSS color (`#rrggbb`, `oklch(1 0 0 / 0.62)`, `color-mix(…)`, `rgb(…)`) or an explicit alpha form that keeps the color and the opacity apart. |
 | `Columns` | `type Columns = (typeof COLUMNS)[number] \| `${(typeof COLUMNS)[number]}`;` |  |
@@ -6862,7 +6935,6 @@ Types:
 | `DesignStyle` | `interface DesignStyle { id: DesignStyleId; label: string; description: string; taxonomy: string[]; theme: Partial<ThemeDefinition>; }` |  |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `Direction` | `type Direction = (typeof DIRECTION)[number];` |  |
-| `DirtyGuardOptions` | `interface DirtyGuardOptions { onstay?: () => void; }` |  |
 | `Dnd` | `interface Dnd { readonly controller: DndController; readonly instructionsId: string; readonly instructions: string; readonly active: string \| null; sortable(getOptions: () => SortableOptions): (node: HTMLElement) => () => void; dropzone(getOptions: () => DropzoneOptions): (node: HTMLElement) => () => void; scroller(getOptions?: () => ScrollerOptions): (node: HTMLElement) => () => void; draggable<T>(getOptions: () => DraggableOptions<T>): (node: HTMLElement) => () => void; cancel(): void; }` |  |
 | `DndDropEvent` | `interface DndDropEvent<T = unknown> { id: string; data: T \| undefined; from: DndPosition; to: DndPosition; }` |  |
 | `DndMessages` | `interface DndMessages { instructions: string; lifted: (label: string, position: number, total: number) => string; moved: (label: string, position: number, total: number, container?: string) => string; over: (label: string, zone: string) => string; dropped: (label: string, position: number, total: number, container?: string) => string; cancelled: (label: string) => string; }` | Screen reader strings. `i18n` fills them from the locale catalog; each is optional. |
@@ -6881,6 +6953,7 @@ Types:
 | `ElevationModel` | `type ElevationModel = "soft" \| "none" \| "hard" \| "glow";` | Shadow model: how elevation is drawn. |
 | `EmptyStateTokens` | `interface EmptyStateTokens { padding?: CssValue; titleSize?: CssValue; titleWeight?: CssValue; iconBg?: CssValue; iconBorder?: CssValue; iconRadius?: CssValue; titleGap?: CssValue; titleLeading?: CssValue; titleTracking?: CssValue; descriptionSize?: CssValue; descriptionLeading?: CssValue; descriptionMaxWidth?: CssValue; actionsMargin?: CssValue; }` |  |
 | `ExportColumn` | `interface ExportColumn<T extends object = Record<string, unknown>> { key: keyof T & string; header?: string; value?: (row: T) => unknown; }` |  |
+| `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
 | `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style. `outlined` is the style's own field. |
@@ -6947,6 +7020,7 @@ Types:
 | `PresetId` | `type PresetId = BuiltinPresetId \| (string & {});` | A built-in preset or a brand preset registered via `ThemeOptions.presets`. |
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
+| `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
@@ -6967,6 +7041,7 @@ Types:
 | `SpringName` | `type SpringName = keyof typeof springs;` | Name of a preset in `springs`. |
 | `SpringOptions` | `interface SpringOptions { reducedMotion?: boolean; restDelta?: number; }` | Options of `springCurve` and `springTween`. |
 | `StageInsets` | `interface StageInsets { top: number; right: number; bottom: number; left: number; }` |  |
+| `StreamStatus` | `type StreamStatus = "ready" \| "submitted" \| "streaming" \| "error";` |  |
 | `SurfaceColors` | `interface SurfaceColors { sunken: string; base: string; raised: string; overlay: string; }` |  |
 | `SurfaceStyle` | `type SurfaceStyle = \| "glass" \| "frosted" \| "solid" \| "flat" \| "outlined" \| "neumorphic" \| "clay" \| "tonal" \| "chrome";` | Surface material, the `defaultStyle` knob of the theme (default `solid`). glass/frosted blur the backdrop and are opt-in; the rest are opaque. |
 | `SwitchSizeTokens` | `interface SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; thumbSize?: CssValue; }` |  |
@@ -6982,6 +7057,11 @@ Types:
 | `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
 | `TokenValue` | `type TokenValue = string \| { light?: string; dark?: string };` | One domain token: a single color for both schemes, or one per scheme (a missing side uses the other). |
+| `ToolDenied` | `interface ToolDenied { denied: true; }` | The result a denied tool call hands back to the model. |
+| `ToolPart` | `interface ToolPart { name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; }` |  |
+| `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
+| `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
+| `ToolState` | `type ToolState = "pending" \| "running" \| "awaiting_approval" \| "done" \| "error";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
 | `TypeRole` | `type TypeRole = (typeof TYPE_ROLES)[number];` |  |
 | `TypeRoleSpec` | `interface TypeRoleSpec { size?: string; leading?: number \| string; tracking?: string; weight?: number; }` | One type role. Every part is optional: unset parts keep the default of the role. |
 | `TypeScale` | `type TypeScale = Partial<Record<TypeRole, TypeRoleSpec>>;` | The type scale by role: `title`, `heading`, `body`, `label`, `caption` and `num` (counts and times, with tabular digits). Library components that read `--ca-font-size-label`, `-body1` and `-caption` or `--ca-label-tracking` follow, so one entry restyles the app. |
@@ -7075,6 +7155,21 @@ Types:
 | `border?` | `CssValue` | `--ca-card-border`: a full border shorthand, e.g. `1px solid var(--ca-outline-subtle)`. @default none |
 | `shadow?` | `CssValue` | `--ca-card-shadow`: a `box-shadow`, `none` for flat. @default the material shadow |
 
+#### ChatSource
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` |  |
+| `url?` | `string` |  |
+
+#### ChatThread
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `title` | `string` |  |
+| `updatedAt?` | `Date \| string \| number` | Last activity: groups the thread under Today, Yesterday or Earlier. |
+
 #### CompactMoneyOptions
 
 | Field | Type | Notes |
@@ -7148,12 +7243,6 @@ Types:
 | `description` | `string` | One line: what it looks like and when it fits. |
 | `taxonomy` | `string[]` | Atlas taxonomy ids this recipe implements. |
 | `theme` | `Partial<ThemeDefinition>` |  |
-
-#### DirtyGuardOptions
-
-| Field | Type | Notes |
-|---|---|---|
-| `onstay?` | `() => void` | Called when the user chooses to stay (the dialog's Keep editing): give the focus back to the form. |
 
 #### Dnd
 
@@ -7713,6 +7802,14 @@ Types:
 |---|---|---|
 | `inputFontSize?` | `string` | Text-entry font size (--ca-input-font-size), e.g. `"0.875rem"`. Touch and narrow screens still get `max(16px, …)` so iOS Safari does not zoom into focused fields. |
 
+#### PromptSuggestion
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` | Text on the chip. |
+| `prompt` | `string` | What is sent when the chip is picked. |
+| `icon?` | `IconComponent` |  |
+
 #### RailMoreProps
 
 | Field | Type | Notes |
@@ -7958,6 +8055,22 @@ Types:
 | `description?` | `string` | Secondary, smaller line under the message. |
 | `action?` | `ToastAction` | One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. |
 | `sound?` | `SoundProp` | Plays the cue of the variant (`success`, `error`, `warning`, else `notify`) when the toast appears; a cue name replaces it. Needs `@codeatlasdev/ui/sound`. |
+
+#### ToolDenied
+
+| Field | Type | Notes |
+|---|---|---|
+| `denied` | `true` |  |
+
+#### ToolPart
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` | Technical name of the tool, for example `sessions_connect_whatsapp`. |
+| `state` | `ToolPartState` |  |
+| `input?` | `unknown` |  |
+| `output?` | `unknown` |  |
+| `errorText?` | `string` | Message of a failed call (`output-error`). |
 
 #### TypeRoleSpec
 
@@ -9658,12 +9771,10 @@ Types:
 |---|---|---|
 | `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column< CaTableFeatures, TData, TValue >;` | Use in column-header components. |
 | `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef< CaTableFeatures, TData, TValue >;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
-| `CaColumnMeta` | `interface CaColumnMeta { label?: string; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; }` |  |
+| `CaColumnMeta` | `interface CaColumnMeta { label?: string; resizable?: boolean; }` |  |
 | `CaTable` | `type CaTable<TData extends RowData> = SvelteTable<CaTableFeatures, TData>;` | Use when a component receives a table instance. |
 | `CaTableFeatures` | `type CaTableFeatures = typeof caTableFeatures;` |  |
-| `DataTableDensity` | `type DataTableDensity = "default" \| "compact";` |  |
 | `DataTableReorderEvent` | `interface DataTableReorderEvent { id: string; from: { group?: string; index: number }; to: { group?: string; index: number }; }` | A row move reported by `DataTable`'s `onReorder`: `from` and `to` are positions inside a group (`group` is undefined without `groupBy`). |
-| `DataTableRowAction` | `interface DataTableRowAction { label: string; icon?: IconComponent; primary?: boolean; destructive?: boolean; hidden?: boolean; confirm?: { title: string; description: string; confirmLabel?: string }; onSelect: () => void \| Promise<void>; }` | One action of a row, from `DataTable`'s `rowActions`. |
 
 #### CaColumnMeta
 
@@ -9671,7 +9782,6 @@ Types:
 |---|---|---|
 | `label?` | `string` | Human-readable label shown in the column-visibility toggle. |
 | `resizable?` | `boolean` | Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. |
-| `mobile?` | `"title" \| "subtitle" \| "meta" \| "hidden"` | What the column is in the card a row becomes below `md`: `title` (the card's heading; default for the first column), `subtitle` (a line under it), `meta` (a labelled value; default for every other column) or `hidden` (left out). Metas beyond the first three move into a "more" disclosure on the card: no column is ever dropped but `hidden`. |
 
 #### DataTableReorderEvent
 
@@ -9680,18 +9790,6 @@ Types:
 | `id` | `string` |  |
 | `from` | `{ group?: string; index: number }` |  |
 | `to` | `{ group?: string; index: number }` |  |
-
-#### DataTableRowAction
-
-| Field | Type | Notes |
-|---|---|---|
-| `label` | `string` |  |
-| `icon?` | `IconComponent` |  |
-| `primary?` | `boolean` | Also a shortcut next to the menu: on row hover and keyboard focus in the table, always on a card. |
-| `destructive?` | `boolean` |  |
-| `hidden?` | `boolean` | Leaves the action out of the menu and the shortcuts (the user may not do it on this row). |
-| `confirm?` | `{ title: string; description: string; confirmLabel?: string }` | Asks first, in one dialog shared by the whole table; cancelling runs nothing. |
-| `onSelect` | `() => void \| Promise<void>` |  |
 
 ## @codeatlasdev/ui/tokens
 

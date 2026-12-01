@@ -85,6 +85,31 @@ export { default as Card } from "./components/Card/Card.svelte";
 export { default as Carousel } from "./components/Carousel/Carousel.svelte";
 export { default as CarouselItem } from "./components/Carousel/CarouselItem.svelte";
 export { default as CenteredPage } from "./components/CenteredPage/CenteredPage.svelte";
+export { default as ApprovalCard } from "./components/Chat/ApprovalCard.svelte";
+export { default as ChatError } from "./components/Chat/ChatError.svelte";
+export { default as ChatThreadList } from "./components/Chat/ChatThreadList.svelte";
+export type {
+	ChatErrorCode,
+	ChatSource,
+	ChatThread,
+	Feedback,
+	PromptSuggestion,
+	StreamStatus,
+	ToolDenied,
+	ToolPart,
+	ToolPartState,
+	ToolRisk,
+	ToolState,
+} from "./components/Chat/chat.js";
+export { hostOf, safeHref, trimFailedTurn } from "./components/Chat/chat.js";
+export { default as InlineCitation } from "./components/Chat/InlineCitation.svelte";
+export { default as MessageFeedback } from "./components/Chat/MessageFeedback.svelte";
+export { default as PromptSuggestions } from "./components/Chat/PromptSuggestions.svelte";
+export { default as Reasoning } from "./components/Chat/Reasoning.svelte";
+export { default as RiskBadge } from "./components/Chat/RiskBadge.svelte";
+export { default as Sources } from "./components/Chat/Sources.svelte";
+export { default as StreamControls } from "./components/Chat/StreamControls.svelte";
+export { default as ToolCallCard } from "./components/Chat/ToolCallCard.svelte";
 export { default as Checkbox } from "./components/Checkbox/Checkbox.svelte";
 export { default as Chip } from "./components/Chip/Chip.svelte";
 export { default as ChipRow } from "./components/Chip/ChipRow.svelte";

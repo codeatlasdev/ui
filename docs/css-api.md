@@ -176,6 +176,12 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-col
 
 `.ca-contextmenu`
 
+## Chat blocks (ToolCallCard, ApprovalCard, RiskBadge, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback)
+
+`.ca-approval` `.ca-approval__actions` `.ca-approval__details` `.ca-approval__failed` `.ca-approval__head` `.ca-approval__outcome` `.ca-approval__summary` `.ca-chat-error` `.ca-chat-error__text` `.ca-citation` `.ca-feedback` `.ca-feedback__btn` `.ca-feedback__rate` `.ca-feedback__reasons` `.ca-reasoning` `.ca-reasoning__shimmer` `.ca-risk` `.ca-sources` `.ca-sources__body` `.ca-sources__host` `.ca-sources__item` `.ca-sources__list` `.ca-sources__n` `.ca-sources__text` `.ca-sources__title` `.ca-stream` `.ca-suggestion` `.ca-suggestions` `.ca-threads` `.ca-threads__actions` `.ca-threads__edit` `.ca-threads__group` `.ca-threads__input` `.ca-threads__list` `.ca-threads__none` `.ca-threads__row` `.ca-threads__spin` `.ca-toolcall` `.ca-toolcall--awaiting_approval` `.ca-toolcall--done` `.ca-toolcall--error` `.ca-toolcall--running` `.ca-toolcall__approval` `.ca-toolcall__error` `.ca-toolcall__head` `.ca-toolcall__icon` `.ca-toolcall__label` `.ca-toolcall__names` `.ca-toolcall__output` `.ca-toolcall__result` `.ca-toolcall__spin` `.ca-toolcall__state` `.ca-toolcall__still` `.ca-toolcall__tech` `.ca-toolcall__toggle`
+
+`ToolCallCard` carries `[data-state="pending" | "running" | "awaiting_approval" | "done" | "error"]`; `ApprovalCard` carries `[data-outcome="pending" | "approved" | "denied" | "partial"]`.
+
 ## ConversationItem
 
 `.ca-conversation` `.ca-conversation--active` `.ca-conversation--unread` `.ca-conversation__avatar` `.ca-conversation__flags` `.ca-conversation__line` `.ca-conversation__main` `.ca-conversation__meta` `.ca-conversation__preview` `.ca-conversation__preview--typing` `.ca-conversation__previewicon` `.ca-conversation__previewrow` `.ca-conversation__time` `.ca-conversation__title` `.ca-conversation__unread` `.ca-conversation__unread--muted`
