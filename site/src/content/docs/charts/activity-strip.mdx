@@ -1,0 +1,46 @@
+---
+title: ActivityStrip and DiffBars
+description: "Columns mirrored on an axis in plain CSS: no echarts, keys, pointer and touch focus, a text summary."
+group: Charts
+order: 110
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ActivityStrip, DiffBars } from "@codeatlasdev/ui";
+</script>
+
+<ActivityStrip label="Messages, last 24 hours" aLabel="Received" bLabel="Sent" ticks={[0, 6, 12, 18]}
+  data={hours.map((h, i) => ({ label: `${i}h`, a: h.received, b: h.sent }))} />
+<DiffBars label="Profit by month" data={[{ label: "Jan", value: 8 }, { label: "Feb", value: -4 }]} />
+```
+
+Both are HTML and CSS from the root entry, so they cost nothing next to `echarts` and render on the server. Each column has an `a` above the axis and an optional `b` below it, on one scale shared by both sides, so the largest value of either fills its half. `b` is drawn at half strength, in the same colour, so the reading order is clear in light and dark.
+
+The strip is one `slider`: arrow keys, Home and End walk the columns, a pointer or a finger focuses the column under it, and the counts of that column are written above the strip and spoken as the slider's value text ("03h: Received 10, Sent 5"). A summary with the totals and the highest column is read for the strip. Columns grow from the axis once on entry in 400 ms, and not at all under reduced motion. The strip fills the height of its parent (`height` fixes it), and `loading` and `empty` draw a skeleton and a dashed placeholder in the same box.
+
+**DiffBars** is the same strip with the sign as the side: a gain goes above the axis in the success colour and a loss below it in the error colour, both solid.
+
+<Props for="ActivityStrip" title="ActivityStrip props" rows={[
+  { name: "data", type: "{ label: string; a: number; b?: number }[]", description: "One column each. Omit b for a strip that only goes up." },
+  { name: "label", type: "string", description: "Accessible name of the strip. Default: Activity." },
+  { name: "aLabel", type: "string", description: "What the values above the axis are, in the value text and the summary." },
+  { name: "bLabel", type: "string", description: "What the values below the axis are." },
+  { name: "ticks", type: "number[]", description: "Columns (by index) that get their label under the axis." },
+  { name: "format", type: "(value: number) => string", description: "How a value is written. Default: the locale's number format." },
+  { name: "height", type: "string", description: "A fixed CSS height. Default: the parent's height, at least 5rem." },
+  { name: "loading", type: "boolean", default: "false", description: "A skeleton in the same box." },
+  { name: "empty", type: "boolean", default: "false", description: "A dashed placeholder in the same box. A strip with no columns is empty without it." },
+  { name: "emptyLabel", type: "string", description: "Caption of the placeholder, also its accessible name." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="DiffBars" title="DiffBars props" rows={[
+  { name: "data", type: "{ label: string; value: number }[]", description: "One column each; the sign picks the side." },
+  { name: "label", type: "string", description: "Accessible name of the chart." },
+  { name: "aLabel", type: "string", description: "Name of a gain in the value text. Default: Positive." },
+  { name: "bLabel", type: "string", description: "Name of a loss. Default: Negative." },
+]} />
+
+The other props are the strip's.

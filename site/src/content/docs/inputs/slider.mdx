@@ -38,6 +38,7 @@ import FieldSrc from "~/demos/inputs/slider/Field.svelte?raw";
   { name: "max", type: "number", default: "100", description: "Maximum value." },
   { name: "step", type: "number", default: "1", description: "Step increment." },
   { name: "label", type: "string", description: "Accessible name of the thumb. Without it a thumb is announced as \"Value 40\". A range appends \"minimum\" and \"maximum\"." },
+  { name: "crossing", type: "'swap' | 'stop'", default: "'swap'", description: "Range mode, a thumb dragged onto the other: swap hands the drag to the other thumb; stop holds it against the other, so the range never flips. A press on two thumbs at the same spot takes the later one." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the slider." },
   { name: "class", type: "string", description: "Extra classes on the root." },
   { name: "onchange", type: "(value: number[]) => void", description: "Called on change. Always receives an array: one number in single mode, two in range mode." },

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { q } from "../../../../tests/dom";
 import Slider from "./Slider.svelte";
 import SliderHarness from "./SliderHarness.test.svelte";
 
@@ -75,5 +76,60 @@ describe("Slider size and tokens (#704)", () => {
 		expect(
 			(root.querySelector(".ca-slider__thumb") as HTMLElement).getBoundingClientRect().width
 		).toBe(12);
+	});
+});
+
+describe("Slider crossing (#1219)", () => {
+	const pair = async (crossing?: "swap" | "stop") => {
+		const screen = await render(Slider, {
+			values: [20, 60],
+			min: 0,
+			max: 100,
+			label: "Range",
+			crossing,
+		});
+		const [lo, hi] = [screen.getByRole("slider").first(), screen.getByRole("slider").last()];
+		return { lo, hi };
+	};
+
+	it('crossing="stop": a thumb cannot pass the other, it stops against it', async () => {
+		const { lo, hi } = await pair("stop");
+		lo.element().focus();
+		await userEvent.keyboard("{End}");
+		await expect.element(lo).toHaveAttribute("aria-valuenow", "60");
+		await expect.element(hi).toHaveAttribute("aria-valuenow", "60");
+		hi.element().focus();
+		await userEvent.keyboard("{Home}");
+		await expect.element(hi).toHaveAttribute("aria-valuenow", "60");
+		await expect.element(lo).toHaveAttribute("aria-valuenow", "60");
+		expect(document.activeElement).toBe(hi.element());
+	});
+
+	it("thumbs on one spot: a press to their right pulls the later one out", async () => {
+		const screen = await render(Slider, {
+			values: [40, 40],
+			min: 0,
+			max: 100,
+			label: "Range",
+			crossing: "stop",
+		});
+		const root = q(screen.container, ".ca-slider");
+		const box = root.getBoundingClientRect();
+		const x = (v: number) => (box.width * v) / 100;
+		await userEvent.dragAndDrop(root, root, {
+			sourcePosition: { x: x(60), y: box.height / 2 },
+			targetPosition: { x: x(80), y: box.height / 2 },
+		});
+		const [lo, hi] = [screen.getByRole("slider").first(), screen.getByRole("slider").last()];
+		await expect.element(lo).toHaveAttribute("aria-valuenow", "40");
+		await expect.element(hi).toHaveAttribute("aria-valuenow", "80");
+	});
+
+	it("default keeps swapping: the thumb that crosses becomes the other one", async () => {
+		const { lo, hi } = await pair();
+		lo.element().focus();
+		await userEvent.keyboard("{End}");
+		await expect.element(lo).toHaveAttribute("aria-valuenow", "60");
+		await expect.element(hi).toHaveAttribute("aria-valuenow", "100");
 	});
 });

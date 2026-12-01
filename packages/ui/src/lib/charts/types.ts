@@ -52,3 +52,34 @@ export interface GaugeZone {
 }
 
 export type SparklineTrend = "up" | "down" | "neutral";
+
+/** One node of a treemap; a node with `children` is worth the sum of them, and its own `value` is ignored. */
+export interface TreemapNode {
+	name: string;
+	value?: number;
+	children?: TreemapNode[];
+	/** A hex or rgb colour for this node (canvas cannot paint `oklch()`). */
+	color?: string;
+}
+
+/** A flow from one named node to another; nodes are created from the names. */
+export interface SankeyLink {
+	source: string;
+	target: string;
+	value: number;
+}
+
+/** One period of a candlestick chart. */
+export interface Candle {
+	label: string;
+	open: number;
+	high: number;
+	low: number;
+	close: number;
+}
+
+/** The text alternative of a canvas chart: a table read by assistive technology, hidden on screen. */
+export interface ChartTable {
+	head: string[];
+	rows: (string | number)[][];
+}

@@ -110,6 +110,36 @@ Parts: `ca-action-bar` `ca-action-bar__fixed` `ca-action-bar__list` `ca-action-b
 
 Parts: `ca-filter-chips`
 
+## ActivityStrip
+
+`import { ActivityStrip } from "@codeatlasdev/ui"`
+
+ActivityStrip: a row of columns mirrored on an axis (received above, sent below), on one shared scale. Plain HTML and CSS, no chart library. It is one `slider`: arrow keys, Home and End walk the columns, a pointer or a finger focuses the one under it, and the focused column's counts are written above the strip and spoken as the slider's value text. A text summary (totals and peak) stands in for the picture.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `data` | `ActivityStripItem[]` |  |  |
+| `label?` | `string` |  | Accessible name of the strip. Default: "Activity". |
+| `aLabel?` | `string` |  | What the values above the axis are, in the value text and the summary. Default: "Above the axis". |
+| `bLabel?` | `string` |  | What the values below the axis are. Default: "Below the axis". |
+| `ticks?` | `number[]` | `[]` | Columns (by index) that get their label under the axis, e.g. `[0, 6, 12, 18]`. |
+| `format?` | `(value: number) => string` |  | How a value is written. Default: the locale's number format. |
+| `height?` | `string` |  | A fixed CSS height. Default: the parent's height. |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
+| `empty?` | `boolean` | `false` | No data yet: a dashed placeholder in the same box. A strip with no columns is empty without it. |
+| `emptyLabel?` | `string` |  | Caption of the empty placeholder, also its accessible name. Default: "No activity yet". |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-activity-strip` `ca-activity-strip__bar` `ca-activity-strip__bar--a` `ca-activity-strip__bar--b` `ca-activity-strip__caption` `ca-activity-strip__col` `ca-activity-strip__empty` `ca-activity-strip__empty-label` `ca-activity-strip__ghost` `ca-activity-strip__loading` `ca-activity-strip__plot` `ca-activity-strip__tick` `ca-activity-strip__ticks`
+
+Internal (may change in any release): `ca-strip-grow`
+
+Variables: `--ca-strip-a` `--ca-strip-at` `--ca-strip-b` `--ca-strip-b-opacity` `--ca-strip-cols` `--ca-strip-h`
+
+Data attributes: `data-active`
+
 ## Alert
 
 `import { Alert } from "@codeatlasdev/ui"`
@@ -721,6 +751,21 @@ Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca
 Snippets: `children`
 
 Parts: `ca-alert__content` `ca-callout`
+
+## CandlestickChart
+
+`import { CandlestickChart } from "@codeatlasdev/ui/charts"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `data` | `Candle[]` |  | One candle per period, in time order. |
+| `label?` | `string` |  | Accessible name of the chart. Default: "Candlestick chart". |
+| `valueFormatter?` | `(value: number) => string` |  | How a price is written on the axis, in the tooltip and in the table. Default: the locale's number format. |
+| `height?` | `string` | `"320px"` |  |
+| `class?` | `string` | `""` |  |
+| `empty?` | `boolean` | `false` | No data yet: a dashed placeholder in the same box. A chart with no candles is empty without it. |
+| `emptyLabel?` | `string` |  |  |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
 ## Card
 
@@ -1764,6 +1809,32 @@ Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), 
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
 
+## DiffBars
+
+`import { DiffBars } from "@codeatlasdev/ui"`
+
+DiffBars: gains above the axis, losses below it, one column per period, on one shared scale. An ActivityStrip whose two sides are the sign of the value: success colour up, error colour down, both solid. Everything else (keys, pointer, summary, states) is the strip's.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `data` | `DiffBarsItem[]` |  |  |
+| `label?` | `string` |  | Accessible name of the chart. Default: "Activity". |
+| `aLabel?` | `string` |  | Name of a gain in the value text and the summary. Default: "Positive". |
+| `bLabel?` | `string` |  | Name of a loss. Default: "Negative". |
+| `ticks?` | `number[]` |  | Columns (by index) that get their label under the axis. |
+| `format?` | `(value: number) => string` |  | How a value is written. Default: the locale's number format. |
+| `height?` | `string` |  | A fixed CSS height. Default: the parent's height. |
+| `loading?` | `boolean` |  |  |
+| `empty?` | `boolean` |  |  |
+| `emptyLabel?` | `string` |  |  |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-diff-bars`
+
+Variables: `--ca-strip-a` `--ca-strip-b` `--ca-strip-b-opacity`
+
 ## DirtyGuardDialog
 
 `import { DirtyGuardDialog } from "@codeatlasdev/ui"`
@@ -2468,6 +2539,21 @@ FormSection: form section with a title, description and field layout.
 Snippets: `children`
 
 Parts: `ca-form-section` `ca-form-section--grid` `ca-form-section--list` `ca-form-section--stack` `ca-form-section__desc` `ca-form-section__fields` `ca-form-section__header` `ca-form-section__title`
+
+## FunnelChart
+
+`import { FunnelChart } from "@codeatlasdev/ui/charts"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `data` | `ChartSlice[]` |  | The stages in funnel order; each one is also shown as a share of the first. |
+| `label?` | `string` |  | Accessible name of the chart. Default: "Funnel chart". |
+| `valueFormatter?` | `(value: number) => string` |  | How a value is written in the tooltip and the table. Default: the locale's number format. |
+| `height?` | `string` | `"320px"` |  |
+| `class?` | `string` | `""` |  |
+| `empty?` | `boolean` | `false` | No data yet: a dashed placeholder in the same box. A chart with no stages is empty without it. |
+| `emptyLabel?` | `string` |  |  |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
 ## GaugeChart
 
@@ -4205,6 +4291,34 @@ Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outs
 
 Tokens: `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-tp-max-height`
 
+## RangeHistogram
+
+`import { RangeHistogram } from "@codeatlasdev/ui"`
+
+RangeHistogram: a histogram with a two-handle range over it, to pick a stretch of bars (a time window of an audio recording, a price band). The handles are a `Slider` in range mode that stops one at the other, so `start <= end` always; keys (arrows, PageUp/Down, Home, End), a mouse or a finger on the strip moves the nearest one, and `aria-valuenow` is the bar's index. `playhead` marks the bar being played, and with `playing` the bars up to it take the played colour.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `values` | `number[]` |  | One value per bar, 0 or more. |
+| `start?` | `number` |  | `bind:` Index of the first selected bar. Default 0. |
+| `end?` | `number` |  | `bind:` Index of the last selected bar. Default: the last bar. |
+| `playhead?` | `number` |  | Index of the bar being played: a marker, and the played state on the bars up to it while `playing`. |
+| `playing?` | `boolean` | `false` | The playhead is moving: bars up to it take the played colour. |
+| `label?` | `string` |  | Accessible name of the range; the handles add "minimum" and "maximum". Default: "Range". |
+| `format?` | `(value: number) => string` |  | How a total is written in the summary. Default: the locale's number format. |
+| `height?` | `string` |  | Height of the bars. Default `var(--ca-space-16)`. |
+| `disabled?` | `boolean` | `false` |  |
+| `onchange?` | `(range: { start: number; end: number }) => void` |  | Called when the selection changes (by key or by pointer). |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onchange'>`
+
+Parts: `ca-range-histogram` `ca-range-histogram__bar` `ca-range-histogram__bar--played` `ca-range-histogram__bars` `ca-range-histogram__playhead`
+
+Variables: `--ca-rh-at` `--ca-rh-count` `--ca-rh-h` `--ca-rh-height` `--ca-rh-slot` `--ca-rh-thumb` `--ca-slider-thumb-size` `--ca-slider-track-height`
+
+Data attributes: `data-selected`
+
 ## RankedBar
 
 `import { RankedBar } from "@codeatlasdev/ui/charts"`
@@ -4478,6 +4592,21 @@ Parts: `ca-route-header__back` `ca-route-header__create`
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
+
+## SankeyChart
+
+`import { SankeyChart } from "@codeatlasdev/ui/charts"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `links` | `SankeyLink[]` |  | The flows. Nodes come from the names; the flows must not loop back (A to B to A). |
+| `label?` | `string` |  | Accessible name of the chart. Default: "Flow chart". |
+| `valueFormatter?` | `(value: number) => string` |  | How a value is written in the tooltip and the table. Default: the locale's number format. |
+| `height?` | `string` | `"320px"` |  |
+| `class?` | `string` | `""` |  |
+| `empty?` | `boolean` | `false` | No data yet: a dashed placeholder in the same box. A chart with no flows is empty without it. |
+| `emptyLabel?` | `string` |  |  |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
 ## ScatterChart
 
@@ -4899,6 +5028,7 @@ Slider — single or range value input.
 | `disabled?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 | `label?` | `string` |  | Accessible name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". |
+| `crossing?` | `'swap' \| 'stop'` | `'swap'` | Range mode, a thumb dragged onto the other: `'swap'` (default) hands the drag to the other thumb, `'stop'` holds it against the other, so the range never flips. |
 | `onchange?` | `(value: number[]) => void` |  | Called on change. Always receives array regardless of single/range mode. |
 | `sound?` | `SoundProp` |  | Plays `tick` for each step the user crosses (a cue name replaces it). Needs `@codeatlasdev/ui/sound`. |
 
@@ -5810,6 +5940,21 @@ Data attributes: `data-ca-tour-target`
 
 Tokens: `--ca-tour-width`
 
+## TreemapChart
+
+`import { TreemapChart } from "@codeatlasdev/ui/charts"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `data` | `TreemapNode[]` |  | The top level of the tree. A node with `children` is worth their sum; a leaf needs a `value`. |
+| `label?` | `string` |  | Accessible name of the chart. Default: "Treemap". |
+| `valueFormatter?` | `(value: number) => string` |  | How a value is written in the tooltip and the table. Default: the locale's number format. |
+| `height?` | `string` | `"320px"` |  |
+| `class?` | `string` | `""` |  |
+| `empty?` | `boolean` | `false` | No data yet: a dashed placeholder in the same box. A chart with no tiles is empty without it. |
+| `emptyLabel?` | `string` |  |  |
+| `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
+
 ## TreeView
 
 `import { TreeView } from "@codeatlasdev/ui"`
@@ -6082,8 +6227,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@447: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@449: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@449: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@451: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -9911,6 +10056,7 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `CalendarHeatmapPoint` | `type CalendarHeatmapPoint = [date: string, value: number];` | [date (YYYY-MM-DD), value] — calendar heatmap. |
+| `Candle` | `interface Candle { label: string; open: number; high: number; low: number; close: number; }` | One period of a candlestick chart. |
 | `ChartSeries` | `interface ChartSeries { name: string; data: number[]; color?: string; }` | One named series of numeric values, aligned to a shared `categories` axis. |
 | `ChartSlice` | `interface ChartSlice { name: string; value: number; }` | name/value pair — pie, donut, and rose charts. |
 | `GaugeZone` | `interface GaugeZone { until: number; color: GaugeZoneColor; }` |  |
@@ -9918,9 +10064,21 @@ Types:
 | `MatrixHeatmapPoint` | `type MatrixHeatmapPoint = [x: number, y: number, value: number];` | [xIndex, yIndex, value] — matrix heatmap. |
 | `RadarIndicator` | `interface RadarIndicator { name: string; max: number; }` |  |
 | `RadarSeries` | `interface RadarSeries { name: string; values: number[]; color?: string; }` |  |
+| `SankeyLink` | `interface SankeyLink { source: string; target: string; value: number; }` | A flow from one named node to another; nodes are created from the names. |
 | `ScatterPoint` | `type ScatterPoint = [x: number, y: number] \| [x: number, y: number, size: number];` | x/y point, optionally with a third dimension for bubble sizing. |
 | `ScatterSeries` | `interface ScatterSeries { name: string; data: ScatterPoint[]; color?: string; }` |  |
 | `SparklineTrend` | `type SparklineTrend = "up" \| "down" \| "neutral";` |  |
+| `TreemapNode` | `interface TreemapNode { name: string; value?: number; children?: TreemapNode[]; color?: string; }` | One node of a treemap; a node with `children` is worth the sum of them, and its own `value` is ignored. |
+
+#### Candle
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `open` | `number` |  |
+| `high` | `number` |  |
+| `low` | `number` |  |
+| `close` | `number` |  |
 
 #### ChartSeries
 
@@ -9959,6 +10117,14 @@ Types:
 | `values` | `number[]` |  |
 | `color?` | `string` |  |
 
+#### SankeyLink
+
+| Field | Type | Notes |
+|---|---|---|
+| `source` | `string` |  |
+| `target` | `string` |  |
+| `value` | `number` |  |
+
 #### ScatterSeries
 
 | Field | Type | Notes |
@@ -9966,6 +10132,15 @@ Types:
 | `name` | `string` |  |
 | `data` | `ScatterPoint[]` |  |
 | `color?` | `string` |  |
+
+#### TreemapNode
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` |  |
+| `value?` | `number` |  |
+| `children?` | `TreemapNode[]` |  |
+| `color?` | `string` | A hex or rgb colour for this node (canvas cannot paint `oklch()`). |
 
 ## @codeatlasdev/ui/forms
 

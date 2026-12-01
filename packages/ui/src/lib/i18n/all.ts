@@ -5,6 +5,7 @@
 // bundle that imports it ships the whole catalog: tree-shaking drops it when unused.
 
 import { accountMenu } from "./groups/accountMenu.js";
+import { activityStrip } from "./groups/activityStrip.js";
 import { aiChat } from "./groups/aiChat.js";
 import { alert } from "./groups/alert.js";
 import { alertDialog } from "./groups/alertDialog.js";
@@ -78,6 +79,7 @@ import { pagination } from "./groups/pagination.js";
 import { passwordStrength } from "./groups/passwordStrength.js";
 import { previewStage } from "./groups/previewStage.js";
 import { propertyList } from "./groups/propertyList.js";
+import { rangeHistogram } from "./groups/rangeHistogram.js";
 import { rating } from "./groups/rating.js";
 import { resizablePanels } from "./groups/resizablePanels.js";
 import { searchField } from "./groups/searchField.js";
@@ -201,6 +203,8 @@ export const groups = {
 	mediaGrid,
 	virtualList,
 	charts,
+	activityStrip,
+	rangeHistogram,
 	kit,
 };
 

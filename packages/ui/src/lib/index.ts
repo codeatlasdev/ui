@@ -18,6 +18,10 @@ export { default as Accordion } from "./components/Accordion/Accordion.svelte";
 export { default as AccordionItem } from "./components/Accordion/AccordionItem.svelte";
 export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelte";
 export { default as AccountMenu } from "./components/AccountMenu/AccountMenu.svelte";
+export type { ActivityStripItem } from "./components/ActivityStrip/ActivityStrip.svelte";
+export { default as ActivityStrip } from "./components/ActivityStrip/ActivityStrip.svelte";
+export type { DiffBarsItem } from "./components/ActivityStrip/DiffBars.svelte";
+export { default as DiffBars } from "./components/ActivityStrip/DiffBars.svelte";
 export { default as Alert } from "./components/Alert/Alert.svelte";
 export { default as AlertDialog } from "./components/AlertDialog/AlertDialog.svelte";
 export { default as AppForm } from "./components/AppForm/AppForm.svelte";
@@ -357,6 +361,7 @@ export { default as PropertyRow } from "./components/PropertyList/PropertyRow.sv
 export { default as PullToRefresh } from "./components/PullToRefresh/PullToRefresh.svelte";
 export type { RadioItem } from "./components/RadioGroup/RadioGroup.svelte";
 export { default as RadioGroup } from "./components/RadioGroup/RadioGroup.svelte";
+export { default as RangeHistogram } from "./components/RangeHistogram/RangeHistogram.svelte";
 export { default as Rating } from "./components/Rating/Rating.svelte";
 export { default as RecordCell } from "./components/RecordList/RecordCell.svelte";
 export { default as RecordList } from "./components/RecordList/RecordList.svelte";
