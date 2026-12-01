@@ -1231,6 +1231,21 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 
 Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
 
+## ConnectionStatus
+
+`import { ConnectionStatus } from "@codeatlasdev/ui/offline"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `status?` | `'live' \| 'reconnecting' \| 'offline'` |  | The connection: `live` shows nothing, `reconnecting` and `offline` a banner. Omit it and the banner follows the browser's `online` and `offline` events, so it shows at once when the network drops. |
+| `outbox?` | `Outbox<any>` |  | The outbox whose queue the banner reports (`pending` and `syncing`). |
+| `pending?` | `number` |  | Actions waiting to be sent, when you do not pass an `outbox`. |
+| `syncing?` | `boolean` |  | The queue is emptying, when you do not pass an `outbox`. |
+| `variant?` | `'inline' \| 'banner'` | `'banner'` | `banner` spans its container edge to edge; `inline` is a card in the flow. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-connection-status__line`
+
 ## ConsentBanner
 
 `import { ConsentBanner } from "@codeatlasdev/ui"`
@@ -4374,6 +4389,19 @@ Data attributes: `data-ca-field` (`filled` `underline`), `data-disabled`, `data-
 
 Tokens: `--ca-sel-gap` `--ca-sel-hint-leading` `--ca-sel-hint-tracking` `--ca-sel-label-line-height` `--ca-sel-label-tracking` `--ca-sel-letter-spacing` `--ca-sel-line-height`
 
+## SendState
+
+`import { SendState } from "@codeatlasdev/ui/offline"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `status` | `'sending' \| 'failed'` |  | `sending` while the action is on its way, `failed` once it did not get through. |
+| `onretry?` | `() => void` |  | Try the send again. Shown on `failed`. |
+| `ondiscard?` | `() => void` |  | Give the action up. Shown on `failed`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-send-state` `ca-send-state--failed` `ca-send-state__text`
+
 ## Seo
 
 `import { Seo } from "@codeatlasdev/ui/seo"`
@@ -5459,6 +5487,18 @@ Parts: `ca-badge--inline` `ca-trend-badge`
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-turnstile`
+
+## UpdateNotice
+
+`import { UpdateNotice } from "@codeatlasdev/ui/offline"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `release?` | `ReleaseWatch` |  | The watcher to follow. Omit it and the notice starts its own `releaseWatch()`. |
+| `variant?` | `'inline' \| 'banner'` | `'banner'` | `banner` spans its container edge to edge; `inline` is a card in the flow. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-update-notice__actions` `ca-update-notice__text`
 
 ## UserCell
 
@@ -8712,6 +8752,16 @@ Copies `text` to clipboard on click; fires 'copy' custom event.
 const clipboard: Action<HTMLElement, string, { oncopy: (e: CustomEvent<string>) => void; }>
 ```
 
+### createWarmOnIdle
+
+`import { createWarmOnIdle } from "@codeatlasdev/ui/actions"`
+
+Builds the `warmOnIdle` action around a route loader. `warmOnIdle` from `@codeatlasdev/ui/kit` is this with SvelteKit's `preloadCode`; use this one directly with any other router.
+
+```ts
+function createWarmOnIdle(preload: RoutePreloader): Action<HTMLElement, WarmOnIdleOptions | readonly string[]>
+```
+
 ### edgeSwipeBack
 
 `import { edgeSwipeBack } from "@codeatlasdev/ui/actions"`
@@ -8817,9 +8867,11 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
+| `RoutePreloader` | `type RoutePreloader = (route: string) => Promise<unknown>;` | The loader a router gives you: SvelteKit's `preloadCode`, or your own `import()` map. |
 | `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
 | `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
 | `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
+| `WarmOnIdleOptions` | `interface WarmOnIdleOptions { routes: readonly string[]; timeout?: number; }` |  |
 
 #### EdgeSwipeBackOptions
 
@@ -8849,6 +8901,13 @@ Types:
 |---|---|---|
 | `duration?` | `number` | How long Undo stays on screen, in ms. Default 5000. |
 | `label?` | `string` | The button label. Default "Undo" in the active locale. |
+
+#### WarmOnIdleOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `routes` | `readonly string[]` | Routes to load (`"/orders"`): the pages a user is likely to open next. |
+| `timeout?` | `number` | Longest wait for an idle moment before loading anyway, in ms. @default 2000 |
 
 ## @codeatlasdev/ui/analytics
 
@@ -9622,6 +9681,16 @@ Returns a reactive string with the current page title resolved from a NavModule[
 function usePageTitle(modules: NavModule[]): Readable<string>
 ```
 
+### warmOnIdle
+
+`import { warmOnIdle } from "@codeatlasdev/ui/kit"`
+
+Loads the code of likely next routes when the browser is idle, with SvelteKit's `preloadCode`. Never while a finger is down and never with Save-Data or a 2G connection. The routes the service worker already precaches for the boot do not need to be listed.
+
+```ts
+const warmOnIdle: Action<HTMLElement, readonly string[] | WarmOnIdleOptions, Record<never, any>>
+```
+
 Types:
 
 | Type | Declaration | Notes |
@@ -9931,6 +10000,339 @@ Types:
 |---|---|---|
 | `step?` | `number` | Delay in ms between one child and the next. Default 40. |
 | `on?` | `"mount" \| "view"` | `'mount'` (default) plays at once; `'view'` waits until the parent is 15% in view, once. |
+
+## @codeatlasdev/ui/offline
+
+### claimChunkReload
+
+`import { claimChunkReload } from "@codeatlasdev/ui/offline"`
+
+The right to reload for a chunk error: `true` the first time in this tab's session, `false` after, so a chunk that is missing for good (not a deploy) cannot reload the page in a loop. `false` too when `sessionStorage` is blocked, where the claim cannot be remembered.
+
+```ts
+function claimChunkReload(storage?: Pick<Storage, "getItem" | "setItem">): boolean
+```
+
+### clearFormDirty
+
+`import { clearFormDirty } from "@codeatlasdev/ui/offline"`
+
+Forgets every edit tracked so far (tests, or after your own save that bypasses `submit`).
+
+```ts
+function clearFormDirty(): void
+```
+
+### createChatStream
+
+`import { createChatStream } from "@codeatlasdev/ui/offline"`
+
+Streams a chat run and keeps it going.
+
+```ts
+function createChatStream(options: ChatStreamOptions): ChatStream
+```
+
+### createEventStream
+
+`import { createEventStream } from "@codeatlasdev/ui/offline"`
+
+Opens a server-sent events stream and keeps it open.
+
+```ts
+function createEventStream(options: EventStreamOptions): EventStream
+```
+
+### createOutbox
+
+`import { createOutbox } from "@codeatlasdev/ui/offline"`
+
+A queue of actions that must reach the server even when the user is offline or the call fails. `add()` keeps the action (and `localStorage`, with `storageKey`); while the network is up it is sent at once, otherwise on the `online` event, always in the order it was added. One failure stops the queue behind it, so a later action never overtakes an earlier one: the failed item stays with `status: "failed"` until `retry(id)`, a new `flush()` or `discard(id)`. Pair it with `<ConnectionStatus {outbox} />` and `<SendState>` on the pending card.
+
+```ts
+function createOutbox<T>(options: OutboxOptions<T>): Outbox<T>
+```
+
+### isChunkLoadError
+
+`import { isChunkLoadError } from "@codeatlasdev/ui/offline"`
+
+Whether `error` is the browser failing to load a code-split chunk, which is what a deploy does to a tab that opened before it.
+
+```ts
+function isChunkLoadError(error: unknown): boolean
+```
+
+### isFormDirty
+
+`import { isFormDirty } from "@codeatlasdev/ui/offline"`
+
+Whether the user has typed into a form (or other field) on this page and not submitted it, or an element carries `data-ca-dirty` (set it from your own state for a form the browser cannot see, such as a rich text editor). A reload while this is true loses their work.
+
+```ts
+function isFormDirty(): boolean
+```
+
+### recoverFromChunkErrors
+
+`import { recoverFromChunkErrors } from "@codeatlasdev/ui/offline"`
+
+Reloads the page once when a chunk fails to load (a tab that opened before a deploy asks for a file the new build no longer has). The first chunk error of the session reloads; a second does not, and surfaces as the error it is. With unsaved edits it reloads nothing and calls `onBlocked`. Listens to Vite's `vite:preloadError`, rejected dynamic imports and script errors. Returns the function that stops it.
+
+```ts
+function recoverFromChunkErrors(options?: ChunkRecoveryOptions): () => void
+```
+
+### releaseWatch
+
+`import { releaseWatch } from "@codeatlasdev/ui/offline"`
+
+Watches for a new release. It asks the service worker for an update on start, each time the tab becomes visible, when the network returns and every `intervalMinutes`; a worker that finishes installing while the old one still controls the page sets `ready`. `apply()` then swaps and reloads, but never over a dirty form unless you force it. Call it once, at the app root (browser only; on the server it is inert).
+
+```ts
+function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `ChatStream` | `interface ChatStream { stop(): Promise<void>; }` |  |
+| `ChatStreamEnd` | `interface ChatStreamEnd { reason: "done" \| "idle" \| "stopped"; }` |  |
+| `ChatStreamError` | `interface ChatStreamError { code: "run_in_progress" \| "http" \| "network" \| "frame"; status?: number; }` |  |
+| `ChatStreamOptions` | `interface ChatStreamOptions { url: string \| URL; onFrame: (frame: unknown) => void; onEnd?: (end: ChatStreamEnd) => void; onError?: (error: ChatStreamError) => void; prepare?: (info: { resume: boolean }) => RequestInit \| Promise<RequestInit>; stopUrl?: string \| URL; retries?: number; fetch?: typeof fetch; }` |  |
+| `ChunkRecoveryOptions` | `interface ChunkRecoveryOptions { reload?: () => void; onBlocked?: () => void; storage?: Pick<Storage, "getItem" \| "setItem">; }` |  |
+| `EventStream` | `interface EventStream { readonly state: EventStreamState; readonly cursor: string \| undefined; close(): void; }` |  |
+| `EventStreamError` | `interface EventStreamError { status?: number; fatal: boolean; }` |  |
+| `EventStreamMessage` | `interface EventStreamMessage { event: string; data: string; id?: string; }` |  |
+| `EventStreamOptions` | `interface EventStreamOptions { url: string \| URL; cursor?: string; cursorParam?: string; headers?: HeadersInit \| (() => HeadersInit \| Promise<HeadersInit>); onEvent: (message: EventStreamMessage) => void; onState?: (state: EventStreamState) => void; onError?: (error: EventStreamError) => void; poll?: () => unknown \| Promise<unknown>; pollMs?: number; baseDelayMs?: number; maxDelayMs?: number; jitterMs?: number; idleMs?: number; stopOn?: readonly number[]; fetch?: typeof fetch; random?: () => number; }` |  |
+| `EventStreamState` | `type EventStreamState = \| "connecting" \| "live" \| "reconnecting" \| "polling" \| "offline" \| "closed";` |  |
+| `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; destroy(): void; }` |  |
+| `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; }` |  |
+| `OutboxOptions` | `interface OutboxOptions<T> { send: (payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>; storageKey?: string; online?: () => boolean; onSent?: (item: OutboxItem<T>, result: unknown) => void; onFailed?: (item: OutboxItem<T>, error: unknown) => void; }` |  |
+| `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
+| `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| Promise<boolean>; recoverChunks?: boolean; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
+
+#### ChatStream
+
+| Field | Type | Notes |
+|---|---|---|
+| `stop` | `() => Promise<void>` | Closes the reader at once and asks the server to stop the run, once. Never throws; calling it again does nothing. |
+
+#### ChatStreamEnd
+
+| Field | Type | Notes |
+|---|---|---|
+| `reason` | `"done" \| "idle" \| "stopped"` | `done`: the `[DONE]` frame arrived. `idle`: the server answered 204, nothing is running (the run ended, or there was none to resume). `stopped`: `stop()` was called. |
+
+#### ChatStreamError
+
+| Field | Type | Notes |
+|---|---|---|
+| `code` | `"run_in_progress" \| "http" \| "network" \| "frame"` | `run_in_progress`: the server answered 409, an answer is already being written (a state, not a failure to show as text). `http`: any other refusal, with `status`. `network`: the connection kept dropping. `frame`: one frame was not JSON; the stream goes on. |
+| `status?` | `number` |  |
+
+#### ChatStreamOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | `string \| URL` | The endpoint that streams the run (and resumes it: it answers 204 when nothing runs). |
+| `onFrame` | `(frame: unknown) => void` | Called once per frame, parsed from JSON, in order, never twice for the same frame. |
+| `onEnd?` | `(end: ChatStreamEnd) => void` |  |
+| `onError?` | `(error: ChatStreamError) => void` |  |
+| `prepare?` | `(info: { resume: boolean }) => RequestInit \| Promise<RequestInit>` | Shapes each request (method, headers, body). `resume` is true after a dropped connection or a reload. |
+| `stopUrl?` | `string \| URL` | The endpoint `stop()` POSTs to, so the server stops writing the answer. |
+| `retries?` | `number` | Reconnect attempts after a drop before giving up with `network`. @default 5 |
+| `fetch?` | `typeof fetch` |  |
+
+#### ChunkRecoveryOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `reload?` | `() => void` | Reloads the page. @default `location.reload()` |
+| `onBlocked?` | `() => void` | The user has unsaved edits, so the page was not reloaded; show them a notice instead (`releaseWatch` sets `ready`). |
+| `storage?` | `Pick<Storage, "getItem" \| "setItem">` | Where the one-reload claim lives. @default sessionStorage |
+
+#### EventStream
+
+| Field | Type | Notes |
+|---|---|---|
+| `state` | `EventStreamState` |  |
+| `cursor` | `string \| undefined` | The id of the last event received, or the initial `cursor`. |
+| `close` | `() => void` | Ends the stream: aborts the request and every timer. |
+
+#### EventStreamError
+
+| Field | Type | Notes |
+|---|---|---|
+| `status?` | `number` | The HTTP status of a refused connection; absent for a network failure. |
+| `fatal` | `boolean` | `true` when the client will not try again. |
+
+#### EventStreamMessage
+
+| Field | Type | Notes |
+|---|---|---|
+| `event` | `string` | The `event:` field; `"message"` when the server sent none. |
+| `data` | `string` |  |
+| `id?` | `string` | The `id:` field, also kept as the cursor sent on the next connection. |
+
+#### EventStreamOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | `string \| URL` |  |
+| `cursor?` | `string` | Where to resume from on the first connection. Later connections resume from the last `id:` received. |
+| `cursorParam?` | `string` | Sent as the `Last-Event-ID` header and, with `cursorParam`, as that query parameter. @default `"Last-Event-ID"` |
+| `headers?` | `HeadersInit \| (() => HeadersInit \| Promise<HeadersInit>)` | Extra request headers (an `Authorization` token). |
+| `onEvent` | `(message: EventStreamMessage) => void` | Called for every event. |
+| `onState?` | `(state: EventStreamState) => void` |  |
+| `onError?` | `(error: EventStreamError) => void` |  |
+| `poll?` | `() => unknown \| Promise<unknown>` | Catches up on what the stream may have missed: a version check, a refetch. Runs every `pollMs` while the stream is open, so a lost event is recovered within a minute, and once when the server asks us to wait. |
+| `pollMs?` | `number` |  |
+| `baseDelayMs?` | `number` | First reconnect delay; it doubles each failed attempt up to `maxDelayMs`. @default 1000 |
+| `maxDelayMs?` | `number` |  |
+| `jitterMs?` | `number` | Random delay (0 to this) added to each reconnect, so a thousand clients do not return together. @default 1500 |
+| `idleMs?` | `number` | No bytes (events or `:` heartbeats) for this long means the connection is dead: reconnect. @default 45_000 |
+| `stopOn?` | `readonly number[]` | Statuses that end the stream for good. @default [401, 403] |
+| `fetch?` | `typeof fetch` |  |
+| `random?` | `() => number` |  |
+
+#### Outbox
+
+| Field | Type | Notes |
+|---|---|---|
+| `items` | `readonly OutboxItem<T>[]` | The queue, oldest first. Reactive. |
+| `pending` | `number` | Actions not yet delivered (queued, sending or failed). |
+| `syncing` | `boolean` | The queue is emptying right now. |
+| `add` | `(payload: T) => OutboxItem<T>` | Queues an action and starts sending it when the network is up. |
+| `flush` | `() => Promise<void>` | Sends the queue in order, stopping at the first failure. Runs by itself when the network returns. |
+| `retry` | `(id: string) => Promise<void>` | Tries a failed action again, then the ones behind it. |
+| `discard` | `(id: string) => void` | Drops an action (the user gave up on it); the queue moves on. |
+| `destroy` | `() => void` | Removes the `online` listener. |
+
+#### OutboxItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `payload` | `T` |  |
+| `status` | `"queued" \| "sending" \| "failed"` | `queued` waits its turn, `sending` is on the wire, `failed` stopped the queue until `retry` or `discard`. |
+| `attempts` | `number` | Sends tried so far. |
+
+#### OutboxOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `send` | `(payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>` | Sends one action. Reject (or throw) when it did not get through; resolve when the server has it. |
+| `storageKey?` | `string` | `localStorage` key that keeps the queue across reloads (payloads must be JSON). Omit to keep it in memory only. |
+| `online?` | `() => boolean` | Whether the network is up. @default `navigator.onLine` |
+| `onSent?` | `(item: OutboxItem<T>, result: unknown) => void` | An action went through. `result` is what `send` resolved to: swap the pending card for the real one here. |
+| `onFailed?` | `(item: OutboxItem<T>, error: unknown) => void` | An action failed and the queue stopped on it: keep its card with a "try again". |
+
+#### ReleaseWatch
+
+| Field | Type | Notes |
+|---|---|---|
+| `ready` | `boolean` | A newer version is waiting: show `UpdateNotice`. |
+| `dirty` | `boolean` | The user has unsaved edits: reloading would lose them. |
+| `check` | `() => Promise<void>` | Asks the browser for a newer worker now. |
+| `apply` | `(options?: { force?: boolean }) => Promise<"reloading" \| "blocked">` | Takes the new version: tells the waiting worker to activate and reloads once it controls the page. With unsaved edits it does nothing and resolves `"blocked"` until `force` is true. |
+| `stop` | `() => void` | Stops every listener and timer. |
+
+#### ReleaseWatchOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `intervalMinutes?` | `number` | Minutes between checks while the tab stays open; it also checks on start, when the tab becomes visible and when the network returns. @default 30 |
+| `poll?` | `() => boolean \| Promise<boolean>` | For an app with no service worker: resolves `true` when a newer build is out (a version file, or SvelteKit's `updated.check()`). |
+| `recoverChunks?` | `boolean` | Reload the page once on a chunk error (see `recoverFromChunkErrors`). @default true |
+| `registration?` | `ServiceWorkerRegistration` | The registration to watch. @default the one `navigator.serviceWorker.getRegistration()` returns |
+| `reload?` | `() => void` | Reloads the page. @default `location.reload()` |
+
+## @codeatlasdev/ui/offline/worker
+
+### CLEAR_USER_CACHES
+
+`import { CLEAR_USER_CACHES } from "@codeatlasdev/ui/offline/worker"`
+
+The page signs the user out: every cache the worker does not own goes.
+
+```ts
+const CLEAR_USER_CACHES: "CLEAR_USER_CACHES"
+```
+
+### createAppServiceWorker
+
+`import { createAppServiceWorker } from "@codeatlasdev/ui/offline/worker"`
+
+Registers the install, activate, message and fetch handlers of an app service worker.
+
+```ts
+function createAppServiceWorker(options: AppServiceWorkerOptions): void
+```
+
+### SKIP_WAITING
+
+`import { SKIP_WAITING } from "@codeatlasdev/ui/offline/worker"`
+
+The page asks the waiting worker to take over (`registration.waiting.postMessage`).
+
+```ts
+const SKIP_WAITING: "SKIP_WAITING"
+```
+
+### WORKER_CACHE_PREFIX
+
+`import { WORKER_CACHE_PREFIX } from "@codeatlasdev/ui/offline/worker"`
+
+Cache name prefix of everything the worker owns: the shell caches and the assets cache.
+
+```ts
+const WORKER_CACHE_PREFIX: "ca-"
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `AppServiceWorkerOptions` | `interface AppServiceWorkerOptions { version: string; offlineUrl?: string; shell?: string; precache?: readonly string[]; bypass?: readonly (string \| RegExp)[]; isAsset?: (url: URL, request: WorkerRequest) => boolean; maxAssets?: number; maxPrecache?: number; worker?: WorkerScope; }` |  |
+| `WorkerRequest` | `interface WorkerRequest { url: string; method: string; mode: string; destination: string; }` | The part of `Request` the worker reads. |
+| `WorkerScope` | `interface WorkerScope { location: { origin: string }; registration: { active: unknown }; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> }; caches: { open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }; fetch(request: string \| WorkerRequest): Promise<Response>; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. |
+
+#### AppServiceWorkerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `version` | `string` | Build id (`version` from `$app/env`, or any string that changes with each deploy). The shell cache is named after it, so installing build N+1 and activating it leaves only the boot assets of N+1. |
+| `offlineUrl?` | `string` | The prerendered offline page, cached on install and returned when a navigation fails. @default "/offline" |
+| `shell?` | `string` | A generic app document (no user data) cached on install. Offline, any navigation gets it with a 200 so a client-rendered app can paint from the JS it already has; without it the offline page answers. |
+| `precache?` | `readonly string[]` | Boot assets cached on install (hashed JS and CSS of the entry route). One that fails to download does not abort the install. |
+| `bypass?` | `readonly (string \| RegExp)[]` | Requests the worker never touches: the browser goes straight to the network. A string matches the start of the path (`"/api/"`), a RegExp is tested against it. |
+| `isAsset?` | `(url: URL, request: WorkerRequest) => boolean` | Decides which same-origin GET requests are static assets, cached on first use. Default: scripts, styles, fonts, images, workers and `/_app/immutable/`. |
+| `maxAssets?` | `number` | Ceiling of the runtime assets cache; the oldest entries go first. @default 150 |
+| `maxPrecache?` | `number` | Ceiling of `precache`; the rest is dropped with a warning. @default 400 |
+| `worker?` | `WorkerScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
+
+#### WorkerRequest
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | `string` |  |
+| `method` | `string` |  |
+| `mode` | `string` |  |
+| `destination` | `string` |  |
+
+#### WorkerScope
+
+| Field | Type | Notes |
+|---|---|---|
+| `location` | `{ origin: string }` |  |
+| `registration` | `{ active: unknown }` |  |
+| `skipWaiting` | `() => Promise<void>` |  |
+| `clients` | `{ claim(): Promise<void> }` |  |
+| `caches` | `{ open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }` |  |
+| `fetch` | `(request: string \| WorkerRequest) => Promise<Response>` |  |
+| `addEventListener` | `(type: string, listener: (event: never) => void) => void` |  |
 
 ## @codeatlasdev/ui/pwa
 
@@ -12485,6 +12887,16 @@ Vite plugin: at build start, warns when `+error.svelte` (and `src/error.html`) a
 function caErrorPlugin(options?: CaErrorPluginOptions): Plugin
 ```
 
+### caServiceWorkerPlugin
+
+`import { caServiceWorkerPlugin } from "@codeatlasdev/ui/vite"`
+
+Vite plugin: at build start, warns when the app's service worker calls `skipWaiting()` on its own. A worker that skips waiting on every install replaces the code of a session that is already open, so a lazy chunk of the old build 404s and a half-filled form meets new code. `createAppServiceWorker` (`@codeatlasdev/ui/offline/worker`) skips waiting only on the first install and when the page asks.
+
+```ts
+function caServiceWorkerPlugin(options?: CaServiceWorkerPluginOptions): Plugin
+```
+
 ### caThemePlugin
 
 `import { caThemePlugin } from "@codeatlasdev/ui/vite"`
@@ -12614,6 +13026,7 @@ Types:
 | `BrowserLike` | `interface BrowserLike { newContext: (options: { deviceScaleFactor: number; viewport: { width: number; height: number }; }) => Promise<{ newPage: () => Promise<PageLike>; close: () => Promise<void> }>; }` | The subset of Playwright's `Browser` this module uses. |
 | `CaBrandPluginOptions` | `interface CaBrandPluginOptions { mark?: string; theme?: ThemeOptions; outDir?: string; base?: string; manifestFile?: string; name?: string; shortName?: string; manifest?: BrandManifestOptions; devTint?: string; }` |  |
 | `CaErrorPluginOptions` | `interface CaErrorPluginOptions extends ErrorHtmlOptions { root?: string; routesDir?: string; scaffold?: boolean; scaffoldErrorHtml?: boolean; }` |  |
+| `CaServiceWorkerPluginOptions` | `interface CaServiceWorkerPluginOptions { root?: string; }` |  |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
@@ -12676,6 +13089,12 @@ Types:
 | `routesDir?` | `string` |  |
 | `scaffold?` | `boolean` | Write default +error.svelte and src/error.html if absent. Files are NEVER overwritten. Default: false (warn only). |
 | `scaffoldErrorHtml?` | `boolean` | Whether to also scaffold src/error.html. Only used when scaffold:true. The page takes its colors from `theme` (pass the same object as `caThemePlugin`) and its copy and `lang` from `locale`; the plugin warns when `locale` is not set, since the copy is then English. |
+
+#### CaServiceWorkerPluginOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `root?` | `string` |  |
 
 #### FontDescriptor
 
