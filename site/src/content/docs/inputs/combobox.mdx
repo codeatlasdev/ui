@@ -23,7 +23,7 @@ import CreatableSrc from "~/demos/inputs/combobox/Creatable.svelte?raw";
 <Combobox label="Framework" options={[{ value: "svelte", label: "Svelte" }]} bind:value />
 ```
 
-Typing in the popup filters options by label, ignoring case and accents (`sao` finds "São Paulo"), ranks matches at the start of a word first and highlights the matched text. Printable keys always go to the search field. Opening the list moves focus to the search input. Pass a `label` (or `ariaLabel`) so the trigger and listbox have an accessible name. It has no `name` prop and does not submit with a native form (unlike `Select`): read `value` instead.
+Typing in the popup filters options by label, ignoring case and accents (`sao` finds "São Paulo"), ranks matches at the start of a word first and highlights the matched text. Printable keys always go to the search field. Escape clears the typed text first and closes the list when the field is empty. Opening the list moves focus to the search input. Pass a `label` (or `ariaLabel`) so the trigger and listbox have an accessible name. It has no `name` prop and does not submit with a native form (unlike `Select`): read `value` instead.
 
 Spacing, label and hint typography and the typed text come from the shared field tokens (`--ca-field-gap`, `--ca-field-label-leading`, `--ca-field-label-tracking`, `--ca-field-hint-leading`, `--ca-field-hint-tracking`, `--ca-input-letter-spacing`, `--ca-input-line-height`); `--ca-cb-*` (and `components.combobox`) set this component only and win. See [Field tokens](/docs/getting-started/theming/#field-tokens).
 
@@ -34,10 +34,37 @@ Spacing, label and hint typography and the typed text come from the shared field
 
 Set `multiple` and bind `value` to a `string[]`. The popup becomes a `listbox` with `aria-multiselectable`, each pick toggles its option (`aria-selected`) and the list stays open so you can keep picking. Selected values show as removable chips above the trigger, and the trigger keeps the placeholder so it still reads as the place to add more; set `showCount` to show "N selected" there instead. With the search input focused, `Enter` toggles the highlighted option and `Backspace` on an empty query removes the last chip.
 
-Add `creatable` to offer a `Create "text"` row when the query matches no option exactly. Choosing it appends the text to `value` and calls `oncreate(text)`: add it to `options` there if you want it to stay selectable. In single mode `creatable` sets `value` to the new text and closes the list.
+Add `creatable` to offer a `Create "text"` row when the query matches no option exactly. Choosing it appends the text to `value` and calls `oncreate(text)`: add it to `options` there if you want it to stay selectable. Text left in the field when the list closes by Tab or an outside press is kept as a new value too; Escape throws it away. In single mode `creatable` sets `value` to the new text and closes the list.
 
 <Demo title="Multiple" description="Searchable multi-select with removable chips and a disabled option." src={MultipleSrc}><Multiple client:visible /></Demo>
 <Demo title="Creatable tags" description="Create a tag from the search text when nothing matches." src={CreatableSrc}><Creatable client:visible /></Demo>
+
+## Options from a server
+
+For a list too long to ship (cities, addresses, people), pass `loadOptions(query, { signal, offset })` instead of `options`. It is called when the list opens and, after `debounce` ms (default 200), when the text changes; the list is then the server's answer, not filtered again here. A request that is replaced is aborted through `signal` and its answer is never shown. Return the options, or `{ options, total }` to page.
+
+```svelte
+<Combobox
+  label="City"
+  bind:value
+  minChars={2}
+  loadOptions={async (q, { signal, offset }) => {
+    const r = await fetch(`/api/cities?q=${encodeURIComponent(q)}&offset=${offset}`, { signal });
+    const { items, total } = await r.json();
+    return { options: items, total };
+  }}
+/>
+```
+
+With `total`, the list ends with "Showing 50 of 250" and asks for the next page, with `offset` set to how many it already holds, when you scroll near the end or arrow to the last option. While a request runs the listbox is `aria-busy` and says "Loading…"; a failure shows an alert with a "Try again" button; fewer characters than `minChars` ask nothing and say "Type at least N characters". The label of a chosen option is kept for the trigger and the chips after the list moves on.
+
+## Thousands of options
+
+`virtualize` renders only the rows in view, so a list of 5,000 opens at once. Rows get one fixed height (36px, 44px on a touch screen), `group` headers are not drawn, and every row carries `aria-setsize` and `aria-posinset`, so a screen reader still hears "City 4,999, 4,999 of 5,000". Arrow keys, `Home`, `End` and typing work over the whole list.
+
+## A sheet on a phone
+
+`sheet="coarse"` opens the list in a bottom [Sheet](/docs/feedback/sheet/) on a touch screen (`pointer: coarse`) instead of a popover: the search field is focused when the keyboard was primed by the tap, and every row is a 44px target. A mouse keeps the popover, and the choice is made when the list opens, so it never swaps while in use.
 
 <Props rows={[
   { name: "value", type: "string | string[]", default: "'' (or [] when multiple)", description: "Bindable selected value. A `string[]` when `multiple` is set." },
@@ -47,6 +74,11 @@ Add `creatable` to offer a `Create "text"` row when the query matches no option 
   { name: "validateCreate", type: "(value: string) => string | undefined", description: "Refuses a new tag: return the message to show (an alert under the search field, the typed text stays). A tag already in the value is always refused with \"Already added\"." },
   { name: "max", type: "number", description: "Multiple: at most this many values. A pick or a new tag past it is refused with \"Limit of N reached\"." },
   { name: "oncreate", type: "(value: string) => void", description: "Called with the new text when the create row is chosen." },
+  { name: "loadOptions", type: "(query, { signal, offset }) => Promise<ComboboxOption[] | { options, total? }>", description: "Gets the options from your server for the typed text. Replaces `options`. A replaced request is aborted and its answer never shown; `total` turns on \"Showing N of M\" and paging by scroll or arrow." },
+  { name: "debounce", type: "number", default: "200", description: "With `loadOptions`: milliseconds after the last keystroke before asking." },
+  { name: "minChars", type: "number", default: "0", description: "With `loadOptions`: fewer characters ask nothing and show \"Type at least N characters\"." },
+  { name: "virtualize", type: "boolean", default: "false", description: "Renders only the rows in view, for thousands of options. Rows have a fixed height and group headers are not drawn." },
+  { name: "sheet", type: "false | 'coarse'", default: "false", description: "`'coarse'` opens the list in a bottom Sheet on a touch screen, with the field focused and 44px rows." },
   { name: "options", type: "ComboboxOption[]", description: "Options: { value, label, disabled?, group? }. `group` renders section headers (see Grouped options)." },
   { name: "label", type: "string", description: "Visible label above the trigger." },
   { name: "hideLabel", type: "boolean", default: "false", description: "Renders the label with `.ca-sr-only`: read by screen readers, not shown. For a field in a toolbar, table or grid that already shows its name." },

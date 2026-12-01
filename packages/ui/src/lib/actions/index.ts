@@ -1,6 +1,8 @@
 export { autofocus, focusTextField, primeKeyboard } from "./autofocus.js";
 export { clickOutside } from "./click-outside.js";
 export { clipboard } from "./clipboard.js";
+export type { DropFilesOptions } from "./dropfiles.js";
+export { dropfiles } from "./dropfiles.js";
 export type { EdgeSwipeBackOptions } from "./edge-swipe-back.js";
 export { edgeSwipeBack } from "./edge-swipe-back.js";
 export { focusTrap } from "./focus-trap.js";

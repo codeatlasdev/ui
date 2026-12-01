@@ -30,10 +30,40 @@ Native input attributes (`name`, `capture`, `data-*`...) are spread on the `<inp
 
 <Demo title="External trigger, no list" description="list={false} plus an Add files button that calls open()." src={ExternalTriggerSrc}><ExternalTrigger client:visible /></Demo>
 
+## Limits, paste and a tray
+
+`limits={{ count, bytesByMime }}` caps what is taken, whether it comes from the picker, a drop or a paste. `count` is the most files at once and counts those already attached plus `inFlight` (files your app is still uploading when `list={false}`): with 3 uploading and `count: 4` the fourth is taken and the fifth refused. `bytesByMime` sets a size by type, most specific first (`image/png`, then `image/*`, then `*`): `{ "image/*": 10 * 1024 * 1024, "application/pdf": 20 * 1024 * 1024 }` refuses an 11 MB image and takes a 19 MB PDF. A file whose type is not in `accept` is refused on a drop too, not only in the picker. Refused files are never added; each gets a message (a refused file never uses up a place), and `onreject(rejections)` receives `{ file, reason: "type" | "size" | "count", message }`. These are client checks: validate again on the server, from the same numbers.
+
+A file pasted while focus is in the component (a screenshot, a copied image) is added like a drop; a text paste is left alone. The same behaviour is the `dropfiles` action in `@codeatlasdev/ui/actions`, for your own target: `<div use:dropfiles={{ onfiles: (files, source) => … }}>`.
+
+`tray` swaps the plain list for attachment rows: a preview for an image, name and size, the state your `status(file)` returns (`{ state: "uploading", progress: 0.4 }`, `"done"`, `"error"` with `error`), a progress bar, a remove button, and refused files with their message and a dismiss button. `status` reads your own `$state`, so the rows follow your upload. Pass a snippet (`tray={myRows}`) to draw the rows yourself; it receives `{ key, file, preview, status, alt, missingAlt, setAlt, remove }[]`.
+
+`altRequired` asks for a description of every image: the tray shows a text field per image, and `ready` (bindable) is `false` until each has one, so `<Button disabled={!ready}>Send</Button>` is blocked, with the reason, until they do. A PDF needs none.
+
+```svelte
+<script>
+  let files = $state([]);
+  let ready = $state(true);
+</script>
+
+<FileUpload bind:files bind:ready multiple tray altRequired
+  accept="image/jpeg,image/png,image/webp,application/pdf"
+  limits={{ count: 4, bytesByMime: { "image/*": 10 * 1024 * 1024, "application/pdf": 20 * 1024 * 1024 } }}
+  status={(f) => uploads[f.name] ?? {}} />
+<Button disabled={!ready} disabledReason={ready ? undefined : "Describe every image"}>Send</Button>
+```
+
 <Props rows={[
   { name: "files", type: "File[]", default: "[]", description: "Bindable list of selected files." },
   { name: "accept", type: "string", description: "Accepted types, for example \"image/*,.pdf\". Shown as the hint when hint is not set." },
   { name: "multiple", type: "boolean", default: "false", description: "Allows selecting multiple files." },
+  { name: "limits", type: "{ count?: number; bytesByMime?: Record<string, number> }", description: "Most files at once (attached and in flight included) and the largest size by type (`image/png`, `image/*`, `*`). Applies to the picker, a drop and a paste." },
+  { name: "inFlight", type: "number", default: "0", description: "Files your app is still uploading (`list={false}`): they count toward `limits.count`." },
+  { name: "onreject", type: "(rejections: FileRejection[]) => void", description: "The files refused by `accept`, `maxSize` or `limits`: `{ file, reason: type | size | count, message }`." },
+  { name: "tray", type: "boolean | Snippet<[TrayItem[]]>", default: "false", description: "Attachment rows with preview, state, progress, remove and refused files. A snippet draws the rows yourself. Needs `list`." },
+  { name: "status", type: "(file: File) => FileStatus", description: "The upload state of each file for the tray: `{ state?: queued | uploading | done | error, progress?: 0-1, error? }`." },
+  { name: "altRequired", type: "boolean", default: "false", description: "Every image needs a description: a field per image in the tray." },
+  { name: "ready", type: "boolean", default: "true", description: "Bindable. `false` while an image still lacks its description (`altRequired`): bind it to disable Send." },
   { name: "maxSize", type: "number", description: "Maximum file size in bytes. Larger files are rejected with an error." },
   { name: "label", type: "string", default: "'Drop files here or click to browse' (localized)", description: "Drop zone text and accessible name." },
   { name: "hint", type: "string", description: "Helper text below the label." },

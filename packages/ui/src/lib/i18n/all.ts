@@ -98,6 +98,7 @@ import { soundToggle } from "./groups/soundToggle.js";
 import { spinner } from "./groups/spinner.js";
 import { splashScreen } from "./groups/splashScreen.js";
 import { stepper } from "./groups/stepper.js";
+import { stepWizard } from "./groups/stepWizard.js";
 import { table } from "./groups/table.js";
 import { textField } from "./groups/textField.js";
 import { themeToggle } from "./groups/themeToggle.js";
@@ -197,6 +198,7 @@ export const groups = {
 	spinner,
 	splashScreen,
 	stepper,
+	stepWizard,
 	textField,
 	themeToggle,
 	toast,

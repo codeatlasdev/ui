@@ -1,0 +1,95 @@
+---
+title: StepWizard
+description: One question per screen with a keyboard-first choice list, a search that never guesses, an item list step, a review and a saved draft.
+group: Inputs
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { StepWizard, createStepForm } from "@codeatlasdev/ui/forms";
+
+  const form = createStepForm({
+    steps: [
+      { id: "name", label: "What is your name?", hint: "As it appears on your ID.", kind: "text" },
+      { id: "size", label: "Which size?", kind: "choice", options: [{ value: "s", label: "Small" }, { value: "m", label: "Medium" }] },
+      { id: "day", label: "Which day?", kind: "date" },
+    ],
+    persist: { key: "order", scope: user.id, ttlDays: 7 },
+    onsubmit: (values) => api.send(values),
+  });
+</script>
+
+<StepWizard {form} autofocus />
+```
+
+[Stepped form](/docs/layout/wizard-form/) is the recipe for a short form with a card; `StepWizard` is the screen for a person who fills a form on a phone or on a factory floor with no training: one large question at a time, everything by keyboard, a review at the end. Call `createStepForm` while the component initialises (it reads the language from context) and pass it as `form`.
+
+## What it does
+
+- **One question per screen.** The label is the question (a real `<label>` for the field, so it is the field's accessible name), the hint is plain language under it. The body scrolls inside; the footer (Back on the left, Continue on the right, 44px or more) never leaves the screen, with the keyboard open either. Short content is centered; `topAligned` starts it at the top, `fillParent` makes a growing step (a text area, a list) fill the screen.
+- **Continue is never disabled.** A missing answer is explained under the field (`role="alert"`, `aria-invalid` on the field, the message in `aria-describedby`) and focus goes to the field. The message goes away when the person types. "Empty" is `null`, `undefined`, blank text or an empty list: the number `5` and the object `{ label: "X" }` are answers.
+- **Answers so far are chips** above the question (label and a truncated value). Tapping one reopens that step; Continue then returns to the step the person was on, so no step is skipped and none is seen blank. From the review, Change and then Continue return to the review.
+- **Keyboard.** Enter continues from a one-line field. In a text area Enter breaks the line and Ctrl or Cmd+Enter continues. Backspace and Esc never leave a step (WCAG 3.2.1). On the review, 1-9 reopen that step. Hints for the keys show on a keyboard and not on a touch screen.
+- **Validation** by step kind: required (the message depends on the kind: "Fill in this field", "Choose an option", "Add at least 1 item"), `date` (`DD/MM/YYYY`, a real calendar day, so `31/02/2026` is refused), `time` (`HH:MM`, so `99:99` shows "Invalid time"), `number` (decimal keyboard, pt-BR: `1,5` and `1.234,56`; no spinner and no `e`), then your `validate(value, values)` for a non-empty answer. On the review every step is checked again and the person lands on the first one with a problem, with its message.
+- **Review "Review your answers".** One row per step (— for an empty one), Change per row. The send button ignores a second press while `onsubmit` runs (`form.submitting`), so two Enters send once; a failure shows its message.
+- **Draft.** With `persist`, answers and the step are kept in `localStorage`. `scope` (the user id) keeps one person's draft from the next person at a shared PC; `ttlDays` drops an old one. A draft of an older version only reuses the answers whose shape still fits and returns to step 1 when its step no longer exists. `reset()` goes back to this form's initial answers and removes the draft; a send that works removes it too. On sign-out call `clearDrafts({ scope: user.id })`: it removes that user's drafts and keeps the others (without `scope` it removes all).
+- **Seeding.** `prefillStepForm(form, { name: "Ana" })` sets answers from outside (an AI agent, a link). They stay editable and the form opens on the first step still missing an answer, or on the review.
+
+## Step kinds
+
+| `kind` | Answer | Notes |
+|---|---|---|
+| `text`, `textarea` | `string` | `placeholder` is an example, never a dash. |
+| `number` | `string` as typed | Read it with `parseDecimalBR`. |
+| `date`, `time` | `string` | Masked as typed. |
+| `choice` | the option's `value` | [ChoiceList](#choicelist). |
+| `search` | `{ value, label, isNew? }` or `null` | [StepSearch](#stepsearch). |
+| `list` | `Record<string, string>[]` | [StepList](#steplist). |
+| `custom` | anything | The `customInput` snippet draws it; its context has `value`, `set`, `pick` and the `attrs` to put on the control (`id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`). |
+
+A `headerExtra` snippet goes above the chips (a title, a close button).
+
+## ChoiceList
+
+One answer out of a few, with no scroll of its own: 8 options per page and "Show more (N left)". With more than 8 a filter field appears (accents and case ignored; "No results for “x”" when nothing matches). Arrows move with wrap, Home and End jump, Enter picks, **1-9 pick that position and go on while the filter is empty** (with a filter typed, a digit is text), a letter filters, Esc clears the filter. An option with `unavailable: true` is shown with its badge but is never focused, highlighted or picked. `badge` and `hint` add text; the `option` snippet replaces the content of a row for a card with media. Its state (filter, page, highlight) belongs to one step: the wizard renders each step apart, so a filter never leaks into the next question.
+
+## StepSearch
+
+A search that never guesses. The text typed is always offered as a new entry ("New: “x”"). **Enter uses a suggestion only when it was highlighted or its exact name was typed** (accent, case and spacing ignored; a CPF or CNPJ by its digits through `SearchSuggestion.digits`); otherwise the typed text becomes the new entry. While a request runs Enter waits for the answer, and an answer to an older text is never used. `search(query, { signal })` gets an abort signal.
+
+## StepList
+
+A step that collects items: a form for one item, then a summary with Change, Remove and "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. `fields` can be an array or a function of the answers so far; a field has `default`, `required`, `type` (`text`, `number`, `choice`) and its own `summary(value)` text. A message about a field is a `role="alert"` that scrolls into view; `min` (default 1) is the fewest items.
+
+## Pure rules
+
+The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a browser: `choiceKeyAction`, `searchEnterAction`, `filterOptions` (on the accent-free search of `searchItems`), `isEmptyAnswer`, `parseDecimalBR`, `maskTime`, `isValidTime`.
+
+## createStepForm and StepForm
+
+| Option | Description |
+|---|---|
+| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
+| `initialValues` | Starting answers. `reset()` returns to these. |
+| `persist` | `{ key, scope?, ttlDays? }`: keep a draft in `localStorage`, for that user and for that many days. |
+| `onsubmit` | `(values) => void \| Promise<void>`, called from the review. A rejection shows its message; a success clears the draft. |
+
+| `StepForm` | Description |
+|---|---|
+| `values` | The answers by step id. |
+| `index`, `current`, `isReviewing` | Where the person is. |
+| `error`, `stepError`, `submitError`, `submitting` | Why the person cannot go on, the message for this step, a failed send, a send in progress. |
+| `setValue(id, value \| (prev) => next)` | A function never loses an update when called twice in a row. |
+| `advance()`, `back()`, `goTo(i)`, `jumpTo(i \| "review")`, `reset()`, `check(step)`, `clearDraft()` | `advance` is Continue (ignored while `submitting`). `goTo` from the review returns to the review; from a chip, to the step left. |
+
+<Props for="StepWizard" rows={[
+  { name: "form", type: "StepForm", description: "From `createStepForm`." },
+  { name: "submitLabel", type: "string", default: "'Send' (localized)", description: "Label of the button on the review." },
+  { name: "autofocus", type: "boolean", default: "false", description: "Focus the first question on mount. Every later step takes focus." },
+  { name: "customInput", type: "Snippet<[StepDef, StepInputContext]>", description: "The field of a `custom` step." },
+  { name: "headerExtra", type: "Snippet", description: "Above the chips." },
+  { name: "fillParent, topAligned", type: "boolean", default: "false", description: "A growing step fills the screen; a short step starts at the top." },
+]} />
+
+`.ca-step-wizard`, `__body`, `__inner`, `__chips`, `__chip`, `__question`, `__hint`, `__field`, `__input`, `__error`, `__review`, `__rows`, `__row`, `__change`, `__footer`, `__hints`, `__actions`; `.ca-choice`, `__filter`, `__list`, `__option`, `__num`, `__badge`, `__more`, `__empty`; `.ca-step-search`; `.ca-step-list`. The height is `--ca-step-wizard-height` (default `--ca-app-h`) and the reading width `--ca-step-wizard-width` (default 40rem).

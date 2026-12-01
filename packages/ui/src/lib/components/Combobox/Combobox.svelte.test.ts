@@ -93,8 +93,8 @@ describe("Combobox multiple (#295)", () => {
 	// animation and confuse subsequent tests (duplicate role="listbox" in DOM, navigation lock).
 	// Force-close any lingering popover before and after every test in this describe block.
 	afterEach(async () => {
-		// Close any open popup by pressing Escape
-		await userEvent.keyboard("{Escape}");
+		// Close any open popup: the first Escape clears the typed text (#720), the second closes the list
+		await userEvent.keyboard("{Escape}{Escape}");
 		// Wait for all listboxes to leave the DOM (createPresence exit animation)
 		await expect
 			.poll(() => document.querySelectorAll('[role="listbox"]').length, { timeout: 3000 })

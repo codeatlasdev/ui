@@ -1102,6 +1102,31 @@ Parts: `ca-chip-row` `ca-chip-row--fade` `ca-chip-row--sm` `ca-chip-row--wrap`
 
 Variables: `--ca-chip-row-h`
 
+## ChoiceList
+
+`import { ChoiceList } from "@codeatlasdev/ui/forms"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `options` | `readonly StepChoice[]` |  |  |
+| `value?` | `string` |  | The chosen option's `value`: it starts highlighted and carries `aria-selected`. |
+| `onpick` | `(value: string) => void` |  | Called when an option is picked (tap, Enter or a digit). |
+| `label?` | `string` |  | Accessible name of the list. Give this or `labelledby`. |
+| `labelledby?` | `string` |  |  |
+| `describedby?` | `string` |  |  |
+| `invalid?` | `boolean` | `false` |  |
+| `pageSize?` | `number` | `8` | Options per page. |
+| `autofocus?` | `boolean` | `false` | Focus the field on mount (a touch screen only when the keyboard was primed, like the other fields). |
+| `class?` | `string` | `''` |  |
+
+Snippets: `option` (`Snippet<[StepChoice]>`): Replaces the content of an option (a card with media): the label and hint are yours to draw.
+
+Parts: `ca-choice` `ca-choice__badge` `ca-choice__check` `ca-choice__empty` `ca-choice__filter` `ca-choice__hint` `ca-choice__label` `ca-choice__list` `ca-choice__more` `ca-choice__num` `ca-choice__option` `ca-choice__text`
+
+Variables: `--ca-field-border-width`
+
+Data attributes: `data-highlighted`, `data-selected`, `data-unavailable`
+
 ## ClampedText
 
 `import { ClampedText } from "@codeatlasdev/ui"`
@@ -1269,10 +1294,15 @@ Tokens: `--ca-color-picker-gap` `--ca-color-picker-pos` `--ca-color-picker-radiu
 | `validateCreate?` | `(value: string) => string \| undefined` |  | Refuses a new tag before it is added: return the message to show (the typed text stays for a fix); `undefined` accepts it. A tag already in the value is always refused ("Already added", #1214). |
 | `max?` | `number` |  | `multiple`: at most this many values; a pick or a new tag past it is refused with the limit (#1214). |
 | `showCount?` | `boolean` | `false` | Multiple mode: show "N selected" in the trigger instead of the placeholder. Default `false` (the chips already list the selection). |
+| `loadOptions?` | `(query: string, context: ComboboxLoadContext) => Promise<ComboboxOption[] \| ComboboxPage>` |  | Gets the options from your server for the typed text (the list is then the server's answer, not filtered here). Called when the list opens and, after `debounce`, when the text changes; a request that is replaced is aborted and its answer is never shown. Return the options, or `{ options, total }` to page: the list shows "Showing N of M" and calls again with `offset` as it nears its end (scroll, or arrowing to the last option). A rejection shows an alert with "Try again". `options` is ignored. |
+| `debounce?` | `number` | `200` | `loadOptions`: milliseconds to wait after the last keystroke before asking. |
+| `minChars?` | `number` | `0` | `loadOptions`: fewer characters than this asks nothing and shows "Type at least N characters". |
+| `virtualize?` | `boolean` | `false` | Renders only the rows in view (a list of thousands). Rows have one fixed height and `group` headers are not drawn. |
+| `sheet?` | `false \| 'coarse'` | `false` | `'coarse'`: on a touch screen (`pointer: coarse`) the list opens in a full-width `Sheet` with the field focused and 44px rows, instead of a popover. |
 
-Parts: `ca-combobox` `ca-combobox--error` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__search-wrap` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-date` `ca-date__wrap` `ca-field-optional` `ca-nf` `ca-nf__wrap` `ca-sel` `ca-sel__trigger` `ca-tf` `ca-tf__wrap` `ca-validity-proxy`
+Parts: `ca-combobox` `ca-combobox--error` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item--virtual` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__panel--sheet` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__retry` `ca-combobox__search-wrap` `ca-combobox__spacer` `ca-combobox__status` `ca-combobox__status--error` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-combobox__viewport--virtual` `ca-date` `ca-date__wrap` `ca-field-optional` `ca-nf` `ca-nf__wrap` `ca-sel` `ca-sel__trigger` `ca-tf` `ca-tf__wrap` `ca-validity-proxy`
 
-Variables: `--ca-anchor-width` `--ca-cb-gap` `--ca-cb-hint-leading` `--ca-cb-hint-tracking` `--ca-cb-label-line-height` `--ca-cb-label-tracking` `--ca-cb-letter-spacing` `--ca-cb-line-height` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-surface-floating`
+Variables: `--ca-anchor-width` `--ca-cb-count` `--ca-cb-gap` `--ca-cb-hint-leading` `--ca-cb-hint-tracking` `--ca-cb-label-line-height` `--ca-cb-label-tracking` `--ca-cb-letter-spacing` `--ca-cb-line-height` `--ca-cb-row` `--ca-cb-top` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-surface-floating`
 
 Data attributes: `data-ca-field` (`filled` `underline`), `data-disabled`, `data-highlighted`, `data-state` (`open`)
 
@@ -2486,6 +2516,13 @@ Parts: `ca-fieldset` `ca-fieldset__body` `ca-fieldset__description` `ca-fieldset
 | `label?` | `string` |  |  |
 | `hint?` | `string` |  |  |
 | `list?` | `boolean` | `true` | Show the built-in file list. `false` makes the component a plain picker: `onchange` gets only the files just picked (after `maxSize`), nothing is kept in `files`, and the app renders its own list (upload on pick, progress per file). |
+| `limits?` | `FileLimits` |  | Limits on what is taken, from the picker, a drop or a paste: `count` files at most (those already attached and `inFlight` ones included) and `bytesByMime` sizes by type (`image/*`, `application/pdf`, `*`). A file past a limit is refused with a message, never added, and reported to `onreject`. |
+| `inFlight?` | `number` | `0` | Files your app is still uploading (`list={false}` keeps none): they count toward `limits.count`. |
+| `onreject?` | `(rejections: FileRejection[]) => void` |  | Called with the files refused by `accept`, `maxSize` or `limits` (the messages are also shown). |
+| `tray?` | `boolean \| Snippet<[TrayItem[]]>` | `false` | The attached files as a tray: a preview for an image, name and size, the state your `status` function returns (progress bar, uploaded, error) and a remove button; refused files show in it with their message. Pass a snippet to draw the rows yourself. Needs `list`. |
+| `status?` | `(file: File) => FileStatus` |  | Where the tray reads each file's upload state from: a function of your own `$state`. |
+| `altRequired?` | `boolean` | `false` | Every image needs a description before the attachments are `ready`: the tray shows a field per image. |
+| `ready?` | `boolean` | `true` | `bind:` `false` while an image still lacks its description (`altRequired`): bind it to disable your Send button. |
 | `class?` | `string` | `''` |  |
 | `ref?` | `HTMLInputElement \| null` | `null` | `bind:` The native `<input type="file">`, to read it or click it from your own button (or call `open()`). |
 | `onchange?` | `(files: File[]) => void` |  |  |
@@ -2494,7 +2531,11 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLInputAttributes, 'type' \| 'value' \| 'files' \| 'class' \| 'children' \| 'onchange' \| 'list'>`
 
-Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__errors` `ca-file-upload__file` `ca-file-upload__file-icon` `ca-file-upload__file-name` `ca-file-upload__file-size` `ca-file-upload__hint` `ca-file-upload__icon` `ca-file-upload__input` `ca-file-upload__label` `ca-file-upload__list` `ca-file-upload__remove` `ca-file-upload__zone` `ca-file-upload__zone--dragging`
+Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__alt` `ca-file-upload__alt-hint` `ca-file-upload__alt-label` `ca-file-upload__attachment` `ca-file-upload__attachment-body` `ca-file-upload__errors` `ca-file-upload__file` `ca-file-upload__file-icon` `ca-file-upload__file-name` `ca-file-upload__file-size` `ca-file-upload__hint` `ca-file-upload__icon` `ca-file-upload__input` `ca-file-upload__label` `ca-file-upload__list` `ca-file-upload__preview` `ca-file-upload__progress` `ca-file-upload__remove` `ca-file-upload__status` `ca-file-upload__status--error` `ca-file-upload__thumb` `ca-file-upload__tray` `ca-file-upload__zone` `ca-file-upload__zone--dragging`
+
+Variables: `--ca-field-border-width`
+
+Data attributes: `data-state` (`error`)
 
 ## FilterBar
 
@@ -5352,6 +5393,24 @@ Parts: `ca-status-chip` `ca-status-chip--error` `ca-status-chip--info` `ca-statu
 
 Variables: `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
 
+## StepList
+
+`import { StepList } from "@codeatlasdev/ui/forms"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `fields` | `readonly StepListField[]` |  |  |
+| `items?` | `StepListItem[]` | `[]` | `bind:` The items added so far (bindable). |
+| `onchange?` | `(items: StepListItem[]) => void` |  |  |
+| `labelledby?` | `string` |  |  |
+| `describedby?` | `string` |  |  |
+| `autofocus?` | `boolean` | `false` |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-step-list` `ca-step-list__btn` `ca-step-list__btn--add` `ca-step-list__btn--danger` `ca-step-list__btn--primary` `ca-step-list__control` `ca-step-list__count` `ca-step-list__error` `ca-step-list__field` `ca-step-list__form` `ca-step-list__item` `ca-step-list__item-text` `ca-step-list__items` `ca-step-list__label`
+
+Variables: `--ca-field-border-width`
+
 ## Stepper
 
 `import { Stepper } from "@codeatlasdev/ui"`
@@ -5379,6 +5438,53 @@ Tokens: `--ca-stepper-progress` `--ca-stepper-text-max`
 Snippets: `children`
 
 Parts: `ca-steps`
+
+## StepSearch
+
+`import { StepSearch } from "@codeatlasdev/ui/forms"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `search` | `(query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>` |  | The suggestions for a text. Receives an abort signal: a replaced query is aborted. |
+| `value?` | `StepSearchEntry \| null` | `null` | The entry chosen before (shown again when the step is revisited). |
+| `onselect` | `(entry: StepSearchEntry) => void` |  | Called with the suggestion chosen or the text typed. |
+| `label?` | `string` |  |  |
+| `labelledby?` | `string` |  |  |
+| `describedby?` | `string` |  |  |
+| `invalid?` | `boolean` | `false` |  |
+| `placeholder?` | `string` |  |  |
+| `debounce?` | `number` | `250` | Milliseconds to wait after the last key before asking. |
+| `autofocus?` | `boolean` | `false` |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-step-search` `ca-step-search__input` `ca-step-search__list` `ca-step-search__option` `ca-step-search__option--new` `ca-step-search__status` `ca-step-search__status--error`
+
+Variables: `--ca-field-border-width`
+
+Data attributes: `data-highlighted`
+
+## StepWizard
+
+`import { StepWizard } from "@codeatlasdev/ui/forms"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `form` | `StepForm` |  |  |
+| `submitLabel?` | `string` |  | Label of the button on the review. |
+| `autofocus?` | `boolean` | `false` | Focus the first question when the wizard mounts. Off, the first screen never takes focus from the page; the next ones always do. |
+| `fillParent?` | `boolean` | `false` | The step grows to fill the screen (a text area, a list), instead of sitting centered. |
+| `topAligned?` | `boolean` | `false` | A short step starts at the top instead of the middle. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `customInput` (`Snippet<[StepDef, StepInputContext]>`): The field of a `custom` step.; `headerExtra`: Above the chips: a title, a progress note, a close button.
+
+Parts: `ca-step-wizard` `ca-step-wizard--fill` `ca-step-wizard--top` `ca-step-wizard__actions` `ca-step-wizard__body` `ca-step-wizard__change` `ca-step-wizard__chip` `ca-step-wizard__chip-label` `ca-step-wizard__chip-value` `ca-step-wizard__chips` `ca-step-wizard__error` `ca-step-wizard__field` `ca-step-wizard__footer` `ca-step-wizard__hint` `ca-step-wizard__hints` `ca-step-wizard__inner` `ca-step-wizard__input` `ca-step-wizard__input--area` `ca-step-wizard__progress` `ca-step-wizard__question` `ca-step-wizard__review` `ca-step-wizard__row` `ca-step-wizard__row-label` `ca-step-wizard__row-value` `ca-step-wizard__rows`
+
+Variables: `--ca-field-border-width` `--ca-step-wizard-height` `--ca-step-wizard-width` `--ca-surface-floating`
+
+Data attributes: `data-empty`
+
+Tokens: `--ca-step-wizard-height` `--ca-step-wizard-width`
 
 ## StickyActions
 
@@ -6334,8 +6440,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@456: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@458: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@457: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@459: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -9678,6 +9784,16 @@ Builds the `warmOnIdle` action around a route loader. `warmOnIdle` from `@codeat
 function createWarmOnIdle(preload: RoutePreloader): Action<HTMLElement, WarmOnIdleOptions | readonly string[]>
 ```
 
+### dropfiles
+
+`import { dropfiles } from "@codeatlasdev/ui/actions"`
+
+Takes files dropped on an element, and files pasted while focus is inside it (a screenshot, a copied image). Only a drag that carries files, and a paste that carries files, are handled: a text paste goes on as usual. `<div use:dropfiles={{ onfiles: add }}>`
+
+```ts
+const dropfiles: Action<HTMLElement, DropFilesOptions, Record<never, any>>
+```
+
 ### edgeSwipeBack
 
 `import { edgeSwipeBack } from "@codeatlasdev/ui/actions"`
@@ -9792,6 +9908,7 @@ Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `DropFilesOptions` | `interface DropFilesOptions { onfiles: (files: File[], source: "drop" \| "paste") => void; onover?: (over: boolean) => void; disabled?: boolean; }` |  |
 | `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
 | `HeartbeatOptions` | `interface HeartbeatOptions { url: string; intervalMs?: number; pauseHidden?: boolean; onerror?: (error: unknown) => void; }` |  |
 | `RoutePreloader` | `type RoutePreloader = (route: string) => Promise<unknown>;` | The loader a router gives you: SvelteKit's `preloadCode`, or your own `import()` map. |
@@ -9799,6 +9916,14 @@ Types:
 | `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
 | `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
 | `WarmOnIdleOptions` | `interface WarmOnIdleOptions { routes: readonly string[]; timeout?: number; }` |  |
+
+#### DropFilesOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `onfiles` | `(files: File[], source: "drop" \| "paste") => void` | Called with the files dropped on the element or pasted while focus is inside it. |
+| `onover?` | `(over: boolean) => void` | Called as a drag enters (`true`) and leaves or ends (`false`): style the drop target. |
+| `disabled?` | `boolean` | Ignore drops and pastes. |
 
 #### EdgeSwipeBackOptions
 
@@ -10302,6 +10427,36 @@ Types:
 function centsToDisplay(cents: number, options?: MoneyOptions): string
 ```
 
+### choiceKeyAction
+
+`import { choiceKeyAction } from "@codeatlasdev/ui/forms"`
+
+The one decision for a key in a choice list: ↑↓ move with wrap, Home/End, Enter picks the highlighted option, 1-9 pick that position while the filter is empty (otherwise the digit is filter text), a letter filters when there is a filter field, Backspace trims the filter and Escape clears it. Backspace and Escape never leave the step (WCAG 3.2.1): with an empty filter they do nothing.
+
+```ts
+function choiceKeyAction(input: ChoiceKeyInput): ChoiceKeyAction
+```
+
+### clearDrafts
+
+`import { clearDrafts } from "@codeatlasdev/ui/forms"`
+
+Removes drafts from `localStorage`: those of `scope` (call it on sign-out with the user id), or every draft when called without one. Other scopes keep theirs.
+
+```ts
+function clearDrafts(options?: { scope?: string }): void
+```
+
+### createStepForm
+
+`import { createStepForm } from "@codeatlasdev/ui/forms"`
+
+A form of one question per screen; call it while a component initialises (it reads the language from context).
+
+```ts
+function createStepForm(options: StepFormOptions): StepForm
+```
+
 ### currencyDecimals
 
 `import { currencyDecimals } from "@codeatlasdev/ui/forms"`
@@ -10310,6 +10465,26 @@ Fraction digits of a currency per `Intl` (`USD` 2, `JPY` 0, `BHD` 3).
 
 ```ts
 function currencyDecimals(currency: string, locale?: string): number
+```
+
+### filterOptions
+
+`import { filterOptions } from "@codeatlasdev/ui/forms"`
+
+The options whose label matches `query` ignoring accents and case, best match first; all of them for an empty query.
+
+```ts
+function filterOptions<T extends { label: string }>(options: readonly T[], query: string): T[]
+```
+
+### isEmptyAnswer
+
+`import { isEmptyAnswer } from "@codeatlasdev/ui/forms"`
+
+`null`, `undefined`, blank text and an empty list are empty; a number, `0`, `false` and an object are answers.
+
+```ts
+function isEmptyAnswer(value: unknown): boolean
 ```
 
 ### isValidCNPJ
@@ -10340,6 +10515,16 @@ Validates a complete `dd/mm/aaaa` calendar date (leap years included).
 
 ```ts
 function isValidDateBR(raw: string): boolean
+```
+
+### isValidTime
+
+`import { isValidTime } from "@codeatlasdev/ui/forms"`
+
+A complete `HH:MM` on a 24-hour clock.
+
+```ts
+function isValidTime(text: string): boolean
 ```
 
 ### mask
@@ -10422,6 +10607,16 @@ RG has no national format; most states use `12.345.678-9` (8 digits + check digi
 function maskRG(raw: string): string
 ```
 
+### maskTime
+
+`import { maskTime } from "@codeatlasdev/ui/forms"`
+
+`HH:MM` from digits, as typed.
+
+```ts
+function maskTime(raw: string): string
+```
+
 ### parseAmountToCents
 
 `import { parseAmountToCents } from "@codeatlasdev/ui/forms"`
@@ -10430,6 +10625,16 @@ Parse an amount the way a person types or pastes it, into integer minor units. U
 
 ```ts
 function parseAmountToCents(text: string, options?: MoneyOptions): number
+```
+
+### parseDecimalBR
+
+`import { parseDecimalBR } from "@codeatlasdev/ui/forms"`
+
+A number written the pt-BR way: `1,5`, `1.234,56`, `-3`. `NaN` when it is not one.
+
+```ts
+function parseDecimalBR(text: string): number
 ```
 
 ### parseInputToCents
@@ -10442,12 +10647,52 @@ Parse user text into integer minor units. - Text containing the locale's decimal
 function parseInputToCents(text: string, options?: MoneyOptions): number
 ```
 
+### prefillStepForm
+
+`import { prefillStepForm } from "@codeatlasdev/ui/forms"`
+
+Seeds the form from outside (an AI agent, a link): the answers given are set, stay editable, and the form opens on the first step still missing an answer (or on the review when none is).
+
+```ts
+function prefillStepForm(form: StepForm, answers: Record<string, unknown>): void
+```
+
+### searchEnterAction
+
+`import { searchEnterAction } from "@codeatlasdev/ui/forms"`
+
+What Enter does in a search step, without guessing: it uses a suggestion only when the person highlighted it or typed its exact name (accent, case and spacing ignored; a document by its digits); otherwise the text typed becomes a new entry. While a request is pending, or when the suggestions answer an older query, it waits: an old answer is never used.
+
+```ts
+function searchEnterAction(input: SearchEnterInput): SearchEnterAction
+```
+
+### StepForm
+
+`import { StepForm } from "@codeatlasdev/ui/forms"`
+
+```ts
+class StepForm
+```
+
 Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
 | `CepAddress` | `interface CepAddress { logradouro: string; bairro: string; localidade: string; uf: string; }` | Address shape returned by a CEP lookup (ViaCEP field names). |
+| `ChoiceKeyAction` | `type ChoiceKeyAction = \| { kind: "highlight"; index: number } \| { kind: "pick"; index: number } \| { kind: "filter"; text: string } \| { kind: "none" };` |  |
+| `ChoiceKeyInput` | `interface ChoiceKeyInput { key: string; ctrl?: boolean; meta?: boolean; alt?: boolean; highlighted: number; enabled: readonly boolean[]; filter: string; filterable: boolean; }` | What a key press means in a choice list. |
 | `MoneyOptions` | `interface MoneyOptions { currency?: string; locale?: string; }` |  |
+| `SearchEnterAction` | `type SearchEnterAction = \| { kind: "wait" } \| { kind: "use"; index: number } \| { kind: "create"; text: string } \| { kind: "none" };` |  |
+| `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
+| `SearchSuggestion` | `interface SearchSuggestion { value: string; label: string; digits?: string; }` | A suggestion a search step can offer. |
+| `StepChoice` | `interface StepChoice { value: string; label: string; hint?: string; badge?: string; unavailable?: boolean; }` | An option of a `choice` step. |
+| `StepDef` | `interface StepDef { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; }` |  |
+| `StepError` | `interface StepError { stepId: string; message: string; }` |  |
+| `StepFormOptions` | `interface StepFormOptions { steps: readonly StepDef[]; initialValues?: Record<string, unknown>; persist?: StepPersist; onsubmit?: (values: Record<string, unknown>) => void \| Promise<void>; }` |  |
+| `StepKind` | `type StepKind = \| "text" \| "textarea" \| "number" \| "date" \| "time" \| "choice" \| "search" \| "list" \| "custom";` |  |
+| `StepListField` | `interface StepListField { id: string; label: string; type?: "text" \| "number" \| "choice"; options?: StepChoice[]; placeholder?: string; default?: string; required?: boolean; summary?: (value: string) => string; }` | A field of a `list` step's item form. |
+| `StepPersist` | `interface StepPersist { key: string; scope?: string; ttlDays?: number; }` |  |
 
 #### CepAddress
 
@@ -10458,12 +10703,107 @@ Types:
 | `localidade` | `string` |  |
 | `uf` | `string` |  |
 
+#### ChoiceKeyInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | `string` |  |
+| `ctrl?` | `boolean` |  |
+| `meta?` | `boolean` |  |
+| `alt?` | `boolean` |  |
+| `highlighted` | `number` | Index of the highlighted option among the visible ones, `-1` for none. |
+| `enabled` | `readonly boolean[]` | One flag per visible option: `false` for an unavailable one, which is never highlighted or picked. |
+| `filter` | `string` | The filter text typed so far. |
+| `filterable` | `boolean` | The list has a filter field (more options than fit a page). |
+
 #### MoneyOptions
 
 | Field | Type | Notes |
 |---|---|---|
 | `currency?` | `string` | ISO 4217 code. Default `"BRL"`. |
 | `locale?` | `string` | BCP 47 tag used for separators and symbol placement. Default `"pt-BR"`. |
+
+#### SearchEnterInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `query` | `string` |  |
+| `highlighted` | `number` | Index of the suggestion the person highlighted, `-1` for none. |
+| `suggestions` | `readonly SearchSuggestion[]` |  |
+| `answeredFor` | `string` | The query `suggestions` is the answer to. |
+| `loading` | `boolean` | A request is in flight. |
+
+#### SearchSuggestion
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `digits?` | `string` | A document number (CPF/CNPJ) the suggestion is found by, in any formatting. |
+
+#### StepChoice
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `hint?` | `string` | A line under the label. |
+| `badge?` | `string` | A small tag next to the label ("New", "2 left"). |
+| `unavailable?` | `boolean` | Shown but never focused, highlighted or picked. |
+
+#### StepDef
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Key of the answer in `values`. |
+| `label` | `string` | The question, shown large. |
+| `hint?` | `string` | A line of plain language under the question. |
+| `kind` | `StepKind` |  |
+| `required?` | `boolean` | Default `true`. An optional step may be left empty. |
+| `placeholder?` | `string` |  |
+| `options?` | `readonly StepChoice[]` | `choice`: the options. |
+| `search?` | `(query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>` | `search`: the suggestions for a text. Receives an abort signal: a replaced query is aborted. |
+| `fields?` | `\| readonly StepListField[] \| ((values: Record<string, unknown>) => readonly StepListField[])` | `list`: the fields of one item, or a function of the answers so far. |
+| `min?` | `number` | `list`: the fewest items. Default 1. |
+| `validate?` | `(value: unknown, values: Record<string, unknown>) => string \| undefined` | The message to show for a bad answer, or `undefined`. Runs after the built-in checks, only for a non-empty answer. |
+| `display?` | `(value: unknown) => string` | How the answer reads in the chips and in the review. |
+
+#### StepError
+
+| Field | Type | Notes |
+|---|---|---|
+| `stepId` | `string` | The step the message belongs to. |
+| `message` | `string` |  |
+
+#### StepFormOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `steps` | `readonly StepDef[]` |  |
+| `initialValues?` | `Record<string, unknown>` |  |
+| `persist?` | `StepPersist` |  |
+| `onsubmit?` | `(values: Record<string, unknown>) => void \| Promise<void>` | Called with the answers from the review. While it runs, `submitting` is true and `advance()` does nothing. |
+
+#### StepListField
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `type?` | `"text" \| "number" \| "choice"` | `text` (default), `number` (decimal, pt-BR) or `choice` (needs `options`). |
+| `options?` | `StepChoice[]` |  |
+| `placeholder?` | `string` |  |
+| `default?` | `string` | The value the field starts with in a new item. |
+| `required?` | `boolean` | An optional field may stay empty. Default `true`: required. |
+| `summary?` | `(value: string) => string` | How this field reads in the summary. Default: the value, or the label of the chosen option. |
+
+#### StepPersist
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | `string` | Name of the form's draft in `localStorage`. |
+| `scope?` | `string` | Who the draft belongs to (the user id): another scope never sees it. |
+| `ttlDays?` | `number` | The draft is dropped after this many days. |
 
 ## @codeatlasdev/ui/kit
 

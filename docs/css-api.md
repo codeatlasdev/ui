@@ -177,7 +177,9 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-col
 
 ## Combobox
 
-`.ca-combobox--error` `.ca-combobox--multiple` `.ca-combobox--sm` `.ca-combobox__chevron` `.ca-combobox__chip` `.ca-combobox__chips` `.ca-combobox__content` `.ca-combobox__empty` `.ca-combobox__group` `.ca-combobox__group-label` `.ca-combobox__hint--error` `.ca-combobox__hint` `.ca-combobox__input` `.ca-combobox__item--create` `.ca-combobox__item-check` `.ca-combobox__item-label` `.ca-combobox__item` `.ca-combobox__label` `.ca-combobox__refusal` `.ca-combobox__req` `.ca-combobox__search-wrap` `.ca-combobox__trigger-count` `.ca-combobox__trigger-label` `.ca-combobox__trigger` `.ca-combobox__viewport` `.ca-combobox` `.ca-validity-proxy`
+`.ca-combobox--error` `.ca-combobox--multiple` `.ca-combobox--sm` `.ca-combobox__chevron` `.ca-combobox__chip` `.ca-combobox__chips` `.ca-combobox__content` `.ca-combobox__empty` `.ca-combobox__group` `.ca-combobox__group-label` `.ca-combobox__hint--error` `.ca-combobox__hint` `.ca-combobox__input` `.ca-combobox__item--create` `.ca-combobox__item--virtual` `.ca-combobox__item-check` `.ca-combobox__item-label` `.ca-combobox__item` `.ca-combobox__label` `.ca-combobox__refusal` `.ca-combobox__panel` `.ca-combobox__panel--sheet` `.ca-combobox__req` `.ca-combobox__retry` `.ca-combobox__search-wrap` `.ca-combobox__sheet` `.ca-combobox__spacer` `.ca-combobox__status` `.ca-combobox__status--error` `.ca-combobox__trigger-count` `.ca-combobox__trigger-label` `.ca-combobox__trigger` `.ca-combobox__viewport` `.ca-combobox__viewport--virtual` `.ca-combobox` `.ca-validity-proxy`
+
+`loadOptions` marks the listbox `aria-busy`; with `virtualize`, `--ca-cb-row` is the fixed row height (36px, `--ca-touch-target` on a coarse pointer) and a row sits at `--ca-cb-top` rows from the top of `.ca-combobox__spacer`.
 
 ## CommandPalette
 
@@ -317,7 +319,7 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 
 ## FileUpload
 
-`.ca-file-upload` `.ca-file-upload--disabled` `.ca-file-upload__errors` `.ca-file-upload__file` `.ca-file-upload__file-icon` `.ca-file-upload__file-name` `.ca-file-upload__file-size` `.ca-file-upload__hint` `.ca-file-upload__icon` `.ca-file-upload__input` `.ca-file-upload__label` `.ca-file-upload__list` `.ca-file-upload__remove` `.ca-file-upload__zone` `.ca-file-upload__zone--dragging`
+`.ca-file-upload` `.ca-file-upload--disabled` `.ca-file-upload__errors` `.ca-file-upload__file` `.ca-file-upload__file-icon` `.ca-file-upload__file-name` `.ca-file-upload__file-size` `.ca-file-upload__hint` `.ca-file-upload__icon` `.ca-file-upload__input` `.ca-file-upload__label` `.ca-file-upload__list` `.ca-file-upload__remove` `.ca-file-upload__alt` `.ca-file-upload__alt-hint` `.ca-file-upload__alt-label` `.ca-file-upload__attachment` `.ca-file-upload__attachment-body` `.ca-file-upload__preview` `.ca-file-upload__progress` `.ca-file-upload__status` `.ca-file-upload__status--error` `.ca-file-upload__thumb` `.ca-file-upload__tray` `.ca-file-upload__zone` `.ca-file-upload__zone--dragging`
 
 ## FilterBar
 
@@ -326,6 +328,18 @@ Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height togethe
 ## FilterGroup
 
 `.ca-filter-group` `.ca-filter-group__item` `.ca-filter-group__label`
+
+## StepWizard, ChoiceList, StepSearch, StepList (`@codeatlasdev/ui/forms`)
+
+`.ca-step-wizard` `.ca-step-wizard--fill` `.ca-step-wizard--top` `.ca-step-wizard__actions` `.ca-step-wizard__body` `.ca-step-wizard__change` `.ca-step-wizard__chip` `.ca-step-wizard__chip-label` `.ca-step-wizard__chip-value` `.ca-step-wizard__chips` `.ca-step-wizard__error` `.ca-step-wizard__field` `.ca-step-wizard__footer` `.ca-step-wizard__hint` `.ca-step-wizard__hints` `.ca-step-wizard__inner` `.ca-step-wizard__input` `.ca-step-wizard__input--area` `.ca-step-wizard__progress` `.ca-step-wizard__question` `.ca-step-wizard__review` `.ca-step-wizard__row` `.ca-step-wizard__row-label` `.ca-step-wizard__row-value` `.ca-step-wizard__rows`
+
+`.ca-choice` `.ca-choice__badge` `.ca-choice__badge--off` `.ca-choice__check` `.ca-choice__empty` `.ca-choice__filter` `.ca-choice__hint` `.ca-choice__label` `.ca-choice__list` `.ca-choice__more` `.ca-choice__num` `.ca-choice__option` `.ca-choice__text`
+
+`.ca-step-search` `.ca-step-search__input` `.ca-step-search__list` `.ca-step-search__option` `.ca-step-search__option--new` `.ca-step-search__status` `.ca-step-search__status--error`
+
+`.ca-step-list` `.ca-step-list__btn` `.ca-step-list__btn--add` `.ca-step-list__btn--danger` `.ca-step-list__btn--primary` `.ca-step-list__control` `.ca-step-list__count` `.ca-step-list__error` `.ca-step-list__field` `.ca-step-list__form` `.ca-step-list__item` `.ca-step-list__item-text` `.ca-step-list__items` `.ca-step-list__label`
+
+Options carry `[data-highlighted]`, `[data-selected]` and `[data-unavailable]`; the review has `[data-reviewing]` on the root. `--ca-step-wizard-height` (default `--ca-app-h`) and `--ca-step-wizard-width` (default 40rem) size the screen.
 
 ## FormErrorSummary (`@codeatlasdev/ui/forms`)
 
