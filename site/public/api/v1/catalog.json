@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 438,
+	"count": 439,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5055",
-			"count": 64
+			"last": "5057",
+			"count": 65
 		},
 		{
 			"slug": "charts",
@@ -39102,6 +39102,91 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/boundary#rows-nothing-failure",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5057",
+			"group": "layout",
+			"page": "screen",
+			"variant": "Deal",
+			"slug": "a-deal",
+			"title": "A deal",
+			"description": "Resize the frame: Share goes to the menu when the header cannot hold it. Delete asks first.",
+			"summary": "A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips.",
+			"use": "The header of a record, list or settings screen where the actions must stay ordered at any width.",
+			"spec": [
+				"`kind=\"record\"` with `id: 'd1f21275'` as metadata beside the title, one `primary`, three `secondary` actions and a `destructive` one with `confirm`",
+				"`ondecisions={(d) => (decisions = d)}` reads where each action went; `container-width` is a secondary the header could not hold"
+			],
+			"tags": [
+				"screen",
+				"actions",
+				"header",
+				"overflow",
+				"confirmation",
+				"status"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"Screen"
+				],
+				"aliases": [
+					"record header",
+					"action bar",
+					"overflow actions",
+					"confirm delete"
+				],
+				"related": [
+					"187",
+					"188"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"Screen"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"Screen",
+						"ScreenDecision"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen#a-deal",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

@@ -111,6 +111,7 @@ import { rating } from "./groups/rating.js";
 import { releaseNotes } from "./groups/releaseNotes.js";
 import { resizablePanels } from "./groups/resizablePanels.js";
 import { room } from "./groups/room.js";
+import { screen } from "./groups/screen.js";
 import { screenCapture } from "./groups/screenCapture.js";
 import { searchField } from "./groups/searchField.js";
 import { select } from "./groups/select.js";
@@ -240,6 +241,7 @@ export const groups = {
 	releaseNotes,
 	searchField,
 	select,
+	screen,
 	sheet,
 	shellBar,
 	slider,

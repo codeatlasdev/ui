@@ -6802,6 +6802,32 @@ Parts: `ca-scheme-asset` `ca-scheme-asset__dark` `ca-scheme-asset__light`
 
 Data attributes: `data-theme-scope` (`dark` `light`)
 
+## Screen
+
+`import { Screen } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `kind` | `ScreenKind` |  | What the screen is. It sets the page width (a list is wide, a form is a reading column) and, with #1589, the rest of the recipe. |
+| `entity?` | `{ title: string; id?: string; type?: string }` |  | The thing on screen: `title` is the human title (the `<h1>`), `type` a word before it ("Deal"), `id` shown beside the title as metadata, never as the title. |
+| `primary?` | `ScreenAction` |  | The one prominent action. In the header; below 900px in the bar at the bottom (`StickyActions`). |
+| `secondary?` | `ScreenAction[]` | `[]` | Other actions, in the header while the header's width holds them, the rest in the "More actions" menu (see `ondecisions`). |
+| `destructive?` | `ScreenAction[]` | `[]` | Actions that cannot be undone: always in the menu, with a confirmation when `confirm` is set. |
+| `status?` | `ScreenStatus[]` | `[]` | Facts about the entity, as chips under the title. |
+| `reason?` | `string` |  | Why no kind fits. Required with `kind="custom"` (a dev warning without it): the next person reads why this screen is hand-made. |
+| `ondecisions?` | `(decisions: ScreenDecision[]) => void` |  | Called with where each action went and why, when it first renders and whenever a move changes it. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`: The body: an `AppList`, `AppForm` or `AppSettings` with `embedded`, or any content.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children' \| 'role' \| 'aria-labelledby' \| 'tabindex'>`
+
+Forwards other attributes to `<div>`.
+
+Parts: `ca-screen__actions` `ca-screen__id` `ca-screen__more`
+
+Data attributes: `data-always`, `data-measuring`, `data-overflowed`, `data-shown`
+
 ## ScrollArea
 
 `import { ScrollArea } from "@codeatlasdev/ui"`
@@ -9166,8 +9192,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@513: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@515: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@517: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@519: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
