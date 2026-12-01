@@ -1615,6 +1615,31 @@ Variables: `--ca-cf-gap` `--ca-field-gap` `--ca-field-label-leading`
 
 Tokens: `--ca-cf-gap`
 
+## CornerAssistant
+
+`import { CornerAssistant } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `bubble?` | `string \| Snippet` |  | What the character says: a string, or a snippet for markup. Unset: no bubble. |
+| `side?` | `"auto" \| "left" \| "right"` | `"auto"` | `auto` (default) is the right corner, or the left one while `useFabSlot("right")` holds it. |
+| `open?` | `boolean` | `true` | `bind:` Whether the bubble is showing. Bindable; Esc and the close button set it to false. Default `true`. |
+| `walk?` | `boolean` | `true` | The character walks while motion is allowed. Default `true`. |
+| `onclose?` | `() => void` |  | Runs when the user dismisses the bubble. |
+| `class?` | `string` | `""` |  |
+
+Snippets: `character`: The character: any markup. It is decoration (hidden from assistive tech); the bubble carries the words.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
+
+Parts: `ca-corner` `ca-corner__bubble` `ca-corner__character` `ca-corner__close` `ca-corner__slot`
+
+Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-shell-inset-bottom` `--ca-surface-floating`
+
+Data attributes: `data-ca-keyboard`, `data-side` (`left` `right`), `data-walking`
+
+Tokens: `--ca-corner-size` `--ca-corner-walk`
+
 ## CountdownRing
 
 `import { CountdownRing } from "@codeatlasdev/ui"`
@@ -7436,6 +7461,16 @@ Dominant colors of an RGBA pixel buffer (`ImageData.data`), by k-means in OKLab 
 function extractPalette(rgba: ArrayLike<number>, options?: { k?: number | undefined; maxSamples?: number | undefined; minDistance?: number | undefined; }): PaletteColor[]
 ```
 
+### fabSlots
+
+`import { fabSlots } from "@codeatlasdev/ui"`
+
+Reactive view of the claims. `fabSlots.taken("right")` is true while a `useFabSlot("right")` holder is mounted.
+
+```ts
+const fabSlots: { taken(side: FabSide): boolean; }
+```
+
 ### findActiveItem
 
 `import { findActiveItem } from "@codeatlasdev/ui"`
@@ -8263,7 +8298,7 @@ class PolicyNotAcceptedError
 Hand-set roles of a brand preset that miss WCAG AA, as findings: - `brandContrast` on `brandFill` under 4.5:1 (a role left unset is measured from the generated fill/contrast of that scheme, so a lone `brandContrast` is checked against the fill it will sit on); - `text`, `textSecondary` or `textHint` under 4.5:1 on any of the four surfaces **after compositing their alpha** over that surface (a translucent role is only as readable as what is behind it). Surfaces a preset hand-sets are used as written; the rest are the generated ones. Colors the build cannot evaluate (`var()`, other keywords) are skipped, never guessed.
 
 ```ts
-function presetContrastIssues(t: Pick<ResolvedTheme, "presets">): PresetContrastIssue[]
+function presetContrastIssues(t: Pick<ResolvedTheme, "presets"> & Partial<Pick<ResolvedTheme, "glass" | "defaultPreset">>): PresetContrastIssue[]
 ```
 
 ### presetTokens
@@ -8839,6 +8874,16 @@ function useDisplayOptions<V extends DisplayValue>(key: string, defaultsOrGetter
 function useDnd(options?: UseDndOptions): Dnd
 ```
 
+### useFabSlot
+
+`import { useFabSlot } from "@codeatlasdev/ui"`
+
+Holds the bottom `side` corner for as long as the calling component lives. Call it while the component initialises (it is an effect: nothing is claimed on the server). Two claims on one side count twice, so the corner frees up when the last holder unmounts.
+
+```ts
+function useFabSlot(side: FabSide): void
+```
+
 ### useForm
 
 `import { useForm } from "@codeatlasdev/ui"`
@@ -9039,6 +9084,7 @@ Types:
 | `EmojiRow` | `type EmojiRow = readonly [ char: string, name: string, keywords: string, group: number, skins: readonly string[] \| 0, ];` | One row of a dataset: character, name, keywords (space-joined), group index, five skin variants (light to dark) or 0. |
 | `EmptyStateTokens` | `interface EmptyStateTokens { padding?: CssValue; titleSize?: CssValue; titleWeight?: CssValue; iconBg?: CssValue; iconBorder?: CssValue; iconRadius?: CssValue; titleGap?: CssValue; titleLeading?: CssValue; titleTracking?: CssValue; descriptionSize?: CssValue; descriptionLeading?: CssValue; descriptionMaxWidth?: CssValue; actionsMargin?: CssValue; }` |  |
 | `ExportColumn` | `interface ExportColumn<T extends object = Record<string, unknown>> { key: keyof T & string; header?: string; value?: (row: T) => unknown; }` |  |
+| `FabSide` | `type FabSide = "left" \| "right";` |  |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
@@ -9053,6 +9099,7 @@ Types:
 | `FormattedShortcut` | `interface FormattedShortcut { text: string; spoken: string; aria: string; }` |  |
 | `FormState` | `interface FormState< K extends string, A extends Record<string, unknown> = Record<never, never>, > { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; reset(): void; }` |  |
 | `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
+| `GlassOptions` | `interface GlassOptions { blur?: string; saturate?: string; fill?: number; overlayFill?: number; edge?: "specular" \| "outline" \| "none"; }` | The Liquid Glass values of an app, written once (#1226). They apply under `data-style="glass"` only, so the opaque default never blurs. A part left out keeps the stylesheet value. |
 | `GroupedMessage` | `interface GroupedMessage<T> { item: T; grouped: MessageRun; compact: boolean; dayStart: boolean; }` |  |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
 | `HeadingLevel` | `type HeadingLevel = 2 \| 3 \| 4 \| 5 \| 6;` | Level of a rendered `<h2>`–`<h6>`. `<h1>` is reserved for the page title (`PageShell`). |
@@ -9163,7 +9210,7 @@ Types:
 | `TabStacks` | `type TabStacks = Record<string, { path: string; scroll: number }>;` | Where each tab was left: its last route and the scroll there. Keyed by tab root. |
 | `TextAreaTokens` | `interface TextAreaTokens extends FieldTokens { minHeight?: CssValue; }` |  |
 | `TextColors` | `interface TextColors { primary: string; secondary: string; disabled: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 | `ThemePreset` | `interface ThemePreset { id: BuiltinPresetId; label: string; swatchColor: string; hue: number; brandLight: BrandColors; brandDark: BrandColors; ramp: NeutralRamp; semanticLight: SemanticColors; semanticDark: SemanticColors; }` |  |
 | `Thickness` | `type Thickness = "ultra-thin" \| "thin" \| "regular" \| "thick" \| "chrome";` |  |
@@ -9694,6 +9741,16 @@ Types:
 | `char` | `string` |  |
 | `query` | `string` | What was typed after the character, up to the caret. |
 | `start` | `number` | Index of the character in the text. |
+
+#### GlassOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `blur?` | `string` | Blur radius of the regular tier, a px/rem/em length. Writes `--ca-blur-regular` with `saturate`. @default "22px" |
+| `saturate?` | `string` | Saturation of the regular tier, a percentage. @default "180%" |
+| `fill?` | `number` | Opacity of the regular fill, 0 to 1 (`--ca-glass-tint`, over `--ca-surface-raised`). |
+| `overlayFill?` | `number` | Opacity of the fill under overlays that carry text (`--ca-overlay-bg`), 0 to 1. The build measures the text over it against a white and a black page and reports a ratio under 4.5:1 (`presetContrastIssues`). |
+| `edge?` | `"specular" \| "outline" \| "none"` | The glass edge, always an inset `box-shadow` (`--ca-surface-glass-edge`): `specular` top highlight, `outline` full hairline, `none`. |
 
 #### GroupedMessage
 
@@ -10389,6 +10446,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `glass?` | `GlassOptions` | Liquid Glass values: blur, saturation, fills and edge of the `glass` style, in one object. Unset: the stylesheet values. |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
@@ -12162,7 +12220,7 @@ Types:
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
 | `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
@@ -12250,6 +12308,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `glass?` | `GlassOptions` | Liquid Glass values: blur, saturation, fills and edge of the `glass` style, in one object. Unset: the stylesheet values. |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
@@ -16640,7 +16699,7 @@ Types:
 | `ResolvedBrand` | `interface ResolvedBrand { light: BrandColors; dark: BrandColors; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `StartupImageEntry` | `interface StartupImageEntry extends BrandStartupImage { width: number; height: number; ratio: number; scheme: "light" \| "dark"; pixelWidth: number; pixelHeight: number; name: string; }` | One iOS startup image: what to draw (`pixelWidth` x `pixelHeight`, in `scheme`) and the `<link>` that picks it. |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
 #### BrandAssets
@@ -16825,6 +16884,7 @@ Types:
 | `iconStroke` | `number` | Icon stroke width (Lucide). @default 1.75 |
 | `noise` | `number` | Film-grain texture over the page background, 0 to 0.12. @default 0 |
 | `paper` | `Paper` | Page background pattern. Flat patterns use --ca-outline-subtle, so they follow the preset. @default "plain" |
+| `glass?` | `GlassOptions` | Liquid Glass values: blur, saturation, fills and edge of the `glass` style, in one object. Unset: the stylesheet values. |
 | `performance?` | `PerfPreference` | Performance mode (#665): `low` drops every blur, makes fills opaque and flattens large shadows; `auto` decides per device before first paint (`lowPerformance`) and also drops blur while the page holds `data-ca-live-media`. The user's choice (`perf.set`) is stored and wins. Unset: always high, and the init script carries no code for it. |
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |

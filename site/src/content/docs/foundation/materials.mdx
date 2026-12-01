@@ -27,6 +27,26 @@ The surface style on `<html data-style>` rewrites the `--ca-mat-*` tokens, so ev
 
 The modal scrim (the `::backdrop` of Dialog, AlertDialog, Sheet, Drawer, CommandPalette and DocsSearch) reads `--ca-scrim-blur`, which defaults to `blur(4px) saturate(180%)` under every style. Set `--ca-scrim-blur: none` on `:root` to drop the blur on all of them at once, for example in a WKWebView window that is transparent over a native view.
 
+## Glass values from one object
+
+`defineTheme({ glass })` writes the Liquid Glass values of an app once, instead of one literal per component. It applies under `data-style="glass"` only (the opaque default never blurs), also inside a scheme or preset island in a glass page. A part you leave out keeps the stylesheet value.
+
+```ts
+export const theme: ThemeOptions = {
+  defaultStyle: "glass",
+  glass: { blur: "24px", saturate: "180%", fill: 0.55, overlayFill: 0.94, edge: "specular" },
+};
+```
+
+| Option | Writes | Notes |
+|---|---|---|
+| `blur`, `saturate` | `--ca-blur-regular` | `blur(24px) saturate(180%)` on a regular tier, the one `Card` and `Surface` at elevation 3 read. A length and a percentage; anything else throws at build. |
+| `fill` | `--ca-glass-tint` | Opacity of the regular fill over `--ca-surface-raised`, 0 to 1. |
+| `overlayFill` | `--ca-overlay-bg` | Opacity of the fill under Popover, DropdownMenu and the pickers, 0 to 1. |
+| `edge` | `--ca-surface-glass-edge`, `--ca-mat-edge` | `specular` is `inset 0 1px 0` in the glass rim colour; `outline` is a full hairline; `none` draws nothing. Always a `box-shadow`: the surface keeps `border-width: 0`. |
+
+Overlays carry text, so `overlayFill` is measured: the build (`caThemePlugin`, `caUI`, `codeatlas-ui theme check`) composites the text colours over the fill on a white and a black page and reports a ratio under 4.5:1 with the scheme, the preset and the measured value. `0.94` holds in every built-in preset; `0.8` does not in dark.
+
 ## A neutral flat theme
 
 `defaultStyle: "flat"` has no blur, no glass fill and no material shadow: surfaces are separated by hairlines, dividers darken on hover and take the brand colour only while dragged or focused. `paper: "mesh"` draws only under `glass` and `frosted`, so keep `paper: "plain"` here. For a neutral look, an off-white light scheme and a graphite (not navy) dark one, set the surfaces and keep the brand for actions and focus:
