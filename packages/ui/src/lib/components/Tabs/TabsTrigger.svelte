@@ -196,15 +196,10 @@
       }
     }
 
-    :global(.ca-tabs-trigger:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-border-width-focus);
-    }
+    :global(.ca-tabs-trigger) { --ca-focus-offset: var(--ca-border-width-focus); }
     /* The line strip has no padding and scrolls sideways (overflow-y hidden), so an outer ring would be
        cut to two side bars: the ring goes inside the tab (#1229). */
-    :global(.ca-tabs-list[data-variant='line'] .ca-tabs-trigger:focus-visible) {
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
+    :global(.ca-tabs-list[data-variant='line'] .ca-tabs-trigger) { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     @media (pointer: coarse) {
       :global(.ca-tabs-trigger) {

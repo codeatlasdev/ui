@@ -76,9 +76,12 @@
     border-radius: var(--ca-radius-md);
     color: var(--ca-text-secondary);
     cursor: pointer;
+    /* `all: unset` clears the core ring: take it back, drawn inside the control. */
+    outline: revert-layer;
+    outline-offset: revert-layer;
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
   }
   .ca-editable-row__toggle:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-editable-row__toggle:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
 
   /* Wide: summary, fields (auto-fit, min 10rem) and actions in one row; no toggle. */
   @container ca-editable-row (min-width: 36rem) {

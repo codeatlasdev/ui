@@ -177,8 +177,8 @@ describe("field variants (#763)", () => {
 	const variant = (v: string) =>
 		materialsCss.match(new RegExp(`\\[data-ca-field="${v}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
 
-	it("underline draws its edge with --ca-outline-control, the token held at >= 3:1 above", () => {
-		expect(variant("underline")).toMatch(/--ca-field-shadow:[^;]*var\(--ca-outline-control\)/);
+	it("underline draws its edge with --ca-edge-boundary (the --ca-outline-control the pairs below hold at >= 3:1)", () => {
+		expect(variant("underline")).toMatch(/--ca-field-shadow:[^;]*var\(--ca-edge-boundary\)/);
 	});
 
 	for (const src of sources)
@@ -407,7 +407,9 @@ describe("--ca-focus-ring (#24)", () => {
 		expect(Number.parseFloat(resolve(t, "--ca-focus-ring-offset"))).toBeGreaterThanOrEqual(2);
 		// The one focus system (#1229): buttons take the base ring, which carries the offset.
 		const base = readFileSync(new URL("styles/base.css", LIB), "utf8");
-		expect(base.match(/\n:focus-visible\s*\{[^}]*\}/)![0]).toContain("--ca-focus-ring-offset");
+		expect(
+			base.match(/\n:focus-visible,\s*\n\[data-ca-ring\]:has\(:focus-visible\)\s*\{[^}]*\}/)![0]
+		).toContain("--ca-focus-ring-offset");
 		const btn = readFileSync(new URL("components/Button/Button.svelte", LIB), "utf8");
 		expect(btn).not.toMatch(/\.ca-btn:focus-visible\s*\{[^}]*outline-offset/);
 	});

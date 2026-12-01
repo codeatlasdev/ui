@@ -255,7 +255,7 @@
     align-items: flex-start;
     gap: var(--ca-space-1);
     padding: var(--ca-space-2);
-    border: var(--ca-border-width) solid var(--ca-outline-subtle);
+    border: var(--ca-border-width) solid var(--ca-edge-surface);
     border-radius: var(--ca-radius-md);
     background: var(--ca-surface-raised);
   }
@@ -275,12 +275,14 @@
     border-radius: var(--ca-radius-sm);
     color: var(--ca-text-hint);
     cursor: pointer;
+    /* `all: unset` clears the core ring: take it back, drawn inside the control. */
+    outline: revert-layer;
+    outline-offset: revert-layer;
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
   }
   .ca-sortable__grip { cursor: grab; touch-action: none; }
   .ca-sortable__grip:hover,
   .ca-sortable__menu:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-  .ca-sortable__grip:focus-visible,
-  .ca-sortable__menu:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
 
   /* Touch: the grip starts a drag at once (no hold) and both controls meet the touch target. */
   @media (pointer: coarse) {
@@ -297,7 +299,7 @@
     border: none;
     border-radius: 0;
     background: transparent;
-    box-shadow: inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-outline-subtle);
+    box-shadow: inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-separator);
     /* A long list paints only what is near the window; the fixed size keeps the scroll height true. */
     content-visibility: auto;
     contain-intrinsic-size: auto var(--ca-touch-target);

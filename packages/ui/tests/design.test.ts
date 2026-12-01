@@ -554,7 +554,7 @@ describe("default theme", () => {
 		expect(solid).toContain("--ca-glow-primary: transparent;");
 		expect(solid).toContain("--ca-glow-primary-strong: transparent;");
 		expect(solid).toMatch(
-			/--ca-mat-edge:\s*inset 0 0 0 var\(--ca-border-width\) var\(--ca-outline-subtle\)/
+			/--ca-mat-edge:\s*inset 0 0 0 var\(--ca-border-width\) var\(--ca-edge-surface\)/
 		);
 	});
 

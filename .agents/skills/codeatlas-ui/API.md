@@ -876,7 +876,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
@@ -1081,7 +1081,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'aria-
 
 Parts: `ca-carousel` `ca-carousel__controls` `ca-carousel__dot` `ca-carousel__dots` `ca-carousel__nav` `ca-carousel__play` `ca-carousel__track` `ca-carousel__viewport`
 
-Variables: `--ca-state-hover`
+Variables: `--ca-focus-offset` `--ca-state-hover`
 
 ## CarouselItem
 
@@ -1327,7 +1327,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'o
 
 Parts: `ca-chip` `ca-chip--brand` `ca-chip--error` `ca-chip--info` `ca-chip--interactive` `ca-chip--selected` `ca-chip--sm` `ca-chip--success` `ca-chip--warning` `ca-chip__delete` `ca-chip__icon` `ca-chip__label`
 
-Variables: `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
+Variables: `--ca-focus-offset` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
 
 Data attributes: `data-theme-scope` (`dark` `light`)
 
@@ -1507,7 +1507,7 @@ Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-style` (`
 
 Parts: `ca-color-field` `ca-color-field__contrast` `ca-color-field__level` `ca-color-field__native` `ca-color-field__pick` `ca-color-field__popover` `ca-color-field__ratio` `ca-color-field__swatch`
 
-Variables: `--ca-color-field-fill` `--ca-color-field-popover-width` `--ca-field-width`
+Variables: `--ca-color-field-fill` `--ca-color-field-popover-width` `--ca-field-width` `--ca-focus-offset`
 
 Data attributes: `data-disabled`, `data-pass`
 
@@ -1813,6 +1813,8 @@ Snippets: `previewIcon`: Leading icon or ticks rendered before the preview.; `me
 
 Parts: `ca-conversation` `ca-conversation--active` `ca-conversation--unread` `ca-conversation__avatar` `ca-conversation__flags` `ca-conversation__line` `ca-conversation__main` `ca-conversation__meta` `ca-conversation__preview` `ca-conversation__preview--typing` `ca-conversation__previewicon` `ca-conversation__previewrow` `ca-conversation__time` `ca-conversation__title` `ca-conversation__unread` `ca-conversation__unread--muted`
 
+Variables: `--ca-focus-offset`
+
 ## CopyButton
 
 `import { CopyButton } from "@codeatlasdev/ui"`
@@ -1854,7 +1856,7 @@ CopyField: a read-only value (an API key, a webhook URL, a recovery code, a curl
 
 Parts: `ca-cf` `ca-cf--multiline` `ca-cf--sm` `ca-cf__desc` `ca-cf__label` `ca-cf__row` `ca-cf__value`
 
-Variables: `--ca-cf-gap` `--ca-field-gap` `--ca-field-label-leading`
+Variables: `--ca-cf-gap` `--ca-field-gap` `--ca-field-label-leading` `--ca-focus-offset`
 
 Tokens: `--ca-cf-gap`
 
@@ -2070,7 +2072,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
@@ -2114,7 +2116,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
@@ -2159,7 +2161,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
@@ -2628,7 +2630,7 @@ Snippets: `summary`: What the row is, in one line (a name, a colour dot). Always
 
 Parts: `ca-editable-row` `ca-editable-row__actions` `ca-editable-row__fields` `ca-editable-row__summary` `ca-editable-row__toggle`
 
-Variables: `--ca-field-min`
+Variables: `--ca-field-min` `--ca-focus-offset`
 
 Data attributes: `data-open`
 
@@ -4313,7 +4315,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
@@ -5384,7 +5386,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
@@ -5462,7 +5464,7 @@ Data attributes: `data-empty`
 
 Parts: `ca-rating` `ca-rating--md` `ca-rating--readonly` `ca-rating--sm` `ca-rating__glyph` `ca-rating__input` `ca-rating__label` `ca-rating__option` `ca-rating__option--half` `ca-rating__star` `ca-rating__stars`
 
-Variables: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-fill` `--ca-rating-size`
+Variables: `--ca-focus-offset` `--ca-rating-color` `--ca-rating-empty` `--ca-rating-fill` `--ca-rating-size`
 
 Data attributes: `data-disabled`, `data-on`
 
@@ -6281,6 +6283,8 @@ Snippets: `item` (`Snippet<[T, SortableListRowState]>`): Row content. The grip a
 
 Parts: `ca-sortable` `ca-sortable__content` `ca-sortable__grip` `ca-sortable__menu` `ca-sortable__row`
 
+Variables: `--ca-focus-offset`
+
 Data attributes: `data-dragging`, `data-variant` (`rows`)
 
 ## SoundToggle
@@ -6691,7 +6695,7 @@ Also accepts: `Omit<ComponentProps<typeof Surface>, 'as'>`
 
 Parts: `ca-swatch` `ca-swatch-group` `ca-swatch-group--sm`
 
-Variables: `--ca-swatch-color` `--ca-swatch-size`
+Variables: `--ca-focus-offset` `--ca-swatch-color` `--ca-swatch-size`
 
 Data attributes: `data-state` (`on`)
 
@@ -6858,7 +6862,7 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'value' \| 't
 
 Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
 
-Variables: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
+Variables: `--ca-focus-offset` `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 
 Data attributes: `data-brand`, `data-ca-markers`, `data-state` (`active`), `data-variant` (`line`)
 
@@ -7041,7 +7045,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 
@@ -7092,7 +7096,7 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-focus-offset` `--ca-input-letter-spacing` `--ca-tp-max-height`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed` `open`), `data-today`, `data-unavailable`
 

@@ -346,7 +346,7 @@
     }
 
     .ca-tf__wrap--error {
-      border-color: var(--ca-semantic-error);
+      border-color: var(--ca-edge-error);
       box-shadow: var(--ca-tf-error-ring, 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent));
     }
 
@@ -354,7 +354,7 @@
        solid, never a second stroke of another colour (#1349). */
     .ca-tf__wrap--error:has(.ca-tf__input:focus),
     .ca-tf__wrap--error.ca-tf__wrap--addons:focus-within {
-      border-color: var(--ca-semantic-error);
+      border-color: var(--ca-edge-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
     }
 

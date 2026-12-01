@@ -151,9 +151,14 @@ p {
   syntax: "*";
   inherits: false;
 }
-:focus-visible {
-  outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
+/* A control whose native input is hidden (checkbox, switch, radio, chip, rating star, colour chip) draws the
+   same ring on the box that wraps it: `data-ca-ring` on the wrapper, `--ca-focus-offset` for geometry. */
+:focus-visible,
+[data-ca-ring]:has(:focus-visible) {
+  outline: var(--ca-border-width-focus) solid var(--ca-edge-focus);
   outline-offset: var(--ca-focus-offset, var(--ca-focus-ring-offset));
+}
+:focus-visible {
   border-radius: var(--ca-radius-sm);
 }
 
@@ -163,7 +168,7 @@ p {
    after a tap. A key brings the ring back. A text field always shows it (typing needs the caret's
    place, and the virtual keyboard opens on it). !important: it must beat component focus rules, and a
    layered !important outranks unlayered ones. */
-html[data-ca-focus="pointer"] :focus-visible:not(:is(input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable]:not([contenteditable="false"]))) {
+html[data-ca-focus="pointer"] :is(:focus-visible:not(:is(input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable]:not([contenteditable="false"]))), [data-ca-ring]:has(:focus-visible)) {
   outline-style: none !important;
 }
 
@@ -252,7 +257,8 @@ html[data-ca-native] .ca-selectable * {
   }
   /* !important: a component that still draws its own ring (#1229 ratchet) sets outline in a later layer;
      a layered !important in ca.base wins over it, so every ring is 3px here (AC5). */
-  :focus-visible {
+  :focus-visible,
+  [data-ca-ring]:has(:focus-visible) {
     outline-width: 3px !important;
   }
 }

@@ -156,7 +156,7 @@
           />
         </Popover>
       {:else}
-      <label class="ca-color-field__pick" for="{id}-native">
+      <label class="ca-color-field__pick" data-ca-ring for="{id}-native">
         <span class="ca-sr-only">{t().colorField.pick(label)}</span>
         <input
           id="{id}-native"
@@ -210,6 +210,7 @@
       block-size: var(--ca-space-6);
       border-radius: var(--ca-radius-sm);
       cursor: pointer;
+      --ca-focus-offset: var(--ca-space-0-5);
       background: conic-gradient(
         oklch(0.72 0.17 25),
         oklch(0.8 0.15 90),
@@ -234,11 +235,6 @@
       border: 0;
       opacity: 0;
       cursor: pointer;
-    }
-    :global(.ca-color-field__pick:focus-visible),
-    :global(.ca-color-field__pick:has(.ca-color-field__native:focus-visible)) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-space-0-5);
     }
     :global(.ca-color-field[data-disabled] .ca-color-field__pick) {
       cursor: not-allowed;

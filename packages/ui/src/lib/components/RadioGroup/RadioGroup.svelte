@@ -71,6 +71,7 @@
 		{#if variant === 'cards'}
 			<label
 				class="ca-radio-card"
+				data-ca-ring
 				data-state={checked ? 'checked' : 'unchecked'}
 				data-disabled={off ? '' : undefined}
 			>
@@ -97,6 +98,7 @@
 			<div class="ca-radio-item">
 				<span
 					class="ca-radio-input"
+					data-ca-ring
 					data-state={checked ? 'checked' : 'unchecked'}
 					data-disabled={off ? '' : undefined}
 				>
@@ -206,11 +208,6 @@
   		}
   	}
 
-  	:global(.ca-radio-input:has(.ca-radio-input__native:focus-visible)) {
-  		outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-  		outline-offset: var(--ca-focus-ring-offset);
-  	}
-
   	.ca-radio-label {
   		font-size: var(--ca-font-size-body1);
   		color: var(--ca-text-primary);
@@ -272,10 +269,6 @@
   		border-color: var(--ca-brand-main);
   		background: color-mix(in oklab, var(--ca-brand-main) 8%, var(--ca-field-bg));
   		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-brand-main);
-  	}
-  	:global(.ca-radio-card:has(.ca-radio-card__input:focus-visible)) {
-  		outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-  		outline-offset: var(--ca-focus-ring-offset);
   	}
   	:global(.ca-radio-card[data-disabled]) {
   		background: var(--ca-action-disabled-bg);

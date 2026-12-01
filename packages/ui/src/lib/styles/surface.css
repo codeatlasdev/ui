@@ -110,7 +110,7 @@
 /* ── material="solid": opaque, tonal step per tier (Material 3 idea), never blurs ── */
 .ca-surface[data-material="solid"] {
   --ca-surface-filter: none;
-  --ca-surface-edge: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+  --ca-surface-edge: inset 0 0 0 var(--ca-border-width) var(--ca-edge-surface);
   --ca-surface-fill: var(--ca-surface-raised);
 }
 .ca-surface[data-material="solid"][data-elevation="4"],
@@ -118,7 +118,7 @@
 
 /* ── material="frosted": lighter blur over a translucent raised surface ──────── */
 .ca-surface[data-material="frosted"] {
-  --ca-surface-edge: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+  --ca-surface-edge: inset 0 0 0 var(--ca-border-width) var(--ca-edge-surface);
   --ca-surface-filter: var(--ca-surface-frost-blur-1);
   --ca-surface-fill: color-mix(in oklab, var(--ca-surface-raised) 55%, transparent);
 }

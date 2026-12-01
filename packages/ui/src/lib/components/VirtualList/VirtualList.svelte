@@ -800,11 +800,6 @@
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
       border-radius: var(--ca-radius-lg);
     }
-    .ca-virtual-list__scroller:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 2px;
-    }
-
     /*
      * In flow at the top of the content, so it is only in view when the start of the history is and never
      * covers a row (#1032). Its measured height is part of the list offsets. One fixed block-size for the
@@ -830,11 +825,6 @@
       cursor: pointer;
     }
     .ca-virtual-list__older:hover { background: var(--ca-action-hover); }
-    .ca-virtual-list__older:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 2px;
-    }
-
     /* The same button while a page loads: muted, no hover fill, the reset's not-allowed cursor (aria-disabled). */
     .ca-virtual-list__older.ca-virtual-list__loading,
     .ca-virtual-list__older.ca-virtual-list__loading:hover {

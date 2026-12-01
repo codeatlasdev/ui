@@ -105,8 +105,8 @@
    * and the brand fill): presets/*.css and themeCSS emit --ca-focus-ring. Components read only this. */
   --ca-focus-ring-offset: 2px;
   /* Marker that shows a selected/on state by itself (switch track, slider range, segmented thumb edge).
-   * Same colour and guarantee as the ring: >= 3:1 on every surface and on the hover/selected fills. */
-  --ca-state-indicator:   var(--ca-focus-ring);
+   * Alias of --ca-edge-selected: >= 3:1 on every surface and on the hover/selected fills. */
+  --ca-state-indicator:   var(--ca-edge-selected);
   --ca-selection-bg:      color-mix(in oklab, var(--ca-brand-main) 28%, transparent);
   --ca-scrollbar-thumb:       oklch(0.50 0 0 / 0.25);
   --ca-scrollbar-thumb-hover: oklch(0.50 0 0 / 0.40);
@@ -181,6 +181,25 @@
   line-height: var(--ca-line-height-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Edges by intent ─────────────────────────────────────────────────────────
+ * Name what a line is for, not the step of the --ca-outline-* scale it takes. Declared on the root and on
+ * each island, so a scheme island re-resolves them. */
+:root,
+[data-theme-scope] {
+  /* Edge of a control nothing else marks (empty field, checkbox box): >= 3:1 on every surface (WCAG 1.4.11). */
+  --ca-edge-boundary:  var(--ca-outline-control);
+  /* Divider inside one surface; never the only cue of a control. */
+  --ca-edge-separator: var(--ca-outline-subtle);
+  /* Outline of a card or layer. Set it to transparent to separate by tone and elevation alone. */
+  --ca-edge-surface:   var(--ca-outline-subtle);
+  /* The keyboard ring: >= 3:1 on every surface, the hover/selected fills and the brand fill. */
+  --ca-edge-focus:     var(--ca-focus-ring);
+  /* Marker of a selected or on state (switch track, slider range, segmented thumb): >= 3:1. Set it apart from the ring to tell them apart by colour. */
+  --ca-edge-selected:  var(--ca-focus-ring);
+  /* Edge of a field in error: >= 3:1 on every surface. */
+  --ca-edge-error:     var(--ca-semantic-error);
 }
 
 /* ── Derived tokens ──────────────────────────────────────────────────────────

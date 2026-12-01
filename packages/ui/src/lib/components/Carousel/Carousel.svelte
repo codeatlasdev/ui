@@ -306,12 +306,9 @@
     .ca-carousel__nav:hover:not(:disabled),
     .ca-carousel__play:hover { background: var(--ca-state-hover); }
     .ca-carousel__nav:disabled { color: var(--ca-text-disabled); cursor: not-allowed; }
-    .ca-carousel__nav:focus-visible,
-    .ca-carousel__play:focus-visible,
-    .ca-carousel__dot:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-border-width-focus);
-    }
+    .ca-carousel__nav,
+    .ca-carousel__play,
+    .ca-carousel__dot { --ca-focus-offset: var(--ca-border-width-focus); }
     .ca-carousel__dots { display: flex; align-items: center; gap: var(--ca-space-1); }
     /* 8px dot inside a 24px hit area (44px under a coarse pointer, globally). */
     .ca-carousel__dot {

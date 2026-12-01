@@ -87,7 +87,7 @@
     <div class="ca-rating__stars" role="radiogroup" aria-labelledby="{uid}-label" aria-disabled={disabled ? 'true' : undefined} {@attach ends}>
       {#each options as v (v)}
         {@const half = v % 1 !== 0}
-        <label for="{uid}-{v}" class="ca-rating__option" class:ca-rating__option--half={half} data-on={value >= v ? '' : undefined}>
+        <label for="{uid}-{v}" class="ca-rating__option" data-ca-ring class:ca-rating__option--half={half} data-on={value >= v ? '' : undefined}>
           <input
             type="radio"
             id="{uid}-{v}"
@@ -122,6 +122,7 @@
       inline-size: var(--x-star);
       block-size: var(--x-star);
       color: var(--ca-rating-empty, var(--ca-outline-control));
+      --ca-focus-offset: 1px;
     }
     .ca-rating[data-disabled] .ca-rating__option { cursor: not-allowed; }
     /* Half steps: two half-width options per star, the second draws the star clipped to its right half. */
@@ -132,7 +133,7 @@
     .ca-rating__option[data-on] { color: var(--ca-rating-color, var(--ca-semantic-warning)); }
     .ca-rating__option[data-on] :global(.ca-rating__glyph) { fill: currentColor; }
     :global(.ca-rating__glyph) { inline-size: var(--x-star); block-size: var(--x-star); flex: none; }
-    .ca-rating__option:has(input:focus-visible) { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: 1px; border-radius: var(--ca-radius-xs); }
+    .ca-rating__option:has(input:focus-visible) { border-radius: var(--ca-radius-xs); }
     .ca-rating[data-disabled] .ca-rating__option { color: var(--ca-text-disabled); }
     .ca-rating__star { position: relative; display: inline-flex; color: var(--ca-rating-empty, var(--ca-outline-control)); inline-size: var(--x-star); block-size: var(--x-star); }
     .ca-rating--readonly .ca-rating__star :global(.ca-rating__glyph--fill) {

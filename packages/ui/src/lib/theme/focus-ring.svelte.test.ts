@@ -5,6 +5,10 @@ import { render } from "vitest-browser-svelte";
 import { settled } from "../../../tests/settled";
 import Accordion from "../components/Accordion/AccordionHarness.test.svelte";
 import Shell from "../components/AppShell/AppShellLayoutMatrix.test.svelte";
+import Carousel from "../components/Carousel/CarouselHarness.test.svelte";
+import ChipMatrix from "../components/Chip/ChipMatrix.test.svelte";
+import Conversation from "../components/ConversationItem/ConversationItem.test.svelte";
+import CopyField from "../components/CopyField/CopyFieldMatrix.test.svelte";
 import DocsNav from "../components/Docs/DocsNavMatrix.test.svelte";
 import EditableRow from "../components/EditableRow/EditableRow.test.svelte";
 import FilterGroup from "../components/FilterGroup/FilterGroupMatrix.test.svelte";
@@ -12,7 +16,11 @@ import Kanban from "../components/Kanban/Kanban.test.svelte";
 import Locale from "../components/LocaleSwitcher/LocaleSwitcherBound.test.svelte";
 import SiteHeader from "../components/SiteHeader/SiteHeaderHarness.test.svelte";
 import Sortable from "../components/SortableList/SortableList.test.svelte";
+import Swatch from "../components/SwatchGroup/SwatchGroupHarness.test.svelte";
+import Tabs from "../components/Tabs/TabsHarness.test.svelte";
+import VirtualList from "../components/VirtualList/VirtualList.test.svelte";
 import Harness from "./FocusRing.test.svelte";
+import KanbanRing from "./FocusRingKanban.test.svelte";
 
 // #1229: component focus rules move to the one focus system in base.css (the ratchet in lint:tokens
 // counts what is left). A rule that only restated the base ring goes, and the ring must not move:
@@ -32,12 +40,16 @@ const PROPS = [
 	"boxShadow",
 ] as const;
 
+/** A selector for the element that takes focus and draws the ring, or `{ focus, ring }` where a wrapper draws it (`data-ca-ring`). */
+type Target = string | { focus: string; ring: string };
 interface Part {
 	harness: Component;
 	props?: Record<string, unknown>;
 	/** Width x height; the phone layouts render other controls. */
 	viewport?: [number, number];
-	targets: Record<string, string>;
+	/** Runs after the render, before the targets are looked up (opens a sheet). */
+	before?: () => Promise<void>;
+	targets: Record<string, Target>;
 }
 const own = (part: string) => ({ harness: Harness as unknown as Component, props: { part } });
 const PARTS: Record<string, Part> = {
@@ -61,6 +73,19 @@ const PARTS: Record<string, Part> = {
 	},
 	dialog: { ...own("dialog"), targets: { "layer-close": ".ca-layer-close" } },
 	range: { ...own("range"), targets: { "date-preset": ".ca-date__preset" } },
+	time: { ...own("time"), targets: { "time-item": ".ca-tp__item" } },
+	controls: {
+		...own("controls"),
+		targets: {
+			checkbox: { focus: ".ca-checkbox__input", ring: ".ca-checkbox" },
+			switch: { focus: ".ca-switch__input", ring: ".ca-switch" },
+			"radio-input": { focus: ".ca-radio-input__native", ring: ".ca-radio-input" },
+			"radio-card": { focus: ".ca-radio-card__input", ring: ".ca-radio-card" },
+			"chip-group": { focus: ".ca-chip-group__input", ring: ".ca-chip-group__chip" },
+			"rating-option": { focus: ".ca-rating__input", ring: ".ca-rating__option" },
+			"color-pick": { focus: ".ca-color-field__native", ring: ".ca-color-field__pick" },
+		},
+	},
 	month: { ...own("month"), targets: { "month-cell": ".ca-mp__month" } },
 	docs: {
 		...own("docs"),
@@ -79,6 +104,78 @@ const PARTS: Record<string, Part> = {
 			"kanban-more": ".ca-kanban__more",
 			"kanban-tab": ".ca-kanban__tab",
 		},
+	},
+	"kanban-board": {
+		harness: KanbanRing as unknown as Component,
+		props: { part: "board" },
+		targets: {
+			"kanban-grip": ".ca-kanban__grip",
+			"kanban-move": ".ca-kanban__move",
+			"kanban-more": ".ca-kanban__more",
+			"kanban-body": "a.ca-kanban__body",
+			"kanban-count-toggle": ".ca-kanban__count--toggle",
+			"kanban-hbtn": ".ca-kanban__hbtn",
+			"kanban-fold": ".ca-kanban__fold",
+			"kanban-selclear": ".ca-kanban__selclear",
+		},
+	},
+	"kanban-hidden": {
+		harness: KanbanRing as unknown as Component,
+		props: { part: "hidden" },
+		targets: { "kanban-hidden-btn": ".ca-kanban__hidden-btn" },
+	},
+	"kanban-phone": {
+		harness: KanbanRing as unknown as Component,
+		props: { part: "phone" },
+		viewport: [390, 800],
+		targets: {
+			"kanban-select": ".ca-kanban__select",
+			"kanban-grouphead": ".ca-kanban__grouphead",
+			"kanban-stages-more": ".ca-kanban__stages-more",
+		},
+	},
+	"kanban-sheet": {
+		harness: KanbanRing as unknown as Component,
+		props: { part: "phone" },
+		viewport: [390, 800],
+		before: async () => {
+			(document.querySelector(".ca-kanban__stages-more") as HTMLElement).click();
+			await settled();
+		},
+		targets: { "kanban-pick": ".ca-kanban__pick:not(:disabled)" },
+	},
+	chip: {
+		harness: ChipMatrix as unknown as Component,
+		targets: { chip: ".ca-chip--interactive", "chip-delete": ".ca-chip__delete" },
+	},
+	carousel: {
+		harness: Carousel as unknown as Component,
+		props: { autoplay: 4000 },
+		targets: {
+			"carousel-nav": ".ca-carousel__nav:not(:disabled)",
+			"carousel-play": ".ca-carousel__play",
+			"carousel-dot": ".ca-carousel__dot",
+		},
+	},
+	conversation: {
+		harness: Conversation as unknown as Component,
+		targets: { conversation: ".ca-conversation" },
+	},
+	"copy-field": {
+		harness: CopyField as unknown as Component,
+		targets: { "copy-value": ".ca-cf__value" },
+	},
+	swatch: {
+		harness: Swatch as unknown as Component,
+		targets: { swatch: ".ca-swatch:not(:disabled)" },
+	},
+	tabs: {
+		harness: Tabs as unknown as Component,
+		targets: { "tabs-trigger": ".ca-tabs-trigger" },
+	},
+	virtual: {
+		harness: VirtualList as unknown as Component,
+		targets: { "virtual-scroller": ".ca-virtual-list__scroller" },
 	},
 	shell: {
 		harness: Shell as unknown as Component,
@@ -149,15 +246,28 @@ for (const [part, spec] of Object.entries(PARTS))
 				await page.viewport(...(spec.viewport ?? [1280, 800]));
 				await render(spec.harness, (spec.props ?? {}) as never);
 				await settled();
+				await spec.before?.();
 				const got: Record<string, string> = {};
-				for (const [name, sel] of Object.entries(spec.targets)) {
-					const el = document.querySelector<HTMLElement>(sel);
-					expect(el, `${name}: no element matches ${sel}`).not.toBeNull();
+				const flat: Record<string, string> = {};
+				for (const [name, target] of Object.entries(spec.targets)) {
+					const { focus, ring } =
+						typeof target === "string" ? { focus: target, ring: target } : target;
+					const el = document.querySelector<HTMLElement>(focus);
+					expect(el, `${name}: no element matches ${focus}`).not.toBeNull();
 					await keyboardFocus(el as HTMLElement, name);
-					const cs = getComputedStyle(el as HTMLElement) as CSSStyleDeclaration &
+					const drawn = document.querySelector<HTMLElement>(ring);
+					expect(drawn, `${name}: no element matches ${ring}`).not.toBeNull();
+					const cs = getComputedStyle(drawn as HTMLElement) as CSSStyleDeclaration &
 						Record<string, string>;
 					got[name] = PROPS.map((p) => `${p}=${cs[p]}`).join(" ");
+					flat[name] = cs.outlineStyle;
 				}
+				// A control under `all: unset` (or `outline: none`) loses the base ring: it must draw one.
+				if (!capture)
+					expect(
+						Object.keys(flat).filter((n) => flat[n] === "none"),
+						"focused from the keyboard, these draw no ring"
+					).toEqual([]);
 				const key = `${part}/${dark ? "dark" : "light"}`;
 				if (capture) {
 					collected[key] = got;

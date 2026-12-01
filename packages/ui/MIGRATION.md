@@ -203,6 +203,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: In `Combobox`, Escape clears the text typed in the search field first and closes the list only when the field is empty. With `creatable`, text left in the field when the list closes by Tab, an outside press or focus leaving is kept as a new value (`oncreate` runs) instead of being thrown away; Escape still throws it away (#720).
 
+### `v5-lint-edge-rules`
+
+- **Before** (behavior): codeatlas-ui lint
+- **After**: name an edge by intent (--ca-edge-boundary, --ca-edge-separator, --ca-edge-surface), keep the core focus ring (move it with --ca-focus-offset) and show a state with a tonal layer; a ca-ui-workaround marker excuses one line, and --rules narrows a run while you migrate
+- **migrate**: no
+- **Why / notes**: `codeatlas-ui lint` adds `own-edge` (a border, outline or box-shadow that reads `--ca-outline-*` directly), `outline-none` (an outline removed outside `:not(:focus-visible)`) and `edge-state` (`:hover` or `:active` changing a border or outline), so an app that passed before can fail on upgrade (#1464).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

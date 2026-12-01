@@ -168,10 +168,7 @@
     .ca-conversation[aria-disabled='true'] { color: var(--ca-text-disabled); cursor: default; background: transparent; }
     .ca-conversation--active,
     .ca-conversation--active:hover { background: var(--ca-action-selected); }
-    .ca-conversation:focus-visible {
-      outline: 2px solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-focus-ring-offset) * -1);
-    }
+    .ca-conversation { --ca-focus-offset: calc(var(--ca-focus-ring-offset) * -1); }
 
     .ca-conversation__avatar { flex: none; display: inline-flex; }
     .ca-conversation__main {
