@@ -1,7 +1,7 @@
 <script lang="ts">
   import { useMessages } from '../../i18n/state.svelte.js';
   import { toast as toastMessages } from '../../i18n/groups/toast.js';
-  import { toast } from '../../stores/toast.svelte.js';
+  import { TOAST_MAX, toast, type ToastPosition } from '../../stores/toast.svelte.js';
   import { pageVisibility } from '../../stores/visibility.svelte.js';
   import ToastItem from './ToastItem.svelte';
   const t = useMessages(toastMessages);
@@ -9,23 +9,48 @@
   interface Props {
     /** Stack inside the nearest positioned ancestor (`position: absolute`) instead of the viewport, so it follows a `data-preset` island. Default false. */
     inline?: boolean;
+    /** Corner or edge of the default stack. A toast with its own `position` opens a second stack there. @default 'bottom-right' */
+    position?: ToastPosition;
+    /** Most toasts on screen at once, per Toaster (the oldest plain one is dropped past it). @default 3 */
+    max?: number;
   }
-  let { inline = false }: Props = $props();
+  let { inline = false, position = 'bottom-right', max }: Props = $props();
   // A toast does not run out while the page is in the background (#662).
   $effect(() => pageVisibility.init());
   $effect(() => toast.setPageHidden(!pageVisibility.visible));
+  $effect(() => {
+    if (max === undefined) return;
+    toast.setMax(max);
+    return () => toast.setMax(TOAST_MAX);
+  });
+
+  // One stack per position in use: the default one always, the others only while they hold a toast.
+  const stacks = $derived.by(() => {
+    const of = (p: ToastPosition | undefined) => p ?? position;
+    const used = [position, ...toast.items.map((i) => of(i.position))];
+    return [...new Set(used)].map((pos) => ({ pos, items: toast.items.filter((i) => of(i.position) === pos) }));
+  });
 </script>
 
-<div class="ca-toaster" class:ca-toaster--inline={inline} role="region" aria-live="polite" aria-label={t().toast.region}>
-  {#each toast.items as item (item.id)}
-    <ToastItem
-      {item}
-      onclose={() => toast.remove(item.id)}
-      onpause={() => toast.pause(item.id)}
-      onresume={() => toast.resume(item.id)}
-    />
-  {/each}
-</div>
+{#each stacks as stack (stack.pos)}
+  <div
+    class="ca-toaster ca-toaster--{stack.pos}"
+    class:ca-toaster--top={stack.pos.startsWith('top')}
+    class:ca-toaster--inline={inline}
+    role="region"
+    aria-live="polite"
+    aria-label={stack.pos === position ? t().toast.region : t().toast.regionAt(stack.pos)}
+  >
+    {#each stack.items as item (item.id)}
+      <ToastItem
+        {item}
+        onclose={() => toast.remove(item.id)}
+        onpause={() => toast.pause(item.id)}
+        onresume={() => toast.resume(item.id)}
+      />
+    {/each}
+  </div>
+{/each}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
@@ -44,18 +69,24 @@
       max-width: 380px;
       width: calc(100vw - 2 * var(--ca-space-6));
     }
+    /* Positions: the default is the bottom right corner above; the others move one or both edges. */
+    .ca-toaster--bottom-left,
+    .ca-toaster--top-left { right: auto; left: var(--ca-space-6); }
+    .ca-toaster--bottom-center,
+    .ca-toaster--top-center { right: auto; left: 50%; transform: translateX(-50%); }
+    .ca-toaster--top { bottom: auto; top: var(--ca-toaster-top, calc(var(--ca-safe-top) + var(--ca-space-6))); }
     @media (max-width: 899.98px) {
-      :global(body:has(.ca-bottom-nav):where(:not(:has([data-ca-shell])))) .ca-toaster {
+      :global(body:has(.ca-bottom-nav):where(:not(:has([data-ca-shell])))) .ca-toaster:not(.ca-toaster--top) {
         bottom: var(--ca-toaster-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom) + var(--ca-space-3)));
       }
     }
     /* A shell with `mobileBreakpoint` says which layout it shows, at any width (#1172). */
-    :global(body:has([data-ca-shell='mobile'])) .ca-toaster {
+    :global(body:has([data-ca-shell='mobile'])) .ca-toaster:not(.ca-toaster--top) {
       bottom: var(--ca-toaster-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom) + var(--ca-space-3)));
     }
     /* Keyboard open: iOS keeps the layout viewport full height, so the bottom of the screen (and the
        BottomNav) is behind the keyboard. Stack above it: the gap the viewport store publishes (#1108). */
-    :global(:root[data-ca-keyboard]) .ca-toaster:not(.ca-toaster--inline) {
+    :global(:root[data-ca-keyboard]) .ca-toaster:not(.ca-toaster--inline):not(.ca-toaster--top) {
       bottom: calc(var(--ca-viewport-gap, 0px) + var(--ca-space-3));
     }
     .ca-toaster.ca-toaster--inline {

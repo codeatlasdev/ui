@@ -1,6 +1,6 @@
 ---
 title: Offline and updates
-description: A service worker that never swaps code under an open tab, an update notice that waits for dirty forms, one reload for a missing chunk, a connection banner, an offline queue, a resilient event stream, a chat stream and idle route warming.
+description: A service worker that never swaps code under an open tab, an update notice that waits for dirty forms, one reload for a missing chunk, a connection banner, an offline queue, a resilient event stream, a chat stream, web push and idle route warming.
 group: Foundation
 order: 7
 ---
@@ -204,6 +204,92 @@ Call it on load with the thread id to resume: the endpoint answers 204 when noth
 | 409 | Reports `{ code: 'run_in_progress' }`, never text, and does not reconnect. |
 | Connection drops, or the stream ends without `[DONE]` | Resumes after 1 s, 2 s, 4 s through the same endpoint (`prepare({ resume: true })`) and skips the frames it already delivered, so the text is never doubled. After `retries` (5) attempts it reports `{ code: 'network' }`. |
 | `stop()` | Closes the reader in the same tick, then POSTs `stopUrl` once. Never throws, and asks the server for nothing once the run has ended. |
+
+## Push
+
+Web push has two halves that share one transport. The page half, `createPushFlow({ api })` in `@codeatlasdev/ui/offline`, owns the permission, the subscription and the states a screen has to show. The worker half, `createPushWorker` in `@codeatlasdev/ui/offline/worker`, shows the notification, opens the right page on a click and keeps the subscription alive.
+
+```ts
+// src/lib/push.ts
+import { createPushFlow } from "@codeatlasdev/ui/offline";
+
+export const push = createPushFlow({
+  api: {
+    publicKey: () => fetch("/api/push/key").then((r) => r.text()),
+    save: (subscription) => fetch("/api/push", { method: "POST", body: JSON.stringify(subscription) }),
+    remove: (endpoint) => fetch("/api/push", { method: "DELETE", body: JSON.stringify({ endpoint }) }),
+  },
+});
+```
+
+```svelte
+<script lang="ts">
+  import { PushPrompt } from "@codeatlasdev/ui/offline";
+  import { push } from "$lib/push";
+</script>
+
+<PushPrompt flow={push} />
+```
+
+| `push.state` | What to show | What moves it on |
+|---|---|---|
+| `unsupported` | Nothing (no worker or Push API; an iPhone outside the Home Screen app) | |
+| `idle` | The pre-prompt: why you want notifications, and a button | `push.enable()` from that button asks the browser, subscribes and calls `api.save` |
+| `subscribing` | A busy button | |
+| `subscribed` | A switch that is on | `push.disable()` calls `api.remove` and unsubscribes |
+| `denied` | How to turn them back on (the page cannot ask again) and a "Try again" | `push.refresh()` re-reads the permission; it also runs by itself when the tab becomes visible again, which is when someone comes back from the browser settings |
+| `error` | The reason (`push.error`) and a retry | `push.enable()` again |
+
+Ask from a click, never on load, and show your own pre-prompt first: a refusal at the browser prompt is hard to undo. Sign-out must not call `disable()`: the device keeps its subscription, and the server decides whom it belongs to on the next sign-in.
+
+```ts
+// src/service-worker.ts, next to createAppServiceWorker
+import { createPushWorker } from "@codeatlasdev/ui/offline/worker";
+
+createPushWorker({
+  title: "Acme Comercial",
+  icon: "/icon-192.png",
+  allow: ["/publicacao/", /^\/avisos(\/|$)/],
+  api: {
+    publicKey: () => fetch("/api/push/key").then((r) => r.text()),
+    save: (subscription) => fetch("/api/push", { method: "POST", body: JSON.stringify(subscription) }),
+  },
+});
+```
+
+| Event | What the worker does |
+|---|---|
+| `push` | Shows the payload (`title`, `body`, `icon`, `tag`, `url`) with `title` and the 192 px `icon` as defaults. A numeric `badge` sets the app icon badge (0 clears it); a badge the browser refuses never stops the notification. A plain-text payload becomes the body. |
+| `notificationclick` | Closes the notification, navigates a window the app already has (a tab on `/login` or the offline page needs no listener in the page) and focuses it, or opens one. The URL is checked against `allow`; another origin, a path outside the list or a malformed URL opens `root`. |
+| `pushsubscriptionchange` | With `api`: subscribes again with the key of the old subscription (else `api.publicKey()`) and calls `api.save`. Without `api` no handler is registered. |
+
+<Props for="none" title="createPushWorker options" rows={[
+  { name: "title", type: "string", description: "Title of a push that carries none: the name of your app." },
+  { name: "icon", type: "string", description: "Icon of a push that carries none: the 192 px app icon." },
+  { name: "allow", type: "(string | RegExp)[]", description: "Where a click may go. A string matches the start of the path. Unset, every path of this origin." },
+  { name: "root", type: "string", default: "'/'", description: "Where a click goes when its URL is not allowed." },
+  { name: "api", type: "{ publicKey, save }", description: "The same transport as the page; enables `pushsubscriptionchange`." },
+  { name: "worker", type: "PushScope", description: "The worker global scope; `self` when omitted. Tests pass a fake." },
+]} />
+
+<Props for="none" title="createPushFlow" rows={[
+  { name: "api.publicKey", type: "() => string | Promise<string>", description: "The VAPID public key (base64url)." },
+  { name: "api.save", type: "(subscription) => unknown", description: "Stores the subscription for the signed-in user; reject when the server did not take it." },
+  { name: "api.remove", type: "(endpoint: string) => unknown", description: "Forgets one subscription; called by `disable()`." },
+  { name: "registration", type: "() => Promise<PushRegistration | undefined>", description: "The service worker registration. Default: `navigator.serviceWorker.ready` when the Push API exists." },
+  { name: "permission", type: "{ get, request }", description: "Notification permission. Default: the `Notification` API." },
+  { name: "flow.state", type: "PushState", description: "Reactive: `unsupported`, `idle`, `subscribing`, `subscribed`, `denied` or `error`." },
+  { name: "flow.error", type: "unknown", description: "The reason of the last `error`." },
+  { name: "flow.ready", type: "Promise<void>", description: "Settles when the first read is done." },
+  { name: "flow.enable() / disable() / refresh() / destroy()", type: "() => Promise<boolean | void>", description: "Ask and subscribe, turn off, re-read, remove the listener." },
+]} />
+
+<Props for="PushPrompt" rows={[
+  { name: "flow", type: "PushFlow", description: "The flow to drive." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+The badge of the app icon from the page is `setAppBadge` in `@codeatlasdev/ui/utils/app-badge`; the worker uses the same function, so a push carrying `badge: 3` and a page whose total is 3 make the same call.
 
 ## Warm routes when idle
 

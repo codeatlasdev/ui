@@ -1,0 +1,58 @@
+---
+title: NotificationCenter
+description: "An inbox behind a bell: all, unread and archived tabs, mark all read, archive per row, a settings slot and a notification cue that waits for the first gesture. A popover from 900px, a bottom sheet below."
+group: Display
+order: 10
+---
+import Props from "~/components/docs/Props.astro";
+
+`NotificationBell` is a bell and a short list. `NotificationCenter` is the inbox: the same bell, with tabs, bulk and per-row actions and a sound. It owns no data. Change `notifications` in the handlers and the counter, the tabs and the list follow.
+
+```svelte
+<script lang="ts">
+  import { NotificationCenter, type NotificationCenterItem } from "@codeatlasdev/ui";
+
+  let items = $state<NotificationCenterItem[]>([
+    { id: "a", title: "Ana replied", body: "See the thread", time: "2 min", read: false },
+    { id: "b", title: "Weekly digest", time: "1 d", read: true },
+  ]);
+  let filter = $state<"all" | "unread" | "archived">("all");
+</script>
+
+<NotificationCenter
+  notifications={items}
+  bind:filter
+  sound
+  onread={(id) => (items.find((n) => n.id === id)!.read = true)}
+  onmarkall={() => items.forEach((n) => (n.read = true))}
+  onarchive={(id) => (items.find((n) => n.id === id)!.archived = true)}
+>
+  {#snippet settings()}<label><input type="checkbox" /> Desktop alerts</label>{/snippet}
+</NotificationCenter>
+```
+
+| Behaviour | Detail |
+|---|---|
+| Tabs | All and Unread hide archived rows; Archived shows only them. Unread and Archived carry their count, and `filter` is bindable. |
+| Mark all read | Shown while something is unread; `onmarkall` is yours to apply, and the counter reaches 0 without a reload. |
+| Archive | Each row of All and Unread has an "Archive <title>" button; an archived row loses it. |
+| Rows | A row with `href` is a link, the rest are buttons; pressing an unread one calls `onread`. |
+| Layout | A popover anchored to the bell from 900px, a bottom `Sheet` below it (390 px phone: full width, Back closes it). |
+| Counter | The bell name starts with the count ("2 unread notifications") and a change is announced politely. |
+
+## Sound cue
+
+`sound` plays `notify` (or the cue name you pass) when an unread notification arrives while the center is mounted, never for the list it starts with. The cue goes through `emitAfterGesture`: until the user has pressed, tapped or typed on the page it does nothing, because a suspended audio context cannot play one anyway. `unlockOnGesture()` starts watching for that first gesture (the center does it on mount) and `hasGesture()` tells whether it came. The sound itself needs `@codeatlasdev/ui/sound`, which is off until the user turns it on.
+
+<Props for="NotificationCenter" rows={[
+  { name: "notifications", type: "NotificationCenterItem[]", default: "[]", description: "The inbox. Same fields as `NotificationBell`, plus `archived`." },
+  { name: "filter", type: "'all' | 'unread' | 'archived'", default: "'all'", description: "Bindable. The tab." },
+  { name: "open", type: "boolean", default: "false", description: "Bindable. Whether the panel is open." },
+  { name: "onread", type: "(id: string) => void", description: "An unread row was pressed." },
+  { name: "onmarkall", type: "() => void", description: "Mark all read was pressed." },
+  { name: "onarchive", type: "(id: string) => void", description: "A row's archive button was pressed." },
+  { name: "sound", type: "boolean | CueName", description: "Cue for a new unread notification: `true` is `notify`. Silent until a gesture." },
+  { name: "settings", type: "Snippet", description: "Your own controls under the list." },
+  { name: "max", type: "number", default: "99", description: "The badge shows `max+` above this count." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

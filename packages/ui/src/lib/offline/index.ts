@@ -20,6 +20,15 @@ export type {
 export { createEventStream } from "./event-stream.js";
 export type { Outbox, OutboxItem, OutboxOptions } from "./outbox.svelte.js";
 export { createOutbox } from "./outbox.svelte.js";
+export { default as PushPrompt } from "./PushPrompt.svelte";
+export type {
+	PushApi,
+	PushFlow,
+	PushFlowOptions,
+	PushRegistration,
+	PushState,
+} from "./push.svelte.js";
+export { createPushFlow } from "./push.svelte.js";
 export type { ChunkRecoveryOptions, ReleaseWatch, ReleaseWatchOptions } from "./release.svelte.js";
 export {
 	claimChunkReload,

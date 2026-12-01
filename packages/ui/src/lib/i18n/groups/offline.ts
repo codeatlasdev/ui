@@ -19,6 +19,18 @@ export const offline = defineGroup("offline", {
 		notSent: "Not sent.",
 		retry: "Try again",
 		discard: "Discard",
+		pushTitle: "Turn on notifications",
+		pushBody: "Get an alert when something needs you, even with the app closed.",
+		pushTurnOn: "Turn on",
+		pushTurningOn: "Turning on…",
+		pushOn: "Notifications are on",
+		pushTurnOff: "Turn off",
+		pushBlocked: "Notifications are blocked",
+		pushBlockedHow:
+			"Click the lock icon next to the address bar, set Notifications to Allow, then come back here.",
+		pushBlockedHowIos:
+			"Open Settings, then Notifications, choose this app and allow notifications, then come back here.",
+		pushError: "Could not turn on notifications",
 	},
 	"pt-BR": {
 		updateTitle: "Há uma nova versão",
@@ -36,5 +48,17 @@ export const offline = defineGroup("offline", {
 		notSent: "Não enviado.",
 		retry: "Tentar de novo",
 		discard: "Descartar",
+		pushTitle: "Ative as notificações",
+		pushBody: "Receba um aviso quando algo precisar de você, mesmo com o app fechado.",
+		pushTurnOn: "Ativar",
+		pushTurningOn: "Ativando…",
+		pushOn: "As notificações estão ativas",
+		pushTurnOff: "Desativar",
+		pushBlocked: "As notificações estão bloqueadas",
+		pushBlockedHow:
+			"Clique no cadeado ao lado do endereço, mude Notificações para Permitir e volte aqui.",
+		pushBlockedHowIos:
+			"Abra Ajustes, depois Notificações, escolha este app e permita as notificações. Depois volte aqui.",
+		pushError: "Não foi possível ativar as notificações",
 	},
 });

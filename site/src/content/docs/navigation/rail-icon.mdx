@@ -1,0 +1,91 @@
+---
+title: RailIcon
+description: "Tiles for an icon-only community rail: a squircle that rounds from a circle on hover and when selected, a left pill for selected, hover and unread, mention badges, folders and reordering."
+group: Navigation
+order: 20
+---
+import Props from "~/components/docs/Props.astro";
+
+`AppShellLayout`'s rail is a dock of modules. A community or chat app wants the other rail: one picture per space, an unread pill at the edge, a mention count, folders, an add button. `RailIcon`, `RailGroup` and `RailList` are those pieces; they sit in any `<ul>` (the `railTop` slot of the shell, or a rail of your own) and need no shell.
+
+```svelte
+<script lang="ts">
+  import { Hash, Plus } from "@lucide/svelte";
+  import { Avatar, RailGroup, RailIcon, RailList } from "@codeatlasdev/ui";
+
+  let current = $state("dev");
+  let order = $state(["dev", "design"]);
+  let open = $state(false);
+  function addServer(): void {}
+  function move(e: { id: string; from: number; to: number }): void {}
+</script>
+
+<nav aria-label="Communities">
+  <RailList label="Communities" ids={order} onReorder={move}>
+    <RailIcon id="dev" label="Forasteros Dev" href="/dev" selected={current === "dev"} unread onclick={() => (current = "dev")}>
+      <Avatar alt="" size="md" />
+    </RailIcon>
+    <RailIcon id="design" label="Design Club" href="/design" badge={3}>
+      <Hash size={20} aria-hidden="true" />
+    </RailIcon>
+  </RailList>
+  <ul class="ca-rail-list">
+    <RailGroup label="Work" bind:open badge={2}>
+      <RailIcon label="Ops" href="/ops"><Hash size={20} aria-hidden="true" /></RailIcon>
+    </RailGroup>
+    <RailIcon label="Add a server" shape="circle" indicator="none" onclick={addServer}>
+      <Plus size={20} aria-hidden="true" />
+    </RailIcon>
+  </ul>
+</nav>
+```
+
+## The tile
+
+| State | What you see | What a screen reader hears |
+|---|---|---|
+| Rest | A circle, no pill | The label |
+| Hover or focus | The tile rounds to a soft square, a short pill, the label in a tooltip beside it | The label |
+| Selected | A rounded square in the brand fill, a tall pill | The label, `aria-current="page"` (a link) |
+| Unread | A dot on the pill | "Label, unread" |
+| Mentions | A count on the tile (99+ above 99) | "Label, 3 mentions" |
+| Muted | The tile dims and the unread dot goes; mentions still count | "Label, muted" |
+
+`shape="squircle"` is the default; `circle` never changes and `square` is always the soft square. `indicator` is `pill` (all of the above), `dot` (only the unread dot) or `none` (an add or explore tile). A tile with `href` is a link; without it a button that runs `onclick`, so add and explore are not routes. The rounded shape and the pill honour reduced motion and forced colors; `--ca-rail-tile` (size), `--ca-rail-tile-radius`, `--ca-rail-pill-w` and `--ca-rail-pill-h-dot`, `-hover` and `-selected` tune them.
+
+## Folders and order
+
+`RailGroup` is a folder tile that shows the mentions of everything inside while it is closed; open, its tiles list under it. `RailList` reorders by `id` through the same drag engine as `NavReorder`: Space lifts a tile, the arrows move it, Space drops and Escape cancels; on touch press and hold, with a mouse drag. It never reorders for you: commit the move from `onReorder` and the new order flows back through `ids`.
+
+<Props for="RailIcon" rows={[
+  { name: "label", type: "string", description: "Name of the tile: the tooltip and the start of its accessible name. Required, the tile has no text." },
+  { name: "href", type: "string", description: "Makes the tile a link; without it a button." },
+  { name: "selected", type: "boolean", default: "false", description: "The page you are on: `aria-current`, tall pill, rounded shape." },
+  { name: "unread", type: "boolean", default: "false", description: "Something new without a count: the dot on the pill." },
+  { name: "badge", type: "number", description: "A mention count drawn on the tile and named in it." },
+  { name: "muted", type: "boolean", default: "false", description: "No unread dot, and the tile dims." },
+  { name: "shape", type: "'squircle' | 'circle' | 'square'", default: "'squircle'", description: "How the tile is drawn at rest and on hover." },
+  { name: "indicator", type: "'pill' | 'dot' | 'none'", default: "'pill'", description: "How much of the pill is drawn." },
+  { name: "id", type: "string", description: "Id of the tile inside a `RailList`." },
+  { name: "onclick", type: "(e: MouseEvent) => void", description: "Runs when the tile is pressed." },
+  { name: "children", type: "Snippet", description: "The picture: an icon or an `Avatar`. Decorative." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="RailGroup" rows={[
+  { name: "label", type: "string", description: "Name of the folder." },
+  { name: "open", type: "boolean", default: "false", description: "Bindable. Whether the folder shows its tiles." },
+  { name: "badge", type: "number", description: "Mentions inside, drawn while the folder is closed." },
+  { name: "unread", type: "boolean", default: "false", description: "Something new inside." },
+  { name: "icon", type: "Snippet", description: "The folder's picture; a folder icon by default." },
+  { name: "children", type: "Snippet", description: "The tiles inside." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="RailList" rows={[
+  { name: "label", type: "string", description: "Accessible name of the list." },
+  { name: "ids", type: "readonly string[]", description: "Ids of the tiles, in render order." },
+  { name: "onReorder", type: "(e: NavReorderEvent) => void", description: "A tile landed elsewhere: `{ id, from, to }`." },
+  { name: "children", type: "Snippet", description: "The `RailIcon`s." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

@@ -1,0 +1,66 @@
+---
+title: Hotkeys
+description: "A registry that binds keys with scopes that follow overlays, platform-aware keycaps, conflict warnings in development and a shortcuts dialog generated from what is registered."
+group: Navigation
+order: 19
+---
+import Props from "~/components/docs/Props.astro";
+
+`hotkeys` binds keys for real, where `NavItem.shortcut` and `DropdownMenuShortcut` only show a label. One `keydown` listener serves the whole registry: it is added with the first hotkey and removed with the last, so nothing is left behind when your components are destroyed.
+
+```svelte
+<script lang="ts">
+  import { ShortcutsDialog, registerHotkey } from "@codeatlasdev/ui";
+
+  let helpOpen = $state(false);
+
+  $effect(() => registerHotkey({ keys: "mod+k", description: "Quick switcher", allowInInput: true, handler: openSwitcher }));
+  $effect(() => registerHotkey({ keys: "ctrl+shift+m", description: "Mute", handler: toggleMute }));
+  $effect(() => registerHotkey({ keys: "?", description: "Keyboard shortcuts", handler: () => (helpOpen = true) }));
+  function openSwitcher(): void {}
+  function toggleMute(): void {}
+</script>
+
+<ShortcutsDialog bind:open={helpOpen} />
+```
+
+`registerHotkey` returns the function that removes the hotkey, so returning it from an `$effect` is the whole lifecycle.
+
+## Keys
+
+`keys` is platform neutral: modifiers `mod`, `ctrl`, `alt`, `shift` (`cmd`, `meta` and `option` are accepted) and one key (`k`, `escape`, `arrowup`, `[`, `?`). `mod` is Command on Apple platforms and Control elsewhere, so `mod+k` is ⌘K on a Mac and Ctrl+K on Windows. A chord matches exactly: `ctrl+shift+m` does not fire for Ctrl+M. A letter with Option or Alt still matches when the layout types another character, and a symbol such as `?` ignores Shift because the layout needs it. `formatShortcut(keys, apple, names)` gives the keycap text, the spoken form and the `aria-keyshortcuts` value for a `Kbd`.
+
+## Scopes
+
+A hotkey belongs to a scope, `global` unless you say otherwise. `hotkeys.pushScope("composer")` turns a scope on until the function it returns is called, and the topmost scope with a match answers alone: Escape can close a thread in `global` and leave editing in `composer` without the two firing together.
+
+| Situation | What happens |
+|---|---|
+| Focus in an input, textarea, select or editable region | Ignored, so `[` types a bracket. `allowInInput` opts one hotkey in (a quick switcher). Checkboxes, radios and buttons are not text. |
+| A dialog, drawer or sheet is open | `global` hotkeys stay quiet (the page behind is inert); `allowInModal` opts one in. A hotkey of a pushed scope still fires, so a dialog can have its own. |
+| Two hotkeys with the same keys and scope | A `[ca-ui]` warning once in development; the last registered answers. |
+| `preventDefault: false` | The browser's own action still runs; by default the handled key is prevented. |
+
+## ShortcutsDialog
+
+`ShortcutsDialog` lists the registry grouped by scope with this platform's keycaps and the spoken keys for a screen reader. A hotkey without a `description` is bound but not listed. It updates when hotkeys register or go away.
+
+<Props for="ShortcutsDialog" rows={[
+  { name: "open", type: "boolean", default: "false", description: "Bindable. Whether the dialog is open." },
+  { name: "scopeLabels", type: "Record<string, string>", default: "{}", description: "Heading text per scope. A scope without one shows its name; `global` its translation." },
+  { name: "title", type: "string", description: "Replaces the localized title." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+<Props for="none" title="registerHotkey options" rows={[
+  { name: "keys", type: "string", description: "`mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`." },
+  { name: "handler", type: "(event: KeyboardEvent) => void", description: "Runs when the keys match." },
+  { name: "scope", type: "string", default: "'global'", description: "Where it applies. Other scopes only while `hotkeys.pushScope(name)` holds." },
+  { name: "description", type: "string", description: "What it does, for the shortcuts dialog." },
+  { name: "allowInInput", type: "boolean", default: "false", description: "Also fires while the focus is in a text field." },
+  { name: "allowInModal", type: "boolean", default: "false", description: "A global hotkey that still fires while a modal is open." },
+  { name: "preventDefault", type: "boolean", default: "true", description: "Calls `preventDefault()` on the handled event." },
+  { name: "hotkeys.pushScope(name)", type: "(name: string) => () => void", description: "Turns a scope on; call the result to turn it off." },
+  { name: "hotkeys.list", type: "HotkeyInfo[]", description: "Reactive list of what is registered." },
+  { name: "hotkeys.scopes", type: "string[]", description: "Reactive scope stack, `global` first." },
+]} />

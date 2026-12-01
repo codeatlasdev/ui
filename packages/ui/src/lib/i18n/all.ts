@@ -54,11 +54,13 @@ import { errorPage } from "./groups/errorPage.js";
 import { eventCalendar } from "./groups/eventCalendar.js";
 import { exportMenu } from "./groups/exportMenu.js";
 import { externalLink } from "./groups/externalLink.js";
+import { feedList } from "./groups/feedList.js";
 import { fieldCounter } from "./groups/fieldCounter.js";
 import { fileUpload } from "./groups/fileUpload.js";
 import { filterBar } from "./groups/filterBar.js";
 import { forms } from "./groups/forms.js";
 import { gestures } from "./groups/gestures.js";
+import { hotkeys } from "./groups/hotkeys.js";
 import { imageCrop } from "./groups/imageCrop.js";
 import { infoTip } from "./groups/infoTip.js";
 import { installPrompt } from "./groups/installPrompt.js";
@@ -75,6 +77,7 @@ import { mobilePane } from "./groups/mobilePane.js";
 import { monthPicker } from "./groups/monthPicker.js";
 import { motionStage } from "./groups/motionStage.js";
 import { notificationBell } from "./groups/notificationBell.js";
+import { notificationCenter } from "./groups/notificationCenter.js";
 import { notificationPrefs } from "./groups/notificationPrefs.js";
 import { numberField } from "./groups/numberField.js";
 import { offline } from "./groups/offline.js";
@@ -88,6 +91,7 @@ import { policyGate } from "./groups/policyGate.js";
 import { presence } from "./groups/presence.js";
 import { previewStage } from "./groups/previewStage.js";
 import { propertyList } from "./groups/propertyList.js";
+import { rail } from "./groups/rail.js";
 import { rangeHistogram } from "./groups/rangeHistogram.js";
 import { rating } from "./groups/rating.js";
 import { releaseNotes } from "./groups/releaseNotes.js";
@@ -160,6 +164,8 @@ export const groups = {
 	externalLink,
 	exportMenu,
 	liveList,
+	hotkeys,
+	feedList,
 	kanban,
 	displayOptions,
 	dataTable,
@@ -188,6 +194,7 @@ export const groups = {
 	notificationBell,
 	notificationPrefs,
 	onboarding,
+	notificationCenter,
 	numberField,
 	pageBack,
 	pageShell,
@@ -233,6 +240,7 @@ export const groups = {
 	charts,
 	activityStrip,
 	rangeHistogram,
+	rail,
 	kit,
 };
 

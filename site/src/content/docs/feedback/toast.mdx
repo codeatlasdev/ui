@@ -36,9 +36,9 @@ Then call `toast` from anywhere:
 <button onclick={() => toast.success("Changes saved.")}>Save</button>
 ```
 
-`toast` is a global store, so the calls need no component context. The Toaster is a polite live region (`role="region"`, `aria-live="polite"`) and each toast is a `role="status"` (success, info, default) or `role="alert"` (error, warning) with a dismiss button. Toasts stack in the bottom right corner, up to 380px wide, in a fixed container layered with `--ca-z-snackbar` (they are not in the browser top layer, unlike dialogs and popovers). `toast.show` accepts `variant`, `duration`, `id`, `description` and `action` in its options; the shortcut methods take the duration or the same options object (without `variant`) as a second argument.
+`toast` is a global store, so the calls need no component context. The Toaster is a polite live region (`role="region"`, `aria-live="polite"`) and each toast is a `role="status"` (success, info, default) or `role="alert"` (error, warning) with a dismiss button. Toasts stack in the bottom right corner, up to 380px wide, in a fixed container layered with `--ca-z-snackbar` (they are not in the browser top layer, unlike dialogs and popovers). `toast.show` accepts `variant`, `duration`, `id`, `description`, `action` and the richer options below in its options; the shortcut methods take the duration or the same options object (without `variant`) as a second argument.
 
-Calling `toast` with the same variant and message again does not stack a copy: the existing toast restarts its timer and shows a `×N` count, so `toast.error("x")` ten times in a row leaves one toast. At most three toasts show at once and the oldest is dropped past that. Pass `id` to replace one specific toast in place (new text, variant and timer, count back to 1), for example an "Uploading…" toast that becomes "Uploaded". The demo below mounts its own `Toaster` because every demo is an independent island.
+Calling `toast` with the same variant and message again does not stack a copy: the existing toast restarts its timer and shows a `×N` count, so `toast.error("x")` ten times in a row leaves one toast. At most three toasts show at once by default (`<Toaster max>` changes it) and the oldest plain toast is dropped past that. Pass `id` to replace one specific toast in place (new text, variant and timer, count back to 1), for example an "Uploading…" toast that becomes "Uploaded". The demo below mounts its own `Toaster` because every demo is an independent island.
 
 <Demo title="Variants and duration" description="Five variants, plus persistent (duration 0) and custom durations. The default auto-dismiss is 4 seconds." src={ToastsSrc}><Toasts client:visible /></Demo>
 
@@ -47,6 +47,64 @@ Add a secondary line with `description` and one inline button with `action: { la
 <Demo title="Description and action" description="A description under the title, a single inline action, and both. The action is a real button reachable with Tab." src={ActionsSrc}><Actions client:visible /></Demo>
 
 <Demo title="Dedupe and replace by id" description="Ten identical errors collapse into one toast with a count; the upload toast is replaced in place by its id." src={DedupeSrc}><Dedupe client:visible /></Demo>
+
+## Avatar, icon, actions and click
+
+A chat notification needs more than a line of text. `avatar` is a snippet drawn before the message (decorative: say who in the message), `icon` replaces the variant icon with any lucide component, `actions` is a list of buttons where `action` takes one, and `onclick` turns the message into a button that runs your handler and dismisses the toast (open the conversation). Every action and the message dismiss the toast; a toast that carries an avatar, a handler or a pending promise never merges with an identical one.
+
+```svelte
+<script lang="ts">
+  import { Avatar, toast } from "@codeatlasdev/ui";
+
+  function incoming(from: string) {
+    toast.show(`${from}: are you free for lunch?`, {
+      avatar,
+      onclick: () => openConversation(from),
+      actions: [
+        { label: "Reply", onClick: () => reply(from) },
+        { label: "Mute", onClick: () => mute(from) },
+      ],
+    });
+  }
+  function openConversation(id: string): void {}
+  function reply(id: string): void {}
+  function mute(id: string): void {}
+</script>
+
+{#snippet avatar()}<Avatar alt="Ana Souza" size="sm" />{/snippet}
+```
+
+## Sticky and not dismissible
+
+`sticky: true` never auto-dismisses, has no hover timer and is the last toast dropped when the stack is full: use it for a call that rings or a lost connection. `dismissible: false` also removes the close button and ignores Escape, for a state your app ends itself with `toast.remove(id)` or by calling again with the same `id`. Errors and warnings stay `role="alert"`, the rest `role="status"`.
+
+```ts
+import { toast } from "@codeatlasdev/ui";
+
+const id = toast.show("Reconnecting…", { id: "link", sticky: true, dismissible: false });
+// later, same id: replaced in place
+toast.success("Back online", { id: "link", duration: 3000 });
+```
+
+## toast.promise
+
+`toast.promise(promise, { loading, success, error })` shows a persistent toast with a spinner, then replaces it in place with the result: `success` and `error` are text or a function of the value or the reason. It returns the promise itself, so your own `await` and `catch` keep working.
+
+```ts
+import { toast } from "@codeatlasdev/ui";
+
+await toast.promise(upload(file), {
+  loading: "Uploading…",
+  success: (name) => `${name} uploaded`,
+  error: (reason) => `Upload failed: ${String(reason)}`,
+});
+function upload(file: File): Promise<string> { throw new Error("not implemented"); }
+declare const file: File;
+```
+
+## Position and limit
+
+`<Toaster position="top-center" max={5} />` moves the default stack to one of six places (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) and sets how many toasts show at once. A toast with its own `position` opens a second stack there, a separate named live region that disappears with its last toast. Stacks at the top sit below the safe area (`--ca-toaster-top` moves them) and enter from above.
 
 <Props for="none" title="API" rows={[
   { name: "toast.show(message, opts?)", type: "(message: string, opts?: ToastOptions) => string", description: "Shows a toast and returns its id. Variant defaults to 'default'. An identical message and variant bumps the existing toast's count instead of adding one." },
@@ -63,6 +121,17 @@ Add a secondary line with `description` and one inline button with `action: { la
   { name: "toast.items", type: "ToastItem[]", description: "Reactive list of the visible toasts." },
   { name: "duration", type: "number", default: "4000", description: "Auto-dismiss delay in ms. 0 keeps the toast until dismissed." },
   { name: "<Toaster inline />", type: "boolean", description: "Stacks inside the nearest positioned ancestor (position: absolute) instead of the viewport, so it takes the tokens of a data-preset island. Default false." },
+  { name: "toast.promise(promise, opts)", type: "<T>(promise: Promise<T>, opts: ToastPromiseOptions<T>) => Promise<T>", description: "Persistent loading toast with a spinner, replaced in place by `success` or `error`. Returns the same promise." },
+  { name: "toast.setMax(n)", type: "(n: number) => void", description: "Most toasts shown at once (default 3). `<Toaster max>` sets it for as long as it is mounted." },
+  { name: "actions", type: "ToastAction[]", description: "In `ToastOptions`: several inline buttons. Each runs its handler and dismisses the toast; the default duration is 8000 ms like `action`." },
+  { name: "icon", type: "Component", description: "In `ToastOptions`: an icon component in place of the variant icon." },
+  { name: "avatar", type: "Snippet", description: "In `ToastOptions`: decorative leading content, replaces the icon." },
+  { name: "position", type: "ToastPosition", description: "In `ToastOptions`: the stack the toast joins; the Toaster position when omitted." },
+  { name: "onclick", type: "() => void", description: "In `ToastOptions`: makes the message a button that runs the handler and dismisses the toast." },
+  { name: "dismissible", type: "boolean", default: "true", description: "In `ToastOptions`: `false` removes the close button and ignores Escape." },
+  { name: "sticky", type: "boolean", description: "In `ToastOptions`: never auto-dismisses, and is the last to be dropped when the stack is full." },
+  { name: "<Toaster position />", type: "ToastPosition", default: "'bottom-right'", description: "Corner or edge of the default stack." },
+  { name: "<Toaster max />", type: "number", default: "3", description: "Most toasts on screen at once, for as long as the Toaster is mounted." },
   { name: "ToastVariant", type: "'default' | 'success' | 'error' | 'warning' | 'info'", description: "Accepted variants." },
 ]} />
 
