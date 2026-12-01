@@ -1,0 +1,48 @@
+---
+title: Screen capture
+description: createScreenCapture over getDisplayMedia with permission states and WebRTC, and TrackPreview, a live preview with a rectangle you move by pointer or keys.
+group: Display
+order: 22
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { createScreenCapture, TrackPreview } from "@codeatlasdev/ui/media";
+
+  const capture = createScreenCapture({ hint: "detail", cursor: true });
+  let region = $state(null);
+</script>
+
+<button onclick={() => capture.start()}>Share screen</button>
+<TrackPreview track={capture.track} bind:region size={{ width: 1280, height: 720 }} />
+```
+
+`createScreenCapture` is headless and reactive: `capture.state` is `idle`, `requesting`, `live`, `denied` (a refusal or a closed picker), `unsupported` (no `getDisplayMedia`, `capture.supported` is `false`), `ended` (the person pressed the browser's "Stop sharing") or `error`; `capture.stream` and `capture.track` are the live media. It lives in `@codeatlasdev/ui/media`.
+
+## Options
+
+- `hint`: `"motion"` favours frame rate (video, animation), `"detail"` favours sharpness (text, slides). It sets the track's `contentHint` and the frame rate.
+- `cursor`: `true` asks for `video.cursor: "always"`, `false` for `"never"`.
+- `maxSize`: the largest picture to ask for, `{ w: 1920, h: 1080 }` by default.
+- `audio`: ask for tab or system audio too.
+- `getDisplayMedia` and `RTCPeerConnection`: injected for tests or a wrapper.
+- `controller` and `focus`: Chromium's `CaptureController`. `setFocusBehavior` is called only after `getDisplayMedia` returned, because the browser refuses it earlier. If it throws, the stream goes on and the reason goes to `debug` (`console.debug` by default) and nowhere else.
+- `preferH264`: with `connect()`, put H.264 first for the video transceiver where the browser lists it (hardware decoders on TVs and boxes). A refused preference also goes only to `debug`.
+
+A refusal (`NotAllowedError`) rejects `start()` with the browser's error, sets `state` to `denied` and never touches the controller.
+
+## WebRTC
+
+`await capture.connect(config)` adds every track of the stream to a new `RTCPeerConnection` and returns it; the offer, the answer and ICE stay with your signalling. `await capture.stats()` reads the outgoing video: size, frame rate, bytes sent and codec. `capture.stop()` stops the tracks and closes the connection.
+
+## TrackPreview
+
+A muted live `<video>` of the track with a rectangle over it. `region` (`bind:region`) is `{ x, y, width, height }` in picture pixels, so the rectangle is 1 picture pixel for 1 pixel of the screen that will show it; `size` is the rectangle's size (1920 by 1080 by default, capped to the picture) and it starts centered. Drag it, or focus it and use the arrow keys: **1%** of the picture a press, **10%** with Shift. The rectangle is a `role="slider"` whose value text reads "Area 1280 x 720 px at x 320, y 180".
+
+<Props for="TrackPreview" rows={[
+  { name: "track", type: "MediaStreamTrack | null", description: "The video track to show." },
+  { name: "region", type: "{ x, y, width, height } | null", description: "The rectangle in picture pixels. Bindable." },
+  { name: "size", type: "{ width: number; height: number }", default: "{ width: 1920, height: 1080 }", description: "Rectangle size when `region` is unset." },
+  { name: "label", type: "string", description: "Accessible name of the preview." },
+]} />

@@ -1,0 +1,64 @@
+---
+title: ImageCrop
+description: A frame of a fixed ratio over a picture, moved by dragging or by the arrow keys, that writes the cropped file at 2x or keeps a focal point.
+group: Inputs
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ImageCrop } from "@codeatlasdev/ui/forms";
+
+  let focal = $state({ x: 0.5, y: 0.5 });
+</script>
+
+<ImageCrop
+  src={url}
+  aspect={{ w: 16, h: 9 }}
+  bind:focal
+  onconfirm={(blob) => upload(blob)}
+  onkeepfocal={(f) => save(f)}
+/>
+```
+
+A banner, a cover or a TV slot has a fixed shape and the person's picture does not. `ImageCrop` shows the picture with a frame of the slot's ratio. Drag the frame, or focus it and press the arrow keys, then **Crop** writes the covered part as a file, or **Keep and use focal point** (shown only when `onkeepfocal` is set) keeps the picture whole and reports where the frame is, to show later with `object-position`.
+
+## Output
+
+`aspect` is the slot; only its ratio counts (`{ w: 16, h: 9 }` and `{ w: 1920, h: 1080 }` are the same). The file is the slot at `longEdge` (1920) times `retina` (2): a 3000 by 1500 picture at 16:9 writes **3840 by 2160**. `mime` is `image/jpeg` (default, `quality` 0.92, a white background under transparency) or `image/png`; the blob's `type` is that value.
+
+`cropPlan` is the same maths without the canvas and is exported from `@codeatlasdev/ui/forms`:
+
+```ts
+import { cropPlan, focalFromCrop } from "@codeatlasdev/ui/forms";
+
+const { crop, output } = cropPlan({ src: { width: 3000, height: 1500 }, aspect: { w: 16, h: 9 }, focal: { x: 1, y: 0.5 } });
+// crop: { left: 0 .. , top, width, height } in source pixels, always inside the picture
+// output: { width: 3840, height: 2160 }
+```
+
+`focal` is the frame position on each axis, `0` to `1` (`0.5` centers): the same mapping as CSS `object-position` with `object-fit: cover`, so a saved point can crop at display time: `object-position: ${x * 100}% ${y * 100}%`. `focalFromCrop` is its inverse, `moveFocal(focal, dx, dy)` moves it by steps of `FOCAL_STEP` (0.02), and `renderCrop(img, plan, mime, quality)` is the canvas step.
+
+## Keyboard and screen readers
+
+The frame is a `role="slider"` with `aria-valuetext` "Focal point 52% x, 50% y". Arrow keys move it 0.02 on that axis, Shift+arrow 0.1, and it never leaves the picture. Dragging works with a mouse, a pen and touch. The picture box never passes 55vh, so inside a `Sheet` or a `Dialog` on a 390 px phone the frame fits without scrolling and the buttons stay in view.
+
+## Cross-origin pictures
+
+The canvas can be read only when the picture is same-origin, a `data:` or `blob:` URL, or served with CORS and loaded with `crossorigin="anonymous"`. Without that the browser taints the canvas, the file cannot be written and `onerror` runs with the browser's error (an alert shows too). Serve the file with `Access-Control-Allow-Origin` and pass `crossorigin="anonymous"`.
+
+<Props for="ImageCrop" rows={[
+  { name: "src", type: "string", description: "The picture." },
+  { name: "aspect", type: "{ w: number; h: number }", description: "The slot. Its ratio sets the frame." },
+  { name: "focal", type: "{ x: number; y: number }", default: "{ x: 0.5, y: 0.5 }", description: "Frame position, 0 to 1 per axis. Bindable." },
+  { name: "mime", type: "'image/jpeg' | 'image/png'", default: "'image/jpeg'", description: "File type written." },
+  { name: "retina", type: "number", default: "2", description: "Output scale over the slot." },
+  { name: "longEdge", type: "number", default: "1920", description: "CSS pixels of the slot's long edge before `retina`." },
+  { name: "quality", type: "number", default: "0.92", description: "JPEG quality, 0 to 1." },
+  { name: "crossorigin", type: "'anonymous' | 'use-credentials'", description: "Needed for a picture from another origin." },
+  { name: "alt", type: "string", default: "''", description: "Describes the picture. The frame is the control." },
+  { name: "confirmLabel / keepLabel", type: "string", description: "Button labels. Default: the localized Crop and Keep and use focal point." },
+  { name: "onconfirm", type: "(blob: Blob) => void", description: "The cropped file." },
+  { name: "onkeepfocal", type: "(focal) => void", description: "Keep the whole picture and use this focal point. Without it the button is not shown." },
+  { name: "onerror", type: "(error: Error) => void", description: "The picture did not load or the canvas could not be written." },
+]} />

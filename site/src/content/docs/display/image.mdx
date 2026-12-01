@@ -34,7 +34,28 @@ Use `priority` on the one image that is the largest thing visible on first paint
 
 `ratio` crops the image to a box of that width to height (`16 / 9`, `1`) and fills the width of its container, so a grid of covers or thumbnails shares one shape whatever the files measure. `fit="cover"` (default) crops, `fit="contain"` letterboxes. Without `ratio` the `width` and `height` attributes keep the picture's own shape. For a video, a map or an embed use [`AspectRatio`](/docs/display/aspect-ratio/).
 
-For AVIF and WebP generation at build time see [Performance](/docs/getting-started/performance/#images).
+## Formats and placeholder
+
+`formats` renders a `<picture>`: one `<source>` per format, most efficient first, and the `<img>` as the fallback in the file's own format. The `srcset` of each is generated from `widths` (320, 640 and 960 by default) and the files are named `<name>-<width>.<format>`:
+
+```svelte
+<Image
+  src="/img/hero.jpg"
+  alt="Store front"
+  width={960}
+  height={540}
+  formats={["avif", "webp"]}
+  sizes="(min-width: 768px) 50vw, 100vw"
+  placeholder="#d9dee7"
+/>
+<!-- <source type="image/avif" srcset="/img/hero-320.avif 320w, /img/hero-640.avif 640w, /img/hero-960.avif 960w">
+     <source type="image/webp" srcset="/img/hero-320.webp 320w, …">
+     <img src="/img/hero.jpg" srcset="/img/hero-320.jpg 320w, /img/hero-640.jpg 640w, /img/hero-960.jpg 960w"> -->
+```
+
+`Image` does not make the files: producing them is the build's job (sharp, an image CDN, or `@sveltejs/enhanced-img`, see [Performance](/docs/getting-started/performance/#images)). Another naming goes through `variant`, a function `(src, width, format?) => url` (a CDN query, for instance). `imageSrcset(src, widths, format, variant)` and `imageVariantUrl` are exported when you need the strings elsewhere. With `priority`, the preload link carries the first format's `type` and `imagesrcset`. `widths` alone, without `formats`, generates the `srcset` of the plain `<img>`; an explicit `srcset` always wins on the `<img>`.
+
+`placeholder` paints the box until the file is decoded: a CSS colour, or an image URL such as a tiny blurred `data:` URL. The box already has its ratio from `width` and `height`, so the placeholder shows in the final shape and the layout does not move when the picture lands. `data-placeholder` is on the `<img>` while it loads and `data-loaded` is added when it is done.
 
 ## Alt text
 
@@ -49,6 +70,10 @@ For AVIF and WebP generation at build time see [Performance](/docs/getting-start
   { name: "priority", type: "boolean", default: "false", description: "Eager load, `fetchpriority=\"high\"` and a preload link in `<head>`. One per page, for the LCP image." },
   { name: "ratio", type: "number", default: "undefined", description: "Crops the image to a box of this width / height and fills the container width." },
   { name: "fit", type: "'cover' | 'contain'", default: "'cover'", description: "With `ratio`: crop (`cover`) or letterbox (`contain`)." },
+  { name: "formats", type: "('avif' | 'webp')[]", description: "Renders a `<picture>` with one `<source>` per format, most efficient first." },
+  { name: "widths", type: "number[]", default: "[320, 640, 960]", description: "Widths of the generated `srcset`. The files must exist." },
+  { name: "variant", type: "(src, width, format?) => string", description: "Builds the URL of one resized file. Default: `/a.jpg` at 640 in avif is `/a-640.avif`." },
+  { name: "placeholder", type: "string", description: "A CSS colour or an image URL painted behind the image until it loads." },
   { name: "loading", type: "'lazy' | 'eager'", default: "'lazy' ('eager' with priority)", description: "Overrides the default." },
   { name: "decoding", type: "'async' | 'sync' | 'auto'", default: "'async'", description: "Decode hint." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },

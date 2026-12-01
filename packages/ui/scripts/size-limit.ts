@@ -47,6 +47,8 @@ const ENTRIES: Entry[] = [
 		requires: "sound/index.js",
 		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
 	},
+	// Video, captions, screen capture and preview: a subpath of its own, a page that shows no video pays nothing.
+	{ name: "./media", js: `export * from "./media/index.js";`, requires: "media/index.js" },
 	// Commerce feeds, social cards, answer-engine files and consent/analytics: no Svelte, a server imports each alone.
 	{ name: "./seo/feeds", js: `export * from "./seo/feeds.js";`, requires: "seo/feeds.js" },
 	{ name: "./seo/og", js: `export * from "./seo/og-satori.js";`, requires: "seo/og-satori.js" },

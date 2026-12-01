@@ -58,6 +58,7 @@ import { fileUpload } from "./groups/fileUpload.js";
 import { filterBar } from "./groups/filterBar.js";
 import { forms } from "./groups/forms.js";
 import { gestures } from "./groups/gestures.js";
+import { imageCrop } from "./groups/imageCrop.js";
 import { infoTip } from "./groups/infoTip.js";
 import { installPrompt } from "./groups/installPrompt.js";
 import { kanban } from "./groups/kanban.js";
@@ -88,6 +89,7 @@ import { rangeHistogram } from "./groups/rangeHistogram.js";
 import { rating } from "./groups/rating.js";
 import { releaseNotes } from "./groups/releaseNotes.js";
 import { resizablePanels } from "./groups/resizablePanels.js";
+import { screenCapture } from "./groups/screenCapture.js";
 import { searchField } from "./groups/searchField.js";
 import { select } from "./groups/select.js";
 import { sheet } from "./groups/sheet.js";
@@ -110,6 +112,7 @@ import { toolbar } from "./groups/toolbar.js";
 import { tour } from "./groups/tour.js";
 import { trendBadge } from "./groups/trendBadge.js";
 import { turnstile } from "./groups/turnstile.js";
+import { videoPlayer } from "./groups/videoPlayer.js";
 import { virtualList } from "./groups/virtualList.js";
 
 export const groups = {
@@ -212,6 +215,9 @@ export const groups = {
 	carousel,
 	chat,
 	audioPlayer,
+	imageCrop,
+	screenCapture,
+	videoPlayer,
 	motionStage,
 	localeSwitcher,
 	mediaGrid,

@@ -15,7 +15,7 @@
  *
  *   bun scripts/build-manifest.ts [--check]
  *
- * How: every public entry (`.`, `./charts`, `./map`, `./sound`, `./motion`, `./table`, `./code`, `./forms`, `./markdown`) is
+ * How: every public entry (`.`, `./charts`, `./map`, `./sound`, `./motion`, `./table`, `./code`, `./forms`, `./media`, `./markdown`) is
  * parsed with the TypeScript compiler API to find `export { default as X } from
  * "*.svelte"`. Each component goes through svelte2tsx (valid TS for `lang="ts"`,
  * `generics`, runes), then the AST of that output gives the `$props()` type
