@@ -854,6 +854,36 @@ State attributes on `.ca-scroll-row`: `[data-fade="start|end|both"]` (the edge(s
 
 `.ca-markdown[data-size="compact"]` for a chat bubble. Both roots are `.ca-prose`; `th` and `td` carry `[data-align="left|center|right"]`. Tokens: none.
 
+## BlockEditor (`@codeatlasdev/ui/content`)
+
+`.ca-block-editor` `.ca-block-editor__main` `.ca-block-editor__block` `.ca-block-editor__type` `.ca-block-editor__hint` `.ca-block-editor__empty` `.ca-block-editor__note` `.ca-block-editor__actions` `.ca-block-editor__add` `.ca-block-editor__issues` `.ca-block-editor__issues-title` `.ca-block-editor__issue` `.ca-block-editor__preview`
+
+The field editors inside a block: `.ca-field-editor__row` `.ca-field-editor__item` `.ca-field-editor__fields` `.ca-field-editor__grid` `.ca-field-editor__gridrow` `.ca-field-editor__mono`. `[data-preview]` on the root (the preview sits beside the editor from 60rem of container width); `[data-block-id]` and `[data-block-type]` on each block's editor. Tokens: `--ca-grid-cols` (columns of a table's cell grid, set from the header length).
+
+## BlockRenderer (`@codeatlasdev/ui/content`)
+
+`.ca-blocks` (also `.ca-prose`) `.ca-blocks__checklist` `.ca-blocks__steps` `.ca-blocks__step-title` `.ca-blocks__callout` `.ca-blocks__callout-label` `.ca-blocks__code` `.ca-blocks__figure` `.ca-blocks__missing` `.ca-blocks__sub` `.ca-blocks__faq` `.ca-blocks__link`
+
+`.ca-blocks__callout[data-tone="info|tip|warning|safety"]`, `.ca-blocks__link[data-kind="download-file|product-link"]`. Tokens: `--ca-callout-accent` (the tone's colour, derived from the semantic tokens).
+
+## VersionDiff (`@codeatlasdev/ui/content`)
+
+`.ca-version-diff` `.ca-version-diff__list` `.ca-version-diff__entry` `.ca-version-diff__head` `.ca-version-diff__status` `.ca-version-diff__old` `.ca-version-diff__new` `.ca-version-diff__text` `.ca-version-diff__empty`
+
+`.ca-version-diff__entry[data-status="added|removed|changed|moved|same"]`. Tokens: `--ca-diff-accent` (the status colour; the status is also written in words).
+
+## RichTextEditor (`@codeatlasdev/ui/editor`)
+
+`.ca-rte` `.ca-rte__label` `.ca-rte__box` `.ca-rte__toolbar` `.ca-rte__insert` `.ca-rte__field` `.ca-rte__input` `.ca-rte__placeholder` `.ca-rte__loading` `.ca-rte__variable` `.ca-rte__list` `.ca-rte__opt-label` `.ca-rte__opt-key` `.ca-rte__none` `.ca-rte__hint` `.ca-rte__hint--error` `.ca-rte__missing`
+
+`.ca-rte[data-status="loading|ready|missing"]`, `[data-disabled]` on the root, `[data-invalid]` on `.ca-rte__box`, `[data-active]` on the highlighted option of the list, `[data-variable="key"]` on a variable token (`.ca-rte__variable`, drawn as a pill with its braces). Tokens: `--ca-rte-rows` (height in rows), `--ca-rte-x` and `--ca-rte-y` (where the `{{` list opens, from the caret).
+
+## EmailBuilder (`@codeatlasdev/ui/editor`)
+
+`.ca-email-builder` `.ca-email-builder__edit` `.ca-email-builder__colors` `.ca-email-builder__view` `.ca-email-builder__bar` `.ca-email-builder__title` `.ca-email-builder__scroll` `.ca-email-builder__frame`
+
+The preview frame is always 600px wide (the box scrolls when the window is narrower). Tokens: `--ca-email-h` (the frame's height, measured from the email it shows).
+
 ## ScrollArea
 
 `.ca-scroll-area` `.ca-scroll-area__scrollbar` `.ca-scroll-area__scrollbar--h` `.ca-scroll-area__scrollbar--v` `.ca-scroll-area__thumb` `.ca-scroll-area__viewport`

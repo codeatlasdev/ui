@@ -1,0 +1,50 @@
+---
+title: EmailBuilder
+description: "Build an email from blocks, preview it at 600px and get HTML that has every style inline: no external CSS, no markup a field can add."
+group: Inputs
+order: 73
+---
+import Props from "~/components/docs/Props.astro";
+
+`EmailBuilder` is in `@codeatlasdev/ui/editor`. It edits a JSON design, shows the email at the width mail clients draw, and `renderEmailHtml` writes the HTML to send. It needs no optional package.
+
+```svelte
+<script>
+  import { EmailBuilder, defaultEmailDesign, renderEmailHtml } from "@codeatlasdev/ui/editor";
+
+  let design = $state(defaultEmailDesign());
+  const html = $derived(renderEmailHtml(design, { lang: "pt-BR" }));
+</script>
+
+<EmailBuilder bind:design label="Welcome email" />
+```
+
+## The design
+
+`design` is `{ settings, blocks }`. Settings: `subject` (the `<title>`), `preheader` (the text some clients show beside the subject), four colours (`backgroundColor`, `canvasColor`, `textColor`, `accentColor`, as `#rrggbb`) and `font` (`sans`, `serif` or `mono`). The blocks are heading, text (inline Markdown: bold, italic, code and links), button, image, divider and spacer, edited with the same [BlockEditor](/docs/inputs/block-editor/) as content blocks: add, drag, Alt + arrows, duplicate, remove.
+
+It is plain JSON. `serializeEmailDesign(design)` and `parseEmailDesign(text)` go to text and back without loss, and `parseEmailDesign` keeps what the editor does not know (an extra field, a block type of a newer version) instead of dropping it. A missing setting takes its default; a shape that is not a design throws.
+
+## The HTML
+
+`renderEmailHtml(design, { lang })` writes a complete document the way mail clients agree on:
+
+- a table layout, 600px wide (`max-width: 600px` so a phone shrinks it), with `role="presentation"`;
+- every style inline: no `<style>`, no class, no `<link>`, no `@import`, no `url()` and none of the modern layout that clients strip;
+- the button is a table cell with its own background, and its text is black or white, whichever reads better on the accent colour;
+- the preheader is hidden text at the top.
+
+Nothing in a field can add markup. Text is escaped, a link is written only when it is an absolute `http(s)` or `mailto:` address (a `javascript:` link is dropped, and a button without a valid link is not drawn), and a colour is used only when it is `#rrggbb`, so a value like `#000;background:url(...)` falls back to the default.
+
+An image block needs an absolute address and alt text, and a button needs an absolute link: `emailBlocks.validate(design.blocks)` lists the problems, and the editor shows them.
+
+## The preview
+
+The preview is that same HTML in a sandboxed frame (`sandbox="allow-same-origin"`, so no script can run) that is always 600px wide. On a narrower screen the frame keeps its width and its box scrolls sideways, so what you see is what the client draws. **Copy HTML** copies what `renderEmailHtml` returns.
+
+<Props for="EmailBuilder" title="EmailBuilder props" rows={[
+  { name: "design", type: "EmailDesign", description: "Bindable. The email: `{ settings, blocks }`." },
+  { name: "label", type: "string", description: "Accessible name of the builder. Required." },
+  { name: "onchange", type: "(design: EmailDesign) => void", description: "Every change of the design." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

@@ -103,6 +103,15 @@ const ENTRIES: Entry[] = [
 	},
 	// EventCalendar: month, week, day and agenda views, drag to move and resize, over the dnd primitive.
 	{ name: "./calendar", js: `export * from "./calendar/index.js";`, requires: "calendar/index.js" },
+	// Content blocks: schema, editor over SortableList, page renderer, PDF writer, version diff and drafts.
+	{ name: "./content", js: `export * from "./content/index.js";`, requires: "content/index.js" },
+	// Rich text editor and email builder; the Lexical engine is an optional peer the app loads, never bundled here.
+	{
+		name: "./editor",
+		js: `export * from "./editor/index.js";`,
+		requires: "editor/index.js",
+		external: ["lexical", "@lexical/rich-text", "@lexical/history"],
+	},
 	// Persisted state, per-tree stores, Debounced/Throttled and instant reopen: Svelte runes, no component.
 	{ name: "./state", js: `export * from "./state/index.js";`, requires: "state/index.js" },
 	{

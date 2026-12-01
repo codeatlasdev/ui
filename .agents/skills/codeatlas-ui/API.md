@@ -645,6 +645,53 @@ BetaBadge: the "this feature is new or unfinished" pill. A Badge (`tone="info"`,
 
 Also accepts: `Omit<ComponentProps<typeof Badge>, 'count' \| 'dot' \| 'color' \| 'children' \| 'max' \| 'subtle'>`
 
+## BlockEditor
+
+`import { BlockEditor } from "@codeatlasdev/ui/content"`
+
+BlockEditor: edits a document of blocks (`{ id, type, ...fields }`) described by a set from `defineBlocks`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `blocks` | `Block[]` | `[]` | `bind:` Bindable. The document. |
+| `set?` | `AnySet` | `contentBlocks as unknown as AnySet` | The block types. Default: the 13 standard content blocks. |
+| `label` | `string` |  | Accessible name of the editor. |
+| `onchange?` | `(blocks: Block[]) => void` |  | Every edit. |
+| `draft?` | `BlockDraft` |  | Keeps edits on this device (see `createBlockDraft`) and offers to restore them after a reload. |
+| `version?` | `string \| number` |  | The version of the document being edited, stored with a draft. |
+| `onpublish?` | `(blocks: Block[]) => void \| Promise<void>` |  | Shows the Publish button. May return a promise; throw a `BlockConflictError` when the server holds a newer version. |
+| `preview?` | `boolean \| Snippet<[Block[]]>` | `false` | `true` shows the document beside the editor as `BlockRenderer` draws it; a snippet draws it your way. |
+| `typeLabel?` | `(type: string) => string` |  | Name of a block type. Default: the built-in names, then the set's `label`, then the type. |
+| `fieldLabel?` | `(name: string, field: Field) => string` |  | Name of a field. Default: the field's `label`, the built-in names, then the field's key. |
+| `optionLabel?` | `(name: string, option: string) => string` |  | Name of an option of an `enum` field. Default: the option itself (callout tones are translated). |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-block-editor` `ca-block-editor__actions` `ca-block-editor__block` `ca-block-editor__empty` `ca-block-editor__hint` `ca-block-editor__issue` `ca-block-editor__issues` `ca-block-editor__issues-title` `ca-block-editor__main` `ca-block-editor__note` `ca-block-editor__preview` `ca-block-editor__type`
+
+Data attributes: `data-preview`
+
+## BlockRenderer
+
+`import { BlockRenderer } from "@codeatlasdev/ui/content"`
+
+BlockRenderer: draws a block document as the page a reader sees.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `blocks` | `readonly Block[]` |  |  |
+| `headingStart?` | `2 \| 3 \| 4 \| 5` | `2` | Level of a level-2 heading block (the page already has its `h1`); a level-3 one is one deeper, capped at 6. Default 2. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `fallback` (`Snippet<[Block]>`): Draws a block whose type the standard set does not know. Without it such a block is skipped.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-blocks__callout` `ca-blocks__callout-label` `ca-blocks__checklist` `ca-blocks__code` `ca-blocks__faq` `ca-blocks__figure` `ca-blocks__link` `ca-blocks__missing` `ca-blocks__step-title` `ca-blocks__steps` `ca-blocks__sub`
+
+Variables: `--ca-callout-accent`
+
+Data attributes: `data-tone` (`info` `safety` `tip` `warning`)
+
 ## BottomNav
 
 `import { BottomNav } from "@codeatlasdev/ui"`
@@ -2516,6 +2563,23 @@ Snippets: `read`: Replaces the default read view. Set `empty` when nothing is fi
 Parts: `ca-editable-section` `ca-editable-section__actions` `ca-editable-section__empty` `ca-editable-section__error` `ca-editable-section__fields` `ca-editable-section__form` `ca-editable-section__header` `ca-editable-section__item` `ca-editable-section__mode` `ca-editable-section__read` `ca-editable-section__title`
 
 Data attributes: `data-editing`
+
+## EmailBuilder
+
+`import { EmailBuilder } from "@codeatlasdev/ui/editor"`
+
+EmailBuilder: builds an email from blocks (heading, text, button, image, divider, spacer) and settings, with a preview at the width of the column mail clients draw (600 px).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `design?` | `EmailDesign` | `defaultEmailDesign()` | `bind:` Bindable. The email: `{ settings, blocks }`. |
+| `label` | `string` |  | Accessible name of the builder. |
+| `onchange?` | `(design: EmailDesign) => void` |  | Every change of the design. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-email-builder` `ca-email-builder__bar` `ca-email-builder__colors` `ca-email-builder__edit` `ca-email-builder__frame` `ca-email-builder__scroll` `ca-email-builder__title` `ca-email-builder__view`
+
+Variables: `--ca-email-h`
 
 ## EmojiButton
 
@@ -5460,6 +5524,36 @@ Parts: `ca-resizable`
 
 Data attributes: `data-direction` (`vertical`), `data-dragging`
 
+## RichTextEditor
+
+`import { RichTextEditor } from "@codeatlasdev/ui/editor"`
+
+RichTextEditor: a message template editor with variables as tokens.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `string` | `''` | `bind:` Bindable. The saved text: inline Markdown with `{{key}}` for each variable. |
+| `variables?` | `readonly Variable[]` | `[]` | The variables the app allows. A key that is not here cannot be inserted. |
+| `label` | `string` |  | Accessible name; also the visible label unless `hideLabel`. |
+| `hideLabel?` | `boolean` | `false` |  |
+| `description?` | `string` |  |  |
+| `error?` | `string` |  |  |
+| `placeholder?` | `string` | `''` |  |
+| `disabled?` | `boolean` | `false` |  |
+| `readonly?` | `boolean` | `false` |  |
+| `engine` | `EngineLoader` |  | Loads the engine: `() => Promise.all([import("lexical"), import("@lexical/rich-text"), import("@lexical/history")])`. |
+| `onchange?` | `(value: string) => void` |  | Every change of the saved text. |
+| `rows?` | `number` | `4` | Rows of height the box starts with. Default 4. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-rte` `ca-rte__box` `ca-rte__field` `ca-rte__hint` `ca-rte__hint--error` `ca-rte__input` `ca-rte__insert` `ca-rte__label` `ca-rte__list` `ca-rte__loading` `ca-rte__missing` `ca-rte__none` `ca-rte__opt-key` `ca-rte__placeholder`
+
+Variables: `--ca-field-gap` `--ca-focus-offset` `--ca-rte-rows` `--ca-rte-x` `--ca-rte-y`
+
+Data attributes: `data-active`, `data-disabled`, `data-invalid`
+
+Tokens: `--ca-rte-rows`
+
 ## RiskBadge
 
 `import { RiskBadge } from "@codeatlasdev/ui"`
@@ -7194,6 +7288,28 @@ Parts: `ca-update-notice__actions` `ca-update-notice__text`
 | `size?` | `'sm' \| 'md'` | `'sm'` |  |
 
 Parts: `ca-user-cell` `ca-user-cell__email` `ca-user-cell__info` `ca-user-cell__name`
+
+## VersionDiff
+
+`import { VersionDiff } from "@codeatlasdev/ui/content"`
+
+VersionDiff: what changed between two versions of a block document, block by block. An added block, a removed one, a changed one (its earlier text is shown struck through) and a moved one each say so in words, not only with a colour.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `before` | `readonly Block[]` |  |  |
+| `after` | `readonly Block[]` |  |  |
+| `set?` | `Pick<BlockSet<Readonly<Record<string, BlockDef>>>, 'schema'>` | `contentBlocks` | The block types, to read each block's text. Default: the standard set. |
+| `showUnchanged?` | `boolean` | `false` | Show unchanged blocks too. Default false. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+
+Parts: `ca-version-diff__empty` `ca-version-diff__entry` `ca-version-diff__head` `ca-version-diff__list` `ca-version-diff__new` `ca-version-diff__old` `ca-version-diff__status` `ca-version-diff__text`
+
+Variables: `--ca-diff-accent`
+
+Data attributes: `data-status` (`added` `changed` `moved` `removed`)
 
 ## VideoCard
 
@@ -12020,6 +12136,397 @@ Types:
 | Type | Declaration | Notes |
 |---|---|---|
 | `Risk` | `type Risk = "low" \| "medium" \| "high";` |  |
+
+## @codeatlasdev/ui/content
+
+### BlockConflictError
+
+`import { BlockConflictError } from "@codeatlasdev/ui/content"`
+
+Throw it from `onpublish` when the server holds a newer version: the editor keeps the local blocks.
+
+```ts
+class BlockConflictError
+```
+
+### blockText
+
+`import { blockText } from "@codeatlasdev/ui/content"`
+
+The text a reader gets from one block, in reading order: the same list the page and the PDF show, so a test (or a search index) can compare them. An unknown type has none.
+
+```ts
+function blockText(block: Block, set: Pick<BlockSet<Readonly<Record<string, BlockDef>>>, "schema">, labels?: BlockLabels): string[]
+```
+
+### contentBlocks
+
+`import { contentBlocks } from "@codeatlasdev/ui/content"`
+
+The 13 standard content blocks.
+
+```ts
+const contentBlocks: {
+  readonly schema: { readonly heading: { readonly fields: { readonly level: { readonly kind: "enum"; readonly options:…;
+  readonly types: readonly ("heading" | "code" | "list" | "paragraph" | "checklist" | "steps" | "callout" | "image" |…;
+  create: <T extends "heading" | "code" | "list" | "paragraph" | "checklist" | "steps" | "callout" | "image" …;
+  validate: (blocks: readonly Block[]) => BlockIssue[];
+}
+```
+
+### createBlockDraft
+
+`import { createBlockDraft } from "@codeatlasdev/ui/content"`
+
+```ts
+function createBlockDraft(options: BlockDraftOptions): BlockDraft
+```
+
+### defineBlocks
+
+`import { defineBlocks } from "@codeatlasdev/ui/content"`
+
+```ts
+function defineBlocks<const S extends Readonly<Record<string, BlockDef>>>(schema: S): BlockSet<S>
+```
+
+### diffBlocks
+
+`import { diffBlocks } from "@codeatlasdev/ui/content"`
+
+Entries in the new order; a removed block stays where it was. Blocks kept in the longest common order are `same` or `changed`; one that crossed the others is `moved` (or `changed` when it was edited too).
+
+```ts
+function diffBlocks(before: readonly Block[], after: readonly Block[]): BlockDiffEntry[]
+```
+
+### duplicateBlock
+
+`import { duplicateBlock } from "@codeatlasdev/ui/content"`
+
+A deep copy with a new id, right after the original. Blocks are JSON, so the copy is a JSON round trip (it also copes with a reactive proxy, which `structuredClone` cannot).
+
+```ts
+function duplicateBlock<B extends Block>(blocks: readonly B[], id: string, newId?: string): B[]
+```
+
+### emptyValue
+
+`import { emptyValue } from "@codeatlasdev/ui/content"`
+
+The empty value of a field: what a new block or a new list item starts with.
+
+```ts
+function emptyValue(field: Field): unknown
+```
+
+### inlineText
+
+`import { inlineText } from "@codeatlasdev/ui/content"`
+
+Plain text of an inline-Markdown source: what a reader sees.
+
+```ts
+const inlineText: (src: string) => string
+```
+
+### insertBlock
+
+`import { insertBlock } from "@codeatlasdev/ui/content"`
+
+Adds `block` at `at`, or at the end.
+
+```ts
+function insertBlock<B extends Block>(blocks: readonly B[], block: B, at?: number): B[]
+```
+
+### moveBlock
+
+`import { moveBlock } from "@codeatlasdev/ui/content"`
+
+Moves the block at `from` to `to` (clamped to the list). An index outside the list changes nothing.
+
+```ts
+function moveBlock<B extends Block>(blocks: readonly B[], from: number, to: number): B[]
+```
+
+### newBlockId
+
+`import { newBlockId } from "@codeatlasdev/ui/content"`
+
+A new id for a block.
+
+```ts
+function newBlockId(): string
+```
+
+### removeBlock
+
+`import { removeBlock } from "@codeatlasdev/ui/content"`
+
+```ts
+const removeBlock: <B extends Block>(blocks: readonly B[], id: string) => B[]
+```
+
+### renderBlocksToPdf
+
+`import { renderBlocksToPdf } from "@codeatlasdev/ui/content"`
+
+```ts
+function renderBlocksToPdf(blocks: readonly Block[], options?: PdfOptions): Uint8Array
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `Block` | `type Block = { id: string; type: string; [field: string]: unknown };` | Any block of any schema. |
+| `BlockChange` | `type BlockChange = "same" \| "added" \| "removed" \| "changed" \| "moved";` |  |
+| `BlockDef` | `interface BlockDef { label?: string; fields: Readonly<Record<string, Field>>; }` |  |
+| `BlockDiffEntry` | `interface BlockDiffEntry { status: BlockChange; block: Block; before?: Block; }` |  |
+| `BlockDraft` | `interface BlockDraft { readonly key: string; load(): Draft \| undefined; save(blocks: readonly Block[], base?: string \| number): boolean; clear(): void; }` |  |
+| `BlockDraftOptions` | `interface BlockDraftOptions { scope: readonly string[]; storage?: Pick<Storage, "getItem" \| "setItem" \| "removeItem">; now?: () => number; }` |  |
+| `BlockIssue` | `interface BlockIssue { id: string; index: number; type: string; path: string; code: \| "required" \| "too-long" \| "too-few" \| "too-many" \| "invalid-url" \| "invalid-option" \| "invalid-color" \| "unknown-type"; max?: number; min?: number; }` |  |
+| `BlockLabels` | `interface BlockLabels { callout: Readonly<Record<string, string>>; }` |  |
+| `BlockOf` | `type BlockOf<S extends Readonly<Record<string, BlockDef>>> = { [T in keyof S & string]: { id: string; type: T } & { [K in keyof S[T]["fields"]]: FieldValue<S[T]["fields"][K]>; }; }[keyof S & string];` |  |
+| `BlockSet` | `interface BlockSet<S extends Readonly<Record<string, BlockDef>>> { readonly schema: S; readonly types: readonly (keyof S & string)[]; create<T extends keyof S & string>(type: T, id?: string): Extract<BlockOf<S>, { type: T }>; validate(blocks: readonly Block[]): BlockIssue[]; }` |  |
+| `ContentBlock` | `type ContentBlock = BlockOf<(typeof contentBlocks)["schema"]>;` |  |
+| `Draft` | `interface Draft { blocks: Block[]; base?: string \| number; savedAt: number; }` |  |
+| `Field` | `type Field = \| { kind: "text"; max?: number; required?: boolean; label?: string } \| { kind: "short"; max?: number; required?: boolean; label?: string } \| { kind: "plain"; max?: number; required?: boolean; silent?: boolean; label?: string } \| { kind: "code"; max?: number; required?: boolean; label?: string } \| { kind: "url"; required?: boolean; absolute?: boolean; label?: string } \| { kind: "color"; label?: string } \| { kind: "enum"; options: readonly string[]; label?: string } \| { kind: "bool"; label?: string } \| { kind: "strings"; min?: number; max?: number; label?: string } \| { kind: "grid"; columnsFrom?: string; label?: string } \| { kind: "list"; item: Readonly<Record<string, Field>>; min?: number; max?: number; label?: string; };` |  |
+| `FieldValue` | `type FieldValue<F> = F extends { kind: "text" \| "short" \| "plain" \| "code" \| "url" \| "color"; } ? string : F extends { kind: "enum"; options: readonly (infer O)[] } ? O : F extends { kind: "bool" } ? boolean : F extends { kind: "strings" } ? string[] : F extends { kind: "grid" } ? string[][] : F extends { kind: "list"; item: infer I extends Readonly<Record<string, Field>> } ? { [K in keyof I]: FieldValue<I[K]> }[] : never;` |  |
+| `PdfOptions` | `interface PdfOptions { locale?: string; title?: string; }` |  |
+
+#### Block
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `type` | `string` |  |
+
+#### BlockDef
+
+| Field | Type | Notes |
+|---|---|---|
+| `label?` | `string` |  |
+| `fields` | `Readonly<Record<string, Field>>` |  |
+
+#### BlockDiffEntry
+
+| Field | Type | Notes |
+|---|---|---|
+| `status` | `BlockChange` |  |
+| `block` | `Block` | The block as it is now (for `removed`, as it was). |
+| `before?` | `Block` | The earlier version of a `changed` block. |
+
+#### BlockDraft
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | `string` | The storage key: it holds the whole scope. |
+| `load` | `() => Draft \| undefined` |  |
+| `save` | `(blocks: readonly Block[], base?: string \| number) => boolean` | `false` when the storage refused it (full, private mode, or none on the server). |
+| `clear` | `() => void` |  |
+
+#### BlockDraftOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `scope` | `readonly string[]` | Who and what: `[userId, documentId]`. Every part is required, so a draft is never shared by two users. |
+| `storage?` | `Pick<Storage, "getItem" \| "setItem" \| "removeItem">` |  |
+| `now?` | `() => number` |  |
+
+#### BlockIssue
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Id of the block. |
+| `index` | `number` | Position of the block in the document. |
+| `type` | `string` |  |
+| `path` | `string` | Dotted path of the field: `alt`, `items.2.text`. Empty for the block itself. |
+| `code` | `\| "required" \| "too-long" \| "too-few" \| "too-many" \| "invalid-url" \| "invalid-option" \| "invalid-color" \| "unknown-type"` |  |
+| `max?` | `number` |  |
+| `min?` | `number` |  |
+
+#### BlockLabels
+
+| Field | Type | Notes |
+|---|---|---|
+| `callout` | `Readonly<Record<string, string>>` | Label of each callout tone, shown (and read) before its text. |
+
+#### BlockSet
+
+| Field | Type | Notes |
+|---|---|---|
+| `schema` | `S` |  |
+| `types` | `readonly (keyof S & string)[]` |  |
+| `create` | `(type: T, id?: string) => Extract<BlockOf<S>, { type: T }>` |  |
+| `validate` | `(blocks: readonly Block[]) => BlockIssue[]` |  |
+
+#### Draft
+
+| Field | Type | Notes |
+|---|---|---|
+| `blocks` | `Block[]` |  |
+| `base?` | `string \| number` | The version the draft was started from. |
+| `savedAt` | `number` |  |
+
+#### PdfOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `locale?` | `string` | Language of the labels the PDF adds (a callout's name). `en` and `pt-BR` are built in. Default `en`. |
+| `title?` | `string` | Document title in the file's properties. |
+
+## @codeatlasdev/ui/editor
+
+### defaultEmailDesign
+
+`import { defaultEmailDesign } from "@codeatlasdev/ui/editor"`
+
+```ts
+function defaultEmailDesign(): EmailDesign
+```
+
+### emailBlocks
+
+`import { emailBlocks } from "@codeatlasdev/ui/editor"`
+
+The email block types. An image needs its alt text and an absolute address, a button an absolute link.
+
+```ts
+const emailBlocks: {
+  readonly schema: { readonly heading: { readonly fields: { readonly level: { readonly kind: "enum"; readonly options:…;
+  readonly types: readonly ("heading" | "text" | "image" | "button" | "divider" | "spacer")[];
+  create: <T extends "heading" | "text" | "image" | "button" | "divider" | "spacer">(type: T, id?: string) =>…;
+  validate: (blocks: readonly Block[]) => BlockIssue[];
+}
+```
+
+### matchVariables
+
+`import { matchVariables } from "@codeatlasdev/ui/editor"`
+
+The variables the list offers for what was typed after `{{`: label or key, accents and case ignored, label hits first.
+
+```ts
+function matchVariables(variables: readonly Variable[], query: string): Variable[]
+```
+
+### parseEmailDesign
+
+`import { parseEmailDesign } from "@codeatlasdev/ui/editor"`
+
+JSON text (or an already parsed object) → design. Missing settings take defaults; everything else is kept as it is.
+
+```ts
+function parseEmailDesign(input: unknown): EmailDesign
+```
+
+### parseRich
+
+`import { parseRich } from "@codeatlasdev/ui/editor"`
+
+Source → model. A `{{key}}` whose key is not in `variables` stays text.
+
+```ts
+function parseRich(source: string, variables: readonly Variable[]): RichDoc
+```
+
+### readableOn
+
+`import { readableOn } from "@codeatlasdev/ui/editor"`
+
+`#000000` or `#ffffff`, whichever reads better on `hex`.
+
+```ts
+function readableOn(hex: string): string
+```
+
+### renderEmailHtml
+
+`import { renderEmailHtml } from "@codeatlasdev/ui/editor"`
+
+The email as a complete HTML document: table layout, every style inline.
+
+```ts
+function renderEmailHtml(design: EmailDesign, options?: { lang?: string }): string
+```
+
+### renderRich
+
+`import { renderRich } from "@codeatlasdev/ui/editor"`
+
+A saved text with each variable replaced by its value; one without a value stays as written.
+
+```ts
+function renderRich(source: string, values: Readonly<Record<string, string>>): string
+```
+
+### serializeEmailDesign
+
+`import { serializeEmailDesign } from "@codeatlasdev/ui/editor"`
+
+```ts
+const serializeEmailDesign: (d: EmailDesign) => string
+```
+
+### serializeRich
+
+`import { serializeRich } from "@codeatlasdev/ui/editor"`
+
+Model → source. Adjacent text with the same marks is one run.
+
+```ts
+function serializeRich(doc: RichDoc): string
+```
+
+### variablesIn
+
+`import { variablesIn } from "@codeatlasdev/ui/editor"`
+
+The keys of the variables in a saved text, in order.
+
+```ts
+function variablesIn(source: string): string[]
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `EmailDesign` | `interface EmailDesign { settings: EmailSettings; blocks: Block[]; }` |  |
+| `EmailSettings` | `interface EmailSettings { subject: string; preheader: string; backgroundColor: string; canvasColor: string; textColor: string; accentColor: string; font: "sans" \| "serif" \| "mono"; }` |  |
+| `EngineLoader` | `type EngineLoader = () => Promise<readonly unknown[]>;` | Returns the three modules, in any order: `() => Promise.all([import("lexical"), import("@lexical/rich-text"), import("@lexical/history")])`. |
+| `RichDoc` | `type RichDoc = RichSeg[][];` | One array per paragraph. |
+| `RichSeg` | `type RichSeg = ({ t: "text"; v: string } \| { t: "var"; key: string }) & Marks;` |  |
+| `Variable` | `interface Variable { key: string; label: string; description?: string; }` |  |
+
+#### EmailDesign
+
+| Field | Type | Notes |
+|---|---|---|
+| `settings` | `EmailSettings` |  |
+| `blocks` | `Block[]` |  |
+
+#### EmailSettings
+
+| Field | Type | Notes |
+|---|---|---|
+| `subject` | `string` | The `<title>`; mail apps show their own subject line. |
+| `preheader` | `string` | Hidden text some clients show beside the subject. |
+| `backgroundColor` | `string` | Behind the 600 px column. |
+| `canvasColor` | `string` | The column. |
+| `textColor` | `string` |  |
+| `accentColor` | `string` | Buttons and links. |
+| `font` | `"sans" \| "serif" \| "mono"` |  |
+
+#### Variable
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | `string` | What the saved text holds: `{{key}}`. Letters, digits, `_`, `.` and `-`. |
+| `label` | `string` | What the token shows. |
+| `description?` | `string` |  |
 
 ## @codeatlasdev/ui/feedback
 

@@ -210,6 +210,8 @@ const ENTRY_FILES: Record<string, string> = {
 	"@codeatlasdev/ui/static": join(LIB, "static/index.ts"),
 	"@codeatlasdev/ui/offline": join(LIB, "offline/index.ts"),
 	"@codeatlasdev/ui/markdown": join(LIB, "markdown/index.ts"),
+	"@codeatlasdev/ui/content": join(LIB, "content/index.ts"),
+	"@codeatlasdev/ui/editor": join(LIB, "editor/index.ts"),
 };
 
 /** Names each entry point really exports (components and every other runtime/type export). */

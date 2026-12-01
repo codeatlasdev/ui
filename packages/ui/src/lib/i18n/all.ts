@@ -39,6 +39,7 @@ import { common } from "./groups/common.js";
 import { composer } from "./groups/composer.js";
 import { consentBanner } from "./groups/consentBanner.js";
 import { consentScreen } from "./groups/consentScreen.js";
+import { content } from "./groups/content.js";
 import { copyButton } from "./groups/copyButton.js";
 import { copyField } from "./groups/copyField.js";
 import { cornerAssistant } from "./groups/cornerAssistant.js";
@@ -52,6 +53,7 @@ import { drawer } from "./groups/drawer.js";
 import { editableList } from "./groups/editableList.js";
 import { editableRow } from "./groups/editableRow.js";
 import { editableSection } from "./groups/editableSection.js";
+import { editor } from "./groups/editor.js";
 import { emoji } from "./groups/emoji.js";
 import { envBanner } from "./groups/envBanner.js";
 import { errorPage } from "./groups/errorPage.js";
@@ -135,6 +137,8 @@ import { virtualList } from "./groups/virtualList.js";
 
 export const groups = {
 	common,
+	content,
+	editor,
 	composer,
 	accountMenu,
 	aiChat,
