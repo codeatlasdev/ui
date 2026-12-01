@@ -93,10 +93,13 @@ describe("styling contract (#381)", () => {
 	it("fails when a documented stable part is no longer applied by any markup or script in the lib", () => {
 		// Selectors alone do not make a hook: a class must be written outside CSS (markup, a class helper,
 		// a template string). Shared sheets (dialog.css) are applied by another component, hence repo-wide.
-		const applied = appliedText();
-		for (const c of manifest.components)
-			for (const p of c.styling.parts.filter((x) => x.stable))
-				expect(isApplied(p.name, applied), `${c.name} .${p.name}`).toBe(true);
+		const applied = appliedIndex(appliedText());
+		const missing = manifest.components.flatMap((c) =>
+			c.styling.parts
+				.filter((x) => x.stable && !isApplied(x.name, applied))
+				.map((x) => `${c.name} .${x.name}`)
+		);
+		expect(missing).toEqual([]);
 	});
 
 	it("publishes parts.json and a markdown section with the stable/internal flag", () => {
@@ -127,11 +130,25 @@ function appliedText(): string {
 	return out.join("\n");
 }
 
-/** True when `name`, or the static stem of an interpolated class (`ca-btn--{variant}`), is written in `text`. */
-function isApplied(name: string, text: string): boolean {
-	if (text.includes(name)) return true;
-	const stems = [name.replace(/[A-Za-z0-9]+$/, ""), name.match(/^(.*?(?:--|__))[^-_]/)?.[1]];
-	return stems.some(
-		(s) => s && s.length > 3 && (text.includes(`${s}{`) || text.includes(`${s}\${`))
-	);
+/** The class-like words of the applied text, read once: sorted for prefix lookups, plus the static stems an
+ * interpolation completes (`ca-btn--{variant}`, `ca-x--${v}`). Scanning the whole lib per part was quadratic and
+ * timed out in the land gate (#1526). */
+function appliedIndex(text: string) {
+	const words = [...new Set(text.match(/[A-Za-z0-9_-]+/g) ?? [])].sort();
+	const stems = new Set([...text.matchAll(/([A-Za-z0-9_-]+)(?=\{|\$\{)/g)].map((m) => m[1]));
+	return { words, stems };
+}
+
+/** True when `name` starts a word of the text, or its static stem precedes an interpolation. */
+function isApplied(name: string, { words, stems }: ReturnType<typeof appliedIndex>): boolean {
+	let lo = 0;
+	let hi = words.length;
+	while (lo < hi) {
+		const mid = (lo + hi) >> 1;
+		if ((words[mid] as string) < name) lo = mid + 1;
+		else hi = mid;
+	}
+	if (words[lo]?.startsWith(name)) return true;
+	const candidates = [name.replace(/[A-Za-z0-9]+$/, ""), name.match(/^(.*?(?:--|__))[^-_]/)?.[1]];
+	return candidates.some((s) => !!s && s.length > 3 && stems.has(s));
 }
