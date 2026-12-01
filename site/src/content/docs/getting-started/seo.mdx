@@ -284,7 +284,33 @@ The generated manifest is installable as is: `display: "standalone"`, `id` and `
 | `base` | `"/brand"` | URL prefix of `outDir`. |
 | `manifestFile` | `"src/generated/brand.ts"` | Where the asset URLs are written, as a module exporting `brand`. |
 | `name`, `shortName` | none | Fields of the generated web app manifest. |
+| `manifest` | none | More manifest fields: `id`, `start_url`, `scope`, `display`, `display_override`, `launch_handler`, `handle_links`, `shortcuts`, `screenshots`, `categories`, `description`, `routes`. See [Manifest fields](#manifest-fields). |
 | `devTint` | none | `vite dev` only: draws the mark in this one color (`#rgb`, `#rrggbb` or `oklch(L C H)`) in the favicon and every icon. `vite build`, `vite preview` and the `brand` CLI ignore it. See [Tell apps apart in dev](#tell-apps-apart-in-dev). |
+
+### Manifest fields
+
+```ts
+caBrandPlugin({
+  theme,
+  name: "Acme",
+  manifest: {
+    id: "/",
+    start_url: "/?source=pwa",
+    display_override: ["window-controls-overlay", "standalone"],
+    launch_handler: { client_mode: "focus-existing" },
+    handle_links: "preferred",
+    categories: ["shopping"],
+    shortcuts: [{ name: "Orders", url: "/orders?source=pwa" }],
+    screenshots: [
+      { src: "/shots/narrow.png", sizes: "540x960", type: "image/png", form_factor: "narrow" },
+      { src: "/shots/wide.png", sizes: "1280x720", type: "image/png", form_factor: "wide" },
+    ],
+    routes: ["/", "/orders"],
+  },
+});
+```
+
+The build fails before writing anything when a shortcut `url` is not a path inside `scope`, when it is not one of `routes` (give the list and a renamed route cannot ship a dead shortcut), or when a screenshot file is missing from the public directory (`outDir` without `base`, here `static/`). A screenshot under `/brand` is refused: that directory is emptied first. The options are part of the hash, so a changed shortcut renames the manifest.
 
 `@resvg/resvg-js` and `png-to-ico` are optional peer dependencies. Install them where you register the plugin:
 

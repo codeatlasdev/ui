@@ -117,6 +117,66 @@ export interface BrandAssets {
 	hash: string;
 }
 
+/** An icon of a shortcut. */
+export interface BrandManifestIcon {
+	src: string;
+	sizes: string;
+	type?: string;
+	purpose?: "any" | "maskable" | "monochrome";
+}
+
+/** An entry of the long-press / right-click menu of the installed app. */
+export interface BrandShortcut {
+	name: string;
+	/** A path inside `scope`, query allowed (`/orders?source=pwa`). */
+	url: string;
+	short_name?: string;
+	description?: string;
+	icons?: BrandManifestIcon[];
+}
+
+/** An image of the install dialog. */
+export interface BrandScreenshot {
+	/** Public path of a file that exists in the public directory (`/shots/narrow.png`), or an absolute URL. */
+	src: string;
+	/** `"540x960"`. */
+	sizes: string;
+	type?: string;
+	/** `narrow` for phones, `wide` for desktop: the install dialog shows each on its own device. */
+	form_factor?: "narrow" | "wide";
+	label?: string;
+	platform?: string;
+}
+
+/** Fields of the generated web app manifest beyond `name` and `shortName`. All optional. */
+export interface BrandManifestOptions {
+	/** Identity of the app, stable across `start_url` changes. @default "/" */
+	id?: string;
+	/** @default "/" */
+	start_url?: string;
+	/** @default "/" */
+	scope?: string;
+	/** @default "standalone" */
+	display?: "standalone" | "fullscreen" | "minimal-ui" | "browser";
+	/** Display modes to try, in order, before `display` (`["window-controls-overlay", "standalone"]`). */
+	display_override?: string[];
+	/** What opening a link into the installed app does: `focus-existing` reuses the open window. */
+	launch_handler?: { client_mode: LaunchClientMode | LaunchClientMode[] };
+	/** Whether links to the scope open in the installed app. */
+	handle_links?: "auto" | "preferred" | "not-preferred";
+	shortcuts?: BrandShortcut[];
+	screenshots?: BrandScreenshot[];
+	categories?: string[];
+	description?: string;
+	/**
+	 * The app's routes, as paths (`["/", "/orders"]`). When given, every shortcut must point at one of
+	 * them, so a renamed route fails the build instead of shipping a dead shortcut.
+	 */
+	routes?: string[];
+}
+
+type LaunchClientMode = "auto" | "focus-existing" | "navigate-existing" | "navigate-new";
+
 export interface GenerateBrandOptions {
 	/** Mark SVG source (placeholders, see module docs). */
 	mark: string;
@@ -134,6 +194,12 @@ export interface GenerateBrandOptions {
 	 * `caBrandPlugin`'s `devTint` passes under `vite dev`; leave it out of production output.
 	 */
 	tint?: string;
+	/**
+	 * More manifest fields: `id`, `shortcuts`, `screenshots`, `launch_handler`... Shortcut URLs are
+	 * checked against `scope` (and `routes` when given) and screenshot files against the public
+	 * directory (`outDir` without `base`) before anything is written; a failure throws.
+	 */
+	manifest?: BrandManifestOptions;
 }
 
 const SIZES = [16, 32, 48] as const;
@@ -152,7 +218,10 @@ export function resvgOptions(svg: string, size: number) {
 
 /** Everything that decides the output names, without rendering: shared by `generateBrand` and `brandUrls`. */
 function plan(
-	o: Pick<GenerateBrandOptions, "mark" | "theme" | "base" | "name" | "shortName" | "tint">
+	o: Pick<
+		GenerateBrandOptions,
+		"mark" | "theme" | "base" | "name" | "shortName" | "tint" | "manifest"
+	>
 ) {
 	const base = (o.base ?? "/brand").replace(/\/$/, "");
 	// A tint replaces the colors the hash covers, so a tinted set never shares a name with the real one.
@@ -170,7 +239,9 @@ function plan(
 		scheme,
 		JSON.stringify(SIZES),
 		o.name ?? "",
-		o.shortName ?? ""
+		o.shortName ?? "",
+		// Only when set: a manifest without the option keeps the names it always had.
+		...(o.manifest ? [JSON.stringify(o.manifest)] : [])
 	);
 	const url = (name: string) => `${base}/${name}`;
 	const assets: BrandAssets = {
@@ -192,7 +263,10 @@ function plan(
  * Names depend on a hash of the inputs, so this is cheap and exact.
  */
 export function brandUrls(
-	o: Pick<GenerateBrandOptions, "mark" | "theme" | "base" | "name" | "shortName" | "tint">
+	o: Pick<
+		GenerateBrandOptions,
+		"mark" | "theme" | "base" | "name" | "shortName" | "tint" | "manifest"
+	>
 ): BrandAssets {
 	return plan(o).assets;
 }
@@ -213,6 +287,37 @@ async function optionalPeer<T>(name: (typeof NATIVE_PEERS)[number]): Promise<T> 
 	}
 }
 
+/** Throws when a shortcut leaves the scope or the routes, or a screenshot is missing or would be wiped with `outDir`. */
+function checkManifest(m: BrandManifestOptions, o: { outDir: string; base: string }) {
+	const scope = m.scope ?? "/";
+	for (const sc of m.shortcuts ?? []) {
+		const u = new URL(sc.url, "https://app.invalid");
+		const path = u.pathname;
+		if (u.origin !== "https://app.invalid" || !sc.url.startsWith("/") || !path.startsWith(scope))
+			throw new Error(
+				`[codeatlasdev/ui] manifest shortcut "${sc.name}": url "${sc.url}" must be a path inside the scope "${scope}"`
+			);
+		if (m.routes && !m.routes.includes(path))
+			throw new Error(
+				`[codeatlasdev/ui] manifest shortcut "${sc.name}": url "${sc.url}" is not one of the app's routes (${m.routes.join(", ")})`
+			);
+	}
+	// `outDir` is `<public>/<base>`: strip the base to get the directory the site serves from `/`.
+	const baseSegments = o.base.split("/").filter(Boolean).length;
+	const publicDir = resolve(o.outDir, ...Array(baseSegments).fill(".."));
+	for (const sh of m.screenshots ?? []) {
+		if (/^[a-z][a-z0-9+.-]*:/i.test(sh.src)) continue;
+		if (sh.src === o.base || sh.src.startsWith(`${o.base}/`))
+			throw new Error(
+				`[codeatlasdev/ui] manifest screenshot "${sh.src}" is inside outDir, which is emptied before the build: keep screenshots outside "${o.base}"`
+			);
+		if (!existsSync(join(publicDir, sh.src.split(/[?#]/)[0])))
+			throw new Error(
+				`[codeatlasdev/ui] manifest screenshot "${sh.src}" does not exist in ${publicDir}`
+			);
+	}
+}
+
 /**
  * Writes `favicon.<h>.svg`, `favicon.<h>.ico` (16/32/48), `favicon-32.<h>.png`, `apple-touch-icon.<h>.png`
  * (180, opaque), `icon-192/512.<h>.png`, `maskable-512.<h>.png` and `manifest.<h>.webmanifest`.
@@ -224,6 +329,12 @@ export async function generateBrand(o: GenerateBrandOptions): Promise<BrandAsset
 		optionalPeer<typeof PngToIcoModule>("png-to-ico"),
 	]);
 	const { mark, brand, scheme, hash, assets, url } = plan(o);
+	const extra = o.manifest;
+	if (extra)
+		checkManifest(extra, {
+			outDir: resolve(o.outDir),
+			base: (o.base ?? "/brand").replace(/\/$/, ""),
+		});
 	const light = renderMark(mark, brand.light);
 
 	/** Mark centered on an opaque square. `inset` is the fraction of the canvas left empty on each side. */
@@ -261,14 +372,21 @@ export async function generateBrand(o: GenerateBrandOptions): Promise<BrandAsset
 	// later `start_url` change does not install a second copy.
 	const surface = brand[scheme].surface;
 	const manifest = {
-		id: "/",
+		id: extra?.id ?? "/",
 		name: o.name,
 		short_name: o.shortName ?? o.name,
-		start_url: "/",
-		scope: "/",
-		display: "standalone",
+		...(extra?.description && { description: extra.description }),
+		start_url: extra?.start_url ?? "/",
+		scope: extra?.scope ?? "/",
+		display: extra?.display ?? "standalone",
+		...(extra?.display_override && { display_override: extra.display_override }),
+		...(extra?.launch_handler && { launch_handler: extra.launch_handler }),
+		...(extra?.handle_links && { handle_links: extra.handle_links }),
+		...(extra?.categories && { categories: extra.categories }),
 		background_color: surface,
 		theme_color: surface,
+		...(extra?.shortcuts && { shortcuts: extra.shortcuts }),
+		...(extra?.screenshots && { screenshots: extra.screenshots }),
 		icons: [
 			{ src: url(`icon-192.${hash}.png`), sizes: "192x192", type: "image/png" },
 			{ src: url(`icon-512.${hash}.png`), sizes: "512x512", type: "image/png" },
@@ -308,6 +426,8 @@ export interface CaBrandPluginOptions {
 	manifestFile?: string;
 	name?: string;
 	shortName?: string;
+	/** More fields of the generated web app manifest: `id`, `shortcuts`, `screenshots`, `launch_handler`, `handle_links`, `display_override`, `categories`. See `BrandManifestOptions`. */
+	manifest?: BrandManifestOptions;
 	/**
 	 * `vite dev` only: draws the mark in this one color (`#rgb`, `#rrggbb` or `oklch(L C H)`) in the
 	 * favicon and every icon, so apps open side by side in dev have tabs you can tell apart.
@@ -341,6 +461,7 @@ function brandInputs(root: string, options: CaBrandPluginOptions, tint?: string)
 		base: options.base,
 		name: options.name,
 		shortName: options.shortName,
+		manifest: options.manifest,
 		tint,
 		outDir: resolve(root, options.outDir ?? "static/brand"),
 		moduleFile: resolve(root, options.manifestFile ?? "src/generated/brand.ts"),

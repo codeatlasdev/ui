@@ -64,6 +64,10 @@
 			"svelte": "./dist/sound/index.js",
 			"default": "./dist/sound/index.js"
 		},
+		"./pwa": {
+			"types": "./dist/pwa/index.d.ts",
+			"default": "./dist/pwa/index.js"
+		},
 		"./table": {
 			"types": "./dist/components/DataTable/index.d.ts",
 			"svelte": "./dist/components/DataTable/index.js",

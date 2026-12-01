@@ -185,9 +185,42 @@ sw.addEventListener("push", (event) => {
 
 It never throws. It resolves `true` once the browser accepted the call and `false` when there is no Badging API or the browser refused it (the app is not installed, or on iOS it has no notification permission), so you never need a feature check or a `catch` around it.
 
+## Detect the platform and in-app browsers
+
+`@codeatlasdev/ui/pwa` has no Svelte in it, so a server, a worker or any framework imports it. `detectEnv()` is pure: pass it the user agent (and, optionally, `maxTouchPoints`, `referrer`, `displayModeStandalone`, `navigatorStandalone`) or call it bare to read the current page.
+
+```ts
+import { browser, detectEnv, isStandalone, platform } from "@codeatlasdev/ui/pwa";
+
+detectEnv({ userAgent: ua, maxTouchPoints: 5 });
+// { platform: "ipados", browser: "safari", standalone: false, twa: false, installed: false, inApp: null }
+
+platform();     // "ios" | "ipados" | "android" | "macos" | "windows" | "linux" | "chromeos" | "unknown"
+browser();      // "chrome" | "edge" | "firefox" | "safari" | "samsung" | "opera" | "unknown"
+isStandalone(); // true in the installed app: standalone window, iOS Home Screen or Android app
+```
+
+- iPadOS 13+ sends a Mac user agent: a "Macintosh" with `maxTouchPoints > 1` is `ipados`.
+- A `document.referrer` of `android-app://<package>` means an Android app (a Trusted Web Activity) opened the page: `twa` and `installed` are `true`.
+
+### In-app browsers
+
+Instagram, Facebook, Messenger, TikTok, X, LinkedIn, Snapchat, Pinterest, Line, WeChat and plain WebViews cannot install a PWA. `inAppBrowser(ua)` names the host (`webview` when it is unknown, `null` in a real browser) and `openInBrowser(url)` gets the user out:
+
+```ts
+import { inAppBrowser, openInBrowser } from "@codeatlasdev/ui/pwa";
+
+if (inAppBrowser(navigator.userAgent)) {
+  const result = await openInBrowser(); // the current page, hash included
+  // "intent": Chrome opened (Android). "copied": link on the clipboard, tell the user to paste it in Safari. "failed".
+}
+```
+
+On Android it navigates to a Chrome `intent:` URL that keeps path, query and `#/route` fragment (`androidChromeIntent(url)` builds it alone). iOS has no way to open Safari from a page, so no intent is built: it copies the link (`copyLink(text)`).
+
 ## Install prompt
 
-Browsers only offer to install an app that meets the criteria: the manifest above (`display: "standalone"`, 192 and 512 icons) and a service worker. [`InstallPrompt`](/docs/feedback/install-prompt/) turns that into UI: put it once in the root layout and it shows the native install dialog on Chromium, the Share, Add to Home Screen steps on iOS, and nothing once the app is installed or the user dismissed it.
+Browsers only offer to install an app that meets the criteria: the manifest above (`display: "standalone"`, 192 and 512 icons) and a service worker. [`InstallPrompt`](/docs/feedback/install-prompt/) turns that into UI: put it once in the root layout and it shows the native install dialog on Chromium, the Share, Add to Home Screen steps on iOS, and nothing once the app is installed or the user dismissed it. Give it `rules` to wait for dwell time, visits or a value moment, and `onevent` to measure the funnel.
 
 ## Checklist
 
