@@ -194,6 +194,7 @@
     padding: 0;
     border: none;
     border-radius: var(--ca-tf-reveal-radius, var(--ca-radius-sm));
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     background: transparent;
     color: var(--ca-text-hint);
     font: inherit;
@@ -203,10 +204,6 @@
   }
   .ca-money__sign:hover,
   .ca-money__sign[aria-pressed='true'] { color: var(--ca-text-primary); }
-  .ca-money__sign:focus-visible {
-    outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-    outline-offset: calc(var(--ca-border-width-focus) * -1);
-  }
   .ca-money__sign:disabled { color: var(--ca-text-disabled); }
   @media (pointer: coarse) {
     .ca-money__sign { position: relative; }

@@ -19,8 +19,16 @@ import Sortable from "../components/SortableList/SortableList.test.svelte";
 import Swatch from "../components/SwatchGroup/SwatchGroupHarness.test.svelte";
 import Tabs from "../components/Tabs/TabsHarness.test.svelte";
 import VirtualList from "../components/VirtualList/VirtualList.test.svelte";
+import "../components/Popover/floating-layer.css";
+import ShellHarness from "../components/AppShell/AppShellHarness.test.svelte";
+import ShellMore from "../components/AppShell/AppShellMoreSheet.test.svelte";
+import DataTableGroups from "../components/DataTable/DataTableV2.test.svelte";
+import FrameHarness from "../components/PageFrame/PageFrameHarness.test.svelte";
+import PanelsHarness from "../components/ResizablePanels/ResizablePanelsHarness.test.svelte";
+import TableDense from "../components/Table/TableDense.test.svelte";
 import Harness from "./FocusRing.test.svelte";
 import KanbanRing from "./FocusRingKanban.test.svelte";
+import Own from "./FocusRingOwn.test.svelte";
 
 // #1229: component focus rules move to the one focus system in base.css (the ratchet in lint:tokens
 // counts what is left). A rule that only restated the base ring goes, and the ring must not move:
@@ -31,6 +39,7 @@ const BASELINE = "src/lib/theme/focus-ring.baseline.json";
 const capture = import.meta.env.VITE_CA_FOCUS_CAPTURE === "1";
 
 const PROPS = [
+	"borderTopColor",
 	"outlineStyle",
 	"outlineWidth",
 	"outlineColor",
@@ -40,8 +49,8 @@ const PROPS = [
 	"boxShadow",
 ] as const;
 
-/** A selector for the element that takes focus and draws the ring, or `{ focus, ring }` where a wrapper draws it (`data-ca-ring`). */
-type Target = string | { focus: string; ring: string };
+/** A selector for the element that takes focus and draws the ring, or `{ focus, ring }` where a wrapper draws it (`data-ca-ring`). `halo`: a field draws its focus as the border plus a ring-wide halo, not an outline (`data-ca-field-ring`). */
+type Target = string | { focus: string; ring: string; halo?: true };
 interface Part {
 	harness: Component;
 	props?: Record<string, unknown>;
@@ -52,6 +61,16 @@ interface Part {
 	targets: Record<string, Target>;
 }
 const own = (part: string) => ({ harness: Harness as unknown as Component, props: { part } });
+const ownPart = (
+	part: string,
+	targets: Record<string, Target>,
+	viewport?: [number, number]
+): Part => ({
+	harness: Own as unknown as Component,
+	props: { part },
+	viewport,
+	targets,
+});
 const PARTS: Record<string, Part> = {
 	inline: {
 		...own("inline"),
@@ -93,6 +112,9 @@ const PARTS: Record<string, Part> = {
 			"docs-pager-link": ".ca-docs-pager__link",
 			"docs-action-link": ".ca-docs-actions > a",
 			"docs-action-button": ".ca-docs-actions > button",
+			"docs-brand": ".ca-docs-brand",
+			"docs-section": ".ca-docs-section",
+			"docs-search-btn": ".ca-docs-search-btn",
 		},
 	},
 	kanban: {
@@ -171,7 +193,7 @@ const PARTS: Record<string, Part> = {
 	},
 	tabs: {
 		harness: Tabs as unknown as Component,
-		targets: { "tabs-trigger": ".ca-tabs-trigger" },
+		targets: { "tabs-trigger": ".ca-tabs-trigger", "tabs-panel": ".ca-tabs-content:not([hidden])" },
 	},
 	virtual: {
 		harness: VirtualList as unknown as Component,
@@ -217,6 +239,121 @@ const PARTS: Record<string, Part> = {
 		harness: FilterGroup as unknown as Component,
 		targets: { "filter-item": ".ca-filter-group__item" },
 	},
+	"own-forms": ownPart("forms", {
+		"money-sign": ".ca-money__sign",
+		"tf-reveal": ".ca-tf__reveal",
+		"slider-thumb": ".ca-slider__thumb",
+		"alert-close": ".ca-alert__close",
+		"seg-item-sized": ".ca-seg[data-sizing] .ca-seg__item",
+		"chip-in-row": ".ca-chip-row .ca-chip",
+		"file-upload-zone": ".ca-file-upload__zone",
+	}),
+	"own-bubble": ownPart("bubble", {
+		"bubble-quote": ".ca-bubble__quote--button",
+		"bubble-retry": ".ca-bubble__retry",
+		"audio-inherit-play": ".ca-audio--inherit .ca-audio__play",
+		"audio-inherit-scrub": ".ca-audio--inherit .ca-audio__scrub",
+		"audio-inherit-rate": ".ca-audio--inherit .ca-audio__rate",
+	}),
+	"own-media": ownPart("media", {
+		"media-tile": ".ca-media-grid__tile",
+		"pstage-handle": ".ca-pstage__handle",
+		"color-thumb": ".ca-color-picker__thumb",
+	}),
+	"own-prose": ownPart("prose", { "table-wrap": ".ca-table-wrap", "code-pre": ".ca-code pre" }),
+	"own-docs": ownPart("docs", {
+		"codetabs-tab": ".ca-codetabs__tab",
+		"codetabs-copy": ".ca-codetabs__copy",
+		"toc-link": ".ca-toc:not(.ca-toc--inline) a",
+		"toc-summary": ".ca-toc--inline summary",
+	}),
+	"own-lightbox": ownPart("layers", {
+		"lightbox-close": ".ca-lightbox__close",
+		"lightbox-nav": ".ca-lightbox__nav",
+	}),
+	"own-install": ownPart("install", {
+		"install-close": ".ca-install__close",
+		"page-shell-status": ".ca-page-shell__status",
+	}),
+	"own-fields": ownPart("fields", {
+		"tf-input": { focus: ".ca-tf:not(.ca-tf--addons) input", ring: ".ca-tf__wrap", halo: true },
+		"tf-addons": { focus: ".ca-tf__wrap--addons input", ring: ".ca-tf__wrap--addons", halo: true },
+		"ta-input": { focus: ".ca-ta textarea", ring: ".ca-ta__wrap", halo: true },
+		"nf-input": { focus: ".ca-nf input", ring: ".ca-nf__wrap", halo: true },
+		"select-trigger": { focus: ".ca-sel__trigger", ring: ".ca-sel__trigger", halo: true },
+		"combobox-trigger": {
+			focus: ".ca-combobox__trigger",
+			ring: ".ca-combobox__trigger",
+			halo: true,
+		},
+		"date-segment": { focus: ".ca-date [role='spinbutton']", ring: ".ca-date__wrap", halo: true },
+		"pin-input": { focus: ".ca-pin input", ring: ".ca-pin__cell", halo: true },
+	}),
+	"own-fields-error": {
+		harness: Own as unknown as Component,
+		props: { part: "fields", error: "Required" },
+		targets: {
+			"tf-input": { focus: ".ca-tf:not(.ca-tf--addons) input", ring: ".ca-tf__wrap", halo: true },
+			"ta-input": { focus: ".ca-ta textarea", ring: ".ca-ta__wrap", halo: true },
+			"nf-input": { focus: ".ca-nf input", ring: ".ca-nf__wrap", halo: true },
+			"select-trigger": { focus: ".ca-sel__trigger", ring: ".ca-sel__trigger", halo: true },
+			"combobox-trigger": {
+				focus: ".ca-combobox__trigger",
+				ring: ".ca-combobox__trigger",
+				halo: true,
+			},
+			"date-segment": { focus: ".ca-date [role='spinbutton']", ring: ".ca-date__wrap", halo: true },
+			"pin-input": { focus: ".ca-pin input", ring: ".ca-pin__cell", halo: true },
+		},
+	},
+	"own-frame": {
+		harness: FrameHarness as unknown as Component,
+		props: { mode: "map", sheet: true },
+		viewport: [390, 800],
+		targets: { "page-frame-handle": ".ca-page-frame__handle" },
+	},
+	"own-resizable": {
+		harness: PanelsHarness as unknown as Component,
+		targets: { "resizable-handle": ".ca-resizable__handle" },
+	},
+	"own-panel-resize": {
+		harness: ShellHarness as unknown as Component,
+		props: { resizablePanel: true },
+		targets: { "panel-resize": ".ca-panel__resize" },
+	},
+	"own-table": {
+		harness: TableDense as unknown as Component,
+		targets: {
+			"table-row": "tr.ca-table-row--interactive",
+			"table-group-toggle": ".ca-table-group__toggle",
+		},
+	},
+	"own-datatable": {
+		harness: DataTableGroups as unknown as Component,
+		targets: { "datatable-group-toggle": ".ca-datatable__group-toggle" },
+	},
+	"own-more-sheet": {
+		harness: ShellMore as unknown as Component,
+		viewport: [390, 800],
+		props: { tabs: ["painel", "clientes"] },
+		before: async () => {
+			const more = [...document.querySelectorAll<HTMLElement>("button")].find(
+				(b) => b.textContent?.trim() === "More"
+			);
+			more?.click();
+			await settled();
+		},
+		targets: { "more-btn": ".ca-bottom-nav__more-btn" },
+	},
+	"own-docs-phone": ownPart(
+		"docs-bar",
+		{
+			"docs-pager-bar": ".ca-docs-pager--bar .ca-docs-pager__link",
+			"docs-icon": ".ca-docs-icon.ca-docs-search-icon",
+		},
+		[390, 800]
+	),
+	"own-search": ownPart("search", { "docs-search-cancel": ".ca-docs-search__cancel" }, [390, 800]),
 	accordion: {
 		harness: Accordion as unknown as Component,
 		targets: { "accordion-trigger": ".ca-accordion-item__trigger" },
@@ -250,17 +387,26 @@ for (const [part, spec] of Object.entries(PARTS))
 				const got: Record<string, string> = {};
 				const flat: Record<string, string> = {};
 				for (const [name, target] of Object.entries(spec.targets)) {
-					const { focus, ring } =
-						typeof target === "string" ? { focus: target, ring: target } : target;
+					const { focus, ring, halo } =
+						typeof target === "string" ? { focus: target, ring: target, halo: false } : target;
 					const el = document.querySelector<HTMLElement>(focus);
 					expect(el, `${name}: no element matches ${focus}`).not.toBeNull();
 					await keyboardFocus(el as HTMLElement, name);
+					await settled();
 					const drawn = document.querySelector<HTMLElement>(ring);
 					expect(drawn, `${name}: no element matches ${ring}`).not.toBeNull();
+					// A field eases its border and halo in: read the end of the transition, not a frame of it.
+					await Promise.all(
+						(drawn as HTMLElement).getAnimations().map((a) => a.finished.catch(() => undefined))
+					);
 					const cs = getComputedStyle(drawn as HTMLElement) as CSSStyleDeclaration &
 						Record<string, string>;
 					got[name] = PROPS.map((p) => `${p}=${cs[p]}`).join(" ");
-					flat[name] = cs.outlineStyle;
+					flat[name] = halo
+						? /0px 0px 0px 2px/.test(cs.boxShadow)
+							? "halo"
+							: "none"
+						: cs.outlineStyle;
 				}
 				// A control under `all: unset` (or `outline: none`) loses the base ring: it must draw one.
 				if (!capture)
@@ -291,6 +437,52 @@ describe("focus geometry (#1229)", () => {
 			expect(getComputedStyle(outer).outlineOffset).toBe("-2px");
 			await keyboardFocus(inner, "inner");
 			expect(getComputedStyle(inner).outlineOffset).toBe("2px");
+		} finally {
+			box.remove();
+		}
+	});
+});
+
+describe("focus opt-outs (#1464)", () => {
+	const mount = (html: string) => {
+		const box = document.createElement("div");
+		box.innerHTML = html;
+		document.body.append(box);
+		return box;
+	};
+
+	it("a layer box and the rows of a menu draw no ring; a control inside the layer keeps it", async () => {
+		const box = mount(
+			`<div class="ca-floating" id="layer" tabindex="-1" role="menu">
+				<div role="menuitem" id="row" tabindex="-1">Row</div>
+					<button type="button" id="btn">Act</button>
+			</div>`
+		);
+		try {
+			for (const id of ["layer", "row"]) {
+				await keyboardFocus(document.getElementById(id) as HTMLElement, id);
+				expect(getComputedStyle(document.getElementById(id) as HTMLElement).outlineStyle, id).toBe(
+					"none"
+				);
+			}
+			await keyboardFocus(document.getElementById("btn") as HTMLElement, "btn");
+			expect(getComputedStyle(document.getElementById("btn") as HTMLElement).outlineStyle).toBe(
+				"solid"
+			);
+		} finally {
+			box.remove();
+		}
+	});
+
+	it("a scoped --ca-edge-focus recolours the one ring and --ca-focus-offset moves it", async () => {
+		const box = mount(
+			`<button type="button" id="b" style="--ca-edge-focus: rgb(1, 2, 3); --ca-focus-offset: 5px">B</button>`
+		);
+		try {
+			const b = document.getElementById("b") as HTMLElement;
+			await keyboardFocus(b, "b");
+			const cs = getComputedStyle(b);
+			expect([cs.outlineColor, cs.outlineOffset]).toEqual(["rgb(1, 2, 3)", "5px"]);
 		} finally {
 			box.remove();
 		}

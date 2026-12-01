@@ -271,10 +271,6 @@
       aspect-ratio: 2 / 1;
     }
     .ca-media-grid__tile:disabled { cursor: default; }
-    .ca-media-grid__tile:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: 2px;
-    }
 
     .ca-media-grid__img {
       position: absolute;

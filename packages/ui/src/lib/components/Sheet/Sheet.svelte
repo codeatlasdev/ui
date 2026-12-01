@@ -197,7 +197,6 @@
   		border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
   		box-shadow: var(--ca-sheet-shadow);
   		overflow: hidden;
-  		outline: none;
   	}
 
   	:global(dialog.ca-sheet:not([open])) {

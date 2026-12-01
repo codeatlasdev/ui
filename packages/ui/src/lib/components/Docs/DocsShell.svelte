@@ -266,7 +266,6 @@
       --x-docs-pr: max(var(--x-docs-px), var(--ca-safe-right));
       --x-docs-pl: max(var(--x-docs-px), var(--ca-safe-left));
       min-width: 0;
-      outline: none;
       /* Fluid gutter keeps content off the sidebar, the TOC and the screen edge (plus notches). */
       padding:
         var(--x-docs-pt)
@@ -359,7 +358,7 @@
       .ca-docs-pager--bar .ca-docs-pager__link + .ca-docs-pager__link {
         box-shadow: inset var(--ca-border-width) 0 0 var(--ca-glass-separator);
       }
-      .ca-docs-pager--bar .ca-docs-pager__link:focus-visible { outline-offset: calc(var(--ca-border-width-focus) * -1); }
+      .ca-docs-pager--bar .ca-docs-pager__link { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
       .ca-docs-pager--bar small {
         font-size: var(--ca-font-size-micro);
         letter-spacing: var(--ca-overline-tracking);

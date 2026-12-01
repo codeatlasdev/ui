@@ -504,11 +504,7 @@
     .ca-audio--inherit .ca-audio__rate:hover:not(:disabled) {
       background: color-mix(in oklab, black 26%, transparent);
     }
-    .ca-audio--inherit .ca-audio__scrub:focus-visible,
-    .ca-audio--inherit .ca-audio__rate:focus-visible,
-    .ca-audio--inherit :global(.ca-audio__play):focus-visible {
-      outline-color: currentColor;
-    }
+    .ca-audio--inherit { --ca-edge-focus: currentColor; }
 
     /* variant="voice": a round filled play button. Fill is the text colour, the glyph the surface colour
        (--ca-audio-surface; MessageBubble sets it, a standalone player falls back to the page surface). */
@@ -547,10 +543,6 @@
       .ca-audio__scrub,
       .ca-audio__rate {
         border: 1px solid CanvasText;
-      }
-      .ca-audio__scrub:focus-visible,
-      .ca-audio__rate:focus-visible {
-        outline-color: Highlight;
       }
     }
 }

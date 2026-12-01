@@ -199,7 +199,6 @@
       width: 100%;
       height: 100%;
       flex-direction: column;
-      outline: none;
       /* The `sheet` role (#1299): without it the dialog showed the UA Canvas, not the theme. */
       background: var(--ca-sheet-bg);
     }
@@ -256,12 +255,8 @@
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
       cursor: pointer;
-    }
-
-    :global(.ca-docs-search__cancel:focus-visible) {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
       border-radius: var(--ca-radius-sm);
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     }
 
     .ca-docs-search__esc { display: none; }

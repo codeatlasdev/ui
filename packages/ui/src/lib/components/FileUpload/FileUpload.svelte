@@ -368,23 +368,20 @@
       padding: var(--ca-space-8) var(--ca-space-6);
       border-radius: var(--ca-radius-lg);
       border: var(--ca-border-width-strong) dashed var(--ca-outline-subtle);
+      --x-upload-tint: color-mix(in oklab, var(--ca-brand-main) 5%, transparent);
       cursor: pointer;
       text-align: center;
       transition:
         border-color var(--ca-paint-fast) var(--ca-ease-standard),
         background var(--ca-paint-fast) var(--ca-ease-standard);
-      outline: none;
     }
 
     .ca-file-upload__zone:hover {
       border-color: var(--ca-brand-main);
-      background: color-mix(in oklab, var(--ca-brand-main) 5%, transparent);
+      background: var(--x-upload-tint);
     }
     .ca-file-upload__zone:focus-visible {
-      border-color: var(--ca-focus-ring);
-      background: color-mix(in oklab, var(--ca-brand-main) 5%, transparent);
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-focus-ring-offset);
+      background: var(--x-upload-tint);
     }
 
     .ca-file-upload__zone--dragging {

@@ -9,6 +9,7 @@
   import '../field-variant.css';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
+  import '../field-ring.css';
   const t = useMessages(numberField, common);
 
   interface Props {
@@ -178,7 +179,7 @@
   {/if}
 
   {#snippet control()}
-  <div class="ca-nf__wrap" class:ca-nf__wrap--focused={focused} class:ca-nf__wrap--error={!!error}>
+  <div class="ca-nf__wrap" data-ca-field-ring class:ca-nf__wrap--focused={focused} class:ca-nf__wrap--error={!!error}>
     {#if steppers}
       <button
         type="button"
@@ -303,24 +304,10 @@
         box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
-    .ca-nf__wrap:has(.ca-nf__input:focus) {
-      border-color: var(--ca-focus-ring);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
-    }
-
     .ca-nf__wrap--error {
+      --ca-field-ring: var(--ca-edge-error);
       border-color: var(--ca-semantic-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-    }
-
-    /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
-    .ca-nf__wrap--error:has(.ca-nf__input:focus) {
-      border-color: var(--ca-semantic-error);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
-    }
-
-    @media (forced-colors: active) {
-      .ca-nf__wrap:has(.ca-nf__input:focus) { outline: 2px solid Highlight; }
     }
 
     .ca-nf--disabled .ca-nf__wrap {
@@ -388,7 +375,6 @@
       min-width: 0;
       background: none;
       border: none;
-      outline: none;
       text-align: center;
       font-size: var(--ca-input-font-size);
       letter-spacing: var(--ca-nf-letter-spacing, var(--ca-input-letter-spacing, inherit));

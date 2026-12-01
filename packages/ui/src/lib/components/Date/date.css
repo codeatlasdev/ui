@@ -49,22 +49,10 @@
 
   .ca-date__wrap:hover { border-color: var(--ca-outline-strong); }
 
-  .ca-date__wrap:focus-within,
-  .ca-date__wrap[data-state='open'] {
-    border-color: var(--ca-focus-ring);
-    box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
-  }
-
   .ca-date--error .ca-date__wrap {
+    --ca-field-ring: var(--ca-edge-error);
     border-color: var(--ca-edge-error);
     box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-  }
-
-  /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
-  .ca-date--error .ca-date__wrap:focus-within,
-  .ca-date--error .ca-date__wrap[data-state='open'] {
-    border-color: var(--ca-edge-error);
-    box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
   }
 
   .ca-date--disabled .ca-date__wrap {
@@ -112,7 +100,6 @@
     padding: var(--ca-border-width) var(--ca-space-0-5);
     border-radius: var(--ca-radius-xs);
     font-variant-numeric: tabular-nums;
-    outline: none;
     caret-color: transparent;
   }
 
@@ -196,7 +183,6 @@
   .ca-date__content {
     border-radius: var(--ca-radius-lg);
     padding: var(--ca-space-3);
-    outline: none;
     animation: ca-date-in var(--ca-enter-fast) var(--ca-ease-decelerate);
   }
 
@@ -268,7 +254,6 @@
 
   @media (forced-colors: active) {
     .ca-date__preset[aria-pressed='true'] { border-color: Highlight; }
-    .ca-date__wrap:focus-within { outline: 2px solid Highlight; }
   }
 
   @media (prefers-reduced-motion: reduce) {

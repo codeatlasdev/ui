@@ -398,7 +398,6 @@
       justify-content: center;
       padding: var(--ca-space-10) max(var(--ca-space-6), var(--ca-safe-right)) calc(var(--ca-space-10) + var(--ca-safe-bottom)) max(var(--ca-space-6), var(--ca-safe-left));
     }
-    .ca-auth__main:focus { outline: none; }
     .ca-auth__col--start .ca-auth__main { align-items: flex-start; }
 
     /* ── Mobile brand strip (the side panel is hidden) ─── */

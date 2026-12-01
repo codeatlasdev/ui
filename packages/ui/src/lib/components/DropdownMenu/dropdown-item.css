@@ -17,7 +17,6 @@
     font-size: var(--ca-font-size-body2);
     color: var(--ca-text-primary);
     cursor: pointer;
-    outline: none;
     user-select: none;
   }
   .ca-dropdown-item[data-highlighted] {

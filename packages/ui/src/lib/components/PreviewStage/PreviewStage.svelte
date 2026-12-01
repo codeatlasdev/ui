@@ -295,6 +295,7 @@
       touch-action: none;
       display: grid;
       place-items: center;
+      --ca-focus-offset: var(--ca-border-width-focus);
     }
     .ca-pstage__handle::before {
       content: '';
@@ -312,10 +313,6 @@
     }
     .ca-pstage__handle:hover::before,
     .ca-pstage__handle[data-active]::before { background: var(--ca-brand-fill); }
-    .ca-pstage__handle:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-border-width-focus);
-    }
     .ca-pstage[data-dragging] { user-select: none; }
     .ca-pstage[data-dragging] .ca-pstage__iframe { pointer-events: none; }
     @media (forced-colors: active) {

@@ -4,6 +4,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
+  import '../field-ring.css';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
   const t = useMessages(common);
@@ -106,7 +107,7 @@
     </label>
   {/if}
 
-  <div class="ca-ta__wrap" class:ca-ta__wrap--focused={focused} class:ca-ta__wrap--error={!!error}>
+  <div class="ca-ta__wrap" data-ca-field-ring class:ca-ta__wrap--focused={focused} class:ca-ta__wrap--error={!!error}>
     <textarea
       {...rest}
       bind:this={ref}
@@ -193,24 +194,10 @@
       overflow: hidden;
     }
 
-    .ca-ta__wrap:focus-within {
-      border-color: var(--ca-focus-ring);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
-    }
-
     .ca-ta__wrap--error {
+      --ca-field-ring: var(--ca-edge-error);
       border-color: var(--ca-semantic-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-    }
-
-    /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
-    .ca-ta__wrap--error:focus-within {
-      border-color: var(--ca-semantic-error);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
-    }
-
-    @media (forced-colors: active) {
-      .ca-ta__wrap:focus-within { outline: 2px solid Highlight; }
     }
 
     .ca-ta--disabled .ca-ta__wrap {
@@ -228,7 +215,6 @@
       padding: var(--ca-space-2) var(--ca-space-2-5);
       background: transparent;
       border: none;
-      outline: none;
       font-family: var(--ca-font-sans);
       font-size: var(--ca-input-font-size);
       color: var(--ca-text-primary);

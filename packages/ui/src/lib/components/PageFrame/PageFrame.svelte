@@ -409,10 +409,10 @@
       touch-action: none;
       cursor: grab;
       border-radius: var(--ca-radius-md);
-    }
-    .ca-page-frame__handle:focus-visible {
-      outline: var(--ca-focus-ring-width, 2px) solid var(--ca-focus-ring-color, currentColor);
-      outline-offset: -2px;
+      /* `--ca-focus-ring-width` and `--ca-focus-ring-color` stay public knobs of this handle. */
+      --ca-border-width-focus: var(--ca-focus-ring-width, 2px);
+      --ca-edge-focus: var(--ca-focus-ring-color, currentColor);
+      --ca-focus-offset: -2px;
     }
     .ca-page-frame__grip {
       width: calc(var(--ca-space-unit) * 9);

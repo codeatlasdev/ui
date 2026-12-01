@@ -463,7 +463,6 @@
       contain: layout;
     }
     .ca-page-shell__status > :global(*) { flex: none; }
-    .ca-page-shell__status:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: 2px; }
 
     /* The actions never take a width that squeezes the title: they shrink and wrap onto more lines,
        right-aligned, and the title column keeps at least 12rem. */

@@ -166,7 +166,6 @@
       background-color: var(--ca-overlay-bg);
       box-shadow: var(--ca-shadow-lg);
       overflow: hidden;
-      outline: none;
     }
 
     :global(.ca-facet__list) {

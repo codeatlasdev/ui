@@ -475,7 +475,6 @@
       border: 1px solid var(--ca-panel-border);
       border-radius: var(--ca-radius-xl);
       overflow: hidden;
-      outline: none;
       padding: 0;
     }
     :global(dialog.ca-cmd-dialog[open]) {

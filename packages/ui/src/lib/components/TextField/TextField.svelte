@@ -10,6 +10,7 @@
   import { textField } from '../../i18n/groups/textField.js';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
+  import '../field-ring.css';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
   import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
@@ -195,7 +196,7 @@
 
   <!-- A click on the frame's padding (the input is one line inside it) focuses the input, like its label (#1056). -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="ca-tf__wrap" onclick={focusInput} class:ca-tf__wrap--focused={focused} class:ca-tf__wrap--error={!!error} class:ca-tf__wrap--addons={!!prefix || !!suffix}>
+  <div class="ca-tf__wrap" data-ca-field-ring onclick={focusInput} class:ca-tf__wrap--focused={focused} class:ca-tf__wrap--error={!!error} class:ca-tf__wrap--addons={!!prefix || !!suffix}>
     {#if prefix}
       {#if typeof prefix === 'string'}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -337,31 +338,10 @@
         box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
-    /* Focus follows the real focus (:has), not the JS `--focused` class: WebKit keeps focus in the
-       input after an Enter submit while the class drops (#1349). */
-    .ca-tf__wrap:has(.ca-tf__input:focus),
-    .ca-tf__wrap--addons:focus-within {
-      border-color: var(--ca-focus-ring);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
-    }
-
     .ca-tf__wrap--error {
+      --ca-field-ring: var(--ca-edge-error);
       border-color: var(--ca-edge-error);
       box-shadow: var(--ca-tf-error-ring, 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent));
-    }
-
-    /* One edge per control: focus on a field in error keeps the error border and turns its halo
-       solid, never a second stroke of another colour (#1349). */
-    .ca-tf__wrap--error:has(.ca-tf__input:focus),
-    .ca-tf__wrap--error.ca-tf__wrap--addons:focus-within {
-      border-color: var(--ca-edge-error);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
-    }
-
-    /* forced-colors drops box-shadow: the focus is an outline in the system colour. */
-    @media (forced-colors: active) {
-      .ca-tf__wrap:has(.ca-tf__input:focus),
-      .ca-tf__wrap--addons:focus-within { outline: 2px solid Highlight; }
     }
 
     .ca-tf--disabled .ca-tf__wrap {
@@ -376,7 +356,6 @@
       min-width: 0;
       background: transparent;
       border: none;
-      outline: none;
       font-family: var(--ca-font-sans);
       font-size: var(--ca-input-font-size);
       color: var(--ca-text-primary);
@@ -432,6 +411,7 @@
       background: transparent;
       color: var(--ca-text-hint);
       cursor: pointer;
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
       transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-tf__reveal :global(svg) {
@@ -439,10 +419,6 @@
       height: var(--ca-tf-reveal-icon-size, auto);
     }
     .ca-tf__reveal:hover { color: var(--ca-text-primary); }
-    .ca-tf__reveal:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: calc(var(--ca-border-width-focus) * -1);
-    }
     .ca-tf__reveal:disabled { cursor: not-allowed; color: var(--ca-text-disabled); }
 
     /* ── Addons (InputGroup): inside the border, full height, set apart by a divider ─────────── */

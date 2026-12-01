@@ -1,0 +1,27 @@
+/*
+ * The focus of a field (#1464, #1349), shared by TextField, TextArea, NumberField, Select, Combobox and the
+ * date fields. A field draws focus on its own box, never as the page ring around it: the border takes the
+ * ring colour and a ring-wide halo turns on, in the error colour for a field in error (`--ca-field-ring` on
+ * the box). `data-ca-field-ring` marks the box: the control itself (a trigger) or the wrapper around a
+ * text-entry control. It follows the real focus (:has), not a JS class: WebKit keeps focus in the input after an
+ * Enter submit while a class drops. An open Select, Combobox or date picker keeps the same look.
+ */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"]):focus-visible), [data-state="open"]) {
+    border-color: var(--ca-field-ring, var(--ca-edge-focus));
+    box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-field-ring, var(--ca-edge-focus));
+  }
+  /* The box carries the focus: no second stroke of the page ring on the control inside it, or on the trigger. */
+  [data-ca-field-ring]:focus-visible,
+  [data-ca-field-ring] :is(input, textarea, [role="spinbutton"]):focus-visible {
+    outline: none;
+  }
+  /* forced-colors drops box-shadow: the focus is an outline in the system colour. */
+  @media (forced-colors: active) {
+    [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"]):focus-visible)) {
+      outline: 2px solid Highlight;
+    }
+  }
+}

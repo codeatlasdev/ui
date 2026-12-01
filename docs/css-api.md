@@ -1302,3 +1302,5 @@ A `DropdownMenu` behind an `IconButton`: it has no class of its own, see `Dropdo
 ## SceneHost
 
 `.ca-scene-host`. `data-state="fallback|live|failed"` and `data-paused` while the scene should stop its loop.
+
+A ring with a colour of its own (a close button on a coloured alert, a control on a dark stage) is the same ring with a scoped `--ca-edge-focus` (`currentColor`, `oklch(1 0 0)`) on the element or its container; a radius or a background that changes on focus belongs on the element at rest, not in a `:focus-visible` rule. A field draws its focus on its own box: `data-ca-field-ring` marks it (the control itself, such as a `Select` trigger, or the wrapper around a text-entry control; `TextField`, `TextArea`, `NumberField`, `Select`, `Combobox` and the date fields carry it), the border takes the ring colour and a ring-wide halo turns on, `--ca-field-ring` on the box sets that colour (the error colour for a field in error), and forced colors draws an outline in the system colour. An anchored layer (`.ca-floating`) and the rows of a menu take focus from the layer engine and draw no ring; the controls inside a layer keep it.

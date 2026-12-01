@@ -114,6 +114,7 @@
       flex: none;
       background: var(--ca-outline-subtle);
       touch-action: none;
+      --ca-focus-offset: var(--ca-border-width-focus);
     }
     .ca-resizable__handle[data-direction='horizontal'] { width: var(--ca-border-width); cursor: col-resize; }
     .ca-resizable__handle[data-direction='vertical'] { height: var(--ca-border-width); cursor: row-resize; }
@@ -127,11 +128,7 @@
     /* Hover darkens the line; the brand colour is kept for dragging and keyboard focus (#919). */
     .ca-resizable__handle:hover { background: var(--ca-outline-default); }
     .ca-resizable__handle[data-active] { background: var(--ca-brand-fill); }
-    .ca-resizable__handle:focus-visible {
-      outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-      outline-offset: var(--ca-border-width-focus);
-      background: var(--ca-brand-fill);
-    }
+    .ca-resizable__handle:focus-visible { background: var(--ca-brand-fill); }
     @media (forced-colors: active) {
       .ca-resizable__handle { background: CanvasText; forced-color-adjust: none; }
       .ca-resizable__handle:hover,

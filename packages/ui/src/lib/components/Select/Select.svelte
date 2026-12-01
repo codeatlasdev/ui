@@ -13,6 +13,7 @@
   import { ChevronDown, Check } from '@lucide/svelte';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
+  import '../field-ring.css';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   const t = useMessages(select, common);
 
@@ -189,6 +190,7 @@
     {id}
     bind:this={trigger}
     class="ca-sel__trigger"
+    data-ca-field-ring
     {disabled}
     aria-haspopup="listbox"
     aria-expanded={open}
@@ -339,7 +341,6 @@
       line-height: var(--ca-sel-line-height, var(--ca-input-line-height, inherit));
       color: var(--ca-text-primary);
       width: 100%;
-      outline: none;
       transition:
         border-color var(--ca-paint-fast) var(--ca-ease-standard),
         box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
@@ -356,25 +357,10 @@
       border-color: var(--ca-outline-strong);
     }
 
-    :global(.ca-sel__trigger:focus-visible),
-    :global(.ca-sel__trigger[data-state='open']) {
-      border-color: var(--ca-focus-ring);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
-    }
-
     :global(.ca-sel__trigger[aria-invalid='true']) {
+      --ca-field-ring: var(--ca-edge-error);
       border-color: var(--ca-semantic-error);
       box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-    }
-
-    /* One edge per control: focus in error keeps the error border, halo turns solid (#1349). */
-    :global(.ca-sel__trigger[aria-invalid='true']:focus-visible),
-    :global(.ca-sel__trigger[aria-invalid='true'][data-state='open']) {
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
-    }
-
-    @media (forced-colors: active) {
-      :global(.ca-sel__trigger:focus-visible) { outline: 2px solid Highlight; }
     }
 
     :global(.ca-sel__trigger:disabled) {
@@ -415,7 +401,6 @@
       border-radius: min(var(--ca-radius-control), var(--ca-radius-lg));
       box-shadow: var(--ca-shadow-lg);
       padding: var(--ca-space-1);
-      outline: none;
     }
 
     :global(.ca-sel__group-label) {
@@ -437,7 +422,6 @@
       color: var(--ca-text-primary);
       cursor: pointer;
       user-select: none;
-      outline: none;
     }
 
     :global(.ca-sel__item[data-highlighted]) {
