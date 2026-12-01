@@ -2,7 +2,7 @@
 	"summary": "An infinite canvas with three nodes, edges, a dotted background, a minimap and zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.",
 	"use": "Journey and automation maps, org charts, any surface you pan and zoom with nodes and arrows on it.",
 	"spec": [
-		"`.cv-demo { height: 22rem; }` is the height the canvas fills, a scoped class",
+		"`.cv-demo { width: 100%; height: 22rem; }` is the height the canvas fills, a scoped class",
 		"`<Canvas`",
 		"`bind:doc`",
 		"`label=\"Journey\"`",

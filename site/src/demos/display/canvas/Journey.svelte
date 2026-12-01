@@ -28,6 +28,6 @@
 </div>
 
 <style>
-  .cv-demo { height: 22rem; }
+  .cv-demo { width: 100%; height: 22rem; }
   .cv-demo__title { display: block; padding: var(--ca-space-3); }
 </style>

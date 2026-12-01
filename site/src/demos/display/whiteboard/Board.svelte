@@ -17,5 +17,5 @@
 </div>
 
 <style>
-  .wb-demo { height: 26rem; }
+  .wb-demo { width: 100%; height: 26rem; }
 </style>

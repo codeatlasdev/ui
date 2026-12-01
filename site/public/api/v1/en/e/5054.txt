@@ -3,7 +3,7 @@ Element: #5054 Launch board (display/whiteboard)
 What it shows: A whiteboard with sticky notes, a rectangle and an ellipse drawn on one Canvas2D layer, with tools for notes, shapes, text and a pen, colors, undo and SVG or PNG export.
 When to use: Planning boards, brainstorming, diagrams and annotations where people place and move notes and shapes freely.
 Spec:
-- `.wb-demo { height: 26rem; }` is the height the board fills, a scoped class
+- `.wb-demo { width: 100%; height: 26rem; }` is the height the board fills, a scoped class
 - `<Whiteboard`
 - `bind:doc`
 - `label="Launch board"`
@@ -35,5 +35,5 @@ Live demo: https://ui.codeatlas.com.br/docs/display/whiteboard#launch-board
 </div>
 
 <style>
-  .wb-demo { height: 26rem; }
+  .wb-demo { width: 100%; height: 26rem; }
 </style>

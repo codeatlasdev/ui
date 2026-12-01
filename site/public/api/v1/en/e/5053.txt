@@ -3,7 +3,7 @@ Element: #5053 Journey (display/canvas)
 What it shows: An infinite canvas with three nodes, edges, a dotted background, a minimap and zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.
 When to use: Journey and automation maps, org charts, any surface you pan and zoom with nodes and arrows on it.
 Spec:
-- `.cv-demo { height: 22rem; }` is the height the canvas fills, a scoped class
+- `.cv-demo { width: 100%; height: 22rem; }` is the height the canvas fills, a scoped class
 - `<Canvas`
 - `bind:doc`
 - `label="Journey"`
@@ -48,6 +48,6 @@ Live demo: https://ui.codeatlas.com.br/docs/display/canvas#journey
 </div>
 
 <style>
-  .cv-demo { height: 22rem; }
+  .cv-demo { width: 100%; height: 22rem; }
   .cv-demo__title { display: block; padding: var(--ca-space-3); }
 </style>
