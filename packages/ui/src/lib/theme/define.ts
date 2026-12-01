@@ -381,6 +381,12 @@ export interface ThemeDefinition {
 	 * finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn"
 	 */
 	contrast: "warn" | "error";
+	/**
+	 * Page background of the brand in each scheme (`defineBrand(...).canvas`), `#rrggbb`: it is the browser chrome
+	 * (`<meta name="theme-color">`) for every preset and the background of `SplashScreen` (`--ca-canvas`). Unset,
+	 * each preset's own surface is used for both.
+	 */
+	canvas?: { light: `#${string}`; dark: `#${string}` };
 }
 
 export interface ResolvedTheme extends ThemeDefinition {
@@ -637,6 +643,11 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 			);
 	}
 	checkAliases(def.aliases ?? {});
+	for (const scheme of ["light", "dark"] as const)
+		if (def.canvas && !HEX.test(def.canvas[scheme]))
+			throw new Error(
+				`[codeatlasdev/ui] canvas.${scheme} must be #rrggbb, got "${def.canvas[scheme]}"`
+			);
 	const contrast = def.contrast ?? "warn";
 	if (contrast !== "warn" && contrast !== "error")
 		throw new Error(
@@ -651,7 +662,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 		const { light, dark } = presetTokens(src);
 		// Role colors may already be hex (SchemeColors.background); generated ones are oklch().
 		const hex = (c: string) => (HEX.test(c) ? c : oklchToHex(c));
-		themeColor[src.id] = {
+		themeColor[src.id] = def.canvas ?? {
 			light: hex(light["--ca-surface-base"]),
 			dark: hex(dark["--ca-surface-base"]),
 		};
@@ -681,6 +692,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 		aliases: def.aliases ?? {},
 		overrides: def.overrides ?? {},
 		contrast,
+		...(def.canvas && { canvas: def.canvas }),
 		known,
 		themeColor,
 	};
@@ -951,15 +963,12 @@ export function themeCSS(t: ResolvedTheme): string {
 	Object.assign(root, designTokens(t), componentTokens(t.components));
 	if (Object.keys(t.aliases).length) out.push(cssBlock(ALIAS_SELECTOR, t.aliases));
 	Object.assign(root, withSemanticContrast(t.overrides.light));
+	if (t.canvas) root["--ca-canvas"] = t.canvas.light;
 	if (Object.keys(root).length) out.push(cssBlock(':root,\n[data-theme-scope="light"]', root));
 	if (t.density === "auto")
 		out.push(`@media (pointer: fine) {\n${cssBlock(":root", FINE_POINTER_DENSITY)}\n}`);
-	if (t.overrides.dark && Object.keys(t.overrides.dark).length)
-		out.push(
-			cssBlock(
-				':root.dark,\n:root [data-theme-scope="dark"]',
-				withSemanticContrast(t.overrides.dark)
-			)
-		);
+	const dark = { ...(t.canvas && { "--ca-canvas": t.canvas.dark }), ...t.overrides.dark };
+	if (Object.keys(dark).length)
+		out.push(cssBlock(':root.dark,\n:root [data-theme-scope="dark"]', withSemanticContrast(dark)));
 	return out.join("\n");
 }

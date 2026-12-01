@@ -145,6 +145,10 @@
 			"types": "./dist/utils/format.d.ts",
 			"default": "./dist/utils/format.js"
 		},
+		"./brand": {
+			"types": "./dist/brand-model.d.ts",
+			"default": "./dist/brand-model.js"
+		},
 		"./vite": {
 			"types": "./dist/vite-plugin.d.ts",
 			"default": "./dist/vite-plugin.js"

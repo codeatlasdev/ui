@@ -87,6 +87,18 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `.ca-box`
 
+## BrandMark
+
+`.ca-brand-mark` `.ca-brand-mark__glyph` `.ca-brand-mark__scan`
+
+`[data-mood="idle|printing|scanning|breathing|pulse"]` on `.ca-brand-mark`; each glyph carries `[data-role="letter|bar"]`, `[data-order]`, `[data-tone="ink|spark"]` and `[data-last]` (the last glyph of its role). Tokens: `--ca-brand-mark-size` (width, set from `size`), `--ca-glyph-rank` (position of the glyph among those of its role, set inline: the animation delay is derived from it). The `scanning` line `.ca-brand-mark__scan` exists only in that mood.
+
+## PrintMark
+
+`.ca-print-mark` `.ca-print-mark__bar`
+
+Each bar carries `[data-role="bar"]` and `[data-order]`. Tokens: `--ca-print-mark-size` (width, set from `size`), `--ca-glyph-rank` (position of the bar, set inline: the delay is rank times 0.12 s).
+
 ## Breadcrumb
 
 `.ca-breadcrumb` `.ca-breadcrumb__current` `.ca-breadcrumb__item` `.ca-breadcrumb__link` `.ca-breadcrumb__list` `.ca-breadcrumb__sep`
@@ -714,6 +726,8 @@ The `skeleton` prop of `Avatar`, `KpiCard`, `TextField`, `Table`, `Card` and `Gl
 ## SplashScreen
 
 `.ca-splash` `.ca-splash__logo`
+
+`[data-leaving="flight|fade"]` on `.ca-splash` while it leaves (a flight to `target`, or the 180 ms fade). The background is `--ca-canvas` (`defineTheme({ canvas })`), the surface color without it.
 
 ## Stack
 

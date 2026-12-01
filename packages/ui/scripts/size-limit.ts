@@ -56,6 +56,8 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./analytics/index.js";`,
 		requires: "analytics/index.js",
 	},
+	// The brand as data: pure functions, no Svelte, a Vite config imports it alone.
+	{ name: "./brand", js: `export * from "./brand-model.js";`, requires: "brand-model.js" },
 	// Platform and install detection, in-app browsers, install rules: no Svelte, a server or a worker imports it alone.
 	{ name: "./pwa", js: `export * from "./pwa/index.js";`, requires: "pwa/index.js" },
 	// Opt-in motion: reveal, stagger, fadeIn, the sliding markers, liveFlash, AnimatedNumber and celebrate

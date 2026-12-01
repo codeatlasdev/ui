@@ -634,6 +634,30 @@ Also accepts: `PolymorphicAttributes<T>`
 
 Parts: `ca-box`
 
+## BrandMark
+
+`import { BrandMark } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `brand` | `BrandDefinition` |  | The brand from `defineBrand`. |
+| `mood?` | `'auto' \| Mood` | `'idle'` |  |
+| `still?` | `boolean` | `false` | Draws the mark at rest whatever the mood. |
+| `size?` | `number \| string` | `32` | Width: a number is px, a string is any CSS length. The height follows the mark's proportions. |
+| `interval?` | `readonly [number, number]` | `[3000, 5000]` | `[min, max]` ms between moods in `auto`. |
+| `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the mark is decorative (`aria-hidden`). |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-brand-mark` `ca-brand-mark__glyph` `ca-brand-mark__scan`
+
+Internal (may change in any release): `ca-brand-blink` `ca-brand-breathe` `ca-brand-pulse` `ca-brand-scan`
+
+Variables: `--ca-brand-mark-size` `--ca-glyph-rank`
+
+Data attributes: `data-last`, `data-mood` (`breathing` `printing` `pulse` `scanning`), `data-role` (`bar` `letter`), `data-tone` (`ink` `spark`)
+
+Tokens: `--ca-brand-mark-size`
+
 ## Breadcrumb
 
 `import { Breadcrumb } from "@codeatlasdev/ui"`
@@ -4229,6 +4253,25 @@ Parts: `ca-pstage` `ca-pstage__bar` `ca-pstage__canvas` `ca-pstage__content` `ca
 
 Data attributes: `data-active`, `data-dragging`, `data-loaded`
 
+## PrintMark
+
+`import { PrintMark } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `brand` | `BrandDefinition` |  | The brand from `defineBrand`; its `bar` glyphs are drawn. |
+| `size?` | `number \| string` | `32` | Width: a number is px, a string is any CSS length. |
+| `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the loader is decorative (`aria-hidden`). |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-print-mark` `ca-print-mark__bar`
+
+Internal (may change in any release): `ca-print-bar`
+
+Variables: `--ca-glyph-rank` `--ca-print-mark-size`
+
+Tokens: `--ca-print-mark-size`
+
 ## Progress
 
 `import { Progress } from "@codeatlasdev/ui"`
@@ -5335,7 +5378,11 @@ Internal (may change in any release): `ca-spin`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `ready?` | `boolean` | `true` | The app has finished booting. The splash waits for it, then for `minDuration`. |
+| `routeReady?` | `boolean` | `true` | The first route has its content: the splash also waits for it. |
 | `minDuration?` | `number` | `600` | Minimum time (ms) the splash stays, counted from when it first shows. |
+| `target?` | `string` |  | CSS selector of the element the logo flies to when the splash leaves. Unset: it vanishes. |
+| `flightMs?` | `number` | `420` | Duration (ms) of the flight to `target`. |
+| `seeded?` | `boolean` | `false` | The session is remembered: the splash does not render (server and client alike) and `ondone` fires at once. |
 | `label?` | `string` |  | Accessible name. Defaults to a localised "Loading…". |
 | `ondone?` | `() => void` |  | Called once the splash is gone (or was skipped). |
 | `class?` | `string` | `''` |  |
@@ -5345,6 +5392,10 @@ Snippets: `logo`: Brand mark shown in the middle.
 Parts: `ca-splash` `ca-splash__logo`
 
 Internal (may change in any release): `ca-splash-in` `ca-splash-pulse`
+
+Variables: `--ca-canvas`
+
+Data attributes: `data-leaving`
 
 ## SpreadsheetGrid
 
@@ -8475,7 +8526,7 @@ Types:
 | `TabStacks` | `type TabStacks = Record<string, { path: string; scroll: number }>;` | Where each tab was left: its last route and the scroll there. Keyed by tab root. |
 | `TextAreaTokens` | `interface TextAreaTokens extends FieldTokens { minHeight?: CssValue; }` |  |
 | `TextColors` | `interface TextColors { primary: string; secondary: string; disabled: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 | `ThemePreset` | `interface ThemePreset { id: BuiltinPresetId; label: string; swatchColor: string; hue: number; brandLight: BrandColors; brandDark: BrandColors; ramp: NeutralRamp; semanticLight: SemanticColors; semanticDark: SemanticColors; }` |  |
 | `Thickness` | `type Thickness = "ultra-thin" \| "thin" \| "regular" \| "thick" \| "chrome";` |  |
@@ -9666,6 +9717,7 @@ Types:
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 | `contrast` | `"warn" \| "error"` | What the build does with a hand-set colour role under WCAG AA (`presetContrastIssues`): `warn` prints each finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn" |
+| `canvas?` | `{ light: `#${string}`; dark: `#${string}` }` | Page background of the brand in each scheme (`defineBrand(...).canvas`), `#rrggbb`: it is the browser chrome (`<meta name="theme-color">`) for every preset and the background of `SplashScreen` (`--ca-canvas`). Unset, each preset's own surface is used for both. |
 
 #### ThemePreset
 
@@ -10364,6 +10416,111 @@ Types:
 | Field | Type | Notes |
 |---|---|---|
 | `end?` | `string` | `id` of an element at the very end of `<body>`. On Chromium the first paint waits for it (`<link rel=expect blocking=render>`) so the restored position is the first frame. Without such an element the browser waits for the end of parsing, which is the same moment. @default "ca-scroll-end" |
+
+## @codeatlasdev/ui/brand
+
+### brandMarkSvg
+
+`import { brandMarkSvg } from "@codeatlasdev/ui/brand"`
+
+The mark as an SVG string with the `{{ink}}` / `{{spark}}` placeholders `renderMark` fills: one `<path>` per glyph, with `data-role` and `data-order`, and the declared `d` and `fill-rule` untouched.
+
+```ts
+function brandMarkSvg(brand: BrandDefinition): string
+```
+
+### checkBrandParity
+
+`import { checkBrandParity } from "@codeatlasdev/ui/brand"`
+
+What differs between the declared glyphs and the `<path>` elements of an SVG (a generated icon, or an app's own copy of the logo): one sentence per problem, empty when the geometry matches. Paths are compared in order, on `d` and `fill-rule`.
+
+```ts
+function checkBrandParity(brand: BrandDefinition, svg: string): string[]
+```
+
+### defineBrand
+
+`import { defineBrand } from "@codeatlasdev/ui/brand"`
+
+Validates the input and returns the brand every consumer reads. Throws, naming the field, on the first problem.
+
+```ts
+function defineBrand(input: BrandInput): BrandDefinition
+```
+
+### rankGlyphs
+
+`import { rankGlyphs } from "@codeatlasdev/ui/brand"`
+
+The glyphs in declaration order, each with its `rank` and `last` within its role.
+
+```ts
+function rankGlyphs(brand: BrandDefinition): RankedGlyph[]
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `BrandColorOverride` | `interface BrandColorOverride { ink?: string; spark?: string; }` |  |
+| `BrandDefinition` | `interface BrandDefinition { name: string; mark: { viewBox: string; glyphs: readonly BrandGlyph[] }; colors: { light: BrandColorOverride; dark: BrandColorOverride }; canvas: { light: `#${string}`; dark: `#${string}` }; tile: { inset: number; maskableInset: number }; }` |  |
+| `BrandGlyph` | `interface BrandGlyph extends BrandGlyphInput { tone: BrandGlyphTone; }` |  |
+| `BrandGlyphInput` | `interface BrandGlyphInput { d: string; role: BrandGlyphRole; order: number; fillRule?: "evenodd" \| "nonzero"; tone?: BrandGlyphTone; }` |  |
+| `BrandGlyphRole` | `type BrandGlyphRole = "letter" \| "bar";` | The brand as data (`@codeatlasdev/ui/brand`): glyphs with a role and an order, the colors of the canvas in both schemes and the tile of the app icon. One `defineBrand` call feeds `caBrandPlugin` (favicon, PWA icons, splash images), `BrandMark` and `PrintMark` (inline SVG that animates by role), so the geometry exists in one place and `checkBrandParity` tells when a hand-made copy drifted. |
+| `BrandGlyphTone` | `type BrandGlyphTone = "ink" \| "spark";` | Which brand color a glyph is filled with: `ink` is the outline color, `spark` the accent. |
+| `BrandInput` | `interface BrandInput { name: string; mark: { viewBox: string; glyphs: readonly BrandGlyphInput[]; }; colors?: { light?: BrandColorOverride; dark?: BrandColorOverride }; canvas: { light: string; dark: string }; tile?: { inset?: number; maskableInset?: number; }; }` |  |
+| `RankedGlyph` | `interface RankedGlyph extends BrandGlyph { rank: number; last: boolean; }` | A glyph with its position among the glyphs of its role (0-based, by `order`), what the animation staggers by. |
+
+#### BrandColorOverride
+
+| Field | Type | Notes |
+|---|---|---|
+| `ink?` | `string` |  |
+| `spark?` | `string` |  |
+
+#### BrandDefinition
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` |  |
+| `mark` | `{ viewBox: string; glyphs: readonly BrandGlyph[] }` |  |
+| `colors` | `{ light: BrandColorOverride; dark: BrandColorOverride }` |  |
+| `canvas` | `{ light: `#${string}`; dark: `#${string}` }` |  |
+| `tile` | `{ inset: number; maskableInset: number }` |  |
+
+#### BrandGlyph
+
+| Field | Type | Notes |
+|---|---|---|
+| `tone` | `BrandGlyphTone` |  |
+
+#### BrandGlyphInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `d` | `string` | SVG path data, in the coordinates of `mark.viewBox`. |
+| `role` | `BrandGlyphRole` | `letter` glyphs scan and breathe; `bar` glyphs print (`BrandMark`, `PrintMark`). |
+| `order` | `number` | Position among the glyphs of the same role, from 0: the animation staggers by it. Unique per role. |
+| `fillRule?` | `"evenodd" \| "nonzero"` | `evenodd` for a letter with a hole (the A of a counter). Omitted: the SVG default. |
+| `tone?` | `BrandGlyphTone` |  |
+
+#### BrandInput
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` | Brand name; the default `name` of the generated web app manifest. |
+| `mark` | `{ /** `"minX minY width height"`. */ viewBox: string; glyphs: readonly BrandGlyphInput[]; }` |  |
+| `colors?` | `{ light?: BrandColorOverride; dark?: BrandColorOverride }` | Literal colors of the mark per scheme (`#rgb` or `#rrggbb`). Without it the mark follows the theme: `ink` is `--ca-text-primary`, `spark` is `--ca-brand-main`. |
+| `canvas` | `{ light: string; dark: string }` | Page background in each scheme: the browser chrome (`theme-color`), the splash background, the manifest colors and the fill of the icons. Pass it as `defineTheme({ canvas: brand.canvas })` too. |
+| `tile?` | `{ /** @default 0.14 */ inset?: number; /** Maskable icons keep the mark in the central 80% (W3C safe zone). @default 0.2 */ maskableInset?: number; }` | Margin around the mark in the app icons, as a fraction of the side. |
+
+#### RankedGlyph
+
+| Field | Type | Notes |
+|---|---|---|
+| `rank` | `number` |  |
+| `last` | `boolean` | The last glyph of its role: the letter `scanning` dims, the bar `printing` ends on. |
 
 ## @codeatlasdev/ui/calendar
 
@@ -11138,7 +11295,7 @@ Types:
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
 | `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
@@ -11231,6 +11388,7 @@ Types:
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 | `contrast` | `"warn" \| "error"` | What the build does with a hand-set colour role under WCAG AA (`presetContrastIssues`): `warn` prints each finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn" |
+| `canvas?` | `{ light: `#${string}`; dark: `#${string}` }` | Page background of the brand in each scheme (`defineBrand(...).canvas`), `#rrggbb`: it is the browser chrome (`<meta name="theme-color">`) for every preset and the background of `SplashScreen` (`--ca-canvas`). Unset, each preset's own surface is used for both. |
 
 #### ThemeHandleOptions
 
@@ -12193,7 +12351,7 @@ Types:
 | `AppleMetaOptions` | `interface AppleMetaOptions { touchIcon: string; title?: string; statusBarStyle?: "default" \| "black" \| "black-translucent"; }` |  |
 | `ArticleInput` | `interface ArticleInput { headline: string; description?: string; url?: string; image?: string \| string[]; datePublished: string; dateModified?: string; author: { name: string; url?: string } \| { name: string; url?: string }[]; publisher?: JsonLdRef; inLanguage?: string; type?: "Article" \| "BlogPosting" \| "NewsArticle" \| "TechArticle"; extra?: Extra; }` |  |
 | `BrowserLike` | `interface BrowserLike { newContext: (options: { deviceScaleFactor: number; viewport: { width: number; height: number }; }) => Promise<{ newPage: () => Promise<PageLike>; close: () => Promise<void> }>; }` | The subset of Playwright's `Browser` this module uses. |
-| `IconLinksInput` | `interface IconLinksInput { favicon: string; ico?: string; appleTouch?: string; manifest?: string; }` | Asset URLs `iconLinks` links to. A subset of what `generateBrand` returns (`BrandAssets`). |
+| `IconLinksInput` | `interface IconLinksInput { favicon: string; ico?: string; appleTouch?: string; manifest?: string; startup?: readonly { href: string; media: string }[]; }` | Asset URLs `iconLinks` links to. A subset of what `generateBrand` returns (`BrandAssets`). |
 | `JsonLdNode` | `type JsonLdNode = { "@type": string } & Record<string, unknown>;` | A schema.org node. Open on purpose: builders cover the common fields only. |
 | `JsonLdRef` | `interface JsonLdRef { "@id": string; }` | `{ "@id": ... }` reference to a node declared elsewhere in the same graph. |
 | `LlmsSection` | `interface LlmsSection { heading: string; links: { title: string; href: string; description?: string }[]; }` |  |
@@ -12256,6 +12414,7 @@ Types:
 | `ico?` | `string` | ICO fallback for browsers that ignore SVG favicons. |
 | `appleTouch?` | `string` | 180x180 opaque PNG for the iOS home screen. |
 | `manifest?` | `string` | Web app manifest URL. |
+| `startup?` | `readonly { href: string; media: string }[]` | iOS startup images with their `media` (`assets.startup` of `generateBrand` with `pwa.startupImages`). |
 
 #### JsonLdRef
 
@@ -14517,7 +14676,7 @@ function brandHash(...parts: string[]): string
 The URLs `generateBrand` will write, computed from the inputs alone (no rasterizer, no files). Names depend on a hash of the inputs, so this is cheap and exact.
 
 ```ts
-function brandUrls(o: Pick< GenerateBrandOptions, "mark" | "theme" | "base" | "name" | "shortName" | "tint" | "manifest" >): BrandAssets
+function brandUrls(o: PlanInput): BrandAssets
 ```
 
 ### CA_THEME_MARKER
@@ -14614,10 +14773,20 @@ function faviconSvg(mark: string, brand: ResolvedBrand): string
 
 `import { generateBrand } from "@codeatlasdev/ui/vite"`
 
-Writes `favicon.<h>.svg`, `favicon.<h>.ico` (16/32/48), `favicon-32.<h>.png`, `apple-touch-icon.<h>.png` (180, opaque), `icon-192/512.<h>.png`, `maskable-512.<h>.png` and `manifest.<h>.webmanifest`. Needs the optional peers `@resvg/resvg-js` and `png-to-ico`.
+Writes `favicon.<h>.svg`, `favicon.<h>.ico` (16/32/48), `favicon-32.<h>.png`, `apple-touch-icon.<h>.png` (180, opaque), `icon-192/512.<h>.png`, `maskable-512.<h>.png` and `manifest.<h>.webmanifest`; with `pwa`, also `monochrome-512.<h>.png`, `startup-<w>x<h>-<ratio>x-<scheme>.<h>.png` and the root `apple-touch-icon*.png`. Needs the optional peers `@resvg/resvg-js` and `png-to-ico`.
 
 ```ts
 function generateBrand(o: GenerateBrandOptions): Promise<BrandAssets>
+```
+
+### IOS_STARTUP_SIZES
+
+`import { IOS_STARTUP_SIZES } from "@codeatlasdev/ui/vite"`
+
+Portrait `[width, height, pixel ratio]` of every iPhone and iPad screen, in CSS points.
+
+```ts
+const IOS_STARTUP_SIZES: readonly (readonly [number, number, number])[]
 ```
 
 ### mergeTheme
@@ -14654,7 +14823,7 @@ function ogCard(o: OgCardOptions): string
 
 `import { renderMark } from "@codeatlasdev/ui/vite"`
 
-Fills the `{{ink}}` / `{{spark}}` placeholders of a mark and drops its comments. Throws on a mark with a literal color or a missing placeholder.
+Fills the `{{ink}}` / `{{spark}}` placeholders of a mark and drops its comments. Throws on a mark with a literal color or with no placeholder at all (a mark of letters only has no `{{spark}}`).
 
 ```ts
 function renderMark(mark: string, colors: { ink: string; spark: string }): string
@@ -14690,26 +14859,49 @@ Renders the whole set and writes the module, outside Vite: what `codeatlas-ui br
 function runBrand(root: string, options: CaBrandPluginOptions): Promise<boolean>
 ```
 
+### startupImagePlan
+
+`import { startupImagePlan } from "@codeatlasdev/ui/vite"`
+
+Every startup image of a brand, light then dark, one per `IOS_STARTUP_SIZES` entry: sizes, names and the `media` of each link. Pure (no rendering), so it is what the output names and `assets.startup` come from.
+
+```ts
+function startupImagePlan(hash: string, url: (name: string) => string): StartupImageEntry[]
+```
+
+### startupImageSvg
+
+`import { startupImageSvg } from "@codeatlasdev/ui/vite"`
+
+An iOS startup image: the canvas color with the mark in the middle.
+
+```ts
+function startupImageSvg(rendered: string, width: number, height: number, surface: string): string
+```
+
 Types:
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `BrandAssets` | `interface BrandAssets { favicon: string; ico: string; favicon32: string; appleTouch: string; icon192: string; icon512: string; maskable512: string; manifest: string; hash: string; }` | Public URLs of the generated assets. `og` is keyed by whatever the caller passed in `ogPages`. |
+| `BrandAssets` | `interface BrandAssets { favicon: string; ico: string; favicon32: string; appleTouch: string; icon192: string; icon512: string; maskable512: string; manifest: string; monochrome512?: string; startup?: BrandStartupImage[]; hash: string; }` | Public URLs of the generated assets. `og` is keyed by whatever the caller passed in `ogPages`. |
 | `BrandColors` | `interface BrandColors { ink: string; spark: string; surface: string; }` | Literal sRGB colors of one scheme. |
+| `BrandPwaOptions` | `interface BrandPwaOptions { startupImages?: boolean; monochrome?: boolean; rootAliases?: boolean; }` | Extra output of `generateBrand`. |
+| `BrandStartupImage` | `interface BrandStartupImage { href: string; media: string; }` | One `<link rel="apple-touch-startup-image">`: the image and the device it is for. |
 | `BrowserLike` | `interface BrowserLike { newContext: (options: { deviceScaleFactor: number; viewport: { width: number; height: number }; }) => Promise<{ newPage: () => Promise<PageLike>; close: () => Promise<void> }>; }` | The subset of Playwright's `Browser` this module uses. |
-| `CaBrandPluginOptions` | `interface CaBrandPluginOptions { mark?: string; theme?: ThemeOptions; outDir?: string; base?: string; manifestFile?: string; name?: string; shortName?: string; manifest?: BrandManifestOptions; devTint?: string; }` |  |
+| `CaBrandPluginOptions` | `interface CaBrandPluginOptions { mark?: string; brand?: BrandDefinition; pwa?: BrandPwaOptions; theme?: ThemeOptions; outDir?: string; base?: string; manifestFile?: string; name?: string; shortName?: string; manifest?: BrandManifestOptions; devTint?: string; }` |  |
 | `CaErrorPluginOptions` | `interface CaErrorPluginOptions extends ErrorHtmlOptions { root?: string; routesDir?: string; scaffold?: boolean; scaffoldErrorHtml?: boolean; }` |  |
 | `CaServiceWorkerPluginOptions` | `interface CaServiceWorkerPluginOptions { root?: string; }` |  |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
-| `GenerateBrandOptions` | `interface GenerateBrandOptions { mark: string; theme: ThemeOptions; outDir: string; base?: string; name?: string; shortName?: string; tint?: string; manifest?: BrandManifestOptions; }` |  |
+| `GenerateBrandOptions` | `interface GenerateBrandOptions { mark?: string; brand?: BrandDefinition; pwa?: BrandPwaOptions; theme: ThemeOptions; outDir: string; base?: string; name?: string; shortName?: string; tint?: string; manifest?: BrandManifestOptions; }` |  |
 | `OgCardOptions` | `interface OgCardOptions { title: string; description?: string; eyebrow?: string; siteName: string; mark: string; colors: { ink: string; spark: string; surface: string }; css?: string; fontFamily?: string; lang?: string; }` |  |
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `ResolvedBrand` | `interface ResolvedBrand { light: BrandColors; dark: BrandColors; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; }` |  |
+| `StartupImageEntry` | `interface StartupImageEntry extends BrandStartupImage { width: number; height: number; ratio: number; scheme: "light" \| "dark"; pixelWidth: number; pixelHeight: number; name: string; }` | One iOS startup image: what to draw (`pixelWidth` x `pixelHeight`, in `scheme`) and the `<link>` that picks it. |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
 
 #### BrandAssets
@@ -14724,6 +14916,8 @@ Types:
 | `icon512` | `string` |  |
 | `maskable512` | `string` |  |
 | `manifest` | `string` |  |
+| `monochrome512?` | `string` | `purpose: "monochrome"` icon (512): only with `pwa.monochrome`. |
+| `startup?` | `BrandStartupImage[]` | iOS startup images with their `media`: only with `pwa.startupImages`. Pass them to `iconLinks`. |
 | `hash` | `string` | Input hash shared by every icon; changes when the mark, the colors or the sizes change. |
 
 #### BrandColors
@@ -14733,6 +14927,21 @@ Types:
 | `ink` | `string` | Outline color (`--ca-text-primary`). |
 | `spark` | `string` | Accent color (`--ca-brand-main`). |
 | `surface` | `string` | Page background (`--ca-surface-base`); fills opaque icons. |
+
+#### BrandPwaOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `startupImages?` | `boolean` | One iOS startup image per device (22 portrait sizes, `IOS_STARTUP_SIZES`) in light and dark, with the `media` that picks it (`assets.startup`; `iconLinks({ ..., startup })` writes the links). Without them iOS shows a white screen while a home-screen app opens. |
+| `monochrome?` | `boolean` | A `purpose: "monochrome"` 512 icon in the manifest (the mark in one color, transparent), which the OS tints. |
+| `rootAliases?` | `boolean` | `apple-touch-icon.png` and `apple-touch-icon-precomposed.png` in the public directory (`outDir` without `base`), the paths iOS asks for when a page has no link. Overwritten at every build; ignore them in git. |
+
+#### BrandStartupImage
+
+| Field | Type | Notes |
+|---|---|---|
+| `href` | `string` |  |
+| `media` | `string` | `(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)`. |
 
 #### BrowserLike
 
@@ -14744,7 +14953,9 @@ Types:
 
 | Field | Type | Notes |
 |---|---|---|
-| `mark?` | `string` | Path to the mark SVG, relative to the project root. @default "src/brand/mark.svg" |
+| `mark?` | `string` | Path to the mark SVG, relative to the project root. Ignored when `brand` is given. @default "src/brand/mark.svg" |
+| `brand?` | `BrandDefinition` | The brand as data (`defineBrand` from `@codeatlasdev/ui/brand`): replaces the mark file. |
+| `pwa?` | `BrandPwaOptions` | iOS startup images, a monochrome icon and the root `apple-touch-icon.png`; see `BrandPwaOptions`. |
 | `theme?` | `ThemeOptions` | The same `ThemeOptions` passed to `caThemePlugin`. |
 | `outDir?` | `string` | Directory served as `/brand`. @default "static/brand" (SvelteKit); use "public/brand" for Vite and Astro. |
 | `base?` | `string` | URL prefix. @default "/brand" |
@@ -14787,7 +14998,9 @@ Types:
 
 | Field | Type | Notes |
 |---|---|---|
-| `mark` | `string` | Mark SVG source (placeholders, see module docs). |
+| `mark?` | `string` | Mark SVG source (placeholders, see module docs). Give this or `brand`, not both. |
+| `brand?` | `BrandDefinition` | The brand as data (`defineBrand`): the mark is drawn from its glyphs, `colors` replace the theme's ink and spark, and `canvas` fills the icons and the splash images and sets the manifest colors. |
+| `pwa?` | `BrandPwaOptions` | What goes beyond the icon set. Each is off by default: an existing build keeps its files and its names. |
 | `theme` | `ThemeOptions` |  |
 | `outDir` | `string` | Directory that is served as `/brand` (e.g. `public/brand`). Emptied first. |
 | `base?` | `string` | URL prefix of `outDir`. @default "/brand" |
@@ -14841,6 +15054,18 @@ Types:
 | `known` | `string[]` | Every valid `data-preset` value: built-ins + brand presets. |
 | `themeColor` | `Record<string, { light: string; dark: string }>` | Hex of --ca-surface-base per preset and scheme, for `<meta name="theme-color">`. |
 
+#### StartupImageEntry
+
+| Field | Type | Notes |
+|---|---|---|
+| `width` | `number` | Device width in CSS points. |
+| `height` | `number` | Device height in CSS points. |
+| `ratio` | `number` | Device pixel ratio. |
+| `scheme` | `"light" \| "dark"` |  |
+| `pixelWidth` | `number` |  |
+| `pixelHeight` | `number` |  |
+| `name` | `string` | File name inside `outDir`. |
+
 #### ThemeDefinition
 
 | Field | Type | Notes |
@@ -14866,3 +15091,4 @@ Types:
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
 | `contrast` | `"warn" \| "error"` | What the build does with a hand-set colour role under WCAG AA (`presetContrastIssues`): `warn` prints each finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn" |
+| `canvas?` | `{ light: `#${string}`; dark: `#${string}` }` | Page background of the brand in each scheme (`defineBrand(...).canvas`), `#rrggbb`: it is the browser chrome (`<meta name="theme-color">`) for every preset and the background of `SplashScreen` (`--ca-canvas`). Unset, each preset's own surface is used for both. |

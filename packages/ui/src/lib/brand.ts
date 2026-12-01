@@ -19,6 +19,7 @@ import { dirname, join, resolve } from "node:path";
 import type * as ResvgModule from "@resvg/resvg-js";
 import type * as PngToIcoModule from "png-to-ico";
 import type { Plugin } from "vite";
+import { type BrandDefinition, brandMarkSvg } from "./brand-model.js";
 import { defaultPresetTokens, defineTheme } from "./theme/define.js";
 import type { ThemeOptions } from "./theme-script.js";
 import { oklchToHex } from "./utils/palette-generator.js";
@@ -73,9 +74,9 @@ export function resolveBrand(theme: ThemeOptions = {}): ResolvedBrand {
 	return { light: pick(t.light), dark: pick(t.dark) };
 }
 
-/** Fills the `{{ink}}` / `{{spark}}` placeholders of a mark and drops its comments. Throws on a mark with a literal color or a missing placeholder. */
+/** Fills the `{{ink}}` / `{{spark}}` placeholders of a mark and drops its comments. Throws on a mark with a literal color or with no placeholder at all (a mark of letters only has no `{{spark}}`). */
 export function renderMark(mark: string, colors: { ink: string; spark: string }): string {
-	if (!mark.includes("{{ink}}") || !mark.includes("{{spark}}"))
+	if (!mark.includes("{{ink}}") && !mark.includes("{{spark}}"))
 		throw new Error("[codeatlasdev/ui] brand mark must contain {{ink}} and {{spark}} placeholders");
 	if (/#[0-9a-f]{3,8}\b|oklch\(|rgba?\(|hsla?\(/i.test(mark.replace(/<!--[\s\S]*?-->/g, "")))
 		throw new Error(
@@ -103,6 +104,13 @@ export function brandHash(...parts: string[]): string {
 	return h.digest("hex").slice(0, 10);
 }
 
+/** One `<link rel="apple-touch-startup-image">`: the image and the device it is for. */
+export interface BrandStartupImage {
+	href: string;
+	/** `(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)`. */
+	media: string;
+}
+
 /** Public URLs of the generated assets. `og` is keyed by whatever the caller passed in `ogPages`. */
 export interface BrandAssets {
 	favicon: string;
@@ -113,6 +121,10 @@ export interface BrandAssets {
 	icon512: string;
 	maskable512: string;
 	manifest: string;
+	/** `purpose: "monochrome"` icon (512): only with `pwa.monochrome`. */
+	monochrome512?: string;
+	/** iOS startup images with their `media`: only with `pwa.startupImages`. Pass them to `iconLinks`. */
+	startup?: BrandStartupImage[];
 	/** Input hash shared by every icon; changes when the mark, the colors or the sizes change. */
 	hash: string;
 }
@@ -178,8 +190,15 @@ export interface BrandManifestOptions {
 type LaunchClientMode = "auto" | "focus-existing" | "navigate-existing" | "navigate-new";
 
 export interface GenerateBrandOptions {
-	/** Mark SVG source (placeholders, see module docs). */
-	mark: string;
+	/** Mark SVG source (placeholders, see module docs). Give this or `brand`, not both. */
+	mark?: string;
+	/**
+	 * The brand as data (`defineBrand`): the mark is drawn from its glyphs, `colors` replace the theme's
+	 * ink and spark, and `canvas` fills the icons and the splash images and sets the manifest colors.
+	 */
+	brand?: BrandDefinition;
+	/** What goes beyond the icon set. Each is off by default: an existing build keeps its files and its names. */
+	pwa?: BrandPwaOptions;
 	theme: ThemeOptions;
 	/** Directory that is served as `/brand` (e.g. `public/brand`). Emptied first. */
 	outDir: string;
@@ -202,6 +221,49 @@ export interface GenerateBrandOptions {
 	manifest?: BrandManifestOptions;
 }
 
+/** Extra output of `generateBrand`. */
+export interface BrandPwaOptions {
+	/**
+	 * One iOS startup image per device (22 portrait sizes, `IOS_STARTUP_SIZES`) in light and dark, with the
+	 * `media` that picks it (`assets.startup`; `iconLinks({ ..., startup })` writes the links). Without
+	 * them iOS shows a white screen while a home-screen app opens.
+	 */
+	startupImages?: boolean;
+	/** A `purpose: "monochrome"` 512 icon in the manifest (the mark in one color, transparent), which the OS tints. */
+	monochrome?: boolean;
+	/**
+	 * `apple-touch-icon.png` and `apple-touch-icon-precomposed.png` in the public directory (`outDir`
+	 * without `base`), the paths iOS asks for when a page has no link. Overwritten at every build; ignore them in git.
+	 */
+	rootAliases?: boolean;
+}
+
+/** Portrait `[width, height, pixel ratio]` of every iPhone and iPad screen, in CSS points. */
+export const IOS_STARTUP_SIZES: readonly (readonly [number, number, number])[] = [
+	[320, 568, 2],
+	[375, 667, 2],
+	[414, 736, 3],
+	[375, 812, 3],
+	[414, 896, 2],
+	[414, 896, 3],
+	[390, 844, 3],
+	[428, 926, 3],
+	[393, 852, 3],
+	[430, 932, 3],
+	[402, 874, 3],
+	[440, 956, 3],
+	[420, 912, 3],
+	[768, 1024, 2],
+	[744, 1133, 2],
+	[810, 1080, 2],
+	[820, 1180, 2],
+	[834, 1112, 2],
+	[834, 1194, 2],
+	[834, 1210, 2],
+	[1024, 1366, 2],
+	[1032, 1376, 2],
+];
+
 const SIZES = [16, 32, 48] as const;
 
 /**
@@ -216,22 +278,76 @@ export function resvgOptions(svg: string, size: number) {
 	};
 }
 
+type PlanInput = Pick<
+	GenerateBrandOptions,
+	"mark" | "brand" | "pwa" | "theme" | "base" | "name" | "shortName" | "tint" | "manifest"
+>;
+
+/** The theme's colors with the definition's literal ink/spark and its canvas on top. */
+function withDefinition(resolved: ResolvedBrand, def: BrandDefinition | undefined): ResolvedBrand {
+	if (!def) return resolved;
+	const scheme = (s: keyof ResolvedBrand): BrandColors => ({
+		...resolved[s],
+		...def.colors[s],
+		surface: def.canvas[s],
+	});
+	return { light: scheme("light"), dark: scheme("dark") };
+}
+
+/** One iOS startup image: what to draw (`pixelWidth` x `pixelHeight`, in `scheme`) and the `<link>` that picks it. */
+export interface StartupImageEntry extends BrandStartupImage {
+	/** Device width in CSS points. */
+	width: number;
+	/** Device height in CSS points. */
+	height: number;
+	/** Device pixel ratio. */
+	ratio: number;
+	scheme: "light" | "dark";
+	pixelWidth: number;
+	pixelHeight: number;
+	/** File name inside `outDir`. */
+	name: string;
+}
+
+/**
+ * Every startup image of a brand, light then dark, one per `IOS_STARTUP_SIZES` entry: sizes, names and the
+ * `media` of each link. Pure (no rendering), so it is what the output names and `assets.startup` come from.
+ */
+export function startupImagePlan(hash: string, url: (name: string) => string): StartupImageEntry[] {
+	return (["light", "dark"] as const).flatMap((scheme) =>
+		IOS_STARTUP_SIZES.map(([width, height, ratio]) => {
+			const name = `startup-${width}x${height}-${ratio}x-${scheme}.${hash}.png`;
+			return {
+				width,
+				height,
+				ratio,
+				scheme,
+				pixelWidth: width * ratio,
+				pixelHeight: height * ratio,
+				name,
+				href: url(name),
+				media: `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait) and (prefers-color-scheme: ${scheme})`,
+			};
+		})
+	);
+}
+
 /** Everything that decides the output names, without rendering: shared by `generateBrand` and `brandUrls`. */
-function plan(
-	o: Pick<
-		GenerateBrandOptions,
-		"mark" | "theme" | "base" | "name" | "shortName" | "tint" | "manifest"
-	>
-) {
+function plan(o: PlanInput) {
 	const base = (o.base ?? "/brand").replace(/\/$/, "");
+	if ((o.mark === undefined) === (o.brand === undefined))
+		throw new Error(
+			"[codeatlasdev/ui] brand: give `mark` (an SVG) or `brand` (defineBrand), not both and not neither"
+		);
 	// A tint replaces the colors the hash covers, so a tinted set never shares a name with the real one.
-	const brand = tinted(resolveBrand(o.theme), o.tint);
+	const brand = tinted(withDefinition(resolveBrand(o.theme), o.brand), o.tint);
 	const scheme: keyof ResolvedBrand =
 		defineTheme(o.theme).defaultScheme === "light" ? "light" : "dark";
+	const source = o.brand ? brandMarkSvg(o.brand) : (o.mark as string);
 	// resvg and standalone SVG files need the namespace; inline use in HTML does not.
-	const mark = /<svg\b[^>]*\bxmlns=/.test(o.mark)
-		? o.mark
-		: o.mark.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+	const mark = /<svg\b[^>]*\bxmlns=/.test(source)
+		? source
+		: source.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
 	renderMark(mark, brand.light); // validates the placeholders and rejects literal colors
 	const hash = brandHash(
 		mark,
@@ -240,8 +356,10 @@ function plan(
 		JSON.stringify(SIZES),
 		o.name ?? "",
 		o.shortName ?? "",
-		// Only when set: a manifest without the option keeps the names it always had.
-		...(o.manifest ? [JSON.stringify(o.manifest)] : [])
+		// Only when set: a build without the option keeps the names it always had.
+		...(o.manifest ? [JSON.stringify(o.manifest)] : []),
+		...(o.brand ? [JSON.stringify(o.brand.tile)] : []),
+		...(o.pwa ? [JSON.stringify(o.pwa)] : [])
 	);
 	const url = (name: string) => `${base}/${name}`;
 	const assets: BrandAssets = {
@@ -253,21 +371,21 @@ function plan(
 		icon512: url(`icon-512.${hash}.png`),
 		maskable512: url(`maskable-512.${hash}.png`),
 		manifest: url(`manifest.${hash}.webmanifest`),
+		...(o.pwa?.monochrome && { monochrome512: url(`monochrome-512.${hash}.png`) }),
+		...(o.pwa?.startupImages && {
+			startup: startupImagePlan(hash, url).map(({ href, media }) => ({ href, media })),
+		}),
 		hash,
 	};
-	return { mark, brand, scheme, hash, assets, url };
+	const tile = o.brand?.tile ?? { inset: 0.14, maskableInset: 0.2 };
+	return { mark, brand, scheme, hash, assets, url, tile };
 }
 
 /**
  * The URLs `generateBrand` will write, computed from the inputs alone (no rasterizer, no files).
  * Names depend on a hash of the inputs, so this is cheap and exact.
  */
-export function brandUrls(
-	o: Pick<
-		GenerateBrandOptions,
-		"mark" | "theme" | "base" | "name" | "shortName" | "tint" | "manifest"
-	>
-): BrandAssets {
+export function brandUrls(o: PlanInput): BrandAssets {
 	return plan(o).assets;
 }
 
@@ -302,9 +420,7 @@ function checkManifest(m: BrandManifestOptions, o: { outDir: string; base: strin
 				`[codeatlasdev/ui] manifest shortcut "${sc.name}": url "${sc.url}" is not one of the app's routes (${m.routes.join(", ")})`
 			);
 	}
-	// `outDir` is `<public>/<base>`: strip the base to get the directory the site serves from `/`.
-	const baseSegments = o.base.split("/").filter(Boolean).length;
-	const publicDir = resolve(o.outDir, ...Array(baseSegments).fill(".."));
+	const publicDir = publicDirOf(o.outDir, o.base);
 	for (const sh of m.screenshots ?? []) {
 		if (/^[a-z][a-z0-9+.-]*:/i.test(sh.src)) continue;
 		if (sh.src === o.base || sh.src.startsWith(`${o.base}/`))
@@ -318,36 +434,63 @@ function checkManifest(m: BrandManifestOptions, o: { outDir: string; base: strin
 	}
 }
 
+/** The directory the site serves from `/`: `outDir` is `<public>/<base>`, so strip the base. */
+function publicDirOf(outDir: string, base: string) {
+	const baseSegments = base.split("/").filter(Boolean).length;
+	return resolve(outDir, ...Array(baseSegments).fill(".."));
+}
+
+/** A rendered mark placed in a square of `side` at `x`, `y`: a nested `<svg>` that keeps the mark's own viewBox. */
+function placed(rendered: string, x: number, y: number, side: number) {
+	const body = rendered.replace(/^[\s\S]*?<svg\b[^>]*>|<\/svg>\s*$/g, "");
+	const vb = (rendered.match(/viewBox="([^"]+)"/)?.[1] ?? "0 0 32 32").split(/\s+/).map(Number);
+	return `<svg x="${x}" y="${y}" width="${side}" height="${side}" viewBox="${vb.join(" ")}">${body}</svg>`;
+}
+
+/**
+ * The mark centered on a square of `size`: `inset` is the fraction of the canvas left empty on each side.
+ * Without a `surface` the square is transparent (the monochrome icon).
+ */
+export function tileSvg(rendered: string, size: number, inset: number, surface?: string): string {
+	const side = size * (1 - inset * 2);
+	return (
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+		(surface ? `<rect width="${size}" height="${size}" fill="${surface}"/>` : "") +
+		`${placed(rendered, size * inset, size * inset, side)}</svg>`
+	);
+}
+
+/** Share of the shorter side a startup image gives the mark. */
+const STARTUP_MARK = 0.3;
+
+/** An iOS startup image: the canvas color with the mark in the middle. */
+export function startupImageSvg(rendered: string, width: number, height: number, surface: string) {
+	const side = Math.round(Math.min(width, height) * STARTUP_MARK);
+	return (
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+		`<rect width="${width}" height="${height}" fill="${surface}"/>` +
+		`${placed(rendered, (width - side) / 2, (height - side) / 2, side)}</svg>`
+	);
+}
+
 /**
  * Writes `favicon.<h>.svg`, `favicon.<h>.ico` (16/32/48), `favicon-32.<h>.png`, `apple-touch-icon.<h>.png`
- * (180, opaque), `icon-192/512.<h>.png`, `maskable-512.<h>.png` and `manifest.<h>.webmanifest`.
- * Needs the optional peers `@resvg/resvg-js` and `png-to-ico`.
+ * (180, opaque), `icon-192/512.<h>.png`, `maskable-512.<h>.png` and `manifest.<h>.webmanifest`; with
+ * `pwa`, also `monochrome-512.<h>.png`, `startup-<w>x<h>-<ratio>x-<scheme>.<h>.png` and the root
+ * `apple-touch-icon*.png`. Needs the optional peers `@resvg/resvg-js` and `png-to-ico`.
  */
 export async function generateBrand(o: GenerateBrandOptions): Promise<BrandAssets> {
 	const [{ Resvg }, { default: pngToIco }] = await Promise.all([
 		optionalPeer<typeof ResvgModule>("@resvg/resvg-js"),
 		optionalPeer<typeof PngToIcoModule>("png-to-ico"),
 	]);
-	const { mark, brand, scheme, hash, assets, url } = plan(o);
+	const { mark, brand, scheme, hash, assets, url, tile } = plan(o);
 	const extra = o.manifest;
-	if (extra)
-		checkManifest(extra, {
-			outDir: resolve(o.outDir),
-			base: (o.base ?? "/brand").replace(/\/$/, ""),
-		});
+	const base = (o.base ?? "/brand").replace(/\/$/, "");
+	if (extra) checkManifest(extra, { outDir: resolve(o.outDir), base });
 	const light = renderMark(mark, brand.light);
+	const dark = renderMark(mark, brand.dark);
 
-	/** Mark centered on an opaque square. `inset` is the fraction of the canvas left empty on each side. */
-	const tile = (size: number, inset: number) => {
-		const inner = size * (1 - inset * 2);
-		const body = light.replace(/^[\s\S]*?<svg\b[^>]*>|<\/svg>\s*$/g, "");
-		const vb = (light.match(/viewBox="([^"]+)"/)?.[1] ?? "0 0 32 32").split(/\s+/).map(Number);
-		return (
-			`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
-			`<rect width="${size}" height="${size}" fill="${brand.light.surface}"/>` +
-			`<svg x="${size * inset}" y="${size * inset}" width="${inner}" height="${inner}" viewBox="${vb.join(" ")}">${body}</svg></svg>`
-		);
-	};
 	const png = (svg: string, size: number) =>
 		new Resvg(svg, resvgOptions(svg, size)).render().asPng();
 	/** Transparent PNG of the mark alone (favicon sizes). */
@@ -357,24 +500,42 @@ export async function generateBrand(o: GenerateBrandOptions): Promise<BrandAsset
 	const outDir = resolve(o.outDir);
 	rmSync(outDir, { recursive: true, force: true });
 	mkdirSync(outDir, { recursive: true });
+	const appleTouch = png(tileSvg(light, 180, tile.inset, brand.light.surface), 180);
 	const files: Record<string, Uint8Array | string> = {
 		[`favicon.${hash}.svg`]: faviconSvg(mark, brand),
 		[`favicon.${hash}.ico`]: await pngToIco(SIZES.map((s) => Buffer.from(bare(s)))),
 		[`favicon-32.${hash}.png`]: bare(32),
-		[`apple-touch-icon.${hash}.png`]: png(tile(180, 0.14), 180),
-		[`icon-192.${hash}.png`]: png(tile(192, 0.14), 192),
-		[`icon-512.${hash}.png`]: png(tile(512, 0.14), 512),
+		[`apple-touch-icon.${hash}.png`]: appleTouch,
+		[`icon-192.${hash}.png`]: png(tileSvg(light, 192, tile.inset, brand.light.surface), 192),
+		[`icon-512.${hash}.png`]: png(tileSvg(light, 512, tile.inset, brand.light.surface), 512),
 		// Maskable: content inside the central 80% safe zone (W3C maskable icon spec).
-		[`maskable-512.${hash}.png`]: png(tile(512, 0.2), 512),
+		[`maskable-512.${hash}.png`]: png(
+			tileSvg(light, 512, tile.maskableInset, brand.light.surface),
+			512
+		),
 	};
+	if (o.pwa?.monochrome) {
+		const one = renderMark(mark, { ink: "#000000", spark: "#000000" });
+		files[`monochrome-512.${hash}.png`] = png(tileSvg(one, 512, tile.maskableInset), 512);
+	}
+	if (o.pwa?.startupImages)
+		for (const e of startupImagePlan(hash, url)) {
+			const svg = startupImageSvg(
+				e.scheme === "light" ? light : dark,
+				e.pixelWidth,
+				e.pixelHeight,
+				brand[e.scheme].surface
+			);
+			files[e.name] = png(svg, e.pixelWidth);
+		}
 	// One color per manifest field (the spec has no per-scheme variant): the default scheme's, with
 	// `system` counting as dark, the same rule `manifest()` follows. `id` pins the app identity so a
 	// later `start_url` change does not install a second copy.
 	const surface = brand[scheme].surface;
 	const manifest = {
 		id: extra?.id ?? "/",
-		name: o.name,
-		short_name: o.shortName ?? o.name,
+		name: o.name ?? o.brand?.name,
+		short_name: o.shortName ?? o.name ?? o.brand?.name,
 		...(extra?.description && { description: extra.description }),
 		start_url: extra?.start_url ?? "/",
 		scope: extra?.scope ?? "/",
@@ -396,10 +557,25 @@ export async function generateBrand(o: GenerateBrandOptions): Promise<BrandAsset
 				type: "image/png",
 				purpose: "maskable",
 			},
+			...(assets.monochrome512
+				? [
+						{
+							src: assets.monochrome512,
+							sizes: "512x512",
+							type: "image/png",
+							purpose: "monochrome",
+						},
+					]
+				: []),
 		],
 	};
 	files[`manifest.${hash}.webmanifest`] = JSON.stringify(manifest, null, "\t");
 	for (const [name, data] of Object.entries(files)) writeFileSync(join(outDir, name), data);
+	if (o.pwa?.rootAliases) {
+		const root = publicDirOf(outDir, base);
+		for (const name of ["apple-touch-icon.png", "apple-touch-icon-precomposed.png"])
+			writeFileSync(join(root, name), appleTouch);
+	}
 
 	return assets;
 }
@@ -414,8 +590,12 @@ function missing(pkg: string, cause: unknown): never {
 }
 
 export interface CaBrandPluginOptions {
-	/** Path to the mark SVG, relative to the project root. @default "src/brand/mark.svg" */
+	/** Path to the mark SVG, relative to the project root. Ignored when `brand` is given. @default "src/brand/mark.svg" */
 	mark?: string;
+	/** The brand as data (`defineBrand` from `@codeatlasdev/ui/brand`): replaces the mark file. */
+	brand?: BrandDefinition;
+	/** iOS startup images, a monochrome icon and the root `apple-touch-icon.png`; see `BrandPwaOptions`. */
+	pwa?: BrandPwaOptions;
 	/** The same `ThemeOptions` passed to `caThemePlugin`. */
 	theme?: ThemeOptions;
 	/** Directory served as `/brand`. @default "static/brand" (SvelteKit); use "public/brand" for Vite and Astro. */
@@ -450,22 +630,24 @@ function writeBrandModule(file: string, assets: BrandAssets) {
  * missing. `tint` is passed explicitly, never read from `options.devTint`: only the dev server tints.
  */
 function brandInputs(root: string, options: CaBrandPluginOptions, tint?: string) {
-	const markFile = resolve(root, options.mark ?? "src/brand/mark.svg");
-	if (!existsSync(markFile)) {
-		console.warn(`\n[codeatlasdev/ui] caBrandPlugin: no mark at ${markFile}; skipped.\n`);
-		return null;
-	}
-	return {
-		mark: readFileSync(markFile, "utf8"),
+	const common = {
 		theme: options.theme ?? {},
 		base: options.base,
 		name: options.name,
 		shortName: options.shortName,
 		manifest: options.manifest,
+		pwa: options.pwa,
 		tint,
 		outDir: resolve(root, options.outDir ?? "static/brand"),
 		moduleFile: resolve(root, options.manifestFile ?? "src/generated/brand.ts"),
 	};
+	if (options.brand) return { ...common, brand: options.brand, mark: undefined };
+	const markFile = resolve(root, options.mark ?? "src/brand/mark.svg");
+	if (!existsSync(markFile)) {
+		console.warn(`\n[codeatlasdev/ui] caBrandPlugin: no mark at ${markFile}; skipped.\n`);
+		return null;
+	}
+	return { ...common, brand: undefined, mark: readFileSync(markFile, "utf8") };
 }
 
 async function render(root: string, options: CaBrandPluginOptions, tint?: string) {
