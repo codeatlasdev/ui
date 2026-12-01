@@ -28,5 +28,7 @@
 	"./utils/format": 2663,
 	"./testing/detectors": 8800,
 	"./testing/audit": 5989,
-	"./testing/audit/node": 5090
+	"./testing/audit/node": 5090,
+	"./map/layers": 24209,
+	"./map/interact": 32899
 }

@@ -1,17 +1,18 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { colorScheme } from '../stores/color-scheme.svelte.js';
   import { reducedMotion } from '../stores/reduced-motion.svelte.js';
   import { stageInsets } from '../stores/stage-insets.svelte.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import { map as mapMessages } from '../i18n/groups/map.js';
   import { setMapContext } from './context.js';
-  import { type DeckOverlay, type EngineLoader, loadDeckOverlay, loadEngine } from './loader.js';
+  import { type DeckOverlay, type DeckPick, type EngineLoader, loadDeckOverlay, loadEngine } from './loader.js';
   import type { Snippet } from 'svelte';
   import type { MapBounds, MapInstance, MapPadding, MapStyles } from './types.js';
   const t = useMessages(mapMessages);
 
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** `"maplibre"` (default, no token) or `"mapbox"` (needs `accessToken`). The matching package is a peer you install. */
     engine?: "maplibre" | "mapbox";
     /** Your own import of the engine package, required for `engine="mapbox"`: `engineModule={() => import("mapbox-gl")}`. Written in your app, so your bundler includes the package; the library cannot import an optional peer by name for you. Also pins a specific build of `maplibre-gl`. */
@@ -20,7 +21,7 @@
     accessToken?: string;
     /** Basemap style per color scheme. The map switches style when `colorScheme.resolved` changes, without being recreated. */
     styles: MapStyles;
-    /** deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. */
+    /** deck.gl layers drawn interleaved in the map. Needs `@deck.gl/core` plus `@deck.gl/maplibre` (`engine="maplibre"`) or `@deck.gl/mapbox` (`engine="mapbox"`). Replace the array to update. An entry may be a promise (the layers of `@codeatlasdev/ui/map/layers`): the stage waits for it and drops it when it resolves to `null`. */
     layers?: unknown[];
     /** Bounds to fit, with `padding`. Changing it fits again. */
     fit?: MapBounds;
@@ -54,12 +55,18 @@
     onmapready,
     mapOptions,
     children,
+    ...rest
   }: Props = $props();
 
   let container = $state<HTMLDivElement | null>(null);
   let map = $state.raw<MapInstance | null>(null);
   let overlay: DeckOverlay | null = null;
   let appliedScheme: 'light' | 'dark' | null = null;
+  /** `layers` with the promises settled. */
+  let resolved = $state.raw<unknown[] | undefined>();
+  /** Layers other components add (the draft of `MapDraw`), by key. */
+  let extra = $state.raw<Record<string, unknown[]>>({});
+  const hoverListeners = new Set<(info: DeckPick) => void>();
 
   // The area the active PageFrame covers, overridden side by side by an explicit `padding`.
   const pad = $derived<MapPadding>({ ...stageInsets.current, ...padding });
@@ -80,7 +87,20 @@
     get map() {
       return map;
     },
+    get overlay() {
+      return overlay;
+    },
     move,
+    // Called from the caller's effects: reading `extra` here must not make them depend on it.
+    setLayers(key, list) {
+      const current = untrack(() => extra);
+      if (!list.length && !current[key]) return;
+      extra = { ...current, [key]: list };
+    },
+    onHover(fn) {
+      hoverListeners.add(fn);
+      return () => void hoverListeners.delete(fn);
+    },
   });
 
   onMount(() => {
@@ -130,17 +150,34 @@
     map.setStyle(styleFor(scheme) as never);
   });
 
-  // deck.gl layers, interleaved with the basemap.
+  // Layers that are promises (`@codeatlasdev/ui/map/layers`) settle first; a `null` is a layer whose peer is missing.
   $effect(() => {
     const current = layers;
-    const m = map;
-    if (!m || !current) return;
-    if (overlay) {
-      overlay.setProps({ layers: current });
+    if (!current?.some((l) => l instanceof Promise)) {
+      resolved = current;
       return;
     }
     let cancelled = false;
-    loadDeckOverlay(current, engine)
+    Promise.all(current).then((list) => {
+      if (!cancelled) resolved = list.filter(Boolean);
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  // deck.gl layers (and the ones other components add), interleaved with the basemap.
+  $effect(() => {
+    const all = [...(resolved ?? []), ...Object.values(extra).flat()];
+    const m = map;
+    if (!m) return;
+    if (overlay) {
+      overlay.setProps({ layers: all });
+      return;
+    }
+    if (!all.length) return;
+    let cancelled = false;
+    loadDeckOverlay({ layers: all, onHover: (info) => hoverListeners.forEach((fn) => fn(info)) }, engine)
       .then((o) => {
         if (cancelled) return o.finalize();
         overlay = o;
@@ -165,8 +202,12 @@
   });
 </script>
 
-<div class="ca-map {className}" role="region" aria-label={label ?? t().map.region}>
-  <div class="ca-map__canvas" bind:this={container}></div>
+<div class="ca-map {className}" role="region" aria-label={label ?? t().map.region} {...rest}>
+  <!-- The engine gets its own box inside the canvas box: its stylesheet is unlayered and sets
+       `position: relative` on the element it draws into, which would beat the stage's layered rule. -->
+  <div class="ca-map__canvas">
+    <div class="ca-map__engine" bind:this={container}></div>
+  </div>
   {#if children}
     <div class="ca-map__overlay">{@render children()}</div>
   {/if}
@@ -187,6 +228,11 @@
     .ca-map__canvas {
       position: absolute;
       inset: 0;
+    }
+
+    .ca-map__engine {
+      width: 100%;
+      height: 100%;
     }
 
     /* Controls sit above the canvas but let pan/zoom gestures through everywhere else. */

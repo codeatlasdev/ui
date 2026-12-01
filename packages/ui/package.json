@@ -59,6 +59,16 @@
 			"svelte": "./dist/map/index.js",
 			"default": "./dist/map/index.js"
 		},
+		"./map/interact": {
+			"types": "./dist/map/interact/index.d.ts",
+			"svelte": "./dist/map/interact/index.js",
+			"default": "./dist/map/interact/index.js"
+		},
+		"./map/layers": {
+			"types": "./dist/map/layers/index.d.ts",
+			"svelte": "./dist/map/layers/index.js",
+			"default": "./dist/map/layers/index.js"
+		},
 		"./sound": {
 			"types": "./dist/sound/index.d.ts",
 			"svelte": "./dist/sound/index.js",
@@ -253,6 +263,7 @@
 		"esm-env": "1.2.2"
 	},
 	"devDependencies": {
+		"@deck.gl/aggregation-layers": "9.4.2",
 		"@deck.gl/core": "9.4.2",
 		"@deck.gl/layers": "9.4.2",
 		"@deck.gl/mapbox": "9.4.2",
@@ -278,6 +289,7 @@
 		"echarts": "6.1.0",
 		"emojibase-data": "18.0.0",
 		"esbuild": "0.28.2",
+		"h3-js": "4.5.0",
 		"happy-dom": "21.0.4",
 		"magic-string": "1.4.5",
 		"maplibre-gl": "6.20.0",
@@ -310,7 +322,10 @@
 		"mapbox-gl": "^3.0.0",
 		"@deck.gl/core": "~9.4.0",
 		"@deck.gl/mapbox": "~9.4.0",
-		"@deck.gl/maplibre": "~9.4.0"
+		"@deck.gl/maplibre": "~9.4.0",
+		"@deck.gl/layers": "~9.4.0",
+		"@deck.gl/aggregation-layers": "~9.4.0",
+		"h3-js": "^4.0.0"
 	},
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org",
@@ -360,6 +375,15 @@
 			"optional": true
 		},
 		"@deck.gl/maplibre": {
+			"optional": true
+		},
+		"@deck.gl/layers": {
+			"optional": true
+		},
+		"@deck.gl/aggregation-layers": {
+			"optional": true
+		},
+		"h3-js": {
 			"optional": true
 		}
 	}

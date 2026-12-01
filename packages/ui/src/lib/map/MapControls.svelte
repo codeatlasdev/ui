@@ -10,11 +10,16 @@
   interface Props {
     /** Show the geolocate button (asks for the location permission on click). */
     locate?: boolean;
+    /** Corner of the map the column sits in. Default `'top-right'`. */
+    position?: 'top-right' | 'bottom-right' | 'bottom-left' | 'top-left';
+    /** Button size, for dense products. Default `'lg'`. */
+    size?: 'sm' | 'md' | 'lg';
     class?: string;
   }
 
-  let { locate = false, class: className = '' }: Props = $props();
+  let { locate = false, position = 'top-right', size = 'lg', class: className = '' }: Props = $props();
 
+  const icon = $derived(size === 'lg' ? 18 : 16);
   const ctx = getMapContext();
   const ready = $derived(ctx.map !== null);
 
@@ -46,19 +51,19 @@
   }
 </script>
 
-<div class="ca-map-controls {className}" role="group" aria-label={t().map.controls}>
-  <IconButton size="lg" aria-label={t().map.zoomIn} disabled={!ready} onclick={() => step(1)}>
-    <Plus size={18} />
+<div class="ca-map-controls ca-map-controls--{position} {className}" role="group" aria-label={t().map.controls}>
+  <IconButton {size} aria-label={t().map.zoomIn} disabled={!ready} onclick={() => step(1)}>
+    <Plus size={icon} />
   </IconButton>
-  <IconButton size="lg" aria-label={t().map.zoomOut} disabled={!ready} onclick={() => step(-1)}>
-    <Minus size={18} />
+  <IconButton {size} aria-label={t().map.zoomOut} disabled={!ready} onclick={() => step(-1)}>
+    <Minus size={icon} />
   </IconButton>
-  <IconButton size="lg" aria-label={t().map.resetNorth} disabled={!ready} onclick={resetNorth}>
-    <span class="ca-map-controls__needle" style:--ca-map-bearing="{-bearing}deg"><Compass size={18} /></span>
+  <IconButton {size} aria-label={t().map.resetNorth} disabled={!ready} onclick={resetNorth}>
+    <span class="ca-map-controls__needle" style:--ca-map-bearing="{-bearing}deg"><Compass size={icon} /></span>
   </IconButton>
   {#if locate}
-    <IconButton size="lg" aria-label={t().map.locate} disabled={!ready} onclick={geolocate}>
-      <LocateFixed size={18} />
+    <IconButton {size} aria-label={t().map.locate} disabled={!ready} onclick={geolocate}>
+      <LocateFixed size={icon} />
     </IconButton>
   {/if}
 </div>
@@ -68,12 +73,14 @@
 @layer ca.components {
     .ca-map-controls {
       position: absolute;
-      top: var(--ca-space-4);
-      right: var(--ca-space-4);
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-2);
     }
+    .ca-map-controls--top-right { top: var(--ca-space-4); right: var(--ca-space-4); }
+    .ca-map-controls--top-left { top: var(--ca-space-4); left: var(--ca-space-4); }
+    .ca-map-controls--bottom-right { bottom: var(--ca-space-4); right: var(--ca-space-4); }
+    .ca-map-controls--bottom-left { bottom: var(--ca-space-4); left: var(--ca-space-4); }
 
     .ca-map-controls__needle {
       display: inline-flex;

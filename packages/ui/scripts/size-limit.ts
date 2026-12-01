@@ -35,6 +35,18 @@ const ENTRIES: Entry[] = [
 		external: ["maplibre-gl", "mapbox-gl", "@deck.gl/core", "@deck.gl/mapbox", "@deck.gl/maplibre"],
 	},
 	{
+		name: "./map/interact",
+		js: `export * from "./map/interact/index.js";`,
+		requires: "map/interact/index.js",
+		external: ["@deck.gl/layers"],
+	},
+	{
+		name: "./map/layers",
+		js: `export * from "./map/layers/index.js";`,
+		requires: "map/layers/index.js",
+		external: ["h3-js", "@deck.gl/layers", "@deck.gl/aggregation-layers"],
+	},
+	{
 		name: "./sound",
 		js: `export * from "./sound/index.js";`,
 		requires: "sound/index.js",

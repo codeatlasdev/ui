@@ -7,4 +7,12 @@ export { default as MapControls } from "./MapControls.svelte";
 export { default as MapStage } from "./MapStage.svelte";
 export type { MapColors, MapTheme } from "./theme.svelte.js";
 export { mapColors, useMapTheme } from "./theme.svelte.js";
-export type { MapBounds, MapInstance, MapPadding, MapStyles } from "./types.js";
+export type {
+	MapBounds,
+	MapInstance,
+	MapPadding,
+	MapPickInfo,
+	MapPoint,
+	MapStyles,
+	MapVertex,
+} from "./types.js";
