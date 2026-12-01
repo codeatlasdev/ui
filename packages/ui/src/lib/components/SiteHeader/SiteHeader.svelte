@@ -5,6 +5,7 @@
   import { breadcrumb } from '../../i18n/groups/breadcrumb.js';
   import type { Snippet } from 'svelte';
   import { getContext } from 'svelte';
+  import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import { PanelLeft } from '@lucide/svelte';
   import type { SidebarState } from '../AppShell/types.js';
   const t = useMessages(appShell, breadcrumb);
@@ -55,7 +56,7 @@
   });
 </script>
 
-<header {...rest} class="ca-site-header {className}" data-ca-blur-layer="mat-regular">
+<header {...rest} class="ca-site-header {className}" data-ca-blur-layer="mat-regular" {@attach fixedBar('top', { reserve: false })}>
   <div class="ca-site-header__inner">
     <!-- Left: panel toggle + separator + breadcrumb -->
     <div class="ca-site-header__left">

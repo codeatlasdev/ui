@@ -189,7 +189,7 @@
   		width: 100%;
   		display: flex;
   		flex-direction: column;
-  		max-height: min(calc(var(--ca-app-h) * 0.88), 720px);
+  		max-height: min(calc(var(--ca-app-h) * 0.88), 720px, calc(var(--ca-app-h) - var(--ca-inset-top, 0px)));
   		/* The `sheet` role, like Dialog and Drawer (#1299): the four --ca-sheet-* tokens reach it too. */
   		background: var(--ca-sheet-bg);
   		border: var(--ca-border-width) solid var(--ca-sheet-border);

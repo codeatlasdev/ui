@@ -4,6 +4,7 @@
   import type { Consent, ConsentChoices } from '../../analytics/consent.js';
   import { consentBanner } from '../../i18n/groups/consentBanner.js';
   import { useMessages } from '../../i18n/state.svelte.js';
+  import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import { announce } from '../../utils/announce.js';
   import Button from '../Button/Button.svelte';
   import Checkbox from '../Checkbox/Checkbox.svelte';
@@ -53,7 +54,7 @@
 </script>
 
 {#if open}
-  <section {...rest} class="ca-consent {className}" aria-labelledby="ca-consent-title" aria-describedby="ca-consent-text{rest['aria-describedby'] ? ' ' + rest['aria-describedby'] : ''}">
+  <section {...rest} {@attach fixedBar('bottom', { reserve: false })} class="ca-consent {className}" aria-labelledby="ca-consent-title" aria-describedby="ca-consent-text{rest['aria-describedby'] ? ' ' + rest['aria-describedby'] : ''}">
     <p class="ca-consent__title" id="ca-consent-title">{t().consentBanner.title}</p>
     <p class="ca-consent__text" id="ca-consent-text">
       {t().consentBanner.description}

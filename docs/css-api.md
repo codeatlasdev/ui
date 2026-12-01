@@ -1011,6 +1011,17 @@ State attribute on a row: `data-dragging`. Each row carries `data-dnd-item="<id>
 
 `.ca-sticky-actions` `.ca-sticky-actions--end` `.ca-sticky-actions--stretch` `.ca-sticky-actions__inner`
 
+Custom property `--ca-sticky-clear` (on the bar, written by the component; read as the sticky `bottom`, default `0px`): the part of its scroller that fixed bars cover, so it rests above a `BottomNav` instead of under or over it; `0px` inside a dialog, a popover or a scroller that already ends above the bar. It registers on the bottom edge as a sticky bar (see Bar insets).
+
+## Bar insets
+
+One registry for every bar on the top or bottom edge (#1591, check `fixed-bar-cover`). `BottomNav`, `MobileHeader`, `GlassAppBar`, `SiteHeader`, `StickyActions` and `ConsentBanner` register their size per edge; the registry keeps it with a `ResizeObserver` and writes the sums on `<html>`; a bar leaves it when destroyed. `{@attach fixedBar("bottom")}` registers a bar of your own (`fixedBar(edge, { reserve: false })` for a sticky or dismissible one); `barInsets.top|bottom|floatTop|floatBottom` are the reactive numbers.
+
+- `--ca-inset-top` `--ca-inset-bottom`: what the fixed bars (`reserve`, the default) cover from the screen edge, safe area included: the padding of the page. `AppShellLayout` pads `.ca-main` with it and `--ca-shell-inset-bottom` follows it (below 900px, the `BottomNav`).
+- `--ca-float-top` `--ca-float-bottom`: the inset plus the sticky and dismissible bars (`reserve: false`) resting on that edge. `Toaster` (top stacks and bottom stacks) and `CornerAssistant` start beyond it.
+
+Both pairs are removed while no bar is registered on the edge, and every reader gives `var()` a fallback (the old static value), so a page without JS or without bars is laid out as before. `--ca-shell-inset-*`, `--ca-toaster-bottom`, `--ca-toaster-top`, `--ca-sticky-top` and `--ca-sticky-bottom` keep working. `Sheet` never grows taller than the space under `--ca-inset-top`.
+
 ## StrikeThrough
 
 `.ca-strike` `.ca-strike--animated`

@@ -467,7 +467,7 @@ Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel titl
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
-Variables: `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top`
+Variables: `--ca-inset-bottom` `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top`
 
 Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-panel` (`closed`), `data-ca-shell` (`mobile`)
 
@@ -2246,7 +2246,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-corner` `ca-corner__bubble` `ca-corner__character` `ca-corner__close` `ca-corner__slot`
 
-Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-shell-inset-bottom` `--ca-surface-floating`
+Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-float-bottom` `--ca-shell-inset-bottom` `--ca-surface-floating`
 
 Data attributes: `data-ca-keyboard`, `data-side` (`left` `right`), `data-walking`
 
@@ -7132,7 +7132,7 @@ Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__action
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-viewport-gap`
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-viewport-gap`
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
 
@@ -7746,6 +7746,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
+
+Variables: `--ca-sticky-clear`
 
 ## StoryRail
 
@@ -8419,7 +8421,7 @@ Data attributes: `data-caption-end`, `data-caption-start`, `data-opaque`, `data-
 
 Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`
 
-Variables: `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
+Variables: `--ca-float-bottom` `--ca-float-top` `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
 
 Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 
@@ -9068,6 +9070,21 @@ Replaces `start..caret` with `insertion`; returns the new text and where the car
 function applyTrigger(text: string, caret: number, start: number, insertion: string): { text: string; caret: number }
 ```
 
+### barInsets
+
+`import { barInsets } from "@codeatlasdev/ui"`
+
+```ts
+const barInsets: {
+  readonly top: number;
+  readonly bottom: number;
+  readonly floatTop: number;
+  readonly floatBottom: number;
+  register: (el: HTMLElement, edge: BarEdge, options?: BarOptions) => () => void;
+  measure: () => void;
+}
+```
+
 ### bridgeOverlaysToHistory
 
 `import { bridgeOverlaysToHistory } from "@codeatlasdev/ui"`
@@ -9122,8 +9139,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@479: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@481: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@512: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@514: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -9581,6 +9598,16 @@ First navigable path inside a module (used by Rail/BottomNav on tap).
 
 ```ts
 function firstModulePath(mod: NavModule): string
+```
+
+### fixedBar
+
+`import { fixedBar } from "@codeatlasdev/ui"`
+
+`{@attach fixedBar("bottom")}` on a bar: registers its size on that edge for as long as it is mounted (`reserve: false` for a sticky or dismissible bar).
+
+```ts
+function fixedBar(edge: BarEdge, options?: BarOptions): Attachment<HTMLElement>
 ```
 
 ### focusField
@@ -11103,6 +11130,8 @@ Types:
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BackAction` | `type BackAction = \| { kind: "overlay" } \| { kind: "history" } \| { kind: "parent"; to: string } \| { kind: "none" };` |  |
 | `BackState` | `interface BackState { overlay: boolean; depth: number; parent?: string; }` | What the app knows when Back is pressed. |
+| `BarEdge` | `type BarEdge = "top" \| "bottom";` |  |
+| `BarOptions` | `interface BarOptions { reserve?: boolean; }` |  |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
 | `Breakpoint` | `type Breakpoint = "xs" \| keyof typeof SCALE;` |  |
 | `BuiltinPresetId` | `type BuiltinPresetId = (typeof BUILTIN_PRESETS)[number]["id"];` | Presets shipped in global.css: the ids of `BUILTIN_PRESETS` (theme/builtins.ts). |
@@ -11376,6 +11405,12 @@ Types:
 | `overlay` | `boolean` | A modal layer was open (and has just been asked to close). |
 | `depth` | `number` | In-app steps the user can go back (`navigationDepth()` in the kit). |
 | `parent?` | `string` | The declared parent of the current route. |
+
+#### BarOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `reserve?` | `boolean` | `true` (default): a fixed bar that takes the page's edge, so the page pads for it (BottomNav). `false`: a sticky or dismissible bar that is in the page's flow or may come and go; only floating layers clear it. |
 
 #### BrandColors
 

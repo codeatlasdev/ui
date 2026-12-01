@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
+  import { fixedBar } from '../../stores/bar-insets.svelte.js';
 
   /** Other attributes go to the root `<header>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class'> {
@@ -16,7 +17,7 @@
   let { leading, title, titleSlot, trailing, class: className = '', ...rest }: Props = $props();
 </script>
 
-<header {...rest} class="ca-mobile-header {className}">
+<header {...rest} class="ca-mobile-header {className}" {@attach fixedBar('top', { reserve: false })}>
   <div class="ca-mobile-header__inner">
     {#if leading}
       <div class="ca-mobile-header__leading">{@render leading()}</div>

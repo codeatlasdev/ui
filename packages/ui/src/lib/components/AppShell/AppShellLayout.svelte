@@ -738,7 +738,7 @@
       .ca-shell:where(:not([data-ca-shell])) {
         --ca-shell-inset-left: 0px !important;
         --ca-shell-inset-top: calc(var(--ca-space-12) + var(--ca-safe-top));
-        --ca-shell-inset-bottom: calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom));
+        --ca-shell-inset-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
       }
 
       .ca-shell--no-mobile-header:where(:not([data-ca-shell])) {
@@ -751,8 +751,8 @@
 
       .ca-shell:where(:not([data-ca-shell])) .ca-main {
         margin-left: 0 !important;
-        /* Bottom nav is fixed: reserve its height plus the home-indicator inset. */
-        padding-bottom: calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom));
+        /* Bottom nav is fixed: reserve what it covers (its measured size, home-indicator inset included). */
+        padding-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
       }
 
       .ca-shell:where(:not([data-ca-shell])) .ca-shell__desktop-header {
@@ -768,7 +768,7 @@
     .ca-shell[data-ca-shell='mobile'] {
       --ca-shell-inset-left: 0px !important;
       --ca-shell-inset-top: calc(var(--ca-space-12) + var(--ca-safe-top));
-      --ca-shell-inset-bottom: calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom));
+      --ca-shell-inset-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
     }
 
     .ca-shell--no-mobile-header[data-ca-shell='mobile'] {
@@ -781,7 +781,7 @@
 
     .ca-shell[data-ca-shell='mobile'] .ca-main {
       margin-left: 0 !important;
-      padding-bottom: calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom));
+      padding-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
     }
 
     .ca-shell[data-ca-shell='mobile'] .ca-shell__desktop-header {

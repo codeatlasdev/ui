@@ -2,13 +2,16 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { keyboardAware } from '../../actions/keyboard-aware.js';
+  import { barInsets, fixedBar } from '../../stores/bar-insets.svelte.js';
 
   /**
    * StickyActions: primary action bar for a form.
    *
    * Sticks to the bottom of the scrolling container (`position: sticky; bottom: 0`) with
    * glass chrome, honoring `--ca-safe-bottom` and the virtual keyboard
-   * (`keyboardAware`). On wide screens it becomes an inline row with no chrome.
+   * (`keyboardAware`). It registers on the bottom edge (`fixedBar`): a toast or a corner character stacks above it,
+   * and it rests above a fixed `BottomNav` when its scroller reaches under it (`--ca-sticky-clear`, written from the
+   * bar insets). On wide screens it becomes an inline row with no chrome.
    *
    * Usage:
    *   <StickyActions show={dirty}>
@@ -27,10 +30,35 @@
   }
 
   let { children, align = 'end', show = true, class: className = '', ...rest }: Props = $props();
+
+  /** The part of the scroller that fixed bars cover: the bar sticks above it, not at the scroller's own edge. A modal layer covers the bars instead. */
+  function clear(el: HTMLElement) {
+    const reserved = barInsets.bottom;
+    const update = () => {
+      let host = el.parentElement;
+      while (host && host !== document.body && !/auto|scroll|hidden|overlay/.test(getComputedStyle(host).overflowY)) host = host.parentElement;
+      const scroller = host && host !== document.body ? host : null;
+      const vh = document.documentElement.clientHeight;
+      const covered = el.closest('dialog, [popover]') ? 0 : Math.max(0, (scroller ? scroller.getBoundingClientRect().bottom : vh) - (vh - reserved));
+      el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered)}px`);
+      // Moving the bar changes whether it rests on the edge, which the registry counts for floating layers.
+      barInsets.measure();
+      return scroller;
+    };
+    const scroller = update();
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update);
+    if (scroller) observer?.observe(scroller);
+    window.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', update);
+      el.style.removeProperty('--ca-sticky-clear');
+    };
+  }
 </script>
 
 {#if show}
-  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off use:keyboardAware>
+  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off use:keyboardAware {@attach fixedBar('bottom', { reserve: false })} {@attach clear}>
     <div class="ca-sticky-actions__inner">{@render children()}</div>
   </div>
 {/if}
@@ -40,7 +68,8 @@
 @layer ca.components {
     .ca-sticky-actions {
       position: sticky;
-      bottom: 0;
+      /* Above a fixed bar the scroller runs under (a BottomNav): written from the bar insets. */
+      bottom: var(--ca-sticky-clear, 0px);
       z-index: var(--ca-z-sticky);
       /* Bleeds to the panel edges so the blur covers the content scrolling underneath. */
       margin: var(--ca-space-2) calc(var(--ca-page-px-sm) * -1) 0;

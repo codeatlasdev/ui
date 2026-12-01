@@ -351,7 +351,8 @@ describe("AppShell: mobileBreakpoint", () => {
 		await expect.poll(mobileLayout).toBe(true);
 		expect(mainLeft()).toBe(0);
 		expect(inset("left")).toBe("0px");
-		expect(inset("bottom")).not.toBe("0px");
+		// The bar registry measures the BottomNav once the layout shows it (#1591).
+		await expect.poll(() => inset("bottom")).not.toBe("0px");
 	});
 
 	it("follows a resize across the width", async () => {
@@ -369,8 +370,9 @@ describe("AppShell: mobileBreakpoint", () => {
 		await render(Harness, { mobileBreakpoint: 1024 });
 		await render(Toaster, {});
 		await expect.poll(mobileLayout).toBe(true);
-		const navTop = (q(".ca-bottom-nav") as HTMLElement).getBoundingClientRect().top;
-		expect((q(".ca-toaster") as HTMLElement).getBoundingClientRect().bottom).toBeLessThan(navTop);
+		const navTop = () => (q(".ca-bottom-nav") as HTMLElement).getBoundingClientRect().top;
+		const toasterBottom = () => (q(".ca-toaster") as HTMLElement).getBoundingClientRect().bottom;
+		await expect.poll(() => toasterBottom() < navTop()).toBe(true);
 	});
 
 	it("keeps the Toaster low beside the rail", async () => {
@@ -378,9 +380,12 @@ describe("AppShell: mobileBreakpoint", () => {
 		await render(Harness, { mobileBreakpoint: 768 });
 		await render(Toaster, {});
 		await expect.poll(desktopLayout).toBe(true);
-		const gap =
-			window.innerHeight - (q(".ca-toaster") as HTMLElement).getBoundingClientRect().bottom;
-		expect(gap).toBe(24);
+		// The BottomNav the media query showed for a frame is hidden again: the registry lets go of it.
+		await expect
+			.poll(
+				() => window.innerHeight - (q(".ca-toaster") as HTMLElement).getBoundingClientRect().bottom
+			)
+			.toBe(24);
 	});
 
 	it("has no axe violations in either layout", async () => {

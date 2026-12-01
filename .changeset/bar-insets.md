@@ -1,0 +1,5 @@
+---
+"@codeatlasdev/ui": minor
+---
+
+One registry for the bars on the top and bottom edge of the screen (#1591, check `fixed-bar-cover`). `BottomNav`, `MobileHeader`, `GlassAppBar`, `SiteHeader`, `StickyActions` and `ConsentBanner` register their size per edge (`ResizeObserver`, released on destroy); the registry publishes `--ca-inset-top`, `--ca-inset-bottom` (what fixed bars cover, safe area included) and `--ca-float-top`, `--ca-float-bottom` (the same plus sticky bars) on `<html>`. `Toaster` and `CornerAssistant` stack beyond them, so a toast no longer sits over `StickyActions`, a consent banner or a mobile header; `StickyActions` rests above a fixed `BottomNav` instead of covering it; `AppShellLayout` pads its content with the inset and `--ca-shell-inset-bottom` follows it; `Sheet` stays under a fixed top bar. New: `fixedBar(edge, { reserve })` attachment and `barInsets` (reactive `top`, `bottom`, `floatTop`, `floatBottom`) for bars of your own. Every reader falls back to its old value, and `--ca-shell-inset-*`, `--ca-toaster-*`, `--ca-sticky-*` keep working.
