@@ -19,14 +19,6 @@
 		"focus": 1,
 		"outlineNone": 1
 	},
-	"components/Carousel/Carousel.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/Chip/Chip.svelte": {
-		"focus": 2,
-		"outlineNone": 0
-	},
 	"components/Chip/ChipRow.svelte": {
 		"focus": 1,
 		"outlineNone": 0
@@ -42,14 +34,6 @@
 	"components/CommandPalette/CommandPalette.svelte": {
 		"focus": 0,
 		"outlineNone": 2
-	},
-	"components/ConversationItem/ConversationItem.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/CopyField/CopyField.svelte": {
-		"focus": 1,
-		"outlineNone": 0
 	},
 	"components/DataTable/DataTable.svelte": {
 		"focus": 1,
@@ -106,10 +90,6 @@
 	"components/DropdownMenu/dropdown-item.css": {
 		"focus": 0,
 		"outlineNone": 1
-	},
-	"components/EditableRow/EditableRow.svelte": {
-		"focus": 1,
-		"outlineNone": 0
 	},
 	"components/FileUpload/FileUpload.svelte": {
 		"focus": 1,
@@ -191,14 +171,6 @@
 		"focus": 1,
 		"outlineNone": 1
 	},
-	"components/SortableList/SortableList.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
-	"components/SwatchGroup/SwatchGroup.svelte": {
-		"focus": 1,
-		"outlineNone": 0
-	},
 	"components/Table/Table.svelte": {
 		"focus": 2,
 		"outlineNone": 0
@@ -206,10 +178,6 @@
 	"components/Tabs/TabsContent.svelte": {
 		"focus": 1,
 		"outlineNone": 1
-	},
-	"components/Tabs/TabsTrigger.svelte": {
-		"focus": 2,
-		"outlineNone": 0
 	},
 	"components/TextArea/TextArea.svelte": {
 		"focus": 3,
@@ -226,10 +194,6 @@
 	"components/TreeView/TreeView.svelte": {
 		"focus": 1,
 		"outlineNone": 1
-	},
-	"components/VirtualList/VirtualList.svelte": {
-		"focus": 2,
-		"outlineNone": 0
 	},
 	"forms/MoneyInput.svelte": {
 		"focus": 1,

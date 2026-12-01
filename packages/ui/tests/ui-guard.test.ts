@@ -917,7 +917,7 @@ describe("ui guard: edges by intent (#1464)", () => {
 	});
 
 	it("the three rules are in the default set", () => {
-		for (const rule of ["own-edge", "outline-none", "edge-state"])
+		for (const rule of ["own-edge", "outline-none", "edge-state"] as const)
 			expect(GUARD_RULES).toContain(rule);
 		expect(guardSource("app.css", ".a:hover { border-color: red; }").map((v) => v.rule)).toContain(
 			"edge-state"

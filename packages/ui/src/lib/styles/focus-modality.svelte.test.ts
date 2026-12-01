@@ -93,6 +93,20 @@ describe("focus modality (#1229)", () => {
 		expect(ring(el("field"))).not.toBe("none");
 	});
 
+	it("a wrapper ring (data-ca-ring) follows the same policy (#1464)", async () => {
+		box = document.createElement("div");
+		box.innerHTML = `<p id="blank">Text</p><span id="wrap" data-ca-ring><input id="cb" type="checkbox" aria-label="Accept" /></span>`;
+		document.body.append(box);
+		const el = (id: string) => document.getElementById(id) as HTMLElement;
+		await userEvent.click(el("blank"));
+		el("cb").focus();
+		await forceFocusVisible(el("cb"));
+		expect(ring(el("wrap"))).toBe("none");
+		await userEvent.keyboard("{Shift}");
+		expect(html.getAttribute("data-ca-focus")).toBe("keyboard");
+		expect(ring(el("wrap"))).toBe("solid");
+	});
+
 	it("a shortcut with a modifier does not switch the modality", async () => {
 		const el = mount();
 		await userEvent.click(el("blank"));

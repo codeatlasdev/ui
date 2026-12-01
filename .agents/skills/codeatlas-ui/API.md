@@ -2630,7 +2630,7 @@ Snippets: `summary`: What the row is, in one line (a name, a colour dot). Always
 
 Parts: `ca-editable-row` `ca-editable-row__actions` `ca-editable-row__fields` `ca-editable-row__summary` `ca-editable-row__toggle`
 
-Variables: `--ca-field-min`
+Variables: `--ca-field-min` `--ca-focus-offset`
 
 Data attributes: `data-open`
 
@@ -6282,6 +6282,8 @@ Data attributes: `data-disabled`
 Snippets: `item` (`Snippet<[T, SortableListRowState]>`): Row content. The grip and the reorder menu are the list's.; `menuItems` (`Snippet<[T, SortableListRowState]>`): More items for the row's menu, after the move items. With them the menu button is named "More actions for X".
 
 Parts: `ca-sortable` `ca-sortable__content` `ca-sortable__grip` `ca-sortable__menu` `ca-sortable__row`
+
+Variables: `--ca-focus-offset`
 
 Data attributes: `data-dragging`, `data-variant` (`rows`)
 
