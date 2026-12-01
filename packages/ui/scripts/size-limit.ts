@@ -74,6 +74,14 @@ const ENTRIES: Entry[] = [
 	{ name: "./social", js: `export * from "./social/index.js";`, requires: "social/index.js" },
 	{ name: "./consent", js: `export * from "./consent/index.js";`, requires: "consent/index.js" },
 	{ name: "./feedback", js: `export * from "./feedback/index.js";`, requires: "feedback/index.js" },
+	// Voice and video room primitives (StageGrid, StageTile, CallControls): a subpath of its own.
+	{ name: "./room", js: `export * from "./room/index.js";`, requires: "room/index.js" },
+	// Native window chrome (TitleRow, CaptionButtons, AppMenu): a desktop shell imports it alone.
+	{ name: "./window", js: `export * from "./window/index.js";`, requires: "window/index.js" },
+	// Lazy decorative WebGL scene host: the perf and visibility stores plus one component.
+	{ name: "./scene", js: `export * from "./scene/index.js";`, requires: "scene/index.js" },
+	// WebMCP tool registry: plain TypeScript, no Svelte.
+	{ name: "./agent", js: `export * from "./agent/index.js";`, requires: "agent/index.js" },
 	// Commerce feeds, social cards, answer-engine files and consent/analytics: no Svelte, a server imports each alone.
 	{ name: "./seo/feeds", js: `export * from "./seo/feeds.js";`, requires: "seo/feeds.js" },
 	{ name: "./seo/og", js: `export * from "./seo/og-satori.js";`, requires: "seo/og-satori.js" },

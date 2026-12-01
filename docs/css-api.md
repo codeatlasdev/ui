@@ -56,7 +56,7 @@ Top navigation, action bar, rail tooltip, context and large title (opt-in compon
 
 `.ca-auth` `.ca-auth--right` `.ca-auth-card` `.ca-auth-card--plain` `.ca-auth-card__body` `.ca-auth-card__footer` `.ca-auth-card__header` `.ca-auth-card__subtitle` `.ca-auth-card__title` `.ca-auth-card__title--display` `.ca-auth-float` `.ca-auth__blob` `.ca-auth__blob--a` `.ca-auth__blob--b` `.ca-auth__blob--c` `.ca-auth__blobs` `.ca-auth__col` `.ca-auth__col--framed` `.ca-auth__col--start` `.ca-auth__header` `.ca-auth__logo` `.ca-auth__main` `.ca-auth__mark` `.ca-auth__mobile-brand` `.ca-auth__mobile-mark` `.ca-auth__mobile-name` `.ca-auth__name` `.ca-auth__panel` `.ca-auth__panel--bleed` `.ca-auth__panel-inner` `.ca-auth__slot`
 
-Tokens: `--ca-auth-panel-bg` (any tone: overrides the panel background, a color or gradient) and `--ca-auth-panel-fg` (panel text base color; the slot's `--panel-*` vars derive from it). `data-panel-tone="auto|brand|flat"` on `.ca-auth` selects the tone.
+Tokens: `--ca-auth-panel-bg` (any tone: overrides the panel background, a color or gradient) and `--ca-auth-panel-fg` (panel text base color; the slot's `--panel-*` vars derive from it). `data-panel-tone="auto|brand|flat|none"` on `.ca-auth` selects the tone (`none` paints nothing: the `panel` snippet owns the backdrop).
 
 ## AspectRatio
 
@@ -72,7 +72,7 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 ## Avatar
 
-`.ca-avatar` `.ca-avatar__fallback` `.ca-avatar__fallback--covered` `.ca-avatar__img` `.ca-avatar__status` `.ca-avatar__status--away` `.ca-avatar__status--busy` `.ca-avatar__status--offline` `.ca-avatar__status--online`
+`.ca-avatar` `.ca-avatar__fallback` `.ca-avatar__fallback--covered` `.ca-avatar__img` `.ca-avatar__ring` `.ca-avatar__status` `.ca-avatar__status--away` `.ca-avatar__status--busy` `.ca-avatar__status--offline` `.ca-avatar__status--online`. `data-speaking` on the root while `speaking`: the ring is an `.ca-avatar__ring` border whose `opacity` animates (forced colors: `Highlight`).
 
 ## AvatarGroup
 
@@ -1274,3 +1274,31 @@ A component token is a custom property a component reads before its default: `--
 Edges by intent (`tokens.css`, declared on `:root` and `[data-theme-scope]`, each with a pair in the contrast registry): `--ca-edge-boundary` (the edge of a control nothing else marks: empty field, checkbox box; 3:1; `--ca-field-border-color` and the underline field read it), `--ca-edge-separator` (a divider inside one surface; `Divider` reads it), `--ca-edge-surface` (the outline of a card or layer, read by the solid and flat materials and `.ca-surface`; set it to `transparent` to separate by tone and elevation alone), `--ca-edge-focus` (the keyboard ring colour, read by the one ring in `base.css`), `--ca-edge-selected` (the marker of a selected or on state; `--ca-state-indicator` is its alias; set it apart from the ring to tell them apart by colour) and `--ca-edge-error` (the border of a field in error; `TextField` and the date fields read it). They default to the `--ca-outline-*`, `--ca-focus-ring` and `--ca-semantic-error` they name, so a theme that sets those moves them too. `codeatlas-ui lint` reports `own-edge` (an edge that reads `--ca-outline-*` directly), `outline-none` and `edge-state` (`:hover` or `:active` changing a border or outline).
 
 One focus ring: `--ca-focus-offset` on an element sets where its ring sits (not inherited; a component declares geometry, never its own ring). `data-ca-ring` on a wrapper draws that ring on the box that wraps a control whose native input is hidden (`:has(:focus-visible)`); `Checkbox`, `Switch`, `RadioGroup`, `ChipGroup`, `Rating` and `ColorField` carry it. A control reset with `all: unset` takes the ring back with `outline: revert-layer; outline-offset: revert-layer`.
+
+## StageGrid
+
+`.ca-stage` `.ca-stage__cell` `.ca-stage__grid` `.ca-stage__main` `.ca-stage__more` `.ca-stage__spot` `.ca-stage__strip` `.ca-stage__thumb`. `data-layout="gallery|spotlight|sidebar"` on the root, `data-stage-key` (the tile `id`) and `data-focused` on a cell, `data-side="bottom|end"` on `.ca-stage__spot`. Dynamic custom properties written from the measured box: `--ca-stage-w` and `--ca-stage-h` (one tile of the gallery), `--ca-stage-gap`, `--ca-stage-main-w`, `--ca-stage-main-h`, `--ca-stage-strip-w`, `--ca-stage-strip-h`. A cell sizes its tile: give a custom tile `width: 100%; height: 100%`.
+
+## StageTile
+
+`.ca-stage-tile` `.ca-stage-tile__actions` `.ca-stage-tile__bar` `.ca-stage-tile__btn` `.ca-stage-tile__live` `.ca-stage-tile__media` `.ca-stage-tile__name` `.ca-stage-tile__ring`. `data-stage-tile` marks the tile (the grid's keyboard navigation reads it); state on the root: `data-speaking`, `data-muted`, `data-live`. The ring is a border whose `opacity` changes (compositor only); the name bar and the buttons are solid scrims, never a backdrop blur. Colours: the ring is `--ca-semantic-success`, `Highlight` in forced colors.
+
+## CallControls, CallToggle
+
+`.ca-call-controls` `.ca-call-toggle`. `aria-pressed` on a toggle, `data-danger` on the hang-up, `data-compact` for the 36 px size (44 px, `--ca-touch-target`, otherwise).
+
+## TitleRow
+
+`.ca-title-row` `.ca-title-row__slot` `.ca-title-row__title`. `data-os="macos|windows|linux"`, `data-tiling`, `data-opaque`, `data-caption-start` and `data-caption-end` (the row has no padding on that side, so the buttons reach the window edge) on the root; `data-tauri-drag-region` on the row and the title. Tokens: `--ca-title-row` (row height; 32 px Windows, 38 px macOS, 40 px Linux, set with zero specificity: override it on the row), `--ca-window-pad` (inline padding on a side without caption buttons, default `--ca-space-3`), `--ca-traffic-lights` (width reserved for the macOS traffic lights, default 78px). Controls inside are `-webkit-app-region: no-drag`.
+
+## CaptionButtons
+
+`.ca-captions` `.ca-caption` `.ca-caption__glyph`. `data-glyphs="windows|symbolic"` on `.ca-captions`, `data-kind="minimize|maximize|close"` on a button. `--ca-caption-width` (46 px Windows, 36 px symbolic) is the hit area's width; its height is the row's.
+
+## AppMenu
+
+A `DropdownMenu` behind an `IconButton`: it has no class of its own, see `DropdownMenu` and `IconButton`.
+
+## SceneHost
+
+`.ca-scene-host`. `data-state="fallback|live|failed"` and `data-paused` while the scene should stop its loop.

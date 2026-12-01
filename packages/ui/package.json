@@ -137,6 +137,25 @@
 			"svelte": "./dist/canvas/flow/index.js",
 			"default": "./dist/canvas/flow/index.js"
 		},
+		"./room": {
+			"types": "./dist/room/index.d.ts",
+			"svelte": "./dist/room/index.js",
+			"default": "./dist/room/index.js"
+		},
+		"./window": {
+			"types": "./dist/window/index.d.ts",
+			"svelte": "./dist/window/index.js",
+			"default": "./dist/window/index.js"
+		},
+		"./scene": {
+			"types": "./dist/scene/index.d.ts",
+			"svelte": "./dist/scene/index.js",
+			"default": "./dist/scene/index.js"
+		},
+		"./agent": {
+			"types": "./dist/agent/index.d.ts",
+			"default": "./dist/agent/index.js"
+		},
 		"./media": {
 			"types": "./dist/media/index.d.ts",
 			"svelte": "./dist/media/index.js",

@@ -1,0 +1,50 @@
+---
+title: SceneHost
+description: "A lazy decorative WebGL scene with a static fallback, gated on reduced motion, data saver, weak devices and WebGL support, paused while hidden, and held back until the page content answers."
+group: Motion
+order: 90
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { SceneHost } from "@codeatlasdev/ui/scene";
+</script>
+
+<SceneHost scene={() => import("./Globe.svelte")}>
+  {#snippet fallback()}<div class="globe-css" aria-hidden="true"></div>{/snippet}
+</SceneHost>
+```
+
+`SceneHost` renders the `fallback` at once (a CSS sphere, a gradient, an image) and swaps in the `scene` component when all of these hold:
+
+1. **The gate is open.** `perf.allowHeavyEffects` is `true`: the performance mode is `high`, the device did not ask for less (data saver, 2G, 2 cores or fewer, 2 GB or less, reduced data or transparency, WebKitGTK), `prefers-reduced-motion` is off and a WebGL or WebGL2 context can be created. Where it fails, the fallback stays for good and the chunk is never requested. Pass `allow` to decide yourself.
+2. **The host is visible.** An `IntersectionObserver` with `rootMargin` (200px by default), so a scene below the fold waits.
+3. **`hold` is not `true`.**
+
+The scene component receives `paused` (plus `sceneProps`): stop the render loop while it is `true`, which is when the host is out of view or the page is hidden (another tab, a minimized window). A chunk that fails to load keeps the fallback and is not retried; if the gate closes later (the user picks the low mode), the scene is replaced by the fallback.
+
+## Hold the chunk on a work screen
+
+On a login the scene is the content: leave `hold` unset. When it decorates something the person came for, a globe in a card that is already in the first viewport, the observer fires on the first frame and the chunk (the component plus the WebGL library) competes with the data request. Measured on a home screen at 1440 by 900, the first contentful paint was 22% worse; holding the chunk back made the difference 0%. Pass `hold` until the useful content has answered; the request then waits `holdDelay` (400 ms) so the first paint settles.
+
+```svelte
+<SceneHost scene={() => import("./Globe.svelte")} hold={!data} holdDelay={400}>
+  {#snippet fallback()}<div class="globe-css" aria-hidden="true"></div>{/snippet}
+</SceneHost>
+```
+
+Inside `AuthLayout`, put it in the `panel` snippet of a `panelBleed` panel with `panelTone="none"`; below `panelHidden` the snippet is not mounted at all. See [AuthLayout](/docs/layout/auth-layout/#hero-panel-with-a-webgl-scene) and [Performance](/docs/getting-started/performance/#decorative-webgl-scenes).
+
+<Props for="SceneHost" title="SceneHost props" rows={[
+  { name: "scene", type: "() => Promise<{ default: Component }>", description: "Loads the scene: `() => import('./Globe.svelte')`. Called at most once." },
+  { name: "sceneProps", type: "Record<string, unknown>", default: "{}", description: "Props for the scene besides `paused`." },
+  { name: "fallback", type: "Snippet", description: "Static stand-in, shown until the scene is live and for good where the gate fails." },
+  { name: "hold", type: "boolean", description: "`true` keeps the chunk from being requested even when visible. Release it when the content has loaded." },
+  { name: "holdDelay", type: "number", default: "400", description: "Milliseconds to wait after `hold` is released." },
+  { name: "rootMargin", type: "string", default: "'200px'", description: "Margin around the viewport inside which the host counts as visible." },
+  { name: "allow", type: "boolean", description: "Overrides the gate. Default: `perf.allowHeavyEffects`." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+The root is `.ca-scene-host` with `data-state="fallback | live | failed"` and `data-paused` while paused.

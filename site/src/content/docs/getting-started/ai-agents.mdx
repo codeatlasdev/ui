@@ -154,6 +154,33 @@ npx skills add codeatlasdev/ui
 
 </Steps>
 
+## Offer tools to the browser's agent (WebMCP)
+
+The other direction: your page tells the browser's own agent what it can do. `registerAgentTools` from `@codeatlasdev/ui/agent` registers tools on `modelContext`, found on `document` first and then on `navigator` (the two places the preview and the spec text put it), so two apps of one company never disagree on where to look.
+
+```ts
+import { defineAgentTool, registerAgentTools } from "@codeatlasdev/ui/agent";
+
+const searchOrders = defineAgentTool({
+  name: "search_orders",
+  description: "Find orders by customer name or number.",
+  inputSchema: { type: "object", properties: { q: { type: "string" } }, required: ["q"] },
+  execute: async ({ q }) => ({ content: [{ type: "text", text: JSON.stringify(await find(q)) }] }),
+});
+
+// In a component or a layout: register while it is mounted, unregister on unmount.
+$effect(() => {
+  const ctl = new AbortController();
+  registerAgentTools([searchOrders], { signal: ctl.signal });
+  return () => ctl.abort();
+});
+```
+
+- Aborting the signal calls `unregisterTool` for each tool this call registered; an already aborted signal registers nothing.
+- Without either API the call does nothing and does not throw: `handle.supported` is `false`. A tool the browser rejects (a duplicate name, a bad schema) is listed in `handle.failed` and the rest are registered.
+- The handle also has `registered` (names) and `unregister()`, safe to call twice. `getModelContext()` returns the context or `undefined`.
+- The tools are the page's own: they see the logged-in session. Register only what you would put behind a button.
+
 ## Rules worth repeating to any agent
 
 These come from the agent guide and prevent the most common mistakes:

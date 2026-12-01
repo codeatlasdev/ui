@@ -11,6 +11,7 @@
    * Sizes:   xs=20  sm=28  md=36  lg=48  xl=64  or any number (px)
    * Shapes:  circle (default) | rounded
    * Status:  online | offline | busy | away
+   * Speaking: ring while the person talks (voice and video rooms)
    * Color:   auto-generated from name (consistent per person)
    *
    * <Avatar alt="Ana Lima" size="md" />
@@ -34,6 +35,8 @@
     size?:     Size;
     shape?:    Shape;
     status?:   Status;
+    /** Draws a ring while `true` (a voice room, a member list). Only `opacity` animates; named "Speaking" for assistive tech unless `decorative`. */
+    speaking?: boolean;
     /** Passed to the `<img>`. Use `"lazy"` in long lists. */
     loading?:        'lazy' | 'eager';
     /** Passed to the `<img>`, e.g. `"no-referrer"` for CDN photos that reject a cross-origin Referer. */
@@ -93,6 +96,7 @@
     size      = 'md',
     shape     = 'circle',
     status,
+    speaking = false,
     loading,
     referrerpolicy,
     crossorigin,
@@ -131,6 +135,7 @@
   data-tone={tone === 'neutral' ? 'neutral' : undefined}
   data-size={typeof size === 'string' ? size : undefined}
   data-skeleton={skeleton ? '' : undefined}
+  data-speaking={speaking ? '' : undefined}
   aria-busy={skeleton ? 'true' : undefined}
   aria-hidden={decorative ? 'true' : undefined}
   style="--av-size:{px}px;--av-radius:{radius};{tone === 'neutral' ? '' : `--av-bg:${palette.bg};--av-fg:${palette.fg};`}--av-fs:{fontSize}px;--av-dot:{dotSize}px;{style ?? ''}"
@@ -154,6 +159,14 @@
       onload={() => (loadedSrc = src)}
       onerror={handleError}
     />
+  {/if}
+
+  {#if speaking}
+    <span
+      class="ca-avatar__ring"
+      aria-label={decorative ? undefined : t().avatar.speaking}
+      role={decorative ? undefined : 'img'}
+    ></span>
   {/if}
 
   {#if status}
@@ -238,6 +251,24 @@
       border-radius: 50%;
       border: var(--ca-border-width-strong) solid var(--ca-bg-body);
       box-sizing: content-box;
+    }
+
+    /* Speaking: a border-only overlay inside the clipped root; it fades in (opacity is compositor-only)
+       and keeps a visible border in forced colors. */
+    :global(.ca-avatar__ring) {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: var(--ca-border-width-strong) solid var(--ca-semantic-success);
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.ca-avatar__ring) { animation: ca-avatar-ring var(--ca-duration-fast) var(--ca-ease-standard); }
+    }
+    @keyframes ca-avatar-ring { from { opacity: 0; } }
+    @media (forced-colors: active) {
+      :global(.ca-avatar__ring) { border-color: Highlight; }
     }
 
     :global(.ca-avatar__status--online)  { background: var(--ca-semantic-success); }

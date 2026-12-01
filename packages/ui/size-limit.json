@@ -43,5 +43,9 @@
 	"./map/interact": 32899,
 	"./canvas": 53457,
 	"./canvas (own code, Svelte external)": 20708,
-	"./canvas/flow": 84508
+	"./canvas/flow": 84508,
+	"./room": 40799,
+	"./window": 53841,
+	"./scene": 30757,
+	"./agent": 436
 }

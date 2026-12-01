@@ -378,6 +378,35 @@ describe("AuthLayout panelTone", () => {
 		expect(getComputedStyle(brandText).color).not.toBe(rgb);
 	});
 
+	it("none paints nothing, draws no blobs and leaves --ca-auth-panel-bg in charge (#746)", async () => {
+		await page.viewport(1280, 800);
+		const screen = await render(AuthLayout, { panel, panelTone: "none" });
+		const aside = screen.container.querySelector(".ca-auth__panel") as HTMLElement;
+		expect(bg(aside)).toBe("none");
+		expect(getComputedStyle(aside).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+		expect(getComputedStyle(aside).boxShadow).toBe("none");
+		expect(screen.container.querySelector(".ca-auth__blobs")).toBeNull();
+		aside.style.setProperty("--ca-auth-panel-bg", "rgb(4, 5, 6)");
+		expect(getComputedStyle(aside).backgroundColor).toBe("rgb(4, 5, 6)");
+	});
+
+	it("none draws the panel text in the theme's primary text and passes axe (#746)", async () => {
+		await page.viewport(1280, 800);
+		const quote = snip("<p class='auth-quote__text'>Quote</p>");
+		const screen = await render(AuthLayout, { panel: quote, panelTone: "none" });
+		const text = screen.container.querySelector(".auth-quote__text") as HTMLElement;
+		const aside = screen.container.querySelector(".ca-auth__panel") as HTMLElement;
+		const primary = getComputedStyle(document.documentElement).getPropertyValue(
+			"--ca-text-primary"
+		);
+		expect(primary.trim()).not.toBe("");
+		expect(getComputedStyle(aside).getPropertyValue("--ca-auth-panel-fg").trim()).toBe(
+			primary.trim()
+		);
+		expect(getComputedStyle(text).color).not.toBe("rgb(255, 255, 255)");
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
 	it("--ca-auth-panel-bg also overrides the brand gradient", async () => {
 		await page.viewport(1280, 800);
 		const screen = await render(AuthLayout, { panel });

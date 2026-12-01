@@ -1,0 +1,144 @@
+---
+title: Voice and video rooms
+description: "StageGrid fits the tiles of a call at 16/9 or 1/1 without scrolling, StageTile draws one participant with a speaking ring, CallControls holds the mic, camera and leave buttons, and fullscreen and picture-in-picture helpers feature-detect."
+group: Display
+order: 24
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { Avatar } from "@codeatlasdev/ui";
+  import { CallControls, CallToggle, StageGrid, StageTile, toggleFullscreen, togglePictureInPicture } from "@codeatlasdev/ui/room";
+  import { Mic, MicOff, PhoneOff, Video } from "@lucide/svelte";
+
+  let { people, speaking, muted, camera } = $props();
+  let focus = $state();
+</script>
+
+<div style="height: 70vh">
+  <StageGrid tiles={people} bind:focusKey={focus} layout={focus ? "spotlight" : "gallery"}>
+    {#snippet tile(person, { size, width })}
+      <StageTile
+        name={person.name}
+        speaking={speaking[person.id]}
+        muted={person.muted}
+        live={person.kind === "screen"}
+        video={person.camera}
+        announceSpeaking
+        onfullscreen={(el) => toggleFullscreen(el)}
+        onpip={(video) => video && togglePictureInPicture(video)}
+      >
+        {#snippet media()}<video autoplay playsinline muted bind:this={person.el}></video>{/snippet}
+        {#snippet fallback()}<Avatar alt={person.name} size={size === "main" ? 112 : Math.min(76, width / 2)} decorative />{/snippet}
+      </StageTile>
+    {/snippet}
+  </StageGrid>
+</div>
+
+<CallControls>
+  <CallToggle icon={muted ? MicOff : Mic} label="Microphone" pressed={!muted} onclick={toggleMute} />
+  <CallToggle icon={Video} label="Camera" pressed={camera} onclick={toggleCamera} />
+  <CallToggle icon={PhoneOff} label="Leave" danger onclick={leave} />
+</CallControls>
+```
+
+The room primitives live in `@codeatlasdev/ui/room`. They carry no WebRTC and no dependency: bring the tracks (a `MediaStream` on a `<video>`, a canvas) and the speaking signal from your own client.
+
+## Voice room recipe with mock tracks
+
+To build the screen before a signalling server exists, draw each track as a canvas and flip `speaking` on a timer:
+
+```svelte
+<script>
+  import { StageGrid, StageTile } from "@codeatlasdev/ui/room";
+
+  const people = $state(Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, name: `Guest ${i + 1}`, speaking: false })));
+  $effect(() => {
+    const id = setInterval(() => {
+      const on = Math.floor(Math.random() * people.length);
+      people.forEach((p, i) => (p.speaking = i === on));
+    }, 1500);
+    return () => clearInterval(id);
+  });
+</script>
+
+<div style="height: 60vh">
+  <StageGrid tiles={people}>
+    {#snippet tile(p)}<StageTile name={p.name} speaking={p.speaking} video={false} />{/snippet}
+  </StageGrid>
+</div>
+```
+
+With `video={false}` the tile shows its `fallback` snippet or, by default, the person's initials in an `Avatar`. A real client replaces the timer with the voice-activity events of its SDK.
+
+## StageGrid
+
+Give the box a height: `StageGrid` fills it. It measures with a `ResizeObserver` and picks the column count that makes the tiles as large as the box allows at `aspect` (`"16/9"` by default, or `"1/1"`, `"4/3"`, a number), by trying each column count once, with whole-pixel tile sizes and no scroll. The tiles are plain cells: your `tile` snippet receives the participant and `{ size, focused, width, height, index }`, so the avatar can scale with the cell (`size` is `grid`, `main` or `strip`).
+
+- **Layouts.** `gallery` gives every tile the same size; `spotlight` shows the focused tile large with the rest in a strip below; `sidebar` puts the strip at the end. The focused tile is `focusKey` (bindable), or the first one.
+- **Overflow.** A tile that would be narrower than `minTileWidth` (160 px), or beyond `maxTiles`, becomes a `+N` tile named "N more participants" for assistive technology.
+- **Stable order.** With `stable` (default) a tile keeps the place where it first appeared; a newcomer goes last, so a list sorted by who is speaking does not reshuffle the stage. Turn it off to follow the list order.
+- **Keyboard.** One tab stop on the stage. Arrow keys move between tiles (Up and Down move a row in the gallery), Home and End jump to the ends, Enter focuses a tile and Enter again clears it, `f` toggles full screen for the tile and `p` picture-in-picture for its video. Change the keys with `fullscreenKey` and `pipKey`, or pass `null` to turn one off. The focus ring is the kit's own.
+
+The fit is also a pure function, `bestFit(count, { width, height }, { aspect, gap })`, with `visibleCount`, `stableOrder`, `spotlightLayout` and `parseAspect`, for a canvas renderer or a server layout.
+
+## StageTile
+
+A group named for the person and each state: "Ana, speaking, microphone off". The overlay shows the name, a muted or deafened badge and a `LIVE` badge for a screen share.
+
+- **Speaking ring.** A border whose `opacity` changes: only compositor properties, no `box-shadow`, no `backdrop-filter` anywhere in the tile (the overlay is a solid scrim), and under forced colors it is a `Highlight` border. It works unchanged under `data-ca-perf="low"`.
+- **Announcements.** With `announceSpeaking`, "Ana is speaking" is announced politely when `speaking` turns on, at most once per `announceEvery` (3 s) for that tile, never per frame.
+- **Actions.** `onfullscreen` and `onpip` add buttons that show on hover and focus (always on touch screens). They receive the tile element and its `<video>`; `toggleFullscreen(el)` and `togglePictureInPicture(video)` resolve to the new state and never throw. `stageCapabilities()` reports `{ fullscreen, pictureInPicture }`.
+
+`Avatar` has the same ring for member lists: `<Avatar alt="Ana" speaking />` draws it and names it "Speaking" (set `decorative` when the name is next to it).
+
+## CallControls
+
+`CallControls` is a named group; each `CallToggle` takes an `icon`, a `label` and `pressed`. The label is the same in every state ("Microphone", not "Mute"): `aria-pressed` carries the state. Without `pressed` the button is an action; `danger` paints the hang-up. The button is 44 px (the touch target) and `compact` makes it 36 px for a pointer-only desktop.
+
+<Props for="StageGrid" title="StageGrid props" rows={[
+  { name: "tiles", type: "T[]", description: "The participants. Each needs a stable `id`." },
+  { name: "tile", type: "Snippet<[T, { size, focused, width, height, index }]>", description: "Renders one tile; put a `StageTile` in it." },
+  { name: "aspect", type: "string | number", default: "'16/9'", description: "Width over height of a tile." },
+  { name: "gap", type: "number", default: "8", description: "Pixels between tiles." },
+  { name: "minTileWidth", type: "number", default: "160", description: "Tiles that would be narrower are summarized as +N." },
+  { name: "maxTiles", type: "number", description: "Most tiles shown; the rest become +N." },
+  { name: "layout", type: "'gallery' | 'spotlight' | 'sidebar'", default: "'gallery'", description: "Equal tiles, or the focused tile large with a strip below or beside it." },
+  { name: "focusKey", type: "string", description: "The `id` of the focused tile. Bindable." },
+  { name: "onfocuschange", type: "(key: string | undefined) => void", description: "Called when Enter focuses or clears a tile." },
+  { name: "stable", type: "boolean", default: "true", description: "A tile keeps the place where it first appeared." },
+  { name: "fullscreenKey", type: "string | null", default: "'f'", description: "Key that toggles full screen for the tile; `null` turns it off." },
+  { name: "pipKey", type: "string | null", default: "'p'", description: "Key that toggles picture-in-picture for the tile's video; `null` turns it off." },
+  { name: "overflow", type: "Snippet<[number, T[]]>", description: "Content of the +N tile." },
+]} />
+
+<Props for="StageTile" title="StageTile props" rows={[
+  { name: "name", type: "string", description: "The person's name: shown and spoken." },
+  { name: "speaking", type: "boolean", default: "false", description: "Draws the speaking ring." },
+  { name: "muted", type: "boolean", default: "false", description: "Microphone off badge and label." },
+  { name: "deafened", type: "boolean", default: "false", description: "Deafened badge and label." },
+  { name: "live", type: "boolean", default: "false", description: "A live screen share: the LIVE badge." },
+  { name: "video", type: "boolean", default: "true", description: "`false` shows `fallback` instead of `media`." },
+  { name: "media", type: "Snippet", description: "The picture: a video or a canvas." },
+  { name: "fallback", type: "Snippet", description: "Shown while `video` is false. Default: initials in an `Avatar`." },
+  { name: "children", type: "Snippet", description: "Extra overlay content next to the name." },
+  { name: "onfullscreen", type: "(el: HTMLElement) => void", description: "Shows a full screen button." },
+  { name: "onpip", type: "(video: HTMLVideoElement | null) => void", description: "Shows a picture-in-picture button." },
+  { name: "fullscreen", type: "boolean", default: "false", description: "The tile is the fullscreen one: the button reads Exit full screen." },
+  { name: "announceSpeaking", type: "boolean", default: "false", description: "Announces the speaker politely, throttled." },
+  { name: "announceEvery", type: "number", default: "3000", description: "Minimum milliseconds between two announcements of this tile." },
+]} />
+
+<Props for="CallToggle" title="CallToggle props" rows={[
+  { name: "icon", type: "IconComponent", description: "The glyph." },
+  { name: "label", type: "string", description: "Accessible name, the same in every state." },
+  { name: "pressed", type: "boolean", description: "Makes it a toggle; `true` means on." },
+  { name: "danger", type: "boolean", default: "false", description: "The destructive action (leave)." },
+  { name: "compact", type: "boolean", default: "false", description: "36 px instead of 44 px." },
+]} />
+
+<Props for="CallControls" title="CallControls props" rows={[
+  { name: "children", type: "Snippet", description: "The `CallToggle` buttons." },
+  { name: "aria-label", type: "string", description: "Accessible name. Default: the localized Call controls." },
+]} />

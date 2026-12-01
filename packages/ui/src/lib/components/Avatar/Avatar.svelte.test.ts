@@ -181,3 +181,41 @@ describe("Avatar decorative", () => {
 		expect(screen.getByRole("img").elements()).toHaveLength(0);
 	});
 });
+
+describe("Avatar speaking (#668)", () => {
+	it("draws a named ring only while speaking and passes axe", async () => {
+		const screen = await render(Avatar, { alt: "Ana Lima", speaking: true });
+		await expect.element(screen.getByRole("img", { name: "Speaking" })).toBeInTheDocument();
+		expect(root(screen.container).hasAttribute("data-speaking")).toBe(true);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("has no ring when not speaking", async () => {
+		const screen = await render(Avatar, { alt: "Ana Lima", speaking: false });
+		expect(screen.container.querySelector(".ca-avatar__ring")).toBeNull();
+		expect(root(screen.container).hasAttribute("data-speaking")).toBe(false);
+	});
+
+	it("the ring only animates compositor properties", async () => {
+		const screen = await render(Avatar, { alt: "Ana Lima", speaking: true });
+		const ring = screen.container.querySelector(".ca-avatar__ring") as HTMLElement;
+		const animations = ring.getAnimations();
+		expect(animations.length).toBeGreaterThan(0);
+		for (const a of animations)
+			for (const frame of (a.effect as KeyframeEffect | null)?.getKeyframes() ?? [])
+				for (const key of Object.keys(frame))
+					expect([
+						"offset",
+						"easing",
+						"composite",
+						"computedOffset",
+						"opacity",
+						"transform",
+					]).toContain(key);
+	});
+
+	it("stays out of the accessibility tree when decorative", async () => {
+		const screen = await render(Avatar, { alt: "Ana Lima", speaking: true, decorative: true });
+		expect(screen.getByRole("img", { name: "Speaking" }).elements().length).toBe(0);
+	});
+});
