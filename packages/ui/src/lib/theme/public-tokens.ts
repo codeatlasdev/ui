@@ -27,23 +27,23 @@ outline-subtle overline-tracking page-gap page-mesh page-pt page-pt-sm page-px p
 paint-fast panel-width preset-swatch-amber preset-swatch-crimson preset-swatch-cyan
 preset-swatch-emerald preset-swatch-ocean preset-swatch-rose preset-swatch-slate
 preset-swatch-violet radius-base radius-chip radius-control radius-lg radius-md radius-pill
-radius-round radius-scale radius-sm radius-xl radius-xs rail-width safe-bottom safe-left
-safe-right safe-top scrim-blur scrim-color scrollbar-thumb scrollbar-thumb-hover section-gap
-selection-bg semantic-error semantic-error-contrast semantic-error-fg semantic-error-fill
-semantic-error-muted semantic-info semantic-info-contrast semantic-info-fg semantic-info-muted
-semantic-neutral-fg semantic-neutral-muted semantic-secondary semantic-success
-semantic-success-contrast semantic-success-fg semantic-success-muted semantic-warning
-semantic-warning-contrast semantic-warning-fg semantic-warning-muted shadow-lg shadow-md
-shadow-sm shadow-xl shadow-xs space-0-5 space-1 space-1-5 space-10 space-11 space-12 space-16
-space-2 space-2-5 space-20 space-24 space-3 space-3-5 space-4 space-4-5 space-5 space-6 space-7
-space-8 space-unit spring-bouncy spring-bouncy-duration spring-snappy spring-snappy-duration
-spring-soft spring-soft-duration state-indicator surface-base surface-floating surface-overlay
-surface-raised surface-sunken text-body-leading text-body-tracking text-body-weight
-text-caption-leading text-caption-tracking text-caption-weight text-disabled
-text-heading-leading text-heading-size text-heading-tracking text-heading-weight text-hint
-text-label-leading text-label-weight text-num-leading text-num-size text-num-tracking
-text-num-weight text-primary text-secondary text-title-leading text-title-size
-text-title-tracking text-title-weight tooltip-bg tooltip-fg touch-target vh vh-min vibrancy-fill
-vibrancy-label vibrancy-secondary vibrancy-separator vibrancy-tertiary z-drawer z-dropdown
-z-fixed z-modal z-nav z-snackbar z-sticky z-tooltip
+radius-round radius-scale radius-sm radius-xl radius-xs rail-width ring-hairline safe-bottom
+safe-left safe-right safe-top scrim-blur scrim-color scrollbar-thumb scrollbar-thumb-hover
+section-gap selection-bg semantic-error semantic-error-contrast semantic-error-fg
+semantic-error-fill semantic-error-muted semantic-info semantic-info-contrast semantic-info-fg
+semantic-info-muted semantic-neutral-fg semantic-neutral-muted semantic-secondary
+semantic-success semantic-success-contrast semantic-success-fg semantic-success-muted
+semantic-warning semantic-warning-contrast semantic-warning-fg semantic-warning-muted shadow-lg
+shadow-md shadow-sm shadow-xl shadow-xs space-0-5 space-1 space-1-5 space-10 space-11 space-12
+space-16 space-2 space-2-5 space-20 space-24 space-3 space-3-5 space-4 space-4-5 space-5 space-6
+space-7 space-8 space-unit spring-bouncy spring-bouncy-duration spring-snappy
+spring-snappy-duration spring-soft spring-soft-duration state-indicator surface-base
+surface-floating surface-overlay surface-raised surface-sunken text-body-leading
+text-body-tracking text-body-weight text-caption-leading text-caption-tracking
+text-caption-weight text-disabled text-heading-leading text-heading-size text-heading-tracking
+text-heading-weight text-hint text-label-leading text-label-weight text-num-leading
+text-num-size text-num-tracking text-num-weight text-primary text-secondary text-title-leading
+text-title-size text-title-tracking text-title-weight tooltip-bg tooltip-fg touch-target vh
+vh-min vibrancy-fill vibrancy-label vibrancy-secondary vibrancy-separator vibrancy-tertiary
+z-drawer z-dropdown z-fixed z-modal z-nav z-snackbar z-sticky z-tooltip
 `;

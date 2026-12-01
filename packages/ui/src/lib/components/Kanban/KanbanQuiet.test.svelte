@@ -13,6 +13,7 @@
 		count = 12,
 		height = 480,
 		width = "100%",
+		picked = [],
 	}: {
 		variant?: "card" | "flat" | "quiet";
 		density?: "comfortable" | "compact";
@@ -20,6 +21,8 @@
 		count?: number;
 		height?: number;
 		width?: string;
+		/** Card ids shown as selected (turns on multiple selection). */
+		picked?: string[];
 	} = $props();
 
 	const titles = [
@@ -45,7 +48,7 @@
 </script>
 
 <div class="frame" style:height="{height}px" style:width>
-	<Kanban {columns} getId={(c) => c.id} {variant} {density} {moveVisibility} emptyColumns="show" label="Quiet">
+	<Kanban {columns} getId={(c) => c.id} {variant} {density} {moveVisibility} emptyColumns="show" label="Quiet" selection={picked.length ? "multiple" : "none"} selected={picked.length ? new Set(picked) : undefined}>
 		{#snippet card(item)}
 			<strong class="title">{item.title}</strong>
 			<CardMeta><span>{item.meta}</span></CardMeta>
