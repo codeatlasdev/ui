@@ -210,6 +210,8 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./testing/detectors.js";`,
 		requires: "testing/detectors.js",
 	},
+	// The registry of interface rules (data and two functions, no Svelte, no package imports).
+	{ name: "./rules", js: `export * from "./rules/index.js";`, requires: "rules/index.js" },
 	// Self-contained too (verdict, calibrated detectors, slow API, reload check; imports only ./detectors).
 	// No Node builtin: a browser bundle imports it (tests/audit-browser-safe.test.ts).
 	{

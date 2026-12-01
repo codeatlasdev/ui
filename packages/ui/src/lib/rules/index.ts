@@ -1,0 +1,77 @@
+/**
+ * The registry of interface rules: `@codeatlasdev/ui/rules`. Every check, message and instruction the library
+ * gives about a screen is written here once, with its reason, its fix and the sources that back it
+ * (ADR 0004). The same data is `@codeatlasdev/ui/rules.json`, the docs page `/docs/concepts/design-language/`
+ * and the skill's `references/rules.md`.
+ *
+ * ```ts
+ * import { getRule, findingFrom } from "@codeatlasdev/ui/rules";
+ * const f = findingFrom(getRule("tight-stack")!, "fields of form are stacked 2px apart");
+ * f.message; // "... Check: ... Why: ... Fix: ..."
+ * ```
+ */
+import { TOPICS } from "./registry.js";
+import type { Rule, RuleFinding, RuleSeverity } from "./types.js";
+
+export type {
+	Rule,
+	RuleCheckable,
+	RuleDetector,
+	RuleFinding,
+	RuleSeverity,
+	RuleStrength,
+	RuleTopic,
+} from "./types.js";
+export { TOPICS };
+
+/** Every rule, in topic order. */
+export const rules: readonly Rule[] = TOPICS.flatMap((t) => t.rules);
+
+const BY_ID = new Map(rules.map((r) => [r.id, r]));
+
+/** The rule with this id, or `undefined`. */
+export const getRule = (id: string): Rule | undefined => BY_ID.get(id);
+
+/**
+ * A finding of `rule`: its check, why and fix from the registry, with what was `measured` on the page.
+ * `severity` lowers (or confirms) the rule's own when the measurement is only a warning.
+ */
+export function findingFrom(
+	rule: Rule,
+	measured: string,
+	where: { severity?: RuleSeverity; selector?: string; rect?: DOMRectInit } = {}
+): RuleFinding {
+	const { severity = rule.severity, selector, rect } = where;
+	return {
+		rule: rule.id,
+		severity,
+		check: rule.check,
+		why: rule.why,
+		fix: rule.fix,
+		measured,
+		message: `${measured}. Check: ${rule.check} Why: ${rule.why} Fix: ${rule.fix}`,
+		...(selector ? { selector } : {}),
+		...(rect ? { rect } : {}),
+	};
+}
+
+/** What a detector reports: `detect()` of `@codeatlasdev/ui/testing/detectors` and `auditAlive` return it. */
+export interface DetectedFinding {
+	detector: string;
+	severity: RuleSeverity;
+	/** What was measured; the registry adds the rest. */
+	message: string;
+	selector?: string;
+	rect?: DOMRectInit;
+}
+
+/**
+ * A detector's finding with the registry's check, why and fix: `(await detect(page)).map(explain)`. The
+ * detectors themselves carry no prose beyond the measurement, so their bundle stays small. Throws for a
+ * detector that has no rule: a test fails first (`tests/rules.test.ts`).
+ */
+export function explain({ detector, message, ...where }: DetectedFinding): RuleFinding {
+	const rule = BY_ID.get(detector);
+	if (!rule || rule.detector !== detector) throw new Error(`no rule for detector "${detector}"`);
+	return findingFrom(rule, message, where);
+}

@@ -35,6 +35,7 @@ import { buildManifest } from "./manifest/components.ts";
 import { buildDemos, checkCatalog } from "./manifest/demos.ts";
 import { buildGuides, buildRecipes } from "./manifest/guides.ts";
 import { API_DIR, DEMOS_DIR, ROOT } from "./manifest/paths.ts";
+import { buildRules, rulesMarkdown } from "./manifest/rules.ts";
 import { buildSurfaces, buildTokens, publicTokensModule } from "./manifest/tokens.ts";
 import { buildParts, demosMarkdown, skillMarkdown } from "./manifest/writers.ts";
 import { buildStyleFile } from "./styles-markdown.ts";
@@ -70,6 +71,7 @@ const SKILL_API = resolve(ROOT, "../../.agents/skills/codeatlas-ui/API.md");
 const MIGRATION_MD = resolve(ROOT, "MIGRATION.md");
 const PUBLIC_TOKENS = resolve(ROOT, "src/lib/theme/public-tokens.ts");
 const SKILL_DEMOS = resolve(ROOT, "../../.agents/skills/codeatlas-ui/DEMOS.md");
+const SKILL_RULES = resolve(ROOT, "../../.agents/skills/codeatlas-ui/references/rules.md");
 
 /**
  * What a manifest run writes into the git tree, as repo-relative paths (directories end in `/`). The land gate
@@ -79,6 +81,7 @@ const SKILL_DEMOS = resolve(ROOT, "../../.agents/skills/codeatlas-ui/DEMOS.md");
 export const TREE_OUTPUTS = [
 	relPosix(resolve(ROOT, "../.."), SKILL_API),
 	relPosix(resolve(ROOT, "../.."), SKILL_DEMOS),
+	relPosix(resolve(ROOT, "../.."), SKILL_RULES),
 	relPosix(resolve(ROOT, "../.."), MIGRATION_MD),
 	relPosix(resolve(ROOT, "../.."), PUBLIC_TOKENS),
 	`site/public/${API_DIR}/`,
@@ -130,6 +133,8 @@ if (import.meta.main) {
 				recipes: buildRecipes(guides),
 			});
 		}
+		// The rules cite the sources of site/src/data/evidence: not in a tarball build either.
+		if (existsSync(DEMOS_DIR)) write("rules.json", buildRules(manifest.name, manifest.version));
 		if (existsSync(DEMOS_DIR)) write("atlas.json", buildAtlasFile());
 		// The design-style pages need site/ (their data lives in site/src/data/styles): not in a tarball build.
 		if (existsSync(DEMOS_DIR)) write("styles.json", buildStyleFile());
@@ -156,6 +161,8 @@ if (import.meta.main) {
 			writeFileSync(SKILL_API, skillMarkdown(manifest));
 			writeFileSync(MIGRATION_MD, migrationMarkdown(loadMigrations()));
 			if (demos.length) writeFileSync(SKILL_DEMOS, demosMarkdown(demos));
+			mkdirSync(dirname(SKILL_RULES), { recursive: true });
+			writeFileSync(SKILL_RULES, rulesMarkdown());
 		}
 		console.log(
 			`manifest: ${manifest.components.length} components, ${tokens.length} tokens, ${guides.length} guides, ${demos.length} demos`

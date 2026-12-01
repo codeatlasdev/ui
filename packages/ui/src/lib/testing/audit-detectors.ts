@@ -7,6 +7,14 @@
 import type { Finding } from "./detectors.js";
 import type { AuditSeverity, DetectorFinding } from "./release-audit.js";
 
+/** The ids the audit's measured detectors report under (`cls` is also a {@link DETECTORS} name). */
+export const AUDIT_DETECTORS = [
+	"cls",
+	"theme-flash",
+	"focus-offscreen",
+	"focus-indicator",
+] as const;
+
 /** Turns a list of messages into findings of one rule (the strings the Playwright snippets of the guide return). */
 export function fromMessages(
 	rule: string,

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
+import { explain, getRule } from "../rules/index.js";
 import DetectorsKit from "./DetectorsKit.test.svelte";
 import { DEFAULTS, DETECTORS, detect, observeShifts } from "./detectors.js";
 import FinishRecord from "./FinishRecord.test.svelte";
@@ -201,7 +202,19 @@ describe("detectors (#1290, #1003, #1085)", () => {
 				found.map(() => `${c.detector}:${c.severity}`)
 			);
 			expect(found.length).toBeGreaterThan(0);
-			expect(found[0].message.length).toBeGreaterThan(10);
+			// The finding says what was measured; the registry gives its check, why and fix.
+			const rule = getRule(c.detector);
+			const explained = explain(found[0]);
+			expect(explained).toMatchObject({
+				rule: c.detector,
+				measured: found[0].message,
+				check: rule?.check,
+				why: rule?.why,
+				fix: rule?.fix,
+			});
+			expect(explained.message).toBe(
+				`${found[0].message}. Check: ${rule?.check} Why: ${rule?.why} Fix: ${rule?.fix}`
+			);
 			// `only` runs just that detector and gives the same findings.
 			expect(await detect(window, { ...c.opts, only: [c.detector] })).toEqual(found);
 			mount(c.fixed);
