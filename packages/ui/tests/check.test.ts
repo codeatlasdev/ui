@@ -296,7 +296,8 @@ const built = existsSync(join(import.meta.dir, "../dist/components.json"));
 const ROOT = join(import.meta.dir, "../../..");
 
 describe.skipIf(!built)("check: the real manifest and the docs demos", () => {
-	const real = loadCatalog(join(import.meta.dir, "../dist"));
+	// The body of a skipped `describe` still runs to collect its tests: read the manifest only when it exists (#1609).
+	const real = built ? loadCatalog(join(import.meta.dir, "../dist")) : (undefined as never);
 	const demos = [...new Bun.Glob("site/src/demos/**/*.svelte").scanSync(ROOT)].sort();
 
 	it("reads every entry point, component and stable part of the built package", () => {
