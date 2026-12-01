@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "bun:test";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanTmp, tmpDir } from "./tmp";
 
@@ -91,6 +91,18 @@ describe("test-run lock", () => {
 		expect(out, `stderr:\n${err}`).toContain("took-over");
 	}, 20_000);
 
+	it("takes over an old lock directory that never got a holder file", async () => {
+		const dir = join(tmpDir("ca-lock-"), "lock");
+		mkdirSync(dir);
+		const old = new Date(Date.now() - 60_000);
+		utimesSync(dir, old, old);
+		const p = run(dir, ["sh", "-c", "echo took-over"]);
+		const code = await p.exited;
+		const [out, err] = [await new Response(p.stdout).text(), await new Response(p.stderr).text()];
+		expect(code, `exit ${code}\nstdout:\n${out}\nstderr:\n${err}`).toBe(0);
+		expect(out, `stderr:\n${err}`).toContain("took-over");
+	}, 20_000);
+
 	it("--status reports the holder, --reap never waits for it", async () => {
 		const dir = join(tmpDir("ca-lock-"), "lock");
 		const marker = join(tmpDir("ca-lock-m-"), "go");
@@ -112,4 +124,65 @@ describe("test-run lock", () => {
 		writeFileSync(marker, "");
 		await first.exited;
 	}, 20_000);
+});
+
+// #952: the lock was taken with `mkdir` and only then given its holder file, released with a recursive delete, and a
+// waiter that found the directory without a readable holder deleted it as stale. In those windows a live run's lock was
+// stolen (two runs inside at once, `--status` saying "free"); they open wide when the machine is loaded enough to pause
+// a process between two steps. Workers share one lock and take and release it in a tight loop (1 ms poll); the
+// critical section is a file created with `wx`, so any overlap is a stolen lock.
+const WORKER = `
+const { acquireLock, releaseLock } = await import(process.env.RUNNER);
+const { writeFileSync, rmSync } = await import("node:fs");
+const crit = process.env.CRIT;
+let overlaps = 0;
+for (let i = 0; i < Number(process.env.ROUNDS); i++) {
+	try {
+		await acquireLock({ pid: process.pid, started: new Date().toISOString(), cwd: "/", cmd: ["w"] }, 1);
+	} catch (e) { console.error(String(e)); overlaps++; continue; }
+	let mine = true;
+	try { writeFileSync(crit, String(process.pid), { flag: "wx" }); } catch { overlaps++; mine = false; }
+	await Bun.sleep(1);
+	if (mine) rmSync(crit, { force: true });
+	releaseLock(process.pid);
+}
+console.log(overlaps);
+`;
+
+describe("test-run lock hand-off", () => {
+	it("never lets two runs hold the lock at once", async () => {
+		const base = tmpDir("ca-lock-x-");
+		const lock = join(base, "lock");
+		// A file, not `bun -e`: Bun 1.4.5 crashes at startup on `-e` scripts now and then (Trap instruction, 0 ms).
+		const script = join(tmpDir("ca-lock-w-"), "worker.ts");
+		writeFileSync(script, WORKER);
+		const workers = Array.from({ length: 4 }, () => {
+			const p = Bun.spawn([process.execPath, script], {
+				env: {
+					...inherited,
+					CA_TEST_LOCK_DIR: lock,
+					RUNNER: SCRIPT,
+					CRIT: join(base, "crit"),
+					ROUNDS: "25",
+				},
+				stdout: "pipe",
+				stderr: "pipe",
+			});
+			started.push(p);
+			return p;
+		});
+		const results = await Promise.all(
+			workers.map(async (p) => {
+				const out = await new Response(p.stdout).text();
+				const err = await new Response(p.stderr).text();
+				return { code: await p.exited, out: out.trim(), err };
+			})
+		);
+		for (const r of results) {
+			expect(r.code, r.err).toBe(0);
+			expect(r.out, `a worker found another run inside the lock\n${r.err}`).toBe("0");
+		}
+		// Nothing is left behind: no lock, no staging directory.
+		expect(readdirSync(base)).toEqual([]);
+	}, 30_000);
 });
