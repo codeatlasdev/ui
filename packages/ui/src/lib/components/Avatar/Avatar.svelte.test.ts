@@ -47,21 +47,28 @@ describe("Avatar", () => {
 
 describe("Avatar speaking (#668)", () => {
 	it("the ring only animates compositor properties", async () => {
-		const screen = await render(Avatar, { alt: "Ana Lima", speaking: true });
-		const ring = screen.container.querySelector(".ca-avatar__ring") as HTMLElement;
-		const animations = ring.getAnimations();
-		expect(animations.length).toBeGreaterThan(0);
-		for (const a of animations)
-			for (const frame of (a.effect as KeyframeEffect | null)?.getKeyframes() ?? [])
-				for (const key of Object.keys(frame))
-					expect([
-						"offset",
-						"easing",
-						"composite",
-						"computedOffset",
-						"opacity",
-						"transform",
-					]).toContain(key);
+		// The ring is a 150 ms entrance: under load it had ended before `render` returned, and an ended CSS animation
+		// leaves getAnimations() (#1576). Stretch the motion scale so the real animation is still running when read.
+		document.documentElement.style.setProperty("--ca-motion-scale", "400");
+		try {
+			const screen = await render(Avatar, { alt: "Ana Lima", speaking: true });
+			const ring = screen.container.querySelector(".ca-avatar__ring") as HTMLElement;
+			const animations = ring.getAnimations();
+			expect(animations.length).toBeGreaterThan(0);
+			for (const a of animations)
+				for (const frame of (a.effect as KeyframeEffect | null)?.getKeyframes() ?? [])
+					for (const key of Object.keys(frame))
+						expect([
+							"offset",
+							"easing",
+							"composite",
+							"computedOffset",
+							"opacity",
+							"transform",
+						]).toContain(key);
+		} finally {
+			document.documentElement.style.removeProperty("--ca-motion-scale");
+		}
 	});
 });
 
