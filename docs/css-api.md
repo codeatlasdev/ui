@@ -855,6 +855,7 @@ These attributes are part of the public contract too (an app can restyle one axi
 | `data-ca-hidden` | present or absent | `<html>` while the page is in the background, from `pageVisibility.init()` (Toaster and Carousel start it) (#662) |
 | `data-ca-restoring` | present or absent | `<html>`, from `scrollRestoreHead()`: hidden until a reload or back/forward restores its scroll position, on engines without `rel=expect` (#973) |
 | `data-ca-loading` | present or absent | `<html>`, from `firstPaintGuardHead()`: transitions and entrance animations off until two frames have run (#973) |
+| `data-ca-seeded` | present or absent | `<html>`, from `seededHead()` (`/kit`) or `restoreUser()` (`/state`): this device remembers a signed-in person from the last 24 hours, so the app opens on their cached data and `SplashScreen` leaves at once (#1114) |
 | `data-gap`, `data-p`, `data-px`, `data-py` | spacing steps `0` `0.5` ... `24` (`--ca-space-<step>`) | layout primitives |
 | `data-align`, `data-justify`, `data-direction`, `data-wrap`, `data-columns` | see Layout primitives docs | layout primitives |
 | `data-<bp>-<prop>` | the same, from `sm` (600) `md` (900) `lg` (1200) `xl` (1536) px up | layout primitives |

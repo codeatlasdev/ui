@@ -13,6 +13,8 @@
 	"./seo/aeo": 1350,
 	"./analytics": 1450,
 	"./pwa": 1820,
+	"./state": 23100,
+	"./state (own code, Svelte external)": 3420,
 	"./motion": 32835,
 	"./motion (own code, Svelte external)": 4706,
 	"./offline": 42374,
