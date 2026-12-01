@@ -75,6 +75,34 @@ describe("Sheet", () => {
 		expect(Math.round(rect.left + rect.width / 2)).toBe(VIEWPORTS.desktop[0] / 2);
 	});
 
+	// #1535: Safari on iOS 26 sizes this content-height panel from its children's flex base, so a `flex: 1`
+	// body (base 0) collapsed to its padding and only the header and footer showed. Playwright's WebKit does
+	// not reproduce it: the content-sized base is the contract, the geometry is what it must keep.
+	describe("body is sized by its content (#1535)", () => {
+		const measure = async (rows: number) => {
+			await page.viewport(...VIEWPORTS.mobile);
+			await open({ rows });
+			await settled();
+			const panel = document.querySelector(".ca-sheet") as HTMLElement;
+			const body = document.querySelector(".ca-sheet__body") as HTMLElement;
+			expect(getComputedStyle(body).flexBasis).toBe("auto");
+			expect(body.clientHeight).toBeGreaterThan(0);
+			return { panel, body };
+		};
+
+		it("short content: the body shows all of it", async () => {
+			const { body } = await measure(0);
+			expect(body.scrollHeight).toBe(body.clientHeight);
+		});
+
+		it("tall content: the panel stops at max-height and the body scrolls", async () => {
+			const { panel, body } = await measure(80);
+			const max = Number.parseFloat(getComputedStyle(panel).maxHeight);
+			expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(max);
+			expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+		});
+	});
+
 	describe("swipe to dismiss (bottom sheet)", () => {
 		/** Pointer event with a synthetic `timeStamp`: the component derives release velocity from it, so tests control speed without wall-clock waits. */
 		const pointer = (type: string, y: number, t: number) => {

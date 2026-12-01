@@ -65,6 +65,31 @@ describe("Drawer", () => {
 		const rect = (document.querySelector(".ca-drawer") as HTMLElement).getBoundingClientRect();
 		expect(docked(rect)).toBe(true);
 	});
+
+	// #1535: the bottom panel has a content height, and Safari on iOS 26 sized it from a `flex: 1` body's
+	// base (0): the body collapsed. Playwright's WebKit does not reproduce it; see the Sheet test.
+	describe("side=bottom: body is sized by its content (#1535)", () => {
+		const measure = async (rows: number) => {
+			await open({ side: "bottom", rows });
+			const panel = document.querySelector(".ca-drawer") as HTMLElement;
+			const body = document.querySelector(".ca-drawer__body") as HTMLElement;
+			expect(getComputedStyle(body).flexBasis).toBe("auto");
+			expect(body.clientHeight).toBeGreaterThan(0);
+			return { panel, body };
+		};
+
+		it("short content: the body shows all of it", async () => {
+			const { body } = await measure(0);
+			expect(body.scrollHeight).toBe(body.clientHeight);
+		});
+
+		it("tall content: the panel stops at max-height and the body scrolls", async () => {
+			const { panel, body } = await measure(80);
+			const max = Number.parseFloat(getComputedStyle(panel).maxHeight);
+			expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(max);
+			expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+		});
+	});
 });
 
 describe("Drawer name (#285)", () => {

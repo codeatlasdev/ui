@@ -275,7 +275,9 @@
   	}
 
   	:global(.ca-sheet__body) {
-  		flex: 1;
+  		/* Content-sized base, not `flex: 1` (base 0): the panel has no height of its own, and Safari on
+  		   iOS 26 sized it from that 0 base, collapsing the body (#1535). min-height: 0 still scrolls it. */
+  		flex: 1 1 auto;
   		min-height: 0;
   		overflow-y: auto;
   		overscroll-behavior: contain;
