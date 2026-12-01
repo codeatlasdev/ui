@@ -13,6 +13,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { KPI_CONTEXT } from './context.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
+  import { countTo, decimalsOf, formatCount } from '../../utils/count.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { kpiCard } from '../../i18n/groups/kpiCard.js';
   const t = useMessages(kpiCard);
@@ -89,14 +90,8 @@
 
   // Counting: `tween` holds the number on screen while a change animates, null the rest of the time.
   const target = $derived(typeof value === 'number' ? value : null);
-  const decimals = $derived(target === null ? 0 : Math.min(4, (String(target).split('.')[1] ?? '').length));
-  function write(n: number, exact: boolean): string {
-    const loc = locale();
-    if (format === 'currency') return new Intl.NumberFormat(loc, { style: 'currency', currency: currency ?? 'BRL' }).format(n);
-    if (!format) return exact ? String(n) : n.toFixed(decimals);
-    const digits = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
-    return new Intl.NumberFormat(loc, format === 'percent' ? { ...digits, style: 'unit', unit: 'percent' } : digits).format(n);
-  }
+  const decimals = $derived(target === null ? 0 : decimalsOf(target));
+  const write = (n: number, exact: boolean) => formatCount(n, locale(), format, currency, decimals, exact);
   const shown = $derived(
     value === null ? t().kpiCard.noData : typeof value === 'string' ? glued(value) : write(value, true)
   );
@@ -113,21 +108,7 @@
       tween = null;
       return;
     }
-    let raf = 0;
-    let t0: number | undefined;
-    const tick = (now: number) => {
-      t0 ??= now;
-      const p = Math.min(1, (now - t0) / DURATION);
-      if (p >= 1) {
-        tween = null;
-        return;
-      }
-      tween = from + (to - from) * (1 - (1 - p) ** 3);
-      raf = requestAnimationFrame(tick);
-    };
-    tween = from;
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return countTo(from, to, DURATION, (n) => (tween = n), () => (tween = null));
   });
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);

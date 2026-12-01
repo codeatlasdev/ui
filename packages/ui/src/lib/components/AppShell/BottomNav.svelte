@@ -291,6 +291,55 @@
       color: var(--ca-brand-text);
     }
 
+    /* Sliding indicator (`slideMarkers()` from @codeatlasdev/ui/motion, #1098): one bar over the tabs, moved by
+       custom properties alone. The columns are equal, so tab i of n is i whole bar-widths from the start; the
+       transition runs on the duration token (0 under reduced motion). Up to 8 tabs, the most a bar holds. */
+    :global(:root[data-ca-markers] .ca-bottom-nav) {
+      --ca-nav-n: 1;
+      --ca-nav-i: 0;
+    }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(2):last-child)) { --ca-nav-n: 2; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(3):last-child)) { --ca-nav-n: 3; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(4):last-child)) { --ca-nav-n: 4; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(5):last-child)) { --ca-nav-n: 5; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(6):last-child)) { --ca-nav-n: 6; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(7):last-child)) { --ca-nav-n: 7; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(8):last-child)) { --ca-nav-n: 8; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(2).ca-bottom-nav__btn--active)) { --ca-nav-i: 1; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(3).ca-bottom-nav__btn--active)) { --ca-nav-i: 2; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(4).ca-bottom-nav__btn--active)) { --ca-nav-i: 3; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(5).ca-bottom-nav__btn--active)) { --ca-nav-i: 4; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(6).ca-bottom-nav__btn--active)) { --ca-nav-i: 5; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(7).ca-bottom-nav__btn--active)) { --ca-nav-i: 6; }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(8).ca-bottom-nav__btn--active)) { --ca-nav-i: 7; }
+    :global(:root[data-ca-markers] .ca-bottom-nav::before) {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline-start: var(--ca-safe-left);
+      width: calc((100% - var(--ca-safe-left) - var(--ca-safe-right)) / var(--ca-nav-n));
+      height: var(--ca-border-width-focus);
+      box-sizing: border-box;
+      border-inline: var(--ca-space-4) solid transparent;
+      background: var(--ca-brand-fill);
+      background-clip: padding-box;
+      border-radius: var(--ca-radius-pill);
+      translate: calc(var(--ca-nav-i) * 100%) 0;
+      opacity: 0;
+      transition:
+        translate var(--ca-duration-base) var(--ca-ease-standard),
+        opacity var(--ca-paint-fast) var(--ca-ease-standard);
+      pointer-events: none;
+    }
+    :global(:root[data-ca-markers] .ca-bottom-nav:has(> .ca-bottom-nav__btn--active)::before) {
+      opacity: 1;
+    }
+    @media (forced-colors: active) {
+      :global(:root[data-ca-markers] .ca-bottom-nav::before) {
+        background-color: Highlight;
+      }
+    }
+
     /* A group of the "More" list starts on its own row, under a hairline. */
     .ca-bottom-nav__more-li--group-start {
       grid-column-start: 1;

@@ -154,6 +154,24 @@ Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), 
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
 
+## AnimatedNumber
+
+`import { AnimatedNumber } from "@codeatlasdev/ui/motion"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value` | `number` |  | The number to show. A new value counts from the one on screen. |
+| `from?` | `number` |  | Where the first count starts. Without it the first render shows `value` as is; with it (`from={0}`) the number counts up on mount. The server always renders `value`. |
+| `duration?` | `number` | `700` | Count time in ms (ease-out cubic). Default 700. |
+| `format?` | `CountFormat \| ((n: number) => string)` |  | How the number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`), `'percent'` (the value is in percent points), or a function that writes it yourself. |
+| `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
+| `flash?` | `boolean` | `false` | Flash the number for 1.2 s when `value` changes (the `liveFlash` action). Default false. |
+| `class?` | `string` | `''` |  |
+
+Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`
+
+Parts: `ca-animated-number`
+
 ## AppForm
 
 `import { AppForm } from "@codeatlasdev/ui"`
@@ -546,9 +564,9 @@ Snippets: `overflow`: Extra content in the "More" sheet under the modules (searc
 
 Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
 
-Variables: `--ca-focus-offset`
+Variables: `--ca-focus-offset` `--ca-nav-i` `--ca-nav-n`
 
-Data attributes: `data-ca-shell` (`desktop` `mobile`)
+Data attributes: `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`)
 
 ## Box
 
@@ -4993,11 +5011,11 @@ Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'value' \| 'type' \| 'role'>`
 
-Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon`
+Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
 
 Variables: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 
-Data attributes: `data-brand`, `data-state` (`active`), `data-variant` (`line`)
+Data attributes: `data-brand`, `data-ca-markers`, `data-state` (`active`), `data-variant` (`line`)
 
 Tokens: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 
@@ -9642,6 +9660,108 @@ Types:
 | `scheme` | `"light" \| "dark"` |  |
 | `colors` | `MapColors` |  |
 | `color` | `(token: string, alpha?: number) => Rgba` | Resolves any token to RGBA under the current theme; reactive like `colors`. |
+
+## @codeatlasdev/ui/motion
+
+### celebrate
+
+`import { celebrate } from "@codeatlasdev/ui/motion"`
+
+Confetti on demand, on a canvas of its own that is removed when it ends. The engine is imported the first time it runs, so it is not in your initial bundle. Under `prefers-reduced-motion` it draws nothing. Resolves with the running burst, or `undefined` when nothing ran (reduced motion, or the `key` was already celebrated).
+
+```ts
+function celebrate(options?: CelebrateOptions): Promise<Celebration | undefined>
+```
+
+### fadeIn
+
+`import { fadeIn } from "@codeatlasdev/ui/motion"`
+
+Svelte transition: fade in while rising `y` px (default 8) over `--ca-duration-base`. No duration under reduced motion.
+
+```ts
+function fadeIn(node: Element, options?: { y?: number; delay?: number; duration?: number }): TransitionConfig
+```
+
+### liveFlash
+
+`import { liveFlash } from "@codeatlasdev/ui/motion"`
+
+Flashes the element for 1.2 s each time the value changes, to say "this just updated" on a live dashboard. The first value and `undefined` (no data yet) never flash; with reduced motion nothing does. The tint is `--ca-live-flash-color` (default: the brand at 30%); `data-ca-flash` marks the element while it plays.
+
+```ts
+function liveFlash(node: HTMLElement, value?: unknown): { update(next?: unknown): void; destroy(): void; }
+```
+
+### reveal
+
+`import { reveal } from "@codeatlasdev/ui/motion"`
+
+Fades the element in and up once, when 15% of it first enters the viewport. Plays once, ignores `prefers-reduced-motion: reduce` by not animating at all, and shows the element as it is without JavaScript.
+
+```ts
+function reveal(node: HTMLElement, options?: RevealOptions): { destroy(): void; } | undefined
+```
+
+### slideMarkers
+
+`import { slideMarkers } from "@codeatlasdev/ui/motion"`
+
+Makes the active marker slide: the rail and panel pip, the bottom bar indicator, the pill or underline of `Tabs`, and the panel content when the module changes (old list out, new list in by 8 px, 120 ms, in the direction of the rail). Call once in the root layout; it returns the cleanup. Reduced motion, or a zero `--ca-motion-scale`, leaves every marker jumping as before.
+
+```ts
+function slideMarkers(): () => void
+```
+
+### stagger
+
+`import { stagger } from "@codeatlasdev/ui/motion"`
+
+Cascades the children of the element: each fades in and up 40 ms after the one before it. Children present when the action runs take part. Reduced motion shows them all at once.
+
+```ts
+function stagger(node: HTMLElement, options?: StaggerOptions): { destroy(): void; } | undefined
+```
+
+Types:
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `CelebrateOptions` | `interface CelebrateOptions { particles?: number; spread?: number; origin?: { x: number; y: number }; colors?: string[]; key?: string; once?: { has(key: string): boolean; add(key: string): unknown }; }` |  |
+| `EntranceOptions` | `interface EntranceOptions { y?: number; duration?: string; }` |  |
+| `RevealOptions` | `interface RevealOptions extends EntranceOptions { threshold?: number; }` |  |
+| `StaggerOptions` | `interface StaggerOptions extends EntranceOptions { step?: number; on?: "mount" \| "view"; }` |  |
+
+#### CelebrateOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `particles?` | `number` | Particles in the burst. Default 120. |
+| `spread?` | `number` | Fan width in degrees. Default 80. |
+| `origin?` | `{ x: number; y: number }` | Where it starts, as a share of the viewport. Default the bottom center. |
+| `colors?` | `string[]` | Fill colors. Default the brand and the four semantic tones. |
+| `key?` | `string` | Name of the milestone. A key celebrates once: a second call (an effect that ran twice, a remount) does nothing, also after the first one ended. |
+| `once?` | `{ has(key: string): boolean; add(key: string): unknown }` | Where the seen keys live, to carry "already celebrated" across reloads: any `Set`, or a persisted store with `has` and `add`. Without it the keys last until the page does. |
+
+#### EntranceOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `y?` | `number` | Rise in px the element travels while it fades in. Default 8. |
+| `duration?` | `string` | Duration as a CSS time or token. Default `var(--ca-duration-base)`. |
+
+#### RevealOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `threshold?` | `number` | Share of the element that must be in view before it plays, 0 to 1. Default 0.15. |
+
+#### StaggerOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `step?` | `number` | Delay in ms between one child and the next. Default 40. |
+| `on?` | `"mount" \| "view"` | `'mount'` (default) plays at once; `'view'` waits until the parent is 15% in view, once. |
 
 ## @codeatlasdev/ui/pwa
 

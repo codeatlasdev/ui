@@ -56,6 +56,7 @@
     if (tabs.activation === 'automatic') tabs.select(value);
   }}
 >
+  {#if active}<span class="ca-tabs-trigger__marker" aria-hidden="true"></span>{/if}
   {#if icon}
     <span class="ca-tabs-trigger__icon" data-brand={brandIcon ? '' : undefined} aria-hidden="true">{@render icon()}</span>
   {/if}
@@ -157,6 +158,42 @@
     :global(.ca-tabs-trigger__icon[data-brand]) {
       color: initial;
       opacity: 1;
+    }
+
+    /* The sliding marker (`slideMarkers()` from @codeatlasdev/ui/motion): one element per trigger, drawn only once
+       the app opted in. It then takes over the fill (pill) or the underline (line) from the active trigger, so
+       the motion helper can carry it to the next tab. A disabled tab keeps painting itself. */
+    :global(.ca-tabs-trigger__marker) {
+      display: none;
+    }
+    :global(:root[data-ca-markers] .ca-tabs-trigger) {
+      position: relative;
+      isolation: isolate;
+    }
+    :global(:root[data-ca-markers] .ca-tabs-trigger:not([disabled]) .ca-tabs-trigger__marker) {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--ca-brand-fill);
+      pointer-events: none;
+    }
+    :global(:root[data-ca-markers] .ca-tabs-trigger[data-state='active']:not([disabled], [data-variant='line'])) {
+      background: transparent;
+    }
+    :global(:root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled]) .ca-tabs-trigger__marker) {
+      inset: auto var(--ca-space-2) 0;
+      height: var(--ca-border-width-focus);
+      border-radius: var(--ca-radius-pill);
+    }
+    :global(:root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled])::after) {
+      background: transparent;
+    }
+    @media (forced-colors: active) {
+      :global(:root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled]) .ca-tabs-trigger__marker) {
+        background: Highlight;
+      }
     }
 
     :global(.ca-tabs-trigger:focus-visible) {

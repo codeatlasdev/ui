@@ -40,6 +40,8 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-acc
 
 Tokens: `--ca-rail-width` (rail width, default `52px`; the content offset, `--ca-shell-inset-left` and the stage inset read it; prop `railWidth` sets it), `--ca-rail-item-h` (rail button height, default `var(--ca-space-10)`), `--ca-rail-icon` (rail glyph size, default `18px`), `--ca-rail-pip-w` and `--ca-rail-pip-h` (active pip, default `var(--ca-space-1)` by `var(--ca-space-4)`). `data-tone="error" | "warning" | "neutral"` on `.ca-nav-module-badge` (`NavModule.badgeTone`) and on `.ca-nav-item__badge` (`NavItem.badgeTone`); no attribute is the brand tone. Props `railSeparators={false}` and `mobileHeader={false}` remove the rail hairlines and the mobile header (`--ca-shell-inset-top: 0`). With the prop `mobileBreakpoint` set, `.ca-shell` carries `data-ca-shell="mobile" | "desktop"` (from a `matchMedia` at that width, after hydration); without it there is no attribute and the static 900px media query decides. `.ca-rail__dock` carries `data-ca-overflow="scroll|more"` (`more` with `railOverflow={RailMore}`); `.ca-rail__menu` is the More menu (a popover whose offsets are `--ca-rail-menu-x` and `--ca-rail-menu-b`, written by the shell); `.ca-panel__footer` is the `panelFooter` slot pinned to the end of the panel and `.ca-panel__override` the body of a `panelOverride`.
 
+AppShell sliding markers (`slideMarkers()` from `@codeatlasdev/ui/motion`, which sets `data-ca-markers` on `<html>`): the rail pip `.ca-rail__pip` and the panel row pip `.ca-nav-item__pip` glide to the new row through a temporary `[data-ca-ghost="marker"]` element, and a module switch fades the panel list out and in through `[data-ca-ghost="panel"]` (8 px, 120 ms). The bottom bar draws one indicator on `.ca-bottom-nav::before`, moved by `--ca-nav-n` (tabs) and `--ca-nav-i` (active tab), up to 8 tabs; it is off until the app opts in.
+
 ## AudioPlayer
 
 `.ca-audio` `.ca-audio--inherit` `.ca-audio--voice` `.ca-audio__bar` `.ca-audio__bar--played` `.ca-audio__error` `.ca-audio__meta` `.ca-audio__rate` `.ca-audio__scrub` `.ca-audio__wave`
@@ -55,6 +57,12 @@ Tokens: `--ca-auth-panel-bg` (any tone: overrides the panel background, a color 
 `.ca-aspect`
 
 `--ca-aspect` (the ratio) is set inline from the `ratio` prop; `Image` writes the same property on `.ca-image--ratio` with `.ca-image--cover` or `.ca-image--contain`.
+
+## AnimatedNumber (`@codeatlasdev/ui/motion`)
+
+`.ca-animated-number`
+
+While it counts, the root holds an `aria-hidden` span with the running number and a `.ca-sr-only` one with the final value. `liveFlash` (and `flash`) sets `data-ca-flash` for the 1.2 s of the flash and tints it with `--ca-live-flash-color` (default the brand at 30%). `celebrate()` draws on a `canvas[data-ca-confetti]` it removes when it ends.
 
 ## Avatar
 
@@ -697,7 +705,9 @@ Tokens: `--ca-switch-{track-width,track-height,padding,border-width,border-color
 
 ## Tabs
 
-`.ca-tabs` `.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger` `.ca-tabs-trigger__icon`
+`.ca-tabs` `.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__marker`
+
+`.ca-tabs-trigger__marker` is the active tab's marker, drawn only while `slideMarkers()` (`@codeatlasdev/ui/motion`) is on (`data-ca-markers` on `<html>`): it then paints the pill fill or the line underline and slides to the next tab, and the trigger itself stops painting them.
 
 `data-fade="start|end|both"` on `.ca-tabs-list` (with `fade`) marks the edges that still hide tabs. Scoped variable: `--ca-tabs-scroll-gutter` (default `--ca-space-8`, the fade width), the room kept beside a revealed or focused tab while an edge is faded.
 
