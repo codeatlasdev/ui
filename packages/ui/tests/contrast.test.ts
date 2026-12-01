@@ -15,6 +15,11 @@ import { oklchToHex } from "../src/lib/utils/palette-generator.js";
 // WCAG 2 contrast on gamut-clipped sRGB, same conversion the package uses for chrome.
 // Colors are kept sRGB-encoded (0..1) so alpha blends the way browsers do it (in encoded space);
 // luminance linearizes only when computing the ratio.
+/** Every `selector { body }` rule of a stylesheet, read once. The selector run is matched with no lookahead,
+ * so this is linear in the source: a pattern like `[^{}]*(?::disabled|…)[^{}]*\{` retries its alternation at
+ * every position of a brace-free run and is quadratic in it (5 s under load over every component, #1498). */
+const cssRules = (src: string) =>
+	[...src.matchAll(/([^{}]*)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1], body: m[2] }));
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
 const linear = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = ([r, g, b]: number[]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
@@ -415,11 +420,13 @@ describe("--ca-focus-ring (#24)", () => {
 				if (e.isDirectory()) walk(u);
 				else if (/\.(svelte|css)$/.test(e.name) && !/\.test\./.test(e.name)) {
 					const src = readFileSync(u, "utf8");
-					for (const m of src.matchAll(
-						/([^{}]*:(?:focus-visible|focus-within|focus)\b[^{}]*)\{([^{}]*)\}/g
-					))
-						if (/--ca-brand-main/.test(m[2]) && !/focus-ring/.test(m[2]))
-							offenders.push(`${e.name}: ${m[1].trim().split("\n").pop()}`);
+					for (const { selector, body } of cssRules(src))
+						if (
+							/:(?:focus-visible|focus-within|focus)\b/.test(selector) &&
+							/--ca-brand-main/.test(body) &&
+							!/focus-ring/.test(body)
+						)
+							offenders.push(`${e.name}: ${selector.trim().split("\n").pop()}`);
 				}
 			}
 		};
@@ -438,11 +445,13 @@ describe("disabled controls keep their label legible (#19)", () => {
 				if (e.isDirectory()) walk(u);
 				else if (/\.(svelte|css)$/.test(e.name) && !/\.test\./.test(e.name)) {
 					const src = readFileSync(u, "utf8");
-					for (const m of src.matchAll(
-						/([^{}]*(?::disabled|\[aria-disabled|\[disabled|\[data-disabled|--disabled)[^{}]*)\{([^{}]*)\}/g
-					))
-						if (/(^|[;\s])opacity:\s*0?\.\d/.test(m[2]) && !/loading/.test(m[1]))
-							offenders.push(`${e.name}: ${m[1].trim().split("\n").pop()}`);
+					for (const { selector, body } of cssRules(src))
+						if (
+							/:disabled|\[aria-disabled|\[disabled|\[data-disabled|--disabled/.test(selector) &&
+							/(^|[;\s])opacity:\s*0?\.\d/.test(body) &&
+							!/loading/.test(selector)
+						)
+							offenders.push(`${e.name}: ${selector.trim().split("\n").pop()}`);
 				}
 			}
 		};
@@ -535,8 +544,9 @@ describe("Button tone=neutral (#357)", () => {
 
 	it("draws the label and border from neutral tokens, never the brand ones", () => {
 		for (const src of [btn, iconBtn]) {
-			const rules = [...src.matchAll(/([^{}]*--neutral[^{}]*)\{([^{}]*)\}/g)]
-				.map((m) => m[2])
+			const rules = cssRules(src)
+				.filter((r) => r.selector.includes("--neutral"))
+				.map((r) => r.body)
 				.join("\n");
 			expect(rules).toContain("--ca-text-primary");
 			expect(rules).toContain("--ca-outline-control");
@@ -572,8 +582,9 @@ describe("Button tone=danger (#700)", () => {
 
 	it("draws the label, border and tints from the error semantic, never the brand", () => {
 		for (const src of [btn, iconBtn]) {
-			const rules = [...src.matchAll(/([^{}]*--danger[^{}]*)\{([^{}]*)\}/g)]
-				.map((m) => m[2])
+			const rules = cssRules(src)
+				.filter((r) => r.selector.includes("--danger"))
+				.map((r) => r.body)
 				.join("\n");
 			expect(rules).toContain("--ca-semantic-error");
 			expect(rules).not.toContain("--ca-brand");
