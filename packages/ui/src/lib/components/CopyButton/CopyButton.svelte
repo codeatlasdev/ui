@@ -45,6 +45,7 @@
 
   async function copy() {
     if (!(await copyToClipboard(value))) {
+      announce(t().copyButton.failed);
       toast.error(t().copyButton.failed);
       return;
     }

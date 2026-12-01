@@ -34,6 +34,7 @@ The whole row is the hit area (at least 44px tall). With `href` it renders a lin
   { name: "pinned", type: "boolean", default: "false", description: "Shows the pin indicator." },
   { name: "muted", type: "boolean", default: "false", description: "Shows the muted indicator and a quiet badge." },
   { name: "active", type: "boolean", default: "false", description: "Selected row (aria-current)." },
+  { name: "disabled", type: "boolean", default: "false", description: "Not available now: a disabled button, or an `aria-disabled` link out of the Tab order." },
   { name: "typing", type: "boolean", default: "false", description: "Shows a typing indicator instead of the preview." },
   { name: "href", type: "string", description: "Render as a link." },
   { name: "onclick", type: "(e: MouseEvent) => void", description: "Click handler." },

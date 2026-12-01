@@ -209,6 +209,29 @@ Snippets: `filters` (`Snippet<[ListCtx<T>]>`): Extra filter controls rendered af
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
 
+## ApprovalCard
+
+`import { ApprovalCard } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `summary` | `string` |  | One sentence: what will happen. |
+| `details?` | `{ label: string; value: string }[]` | `[]` |  |
+| `risk?` | `"read" \| "write" \| "send" \| "delete"` |  |  |
+| `state?` | `'pending' \| 'approved' \| 'denied'` | `'pending'` | `pending` asks; `approved` and `denied` show the outcome and drop the buttons. |
+| `failed?` | `string[]` | `[]` | Items that failed after an approved run, one line each. |
+| `onapprove?` | `() => void` |  |  |
+| `ondeny?` | `(result: ToolDenied) => void` |  |  |
+| `gate?` | `ApprovalGate` |  | An approval gate (`createApprovalGate`) and the id of the tool call it holds: Approve and Deny answer it, so `gate.run(callId, execute)` runs the tool or resolves `{ denied: true }`. |
+| `callId?` | `string` |  |  |
+| `autofocus?` | `boolean` | `true` | Move focus to the card when it appears. Default true. |
+| `restoreFocus?` | `() => HTMLElement \| null \| undefined` |  | Where focus goes once the user decides: the composer. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-approval` `ca-approval__actions` `ca-approval__details` `ca-approval__failed` `ca-approval__head` `ca-approval__outcome` `ca-approval__summary`
+
+Data attributes: `data-outcome` (`partial`)
+
 ## AppSettings
 
 `import { AppSettings } from "@codeatlasdev/ui"`
@@ -811,6 +834,44 @@ Snippets: `children`
 
 Parts: `ca-chart-scope`
 
+## ChatError
+
+`import { ChatError } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `code` | `"run_in_progress" \| "rate_limited" \| "network" \| "timeout" \| "unknown"` |  |  |
+| `message?` | `string` |  |  |
+| `onretry?` | `() => void` |  |  |
+| `id?` | `string` |  | Identity of this failure: throttles the sound. |
+| `sound?` | `SoundProp` |  | Play the `error` cue (needs `@codeatlasdev/ui/sound`), once per `id`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-chat-error` `ca-chat-error__text`
+
+## ChatThreadList
+
+`import { ChatThreadList } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `threads` | `readonly ChatThread[]` |  |  |
+| `activeId?` | `string` |  |  |
+| `running?` | `string` |  | Id of the thread that is answering now. |
+| `onselect?` | `(id: string) => void` |  |  |
+| `onnew?` | `() => void` |  | Shows the New chat button. |
+| `onrename?` | `(id: string, title: string) => void` |  |  |
+| `ondelete?` | `(id: string) => void` |  |  |
+| `searchable?` | `boolean` | `false` |  |
+| `virtualizeAbove?` | `number` | `100` | Rows above which the list is virtualized. Default 100. |
+| `height?` | `string` | `'24rem'` | Height of the scrolling area when virtualized (any CSS length). Default `24rem`. |
+| `label?` | `string` |  | Name of the list. Default: localized "Conversations". |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-threads` `ca-threads__actions` `ca-threads__edit` `ca-threads__group` `ca-threads__input` `ca-threads__list` `ca-threads__none` `ca-threads__row` `ca-threads__spin`
+
+Internal (may change in any release): `ca-threads-spin`
+
 ## Checkbox
 
 `import { Checkbox } from "@codeatlasdev/ui"`
@@ -1206,6 +1267,7 @@ Parts: `ca-contextmenu`
 | `muted?` | `boolean` | `false` | Show the muted indicator and quiet the unread pill. |
 | `active?` | `boolean` | `false` | Selected row: `aria-current="true"` and a selected background. |
 | `typing?` | `boolean` | `false` | Replace the preview with the typing label. |
+| `disabled?` | `boolean` | `false` | Not available now (another conversation is responding): a disabled button, or an `aria-disabled` link out of the Tab order. |
 | `href?` | `string` |  | Renders an `<a>` instead of a button. |
 | `onclick?` | `(event: MouseEvent) => void` |  | Click handler. |
 | `class?` | `string` | `''` | Extra class on the row. |
@@ -2447,6 +2509,20 @@ Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
 
 Data attributes: `data-state` (`closed` `open`)
 
+## InlineCitation
+
+`import { InlineCitation } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `n` | `number` |  | Position in the sources list, from 1. |
+| `title` | `string` |  | Title of the source, for the accessible name. |
+| `idPrefix?` | `string` | `'chat'` | Same prefix as the `Sources` list of this message. Default `chat`. |
+| `onselect?` | `(n: number) => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-citation`
+
 ## InputGroup
 
 `import { InputGroup } from "@codeatlasdev/ui"`
@@ -2913,6 +2989,22 @@ Parts: `ca-bubble` `ca-bubble--in` `ca-bubble--out` `ca-bubble-row` `ca-bubble-r
 Variables: `--ca-audio-surface` `--ca-bubble-avatar` `--ca-bubble-radius` `--ca-bubble-tail`
 
 Data attributes: `data-grouped` (`last` `middle` `single`), `data-variant` (`solid`)
+
+## MessageFeedback
+
+`import { MessageFeedback } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `value?` | `Feedback \| null` | `null` | `bind:` |
+| `onchange?` | `(value: Feedback \| null) => void` |  |  |
+| `rating?` | `boolean` | `true` | Show the rating buttons. Default true. |
+| `reasons?` | `readonly string[]` | `[]` | Reasons offered after a thumbs down. |
+| `onreason?` | `(reason: string) => void` |  |  |
+| `copy?` | `string` |  | Text the Copy button copies. Without it there is no Copy button. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-feedback` `ca-feedback__rate` `ca-feedback__reasons`
 
 ## MethodBadge
 
@@ -3534,6 +3626,20 @@ Data attributes: `data-size` (`lg` `md` `sm`)
 
 Tokens: `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track`
 
+## PromptSuggestions
+
+`import { PromptSuggestions } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `readonly PromptSuggestion[]` |  |  |
+| `disabled?` | `boolean` | `false` |  |
+| `onpick?` | `(prompt: string) => void` |  | Called once with the prompt of the chosen chip. |
+| `label?` | `string` |  | Name of the group. Default: localized "Suggestions". |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-suggestion` `ca-suggestions`
+
 ## PropertyList
 
 `import { PropertyList } from "@codeatlasdev/ui"`
@@ -3749,6 +3855,23 @@ Data attributes: `data-disabled`, `data-on`
 
 Tokens: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-size`
 
+## Reasoning
+
+`import { Reasoning } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `streaming?` | `boolean` | `false` |  |
+| `durationMs?` | `number` |  | How long the model thought, in milliseconds. Unset while unknown: the title is just "Reasoning". |
+| `open?` | `boolean` | `untrack(() => streaming)` | `bind:` The text is shown. Bindable. Opens while streaming, folds after it. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `children`
+
+Parts: `ca-reasoning` `ca-reasoning__shimmer`
+
+Internal (may change in any release): `ca-reasoning-shimmer`
+
 ## RecordCell
 
 `import { RecordCell } from "@codeatlasdev/ui"`
@@ -3871,6 +3994,17 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'ar
 Parts: `ca-resizable`
 
 Data attributes: `data-direction` (`vertical`), `data-dragging`
+
+## RiskBadge
+
+`import { RiskBadge } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `risk` | `"read" \| "write" \| "send" \| "delete"` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-risk`
 
 ## RouteAnnouncer
 
@@ -4317,6 +4451,18 @@ Data attributes: `data-dragging`, `data-variant` (`rows`)
 
 Parts: `ca-sound-toggle` `ca-sound-toggle__btn` `ca-sound-toggle__volume`
 
+## Sources
+
+`import { Sources } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `sources` | `readonly ChatSource[]` |  |  |
+| `idPrefix?` | `string` | `'chat'` | Prefix of the row ids, so `InlineCitation` can find them. Use one per message. Default `chat`. |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-sources` `ca-sources__body` `ca-sources__host` `ca-sources__item` `ca-sources__list` `ca-sources__n` `ca-sources__text` `ca-sources__title`
+
 ## Sparkline
 
 `import { Sparkline } from "@codeatlasdev/ui/charts"`
@@ -4483,6 +4629,20 @@ Parts: `ca-steps`
 Snippets: `children`: Bar buttons.
 
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
+
+## StreamControls
+
+`import { StreamControls } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `status` | `"ready" \| "submitted" \| "streaming" \| "error"` |  |  |
+| `onstop?` | `() => void` |  |  |
+| `onretry?` | `() => void` |  |  |
+| `onregenerate?` | `() => void` |  |  |
+| `class?` | `string` | `''` |  |
+
+Parts: `ca-stream`
 
 ## StrikeThrough
 
@@ -5035,6 +5195,27 @@ Data attributes: `data-measuring`, `data-overflow` (`menu` `scroll`), `data-over
 
 Tokens: `--ca-toolbar-gap`
 
+## ToolCallCard
+
+`import { ToolCallCard } from "@codeatlasdev/ui"`
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `part` | `ToolPart` |  |  |
+| `label?` | `string` |  | Human name of the tool. Default: `part.name`. |
+| `errorFrom?` | `(output: unknown) => string \| null \| undefined` |  | Reads a failure out of a finished output: the message, or `null` when the output is fine. |
+| `timeoutMs?` | `number` | `30_000` | Milliseconds a pending or running call may take before it fails. `0` never times out. Default 30000. |
+| `open?` | `boolean` | `false` | `bind:` The result is shown. Bindable. |
+| `class?` | `string` | `''` |  |
+
+Snippets: `result`: Rich result (an image, a card) shown instead of the JSON of the output.; `approval`: Shown while the call waits for approval: an `ApprovalCard`.
+
+Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-toolcall--error` `ca-toolcall--running` `ca-toolcall__error` `ca-toolcall__head` `ca-toolcall__icon` `ca-toolcall__label` `ca-toolcall__names` `ca-toolcall__output` `ca-toolcall__spin` `ca-toolcall__state` `ca-toolcall__still` `ca-toolcall__tech` `ca-toolcall__toggle`
+
+Internal (may change in any release): `ca-toolcall-spin`
+
+Variables: `--ca-toolcall-accent`
+
 ## Tooltip
 
 `import { Tooltip } from "@codeatlasdev/ui"`
@@ -5299,8 +5480,8 @@ const BUILTIN_PRESETS: {
   toSorted: (compareFn?: ((a: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; reado…;
   toSpliced: { (start: number, deleteCount: number, ...items: ({ readonly id: "amber"; readonly label: "Amber"; …;
   with: (index: number, value: { readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; …;
-  __@iterator@344: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
-  readonly __@unscopables@346: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
+  __@iterator@371: () => ArrayIterator<{ readonly id: "amber"; readonly label: "Amber"; readonly color: "#c47a15"; rea…;
+  readonly __@unscopables@373: { readonly [x: number]: boolean | undefined; readonly length?: boolean | undefined; toString?: bool…;
 }
 ```
 
@@ -5365,6 +5546,16 @@ Copies `text` with the Clipboard API, falling back to `execCommand("copy")`. Res
 
 ```ts
 function copyToClipboard(text: string): Promise<boolean>
+```
+
+### createApprovalGate
+
+`import { createApprovalGate } from "@codeatlasdev/ui"`
+
+One gate per chat. A tool with consequences calls `gate.run(callId, execute)`; the `ApprovalCard` of that call (`gate` and `callId` props) answers it. The first answer wins; later ones are ignored.
+
+```ts
+function createApprovalGate(): ApprovalGate
 ```
 
 ### createDirtyGuard
@@ -5956,6 +6147,16 @@ The browser's History API: `pushState`/`replaceState`, back and forward through 
 const historyUrl: UrlAdapter
 ```
 
+### hostOf
+
+`import { hostOf } from "@codeatlasdev/ui"`
+
+The host of an absolute http(s) link, without `www.`.
+
+```ts
+function hostOf(url: string | null | undefined): string | undefined
+```
+
 ### isItemActive
 
 `import { isItemActive } from "@codeatlasdev/ui"`
@@ -6365,6 +6566,26 @@ const responsive: {
 }
 ```
 
+### retryTurn
+
+`import { retryTurn } from "@codeatlasdev/ui"`
+
+What "Try again" resends. Drops the failed answer `failedId` and everything after it, keeps the question it answered once, and, when `text` is given, collapses a question that an earlier retry already repeated. `question` is the message to resend (`regenerate`, or `sendMessage` with its text) without adding it again.
+
+```ts
+function retryTurn<T extends { id: string; role: string }>(messages: readonly T[], failedId: string, text?: (message: T) => string): { messages: T[]; question: T | undefined }
+```
+
+### safeHref
+
+`import { safeHref } from "@codeatlasdev/ui"`
+
+`url` when it is an http(s) or relative link, `undefined` for anything else (`javascript:`, `data:`…).
+
+```ts
+function safeHref(url: string | null | undefined): string | undefined
+```
+
 ### searchDocs
 
 `import { searchDocs } from "@codeatlasdev/ui"`
@@ -6682,6 +6903,16 @@ OKLCH of any evaluable CSS color (alpha dropped). Null if it cannot be evaluated
 function toOklch(color: string): Oklch | null
 ```
 
+### trimFailedTurn
+
+`import { trimFailedTurn } from "@codeatlasdev/ui"`
+
+Drops the failed answer, keeping everything up to and including the last user message, so a retry resends that question without adding it a second time.
+
+```ts
+function trimFailedTurn<T extends { role: string }>(messages: readonly T[]): T[]
+```
+
 ### uid
 
 `import { uid } from "@codeatlasdev/ui"`
@@ -6832,6 +7063,7 @@ Types:
 |---|---|---|
 | `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
+| `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; readonly pending: readonly string[]; }` |  |
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
 | `BrandColors` | `interface BrandColors { main: string; light: string; dark: string; contrast: string; }` |  |
 | `Breakpoint` | `type Breakpoint = "xs" \| keyof typeof SCALE;` |  |
@@ -6844,6 +7076,9 @@ Types:
 | `CardTokens` | `interface CardTokens { bg?: CssValue; radius?: CssValue; border?: CssValue; shadow?: CssValue; }` |  |
 | `CaTokenName` | `type CaTokenName = keyof CaTokenRegistry extends never ? never : keyof CaTokenRegistry & string;` | Names declared through `CaTokenRegistry`, else any `group.name` string. |
 | `CaTokenRegistry` | `interface CaTokenRegistry {}` | Registry of domain tokens an app declares, for typed names. Augment it to get autocomplete in `tokenRgba("status.new")`: |
+| `ChatErrorCode` | `type ChatErrorCode = "run_in_progress" \| "rate_limited" \| "network" \| "timeout" \| "unknown";` |  |
+| `ChatSource` | `interface ChatSource { title: string; url?: string; }` |  |
+| `ChatThread` | `interface ChatThread { id: string; title: string; updatedAt?: Date \| string \| number; }` |  |
 | `ColorScheme` | `type ColorScheme = "light" \| "dark" \| "system";` |  |
 | `ColorValue` | `type ColorValue = string \| { color: string; alpha: number };` | One color: any CSS color (`#rrggbb`, `oklch(1 0 0 / 0.62)`, `color-mix(…)`, `rgb(…)`) or an explicit alpha form that keeps the color and the opacity apart. |
 | `Columns` | `type Columns = (typeof COLUMNS)[number] \| `${(typeof COLUMNS)[number]}`;` |  |
@@ -6881,6 +7116,7 @@ Types:
 | `ElevationModel` | `type ElevationModel = "soft" \| "none" \| "hard" \| "glow";` | Shadow model: how elevation is drawn. |
 | `EmptyStateTokens` | `interface EmptyStateTokens { padding?: CssValue; titleSize?: CssValue; titleWeight?: CssValue; iconBg?: CssValue; iconBorder?: CssValue; iconRadius?: CssValue; titleGap?: CssValue; titleLeading?: CssValue; titleTracking?: CssValue; descriptionSize?: CssValue; descriptionLeading?: CssValue; descriptionMaxWidth?: CssValue; actionsMargin?: CssValue; }` |  |
 | `ExportColumn` | `interface ExportColumn<T extends object = Record<string, unknown>> { key: keyof T & string; header?: string; value?: (row: T) => unknown; }` |  |
+| `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
 | `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style. `outlined` is the style's own field. |
@@ -6947,6 +7183,7 @@ Types:
 | `PresetId` | `type PresetId = BuiltinPresetId \| (string & {});` | A built-in preset or a brand preset registered via `ThemeOptions.presets`. |
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
+| `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RelativeTimeShortOptions` | `interface RelativeTimeShortOptions extends FormatOptions { now?: Date \| number; style?: "short" \| "narrow"; }` | Options of `formatRelativeTimeShort`. |
@@ -6967,6 +7204,7 @@ Types:
 | `SpringName` | `type SpringName = keyof typeof springs;` | Name of a preset in `springs`. |
 | `SpringOptions` | `interface SpringOptions { reducedMotion?: boolean; restDelta?: number; }` | Options of `springCurve` and `springTween`. |
 | `StageInsets` | `interface StageInsets { top: number; right: number; bottom: number; left: number; }` |  |
+| `StreamStatus` | `type StreamStatus = "ready" \| "submitted" \| "streaming" \| "error";` |  |
 | `SurfaceColors` | `interface SurfaceColors { sunken: string; base: string; raised: string; overlay: string; }` |  |
 | `SurfaceStyle` | `type SurfaceStyle = \| "glass" \| "frosted" \| "solid" \| "flat" \| "outlined" \| "neumorphic" \| "clay" \| "tonal" \| "chrome";` | Surface material, the `defaultStyle` knob of the theme (default `solid`). glass/frosted blur the backdrop and are opt-in; the rest are opaque. |
 | `SwitchSizeTokens` | `interface SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; thumbSize?: CssValue; }` |  |
@@ -6982,6 +7220,12 @@ Types:
 | `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; }` |  |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
 | `TokenValue` | `type TokenValue = string \| { light?: string; dark?: string };` | One domain token: a single color for both schemes, or one per scheme (a missing side uses the other). |
+| `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
+| `ToolDenied` | `interface ToolDenied { denied: true; }` | The result a denied tool call hands back to the model. |
+| `ToolPart` | `interface ToolPart { name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; }` |  |
+| `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
+| `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
+| `ToolState` | `type ToolState = "pending" \| "running" \| "awaiting_approval" \| "done" \| "error";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
 | `TypeRole` | `type TypeRole = (typeof TYPE_ROLES)[number];` |  |
 | `TypeRoleSpec` | `interface TypeRoleSpec { size?: string; leading?: number \| string; tracking?: string; weight?: number; }` | One type role. Every part is optional: unset parts keep the default of the role. |
 | `TypeScale` | `type TypeScale = Partial<Record<TypeRole, TypeRoleSpec>>;` | The type scale by role: `title`, `heading`, `body`, `label`, `caption` and `num` (counts and times, with tabular digits). Library components that read `--ca-font-size-label`, `-body1` and `-caption` or `--ca-label-tracking` follow, so one entry restyles the app. |
@@ -7006,6 +7250,16 @@ Types:
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `onremove` | `() => void` |  |
+
+#### ApprovalGate
+
+| Field | Type | Notes |
+|---|---|---|
+| `wait` | `(callId: string) => Promise<ToolApproved \| ToolDenied>` | Resolves with `{ approved: true }` or `{ denied: true }` once `approve` or `deny` runs for `callId`, even if that ran first. |
+| `run` | `(callId: string, execute: () => R \| Promise<R>) => Promise<R \| ToolDenied>` | Holds `execute` back until the call is approved: resolves with its result, or with `{ denied: true }` (and never calls it) when the user denies. Hand the result to the model as the tool result. |
+| `approve` | `(callId: string) => void` |  |
+| `deny` | `(callId: string) => void` |  |
+| `pending` | `readonly string[]` | Calls that wait for an answer now. |
 
 #### AvatarTokens
 
@@ -7074,6 +7328,21 @@ Types:
 | `radius?` | `CssValue` | `--ca-card-radius`. @default the surface radius |
 | `border?` | `CssValue` | `--ca-card-border`: a full border shorthand, e.g. `1px solid var(--ca-outline-subtle)`. @default none |
 | `shadow?` | `CssValue` | `--ca-card-shadow`: a `box-shadow`, `none` for flat. @default the material shadow |
+
+#### ChatSource
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | `string` |  |
+| `url?` | `string` |  |
+
+#### ChatThread
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `title` | `string` |  |
+| `updatedAt?` | `Date \| string \| number` | Last activity: groups the thread under Today, Yesterday or Earlier. |
 
 #### CompactMoneyOptions
 
@@ -7713,6 +7982,14 @@ Types:
 |---|---|---|
 | `inputFontSize?` | `string` | Text-entry font size (--ca-input-font-size), e.g. `"0.875rem"`. Touch and narrow screens still get `max(16px, …)` so iOS Safari does not zoom into focused fields. |
 
+#### PromptSuggestion
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` | Text on the chip. |
+| `prompt` | `string` | What is sent when the chip is picked. |
+| `icon?` | `IconComponent` |  |
+
 #### RailMoreProps
 
 | Field | Type | Notes |
@@ -7958,6 +8235,28 @@ Types:
 | `description?` | `string` | Secondary, smaller line under the message. |
 | `action?` | `ToastAction` | One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. |
 | `sound?` | `SoundProp` | Plays the cue of the variant (`success`, `error`, `warning`, else `notify`) when the toast appears; a cue name replaces it. Needs `@codeatlasdev/ui/sound`. |
+
+#### ToolApproved
+
+| Field | Type | Notes |
+|---|---|---|
+| `approved` | `true` |  |
+
+#### ToolDenied
+
+| Field | Type | Notes |
+|---|---|---|
+| `denied` | `true` |  |
+
+#### ToolPart
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` | Technical name of the tool, for example `sessions_connect_whatsapp`. |
+| `state` | `ToolPartState` |  |
+| `input?` | `unknown` |  |
+| `output?` | `unknown` |  |
+| `errorText?` | `string` | Message of a failed call (`output-error`). |
 
 #### TypeRoleSpec
 

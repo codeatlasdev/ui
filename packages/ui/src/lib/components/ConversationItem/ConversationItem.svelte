@@ -42,6 +42,8 @@
     active?: boolean;
     /** Replace the preview with the typing label. */
     typing?: boolean;
+    /** Not available now (another conversation is responding): a disabled button, or an `aria-disabled` link out of the Tab order. */
+    disabled?: boolean;
     /** Renders an `<a>` instead of a button. */
     href?: string;
     /** Click handler. */
@@ -61,6 +63,7 @@
     muted = false,
     active = false,
     typing = false,
+    disabled = false,
     href,
     onclick,
     class: className = '',
@@ -111,12 +114,15 @@
     class:ca-conversation--unread={hasUnread}
     class:ca-conversation--active={active}
     aria-current={active ? 'true' : undefined}
-    {onclick}
+    aria-disabled={disabled || undefined}
+    tabindex={disabled ? -1 : undefined}
+    onclick={disabled ? (e) => e.preventDefault() : onclick}
   >{@render content()}</a>
 {:else}
   <button
     {...rest}
     type="button"
+    {disabled}
     class="ca-conversation {className}"
     class:ca-conversation--unread={hasUnread}
     class:ca-conversation--active={active}
@@ -158,6 +164,8 @@
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-conversation:hover { background: var(--ca-action-hover); }
+    .ca-conversation:disabled,
+    .ca-conversation[aria-disabled='true'] { color: var(--ca-text-disabled); cursor: default; background: transparent; }
     .ca-conversation--active,
     .ca-conversation--active:hover { background: var(--ca-action-selected); }
     .ca-conversation:focus-visible {

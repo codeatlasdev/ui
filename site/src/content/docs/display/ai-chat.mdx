@@ -1,0 +1,217 @@
+---
+title: AI chat blocks
+description: The pieces of an assistant conversation that a message bubble does not cover, in one family. A tool call card, an approval card, the model's reasoning, sources and citations, prompt suggestions, a thread list, stream controls, an error and message feedback.
+group: Display
+order: 19
+---
+import Props from "~/components/docs/Props.astro";
+
+```svelte
+<script>
+  import { ToolCallCard, ApprovalCard, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback, RiskBadge } from "@codeatlasdev/ui";
+</script>
+```
+
+The blocks do not talk to a chat SDK. They take plain values (`status`, a tool `part`, a list of `threads`) and call back (`onstop`, `onretry`, `onapprove`), so they sit on top of any stream. Part states of the AI SDK (`input-streaming`, `input-available`, `approval-requested`, `output-available`, `output-error`) are accepted as they come. Every string is localized in en and pt-BR, a state is never colour alone (icon and words too), and a change of state is spoken once through a polite status.
+
+## ToolCallCard
+
+One tool call as a card: waiting, running, waiting for approval, done or failed, each with its own icon, colour and accessible name ("Connect WhatsApp: Running"). `label` is the human name; the technical `part.name` stays beside it.
+
+```svelte
+<ToolCallCard
+  part={{ name: "sessions_connect_whatsapp", state: "output-available", input, output }}
+  label="Connect WhatsApp"
+  errorFrom={(output) => output?.error ?? null}
+/>
+```
+
+A tool that reports its failure inside a successful output (`{ error: "x" }`) is read with `errorFrom`: the card is an error, with the message, never a check. A call that is still waiting or running after `timeoutMs` (30 s; `0` turns it off) becomes an error "The tool did not respond", so nothing spins forever. The output sits behind a "Show result" button (`aria-expanded`, Enter and Space, focus stays on it) and is capped at 8 lines; the `result` snippet draws your own result instead (an image, a card), and the `approval` snippet shows an `ApprovalCard` while the state is `awaiting_approval`. Under `prefers-reduced-motion` the spinner holds still.
+
+<Props for="ToolCallCard" rows={[
+  { name: "part", type: "{ name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string }", description: "The tool call. `state` is `pending`, `running`, `awaiting_approval`, `done`, `error`, or an AI SDK part state." },
+  { name: "label", type: "string", description: "Human name of the tool. Default: `part.name`." },
+  { name: "errorFrom", type: "(output: unknown) => string | null | undefined", description: "Reads a failure out of a finished output: the message, or `null` when the output is fine." },
+  { name: "timeoutMs", type: "number", default: "30000", description: "Milliseconds a pending or running call may take before it fails. `0` never times out." },
+  { name: "open", type: "boolean", default: "false", description: "The result is shown. Bindable." },
+  { name: "result", type: "Snippet", description: "Rich result shown instead of the JSON of the output." },
+  { name: "approval", type: "Snippet", description: "Shown while the call is `awaiting_approval`." },
+]} />
+
+## ApprovalCard and RiskBadge
+
+Asks before an action with consequences runs. `summary` says what will happen, `details` lists the recipient, the text, the number affected, and `risk` tells how risky it is: `read`, `write`, `send` or `delete`, each with its own icon and words (`RiskBadge` is exported to reuse in a permission list). Approve and Deny answer once. Deny calls `ondeny({ denied: true })`: hand that to the model as the tool result and run nothing. Hold the tool call back until `onapprove`.
+
+```svelte
+<ApprovalCard
+  summary="Send this message to Ana"
+  risk="send"
+  details={[{ label: "To", value: "Ana Souza" }, { label: "Text", value: "Your order shipped" }]}
+  onapprove={run}
+  ondeny={(result) => addToolResult(result)}
+  restoreFocus={() => composer}
+/>
+```
+
+`createApprovalGate()` holds the tool back for you. Wrap the tool in `gate.run(callId, execute)`: `execute` does not run until the user approves, and a denial resolves `{ denied: true }` without running it. Give the card the same `gate` and `callId` and Approve and Deny answer it; hand what `run` resolves with to the chat as the tool result.
+
+```svelte
+<script>
+  import { ApprovalCard, createApprovalGate } from "@codeatlasdev/ui";
+  const gate = createApprovalGate();
+
+  // In the tool: nothing is written before "Approve".
+  async function createProposal(callId, input) {
+    return gate.run(callId, () => api.createProposal(input)); // or { denied: true }
+  }
+</script>
+
+<ApprovalCard {gate} callId={part.toolCallId} summary="Create this proposal" risk="write" />
+```
+
+Focus moves to the card when it appears and, once the user decides, to the element `restoreFocus` returns. After the run pass `state="approved"` with `failed` (one line per item) and the card says "Approved, but 2 items failed" and lists them: a partial failure is not a success.
+
+<Props for="ApprovalCard" rows={[
+  { name: "summary", type: "string", description: "One sentence: what will happen." },
+  { name: "details", type: "{ label: string; value: string }[]", description: "What is affected, as label and value pairs." },
+  { name: "risk", type: "'read' | 'write' | 'send' | 'delete'", description: "How much the action changes the world." },
+  { name: "state", type: "'pending' | 'approved' | 'denied'", default: "'pending'", description: "`approved` and `denied` show the outcome and drop the buttons." },
+  { name: "failed", type: "string[]", description: "Items that failed after an approved run." },
+  { name: "onapprove", type: "() => void", description: "Called once on Approve." },
+  { name: "ondeny", type: "(result: { denied: true }) => void", description: "Called once on Deny, with the result to hand the model." },
+  { name: "gate", type: "ApprovalGate", description: "From `createApprovalGate()`. With `callId`, Approve and Deny answer the held tool call." },
+  { name: "callId", type: "string", description: "Id of the tool call the gate holds." },
+  { name: "autofocus", type: "boolean", default: "true", description: "Move focus to the card when it appears." },
+  { name: "restoreFocus", type: "() => HTMLElement | null | undefined", description: "Where focus goes once the user decides: the composer." },
+]} />
+
+## Reasoning
+
+The model's thinking, from a `reasoning` part. The kit does not parse `<thinking>` tags out of text: send the reasoning as a part from the backend. While `streaming` it reads "Thinking…" with the text open; when the stream ends it reads "Thought for 3 s" ("less than 1 s" below a second) and folds within 400 ms, without moving focus. The status is spoken on the change, not on every chunk. The shimmer stops under `prefers-reduced-motion`.
+
+```svelte
+<Reasoning streaming={part.state === "streaming"} durationMs={elapsed}>{part.text}</Reasoning>
+```
+
+<Props for="Reasoning" rows={[
+  { name: "streaming", type: "boolean", default: "false", description: "The reasoning is still arriving." },
+  { name: "durationMs", type: "number", description: "How long the model thought. Unset, the title is just Reasoning." },
+  { name: "open", type: "boolean", description: "The text is shown. Bindable; opens while streaming and folds after it." },
+  { name: "children", type: "Snippet", description: "The reasoning text." },
+]} />
+
+## Sources and InlineCitation
+
+`Sources` is the numbered list of what an answer drew on: number, title and host. A title is a link only when the URL is http(s) or relative: a `javascript:` or `data:` URL stays plain text. Links open in a new tab with `rel="noopener noreferrer"`. Without sources nothing is rendered. `InlineCitation` is the `[1]` inside the sentence: a button named "Source 1: Pricing guide" that moves focus to that row. Use one `idPrefix` per message for both.
+
+```svelte
+<p>Plans start at $9 <InlineCitation n={1} title="Pricing guide" idPrefix={message.id} />.</p>
+<Sources sources={[{ title: "Pricing guide", url: "https://example.com/pricing" }]} idPrefix={message.id} />
+```
+
+`safeHref(url)` and `hostOf(url)` are exported for your own rendering.
+
+<Props for="Sources" rows={[
+  { name: "sources", type: "{ title: string; url?: string }[]", description: "The sources, in citation order." },
+  { name: "idPrefix", type: "string", default: "'chat'", description: "Prefix of the row ids, so an `InlineCitation` finds them." },
+]} />
+<Props title="InlineCitation props" for="InlineCitation" rows={[
+  { name: "n", type: "number", description: "Position in the sources list, from 1." },
+  { name: "title", type: "string", description: "Title of the source, for the accessible name." },
+  { name: "idPrefix", type: "string", default: "'chat'", description: "Same prefix as the `Sources` of this message." },
+  { name: "onselect", type: "(n: number) => void", description: "Called with the number when it is activated." },
+]} />
+
+## PromptSuggestions
+
+Chips with ready-made questions for an empty chat. The app passes the list for the screen; each chip has a 44 px target on touch and a focus ring, and `disabled` (while an answer streams) blocks the click and the Tab stop. `onpick` runs once with the prompt. Without items nothing is rendered.
+
+```svelte
+<PromptSuggestions items={[{ label: "Budget", prompt: "Show my budget" }]} onpick={send} disabled={busy} />
+```
+
+<Props for="PromptSuggestions" rows={[
+  { name: "items", type: "{ label: string; prompt: string; icon?: IconComponent }[]", description: "The chips." },
+  { name: "disabled", type: "boolean", default: "false", description: "No click and no Tab stop." },
+  { name: "onpick", type: "(prompt: string) => void", description: "Called once with the prompt of the chosen chip." },
+  { name: "label", type: "string", description: "Name of the group. Default: localized Suggestions." },
+]} />
+
+## ChatThreadList
+
+The conversations of a chat under Today, Yesterday and Earlier (pass them newest first), each a `ConversationItem` with `aria-current="true"` on the active one. The arrow keys, Home and End move focus between rows and Enter opens. Above 100 rows it renders through `VirtualList`: 500 conversations keep a few dozen rows in the DOM. While `running` names a conversation that is answering, the other rows are disabled and that one reads "Responding", announced once. `searchable` adds a debounced search; `onrename` and `ondelete` add a pencil and a bin to each row (delete asks first). The row actions show on hover for a mouse and are always visible on touch and on focus.
+
+```svelte
+<ChatThreadList {threads} activeId={id} running={streamingId} onselect={open} onnew={create} searchable />
+```
+
+<Props for="ChatThreadList" rows={[
+  { name: "threads", type: "{ id: string; title: string; updatedAt?: Date | string | number }[]", description: "The conversations, newest first. An empty title reads Untitled." },
+  { name: "activeId", type: "string", description: "The open conversation: `aria-current=\"true\"`." },
+  { name: "running", type: "string", description: "Id of the conversation that is answering. The others are disabled." },
+  { name: "onselect", type: "(id: string) => void", description: "Called when a row is opened." },
+  { name: "onnew", type: "() => void", description: "Shows the New chat button." },
+  { name: "onrename", type: "(id: string, title: string) => void", description: "Adds a rename pencil to each row." },
+  { name: "ondelete", type: "(id: string) => void", description: "Adds a bin to each row, after a confirmation." },
+  { name: "searchable", type: "boolean", default: "false", description: "Adds a debounced search box." },
+  { name: "virtualizeAbove", type: "number", default: "100", description: "Rows above which the list is virtualized." },
+  { name: "height", type: "string", default: "'24rem'", description: "Height of the scrolling area when virtualized." },
+  { name: "label", type: "string", description: "Name of the list. Default: localized Conversations." },
+]} />
+
+## StreamControls and ChatError
+
+`StreamControls` shows the one button the stream needs: Stop while it is `submitted` or `streaming`, Try again after an `error`, Regenerate when `ready`. A button shows only when its handler is given. `ChatError` takes a code (`run_in_progress`, `rate_limited`, `network`, `timeout`, `unknown`), not free text, so the wording is localized and stays the same: a 409 reads "A response is already in progress in this conversation." It is one `role="alert"`, spoken once, and focus goes to Try again. `message` replaces the text of the code (a quota with the real number).
+
+A retry must not ask the question twice. `retryTurn(messages, failedId, text?)` drops the failed answer and everything after it, keeps the question it answered once and, with `text`, collapses a question an earlier retry already repeated. It returns the trimmed `messages` and the `question` to resend: the thread has the same number of user messages before and after. `trimFailedTurn(messages)` is the lower-level cut (everything up to the last user message).
+
+```svelte
+<script>
+  import { retryTurn } from "@codeatlasdev/ui";
+
+  function retry(failedId) {
+    const { messages: kept } = retryTurn(chat.messages, failedId, (m) => m.text);
+    chat.setMessages(kept);
+    chat.regenerate(); // resends the question that is already there, not a second copy
+  }
+</script>
+```
+
+```svelte
+<StreamControls status={chat.status} onstop={chat.stop} onregenerate={regenerate} />
+{#if chat.error}<ChatError code="run_in_progress" id={chat.error.id} sound onretry={retry} />{/if}
+```
+
+The error cue plays only with `sound` (it needs `@codeatlasdev/ui/sound`), at most once per `id`.
+
+<Props for="StreamControls" rows={[
+  { name: "status", type: "'ready' | 'submitted' | 'streaming' | 'error'", description: "The state of the stream." },
+  { name: "onstop", type: "() => void", description: "Shows Stop while the stream runs." },
+  { name: "onretry", type: "() => void", description: "Shows Try again after an error." },
+  { name: "onregenerate", type: "() => void", description: "Shows Regenerate when ready." },
+]} />
+<Props title="ChatError props" for="ChatError" rows={[
+  { name: "code", type: "'run_in_progress' | 'rate_limited' | 'network' | 'timeout' | 'unknown'", description: "Why the answer did not arrive." },
+  { name: "message", type: "string", description: "Replaces the text of the code." },
+  { name: "onretry", type: "() => void", description: "Shows Try again and takes focus." },
+  { name: "id", type: "string", description: "Identity of this failure: throttles the sound." },
+  { name: "sound", type: "boolean | CueName", description: "Play the error cue, once per `id`." },
+]} />
+
+## MessageFeedback
+
+The actions under a message: a pair of toggle buttons to rate the response (`aria-pressed`), reasons after a thumbs down and Copy. Tab reaches the pair once, the arrow keys move between the two, Enter or Space chooses, and choosing the chosen one again clears it. The buttons are always visible, not only on hover, and 44 px on touch. A copy the browser refuses says "Could not copy" and never draws the check (`CopyButton` now does the same everywhere). `rating={false}` keeps only Copy, for the user's own messages.
+
+```svelte
+<MessageFeedback bind:value={rating} copy={message.text} reasons={["Wrong", "Too long"]} onreason={send} />
+```
+
+<Props for="MessageFeedback" rows={[
+  { name: "value", type: "'up' | 'down' | null", default: "null", description: "The rating. Bindable." },
+  { name: "onchange", type: "(value: 'up' | 'down' | null) => void", description: "Called when the rating changes." },
+  { name: "rating", type: "boolean", default: "true", description: "Show the rating buttons." },
+  { name: "reasons", type: "string[]", description: "Reasons offered after a thumbs down." },
+  { name: "onreason", type: "(reason: string) => void", description: "Called with the chosen reason." },
+  { name: "copy", type: "string", description: "Text the Copy button copies. Without it there is no Copy button." },
+]} />
+

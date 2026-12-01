@@ -5,6 +5,7 @@
 // bundle that imports it ships the whole catalog: tree-shaking drops it when unused.
 
 import { accountMenu } from "./groups/accountMenu.js";
+import { aiChat } from "./groups/aiChat.js";
 import { alert } from "./groups/alert.js";
 import { alertDialog } from "./groups/alertDialog.js";
 import { appForm } from "./groups/appForm.js";
@@ -98,6 +99,7 @@ import { virtualList } from "./groups/virtualList.js";
 export const groups = {
 	common,
 	accountMenu,
+	aiChat,
 	alert,
 	autosave,
 	alertDialog,
