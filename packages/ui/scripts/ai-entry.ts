@@ -29,7 +29,26 @@ export interface Recipe {
 	example?: string;
 	/** Markdown of the whole section, heading excluded. */
 	markdown: string;
+	/** Docs slug of the page the recipe lives on. */
+	page: string;
 }
+
+/**
+ * The pages that hold recipes (one `## ` section each): the main Recipes page and the niche ones moved out of it
+ * so the core page, which llms-full.txt includes in full, stays small.
+ */
+export const RECIPE_PAGES: readonly string[] = [
+	ENTRY_PAGES.recipes,
+	"getting-started/map-page-recipe",
+	"getting-started/landing-page-recipe",
+];
+
+/** Every recipe of `RECIPE_PAGES`, given the markdown of a page by its slug. */
+export const collectRecipes = (markdownOf: (slug: string) => string | undefined): Recipe[] =>
+	RECIPE_PAGES.flatMap((slug) => {
+		const markdown = markdownOf(slug);
+		return markdown ? parseRecipes(markdown, slug) : [];
+	});
 
 const slugify = (s: string) =>
 	s
@@ -41,7 +60,7 @@ const slugify = (s: string) =>
  * Splits the markdown of the recipes page into one recipe per `## ` section that carries a fenced example.
  * The intro and the closing "does not fit" section have no example and are not recipes.
  */
-export function parseRecipes(markdown: string): Recipe[] {
+export function parseRecipes(markdown: string, page: string = ENTRY_PAGES.recipes): Recipe[] {
 	const out: Recipe[] = [];
 	let inFence = false;
 	let cur: { title: string; lines: string[] } | undefined;
@@ -53,7 +72,13 @@ export function parseRecipes(markdown: string): Recipe[] {
 		const fence =
 			body.match(/```svelte[^\n]*\n([\s\S]*?)\n```/) ?? body.match(/```[a-z]*\n([\s\S]*?)\n```/);
 		if (fence)
-			out.push({ id: slugify(cur.title), title: cur.title, example: fence[1], markdown: body });
+			out.push({
+				id: slugify(cur.title),
+				title: cur.title,
+				example: fence[1],
+				markdown: body,
+				page,
+			});
 		cur = undefined;
 	};
 	for (const line of markdown.split("\n")) {
@@ -293,7 +318,7 @@ export function buildLlmsRecipe(i: { site: string; recipe: Recipe }): string {
 	return [
 		`# ${i.recipe.title}`,
 		"",
-		`Recipe of ${i.site}${llmsPagePath(ENTRY_PAGES.recipes)}. Index: ${i.site}/llms.txt`,
+		`Recipe of ${i.site}${llmsPagePath(i.recipe.page)}. Index: ${i.site}/llms.txt`,
 		"",
 		i.recipe.markdown,
 		"",
