@@ -40,6 +40,18 @@
     to: { column: string; index: number };
   }
 
+  /**
+   * `onmove` of a drop or a menu move of a selected card while `selection="multiple"` has several cards
+   * selected. It is a `KanbanMove` of the dragged card (apps that ignore `cards` still move that one) plus
+   * the whole list.
+   */
+  export interface KanbanMoveMany<T> extends KanbanMove<T> {
+    /** Every card that moves, the dragged one first, the rest in board order. */
+    cards: T[];
+    /** Where each of `cards` came from, in the same order. */
+    fromEach: { column: string; index: number }[];
+  }
+
   export interface KanbanCardState {
     dragging: boolean;
     /** Another card of the board is being dragged. */
@@ -48,7 +60,7 @@
 </script>
 
 <script lang="ts" generics="T">
-  import { ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
+  import { Check, ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { kanban } from '../../i18n/groups/kanban.js';
@@ -99,6 +111,33 @@
     columnMenu?: Snippet<[KanbanColumn<T>]>;
     /** With a `summary`: the count becomes a button that swaps the count and the summary. */
     onsummarychange?: (columnId: string, shown: boolean) => void;
+    /**
+     * Wheel over the board. `native` (default): only `deltaX`, Shift+wheel and a drag of the background move it
+     * sideways; a vertical wheel over the background does nothing, over a list it scrolls the list.
+     * `horizontal`: a vertical wheel over the gaps and empty lists also pans the board sideways.
+     */
+    wheelPan?: 'native' | 'horizontal';
+    /** Desktop: fade the board edge that hides columns. Default false (the stage arrows still show). */
+    edgeFade?: boolean;
+    /**
+     * A drag near the edge of the board, or of a column list, scrolls it. `edge`: width of the zone (px,
+     * default 48). `speed`: top speed at the very edge (px per second, default 900). `false`: off.
+     */
+    autoScroll?: { edge?: number; speed?: number } | false;
+    /**
+     * `multiple`: X toggles the focused card, Shift+X and Shift+click add to the selection, Ctrl/Cmd+A
+     * selects the column, Escape clears it, a touch screen gets a checkbox per card. Dragging a selected
+     * card (or "Move to…") moves all of them: `onmove` receives a `KanbanMoveMany`. Default `none`.
+     */
+    selection?: 'none' | 'multiple';
+    /** The selected card ids. Pass it to control the selection; without it the board keeps its own. */
+    selected?: Set<string>;
+    onselectionchange?: (ids: Set<string>) => void;
+    /**
+     * Space on a card opens this preview (a non-modal dialog by the card; Escape or a press outside closes
+     * it). Space no longer lifts the card: Enter does, and a link card is lifted by drag or "Move to…".
+     */
+    peek?: Snippet<[T]>;
     /** `card` (default): each column is a framed, tinted panel. `flat`: no column surface or border (the board draws only the cards). */
     variant?: 'card' | 'flat';
     /** `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. */
@@ -180,10 +219,17 @@
     onadd,
     columnMenu,
     onsummarychange,
+    wheelPan = 'native',
+    edgeFade = false,
+    autoScroll = {},
+    selection = 'none',
+    selected: selectedProp,
+    onselectionchange,
+    peek,
   }: Props = $props();
 
   const t = useMessages(kanban);
-  const dnd = useDnd();
+  const dnd = useDnd({ threshold: 5, holdMs: 250 });
   const uid = $props.id();
   // Read once at init: context lookups are only valid during component initialisation.
   const inheritedLevel = sectionHeadingLevel(2);
@@ -272,14 +318,42 @@
     return (el?.textContent ?? id).trim().replace(/\s+/g, ' ') || id;
   };
 
+  // ── Selection (selection="multiple") ──────────────────────────────────────
+  let picked = $state(new Set<string>());
+  const chosen = $derived(selection === 'multiple' ? (selectedProp ?? picked) : new Set<string>());
+  function select(next: Set<string>) {
+    picked = next;
+    onselectionchange?.(next);
+    if (next.size) announce(t().kanban.selected(next.size));
+  }
+  function toggleCard(id: string, add: boolean) {
+    const next = add ? new Set(chosen) : new Set<string>(chosen.has(id) && chosen.size === 1 ? [] : [id]);
+    if (add) next.has(id) ? next.delete(id) : next.add(id);
+    select(next);
+  }
+  /** The selected cards that are on the board, in board order. */
+  const boardOrder = () => columns.flatMap((c) => c.items.map(getId)).filter((id) => chosen.has(id));
+
   function commit(cardId: string, toColumn: string, toIndex: number) {
     const hit = byId(cardId);
     if (!hit) return;
-    onmove?.({
+    const move = {
       card: hit.card,
       from: { column: hit.column.id, index: hit.index },
       to: { column: toColumn, index: toIndex },
-    });
+    };
+    if (chosen.size > 1 && chosen.has(cardId)) {
+      const ids = [cardId, ...boardOrder().filter((id) => id !== cardId)];
+      const hits = ids.flatMap((id) => byId(id) ?? []);
+      select(new Set());
+      const many: KanbanMoveMany<T> = {
+        ...move,
+        cards: hits.map((h) => h.card),
+        fromEach: hits.map((h) => ({ column: h.column.id, index: h.index })),
+      };
+      return onmove?.(many);
+    }
+    onmove?.(move);
   }
 
   function ondrop(e: { id: string; to: { container: string; index: number } }) {
@@ -288,8 +362,9 @@
 
   function moveTo(cardId: string, column: KanbanColumn<T>) {
     const name = cardName(cardId);
+    const count = chosen.has(cardId) ? chosen.size : 1;
     commit(cardId, column.id, 0);
-    announce(t().kanban.moved(name, column.label));
+    announce(count > 1 ? t().kanban.movedMany(count, column.label) : t().kanban.moved(name, column.label));
   }
 
   // Compact: "Move to…" and the "+N" stage list are one bottom sheet (#1064), not a menu by the button.
@@ -388,8 +463,8 @@
       id = -1;
       node.removeAttribute('data-panning');
     };
-    // A vertical wheel over the gaps scrolls the board sideways; trackpad deltaX and wheels over a
-    // column list (which scrolls itself) stay native. The target is decided on the first tick of a
+    // `wheelPan="horizontal"`: a vertical wheel over the gaps scrolls the board sideways; trackpad deltaX and
+    // wheels over a column list (which scrolls itself) stay native. `native` leaves only Shift+wheel to us. The target is decided on the first tick of a
     // gesture and held until the wheel rests (160 ms): the board slides under a still cursor, and
     // re-deciding per event handed the rest of the gesture to the list now under it (#1049).
     // Shift+wheel is always sideways, over a list too.
@@ -403,7 +478,7 @@
       if (lock === null) {
         const inList = (e.target as Element).closest('.ca-kanban__list');
         const listScrolls = !!inList && inList.scrollHeight > inList.clientHeight;
-        lock = vertical && (e.shiftKey || !listScrolls) ? 'board' : 'native';
+        lock = vertical && (e.shiftKey || (wheelPan === 'horizontal' && !listScrolls)) ? 'board' : 'native';
       }
       if (lock !== 'board' || !vertical || node.scrollWidth <= node.clientWidth) return;
       e.preventDefault();
@@ -444,18 +519,106 @@
     onloadmore?.(c.id);
   }
 
+  // Shift+click adds a card to the selection and does not follow a link.
+  function onBoardClick(e: MouseEvent) {
+    if (selection !== 'multiple' || !e.shiftKey || !(e.target instanceof Element)) return;
+    const id = e.target.closest<HTMLElement>('[data-card-id]')?.dataset.cardId;
+    if (id === undefined) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleCard(id, true);
+  }
+
+  // ── Peek: Space on a card opens a non-modal preview beside it ─────────────
+  let peekId = $state<string>();
+  let peekAt = $state({ left: 0, top: 0 });
+  function openPeek(id: string) {
+    const r = root?.querySelector(`[data-card-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+    if (!r) return;
+    const wide = 320;
+    const left = Math.max(8, Math.min(r.left, window.innerWidth - wide - 8));
+    // Below the card, or above it when there is no room below.
+    const below = r.bottom + 8;
+    peekAt = { left, top: below + 200 > window.innerHeight ? Math.max(8, r.top - 8 - 200) : below };
+    peekId = id;
+  }
+  function closePeek() {
+    peekId = undefined;
+  }
+  $effect(() => {
+    if (peekId === undefined) return;
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('.ca-kanban__peek')) closePeek();
+    };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  });
+  $effect(() => {
+    if (dnd.active !== null) peekId = undefined;
+  });
+
   // ── Arrow navigation between cards (nothing lifted) ───────────────────────
   // Once a card is lifted the drag engine owns the arrows (they move the card); before that, Up and Down
   // move focus inside a column and Left and Right to the same index of the neighbouring column.
+  // The shortcuts of a focused card (the board's help, also in the docs): X, Shift+X, Ctrl/Cmd+A, Escape
+  // (selection), Space (peek), Alt+Shift+Up/Down (top, bottom), Home, End, PageUp, PageDown, Shift+Left/Right.
   function onBoardKeydown(e: KeyboardEvent) {
-    if (e.defaultPrevented || dnd.active !== null || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    if (e.defaultPrevented || dnd.active !== null) return;
+    if (e.key === 'Escape') {
+      if (peekId !== undefined) closePeek();
+      else if (chosen.size) select(new Set());
+      else return;
+      e.stopPropagation();
+      return;
+    }
     const body = (e.target as Element).closest<HTMLElement>('.ca-kanban__body');
     if (!body || e.target !== body) return;
     const list = body.closest<HTMLElement>('.ca-kanban__list');
     const section = body.closest<HTMLElement>('[data-kanban-column]');
     if (!list || !section) return;
     const bodies = (l: Element) => [...l.querySelectorAll<HTMLElement>('.ca-kanban__body')];
+    const cardId = body.closest<HTMLElement>('[data-card-id]')?.dataset.cardId;
+    if (cardId === undefined) return;
+    const column = columns.find((c) => c.id === section.dataset.kanbanColumn);
+    const plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+
+    if (selection === 'multiple' && !e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'x') {
+      e.preventDefault();
+      return toggleCard(cardId, e.shiftKey);
+    }
+    if (selection === 'multiple' && (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      return select(new Set(column?.items.map(getId)));
+    }
+    if (peek && e.key === ' ' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      return peekId === cardId ? closePeek() : openPeek(cardId);
+    }
+    if (canMove && drop === 'position' && column && e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const at = column.items.findIndex((x) => getId(x) === cardId);
+      const to = e.key === 'ArrowUp' ? 0 : column.items.length - 1;
+      if (at !== to) {
+        commit(cardId, column.id, to);
+        announce(e.key === 'ArrowUp' ? t().kanban.movedTop(cardName(cardId)) : t().kanban.movedBottom(cardName(cardId)));
+      }
+      return;
+    }
+    if (e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      return scrollStages(e.key === 'ArrowRight' ? 1 : -1);
+    }
+    if (!plain) return;
+    if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const all = bodies(list);
+      return all[e.key === 'Home' ? 0 : all.length - 1]?.focus();
+    }
+    if (e.key === 'PageUp' || e.key === 'PageDown') {
+      e.preventDefault();
+      return list.scrollBy({ top: (e.key === 'PageDown' ? 1 : -1) * list.clientHeight * 0.9, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     const mine = bodies(list);
     const at = mine.indexOf(body);
     let next: HTMLElement | undefined;
@@ -527,6 +690,7 @@
   class:ca-kanban--mobile={mobile}
   class:ca-kanban--swipe={swipe}
   class:ca-kanban--snap={snap === 'columns' && !mobile}
+  class:ca-kanban--fade={edgeFade}
   class:ca-kanban--flat={variant === 'flat'}
   class:ca-kanban--bare={cardChrome === 'none'}
   role="region"
@@ -534,6 +698,9 @@
   data-fade={fade}
 >
   <DndLayer {dnd} />
+  {#if selection === 'multiple'}
+    <span id="{uid}-sel" class="ca-sr-only">{t().kanban.selectedCard}</span>
+  {/if}
 
   {#snippet tablist()}
     <div class="ca-kanban__tabs" role="tablist" aria-label={t().kanban.stages} {@attach tabsRoving}>
@@ -581,7 +748,7 @@
 
   <!-- Delegated arrow keys for the focusable card bodies inside; the board itself is not a control. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', disabled: mobile && !swipeStages }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown}>
+  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || (mobile && !swipeStages), exclusive: autoScroll === false }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown} onclick={onBoardClick}>
     {#each boardColumns as c (c.id)}
       {@const folded = isCollapsed(c)}
       {@const over = c.limit !== undefined && total(c) > c.limit}
@@ -674,6 +841,7 @@
           aria-label={t().kanban.column(c.label, total(c))}
           aria-hidden={folded ? 'true' : undefined}
           {@attach (node) => nearEndWatch(node, () => c)}
+          {@attach dnd.scroller(() => ({ axis: 'y', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || folded, exclusive: autoScroll === false }))}
           {@attach dnd.sortable(() => ({
             id: c.id,
             group: 'kanban',
@@ -683,7 +851,7 @@
             // anchor is neither the item nor a button.
             handle: cardHref ? '.ca-kanban__body, .ca-kanban__grip' : undefined,
             instantTouch: showGrip ? '.ca-kanban__grip' : undefined,
-            liftKeys: cardHref ? [' '] : undefined,
+            liftKeys: peek ? (cardHref ? [] : ['Enter']) : cardHref ? [' '] : undefined,
             disabled: !canMove,
             getItems: () => c.items.map(getId),
             getLabel: cardName,
@@ -700,7 +868,22 @@
             {#each c.items as item (getId(item))}
               {@const id = getId(item)}
               {@const href = cardHref?.(item)}
-              <li class="ca-kanban__card" data-dnd-item={id} data-card-id={id}>
+              {@const isChosen = chosen.has(id)}
+              {@const describedby = isChosen ? `${dnd.instructionsId} ${uid}-sel` : dnd.instructionsId}
+              <li class="ca-kanban__card" data-dnd-item={id} data-card-id={id} data-selected={isChosen ? '' : undefined}>
+                {#if selection === 'multiple' && (coarse || mobile)}
+                  <button
+                    type="button"
+                    class="ca-kanban__select"
+                    aria-pressed={isChosen}
+                    aria-label={t().kanban.select(cardName(id))}
+                    onclick={() => toggleCard(id, true)}
+                  >
+                    <span class="ca-kanban__check" aria-hidden="true">
+                      {#if isChosen}<Check size={14} />{/if}
+                    </span>
+                  </button>
+                {/if}
                 {#if showGrip}
                   <button
                     type="button"
@@ -712,7 +895,7 @@
                   </button>
                 {/if}
                 {#if canMove && href}
-                  <a class="ca-kanban__body" {href} aria-describedby={dnd.instructionsId} draggable="false">
+                  <a class="ca-kanban__body" {href} aria-describedby={describedby} draggable="false">
                     {@render card(item, { dragging: dnd.active === id, active: dnd.active !== null })}
                   </a>
                 {:else if canMove}
@@ -720,7 +903,9 @@
                     class="ca-kanban__body"
                     tabindex="0"
                     role="button"
-                    aria-describedby={dnd.instructionsId}
+                    aria-describedby={describedby}
+                    aria-haspopup={peek ? 'dialog' : undefined}
+                    aria-expanded={peek ? peekId === id : undefined}
                   >
                     {@render card(item, { dragging: dnd.active === id, active: dnd.active !== null })}
                   </div>
@@ -827,6 +1012,29 @@
     </span>
   {/if}
 
+  {#if chosen.size}
+    <div class="ca-kanban__selbar">
+      <span class="ca-kanban__selcount">{t().kanban.selected(chosen.size)}</span>
+      <button type="button" class="ca-kanban__selclear" onclick={() => select(new Set())}>{t().kanban.clearSelection}</button>
+    </div>
+  {/if}
+
+  {#if peek && peekId !== undefined}
+    {@const open = byId(peekId)}
+    {#if open}
+      <div
+        class="ca-kanban__peek"
+        role="dialog"
+        aria-modal="false"
+        aria-label={t().kanban.peek(cardName(peekId))}
+        style:left="{peekAt.left}px"
+        style:top="{peekAt.top}px"
+      >
+        {@render peek(open.card)}
+      </div>
+    {/if}
+  {/if}
+
   {#if mobile}
     <Sheet bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages}>
       <ul class="ca-kanban__picker">
@@ -880,15 +1088,15 @@
     cursor: grab;
   }
   .ca-kanban__board[data-panning] { cursor: grabbing; user-select: none; }
-  .ca-kanban[data-fade='end'] .ca-kanban__board {
+  .ca-kanban--fade[data-fade='end'] .ca-kanban__board {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-space-8)), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-space-8)), transparent);
   }
-  .ca-kanban[data-fade='start'] .ca-kanban__board {
+  .ca-kanban--fade[data-fade='start'] .ca-kanban__board {
     -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--ca-space-8)), transparent);
     mask-image: linear-gradient(to left, #000 calc(100% - var(--ca-space-8)), transparent);
   }
-  .ca-kanban[data-fade='both'] .ca-kanban__board {
+  .ca-kanban--fade[data-fade='both'] .ca-kanban__board {
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-8), #000 calc(100% - var(--ca-space-8)), transparent);
     mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-8), #000 calc(100% - var(--ca-space-8)), transparent);
   }
@@ -1000,6 +1208,75 @@
     .ca-kanban__hbtn { width: var(--ca-touch-target); height: var(--ca-touch-target); }
   }
 
+  /* ── Selection: touch checkbox, action bar, peek ── */
+  .ca-kanban__select {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    width: var(--ca-touch-target);
+    min-height: var(--ca-touch-target);
+    cursor: pointer;
+    --ca-focus-offset: -2px;
+  }
+  .ca-kanban__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ca-space-5);
+    height: var(--ca-space-5);
+    border: var(--ca-border-width-focus) solid var(--ca-outline-strong);
+    border-radius: var(--ca-radius-sm);
+    color: var(--ca-brand-contrast);
+  }
+  .ca-kanban__select[aria-pressed='true'] .ca-kanban__check { border-color: var(--ca-brand-fill); background: var(--ca-brand-fill); }
+  .ca-kanban__selbar {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: var(--ca-space-3);
+    z-index: var(--ca-z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ca-space-3);
+    width: fit-content;
+    margin-inline: auto;
+    padding: var(--ca-space-1) var(--ca-space-3);
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-surface-raised);
+    box-shadow: 0 0 0 1px var(--ca-outline-default);
+    color: var(--ca-text-primary);
+    font-size: var(--ca-font-size-label);
+  }
+  .ca-kanban__selclear {
+    all: unset;
+    box-sizing: border-box;
+    padding: var(--ca-space-1) var(--ca-space-2);
+    border-radius: var(--ca-radius-pill);
+    color: var(--ca-text-secondary);
+    cursor: pointer;
+    --ca-focus-offset: 2px;
+  }
+  .ca-kanban__selclear:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
+  @media (pointer: coarse) {
+    .ca-kanban__selclear { min-height: var(--ca-touch-target); display: inline-flex; align-items: center; }
+  }
+  .ca-kanban__peek {
+    position: fixed;
+    z-index: var(--ca-z-dropdown);
+    width: min(20rem, calc(100vw - var(--ca-space-4)));
+    max-height: 50vh;
+    overflow: auto;
+    padding: var(--ca-space-3);
+    border-radius: var(--ca-radius-lg);
+    background: var(--ca-surface-raised);
+    box-shadow: var(--ca-shadow-lg), 0 0 0 1px var(--ca-outline-default);
+    color: var(--ca-text-primary);
+  }
+
   /* ── Hidden columns panel (emptyColumns="hide"): one row per column, each a drop target ── */
   .ca-kanban__hidden {
     position: sticky;
@@ -1096,9 +1373,13 @@
     padding: var(--ca-space-2);
     overflow-y: auto;
     overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
     list-style: none;
     border-radius: var(--ca-radius-md);
   }
+  /* A card under the pointer or held: the fixed clone keeps full opacity and the card's own ring, no extra shadow. */
+  .ca-kanban__card.ca-dnd-overlay { position: fixed; opacity: 1; box-shadow: 0 0 0 1px var(--ca-outline-strong); }
+  .ca-kanban__card[data-selected] { background: var(--ca-action-selected); box-shadow: inset 0 0 0 2px var(--ca-brand-fill); }
   .ca-kanban__list[data-dnd-over] {
     outline: 2px dashed var(--ca-brand-fill);
     outline-offset: calc(-1 * var(--ca-space-1));
@@ -1294,6 +1575,8 @@
     .ca-kanban__tab[aria-selected='true'] { outline: 2px solid Highlight; }
     .ca-kanban__pick:disabled { color: GrayText; }
     .ca-kanban__list[data-dnd-over], .ca-kanban__hidden-row[data-dnd-over] { outline-color: Highlight; }
+    .ca-kanban__card[data-selected] { outline: 2px solid Highlight; }
+    .ca-kanban__peek, .ca-kanban__selbar { border: 1px solid CanvasText; }
     .ca-kanban__count[data-over-limit] { color: Highlight; forced-color-adjust: none; }
   }
 }

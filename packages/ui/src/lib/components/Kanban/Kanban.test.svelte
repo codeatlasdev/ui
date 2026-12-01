@@ -21,6 +21,7 @@
 		snap = undefined,
 		hiddenStages = [],
 		emptyColumns = "show",
+		wheelPan = "horizontal",
 	}: {
 		moves?: KanbanMove<Card>[];
 		loads?: string[];
@@ -40,6 +41,7 @@
 		snap?: "columns" | "none";
 		hiddenStages?: string[];
 		emptyColumns?: "show" | "collapse" | "hide";
+		wheelPan?: "native" | "horizontal";
 	} = $props();
 
 	let columns = $state<KanbanColumn<Card>[]>([
@@ -71,7 +73,7 @@
 {/snippet}
 
 <div class="frame">
-	<Kanban columns={cols} getId={(c) => c.id} {onmove} onloadmore={(id) => loads.push(id)} {canMove} {compact} {drop} label="Leads" summary={withSummary ? sumSnippet : undefined} header={withHeader ? customHead : undefined} {variant} {cardChrome} cardHref={hrefs ? (c) => `/lead/${c.id}` : undefined} {swipeStages} {dragHandle} {snap} {emptyColumns}>
+	<Kanban columns={cols} getId={(c) => c.id} {onmove} onloadmore={(id) => loads.push(id)} {canMove} {compact} {drop} label="Leads" summary={withSummary ? sumSnippet : undefined} header={withHeader ? customHead : undefined} {variant} {cardChrome} cardHref={hrefs ? (c) => `/lead/${c.id}` : undefined} {swipeStages} {dragHandle} {snap} {emptyColumns} {wheelPan}>
 		{#snippet card(item, { dragging })}
 			<span data-dragging={dragging ? "" : undefined}>{item.title}</span>
 		{/snippet}

@@ -64,11 +64,33 @@ Header extras, all optional and additive: `oncollapsechange` gives each header a
 
 | Input | How it works |
 |---|---|
-| Mouse and pen | Press a card and move 4px. The empty board background pans sideways; a vertical wheel over the gaps scrolls the board sideways; a trackpad swipe, Shift+wheel or horizontal wheel pans the board from anywhere, over a card list included (only vertical scrolling is contained in a list). |
+| Mouse and pen | Press a card and move 5px. The empty board background pans sideways when dragged. By default (`wheelPan="native"`) the wheel is the browser's own: a trackpad swipe (`deltaX`) or Shift+wheel pans the board from anywhere, over a card list included, and a vertical wheel over the background does nothing; over a list it scrolls the list. `wheelPan="horizontal"` also turns a vertical wheel over the gaps and empty lists into a sideways pan. |
 | Stage arrows | On the desktop board, when columns are hidden to a side, a "Previous stages" / "Next stages" button sits in the fade of that edge (only on the side that has hidden columns, in the tab order, 44px under a coarse pointer). Each press scrolls the board by one column; the scroll is instant under `prefers-reduced-motion`. The compact layout has none (its tab strip and swipe track do that job). |
-| Touch | Press and hold, then drag, or drag the grip (`dragHandle`) at once. Near the left or right edge the board scrolls, faster the closer you are. |
+| Touch | Press and hold 250ms, then drag, or drag the grip (`dragHandle`) at once. |
 | Keyboard | Focus a card: Up and Down move focus between the cards of a column, Left and Right to the same position (clamped) in the neighbouring column. Space lifts it, Left and Right move it to the same index of the neighbouring column (an empty column receives it), Up, Down, Home and End move inside a column (with `drop="position"`), Enter drops, Escape cancels. Every step is announced. |
+| Drag at the edge | While a card is held within 48px of the board edge, or of a column list, that box scrolls, faster the closer the pointer (top 900px per second, the same on a 60 Hz and a 120 Hz screen). `autoScroll={{ edge, speed }}` tunes it, `autoScroll={false}` turns it off. A held card is a fixed clone at full opacity with the card's own ring; the original stays in place. Escape cancels without moving anything. |
 | Menu | Every card has a "Move to…" button. On a desktop board it opens a menu of the other columns; in the compact layout it opens a bottom sheet listing every stage with its count, the card's own stage disabled. It is the touch and screen reader alternative to dragging and announces the result. |
+
+## Selection, shortcuts and peek
+
+`selection="multiple"` turns on multi-select: **X** toggles the focused card (alone), **Shift+X** and **Shift+click** add to the selection, **Ctrl/Cmd+A** selects the column, **Escape** clears it. A bar at the bottom shows "3 selected" with a clear button, selected cards are announced and marked, and on a phone each card gets a 44px checkbox. Dragging a selected card, or choosing "Move to…" on it, moves all of them: `onmove` receives a `KanbanMoveMany` (the dragged card's usual `card`, `from` and `to`, plus `cards` and `fromEach`), so a handler that only reads `card` still moves that one. `selected` and `onselectionchange` control the set.
+
+```svelte
+<Kanban {columns} getId={(c) => c.id} selection="multiple" onmove={(m) => ("cards" in m ? moveMany(m.cards, m.to) : moveOne(m.card, m.to))} …>
+```
+
+| Key on a focused card | Action |
+|---|---|
+| Up, Down, Left, Right | Focus the neighbouring card |
+| Home, End | First and last card of the column |
+| Page Up, Page Down | Scroll the column list |
+| Shift+Left, Shift+Right | Scroll the board by a column |
+| Alt+Shift+Up, Alt+Shift+Down | Send the card to the top or the bottom (`drop="position"`) |
+| X, Shift+X, Ctrl/Cmd+A, Escape | Select, add, select the column, clear |
+| Space | Open the peek (with `peek`); otherwise lift the card |
+| Enter | Lift the card (follow the link on a link card) |
+
+A `peek` snippet previews the card: Space opens it as a non-modal dialog beside the card, Escape or a press outside closes it, and a drag closes it too. With `peek`, Space no longer lifts; Enter does, and a link card is moved by drag or the "Move to…" menu. `edgeFade` brings back the fade on the board edge that hides columns (off by default; the stage arrows stay either way).
 
 ## Frameless and dense boards
 
@@ -185,7 +207,7 @@ export const m = {
 <Props for="Kanban" rows={[
   { name: "columns", type: "KanbanColumn<T>[]", default: "required", description: "`{ id, label, color?, items, total?, hasMore?, loading?, loadingMore?, hidden?, collapsed?, limit?, status? }` per column. `color` is any CSS colour or token. `hidden` (compact layout only): out of the strip and the track, listed under \"+N\" and in \"Move to…\"." },
   { name: "getId", type: "(card: T) => string", default: "required", description: "Stable id of a card." },
-  { name: "onmove", type: "(move: { card, from, to }) => void", default: "undefined", description: "A card moved by drag, keyboard or the menu. `from` and `to` are `{ column, index }`." },
+  { name: "onmove", type: "(move: { card, from, to }) => void", default: "undefined", description: "A card moved by drag, keyboard or the menu. `from` and `to` are `{ column, index }`. With several cards selected it is a `KanbanMoveMany` (also `cards`, `fromEach`)." },
   { name: "onloadmore", type: "(columnId: string) => void", default: "undefined", description: "A column wants its next page." },
   { name: "canMove", type: "boolean", default: "true", description: "`false` turns dragging off and hides the menu." },
   { name: "drop", type: "'container' | 'position'", default: "'container'", description: "Whole-column drop (index 0, no line) or positional drop." },
@@ -201,6 +223,13 @@ export const m = {
   { name: "label", type: "string", default: "'Board'", description: "Accessible name of the board region." },
   { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "2", description: "Heading level of the column titles; only the tag changes. 2 under a page `<h1>`, 3 under an `<h2>`. Not used by a custom `header` or the mobile tab layout." },
   { name: "nearEnd", type: "number", default: "240", description: "Distance from the end of a list (px) at which `onloadmore` fires." },
+  { name: "wheelPan", type: "'native' | 'horizontal'", default: "'native'", description: "`native`: only deltaX, Shift+wheel and a background drag pan the board. `horizontal`: a vertical wheel over the gaps and empty lists pans it too." },
+  { name: "edgeFade", type: "boolean", default: "false", description: "Fade the board edge that hides columns." },
+  { name: "autoScroll", type: "{ edge?, speed? } | false", default: "{}", description: "Edge scroll while dragging: zone width in px (48) and top speed in px per second (900). `false` turns it off." },
+  { name: "selection", type: "'none' | 'multiple'", default: "'none'", description: "Multi-select (X, Shift+X, Shift+click, Ctrl/Cmd+A). A drag or menu move of a selected card moves all of them." },
+  { name: "selected", type: "Set<string>", default: "undefined", description: "The selected card ids. Pass it to control the selection." },
+  { name: "onselectionchange", type: "(ids: Set<string>) => void", default: "undefined", description: "The selection changed." },
+  { name: "peek", type: "Snippet<[T]>", default: "undefined", description: "Space on a card opens this preview in a non-modal dialog. Enter lifts instead of Space." },
   { name: "card", type: "Snippet<[T, { dragging, active }]>", default: "required", description: "Card content; the wrapper, focus, drag state and menu are the board's." },
   { name: "empty", type: "Snippet<[KanbanColumn<T>, { canMove, dragging }]>", default: "undefined", description: "Content of an empty, expanded column. `dragging` is true while a card is dragged. Without it the desktop board shows a quiet line that names the drop only while dragging." },
   { name: "emptyColumns", type: "'show' | 'collapse' | 'hide'", default: "'collapse'", description: "Desktop: an empty column is a narrow strip that still takes a drop and opens while dragging (`collapse`), the full column (`show`), or listed in a Hidden columns panel (`hide`). Compact: empty stages last in the tab strip." },

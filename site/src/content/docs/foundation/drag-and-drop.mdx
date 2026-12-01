@@ -83,7 +83,7 @@ A drop zone is a target that is not a sortable list: a calendar day, a folder, a
 | `data` | `draggable` | Anything you want back in `onDrop`. |
 | `onDrop(e)` | `sortable`, `dropzone` | `{ id, data, from, to }`. The only place to change state. |
 
-`dnd.scroller(() => ({ axis, edge, maxSpeed, disabled }))` marks a board as a scroll region: while a drag holds the pointer near its edge it scrolls the board, faster the closer the pointer is. A pointer pushed past the edge (into the page gutter, to the screen edge) keeps the top speed, as long as it stays within the board's span across the axis. For a ready-made board see [Kanban](/docs/display/kanban/).
+`dnd.scroller(() => ({ axis, edge, speed, disabled }))` marks a board as a scroll region: while a drag holds the pointer near its edge it scrolls the board, faster the closer the pointer is (`speed` is the top speed in px per second, default 900, so the frame rate does not change it). A pointer pushed past the edge (into the page gutter, to the screen edge) keeps the top speed, as long as it stays within the board's span across the axis. For a ready-made board see [Kanban](/docs/display/kanban/).
 
 `useDnd` also takes `{ messages, threshold, holdMs, edge }` to override the screen reader strings and the timings.
 

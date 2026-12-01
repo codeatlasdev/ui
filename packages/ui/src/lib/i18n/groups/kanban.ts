@@ -46,6 +46,19 @@ export const kanban = defineGroup("kanban", {
 		hiddenColumns: "Hidden columns",
 		showColumn: (label: string, count: number) =>
 			`Show ${label}, ${count} ${count === 1 ? "card" : "cards"}`,
+		/** Multi-select: the count in the action bar and the live region. */
+		selected: (count: number) => `${count} selected`,
+		clearSelection: "Clear selection",
+		/** Read after the name of a selected card. */
+		selectedCard: "Selected",
+		/** Touch checkbox of a card; `card` is the card's name. */
+		select: (card: string) => `Select ${card}`,
+		/** Name of the peek dialog of a card. */
+		peek: (card: string) => `Preview of ${card}`,
+		movedTop: (card: string) => `${card} moved to the top.`,
+		movedBottom: (card: string) => `${card} moved to the bottom.`,
+		/** Moving several cards through the menu or a drop. */
+		movedMany: (count: number, column: string) => `${count} cards moved to ${column}.`,
 		/** Column limit: "3 of 2 cards, over the limit". */
 		limit: (count: number, limit: number) => `${count} of ${limit} cards`,
 		overLimit: (count: number, limit: number) => `${count} of ${limit} cards, over the limit`,
@@ -78,6 +91,14 @@ export const kanban = defineGroup("kanban", {
 		hiddenColumns: "Colunas ocultas",
 		showColumn: (label, count) =>
 			`Mostrar ${label}, ${count} ${count === 1 ? "cartão" : "cartões"}`,
+		selected: (count) => `${count} ${count === 1 ? "selecionado" : "selecionados"}`,
+		clearSelection: "Limpar seleção",
+		selectedCard: "Selecionado",
+		select: (card) => `Selecionar ${card}`,
+		peek: (card) => `Prévia de ${card}`,
+		movedTop: (card) => `${card} movido para o topo.`,
+		movedBottom: (card) => `${card} movido para o fim.`,
+		movedMany: (count, column) => `${count} cartões movidos para ${column}.`,
 		limit: (count, limit) => `${count} de ${limit} ${limit === 1 ? "cartão" : "cartões"}`,
 		overLimit: (count, limit) =>
 			`${count} de ${limit} ${limit === 1 ? "cartão" : "cartões"}, acima do limite`,

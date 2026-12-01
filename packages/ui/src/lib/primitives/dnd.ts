@@ -97,9 +97,14 @@ export interface ScrollerOptions {
 	axis?: "x" | "y";
 	/** Width of the edge zone, px. Default: the engine `edge`. */
 	edge?: number;
-	/** Top speed at the very edge, px per frame. Default 24. */
-	maxSpeed?: number;
+	/** Top speed at the very edge, px per second (frame rate independent). Default 900. */
+	speed?: number;
 	disabled?: boolean;
+	/**
+	 * With `disabled`, also stops the fallback that scrolls the nearest scrollable ancestor under the
+	 * pointer: a board that turns auto-scroll off turns all of it off. Default false.
+	 */
+	exclusive?: boolean;
 }
 
 export interface DraggableOptions<T = unknown> {
@@ -580,15 +585,31 @@ export function createDnd(options: DndOptions = {}): DndController {
 	// ── pointer drag ───────────────────────────────────────────────────────────
 
 	function autoScroll(s: Session) {
-		const tick = () => {
+		let last = 0;
+		// Sub-pixel remainder per scroller: a slow step is carried to the next frame, not rounded away.
+		const carry = new Map<Scroller, number>();
+		const tick = (now: number) => {
 			if (session !== s) return;
+			// Speed is px per second, so a 120 Hz screen scrolls no faster than a 60 Hz one.
+			const dt = last ? Math.min(now - last, 50) : 16;
+			last = now;
 			let moved = false;
+			let owned = false;
 			for (const sc of scrollers) {
-				if (sc.options.disabled) continue;
 				const r = sc.node.getBoundingClientRect();
+				// `exclusive`: nothing scrolls under a pointer inside this box, not even the nearest-scroll-parent heuristic.
+				if (
+					sc.options.exclusive &&
+					s.lastX >= r.left &&
+					s.lastX <= r.right &&
+					s.lastY >= r.top &&
+					s.lastY <= r.bottom
+				)
+					owned = true;
+				if (sc.options.disabled) continue;
 				const vertical = sc.options.axis === "y";
-				// Within the board's span across its scroll axis (the pointer may be over a column). Along
-				// the axis the pointer may be past the box: the board sits inside the page gutter, so a
+				// Within the box's span across its scroll axis (the pointer may be over a column). Along
+				// the axis the pointer may be past the box: a board sits inside the page gutter, so a
 				// pointer pushed to the screen edge leaves it exactly where the person pushes (#1049).
 				const cross = vertical
 					? s.lastX < r.left || s.lastX > r.right
@@ -598,43 +619,44 @@ export function createDnd(options: DndOptions = {}): DndController {
 				const p = vertical ? s.lastY : s.lastX;
 				const lo = vertical ? r.top : r.left;
 				const hi = vertical ? r.bottom : r.right;
-				const top = sc.options.maxSpeed ?? 24;
+				const top = sc.options.speed ?? 900;
 				// Proximity 0 at the zone's inner edge, 1 at the very edge and past it; speed grows with its square.
 				const near =
 					p < lo + zone ? (lo + zone - p) / zone : p > hi - zone ? -(p - (hi - zone)) / zone : 0;
 				if (!near) continue;
+				// A scroller owns its box: the nearest-scroll-parent heuristic is skipped this frame.
+				owned = true;
 				const k = Math.min(1, Math.abs(near));
-				const step = Math.sign(near) * -1 * Math.max(1, top * k * k);
+				const want =
+					(Math.sign(near) * -1 * Math.max(60, top * k * k) * dt) / 1000 + (carry.get(sc) ?? 0);
+				const step = Math.trunc(want);
+				carry.set(sc, want - step);
+				if (!step) continue;
 				const before = vertical ? sc.node.scrollTop : sc.node.scrollLeft;
 				if (vertical) sc.node.scrollTop += step;
 				else sc.node.scrollLeft += step;
 				if ((vertical ? sc.node.scrollTop : sc.node.scrollLeft) !== before) moved = true;
-				// A scroller owns its box: the nearest-scroll-parent heuristic is skipped there.
-				if (moved) {
-					measure(s);
-					retarget(s, s.lastX, s.lastY);
-				}
-				s.scrollRaf = requestAnimationFrame(tick);
-				return;
 			}
-			const pts = [document.elementFromPoint(s.lastX, s.lastY)];
-			for (const start of pts) {
-				for (let el = start as HTMLElement | null; el; el = el.parentElement) {
-					const sp = scrollParent(el);
-					if (!sp) break;
-					const r = sp.getBoundingClientRect();
-					const dy = s.lastY < r.top + edge ? -1 : s.lastY > r.bottom - edge ? 1 : 0;
-					const dx = s.lastX < r.left + edge ? -1 : s.lastX > r.right - edge ? 1 : 0;
-					if (dy || dx) {
-						const depth =
-							(dy < 0 ? r.top + edge - s.lastY : dy > 0 ? s.lastY - (r.bottom - edge) : 0) ||
-							(dx < 0 ? r.left + edge - s.lastX : s.lastX - (r.right - edge));
-						const speed = Math.max(2, Math.min(18, depth / 3));
-						sp.scrollTop += dy * speed;
-						sp.scrollLeft += dx * speed;
-						moved = true;
+			if (!owned) {
+				const pts = [document.elementFromPoint(s.lastX, s.lastY)];
+				for (const start of pts) {
+					for (let el = start as HTMLElement | null; el; el = el.parentElement) {
+						const sp = scrollParent(el);
+						if (!sp) break;
+						const r = sp.getBoundingClientRect();
+						const dy = s.lastY < r.top + edge ? -1 : s.lastY > r.bottom - edge ? 1 : 0;
+						const dx = s.lastX < r.left + edge ? -1 : s.lastX > r.right - edge ? 1 : 0;
+						if (dy || dx) {
+							const depth =
+								(dy < 0 ? r.top + edge - s.lastY : dy > 0 ? s.lastY - (r.bottom - edge) : 0) ||
+								(dx < 0 ? r.left + edge - s.lastX : s.lastX - (r.right - edge));
+							const speed = Math.max(2, Math.min(18, depth / 3));
+							sp.scrollTop += dy * speed;
+							sp.scrollLeft += dx * speed;
+							moved = true;
+						}
+						el = sp;
 					}
-					el = sp;
 				}
 			}
 			if (moved) {
