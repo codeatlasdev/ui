@@ -350,6 +350,16 @@ describe("detect()", () => {
 		expect(document.querySelector("[data-ca-tap]")).toBeNull();
 	});
 
+	it("gutter: text clipped away by a horizontal scroller is not on screen (a peeking carousel)", async () => {
+		await page.viewport(390, 844);
+		mount(
+			`<main><div style="overflow-x:auto;margin:0 16px;display:flex;gap:8px" data-testid="track"><p style="flex:none;width:100%;margin:0">First slide, fully shown.</p><p style="flex:none;width:100%;margin:0">Second slide, clipped by the track.</p></div></main>`
+		);
+		expect(
+			(await detect(window, { only: ["gutter"] })).filter((f) => f.severity === "error")
+		).toEqual([]);
+	});
+
 	it("thresholds are options", async () => {
 		await page.viewport(390, 844);
 		mount(CASES[1].fail);

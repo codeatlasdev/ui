@@ -1,0 +1,28 @@
+<!-- @codeatlasdev/ui demo #5066 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen-recipes#review-proposal -->
+Element: #5066 Review proposal (layout/screen-recipes)
+What it shows: A focus screen: one centred column with a back link and one decision, no side panes at any width.
+When to use: One decision that needs no distraction (review, approve, confirm).
+Spec:
+- `kind="focus"` and `resource={proposal}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states
+- `primary` and the other actions are data: the same set at every width, only where they sit changes
+- Resize the frame: the panes follow the width of the room the screen is given, never the device
+Tags: screen, recipe, focus, panes, states
+Needs: @codeatlasdev/ui@4.6.0
+Components: Card, EmptyState, Screen
+Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#review-proposal
+
+<script lang="ts">
+  import { Card, EmptyState, Screen } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
+
+  const proposal = createResource<string[]>(async () => ['Twelve months, billed quarterly.', 'Onboarding included.', 'Cancel with 30 days notice.']);
+</script>
+
+<Screen kind="focus" resource={proposal} entity={{ title: 'Review proposal', type: 'Acme Corp' }} backHref="#deal" primary={{ id: 'accept', label: 'Accept proposal', run: () => {} }} secondary={[{ id: 'decline', label: 'Decline', run: () => {} }]}>
+  {#snippet empty()}<EmptyState title="This proposal was withdrawn" />{/snippet}
+  {#snippet children(terms)}
+    <Card title="Terms">
+      <ul>{#each terms as t (t)}<li>{t}</li>{/each}</ul>
+    </Card>
+  {/snippet}
+</Screen>

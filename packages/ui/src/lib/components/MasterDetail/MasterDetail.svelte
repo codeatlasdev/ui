@@ -5,6 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { masterDetail } from '../../i18n/groups/masterDetail.js';
   import { keyboardAware } from '../../actions/keyboard-aware.js';
+  import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { openLayer, type LayerHandle } from '../../primitives/index.js';
   import IconButton from '../Button/IconButton.svelte';
   import { storageGet, storageSet } from '../../utils/local-storage.js';
@@ -38,8 +39,8 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onresize' | 'class'> {
     /** Id of the selected row, or `null`. Bindable: the back button and Escape set it to `null`. */
     selected?: string | null;
-    /** Container width from which the two columns show: `sm` 600px, `md` 900px, `lg` 1200px. @default 'md' */
-    breakpoint?: 'sm' | 'md' | 'lg';
+    /** Container width from which the two columns show: `sm` 600px, `expanded` 840px, `md` 900px, `lg` 1200px. @default 'md' */
+    breakpoint?: 'sm' | 'expanded' | 'md' | 'lg';
     /** Width of the master column when wide. @default '22rem' */
     listWidth?: string;
     /** Header title and accessible name of the narrow pane. */
@@ -108,7 +109,7 @@
     ...rest
   }: Props = $props();
 
-  const MIN: Record<'sm' | 'md' | 'lg', number> = { sm: 600, md: 900, lg: 1200 };
+  const MIN: Record<'sm' | 'expanded' | 'md' | 'lg', number> = { sm: 600, expanded: 840, md: 900, lg: 1200 };
 
   let root = $state<HTMLElement>();
   let pane = $state<HTMLDialogElement>();
@@ -267,7 +268,7 @@
     <!-- Zero-size and clipped: only its resolved width is read, to know when the aside fits beside the detail. -->
     <div class="ca-md__probe" aria-hidden="true"><div bind:this={probe}></div></div>
   {/if}
-  <section class="ca-md__master" aria-label={masterLabel}>{@render master()}</section>
+  <section class="ca-md__master" aria-label={masterLabel} use:scrollFocusable>{@render master()}</section>
 
   {#if resizable}
     <!-- A window splitter: focusable separator, arrow keys and pointer drag (wide only). -->
@@ -487,6 +488,15 @@
       .ca-md--sm .ca-md__split { display: block; }
       .ca-md--sm[data-aside='column'] { grid-template-columns: var(--ca-md-list) minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
       .ca-md--sm[data-aside='column'].ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
+    }
+
+    @container ca-md (min-width: 840px) {
+      .ca-md--expanded { grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
+      .ca-md--expanded .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
+      .ca-md--expanded.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
+      .ca-md--expanded .ca-md__split { display: block; }
+      .ca-md--expanded[data-aside='column'] { grid-template-columns: var(--ca-md-list) minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
+      .ca-md--expanded[data-aside='column'].ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(var(--ca-md-detail-min), 1fr) var(--ca-md-aside); }
     }
 
     @container ca-md (min-width: 900px) {

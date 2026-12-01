@@ -1,0 +1,35 @@
+<!-- @codeatlasdev/ui demo #5061 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen-recipes#this-month -->
+Element: #5061 This month (layout/screen-recipes)
+What it shows: A dashboard: KPI tiles in the main column, the next steps beside them from 840 px and the activity feed as a third pane from 1600 px.
+When to use: An overview of numbers with a column of what to do next.
+Spec:
+- `kind="dashboard"` and `resource={month}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states
+- `primary` and the other actions are data: the same set at every width, only where they sit changes
+- Resize the frame: the panes follow the width of the room the screen is given, never the device
+Tags: screen, recipe, dashboard, panes, states
+Needs: @codeatlasdev/ui@4.6.0
+Components: Card, EmptyState, KpiCard, KpiGrid, Screen
+Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#this-month
+
+<script lang="ts">
+  import { Card, EmptyState, KpiCard, KpiGrid, Screen } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
+
+  const month = createResource<{ label: string; value: string }[]>(async () => [
+    { label: 'Revenue', value: '$48,200' },
+    { label: 'New deals', value: '18' },
+    { label: 'Win rate', value: '31%' },
+    { label: 'Open invoices', value: '6' },
+  ]);
+</script>
+
+<Screen kind="dashboard" resource={month} entity={{ title: 'This month' }} primary={{ id: 'report', label: 'Share report', run: () => {} }} secondary={[{ id: 'range', label: 'Last 30 days', run: () => {} }]}>
+  {#snippet empty()}<EmptyState title="No numbers yet" description="They appear once the first deal is won." />{/snippet}
+  {#snippet children(kpis)}
+    <KpiGrid>
+      {#each kpis as k (k.label)}<KpiCard label={k.label} value={k.value} />{/each}
+    </KpiGrid>
+  {/snippet}
+  {#snippet aside()}<Card title="Next steps"><p>Send three proposals before Friday.</p></Card>{/snippet}
+  {#snippet feed()}<Card title="Activity"><p>Globex signed. Initech opened the proposal.</p></Card>{/snippet}
+</Screen>

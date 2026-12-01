@@ -259,6 +259,28 @@ function retryTurn<T extends { id: string; role: string }>(messages: readonly T[
 function safeHref(url: string | null | undefined): string | undefined
 ```
 
+## screenRecipes
+
+`import { screenRecipes } from "@codeatlasdev/ui"`
+
+The recipes of every kind of screen. `custom` is the audited way out: the default width, one pane, and a `reason`.
+
+```ts
+const screenRecipes: {
+  record: { readonly layout: "record"; readonly body: "page"; readonly panes: 3; readonly scroll: "page"; rea…;
+  list: { readonly layout: "table"; readonly body: "page"; readonly panes: 2; readonly scroll: "page"; read…;
+  board: { readonly layout: "fluid"; readonly body: "board"; readonly panes: 1; readonly scroll: "panes"; re…;
+  dashboard: { readonly layout: "dashboard"; readonly body: "page"; readonly panes: 3; readonly scroll: "page"; …;
+  settings: { readonly layout: "settings"; readonly body: "page"; readonly panes: 2; readonly scroll: "page"; r…;
+  form: { readonly layout: "form"; readonly body: "page"; readonly panes: 2; readonly scroll: "page"; reado…;
+  wizard: { readonly layout: "form"; readonly body: "page"; readonly panes: 2; readonly scroll: "page"; reado…;
+  master-detail: { readonly layout: "fluid"; readonly body: "master-detail"; readonly panes: 3; readonly scroll: "pa…;
+  focus: { readonly layout: undefined; readonly body: "page"; readonly panes: 1; readonly scroll: "page"; re…;
+  auth: { readonly layout: undefined; readonly body: "auth"; readonly panes: 2; readonly scroll: "page"; re…;
+  custom: { readonly layout: undefined; readonly body: "page"; readonly panes: 1; readonly scroll: "page"; re…;
+}
+```
+
 ## searchDocs
 
 `import { searchDocs } from "@codeatlasdev/ui"`
@@ -376,6 +398,9 @@ function writeDraft(key: string, text: string): void
 | `ReleaseChange` | `interface ReleaseChange { type?: "new" \| "improved" \| "fixed" \| "removed"; text: string; }` |  |
 | `ReleaseNote` | `interface ReleaseNote { version: string; date: string \| Date; title?: string; body?: string; changes?: ReleaseChange[]; }` | One release of the product. |
 | `Responsive` | `type Responsive<T> = T \| ({ base?: T } & { [B in Breakpoint]?: T });` | A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. |
+| `ScreenBody` | `type ScreenBody = "page" \| "master-detail" \| "board" \| "auth";` | What fills the screen under the header: a column of panes, a list and its detail, a board, or the two sides of an auth page. |
+| `ScreenPane` | `type ScreenPane = "main" \| "aside" \| "feed" \| "steps" \| "master" \| "detail";` | The panes a screen can lay out. `master` and `detail` are the two columns of a `master-detail` screen. |
+| `ScreenRecipe` | `interface ScreenRecipe { layout: "record" \| "dashboard" \| "settings" \| "form" \| "table" \| "fluid" \| undefined; body: ScreenBody; panes: 1 \| 2 \| 3; scroll: "page" \| "panes"; nav: "shell" \| "steps" \| "back" \| "none"; shape: BoundaryShape; mobile: readonly ScreenPane[]; maxWidth?: string; }` | What a kind of screen decides, from the width it is given and never from the device. One entry per kind: a recipe is a row of this table, and the docs, the dev attributes and the tests read the same row. |
 | `Space` | `type Space = (typeof SPACE)[number] \| `${(typeof SPACE)[number]}`;` |  |
 | `StreamStatus` | `type StreamStatus = "ready" \| "submitted" \| "streaming" \| "error";` |  |
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
@@ -835,6 +860,19 @@ function writeDraft(key: string, text: string): void
 | `title?` | `string` |  |
 | `body?` | `string` | Plain text under the title. |
 | `changes?` | `ReleaseChange[]` |  |
+
+### ScreenRecipe
+
+| Field | Type | Notes |
+|---|---|---|
+| `layout` | `"record" \| "dashboard" \| "settings" \| "form" \| "table" \| "fluid" \| undefined` | The page width, as `PageShell`'s `layout`. `undefined`: its default. |
+| `body` | `ScreenBody` |  |
+| `panes` | `1 \| 2 \| 3` | The most panes side by side. Width decides how many: 1 under 840 px, 2 from 840, 3 from 1600 (Material 3 compact/medium, expanded, extra-large). |
+| `scroll` | `"page" \| "panes"` | Who scrolls: `page` (the page itself, one scroller) or `panes` (the screen fits the window and each pane scrolls inside it). |
+| `nav` | `"shell" \| "steps" \| "back" \| "none"` | Where navigation lives: `shell` (the app's rail or bottom bar), `steps` (the screen's own `Stepper`), `back` (a back link and no shell navigation), `none` (a screen before sign-in). |
+| `shape` | `BoundaryShape` | The shape of the skeleton while the first load runs (`Boundary shape`); the `shape` prop replaces it. |
+| `mobile` | `readonly ScreenPane[]` | The panes under 840 px, top to bottom. |
+| `maxWidth?` | `string` | Caps the whole column and centres it (any CSS length). |
 
 ### ToolApproved
 

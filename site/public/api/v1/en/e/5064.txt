@@ -1,0 +1,38 @@
+<!-- @codeatlasdev/ui demo #5064 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen-recipes#new-deal -->
+Element: #5064 New deal (layout/screen-recipes)
+What it shows: A wizard: the steps as a progress bar on a phone and a vertical list beside the step from 840 px; Back and Continue never change.
+When to use: A task of several steps done once (onboarding, a purchase, an import).
+Spec:
+- `kind="wizard"` and `resource={draft}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states
+- `primary` and the other actions are data: the same set at every width, only where they sit changes
+- Resize the frame: the panes follow the width of the room the screen is given, never the device
+Tags: screen, recipe, wizard, panes, states
+Needs: @codeatlasdev/ui@4.6.0
+Components: Card, EmptyState, Screen, TextField
+Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#new-deal
+
+<script lang="ts">
+  import { Card, EmptyState, Screen, TextField } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
+
+  let step = $state(0);
+  const draft = createResource<{ company: string; contact: string }>(async () => ({ company: 'Acme Corp', contact: 'ana@acme.example' }));
+  const steps = [{ label: 'Company' }, { label: 'Contact' }, { label: 'Review' }];
+</script>
+
+<Screen
+  kind="wizard"
+  resource={draft}
+  entity={{ title: 'New deal' }}
+  {steps}
+  bind:step
+  primary={{ id: 'next', label: step === steps.length - 1 ? 'Create deal' : 'Continue', run: () => (step = Math.min(step + 1, steps.length - 1)) }}
+  secondary={[{ id: 'back', label: 'Back', disabled: step === 0, run: () => (step = Math.max(step - 1, 0)) }]}
+>
+  {#snippet empty()}<EmptyState title="No draft to continue" />{/snippet}
+  {#snippet children(d)}
+    <Card title={steps[step]?.label}>
+      {#if step === 0}<TextField label="Company" value={d.company} />{:else if step === 1}<TextField label="Contact email" value={d.contact} />{:else}<p>{d.company}, {d.contact}.</p>{/if}
+    </Card>
+  {/snippet}
+</Screen>

@@ -8,7 +8,7 @@ The installed package outranks this file: `get_component("MasterDetail")` (MCP) 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `selected?` | `string \| null` | `null` | `bind:` Id of the selected row, or `null`. Bindable: the back button and Escape set it to `null`. |
-| `breakpoint?` | `'sm' \| 'md' \| 'lg'` | `'md'` | Container width from which the two columns show: `sm` 600px, `md` 900px, `lg` 1200px. |
+| `breakpoint?` | `'sm' \| 'expanded' \| 'md' \| 'lg'` | `'md'` | Container width from which the two columns show: `sm` 600px, `expanded` 840px, `md` 900px, `lg` 1200px. |
 | `listWidth?` | `string` | `'22rem'` | Width of the master column when wide. |
 | `detailTitle?` | `string` | `''` | Header title and accessible name of the narrow pane. |
 | `onback?` | `() => void` |  | Called after the back button or Escape closes the narrow pane. |
@@ -32,7 +32,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onresize' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-md` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
+Parts: `ca-md` `ca-md--expanded` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
 
 Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list`
 

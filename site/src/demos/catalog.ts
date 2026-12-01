@@ -445,6 +445,16 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5055", path: "layout/collection-group/Queues" },
 	{ id: "5056", path: "feedback/boundary/Invoices" },
 	{ id: "5057", path: "layout/screen/Deal" },
+	{ id: "5058", path: "layout/screen-recipes/Record" },
+	{ id: "5059", path: "layout/screen-recipes/List" },
+	{ id: "5060", path: "layout/screen-recipes/Board" },
+	{ id: "5061", path: "layout/screen-recipes/Dashboard" },
+	{ id: "5062", path: "layout/screen-recipes/Settings" },
+	{ id: "5063", path: "layout/screen-recipes/Form" },
+	{ id: "5064", path: "layout/screen-recipes/Wizard" },
+	{ id: "5065", path: "layout/screen-recipes/MasterDetail" },
+	{ id: "5066", path: "layout/screen-recipes/Focus" },
+	{ id: "5067", path: "layout/screen-recipes/Auth" },
 ];
 
 /**

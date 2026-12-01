@@ -444,3 +444,13 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5055 | One full queue, four empty | layout/collection-group | Card, CollectionGroup |
 | 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Stack |
 | 5057 | A deal | layout/screen | Card, Screen |
+| 5058 | A deal | layout/screen-recipes | Card, EmptyState, Screen |
+| 5059 | Deals | layout/screen-recipes | Button, EmptyState, Screen |
+| 5060 | Pipeline | layout/screen-recipes | EmptyState, Kanban, Screen |
+| 5061 | This month | layout/screen-recipes | Card, EmptyState, KpiCard, KpiGrid, Screen |
+| 5062 | Notifications | layout/screen-recipes | Card, EmptyState, Screen, Switch |
+| 5063 | Edit deal | layout/screen-recipes | Card, EmptyState, Screen, TextField |
+| 5064 | New deal | layout/screen-recipes | Card, EmptyState, Screen, TextField |
+| 5065 | Inbox | layout/screen-recipes | Card, EmptyState, Screen |
+| 5066 | Review proposal | layout/screen-recipes | Card, EmptyState, Screen |
+| 5067 | Welcome back | layout/screen-recipes | EmptyState, Screen, TextField |

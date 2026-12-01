@@ -1,0 +1,35 @@
+{
+	"summary": "A focus screen: one centred column with a back link and one decision, no side panes at any width.",
+	"use": "One decision that needs no distraction (review, approve, confirm).",
+	"spec": [
+		"`kind=\"focus\"` and `resource={proposal}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+		"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+		"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+	],
+	"tags": ["screen", "recipe", "focus", "panes", "states"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "none",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Card", "EmptyState", "Screen"],
+		"aliases": ["review page", "approval page", "single task"],
+		"related": ["5057"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

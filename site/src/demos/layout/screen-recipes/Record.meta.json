@@ -1,0 +1,35 @@
+{
+	"summary": "A deal as a record: header actions by width, the entity's facts in the main column, properties beside it from 840 px and activity as a third pane from 1600 px.",
+	"use": "The page of one thing (a deal, a person, an order) that has properties and a history.",
+	"spec": [
+		"`kind=\"record\"` and `resource={deal}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+		"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+		"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+	],
+	"tags": ["screen", "recipe", "record", "panes", "states"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "none",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Card", "EmptyState", "Screen"],
+		"aliases": ["record page", "detail page", "entity page"],
+		"related": ["5057"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

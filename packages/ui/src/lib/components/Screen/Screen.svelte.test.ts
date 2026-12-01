@@ -100,7 +100,7 @@ describe("Screen actions (#1588)", () => {
 			{ action: "share", placement: "header", reason: "fits" },
 			{ action: "delete-deal", placement: "overflow", reason: "destructive" },
 		]);
-		const root = screen.container.querySelector(".ca-page-shell") as HTMLElement;
+		const root = screen.container.querySelector("[data-ca-kind]") as HTMLElement;
 		expect(JSON.parse(root.dataset.caDecisions as string)).toEqual(seen.at(-1));
 		expect(root.dataset.caKind).toBe("record");
 	});
