@@ -40,15 +40,19 @@ describe("skills shipped in the package (one source: .agents/skills)", () => {
 		expect(existsSync(join(dest, "codeatlas-dx"))).toBe(false);
 	}, 15000);
 
-	it("a built packaged copy has not drifted from the source", () => {
-		// `packages/ui/skills/` exists after `bun run build` (validate builds first); a checkout without a build has none.
-		if (!existsSync(SKILLS_DEST) || !statSync(SKILLS_DEST).isDirectory()) return;
-		const built = tree(SKILLS_DEST);
-		const source = tree(SKILLS_SOURCE);
-		expect(Object.keys(built).filter((f) => !(f in source))).toEqual([]);
-		expect(Object.keys(source).filter((f) => !(f in built))).toEqual([]);
-		expect(Object.keys(source).filter((f) => built[f] !== source[f])).toEqual([]);
-	}, 15000);
+	// `packages/ui/skills/` exists after `bun run build` (validate builds first); CI's unit shards do not build (#1613).
+	const built = existsSync(SKILLS_DEST) && statSync(SKILLS_DEST).isDirectory();
+	it.skipIf(!built)(
+		"a built packaged copy has not drifted from the source",
+		() => {
+			const copy = tree(SKILLS_DEST);
+			const source = tree(SKILLS_SOURCE);
+			expect(Object.keys(copy).filter((f) => !(f in source))).toEqual([]);
+			expect(Object.keys(source).filter((f) => !(f in copy))).toEqual([]);
+			expect(Object.keys(source).filter((f) => copy[f] !== source[f])).toEqual([]);
+		},
+		15000
+	);
 
 	it("the committed copy in the Claude Code plugin has not drifted from the source either (bun run --cwd packages/ui manifest -- --skill)", () => {
 		const copy = tree(PLUGIN_SKILLS_DEST);
