@@ -320,7 +320,12 @@
 			"types": "./dist/testing/audit-node.d.ts",
 			"default": "./dist/testing/audit-node.js"
 		},
+		"./rules": {
+			"types": "./dist/rules/index.d.ts",
+			"default": "./dist/rules/index.js"
+		},
 		"./components.json": "./dist/components.json",
+		"./rules.json": "./dist/rules.json",
 		"./tokens.json": "./dist/tokens.json",
 		"./surfaces.json": "./dist/surfaces.json",
 		"./demos.json": "./dist/demos.json"

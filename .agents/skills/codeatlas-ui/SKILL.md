@@ -187,3 +187,4 @@ Call `get_guide("migrate-react")` before touching a React codebase and follow it
 - [API.md](./API.md): generated props, defaults and classes for every component
 - [DEMOS.md](./DEMOS.md): generated list of numbered demos (id, title, page, components)
 - [ANTIPATTERNS.md](./ANTIPATTERNS.md): explicit don'ts with corrected alternatives
+- [references/rules.md](./references/rules.md): generated interface rules (Check / Why / Fix, strength, sources); a detector or lint finding names a rule id from it

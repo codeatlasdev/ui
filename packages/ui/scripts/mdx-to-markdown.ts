@@ -5,6 +5,7 @@ import {
 	STRENGTH_LABEL,
 	type Strength,
 } from "../../../site/src/data/evidence/references.ts";
+import { topicsMarkdown } from "./manifest/rules.ts";
 
 /**
  * Raw `.svelte` demo sources by import name, for the `<Demo src={XSrc}>` examples of one MDX page.
@@ -146,6 +147,11 @@ export function mdxToMarkdown(mdx: string, sources: Record<string, string> = {})
 			if (claimClose) out.push(">", claimClose);
 			claimClose = "";
 			inClaim = false;
+			continue;
+		}
+		// The registry of interface rules (site/src/components/docs/Rules.astro renders the same data).
+		if (/^<Rules\s*\/>$/.test(line)) {
+			out.push("", ...topicsMarkdown(3));
 			continue;
 		}
 		const refsTag = line.match(/^<Refs\b[^>]*\/>/);

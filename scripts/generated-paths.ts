@@ -8,6 +8,7 @@ export const isGenerated = (path: string): boolean =>
 	path === "packages/ui/src/lib/theme/public-tokens.ts" ||
 	path.endsWith("/API.md") ||
 	path.endsWith("/DEMOS.md") ||
+	path === ".agents/skills/codeatlas-ui/references/rules.md" ||
 	path.endsWith("/components.json") ||
 	path.startsWith("site/public/api/v1/") ||
 	(path.startsWith("site/public/gallery/") && path.endsWith(".md"));

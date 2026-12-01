@@ -1,0 +1,39 @@
+---
+import { SimpleTable } from "@codeatlasdev/ui";
+import { TOPICS } from "@codeatlasdev/ui/rules";
+import { STRENGTH_LABEL } from "~/data/evidence/references";
+
+// The registry of interface rules (packages/ui/src/lib/rules) as one table per topic. The strength column
+// is the rule's own: a standard, a platform guide, a study, a practitioner article or our own judgement.
+const RULE_STRENGTH = {
+	standard: "Standard",
+	guideline: "Platform guide",
+	empirical: "Study",
+	practice: "Practice",
+	heuristic: STRENGTH_LABEL.heuristic,
+} as const;
+---
+{TOPICS.map((t) => (
+	<section aria-labelledby={`rules-${t.id}`}>
+		<h3 id={`rules-${t.id}`}>{t.title}</h3>
+		<p>{t.summary}</p>
+		<SimpleTable responsive="cards">
+			<thead><tr><th>Rule</th><th>Check</th><th>Why</th><th>Fix</th><th>Strength</th><th>Checked by</th></tr></thead>
+			<tbody>
+				{t.rules.map((r) => (
+					<tr id={`rule-${r.id}`}>
+						<td data-label="Rule"><strong>{r.title}</strong><br /><code>{r.id}</code></td>
+						<td data-label="Check">{r.check}{r.scope && <> <em>Applies: {r.scope}</em></>}</td>
+						<td data-label="Why">{r.why}</td>
+						<td data-label="Fix">{r.fix}</td>
+						<td data-label="Strength">
+							{RULE_STRENGTH[r.strength]}, {r.severity === "error" ? "fails" : "warns"}
+							{r.sources.length > 0 && <>{" "}({r.sources.map((id, i) => <>{i > 0 && ", "}<a href={`#ref-${id}`}>{id}</a></>)})</>}
+						</td>
+						<td data-label="Checked by">{r.checkable}{r.detector && <><br /><code>{r.detector}</code></>}{r.lint && <><br /><code>{r.lint}</code></>}</td>
+					</tr>
+				))}
+			</tbody>
+		</SimpleTable>
+	</section>
+))}

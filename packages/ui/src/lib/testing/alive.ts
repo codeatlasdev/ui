@@ -30,6 +30,9 @@ export const ALIVE_DETECTORS: readonly DetectorName[] = [
 	"empty-band",
 ];
 
+/** The two measures of {@link auditAlive} that are not {@link DETECTORS} (R10 and R2): findings under these ids. */
+export const ALIVE_MEASURES = ["long-page", "dead-area"] as const;
+
 /** Options of {@link auditAlive}: the detector thresholds, plus R2 and R10. */
 export type AliveOptions = Omit<DetectOptions, "only"> & {
 	/** R2: the largest empty rectangle of the first desktop screen, as a share of it. @default 1/3 */
@@ -57,7 +60,7 @@ function measure(o: Measures): Finding[] {
 		out.push({
 			detector: "long-page",
 			severity: "warn",
-			message: `the page is ${screens.toFixed(1)} screens tall (over ${o.maxScreens}): put secondary sections in tabs or collapsed, and cap lists`,
+			message: `the page is ${screens.toFixed(1)} screens tall (over ${o.maxScreens})`,
 		});
 	if (vw <= o.mobileMaxWidth) return out;
 
@@ -118,7 +121,7 @@ function measure(o: Measures): Finding[] {
 		out.push({
 			detector: "dead-area",
 			severity: "warn",
-			message: `an empty area covers ${Math.round(share * 100)}% of the first screen (over ${Math.round(o.deadAreaShare * 100)}%): add columns, an aside, or content in its place`,
+			message: `an empty area covers ${Math.round(share * 100)}% of the first screen (over ${Math.round(o.deadAreaShare * 100)}%)`,
 		});
 	return out;
 }

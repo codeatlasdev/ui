@@ -27,19 +27,26 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BREAKPOINTS } from "../src/lib/components/Layout/layout.ts";
 
+/** Every rule `lintSource` can report: each has an entry in the rules registry (`lint: "tokens/<rule>"`). */
+export const TOKEN_RULES = [
+	"will-change",
+	"viewport-unit",
+	"backdrop-order",
+	"backdrop-owner",
+	"input-font-size",
+	"svelte-ignore",
+	"breakpoint",
+	"text-disabled",
+	"focus-ring",
+] as const;
+
+/** The rules above plus the focus ratchet, which reports on its own (`[focus ratchet]`). */
+export const TOKEN_CHECKS = [...TOKEN_RULES, "focus-ratchet"] as const;
+
 export interface Violation {
 	file: string;
 	line: number;
-	rule:
-		| "will-change"
-		| "viewport-unit"
-		| "backdrop-order"
-		| "backdrop-owner"
-		| "input-font-size"
-		| "svelte-ignore"
-		| "breakpoint"
-		| "text-disabled"
-		| "focus-ring";
+	rule: (typeof TOKEN_RULES)[number];
 	message: string;
 }
 

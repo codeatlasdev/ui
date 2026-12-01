@@ -14,7 +14,11 @@
  * `focus-after-tap`, focusing and activating a few controls, so run them after the screenshot.
  */
 
-/** One problem a detector found. `rect` is in document coordinates. */
+/**
+ * One problem a detector found. `message` is what was measured; the rule's check, why and fix are in the
+ * registry: `(await detect(page)).map(explain)` with `explain` of `@codeatlasdev/ui/rules`. `rect` is in
+ * document coordinates.
+ */
 export type Finding = {
 	detector: string;
 	severity: "error" | "warn";
@@ -535,12 +539,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 			if (!visible(el)) continue;
 			const t = text(el);
 			if (t && t.length <= 80 && raw(t))
-				add(
-					"raw-text",
-					"error",
-					`"${t}" looks like an internal identifier, not text for a person`,
-					el
-				);
+				add("raw-text", "error", `"${t}" looks like an internal identifier`, el);
 		}
 	}
 
@@ -593,7 +592,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"action-hierarchy",
 					"error",
-					`${els.length} primary actions in one group (${sel(g)}): ${names}. One group has one primary`,
+					`${els.length} primary actions in one group (${sel(g)}): ${names}`,
 					els[1]
 				);
 			}
@@ -648,7 +647,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 						add(
 							"stretched-card",
 							"error",
-							`${sel(a.k)} is ${num(a.m.height)}px tall and its content fills ${num(a.m.fill * 100)}% of it: ${sel(full.k)} beside it sets the height (align-items: start)`,
+							`${sel(a.k)} is ${num(a.m.height)}px tall and its content fills ${num(a.m.fill * 100)}% of it: ${sel(full.k)} beside it sets the height`,
 							a.k
 						);
 				}
@@ -699,7 +698,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"lonely-kpi",
 					"warn",
-					`"${ownText(leaf)}" has no period, delta, target or trend beside it: a number alone says nothing`,
+					`"${ownText(leaf)}" has no period, delta, target or trend beside it`,
 					tile
 				);
 		}
@@ -733,7 +732,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"repeated-empty",
 					"warn",
-					`${empties.length} of the ${kids.length} items in ${sel(p)} are empty states: say it once, in one line`,
+					`${empties.length} of the ${kids.length} items in ${sel(p)} are empty states`,
 					empties[1]
 				);
 			else if (
@@ -742,12 +741,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				paints(empties[0]) &&
 				empties[0].getBoundingClientRect().height >= 120
 			)
-				add(
-					"repeated-empty",
-					"warn",
-					`an empty state fills a whole card of ${sel(p)}: fold it into a line and give the room to the cards that have content`,
-					empties[0]
-				);
+				add("repeated-empty", "warn", `an empty state fills a whole card of ${sel(p)}`, empties[0]);
 		}
 	}
 
@@ -827,7 +821,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"long-connector",
 					"error",
-					`a connector of ${num(r.width)}px is ${(r.width / avg).toFixed(1)}x the average label (${num(avg)}px) and ${num(share * 100)}% of its row; cap it (flex: 0 1 var(--ca-space-8))`,
+					`a connector of ${num(r.width)}px is ${(r.width / avg).toFixed(1)}x the average label (${num(avg)}px) and ${num(share * 100)}% of its row`,
 					c
 				);
 		}
@@ -875,7 +869,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"row-alignment",
 					"error",
-					`in ${sel(p)} the description sits below the title in ${below.length} rows and beside it in ${rows.length - below.length}: one row grammar for the whole list`,
+					`in ${sel(p)} the description sits below the title in ${below.length} rows and beside it in ${rows.length - below.length}`,
 					beside.b
 				);
 			else if (
@@ -886,7 +880,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"row-alignment",
 					"error",
-					`in ${sel(p)} the description starts at x=${num(Math.min(...lefts))} in one row and x=${num(Math.max(...lefts))} in another: fix the column`,
+					`in ${sel(p)} the description starts at x=${num(Math.min(...lefts))} in one row and x=${num(Math.max(...lefts))} in another`,
 					farthest.b
 				);
 		}
@@ -955,7 +949,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"truncated-with-room",
 					"error",
-					`${isField ? "the value" : `"${ownText(el).slice(0, 30)}"`} is cut while ${num(room)}px are free beside it: give it the room`,
+					`${isField ? "the value" : `"${ownText(el).slice(0, 30)}"`} is cut while ${num(room)}px are free beside it`,
 					el
 				);
 		}
@@ -1053,7 +1047,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"tight-stack",
 					"error",
-					`fields of ${sel(g)} are stacked ${num(Math.max(0, tight.gap))}px apart (at least ${o.stackMinPx}px): give each pair 12 to 16px`,
+					`fields of ${sel(g)} are stacked ${num(Math.max(0, tight.gap))}px apart (at least ${o.stackMinPx}px)`,
 					tight.below.el
 				);
 		}
@@ -1093,7 +1087,7 @@ function inPage([only, o]: [readonly string[] | null, DetectorThresholds]): {
 				add(
 					"status-as-action",
 					"error",
-					`the status "${text(el).slice(0, 30)}" is ${num(h)}px tall and filled like the button "${text(twin).slice(0, 30)}" beside it: make the status smaller and quieter than the actions`,
+					`the status "${text(el).slice(0, 30)}" is ${num(h)}px tall and filled like the button "${text(twin).slice(0, 30)}" beside it`,
 					el
 				);
 		}
@@ -1206,7 +1200,7 @@ export async function detect(
 				out.push({
 					detector: "focus-after-tap",
 					severity: "error",
-					message: `after activating "${t.label}" the focus is on the page body: keyboard and screen reader users lose their place`,
+					message: `after activating "${t.label}" the focus is on the page body`,
 					selector: t.selector,
 					rect: { x: t.x - 1, y: t.y - 1, width: 2, height: 2 },
 				});

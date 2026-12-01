@@ -1330,6 +1330,481 @@
 				"how": "Page text",
 				"excerpt": "Display options let you group and order issues and projects to determine which information appears in your view. [...] Display options can be saved as personal preferences or as the default display options on that page for your workspace."
 			}
+		},
+		{
+			"id": "G03",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Breakpoints: overview, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/foundations/layout/breakpoints/overview",
+			"topic": "Layout by window width, panes and line length",
+			"supports": "Design for breakpoints, not specific devices, because the available window space changes with multi-window modes and foldables; compact and medium windows use a single pane, larger ones can use two or three; keep text between 40 and 60 characters per line at every breakpoint.",
+			"doesNotSupport": "That a given breakpoint value is a user need: it is a vendor guideline with no study cited, and the dp values are the platform's own scale.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "Design for breakpoints instead of specific devices because: The amount of available window space is dynamic and changes based on user behavior, such as multi-window modes or unfolding a foldable device. [...] Compact and medium breakpoints should use a single pane, while larger breakpoints can use two. [...] Across all breakpoints, adjust margins and type styles to keep text between 40-60 characters per line."
+			}
+		},
+		{
+			"id": "G04",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Breakpoints: medium, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/foundations/layout/breakpoints/medium",
+			"topic": "Margins and panes in medium windows",
+			"supports": "Medium windows have margins of 24dp and a 24dp spacer between panes, and two panes are for content with lower information density.",
+			"doesNotSupport": "That 24dp is the best margin: it is the platform's choice, with no study cited.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "Medium layouts have margins of 24dp. The spacer between panes is also 24dp. [...] Limit use of two panes for content with lower information density, such as a settings screen."
+			}
+		},
+		{
+			"id": "G05",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Breakpoints: compact, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/foundations/layout/breakpoints/compact",
+			"topic": "Margins in compact windows",
+			"supports": "Compact windows have margins of 16dp from the leading and trailing edge.",
+			"doesNotSupport": "That 16dp is the best margin: it is the platform's choice, with no study cited.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "Margins are 16dp from the leading and trailing edge of the window. In compact layouts, use 16dp margins"
+			}
+		},
+		{
+			"id": "G06",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Navigation rail: guidelines, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/components/navigation-rail/guidelines",
+			"topic": "Navigation by window width",
+			"supports": "Compact windows always use a navigation bar; a navigation rail is the only visible navigation element in larger windows.",
+			"doesNotSupport": "Any measure of how people find their way: it states which component to use at which width.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "Compact windows should always use a navigation bar. A navigation rail should be the only visible navigation element"
+			}
+		},
+		{
+			"id": "G07",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Canonical layouts: overview, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/foundations/layout/canonical-examples/overview",
+			"topic": "Canonical layouts",
+			"supports": "Three canonical layouts, feed, list-detail and supporting pane, each with a configuration for compact, medium and expanded breakpoints, as a starting point for a product.",
+			"doesNotSupport": "That a product needs one of the three: they are starting points.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "There are three canonical layout examples: feed, list-detail, and supporting pane. Each example has configurations for compact, medium, and expanded breakpoints. Use these canonical examples as a starting point to create layouts for a product."
+			}
+		},
+		{
+			"id": "G08",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Typography: applying type, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/styles/typography/applying-type",
+			"topic": "Type scale",
+			"supports": "The type scale has five roles (display, headline, title, label, body), each in three sizes (large, medium, small).",
+			"doesNotSupport": "That the sizes are optimal for any reader; it is the system's own scale.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "The Material 3 type scale organizes styles into five roles that are named to describe their purposes: display, headline, title, label, body. Each role has three sizes: large, medium, and small."
+			}
+		},
+		{
+			"id": "G09",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Shape: corner radius scale, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/styles/shape/corner-radius-scale",
+			"topic": "Corner radius scale",
+			"supports": "The shape system is a size-based scale with ten styles, from none (0dp) to full, assigned to components by the roundedness they need.",
+			"doesNotSupport": "That any corner radius is better for users; it is a styling scale.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "The Material 3 shape system uses a size-based scale with ten styles. Styles are assigned to components based on the desired amount of roundedness. None - 0dp Extra small - 4dp Small - 8dp"
+			}
+		},
+		{
+			"id": "G10",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Elevation: applying elevation, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/styles/elevation/applying-elevation",
+			"topic": "Elevation levels, scrims and overlapping surfaces",
+			"supports": "Resting elements sit on levels 0 to +3 and levels +4 and +5 are for hover and dragged states; a scrim uses the scrim color role at 32% opacity; overlapping containment areas use different color roles.",
+			"doesNotSupport": "Any effect of elevation on usability; it is a visual system.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "An element's resting state can be on levels 0 to +3, while levels +4 and +5 are reserved for user-interacted states such as hover and dragged. [...] Scrims use the scrim color role at an opacity of 32%. [...] Any overlapping containment areas or components should have different color roles in order to visually communicate separation."
+			}
+		},
+		{
+			"id": "G12",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Easing and duration: applying, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/styles/motion/easing-and-duration/applying-easing-and-duration",
+			"topic": "Easing, duration and exits",
+			"supports": "Emphasized transitions run 500 ms (begin and end on screen), 400 ms when entering and 200 ms when exiting; transitions that exit, dismiss or collapse an element use shorter durations because they need less attention.",
+			"doesNotSupport": "That these durations suit every product: the page says the expressive system now favours springs.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "Transitions that exit, dismiss, or collapse an element use shorter durations. Exit transitions are faster because they require less attention than the user's next task. [...] emphasized 500ms Begin and end on screen emphasized decelerate 400ms Enter the screen emphasized accelerate 200ms Exit the screen"
+			}
+		},
+		{
+			"id": "G13",
+			"authors": "Google",
+			"year": 2026,
+			"title": "Accessibility: designing, Material Design 3",
+			"venue": "m3.material.io",
+			"kind": "guideline",
+			"url": "https://m3.material.io/foundations/designing/structure",
+			"topic": "Touch target size and spacing",
+			"supports": "Make touch targets at least 48 x 48dp (about 9 mm); pointer targets at least 44 x 44dp; separate targets by 8dp or more.",
+			"doesNotSupport": "A study: the page gives a physical size but names no study for it.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text, rendered in a headless browser (the page needs JavaScript)",
+				"excerpt": "For most platforms, consider making touch targets at least 48 x 48dp. A touch target this size results in a physical size of about 9mm, regardless of screen size. [...] Recommended target size for pointers: 44dp [...] In most cases, targets separated by 8dp of space or more promote balanced information density and usability."
+			}
+		},
+		{
+			"id": "H04",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Buttons, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
+			"topic": "Prominent buttons, roles and hit regions",
+			"supports": "Keep prominent buttons to one or two per view; give the primary role to the button people are most likely to choose but never to a destructive one; mark the preferred choice by style, not size; a button needs a hit region of at least 44x44 pt.",
+			"doesNotSupport": "That one or two is the right number for every screen: it is platform guidance with no study cited.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "Keep the number of prominent buttons to one or two per view. [...] Don't assign the primary role to a button that performs a destructive action, even if that action is the most likely choice. [...] Use style - not size - to visually distinguish the preferred choice among multiple options. [...] a button needs a hit region of at least 44x44 pt"
+			}
+		},
+		{
+			"id": "H05",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Alerts, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/alerts",
+			"topic": "Alert buttons and when to show one",
+			"supports": "Put the default button on the trailing side of a row (the top of a stack) with Cancel on the leading side and never make Cancel the default; do not show an alert when the app starts or for common, undoable actions.",
+			"doesNotSupport": "Any measure of how often people dismiss alerts without reading them.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "Always place the default button on the trailing side of a row or at the top of a stack. Cancel buttons are typically on the leading side of a row [...] you don't want to make a Cancel button the default button. [...] Avoid showing an alert when your app starts."
+			}
+		},
+		{
+			"id": "H06",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Sheets, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/sheets",
+			"topic": "Sheets: one at a time, Done with Cancel",
+			"supports": "Display only one sheet at a time from the main interface; a Done button is always paired with a Cancel button.",
+			"doesNotSupport": "That a sheet suits every secondary task: it is guidance for scoped tasks.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "Display only one sheet at a time from the main interface. [...] If you provide a Done button, always pair it with a Cancel button to give people a clear way to dismiss the"
+			}
+		},
+		{
+			"id": "H07",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Accessibility, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+			"topic": "Spacing, text size, contrast and reduced motion",
+			"supports": "About 12 points of padding around bezeled controls and about 24 around the others; let people enlarge text by at least 200 percent; check contrast in light and dark; with reduced motion replace x, y and z transitions with fades and avoid animating into and out of blurs.",
+			"doesNotSupport": "That these paddings were tested: the page states them as what works well.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "it works well to add about 12 points of padding around elements that include a bezel. For elements without a bezel, about 24 points of padding works well around the element's visible edge [...] give people the option to enlarge text by at least 200 percent [...] check the minimum contrast in both light and dark appearances [...] Replacing transitions in x-, y-, and z-axes with fades to avoid motion - Avoiding animating into and out of blurs"
+			}
+		},
+		{
+			"id": "H08",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Typography, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/typography",
+			"topic": "Minimum sizes, weights and truncation",
+			"supports": "iOS and iPadOS text defaults to 17 pt and is never below 11 pt; avoid Ultralight, Thin and Light weights; keep truncation to a minimum as font size increases.",
+			"doesNotSupport": "That 17 pt is right for a web page: the values are for Apple platforms.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "Default size Minimum size iOS, iPadOS 17 pt 11 pt macOS 13 pt 10 pt [...] avoid Ultralight, Thin, and Light font weights, which can be difficult to see [...] Keep text truncation to a minimum as font size increases."
+			}
+		},
+		{
+			"id": "H09",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Motion, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/motion",
+			"topic": "Cancellable and infrequent motion",
+			"supports": "Let people cancel motion rather than wait for it to finish, and avoid adding motion to UI interactions that occur frequently.",
+			"doesNotSupport": "A threshold for how much motion is too much.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "Let people cancel motion. As much as possible, don't make people wait for an animation to complete before they can do anything [...] In apps, generally avoid adding motion to UI interactions that occur frequently."
+			}
+		},
+		{
+			"id": "H10",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Modality, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/modality",
+			"topic": "One alert at a time",
+			"supports": "An alert can appear over other content, including other modal views, but never display more than one alert at the same time.",
+			"doesNotSupport": "Any rule about the number of other modal views.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "Although an alert can appear on top of all other content - including other modal views - you never want to display more than one alert at the same time."
+			}
+		},
+		{
+			"id": "H11",
+			"authors": "Apple",
+			"year": 2026,
+			"title": "Layout, Human Interface Guidelines",
+			"venue": "Apple Developer",
+			"kind": "guideline",
+			"url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+			"topic": "Layout by size class, importance order and safe areas",
+			"supports": "Decide layout by size classes (the space available), not device type or orientation; place the most important items near the top and leading side; respect the safe area so system UI and hardware features do not obstruct content and controls.",
+			"doesNotSupport": "That the top-leading position is faster to find in a given interface: it is platform guidance with no study cited.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text (markdown alternate)",
+				"excerpt": "Determine layout based on size classes, not device type or orientation. [...] place the most important items near the top and leading side of the window or display. [...] Respecting the safe area is essential to make sure system UI and hardware features like the Dynamic Island don't obstruct content and controls."
+			}
+		},
+		{
+			"id": "W12",
+			"authors": "W3C WAI",
+			"year": 2023,
+			"title": "Understanding SC 1.4.3: Contrast (Minimum)",
+			"venue": "W3C WAI, WCAG 2.2 Understanding",
+			"kind": "standard",
+			"url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+			"topic": "Text contrast ratios",
+			"supports": "Text and images of text have a contrast ratio of at least 4.5:1, and large-scale text at least 3:1, with listed exceptions (Level AA).",
+			"doesNotSupport": "That 4.5:1 is comfortable for every reader: it is the normative floor, and the ratio is computed from the WCAG 2 formula.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text",
+				"excerpt": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following: Large Text Large-scale text and images of large-scale text have a contrast ratio of at least"
+			}
+		},
+		{
+			"id": "W13",
+			"authors": "W3C WAI",
+			"year": 2023,
+			"title": "Understanding SC 1.4.8: Visual Presentation",
+			"venue": "W3C WAI, WCAG 2.2 Understanding",
+			"kind": "standard",
+			"url": "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html",
+			"topic": "Line width and text blocks",
+			"supports": "For blocks of text the width is no more than 80 characters or glyphs (40 if CJK) (Level AAA).",
+			"doesNotSupport": "That 80 is the best width; it is a ceiling at the strictest level.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text",
+				"excerpt": "Width is no more than 80 characters or glyphs (40 if CJK). Text is not justified (aligned to both the left and the right margins)."
+			}
+		},
+		{
+			"id": "W14",
+			"authors": "W3C WAI",
+			"year": 2023,
+			"title": "Understanding SC 2.4.13: Focus Appearance",
+			"venue": "W3C WAI, WCAG 2.2 Understanding",
+			"kind": "standard",
+			"url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html",
+			"topic": "Focus indicator size and contrast",
+			"supports": "A visible keyboard focus indicator has an area at least as large as a 2 CSS pixel thick perimeter of the unfocused component and a contrast ratio of at least 3:1 between its focused and unfocused pixels (Level AAA).",
+			"doesNotSupport": "That every indicator at that size is easy to see; it is a minimum at Level AAA.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text",
+				"excerpt": "focus indicator is visible, an area of the focus indicator meets all the following: is at least as large as the area of a 2 CSS pixel thick perimeter of the unfocused component or sub-component, and has a contrast ratio of at least 3:1 between the same pixels in the focused and unfocused states"
+			}
+		},
+		{
+			"id": "W15",
+			"authors": "W3C",
+			"year": 2026,
+			"title": "W3C Accessibility Guidelines (WCAG) 3.0, Working Draft",
+			"venue": "W3C Working Draft, 10 September 2026",
+			"kind": "guideline",
+			"url": "https://www.w3.org/TR/wcag-3.0/",
+			"topic": "Status of the WCAG 3 contrast algorithm",
+			"supports": "The draft states that the contrast algorithm used in WCAG 3 is yet to be determined, so no WCAG 3 contrast value can gate a build today.",
+			"doesNotSupport": "Anything about APCA itself: the draft does not name an algorithm, and a Working Draft is not a standard.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text of the Working Draft",
+				"excerpt": "The contrast algorithm used in WCAG 3 is yet to be determined. For this draft, the requirement assumes the algorithm will include a size/weight factor."
+			}
+		},
+		{
+			"id": "N12",
+			"authors": "Pernice",
+			"year": 2017,
+			"title": "F-Shaped Pattern of Reading on the Web: Misunderstood, But Still Relevant (Even on Mobile)",
+			"venue": "Nielsen Norman Group (last reviewed 2026-08-19)",
+			"kind": "applied-research",
+			"url": "https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/",
+			"topic": "Scanning text with little formatting",
+			"supports": "People scan in an F-shape when a page has text with little or no formatting (a wall of text without bolding, bullets or subheadings), the person is trying to be efficient and is not committed to reading every word; formatting is the antidote.",
+			"doesNotSupport": "That every page is scanned in an F: the article says it needs all three conditions. It is eyetracking by a consultancy, not a peer-reviewed study.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text",
+				"excerpt": "People scan in an F-shape when all of these 3 elements are present: A page or a section of a page includes text that has little or no formatting for the web. For example, it has a \"wall of text\" but no bolding, bullets, or subheadings. The user is trying to be most efficient on that page. The user is not so committed or interested that he is willing to read every word."
+			}
+		},
+		{
+			"id": "E23",
+			"authors": "Dyson, Haselgrove",
+			"year": 2001,
+			"title": "The influence of reading speed and line length on the effectiveness of reading from screen",
+			"venue": "International Journal of Human-Computer Studies 54(4)",
+			"kind": "peer-reviewed",
+			"url": "https://doi.org/10.1006/ijhc.2001.0458",
+			"topic": "Line length on screen",
+			"supports": "36 volunteers (mostly university students) read documents of 25, 55 and 100 characters per line, in Arial 10 pt with 12 pt leading, at a normal or a fast reading speed. A medium line length (55 characters) produced the highest comprehension and was read faster than short lines.",
+			"doesNotSupport": "A best line length for every reader, text or device: the sample is small and young, the type is one face at one size, and the paper reports the comprehension difference between 55 and 100 characters but none between 25 and 55.",
+			"strength": "supported",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Full text of the published article (PDF of the author's university page, archived copy)",
+				"excerpt": "A medium line length (55 characters per line) appears to support effective reading at normal and fast speeds. This produced the highest level of comprehension and was also read faster than short lines. [...] Thirty-six volunteers took part in the study. [...] The text was displayed in Arial in 10 point with 12-point interlinear spacing."
+			}
+		},
+		{
+			"id": "W16",
+			"authors": "W3C WAI",
+			"year": 2023,
+			"title": "Understanding SC 2.4.7: Focus Visible",
+			"venue": "W3C WAI, WCAG 2.2 Understanding (Level AA)",
+			"kind": "standard",
+			"url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+			"topic": "A visible keyboard focus indicator",
+			"supports": "Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible (Level AA).",
+			"doesNotSupport": "How large or how contrasting the indicator must be: that is 2.4.13 at Level AAA.",
+			"strength": "practice",
+			"verified": {
+				"date": "2026-12-01",
+				"level": "claim-read",
+				"how": "Page text",
+				"excerpt": "Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible."
+			}
 		}
 	]
 }

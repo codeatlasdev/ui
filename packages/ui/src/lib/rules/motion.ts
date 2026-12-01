@@ -1,0 +1,175 @@
+import type { RuleTopic } from "./types.js";
+
+export const motion: RuleTopic = {
+	id: "motion",
+	title: "Motion and feedback",
+	summary:
+		"Durations and easings come from tokens, exits are shorter than entrances, reduced motion means opacity only, and a response shows within the time people expect.",
+	rules: [
+		{
+			id: "motion-tokens",
+			title: "Durations and easings come from tokens",
+			check:
+				"Every animation and transition duration and easing is a `--ca-duration-*` or `--ca-ease-*` token, not a literal.",
+			why: "One set of timings makes every motion feel like the same product, and a theme can retune them all at once.",
+			fix: "Write `transition: opacity var(--ca-duration-base) var(--ca-ease-standard)`; use `--ca-ease-decelerate` to enter and `--ca-ease-accelerate` to exit.",
+			strength: "guideline",
+			sources: ["G12"],
+			severity: "warn",
+			checkable: "dom",
+		},
+		{
+			id: "exit-shorter-than-enter",
+			title: "An exit is shorter than its entrance",
+			check:
+				"The duration of a transition that dismisses or collapses an element is shorter than the one that shows it.",
+			why: "An exit takes less attention than the next task, so a slow one makes the screen feel sluggish.",
+			fix: "Exit with `--ca-duration-fast` and `--ca-ease-accelerate`, enter with `--ca-duration-base` and `--ca-ease-decelerate`.",
+			strength: "guideline",
+			sources: ["G12"],
+			severity: "warn",
+			checkable: "dom",
+		},
+		{
+			id: "reduced-motion-opacity-only",
+			title: "Under reduced motion only opacity animates",
+			check:
+				"With `prefers-reduced-motion: reduce`, no animation moves, scales, blurs or loops: `transform` and `filter` do not animate.",
+			why: "Movement, zoom and blur can trigger dizziness and nausea for people with vestibular disorders.",
+			fix: "Wrap movement in `@media (prefers-reduced-motion: no-preference)` and fade instead; the core components already switch off their own motion.",
+			strength: "guideline",
+			sources: ["H07", "E09", "M06"],
+			severity: "error",
+			checkable: "dom",
+		},
+		{
+			id: "motion-never-blocks",
+			title: "Motion can be cancelled and is rare on frequent actions",
+			check:
+				"Input is accepted while an animation runs, and an interaction that happens many times a session is not animated.",
+			why: "Making people wait for an animation to finish costs more each time they repeat the action.",
+			fix: "Do not lock the control during a transition; give a frequent action no entrance, or `--ca-duration-press` at most.",
+			strength: "guideline",
+			sources: ["H09"],
+			severity: "warn",
+			checkable: "human",
+		},
+		{
+			id: "motion-budget",
+			title: "A transition names what moves and stays short",
+			check:
+				"No `transition: all`, and no transition or finite animation longer than 300 ms (an endless loader is fine).",
+			why: "`all` animates things nobody meant to move, and a long UI response feels slow.",
+			fix: "Name the properties (`opacity`, `transform`) and use `--ca-duration-fast` or `--ca-duration-base`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+			lint: "guard/motion",
+		},
+		{
+			id: "response-instant",
+			title: "A response shows within 100 ms",
+			check:
+				"The first visible response to an input, a pressed state at least, appears within 100 ms.",
+			why: "About 0.1 s is the limit for a system to feel as if it reacts instantly, with no special feedback.",
+			fix: "Use the components' pressed states and `loading` prop (`Button loading`) so the control reacts before the work finishes.",
+			strength: "practice",
+			sources: ["N11"],
+			severity: "warn",
+			checkable: "dom",
+		},
+		{
+			id: "no-early-spinner",
+			title: "No spinner for a wait under about a second",
+			check: "A spinner or loading state shows only after about 1 s of waiting.",
+			why: "About one second keeps a person's flow of thought unbroken; a spinner that flashes for 200 ms is noise.",
+			fix: "Delay the indicator (`LoadingBoundary` takes a `delay` and a `minDuration`) and show a `Skeleton` of the final shape instead of a bare `Spinner`.",
+			strength: "practice",
+			sources: ["N11"],
+			severity: "warn",
+			checkable: "dom",
+		},
+		{
+			id: "progress-for-long-waits",
+			title: "A wait over 10 seconds shows progress and an estimate",
+			check:
+				"An operation that can take longer than 10 s shows a progress bar and, when known, how long it will take.",
+			why: "About 10 s is the limit for keeping a person's attention on the task; beyond it they need to know it is moving.",
+			fix: "Use `Progress` with a value, and `NavigationProgress` for a route; say what is happening in the label.",
+			strength: "practice",
+			sources: ["N11"],
+			severity: "warn",
+			checkable: "dom",
+		},
+	],
+};
+
+export const states: RuleTopic = {
+	id: "states",
+	title: "States and stability",
+	summary:
+		"What a screen shows before, between and after data, and that it holds still while it loads.",
+	rules: [
+		{
+			id: "cls",
+			title: "The layout does not shift while loading",
+			check: "The sum of layout shifts is at most 0.1 (a warning from 0.02).",
+			why: "Content that moves under a finger makes people tap the wrong thing; 0.1 is the threshold the Core Web Vitals call good.",
+			fix: "Reserve the space before content arrives: a `Skeleton` of the final shape, `AspectRatio` or width and height on images, and `LoadingBoundary` around async regions.",
+			strength: "guideline",
+			sources: ["D01"],
+			severity: "error",
+			checkable: "dom",
+			detector: "cls",
+		},
+		{
+			id: "skeleton-final-shape",
+			title: "A skeleton has the shape of what replaces it",
+			check: "A skeleton's box matches the final content's box, so swapping them shifts nothing.",
+			why: "A skeleton of another size moves the page when the data lands, which is the shift it was there to prevent.",
+			fix: "Use `ListSkeleton`, `CardListSkeleton` or `KpiSkeleton`, or pass `skeleton` to `Stat` and `KpiCard`, which keep their own size.",
+			strength: "heuristic",
+			sources: [],
+			severity: "warn",
+			checkable: "dom",
+		},
+		{
+			id: "empty-state-present",
+			title: "A collection with no items shows an empty state",
+			check:
+				"A list, table or board with no items shows an explanation and a way forward, never a blank panel.",
+			why: "A totally empty panel leaves people unsure whether the system works, is still loading or failed.",
+			fix: "Use `EmptyState` (or `EmptyResults` for a search with no hits) with a title and the one action that adds the first item.",
+			strength: "practice",
+			sources: ["N08"],
+			severity: "warn",
+			checkable: "dom",
+		},
+		{
+			id: "status-announced",
+			title: "A status change is announced",
+			check:
+				"A message that appears without focus moving (saved, error, loaded) is exposed through a status or alert role.",
+			why: "A screen reader user hears nothing when the page changes silently.",
+			fix: "Call `announce(message, politeness)` (one shared live region) or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once.",
+			strength: "standard",
+			sources: ["W10"],
+			severity: "warn",
+			checkable: "dom",
+		},
+		{
+			id: "repeated-empty",
+			title: "An empty state is said once",
+			check:
+				"Fewer than half of the items of a group are empty states, and an empty state does not fill a whole card.",
+			why: "The same empty message in every card repeats itself and takes the room from the cards that have content.",
+			fix: "Say it once in one line (`EmptyState` for the group) and give the room to the cards that have content.",
+			strength: "heuristic",
+			sources: [],
+			severity: "warn",
+			checkable: "dom",
+			detector: "repeated-empty",
+		},
+	],
+};

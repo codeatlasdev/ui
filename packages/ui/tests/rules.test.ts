@@ -1,0 +1,228 @@
+import { describe, expect, it } from "bun:test";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { REFERENCES } from "../../../site/src/data/evidence/references.ts";
+import { TOKEN_CHECKS } from "../scripts/lint-tokens.ts";
+import {
+	buildRules,
+	checkRules,
+	rulesMarkdown,
+	strengthsBackedBy,
+} from "../scripts/manifest/rules.ts";
+import { mdxToMarkdown } from "../scripts/mdx-to-markdown.ts";
+import { GUARD_RULES } from "../src/cli/ui-guard.ts";
+import { explain, findingFrom, getRule, rules, TOPICS } from "../src/lib/rules/index.ts";
+import type { Rule } from "../src/lib/rules/types.ts";
+import { ALIVE_MEASURES } from "../src/lib/testing/alive.ts";
+import { AUDIT_DETECTORS } from "../src/lib/testing/audit-detectors.ts";
+import { DETECTORS } from "../src/lib/testing/detectors.ts";
+
+// The registry is the one place a rule's check, reason and fix are written (ADR 0004). These tests keep
+// it complete (a detector or a lint rule cannot land without its entry) and honest (a rule cites only
+// sources that were read, and claims no more than their kind backs).
+const ROOT = join(import.meta.dir, "../../..");
+const detectors = [...new Set([...DETECTORS, ...ALIVE_MEASURES, ...AUDIT_DETECTORS])];
+const lints = [...TOKEN_CHECKS.map((r) => `tokens/${r}`), ...GUARD_RULES.map((r) => `guard/${r}`)];
+const checks = { detectors, lints };
+
+describe("rules registry", () => {
+	it("is valid: unique kebab-case ids, read sources, strength within the source's kind", () => {
+		expect(checkRules(rules, REFERENCES, checks)).toEqual([]);
+	});
+
+	it("has an entry for every detector and every lint rule", () => {
+		const detectorsWithRule = new Set(rules.flatMap((r) => (r.detector ? [r.detector] : [])));
+		expect(detectors.filter((d) => !detectorsWithRule.has(d as never))).toEqual([]);
+		const lintsWithRule = new Set(rules.flatMap((r) => (r.lint ? [r.lint] : [])));
+		expect(lints.filter((l) => !lintsWithRule.has(l))).toEqual([]);
+	});
+
+	it("fails when a detector or a lint rule is added without an entry", () => {
+		const errors = checkRules(rules, REFERENCES, {
+			detectors: [...detectors, "brand-new-detector"],
+			lints: [...lints, "guard/brand-new-rule"],
+		});
+		expect(errors).toEqual([
+			'detector "brand-new-detector" has no rule in the registry (src/lib/rules)',
+			'lint rule "guard/brand-new-rule" has no rule in the registry (src/lib/rules)',
+		]);
+	});
+
+	const base: Rule = {
+		id: "sample-rule",
+		title: "Sample",
+		check: "A check.",
+		why: "A reason.",
+		fix: "A fix.",
+		strength: "guideline",
+		sources: ["W06"],
+		severity: "warn",
+		checkable: "dom",
+	};
+	const none = { detectors: [], lints: [] };
+
+	it("rejects a source that does not exist, is not read, or a strength above its kind", () => {
+		const unread = REFERENCES.map((r) =>
+			r.id === "W06" ? { ...r, verified: { ...r.verified, level: "identity-only" as const } } : r
+		);
+		expect(checkRules([{ ...base, sources: ["Z99"] }], REFERENCES, none)).toEqual([
+			"rule sample-rule: unknown source Z99",
+		]);
+		expect(checkRules([base], unread, none)).toEqual([
+			"rule sample-rule: source W06 was not read (identity-only)",
+		]);
+		// N11 is a practitioner article (applied-research): it backs `practice`, not `guideline`.
+		expect(checkRules([{ ...base, sources: ["N11"] }], REFERENCES, none)).toEqual([
+			"rule sample-rule: guideline is above what its sources back (N11 is a applied-research)",
+		]);
+		expect(
+			checkRules([{ ...base, strength: "standard", sources: ["G03"] }], REFERENCES, none)
+		).toHaveLength(1);
+		expect(
+			checkRules([{ ...base, strength: "empirical", sources: ["W06"] }], REFERENCES, none)
+		).toHaveLength(1);
+	});
+
+	it("rejects a heuristic with sources, a claim without sources, and a bad or repeated id", () => {
+		expect(checkRules([{ ...base, strength: "heuristic" }], REFERENCES, none)).toEqual([
+			"rule sample-rule: a heuristic has no sources",
+		]);
+		expect(checkRules([{ ...base, sources: [] }], REFERENCES, none)).toEqual([
+			"rule sample-rule: guideline needs at least one source",
+		]);
+		expect(checkRules([{ ...base, id: "Sample_Rule" }], REFERENCES, none)).toEqual([
+			"rule Sample_Rule: id must be kebab-case",
+		]);
+		expect(checkRules([base, base], REFERENCES, none)).toEqual(["rule sample-rule: duplicate id"]);
+	});
+
+	it("caps a strength by the kind of source", () => {
+		expect(strengthsBackedBy("standard")).toContain("standard");
+		expect(strengthsBackedBy("guideline")).not.toContain("standard");
+		expect(strengthsBackedBy("peer-reviewed")).toContain("empirical");
+		expect(strengthsBackedBy("preprint")).toEqual(["practice"]);
+		expect(strengthsBackedBy("applied-research")).toEqual(["practice"]);
+	});
+
+	it("keeps every rule in exactly one topic, and getRule finds it", () => {
+		expect(TOPICS.flatMap((t) => t.rules)).toHaveLength(rules.length);
+		expect(getRule("cls")?.detector).toBe("cls");
+		expect(getRule("no-such-rule")).toBeUndefined();
+	});
+
+	it("gives every rule a fix, a reason and a check written as a sentence", () => {
+		const thin = rules.filter((r) => r.fix.length < 25 || r.why.length < 25).map((r) => r.id);
+		expect(thin).toEqual([]);
+		expect(rules.filter((r) => !r.check.endsWith(".")).map((r) => r.id)).toEqual([]);
+	});
+});
+
+describe("findingFrom", () => {
+	it("fills a finding with the registry's check, why and fix and what was measured", () => {
+		const rule = getRule("tight-stack");
+		if (!rule) throw new Error("tight-stack missing");
+		const f = findingFrom(rule, "fields of form are stacked 2px apart", { selector: "form" });
+		expect(f).toMatchObject({
+			rule: "tight-stack",
+			severity: rule.severity,
+			check: rule.check,
+			why: rule.why,
+			fix: rule.fix,
+			measured: "fields of form are stacked 2px apart",
+			selector: "form",
+		});
+		expect(f.message).toBe(
+			`fields of form are stacked 2px apart. Check: ${rule.check} Why: ${rule.why} Fix: ${rule.fix}`
+		);
+	});
+
+	it("lets a detector lower the severity of a measurement that is only a warning", () => {
+		const rule = getRule("cls");
+		if (!rule) throw new Error("cls missing");
+		expect(findingFrom(rule, "layout shifted 0.05", { severity: "warn" }).severity).toBe("warn");
+	});
+});
+
+describe("explain", () => {
+	it("gives a detector's finding the check, why and fix of its rule, and keeps where it is", () => {
+		const rect = { x: 0, y: 8, width: 100, height: 20 };
+		const f = explain({
+			detector: "gutter",
+			severity: "error",
+			message: "2px from the left edge",
+			selector: "p",
+			rect,
+		});
+		const rule = getRule("gutter");
+		expect(f).toMatchObject({
+			rule: "gutter",
+			measured: "2px from the left edge",
+			fix: rule?.fix,
+			selector: "p",
+			rect,
+		});
+		expect(f.message.startsWith("2px from the left edge. Check: ")).toBe(true);
+	});
+
+	it("throws for a detector that has no rule", () => {
+		expect(() => explain({ detector: "no-such-detector", severity: "warn", message: "x" })).toThrow(
+			'no rule for detector "no-such-detector"'
+		);
+	});
+});
+
+describe("docs page", () => {
+	const page = readFileSync(
+		join(ROOT, "site/src/content/docs/concepts/design-language.mdx"),
+		"utf8"
+	);
+
+	it("lists every source a rule cites in its References", () => {
+		const listed = new Set(
+			page
+				.match(/<Refs ids="([^"]*)"/)?.[1]
+				.split(/[\s,]+/)
+				.filter(Boolean)
+		);
+		expect([...new Set(rules.flatMap((r) => r.sources))].filter((id) => !listed.has(id))).toEqual(
+			[]
+		);
+	});
+
+	it("renders every rule in the markdown twin the agents read", () => {
+		const md = mdxToMarkdown(page);
+		for (const r of rules) expect(md).toContain(`\`${r.id}\`: ${r.title}`);
+	});
+});
+
+describe("generated outputs", () => {
+	it("rules.json holds every rule, its topic and the sources it cites", () => {
+		const file = buildRules("@codeatlasdev/ui", "0.0.0");
+		expect(file.rules).toHaveLength(rules.length);
+		expect(file.topics.flatMap((t) => t.rules)).toEqual(rules.map((r) => r.id));
+		const cited = new Set(rules.flatMap((r) => r.sources));
+		expect(file.sources.map((s) => s.id).sort()).toEqual([...cited].sort());
+	});
+
+	it("rules.md lists Check, Why and Fix of every rule and is up to date in the tree", () => {
+		const md = rulesMarkdown();
+		for (const r of rules) {
+			expect(md).toContain(`### \`${r.id}\`: ${r.title}`);
+			expect(md).toContain(`- Check: ${r.check}`);
+			expect(md).toContain(`- Fix: ${r.fix}`);
+		}
+		const file = join(ROOT, ".agents/skills/codeatlas-ui/references/rules.md");
+		expect(existsSync(file), "run: bun run --cwd packages/ui manifest -- --skill").toBe(true);
+		expect(readFileSync(file, "utf8"), "run: bun run --cwd packages/ui manifest -- --skill").toBe(
+			md
+		);
+	});
+
+	it.skipIf(!existsSync(join(import.meta.dir, "../dist/rules.json")))(
+		"dist/rules.json is up to date with the registry",
+		() => {
+			const built = JSON.parse(readFileSync(join(import.meta.dir, "../dist/rules.json"), "utf8"));
+			expect(built.rules).toEqual(JSON.parse(JSON.stringify(rules)));
+		}
+	);
+});

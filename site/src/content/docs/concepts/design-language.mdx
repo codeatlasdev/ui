@@ -1,0 +1,126 @@
+---
+title: Design language
+description: "The registry of interface rules behind every detector, lint and skill of the library: each rule has one testable check, the reason, the fix in this library, how well it is backed and which sources back it. Material 3, Apple's guidelines and WCAG 2.2, reconciled."
+group: Concepts
+order: 8
+---
+import Claim from "~/components/docs/Claim.astro";
+import Limits from "~/components/docs/Limits.astro";
+import Refs from "~/components/docs/Refs.astro";
+import Rules from "~/components/docs/Rules.astro";
+
+A detector that says "fix this" is only as useful as the rule behind it. Every check the library runs on a screen, every lint message and every line of the agent skill comes from one registry, `@codeatlasdev/ui/rules`: a rule has a check you can test, the reason in a person's terms, the fix in this library (a component, a prop or a token), and an honest label of how well it is backed. This page renders that registry. The same data is `@codeatlasdev/ui/rules.json` and the skill's `references/rules.md`.
+
+## Definition and vocabulary
+
+| Term | What it means here |
+|---|---|
+| Rule | One testable sentence (the check), why it matters, and the fix in the library. It has a stable kebab-case id. |
+| Finding | A rule that failed on a page or a file: the rule's check, why and fix, with what was measured. |
+| Strength | How well a rule is backed. **Standard**: a normative standard. **Platform guide**: Material 3 or Apple's guidelines, which are vendor practice. **Study**: peer-reviewed, with the scope it studied. **Practice**: a practitioner article or a preprint. **Our judgement**: no source; it is ours and says so. |
+| Severity | `error` fails a check; `warn` is reported and does not fail. |
+| Checked by | `dom` a computed style or geometry in a rendered page, `static` the source text, `vision` a screenshot, `human` a person on a task. |
+| Detector, lint | The check that reports the rule: a detector of `@codeatlasdev/ui/testing/detectors` or the audit, or a rule of `codeatlas-ui lint` (`guard/…`) or the package's token lint (`tokens/…`). A rule with neither has no automatic check yet. |
+
+## Evidence
+
+A rule's strength is capped by its sources: a standard backs a standard, a platform guide backs a guideline, and only a study backs a claim about people. No rule cites a secondary summary as evidence.
+
+<Claim strength="practice" refs="W06, W11, H04, G13" scope="WCAG 2.2 Understanding documents for 2.5.8 (AA) and 2.5.5 (AAA); Apple's Buttons guidance; Material 3 accessibility guidance. The platform guides give sizes without naming a study.">
+A pointer target is at least 24 by 24 CSS pixels at the AA level, and 44 by 44 at the AAA level. Apple asks for a hit region of at least 44 by 44 points and Material for touch targets of at least 48 by 48 dp, with pointer targets at 44 dp. So a target under 24 px fails, and one under 44 px on a coarse pointer is a warning.
+</Claim>
+
+<Claim strength="supported" refs="E23" scope="36 volunteers, mostly university students, reading documents of 25, 55 and 100 characters per line in one typeface at one size, at a normal or a fast speed. Comprehension was higher at 55 than at 100 characters; 55 was read faster than 25.">
+A medium line length of 55 characters produced the highest comprehension and was read faster than short lines. It is a result about this task and this sample, not a universal best width.
+</Claim>
+
+<Claim strength="practice" refs="W13, G03" scope="WCAG 2.2 Understanding document for 1.4.8 (Level AAA) and the Material 3 breakpoints page, which gives 40 to 60 characters without naming a study.">
+The standard's strictest level caps a line at 80 characters, and Material asks to keep text between 40 and 60 characters per line at every breakpoint. We warn outside 45 to 75 and fail above 80.
+</Claim>
+
+<Claim strength="practice" refs="W12, W15" scope="WCAG 2.2 Understanding document for 1.4.3 (AA) and the WCAG 3 Working Draft of 10 September 2026, which says its contrast algorithm is yet to be determined.">
+Text needs a WCAG 2 contrast ratio of 4.5:1 (3:1 when large). WCAG 3 is a draft and has not chosen its algorithm, so a build gates on the WCAG 2 ratio and reports APCA only as advice.
+</Claim>
+
+<Claim strength="practice" refs="G03, H11, B07" scope="Material 3 breakpoints and Apple's Layout guidance, both vendor guides without a study.">
+Layout is decided by the space available, never by the device, and the functionality stays the same while the amount shown changes. Compact and medium windows use a single pane.
+</Claim>
+
+<Claim strength="practice" refs="H04" scope="Apple's Buttons guidance, a platform guide without a study.">
+A view has one or two prominent buttons, and the primary role is never given to a destructive action, because people sometimes press a prominent button without reading it.
+</Claim>
+
+<Claim strength="practice" refs="G12, H07, E09" scope="Material 3 easing guidance (which also says its newer system favours springs), Apple's accessibility guidance and WCAG 2.3.3 at Level AAA.">
+Exits are shorter than entrances because they take less attention than the next task. With reduced motion, movement, zoom and blur are replaced by fades.
+</Claim>
+
+<Claim strength="practice" refs="N11" scope="A practitioner article on response time limits (about 0.1, 1 and 10 seconds); the thresholds are approximate and the article does not report a study of its own.">
+About 0.1 s is the limit for a response to feel instant, about 1 s keeps a person's flow of thought unbroken, and about 10 s is the limit for keeping attention on the task.
+</Claim>
+
+## The contract
+
+Where the sources disagree, the library's rule is the one below.
+
+| Topic | Rule |
+|---|---|
+| Target size | Fail under 24 by 24 CSS px; warn under 44 px on a coarse pointer. |
+| Line length | Warn outside 45 to 75 characters per line; fail above 80. |
+| Contrast | WCAG 2 ratios gate in both schemes. APCA is reported and never gates. |
+| Motion | Durations and easings only from tokens; exits shorter than entrances; under reduced motion, opacity only. |
+| Layout | Decided by available width, never by device; panes and navigation change with width, the set of actions does not. |
+| Actions | One or two prominent buttons per view; the primary is never destructive. |
+| Feedback | A response within 100 ms; no spinner under about 1 s; progress beyond that; an estimate beyond 10 s. |
+
+<Claim strength="heuristic">
+**Taste is configuration, not a verdict.** Theme, style and density are options of `ThemeOptions`; no detector judges whether a screen is beautiful. A rule that is only our judgement says so in its strength, and none of them is presented as a finding about people.
+</Claim>
+
+Not codified, because no primary source was found or the source says otherwise: the "Z-pattern" of scanning; clarity, deference and depth as current Apple doctrine (they survive only in an archived 2020 guide); "400 ms" attributed to Doherty (not in the 1982 text); Hick's law as a reason to remove options (it covers equally likely choices in a reaction task).
+
+## The rules
+
+Each row names its rule id, which a finding, a lint message and `rules.json` repeat. The source ids link to the references below.
+
+<Rules />
+
+## Anti-patterns
+
+| Anti-pattern | Why it fails | Instead |
+|---|---|---|
+| Calling a rule "science" because it has a number | Most rules are a standard or a vendor guide, which say what is required or recommended, not what users prefer. | Read the strength; cite the source and its scope. |
+| Gating a build on APCA | WCAG 3 has no algorithm yet. | Gate on the WCAG 2 ratio and report APCA. |
+| Choosing a layout by the device | Window size changes with split screens and foldables. | Breakpoints or container queries. |
+| Removing an action at a narrow width | The person who only has a phone loses the function. | Move it into a menu or a sheet. |
+| Adding a rule with no source and a confident tone | It reads as a finding about people. | Mark it as our judgement, with no source, or leave it out. |
+
+## Checklist
+
+- Every finding you act on names its rule id; look the rule up before you change the code.
+- Fix with the component, prop or token the rule names, not with app CSS.
+- Targets are at least 24 px, and 44 px on touch.
+- Body text runs between 45 and 75 characters a line, never past 80.
+- Text has WCAG 2 contrast in light and dark.
+- A view has one or two prominent buttons and the primary is not destructive.
+- A rule you add has a check, a reason, a fix and, unless it is our judgement, a source that was read.
+
+## Prompt for your AI
+
+```text
+Before you build or change a screen, read the rules of @codeatlasdev/ui (the skill's references/rules.md, or the rules.json export of the package). When a detector or a lint reports a finding, it names a rule id: apply that rule's fix with the component, prop or token it names, and do not work around it in app CSS.
+
+Where the rules differ from your habits, follow them: targets at least 24 px and 44 px on touch; body text 45 to 75 characters a line; WCAG 2 contrast in both schemes (APCA is advice only); layout decided by width, never by device, with the same actions at every width; one or two prominent buttons per view and a primary that is never destructive; durations and easings from tokens, exits shorter than entrances, and opacity only under reduced motion.
+
+Never present a rule marked "Our judgement" as a finding about users, and do not cite a source for a rule that has none.
+```
+
+<Limits reviewed="2026-12-01">
+- Most rules are standards or vendor guidance. They say what is required or recommended; they are not evidence about what users prefer, and a platform guide gives numbers (44 pt, 48 dp, 40 to 60 characters) without naming a study.
+- Only the line-length rule has a peer-reviewed study behind it, and its scope is narrow: 36 mostly student readers, one typeface and size.
+- The rules we mark as our judgement are heuristics tuned on real screens. Each favours a missed finding over a false one, and none has been tested against people.
+- Rules with no detector or lint (`checked by` shows `dom`, `vision` or `human` with nothing beside it) are not yet checked automatically.
+- Material's newer motion system favours springs and says its easing and duration tokens are no longer maintained; the exit-shorter-than-entrance rule is the part that outlasts that.
+- The Understanding documents, the Working Draft and the platform guides change; the review date is the day each page was read.
+</Limits>
+
+<Refs ids="E23, W12, W13, W14, W15, W16, W01, W02, W03, W04, W05, W06, W10, W11, E07, E09, E12, D01, N08, N11, N12, M01, M03, M06, B07, G01, G03, G04, G05, G06, G07, G08, G09, G10, G12, G13, H01, H04, H05, H06, H07, H08, H09, H10, H11" />
