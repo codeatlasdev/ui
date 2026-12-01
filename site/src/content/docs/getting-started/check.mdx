@@ -91,7 +91,7 @@ A Claude Code project, in `.claude/settings.json`:
 }
 ```
 
-The other agents take the same command with their own `--emit` in the file they read hooks from: `.codex/hooks.json`, `.cursor/hooks.json`, `.gemini/settings.json`, `.github/hooks/*.json`. omp runs it from a `tool_result` module in `.omp/hooks/post/` and returns the output as `additionalContext`.
+`codeatlas-ui init --agents` writes all of these for you, with a session baseline so only new findings are reported and a stop hook that gives up after 3 rounds: see [Coding agents](/docs/getting-started/agents/). The other agents take the same command with their own `--emit` in the file they read hooks from: `.codex/hooks.json`, `.cursor/hooks.json`, `.gemini/settings.json`, `.github/hooks/*.json`. omp runs it from a `tool_result` module in `.omp/hooks/post/` and returns the output as `additionalContext`.
 
 ## What it does not do
 

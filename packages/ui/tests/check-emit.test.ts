@@ -1,5 +1,12 @@
 import { describe, expect, it } from "bun:test";
-import { AGENTS, BUDGET, EMIT_TARGETS, emit } from "../src/cli/check/emit.ts";
+import {
+	AGENTS,
+	BUDGET,
+	EMIT_TARGETS,
+	emit,
+	STOP_CEILING,
+	STOP_ROUNDS,
+} from "../src/cli/check/emit.ts";
 import type { CheckFinding, CheckResult } from "../src/cli/check/types.ts";
 
 // The envelope each agent's hook reads, from the vendors' hook references (see the comment at the top of
@@ -63,7 +70,18 @@ describe("check --emit: the envelope of each agent after an edit", () => {
 	});
 
 	it("prints nothing to act on when clean: {} for the JSON agents, empty for omp", () => {
-		for (const t of EMIT_TARGETS) expect(emit(t, CLEAN)).toBe(t === "omp" ? "" : "{}");
+		for (const t of EMIT_TARGETS.filter((x) => !x.endsWith("-start")))
+			expect(emit(t, CLEAN)).toBe(t === "omp" ? "" : "{}");
+	});
+
+	it("puts a note from the baseline under the head of the message", () => {
+		const out = parse(
+			emit("claude", result(1), { note: "2 findings already there are not listed." })
+		);
+		expect(out.hookSpecificOutput.additionalContext.split("\n").slice(0, 2)).toEqual([
+			"codeatlas-ui check: 1 finding in 1 file.",
+			"2 findings already there are not listed.",
+		]);
 	});
 });
 
@@ -95,11 +113,58 @@ describe("check --emit: the envelope of each agent before it stops", () => {
 		expect(out.reason).toContain("unknown-prop");
 	});
 
-	it("lets the agent stop when this stop already continued once (stop_hook_active)", () => {
+	it("blocks the stop STOP_ROUNDS times in a row, then lets the agent finish with the findings listed", () => {
+		expect(STOP_ROUNDS).toBe(3);
 		for (const t of EMIT_TARGETS.filter((x) => x.endsWith("-stop")))
-			expect(emit(t, result(1), { stopHookActive: true })).toBe("{}");
-		// An edit hook is not a stop: the flag does not silence it.
-		expect(emit("claude", result(1), { stopHookActive: true })).toContain("additionalContext");
+			for (let round = 1; round <= STOP_ROUNDS; round++) {
+				const out = parse(emit(t, result(1), { stopRound: round }));
+				expect(out.decision ?? out.followup_message, `${t} round ${round}`).toBeTruthy();
+			}
+		// Past the last round nothing blocks: no decision, no follow-up message.
+		for (const t of EMIT_TARGETS.filter((x) => x.endsWith("-stop"))) {
+			const lines: string[] = [];
+			const out = parse(
+				emit(t, result(1), { stopRound: STOP_ROUNDS + 1, err: (l) => lines.push(l) })
+			);
+			expect(out.decision, t).toBeUndefined();
+			expect(out.followup_message, t).toBeUndefined();
+			// ...but the findings are not lost: in a field the person sees, or on stderr.
+			const shown = out.systemMessage ?? lines.join("\n");
+			expect(shown, t).toContain("src/a0.svelte:1:9 unknown-prop");
+			expect(shown, t).toContain("3 rounds of fixes are used up");
+		}
+		// An edit hook is not a stop: the round does not silence it.
+		expect(emit("claude", result(1), { stopRound: 9 })).toContain("additionalContext");
+	});
+
+	it("tells the person where the agent has a channel for it: systemMessage for Claude Code, Codex and Gemini CLI", () => {
+		for (const agent of ["claude", "codex", "gemini"])
+			expect(Object.keys(parse(emit(`${agent}-stop`, result(1), { stopRound: 4 })))).toEqual([
+				"systemMessage",
+			]);
+		for (const agent of ["cursor", "copilot"])
+			expect(emit(`${agent}-stop`, result(1), { stopRound: 4 })).toBe("{}");
+	});
+
+	it("never asks for more rounds than the agent's own loop guard allows", () => {
+		for (const [agent, ceiling] of Object.entries(STOP_CEILING))
+			expect(STOP_ROUNDS, agent).toBeLessThanOrEqual(ceiling);
+	});
+
+	it("session start: the context envelope of each agent, with the routing and the rule of the hook", () => {
+		const start = (a: string) => emit(`${a}-start`, CLEAN);
+		for (const a of ["claude", "codex"]) {
+			const out = parse(start(a));
+			expect(out.hookSpecificOutput.hookEventName).toBe("SessionStart");
+			expect(out.hookSpecificOutput.additionalContext).toContain("`codeatlas-ui` skill");
+		}
+		expect(parse(start("cursor")).additional_context).toContain("`audit_screen`");
+		expect(parse(start("gemini")).hookSpecificOutput.additionalContext).toContain("`check_svelte`");
+		expect(parse(start("copilot")).additionalContext).toContain("only the findings that are new");
+		expect(() => start("omp")).toThrow('unknown --emit target "omp-start"');
+		expect(parse(emit("claude-start", result(2))).hookSpecificOutput.additionalContext).toContain(
+			"(2 already in the project are not listed)"
+		);
 	});
 
 	it("has no omp stop target: its before-it-stops hook is not verified", () => {

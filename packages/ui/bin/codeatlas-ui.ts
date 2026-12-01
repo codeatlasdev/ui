@@ -2,12 +2,12 @@
 /**
  * codeatlas-ui: project setup and migration.
  *
- *   bunx @codeatlasdev/ui init [--write] [--dir <path>] [--with lint,e2e,pwa]
+ *   bunx @codeatlasdev/ui init [--write] [--dir <path>] [--with lint,e2e,pwa] [--agents claude,codex,omp,cursor,gemini,copilot,opencode|auto]
  *   bunx @codeatlasdev/ui lint [paths...]
- *   bunx @codeatlasdev/ui check [files...] [--changed] [--format text|json|agent] [--emit claude|codex|cursor|gemini|copilot|omp]
+ *   bunx @codeatlasdev/ui check [files...] [--changed] [--baseline] [--format text|json|agent] [--emit claude|codex|cursor|gemini|copilot|omp] [--dir <path>]
  *   bunx @codeatlasdev/ui migrate [--from <major> --to <major>] [--report json|md] [--write] [--strict] [paths...]
  *   bunx @codeatlasdev/ui migrate-react [--write] [paths...]
- *   bunx @codeatlasdev/ui doctor [--fix] [--dir <path>]
+ *   bunx @codeatlasdev/ui doctor [--fix] [--dir <path>] [--agents]
  *   bunx @codeatlasdev/ui compare <urlA> <urlB> [--selector <css,...>] [--viewport 390,1280] [--props <list>] [--tolerance <px>]
  *   bunx @codeatlasdev/ui tokens import <css|json> [--map <json>] [--out <file>] [--force] [--strict]
  *   bunx @codeatlasdev/ui tokens export --format dart [--theme <file>] [--brand <file>] [--out <file>] [--check]
@@ -24,6 +24,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAgentsDoctor } from "../src/cli/agents/doctor.ts";
 import { loadCatalog } from "../src/cli/check/catalog.ts";
 import { check, spillTo } from "../src/cli/check/command.ts";
 import { runCompare } from "../src/cli/compare.ts";
@@ -71,6 +72,7 @@ const valueFlags = [
 	"short-name",
 	"format",
 	"emit",
+	"agents",
 	"url",
 	"timeout",
 	"viewports",
@@ -82,13 +84,13 @@ const args = rest.filter((a, i) => !a.startsWith("--") && !isFlagValue(i));
 
 const HELP = `codeatlas-ui <command>
 
-  init     Wire @codeatlasdev/ui into a SvelteKit or Astro project
+  init     Wire @codeatlasdev/ui into a SvelteKit or Astro project (--agents: also the hooks, MCP server, skills and AGENTS.md block of your coding agents)
   migrate  Rewrite code for renamed APIs and report what is left, per major (--from 2 --to 4; see MIGRATION.md)
   compare  compare <urlA> <urlB>: diff boxes, computed styles and pixels of the same elements at 390 and 1280px, sorted by deviation
   migrate-react  List the shadcn/Radix/Base UI/MUI imports of a React app with their replacement; fix React props in ported .svelte files
   lint     UI guard for the app: no hex colors or raw px, no inline styles, no :global(.ca-*) outside ui-guard.config.json, no literal text in templates, no word from its forbiddenTerms in template text (whole word, any case), no hard navigation (location.href = "/x", also in .ts/.js) to a route outside its reloadRoutes, and the layout rules (off-scale spacing and breakpoints, magic vh offsets, rows that cannot shrink, nested surfaces) and the mobile ones (a height in 100vh instead of var(--ca-vh), a fixed box offset from the bottom by a literal length, a fixed bottom bar without var(--ca-safe-bottom)); --rules a,b picks, bare --rules lists
-  check    Static check of .svelte files against the library, no browser: unknown components and props (with the nearest real name), deep imports, parts that are not stable, plus the lint rules; exit 0 clean, 2 findings, 1 could not check (--changed: files changed since HEAD; --emit <agent>: a hook envelope)
-  doctor   Check peers, theme wiring, viewport meta, root font size and markers; one-line fixes (--fix applies the safe ones)
+  check    Static check of .svelte files against the library, no browser: unknown components and props (with the nearest real name), deep imports, parts that are not stable, plus the lint rules; exit 0 clean, 2 findings, 1 could not check (--changed: files changed since HEAD; --emit <agent>: a hook envelope with only the findings new since --baseline)
+  doctor   Check peers, theme wiring, viewport meta, root font size and markers; one-line fixes (--fix applies the safe ones); --agents: which coding agents are set up, at which version, and what is stale
   tokens   tokens import <css|json>: turn your design tokens into theme.ts, alpha flattened and every low-contrast pair listed; tokens export --format dart: the theme and the brand as Dart for Flutter (--check fails when the file is out of date)
   theme    theme check: the build's contrast check on src/lib/theme.ts (--theme <file>), exit 1 on a pair under WCAG AA
   brand    Render the brand icons and src/generated/brand.ts without a Vite run (type-check jobs)
@@ -109,7 +111,9 @@ Options:
   --force      tokens import: overwrite --out
   --check      tokens export: write nothing, exit 1 when --out is missing or out of date
   --changed    check: the files changed against git HEAD plus the untracked ones
-  --emit <a>   check: print the hook envelope of an agent (claude, codex, cursor, gemini, copilot, omp; add -stop for its before-it-stops hook) and exit 0
+  --emit <a>   check: print the hook envelope of an agent (claude, codex, cursor, gemini, copilot, omp; add -stop for its before-it-stops hook, -start for its session-start hook) and exit 0
+  --baseline   check: record the findings the project has now in .codeatlas/check-baseline.json; --emit then lists only new ones
+  --agents [l] init: wire these coding agents (claude, codex, omp, cursor, gemini, copilot, opencode; auto or no list: the ones found); doctor: report them
   --format <f> check: text (default), json or agent; tokens export: dart (the only one)
   --fix        doctor: apply the safe fixes (TODO(lib#n) to ca-ui-workaround(#n))
   --dir <p>    project directory (init, brand, doctor; default: cwd)
@@ -130,7 +134,20 @@ brand options (same as caBrandPlugin): --theme <file exporting theme> --mark <sv
 
 if (cmd === "init") {
 	const root = resolve(flag("dir") ?? process.cwd());
-	process.exit(init(root, { write, with: flag("with")?.split(",").filter(Boolean) }) ? 0 : 1);
+	process.exit(
+		init(root, {
+			write,
+			with: flag("with")?.split(",").filter(Boolean),
+			// `--agents` alone means every agent found; a list names them.
+			agents: rest.includes("--agents")
+				? ((flag("agents")?.startsWith("--") ? undefined : flag("agents"))
+						?.split(",")
+						.filter(Boolean) ?? ["auto"])
+				: undefined,
+		})
+			? 0
+			: 1
+	);
 } else if (cmd === "migrate") {
 	const targets = args.length ? args : ["src"];
 	const files = targets.flatMap((t) => collect(resolve(t)));
@@ -207,6 +224,7 @@ if (cmd === "init") {
 } else if (cmd === "check") {
 	// Built to dist/bin/codeatlas-ui.js; components.json and parts.json sit one level up in dist/.
 	const dist = join(dirname(fileURLToPath(import.meta.url)), "..");
+	const cwd = resolve(flag("dir") ?? process.cwd());
 	process.exit(
 		await check(
 			{
@@ -214,14 +232,15 @@ if (cmd === "init") {
 				changed: rest.includes("--changed"),
 				format: flag("format"),
 				emit: flag("emit"),
+				baseline: rest.includes("--baseline"),
 			},
 			{
-				cwd: process.cwd(),
+				cwd,
 				catalog: () => loadCatalog(dist),
 				out: (t) => process.stdout.write(`${t}\n`),
 				err: (t) => process.stderr.write(`${t}\n`),
 				readStdin: readStdin,
-				spill: spillTo(process.cwd()),
+				spill: spillTo(cwd),
 			}
 		)
 	);
@@ -255,8 +274,11 @@ if (cmd === "init") {
 		})
 	);
 } else if (cmd === "doctor") {
+	const root = resolve(flag("dir") ?? process.cwd());
 	process.exit(
-		runDoctor(resolve(flag("dir") ?? process.cwd()), { fix: rest.includes("--fix") }).code
+		rest.includes("--agents")
+			? runAgentsDoctor(root).code
+			: runDoctor(root, { fix: rest.includes("--fix") }).code
 	);
 } else if (cmd === "migrate-react") {
 	const targets = args.length ? args : ["src"];

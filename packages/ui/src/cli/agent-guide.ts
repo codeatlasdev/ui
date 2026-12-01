@@ -49,8 +49,21 @@ Docs entry point for agents: ${SITE}/llms.txt (recipes for app shell, list, form
 8. Mobile: heights use \`var(--ca-vh)\`, never \`100vh\`; the 44px touch target is global.
 9. Declare each screen's type before drawing it (composed, collection, long read, sections) and check it at every \`REFERENCE_VIEWPORTS\` size, short heights included, with \`auditLayout({ screen })\` from \`@codeatlasdev/ui/testing\`: a composed screen (\`PageShell fit\`) fits without scrolling. Look at a capture of every state, light and dark, before calling a screen done.
 10. If the library blocks you: write \`// ca-ui-workaround(#<issue>): <why>\` and call \`report_issue\` with neutral names only.
+11. Before you build, review or fix a screen, read the \`codeatlas-ui\` skill (\`.agents/skills/\` or \`.claude/skills/\`): it routes to a playbook. \`ca-build-screen\` and \`ca-audit\` are its two commands.
+12. Done means: it renders; \`check_svelte\` (MCP, or \`./node_modules/.bin/codeatlas-ui check --changed\`) is clean; \`audit_screen\` is clean or each finding is answered (fixed, or kept with its rule id and why). At most 3 rounds of check, fix, check again. Close with **Made / Decisions / Checked / Left open**. A hook may run the check after each edit and before you stop, and lists only the findings new since the session started.
 `;
 
 /** Markers around the block \`init\` owns in the app's AGENTS.md: rerunning replaces what is between them. */
 export const GUIDE_START = "<!-- codeatlas-ui:start -->";
 export const GUIDE_END = "<!-- codeatlas-ui:end -->";
+
+/** `src` (the app's AGENTS.md, null when there is none) with the guide block set: replaced between the markers, else appended. */
+export function withGuide(src: string | null): string {
+	const block = `${GUIDE_START}\n${CONSUMER_GUIDE.trim()}\n${GUIDE_END}\n`;
+	if (src === null) return block;
+	const start = src.indexOf(GUIDE_START);
+	const end = src.indexOf(GUIDE_END);
+	if (start >= 0 && end > start)
+		return `${src.slice(0, start)}${block.trimEnd()}${src.slice(end + GUIDE_END.length)}`;
+	return `${src.trimEnd()}\n\n${block}`;
+}

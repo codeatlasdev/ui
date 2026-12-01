@@ -19,7 +19,13 @@ import {
  *   (a parse error silently skips the skill, e.g. an unquoted `description: Use when: x`).
  */
 const SKILLS = resolve(import.meta.dir, "../../../.agents/skills");
-const EXPECTED = ["codeatlas-dx", "codeatlas-ui", "codeatlas-writing"];
+const EXPECTED = [
+	"ca-audit",
+	"ca-build-screen",
+	"codeatlas-dx",
+	"codeatlas-ui",
+	"codeatlas-writing",
+];
 
 function frontmatter(file: string): Record<string, unknown> {
 	const m = readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---\n/);
@@ -51,7 +57,7 @@ describe("agent skills layout (npx skills add codeatlasdev/ui)", () => {
 		expect(existsSync(join(SKILLS, "SKILL.md"))).toBe(false);
 	});
 
-	it("exposes exactly codeatlas-ui, codeatlas-dx and codeatlas-writing", () => {
+	it("exposes exactly the five skills: the three guides and the two commands", () => {
 		const names = dirs
 			.filter((d) => existsSync(join(SKILLS, d.name, "SKILL.md")))
 			.map((d) => frontmatter(join(SKILLS, d.name, "SKILL.md")).name);

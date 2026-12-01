@@ -1,0 +1,10 @@
+{
+	"name": "codeatlas-ui",
+	"description": "Build screens with @codeatlasdev/ui and have them checked before the agent says done: skills, the ca-ui-mcp server, check hooks and a reviewer subagent.",
+	"version": "4.6.0",
+	"author": { "name": "CodeAtlas", "url": "https://ui.codeatlas.com.br" },
+	"homepage": "https://ui.codeatlas.com.br/docs/getting-started/agents/",
+	"repository": "https://github.com/codeatlasdev/ui",
+	"license": "MIT",
+	"keywords": ["svelte", "ui", "design-system", "agents"]
+}

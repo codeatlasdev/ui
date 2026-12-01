@@ -336,6 +336,7 @@
 	},
 	"files": [
 		"dist",
+		"skills",
 		"equivalents",
 		"!dist/**/*.test.*",
 		"!dist/**/*.spec.*"

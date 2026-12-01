@@ -30,7 +30,8 @@ export const jsonReport = (result: CheckResult) => JSON.stringify(result, null, 
  */
 export function agentReport(
 	{ findings, errors }: CheckResult,
-	command = "codeatlas-ui check --changed"
+	command = "codeatlas-ui check --changed",
+	note?: string
 ): string {
 	if (!findings.length && !errors.length) return "";
 	const files = new Set(findings.map((f) => f.source.file)).size;
@@ -41,6 +42,7 @@ export function agentReport(
 	const broken = errors.map((e) => `- ${e.file}: could not check: ${e.message}`);
 	return [
 		head,
+		...(note ? [note] : []),
 		...lines,
 		...broken,
 		`Fix only what is named, using the real API in each fix, then run \`${command}\` again. Stop after 3 rounds and report what is left.`,

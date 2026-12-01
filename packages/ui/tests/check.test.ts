@@ -541,14 +541,33 @@ describe("codeatlas-ui check --emit", () => {
 		);
 	});
 
-	it("blocks the stop once, then lets it end when the hook input says it already continued", async () => {
-		expect(
-			JSON.parse((await run("claude-stop", '{"stop_hook_active":false}')).out[0]).decision
-		).toBe("block");
-		expect(JSON.parse((await run("claude-stop", "not json")).out[0]).decision).toBe("block");
-		const again = await run("claude-stop", '{"stop_hook_active":true}');
-		expect(again.code).toBe(0);
-		expect(again.out).toEqual(["{}"]);
+	it("blocks the stop, counting the rounds in a row, then lets it end with the findings listed", async () => {
+		const root = project({ "src/a.svelte": BAD });
+		const stop = async (stdin: string, now: number) => {
+			const out: string[] = [];
+			await check(
+				{ targets: ["src"], changed: false, emit: "claude-stop" },
+				{
+					cwd: root,
+					catalog: () => catalog,
+					out: (t) => out.push(t),
+					err: () => {},
+					readStdin: async () => stdin,
+					now: () => now,
+				}
+			);
+			return JSON.parse(out[0]);
+		};
+		expect((await stop('{"stop_hook_active":false}', 1)).decision).toBe("block");
+		expect((await stop('{"stop_hook_active":true}', 2)).decision).toBe("block");
+		expect((await stop('{"stop_hook_active":true}', 3)).decision).toBe("block");
+		const last = await stop('{"stop_hook_active":true}', 4);
+		expect(last.decision).toBeUndefined();
+		expect(last.systemMessage).toContain("src/a.svelte:4:9 unknown-prop");
+		// a stop that did not continue starts a new turn: blocked again
+		expect((await stop('{"stop_hook_active":false}', 5)).decision).toBe("block");
+		// a hook input that is not JSON counts as a stop that did not continue
+		expect((await stop("not json", 6)).decision).toBe("block");
 	});
 
 	it("exits 1 and prints no envelope when the check could not run", async () => {
