@@ -9,6 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { kb } from "./size-format.ts";
 import { dist, type Entry, foreignStrings, measure } from "./size-lib.js";
 
 const root = join(import.meta.dir, "..");
@@ -193,7 +194,6 @@ const limits: Record<string, number> = existsSync(limitsFile)
 	? JSON.parse(readFileSync(limitsFile, "utf8"))
 	: {};
 const next: Record<string, number> = { ...limits };
-const kb = (n: number) => `$(n / 1024).toFixed(2)kB`;
 let failed = 0;
 
 /**
