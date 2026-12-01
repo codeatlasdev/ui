@@ -16,7 +16,7 @@ AuthLayout: two-column layout for authentication pages.
 | `panelTone?` | `'auto' \| 'brand' \| 'flat' \| 'none'` | `'auto'` | Panel background. `brand` is the brand gradient with animated blobs; `flat` is a solid `--ca-auth-panel-bg` with no blobs (design systems that forbid gradients); `auto` (default) is `flat` under the `flat` and `outlined` surface styles and `brand` otherwise. `none` paints nothing (transparent, no blobs, no hairline): the `panel` snippet owns the backdrop, a WebGL scene say, and the brand gradient is never rasterized under it. `--ca-auth-panel-bg` still wins. |
 | `panelSide?` | `'left' \| 'right'` | `'left'` | Which side the panel sits on. |
 | `panelBleed?` | `boolean` | `false` | `true` fills the panel edge to edge with the `panel` snippet: no padding, no logo, no decorative blobs. The panel sticks to the viewport height. |
-| `panelHidden?` | `'md' \| 'lg'` | `'md'` | Viewport width from which the panel shows: `md` 900px, `lg` 1200px. Below it only the form shows. |
+| `panelHidden?` | `'expanded' \| 'md' \| 'lg'` | `'md'` | Viewport width from which the panel shows: `expanded` 840px, `md` 900px, `lg` 1200px. Below it only the form shows. |
 | `align?` | `'center' \| 'start'` | `'center'` | Horizontal alignment of the form: centered (default) or flush to the start. |
 
 Snippets: `brand`: Replaces the whole logo (mark and name), e.g. an SVG wordmark. Pass `logoName` as well to render a name next to it.; `panel`: Side column content: a quote, steps, or (with `panelBleed`) a map or image.; `header`: Bar across the top of the form column (logo, language switcher, CTA). Sticks to the top with the safe-area inset and replaces the mobile brand strip.; `children`: Form column
@@ -27,6 +27,6 @@ Internal (may change in any release): `ca-auth-float`
 
 Variables: `--ca-auth-panel-bg` `--ca-auth-panel-fg`
 
-Data attributes: `data-panel-hidden` (`lg`), `data-panel-tone` (`auto` `flat` `none`), `data-style` (`flat` `outlined`)
+Data attributes: `data-panel-hidden` (`expanded` `lg`), `data-panel-tone` (`auto` `flat` `none`), `data-style` (`flat` `outlined`)
 
 Tokens: `--ca-auth-panel-bg`

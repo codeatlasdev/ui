@@ -1,0 +1,157 @@
+---
+title: Screen recipes
+description: "The ten kinds of Screen: what each decides from the width it is given (panes, navigation, order, scroll, skeleton, states) and which one to pick."
+group: Layout
+order: 42
+---
+import Demo from "~/components/docs/Demo.astro";
+import Record from "~/demos/layout/screen-recipes/Record.svelte";
+import RecordSrc from "~/demos/layout/screen-recipes/Record.svelte?raw";
+import List from "~/demos/layout/screen-recipes/List.svelte";
+import ListSrc from "~/demos/layout/screen-recipes/List.svelte?raw";
+import Board from "~/demos/layout/screen-recipes/Board.svelte";
+import BoardSrc from "~/demos/layout/screen-recipes/Board.svelte?raw";
+import Dashboard from "~/demos/layout/screen-recipes/Dashboard.svelte";
+import DashboardSrc from "~/demos/layout/screen-recipes/Dashboard.svelte?raw";
+import Settings from "~/demos/layout/screen-recipes/Settings.svelte";
+import SettingsSrc from "~/demos/layout/screen-recipes/Settings.svelte?raw";
+import Form from "~/demos/layout/screen-recipes/Form.svelte";
+import FormSrc from "~/demos/layout/screen-recipes/Form.svelte?raw";
+import Wizard from "~/demos/layout/screen-recipes/Wizard.svelte";
+import WizardSrc from "~/demos/layout/screen-recipes/Wizard.svelte?raw";
+import MasterDetail from "~/demos/layout/screen-recipes/MasterDetail.svelte";
+import MasterDetailSrc from "~/demos/layout/screen-recipes/MasterDetail.svelte?raw";
+import Focus from "~/demos/layout/screen-recipes/Focus.svelte";
+import FocusSrc from "~/demos/layout/screen-recipes/Focus.svelte?raw";
+import Auth from "~/demos/layout/screen-recipes/Auth.svelte";
+import AuthSrc from "~/demos/layout/screen-recipes/Auth.svelte?raw";
+
+```svelte
+<script>
+  import { Screen } from "@codeatlasdev/ui";
+  import { createResource } from "@codeatlasdev/ui/resource";
+
+  const deals = createResource((signal) => fetch("/api/deals", { signal }).then((r) => r.json()));
+</script>
+
+<Screen kind="list" resource={deals} entity={{ title: "Deals" }} primary={{ id: "new", label: "New deal", run: create }}>
+  {#snippet empty()}<EmptyState title="No deals yet" />{/snippet}
+  {#snippet children(rows)}<DealsTable {rows} />{/snippet}
+</Screen>
+```
+
+A recipe is what [`Screen`](/docs/layout/screen/) decides for one kind of screen, so you declare the kind and the content and not the layout. Every recipe decides the same seven things, from the width of the room the screen is given (never from the device):
+
+| It decides | How |
+|---|---|
+| Page width | The kind's `PageShell` layout: a list is wide, a form is a reading column, a record is centred. |
+| Panes | 1 below 840 px, 2 from 840 px, 3 from 1600 px, never more than the kind can use (the Material 3 window classes: compact and medium, expanded, extra-large). The width is the screen's own, so a screen in a narrow frame lays out as one pane on a wide monitor. |
+| Navigation | `shell` (the app's rail or bottom bar), `steps` (its own `Stepper`), `back` (a back link, no shell navigation) or `none` (before sign-in). |
+| Mobile order | The panes below 840 px, top to bottom: the content first, then what supports it. |
+| The one scroll owner | `page` (the page scrolls; nothing inside it does) or `panes` (the screen is one window tall and each pane scrolls inside it). |
+| Skeleton | The shape `Boundary` draws while the first load runs (`list:8`, `record:6`, `cards:4`); `shape` replaces it. |
+| Empty and error | The `empty` and `error` snippets (or the defaults), drawn in the body by `Boundary`. |
+
+The set of actions is the same at every width: only how much of it is visible changes (a secondary moves into the menu, the primary into the bar at the bottom). It is read from `ondecisions`.
+
+## The table
+
+| `kind` | Panes (at most) | Navigation | Scroll | Mobile order | Skeleton |
+|---|---|---|---|---|---|
+| `record` | 3: main, properties, activity | shell | page | main, aside, feed | `record:6` |
+| `list` | 2: main, filters | shell | page | main, aside | `list:8` |
+| `board` | 1 | shell | panes | main | `cards:3` |
+| `dashboard` | 3: main, next steps, activity | shell | page | main, aside, feed | `cards:4` |
+| `settings` | 2: main, help | shell | page | main, aside | `record:6` |
+| `form` | 2: main, preview or help | shell | page | main, aside | `record:5` |
+| `wizard` | 2: steps, main | steps | page | steps, main | `record:4` |
+| `master-detail` | 3: list, detail, context | shell | panes | list, then the detail as a full-screen pane | `list:8` |
+| `focus` | 1 | back | page | main | `record:4` |
+| `auth` | 2: form, brand panel | none | page | form | `list:3` |
+| `custom` | 1 | shell | page | main | `list:3` |
+
+`screenRecipes` exports this table (`import { screenRecipes } from "@codeatlasdev/ui"`): the docs, the dev attributes and the tests read the same entries. In development the root of the screen carries `data-ca-panes` (how many panes the width shows) and `data-ca-scroll` (`page` or `panes`).
+
+## Which one
+
+- One thing with facts and a history (a deal, a person, an order): `record`.
+- Many of the same thing: `list`; as lanes by stage: `board`; as a list whose rows open a detail you keep working in: `master-detail`.
+- Numbers first: `dashboard`.
+- Edit something: `form` for one object, `settings` for preferences, `wizard` when it takes several steps.
+- One decision with nothing else on screen (review, approve, confirm): `focus`.
+- Before there is a session: `auth`.
+- Nothing fits: `custom` with a `reason`. The reason is read by the next person and by the audit.
+
+## States
+
+Pass a [`createResource`](/docs/feedback/boundary/) as `resource` and the screen draws every state in its body: the skeleton in the recipe's final shape (after one second, no progress under it), your `empty` snippet, the error with a retry, and your content with the data. The same states are drawn on every pane that is fed by the resource, so none is left blank. A collection without an `empty` snippet warns in development.
+
+## record
+
+<Demo title="A deal" description="Resize the frame: properties come beside the summary from 840 px, the activity as a third pane from 1600 px." src={RecordSrc}><Record /></Demo>
+
+Header actions by width, the entity's facts in the main column. `aside` is the properties, `feed` the activity. Below 840 px they follow the summary in that order.
+
+## list
+
+<Demo title="Deals" description="An empty state with the next step; filters in the supporting pane." src={ListSrc}><List /></Demo>
+
+The wide page, anchored at the start. Put an `AppList` or a table with `embedded` in the body; `aside` holds saved views or filters.
+
+## board
+
+<Demo title="Pipeline" description="The page does not scroll: each column does." src={BoardSrc}><Board /></Demo>
+
+One pane. The screen is one window tall and the board fills what the header leaves, so the columns scroll inside it. Give the screen a parent with a height (the shell's content area is one). On a phone the board becomes one stage per screen with its tab strip, from `Kanban` itself.
+
+## dashboard
+
+<Demo title="This month" description="KPI tiles, next steps and activity; the skeleton uses the height of a tile." src={DashboardSrc}><Dashboard /></Demo>
+
+The centred wide page. KPIs in the main column (`KpiGrid`), `aside` for what to do next, `feed` for activity. The skeleton cards are as tall as a KPI tile (`--ca-boundary-card`).
+
+## settings
+
+<Demo title="Notifications" description="Grouped switches in a reading column; help beside it from 840 px." src={SettingsSrc}><Settings /></Demo>
+
+A reading column, one primary to save. Use `AppSettings` with `embedded` for a settings editor with sections.
+
+## form
+
+<Demo title="Edit deal" description="The reading column and a preview; Save and Cancel are the same at every width." src={FormSrc}><Form /></Demo>
+
+A reading column. Pass `backHref` for the way out. Below 900 px the primary moves to the bar at the bottom, where a thumb reaches it.
+
+## wizard
+
+<Demo title="New deal" description="The steps are a progress bar on a phone and a list beside the step from 840 px." src={WizardSrc}><Wizard /></Demo>
+
+Pass `steps` and bind `step`. Back is a secondary and Continue the primary, the same two at every width. For one question per screen with a draft kept, see [StepWizard](/docs/inputs/step-wizard/); this recipe is the page around a form of several steps.
+
+## master-detail
+
+<Demo title="Inbox" description="Pick a conversation. Below 840 px the thread opens as a full-screen pane." src={MasterDetailSrc}><MasterDetail /></Demo>
+
+Composes [`MasterDetail`](/docs/layout/master-detail/): the list and the detail side by side from 840 px, the detail as a full-screen pane with a back button below it, and `aside` as a third pane from 1600 px. The panes scroll inside the screen. `master` gets the data of `resource`; `unselected` shows in the detail's place until a row is picked.
+
+## focus
+
+<Demo title="Review proposal" description="One column, a back link and one decision; no side panes at any width." src={FocusSrc}><Focus /></Demo>
+
+A centred reading column (44 rem) and no panes: nothing competes with the decision. Pass `backHref`; the primary is the decision and the secondary the other way out.
+
+## auth
+
+<Demo title="Welcome back" description="The brand panel appears beside the form from 840 px." src={AuthSrc}><Auth /></Demo>
+
+Composes [`AuthLayout`](/docs/layout/auth-layout/) and `AuthCard`: the entity is the card's heading, `children` the form, `primary` and `secondary` are the buttons under it (the same set at every width) and `aside` the panel beside it. It sits outside the app shell: no rail, no bottom bar.
+
+## custom
+
+`kind="custom"` takes the default width and one pane, and requires `reason`: one sentence on why none of the other kinds fits. Without it the screen warns in development. A custom screen is the audited way out, not a way around the recipes.
+
+Every prop of a recipe (`resource`, `shape`, `empty`, `error`, `aside`, `feed`, `steps`, `master`, `brand`, `backHref` and the rest) is in the table on [Screen](/docs/layout/screen/#kinds); each kind reads only the ones it has a place for, and warns in development about one it ignores.
+
+## Accessibility
+
+Every pane is a named landmark: the supporting pane is an `aside` named "Details" and the third pane a `region` named "Activity" (`screen.aside`, `screen.feed`; "Detalhes" and "Atividade" in pt-BR), and `asideLabel` and `feedLabel` rename them. Headings in the body start at `h2` under the page's `h1`, in `auth` too. A pane order below 840 px is the reading order, so the DOM order and the visual order agree. Each kind is tested against every detector at 360, 390, 768 and 1280 px, light and dark, and with axe, in the empty, short, full, error and loading states.

@@ -64,8 +64,8 @@
      * no logo, no decorative blobs. The panel sticks to the viewport height.
      */
     panelBleed?: boolean;
-    /** Viewport width from which the panel shows: `md` 900px, `lg` 1200px. Below it only the form shows. */
-    panelHidden?: 'md' | 'lg';
+    /** Viewport width from which the panel shows: `expanded` 840px, `md` 900px, `lg` 1200px. Below it only the form shows. */
+    panelHidden?: 'expanded' | 'md' | 'lg';
     /**
      * Bar across the top of the form column (logo, language switcher, CTA).
      * Sticks to the top with the safe-area inset and replaces the mobile brand strip.
@@ -93,6 +93,7 @@
     children,
   }: Props = $props();
 
+  const PANEL_FROM = { expanded: 840, md: 900, lg: 1200 } as const;
   const name = $derived(logoName ?? (brand ? undefined : 'CodeAtlas UI'));
 
   // The panel is hidden with CSS from the first paint; once measured on the client it is also
@@ -100,7 +101,7 @@
   // Server and first render keep it mounted (desktop), so there is no hydration mismatch.
   let panelShown = $state(true);
   $effect(() => {
-    const mq = matchMedia(`(min-width: ${panelHidden === 'lg' ? 1200 : 900}px)`);
+    const mq = matchMedia(`(min-width: ${PANEL_FROM[panelHidden]}px)`);
     const sync = () => (panelShown = mq.matches);
     sync();
     mq.addEventListener('change', sync);
@@ -238,7 +239,13 @@
     /* Same selector as the rule above: a :global() override loses to the scoped class. The `.ca-auth`
        prefix keeps the hide rule above `.ca-auth__panel--bleed { display: block }` below (#730). */
     @media (max-width: 899.98px) {
-      .ca-auth .ca-auth__panel { display: none; }
+      .ca-auth:not([data-panel-hidden='expanded']) .ca-auth__panel { display: none; }
+    }
+    /* `expanded` (840px) answers the width of the page's own box: a container query, so the scale of the viewport
+       (600/900/1200/1536) is not extended. */
+    .ca-auth[data-panel-hidden='expanded'] { container: ca-auth / inline-size; }
+    @container ca-auth (max-width: 839.98px) {
+      .ca-auth[data-panel-hidden='expanded'] .ca-auth__panel { display: none; }
     }
     @media (max-width: 1199.98px) {
       .ca-auth[data-panel-hidden='lg'] .ca-auth__panel { display: none; }
@@ -435,13 +442,22 @@
 
     /* Single column: safe-area padding and the brand strip, from the width the panel hides. */
     @media (max-width: 899.98px) {
-      .ca-auth__col:not(.ca-auth__col--framed) {
+      .ca-auth:not([data-panel-hidden='expanded']) .ca-auth__col:not(.ca-auth__col--framed) {
         padding-top: calc(var(--ca-space-10) + var(--ca-safe-top));
         padding-bottom: calc(var(--ca-space-10) + var(--ca-safe-bottom));
         padding-left: max(var(--ca-space-6), var(--ca-safe-left));
         padding-right: max(var(--ca-space-6), var(--ca-safe-right));
       }
-      .ca-auth__mobile-brand { display: flex; }
+      .ca-auth:not([data-panel-hidden='expanded']) .ca-auth__mobile-brand { display: flex; }
+    }
+    @container ca-auth (max-width: 839.98px) {
+      .ca-auth[data-panel-hidden='expanded'] .ca-auth__col:not(.ca-auth__col--framed) {
+        padding-top: calc(var(--ca-space-10) + var(--ca-safe-top));
+        padding-bottom: calc(var(--ca-space-10) + var(--ca-safe-bottom));
+        padding-left: max(var(--ca-space-6), var(--ca-safe-left));
+        padding-right: max(var(--ca-space-6), var(--ca-safe-right));
+      }
+      .ca-auth[data-panel-hidden='expanded'] .ca-auth__mobile-brand { display: flex; }
     }
     @media (max-width: 1199.98px) {
       .ca-auth[data-panel-hidden='lg'] .ca-auth__col:not(.ca-auth__col--framed) {

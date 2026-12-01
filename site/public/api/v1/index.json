@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 439,
+	"count": 449,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 400,
+			"component": 410,
 			"motion": 39
 		},
 		"subtype": {
@@ -17,7 +17,7 @@
 			"component/feedback": 41,
 			"component/foundation": 19,
 			"component/input": 103,
-			"component/layout": 65,
+			"component/layout": 75,
 			"component/map": 1,
 			"component/navigation": 41,
 			"component/surface": 19,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 422,
+			"default": 432,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -41,16 +41,16 @@
 		"motion": {
 			"expressive": 51,
 			"immersive": 9,
-			"none": 108,
+			"none": 118,
 			"subtle": 271
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 39,
 			"hover": 83,
-			"keyboard": 312,
+			"keyboard": 322,
 			"none": 84,
-			"press": 267,
+			"press": 277,
 			"scroll": 24
 		},
 		"layout": {
@@ -60,26 +60,26 @@
 			"overlay": 52,
 			"single-column": 143,
 			"split": 18,
-			"stack": 167,
+			"stack": 177,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 437,
+			"both": 447,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 364
+			"regular": 374
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 439,
+			"css": 449,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 399,
+			"css": 409,
 			"js-light": 40
 		},
 		"component": {
@@ -104,13 +104,13 @@
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 123,
+			"Button": 124,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
 			"Canvas": 1,
 			"CanvasPanel": 1,
-			"Card": 77,
+			"Card": 84,
 			"CardGrid": 1,
 			"Carousel": 3,
 			"CarouselItem": 3,
@@ -163,7 +163,7 @@
 			"EditableSection": 1,
 			"EmojiButton": 4,
 			"EmptyScene": 1,
-			"EmptyState": 11,
+			"EmptyState": 21,
 			"ErrorPage": 1,
 			"ExportMenu": 1,
 			"ExternalLink": 1,
@@ -183,10 +183,10 @@
 			"Image": 3,
 			"InstallGuide": 1,
 			"InstallPrompt": 2,
-			"Kanban": 3,
+			"Kanban": 4,
 			"Kbd": 6,
-			"KpiCard": 13,
-			"KpiGrid": 12,
+			"KpiCard": 14,
+			"KpiGrid": 13,
 			"Lightbox": 2,
 			"LineChart": 5,
 			"LinkCard": 1,
@@ -245,7 +245,7 @@
 			"ResizablePanels": 2,
 			"ScatterChart": 4,
 			"SchemeAsset": 2,
-			"Screen": 1,
+			"Screen": 11,
 			"ScrollArea": 2,
 			"SearchField": 1,
 			"Section": 1,
@@ -273,7 +273,7 @@
 			"StrikeThrough": 1,
 			"Surface": 7,
 			"SwatchGroup": 2,
-			"Switch": 12,
+			"Switch": 13,
 			"TableGroupRow": 1,
 			"TableOfContents": 1,
 			"TableRow": 1,
@@ -284,7 +284,7 @@
 			"TabsTrigger": 7,
 			"Text": 1,
 			"TextArea": 6,
-			"TextField": 37,
+			"TextField": 40,
 			"ThemeIsland": 2,
 			"ThemeToggle": 1,
 			"TimeField": 2,
@@ -741,6 +741,16 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["drag","keyboard","press"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Whiteboard"],"aliases":[],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5054","path":"display/whiteboard/Board","title":"Launch board","summary":"A whiteboard with sticky notes, a rectangle and an ellipse drawn on one Canvas2D layer, with tools for notes, shapes, text and a pen, colors, undo and SVG or PNG export.","use":"Planning boards, brainstorming, diagrams and annotations where people place and move notes and shapes freely.","tags":["whiteboard","sticky","notes","shapes","pen","draw","canvas","brainstorm","export"],"names":["Whiteboard","Quadro branco","Pizarra"]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","CollectionGroup"],"aliases":["empty queues","group empty lists","empty collections line"],"related":["5050","170"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5055","path":"layout/collection-group/Queues","title":"One full queue, four empty","summary":"Five queues side by side: one card for the queue with people and a single line, Nothing pending in, that names the four empty ones.","use":"A work panel with several queues or lists where most are empty most of the time.","tags":["empty-state","collection","queues","grid","grouping"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Boundary","Button","EmptyState","Stack"],"aliases":["data loading states","loading empty error","slow api"],"related":["5055"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5056","path":"feedback/boundary/Invoices","title":"Rows, nothing, failure","summary":"A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error.","use":"Any screen that loads a list or a record from an API and must not shift or leave a state undrawn.","tags":["loading","skeleton","empty-state","error","resource","data"],"names":[]},
-		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","Screen"],"aliases":["record header","action bar","overflow actions","confirm delete"],"related":["187","188"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5057","path":"layout/screen/Deal","title":"A deal","summary":"A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips.","use":"The header of a record, list or settings screen where the actions must stay ordered at any width.","tags":["screen","actions","header","overflow","confirmation","status"],"names":[]}
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","Screen"],"aliases":["record header","action bar","overflow actions","confirm delete"],"related":["187","188"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5057","path":"layout/screen/Deal","title":"A deal","summary":"A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips.","use":"The header of a record, list or settings screen where the actions must stay ordered at any width.","tags":["screen","actions","header","overflow","confirmation","status"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen"],"aliases":["record page","detail page","entity page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5058","path":"layout/screen-recipes/Record","title":"A deal","summary":"A deal as a record: header actions by width, the entity's facts in the main column, properties beside it from 840 px and activity as a third pane from 1600 px.","use":"The page of one thing (a deal, a person, an order) that has properties and a history.","tags":["screen","recipe","record","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","EmptyState","Screen"],"aliases":["list page","collection page","table page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5059","path":"layout/screen-recipes/List","title":"Deals","summary":"A list screen: the wide table page, an empty state with the next step, a supporting pane for filters from 840 px.","use":"The page of a collection a person scans, filters and exports.","tags":["screen","recipe","list","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["EmptyState","Kanban","Screen"],"aliases":["pipeline","kanban page","board page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5060","path":"layout/screen-recipes/Board","title":"Pipeline","summary":"A pipeline board: one page that does not scroll, the board fills the height and each column scrolls inside it.","use":"A kanban or any set of lanes that must stay whole on screen.","tags":["screen","recipe","board","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","KpiCard","KpiGrid","Screen"],"aliases":["overview","kpi page","home dashboard"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5061","path":"layout/screen-recipes/Dashboard","title":"This month","summary":"A dashboard: KPI tiles in the main column, the next steps beside them from 840 px and the activity feed as a third pane from 1600 px.","use":"An overview of numbers with a column of what to do next.","tags":["screen","recipe","dashboard","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen","Switch"],"aliases":["preferences","account settings","options page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5062","path":"layout/screen-recipes/Settings","title":"Notifications","summary":"A settings page: grouped switches in a reading column, one primary to save, help beside it from 840 px.","use":"Workspace or account preferences edited as one page.","tags":["screen","recipe","settings","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen","TextField"],"aliases":["edit page","create page","form page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5063","path":"layout/screen-recipes/Form","title":"Edit deal","summary":"A create or edit form: a reading column, a preview beside it from 840 px, save and cancel as the same two actions at every width.","use":"A long form that is one task and has a preview or help.","tags":["screen","recipe","form","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen","TextField"],"aliases":["stepper page","multi-step form","onboarding flow"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5064","path":"layout/screen-recipes/Wizard","title":"New deal","summary":"A wizard: the steps as a progress bar on a phone and a vertical list beside the step from 840 px; Back and Continue never change.","use":"A task of several steps done once (onboarding, a purchase, an import).","tags":["screen","recipe","wizard","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen"],"aliases":["inbox","list detail","two pane"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5065","path":"layout/screen-recipes/MasterDetail","title":"Inbox","summary":"An inbox: the list and the thread side by side from 840 px, the thread as a full-screen pane below it, a context pane from 1600 px.","use":"A list whose rows open a detail the person keeps working in (messages, tickets).","tags":["screen","recipe","master-detail","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen"],"aliases":["review page","approval page","single task"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5066","path":"layout/screen-recipes/Focus","title":"Review proposal","summary":"A focus screen: one centred column with a back link and one decision, no side panes at any width.","use":"One decision that needs no distraction (review, approve, confirm).","tags":["screen","recipe","focus","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["EmptyState","Screen","TextField"],"aliases":["login page","sign in","invite page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5067","path":"layout/screen-recipes/Auth","title":"Welcome back","summary":"A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.","use":"Sign in, sign up and invitation pages before the person has a session.","tags":["screen","recipe","auth","panes","states"],"names":[]}
 	]
 }

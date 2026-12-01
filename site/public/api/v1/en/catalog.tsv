@@ -438,3 +438,13 @@ id	group	page	title	names	tags	summary
 5055	layout	collection-group	One full queue, four empty		empty-state,collection,queues,grid,grouping	Five queues side by side: one card for the queue with people and a single line, Nothing pending in, that names the four empty ones.
 5056	feedback	boundary	Rows, nothing, failure		loading,skeleton,empty-state,error,resource,data	A list fed by a slow resource: the region is busy, a four-row skeleton of the final size appears after one second, then the rows, an empty state or a retryable error.
 5057	layout	screen	A deal		screen,actions,header,overflow,confirmation,status	A deal screen with a human title and its id as metadata, one primary action, secondary actions that give way to a menu as the header narrows, a confirmed delete in that menu, and status as chips.
+5058	layout	screen-recipes	A deal		screen,recipe,record,panes,states	A deal as a record: header actions by width, the entity's facts in the main column, properties beside it from 840 px and activity as a third pane from 1600 px.
+5059	layout	screen-recipes	Deals		screen,recipe,list,panes,states	A list screen: the wide table page, an empty state with the next step, a supporting pane for filters from 840 px.
+5060	layout	screen-recipes	Pipeline		screen,recipe,board,panes,states	A pipeline board: one page that does not scroll, the board fills the height and each column scrolls inside it.
+5061	layout	screen-recipes	This month		screen,recipe,dashboard,panes,states	A dashboard: KPI tiles in the main column, the next steps beside them from 840 px and the activity feed as a third pane from 1600 px.
+5062	layout	screen-recipes	Notifications		screen,recipe,settings,panes,states	A settings page: grouped switches in a reading column, one primary to save, help beside it from 840 px.
+5063	layout	screen-recipes	Edit deal		screen,recipe,form,panes,states	A create or edit form: a reading column, a preview beside it from 840 px, save and cancel as the same two actions at every width.
+5064	layout	screen-recipes	New deal		screen,recipe,wizard,panes,states	A wizard: the steps as a progress bar on a phone and a vertical list beside the step from 840 px; Back and Continue never change.
+5065	layout	screen-recipes	Inbox		screen,recipe,master-detail,panes,states	An inbox: the list and the thread side by side from 840 px, the thread as a full-screen pane below it, a context pane from 1600 px.
+5066	layout	screen-recipes	Review proposal		screen,recipe,focus,panes,states	A focus screen: one centred column with a back link and one decision, no side panes at any width.
+5067	layout	screen-recipes	Welcome back		screen,recipe,auth,panes,states	A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.

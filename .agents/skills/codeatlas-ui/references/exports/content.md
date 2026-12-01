@@ -32,8 +32,8 @@ The 13 standard content blocks.
 ```ts
 const contentBlocks: {
   readonly schema: { readonly heading: { readonly fields: { readonly level: { readonly kind: "enum"; readonly options:…;
-  readonly types: readonly ("heading" | "code" | "list" | "paragraph" | "checklist" | "steps" | "callout" | "image" |…;
-  create: <T extends "heading" | "code" | "list" | "paragraph" | "checklist" | "steps" | "callout" | "image" …;
+  readonly types: readonly ("table" | "steps" | "list" | "heading" | "code" | "paragraph" | "checklist" | "callout" |…;
+  create: <T extends "table" | "steps" | "list" | "heading" | "code" | "paragraph" | "checklist" | "callout" …;
   validate: (blocks: readonly Block[]) => BlockIssue[];
 }
 ```

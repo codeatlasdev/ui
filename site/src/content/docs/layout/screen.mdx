@@ -40,7 +40,7 @@ import DealSrc from "~/demos/layout/screen/Deal.svelte?raw";
 
 ## Why an action went where it did
 
-`ondecisions` is called with one entry per action: `{ action, placement, reason }`. `placement` is `header`, `overflow` or `bottom`. `reason` is `primary`, `fits`, `container-width` (a secondary the header's width could not hold), `destructive` or `narrow-viewport` (the primary on a phone). It is called when the screen first renders and whenever a move changes it. In development the root also carries `data-ca-kind` and `data-ca-decisions` (the same list as JSON), so a test or an audit reads the decision without running your code.
+`ondecisions` is called with one entry per action: `{ action, placement, reason }`. `placement` is `header`, `overflow`, `bottom` or `body` (an `auth` screen, whose actions sit under the form). `reason` is `primary`, `fits`, `container-width` (a secondary the header's width could not hold), `destructive` or `narrow-viewport` (the primary on a phone). It is called when the screen first renders and whenever a move changes it. In development the outermost element of the screen also carries `data-ca-kind` and `data-ca-decisions` (the same list as JSON), so a test or an audit reads the decision without running your code.
 
 ```svelte
 <Screen kind="list" entity={{ title: "Deals" }} {secondary} ondecisions={(d) => log(d)} />
@@ -48,14 +48,14 @@ import DealSrc from "~/demos/layout/screen/Deal.svelte?raw";
 
 ## Kinds
 
-`kind` is one of `list`, `form`, `settings`, `record`, `dashboard` and `custom`. Today it sets the page width through `PageShell`'s `layout` (a list is wide and anchored at the start, a form is a reading column, the others are centred); recipes for the rest of a kind, panes, navigation, scroll and states, are added to the same map. `custom` takes the default width and requires `reason`: one sentence on why none of the other kinds fits. Without it the screen warns in development, so the next person reads why it is hand-made.
+`kind` is one of `record`, `list`, `board`, `dashboard`, `settings`, `form`, `wizard`, `master-detail`, `focus`, `auth` and `custom`. Each is a recipe: it decides the page width, the panes by the width of the room the screen is given, the order on a phone, who scrolls, the skeleton and where the empty and error states go. [Screen recipes](/docs/layout/screen-recipes/) has the table and a demo of each. `custom` takes the default width and requires `reason`: one sentence on why none of the other kinds fits. Without it the screen warns in development, so the next person reads why it is hand-made.
 
 ## Accessibility
 
 The title is the page `<h1>` and names the region. Actions are real buttons with their own names; the menu button is named "More actions" (`screen.more`, "Mais ações" in pt-BR). An action with `disabledReason` stays focusable and says why when pressed, as [Button](/docs/inputs/button/) does. The confirmation is an `alertdialog` that returns focus to the menu button. The bar at the bottom is a `role="group"` named "Screen actions".
 
 <Props rows={[
-  { name: "kind", type: "'list' | 'form' | 'settings' | 'record' | 'dashboard' | 'custom'", description: "What the screen is; sets its page width." },
+  { name: "kind", type: "'record' | 'list' | 'board' | 'dashboard' | 'settings' | 'form' | 'wizard' | 'master-detail' | 'focus' | 'auth' | 'custom'", description: "What the screen is; sets its page width, panes, scroll and states. See Screen recipes." },
   { name: "entity", type: "{ title: string; id?: string; type?: string }", description: "The thing on screen. `title` is the human title, `type` a word before it, `id` metadata beside the title." },
   { name: "primary", type: "ScreenAction", description: "The one prominent action: in the header, at the bottom below 900 px." },
   { name: "secondary", type: "ScreenAction[]", default: "[]", description: "Header actions while they fit; the rest in the menu." },
@@ -63,6 +63,26 @@ The title is the page `<h1>` and names the region. Actions are real buttons with
   { name: "status", type: "{ tone: 'success' | 'warning' | 'error' | 'info' | 'neutral'; label: string }[]", default: "[]", description: "Chips under the title, never buttons." },
   { name: "reason", type: "string", description: "Why no kind fits. Required with `kind=custom`." },
   { name: "ondecisions", type: "(decisions: ScreenDecision[]) => void", description: "Where each action went and why." },
+  { name: "resource", type: "Resource<T>", description: "What loads the screen: a `createResource`. The body is drawn by `Boundary` and `children` gets the data." },
+  { name: "shape", type: "BoundaryShape", description: "The skeleton while the first load runs. Default: the kind's own." },
+  { name: "empty", type: "Snippet", description: "The resource is a collection and holds nothing. Say what to do next." },
+  { name: "error", type: "Snippet<[unknown, () => void]>", description: "The load failed. Default: `QueryError` with a retry button." },
+  { name: "aside", type: "Snippet", description: "The supporting pane (properties, filters, preview, help): beside the body from 840 px, after it below. In `auth` the panel beside the form; in `master-detail` the third pane." },
+  { name: "asideLabel", type: "string", default: "'Details'", description: "Accessible name of `aside`." },
+  { name: "feed", type: "Snippet", description: "The third pane (activity, comments): beside the body from 1600 px, under it from 840 px, after it below." },
+  { name: "feedLabel", type: "string", default: "'Activity'", description: "Accessible name of `feed`." },
+  { name: "steps", type: "StepItem[]", description: "`wizard`: the steps." },
+  { name: "step", type: "number", default: "0", description: "`wizard`: the current step, 0-based. Bindable." },
+  { name: "master", type: "Snippet<[T]>", description: "`master-detail`: the rows. Gets the data of `resource`." },
+  { name: "detail", type: "Snippet", description: "`master-detail`: the selected row's detail." },
+  { name: "unselected", type: "Snippet", description: "`master-detail`: shown in the detail's place while nothing is selected." },
+  { name: "selected", type: "string | null", default: "null", description: "`master-detail`: the selected row's id. Bindable." },
+  { name: "detailTitle", type: "string", description: "`master-detail`: title of the detail pane. Default: the entity's title." },
+  { name: "masterLabel", type: "string", description: "`master-detail`: accessible name of the list: a landmark of its own, so name it differently from the page title." },
+  { name: "brand", type: "{ name: string; mark?: string; href?: string }", description: "`auth`: the brand beside the form." },
+  { name: "backHref", type: "string", description: "A back link before the title." },
+  { name: "backLabel", type: "string", description: "Accessible name of the back link." },
+  { name: "onback", type: "(e: MouseEvent) => void", description: "Runs when the back link is clicked." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the page." },
   { name: "children", type: "Snippet", description: "The body of the screen." },
 ]} />

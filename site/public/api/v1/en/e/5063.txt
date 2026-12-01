@@ -1,0 +1,30 @@
+<!-- @codeatlasdev/ui demo #5063 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen-recipes#edit-deal -->
+Element: #5063 Edit deal (layout/screen-recipes)
+What it shows: A create or edit form: a reading column, a preview beside it from 840 px, save and cancel as the same two actions at every width.
+When to use: A long form that is one task and has a preview or help.
+Spec:
+- `kind="form"` and `resource={deal}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states
+- `primary` and the other actions are data: the same set at every width, only where they sit changes
+- Resize the frame: the panes follow the width of the room the screen is given, never the device
+Tags: screen, recipe, form, panes, states
+Needs: @codeatlasdev/ui@4.6.0
+Components: Card, EmptyState, Screen, TextField
+Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#edit-deal
+
+<script lang="ts">
+  import { Card, EmptyState, Screen, TextField } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
+
+  const deal = createResource<{ name: string; owner: string }>(async () => ({ name: 'Renewal of Acme Corp', owner: 'Ana Souza' }));
+</script>
+
+<Screen kind="form" resource={deal} entity={{ title: 'Edit deal' }} backHref="#deals" primary={{ id: 'save', label: 'Save deal', run: () => {} }} secondary={[{ id: 'cancel', label: 'Cancel', run: () => {} }]}>
+  {#snippet empty()}<EmptyState title="This deal no longer exists" />{/snippet}
+  {#snippet children(d)}
+    <Card title="Details">
+      <TextField label="Name" value={d.name} />
+      <TextField label="Owner" value={d.owner} />
+    </Card>
+  {/snippet}
+  {#snippet aside()}<Card title="Preview"><p>How the deal looks on the board.</p></Card>{/snippet}
+</Screen>

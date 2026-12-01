@@ -714,7 +714,7 @@ The trend element (`.ca-kpi__trend`, `.ca-stat__trend`) carries `data-tone="good
 
 ## MasterDetail
 
-`.ca-md` `.ca-md--lg` `.ca-md--md` `.ca-md--resizable` `.ca-md--sm` `.ca-md__aside` `.ca-md__body` `.ca-md__detail` `.ca-md__grid` `.ca-md__header` `.ca-md__master` `.ca-md__probe` `.ca-md__split` `.ca-md__title`
+`.ca-md` `.ca-md--expanded` `.ca-md--lg` `.ca-md--md` `.ca-md--resizable` `.ca-md--sm` `.ca-md__aside` `.ca-md__body` `.ca-md__detail` `.ca-md__grid` `.ca-md__header` `.ca-md__master` `.ca-md__probe` `.ca-md__split` `.ca-md__title`
 
 Tokens: `--ca-md-list` (master column width, set from `listWidth`, or the persisted px), `--ca-md-aside` (from `asideWidth`), `--ca-md-detail-min` (from `detailMin`); all three are set on `.ca-md__grid`. The grid carries `data-aside="column"` while the aside column exists. The aside is a `<dialog>` with `data-state="inline"` (`three`), `"drawer"` (a modal layer on the right edge, `--ca-sheet-bg` and `--ca-sheet-shadow`) or `"closed"`. The detail is a `<dialog>` with `data-state="inline"` (wide) or `data-state="modal"` (narrow, full-screen layer).
 
@@ -856,9 +856,9 @@ Re-flow: the list is a size container (`container-type: inline-size`), rows stac
 
 ## Screen
 
-`.ca-screen` `.ca-screen__actions` `.ca-screen__id` `.ca-screen__more`
+`.ca-screen` `.ca-screen-frame--bleed` `.ca-screen-frame--panes` `.ca-screen-frame--wide` `.ca-screen__actions` `.ca-screen__id` `.ca-screen__more`
 
-`Screen` (#1588) renders a `PageShell`, so the page, its header, title and status row are `.ca-page-shell*`; `.ca-screen` is the extra class on that root. `.ca-screen__actions` is the header's action row: one line, every item `flex: none`, an item that does not fit carries `data-overflowed` (`display: none`, it stays in the DOM and its menu entry clicks it). `.ca-screen__more` wraps the "More actions" `IconButton`; it is shown (`data-shown`) while an item is hidden and always (`data-always`) while the screen has a destructive action. `.ca-screen__id` is the entity id beside the title (secondary text, monospace). In development the root has `data-ca-kind` and `data-ca-decisions`. Below 900 px the primary is in a `.ca-sticky-actions` bar at the end of the body.
+`Screen` (#1588) renders a `PageShell`, so the page, its header, title and status row are `.ca-page-shell*`; `.ca-screen` is the extra class on that root. `.ca-screen__actions` is the header's action row: one line, every item `flex: none`, an item that does not fit carries `data-overflowed` (`display: none`, it stays in the DOM and its menu entry clicks it). `.ca-screen__more` wraps the "More actions" `IconButton`; it is shown (`data-shown`) while an item is hidden and always (`data-always`) while the screen has a destructive action. `.ca-screen__id` is the entity id beside the title (secondary text, monospace). `.ca-screen-frame` wraps the page and is the container (`container-name: ca-screen`) whose width decides the panes (#1589); `--panes` is the kinds whose panes scroll (the page does not) and `--bleed` the one whose list runs edge to edge (`master-detail`). `.ca-screen__panes` is the column of panes (`data-slots` is how many exist, `data-steps` is present when the first is the wizard's steps) and `.ca-screen__pane` each of them (`data-pane`: `main`, `aside`, `feed` or `steps`; `--ca-pane-order` is its place on a phone). `--ca-screen-main`, `--ca-screen-side` and `--ca-screen-steps` set the widths of the main, supporting and steps panes. `.ca-screen__stack` and `.ca-screen__fill` hold the body of a `panes` kind, and `.ca-screen__auth-actions` the buttons under an `auth` form. In development the outermost element has `data-ca-kind`, `data-ca-decisions`, `data-ca-panes` and `data-ca-scroll`. Below 900 px the primary is in a `.ca-sticky-actions` bar at the end of the body.
 
 ## ScrollRow
 

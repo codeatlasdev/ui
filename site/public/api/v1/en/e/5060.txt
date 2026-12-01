@@ -1,0 +1,41 @@
+<!-- @codeatlasdev/ui demo #5060 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen-recipes#pipeline -->
+Element: #5060 Pipeline (layout/screen-recipes)
+What it shows: A pipeline board: one page that does not scroll, the board fills the height and each column scrolls inside it.
+When to use: A kanban or any set of lanes that must stay whole on screen.
+Spec:
+- `kind="board"` and `resource={deals}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states
+- `primary` and the other actions are data: the same set at every width, only where they sit changes
+- Resize the frame: the panes follow the width of the room the screen is given, never the device
+Tags: screen, recipe, board, panes, states
+Needs: @codeatlasdev/ui@4.6.0
+Components: EmptyState, Kanban, Screen
+Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#pipeline
+
+<script lang="ts">
+  import { EmptyState, Kanban, Screen, type KanbanColumn } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
+
+  type Deal = { id: string; name: string };
+  const names = ['Acme Corp', 'Globex', 'Initech', 'Umbrella', 'Hooli', 'Stark', 'Wayne', 'Wonka'];
+  const deals = createResource<Deal[]>(async () => names.map((name, i) => ({ id: `d${i}`, name })));
+  const columns = (all: Deal[]): KanbanColumn<Deal>[] => [
+    { id: 'new', label: 'New', items: all.slice(0, 3) },
+    { id: 'talking', label: 'Talking', items: all.slice(3, 6) },
+    { id: 'won', label: 'Won', items: all.slice(6) },
+  ];
+</script>
+
+<div class="frame">
+  <Screen kind="board" resource={deals} entity={{ title: 'Pipeline' }} primary={{ id: 'new', label: 'New deal', run: () => {} }}>
+    {#snippet empty()}<EmptyState title="No deals in the pipeline" />{/snippet}
+    {#snippet children(all)}
+      <Kanban columns={columns(all)} getId={(d: Deal) => d.id} label="Deals pipeline" emptyColumns="show">
+        {#snippet card(deal: Deal)}<strong>{deal.name}</strong>{/snippet}
+      </Kanban>
+    {/snippet}
+  </Screen>
+</div>
+
+<style>
+  .frame { block-size: 34rem; display: flex; flex-direction: column; }
+</style>

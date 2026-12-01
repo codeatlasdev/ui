@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 439,
+	"count": 449,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5057",
-			"count": 65
+			"last": "5067",
+			"count": 75
 		},
 		{
 			"slug": "charts",
@@ -39187,6 +39187,932 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen#a-deal",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5058",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Record",
+			"slug": "a-deal",
+			"title": "A deal",
+			"description": "Resize the frame: properties come beside the summary from 840 px, the activity as a third pane from 1600 px.",
+			"summary": "A deal as a record: header actions by width, the entity's facts in the main column, properties beside it from 840 px and activity as a third pane from 1600 px.",
+			"use": "The page of one thing (a deal, a person, an order) that has properties and a history.",
+			"spec": [
+				"`kind=\"record\"` and `resource={deal}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"record",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"EmptyState",
+					"Screen"
+				],
+				"aliases": [
+					"record page",
+					"detail page",
+					"entity page"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"EmptyState",
+				"Screen"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"EmptyState",
+						"Screen"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#a-deal",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5059",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "List",
+			"slug": "deals",
+			"title": "Deals",
+			"description": "An empty state with the next step; filters in the supporting pane.",
+			"summary": "A list screen: the wide table page, an empty state with the next step, a supporting pane for filters from 840 px.",
+			"use": "The page of a collection a person scans, filters and exports.",
+			"spec": [
+				"`kind=\"list\"` and `resource={deals}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"list",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"EmptyState",
+					"Screen"
+				],
+				"aliases": [
+					"list page",
+					"collection page",
+					"table page"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"EmptyState",
+				"Screen"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"EmptyState",
+						"Screen"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5060",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Board",
+			"slug": "pipeline",
+			"title": "Pipeline",
+			"description": "The page does not scroll: each column does.",
+			"summary": "A pipeline board: one page that does not scroll, the board fills the height and each column scrolls inside it.",
+			"use": "A kanban or any set of lanes that must stay whole on screen.",
+			"spec": [
+				"`kind=\"board\"` and `resource={deals}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"board",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"EmptyState",
+					"Kanban",
+					"Screen"
+				],
+				"aliases": [
+					"pipeline",
+					"kanban page",
+					"board page"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"EmptyState",
+				"Kanban",
+				"Screen"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"EmptyState",
+						"Kanban",
+						"Screen",
+						"KanbanColumn"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#pipeline",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5061",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Dashboard",
+			"slug": "this-month",
+			"title": "This month",
+			"description": "KPI tiles, next steps and activity; the skeleton uses the height of a tile.",
+			"summary": "A dashboard: KPI tiles in the main column, the next steps beside them from 840 px and the activity feed as a third pane from 1600 px.",
+			"use": "An overview of numbers with a column of what to do next.",
+			"spec": [
+				"`kind=\"dashboard\"` and `resource={month}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"dashboard",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"EmptyState",
+					"KpiCard",
+					"KpiGrid",
+					"Screen"
+				],
+				"aliases": [
+					"overview",
+					"kpi page",
+					"home dashboard"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"EmptyState",
+				"KpiCard",
+				"KpiGrid",
+				"Screen"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"EmptyState",
+						"KpiCard",
+						"KpiGrid",
+						"Screen"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#this-month",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5062",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Settings",
+			"slug": "notifications",
+			"title": "Notifications",
+			"description": "Grouped switches in a reading column; help beside it from 840 px.",
+			"summary": "A settings page: grouped switches in a reading column, one primary to save, help beside it from 840 px.",
+			"use": "Workspace or account preferences edited as one page.",
+			"spec": [
+				"`kind=\"settings\"` and `resource={prefs}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"settings",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"EmptyState",
+					"Screen",
+					"Switch"
+				],
+				"aliases": [
+					"preferences",
+					"account settings",
+					"options page"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"EmptyState",
+				"Screen",
+				"Switch"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"EmptyState",
+						"Screen",
+						"Switch"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#notifications",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5063",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Form",
+			"slug": "edit-deal",
+			"title": "Edit deal",
+			"description": "The reading column and a preview; Save and Cancel are the same at every width.",
+			"summary": "A create or edit form: a reading column, a preview beside it from 840 px, save and cancel as the same two actions at every width.",
+			"use": "A long form that is one task and has a preview or help.",
+			"spec": [
+				"`kind=\"form\"` and `resource={deal}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"form",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"EmptyState",
+					"Screen",
+					"TextField"
+				],
+				"aliases": [
+					"edit page",
+					"create page",
+					"form page"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"EmptyState",
+				"Screen",
+				"TextField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"EmptyState",
+						"Screen",
+						"TextField"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#edit-deal",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5064",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Wizard",
+			"slug": "new-deal",
+			"title": "New deal",
+			"description": "The steps are a progress bar on a phone and a list beside the step from 840 px.",
+			"summary": "A wizard: the steps as a progress bar on a phone and a vertical list beside the step from 840 px; Back and Continue never change.",
+			"use": "A task of several steps done once (onboarding, a purchase, an import).",
+			"spec": [
+				"`kind=\"wizard\"` and `resource={draft}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"wizard",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"EmptyState",
+					"Screen",
+					"TextField"
+				],
+				"aliases": [
+					"stepper page",
+					"multi-step form",
+					"onboarding flow"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"EmptyState",
+				"Screen",
+				"TextField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"EmptyState",
+						"Screen",
+						"TextField"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#new-deal",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5065",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "MasterDetail",
+			"slug": "inbox",
+			"title": "Inbox",
+			"description": "Pick a conversation. Below 840 px the thread opens as a full-screen pane.",
+			"summary": "An inbox: the list and the thread side by side from 840 px, the thread as a full-screen pane below it, a context pane from 1600 px.",
+			"use": "A list whose rows open a detail the person keeps working in (messages, tickets).",
+			"spec": [
+				"`kind=\"master-detail\"` and `resource={threads}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"master-detail",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"EmptyState",
+					"Screen"
+				],
+				"aliases": [
+					"inbox",
+					"list detail",
+					"two pane"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"EmptyState",
+				"Screen"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"EmptyState",
+						"Screen"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#inbox",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5066",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Focus",
+			"slug": "review-proposal",
+			"title": "Review proposal",
+			"description": "One column, a back link and one decision; no side panes at any width.",
+			"summary": "A focus screen: one centred column with a back link and one decision, no side panes at any width.",
+			"use": "One decision that needs no distraction (review, approve, confirm).",
+			"spec": [
+				"`kind=\"focus\"` and `resource={proposal}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"focus",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Card",
+					"EmptyState",
+					"Screen"
+				],
+				"aliases": [
+					"review page",
+					"approval page",
+					"single task"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Card",
+				"EmptyState",
+				"Screen"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"EmptyState",
+						"Screen"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#review-proposal",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5067",
+			"group": "layout",
+			"page": "screen-recipes",
+			"variant": "Auth",
+			"slug": "welcome-back",
+			"title": "Welcome back",
+			"description": "The brand panel appears beside the form from 840 px.",
+			"summary": "A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.",
+			"use": "Sign in, sign up and invitation pages before the person has a session.",
+			"spec": [
+				"`kind=\"auth\"` and `resource={invite}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+			],
+			"tags": [
+				"screen",
+				"recipe",
+				"auth",
+				"panes",
+				"states"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"EmptyState",
+					"Screen",
+					"TextField"
+				],
+				"aliases": [
+					"login page",
+					"sign in",
+					"invite page"
+				],
+				"related": [
+					"5057"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-01",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"EmptyState",
+				"Screen",
+				"TextField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"EmptyState",
+						"Screen",
+						"TextField"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/resource",
+					"names": [
+						"createResource"
+					]
+				}
+			],
+			"interactive": false,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#welcome-back",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

@@ -1,0 +1,39 @@
+<!-- @codeatlasdev/ui demo #5059 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals -->
+Element: #5059 Deals (layout/screen-recipes)
+What it shows: A list screen: the wide table page, an empty state with the next step, a supporting pane for filters from 840 px.
+When to use: The page of a collection a person scans, filters and exports.
+Spec:
+- `kind="list"` and `resource={deals}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states
+- `primary` and the other actions are data: the same set at every width, only where they sit changes
+- Resize the frame: the panes follow the width of the room the screen is given, never the device
+Tags: screen, recipe, list, panes, states
+Needs: @codeatlasdev/ui@4.6.0
+Components: Button, EmptyState, Screen
+Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals
+
+<script lang="ts">
+  import { Button, EmptyState, Screen } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
+
+  const deals = createResource<string[]>(async () => ['Acme Corp renewal', 'Globex expansion', 'Initech pilot', 'Umbrella upsell', 'Hooli renewal', 'Stark onboarding']);
+</script>
+
+<Screen kind="list" resource={deals} entity={{ title: 'Deals' }} primary={{ id: 'new', label: 'New deal', run: () => {} }} secondary={[{ id: 'export', label: 'Export', run: () => {} }]}>
+  {#snippet empty()}
+    <EmptyState title="No deals yet" description="Create the first one to start the pipeline.">
+      {#snippet actions()}<Button variant="outlined" size="sm">Import deals</Button>{/snippet}
+    </EmptyState>
+  {/snippet}
+  {#snippet children(rows)}
+    <ul class="rows">
+      {#each rows as row (row)}<li>{row}</li>{/each}
+    </ul>
+  {/snippet}
+  {#snippet aside()}<p class="hint">Filters and saved views sit here from 840 px, under the list below it.</p>{/snippet}
+</Screen>
+
+<style>
+  .rows { display: grid; gap: var(--ca-space-2); margin: 0; padding: 0; list-style: none; }
+  .rows li { min-block-size: 3rem; display: flex; align-items: center; padding-inline: var(--ca-space-3); border-radius: var(--ca-radius-md); background: var(--ca-action-hover); }
+  .hint { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+</style>

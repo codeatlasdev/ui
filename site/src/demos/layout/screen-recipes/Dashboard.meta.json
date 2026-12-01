@@ -1,0 +1,35 @@
+{
+	"summary": "A dashboard: KPI tiles in the main column, the next steps beside them from 840 px and the activity feed as a third pane from 1600 px.",
+	"use": "An overview of numbers with a column of what to do next.",
+	"spec": [
+		"`kind=\"dashboard\"` and `resource={month}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+		"`primary` and the other actions are data: the same set at every width, only where they sit changes",
+		"Resize the frame: the panes follow the width of the room the screen is given, never the device"
+	],
+	"tags": ["screen", "recipe", "dashboard", "panes", "states"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "none",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Card", "EmptyState", "KpiCard", "KpiGrid", "Screen"],
+		"aliases": ["overview", "kpi page", "home dashboard"],
+		"related": ["5057"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-01",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

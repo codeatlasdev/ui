@@ -1,0 +1,31 @@
+<!-- @codeatlasdev/ui demo #5067 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/screen-recipes#welcome-back -->
+Element: #5067 Welcome back (layout/screen-recipes)
+What it shows: A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.
+When to use: Sign in, sign up and invitation pages before the person has a session.
+Spec:
+- `kind="auth"` and `resource={invite}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states
+- `primary` and the other actions are data: the same set at every width, only where they sit changes
+- Resize the frame: the panes follow the width of the room the screen is given, never the device
+Tags: screen, recipe, auth, panes, states
+Needs: @codeatlasdev/ui@4.6.0
+Components: EmptyState, Screen, TextField
+Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#welcome-back
+
+<script lang="ts">
+  import { EmptyState, Screen, TextField } from '@codeatlasdev/ui';
+  import { createResource } from '@codeatlasdev/ui/resource';
+
+  const invite = createResource<{ email: string }>(async () => ({ email: 'ana@acme.example' }));
+</script>
+
+<div class="frame">
+  <Screen kind="auth" resource={invite} entity={{ title: 'Welcome back', type: 'Sign in to continue' }} brand={{ name: 'Acme' }} primary={{ id: 'sign-in', label: 'Sign in', run: () => {} }} secondary={[{ id: 'sso', label: 'Continue with SSO', run: () => {} }]}>
+    {#snippet empty()}<EmptyState title="This invitation expired" />{/snippet}
+    {#snippet children(i)}<TextField label="Email" type="email" value={i.email} />{/snippet}
+    {#snippet aside()}<blockquote class="auth-quote"><p class="auth-quote__text">One place for every deal.</p></blockquote>{/snippet}
+  </Screen>
+</div>
+
+<style>
+  .frame { block-size: 34rem; overflow: auto; }
+</style>

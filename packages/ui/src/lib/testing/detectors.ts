@@ -483,6 +483,17 @@ function inPage([only, o, rawText]: [
 				}
 			}
 			if (r.right < 0 || r.left > vw) continue; // off-screen on purpose (a carousel, a drawer)
+			// Clipped away by a horizontal scroller it sits in (the next slide of a swipe track): its text is not on screen either.
+			let clipped = false;
+			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+				if (getComputedStyle(p).overflowX === "visible") continue;
+				const c = p.getBoundingClientRect();
+				if (left >= c.right - 0.5 || vw - right <= c.left + 0.5) {
+					clipped = true;
+					break;
+				}
+			}
+			if (clipped) continue;
 			const edge = Math.min(left, right);
 			if (edge < o.gutterPx && !seen.has(el)) {
 				seen.add(el);
