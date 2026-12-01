@@ -25,6 +25,8 @@
 		"packages/ui/scripts/**/*.ts",
 		"packages/ui/tests/setup.unit.ts",
 		"packages/ui/tests/stub-global.ts",
+		"packages/ui/tests/dom-layer/*.ts",
+		"packages/ui/src/**/*.dom.test.ts",
 		"packages/ui/tests/*.test.ts",
 		"packages/ui/tests/*.e2e.ts",
 		"packages/ui/tests/*.slow.ts",

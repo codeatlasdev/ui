@@ -80,4 +80,31 @@ describe("unit suite", () => {
 		);
 		expect(offenders).toEqual([]);
 	});
+
+	// #1354: the DOM layer (`bun run test:dom`, happy-dom) has no top layer, layout, popover or real pointer. A
+	// `*.dom.test.ts` that reaches for the browser runner would fail there (or worse, pass by accident): what needs
+	// the browser goes in the `*.svelte.test.ts` next to it.
+	it("no DOM-layer test imports the browser runner", () => {
+		const root = join(import.meta.dir, "../src");
+		const offenders: string[] = [];
+		for (const file of new Bun.Glob("**/*.dom.test.ts").scanSync(root)) {
+			const src = readFileSync(join(root, file), "utf8");
+			if (
+				/from\s+["'](?:vitest|vitest\/browser|vitest-browser-svelte|@vitest\/[^"']+|playwright|@playwright\/test)["']/.test(
+					src
+				) ||
+				/\bpage\.(?:viewport|getBy\w+|screenshot)\(|\bcdp\(\)/.test(src)
+			)
+				offenders.push(file);
+		}
+		expect(offenders).toEqual([]);
+	});
+
+	it("the DOM layer finds its pilot tests, and test:unit does not run them", () => {
+		const root = join(import.meta.dir, "../src");
+		expect([...new Bun.Glob("**/*.dom.test.ts").scanSync(root)].length).toBeGreaterThan(0);
+		// `bunfig.toml` roots `bun test` at packages/ui/tests: a `*.dom.test.ts` under src/ is not picked up there.
+		const bunfig = readFileSync(join(import.meta.dir, "../../../bunfig.toml"), "utf8");
+		expect(bunfig).toMatch(/root\s*=\s*"packages\/ui\/tests"/);
+	});
 });

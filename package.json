@@ -35,6 +35,7 @@
 		"test:changed": "bun scripts/test-changed-run.ts",
 		"test:full": "bun scripts/test-run.ts --budget=full bun scripts/test-full.ts",
 		"test:unit": "bun run --cwd packages/ui test:unit && bun run --cwd site test:unit",
+		"test:dom": "bun run --cwd packages/ui test:dom",
 		"test:browser": "bun run --cwd packages/ui test:browser",
 		"test:fixtures": "bun run --cwd packages/ui test:e2e:bun",
 		"test:watch": "bun run --cwd packages/ui test:watch",

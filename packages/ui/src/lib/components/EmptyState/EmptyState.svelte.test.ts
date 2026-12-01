@@ -10,98 +10,7 @@ import InShell from "./EmptyStateInShell.test.svelte";
 const snip = (html: string) => createRawSnippet(() => ({ render: () => html }));
 
 describe("EmptyState", () => {
-	it("is a status named by its title, with a heading", async () => {
-		const screen = await render(EmptyState, { title: "No results" });
-		await expect.element(screen.getByRole("status", { name: "No results" })).toBeVisible();
-		await expect.element(screen.getByRole("heading", { name: "No results" })).toBeVisible();
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-	});
-
-	it("renders description text", async () => {
-		const screen = await render(EmptyState, { title: "Empty", description: "Try another filter" });
-		await expect.element(screen.getByText("Try another filter")).toBeVisible();
-	});
-
-	it("description prop wins over children", async () => {
-		const screen = await render(EmptyState, {
-			title: "Empty",
-			description: "From prop",
-			children: snip("<span>From child</span>"),
-		});
-		await expect.element(screen.getByText("From prop")).toBeVisible();
-		await expect.element(screen.getByText("From child")).not.toBeInTheDocument();
-	});
-
-	it("children render as the description when no description prop", async () => {
-		const screen = await render(EmptyState, {
-			title: "Empty",
-			children: snip("<span>From child</span>"),
-		});
-		await expect.element(screen.getByText("From child")).toBeVisible();
-	});
-
-	it("renders no description/actions containers when absent", async () => {
-		const screen = await render(EmptyState, { title: "Empty" });
-		expect(screen.container.querySelector(".ca-empty__description")).toBeNull();
-		expect(screen.container.querySelector(".ca-empty__actions")).toBeNull();
-		expect(screen.container.querySelector(".ca-empty__icon")).toBeNull();
-	});
-
-	it("renders the actions snippet with interactive content", async () => {
-		const screen = await render(EmptyState, {
-			title: "Empty",
-			description: "Nothing here",
-			actions: snip(`<button type="button">Create item</button>`),
-		});
-		await expect.element(screen.getByRole("button", { name: "Create item" })).toBeVisible();
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-	});
-
-	it("icon is decorative (aria-hidden) and rendered as svg", async () => {
-		const screen = await render(EmptyState, { title: "Empty", icon: Inbox });
-		const tile = q(screen.container, ".ca-empty__icon");
-		expect(tile.getAttribute("aria-hidden")).toBe("true");
-		expect(tile.querySelector("svg")).not.toBeNull();
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-	});
-
-	it("hero variant uses the larger icon and passes axe with all parts", async () => {
-		const screen = await render(EmptyState, {
-			title: "Welcome",
-			variant: "hero",
-			icon: Inbox,
-			description: "Start by creating something",
-			actions: snip(`<button type="button">Get started</button>`),
-		});
-		const root = screen.getByRole("status");
-		await expect.element(root).toHaveClass("ca-empty--hero");
-		expect(q(screen.container, "svg").getAttribute("width")).toBe("32");
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-	});
-
-	it("default variant uses a 24px icon", async () => {
-		const screen = await render(EmptyState, { title: "x", icon: Inbox });
-		expect(q(screen.container, "svg").getAttribute("width")).toBe("24");
-	});
 	describe("heading level", () => {
-		const level = (c: HTMLElement) => (q(c, ".ca-empty__title") as HTMLElement).tagName;
-
-		it("stays h5 outside a PageShell", async () => {
-			const screen = await render(EmptyState, { title: "Empty" });
-			expect(level(screen.container)).toBe("H5");
-		});
-
-		it.each([2, 3, 4, 5, 6] as const)(
-			"headingLevel %i renders that heading",
-			async (headingLevel) => {
-				const screen = await render(EmptyState, { title: "Empty", headingLevel });
-				expect(level(screen.container)).toBe(`H${headingLevel}`);
-				await expect
-					.element(screen.getByRole("heading", { level: headingLevel, name: "Empty" }))
-					.toBeVisible();
-			}
-		);
-
 		it("looks the same at every level", async () => {
 			const sizes = new Set<string>();
 			for (const headingLevel of [2, 5] as const) {
@@ -111,19 +20,6 @@ describe("EmptyState", () => {
 				screen.unmount();
 			}
 			expect(sizes.size).toBe(1);
-		});
-
-		it("defaults to h2 inside a PageShell, with no heading-order violation", async () => {
-			const screen = await render(InShell, {});
-			expect(level(screen.container)).toBe("H2");
-			expect(
-				await checkA11y(screen.container, { runOnly: ["heading-order"] })
-			).toHaveNoViolations();
-		});
-
-		it("an explicit headingLevel wins over the PageShell default", async () => {
-			const screen = await render(InShell, { headingLevel: 3 });
-			expect(level(screen.container)).toBe("H3");
 		});
 	});
 });
@@ -200,17 +96,6 @@ describe('EmptyState size="row" (#992)', () => {
 		expect(box(title).left).toBeGreaterThan(box(icon).right);
 		expect(box(actions).left).toBeGreaterThan(box(desc).right);
 		expect(q(icon, "svg").getAttribute("width")).toBe("16");
-	});
-
-	it("keeps its name, text and action; no heading", async () => {
-		const screen = await render(EmptyState, row);
-		await expect.element(screen.getByRole("status", { name: row.title })).toBeVisible();
-		await expect.element(screen.getByText(row.title)).toBeVisible();
-		await expect.element(screen.getByText(row.description)).toBeVisible();
-		await expect.element(screen.getByRole("button", { name: "Add ticket" })).toBeVisible();
-		// Five empty rows must not add five headings to the page outline.
-		expect(screen.container.querySelector("h1, h2, h3, h4, h5, h6")).toBeNull();
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
 	it("wraps in a narrow slot instead of overflowing", async () => {
@@ -292,31 +177,6 @@ describe("EmptyState guide (#1330)", () => {
 		guide: { label: "How to install a crew server", href: "https://example.com/guide" },
 	};
 
-	it("renders the guide as an external link after the action, naming the new tab", async () => {
-		const screen = await render(EmptyState, props);
-		const link = screen.getByRole("link", { name: /How to install a crew server/ });
-		await expect.element(link).toBeVisible();
-		await expect.element(link).toHaveAttribute("href", "https://example.com/guide");
-		await expect.element(link).toHaveAttribute("target", "_blank");
-		await expect.element(link).toHaveAttribute("rel", "noopener noreferrer");
-		expect(link.element().textContent).toContain("(opens in a new tab)");
-		const root = q(screen.container, ".ca-empty");
-		const action = q(root, ".ca-empty__actions");
-		const guide = q(root, ".ca-empty__guide");
-		expect(action.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-		expect(guide.contains(link.element())).toBe(true);
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
-	});
-
-	it("renders nothing without a guide, and works without actions", async () => {
-		const none = await render(EmptyState, { title: "Empty" });
-		expect(none.container.querySelector(".ca-empty__guide")).toBeNull();
-		none.unmount();
-		const only = await render(EmptyState, { title: "Empty", guide: props.guide });
-		await expect.element(only.getByRole("link", { name: /How to install/ })).toBeVisible();
-		expect(await checkA11y(only.container)).toHaveNoViolations();
-	});
-
 	it("sits under the actions in the hero variant and stays on the row's line", async () => {
 		const hero = await render(EmptyState, { ...props, variant: "hero" });
 		const g = q(hero.container, ".ca-empty__guide").getBoundingClientRect();
@@ -326,5 +186,34 @@ describe("EmptyState guide (#1330)", () => {
 		const row = await render(EmptyState, { ...props, size: "row" });
 		await expect.element(row.getByRole("link", { name: /How to install/ })).toBeVisible();
 		expect(await checkA11y(row.container)).toHaveNoViolations();
+	});
+});
+
+// Contrast of the default, hero, row and guide layouts (the DOM layer checks roles, names and structure without it).
+describe("EmptyState contrast", () => {
+	it("default, hero and row layouts and the guide pass axe with contrast", async () => {
+		const base = {
+			icon: Inbox,
+			title: "No results",
+			description: "Try another filter",
+			actions: snip(`<button type="button">Create item</button>`),
+		};
+		const states = [
+			base,
+			{ ...base, variant: "hero" as const },
+			{ ...base, size: "row" as const },
+			{ ...base, guide: { label: "How it works", href: "https://example.com/guide" } },
+		];
+		for (const props of states) {
+			const screen = await render(EmptyState, props);
+			await expect.element(screen.getByRole("status")).toBeVisible();
+			expect(
+				await checkA11y(screen.container),
+				JSON.stringify(Object.keys(props))
+			).toHaveNoViolations();
+			screen.unmount();
+		}
+		const shell = await render(InShell, {});
+		expect(await checkA11y(shell.container, { runOnly: ["heading-order"] })).toHaveNoViolations();
 	});
 });

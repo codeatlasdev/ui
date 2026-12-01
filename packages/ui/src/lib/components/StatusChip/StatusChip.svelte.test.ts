@@ -4,18 +4,6 @@ import { checkA11y } from "../../../../tests/a11y";
 import StatusChip from "./StatusChip.svelte";
 
 describe("StatusChip", () => {
-	it.each(["success", "warning", "error", "info", "neutral"] as const)(
-		"status %s exposes its label as a status and passes axe",
-		async (status) => {
-			const screen = await render(StatusChip, { status, label: `Status ${status}` });
-			const chip = screen.getByRole("status");
-			await expect.element(chip).toBeVisible();
-			await expect.element(chip).toHaveTextContent(`Status ${status}`);
-			await expect.element(chip).toHaveClass(`ca-status-chip--${status}`);
-			expect(await checkA11y(screen.container)).toHaveNoViolations();
-		}
-	);
-
 	// #1232: a long label in a narrow flex cell wrapped to a second line and spilled out of the fixed-height pill.
 	it("keeps a long label on one line inside a narrow flex cell", async () => {
 		const screen = await render(StatusChip, {
@@ -39,9 +27,16 @@ describe("StatusChip", () => {
 		expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
 		expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
 	});
+});
 
-	it("merges a custom class", async () => {
-		const screen = await render(StatusChip, { status: "info", label: "X", class: "custom" });
-		await expect.element(screen.getByRole("status")).toHaveClass("custom");
-	});
+// Contrast of every status (the DOM layer checks roles and classes without it).
+describe("StatusChip contrast", () => {
+	it.each(["success", "warning", "error", "info", "neutral"] as const)(
+		"status %s is visible and passes axe with contrast",
+		async (status) => {
+			const screen = await render(StatusChip, { status, label: `Status ${status}` });
+			await expect.element(screen.getByRole("status")).toBeVisible();
+			expect(await checkA11y(screen.container)).toHaveNoViolations();
+		}
+	);
 });

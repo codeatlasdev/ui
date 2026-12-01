@@ -19,6 +19,8 @@ const phase0: Step[] = [
 
 const phase1: Step[] = [
 	{ name: "unit tests", cmd: ["bun", "run", "test:unit"] },
+	// The DOM layer (#1354): component tests on happy-dom, a run of its own because its preload registers a global window.
+	{ name: "DOM tests", cmd: ["bun", "run", "test:dom"], cwd: "packages/ui" },
 	// The two slowest unit files (16 s and 14 s, #821) run beside the rest instead of inside it.
 	{
 		name: "build cache guard",

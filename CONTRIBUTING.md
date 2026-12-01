@@ -78,7 +78,7 @@ Then, in the worktree (use paths inside it; your editor or agent must not edit t
 
 1. **Understand and reproduce.** Write the regression test first and run it: it must fail on the current code. Paste that output in the PR.
 2. **Fix** the root cause until the test passes. No workarounds for a symptom. Run every test you added or changed, browser tests included.
-3. **Before review:** `bun run test` (every unit test, ~6 s), a changeset if the package changes, docs if behavior changed. A change to an overlay, layout or pointer behavior also runs its own browser file (`bun run test:browser -- src/lib/components/<Name>`). You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
+3. **Before review:** `bun run test` (every unit test, ~6 s), a changeset if the package changes, docs if behavior changed. A component test that needs no browser (props, state, roles, names, keyboard handlers, axe) goes in `<Name>.dom.test.ts` and runs with `bun run test:dom` (~1 s); a change to an overlay, layout or pointer behavior also runs its own browser file (`bun run test:browser -- src/lib/components/<Name>`). A test that touches a browser API (top layer, popover, layout and measurement, scroll lock, pointer capture, `:focus-visible`, contrast, computed `@layer`/`oklch`) stays in browser mode. You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
 4. **Landing (maintainers):** `bun run issue:land 47` rebases on `main`, rebuilds generated files (lockfile, API.md, components.json, css-api), runs `bun run validate`, pushes and squash-merges. GitHub closes the issue through `Closes #47`; the script then runs `issue:done` (worktree, branch and `in progress` label cleanup). Every workflow command is TypeScript run by Bun: the same on Windows, macOS and Linux.
 
 ### Why the workflow is shaped this way
@@ -121,6 +121,7 @@ While you work:
 
 ```bash
 bun run test          # every unit test, in parallel (~6 s)
+bun run test:dom      # component tests on happy-dom, no browser (`*.dom.test.ts`, ~1 s)
 bun run test:changed  # opt-in: unit + component tests + screenshots + docs routes the diff reaches
 bun run validate      # generated themes, bun --check + svelte-check + astro check, Biome, unit tests, build, size budget
 ```
