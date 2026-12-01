@@ -378,6 +378,9 @@ describe("dnd drop: container", () => {
 });
 
 describe("dnd scroller (board edge auto-scroll)", () => {
+	// The speed is px per second on the frames' own clock, so it is measured on a controlled one (16 ms a
+	// frame, as in the test below) and not as px per wall-clock ms, which the poll interval and every
+	// slow frame move (#1531).
 	it("scrolls the board sideways, faster the closer the pointer is to the edge", async () => {
 		const screen = await render(Harness, {
 			props: { scroller: true, initial: { a: ["a1", "a2"], b: ["b1"], c: ["c1"], d: ["d1"] } },
@@ -387,20 +390,30 @@ describe("dnd scroller (board edge auto-scroll)", () => {
 		expect(board.scrollWidth).toBeGreaterThan(board.clientWidth);
 		const br = board.getBoundingClientRect();
 		const [x, y] = center(grip(c, "a1"));
-		pointer("pointerdown", x, y, "mouse", grip(c, "a1"));
-		pointer("pointermove", x, y + 6);
-		const speedAt = async (px: number) => {
-			board.scrollLeft = 0;
-			pointer("pointermove", px, br.top + 20);
-			const t0 = performance.now();
-			await waitFor(() => board.scrollLeft > 20 || performance.now() - t0 > 1500);
-			return board.scrollLeft / Math.max(1, performance.now() - t0);
-		};
-		const slow = await speedAt(br.right - 40);
-		const fast = await speedAt(br.right - 4);
-		expect(slow).toBeGreaterThan(0);
-		expect(fast).toBeGreaterThan(slow);
-		pointer("pointerup", br.right - 4, br.top + 20);
+		vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+		try {
+			pointer("pointerdown", x, y, "mouse", grip(c, "a1"));
+			pointer("pointermove", x, y + 6);
+			// px per second over 10 frames of 16 ms.
+			const speedAt = async (px: number) => {
+				board.scrollLeft = 0;
+				pointer("pointermove", px, br.top + 20);
+				await vi.advanceTimersByTimeAsync(FRAME_MS);
+				const from = board.scrollLeft;
+				await vi.advanceTimersByTimeAsync(10 * FRAME_MS);
+				return ((board.scrollLeft - from) / (10 * FRAME_MS)) * 1000;
+			};
+			// 40 px from the edge the zone is 48 px wide: proximity 1/6, so the 60 px/s floor. 4 px from it: 756 px/s.
+			const slow = await speedAt(br.right - 40);
+			const fast = await speedAt(br.right - 4);
+			expect(slow).toBeGreaterThan(50);
+			expect(slow).toBeLessThan(75);
+			expect(fast).toBeGreaterThan(700);
+			expect(fast).toBeLessThan(800);
+			pointer("pointerup", br.right - 4, br.top + 20);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	// #1049 defect 3: the board sits inside the page gutter, so a pointer pushed to the screen edge
