@@ -82,6 +82,15 @@ describe("ChatThreadList", () => {
 
 	it("while one responds the others are disabled and it says Responding once", async () => {
 		const onselect = vi.fn();
+		const spoken: string[] = [];
+		let last = "";
+		// A write is a change of the region's text; other DOM changes in the page are not.
+		const watch = new MutationObserver(() => {
+			const text = polite() ?? "";
+			if (text && text !== last) spoken.push(text);
+			last = text;
+		});
+		watch.observe(document.body, { childList: true, characterData: true, subtree: true });
 		const screen = await render(ChatThreadList, { threads, running: "a", activeId: "a", onselect });
 		const rows = [...screen.container.querySelectorAll<HTMLButtonElement>(".ca-conversation")];
 		expect(rows.map((r) => r.getAttribute("aria-disabled") ?? String(r.disabled))).toEqual([
@@ -92,10 +101,12 @@ describe("ChatThreadList", () => {
 		]);
 		rows[1]?.click();
 		expect(onselect).not.toHaveBeenCalled();
-		await expect.poll(polite).toBe("Responding");
+		await expect.poll(() => spoken.filter((t) => t === "Responding").length).toBe(1);
 		expect(rows[0]?.textContent).toContain("Responding");
 		await screen.rerender({ running: "a", activeId: "a", threads: [...threads] });
-		expect(polite()).toBe("Responding");
+		await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+		watch.disconnect();
+		expect(spoken.filter((t) => t === "Responding")).toHaveLength(1);
 	});
 
 	it("search filters after the debounce", async () => {

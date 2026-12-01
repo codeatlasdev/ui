@@ -91,8 +91,12 @@
   const rows = $derived(entries.length - entries.filter((e) => e.kind === 'group').length);
 
   // "Responding" is spoken when a conversation starts answering, not on every re-render.
+  let announced: string | undefined;
   $effect(() => {
-    if (running) untrack(() => announce(t().aiChat.threads.responding));
+    const id = running;
+    if (id === announced) return;
+    announced = id;
+    if (id) untrack(() => announce(t().aiChat.threads.responding));
   });
 
   function start(th: ChatThread) {
