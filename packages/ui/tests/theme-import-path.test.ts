@@ -13,7 +13,9 @@ const walk = (dir: string): string[] =>
 	});
 const files = [
 	join(ROOT, "AGENTS.md"),
-	...walk(join(ROOT, ".agents/skills")).filter((f) => !f.endsWith("API.md")),
+	...walk(join(ROOT, ".agents/skills")).filter(
+		(f) => !f.includes("/references/components/") && !f.includes("/references/exports/")
+	),
 	...walk(join(ROOT, "site/src/content/docs")),
 ];
 

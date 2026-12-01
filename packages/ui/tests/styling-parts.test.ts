@@ -4,10 +4,10 @@ import { join } from "node:path";
 import {
 	buildManifest,
 	buildParts,
+	componentMarkdown,
 	extractDataAttributes,
 	extractStyling,
 	partsMarkdown,
-	skillMarkdown,
 } from "../scripts/build-manifest.ts";
 
 const LIB = join(import.meta.dir, "../src/lib");
@@ -107,7 +107,9 @@ describe("styling contract (#381)", () => {
 		const btn = parts.components.find((c) => c.name === "Button");
 		expect(btn?.parts.some((p) => p.name === "ca-btn" && p.stable)).toBe(true);
 		expect(partsMarkdown(manifest)).toContain("`ca-btn--filled`");
-		expect(skillMarkdown(manifest)).toContain("Parts: ");
+		expect(
+			componentMarkdown(manifest.components.find((c) => c.name === "Button") as never)
+		).toContain("Parts: ");
 	});
 });
 

@@ -1,190 +1,130 @@
 ---
 name: codeatlas-ui
-description: "Use when building any UI with @codeatlasdev/ui: components, layouts, pages, navigation."
-globs: ["**/*.svelte", "**/routes/**/*.svelte", "**/components/**/*.svelte"]
-alwaysApply: false
+description: "Use when you build, review, polish or fix a screen with @codeatlasdev/ui: a page, form, list, dashboard or flow, its components, states and theme."
 ---
 
 # @codeatlasdev/ui
 
+Svelte 5 components that are prop-driven and compose like Lego. You build a screen from library pieces and let a checker tell you what is wrong; you do not fight a component with CSS. This file only routes: the work is in the playbooks.
+
 ## Start here
 
-1. The installed `@codeatlasdev/ui` outranks this skill: check `node_modules/@codeatlasdev/ui/package.json` and trust what that package answers (details in "Look up the real API" below).
-2. Building a screen? Copy a complete recipe: https://ui.codeatlas.com.br/docs/getting-started/recipes/
-3. Unsure which component fits (overlay, table, container, select, page layout)? https://ui.codeatlas.com.br/docs/getting-started/choosing/
-4. About to hand-roll something (focus, `confirm()`, `target="_blank"`, CSV export)? Check https://ui.codeatlas.com.br/docs/getting-started/workarounds/ first.
-5. Call `get_component` (MCP) before writing any prop. Never guess one.
+1. **The installed package outranks this skill.** The skill and its generated references track the `main` branch, which can be ahead of the project's `@codeatlasdev/ui`. Read `node_modules/@codeatlasdev/ui/package.json` and trust what that package answers: `get_component("Button")` (MCP) or `node_modules/@codeatlasdev/ui/dist/components.json`. Never guess a prop ([lookup.md](./references/lookup.md)).
+2. **Pick the playbook.**
 
-Svelte 5 UI framework. Components are self-contained and prop-driven. Compose them like Lego, don't fight them with CSS.
+   | You are asked to | Read |
+   |---|---|
+   | Build a screen, a page or a flow from a brief | [build-screen](./playbooks/build-screen.md) |
+   | Review a screen, or refine it from findings | [critique](./playbooks/critique.md) |
+   | Make a working screen look finished | [polish](./playbooks/polish.md) |
+   | Decide which states a screen has (empty, error, loading, long data) | [states](./playbooks/states.md) |
 
-## When to use
-- Building any Svelte page or component that imports from `@codeatlasdev/ui`
-- Choosing the right page layout (AppList vs AppForm vs AppSettings vs PageShell)
-- Setting up AppShell navigation
-- Adding charts, tables, forms, overlays
+3. **Definition of done.** A screen is done when all five hold:
+   1. It compiles and renders. A page that does not render is fixed first, never critiqued.
+   2. `check_svelte` (MCP; CLI `codeatlas-ui check`) is clean: no unknown component, prop or snippet.
+   3. `audit_screen` (MCP; CLI `codeatlas-ui audit`) is clean, or every finding is answered: fixed, or kept with its rule id and a reason under **Left open**.
+   4. At most 3 rounds of check, fix, check again. Keep a revision only when it has fewer findings and none new; otherwise revert it. After round 3 report what is left.
+   5. The closing summary has the fixed shape **Made / Decisions / Checked / Left open** ([build-screen](./playbooks/build-screen.md)).
 
-## Non-negotiable rules
+   A project without those tools (an older package, no MCP): run `svelte-check` and `codeatlas-ui lint`, open the screen at 360 and 1280 px in light and dark, and write under **Left open** that `audit_screen` did not run.
+4. **Search before you build.** Nothing in the table below fits? `search_ui({ query })`, then [components.md](./references/components.md), then the [workarounds table](https://ui.codeatlas.com.br/docs/getting-started/workarounds/). Still nothing: build the smallest workaround and mark it ([library-gaps.md](./references/library-gaps.md)).
 
-1. **Never write layout CSS.** Use `Flex`, `Stack`, `Grid` with token props: `gap="4"` is a spacing step (not pixels) and `Grid` takes `columns`, never `cols`. See [LAYOUT.md](./LAYOUT.md).
-2. **Never use arbitrary colors.** Use `--ca-*` semantic tokens or component variants.
-3. **Never add `padding:` or `margin:` inline.** Use component props or `--ca-space-N` tokens.
-4. **Never put AppShellLayout in a shared layout.** Only in authenticated route layouts (e.g. `painel/+layout.svelte`).
-4b. **A live map/canvas behind every screen goes in `AppShellLayout`'s `stage` snippet**, never in a hand-built `position: absolute` layer: it mounts once, is click-through (panels use `class="ca-stage-panel"`), and reads `--ca-shell-inset-*`. Hide and pause it with `stageVisible` or `data-ca-stage="hidden"` on `<html>`.
-5. **CSS imports go once, in the root layout only.**
-6. **Import from `@codeatlasdev/ui`**, never from internal paths like `../../../components/Button`.
-7. **Write for the default style.** The theme decides how things look (`ThemeOptions`, `defaultStyle` defaults to `solid`: opaque, no blur). Do not add `material="glass"`, `variant="glass"` or blur CSS to look finished; glass is one opt-in style, see "Glass and frosted styles" below.
+## Need → Component
 
-## Setup (root layout, once)
+Names come from the manifest. Props, defaults and parts of each are in its file; everything that is not a component is in [exports.md](./references/exports.md).
 
-```svelte
-<!-- src/routes/+layout.svelte -->
-<script>
-  import '@codeatlasdev/ui/styles/global.css';
-  // global.css already includes materials.css, themes and utilities
-  import { colorScheme } from '@codeatlasdev/ui';
-  import { onMount } from 'svelte';
-  let { children } = $props();
-  onMount(() => colorScheme.init());
-</script>
-{@render children()}
-```
-
-```ts
-// src/lib/theme.ts: the one ThemeOptions object shared by the plugin and the hook.
-// Type-only import from '@codeatlasdev/ui/vite' ('/astro' in Astro): vite.config loads this file in Node,
-// which cannot evaluate the .svelte files behind the package root.
-import type { ThemeOptions } from '@codeatlasdev/ui/vite';
-export const theme: ThemeOptions = {
-  presets: [{ id: 'acme', color: '#2563eb' }],
-  defaultPreset: 'acme',
-  defaultScheme: 'system',
-};
-
-// vite.config.ts (import with the .ts extension: Vite's native config loader needs it)
-import { sveltekit } from '@sveltejs/kit/vite';
-import { caErrorPlugin, caThemePlugin } from '@codeatlasdev/ui/vite';
-import { theme } from './src/lib/theme.ts'; // keep the .ts extension: Vite 8's native config loader needs it
-// caThemePlugin: anti-FOUC script + ssr.noExternal for @tanstack/svelte-table and shiki
-// caErrorPlugin: scaffolds +error.svelte and error.html once, never overwrites. Order in `plugins` does not matter.
-export default defineConfig({
-  plugins: [sveltekit(), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
-});
-
-// src/hooks.server.ts: theme script in SSR/prerendered pages + sanitized server errors
-import { sequence } from '@sveltejs/kit/hooks';
-import { caThemeHandle, createErrorHandler } from '@codeatlasdev/ui/kit';
-import { theme } from './lib/theme.ts';
-export const handle = sequence(caThemeHandle(theme));
-export const handleError = createErrorHandler();
-```
-
-Always pass the same `theme` to `caThemeHandle(theme)` and `caThemePlugin(theme)`: called with no argument they fall back to the default brand and ignore your presets. `bunx @codeatlasdev/ui init` writes exactly this (plus `src/lib/theme.ts`, the layout and the viewport meta). Product with its own brand color? Put it in the shared `theme`: `{ presets: [{ id: "acme", color: "#2563eb" }], defaultPreset: "acme", defaultScheme: "system" }`. The full light/dark token set is generated from each preset's hex. Put the logo in `AppShellLayout` with `{#snippet brand()}`.
-
-### SvelteKit 3 (peer allows `^2.12.0 || ^3.0.0`)
-
-Check `@sveltejs/kit` in `package.json` before writing setup code. On Kit 3:
-
-- `svelte.config.js` is ignored and has no `kit` namespace: pass `adapter` and the rest straight to `sveltekit({ adapter: adapter() })` in `vite.config.ts`.
-- `tsconfig.json` must be `{ "extends": "$app/tsconfig" }` (`.svelte-kit/tsconfig.json` is gone).
-- Import app code as `#lib/...` with the extension (`#lib/theme.ts`): Kit 3 removed `$lib` and Kit 2 resolves `#lib` too. It needs `"imports": { "#lib/*": "./src/lib/*" }` in `package.json` (`sv create` on Kit 3 and `codeatlas-ui init --write` on either write it), or use a relative path.
-- Import the theme in `vite.config.ts` **with the `.ts` extension** (`./src/lib/theme.ts`), on Kit 2 and 3: Vite's native config loader rejects extensionless imports.
-
-`bunx @codeatlasdev/ui init` reads the installed Kit version and does the `#lib` part; it only reports the `svelte.config.js` and tsconfig changes.
-
-## Heavy components live in subpaths
-
-Charts, DataTable and CodeSnippet are NOT in the root import. Each needs its own peer installed.
-
-| import from | components | install |
+<!-- generated:need-to-component (packages/ui/scripts/manifest/skill.ts: NEEDS; rewritten by bun run --cwd packages/ui manifest -- --skill) -->
+| Need | Use | Import |
 |---|---|---|
-| `@codeatlasdev/ui/charts` | `LineChart` `BarChart` `PieChart` `ScatterChart` `HeatmapChart` `GaugeChart` `RadarChart` `Sparkline` + chart types | `echarts` |
-| `@codeatlasdev/ui/table` | `DataTable*`, `Table`, `createCaTable`, `createCaColumnHelper`, `caTableFeatures`, `PaginationState`, `SortingState` | `@tanstack/svelte-table` |
-| `@codeatlasdev/ui/code` | `CodeSnippet` | `shiki` |
+| A whole screen: title, one primary action, a destructive action | [`Screen`](./references/components/Screen.md) | `@codeatlasdev/ui` |
+| A list or table page with search and filters | [`AppList`](./references/components/AppList.md) [`FilterBar`](./references/components/FilterBar.md) | `@codeatlasdev/ui` |
+| A create or edit form page | [`AppForm`](./references/components/AppForm.md) [`FormSection`](./references/components/FormSection.md) | `@codeatlasdev/ui` |
+| A settings page | [`AppSettings`](./references/components/AppSettings.md) [`SettingGroup`](./references/components/SettingGroup.md) | `@codeatlasdev/ui` |
+| A page of your own (record, dashboard) | [`PageShell`](./references/components/PageShell.md) [`Section`](./references/components/Section.md) | `@codeatlasdev/ui` |
+| App navigation (rail, panel, bottom bar) | [`AppShellLayout`](./references/components/AppShellLayout.md) | `@codeatlasdev/ui` |
+| Data that loads: loading, empty, error | [`Boundary`](./references/components/Boundary.md) [`Skeleton`](./references/components/Skeleton.md) | `@codeatlasdev/ui` |
+| Spacing and alignment | [`Flex`](./references/components/Flex.md) [`Stack`](./references/components/Stack.md) [`Grid`](./references/components/Grid.md) [`Box`](./references/components/Box.md) | `@codeatlasdev/ui` |
+| A surface that groups content | [`Card`](./references/components/Card.md) [`Surface`](./references/components/Surface.md) | `@codeatlasdev/ui` |
+| A button, a button with only an icon | [`Button`](./references/components/Button.md) [`IconButton`](./references/components/IconButton.md) | `@codeatlasdev/ui` |
+| Text, number, password, money, date fields | [`TextField`](./references/components/TextField.md) [`NumberField`](./references/components/NumberField.md) [`MoneyInput`](./references/components/MoneyInput.md) [`DatePicker`](./references/components/DatePicker.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/forms` |
+| Choose one or several from a list | [`Select`](./references/components/Select.md) [`Combobox`](./references/components/Combobox.md) [`ChipGroup`](./references/components/ChipGroup.md) [`RadioGroup`](./references/components/RadioGroup.md) | `@codeatlasdev/ui` |
+| Ask before something destructive | [`AlertDialog`](./references/components/AlertDialog.md) | `@codeatlasdev/ui` |
+| A modal task or a form in a dialog | [`Dialog`](./references/components/Dialog.md) | `@codeatlasdev/ui` |
+| A side panel, a bottom sheet on a phone | [`Drawer`](./references/components/Drawer.md) [`Sheet`](./references/components/Sheet.md) | `@codeatlasdev/ui` |
+| A menu of actions | [`DropdownMenu`](./references/components/DropdownMenu.md) [`ContextMenu`](./references/components/ContextMenu.md) | `@codeatlasdev/ui` |
+| Tabs, steps, a wizard | [`Tabs`](./references/components/Tabs.md) [`Stepper`](./references/components/Stepper.md) [`StepWizard`](./references/components/StepWizard.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/forms` |
+| A small table, a table with sorting and paging | [`SimpleTable`](./references/components/SimpleTable.md) [`DataTable`](./references/components/DataTable.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/table` |
+| A board with drag between columns | [`Kanban`](./references/components/Kanban.md) | `@codeatlasdev/ui` |
+| Nothing here yet, nothing found | [`EmptyState`](./references/components/EmptyState.md) [`EmptyResults`](./references/components/EmptyResults.md) | `@codeatlasdev/ui` |
+| A status, a count, a label on a record | [`StatusChip`](./references/components/StatusChip.md) [`Badge`](./references/components/Badge.md) [`Chip`](./references/components/Chip.md) | `@codeatlasdev/ui` |
+| A number with its trend, a row of metrics | [`Stat`](./references/components/Stat.md) [`KpiCard`](./references/components/KpiCard.md) [`KpiGrid`](./references/components/KpiGrid.md) | `@codeatlasdev/ui` |
+| A chart | [`LineChart`](./references/components/LineChart.md) [`BarChart`](./references/components/BarChart.md) [`Sparkline`](./references/components/Sparkline.md) | `@codeatlasdev/ui/charts` |
+| A message after an action | [`Toaster`](./references/components/Toaster.md) | `@codeatlasdev/ui` |
+| An error that stays on screen | [`Alert`](./references/components/Alert.md) [`ErrorPage`](./references/components/ErrorPage.md) [`QueryError`](./references/components/QueryError.md) | `@codeatlasdev/ui` |
+| An external link, a download, a copy button | [`ExternalLink`](./references/components/ExternalLink.md) [`ExportMenu`](./references/components/ExportMenu.md) [`CopyButton`](./references/components/CopyButton.md) | `@codeatlasdev/ui` |
+| Rows that arrive over time | [`LiveList`](./references/components/LiveList.md) [`VirtualList`](./references/components/VirtualList.md) | `@codeatlasdev/ui` |
+| A file upload | [`FileUpload`](./references/components/FileUpload.md) | `@codeatlasdev/ui` |
+| A full-screen view on a phone, a sticky save bar | [`MobilePane`](./references/components/MobilePane.md) [`StickyActions`](./references/components/StickyActions.md) | `@codeatlasdev/ui` |
+| Sign in, sign up, reset | [`AuthLayout`](./references/components/AuthLayout.md) [`AuthCard`](./references/components/AuthCard.md) | `@codeatlasdev/ui` |
+| Leave with unsaved changes | [`DirtyGuardDialog`](./references/components/DirtyGuardDialog.md) | `@codeatlasdev/ui` |
+| A command palette, a search field | [`CommandPalette`](./references/components/CommandPalette.md) [`SearchField`](./references/components/SearchField.md) | `@codeatlasdev/ui` |
+| Light and dark, one brand | [`ThemeToggle`](./references/components/ThemeToggle.md) [`ThemeIsland`](./references/components/ThemeIsland.md) | `@codeatlasdev/ui` |
+| Public page metadata | [`Seo`](./references/components/Seo.md) | `@codeatlasdev/ui/seo` |
+<!-- /generated:need-to-component -->
 
-`SimpleTable` and `UserCell` stay in the root import and need nothing extra.
+## Thought | Reality
 
-Icons passed to components (`icon: Settings`) are `@lucide/svelte` components. The package uses it internally, but Bun's isolated linker does not expose it to the app: run `bun add @lucide/svelte` in the app before importing icons.
-
-## Look up the real API before writing a prop
-
-Never guess a prop name. This skill and `API.md` track the `main` branch, which can be ahead of the `@codeatlasdev/ui` the project has installed: a prop, snippet or MCP tool listed here may not exist in the installed version. Check the installed version first (`node_modules/@codeatlasdev/ui/package.json`) and prefer what that package answers over this file. Two sources, both generated from the source types:
-
-1. **MCP server (preferred).** `ca-ui-mcp` answers `get_component("Button")` (props, defaults, snippets, `styling`: stable `ca-*` parts, scoped variables, `data-*` attributes), `list_parts("Button")` (just the override surface: call it before writing a `.ca-*` selector), `get_export("setLocale")` (signature and summary of any function, store, constant or type: `caErrorPlugin`, `createErrorHandler`, `nativeFeel`, `primeKeyboard`, `toast`...), `list_components`, `search_tokens("safe-bottom")`, `list_surfaces()` (the `data-style` surface styles and which draw a blur) `get_guide("theming")`, `list_concepts()` and `get_concept("viewport")` (why a screen is built a certain way: each claim labelled with strength, scope and sources), and for the design atlas (269 terms; the 1-5 scales are heuristic, the sources support principles not styles) `search_terms("swiss")`, `get_term("DS001")` and `get_reference("E05")`. Setup: `claude mcp add codeatlas-ui -- npx -y -p @codeatlasdev/ui ca-ui-mcp`.
-2. **[API.md](./API.md)**: the same data as one markdown file; its first lines name the version it was generated for. Offline fallback; for the installed version read `node_modules/@codeatlasdev/ui/dist/components.json` instead. Large, search it instead of reading it whole. Components first, then the `# Non-component exports` section grouped by import path. Regenerate with `bun run --cwd packages/ui manifest -- --skill` after changing a component.
-
-## Mobile, theme, SEO
-
-- **Mobile.** Heights use `var(--ca-vh)`, never `100vh`/`100dvh`. Fixed UI pads with `var(--ca-safe-*)`. Keyboard-aware forms use `use:keyboardAware`. Full-screen mobile screens are `MobilePane`, sticky form bars are `StickyActions`. Never write a 44px touch override: it is global under `(pointer: coarse)`.
-- **Opening a view with a text field (dialog, sheet, search).** iOS only opens the keyboard for `focus()` called synchronously inside the tap. In the tap handler call `primeKeyboard()` first, then open the view, and mark the real field `use:autofocus`: `<Button onclick={() => { primeKeyboard(); open = true; }}>`. On touch, `autofocus` and `focusTextField` only focus after `primeKeyboard()` (no half-focused field without a keyboard); pass `{ touch: true }` to force it. No-op with a mouse. Never hand-roll `setTimeout(() => input.focus())`.
-- **Streaming, external links, export.** Rows arriving over time are a `LiveList` (polite batched announcements, follow-the-tail that pauses when the user scrolls up, never moves focus; no `StatusChip`/live regions inside rows). External links are `ExternalLink` (rel, icon, localised "opens in a new tab"), not a hand-written `target="_blank"`. A CSV/JSON download is `ExportMenu` or `toCsv`/`toJson`/`downloadFile`.
-- **Theme.** The theme drives the whole look: one `ThemeOptions` object in `src/lib/theme.ts` (preset color, scheme, `defaultStyle`, radius, density, fonts, paper), passed to `caThemeHandle`/`caThemePlugin` (SvelteKit) or `caUI` (Astro). Keep it a plain object with a type-only import so config files can load it in Node. Override tokens by declaring `--ca-*` on `:root`, no `!important`. Local dark/light islands: `data-theme-scope="dark|light"`.
-- **Setup.** `bunx @codeatlasdev/ui init` wires all of the above into a fresh SvelteKit or Astro app and is a dry run unless `--write` is passed (it prints `would create` and diffs, never overwrites a file, and keeps a `theme` the app already imports from elsewhere).
-- **SEO.** Public pages use `<Seo>` from `@codeatlasdev/ui/seo` with `canonical`; private pages pass `noindex`. In `.astro` use `seoHead(props)` with `<Fragment set:html>` (`<Seo>` renders nothing there).
-- **A11y tests.** `await expectNoA11yViolations(container)` from `@codeatlasdev/ui/testing` in every state (open, error, empty, light, dark); needs the optional peer `axe-core`.
-
-## Glass and frosted styles
-
-`glass`, `frosted` and the `liquid` design recipe are opt-in values of `defaultStyle` / `<html data-style>` (as are `solid`, `flat`, `outlined`, `tonal`, `clay`, `neumorphic`, `chrome`). `Surface`/`Card` `material` is `auto` (follows the theme) unless you need one explicit `solid | frosted | glass | liquid` surface. These rules apply only when blur is used:
-
-- **Never combine `will-change: transform` with `backdrop-filter`** on the same element or an ancestor: it kills the blur.
-- Never put `backdrop-filter` in app or component CSS: a component sets `data-ca-blur="<role>"` (or is a `.ca-surface`) and `html[data-style]` drives the blur.
-- Never put `isolation: isolate` on a parent of a blurred surface: it captures the isolated context, not the page behind.
-
-## Actions (`@codeatlasdev/ui/actions`)
-
-Import from the subpath, never copy the logic. Every export:
-
-| export | use |
+| Thought | Reality |
 |---|---|
-| `autofocus` | `use:autofocus` on the field of a view that just opened; touch-safe (see Mobile above) |
-| `primeKeyboard` | helper, not an action: call in the tap handler that opens a view with an autofocused field |
-| `focusTextField` | `focusTextField(el, force?)`: the focus logic behind `autofocus`, for imperative focus |
-| `keyboardAware` | `use:keyboardAware` on forms and composers: keeps the focused field above the on-screen keyboard |
-| `focusTrap` | `use:focusTrap={open}` on custom overlays (Dialog and Sheet already trap focus) |
-| `clickOutside` | `use:clickOutside={() => close()}` for custom popovers |
-| `clipboard` | `use:clipboard={text}` copies on click and fires `copy` (prefer `CopyButton`) |
-| `longpress` | `use:longpress={500}` fires `longpress` after the pointer is held for that many ms |
-| `dropfiles` | `use:dropfiles={{ onfiles }}` takes files dropped on the element and pasted while focus is inside it (FileUpload uses it); text pastes are left alone |
-| `swipeAction` | `use:swipeAction` fires `swipeaction` on a 96px left swipe (24px drift max); a `data-ca-swipe-fallback` button inside the row fires it too |
-| `undoable` | `undoable("Archived", restore)` shows the 5 s Undo toast |
-| `edgeSwipeBack` | `use:edgeSwipeBack` goes back on a left-edge drag, standalone apps only |
-| `heartbeat` | `use:heartbeat={{ url, intervalMs: 30000 }}` POSTs a presence ping, nothing while the tab is hidden |
-| `spatialNav` | `use:spatialNav={{ onback, autofocus }}` on a TV or kiosk screen: arrows move focus to the nearest item that side, Enter activates a focusable non-button, Escape or the TV Back key calls `onback`; pair with `data-ca-scale="tv"` (`styles/tv.css`) |
-| `scannerInput` | `use:scannerInput={{ onScan }}` for a barcode reader in keyboard-wedge mode: a fast burst ended by Enter or Tab is one scan; slow typing and focused text fields never count |
-| `pressable` | `use:pressable` on a tappable non-Button: shrinks while pressed on touch (`--ca-press-scale`, default 0.97), never with a mouse or reduced motion |
-| `scrollFocusable` | `use:scrollFocusable` on a scroll container: tab stop only while it overflows |
-| `createWarmOnIdle` | `createWarmOnIdle(preload)` builds `use:warmOnIdle` for any router (SvelteKit: import `warmOnIdle` from `/kit`): loads likely next routes when the browser is idle, never during a touch or with Save-Data |
+| "I will style `.ca-btn` directly." | The rule or `get_component` names the prop or token that does it. `list_parts("Button")` says which `ca-*` parts are stable; app CSS on an internal part breaks on the next release. |
+| "The library has no X, so I build it." | Search first (Start here, step 4). A real gap gets a `// ca-ui-workaround(#n)` marker and a `report_issue`, not a silent rebuild ([library-gaps.md](./references/library-gaps.md)). |
+| "I know this prop." | A name that compiles by luck is not a contract. `get_component` before you write it, `check_svelte` after. |
+| "The empty state can wait." | A collection with no empty state fails `empty-state-present`. Load data through `Boundary`: it requires the empty and the error state. |
+| "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768 and 1280, light and dark: read its findings, not your own eye. |
+| "A little padding, margin or `px` is harmless." | `Stack`, `Flex` and `Grid` take a step (`gap="4"`); CSS takes `var(--ca-space-N)`. A literal size fails `layout-css` and `literal-size`. |
+| "One hex, just here." | A `--ca-*` token. A status color the theme lacks is a domain token on the preset, not a hex (rule `literal-color`). |
+| "`confirm()` is quicker." | `AlertDialog`, or `destructive` with `confirm` on a `Screen` action. |
+| "`100vh`, a `setTimeout` focus, a 44 px override." | `var(--ca-vh)`; `primeKeyboard()` then `use:autofocus`; nothing, the 44 px is global under `(pointer: coarse)` ([mobile-theme-seo.md](./references/mobile-theme-seo.md)). |
+| "The test data fits on one line." | It never does. Walk 40 rows, a 45-character name, `R$ 1.234.567,89`, empty and error ([states](./playbooks/states.md)). |
+| "The id is a fine title." | `entity.title` is the human name; the id goes in `entity.id` (rule `raw-text`). |
+| "That finding is wrong, I skip it." | Answer it: fix it, or keep it with the rule id and the reason under **Left open**. Silence is not an answer. |
+| "One more round will fix it." | Stop at 3. A revision with more findings than the last is reverted, not patched. |
+| "I draw a look-alike so it matches the reference." | Use the library piece and change its props and the theme. A look-alike drifts and fails the checks the real one passes. |
+| "`material="glass"` makes it look finished." | The default style is the finished look; glass is an opt-in `defaultStyle` ([glass.md](./references/glass.md)). |
 
-## Pick a demo by number
+## Rules that do not bend
 
-Every docs demo has a stable id `#NNN` (list: [DEMOS.md](./DEMOS.md), gallery: https://ui.codeatlas.com.br/gallery). An id, a `?pick=012,045` link and pasted "I picked these N from the @codeatlasdev/ui gallery" text are the same selection.
+Each one has the thing to do instead.
 
-1. Unknown id: `search_demos({ query })` (MCP `ca-ui-mcp`). Known ids: `get_demo({ ids })`, at most 8 per call. Without MCP, fetch `https://ui.codeatlas.com.br/api/v1/en/e/NNN.txt`.
-2. Port: keep component names, props, variants and motion tokens as in the reference; change only data, copy and theme. The reference's **Spec** list states the literal values of the demo (props, snippets, state, counts, sizes): your port must satisfy every line unless the user's data requires otherwise. Keep the first comment line (license) of the reference in the file you write.
-3. Report one line per demo: `#NNN title → file, what changed, demo link`.
+1. **Layout is `Flex`, `Stack`, `Grid` with token props**, never layout CSS: `gap="4"` is a spacing step (not pixels) and `Grid` takes `columns`, never `cols` ([layout.md](./references/layout.md)).
+2. **Colors are `--ca-*` semantic tokens or component variants**, never arbitrary colors.
+3. **Spacing is a component prop or `--ca-space-N`**, never an inline `padding:` or `margin:`.
+4. **`AppShellLayout` belongs in authenticated route layouts** (`painel/+layout.svelte`), never in a shared one ([appshell.md](./references/appshell.md)).
+5. **A live map or canvas behind every screen goes in the `stage` snippet of `AppShellLayout`**, not a hand-built `position: absolute` layer: it mounts once, is click-through (panels use `class="ca-stage-panel"`) and reads `--ca-shell-inset-*`. Hide and pause it with `stageVisible` or `data-ca-stage="hidden"` on `<html>`.
+6. **CSS imports go once, in the root layout.**
+7. **Import from `@codeatlasdev/ui` or its subpaths**, never from internal paths such as `../../../components/Button`.
+8. **Write for the default style.** The theme decides how things look (`ThemeOptions`, `defaultStyle` is `solid`); do not add `material="glass"`, `variant="glass"` or blur CSS to look finished.
 
-The user can also run `bunx @codeatlasdev/ui pick` (opens the gallery, prints the ids they send, e.g. `#005 #012`); treat that output as the selection.
+## References
 
-## When the library gets in your way
+One level deep from here. The generated ones are rewritten by `bun run --cwd packages/ui manifest -- --skill`.
 
-A bug, a missing prop or component, a migration step the guide does not cover, or docs that lie. Do both, in this order:
-
-1. **Work around it in the user's code, visibly.** Keep the workaround small and put one marker line next to it: `// ca-ui-workaround(#<n>): <one line why>` (`<!-- ca-ui-workaround(#<n>): <why> -->` in markup). `<n>` is the issue number from step 2; until you have it, write `#0` and fix it afterwards. `bunx @codeatlasdev/ui workarounds` lists the markers and which issues are closed, so the workaround can be removed after an upgrade.
-2. **Report it.** Call `report_issue({ kind, title, component?, expected, actual, repro?, workaround?, version? })` (`kind`: `bug`, `missing`, `migration-gap`, `docs`). It returns a sanitized body, the list of redactions and a prefilled issue-form URL plus a `gh issue create` command. It never posts: show the user the body and open the URL or run the command. First search existing issues (`gh issue list --repo codeatlasdev/ui --search "<words>"`) and use that number in the marker instead of opening a duplicate.
-
-Privacy rules for every field you write (the tool redacts again, but do not rely on it): neutral names only (`Item A`, `user@example.com`). Never include project, company or customer names, file paths, URLs other than ui.codeatlas.com.br and github.com/codeatlasdev, env variable names or values, tokens, emails, IPs, data or business logic. The repro is the smallest snippet that shows the problem with generic names, not an excerpt of the user's file.
-
-## Migrating a React app (MUI, shadcn/Radix, Chakra)
-
-Call `get_guide("migrate-react")` before touching a React codebase and follow it: choose rewrite (small app) or route-by-route incremental (never mount React inside Svelte), set up SvelteKit with `bunx @codeatlasdev/ui init --write`, then port theme and shell first, one list/form/settings page next (`AppList`, `AppForm`, `AppSettings`, `PageShell`, not hand-built wrappers). Translate hooks to runes (`useState`→`$state`, `useMemo`→`$derived`, `useEffect`→`$effect` only for side effects, never to compute a value; `ref`→`bind:this`; children/render props→snippets; context→`setContext`), map components only with the guide's tables and confirm every prop with `get_component`, map the design tokens into one `ThemeOptions`, and move TanStack Table to `@codeatlasdev/ui/table`. If something has no equivalent, never invent a component: write a `ca-ui-workaround(#n)` marker next to a documented workaround and call `report_issue` with `kind: "migration-gap"` using neutral names only (no project, path, URL, secret or business logic).
-
-## Companion files
-
-- [LAYOUT.md](./LAYOUT.md): Flex, Stack, Grid, Box, Container, Section: token props (steps, not pixels), all props and composition patterns
-- [PAGE-TEMPLATES.md](./PAGE-TEMPLATES.md): AppList, AppForm, AppSettings, PageShell
-- [APPSHELL.md](./APPSHELL.md): navigation shell setup
-- [COMPONENTS.md](./COMPONENTS.md): Button, inputs, display, overlays, curated usage examples
-- [API.md](./API.md): generated props, defaults and classes for every component
-- [DEMOS.md](./DEMOS.md): generated list of numbered demos (id, title, page, components)
-- [ANTIPATTERNS.md](./ANTIPATTERNS.md): explicit don'ts with corrected alternatives
-- [references/rules.md](./references/rules.md): generated interface rules (Check / Why / Fix, strength, sources); a detector or lint finding names a rule id from it
+| File | What is in it |
+|---|---|
+| [setup.md](./references/setup.md) | Root layout, `ThemeOptions`, Vite and hooks, SvelteKit 3, heavy components in subpaths, icons |
+| [lookup.md](./references/lookup.md) | The MCP tools and the offline files that answer for the installed version |
+| [components.md](./references/components.md) | Generated: every component with its import and a file of props, defaults, snippets and parts |
+| [exports.md](./references/exports.md) | Generated: functions, stores, constants and types, one file per import path |
+| [rules.md](./references/rules.md) | Generated: every interface rule with Check, Why, Fix, strength and sources; a finding names its id |
+| [incorrect-correct.md](./references/incorrect-correct.md) | Generated: code pairs and every rule's fix, to look up a finding |
+| [layout.md](./references/layout.md) | `Flex`, `Stack`, `Grid`, `Box`, `Container`, `Section`: token props and composition |
+| [page-templates.md](./references/page-templates.md) | `AppList`, `AppForm`, `AppSettings`, `PageShell` |
+| [appshell.md](./references/appshell.md) | Navigation shell setup |
+| [usage-examples.md](./references/usage-examples.md) | Curated usage examples: buttons, inputs, display, overlays |
+| [mobile-theme-seo.md](./references/mobile-theme-seo.md) | Viewport, keyboard, safe areas, theme, SEO, accessibility tests |
+| [glass.md](./references/glass.md) | The opt-in glass and frosted styles and what breaks the blur |
+| [actions.md](./references/actions.md) | Every export of `@codeatlasdev/ui/actions` and when to use it |
+| [demos.md](./references/demos.md) | Generated: numbered demos |
+| [pick-a-demo.md](./references/pick-a-demo.md) | Porting a demo the user picked by number |
+| [library-gaps.md](./references/library-gaps.md) | Workaround markers and `report_issue` |
+| [migrate-react.md](./references/migrate-react.md) | Moving a React app (MUI, shadcn/Radix, Chakra) |

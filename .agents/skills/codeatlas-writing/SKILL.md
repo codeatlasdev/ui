@@ -1,7 +1,6 @@
 ---
 name: codeatlas-writing
 description: Use when writing UI text, error messages, documentation, comments, tooltips, or any user-facing copy.
-alwaysApply: false
 ---
 
 # Writing for humans

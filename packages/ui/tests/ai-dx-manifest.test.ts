@@ -48,8 +48,12 @@ describe("agent guidance teaches only current API (#384)", () => {
 	const root = join(import.meta.dir, "../../..");
 	const files = [
 		"AGENTS.md",
-		...["SKILL", "LAYOUT", "PAGE-TEMPLATES", "APPSHELL", "COMPONENTS", "ANTIPATTERNS"].map(
-			(f) => `.agents/skills/codeatlas-ui/${f}.md`
+		".agents/skills/codeatlas-ui/SKILL.md",
+		...["layout", "page-templates", "appshell", "usage-examples", "incorrect-correct"].map(
+			(f) => `.agents/skills/codeatlas-ui/references/${f}.md`
+		),
+		...["build-screen", "critique", "polish", "states"].map(
+			(f) => `.agents/skills/codeatlas-ui/playbooks/${f}.md`
 		),
 		...["recipes", "choosing", "workarounds"].map(
 			(f) => `site/src/content/docs/getting-started/${f}.mdx`

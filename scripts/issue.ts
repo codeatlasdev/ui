@@ -180,7 +180,7 @@ const LABELS: [string, string, string][] = [
 	["area:components", "C5DEF5", "Svelte components and primitives"],
 	["area:a11y", "C5DEF5", "landmarks, headings, focus, axe"],
 	["area:forms", "C5DEF5", "forms subpath, masks, money"],
-	["area:docs", "C5DEF5", "site, guides, skills, API.md"],
+	["area:docs", "C5DEF5", "site, guides, skills, generated references"],
 	["area:tests", "C5DEF5", "test infra, flakes, CI"],
 	["blocked", "B60205", "waits on another issue (see 'Blocked by')"],
 	["ai-report", "5319E7", "filed by an AI agent through report_issue"],

@@ -11,7 +11,9 @@
  *                         `search_terms`, `get_term`, `get_reference`); only in the monorepo (needs site/)
  *   dist/styles.json      the design-style pages as markdown, one per style (offline `get_style`)
  *   dist/releases.json    every release as markdown, newest first (offline `get_release`)
- *   --skill               also rewrites .agents/skills/codeatlas-ui/API.md (components, then non-component exports)
+ *   --skill               also rewrites the generated parts of the agent skill .agents/skills/codeatlas-ui:
+ *                         references/components/<Name>.md, references/exports/<entry>.md, the two indexes,
+ *                         incorrect-correct.md, rules.md, demos.md and the Need -> Component block of SKILL.md
  *
  *   bun scripts/build-manifest.ts [--check]
  *
@@ -24,7 +26,7 @@
  * exports (stores, functions, types, Vite/Astro/Kit helpers) is resolved with a TypeScript
  * `Program` over the entry files and reported with its signature and JSDoc summary.
  */
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { loadMigrations, migrationMarkdown } from "../src/cli/migrations.ts";
 import { relPosix } from "../src/cli/paths.ts";
@@ -36,8 +38,15 @@ import { buildDemos, checkCatalog } from "./manifest/demos.ts";
 import { buildGuides, buildRecipes } from "./manifest/guides.ts";
 import { API_DIR, DEMOS_DIR, ROOT } from "./manifest/paths.ts";
 import { buildRules, rulesMarkdown } from "./manifest/rules.ts";
+import {
+	needTable,
+	SKILL_GENERATED_DIRS,
+	SKILL_GENERATED_FILES,
+	skillReferences,
+	withNeedTable,
+} from "./manifest/skill.ts";
 import { buildSurfaces, buildTokens, publicTokensModule } from "./manifest/tokens.ts";
-import { buildParts, demosMarkdown, skillMarkdown } from "./manifest/writers.ts";
+import { buildParts, demosMarkdown } from "./manifest/writers.ts";
 import { buildStyleFile } from "./styles-markdown.ts";
 
 export type { Manifest, ManifestComponent, ManifestProp } from "./manifest/components.ts";
@@ -49,6 +58,18 @@ export type { ExportKind, ManifestExport, ManifestExportMember } from "./manifes
 export { extractExports } from "./manifest/exports.ts";
 export type { ManifestGuide } from "./manifest/guides.ts";
 export { buildGuides, buildRecipes } from "./manifest/guides.ts";
+export {
+	componentMarkdown,
+	componentsIndexMarkdown,
+	entrySlug,
+	exportGroups,
+	exportsMarkdown,
+	incorrectCorrectMarkdown,
+	NEEDS,
+	needTable,
+	skillReferences,
+	withNeedTable,
+} from "./manifest/skill.ts";
 export type { ManifestDataAttribute, ManifestPart, ManifestStyling } from "./manifest/styling.ts";
 export {
 	extractClasses,
@@ -65,13 +86,14 @@ export {
 	publicTokensModule,
 } from "./manifest/tokens.ts";
 export type { PartsFile } from "./manifest/writers.ts";
-export { buildParts, demosMarkdown, partsMarkdown, skillMarkdown } from "./manifest/writers.ts";
+export { buildParts, demosMarkdown, partsMarkdown } from "./manifest/writers.ts";
 
-const SKILL_API = resolve(ROOT, "../../.agents/skills/codeatlas-ui/API.md");
+const SKILL_DIR = resolve(ROOT, "../../.agents/skills/codeatlas-ui");
+const SKILL_ROUTER = join(SKILL_DIR, "SKILL.md");
 const MIGRATION_MD = resolve(ROOT, "MIGRATION.md");
 const PUBLIC_TOKENS = resolve(ROOT, "src/lib/theme/public-tokens.ts");
-const SKILL_DEMOS = resolve(ROOT, "../../.agents/skills/codeatlas-ui/DEMOS.md");
-const SKILL_RULES = resolve(ROOT, "../../.agents/skills/codeatlas-ui/references/rules.md");
+const SKILL_DEMOS = join(SKILL_DIR, "references/demos.md");
+const SKILL_RULES = join(SKILL_DIR, "references/rules.md");
 
 /**
  * What a manifest run writes into the git tree, as repo-relative paths (directories end in `/`). The land gate
@@ -79,7 +101,9 @@ const SKILL_RULES = resolve(ROOT, "../../.agents/skills/codeatlas-ui/references/
  * would take a side of a file the manifest rebuilds; `tests/issue-workflow.test.ts` checks it (#653).
  */
 export const TREE_OUTPUTS = [
-	relPosix(resolve(ROOT, "../.."), SKILL_API),
+	// SKILL.md is not here: it is hand-written, the manifest only rewrites its Need -> Component block.
+	...SKILL_GENERATED_DIRS.map((dir) => `${relPosix(resolve(ROOT, "../.."), SKILL_DIR)}/${dir}/`),
+	...SKILL_GENERATED_FILES.map((f) => relPosix(resolve(ROOT, "../.."), join(SKILL_DIR, f))),
 	relPosix(resolve(ROOT, "../.."), SKILL_DEMOS),
 	relPosix(resolve(ROOT, "../.."), SKILL_RULES),
 	relPosix(resolve(ROOT, "../.."), MIGRATION_MD),
@@ -158,7 +182,17 @@ if (import.meta.main) {
 				}
 		}
 		if (process.argv.includes("--skill")) {
-			writeFileSync(SKILL_API, skillMarkdown(manifest));
+			// A removed component's file must go too: the two directories belong to the generator.
+			for (const dir of SKILL_GENERATED_DIRS)
+				rmSync(join(SKILL_DIR, dir), { recursive: true, force: true });
+			for (const [name, body] of Object.entries(skillReferences(manifest))) {
+				mkdirSync(dirname(join(SKILL_DIR, name)), { recursive: true });
+				writeFileSync(join(SKILL_DIR, name), body);
+			}
+			writeFileSync(
+				SKILL_ROUTER,
+				withNeedTable(readFileSync(SKILL_ROUTER, "utf8"), needTable(manifest))
+			);
 			writeFileSync(MIGRATION_MD, migrationMarkdown(loadMigrations()));
 			if (demos.length) writeFileSync(SKILL_DEMOS, demosMarkdown(demos));
 			mkdirSync(dirname(SKILL_RULES), { recursive: true });

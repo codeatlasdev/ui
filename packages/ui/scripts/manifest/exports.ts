@@ -164,6 +164,8 @@ const MAX_TYPE = 100;
 function constType(type: ts.Type, at: ts.Node, checker: ts.TypeChecker): string {
 	const full = oneLine(checker.typeToString(type, at, TYPE_FLAGS));
 	if (full.length <= MAX_TYPE) return full;
+	// An array or tuple has the array's methods as properties (and `__@iterator@<n>`, whose number changes per run).
+	if (checker.isArrayType(type) || checker.isTupleType(type)) return full;
 	const props = type.getProperties();
 	if (!props.length || !(type.flags & ts.TypeFlags.Object) || type.getCallSignatures().length)
 		return full;

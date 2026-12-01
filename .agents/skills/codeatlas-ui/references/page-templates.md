@@ -238,4 +238,4 @@ Dashboard layout: normal scroll, free content.
 </PageShell>
 ```
 
-`PageShell` `gap` is a number of pixels (`gap={24}`), unlike `Flex`, `Stack` and `Grid`, whose `gap` is a spacing step (`gap="4"`, see [LAYOUT.md](./LAYOUT.md)).
+`PageShell` `gap` is a number of pixels (`gap={24}`), unlike `Flex`, `Stack` and `Grid`, whose `gap` is a spacing step (`gap="4"`, see [layout.md](./layout.md)).
