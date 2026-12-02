@@ -40,7 +40,8 @@
    "audit without its tap check (`--no-tap`); findings counted once per element of a visit, so the random ids of components do not multiply them; every run re-counted from its saved raw check/audit JSON (`--report-only`)",
    "codex runs with a temporary HOME: the user's own skills (`~/.agents/skills`) and config are not visible to either arm",
    "codex default model read from the user's config: gpt-5.6-luna, effort low"
-  ]
+  ],
+  "variant": "v0 (manual skill+MCP layer, before init --agents)"
  },
  "results": [
   {

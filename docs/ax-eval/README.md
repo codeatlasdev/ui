@@ -20,6 +20,7 @@ bun scripts/skill-eval/cli.ts --compare docs/ax-eval/<old>.json docs/ax-eval/<ne
 | `--budget` | no cap | at most n runs; the plan is rep-major, so a cut keeps whole pairs |
 | `--concurrency` | 2 | a run waits while the 1-minute load is above `--max-load` (12) |
 | `--timeout` | 20 | minutes of wall time per agent; a timeout is recorded, never dropped |
+| `--variant` | | text for the report title, what this evaluation is a version of (`v0 (manual skill+MCP layer, before init --agents)`) |
 | `--max-usd` | 6 | per-run spend cap passed to `claude` |
 | `--dry-run`, `--report-only` | | print the plan; rebuild the report from the saved runs, counting their raw `check.json` and `audit.json` again (a change to how findings are counted applies to every saved run without an agent) |
 
@@ -28,8 +29,8 @@ A run that was saved is skipped when the command is repeated with the same `--la
 ## What one run is
 
 1. A temp project under `$TMPDIR` (never inside a worktree): a SvelteKit 3 app, the library installed from a tarball of `packages/ui`, then `codeatlas-ui init --write`. Review tasks copy the seeded screen over `src/`.
-2. `with` only: the skill is copied into `.claude/skills/` and `.agents/skills/`, and `.mcp.json` (Claude) or a temp `CODEX_HOME/config.toml` (Codex) starts `ca-ui-mcp`. This is one function (`installAgentLayer` in `project.ts`); when `codeatlas-ui init --agents` (#1586) lands it becomes that command.
-3. The agent runs headless with the brief (Portuguese on odd repetitions, English on even, the same in both arms) and the realistic data. Claude: `-p --permission-mode acceptEdits --permission-prompts none` with an allowlist of tools, `--setting-sources project --strict-mcp-config`, so nothing of the user's skills, plugins or MCP servers loads. Codex: `exec -s workspace-write` with a temp `CODEX_HOME` that holds only the model and, in `with`, the MCP server; your login is linked in, never copied or printed. No permission-bypass flag is ever passed. The environment is scrubbed to `PATH`, `HOME`, `TMPDIR` and the locale.
+2. `with` only: exactly what a user gets, `codeatlas-ui init --agents <claude|codex> --write` of the local build (`installAgentLayer` in `project.ts`): the skills, the hooks (SessionStart baseline, PostToolUse check, Stop gate), the MCP entry and the AGENTS.md block. The harness adds two things the package cannot know about a temp project: the MCP entry is pointed at the local build (`init` pins `npx @codeatlasdev/ui@<version>`, which is not published with these tools yet), and for Codex the project is marked trusted in the run's own `config.toml` so its `.codex/` loads. The skill under test is the one the package ships.
+3. The agent runs headless with the brief (Portuguese on odd repetitions, English on even, the same in both arms) and the realistic data. Claude: `-p --permission-mode acceptEdits --permission-prompts none` with an allowlist of tools, `--setting-sources project --strict-mcp-config --include-hook-events`, so the project's hooks, skills and MCP load and nothing of the user's does. Codex: `exec -s workspace-write` with its own `HOME` and `CODEX_HOME` that hold only the model and the trust of the project; your login is linked in, never copied or printed. No permission-bypass flag is ever passed. The environment is scrubbed to `PATH`, `HOME`, `TMPDIR` and the locale.
 4. After the agent: `bun run build`; `vite preview` on a free port; `codeatlas-ui check --format json` on the changed and seeded `.svelte` files; `codeatlas-ui audit <url> <routes> --format json` (360, 390, 768, 1280 px, light and dark, plus the 320 reflow). A run that does not build or does not render scores 0 and is reported with its reason.
 5. Saved: the generated `src/`, the check and audit JSON and a summarized, scrubbed transcript (tool calls and the closing message). The temp project and `CODEX_HOME` are deleted.
 
@@ -42,6 +43,7 @@ A run that was saved is skipped when the command is repeated with the same `--la
 | by rule | which rule each arm trips |
 | answer key (review tasks) | **recall**: seeded defects with no finding left; **introduced**: findings the seeded screen did not have, counted per rule and file or route so a rewritten screen does not make its own old findings new |
 | activity | skill read, MCP calls, whether the agent ran `check` and `audit` itself |
+| hooks (`with`) | hook runs by moment, Stop blocks, Stop hooks that let the agent go with findings, findings fed back to the model. Claude: from the `hook_response` events of its stream. Codex: `exec --json` has no hook events, so what reached the model is read from its session record and the SessionStart hook is told by the baseline file it leaves (`.codeatlas/check-baseline.json`); the report says when the hooks did not run |
 | time, tokens, cost | what the CLI reports (`claude` gives cost; `codex` gives tokens) |
 | `owner: library` | findings the audit attributes to the library: candidate issues, listed in the report |
 
@@ -62,5 +64,6 @@ A skill change lands when `--compare` of the baseline against the run with the c
 - n is small. A full evaluation of the 7 tasks, 2 models, 2 arms and 5 repetitions is 140 runs; at the measured time per run (see the latest report) that is about 2.6 hours at concurrency 2.
 - Two agents and two models answer one question, not every agent. Single-model effects appear in the per-model rows.
 - The detectors decide what a defect is, so a skill that teaches the detectors' vocabulary can score well without making a better screen: taste is not measured (ADR 0004 §2, DesignPref α = 0.25).
-- The `without` arm has the `AGENTS.md` that `init --write` writes; the `with` arm adds the skill and the MCP.
+- The `without` arm has the `AGENTS.md` that `init --write` writes; the `with` arm adds what `init --agents` writes.
+- Codex asks the person to trust a project's hooks once; `codex exec` has no one to ask and the harness never passes the flag that skips it, so Codex's `with` arm may be the skill and the MCP without the hook loop (the report says what was measured).
 - Codex runs with the sandbox of `workspace-write`; whatever that sandbox forbids (a headless Chromium, say) it forbids to the agent, in both arms.

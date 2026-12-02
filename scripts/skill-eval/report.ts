@@ -22,7 +22,7 @@ function conditions(r: Report): string[] {
 		`- Models: ${c.models.join(", ")}`,
 		`- Arms: ${c.arms.join(", ")}; repetitions per cell: ${c.reps}; briefs in: ${c.langs.join(", ")} (alternating by repetition, the same in both arms)`,
 		`- Tasks: ${c.tasks.join(", ")}`,
-		`- Skill under test: \`${c.skillDir}\`; concurrency ${c.concurrency}; timeout per run ${Math.round(c.timeoutMs / 60000)} min`,
+		`- Agent layer of the \`with\` arm: ${c.agentLayer ?? `a manual copy of \`${c.skillDir}\` and a hand-written MCP entry (before \`init --agents\`)`}; concurrency ${c.concurrency}; timeout per run ${Math.round(c.timeoutMs / 60000)} min`,
 		...c.notes.map((n) => `- ${n}`),
 	];
 }
@@ -113,6 +113,42 @@ function activityRows(results: RunResult[]): string[] {
 	return out;
 }
 
+function hookRows(results: RunResult[]): string[] {
+	const out = [
+		"| model | arm | runs | SessionStart / PostToolUse / Stop per run | Stop blocks per run | findings fed back per run | let go with findings | baseline file written |",
+		"|---|---|---|---|---|---|---|---|",
+	];
+	const groups = new Map<string, RunResult[]>();
+	for (const r of results.filter((x) => x.arm === "with"))
+		groups.set(r.model, [...(groups.get(r.model) ?? []), r]);
+	for (const [model, rows] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+		const hooked = rows.filter((r) => r.activity.hooks);
+		if (!hooked.length) {
+			out.push(
+				`| ${model} | with | ${rows.length} | not recorded (runs before \`init --agents\`) | – | – | – | – |`
+			);
+			continue;
+		}
+		const m = (f: (h: NonNullable<RunResult["activity"]["hooks"]>) => number) =>
+			num(hooked.reduce((a, r) => a + f(r.activity.hooks as never), 0) / hooked.length);
+		const seen = hooked[0].activity.hooks?.source === "stream";
+		const baseline = hooked.filter((r) => r.activity.hooks?.baselineWritten).length;
+		out.push(
+			`| ${model} | with | ${hooked.length} | ${seen ? `${m((h) => h.sessionStart)} / ${m((h) => h.postToolUse)} / ${m((h) => h.stop)}` : "not observable (`codex exec --json` has no hook events)"} | ${m((h) => h.stopBlocks)} | ${m((h) => h.fedBack)} | ${seen ? m((h) => h.released) : "–"} | ${baseline}/${hooked.length} |`
+		);
+	}
+	for (const [model, rows] of groups) {
+		const hooked = rows.filter((r) => r.activity.hooks?.source === "rollout");
+		const silent = hooked.filter((r) => r.activity.hooks && !r.activity.hooks.baselineWritten);
+		if (silent.length)
+			out.push(
+				"",
+				`${model}: the hooks did not run in ${silent.length} of ${hooked.length} runs: the SessionStart hook leaves \`.codeatlas/check-baseline.json\` and it was not there after the session. Codex asks the person to trust a project's hooks once (\`/hooks\`) and \`codex exec\` has no one to ask; the harness does not pass the flag that skips that trust. The \`with\` arm of this model is the skill and the MCP server, without the hook loop.`
+			);
+	}
+	return out;
+}
+
 export function renderReport(r: Report): string {
 	const c = r.conditions;
 	const ok = r.results.length;
@@ -124,7 +160,7 @@ export function renderReport(r: Report): string {
 		x.findings.filter((f) => f.owner === "library").map((f) => ({ x, f }))
 	);
 	const lines: string[] = [
-		`# Skill evaluation: ${c.label} (${c.date})`,
+		`# Skill evaluation: ${c.label}${c.variant ? ` ${c.variant}` : ""} (${c.date})`,
 		"",
 		"RED/GREEN evaluation of the `codeatlas-ui` skill and MCP (ADR 0004 §5): the same tasks with and without them, scored by `codeatlas-ui check` and `audit` after the run, never by the agent's own report.",
 		"",
@@ -153,6 +189,12 @@ export function renderReport(r: Report): string {
 		"From each CLI's event stream. The `without` arm has no skill and no MCP, so a skill read there is the agent finding nothing to read; `check` and `audit` are the agent's own runs of the CLI or the MCP tool.",
 		"",
 		...activityRows(r.results),
+		"",
+		"## Hooks",
+		"",
+		"What the hooks written by `init --agents` did, from the agent's own record: Claude Code's stream carries a `hook_response` event per hook; `codex exec --json` carries none, so for Codex only what reached the model is read, from its session record (findings fed back, Stop blocks), plus whether the SessionStart hook left its baseline file on disk.",
+		"",
+		...hookRows(r.results),
 		"",
 		"## Findings by rule (all runs)",
 		"",

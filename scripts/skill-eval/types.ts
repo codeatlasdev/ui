@@ -72,6 +72,23 @@ export interface Usage {
 }
 
 /** What the agent did, read from its event stream: whether it used the skill, the MCP tools and the checkers. */
+/** What the hooks of `init --agents` did in one run, from the agent's own record of it. */
+export interface HookActivity {
+	sessionStart: number;
+	postToolUse: number;
+	stop: number;
+	/** Stop hooks that sent the agent back to fix findings. */
+	stopBlocks: number;
+	/** Stop hooks that let the agent go with findings left. */
+	released: number;
+	/** Findings the hooks put in front of the model. */
+	fedBack: number;
+	/** `stream`: hook events of the CLI; `rollout`: the model's own session record (codex exec emits no hook events). */
+	source: "stream" | "rollout";
+	/** `.codeatlas/check-baseline.json` exists after the run: the SessionStart hook ran (what the disk shows for either agent). */
+	baselineWritten?: boolean;
+}
+
 export interface Activity {
 	toolCalls: number;
 	skills: string[];
@@ -79,6 +96,8 @@ export interface Activity {
 	ranCheck: boolean;
 	ranAudit: boolean;
 	denied: number;
+	/** Absent in runs recorded before `init --agents` (the v0 baseline). */
+	hooks?: HookActivity;
 }
 
 export type RunStatus =
@@ -122,6 +141,8 @@ export interface RunResult {
 export interface Conditions {
 	date: string;
 	label: string;
+	/** What this evaluation is a version of, shown in the report title: `v0 (manual skill+MCP layer, ...)`. */
+	variant?: string;
 	commit: string;
 	cliVersions: Record<string, string>;
 	models: string[];
@@ -129,7 +150,10 @@ export interface Conditions {
 	tasks: string[];
 	reps: number;
 	langs: string[];
-	skillDir: string;
+	/** How the `with` arm was set up, e.g. `codeatlas-ui init --agents <agent> --write` of the local build. */
+	agentLayer?: string;
+	/** Evaluations before `init --agents` recorded the manual copy of the skill here. */
+	skillDir?: string;
 	concurrency: number;
 	timeoutMs: number;
 	machine: string;

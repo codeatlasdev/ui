@@ -47,7 +47,7 @@ const USAGE = `usage: bun scripts/skill-eval/cli.ts [options]
   --timeout <min>       wall time per agent run (default: 20)
   --max-usd <n>         per-run spend cap passed to claude (default: 6)
   --max-load <n>        wait to start a run while the 1-minute load is above this (default: 12)
-  --skill-dir <path>    the skill under test (default: .agents/skills/codeatlas-ui)
+  --variant <text>      what this evaluation is a version of, shown in the report title
   --dry-run             print the plan and exit
   --report-only         rebuild the report from the saved runs of --label, counting their raw check/audit JSON again
   --compare <old> <new> compare two reports: did a skill change make it worse (exit 2 when worse)`;
@@ -104,8 +104,7 @@ async function main() {
 	const timeoutMs = Number(flags.get("timeout") ?? 20) * 60_000;
 	const maxUsd = Number(flags.get("max-usd") ?? 6);
 	const maxLoad = Number(flags.get("max-load") ?? 12);
-	const skillDir = join(REPO, flags.get("skill-dir") ?? ".agents/skills/codeatlas-ui");
-	if (!existsSync(join(skillDir, "SKILL.md"))) throw new HarnessError(`no SKILL.md in ${skillDir}`);
+	const variant = flags.get("variant");
 
 	// Rep-major order: a cut by --budget keeps whole pairs (with next to without) and whole repetitions.
 	const plan = [];
@@ -136,7 +135,7 @@ async function main() {
 		const tarball = await packLibrary(tarballDir);
 		const baselines = new Map<string, Finding[]>();
 		for (const t of tasks.filter((x) => x.kind === "review"))
-			baselines.set(t.id, await seedBaseline(t, tarball, skillDir, outDir));
+			baselines.set(t.id, await seedBaseline(t, tarball, outDir));
 
 		let next = 0;
 		const worker = async () => {
@@ -155,7 +154,6 @@ async function main() {
 					res = await executeRun({
 						...r,
 						tarball,
-						skillDir,
 						outDir,
 						timeoutMs,
 						maxUsd,
@@ -181,7 +179,7 @@ async function main() {
 		const tarball = join(tarballDir, readdirSync(tarballDir)[0]);
 		const baselines = new Map<string, Finding[]>();
 		for (const t of tasks.filter((x) => x.kind === "review"))
-			baselines.set(t.id, await refreshBaseline(t, tarball, skillDir, outDir));
+			baselines.set(t.id, await refreshBaseline(t, tarball, outDir));
 		results = results.map((r) =>
 			rescore(
 				r,
@@ -213,6 +211,7 @@ async function main() {
 		conditions: {
 			date,
 			label,
+			variant,
 			commit: dirty ? `${commit}+dirty` : commit,
 			cliVersions: {
 				claude: await version(["claude", "--version"]),
@@ -225,7 +224,8 @@ async function main() {
 			tasks: tasks.map((t) => t.id),
 			reps,
 			langs,
-			skillDir: skillDir.replace(`${REPO}/`, ""),
+			agentLayer:
+				"`codeatlas-ui init --agents <claude|codex> --write` of the local build (skills, hooks, MCP entry pointed at that build)",
 			concurrency,
 			timeoutMs,
 			machine: `${platform()} ${arch()}, ${cpus().length} cores`,

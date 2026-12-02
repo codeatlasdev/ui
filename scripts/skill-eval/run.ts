@@ -10,7 +10,14 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { agentCommand, type ModelSpec, parseAgent, scrub, wrapPrompt } from "./agents.ts";
+import {
+	agentCommand,
+	type ModelSpec,
+	parseAgent,
+	parseCodexRollout,
+	scrub,
+	wrapPrompt,
+} from "./agents.ts";
 import { cleanEnv, exec } from "./exec.ts";
 import { fromAudit, fromCheck, measure } from "./measure.ts";
 import { createProject, dropCodexHome, HarnessError, listFiles, makeCodexHome } from "./project.ts";
@@ -26,6 +33,14 @@ import type { Arm, Finding, RunResult, RunStatus, Task } from "./types.ts";
 
 const TASKS_DIR = join(import.meta.dir, "tasks");
 const DATA_LABEL = { pt: "Dados de exemplo:", en: "Sample data:" } as const;
+
+/** Every session file under a Codex home, joined. */
+function readRollouts(dir: string): string {
+	if (!existsSync(dir)) return "";
+	return [...new Bun.Glob("**/*.jsonl").scanSync(dir)]
+		.map((f) => readFileSync(join(dir, f), "utf8"))
+		.join("\n");
+}
 
 export function loadTasks(): Task[] {
 	return [...new Bun.Glob("*.json").scanSync(TASKS_DIR)]
@@ -43,7 +58,6 @@ export interface RunCtx {
 	rep: number;
 	lang: "pt" | "en";
 	tarball: string;
-	skillDir: string;
 	/** `.cache/skill-eval/<label>`: raw artifacts of every run. */
 	outDir: string;
 	timeoutMs: number;
@@ -105,14 +119,14 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 				root,
 				tarball: c.tarball,
 				arm: c.arm,
-				skillDir: c.skillDir,
+				agent: c.spec.agent,
 				seedDir: seedDirOf(c.task),
 			});
 		} catch (e) {
 			return finish(base, { reason: (e as Error).message }, t0);
 		}
 		const withMcp = c.arm === "with";
-		if (c.spec.agent === "codex") makeCodexHome(codexHome, c.spec, root, withMcp);
+		if (c.spec.agent === "codex") makeCodexHome(codexHome, c.spec, root);
 		const { cmd, env } = agentCommand({
 			spec: c.spec,
 			root,
@@ -123,6 +137,17 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 		});
 		const agent = await exec(cmd, { cwd: root, env: cleanEnv(env), timeoutMs: c.timeoutMs });
 		const parsed = parseAgent(c.spec, agent.stdout);
+		// The hooks exist only in the `with` arm. Claude's stream carries their events; Codex's does not, so what
+		// reached the model is read from its session record before the temp home goes.
+		if (!withMcp) parsed.activity.hooks = undefined;
+		else {
+			if (c.spec.agent === "codex")
+				parsed.activity.hooks = parseCodexRollout(readRollouts(join(codexHome, ".codex/sessions")));
+			if (parsed.activity.hooks)
+				parsed.activity.hooks.baselineWritten = existsSync(
+					join(root, ".codeatlas/check-baseline.json")
+				);
+		}
 		let status: RunStatus = "ok";
 		let reason: string | undefined;
 		if (agent.timedOut) {
@@ -189,14 +214,19 @@ function finish(r: RunResult, over: Partial<RunResult>, t0: number): RunResult {
 export async function seedBaseline(
 	task: Task,
 	tarball: string,
-	skillDir: string,
 	outDir: string
 ): Promise<Finding[]> {
 	const cache = join(outDir, "baselines", `${task.id}.json`);
 	if (existsSync(cache)) return JSON.parse(readFileSync(cache, "utf8")) as Finding[];
 	const root = mkdtempSync(join(tmpdir(), "ca-skill-eval-base-"));
 	try {
-		await createProject({ root, tarball, arm: "without", skillDir, seedDir: seedDirOf(task) });
+		await createProject({
+			root,
+			tarball,
+			arm: "without",
+			agent: "claude",
+			seedDir: seedDirOf(task),
+		});
 		const seeded = listFiles(join(seedDirOf(task) as string)).map((f) => `src/${f}`);
 		const m = await measure({ root, routes: task.routes, extraFiles: seeded });
 		if (!m.rendered) throw new HarnessError(`seed of ${task.id} does not render: ${m.reason}`);
@@ -249,12 +279,7 @@ export function rescore(r: RunResult, task: Task, runDir: string, baseline?: Fin
 }
 
 /** The seeded screens' findings measured again (the counting rule changed): drops the cached ones first. */
-export async function refreshBaseline(
-	task: Task,
-	tarball: string,
-	skillDir: string,
-	outDir: string
-) {
+export async function refreshBaseline(task: Task, tarball: string, outDir: string) {
 	rmSync(join(outDir, "baselines", `${task.id}.json`), { force: true });
-	return seedBaseline(task, tarball, skillDir, outDir);
+	return seedBaseline(task, tarball, outDir);
 }

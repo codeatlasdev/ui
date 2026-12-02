@@ -1,4 +1,4 @@
-import type { Activity, Usage } from "./types.ts";
+import type { Activity, HookActivity, Usage } from "./types.ts";
 
 // What the harness needs to know about each agent CLI: the command that runs a task headless inside one temp
 // project, and how to read its event stream for usage, activity and a short transcript.
@@ -106,6 +106,7 @@ export function agentCommand(i: CommandIn): { cmd: string[]; env: Record<string,
 				"--output-format",
 				"stream-json",
 				"--verbose",
+				"--include-hook-events",
 				"--model",
 				i.spec.model,
 				"--setting-sources",
@@ -191,6 +192,51 @@ export function scrub(text: string, home: string, root: string): string {
 
 const TRANSCRIPT_LINES = 40;
 
+const FINDINGS = /codeatlas-ui check: (\d+) finding/g;
+/** Findings a hook message reports, from its `codeatlas-ui check: N findings` head. */
+const findingsIn = (text: unknown): number => {
+	let n = 0;
+	for (const m of String(text ?? "").matchAll(FINDINGS)) n += Number(m[1]);
+	return n;
+};
+
+const noHooks = (source: HookActivity["source"]): HookActivity => ({
+	sessionStart: 0,
+	postToolUse: 0,
+	stop: 0,
+	stopBlocks: 0,
+	released: 0,
+	fedBack: 0,
+	source,
+});
+
+/** One `hook_response` event of the Claude stream: which hook ran and what it put in front of the model. */
+function countClaudeHook(h: HookActivity, ev: { hook_event?: string; stdout?: string }) {
+	let out: {
+		decision?: string;
+		reason?: string;
+		systemMessage?: string;
+		hookSpecificOutput?: { additionalContext?: string };
+	} = {};
+	try {
+		out = JSON.parse(ev.stdout || "{}");
+	} catch {
+		// Not JSON: nothing of ours.
+	}
+	if (ev.hook_event === "SessionStart") h.sessionStart += 1;
+	if (ev.hook_event === "PostToolUse") {
+		h.postToolUse += 1;
+		h.fedBack += findingsIn(out.hookSpecificOutput?.additionalContext);
+	}
+	if (ev.hook_event === "Stop") {
+		h.stop += 1;
+		if (out.decision === "block") {
+			h.stopBlocks += 1;
+			h.fedBack += findingsIn(out.reason);
+		} else if (findingsIn(out.systemMessage)) h.released += 1;
+	}
+}
+
 function note(a: Activity, tool: string, detail: string) {
 	a.toolCalls += 1;
 	if (tool.startsWith("mcp__") || tool === "mcp_tool_call") {
@@ -209,6 +255,8 @@ export function parseClaude(stdout: string): Parsed {
 	let error: string | undefined;
 	let modelResolved: string | undefined;
 	let finalText = "";
+	const hooks = noHooks("stream");
+	activity.hooks = hooks;
 	for (const line of stdout.split("\n")) {
 		if (!line.startsWith("{")) continue;
 		let ev: Record<string, unknown>;
@@ -218,6 +266,8 @@ export function parseClaude(stdout: string): Parsed {
 			continue;
 		}
 		if (ev.type === "system" && ev.subtype === "init") modelResolved = String(ev.model ?? "");
+		if (ev.type === "system" && ev.subtype === "hook_response")
+			countClaudeHook(hooks, ev as { hook_event?: string; stdout?: string });
 		if (ev.type === "assistant") {
 			const content = (ev.message as { content?: unknown[] } | undefined)?.content ?? [];
 			for (const c of content as {
@@ -318,3 +368,32 @@ function trim(lines: string[]): string[] {
 
 export const parseAgent = (spec: ModelSpec, stdout: string): Parsed =>
 	spec.agent === "claude" ? parseClaude(stdout) : parseCodex(stdout);
+
+/**
+ * What the hooks said to a Codex model, from the session record under `CODEX_HOME/sessions` (`codex exec --json`
+ * emits no hook events). Only what reached the model is visible: findings fed back and stop blocks; whether a hook
+ * ran and said nothing cannot be told from here, so those counts stay 0 and the report marks them not observable.
+ */
+export function parseCodexRollout(text: string): HookActivity {
+	const h = noHooks("rollout");
+	for (const line of text.split("\n")) {
+		if (!line.startsWith("{")) continue;
+		let ev: {
+			type?: string;
+			payload?: { type?: string; role?: string; content?: { text?: string }[] };
+		};
+		try {
+			ev = JSON.parse(line);
+		} catch {
+			continue;
+		}
+		if (ev.type !== "response_item" || ev.payload?.type !== "message" || ev.payload.role !== "user")
+			continue;
+		const body = (ev.payload.content ?? []).map((c) => c.text ?? "").join("\n");
+		const n = findingsIn(body);
+		if (!n) continue;
+		h.fedBack += n;
+		if (/Stop hook feedback/.test(body)) h.stopBlocks += 1;
+	}
+	return h;
+}

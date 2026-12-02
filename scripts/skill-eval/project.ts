@@ -12,8 +12,9 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import type { ModelSpec } from "./agents.ts";
+import type { AgentName, ModelSpec } from "./agents.ts";
 import { cleanEnv, exec } from "./exec.ts";
+import { codexConfig, layerCommand, pointMcpAtLocalBuild } from "./layer.ts";
 import type { Arm } from "./types.ts";
 
 // The temp project of one run: a fresh SvelteKit app from `codeatlas-ui init --write` with the library installed
@@ -107,22 +108,24 @@ export interface ProjectIn {
 	root: string;
 	tarball: string;
 	arm: Arm;
-	skillDir: string;
+	/** The agent of the run: the `with` arm installs its layer. */
+	agent: AgentName;
 	/** Absolute path of `tasks/seeds/<seed>`; its tree is copied over `src/`. */
 	seedDir?: string;
 }
 
 /**
- * The agent layer of the `with` arm: the skill where Claude Code and Codex look for it, and the MCP server.
- * One function on purpose: when `codeatlas-ui init --agents` (#1586) lands, this body becomes that command.
+ * The agent layer of the `with` arm: `codeatlas-ui init --agents <agent> --write` of the local build, exactly what a
+ * user runs (#1586), then the MCP entry pointed at that build (see `layer.ts`).
  */
-export function installAgentLayer(root: string, skillDir: string) {
-	for (const dir of [".claude/skills/codeatlas-ui", ".agents/skills/codeatlas-ui"])
-		cpSync(skillDir, join(root, dir), { recursive: true });
-	writeFileSync(
-		join(root, ".mcp.json"),
-		`${JSON.stringify({ mcpServers: { "codeatlas-ui": { command: join(root, "node_modules/.bin/ca-ui-mcp"), args: [] } } }, null, 2)}\n`
-	);
+export async function installAgentLayer(root: string, agent: AgentName): Promise<void> {
+	await must(layerCommand(agent), root, `codeatlas-ui init --agents ${agent}`);
+	const bin = join(root, "node_modules/.bin/ca-ui-mcp");
+	for (const file of [".mcp.json", ".codex/config.toml"]) {
+		const abs = join(root, file);
+		if (existsSync(abs))
+			writeFileSync(abs, pointMcpAtLocalBuild(file, readFileSync(abs, "utf8"), bin));
+	}
 }
 
 export async function createProject(i: ProjectIn): Promise<void> {
@@ -164,7 +167,7 @@ export async function createProject(i: ProjectIn): Promise<void> {
 		"codeatlas-ui init --write"
 	);
 	if (i.seedDir) cpSync(i.seedDir, join(root, "src"), { recursive: true });
-	if (i.arm === "with") installAgentLayer(root, i.skillDir);
+	if (i.arm === "with") await installAgentLayer(root, i.agent);
 	const git = (...a: string[]) =>
 		must(
 			[
@@ -216,22 +219,13 @@ const REAL_CODEX = join(homedir(), ".codex");
 /**
  * A temp HOME for a Codex run. Codex reads user-level skills from `$HOME/.agents/skills` whatever `CODEX_HOME`
  * says, so the run gets a HOME with no skills, no `AGENTS.md` and no config of the user's; `.codex/config.toml`
- * holds the model of the run and, in `with`, the MCP server. The user's login is linked in (not copied: a token
+ * holds the model of the run and the trust of the project (so the project's own `.codex/` loads). The user's login is linked in (not copied: a token
  * the CLI refreshes must stay one file). A login shell finds `PATH` again through `.zshenv` and `.zprofile`.
  */
-export function makeCodexHome(home: string, spec: ModelSpec, root: string, withMcp: boolean) {
+export function makeCodexHome(home: string, spec: ModelSpec, root: string) {
 	const dir = join(home, ".codex");
 	mkdirSync(dir, { recursive: true });
-	const lines = [`model = "${spec.model}"`];
-	if (spec.effort) lines.push(`model_reasoning_effort = "${spec.effort}"`);
-	if (withMcp)
-		lines.push(
-			"",
-			"[mcp_servers.codeatlas-ui]",
-			`command = "${join(root, "node_modules/.bin/ca-ui-mcp")}"`,
-			"args = []"
-		);
-	writeFileSync(join(dir, "config.toml"), `${lines.join("\n")}\n`);
+	writeFileSync(join(dir, "config.toml"), codexConfig(spec, root));
 	const path = `export PATH="${process.env.PATH}"\n`;
 	writeFileSync(join(home, ".zshenv"), path);
 	writeFileSync(join(home, ".zprofile"), path);

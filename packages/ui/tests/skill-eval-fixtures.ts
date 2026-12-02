@@ -72,7 +72,7 @@ export const conditions = (over: Partial<Conditions> = {}): Conditions => ({
 	tasks: ["build-list"],
 	reps: 2,
 	langs: ["pt", "en"],
-	skillDir: ".agents/skills/codeatlas-ui",
+	agentLayer: "init --agents",
 	concurrency: 2,
 	timeoutMs: 1_200_000,
 	machine: "darwin arm64",
