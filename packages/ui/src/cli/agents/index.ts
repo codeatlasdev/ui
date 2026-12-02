@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { unifiedDiff } from "../diff.ts";
+import { CODEX_HOOKS_FIX, CODEX_PROJECT_FIX } from "./codex-trust.ts";
 import { currentEnvironment, detectAgents, type Environment } from "./detect.ts";
 import { PACKAGE } from "./hooks.ts";
 import { AGENT_IDS, type AgentId, type FileOp, type Op, type PlanContext, plan } from "./plan.ts";
@@ -162,7 +163,7 @@ function notes(agents: readonly AgentId[], local: boolean, version: string): str
 		);
 	if (agents.includes("codex"))
 		out.push(
-			"Codex: review and trust the hooks in /hooks once (a changed hook asks again), and mark the project trusted for .codex/config.toml to load."
+			`Codex: it skips the hooks until you trust them (silently in codex exec): ${CODEX_HOOKS_FIX} (a changed hook asks again). The project must be trusted too, or .codex/config.toml and .codex/hooks.json do not load: ${CODEX_PROJECT_FIX}. \`codeatlas-ui doctor --agents\` reports both.`
 		);
 	if (agents.includes("claude"))
 		out.push(

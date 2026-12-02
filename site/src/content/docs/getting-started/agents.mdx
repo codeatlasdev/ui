@@ -71,7 +71,7 @@ The hook before the agent stops sends it back at most 3 times in a row. The four
 | Agent | What to know |
 |---|---|
 | Claude Code | Approve the `codeatlas-ui` server from `.mcp.json` the first time it asks. |
-| Codex | A hook runs only after you review and trust it in `/hooks`, and again after any change to it. `.codex/config.toml` loads only in a trusted project. |
+| Codex | A hook runs only after you review and trust it in `/hooks`, and again after any change to it. `.codex/config.toml` loads only in a trusted project. `codeatlas-ui doctor --agents` reads `$CODEX_HOME/config.toml` (default `~/.codex`) and warns, with the fix, when the project or one of our hooks has no trust entry; it cannot check that the stored hash still matches a hook you changed. |
 | omp | The hook is a module, not a settings entry; omp has no verified hook that runs before it stops, so only the edit check runs. |
 | Cursor, Gemini CLI | Confirm the project hooks when the tool asks. Gemini CLI fingerprints them and asks again when they change. |
 | OpenCode | Skills, the MCP server and the `AGENTS.md` block only: its plugin hook format is not verified, so nothing runs the check for it. |
