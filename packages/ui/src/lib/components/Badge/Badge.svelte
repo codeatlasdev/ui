@@ -152,17 +152,22 @@
       display: inline-flex;
       gap: var(--ca-space-1-5);
       width: auto;
-      white-space: nowrap;
+      max-width: 100%;
       vertical-align: middle;
-      padding: 0 var(--ca-space-2-5);
-      height: var(--ca-badge-h, calc(var(--ca-space-5) + var(--ca-space-0-5)));
+      /* One line when it fits. Too long for its cell, or under a larger text size or the spacing of WCAG 1.4.12, the
+         label wraps and the pill grows: it never overflows its box (#1657). */
+      overflow-wrap: anywhere;
+      text-align: center;
+      line-height: var(--ca-line-height-snug);
+      padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-2-5);
+      min-height: var(--ca-badge-h, calc(var(--ca-space-5) + var(--ca-space-0-5)));
       min-width: 0;
       border: var(--ca-badge-border, none);
       font-weight: var(--ca-badge-weight, var(--ca-font-weight-medium));
       font-size: var(--ca-badge-font-size, var(--ca-font-size-caption));
     }
     .ca-badge--inline.ca-badge--md {
-      height: var(--ca-badge-h, calc(var(--ca-space-6)));
+      min-height: var(--ca-badge-h, calc(var(--ca-space-6)));
       font-size: var(--ca-badge-font-size, var(--ca-font-size-body2));
     }
     .ca-badge--inline.ca-badge--brand { --ca-badge-tone: var(--ca-brand-text); --ca-badge-muted: color-mix(in oklab, var(--ca-badge-tone) 14%, transparent); --ca-badge-fg: color-mix(in oklab, var(--ca-badge-tone) 65%, var(--ca-text-primary)); --ca-badge-fill: var(--ca-brand-fill); --ca-badge-on: var(--ca-brand-contrast); }

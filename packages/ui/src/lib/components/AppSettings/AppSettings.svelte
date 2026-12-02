@@ -381,6 +381,10 @@
       gap: var(--ca-page-gap);
     }
 
+    /* The pane scrolls: a section is never squeezed to fit it. A card clips its overflow, so as a flex item it would
+       shrink below its content under a larger text size and cut its form (#1657). */
+    .ca-app-settings__content > :global(*) { flex-shrink: 0; }
+
     .ca-app-settings__content::-webkit-scrollbar      { width: var(--ca-space-1-5); }
     .ca-app-settings__content::-webkit-scrollbar-track { background: transparent; }
     .ca-app-settings__content::-webkit-scrollbar-thumb {

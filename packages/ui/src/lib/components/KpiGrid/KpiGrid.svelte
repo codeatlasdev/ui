@@ -81,10 +81,15 @@
     .ca-kpi-grid__grid {
       display: grid;
       gap: var(--kpi-gap);
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(var(--kpi-min), 1fr);
     }
 
-    .ca-kpi-grid__grid > :global(*) { min-width: 0; }
+    /* A KpiCard never ends a number: its number is one unbreakable word (#1157), so under a larger text size or the
+       text spacing of WCAG 1.4.12 the tile grows to hold it (the page scrolls sideways) instead of cutting its digits
+       (#1657). Other tiles keep the old rule: they shrink to their track. */
+    .ca-kpi-grid__grid { --kpi-min: 0px; }
+    .ca-kpi-grid__grid:has(> :global(.ca-kpi)) { --kpi-min: min-content; }
+    .ca-kpi-grid__grid > :global(*) { min-width: var(--kpi-min); }
 
     /* More than 12: no useful even split */
     .ca-kpi-grid__grid:has(> :global(:nth-child(13))) {
@@ -98,7 +103,7 @@
       .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(10):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(12):last-child)) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(var(--kpi-min), 1fr));
       }
     }
 
@@ -107,7 +112,7 @@
     /* `:where()` keeps these at the specificity of the count tiers, so a later tier that divides wins by order. */
     @container (min-width: 21.5rem) {
       :global(:where(.ca-kpi-grid--dense)) .ca-kpi-grid__grid:where(:not(:has(> :global(:nth-child(13))))):has(> :global(:nth-child(odd):last-child)) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(var(--kpi-min), 1fr));
       }
       :global(:where(.ca-kpi-grid--dense)) .ca-kpi-grid__grid:where(:not(:has(> :global(:nth-child(13))))) > :global(:nth-child(odd):last-child) {
         grid-column: 1 / -1;
@@ -123,7 +128,7 @@
       .ca-kpi-grid__grid:has(> :global(:nth-child(6):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(9):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(12):last-child)) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(var(--kpi-min), 1fr));
       }
     }
 
@@ -131,7 +136,7 @@
       .ca-kpi-grid__grid:has(> :global(:nth-child(4):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(12):last-child)) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(var(--kpi-min), 1fr));
       }
     }
 
@@ -141,14 +146,14 @@
       }
       .ca-kpi-grid__grid:has(> :global(:nth-child(5):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(10):last-child)) {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(var(--kpi-min), 1fr));
       }
     }
 
     @container (min-width: 67.5rem) {
       .ca-kpi-grid__grid:has(> :global(:nth-child(6):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(12):last-child)) {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(var(--kpi-min), 1fr));
       }
     }
 
@@ -157,13 +162,13 @@
         grid-column: auto;
       }
       .ca-kpi-grid__grid:has(> :global(:nth-child(7):last-child)) {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-columns: repeat(7, minmax(var(--kpi-min), 1fr));
       }
     }
 
     @container (min-width: 90.5rem) {
       .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)) {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-template-columns: repeat(8, minmax(var(--kpi-min), 1fr));
       }
     }
     /*
@@ -194,7 +199,7 @@
     }
     @container (min-width: 17rem) {
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(2))) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(var(--kpi-min), 1fr));
       }
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(odd):last-child:not(:first-child)) {
         grid-column: 1 / -1;
@@ -204,31 +209,31 @@
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(3):last-child)),
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(6):last-child)),
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(9):last-child)) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(var(--kpi-min), 1fr));
       }
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(3):last-child) { grid-column: auto; }
     }
     @container (min-width: 38rem) {
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(4):last-child)),
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(var(--kpi-min), 1fr));
       }
     }
     @container (min-width: 46rem) {
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(5):last-child)),
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(10):last-child)) {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(var(--kpi-min), 1fr));
       }
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(5):last-child) { grid-column: auto; }
     }
     @container (min-width: 54rem) {
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(6):last-child)) {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(var(--kpi-min), 1fr));
       }
     }
     @container (min-width: 62rem) {
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid:has(> :global(:nth-child(7):last-child)) {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-columns: repeat(7, minmax(var(--kpi-min), 1fr));
       }
       :global(.ca-kpi-grid--strip) .ca-kpi-grid__grid > :global(:nth-child(7):last-child) { grid-column: auto; }
     }

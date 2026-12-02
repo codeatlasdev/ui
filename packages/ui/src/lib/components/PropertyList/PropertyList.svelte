@@ -76,6 +76,7 @@
     align-items: center;
     gap: var(--ca-space-2);
     min-height: var(--ca-space-8);
+    flex-wrap: wrap;
     padding-inline: var(--ca-space-3);
   }
   .ca-property-list__title {
@@ -86,7 +87,7 @@
     font-weight: 600;
     color: var(--ca-text-primary);
   }
-  .ca-property-list__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ca-property-list__text { overflow-wrap: anywhere; }
   .ca-property-list__toggle {
     all: unset;
     box-sizing: border-box;

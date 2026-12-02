@@ -94,7 +94,7 @@
 {/snippet}
 
 <div {...rest} class="ca-property-row {className}" data-pending={pending ? '' : undefined} aria-busy={pending || undefined}>
-  <dt class="ca-property-row__label" id="{uid}-label" title={label}>{label}</dt>
+  <dt class="ca-property-row__label" id="{uid}-label">{label}</dt>
   <dd class="ca-property-row__value">
     {#if !editor}
       {#if value}
@@ -150,12 +150,13 @@
     align-items: center;
     column-gap: var(--ca-space-2);
     min-height: var(--ca-property-row-height, calc(var(--ca-space-8) + var(--ca-space-1)));
-    padding-inline: var(--ca-space-3);
+    padding: var(--ca-space-1) var(--ca-space-3);
   }
+  /* A long term wraps and the row grows (#1657): a larger text size or the spacing of WCAG 1.4.12 never cuts it. */
   .ca-property-row__label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
     font-size: var(--ca-font-size-caption);
     color: var(--ca-text-secondary);
   }

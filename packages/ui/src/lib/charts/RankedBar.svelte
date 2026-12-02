@@ -11,7 +11,7 @@
   /**
    * RankedBar: a ranking where every row is `label · bar · number`: the number is always written, the bar
    * only compares. Rows keep their order (sort before passing them). Bars use the chart palette
-   * (`@codeatlasdev/ui/charts`) and each row stays on one line down to 360px, the label truncating first.
+   * (`@codeatlasdev/ui/charts`) and each row stays on one line down to 360px while its label fits: a longer label wraps and the row grows.
    *
    *   <RankedBar label="Leads by source" items={[{ label: 'Instagram', value: 120 }, { label: 'Google', value: 40 }]} />
    */
@@ -61,7 +61,8 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     /* One grid for the list, a subgrid per row: every bar starts and ends at the same x. The label column is as
-       wide as the longest label up to 40% and truncates beyond that, so a long name never pushes the number off. */
+       wide as the longest label up to 40% and wraps beyond that (the row grows), so a long name neither pushes the
+       number off nor is cut under a larger text size or the spacing of WCAG 1.4.12 (#1657). */
     .ca-ranked-bar {
       display: grid;
       grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
@@ -83,9 +84,7 @@
     }
     .ca-ranked-bar__label {
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
     }
