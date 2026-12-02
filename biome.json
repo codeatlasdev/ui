@@ -45,6 +45,7 @@
 			"!**/playwright-report",
 			"!site/src/generated",
 			"!site/public/api",
+			"!packages/ui/tests/fixtures/skill-docs",
 			"!docs/ax-eval/*.json"
 		]
 	}
