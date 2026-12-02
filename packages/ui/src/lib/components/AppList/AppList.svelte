@@ -425,11 +425,12 @@
       }
       .ca-app-list__toolbar { padding: var(--ca-space-2) var(--ca-page-px-sm); }
       /* Cards align with the header and toolbar edges instead of touching the screen. */
-      .ca-app-list__body { padding: var(--ca-space-1) var(--ca-page-px-sm) var(--ca-space-3); }
+      .ca-app-list__body { padding: var(--ca-space-3) var(--ca-page-px-sm); }
       /* The search field takes the free width of its row; it wraps to its own row before it gets narrower than this. */
       .ca-app-list__toolbar :global(.ca-search-field) { flex: 1 1 calc(var(--ca-space-unit) * 45); min-width: 0; max-width: none; }
-      /* The separator only divides controls that share a row. */
-      .ca-app-list__toolbar-sep { display: none; }
+      /* The separator only divides controls that share a row; the spacer would take half of the row the search could fill. */
+      .ca-app-list__toolbar-sep,
+      .ca-app-list__spacer { display: none; }
       .ca-app-list__footer  { padding: var(--ca-space-2) var(--ca-page-px-sm); flex-wrap: wrap; }
     }
 }

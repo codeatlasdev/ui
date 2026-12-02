@@ -9,8 +9,14 @@
 	// The list recipe of AGENTS.md (#1632): `AppList` + `SimpleTable responsive="cards"`, a `data-label` on every
 	// cell, eight columns, a long customer name, search + a status filter + an action on the toolbar.
 	// `labels={false}` leaves the captions to the table (it adds them after hydration); `shortNames` keeps every value on one line.
+	// `filter={false}` leaves the search alone on the toolbar (a list with no filters).
 	// `wide` adds the deliberately wide element of the mutation: a fixed 600 px custom block.
-	let { wide = false, labels = true, shortNames = false }: { wide?: boolean; labels?: boolean; shortNames?: boolean } = $props();
+	let {
+		wide = false,
+		labels = true,
+		shortNames = false,
+		filter = true,
+	}: { wide?: boolean; labels?: boolean; shortNames?: boolean; filter?: boolean } = $props();
 
 	const tones = { Pago: "success", Aguardando: "warning", Enviado: "info", Falhou: "error", Cancelado: "neutral" } as const;
 	type Status = keyof typeof tones;
@@ -32,7 +38,7 @@
 		<Button tone="neutral" variant="outlined">Exportar</Button>
 	{/snippet}
 	{#snippet filters(list)}
-		<FilterGroup {options} value={list.filters["status"] ?? "all"} onchange={(v) => list.setFilter("status", v)} />
+		{#if filter}<FilterGroup {options} value={list.filters["status"] ?? "all"} onchange={(v) => list.setFilter("status", v)} />{/if}
 	{/snippet}
 	{#snippet children(list)}
 		<SimpleTable responsive="cards">

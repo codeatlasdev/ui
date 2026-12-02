@@ -94,4 +94,39 @@ describe("AppList cards recipe (#1632)", () => {
 			expect(bare).toEqual(labelled);
 		});
 	}
+
+	// A phone: the search takes the whole row when it is alone on it (it keeps its desktop cap above 600px), and the
+	// first card does not touch the toolbar divider whatever the header row is doing.
+	for (const width of [320, 360, 390]) {
+		it(`${width}px: a lone search fills the toolbar row`, async () => {
+			await page.viewport(width, 844);
+			const screen = await render(Harness, { filter: false });
+			await settled();
+			const bar = document.querySelector(".ca-app-list__toolbar") as HTMLElement;
+			const pad = getComputedStyle(bar);
+			const row =
+				bar.clientWidth - Number.parseFloat(pad.paddingLeft) - Number.parseFloat(pad.paddingRight);
+			const field = (bar.querySelector(".ca-search-field") as HTMLElement).getBoundingClientRect()
+				.width;
+			screen.unmount();
+			expect(Math.abs(field - row)).toBeLessThanOrEqual(1);
+		});
+
+		it(`${width}px: the first card keeps a gap below the toolbar`, async () => {
+			await page.viewport(width, 844);
+			const screen = await render(Harness);
+			await settled();
+			const probe = document.body.appendChild(document.createElement("div"));
+			probe.style.height = "var(--ca-space-3)";
+			const gap = probe.getBoundingClientRect().height;
+			probe.remove();
+			const bar = (
+				document.querySelector(".ca-app-list__toolbar") as HTMLElement
+			).getBoundingClientRect();
+			const card = (document.querySelector("tbody tr") as HTMLElement).getBoundingClientRect();
+			screen.unmount();
+			expect(gap).toBeGreaterThan(0);
+			expect(card.top).toBeGreaterThanOrEqual(bar.bottom + gap - 0.5);
+		});
+	}
 });
