@@ -44,5 +44,11 @@ test.afterEach(async ({ page }, info) => {
 				`sudo gdb -p ${pid} -batch -nx -ex 'set pagination off' -ex 'thread apply all bt 50' 2>&1 | grep -vE '^\\[New LWP|^warning:|^Downloading'`
 			)
 		);
+		if (sh(`tr '\\0' ' ' < /proc/${pid}/cmdline`).includes("--type=renderer"))
+			out(
+				sh(
+					`sudo gdb -p ${pid} -batch -nx -ex 'set pagination off' -x ${import.meta.dirname}/zz-walk-1035.py 2>&1 | grep -E '^WALK|Error|Traceback|line [0-9]'`
+				)
+			);
 	}
 });
