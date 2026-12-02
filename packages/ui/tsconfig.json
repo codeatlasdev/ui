@@ -19,11 +19,12 @@
 		"paths": { "@codeatlasdev/ui": ["./src/lib/index.ts"] }
 	},
 	"include": ["src/**/*.ts", "src/**/*.svelte", "tests/**/*.ts"],
-	// Unit tests, DOM-layer tests (`*.dom.test.ts` and `tests/dom-layer`, `bun:test`) and fixture tests (`*.e2e.ts`) and the slow unit files (`*.slow.ts`, run as their own validate steps) run on `bun test` and are type-checked by `bun --check` (root tsconfig.json).
+	// Unit tests, DOM-layer tests (`*.dom.test.ts` and `tests/dom-layer`, `bun:test`), fixture tests (`*.e2e.ts`), the slow unit files (`*.slow.ts`, run as their own validate steps) and the probes a unit test runs in a child `bun test` (`*.probe.ts`) run on `bun test` and are type-checked by `bun --check` (root tsconfig.json).
 	"exclude": [
 		"tests/*.test.ts",
 		"tests/*.e2e.ts",
 		"tests/*.slow.ts",
+		"tests/*.probe.ts",
 		"tests/fixtures/audit-app.ts",
 		"tests/setup.unit.ts",
 		"tests/stub-global.ts",
