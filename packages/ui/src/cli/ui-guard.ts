@@ -54,7 +54,6 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { parse } from "svelte/compiler";
 import { BREAKPOINTS } from "../lib/components/Layout/layout.ts";
 import {
 	CONTRAST_PAIRS,
@@ -63,6 +62,7 @@ import {
 } from "../lib/theme/contrast-pairs.ts";
 import { WORKAROUND_MARKER } from "./markers.ts";
 import { relPosix } from "./paths.ts";
+import { svelteParser } from "./svelte-parse.ts";
 
 export const GUARD_RULES = [
 	"hex",
@@ -343,7 +343,7 @@ interface TemplateText {
 /** Text a template shows: text nodes and the literal parts of text attributes; never `{…}` or script. */
 function templateText(src: string): TemplateText[] {
 	const out: TemplateText[] = [];
-	const ast = parse(src, { modern: true });
+	const ast = svelteParser.parse(src);
 	const walk = (node: unknown) => {
 		if (!node || typeof node !== "object") return;
 		if (Array.isArray(node)) {
@@ -418,7 +418,7 @@ function templateLayout(src: string): { nested: number[]; gutter: number[] } {
 			if (v && typeof v === "object") walk(v, card, shell);
 		}
 	};
-	walk(parse(src, { modern: true }).fragment, false, false);
+	walk(svelteParser.parse(src).fragment, false, false);
 	return { nested: [...nested].sort((a, b) => a - b), gutter };
 }
 
