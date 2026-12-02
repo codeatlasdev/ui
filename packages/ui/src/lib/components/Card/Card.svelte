@@ -184,20 +184,26 @@
     :global(.ca-card[data-gap]) .ca-card__title,
     :global(.ca-card[data-gap]) .ca-card__header-actions { margin-bottom: 0; }
 
-    /* The card's own padding already insets the header. Only a card with no padding needs the inset. */
+    /* The card's own padding already insets the header. Only a card with no padding needs the inset. A header whose
+       title and actions do not fit one line wraps: the actions drop under the title instead of squeezing it to a
+       few characters a line, or being cut under a larger text size (#1657). */
     .ca-card__header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       padding: 0;
-      gap: var(--ca-space-3);
+      gap: 0 var(--ca-space-3);
     }
+    :global(.ca-card[data-gap]) .ca-card__header { row-gap: var(--ca-space-2); }
     :global(.ca-card--flush) .ca-card__header,
     :global(.ca-card[data-padding='none']) .ca-card__header {
       padding: var(--ca-space-4) var(--ca-space-5) 0;
     }
 
     .ca-card__title {
+      min-width: 0;
+      overflow-wrap: anywhere;
       margin: 0 0 var(--ca-space-4);
       font-family: var(--ca-font-display);
       font-size: var(--ca-font-size-body1);
@@ -210,9 +216,12 @@
 
     .ca-card__header-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--ca-space-2);
       flex-shrink: 0;
+      max-width: 100%;
+      margin-inline-start: auto;
       margin-bottom: var(--ca-space-4);
     }
 }

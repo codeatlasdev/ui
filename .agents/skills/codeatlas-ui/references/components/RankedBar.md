@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("RankedBar")` (MCP) answers for the version the project compiles against.
 
-RankedBar: a ranking where every row is `label · bar · number`: the number is always written, the bar only compares. Rows keep their order (sort before passing them). Bars use the chart palette (`@codeatlasdev/ui/charts`) and each row stays on one line down to 360px, the label truncating first.
+RankedBar: a ranking where every row is `label · bar · number`: the number is always written, the bar only compares. Rows keep their order (sort before passing them). Bars use the chart palette (`@codeatlasdev/ui/charts`) and each row stays on one line down to 360px while its label fits: a longer label wraps and the row grows.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

@@ -245,6 +245,9 @@
       min-height: 0;
     }
 
+    /* The body scrolls: a card (it clips its overflow) is never squeezed to fit it by a larger text size (#1657). */
+    :global(dialog.ca-drawer:not([data-chromeless]) .ca-drawer__body) > :global(*) { flex-shrink: 0; }
+
     /* Chromeless: edge-to-edge body; a child (own header + scroll area) fills it. */
     :global(dialog.ca-drawer[data-chromeless] .ca-drawer__body) {
       padding: 0;

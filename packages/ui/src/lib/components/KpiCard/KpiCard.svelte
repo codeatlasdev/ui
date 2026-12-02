@@ -87,7 +87,8 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    :global(.ca-kpi) { min-width: 0; }
+    /* The card is at least as wide as its number (an unbreakable word, #1157): it grows before it cuts digits (#1657). */
+    :global(.ca-kpi) { min-width: min-content; }
 
     /* The card already pads its content: the inner box only places the icon beside the label. */
     .ca-kpi__inner {
@@ -95,7 +96,9 @@
       min-width: 0;
     }
 
-    .ca-kpi__chart { min-width: 0; }
+    /* The chart sizes itself to the card, so it must not size the card: without `contain` its canvas, set to the width
+       it had, would keep the card from shrinking back (the card is at least as wide as its content, above). */
+    .ca-kpi__chart { min-width: 0; contain: inline-size; }
 
     .ca-kpi__icon {
       position: absolute;

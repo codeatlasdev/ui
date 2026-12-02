@@ -299,6 +299,16 @@
 			"detect": "<(AppShellLayout|AppSettings|Stepper|SegmentedControl)\\b",
 			"codemod": "no",
 			"note": "A navigation label too long for its box wraps and the box grows (`min-height`) instead of ending with an ellipsis: the AppSettings side list, the AppShell panel rows and title, the bottom bar tabs, the mobile header title, the compact Stepper label and the SegmentedControl segment. The AppSettings strip below 900px keeps one line and scrolls; the rail captions stay one line and carry the full name as `title`; the SegmentedControl `sizing: 'equal'` keeps its ellipsis and `title`. A label that fits looks the same (#1643)."
+		},
+		{
+			"id": "v5-display-text-wraps-not-clipped",
+			"kind": "behavior",
+			"changesets": [],
+			"selector": "<KpiCard>, <KpiGrid>, <RankedBar>, <PropertyList>, <PropertyRow>, <Card>, <Badge>, <AppSettings>, <Drawer>",
+			"replacement": "give the column a width that holds the label, or shorten it; to keep one line with an ellipsis, set white-space: nowrap on .ca-ranked-bar__label, .ca-property-row__label or .ca-property-list__text with overflow: hidden and text-overflow: ellipsis in your own layer; a KpiCard that must not outgrow its column takes min-width: 0 on .ca-kpi",
+			"detect": "<(KpiCard|KpiGrid|RankedBar|PropertyList|PropertyRow|Card|Badge|AppSettings|Drawer)\\b",
+			"codemod": "no",
+			"note": "A label, term or title too long for its box wraps and the box grows (`min-height`) instead of ending with an ellipsis or being cut, so a larger text size or the spacing of WCAG 1.4.12 never cuts it: the RankedBar label, the PropertyRow term, the PropertyList and Card titles (the Card header actions wrap under the title), the inline Badge. A KpiCard is at least as wide as its number and may outgrow a narrow column. Cards in an AppSettings pane or a Drawer body no longer shrink below their content. A text that fits looks the same (#1657)."
 		}
 	]
 }
