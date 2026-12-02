@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
-import { installCommand, OPTIONAL_PEERS } from "../lib/optional-peers.ts";
+import { OPTIONAL_PEERS } from "../lib/optional-peers.ts";
 import { detectFramework } from "./init.ts";
 import { peerChecker } from "./optional-peers.ts";
 import { relPosix } from "./paths.ts";
@@ -82,14 +82,15 @@ function optionalPeerFindings(files: string[], root: string) {
 	for (const file of files.filter((f) => /\.(svelte|ts|js|astro)$/.test(f))) {
 		const src = readFileSync(file, "utf8");
 		for (const need of OPTIONAL_PEERS) {
-			if (has(need.peer)) continue;
+			const lacks = has(need.peer);
+			if (!lacks) continue;
 			const m = src.match(new RegExp(`from\\s+["']${need.entry}["']`));
 			if (m?.index !== undefined)
 				out.push({
 					id: "optional-peer",
 					level: "error",
-					message: `${need.feature} needs the optional peer ${need.peer}`,
-					fix: installCommand(need.peer),
+					message: `${need.feature} needs the optional peer ${need.peer}${lacks.listed ? ", which is listed in package.json but not installed" : ""}`,
+					fix: lacks.fix,
 					file: relPosix(root, file),
 					line: lineOf(src, m.index),
 				});

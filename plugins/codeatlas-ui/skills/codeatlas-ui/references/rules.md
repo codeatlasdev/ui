@@ -837,9 +837,9 @@ What the linters read in the source: tokens instead of literals, one focus syste
 
 ### `optional-peer`: An entry point's optional peer is installed
 
-- Check: An app that imports `@codeatlasdev/ui/charts`, `/table`, `/code`, `/markdown` or `/testing` lists the peer that entry imports (`echarts`, `@tanstack/svelte-table`, `shiki`, `axe-core`).
+- Check: An app that imports `@codeatlasdev/ui/charts`, `/table`, `/code`, `/markdown` or `/testing` has the peer that entry imports (`echarts`, `@tanstack/svelte-table`, `shiki`, `axe-core`) installed, not only listed in `package.json`.
 - Why: The entry imports its peer on its own, and the package does not install it: without it the build fails on a missing export of a placeholder module, which does not name the package.
-- Fix: Install the peer the finding names (`bun add echarts`).
+- Fix: Install the peer the finding names (`bun add echarts`); when it is already listed, run the project's install (`bun install`).
 - Strength: heuristic · error · check by static
 
 ### `svelte-ignore`: A `svelte-ignore` lists warning codes only

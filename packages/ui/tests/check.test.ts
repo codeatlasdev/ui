@@ -198,7 +198,8 @@ describe("check: planted defects", () => {
 
 	it("optional-peer: a value import of an entry whose peer is not installed, with the install command (#1621)", () => {
 		const peers = (installed: string[]) => ({
-			peerInstalled: (p: string) => installed.includes(p),
+			peerProblem: (p: string) =>
+				installed.includes(p) ? undefined : { listed: false, fix: `bun add ${p}` },
 		});
 		const src = `<script lang="ts">
   import { LineChart } from "@codeatlasdev/ui/charts";
@@ -601,6 +602,49 @@ describe("codeatlas-ui check --emit", () => {
 		expect((await stop('{"stop_hook_active":false}', 5)).decision).toBe("block");
 		// a hook input that is not JSON counts as a stop that did not continue
 		expect((await stop("not json", 6)).decision).toBe("block");
+	});
+
+	it("PostToolUse hook: the page that imports a subpath is reported when package.json lists the peer but nothing installed it (#1633)", async () => {
+		const root = project({
+			"package.json": JSON.stringify({ dependencies: { svelte: "^5" } }),
+			"bun.lock": "",
+			"src/routes/+page.svelte": "<h1>hi</h1>\n",
+		});
+		// What the agent does: imports the subpath in the page and lists the peer, but does not install it.
+		writeFileSync(
+			join(root, "package.json"),
+			JSON.stringify({ dependencies: { svelte: "^5", echarts: "^6" } })
+		);
+		writeFileSync(
+			join(root, "src/routes/+page.svelte"),
+			`<script lang="ts">\n  import { LineChart } from "@codeatlasdev/ui/charts";\n</script>\n<LineChart data={[]} />\n`
+		);
+		const hook = async () => {
+			const out: string[] = [];
+			const code = await check(
+				{ targets: [], changed: true, emit: "claude" },
+				{
+					cwd: root,
+					catalog: () => catalog,
+					out: (t) => out.push(t),
+					err: () => {},
+					// What `git diff` lists after the agent's edits: package.json is not a checked file, the page is.
+					git: (args: string[]) =>
+						args[0] === "diff" ? ["package.json", "src/routes/+page.svelte"] : [],
+				}
+			);
+			return { code, text: JSON.parse(out[0]).hookSpecificOutput?.additionalContext as string };
+		};
+		const before = await hook();
+		expect(before.code).toBe(0);
+		expect(before.text).toContain("src/routes/+page.svelte:2:");
+		expect(before.text).toContain("optional-peer");
+		expect(before.text).toContain("listed in package.json but not installed");
+		expect(before.text).toContain("bun install");
+		// Once installed, the same edit passes.
+		mkdirSync(join(root, "node_modules/echarts"), { recursive: true });
+		writeFileSync(join(root, "node_modules/echarts/package.json"), "{}");
+		expect((await hook()).text).toBeUndefined();
 	});
 
 	it("exits 1 and prints no envelope when the check could not run", async () => {

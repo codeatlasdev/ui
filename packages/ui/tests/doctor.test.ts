@@ -98,6 +98,33 @@ describe("doctor", () => {
 		]);
 	});
 
+	it("asks for the install when the peer is listed in package.json but not in node_modules (#1633)", () => {
+		const r = run({
+			...HEALTHY,
+			"bun.lock": "",
+			"package.json": pkg({
+				"@codeatlasdev/ui": "^4.6.0",
+				svelte: "^5.40.0",
+				"@sveltejs/kit": "^2.20.0",
+				echarts: "^6.0.0",
+			}),
+			"src/a.svelte": `<script>import { LineChart } from "@codeatlasdev/ui/charts";</script>\n`,
+		});
+		const peer = r.findings.find((f) => f.id === "optional-peer");
+		expect(peer?.message).toContain("listed in package.json but not installed");
+		expect(peer?.fix).toBe("bun install");
+		expect(peer?.file).toBe("src/a.svelte");
+	});
+
+	it("asks for the add command of the project's package manager when the peer is not listed", () => {
+		const r = run({
+			...HEALTHY,
+			"pnpm-lock.yaml": "",
+			"src/a.svelte": `<script>import { LineChart } from "@codeatlasdev/ui/charts";</script>\n`,
+		});
+		expect(r.findings.find((f) => f.id === "optional-peer")?.fix).toBe("pnpm add echarts");
+	});
+
 	it("does not ask for a peer that is installed in node_modules but not listed", () => {
 		const r = run({
 			...HEALTHY,
@@ -116,6 +143,7 @@ describe("doctor", () => {
 				"@sveltejs/kit": "^2.20.0",
 				"@tanstack/svelte-table": "^9.2.4",
 			}),
+			"node_modules/@tanstack/svelte-table/package.json": "{}",
 			"src/a.svelte": `<script>import { DataTable } from "@codeatlasdev/ui/table";</script>\n`,
 		});
 		expect(r.ids).not.toContain("optional-peer");

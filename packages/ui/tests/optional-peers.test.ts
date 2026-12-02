@@ -55,25 +55,85 @@ describe("peerChecker", () => {
 		return dir;
 	};
 
-	it("counts a peer listed in package.json, installed in node_modules, or hoisted above the project", () => {
+	it("counts a peer installed in node_modules, or hoisted above the project", () => {
 		const dir = project({
-			"package.json": JSON.stringify({ dependencies: { shiki: "^4" } }),
+			"package.json": "{}",
 			"node_modules/echarts/package.json": "{}",
 			"app/package.json": "{}",
 			"app/node_modules/axe-core/package.json": "{}",
 		});
-		const has = peerChecker(dir);
-		expect(has("shiki")).toBe(true);
-		expect(has("echarts")).toBe(true);
-		expect(has("@tanstack/svelte-table")).toBe(false);
+		expect(peerChecker(dir)("echarts")).toBeUndefined();
+		expect(peerChecker(dir)("@tanstack/svelte-table")).toEqual({
+			listed: false,
+			fix: "bun add @tanstack/svelte-table",
+		});
 		const nested = peerChecker(join(dir, "app"));
-		expect(nested("axe-core")).toBe(true);
-		expect(nested("echarts")).toBe(true); // hoisted: found in a node_modules above
+		expect(nested("axe-core")).toBeUndefined();
+		expect(nested("echarts")).toBeUndefined(); // hoisted: found in a node_modules above
+	});
+
+	it("a peer listed in package.json but not installed is a problem whose fix is the install (#1633)", () => {
+		const dir = project({
+			"package.json": JSON.stringify({ devDependencies: { echarts: "^6" } }),
+			"bun.lock": "",
+		});
+		expect(peerChecker(dir)("echarts")).toEqual({ listed: true, fix: "bun install" });
+		// The listing does not hide a hole: a folder with no package.json inside the package is not the package.
+		const hollow = project({
+			"package.json": JSON.stringify({ dependencies: { echarts: "^6" } }),
+			"node_modules/echarts/readme.md": "",
+		});
+		expect(peerChecker(hollow)("echarts")?.listed).toBe(true);
+	});
+
+	it("asks for the install and the add command of the package manager the lockfile names", () => {
+		const cases: [string, string, string][] = [
+			["bun.lock", "bun install", "bun add shiki"],
+			["bun.lockb", "bun install", "bun add shiki"],
+			["pnpm-lock.yaml", "pnpm install", "pnpm add shiki"],
+			["yarn.lock", "yarn", "yarn add shiki"],
+			["package-lock.json", "npm install", "npm install shiki"],
+			["", "bun install", "bun add shiki"], // no lockfile: the package's own default
+		];
+		for (const [lock, install, add] of cases) {
+			const dir = project({
+				"package.json": JSON.stringify({ dependencies: { echarts: "^6" } }),
+				...(lock ? { [lock]: "" } : {}),
+			});
+			expect(peerChecker(dir)("echarts")?.fix).toBe(install);
+			expect(peerChecker(dir)("shiki")?.fix).toBe(add);
+		}
+	});
+
+	it("takes the lockfile of a workspace above the project", () => {
+		const dir = project({
+			"pnpm-lock.yaml": "",
+			"app/package.json": JSON.stringify({ dependencies: { echarts: "^6" } }),
+		});
+		expect(peerChecker(join(dir, "app"))("echarts")).toEqual({
+			listed: true,
+			fix: "pnpm install",
+		});
+	});
+
+	it("Yarn Plug'n'Play has no node_modules: the listing is trusted, an unlisted peer is still missing", () => {
+		const dir = project({
+			"package.json": JSON.stringify({ dependencies: { echarts: "^6" } }),
+			"yarn.lock": "",
+			".pnp.cjs": "",
+		});
+		expect(peerChecker(dir)("echarts")).toBeUndefined();
+		expect(peerChecker(dir)("shiki")).toEqual({ listed: false, fix: "yarn add shiki" });
+		const nested = project({
+			".pnp.cjs": "",
+			"app/package.json": JSON.stringify({ dependencies: { echarts: "^6" } }),
+		});
+		expect(peerChecker(join(nested, "app"))("echarts")).toBeUndefined();
 	});
 
 	it("cannot judge a directory with no package.json or one that does not parse: nothing is reported", () => {
-		expect(peerChecker(project({ "a.txt": "x" }))("echarts")).toBe(true);
-		expect(peerChecker(project({ "package.json": "{" }))("echarts")).toBe(true);
+		expect(peerChecker(project({ "a.txt": "x" }))("echarts")).toBeUndefined();
+		expect(peerChecker(project({ "package.json": "{" }))("echarts")).toBeUndefined();
 	});
 });
 

@@ -13,7 +13,7 @@
  * that names the real API.
  */
 import { type AST, parse } from "svelte/compiler";
-import { installCommand, missingPeerMessage, peerOf } from "../../lib/optional-peers.ts";
+import { missingPeerMessage, type PeerProblem, peerOf } from "../../lib/optional-peers.ts";
 import { findingFrom, getRule, rules as registry } from "../../lib/rules/index.ts";
 import { type GuardOptions, guardSource } from "../ui-guard.ts";
 import { unstableSelectors } from "../workarounds.ts";
@@ -59,8 +59,8 @@ const GUARD_RULE = new Map(
 const DEEP_PATH = /node_modules\/@codeatlasdev\/ui\//;
 
 export interface CheckOptions extends GuardOptions {
-	/** Whether an optional peer is installed in the project (`peerChecker`); without it `optional-peer` does not run. */
-	peerInstalled?: (peer: string) => boolean;
+	/** What an optional peer lacks in the project (`peerChecker`); without it `optional-peer` does not run. */
+	peerProblem?: (peer: string) => PeerProblem | undefined;
 	/** Skip the `ui-guard` rules: only the checks that need the manifest. */
 	guard?: boolean;
 }
@@ -82,7 +82,7 @@ export function checkSource(
 	file: string,
 	src: string,
 	catalog: Catalog,
-	{ guard = true, peerInstalled, ...guardOptions }: CheckOptions = {}
+	{ guard = true, peerProblem, ...guardOptions }: CheckOptions = {}
 ): CheckFinding[] {
 	const out: CheckFinding[] = [];
 	const starts = lineStarts(src);
@@ -101,7 +101,7 @@ export function checkSource(
 		if (r) out.push({ ...findingFrom(r, measured, { fix }), source: where(offset) });
 	};
 
-	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report, peerInstalled);
+	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report, peerProblem);
 	for (const s of unstableSelectors(src, file, catalog.stableParts)) {
 		const offset = starts[s.line - 1] + s.column - 1;
 		report(
@@ -128,7 +128,7 @@ function checkMarkup(
 	src: string,
 	catalog: Catalog,
 	report: Report,
-	peerInstalled?: (peer: string) => boolean
+	peerProblem?: (peer: string) => PeerProblem | undefined
 ) {
 	let root: AST.Root;
 	try {
@@ -142,7 +142,7 @@ function checkMarkup(
 	for (const script of [root.module, root.instance])
 		for (const node of (script?.content.body ?? []) as unknown as ImportNode[]) {
 			if (node.type !== "ImportDeclaration") continue;
-			checkImport(node, catalog, report, named, spaces, peerInstalled);
+			checkImport(node, catalog, report, named, spaces, peerProblem);
 		}
 	if (named.size || spaces.size)
 		walk(root.fragment as unknown as Node, (n) => checkUse(n, catalog, report, named, spaces));
@@ -157,7 +157,7 @@ function checkImport(
 	report: Report,
 	named: Map<string, { spec: string; imported: string }>,
 	spaces: Map<string, string>,
-	peerInstalled?: (peer: string) => boolean
+	peerProblem?: (peer: string) => PeerProblem | undefined
 ) {
 	const spec = node.source.value;
 	const at = node.source.start;
@@ -175,8 +175,8 @@ function checkImport(
 	}
 	const need = peerOf(spec);
 	// A type-only import is erased: the peer is needed to build the app only when a value comes from the entry.
-	if (need && peerInstalled && node.importKind !== "type" && !peerInstalled(need.peer))
-		report("optional-peer", at, missingPeerMessage(need), installCommand(need.peer));
+	const lacks = need && node.importKind !== "type" ? peerProblem?.(need.peer) : undefined;
+	if (need && lacks) report("optional-peer", at, missingPeerMessage(need, lacks.listed), lacks.fix);
 	const exported = catalog.exportsAt.get(spec);
 	if (!exported) return; // a CSS or JSON entry, or one the manifest does not list: nothing to compare
 	for (const s of node.specifiers) {

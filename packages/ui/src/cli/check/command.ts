@@ -112,7 +112,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	try {
 		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"));
 		result = targets.length
-			? runCheck(targets, env.catalog(), { cwd, ...config, peerInstalled: peerChecker(cwd) })
+			? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
 			: { files: [], findings: [], errors: [] };
 	} catch (e) {
 		err(e instanceof CatalogError ? e.message : `could not check: ${(e as Error).message}`);
