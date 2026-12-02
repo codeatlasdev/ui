@@ -11,10 +11,12 @@
     class?:      string;
     /**
      * `scroll` (default): regular table. `cards`: when its own width is below the `sm` breakpoint (600px)
-     * each row becomes a card. Each cell's caption is its column header; set `data-label` on a
-     * `<td>` only to override it. `data-cell="multi"` on a `<td>` (chips, tags) puts the value under
-     * its caption at the card's full width; `data-cell="actions"` moves the cell into the card header,
-     * without a caption. A column whose header is visually hidden (`.ca-sr-only`) is an actions column.
+     * each row becomes a card and the header row is hidden visually (it stays for screen readers). Each cell's
+     * caption is its column header, filled in the browser after hydration; in a server-rendered page write
+     * `data-label` on every `<td>`, so the first paint already has its final layout (a caption that arrives
+     * later narrows the value and shifts the rows below). `data-cell="multi"` on a `<td>` (chips, tags) puts
+     * the value under its caption at the card's full width; `data-cell="actions"` moves the cell into the
+     * card header, without a caption. A column whose header is visually hidden (`.ca-sr-only`) is an actions column.
      */
     responsive?: 'scroll' | 'cards';
     /** Loading placeholder: the table keeps its exact box (rows stay laid out, hidden) and is announced as busy. Pass the same rows you will show, or placeholder rows, so the height matches. */
@@ -179,6 +181,8 @@
       border-radius: var(--ca-radius-lg);
       overflow: clip; /* clip, not hidden: hidden would make the table the sticky thead's scroller */
       font-size: var(--ca-font-size-body2);
+      /* Cells hold counts, prices and dates: tabular digits keep a column aligned and a value that changes from shifting its neighbours. */
+      font-variant-numeric: tabular-nums;
       color: var(--ca-text-primary);
     }
 
@@ -373,6 +377,11 @@
     @container (max-width: 599.98px) {
       .ca-table--cards { border: none; border-radius: 0; overflow: visible; }
 
+      /* The header row becomes the cells' captions: utilities.css hides it (a 1px clip box, still read by screen
+         readers), but the sticky `thead` rule above is in this later layer and won with `position: sticky`, so the
+         "hidden" header kept its height and its full 700px of width and scrolled the cards sideways (#1632). */
+      .ca-table--cards :global(thead) { position: revert-layer; }
+
       .ca-table--cards,
       .ca-table--cards :global(tbody),
       .ca-table--cards :global(tr),
@@ -441,6 +450,12 @@
         row-gap: var(--ca-space-1);
       }
       .ca-table--cards :global(tbody td[data-cell='multi'] > *) { justify-self: stretch; }
+      /* Before the caption arrives (server HTML, the browser adds `data-label` after hydration) the caption's line is
+         already there, empty, so the chips do not drop by a line and push every card below it (#1632). */
+      .ca-table--cards :global(tbody td[data-cell='multi']:not([data-label], :first-child))::before {
+        content: '\200b';
+        font-size: var(--ca-font-size-micro);
+      }
 
       /* The actions cell joins the card header, beside the identifying first cell: a third track
          on that row's grid, no caption, no row of its own. */

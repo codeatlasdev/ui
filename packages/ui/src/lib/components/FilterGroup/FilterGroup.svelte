@@ -66,6 +66,9 @@
     .ca-filter-group {
       display: inline-flex;
       align-items: center;
+      /* More options than the row holds: the pills wrap inside the group instead of running past the edge. */
+      flex-wrap: wrap;
+      max-width: 100%;
       gap: var(--ca-space-0-5);
       padding: var(--ca-space-1);
       border-radius: var(--ca-radius-pill);
