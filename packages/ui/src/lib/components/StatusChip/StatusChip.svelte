@@ -23,15 +23,14 @@
     .ca-status-chip {
       display: inline-flex;
       align-items: center;
-      height: calc(var(--ca-space-5) + var(--ca-space-0-5));
+      min-height: calc(var(--ca-space-5) + var(--ca-space-0-5));
       border-radius: var(--ca-radius-pill);
-      padding: 0 var(--ca-space-2);
+      padding: var(--ca-space-0-5) var(--ca-space-2);
       font-size: var(--ca-font-size-caption);
       font-weight: var(--ca-font-weight-medium);
-      line-height: 1;
-      /* A single-line pill like the inline Badge (#1232): never wraps out of its fixed height. In a cell
-         narrower than the label it shrinks to the cell and ends the label with an ellipsis. */
-      white-space: nowrap;
+      line-height: var(--ca-line-height-snug);
+      /* One line when it fits. In a cell narrower than the label, or under a larger text size or the spacing of
+         WCAG 1.4.12, the label wraps and the pill grows: the pill never cuts its text (#1232, #1619). */
       flex: none;
       max-width: 100%;
       min-width: 0;
@@ -39,8 +38,7 @@
 
     .ca-status-chip__label {
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
     .ca-status-chip--success {

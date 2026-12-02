@@ -9,7 +9,7 @@ Stat — a card-less statistic: label, big number, optional unit, trend and hint
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `label` | `string` |  | What is measured. One line: truncates with an ellipsis when the container is narrow. |
+| `label` | `string` |  | What is measured. Wraps when the container is narrow or the text is enlarged: it is never cut. |
 | `value` | `string \| number \| null` |  | The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data" in the same box as a number, so the layout does not move when data arrives. |
 | `format?` | `'number' \| 'currency' \| 'percent'` |  | How a number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`) or `'percent'` (the number is already in percent points: `18.4` is "18.4%"). Without it a number is written as is. |
 | `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`, as the money helpers. |

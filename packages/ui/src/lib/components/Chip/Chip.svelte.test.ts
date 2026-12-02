@@ -33,8 +33,9 @@ describe("Chip", () => {
 	});
 
 	// #1340: a long label in a narrow flex cell wrapped to two lines and spilled out of the 20px pill.
+	// #1619: the pill now grows with the wrapped label instead of ending it with an ellipsis.
 	it.each(["sm", "md"] as const)(
-		"size %s keeps a long label on one line inside a narrow cell",
+		"size %s wraps a long label inside a narrow cell and the chip grows around it",
 		async (size) => {
 			const screen = await render(Chip, {
 				size,
@@ -47,12 +48,14 @@ describe("Chip", () => {
 			const range = document.createRange();
 			range.selectNodeContents(label);
 			const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-			expect(lines.size).toBe(1);
-			expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(
-				cell.getBoundingClientRect().right + 0.5
-			);
-			expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
-			expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+			expect(lines.size).toBeGreaterThan(1);
+			const box = chip.getBoundingClientRect();
+			expect(box.right).toBeLessThanOrEqual(cell.getBoundingClientRect().right + 0.5);
+			for (const r of range.getClientRects()) {
+				expect(r.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+				expect(r.top).toBeGreaterThanOrEqual(box.top - 0.5);
+			}
+			expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
 		}
 	);
 });

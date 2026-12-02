@@ -328,8 +328,8 @@
       align-items: center;
       justify-content: space-between;
       gap: var(--ca-space-2);
-      height: var(--ca-control-height);
-      padding: 0 var(--ca-space-2-5);
+      min-height: var(--ca-control-height);
+      padding: var(--ca-space-1) var(--ca-space-2-5);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
       background: var(--ca-field-bg);
       border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
@@ -348,7 +348,6 @@
 
     @media (pointer: coarse) {
       :global(.ca-sel__trigger) {
-        height: auto;
         min-height: var(--ca-touch-target);
       }
     }
@@ -372,10 +371,9 @@
 
     .ca-sel__value {
       flex: 1;
+      min-width: 0;
       text-align: left;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .ca-sel__value--placeholder {
@@ -467,8 +465,8 @@
 
     /* ── Size: sm ──────────────────────────────────────────────── */
     .ca-sel--sm :global(.ca-sel__trigger) {
-      height: var(--ca-control-height-sm);
-      padding: 0 var(--ca-space-2);
+      min-height: var(--ca-control-height-sm);
+      padding: calc(var(--ca-space-1) / 2) var(--ca-space-2);
       font-size: var(--ca-input-font-size-sm);
     }
 

@@ -21,7 +21,7 @@
 
   /** Other attributes go to the `<dl>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDListElement>, 'class' | 'children'> {
-    /** What is measured. One line: truncates with an ellipsis when the container is narrow. */
+    /** What is measured. Wraps when the container is narrow or the text is enlarged: it is never cut. */
     label: string;
     /**
      * The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data"
@@ -181,9 +181,7 @@
       margin: 0;
       min-width: 0;
       max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       font-size: var(--ca-stat-label-size, var(--ca-font-size-micro));
       font-weight: var(--ca-stat-label-weight, var(--ca-font-weight-semibold));
       color: var(--ca-text-secondary);
