@@ -30,6 +30,8 @@ The core bundle stays small. Heavy features are separate entry points with optio
 | Brand icons (`caBrandPlugin`) | `@codeatlasdev/ui/vite` | `@resvg/resvg-js` and `png-to-ico` |
 | `migrate` command | `bunx @codeatlasdev/ui migrate --from <major> --to <major>` | `typescript` (resolved from the project; without it the command prints the install hint and exits 1) |
 
+An import of one of these entries without its peer stops the build at the import, with the peer's name and `bun add <peer>` (`caThemePlugin`, and `caUI` in Astro, check it when Vite resolves the import), instead of `MISSING_EXPORT ... __vite-optional-peer-dep`. `codeatlas-ui doctor` and `codeatlas-ui check` report the same import, with `file:line`, before you build.
+
 `@sveltejs/kit` and `astro` are optional peers too: install the one your app uses. Icons are `@lucide/svelte` components. The package depends on it for its own icons, but Bun's isolated linker (and pnpm) do not expose a dependency's dependency to your app, so `import { ArrowRight } from "@lucide/svelte"` fails until you run `bun add @lucide/svelte` yourself.
 
 ### Release channels
@@ -377,7 +379,7 @@ Reload with the toggle on dark and check that there is no white flash. Continue 
 | Finding | What it checks |
 |---|---|
 | `peer-svelte`, `peer-kit` | Svelte is at least 5.33 and SvelteKit is 2.12 or 3. |
-| `optional-peer` | An app that imports `/table`, `/charts`, `/code` or `/testing` lists the optional peer that entry needs (`@tanstack/svelte-table`, `echarts`, `shiki`, `axe-core`). |
+| `optional-peer` | An app that imports `/table`, `/charts`, `/code`, `/markdown` or `/testing` (the entry itself, not `/testing/detectors`) has the optional peer that entry needs (`@tanstack/svelte-table`, `echarts`, `shiki`, `axe-core`) in `package.json` or `node_modules`. |
 | `wiring-vite`, `wiring-hook`, `wiring-handle-error`, `wiring-css` | `caThemePlugin` in the Vite config, `caThemeHandle` and `handleError` in `hooks.server`, and the `global.css` import. `init --write` adds all four. |
 | `viewport-fit` | The viewport meta carries `viewport-fit=cover`, so the safe-area tokens are not zero. |
 | `root-font-size` | App CSS does not set `font-size` on `html` or `:root`, which resizes every component. |

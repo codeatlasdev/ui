@@ -105,6 +105,18 @@ export const code: RuleTopic = {
 			checkable: "static",
 		},
 		{
+			id: "optional-peer",
+			title: "An entry point's optional peer is installed",
+			check:
+				"An app that imports `@codeatlasdev/ui/charts`, `/table`, `/code`, `/markdown` or `/testing` lists the peer that entry imports (`echarts`, `@tanstack/svelte-table`, `shiki`, `axe-core`).",
+			why: "The entry imports its peer on its own, and the package does not install it: without it the build fails on a missing export of a placeholder module, which does not name the package.",
+			fix: "Install the peer the finding names (`bun add echarts`).",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+		},
+		{
 			id: "svelte-ignore",
 			title: "A `svelte-ignore` lists warning codes only",
 			check: "A `svelte-ignore` comment holds only warning codes, with no prose after them.",

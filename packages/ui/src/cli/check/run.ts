@@ -2,9 +2,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { relPosix } from "../paths.ts";
-import type { GuardOptions } from "../ui-guard.ts";
 import type { Catalog } from "./catalog.ts";
-import { checkSource, ParseError } from "./source.ts";
+import { type CheckOptions, checkSource, ParseError } from "./source.ts";
 import type { CheckResult } from "./types.ts";
 
 /** The files the static check reads: components, Astro pages and style sheets. */
@@ -65,10 +64,8 @@ export function projectFiles(cwd: string, run: Git = git): string[] {
 	}
 }
 
-export interface RunOptions extends GuardOptions {
+export interface RunOptions extends CheckOptions {
 	cwd?: string;
-	/** Skip the `ui-guard` rules. */
-	guard?: boolean;
 }
 
 /**

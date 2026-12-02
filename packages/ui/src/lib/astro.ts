@@ -20,6 +20,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { AUDIT_MODULE, auditHooks } from "./dev/audit-plugin.js";
+import { optionalPeerResolver } from "./optional-peer-resolver.js";
 import { type AeoOptions, aeoAssets, llmsFiles } from "./seo/aeo.js";
 import { warnPresetContrast } from "./theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
@@ -104,6 +105,7 @@ function headFirstHooks(markup: string, themeOptions: ThemeOptions, audit: boole
 								? `export default ${JSON.stringify(markup)};\nexport const defaults = ${JSON.stringify(themeOptions)};`
 								: null,
 					},
+					{ name: "@codeatlasdev/ui:peers", resolveId: optionalPeerResolver() },
 				],
 				ssr: { noExternal: SSR_NO_EXTERNAL },
 			},

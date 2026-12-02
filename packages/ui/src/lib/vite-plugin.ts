@@ -41,6 +41,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { auditHooks } from "./dev/audit-plugin.js";
 import { type ErrorHtmlOptions, errorHtml } from "./kit/error-html.js";
+import { optionalPeerResolver } from "./optional-peer-resolver.js";
 import { warnPresetContrast } from "./theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
 import { CA_THEME_MARKER, THEME_SCRIPT, type ThemeOptions, themeHead } from "./theme-script.js";
@@ -111,12 +112,20 @@ export function caThemePlugin(
 ): Plugin {
 	const head = themeHead(options);
 	const auditing = audit ? auditHooks() : null;
+	const checkPeers = optionalPeerResolver();
 	warnPresetContrast(defineTheme(options), "caThemePlugin");
 	let root = "";
 	let isBuild = false;
 
 	const plugin: Plugin = {
 		...auditing?.hooks,
+		// The overlay's virtual module first, else the check of the optional peers.
+		async resolveId(source, importer, options) {
+			const own = (auditing?.hooks.resolveId as ((id: string) => string | null) | undefined)?.(
+				source
+			);
+			return own ?? checkPeers.call(this, source, importer, options);
+		},
 		name: "codeatlasdev-ui:theme",
 		// "pre" so configResolved runs before SvelteKit inspects plugins (below).
 		enforce: "pre",
