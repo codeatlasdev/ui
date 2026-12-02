@@ -382,6 +382,21 @@ function inPage([only, o, rawText]: [
 		});
 	const px = (v: string) => parseFloat(v) || 0;
 	const num = (n: number) => Math.round(n);
+	// The span [l, r] of `el` (viewport x) as the screen shows it. A horizontal scroller (`overflow-x` auto or
+	// scroll) shows only its own box at its scroll position: what lies past it is reached by scrolling, not
+	// cut, so the span is clamped to it. A side clamped by a scroller flush with the viewport has no edge of
+	// its own to judge (the items run under the scroller's): it goes 1e9 px away, out of every distance and
+	// every cut test. Under `hidden` or `clip` nothing scrolls, and the span is left as it is (#1642).
+	const scrolled = (el: El, l: number, r: number): [number, number] => {
+		for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+			if (!/auto|scroll/.test(getComputedStyle(p).overflowX)) continue;
+			const pl = p.getBoundingClientRect().left + p.clientLeft;
+			const pr = pl + p.clientWidth;
+			if (l < pl - 0.5) l = Math.abs(pl) <= 0.5 ? 1e9 : pl;
+			if (r > pr + 0.5) r = Math.abs(pr - vw) <= 0.5 ? -1e9 : pr;
+		}
+		return [l, r];
+	};
 
 	const all = [...document.body.querySelectorAll("*")].filter(
 		(el) => !/^(SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE|HEAD)$/.test(el.tagName)
@@ -466,19 +481,19 @@ function inPage([only, o, rawText]: [
 			if (!(ownText(el) !== "" || (tag && tag !== "HR" && tag !== "PROGRESS"))) continue;
 			const r = el.getBoundingClientRect();
 			if (r.width >= vw * 0.96 && (!ownText(el) || r.left <= 0.5) && tag) continue;
-			let left = r.left;
-			let right = vw - r.right;
+			let from = r.left;
+			let to = r.right;
 			if (ownText(el)) {
 				const range = document.createRange();
 				range.selectNodeContents(el);
 				const rr = [...range.getClientRects()].filter((x) => x.width > 0);
 				if (rr.length) {
-					left = Math.min(...rr.map((x) => x.left));
-					right = vw - Math.max(...rr.map((x) => x.right));
+					from = Math.min(...rr.map((x) => x.left));
+					to = Math.max(...rr.map((x) => x.right));
 					// Text that overflows a clipping box is not on screen beyond it.
 					if (getComputedStyle(el).overflowX !== "visible") {
-						left = Math.max(left, r.left);
-						right = Math.max(right, vw - r.right);
+						from = Math.max(from, r.left);
+						to = Math.min(to, r.right);
 					}
 				}
 			}
@@ -488,12 +503,16 @@ function inPage([only, o, rawText]: [
 			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
 				if (getComputedStyle(p).overflowX === "visible") continue;
 				const c = p.getBoundingClientRect();
-				if (left >= c.right - 0.5 || vw - right <= c.left + 0.5) {
+				if (from >= c.right - 0.5 || to <= c.left + 0.5) {
 					clipped = true;
 					break;
 				}
 			}
 			if (clipped) continue;
+			// Inside a scroll strip, the side its box cuts is the strip's edge: the strip keeps the gutter,
+			// unless it is full-bleed (flush with the viewport), and the items run under its edge.
+			const [left, end] = scrolled(el, from, to);
+			const right = vw - end;
 			const edge = Math.min(left, right);
 			if (edge < o.gutterPx && !seen.has(el)) {
 				seen.add(el);
@@ -801,8 +820,12 @@ function inPage([only, o, rawText]: [
 				const avail = blk && bs ? blk.clientWidth - px(bs.paddingLeft) - px(bs.paddingRight) : vw;
 				const ch = avail / (fs * 0.55);
 				const cs = getComputedStyle(el);
-				const left = Math.min(...rects.map((r) => r.left));
-				const right = Math.max(...rects.map((r) => r.right));
+				// What a horizontal scroll strip shows is its box: a label past it is reached by scrolling, not cut.
+				const [left, right] = scrolled(
+					el,
+					Math.min(...rects.map((r) => r.left)),
+					Math.max(...rects.map((r) => r.right))
+				);
 				const cut =
 					left < -1 ||
 					right > vw + 1 ||

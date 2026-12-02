@@ -110,7 +110,8 @@ export const text: RuleTopic = {
 		{
 			id: "label-measure",
 			title: "A wrapping label has room",
-			check: "A label that wraps has a column at least 20 ch wide and takes at most 3 lines.",
+			check:
+				"A label that wraps has a column at least 20 ch wide and takes at most 3 lines, and no edge cuts it (a label past the box of a horizontal scroll strip is reached by scrolling, not cut).",
 			why: "A label squeezed into a narrow column breaks into one word per line and is hard to scan.",
 			fix: "Stack the label above its field (`Field`) or give its column `min-width: 20ch`.",
 			strength: "heuristic",
