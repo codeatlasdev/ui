@@ -597,7 +597,7 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	// WCAG 2.5.8, as the Understanding document states it. A target is undersized when no 24 by 24 square
 	// fits in it; it still passes when a circle of 24 px diameter centred on it meets no other target and no
 	// circle of another undersized target. Exempt: a link inside a sentence, an input the browser draws at its
-	// own size. A control with a label is measured with its label (the label activates it); the expanded
+	// own size. A control with a label is measured with its label (the label activates it), a text input with the field box around it; the expanded
 	// `::after` hit area of a library control counts. Under a coarse pointer a target under 44 px is a warning.
 	if (want("target-size")) {
 		const TARGET =
@@ -622,6 +622,11 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 			const rects = [el.getBoundingClientRect()];
 			for (const lab of input.labels ?? [])
 				if (visible(lab)) rects.push(lab.getBoundingClientRect());
+			// A text field's box (`data-ca-field-ring`) hands a tap to the input inside it: that box is the target.
+			const box = el.closest("input:not([type=checkbox],[type=radio]),textarea")
+				? el.closest("[data-ca-field-ring]")
+				: null;
+			if (box && box !== el) rects.push(box.getBoundingClientRect());
 			const after = getComputedStyle(el, "::after");
 			let l = Math.min(...rects.map((x) => x.left));
 			let t = Math.min(...rects.map((x) => x.top));

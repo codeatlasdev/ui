@@ -24,6 +24,12 @@ export const FIXTURE_PAGES: Record<string, string> = {
 	"/small-target": page(
 		`<h1>Orders</h1><p>Two icon buttons are only 16 px.</p><div style="display:flex;gap:4px"><button id="tiny" aria-label="Close" style="min-width:0;min-height:0;width:16px;height:16px;padding:0">x</button><button id="tiny2" aria-label="Pin" style="min-width:0;min-height:0;width:16px;height:16px;padding:0">y</button></div><script>document.getElementById("tiny").__svelte_meta={loc:{file:"src/routes/orders/+page.svelte",line:12,column:2}}</script>`
 	),
+	// target-size-coarse (#1618): a 36 px button that the page itself grows to 44 px under `(pointer: coarse)`, the way
+	// the library does. Under a phone width the audit must judge it with the coarse layout: clean.
+	"/coarse-grown": page(
+		`<h1>Orders</h1><p>A button that is 36 px for a mouse and 44 px for a finger.</p><button class="grow">Save</button>`,
+		`button.grow{min-height:36px;min-width:36px}@media (pointer:coarse){button.grow{min-height:44px;min-width:44px}}`
+	),
 	// cls: a banner arrives 250 ms after the load and pushes the whole page down.
 	"/late-banner": page(
 		`<div id="top"></div><h1>Orders</h1><p>This page moves when the banner arrives.</p><div style="height:1200px;background:#e8eefc"></div><script>setTimeout(()=>{const b=document.createElement("div");b.style.cssText="height:200px;background:#f87171";document.getElementById("top").append(b)},250)</script>`
@@ -44,6 +50,7 @@ export const FIXTURE_PAGES: Record<string, string> = {
 export const ANSWER_KEY: Record<string, string[]> = {
 	"/clean": [],
 	"/small-target": ["target-size"],
+	"/coarse-grown": [],
 	"/wide-box": ["reflow-320"],
 	"/glued-fields": ["tight-stack"],
 	"/focus-drop": ["focus-after-tap"],
