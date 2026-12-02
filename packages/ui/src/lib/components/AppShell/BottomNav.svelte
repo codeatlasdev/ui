@@ -242,7 +242,7 @@
       right: 0;
       /* The bar's own background runs through the home-indicator inset: no dark band below it. */
       box-sizing: border-box;
-      height: calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom));
+      min-height: calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom));
       padding: 0 var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
       display: none;
       flex-direction: row;
@@ -284,7 +284,7 @@
       cursor: pointer;
       color: var(--ca-text-secondary);
       transition: color var(--ca-paint-fast) var(--ca-ease-standard);
-      padding: 0 var(--ca-space-0-5);
+      padding: var(--ca-space-1) var(--ca-space-0-5);
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -364,9 +364,8 @@
       font-size: var(--ca-font-size-micro);
       font-weight: var(--ca-font-weight-medium);
       line-height: var(--ca-line-height-tight);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-align: center;
+      overflow-wrap: anywhere;
     }
 }
 </style>

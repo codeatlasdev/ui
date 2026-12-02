@@ -108,13 +108,13 @@
       align-items: center;
       gap: var(--ca-space-1);
       padding: 0 var(--ca-space-1) 0 0;
-      height: var(--ca-control-height);
+      min-height: var(--ca-control-height);
       border-radius: var(--ca-radius-md);
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-regular);
       letter-spacing: var(--ca-label-tracking);
       color: var(--ca-text-secondary);
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       overflow: hidden;
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
@@ -142,7 +142,7 @@
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
-      padding: 0 var(--ca-space-1-5) 0 var(--ca-space-3-5);
+      padding: var(--ca-space-1-5) var(--ca-space-1-5) var(--ca-space-1-5) var(--ca-space-3-5);
       border-radius: inherit;
       color: inherit;
       text-decoration: none;
@@ -235,11 +235,10 @@
       color: var(--ca-brand-text);
     }
 
+    /* A long label wraps and the row grows (#1643): a larger text size or the spacing of WCAG 1.4.12 never cuts it. */
     .ca-nav-item__label {
       flex: 1;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .ca-nav-item__badge {

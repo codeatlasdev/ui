@@ -99,9 +99,7 @@
     .ca-stepper__count { flex: none; color: var(--ca-text-secondary); }
     .ca-stepper--compact .ca-stepper__label {
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
     .ca-stepper__bar {
       height: var(--ca-space-1);

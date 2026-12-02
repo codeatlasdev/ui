@@ -217,6 +217,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: A label, title or selected value too long for its box wraps and the box grows (`min-height`) instead of ending with an ellipsis, so a larger text size or the spacing of WCAG 1.4.12 never cuts it. A text that fits looks the same (#1619).
 
+### `v5-nav-labels-wrap-not-clipped`
+
+- **Before** (behavior): <AppShellLayout>, <AppSettings>, <Stepper>, <SegmentedControl>
+- **After**: give the nav a width that holds the label, or shorten it (NavModule.shortLabel for the bottom bar); to keep one line with an ellipsis, set white-space: nowrap on .ca-nav-item, .ca-panel__title, .ca-bottom-nav__label, .ca-mobile-header__title, .ca-app-settings__nav-label or .ca-stepper__label with overflow: hidden and text-overflow: ellipsis in your own layer
+- **migrate**: no
+- **Why / notes**: A navigation label too long for its box wraps and the box grows (`min-height`) instead of ending with an ellipsis: the AppSettings side list, the AppShell panel rows and title, the bottom bar tabs, the mobile header title, the compact Stepper label and the SegmentedControl segment. The AppSettings strip below 900px keeps one line and scrolls; the rail captions stay one line and carry the full name as `title`; the SegmentedControl `sizing: 'equal'` keeps its ellipsis and `title`. A label that fits looks the same (#1643).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
