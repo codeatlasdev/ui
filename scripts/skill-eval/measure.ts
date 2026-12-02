@@ -9,9 +9,8 @@ import type { Finding } from "./types.ts";
 // `codeatlas-ui check` on the files that changed (plus the seeded ones). Used for a run and for the baseline
 // of a review task, so both are measured the same way.
 //
-// The audit runs with `--no-tap`: with the tap check a button that navigates (`location.href`, a link-button)
-// destroys the page context and the audit reports "did not render" for a page that renders. The harness measures
-// every run alike, so that rule (`focus-after-tap`) is not part of the evaluation until the audit survives it.
+// The audit runs with its tap check: since #1620 a button that navigates no longer unrenders the page, so
+// `focus-after-tap` is measured like every other rule (the v0 baseline ran with `--no-tap`).
 
 export interface Measured {
 	built: boolean;
@@ -193,7 +192,6 @@ export async function measure(opts: {
 				"audit",
 				url,
 				...opts.routes,
-				"--no-tap",
 				"--format",
 				"json",
 				"--out",

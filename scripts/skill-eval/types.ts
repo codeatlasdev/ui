@@ -106,7 +106,9 @@ export type RunStatus =
 	| "timeout"
 	| "build-failed"
 	| "render-failed"
-	| "setup-failed";
+	| "setup-failed"
+	/** The agent never worked (quota, auth, rate limit): never a result, never in an aggregate (#1634). */
+	| "agent-unavailable";
 
 export interface RunResult {
 	id: string;

@@ -16,6 +16,7 @@ import {
 	parseAgent,
 	parseCodexRollout,
 	scrub,
+	unavailableReason,
 	wrapPrompt,
 } from "./agents.ts";
 import { cleanEnv, exec } from "./exec.ts";
@@ -153,6 +154,25 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 					join(root, ".codeatlas/check-baseline.json")
 				);
 		}
+		// An agent that never worked measures the account, not the model (#1634): no build, no audit, and the caller
+		// keeps it out of the results so a later invocation runs it again.
+		const unavailable = unavailableReason(parsed);
+		if (unavailable)
+			return {
+				...base,
+				status: "agent-unavailable",
+				reason: unavailable,
+				built: false,
+				rendered: false,
+				findings: [],
+				errors: 0,
+				warns: 0,
+				score: 0,
+				wallMs: { agent: agent.ms, build: 0, audit: 0, total: agent.ms },
+				usage: parsed.usage,
+				activity: parsed.activity,
+				transcript: [],
+			};
 		let status: RunStatus = "ok";
 		let reason: string | undefined;
 		if (agent.timedOut) {
@@ -287,4 +307,16 @@ export function rescore(r: RunResult, task: Task, runDir: string, baseline?: Fin
 export async function refreshBaseline(task: Task, tarball: string, outDir: string) {
 	rmSync(join(outDir, "baselines", `${task.id}.json`), { force: true });
 	return seedBaseline(task, tarball, outDir);
+}
+
+/** Stops a model after `limit` unavailable runs in a row (an exhausted quota stays exhausted); see #1634. */
+export class ModelGate {
+	private readonly streak = new Map<string, number>();
+	constructor(readonly limit: number) {}
+	record(model: string, unavailable: boolean): void {
+		this.streak.set(model, unavailable ? (this.streak.get(model) ?? 0) + 1 : 0);
+	}
+	blocked(model: string): boolean {
+		return (this.streak.get(model) ?? 0) >= this.limit;
+	}
 }

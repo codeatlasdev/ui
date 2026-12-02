@@ -25,7 +25,7 @@ bun scripts/skill-eval/cli.ts --compare docs/ax-eval/<old>.json docs/ax-eval/<ne
 | `--overwrite` | | replace an existing `docs/ax-eval/<date>-<label>` report; without it the harness refuses, and the label `baseline` is only written with `--label baseline` given explicitly (a smoke or a trial never replaces a recorded evaluation) |
 | `--dry-run`, `--report-only` | | print the plan; rebuild the report from the saved runs, counting their raw `check.json` and `audit.json` again (a change to how findings are counted applies to every saved run without an agent) |
 
-A run that was saved is skipped when the command is repeated with the same `--label`, so an interrupted evaluation resumes.
+A run that was saved is skipped when the command is repeated with the same `--label`, so an interrupted evaluation resumes. A run whose agent never worked (an account usage limit, auth or rate limit error before any tool call) is not a result: it is written as `unavailable.json`, kept out of every table and of the gate, named in the report's conditions, and run again by the same command later; after 2 in a row the rest of that model's runs are skipped for this invocation (#1634).
 
 ## What one run is
 
@@ -52,7 +52,7 @@ The **score** (0 to 100) exists only to take a paired difference: a build is `10
 
 Tasks are data (`scripts/skill-eval/tasks/*.json`): the brief as a user writes it in both languages, the realistic data (including a long name and a failed payment), the states that must exist (reported as found or not in the source, not scored), the routes to audit. A review task points at a `seeds/<name>/` tree and carries the answer key: for each planted defect, the rule that must report it and the file or route. The harness refuses to start when a key lists a defect that no detector reports on the untouched seed.
 
-`--no-tap`: the audit runs without its tap check, because a button that navigates (`location.href`) destroys the page context and the audit then reports a page that renders as not rendered. Every run is measured alike; `focus-after-tap` is not part of the evaluation until the audit survives that case.
+The audit runs with its tap check, so `focus-after-tap` is measured like every other rule. The v0 baseline ran with `--no-tap`, because before #1620 a button that navigates destroyed the page context and the audit reported a page that renders as not rendered; compare its tap findings with that in mind.
 
 ## Read the gate
 
