@@ -69,9 +69,13 @@ export default defineConfig({
 		serviceWorkers: "block",
 		// Run id from scripts/test-run.ts: lets an interrupted run be cleaned up without touching
 		// other projects' Playwright browsers.
-		launchOptions: process.env.CA_TEST_RUN
-			? { args: [`--ca-test-run=${process.env.CA_TEST_RUN}`] }
-			: {},
+		// repro/1035 only: extra Chromium flags for the A/B (`REPRO_ARGS`).
+		launchOptions: {
+			args: [
+				...(process.env.CA_TEST_RUN ? [`--ca-test-run=${process.env.CA_TEST_RUN}`] : []),
+				...(process.env.REPRO_ARGS ? process.env.REPRO_ARGS.split(" ") : []),
+			],
+		},
 	},
 	projects: [
 		// Behaviour specs, at both viewports.

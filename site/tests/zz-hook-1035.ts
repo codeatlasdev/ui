@@ -6,6 +6,7 @@ import { test } from "./fixtures";
 
 const CATEGORIES = [
 	"cc",
+	"disabled-by-default-cc.debug",
 	"disabled-by-default-cc.debug.scheduler",
 	"disabled-by-default-cc.debug.scheduler.frames",
 	"viz",
@@ -20,7 +21,7 @@ test.beforeEach(async ({ browser, page }) => {
 test.afterEach(async ({ browser, page }, info) => {
 	if (!tracing) return;
 	tracing = false;
-	const timedOut = info.status === "timedOut";
+	const timedOut = info.status === "timedOut" || !!process.env.REPRO_SAVE_ALWAYS;
 	if (timedOut) info.setTimeout(info.timeout + 180_000);
 	const buf = await Promise.race([
 		browser.stopTracing(),
