@@ -13,6 +13,8 @@ import type { Finding } from "./types.ts";
 // `focus-after-tap` is measured like every other rule (the v0 baseline ran with `--no-tap`).
 
 export interface Measured {
+	/** The harness could not measure (a preview that never started): not a result of the model (#1649). */
+	harnessError?: string;
 	built: boolean;
 	/** Every audited route rendered. */
 	rendered: boolean;
@@ -26,18 +28,28 @@ export interface Measured {
 	checked: string[];
 }
 
-/** The line of a failed command that says why: the first error line, else the last one. */
+/**
+ * The line of a failed command that says why: the first error line, else the last one. An error line that ends in a
+ * colon announces its cause on the next line (`error when starting preview server:` then `Error: Port … in use`),
+ * so that line is kept with it (#1649).
+ */
 export function why(output: string): string {
 	const lines = output
 		.split("\n")
 		.map((l) => l.trim())
 		.filter(Boolean);
-	const hit = lines.find(
+	const at = lines.findIndex(
 		(l) =>
 			/^(error|Error|\[[A-Z_]+\]|✗|\[vite|.*Rolldown failed|.*is not exported|.*Cannot find)/.test(
 				l
 			) && !/^error during build/.test(l)
 	);
+	const hit =
+		at < 0
+			? undefined
+			: lines[at].endsWith(":") && lines[at + 1]
+				? `${lines[at]} ${lines[at + 1]}`
+				: lines[at];
 	return (hit ?? lines.at(-1) ?? "no output").slice(0, 300);
 }
 
@@ -50,6 +62,22 @@ const freePort = () =>
 		});
 		s.on("error", reject);
 	});
+
+/**
+ * Runs `attempt` on a fresh free port until it reports a start, at most `tries` times: a port can be taken between
+ * the probe and the bind (another run's server, a dev server an agent left behind). The port that started, or
+ * `undefined`.
+ */
+export async function onFreePort(
+	attempt: (port: number) => Promise<boolean>,
+	tries: number
+): Promise<number | undefined> {
+	for (let i = 0; i < tries; i++) {
+		const port = await freePort();
+		if (await attempt(port)) return port;
+	}
+	return undefined;
+}
 
 async function waitFor(url: string, ms: number): Promise<boolean> {
 	const end = Date.now() + ms;
@@ -64,6 +92,29 @@ async function waitFor(url: string, ms: number): Promise<boolean> {
 		await Bun.sleep(300);
 	}
 	return false;
+}
+
+/** A vite server (`dev` for the agent, `preview` for the audit) on a free port, retried; its whole log on failure. */
+export async function startVite(
+	mode: "dev" | "preview",
+	root: string,
+	env: Record<string, string>
+): Promise<{ url: string; stop: () => void } | { error: string }> {
+	let server: ReturnType<typeof startDetached> | undefined;
+	const logs: string[] = [];
+	const port = await onFreePort(async (p) => {
+		server = startDetached(
+			["node_modules/.bin/vite", mode, "--port", String(p), "--strictPort", "--host", "127.0.0.1"],
+			{ cwd: root, env }
+		);
+		if (await waitFor(`http://127.0.0.1:${p}`, mode === "dev" ? 60_000 : 45_000)) return true;
+		logs.push(why(server.log()));
+		server.stop();
+		return false;
+	}, 3);
+	if (port === undefined || !server) return { error: `${mode} did not start: ${logs.join(" | ")}` };
+	const s = server;
+	return { url: `http://127.0.0.1:${port}`, stop: () => s.stop() };
 }
 
 interface CheckFindingJson {
@@ -167,25 +218,15 @@ export async function measure(opts: {
 		else out.reason = `check could not run (exit ${c.code}): ${c.stderr.trim().slice(0, 200)}`;
 	}
 
-	const port = await freePort();
-	const url = `http://127.0.0.1:${port}`;
-	const server = startDetached(
-		[
-			"node_modules/.bin/vite",
-			"preview",
-			"--port",
-			String(port),
-			"--strictPort",
-			"--host",
-			"127.0.0.1",
-		],
-		{ cwd: root, env }
-	);
+	const server = await startVite("preview", root, env);
+	if ("error" in server) {
+		// The build passed: a preview that does not start after 3 ports is the harness's, not the model's (#1649).
+		out.harnessError = server.error;
+		out.reason = server.error;
+		return out;
+	}
+	const { url } = server;
 	try {
-		if (!(await waitFor(url, 45_000))) {
-			out.reason = `preview did not start: ${why(server.log())}`;
-			return out;
-		}
 		const a = await exec(
 			[
 				"node_modules/.bin/codeatlas-ui",

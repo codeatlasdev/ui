@@ -21,7 +21,7 @@ import {
 } from "./agents.ts";
 import { cleanEnv, exec } from "./exec.ts";
 import { HOOKS_TRUSTED } from "./layer.ts";
-import { fromAudit, fromCheck, measure } from "./measure.ts";
+import { fromAudit, fromCheck, measure, startVite } from "./measure.ts";
 import { createProject, dropCodexHome, HarnessError, listFiles, makeCodexHome } from "./project.ts";
 import {
 	countSeverity,
@@ -132,16 +132,24 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 		}
 		const withMcp = c.arm === "with";
 		if (c.spec.agent === "codex") makeCodexHome(codexHome, c.spec, root);
+		// The dev server the agent works against, run by the harness for the agent's whole run, in both arms (#1649).
+		const dev = await startVite("dev", root, cleanEnv());
+		if ("error" in dev) return finish(base, { status: "harness-failed", reason: dev.error }, t0);
 		const { cmd, env } = agentCommand({
 			spec: c.spec,
 			root,
-			prompt: wrapPrompt(briefOf(c.task, c.lang)),
+			prompt: wrapPrompt(briefOf(c.task, c.lang), dev.url),
 			withMcp,
 			hooksTrusted: c.variant === HOOKS_TRUSTED,
 			home: codexHome,
 			maxUsd: c.maxUsd,
 		});
-		const agent = await exec(cmd, { cwd: root, env: cleanEnv(env), timeoutMs: c.timeoutMs });
+		let agent: Awaited<ReturnType<typeof exec>>;
+		try {
+			agent = await exec(cmd, { cwd: root, env: cleanEnv(env), timeoutMs: c.timeoutMs });
+		} finally {
+			dev.stop();
+		}
 		const parsed = parseAgent(c.spec, agent.stdout);
 		// The hooks exist only in the `with` arm. Claude's stream carries their events; Codex's does not, so what
 		// reached the model is read from its session record before the temp home goes.
@@ -189,6 +197,8 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 			? listFiles(join(seedDirOf(c.task) as string)).map((f) => `src/${f}`)
 			: [];
 		const m = await measure({ root, routes: c.task.routes, extraFiles: seeded });
+		if (m.harnessError)
+			return finish(base, { status: "harness-failed", reason: m.harnessError }, t0);
 		const { errors, warns } = countSeverity(m.findings);
 		const review =
 			c.task.kind === "review" && c.task.answerKey && c.baseline && m.rendered

@@ -25,7 +25,9 @@ bun scripts/skill-eval/cli.ts --compare docs/ax-eval/<old>.json docs/ax-eval/<ne
 | `--overwrite` | | replace an existing `docs/ax-eval/<date>-<label>` report; without it the harness refuses, and the label `baseline` is only written with `--label baseline` given explicitly (a smoke or a trial never replaces a recorded evaluation) |
 | `--dry-run`, `--report-only` | | print the plan; rebuild the report from the saved runs, counting their raw `check.json` and `audit.json` again (a change to how findings are counted applies to every saved run without an agent) |
 
-A run that was saved is skipped when the command is repeated with the same `--label`, so an interrupted evaluation resumes. A run whose agent never worked (an account usage limit, auth or rate limit error before any tool call) is not a result: it is written as `unavailable.json`, kept out of every table and of the gate, named in the report's conditions, and run again by the same command later; after 2 in a row the rest of that model's runs are skipped for this invocation (#1634).
+A run that was saved is skipped when the command is repeated with the same `--label`, so an interrupted evaluation resumes. Two kinds of run are not results: a run whose agent never worked (an account usage limit, auth or rate limit error before any tool call; `agent-unavailable.json`, #1634) and a run the harness could not serve (the dev or the preview server did not start on 3 ports; `harness-failed.json`, #1649). Both are kept out of every table and of the gate, named in the report's conditions, and run again by the same command later; after 2 unavailable runs in a row the rest of that model's runs are skipped for this invocation.
+
+The harness starts the app's dev server on a free port before the agent and stops it after, in both arms, and the agent is told its URL in the same words (`wrapPrompt`): headless, nobody approves the backgrounded server an agent starts itself, and without a page the skill's own audit has nothing to open (#1649).
 
 ## What one run is
 

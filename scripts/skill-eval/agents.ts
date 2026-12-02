@@ -42,9 +42,12 @@ export function codexDefaults(toml: string): { model: string; effort?: string } 
 	return { model, effort: top.match(/^model_reasoning_effort\s*=\s*"([^"]+)"/m)?.[1] };
 }
 
-/** Same words in both arms: the brief and the fact that nobody answers questions. */
-export const wrapPrompt = (brief: string) =>
-	`You work alone in this project and nobody can answer questions: decide, do the work, and finish with a short summary of what you did. If you start a server, use a free port and stop only that process: never kill processes by name (pkill, killall).\n\n${brief}`;
+/**
+ * Same words in both arms: nobody answers questions, and the app's dev server the harness runs for the whole run
+ * (#1649: an agent's own backgrounded server is denied in headless mode, and the skill lost its audit).
+ */
+export const wrapPrompt = (brief: string, devUrl: string) =>
+	`You work alone in this project and nobody can answer questions: decide, do the work, and finish with a short summary of what you did. The app's dev server is already running at ${devUrl} and reloads when you save: use it, do not start another. Never kill processes by name (pkill, killall).\n\n${brief}`;
 
 /**
  * Claude's shell runs in Claude Code's OS sandbox (https://code.claude.com/docs/en/sandboxing.md), auto-allowed and
