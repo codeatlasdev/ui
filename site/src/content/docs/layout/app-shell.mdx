@@ -130,7 +130,7 @@ Inside the shell, `SiteHeader` builds its breadcrumb from the shell's `pathname`
 
 A module whose visible `label` is an abbreviation sets `fullLabel` (`label: "CRM"`, `fullLabel: "Customer relationships"`). The rail tooltip, the panel title and the mobile header show it, and the rail button, the bottom-nav tab and the "More" sheet card keep the visible `label` (and the badge) as their accessible name, so voice control users say what they read (WCAG 2.5.3), and carry the full label as their description (`title`), which a screen reader reads after the name. It defaults to `label`.
 
-A tab of the bottom bar is a fifth of a phone, so a long `label` ("Configurações", 74px at 11px) is cut and runs into its neighbour. Set `shortLabel` for the bar alone (`label: "Configurações"`, `shortLabel: "Ajustes"`): the tab shows and is named by it, the full name (`fullLabel`, else `label`) is its description, and the rail, panel and "More" sheet keep `label`.
+A tab of the bottom bar is a fifth of a phone, so a long `label` ("Configurações", 74px at 11px) wraps onto a second line and makes the bar taller. Set `shortLabel` for the bar alone (`label: "Configurações"`, `shortLabel: "Ajustes"`): the tab shows and is named by it, the full name (`fullLabel`, else `label`) is its description, and the rail, panel and "More" sheet keep `label`.
 
 A module can carry a marker on its rail icon and tab:
 

@@ -175,11 +175,11 @@
     }
 
     .ca-panel__header {
-      height: var(--ca-header-height);
+      min-height: var(--ca-header-height);
       flex-shrink: 0;
       display: flex;
       align-items: center;
-      padding: 0 var(--ca-space-3);
+      padding: var(--ca-space-1) var(--ca-space-3);
       box-shadow: inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-outline-subtle);
     }
 
@@ -190,9 +190,8 @@
       letter-spacing: var(--ca-heading-tracking);
       text-transform: var(--ca-heading-case);
       color: var(--ca-text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .ca-panel__close {

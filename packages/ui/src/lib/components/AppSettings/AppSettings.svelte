@@ -346,11 +346,12 @@
       opacity: 0.75;
     }
 
+    /* The vertical list wraps a long label and the item grows (#1643); the strip below 900px keeps one line
+       (the item sets nowrap) and scrolls. */
     .ca-app-settings__nav-label {
       flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .ca-app-settings__nav-badge {

@@ -55,8 +55,8 @@
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
-      height: var(--ca-space-12);
-      padding: 0 max(var(--ca-space-4), var(--ca-safe-left)) 0 max(var(--ca-space-4), var(--ca-safe-right));
+      min-height: var(--ca-space-12);
+      padding: var(--ca-space-1-5) max(var(--ca-space-4), var(--ca-safe-left)) var(--ca-space-1-5) max(var(--ca-space-4), var(--ca-safe-right));
     }
 
     .ca-mobile-header__leading {
@@ -72,9 +72,7 @@
       letter-spacing: var(--ca-heading-tracking);
       text-transform: var(--ca-heading-case);
       color: var(--ca-text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
       flex: 1 1 auto;
       min-width: 0;
     }

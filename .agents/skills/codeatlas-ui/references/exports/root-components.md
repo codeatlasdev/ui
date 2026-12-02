@@ -720,7 +720,7 @@ function writeDraft(key: string, text: string): void
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `fullLabel?` | `string` | Full name when the visible `label` is an abbreviation ("CRM" for "Customer relationships"). It is the rail tooltip, the panel and mobile header title, and part of the accessible name. The accessible name stays the visible `label` (WCAG 2.5.3, label in name); the full label is the control's description (its `title`), read after the name. Defaults to `label`. |
-| `shortLabel?` | `string` | Caption of the module's tab in the `BottomNav` only ("Ajustes" for "Configurações"): a bar tab is a fifth of a phone, so a long label is cut. The rail, panel and "More" sheet keep `label`; the tab's accessible name is this caption and its description the full name. Defaults to `label`. |
+| `shortLabel?` | `string` | Caption of the module's tab in the `BottomNav` only ("Ajustes" for "Configurações"): a bar tab is a fifth of a phone, so a long label wraps and makes the bar taller. The rail, panel and "More" sheet keep `label`; the tab's accessible name is this caption and its description the full name. Defaults to `label`. |
 | `icon` | `IconComponent` |  |
 | `basePath` | `string` |  |
 | `group?` | `string` | Name of the group the module belongs to. Neighbouring modules with the same `group` stay together and a hairline separates one group from the next in the rail, the bottom navigation "More" list and the rail "More" menu. Set it on every module of the group; the order of `modules` is the order of the groups. |
