@@ -64,6 +64,13 @@ const CLAUDE_BASH = [
 	"wc:*",
 	"mkdir:*",
 	"sleep:*",
+	// Both arms may install a dependency inside the temp project, as an agent on a real app can: denying it broke
+	// the arm that followed the skill to `@codeatlasdev/ui/charts` and its `echarts` peer (#1634).
+	"bun add:*",
+	"bun install:*",
+	"bun remove:*",
+	"npm install:*",
+	"npm i:*",
 	"git status:*",
 	"git diff:*",
 	"git log:*",
@@ -141,6 +148,10 @@ export function agentCommand(i: CommandIn): { cmd: string[]; env: Record<string,
 			"workspace-write",
 			"-c",
 			'approval_policy="never"',
+			// Network inside the workspace-write sandbox, so either arm can install a dependency (#1634); the sandbox
+			// itself stays on.
+			"-c",
+			"sandbox_workspace_write.network_access=true",
 			"--skip-git-repo-check",
 			// Codex runs a project hook only after a person trusts it (recorded against the hook's hash, granted in
 			// `/hooks`: https://developers.openai.com/codex/hooks/, "Review and trust hooks"), and `init --agents codex`
@@ -412,4 +423,17 @@ export function parseCodexRollout(text: string): HookActivity {
 		if (/Stop hook feedback/.test(body)) h.stopBlocks += 1;
 	}
 	return h;
+}
+
+/** Errors of the account or the service, never of the model's work: quota, auth, rate limit, overload. */
+const UNAVAILABLE =
+	/usage limit|rate[ _]limit|quota|insufficient[ _]credits?|credit balance|unauthori[sz]ed|authentication|not logged in|log ?in required|overloaded/i;
+
+/**
+ * Why the agent of a run never worked, or `undefined` when the run measures the model (#1634). Only an error of
+ * the account or the service before any tool call counts: once the agent did any work, its failure is the model's.
+ */
+export function unavailableReason(p: Parsed): string | undefined {
+	if (!p.error || p.activity.toolCalls > 0) return undefined;
+	return UNAVAILABLE.test(p.error) ? p.error : undefined;
 }

@@ -17,7 +17,15 @@ import { assertCanWrite } from "./guard.ts";
 import { variantsOf } from "./layer.ts";
 import { HarnessError, PKG, packLibrary } from "./project.ts";
 import { renderReport } from "./report.ts";
-import { executeRun, loadTasks, refreshBaseline, rescore, runId, seedBaseline } from "./run.ts";
+import {
+	executeRun,
+	loadTasks,
+	ModelGate,
+	refreshBaseline,
+	rescore,
+	runId,
+	seedBaseline,
+} from "./run.ts";
 import type { Arm, Finding, Report, RunResult, Task } from "./types.ts";
 
 const REPO = join(import.meta.dir, "../..");
@@ -142,12 +150,19 @@ async function main() {
 			baselines.set(t.id, await seedBaseline(t, tarball, outDir));
 
 		let next = 0;
+		// A model whose agent never works twice in a row (usage limit, auth) is stopped; its runs stay unsaved, so the
+		// same command resumes them once the account works again (#1634).
+		const gate = new ModelGate(2);
 		const worker = async () => {
 			while (next < runs.length) {
 				const r = runs[next++];
 				const id = runId(r);
 				if (saved(id)) {
 					console.log(`skip ${id} (saved)`);
+					continue;
+				}
+				if (gate.blocked(r.spec.label)) {
+					console.log(`skip ${id} (${r.spec.label} unavailable: rerun the same command later)`);
 					continue;
 				}
 				for (let waited = 0; loadavg()[0] > maxLoad && waited < 600; waited += 15)
@@ -168,6 +183,13 @@ async function main() {
 					continue;
 				}
 				mkdirSync(join(resultsDir, id), { recursive: true });
+				gate.record(r.spec.label, res.status === "agent-unavailable");
+				if (res.status === "agent-unavailable") {
+					// never `result.json`: not a result, and a later invocation runs it again
+					writeFileSync(join(resultsDir, id, "unavailable.json"), JSON.stringify(res, null, 1));
+					console.log(`unavailable ${id}: ${res.reason}`);
+					continue;
+				}
 				writeFileSync(join(resultsDir, id, "result.json"), JSON.stringify(res, null, 1));
 				console.log(
 					`done  ${id}: ${res.status}, errors ${res.errors}, warns ${res.warns}, score ${res.score}, ${Math.round(res.wallMs.total / 1000)} s`
@@ -235,6 +257,8 @@ async function main() {
 			machine: `${platform()} ${arch()}, ${cpus().length} cores`,
 			notes: [
 				`runs: ${results.length} of ${plan.length} planned${runs.length < plan.length ? " (cut by --budget)" : ""}`,
+				...unavailableNote(runs.map(runId), resultsDir),
+				"both arms may install dependencies inside the temp project (claude: `bun add`, `bun install`, `npm install` allowed; codex: network inside its `workspace-write` sandbox), as an agent on a real app can",
 				"audit with its tap check (the v0 baseline ran with `--no-tap`, before #1620); findings counted once per element of a visit, so the random ids of components do not multiply them; every run re-counted from its saved raw check/audit JSON (`--report-only`)",
 				'codex `with` has two named variants, reported apart: `with (hooks trusted)` = the state after the one-time `/hooks` trust that `init --agents codex` asks for, simulated with `--dangerously-bypass-hook-trust` because Codex has no non-interactive trust command (trust is `[hooks.state."<file>:<event>:<group>:<handler>"] trusted_hash` in `config.toml`, the hash is undocumented); `with (hooks untrusted)` = no flag, what a user who skipped `/hooks` gets: the skill and the MCP server with the hooks silently skipped. The sandbox stays `workspace-write`; claude has one `with` (its project hooks load with `--setting-sources project`, no trust gate)',
 				"codex runs with a temporary HOME: the user's own skills (`~/.agents/skills`) and config are not visible to either arm",
@@ -267,3 +291,22 @@ main().catch((e) => {
 	console.error(e instanceof HarnessError ? `skill-eval: ${e.message}` : e);
 	process.exit(1);
 });
+
+/**
+ * The planned runs whose agent never worked (`unavailable.json`, #1634): not results, so the report names them
+ * and how many cells they leave short, instead of scoring them.
+ */
+function unavailableNote(ids: string[], resultsDir: string): string[] {
+	const missing = ids.filter(
+		(id) =>
+			!existsSync(join(resultsDir, id, "result.json")) &&
+			existsSync(join(resultsDir, id, "unavailable.json"))
+	);
+	if (!missing.length) return [];
+	const reason = (
+		JSON.parse(readFileSync(join(resultsDir, missing[0], "unavailable.json"), "utf8")) as RunResult
+	).reason;
+	return [
+		`not run, the agent was unavailable (${reason}): ${missing.length} runs, excluded from every table and from the gate: ${missing.join(", ")}`,
+	];
+}
