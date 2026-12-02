@@ -22,9 +22,12 @@ import { OUR_HOOK } from "./hooks.ts";
 /** What to do about a hook Codex has not trusted. */
 export const CODEX_HOOKS_FIX =
 	"open codex in this project, run /hooks and trust the codeatlas-ui hooks";
-/** What to do about a project Codex has not trusted. */
+/**
+ * What to do about a project Codex has not trusted. `codex exec --trust` also lets the project's MCP commands run
+ * outside the sandbox (`codex exec --help`, 0.172.0), so it is never suggested without that side effect (#1628).
+ */
 export const CODEX_PROJECT_FIX =
-	"open codex in this project and trust it (`codex exec --trust` records it too)";
+	"open codex in this project and trust it (`codex exec --trust` does the same and also lets this project's MCP commands run outside the sandbox)";
 
 export interface CodexHookTrust {
 	/** The event as `hooks.json` spells it: `PostToolUse`. */
