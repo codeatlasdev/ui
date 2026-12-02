@@ -128,7 +128,12 @@ describe("doctor --agents: codex trust", () => {
 		expect(text).toContain(
 			"fix: open codex in this project, run /hooks and trust the codeatlas-ui hooks"
 		);
-		expect(text).toContain("codex exec --trust");
+		// #1628: `codex exec --trust` also lets the project's MCP commands run outside the sandbox (codex exec --help,
+		// 0.172.0); the interactive step comes first and the flag is never suggested without that side effect.
+		expect(text).toContain("fix: open codex in this project and trust it");
+		expect(text).toContain(
+			"`codex exec --trust` does the same and also lets this project's MCP commands run outside the sandbox"
+		);
 		expect(text).toContain("Codex still skips 4 things until you trust them");
 	});
 
