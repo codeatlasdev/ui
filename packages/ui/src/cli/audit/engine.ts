@@ -7,7 +7,7 @@ import {
 	type PageLike,
 	type PartsData,
 } from "../../lib/testing/detectors/page.ts";
-import { DETECTORS, detect, observeShifts } from "../../lib/testing/detectors.ts";
+import { DETECTORS, detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
 import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
 import {
@@ -28,6 +28,13 @@ export const DEFAULT_VIEWPORTS = [360, 390, 768, 1280];
 export const DEFAULT_SCHEMES: Scheme[] = ["light", "dark"];
 export const DEFAULT_REFLOW = 320;
 
+/** The slice of a Playwright `Route` the tap check uses. */
+interface AuditRoute {
+	request(): { isNavigationRequest(): boolean; frame(): unknown };
+	fulfill(options: { status: number }): Promise<void>;
+	continue(): Promise<void>;
+}
+
 /** The slice of a Playwright `Page` the audit uses; it extends what the detectors need. */
 export interface AuditBrowserPage extends PageLike {
 	goto(
@@ -39,6 +46,9 @@ export interface AuditBrowserPage extends PageLike {
 	screenshot(options: { path: string; animations?: "disabled"; caret?: "hide" }): Promise<unknown>;
 	on(event: "crash", handler: () => void): unknown;
 	url(): string;
+	mainFrame(): unknown;
+	route(url: string, handler: (route: AuditRoute) => unknown): Promise<void>;
+	unroute(url: string): Promise<void>;
 }
 
 interface AuditContext {
@@ -220,9 +230,40 @@ interface Visit {
 	scheme: Scheme;
 }
 
+/** `render`: the route itself failed (HTTP error, timeout, crash, blank, a state out of reach). `audit`: the route rendered and the audit could not judge it. */
 type VisitResult =
 	| { ok: true; findings: AuditFinding[]; capture: Capture; notes: string[] }
-	| { ok: false; reason: string };
+	| { ok: false; reason: string; kind: "render" | "audit" };
+
+/** What Playwright says when a control took the document away under a call. */
+const NAVIGATED = /Execution context was destroyed|frame was detached/;
+
+/**
+ * `focus-after-tap`, run after everything else is judged: it activates controls, and a control may navigate.
+ * While the taps run, a navigation of the page is answered with nothing (204), so the page stays where it was
+ * and the next control is judged on it; one that still gets away (a script reloading the page) ends the check
+ * with a note and leaves the findings of the page alone.
+ */
+async function tapCheck(page: AuditBrowserPage, notes: string[]): Promise<Finding[]> {
+	const main = page.mainFrame();
+	await page.route("**/*", (route) => {
+		const req = route.request();
+		return req.isNavigationRequest() && req.frame() === main
+			? route.fulfill({ status: 204 })
+			: route.continue();
+	});
+	try {
+		return await detect(page, { only: ["focus-after-tap"] });
+	} catch (e) {
+		if (!NAVIGATED.test(firstLine(e))) throw e;
+		notes.push(
+			"a control navigated the page during the tap check: the controls after it were not tried"
+		);
+		return [];
+	} finally {
+		await page.unroute("**/*").catch(() => {});
+	}
+}
 
 async function visit(
 	browser: AuditBrowser,
@@ -251,7 +292,8 @@ async function visit(
 		// 1. render: a failure here is "could not render", never a critique
 		try {
 			const res = await page.goto(v.url, { waitUntil: "load", timeout: o.timeoutMs });
-			if (res && res.status() >= 400) return { ok: false, reason: `HTTP ${res.status()}` };
+			if (res && res.status() >= 400)
+				return { ok: false, reason: `HTTP ${res.status()}`, kind: "render" };
 			try {
 				await page.waitForLoadState("networkidle", { timeout: Math.min(o.settleMs, 5000) });
 			} catch {
@@ -267,7 +309,7 @@ async function visit(
 			const pending = (await page.evaluate(settle, { deadline: o.settleMs })) as string[];
 			if (pending.length) notes.push(`still pending after ${o.settleMs} ms: ${pending.join(", ")}`);
 			if ((await page.evaluate(isBlank)) as boolean)
-				return { ok: false, reason: "the page rendered nothing" };
+				return { ok: false, reason: "the page rendered nothing", kind: "render" };
 			if (v.state) {
 				try {
 					await v.state.setup(page);
@@ -275,12 +317,13 @@ async function visit(
 					return {
 						ok: false,
 						reason: `state "${v.state.name}" could not be reached: ${firstLine(e)}`,
+						kind: "render",
 					};
 				}
 				await page.evaluate(settle, { deadline: o.settleMs });
 			}
 		} catch (e) {
-			return { ok: false, reason: crashed ? "the page crashed" : firstLine(e) };
+			return { ok: false, reason: crashed ? "the page crashed" : firstLine(e), kind: "render" };
 		}
 
 		// 2. screenshots: the end, then the top, before the detectors touch focus or scroll
@@ -293,7 +336,9 @@ async function visit(
 			await page.evaluate(scrollTo, "top");
 			await page.screenshot({ path: top, animations: "disabled", caret: "hide" });
 		} catch (e) {
-			return { ok: false, reason: crashed ? "the page crashed" : firstLine(e) };
+			return crashed
+				? { ok: false, reason: "the page crashed", kind: "render" }
+				: { ok: false, reason: `the screenshots failed: ${firstLine(e)}`, kind: "audit" };
 		}
 
 		// 3. judge
@@ -301,13 +346,14 @@ async function visit(
 			const detected = v.reflowOnly
 				? await detectPage(page, { only: ["reflow"], reflowWidth: o.reflow || DEFAULT_REFLOW })
 				: [
-						...(await detect(page, o.tap ? {} : { only: DETECTORS_NO_TAP })),
+						...(await detect(page, { only: DETECTORS_NO_TAP })),
 						...(await detectPage(page, {
 							only: PAGE_DETECTORS.filter(
 								(d) => d !== "reflow" && (d !== "part-override" || o.parts)
 							),
 							parts: o.parts,
 						})),
+						...(o.tap ? await tapCheck(page, notes) : []),
 					];
 			const findings = detected.map((d): AuditFinding => {
 				const f = explain(d);
@@ -326,7 +372,9 @@ async function visit(
 				notes,
 			};
 		} catch (e) {
-			return { ok: false, reason: `the audit failed: ${firstLine(e)}` };
+			return crashed
+				? { ok: false, reason: "the page crashed", kind: "render" }
+				: { ok: false, reason: firstLine(e), kind: "audit" };
 		}
 	} finally {
 		await ctx.close().catch(() => {});
@@ -343,7 +391,7 @@ const DETECTORS_NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
 /**
  * Renders every route at every width, in every scheme, scrolls to the end, runs the detectors of
  * `@codeatlasdev/ui/testing/detectors` and `/detectors/page` and returns the findings with the registry's check, why and fix.
- * A route that does not render is reported as that and nothing on it is judged. Writes `report.json` and the screenshots to `out`.
+ * A route that does not render is reported as that and nothing on it is judged; one that renders and cannot be judged is `incomplete`. Writes `report.json` and the screenshots to `out`.
  * Throws {@link AuditSetupError} when Playwright or Chromium is missing.
  */
 export async function auditScreens(options: AuditOptions): Promise<AuditReport> {
@@ -429,8 +477,10 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 						let res = await visit(browser, at, vopts);
 						if (!res.ok && RELOADED.test(res.reason)) res = await visit(browser, at, vopts);
 						if (!res.ok) {
-							r.rendered = false;
-							r.reason = res.reason;
+							if (res.kind === "render") {
+								r.rendered = false;
+								r.reason = res.reason;
+							} else r.incomplete = res.reason;
 							r.findings = [];
 							r.captures = [];
 							break visits;
@@ -471,7 +521,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 				existing: findings.length - fresh,
 				new: fresh,
 			};
-		} else if (routes.every((r) => r.rendered)) {
+		} else if (routes.every((r) => r.rendered && !r.incomplete)) {
 			writeBaseline(baselineFile, findings);
 			report.baseline = { file: baselineFile, mode: "written", existing: findings.length, new: 0 };
 		} else {

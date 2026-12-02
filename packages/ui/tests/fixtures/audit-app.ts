@@ -44,6 +44,12 @@ export const FIXTURE_PAGES: Record<string, string> = {
 	),
 	// focus-after-tap: activating the button hands focus to the page body.
 	"/focus-drop": page(`<h1>Orders</h1><button id="drop" onclick="this.blur()">Refresh</button>`),
+	// A control that navigates (#1620): the first button leaves for another document, the second drops focus, and the
+	// fields below are glued. The tap check must not take the page with it: the glued fields and the dropped focus
+	// are both judged on this page.
+	"/tap-navigates": page(
+		`<h1>Orders</h1><button id="go" onclick="location.href='/clean'">Open</button><button id="drop" onclick="this.blur()">Refresh</button><form style="max-width:320px;margin-top:16px"><label style="display:block;margin-bottom:2px">Name<input style="display:block;width:100%;box-sizing:border-box;height:44px"></label><label style="display:block;margin-bottom:2px">Email<input style="display:block;width:100%;box-sizing:border-box;height:44px"></label><label style="display:block">Phone<input style="display:block;width:100%;box-sizing:border-box;height:44px"></label></form>`
+	),
 };
 
 /** The answer key: the rules each page of {@link FIXTURE_PAGES} must report, and nothing else. */
@@ -54,6 +60,7 @@ export const ANSWER_KEY: Record<string, string[]> = {
 	"/wide-box": ["reflow-320"],
 	"/glued-fields": ["tight-stack"],
 	"/focus-drop": ["focus-after-tap"],
+	"/tap-navigates": ["focus-after-tap", "tight-stack"],
 	"/late-banner": ["cls"],
 };
 

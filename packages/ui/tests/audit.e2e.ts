@@ -64,7 +64,9 @@ describe("the answer key", () => {
 	});
 
 	it("measures the defect at the widths and in the schemes it appears in", () => {
-		const tight = report.findings.filter((f) => f.rule === "tight-stack");
+		const tight = report.findings.filter(
+			(f) => f.rule === "tight-stack" && f.route === "/glued-fields"
+		);
 		expect(tight.map((f) => `${f.viewport.width} ${f.scheme}`).sort()).toEqual([
 			"1280 dark",
 			"1280 light",
@@ -171,6 +173,46 @@ describe("exit codes", () => {
 		expect((await run({ url: app.url, format: "xml" })).err).toContain("--format");
 		expect((await run({})).err).toContain("usage:");
 	});
+});
+
+describe("the tap check", () => {
+	const one = (route: string, extra: Partial<Parameters<typeof auditScreens>[0]> = {}) =>
+		auditScreens({
+			url: app.url,
+			routes: [route],
+			viewports: [390],
+			schemes: ["light"],
+			reflow: false,
+			out: tmp(),
+			cwd: PKG,
+			...extra,
+		});
+
+	it("a button that navigates does not take the page's result with it (#1620)", async () => {
+		const [r] = (await one("/tap-navigates")).routes;
+		expect(r.rendered).toBe(true);
+		expect(r.reason).toBeUndefined();
+		expect(r.incomplete).toBeUndefined();
+		// The static finding is judged on this page, and so is the button after the one that navigates.
+		expect(rulesByRoute({ routes: [r] } as AuditReport)).toEqual({
+			"/tap-navigates": ["focus-after-tap", "tight-stack"],
+		});
+		const tap = r.findings.find((f) => f.rule === "focus-after-tap");
+		expect(tap?.measured).toContain("Refresh");
+		expect(r.notes).toEqual([]);
+	}, 60_000);
+
+	it("a page whose buttons do not navigate is judged the same", async () => {
+		const [r] = (await one("/focus-drop")).routes;
+		expect(r.rendered).toBe(true);
+		expect(r.findings.map((f) => f.rule)).toEqual(["focus-after-tap"]);
+	}, 60_000);
+
+	it("--no-tap activates nothing: the navigating button stays unpressed", async () => {
+		const [r] = (await one("/tap-navigates", { tap: false })).routes;
+		expect(r.rendered).toBe(true);
+		expect(r.findings.map((f) => f.rule)).toEqual(["tight-stack"]);
+	}, 60_000);
 });
 
 describe("baseline", () => {

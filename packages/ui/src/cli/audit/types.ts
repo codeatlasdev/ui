@@ -33,6 +33,8 @@ export interface RouteReport {
 	rendered: boolean;
 	/** Why it did not render: `HTTP 500`, a timeout, a crash. */
 	reason?: string;
+	/** The route rendered and the audit could not judge it (a detector or a screenshot failed): the answer is incomplete, nothing on it is reported. */
+	incomplete?: string;
 	findings: AuditFinding[];
 	captures: Capture[];
 	/** Things that did not fail the audit but the reader should know (a skeleton still busy at the deadline). */
