@@ -43,7 +43,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: build
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gdb > /dev/null && gdb --version | head -1 && fc-list | wc -l && cat /proc/sys/kernel/yama/ptrace_scope
       - working-directory: site
         run: node_modules/.bin/playwright test tests/styles.spec.ts --project=desktop --project=mobile --repeat-each=40 --retries=0 --max-failures=1 --trace=retain-on-failure --reporter=line 2>&1 | tee pw.log; ! grep -q "[0-9]* failed" pw.log
       - uses: actions/upload-artifact@v7
