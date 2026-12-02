@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { parse } from "svelte/compiler";
 import { buildCatalog, CatalogError, loadCatalog } from "../src/cli/check/catalog.ts";
 import { check } from "../src/cli/check/command.ts";
 import { agentReport, jsonReport, textReport } from "../src/cli/check/format.ts";
@@ -9,27 +8,48 @@ import { distance, nearest } from "../src/cli/check/nearest.ts";
 import { changedFiles, runCheck } from "../src/cli/check/run.ts";
 import { checkSource, ParseError } from "../src/cli/check/source.ts";
 import { checkSvelte } from "../src/cli/check/tool.ts";
+import { svelteParser } from "../src/cli/svelte-parse.ts";
 import { cleanTmp, tmpDir } from "./tmp";
 
 /**
- * The checker's time as a multiple of parsing the same file with `svelte/compiler`, the median of 7 runs taken in
- * the same loop. A wall-clock bound measured the machine: under the land gate's load a 4 ms check took 500-900 ms.
- * Both slow down together, so the ratio holds: 1.7-2.1 idle, up to 3.8 at load 16-27. A checker that re-walks the
- * file per 10 lines measured 37 (the 700-line file) and 22 (the largest demo), so the bound of 10 sits between.
+ * The work `run` does on the tree of `src`, as a multiple of one full walk of that tree: every read any walker of the
+ * check makes on an AST node or array, counted through `svelteParser` (the one place the CLI parses). A count, not a
+ * time: a wall-clock bound measured the machine (#1606), and a ratio of two ~1 ms windows still reached 13-15 in the
+ * land gate while it measured 3 everywhere else (#1639). The same file and code always give the same number.
  */
-function parses(file: string, src: string, run: () => unknown): number {
-	run();
-	parse(src, { modern: true, filename: file });
-	const ratios: number[] = [];
-	for (let i = 0; i < 7; i++) {
-		const a = performance.now();
-		parse(src, { modern: true, filename: file });
-		const b = performance.now();
+function work(src: string, run: () => unknown): number {
+	let reads = 0;
+	const proxies = new WeakMap<object, object>();
+	const wrap = <T>(v: T): T => {
+		if (!v || typeof v !== "object") return v;
+		const known = proxies.get(v);
+		if (known) return known as T;
+		const p = new Proxy(v, {
+			get(target, key, receiver) {
+				reads++;
+				return wrap(Reflect.get(target, key, receiver));
+			},
+		});
+		proxies.set(v, p);
+		return p as T;
+	};
+	const real = svelteParser.parse;
+	svelteParser.parse = (s) => wrap(real(s));
+	try {
 		run();
-		const c = performance.now();
-		ratios.push((c - b) / Math.max(b - a, 0.05));
+	} finally {
+		svelteParser.parse = real;
 	}
-	return ratios.sort((x, y) => x - y)[3] as number;
+	const checked = reads;
+	reads = 0;
+	const seen = new Set<object>();
+	const walkAll = (v: unknown) => {
+		if (!v || typeof v !== "object" || seen.has(v)) return;
+		seen.add(v);
+		for (const k of Object.keys(v)) walkAll((v as Record<string, unknown>)[k]);
+	};
+	walkAll(wrap(real(src)));
+	return checked / reads;
 }
 
 afterAll(cleanTmp);
@@ -309,8 +329,10 @@ describe("check: stylesheets and the lint rules", () => {
 	});
 });
 
-describe("check: speed", () => {
-	it("checks a 700-line component in a few parses of the same file", () => {
+// The bound: at most 4 walks of the tree. Today 1.7 (this file) and 0.7 (the largest demo); a checker that re-walks
+// the tree once per 10 lines reads 22 and 5.0 (#1639).
+describe("check: work", () => {
+	it("checks a 700-line component in a few walks of its tree", () => {
 		const body = Array.from(
 			{ length: 150 },
 			(_, i) =>
@@ -320,9 +342,7 @@ describe("check: speed", () => {
 		expect(src.split("\n").length).toBeGreaterThan(300);
 		run(src);
 		expect(checkSource("big.svelte", src, catalog)).toBeArray();
-		expect(parses("big.svelte", src, () => checkSource("big.svelte", src, catalog))).toBeLessThan(
-			10
-		);
+		expect(work(src, () => checkSource("big.svelte", src, catalog))).toBeLessThan(4);
 	});
 });
 
@@ -364,12 +384,12 @@ describe.skipIf(!built)("check: the real manifest and the docs demos", () => {
 		]);
 	});
 
-	it("checks the largest demo in a few parses of the same file", () => {
+	it("checks the largest demo in a few walks of its tree", () => {
 		const biggest = demos.reduce((a, b) =>
 			readFileSync(join(ROOT, b)).length > readFileSync(join(ROOT, a)).length ? b : a
 		);
 		const src = readFileSync(join(ROOT, biggest), "utf8");
-		expect(parses(biggest, src, () => checkSource(biggest, src, real))).toBeLessThan(10);
+		expect(work(src, () => checkSource(biggest, src, real))).toBeLessThan(4);
 	});
 
 	it("reads the manifest of the package it is installed with", () => {

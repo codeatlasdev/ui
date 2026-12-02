@@ -12,9 +12,10 @@
  * guard itself and reported under the registry id of its rule. Every finding carries `source` and a `fix`
  * that names the real API.
  */
-import { type AST, parse } from "svelte/compiler";
+import type { AST } from "svelte/compiler";
 import { missingPeerMessage, type PeerProblem, peerOf } from "../../lib/optional-peers.ts";
 import { findingFrom, getRule, rules as registry } from "../../lib/rules/index.ts";
+import { svelteParser } from "../svelte-parse.ts";
 import { type GuardOptions, guardSource } from "../ui-guard.ts";
 import { unstableSelectors } from "../workarounds.ts";
 import { isAttributeOf } from "./attributes.ts";
@@ -132,7 +133,7 @@ function checkMarkup(
 ) {
 	let root: AST.Root;
 	try {
-		root = parse(src, { modern: true });
+		root = svelteParser.parse(src);
 	} catch (e) {
 		const err = e as { message: string; start?: { line: number; column: number } };
 		throw new ParseError(file, err.message, err.start?.line ?? 1, (err.start?.column ?? 0) + 1);
