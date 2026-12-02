@@ -59,7 +59,7 @@ A skill change lands when `--compare` of the baseline against the run with the c
 
 ## Limits
 
-- n is small. A full evaluation of the 7 tasks, 2 models, 2 arms and 5 repetitions is 140 runs; at the measured time per run (see the latest report) that is several hours at concurrency 2.
+- n is small. A full evaluation of the 7 tasks, 2 models, 2 arms and 5 repetitions is 140 runs; at the measured time per run (see the latest report) that is about 2.6 hours at concurrency 2.
 - Two agents and two models answer one question, not every agent. Single-model effects appear in the per-model rows.
 - The detectors decide what a defect is, so a skill that teaches the detectors' vocabulary can score well without making a better screen: taste is not measured (ADR 0004 §2, DesignPref α = 0.25).
 - The `without` arm has the `AGENTS.md` that `init --write` writes; the `with` arm adds the skill and the MCP.
