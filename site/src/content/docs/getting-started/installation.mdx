@@ -379,7 +379,7 @@ Reload with the toggle on dark and check that there is no white flash. Continue 
 | Finding | What it checks |
 |---|---|
 | `peer-svelte`, `peer-kit` | Svelte is at least 5.33 and SvelteKit is 2.12 or 3. |
-| `optional-peer` | An app that imports `/table`, `/charts`, `/code`, `/markdown` or `/testing` (the entry itself, not `/testing/detectors`) has the optional peer that entry needs (`@tanstack/svelte-table`, `echarts`, `shiki`, `axe-core`) in `package.json` or `node_modules`. |
+| `optional-peer` | An app that imports `/table`, `/charts`, `/code`, `/markdown` or `/testing` (the entry itself, not `/testing/detectors`) has the optional peer that entry needs (`@tanstack/svelte-table`, `echarts`, `shiki`, `axe-core`) installed in `node_modules`, not only listed in `package.json`. |
 | `wiring-vite`, `wiring-hook`, `wiring-handle-error`, `wiring-css` | `caThemePlugin` in the Vite config, `caThemeHandle` and `handleError` in `hooks.server`, and the `global.css` import. `init --write` adds all four. |
 | `viewport-fit` | The viewport meta carries `viewport-fit=cover`, so the safe-area tokens are not zero. |
 | `root-font-size` | App CSS does not set `font-size` on `html` or `:root`, which resizes every component. |

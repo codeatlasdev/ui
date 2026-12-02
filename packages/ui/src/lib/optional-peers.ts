@@ -31,6 +31,15 @@ export const peerOf = (specifier: string): OptionalPeer | undefined =>
 /** The command that installs a peer. */
 export const installCommand = (peer: string): string => `bun add ${peer}`;
 
-/** What is wrong when a peer is missing: the import, the peer. The fix is {@link installCommand}. */
-export const missingPeerMessage = ({ entry, peer, feature }: OptionalPeer): string =>
-	`\`${entry}\` (${feature}) needs the optional peer \`${peer}\`, which is not installed`;
+/** What the project lacks for a peer: `listed` when package.json already names it (the fix is then the install), and the command that fixes it. */
+export interface PeerProblem {
+	listed: boolean;
+	fix: string;
+}
+
+/** What is wrong when a peer is missing: the import, the peer. The fix is {@link installCommand}, or the problem's own. */
+export const missingPeerMessage = (
+	{ entry, peer, feature }: OptionalPeer,
+	listed = false
+): string =>
+	`\`${entry}\` (${feature}) needs the optional peer \`${peer}\`, which is ${listed ? "listed in package.json but not installed" : "not installed"}`;
