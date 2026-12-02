@@ -47,9 +47,11 @@ The same defect seen at several widths and schemes is one entry. `--format json`
 |---|---|
 | 0 | clean (with a baseline: nothing new) |
 | 2 | findings (with a baseline: new findings) |
-| 1 | a route did not render, or the audit could not run (no Playwright, no Chromium, a bad option) |
+| 1 | a route did not render or could not be audited, or the audit could not run (no Playwright, no Chromium, a bad option) |
 
 A route that answers an HTTP error, crashes, does not load before `--timeout` seconds (default 30) or renders nothing is reported as **could not render** and nothing on it is judged: a 500 page is not critiqued as a design. It wins over findings, because the audit is incomplete. A run where any route did not render never writes a baseline.
+
+The tap check (`focus-after-tap`) presses a few buttons, and a button may navigate. While it runs, the audit answers a navigation of the page with nothing, so the page stays where it was and the buttons after it are judged on it; a button that still takes the page away (a script that reloads it) ends the tap check with a note, and the findings already made stand. A route that rendered and that the audit could not judge (a detector or a screenshot failed) is reported as **could not be audited**, with the error, not as a page that did not render.
 
 ## Baseline
 

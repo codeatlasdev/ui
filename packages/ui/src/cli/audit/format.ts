@@ -1,10 +1,18 @@
 import { getRule } from "../../lib/rules/index.ts";
 import { baselineKey } from "./baseline.ts";
-import type { AuditFinding, AuditReport } from "./types.ts";
+import type { AuditFinding, AuditReport, RouteReport } from "./types.ts";
 
-/** 0 clean, 2 findings, 1 a route did not render (the audit is incomplete, whatever else it found). Against a baseline only the new findings count. */
+/** What stopped the audit of a route, in words: it did not render, or it rendered and could not be judged. */
+const stopped = (r: RouteReport) =>
+	r.rendered
+		? r.incomplete === undefined
+			? null
+			: `could not be audited: ${r.incomplete}`
+		: `could not render: ${r.reason ?? "unknown"}`;
+
+/** 0 clean, 2 findings, 1 a route did not render or could not be audited (the audit is incomplete, whatever else it found). Against a baseline only the new findings count. */
 export function exitCodeOf(report: AuditReport): 0 | 1 | 2 {
-	if (report.routes.some((r) => !r.rendered)) return 1;
+	if (report.routes.some((r) => stopped(r))) return 1;
 	return report.findings.some((f) => (report.baseline ? f.new === true : true)) ? 2 : 0;
 }
 
@@ -51,18 +59,20 @@ const label = (r: { route: string; state?: string }) =>
 function summary(report: AuditReport): string {
 	const errors = report.findings.filter((f) => f.severity === "error").length;
 	const warns = report.findings.length - errors;
-	const failed = report.routes.filter((r) => !r.rendered).length;
+	const unrendered = report.routes.filter((r) => !r.rendered).length;
+	const unaudited = report.routes.filter((r) => r.rendered && r.incomplete !== undefined).length;
 	const parts = [
 		`${report.findings.length} finding${report.findings.length === 1 ? "" : "s"} (${errors} error${errors === 1 ? "" : "s"}, ${warns} warning${warns === 1 ? "" : "s"})`,
 		`${report.routes.length} route${report.routes.length === 1 ? "" : "s"}`,
 	];
-	if (failed) parts.push(`${failed} could not render`);
+	if (unrendered) parts.push(`${unrendered} could not render`);
+	if (unaudited) parts.push(`${unaudited} could not be audited`);
 	if (report.baseline?.mode === "compared")
 		parts.push(`${report.baseline.new} new, ${report.baseline.existing} in the baseline`);
 	if (report.baseline?.mode === "written")
 		parts.push(`baseline written to ${report.baseline.file}`);
 	if (report.baseline?.mode === "skipped")
-		parts.push(`baseline not written: a route did not render`);
+		parts.push(`baseline not written: a route did not render or could not be audited`);
 	return parts.join(", ");
 }
 
@@ -70,8 +80,9 @@ function summary(report: AuditReport): string {
 export function formatText(report: AuditReport): string {
 	const lines: string[] = [];
 	for (const r of report.routes) {
-		if (!r.rendered) {
-			lines.push(`${label(r)}  ✗ could not render: ${r.reason ?? "unknown"}`);
+		const why = stopped(r);
+		if (why) {
+			lines.push(`${label(r)}  ✗ ${why}`);
 			continue;
 		}
 		if (r.findings.length === 0) {
@@ -136,7 +147,7 @@ export function formatSarif(report: AuditReport, version: string): string {
 			...(f.owner ? { owner: f.owner } : {}),
 		},
 	}));
-	const failed = report.routes.filter((r) => !r.rendered);
+	const failed = report.routes.filter((r) => stopped(r));
 	const log = {
 		$schema: SARIF_SCHEMA,
 		version: "2.1.0",
@@ -162,7 +173,7 @@ export function formatSarif(report: AuditReport, version: string): string {
 						executionSuccessful: failed.length === 0,
 						toolExecutionNotifications: failed.map((r) => ({
 							level: "error",
-							message: { text: `${label(r)}: could not render: ${r.reason ?? "unknown"}` },
+							message: { text: `${label(r)}: ${stopped(r)}` },
 						})),
 					},
 				],
@@ -180,13 +191,10 @@ export function formatSarif(report: AuditReport, version: string): string {
 export function formatAction(report: AuditReport, cap: number): string {
 	const head: string[] = [];
 	for (const r of report.routes)
-		if (!r.rendered)
-			head.push(
-				`${label(r)} could not render: ${r.reason ?? "unknown"}. Nothing on it was judged.`
-			);
+		if (stopped(r)) head.push(`${label(r)} ${stopped(r)}. Nothing on it was judged.`);
 	const blocks: string[] = [];
 	for (const r of report.routes) {
-		if (!r.rendered) continue;
+		if (stopped(r)) continue;
 		for (const g of groupFindings(r.findings)) {
 			const f = g.first;
 			blocks.push(
@@ -199,7 +207,7 @@ export function formatAction(report: AuditReport, cap: number): string {
 			);
 		}
 	}
-	const clean = report.routes.filter((r) => r.rendered && r.findings.length === 0).map(label);
+	const clean = report.routes.filter((r) => !stopped(r) && r.findings.length === 0).map(label);
 	const out = [...head, summary(report)];
 	if (clean.length) out.push(`✓ pass: ${clean.join(", ")}`);
 	let used = out.join("\n").length;
