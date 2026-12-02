@@ -71,19 +71,9 @@ describe("a model that stays unavailable is stopped", () => {
 	});
 });
 
-describe("both arms may install a dependency inside the temp project", () => {
+describe("codex may install a dependency inside the temp project", () => {
 	const base = { root: "/tmp/p", prompt: "x", home: "/tmp/h", maxUsd: 1 };
-	const claude: ModelSpec = { agent: "claude", model: "sonnet" } as ModelSpec;
 	const codex: ModelSpec = { agent: "codex", model: "gpt" } as ModelSpec;
-
-	it("claude allows the package managers in both arms", () => {
-		for (const withMcp of [false, true]) {
-			const cmd = agentCommand({ ...base, spec: claude, withMcp }).cmd;
-			const allowed = cmd[cmd.indexOf("--allowedTools") + 1].split(",");
-			for (const p of ["Bash(bun add:*)", "Bash(bun install:*)", "Bash(npm install:*)"])
-				expect(allowed).toContain(p);
-		}
-	});
 
 	it("codex gets network inside the workspace-write sandbox in both arms, never a sandbox bypass", () => {
 		for (const withMcp of [false, true]) {
@@ -96,5 +86,57 @@ describe("both arms may install a dependency inside the temp project", () => {
 			expect(cmd).not.toContain("--dangerously-bypass-approvals-and-sandbox");
 			expect(cmd.join(" ")).not.toContain("danger-full-access");
 		}
+	});
+});
+
+describe("what the harness denied is recorded, not only how many (#1644)", () => {
+	it("keeps each denied tool and its command, clipped", () => {
+		const parsed = parseClaude(
+			lines([
+				{
+					type: "result",
+					permission_denials: [
+						{
+							tool_name: "Bash",
+							tool_input: {
+								command: "(./node_modules/.bin/vite dev --port 5199 > /tmp/v.log 2>&1 &)",
+							},
+						},
+						{ tool_name: "WebFetch", tool_input: { url: "http://localhost:5199/" } },
+					],
+				},
+			])
+		);
+		expect(parsed.activity.denied).toBe(2);
+		expect(parsed.activity.deniedTools).toEqual([
+			"Bash: (./node_modules/.bin/vite dev --port 5199 > /tmp/v.log 2>&1 &)",
+			"WebFetch: http://localhost:5199/",
+		]);
+	});
+});
+
+describe("claude runs its shell in the OS sandbox, never with permissions skipped (#1644)", () => {
+	const base = { root: "/tmp/p", prompt: "x", home: "/tmp/h", maxUsd: 1 };
+	const claude: ModelSpec = { agent: "claude", model: "sonnet" } as ModelSpec;
+	const settingsOf = (cmd: string[]) => JSON.parse(cmd[cmd.indexOf("--settings") + 1]);
+
+	it("auto-allows sandboxed shell commands, compound ones included, with no unsandboxed retry", () => {
+		for (const withMcp of [false, true]) {
+			const { sandbox } = settingsOf(agentCommand({ ...base, spec: claude, withMcp }).cmd);
+			expect(sandbox.enabled).toBe(true);
+			expect(sandbox.autoAllowBashIfSandboxed).toBe(true);
+			expect(sandbox.allowUnsandboxedCommands).toBe(false);
+			expect(sandbox.failIfUnavailable).toBe(true);
+			expect(sandbox.network.allowLocalBinding).toBe(true);
+			expect(sandbox.network.allowedDomains).toContain("registry.npmjs.org");
+		}
+	});
+
+	it("no per-command Bash allowlist and no permission bypass", () => {
+		const cmd = agentCommand({ ...base, spec: claude, withMcp: true }).cmd;
+		const allowed = cmd[cmd.indexOf("--allowedTools") + 1].split(",");
+		expect(allowed.filter((t) => t.startsWith("Bash("))).toEqual([]);
+		expect(cmd).not.toContain("--dangerously-skip-permissions");
+		expect(cmd.join(" ")).not.toContain("bypassPermissions");
 	});
 });
