@@ -1,4 +1,5 @@
 import { aggregate } from "./aggregate.ts";
+import { armLabel } from "./layer.ts";
 import type { Cell, Report } from "./types.ts";
 
 // `--compare old.json new.json`: the gate of ADR 0004 §5. Only the `with` arm moves when a skill changes; the
@@ -12,6 +13,8 @@ export const GATE_MODELS = 2;
 export interface CompareRow {
 	task: string;
 	model: string;
+	/** `with` or, for Codex, `with (hooks trusted)` / `with (hooks untrusted)`: compared apart. */
+	arm: string;
 	oldScore: number;
 	newScore: number;
 	delta: number;
@@ -28,16 +31,17 @@ export interface Comparison {
 }
 
 const cellsOf = (r: Report): Cell[] => aggregate(r.results).filter((c) => c.arm === "with");
+const keyOf = (c: Cell) => `${c.task}|${c.model}|${armLabel(c.arm, c.variant)}`;
 const variance = (sd: number | null) => (sd ?? 0) ** 2;
 
 export function compareReports(old: Report, next: Report): Comparison {
-	const oldCells = new Map(cellsOf(old).map((c) => [`${c.task}|${c.model}`, c]));
+	const oldCells = new Map(cellsOf(old).map((c) => [keyOf(c), c]));
 	const rows: CompareRow[] = [];
 	const notes: string[] = [];
 	let minN = Number.POSITIVE_INFINITY;
 	const models = new Set<string>();
 	for (const n of cellsOf(next)) {
-		const o = oldCells.get(`${n.task}|${n.model}`);
+		const o = oldCells.get(keyOf(n));
 		if (!o) continue;
 		minN = Math.min(minN, o.n, n.n);
 		models.add(n.model);
@@ -63,6 +67,7 @@ export function compareReports(old: Report, next: Report): Comparison {
 		rows.push({
 			task: n.task,
 			model: n.model,
+			arm: armLabel(n.arm, n.variant),
 			oldScore: o.score.mean,
 			newScore: n.score.mean,
 			delta,
@@ -93,11 +98,11 @@ export function renderComparison(c: Comparison): string {
 	const lines = [
 		`${c.verdict.toUpperCase()} (gate: ${c.gate})`,
 		"",
-		"| task | model | old | new | delta | verdict | why |",
-		"|---|---|---|---|---|---|---|",
+		"| task | model | arm | old | new | delta | verdict | why |",
+		"|---|---|---|---|---|---|---|---|",
 		...c.rows.map(
 			(r) =>
-				`| ${r.task} | ${r.model} | ${r.oldScore.toFixed(1)} | ${r.newScore.toFixed(1)} | ${r.delta >= 0 ? "+" : ""}${r.delta.toFixed(1)} | ${r.verdict} | ${r.why} |`
+				`| ${r.task} | ${r.model} | ${r.arm} | ${r.oldScore.toFixed(1)} | ${r.newScore.toFixed(1)} | ${r.delta >= 0 ? "+" : ""}${r.delta.toFixed(1)} | ${r.verdict} | ${r.why} |`
 		),
 		...c.notes.map((n) => `\n${n}`),
 	];

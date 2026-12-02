@@ -78,6 +78,8 @@ export interface CommandIn {
 	root: string;
 	prompt: string;
 	withMcp: boolean;
+	/** Codex `with` only: the project's hooks are trusted (the one-time `/hooks` step, simulated; see `layer.ts`). */
+	hooksTrusted?: boolean;
 	/**
 	 * Codex only: the temp HOME of the run. Codex reads user-level skills from `$HOME/.agents/skills`
 	 * whatever `CODEX_HOME` says, and those would reach both arms; its own home is `<home>/.codex`.
@@ -140,6 +142,13 @@ export function agentCommand(i: CommandIn): { cmd: string[]; env: Record<string,
 			"-c",
 			'approval_policy="never"',
 			"--skip-git-repo-check",
+			// Codex runs a project hook only after a person trusts it (recorded against the hook's hash, granted in
+			// `/hooks`: https://developers.openai.com/codex/hooks/, "Review and trust hooks"), and `init --agents codex`
+			// tells the user to do that. `codex exec` has no one to ask, so the `with` arm, which has the hooks that
+			// `init --agents` just wrote, passes the flag the doc gives for "one-off automation that already vets hook
+			// sources": the harness generated these hooks itself. Only in the `hooks trusted` variant of `with` (the
+			// `hooks untrusted` one is a user who skipped `/hooks`), and never the sandbox bypass.
+			...(i.withMcp && i.hooksTrusted ? ["--dangerously-bypass-hook-trust"] : []),
 			"--json",
 			i.prompt,
 		],
@@ -371,8 +380,9 @@ export const parseAgent = (spec: ModelSpec, stdout: string): Parsed =>
 
 /**
  * What the hooks said to a Codex model, from the session record under `CODEX_HOME/sessions` (`codex exec --json`
- * emits no hook events). Only what reached the model is visible: findings fed back and stop blocks; whether a hook
- * ran and said nothing cannot be told from here, so those counts stay 0 and the report marks them not observable.
+ * emits no hook events). Only what reached the model is visible: the SessionStart context, findings fed back and
+ * stop blocks; a PostToolUse or Stop hook that ran and said nothing cannot be told from here, so those counts stay 0
+ * and the report marks them not observable.
  */
 export function parseCodexRollout(text: string): HookActivity {
 	const h = noHooks("rollout");
@@ -387,9 +397,15 @@ export function parseCodexRollout(text: string): HookActivity {
 		} catch {
 			continue;
 		}
-		if (ev.type !== "response_item" || ev.payload?.type !== "message" || ev.payload.role !== "user")
+		if (
+			ev.type !== "response_item" ||
+			ev.payload?.type !== "message" ||
+			!["user", "developer"].includes(ev.payload.role ?? "")
+		)
 			continue;
 		const body = (ev.payload.content ?? []).map((c) => c.text ?? "").join("\n");
+		// The text of the SessionStart hook's context (`check/emit.ts`), which only the hook puts in a message.
+		if (body.includes("codeatlas-ui is set up in this project")) h.sessionStart += 1;
 		const n = findingsIn(body);
 		if (!n) continue;
 		h.fedBack += n;

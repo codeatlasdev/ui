@@ -5,12 +5,17 @@ import {
 	parseCodexRollout,
 	parseModel,
 } from "../../../scripts/skill-eval/agents.ts";
+import { aggregate, pairedDifferences } from "../../../scripts/skill-eval/aggregate.ts";
+import { compareReports } from "../../../scripts/skill-eval/compare.ts";
 import {
+	armLabel,
 	codexConfig,
 	layerCommand,
 	pointMcpAtLocalBuild,
+	variantsOf,
 } from "../../../scripts/skill-eval/layer.ts";
 import { renderReport } from "../../../scripts/skill-eval/report.ts";
+import { runId } from "../../../scripts/skill-eval/run.ts";
 import { reportOf, run } from "./skill-eval-fixtures.ts";
 
 // #1587 with #1586: the `with` arm is what `codeatlas-ui init --agents <agent> --write` writes, and what the
@@ -104,50 +109,37 @@ args = ["-y", "-p", "@codeatlasdev/ui@4.6.0", "ca-ui-mcp"]
 		expect(cmd).not.toContain("dangerously");
 	});
 
-	it("never bypasses the hook trust of codex", () => {
-		const cmd = agentCommand({
-			spec: parseModel("codex:gpt-x"),
-			root: "/p",
-			prompt: "go",
-			withMcp: true,
-			home: "/h",
-			maxUsd: 5,
-		}).cmd.join(" ");
-		expect(cmd).not.toContain("bypass");
-		expect(cmd).not.toContain("dangerously");
+	it("trusts the hooks of codex only in the `hooks trusted` variant, and keeps the sandbox", () => {
+		const cmd = (withMcp: boolean, hooksTrusted: boolean) =>
+			agentCommand({
+				spec: parseModel("codex:gpt-x"),
+				root: "/p",
+				prompt: "go",
+				withMcp,
+				hooksTrusted,
+				home: "/h",
+				maxUsd: 5,
+			}).cmd;
+		expect(cmd(true, true)).toContain("--dangerously-bypass-hook-trust");
+		expect(cmd(true, false)).not.toContain("--dangerously-bypass-hook-trust");
+		expect(cmd(false, false)).not.toContain("--dangerously-bypass-hook-trust");
+		for (const [w, t] of [
+			[true, true],
+			[true, false],
+			[false, false],
+		] as const) {
+			expect(cmd(w, t).join(" ")).toContain("-s workspace-write");
+			expect(cmd(w, t)).not.toContain("--dangerously-bypass-approvals-and-sandbox");
+			expect(cmd(w, t)).not.toContain("danger-full-access");
+		}
 	});
-});
 
-describe("hooks in the claude stream", () => {
-	const findings = "codeatlas-ui check: 3 findings in 1 file.\n- src/a.svelte:1:5 inline-style: x";
-	const events = [
-		...hook(
-			"SessionStart",
-			{ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: "set up" } },
-			"SessionStart:startup"
-		),
-		...hook(
-			"PostToolUse",
-			{ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: findings } },
-			"PostToolUse:Write"
-		),
-		...hook("Stop", { decision: "block", reason: findings }),
-		...hook("Stop", { decision: "block", reason: "codeatlas-ui check: 1 finding in 1 file.\n- a" }),
-		...hook("Stop", { systemMessage: "codeatlas-ui check: 1 finding in 1 file.\n- a" }),
-		...hook("Stop", {}),
-	];
-
-	it("counts each hook, the stops that blocked, the ones let go and the findings fed back", () => {
-		const h = parseClaude(stream(events)).activity.hooks;
-		expect(h).toMatchObject({
-			sessionStart: 1,
-			postToolUse: 1,
-			stop: 4,
-			stopBlocks: 2,
-			released: 1,
-			fedBack: 3 + 3 + 1,
-			source: "stream",
-		});
+	it("gives codex `with` two named variants and every other arm one run", () => {
+		expect(variantsOf("codex", "with")).toEqual(["hooks trusted", "hooks untrusted"]);
+		expect(variantsOf("codex", "without")).toEqual([undefined]);
+		expect(variantsOf("claude", "with")).toEqual([undefined]);
+		expect(armLabel("with", "hooks trusted")).toBe("with (hooks trusted)");
+		expect(armLabel("with")).toBe("with");
 	});
 
 	it("is zero, not absent, for a run whose hooks never fired", () => {
@@ -171,10 +163,10 @@ describe("hooks in the claude stream", () => {
 });
 
 describe("hooks in a codex session", () => {
-	const msg = (text: string) =>
+	const msg = (text: string, role = "user") =>
 		JSON.stringify({
 			type: "response_item",
-			payload: { type: "message", role: "user", content: [{ type: "input_text", text }] },
+			payload: { type: "message", role, content: [{ type: "input_text", text }] },
 		});
 
 	it("reads findings fed back from the rollout, which is where codex exec shows a hook's message", () => {
@@ -187,6 +179,23 @@ describe("hooks in a codex session", () => {
 		expect(h.fedBack).toBe(3);
 		expect(h.stopBlocks).toBe(1);
 		expect(h.source).toBe("rollout");
+	});
+
+	it("sees the SessionStart hook's context in the record", () => {
+		// Measured: Codex records a hook's context as a `developer` message.
+		const h = parseCodexRollout(
+			msg(
+				"codeatlas-ui is set up in this project. For any screen, read the `codeatlas-ui` skill first.",
+				"developer"
+			)
+		);
+		expect(h.sessionStart).toBe(1);
+		expect(h.fedBack).toBe(0);
+	});
+
+	it("does not count what the model itself said", () => {
+		const h = parseCodexRollout(msg("codeatlas-ui check: 4 findings in 1 file.", "assistant"));
+		expect(h.fedBack).toBe(0);
 	});
 
 	it("is zero for a session in which no hook said anything", () => {
@@ -260,5 +269,104 @@ describe("hooks in the report", () => {
 			});
 		expect(renderReport(reportOf([codex(false)]))).toContain("did not run");
 		expect(renderReport(reportOf([codex(true)]))).not.toContain("did not run");
+	});
+});
+
+const rolloutHooks = (baselineWritten: boolean) => ({
+	toolCalls: 1,
+	skills: [],
+	mcpCalls: 0,
+	ranCheck: false,
+	ranAudit: false,
+	denied: 0,
+	hooks: {
+		sessionStart: 0,
+		postToolUse: 0,
+		stop: 0,
+		stopBlocks: 0,
+		released: 0,
+		fedBack: 0,
+		source: "rollout" as const,
+		baselineWritten,
+	},
+});
+
+describe("codex `with` has two variants, never merged", () => {
+	const base = { model: "codex:gpt-x" };
+	const results = [
+		run({ ...base, arm: "without", score: 100 }),
+		run({
+			...base,
+			arm: "with",
+			variant: "hooks trusted",
+			score: 90,
+			activity: rolloutHooks(true),
+		}),
+		run({
+			...base,
+			arm: "with",
+			variant: "hooks untrusted",
+			score: 60,
+			activity: rolloutHooks(false),
+		}),
+	];
+
+	it("makes a cell and a pair for each variant", () => {
+		const cells = aggregate(results);
+		expect(cells.map((c) => armLabel(c.arm, c.variant)).sort()).toEqual([
+			"with (hooks trusted)",
+			"with (hooks untrusted)",
+			"without",
+		]);
+		const pairs = pairedDifferences(results);
+		expect(pairs.map((p) => `${p.variant}:${p.score.mean}`).sort()).toEqual([
+			"hooks trusted:-10",
+			"hooks untrusted:-40",
+		]);
+	});
+
+	it("keeps the run ids apart", () => {
+		const ctx = {
+			task: { id: "t" } as never,
+			arm: "with" as const,
+			spec: parseModel("codex:gpt-x"),
+			rep: 1,
+		};
+		expect(runId({ ...ctx, variant: "hooks trusted" })).not.toBe(
+			runId({ ...ctx, variant: "hooks untrusted" })
+		);
+		expect(runId({ ...ctx, variant: "hooks trusted" })).toContain("hooks-trusted");
+	});
+
+	it("shows both in the report tables, in the hooks table and in the JSON", () => {
+		const r = reportOf(results);
+		r.cells = aggregate(results);
+		r.pairs = pairedDifferences(results);
+		const md = renderReport(r);
+		expect(md).toMatch(/\|\s*build-list\s*\|\s*codex:gpt-x\s*\|\s*with \(hooks trusted\)\s*\|/);
+		expect(md).toMatch(/\|\s*build-list\s*\|\s*codex:gpt-x\s*\|\s*with \(hooks untrusted\)\s*\|/);
+		expect(md).toMatch(
+			/\|\s*codex:gpt-x\s*\|\s*with \(hooks trusted\)\s*\|\s*1\s*\|[^\n]*1\/1\s*\|/
+		);
+		expect(md).toMatch(
+			/\|\s*codex:gpt-x\s*\|\s*with \(hooks untrusted\)\s*\|\s*1\s*\|[^\n]*0\/1\s*\|/
+		);
+		expect(
+			JSON.parse(JSON.stringify(r)).results.map((x: { variant?: string }) => x.variant)
+		).toEqual([undefined, "hooks trusted", "hooks untrusted"]);
+	});
+
+	it("compares them apart: one can get worse while the other holds", () => {
+		const five = (variant: string, score: number) =>
+			Array.from({ length: 5 }, (_, i) =>
+				run({ ...base, arm: "with", variant, rep: i + 1, score: score + (i % 2) })
+			);
+		const old = reportOf([...five("hooks trusted", 90), ...five("hooks untrusted", 90)]);
+		const next = reportOf([...five("hooks trusted", 90), ...five("hooks untrusted", 50)]);
+		const c = compareReports(old, next);
+		expect(c.rows).toHaveLength(2);
+		expect(c.rows.find((r) => r.arm === "with (hooks trusted)")?.verdict).toBe("same");
+		expect(c.rows.find((r) => r.arm === "with (hooks untrusted)")?.verdict).toBe("worse");
+		expect(c.verdict).toBe("worse");
 	});
 });

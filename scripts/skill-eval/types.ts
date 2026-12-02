@@ -113,6 +113,12 @@ export interface RunResult {
 	task: string;
 	kind: TaskKind;
 	arm: Arm;
+	/**
+	 * Codex `with` only: `hooks trusted` (`--dangerously-bypass-hook-trust`, standing in for the one-time `/hooks`
+	 * trust `init --agents codex` asks for) or `hooks untrusted` (no flag: skill and MCP only, hooks skipped).
+	 * Absent for every other run; the two are never merged.
+	 */
+	variant?: string;
 	/** `claude:sonnet`, `codex:gpt-5.6-luna`. */
 	model: string;
 	rep: number;
@@ -169,6 +175,7 @@ export interface Stat {
 export interface Cell {
 	task: string;
 	arm: Arm;
+	variant?: string;
 	model: string;
 	n: number;
 	buildRate: number;
@@ -188,6 +195,8 @@ export interface Cell {
 export interface Pair {
 	task: string;
 	model: string;
+	/** Of the `with` runs in the pair. */
+	variant?: string;
 	/** Reps present in both arms. */
 	n: number;
 	/** with − without. */

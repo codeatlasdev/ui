@@ -19,6 +19,7 @@ import {
 	wrapPrompt,
 } from "./agents.ts";
 import { cleanEnv, exec } from "./exec.ts";
+import { HOOKS_TRUSTED } from "./layer.ts";
 import { fromAudit, fromCheck, measure } from "./measure.ts";
 import { createProject, dropCodexHome, HarnessError, listFiles, makeCodexHome } from "./project.ts";
 import {
@@ -54,6 +55,8 @@ export const briefOf = (task: Task, lang: "pt" | "en") =>
 export interface RunCtx {
 	task: Task;
 	arm: Arm;
+	/** Codex `with`: `hooks trusted` or `hooks untrusted` (see `layer.ts`). */
+	variant?: string;
 	spec: ModelSpec;
 	rep: number;
 	lang: "pt" | "en";
@@ -66,8 +69,8 @@ export interface RunCtx {
 	baseline?: Finding[];
 }
 
-export const runId = (c: Pick<RunCtx, "task" | "arm" | "spec" | "rep">) =>
-	`${c.task.id}.${c.arm}.${c.spec.label.replace(/[^a-z0-9.-]/gi, "-")}.r${c.rep}`;
+export const runId = (c: Pick<RunCtx, "task" | "arm" | "spec" | "rep" | "variant">) =>
+	`${c.task.id}.${c.arm}${c.variant ? `-${c.variant.replace(/\s+/g, "-")}` : ""}.${c.spec.label.replace(/[^a-z0-9.-]/gi, "-")}.r${c.rep}`;
 
 const seedDirOf = (t: Task) => (t.seed ? join(TASKS_DIR, "seeds", t.seed) : undefined);
 
@@ -90,6 +93,7 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 		task: c.task.id,
 		kind: c.task.kind,
 		arm: c.arm,
+		variant: c.variant,
 		model: c.spec.label,
 		rep: c.rep,
 		lang: c.lang,
@@ -132,6 +136,7 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 			root,
 			prompt: wrapPrompt(briefOf(c.task, c.lang)),
 			withMcp,
+			hooksTrusted: c.variant === HOOKS_TRUSTED,
 			home: codexHome,
 			maxUsd: c.maxUsd,
 		});

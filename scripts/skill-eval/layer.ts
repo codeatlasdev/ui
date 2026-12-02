@@ -38,3 +38,20 @@ export function codexConfig(m: { model: string; effort?: string }, root: string)
 	lines.push("", `[projects.${JSON.stringify(root)}]`, 'trust_level = "trusted"');
 	return `${lines.join("\n")}\n`;
 }
+
+export const HOOKS_TRUSTED = "hooks trusted";
+export const HOOKS_UNTRUSTED = "hooks untrusted";
+
+/** `with (hooks trusted)`: the arm and, for Codex `with`, which variant. The two variants are never merged. */
+export const armLabel = (arm: string, variant?: string): string =>
+	variant ? `${arm} (${variant})` : arm;
+
+/**
+ * The runs of an arm. Codex `with` has two, named: `hooks trusted` is the state after the one-time `/hooks` trust that
+ * `init --agents codex` asks for (simulated with `--dangerously-bypass-hook-trust`, Codex's documented flag for
+ * automation that vets its own hooks: it has no non-interactive trust command), and `hooks untrusted` is what a user
+ * who skipped `/hooks` gets, the skill and the MCP server with the hooks silently skipped. Claude's project hooks load
+ * with `--setting-sources project` and have no trust gate: one `with`.
+ */
+export const variantsOf = (agent: string, arm: string): (string | undefined)[] =>
+	agent === "codex" && arm === "with" ? [HOOKS_TRUSTED, HOOKS_UNTRUSTED] : [undefined];

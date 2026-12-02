@@ -13,6 +13,8 @@ import { codexDefaults, parseModel } from "./agents.ts";
 import { aggregate, pairedDifferences } from "./aggregate.ts";
 import { compareReports, renderComparison } from "./compare.ts";
 import { cleanEnv, exec } from "./exec.ts";
+import { assertCanWrite } from "./guard.ts";
+import { variantsOf } from "./layer.ts";
 import { HarnessError, PKG, packLibrary } from "./project.ts";
 import { renderReport } from "./report.ts";
 import { executeRun, loadTasks, refreshBaseline, rescore, runId, seedBaseline } from "./run.ts";
@@ -48,6 +50,7 @@ const USAGE = `usage: bun scripts/skill-eval/cli.ts [options]
   --max-usd <n>         per-run spend cap passed to claude (default: 6)
   --max-load <n>        wait to start a run while the 1-minute load is above this (default: 12)
   --variant <text>      what this evaluation is a version of, shown in the report title
+  --overwrite           replace an existing docs/ax-eval/<date>-<label> report (never by default)
   --dry-run             print the plan and exit
   --report-only         rebuild the report from the saved runs of --label, counting their raw check/audit JSON again
   --compare <old> <new> compare two reports: did a skill change make it worse (exit 2 when worse)`;
@@ -112,7 +115,8 @@ async function main() {
 		for (const task of tasks)
 			for (const spec of specs)
 				for (const arm of arms)
-					plan.push({ task, spec, arm, rep, lang: langs[(rep - 1) % langs.length] });
+					for (const variant of variantsOf(spec.agent, arm))
+						plan.push({ task, spec, arm, variant, rep, lang: langs[(rep - 1) % langs.length] });
 	const runs = plan.slice(0, budget);
 	console.log(
 		`${runs.length} runs of ${plan.length} planned (${tasks.length} tasks × ${specs.length} models × ${arms.length} arms × ${reps} reps), concurrency ${concurrency}`
@@ -232,6 +236,7 @@ async function main() {
 			notes: [
 				`runs: ${results.length} of ${plan.length} planned${runs.length < plan.length ? " (cut by --budget)" : ""}`,
 				"audit without its tap check (`--no-tap`); findings counted once per element of a visit, so the random ids of components do not multiply them; every run re-counted from its saved raw check/audit JSON (`--report-only`)",
+				'codex `with` has two named variants, reported apart: `with (hooks trusted)` = the state after the one-time `/hooks` trust that `init --agents codex` asks for, simulated with `--dangerously-bypass-hook-trust` because Codex has no non-interactive trust command (trust is `[hooks.state."<file>:<event>:<group>:<handler>"] trusted_hash` in `config.toml`, the hash is undocumented); `with (hooks untrusted)` = no flag, what a user who skipped `/hooks` gets: the skill and the MCP server with the hooks silently skipped. The sandbox stays `workspace-write`; claude has one `with` (its project hooks load with `--setting-sources project`, no trust gate)',
 				"codex runs with a temporary HOME: the user's own skills (`~/.agents/skills`) and config are not visible to either arm",
 				...(codexDefault
 					? [
@@ -245,8 +250,14 @@ async function main() {
 		pairs: pairedDifferences(results),
 	};
 	const docs = join(REPO, "docs/ax-eval");
-	mkdirSync(docs, { recursive: true });
 	const base = join(docs, `${date}-${label}`);
+	assertCanWrite({
+		label,
+		labelGiven: flags.has("label"),
+		overwrite: flags.has("overwrite"),
+		exists: existsSync(`${base}.json`) || existsSync(`${base}.md`),
+	});
+	mkdirSync(docs, { recursive: true });
 	writeFileSync(`${base}.json`, `${JSON.stringify(report, null, 1)}\n`);
 	writeFileSync(`${base}.md`, renderReport(report));
 	console.log(`report: ${base}.md`);

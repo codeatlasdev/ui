@@ -1,3 +1,4 @@
+import { armLabel } from "./layer.ts";
 import { byRule } from "./score.ts";
 import type { Cell, Finding, Pair, Report, RunResult, Stat } from "./types.ts";
 
@@ -28,11 +29,11 @@ function conditions(r: Report): string[] {
 }
 
 function cellRow(c: Cell): string {
-	return `| ${c.task} | ${c.model} | ${c.arm} | ${c.n} | ${pct(c.renderRate)} | ${pct(c.buildRate)} | ${pm(c.errors)} | ${pm(c.warns)} | ${pm(c.score)} | ${c.recall ? pm(c.recall, 2) : "–"} | ${c.introduced ? pm(c.introduced) : "–"} | ${Math.round(c.wallMs / 1000)} s | ${c.costUsd === null ? "–" : `$${c.costUsd.toFixed(2)}`} |`;
+	return `| ${c.task} | ${c.model} | ${armLabel(c.arm, c.variant)} | ${c.n} | ${pct(c.renderRate)} | ${pct(c.buildRate)} | ${pm(c.errors)} | ${pm(c.warns)} | ${pm(c.score)} | ${c.recall ? pm(c.recall, 2) : "–"} | ${c.introduced ? pm(c.introduced) : "–"} | ${Math.round(c.wallMs / 1000)} s | ${c.costUsd === null ? "–" : `$${c.costUsd.toFixed(2)}`} |`;
 }
 
 function pairRow(p: Pair): string {
-	return `| ${p.task} | ${p.model} | ${p.n} | ${signed(p.score)} | ${signed(p.errors)} | ${signed(p.warns)} | ${p.recall ? signed(p.recall, 2) : "–"} | ${p.wins}/${p.ties}/${p.losses} |`;
+	return `| ${p.task} | ${p.model} | ${armLabel("with", p.variant)} | ${p.n} | ${signed(p.score)} | ${signed(p.errors)} | ${signed(p.warns)} | ${p.recall ? signed(p.recall, 2) : "–"} | ${p.wins}/${p.ties}/${p.losses} |`;
 }
 
 function rulesTable(results: RunResult[]): string[] {
@@ -96,7 +97,10 @@ function activityRows(results: RunResult[]): string[] {
 	];
 	const groups = new Map<string, RunResult[]>();
 	for (const r of results)
-		groups.set(`${r.model}|${r.arm}`, [...(groups.get(`${r.model}|${r.arm}`) ?? []), r]);
+		groups.set(`${r.model}|${armLabel(r.arm, r.variant)}`, [
+			...(groups.get(`${r.model}|${armLabel(r.arm, r.variant)}`) ?? []),
+			r,
+		]);
 	const mean = (rows: RunResult[], pick: (r: RunResult) => number | undefined) => {
 		const v = rows.flatMap((r) => (pick(r) === undefined ? [] : [pick(r) as number]));
 		return v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined;
@@ -119,9 +123,11 @@ function hookRows(results: RunResult[]): string[] {
 		"|---|---|---|---|---|---|---|---|",
 	];
 	const groups = new Map<string, RunResult[]>();
+	const key = (r: RunResult) => `${r.model}|${armLabel(r.arm, r.variant)}`;
 	for (const r of results.filter((x) => x.arm === "with"))
-		groups.set(r.model, [...(groups.get(r.model) ?? []), r]);
-	for (const [model, rows] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+		groups.set(key(r), [...(groups.get(key(r)) ?? []), r]);
+	for (const [group, rows] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+		const [model, arm] = group.split("|");
 		const hooked = rows.filter((r) => r.activity.hooks);
 		if (!hooked.length) {
 			out.push(
@@ -134,16 +140,17 @@ function hookRows(results: RunResult[]): string[] {
 		const seen = hooked[0].activity.hooks?.source === "stream";
 		const baseline = hooked.filter((r) => r.activity.hooks?.baselineWritten).length;
 		out.push(
-			`| ${model} | with | ${hooked.length} | ${seen ? `${m((h) => h.sessionStart)} / ${m((h) => h.postToolUse)} / ${m((h) => h.stop)}` : "not observable (`codex exec --json` has no hook events)"} | ${m((h) => h.stopBlocks)} | ${m((h) => h.fedBack)} | ${seen ? m((h) => h.released) : "–"} | ${baseline}/${hooked.length} |`
+			`| ${model} | ${arm} | ${hooked.length} | ${seen ? `${m((h) => h.sessionStart)} / ${m((h) => h.postToolUse)} / ${m((h) => h.stop)}` : `${m((h) => h.sessionStart)} (in the session record) / not observable / not observable`} | ${m((h) => h.stopBlocks)} | ${m((h) => h.fedBack)} | ${seen ? m((h) => h.released) : "–"} | ${baseline}/${hooked.length} |`
 		);
 	}
-	for (const [model, rows] of groups) {
+	for (const [group, rows] of groups) {
+		const [model, arm] = group.split("|");
 		const hooked = rows.filter((r) => r.activity.hooks?.source === "rollout");
 		const silent = hooked.filter((r) => r.activity.hooks && !r.activity.hooks.baselineWritten);
 		if (silent.length)
 			out.push(
 				"",
-				`${model}: the hooks did not run in ${silent.length} of ${hooked.length} runs: the SessionStart hook leaves \`.codeatlas/check-baseline.json\` and it was not there after the session. Codex asks the person to trust a project's hooks once (\`/hooks\`) and \`codex exec\` has no one to ask; the harness does not pass the flag that skips that trust. The \`with\` arm of this model is the skill and the MCP server, without the hook loop.`
+				`${model} ${arm}: the hooks did not run in ${silent.length} of ${hooked.length} runs: the SessionStart hook leaves \`.codeatlas/check-baseline.json\` and it was not there after the session. Codex asks the person to trust a project's hooks once (\`/hooks\`) and \`codex exec\` has no one to ask; ${arm.includes("untrusted") ? "this is the arm without the one-time `/hooks` trust, so Codex skipped them and the arm is the skill and the MCP server only" : "the arm passes `--dangerously-bypass-hook-trust`, the flag Codex documents for automation that vets its own hooks, so hooks that still left no baseline did not run even so"}.`
 			);
 	}
 	return out;
@@ -153,7 +160,8 @@ export function renderReport(r: Report): string {
 	const c = r.conditions;
 	const ok = r.results.length;
 	const meanWall = ok ? r.results.reduce((a, x) => a + x.wallMs.total, 0) / ok : 0;
-	const cells = new Set(r.results.map((x) => `${x.task}|${x.arm}|${x.model}`)).size;
+	const cells = new Set(r.results.map((x) => `${x.task}|${armLabel(x.arm, x.variant)}|${x.model}`))
+		.size;
 	const full = cells * 5;
 	const failed = r.results.filter((x) => x.status !== "ok");
 	const library = r.results.flatMap((x) =>
@@ -180,8 +188,8 @@ export function renderReport(r: Report): string {
 		"",
 		"Negative errors and warns are better; positive score and recall are better. W/T/L is the repetitions where `with` scored higher, equal, lower.",
 		"",
-		"| task | model | pairs | score | errors | warns | recall | W/T/L |",
-		"|---|---|---|---|---|---|---|---|",
+		"| task | model | arm | pairs | score | errors | warns | recall | W/T/L |",
+		"|---|---|---|---|---|---|---|---|---|",
 		...r.pairs.map(pairRow),
 		"",
 		"## What the agents did",
@@ -206,7 +214,7 @@ export function renderReport(r: Report): string {
 			? failed
 					.map(
 						(x) =>
-							`- \`${x.id}\` ${x.task} / ${x.arm} / ${x.model} / rep ${x.rep}: ${x.status}${x.reason ? `, ${x.reason}` : ""}`
+							`- \`${x.id}\` ${x.task} / ${armLabel(x.arm, x.variant)} / ${x.model} / rep ${x.rep}: ${x.status}${x.reason ? `, ${x.reason}` : ""}`
 					)
 					.join("\n")
 			: "None.",

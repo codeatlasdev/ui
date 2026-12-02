@@ -56,14 +56,19 @@ describe("tasks", () => {
 describe("agent commands", () => {
 	const base = { root: "/tmp/p", prompt: "go", home: "/tmp/h", maxUsd: 5 };
 
-	it("never bypasses permissions or the sandbox", () => {
+	it("never bypasses permissions or the sandbox; the only bypass is codex's hook trust", () => {
 		for (const spec of [parseModel("claude:sonnet"), parseModel("codex:gpt-x")])
-			for (const withMcp of [false, true]) {
-				const { cmd } = agentCommand({ ...base, spec, withMcp });
-				const line = cmd.join(" ");
-				expect(line).not.toContain("dangerously");
-				expect(line).not.toContain("danger-full-access");
-			}
+			for (const withMcp of [false, true])
+				for (const hooksTrusted of [false, true]) {
+					const { cmd } = agentCommand({ ...base, spec, withMcp, hooksTrusted });
+					const line = cmd.join(" ");
+					expect(line).not.toContain("danger-full-access");
+					expect(line).not.toContain("--dangerously-bypass-approvals-and-sandbox");
+					expect(line).not.toContain("--dangerously-skip-permissions");
+					expect(cmd.filter((a) => a.includes("dangerously")).length).toBe(
+						spec.agent === "codex" && withMcp && hooksTrusted ? 1 : 0
+					);
+				}
 	});
 
 	it("scopes claude to the project settings and its own MCP file only in the with arm", () => {
