@@ -77,3 +77,39 @@ describe("auditLayout composition (#1084)", () => {
 		expect(out.some((m) => m.includes("Text inside the gutter"))).toBe(false);
 	});
 });
+
+describe("auditLayout edge gutter and a horizontal strip (#1642)", () => {
+	const tabs = (style: string) =>
+		`<div style="display:flex;gap:8px;white-space:nowrap;${style}">${[
+			"Configurações gerais",
+			"Membros da equipe",
+			"Plano e cobrança",
+			"Excluir conta",
+		]
+			.map(
+				(t) =>
+					`<button type="button" style="flex:none;width:150px;padding:8px 6px;text-align:left">${t}</button>`
+			)
+			.join("")}</div>`;
+
+	it("tabs that scroll under a full-bleed strip are not at the edge; the same strip inset 4px is", async () => {
+		await page.viewport(390, 844);
+		mount(tabs("overflow-x:auto;margin-inline:-16px;padding-inline:16px"));
+		const out = auditLayout({ mobile: true, composition: true });
+		expect(
+			out.filter((m) => m.startsWith("at the edge")),
+			out.join("\n")
+		).toEqual([]);
+		mount(tabs("overflow-x:auto;margin-inline:-12px"));
+		expect(has(auditLayout({ mobile: true, composition: true }), "at the edge")).toBe(true);
+	});
+
+	it("without a scroller the tabs past the edge are reported", async () => {
+		await page.viewport(390, 844);
+		for (const overflow of ["visible", "hidden"]) {
+			mount(tabs(`overflow-x:${overflow};margin-inline:-16px;padding-inline:16px`));
+			const out = auditLayout({ mobile: true, composition: true });
+			expect(has(out, "at the edge"), `${overflow}: ${out.join("\n")}`).toBe(true);
+		}
+	});
+});

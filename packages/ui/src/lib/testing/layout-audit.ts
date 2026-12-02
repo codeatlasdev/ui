@@ -280,10 +280,30 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 
 			// 3. Edge gutter: text and controls keep 12px (plus the safe area) from the viewport sides.
 			const edge = 12;
+			// A side that a full-bleed horizontal scroller (a tab strip) cuts is its edge, and the items run under it: they
+			// are reached by scrolling, not cut (#1642). An inset strip is not full-bleed: its edge keeps the gutter.
+			const stripEdges = (e: Element) => {
+				const sides: { l: number[]; r: number[] } = { l: [], r: [] };
+				for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+					const ox = getComputedStyle(a).overflowX;
+					if ((ox !== "auto" && ox !== "scroll") || a.scrollWidth <= a.clientWidth + 1) continue;
+					const l = a.getBoundingClientRect().left + a.clientLeft;
+					const r = l + a.clientWidth;
+					if (l <= 0.5) sides.l.push(l);
+					if (r >= window.innerWidth - 0.5) sides.r.push(r);
+				}
+				return sides;
+			};
 			for (const e of [...new Set([...textLeaves.filter((x) => main.contains(x)), ...controls])]) {
 				if (!shown(e) || e.closest("svg *")) continue;
+				const strips = stripEdges(e);
 				for (const b of visibleRects(e)) {
-					if (b.l < edge + safe.l - 0.5 || b.r > window.innerWidth - edge - safe.r + 0.5) {
+					const flushL = strips.l.some((x) => Math.abs(b.l - x) < 0.5);
+					const flushR = strips.r.some((x) => Math.abs(b.r - x) < 0.5);
+					if (
+						(!flushL && b.l < edge + safe.l - 0.5) ||
+						(!flushR && b.r > window.innerWidth - edge - safe.r + 0.5)
+					) {
 						issues.push(`at the edge ${label(e)}: closer than ${edge}px to the viewport side`);
 						break;
 					}

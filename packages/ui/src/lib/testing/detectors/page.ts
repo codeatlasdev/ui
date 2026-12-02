@@ -514,10 +514,18 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	};
 	const obscured = (el: El): El | null => {
 		const r = el.getBoundingClientRect();
-		const l = Math.max(r.left, 0);
+		let l = Math.max(r.left, 0);
 		const t = Math.max(r.top, 0);
-		const rr = Math.min(r.right, vw);
+		let rr = Math.min(r.right, vw);
 		const b = Math.min(r.bottom, vh);
+		// What a horizontal scroller (a tab strip) cuts of the element is not on screen: the points are inside its box (#1642).
+		for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+			const ox = getComputedStyle(p).overflowX;
+			if ((ox !== "auto" && ox !== "scroll") || p.scrollWidth <= p.clientWidth + 1) continue;
+			const pl = p.getBoundingClientRect().left + p.clientLeft;
+			l = Math.max(l, pl);
+			rr = Math.min(rr, pl + p.clientWidth);
+		}
 		if (rr - l < 1 || b - t < 1) return null; // off screen: not hidden by a layer
 		let covering: El | null = null;
 		const N = 5;

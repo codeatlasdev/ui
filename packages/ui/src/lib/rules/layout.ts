@@ -188,7 +188,7 @@ export const layout: RuleTopic = {
 			id: "gutter",
 			title: "Content is 12 px from the phone's edge",
 			check:
-				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may touch it).",
+				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may touch it). Inside a horizontal scroll strip that really scrolls (`overflow-x: auto` or `scroll`), the items past the strip are reached by scrolling and run under its edge, which is measured instead: the strip keeps the gutter, or is full-bleed. Under `overflow: hidden` or `clip`, or with no scroller, what lies past the edge is still reported.",
 			why: "Text against the glass edge is hard to read and easy to clip under a curved screen.",
 			fix: "Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge.",
 			strength: "heuristic",
