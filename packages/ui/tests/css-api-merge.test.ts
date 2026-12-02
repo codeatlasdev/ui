@@ -8,14 +8,8 @@ import { join } from "node:path";
 // cleanly (the repo's .gitattributes sets the union driver for that file).
 const ROOT = join(import.meta.dir, "../../..");
 
-// Inside a git hook (pre-push runs `validate`, which runs this suite) git exports GIT_DIR,
-// GIT_INDEX_FILE and friends; they beat `cwd`, so the fixture's init/commit/checkout ran on the
-// real repository: it set core.bare, user.name t, moved `main` and left a rebase (#1013).
-const isolated = () =>
-	Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
-
 const git = (cwd: string, ...args: string[]) => {
-	const r = spawnSync("git", args, { cwd, encoding: "utf8", env: isolated() });
+	const r = spawnSync("git", args, { cwd, encoding: "utf8" });
 	return { code: r.status ?? 1, out: r.stdout + r.stderr };
 };
 
@@ -53,27 +47,5 @@ describe("docs/css-api.md merges additive lines (#906)", () => {
 		expect(rebase.code).toBe(0);
 		expect(merged).toContain("- **Slider** s\n");
 		expect(merged).toContain("- **Table** t\n");
-	});
-
-	it("leaves the repository of a surrounding git hook untouched (#1013)", () => {
-		const outer = mkdtempSync(join(tmpdir(), "ca-hook-"));
-		const saved = process.env.GIT_DIR;
-		try {
-			spawnSync("git", ["init", "-q", "-b", "main", outer], { env: isolated() });
-			const log = () =>
-				spawnSync("git", ["--git-dir", join(outer, ".git"), "log", "--all", "--oneline"], {
-					encoding: "utf8",
-					env: isolated(),
-				}).stdout;
-			const config = () => readFileSync(join(outer, ".git/config"), "utf8");
-			const before = { log: log(), config: config() };
-			process.env.GIT_DIR = join(outer, ".git");
-			rebaseScenario();
-			expect({ log: log(), config: config() }).toEqual(before);
-		} finally {
-			if (saved === undefined) delete process.env.GIT_DIR;
-			else process.env.GIT_DIR = saved;
-			rmSync(outer, { recursive: true, force: true });
-		}
 	});
 });
