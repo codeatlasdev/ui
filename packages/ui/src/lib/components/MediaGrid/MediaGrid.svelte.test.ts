@@ -178,6 +178,33 @@ describe("MediaGrid", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
+	it("a video without thumb or poster is a neutral play tile, not a failure, and still opens (#1617)", async () => {
+		const onopen = vi.fn();
+		const screen = await render(Harness, {
+			props: { items: [{ type: "video", src: "clip.webm", alt: "Clip" }], onopen },
+		});
+		const tile = tiles(screen.container)[0] as HTMLButtonElement;
+		expect(tile.querySelector(".ca-media-grid__failed")).toBeNull();
+		expect(tile.textContent).not.toContain("Could not load");
+		expect(tile.querySelector("img")).toBeNull();
+		expect(tile.querySelector(".ca-skeleton")).toBeNull();
+		expect(tile.querySelector(".ca-media-grid__play")?.getAttribute("aria-hidden")).toBe("true");
+		expect(tile.getAttribute("aria-label")).toBe("Open Clip, 1 of 1");
+		expect(tile.disabled).toBe(false);
+		expect(tile.dataset.state).toBe("loaded");
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		await tile.click();
+		expect(onopen).toHaveBeenCalledWith(0, expect.objectContaining({ type: "video" }));
+		await expect.element(page.getByRole("dialog", { name: "Clip" })).toBeVisible();
+	});
+
+	it("an image without a source is still a failed, disabled tile", async () => {
+		const screen = await render(Harness, { props: { items: [{ src: "", alt: "Empty" }] } });
+		const tile = tiles(screen.container)[0] as HTMLButtonElement;
+		expect(tile.querySelector(".ca-media-grid__failed")?.textContent).toContain("Could not load");
+		expect(tile.disabled).toBe(true);
+	});
+
 	it("shows a failed state for a broken image that is not opened", async () => {
 		const onopen = vi.fn();
 		const screen = await render(Harness, {

@@ -40,7 +40,8 @@
    * links and are not part of the gallery. When there are more items than `maxVisible`, the last
    * visible tile shows "+N more" and opens the gallery at that item. Every tile reserves its box
    * up front (fixed aspect ratio), shows a Skeleton until its image loads and a "Could not load"
-   * state when it fails, so the layout never shifts.
+   * state when it fails, so the layout never shifts. A video with no `thumb` or `poster` has nothing
+   * to load: it is a neutral tile with the play badge, and still opens.
    *
    * Usage:
    *   <MediaGrid items={[{ src: full, thumb, alt: 'Beach' }, { type: 'document', src: pdf, title: 'Report.pdf', size: '2 MB' }]} />
@@ -161,6 +162,7 @@
       {@const type = kind(item)}
       {@const thumb = thumbOf(item)}
       {@const state = status[i]}
+      {@const stillless = type === 'video' && !thumb}
       {@const overflow = rest > 0 && i === visible.length - 1}
       {#snippet body()}
         {#if type === 'document'}
@@ -187,7 +189,7 @@
           {#if !state && thumb}
             <Skeleton variant="rectangular" class="ca-media-grid__skeleton" />
           {/if}
-          {#if state === 'failed' || !thumb}
+          {#if state === 'failed' || (!thumb && !stillless)}
             <span class="ca-media-grid__failed">
               <ImageOff size={24} stroke-width={1.75} aria-hidden="true" />
               <span>{t().mediaGrid.failed}</span>
@@ -216,8 +218,8 @@
         <button
           type="button"
           class="ca-media-grid__tile ca-media-grid__tile--{type}"
-          data-loaded={state === 'loaded'}
-          data-state={state ?? 'loading'}
+          data-loaded={state === 'loaded' || stillless}
+          data-state={state ?? (stillless ? 'loaded' : 'loading')}
           aria-label={labelOf(item, i, overflow)}
           disabled={type === 'image' && (state === 'failed' || !thumb)}
           onclick={() => activate(i, item)}
