@@ -8,7 +8,7 @@ import { join } from "node:path";
 describe("unit suite", () => {
 	it("no test file launches a browser", () => {
 		const self = import.meta.file;
-		const offenders = [...new Bun.Glob("*.test.ts").scanSync(import.meta.dir)].filter(
+		const offenders = [...new Bun.Glob("*.{test,slow}.ts").scanSync(import.meta.dir)].filter(
 			(file) =>
 				file !== self &&
 				/from\s+["'](?:playwright|@playwright\/test)["']|\b(?:chromium|webkit|firefox)\.launch\(/.test(
@@ -70,7 +70,7 @@ describe("unit suite", () => {
 	// #529: raw `mkdtempSync(join(tmpdir(), …))` left 51k directories in $TMPDIR. Use `tmpDir()` and
 	// `afterAll(cleanTmp)` from ./tmp, or remove the directory yourself with `rmSync`.
 	it("every test file that makes a temp directory removes it", () => {
-		const offenders = [...new Bun.Glob("*.{test,e2e}.ts").scanSync(import.meta.dir)].filter(
+		const offenders = [...new Bun.Glob("*.{test,slow,e2e}.ts").scanSync(import.meta.dir)].filter(
 			(file) => {
 				const src = readFileSync(join(import.meta.dir, file), "utf8");
 				if (file === import.meta.file || file === "tmp.ts") return false;
@@ -106,5 +106,18 @@ describe("unit suite", () => {
 		// `bunfig.toml` roots `bun test` at packages/ui/tests: a `*.dom.test.ts` under src/ is not picked up there.
 		const bunfig = readFileSync(join(import.meta.dir, "../../../bunfig.toml"), "utf8");
 		expect(bunfig).toMatch(/root\s*=\s*"packages\/ui\/tests"/);
+	});
+
+	// #1654: `bun test --shard` splits by file count, not by time, so the files that take seconds (CI runs 4x slower
+	// than a laptop) land together and one shard ran at 24 s of its 30 s budget. A unit file does not build the manifest
+	// (1.5 to 2.5 s a call: a TypeScript program over every entry); that file is a `*.slow.ts`, which `validate` runs
+	// (scripts/validate.ts) and the CI shards do not.
+	it("no unit file builds the manifest: a file that does is a *.slow.ts", () => {
+		const offenders = [...new Bun.Glob("*.test.ts").scanSync(import.meta.dir)].filter(
+			(file) =>
+				file !== import.meta.file &&
+				/\bbuildManifest\(/.test(readFileSync(join(import.meta.dir, file), "utf8"))
+		);
+		expect(offenders).toEqual([]);
 	});
 });

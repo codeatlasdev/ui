@@ -13,6 +13,11 @@ import { unitTestArgs, unitTestEnv } from "./unit-tests.ts";
 
 type Step = { name: string; cmd: string[]; cwd?: string };
 
+const slowUnitFiles = () =>
+	[...new Bun.Glob("*.slow.ts").scanSync("packages/ui/tests")]
+		.sort()
+		.map((f) => `./packages/ui/tests/${f}`);
+
 const phase0: Step[] = [
 	{ name: "build package", cmd: ["bun", "run", "build"], cwd: "packages/ui" },
 ];
@@ -21,14 +26,12 @@ const phase1: Step[] = [
 	{ name: "unit tests", cmd: ["bun", "run", "test:unit"] },
 	// The DOM layer (#1354): component tests on happy-dom, a run of its own because its preload registers a global window.
 	{ name: "DOM tests", cmd: ["bun", "run", "test:dom"], cwd: "packages/ui" },
-	// The two slowest unit files (16 s and 14 s, #821) run beside the rest instead of inside it.
+	// The slow unit files (`*.slow.ts`: the build cache guard 16 s, the docs samples 14 s (#821), and every file that
+	// builds the manifest, 1.5 to 2.5 s each (#1654)) run beside the rest, not in CI's unit shards: they would take
+	// the 30 s budget of the shard they land in. One `bun test` runs them in parallel.
 	{
-		name: "build cache guard",
-		cmd: ["bun", "test", ...unitTestArgs(), "./packages/ui/tests/build-cache.slow.ts"],
-	},
-	{
-		name: "docs samples",
-		cmd: ["bun", "test", ...unitTestArgs(), "./packages/ui/tests/docs-samples.slow.ts"],
+		name: "slow unit tests",
+		cmd: ["bun", "test", ...unitTestArgs(), "--parallel", ...slowUnitFiles()],
 	},
 	{ name: "types (package)", cmd: ["bun", "run", "check"], cwd: "packages/ui" },
 	{ name: "types (site)", cmd: ["bun", "run", "check"], cwd: "site" },

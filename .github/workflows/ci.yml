@@ -69,8 +69,8 @@ jobs:
         run: bun run test:unit
         working-directory: site
       # The DOM layer (component tests on happy-dom, ~4 s with startup): its preload registers a global window, so it
-      # is a run of its own beside the unit shards, not part of them (#1354). On shard 3, not 1: shard 1 carries the
-      # heaviest unit files (24-25 s of the 30 s budget with it, against 15-17 s for 3, 5 and 6; #1654).
+      # is a run of its own beside the unit shards, not part of them (#1354). The files that take seconds (the manifest
+      # builds, the CLI spawns) are `*.slow.ts`, run by `validate` only (#1654), so no shard's `bun test` is over ~1 s here.
       - if: matrix.shard == 3
         run: bun run test:dom
         working-directory: packages/ui
