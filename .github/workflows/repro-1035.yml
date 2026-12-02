@@ -1,0 +1,56 @@
+name: Repro 1035
+# Throwaway (#1035): reproduce the styles.spec timeouts in the environment where they happened (ubuntu-24.04, 4 vCPU,
+# CI=true, every core as a Playwright worker). Runs only on pushes to this branch; never merged.
+on:
+  push:
+    branches: [repro/1035]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - run: bun run --cwd packages/ui build
+      - run: bun run --cwd site build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          retention-days: 2
+          include-hidden-files: true
+          path: |
+            packages/ui/dist/
+            site/dist/
+  styles:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      E2E_PREBUILT: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gdb > /dev/null && gdb --version | head -1 && fc-list | wc -l && cat /proc/sys/kernel/yama/ptrace_scope
+      - working-directory: site
+        run: node_modules/.bin/playwright test tests/styles.spec.ts --project=desktop --project=mobile --repeat-each=30 --retries=0 --max-failures=1 --trace=retain-on-failure --reporter=line 2>&1 | tee pw.log; ! grep -q "[0-9]* failed" pw.log
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: repro-${{ matrix.run }}
+          include-hidden-files: true
+          path: |
+            site/test-results/
+            /tmp/stacks/

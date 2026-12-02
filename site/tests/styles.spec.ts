@@ -1,3 +1,4 @@
+import "./zz-hook-1035";
 import type { Page } from "@playwright/test";
 import { expect, expectNoViolations, gotoReady, makeAxe, settleDom, test } from "./fixtures";
 
