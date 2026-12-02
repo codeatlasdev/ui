@@ -25,7 +25,7 @@ bun scripts/skill-eval/cli.ts --compare docs/ax-eval/<old>.json docs/ax-eval/<ne
 | `--overwrite` | | replace an existing `docs/ax-eval/<date>-<label>` report; without it the harness refuses, and the label `baseline` is only written with `--label baseline` given explicitly (a smoke or a trial never replaces a recorded evaluation) |
 | `--dry-run`, `--report-only` | | print the plan; rebuild the report from the saved runs, counting their raw `check.json` and `audit.json` again (a change to how findings are counted applies to every saved run without an agent) |
 
-A run that was saved is skipped when the command is repeated with the same `--label`, so an interrupted evaluation resumes.
+A run that was saved is skipped when the command is repeated with the same `--label`, so an interrupted evaluation resumes. A run whose agent never worked (an account usage limit, auth or rate limit error before any tool call) is not a result: it is written as `unavailable.json`, kept out of every table and of the gate, named in the report's conditions, and run again by the same command later; after 2 in a row the rest of that model's runs are skipped for this invocation (#1634).
 
 ## What one run is
 
