@@ -96,6 +96,8 @@ export interface Activity {
 	ranCheck: boolean;
 	ranAudit: boolean;
 	denied: number;
+	/** What was denied, `Tool: command or path`, clipped (#1644); absent in runs recorded before. */
+	deniedTools?: string[];
 	/** Absent in runs recorded before `init --agents` (the v0 baseline). */
 	hooks?: HookActivity;
 }

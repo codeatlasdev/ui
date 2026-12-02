@@ -46,39 +46,26 @@ export function codexDefaults(toml: string): { model: string; effort?: string } 
 export const wrapPrompt = (brief: string) =>
 	`You work alone in this project and nobody can answer questions: decide, do the work, and finish with a short summary of what you did. If you start a server, use a free port and stop only that process: never kill processes by name (pkill, killall).\n\n${brief}`;
 
-const CLAUDE_BASH = [
-	"bun:*",
-	"bunx:*",
-	"node:*",
-	"npx:*",
-	"node_modules/.bin/*",
-	"./node_modules/.bin/*",
-	"codeatlas-ui:*",
-	"ls:*",
-	"cat:*",
-	"head:*",
-	"tail:*",
-	"grep:*",
-	"rg:*",
-	"find:*",
-	"wc:*",
-	"mkdir:*",
-	"sleep:*",
-	// Both arms may install a dependency inside the temp project, as an agent on a real app can: denying it broke
-	// the arm that followed the skill to `@codeatlasdev/ui/charts` and its `echarts` peer (#1634).
-	"bun add:*",
-	"bun install:*",
-	"bun remove:*",
-	"npm install:*",
-	"npm i:*",
-	"git status:*",
-	"git diff:*",
-	"git log:*",
-	"curl http://127.0.0.1:*",
-	"curl http://localhost:*",
-	"curl -s http://127.0.0.1:*",
-	"curl -s http://localhost:*",
-];
+/**
+ * Claude's shell runs in Claude Code's OS sandbox (https://code.claude.com/docs/en/sandboxing.md), auto-allowed and
+ * with no unsandboxed retry: writes confined to the project, the temp directory and bun's cache, network to the npm
+ * registry only, local ports open for a dev server. A per-command allowlist denied every compound command an agent
+ * writes (`(bun add echarts | tail); ls`, `(vite dev > log &); sleep 6`), so a dependency never installed and the
+ * skill's own audit had no page to open in 26 of 70 runs (#1644). Same boundary as codex `workspace-write`.
+ */
+export const claudeSandbox = (bunCache: string) => ({
+	sandbox: {
+		enabled: true,
+		autoAllowBashIfSandboxed: true,
+		allowUnsandboxedCommands: false,
+		failIfUnavailable: true,
+		filesystem: { allowWrite: [bunCache] },
+		network: {
+			allowLocalBinding: true,
+			allowedDomains: ["registry.npmjs.org", "*.npmjs.org"],
+		},
+	},
+});
 
 export interface CommandIn {
 	spec: ModelSpec;
@@ -104,7 +91,6 @@ export function agentCommand(i: CommandIn): { cmd: string[]; env: Record<string,
 			"Glob",
 			"Grep",
 			"Skill",
-			...CLAUDE_BASH.map((p) => `Bash(${p})`),
 			...(i.withMcp ? ["mcp__codeatlas-ui"] : []),
 		];
 		return {
@@ -120,6 +106,8 @@ export function agentCommand(i: CommandIn): { cmd: string[]; env: Record<string,
 				i.spec.model,
 				"--setting-sources",
 				"project",
+				"--settings",
+				JSON.stringify(claudeSandbox(`${process.env.HOME}/.bun/install/cache`)),
 				"--strict-mcp-config",
 				...(i.withMcp ? ["--mcp-config", ".mcp.json"] : []),
 				"--permission-mode",
@@ -316,7 +304,16 @@ export function parseClaude(stdout: string): Parsed {
 			usage.cachedTokens = u.cache_read_input_tokens;
 			usage.outputTokens = u.output_tokens;
 			if (typeof ev.total_cost_usd === "number") usage.costUsd = ev.total_cost_usd;
-			activity.denied = Array.isArray(ev.permission_denials) ? ev.permission_denials.length : 0;
+			const denials = (Array.isArray(ev.permission_denials) ? ev.permission_denials : []) as {
+				tool_name?: string;
+				tool_input?: Record<string, unknown>;
+			}[];
+			activity.denied = denials.length;
+			activity.deniedTools = denials.map((d) => {
+				const input = d.tool_input ?? {};
+				const what = input.command ?? input.url ?? input.file_path ?? input.path ?? "";
+				return `${d.tool_name ?? "?"}: ${clip(oneLine(String(what)), 160)}`;
+			});
 			if (ev.is_error) error = clip(oneLine(String(ev.result ?? ev.subtype ?? "error")), 200);
 			if (typeof ev.result === "string" && ev.result) finalText = ev.result;
 		}
