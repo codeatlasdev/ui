@@ -93,7 +93,7 @@ describe("styling contract (#381)", () => {
 	it("fails when a documented stable part is no longer applied by any markup or script in the lib", () => {
 		// Selectors alone do not make a hook: a class must be written outside CSS (markup, a class helper,
 		// a template string). Shared sheets (dialog.css) are applied by another component, hence repo-wide.
-		const applied = appliedIndex(appliedText());
+		const applied = appliedIndex();
 		const missing = manifest.components.flatMap((c) =>
 			c.styling.parts
 				.filter((x) => x.stable && !isApplied(x.name, applied))
@@ -113,35 +113,34 @@ describe("styling contract (#381)", () => {
 	});
 });
 
-/** Every `.svelte`/`.ts` source under `src/lib` with `<style>` blocks and comments removed. */
-function appliedText(): string {
-	const out: string[] = [];
+/** The `ca-` words that markup or script under `src/lib` writes, read once: sorted for prefix lookups, plus the
+ * static stems an interpolation completes (`ca-btn--{variant}`, `ca-x--${v}`). Only a `.svelte`/`.ts` source that
+ * mentions `ca-` can apply a part, with `<style>` blocks and comments removed (a selector is not an application);
+ * tests and Matrix files are skipped. Scanning the whole lib per part was quadratic (#1526), and every word of a
+ * 5 MB tree went into the index and timed out under load (#1648). */
+function appliedIndex() {
+	const words = new Set<string>();
+	const stems = new Set<string>();
+	const word = /(?<![A-Za-z0-9_-])ca-[A-Za-z0-9_-]*/g;
+	const stem = /(?<![A-Za-z0-9_-])(ca-[A-Za-z0-9_-]*)(?=\{|\$\{)/g;
 	const walk = (dir: string) => {
 		for (const e of readdirSync(dir, { withFileTypes: true })) {
 			const path = join(dir, e.name);
 			if (e.isDirectory()) walk(path);
-			else if (/\.(svelte|ts)$/.test(e.name) && !/\.test\.|Matrix/.test(e.name))
-				out.push(
-					readFileSync(path, "utf8")
-						.replace(/<style[\s\S]*?<\/style>/g, "")
-						.replace(/\/\*[\s\S]*?\*\//g, "")
-				);
+			else if (/\.(svelte|ts)$/.test(e.name) && !/\.test\.|Matrix/.test(e.name)) {
+				const raw = readFileSync(path, "utf8");
+				if (!raw.includes("ca-")) continue;
+				const text = raw.replace(/<style[\s\S]*?<\/style>/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+				for (const m of text.matchAll(word)) words.add(m[0]);
+				for (const m of text.matchAll(stem)) stems.add(m[1] as string);
+			}
 		}
 	};
 	walk(LIB);
-	return out.join("\n");
+	return { words: [...words].sort(), stems };
 }
 
-/** The class-like words of the applied text, read once: sorted for prefix lookups, plus the static stems an
- * interpolation completes (`ca-btn--{variant}`, `ca-x--${v}`). Scanning the whole lib per part was quadratic and
- * timed out in the land gate (#1526). */
-function appliedIndex(text: string) {
-	const words = [...new Set(text.match(/[A-Za-z0-9_-]+/g) ?? [])].sort();
-	const stems = new Set([...text.matchAll(/([A-Za-z0-9_-]+)(?=\{|\$\{)/g)].map((m) => m[1]));
-	return { words, stems };
-}
-
-/** True when `name` starts a word of the text, or its static stem precedes an interpolation. */
+/** True when `name` starts an applied word, or its static stem precedes an interpolation. */
 function isApplied(name: string, { words, stems }: ReturnType<typeof appliedIndex>): boolean {
 	let lo = 0;
 	let hi = words.length;

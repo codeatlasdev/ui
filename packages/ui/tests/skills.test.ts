@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
+import { appshellFixture, FIXTURE } from "../scripts/appshell-doc-fixture.ts";
 import {
 	buildManifest,
 	componentMarkdown,
@@ -294,21 +295,10 @@ describe("codeatlas-ui references/appshell.md", () => {
 	const doc = readFileSync(join(SKILLS, "codeatlas-ui/references/appshell.md"), "utf8");
 	const block = doc.match(/```ts\n([\s\S]*?)```/)?.[1] ?? "";
 
-	it("type-checks its NavModule example against the published types", () => {
-		const root = resolve(import.meta.dir, "..");
-		const types = posix(join(root, "src/lib/components/AppShell/types.ts"));
-		// `@codeatlasdev/ui` resolves to the AppShell types; the icon package stays a stub.
-		const icons = (block.match(/import \{([^}]*)\} from '@lucide\/svelte';/)?.[1] ?? "")
-			.split(",")
-			.map((s) => s.trim())
-			.filter(Boolean);
-		const source = block
-			.replace("'@codeatlasdev/ui'", `'${types.replace(/\.ts$/, "")}'`)
-			.replace(/import \{[^}]*\} from '@lucide\/svelte';/, "")
-			.concat(
-				`\ndeclare const ${icons.map((i) => `${i}: NavModule['icon']`).join(", ")};\nexport {};\n`
-			);
-		expect(typeErrors("__appshell_doc__.ts", source)).toEqual([]);
+	it("keeps the type-checked fixture of its NavModule example equal to the doc", () => {
+		// `bun --check` (check:native) type-checks the fixture against the AppShell source types; a unit
+		// test building a TypeScript program for one snippet cost 2.5 s (#1648). Regenerate: bun packages/ui/scripts/appshell-doc-fixture.ts
+		expect(readFileSync(FIXTURE, "utf8")).toBe(appshellFixture(doc));
 	});
 
 	it("uses basePath/items, never path/sections, on a module", () => {
