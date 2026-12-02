@@ -38,7 +38,7 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 	// The published bundle inlines magic-string and keeps svelte as a peer: only typescript is absent.
 	// A junction on Windows (a symlink needs a privilege there); the type is ignored elsewhere.
 	mkdirSync(join(cli, "node_modules"), { recursive: true });
-	for (const dep of ["magic-string", "svelte", "esm-env"])
+	for (const dep of ["magic-string", "svelte", "esm-env", "smol-toml"])
 		symlinkSync(
 			realpathSync(join(pkgRoot, "node_modules", dep)),
 			join(cli, "node_modules", dep),
