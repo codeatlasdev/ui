@@ -334,15 +334,13 @@
     .ca-app-list__toolbar {
       display: flex;
       align-items: center;
+      /* Controls that do not fit one row go to the next one, inside the gutter: a scrolling toolbar hid them past the edge. */
+      flex-wrap: wrap;
       gap: var(--ca-space-2);
       padding: var(--ca-space-2) var(--ca-page-px);
       flex-shrink: 0;
       border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      overflow-x: auto;
-      overflow-y: hidden;
     }
-
-    .ca-app-list__toolbar::-webkit-scrollbar { height: 0; }
 
     .ca-app-list__toolbar-sep {
       width: var(--ca-border-width);
@@ -427,9 +425,12 @@
       }
       .ca-app-list__toolbar { padding: var(--ca-space-2) var(--ca-page-px-sm); }
       /* Cards align with the header and toolbar edges instead of touching the screen. */
-      .ca-app-list__body { padding: var(--ca-space-1) var(--ca-page-px-sm) var(--ca-space-3); }
-      /* The search field takes the free width instead of its fixed min-width. */
-      .ca-app-list__toolbar :global(.ca-search-field) { flex: 1 1 auto; min-width: 0; max-width: none; }
+      .ca-app-list__body { padding: var(--ca-space-3) var(--ca-page-px-sm); }
+      /* The search field takes the free width of its row; it wraps to its own row before it gets narrower than this. */
+      .ca-app-list__toolbar :global(.ca-search-field) { flex: 1 1 calc(var(--ca-space-unit) * 45); min-width: 0; max-width: none; }
+      /* The separator only divides controls that share a row; the spacer would take half of the row the search could fill. */
+      .ca-app-list__toolbar-sep,
+      .ca-app-list__spacer { display: none; }
       .ca-app-list__footer  { padding: var(--ca-space-2) var(--ca-page-px-sm); flex-wrap: wrap; }
     }
 }
