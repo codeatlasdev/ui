@@ -54,6 +54,19 @@
       transform: none;
     }
 
+    /* A 44px hit area under a coarse pointer without growing the link (the shared rule in base.css lists only core controls). */
+    @media (pointer: coarse) {
+      .ca-skip-link::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, var(--ca-touch-target));
+        height: max(100%, var(--ca-touch-target));
+        translate: -50% -50%;
+      }
+    }
+
     @media (forced-colors: active) {
       .ca-skip-link {
         border: var(--ca-border-width) solid CanvasText;

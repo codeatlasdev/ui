@@ -4,6 +4,7 @@ import { render } from "vitest-browser-svelte";
 import { settled } from "../../../../tests/settled";
 import { explain, getRule } from "../../rules/index.js";
 import DetectorsKit from "../DetectorsKit.test.svelte";
+import LibraryTargets from "./LibraryTargets.test.svelte";
 import PageDetectors from "./PageDetectors.test.svelte";
 import harness from "./PageDetectors.test.svelte?raw";
 import {
@@ -512,5 +513,48 @@ describe("detectPage()", () => {
 			expect(found.map((f) => `${f.rule}: ${f.message}`)).toEqual([]);
 			screen.unmount();
 		}
+	});
+});
+
+describe("target-size on a screen built from library defaults (#1618)", () => {
+	// A screen of one of each interactive component, judged under a real coarse pointer (CDP touch emulation makes
+	// `(pointer: coarse)` match), so the library's own 44px rule applies. The detector is NOT told `coarse`.
+	const run = async (small: boolean) => {
+		await page.viewport(390, 844);
+		await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+		try {
+			render(LibraryTargets, { small });
+			await settled();
+			expect(matchMedia("(pointer: coarse)").matches).toBe(true);
+			return await detectPage(window, { only: ["target-size"] });
+		} finally {
+			await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+		}
+	};
+
+	it("reports nothing for the library's defaults", async () => {
+		expect((await run(false)).map((f) => f.message)).toEqual([]);
+	});
+
+	it("still catches a small custom button on the same page", async () => {
+		const found = await run(true);
+		expect(found.map((f) => [f.rule, f.selector])).toEqual([
+			["target-size-coarse", "#custom-small"],
+		]);
+	});
+
+	it("measures a text input by the field box around it, and still flags a small box", async () => {
+		const field = (h: number) =>
+			`<main><div data-ca-field-ring style="width:300px;height:${h}px;padding:6px"><input aria-label="Name" style="width:100%;height:18px;padding:0"></div></main>`;
+		await page.viewport(390, 844);
+		mount(field(44));
+		expect(await detectPage(window, { only: ["target-size"], coarse: true })).toEqual([]);
+		mount(field(30));
+		const [f, ...rest] = await detectPage(window, { only: ["target-size"], coarse: true });
+		expect([f.rule, rest.length, f.message]).toEqual([
+			"target-size-coarse",
+			0,
+			expect.stringContaining("300x30px"),
+		]);
 	});
 });

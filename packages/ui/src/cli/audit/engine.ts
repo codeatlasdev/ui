@@ -51,6 +51,7 @@ export interface AuditBrowser {
 		viewport: { width: number; height: number };
 		colorScheme: Scheme;
 		deviceScaleFactor: number;
+		hasTouch: boolean;
 	}): Promise<AuditContext>;
 	close(): Promise<void>;
 }
@@ -230,7 +231,14 @@ async function visit(
 		Pick<AuditOptions, "parts" | "reflow">
 ): Promise<VisitResult> {
 	const viewport = { width: v.width, height: heightFor(v.width) };
-	const ctx = await browser.newContext({ viewport, colorScheme: v.scheme, deviceScaleFactor: 1 });
+	// Up to a tablet width the page is a touch screen: `hasTouch` makes `(pointer: coarse)` and `(hover: none)` match
+	// in the page itself, so the library's 44 px rule (CSS) and the target-size detector judge the same layout.
+	const ctx = await browser.newContext({
+		viewport,
+		colorScheme: v.scheme,
+		deviceScaleFactor: 1,
+		hasTouch: v.width <= COARSE_MAX_WIDTH,
+	});
 	try {
 		const page = await ctx.newPage();
 		let crashed = false;
@@ -298,7 +306,6 @@ async function visit(
 							only: PAGE_DETECTORS.filter(
 								(d) => d !== "reflow" && (d !== "part-override" || o.parts)
 							),
-							coarse: v.width <= 768,
 							parts: o.parts,
 						})),
 					];
@@ -325,6 +332,9 @@ async function visit(
 		await ctx.close().catch(() => {});
 	}
 }
+
+/** The widest viewport the audit renders as a touch screen. */
+const COARSE_MAX_WIDTH = 768;
 
 const DETECTORS_NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
 
