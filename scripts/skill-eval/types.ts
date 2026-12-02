@@ -110,7 +110,9 @@ export type RunStatus =
 	| "render-failed"
 	| "setup-failed"
 	/** The agent never worked (quota, auth, rate limit): never a result, never in an aggregate (#1634). */
-	| "agent-unavailable";
+	| "agent-unavailable"
+	/** The harness could not serve the app (dev or preview server did not start on 3 ports): not a result (#1649). */
+	| "harness-failed";
 
 export interface RunResult {
 	id: string;

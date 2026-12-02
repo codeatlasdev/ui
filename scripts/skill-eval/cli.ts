@@ -184,10 +184,10 @@ async function main() {
 				}
 				mkdirSync(join(resultsDir, id), { recursive: true });
 				gate.record(r.spec.label, res.status === "agent-unavailable");
-				if (res.status === "agent-unavailable") {
+				if (res.status === "agent-unavailable" || res.status === "harness-failed") {
 					// never `result.json`: not a result, and a later invocation runs it again
-					writeFileSync(join(resultsDir, id, "unavailable.json"), JSON.stringify(res, null, 1));
-					console.log(`unavailable ${id}: ${res.reason}`);
+					writeFileSync(join(resultsDir, id, `${res.status}.json`), JSON.stringify(res, null, 1));
+					console.log(`${res.status} ${id}: ${res.reason}`);
 					continue;
 				}
 				writeFileSync(join(resultsDir, id, "result.json"), JSON.stringify(res, null, 1));
@@ -259,6 +259,7 @@ async function main() {
 				`runs: ${results.length} of ${plan.length} planned${runs.length < plan.length ? " (cut by --budget)" : ""}`,
 				...unavailableNote(runs.map(runId), resultsDir),
 				"both arms run their shell in an OS sandbox and may install dependencies and start a dev server inside the temp project (claude: Claude Code's sandbox, auto-allowed, no unsandboxed retry, network to the npm registry and local ports; codex: `workspace-write` with network), as an agent on a real app can (#1634, #1644)",
+				"the harness runs the app's dev server for the agent's whole run, in both arms, and tells the agent its URL in the same words (#1649)",
 				"audit with its tap check (the v0 baseline ran with `--no-tap`, before #1620); findings counted once per element of a visit, so the random ids of components do not multiply them; every run re-counted from its saved raw check/audit JSON (`--report-only`)",
 				'codex `with` has two named variants, reported apart: `with (hooks trusted)` = the state after the one-time `/hooks` trust that `init --agents codex` asks for, simulated with `--dangerously-bypass-hook-trust` because Codex has no non-interactive trust command (trust is `[hooks.state."<file>:<event>:<group>:<handler>"] trusted_hash` in `config.toml`, the hash is undocumented); `with (hooks untrusted)` = no flag, what a user who skipped `/hooks` gets: the skill and the MCP server with the hooks silently skipped. The sandbox stays `workspace-write`; claude has one `with` (its project hooks load with `--setting-sources project`, no trust gate)',
 				"codex runs with a temporary HOME: the user's own skills (`~/.agents/skills`) and config are not visible to either arm",
@@ -293,20 +294,26 @@ main().catch((e) => {
 });
 
 /**
- * The planned runs whose agent never worked (`unavailable.json`, #1634): not results, so the report names them
- * and how many cells they leave short, instead of scoring them.
+ * The planned runs that are not results (`agent-unavailable.json`, #1634; `harness-failed.json`, #1649): the report
+ * names them and why, instead of scoring them.
  */
 function unavailableNote(ids: string[], resultsDir: string): string[] {
-	const missing = ids.filter(
-		(id) =>
-			!existsSync(join(resultsDir, id, "result.json")) &&
-			existsSync(join(resultsDir, id, "unavailable.json"))
-	);
-	if (!missing.length) return [];
-	const reason = (
-		JSON.parse(readFileSync(join(resultsDir, missing[0], "unavailable.json"), "utf8")) as RunResult
-	).reason;
-	return [
-		`not run, the agent was unavailable (${reason}): ${missing.length} runs, excluded from every table and from the gate: ${missing.join(", ")}`,
-	];
+	return (["agent-unavailable", "harness-failed"] as const).flatMap((kind) => {
+		const missing = ids.filter(
+			(id) =>
+				!existsSync(join(resultsDir, id, "result.json")) &&
+				existsSync(join(resultsDir, id, `${kind}.json`))
+		);
+		if (!missing.length) return [];
+		const { reason } = JSON.parse(
+			readFileSync(join(resultsDir, missing[0], `${kind}.json`), "utf8")
+		) as RunResult;
+		const what =
+			kind === "agent-unavailable"
+				? "the agent was unavailable"
+				: "the harness could not serve the app";
+		return [
+			`not run, ${what} (${reason}): ${missing.length} runs, excluded from every table and from the gate: ${missing.join(", ")}`,
+		];
+	});
 }
