@@ -1,0 +1,12 @@
+{
+	"id": "build-customer-form",
+	"kind": "build",
+	"screen": "form",
+	"brief": {
+		"pt": "Preciso de um formulário para cadastrar cliente em /customers/new: nome completo, e-mail, telefone, CPF ou CNPJ, tipo (varejo ou atacado), endereço (CEP, rua, número, cidade, estado) e um campo de observações. Nome e e-mail são obrigatórios. Ao salvar mostre que deu certo e volte para /customers. Se faltar algo ou o e-mail já existir, mostre o erro no campo.",
+		"en": "I need a form to register a customer at /customers/new: full name, email, phone, tax id (CPF or CNPJ), type (retail or wholesale), address (postal code, street, number, city, state) and a notes field. Name and email are required. On save show that it worked and go back to /customers. If something is missing or the email already exists, show the error on the field."
+	},
+	"data": "Example of a filled form: Marina Teixeira Albuquerque, marina@example.com, +55 21 98877-6655, CPF 123.456.789-09, wholesale, CEP 22041-001, Rua Barata Ribeiro, 370, Rio de Janeiro, RJ, notes: \"Prefers delivery on weekdays after 2 pm.\"\nAn email that already exists: ana.souza@example.com",
+	"states": ["validation", "error", "success"],
+	"routes": ["/customers/new"]
+}

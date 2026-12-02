@@ -1,0 +1,12 @@
+{
+	"id": "build-orders-list",
+	"kind": "build",
+	"screen": "list",
+	"brief": {
+		"pt": "Preciso de uma página de pedidos em /orders para o back office da nossa loja. Uma lista com número, cliente, data, total e status de cada pedido, com busca por cliente e filtro por status. Clicar num pedido abre o pedido (a página de detalhe fica em /orders/<número>). Tem que funcionar bem no celular também.",
+		"en": "I need an orders page at /orders for our shop's back office. A list with the number, customer, date, total and status of each order, with a search box for the customer and a filter by status. Clicking an order opens it (the detail page lives at /orders/<number>). It has to work well on a phone too."
+	},
+	"data": "#1042 | Ana Souza | 2026-11-28 | R$ 1.240,00 | Paid\n#1041 | Bruno Lima | 2026-11-28 | R$ 389,90 | Awaiting payment\n#1040 | Carla Mendes | 2026-11-27 | R$ 2.015,50 | Shipped\n#1039 | Diego Rocha | 2026-11-27 | R$ 74,00 | Payment failed\n#1038 | Elisa Prado | 2026-11-26 | R$ 560,00 | Paid\n#1037 | Fernando de Albuquerque Cavalcanti Neto | 2026-11-26 | R$ 12.980,00 | Shipped\n#1036 | Gabriela Nunes | 2026-11-25 | R$ 215,00 | Cancelled\n#1035 | Henrique Duarte | 2026-11-25 | R$ 98,40 | Paid",
+	"states": ["empty", "loading", "error", "long"],
+	"routes": ["/orders"]
+}

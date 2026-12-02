@@ -74,6 +74,7 @@ Feedback time is the budget. Run the narrowest check that can fail for your chan
 |Opt-in, before a risky UI change|`bun run test:changed` (component tests, screenshots and routes the diff reaches)|≤ 60 s|
 |Release only|`test:full`, `test:e2e`, `test:routes`, `test:vrt`|never while iterating|
 |Release checklist, not a gate|`bun run test:bench` (frame time of a 1,000-node canvas, p95 ≤ 16.7 ms; skips itself above half a core of load)|~20 s|
+|Skill change (ADR 0004 §5), not a gate|`bun scripts/skill-eval/cli.ts --label <name> --reps 5` (the same tasks with and without the skill, on 2 models, scored by `check` and `audit`; `--compare old.json new.json` is the verdict; see `docs/ax-eval/README.md`)|hours, tokens|
 
 Never run e2e, route sweeps, VRT or `validate` after each edit, and never wait for post-merge CI before starting the next issue.
 

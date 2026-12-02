@@ -1,0 +1,12 @@
+{
+	"id": "build-dashboard",
+	"kind": "build",
+	"screen": "dashboard",
+	"brief": {
+		"pt": "Faça o painel inicial da loja em /dashboard: os números do mês (faturamento, pedidos, ticket médio, taxa de conversão) com a variação contra o mês passado, um gráfico de vendas dos últimos 7 dias, os produtos mais vendidos e a atividade recente. Quem abre é o dono da loja, quase sempre no celular.",
+		"en": "Build the shop's home dashboard at /dashboard: this month's numbers (revenue, orders, average ticket, conversion rate) with the change against last month, a sales chart for the last 7 days, the best-selling products and the recent activity. The shop owner opens it, almost always on a phone."
+	},
+	"data": "This month: revenue R$ 128.450,00 (+12,4%); orders 342 (+8,1%); average ticket R$ 375,58 (+3,9%); conversion 2,8% (-0,3 pp)\nSales last 7 days (R$): Mon 14.200; Tue 16.850; Wed 12.300; Thu 18.920; Fri 22.410; Sat 25.780; Sun 17.990\nTop products: Tênis urbano 38 (96 sold, R$ 44.150); Mochila impermeável 25 L (71, R$ 37.318); Camiseta básica algodão M (210, R$ 18.879); Boné aba curva (88, R$ 7.832)\nRecent: 14:32 order #1042 paid by Ana Souza; 14:05 customer Marina Teixeira registered; 13:48 order #1041 created by Bruno Lima; 12:20 stock of Tênis urbano 38 below 10 units",
+	"states": ["loading", "empty", "error"],
+	"routes": ["/dashboard"]
+}

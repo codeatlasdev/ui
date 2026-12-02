@@ -32,6 +32,7 @@ site/.astro/
 /docs/*
 !/docs/css-api.md
 !/docs/adr/
+!/docs/ax-eval/
 
 # Test run records (scripts/test-run.ts)
 /.cache/
