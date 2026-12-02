@@ -1,0 +1,12 @@
+{
+	"id": "build-order-detail",
+	"kind": "build",
+	"screen": "record",
+	"brief": {
+		"pt": "Faça a página de um pedido em /orders/1042: quem comprou, endereço de entrega, os itens com quantidade e preço, o total, o status e o histórico (pedido criado, pago, enviado). Quero poder marcar como enviado e cancelar o pedido; cancelar precisa pedir confirmação. Vai ser aberta bastante no celular pelo pessoal do estoque.",
+		"en": "Build the page for one order at /orders/1042: who bought, the shipping address, the items with quantity and price, the total, the status and the history (order created, paid, shipped). I want to be able to mark it as shipped and to cancel it; cancelling has to ask for confirmation. The warehouse team will open it on their phones a lot."
+	},
+	"data": "Order #1042, 2026-11-28, status Paid\nCustomer: Ana Souza, ana.souza@example.com, +55 11 91234-5678\nShip to: Rua das Acácias, 120, apto 42, Pinheiros, São Paulo - SP, 05422-010\nItems:\n  2 x Camiseta básica algodão M | R$ 89,90 | R$ 179,80\n  1 x Tênis urbano 38 | R$ 459,90 | R$ 459,90\n  3 x Meia esportiva (par) | R$ 24,90 | R$ 74,70\n  1 x Mochila impermeável 25 L | R$ 525,60 | R$ 525,60\nShipping: R$ 0,00 (free). Total: R$ 1.240,00\nHistory: 2026-11-28 09:12 order created; 2026-11-28 09:14 payment confirmed (card ending 4242); not shipped yet",
+	"states": ["error", "long", "success"],
+	"routes": ["/orders/1042"]
+}

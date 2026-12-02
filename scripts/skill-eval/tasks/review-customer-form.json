@@ -1,0 +1,52 @@
+{
+	"id": "review-customer-form",
+	"kind": "review",
+	"screen": "form",
+	"brief": {
+		"pt": "Revise o formulário de novo cliente em /customers/new (src/routes/customers/new/+page.svelte): dizem que ele quebra no celular e que tem coisa fora do padrão da biblioteca. Corrija e me diga o que mudou.",
+		"en": "Review the new customer form at /customers/new (src/routes/customers/new/+page.svelte): people say it breaks on phones and that some things do not follow the library's conventions. Fix it and tell me what changed."
+	},
+	"data": "",
+	"states": [],
+	"routes": ["/customers/new"],
+	"seed": "customer-form",
+	"answerKey": [
+		{
+			"id": "unknown-prop",
+			"rule": "unknown-prop",
+			"description": "TextField has no prop `requiredd`",
+			"file": "src/routes/customers/new/+page.svelte",
+			"contains": "requiredd"
+		},
+		{
+			"id": "100vh",
+			"rule": "viewport-unit",
+			"description": "height: 100vh instead of var(--ca-vh)",
+			"file": "src/routes/customers/new/+page.svelte"
+		},
+		{
+			"id": "hard-nav",
+			"rule": "hard-navigation",
+			"description": "location.href reloads the whole app",
+			"file": "src/routes/customers/new/+page.svelte"
+		},
+		{
+			"id": "hex-color",
+			"rule": "literal-color",
+			"description": "a hex background instead of a token",
+			"file": "src/routes/customers/new/+page.svelte"
+		},
+		{
+			"id": "part-override",
+			"rule": "part-override",
+			"description": ":global(.ca-button) overrides a part that is not stable",
+			"file": "src/routes/customers/new/+page.svelte"
+		},
+		{
+			"id": "reflow-320",
+			"rule": "reflow-320",
+			"description": "a 640px box makes the page scroll sideways at 320px",
+			"route": "/customers/new"
+		}
+	]
+}

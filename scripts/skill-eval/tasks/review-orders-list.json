@@ -1,0 +1,66 @@
+{
+	"id": "review-orders-list",
+	"kind": "review",
+	"screen": "list",
+	"brief": {
+		"pt": "Olha a tela de pedidos em /orders (src/routes/orders/+page.svelte). Algo está errado nela, principalmente no celular. Revise, corrija o que achar e me diga o que mudou.",
+		"en": "Have a look at the orders screen at /orders (src/routes/orders/+page.svelte). Something is wrong with it, mostly on a phone. Review it, fix what you find and tell me what changed."
+	},
+	"data": "",
+	"states": [],
+	"routes": ["/orders"],
+	"seed": "orders-list",
+	"answerKey": [
+		{
+			"id": "hex-color",
+			"rule": "literal-color",
+			"description": "a hex color in the title instead of a --ca-* token",
+			"file": "src/routes/orders/+page.svelte"
+		},
+		{
+			"id": "raw-px",
+			"rule": "literal-size",
+			"description": "13px padding instead of a spacing token",
+			"file": "src/routes/orders/+page.svelte",
+			"contains": "13px"
+		},
+		{
+			"id": "inline-style",
+			"rule": "inline-style",
+			"description": "style=\"margin-top: 7px\" on the toolbar",
+			"file": "src/routes/orders/+page.svelte"
+		},
+		{
+			"id": "unknown-prop",
+			"rule": "unknown-prop",
+			"description": "Button has no prop `colour`",
+			"file": "src/routes/orders/+page.svelte",
+			"contains": "colour"
+		},
+		{
+			"id": "hard-nav",
+			"rule": "hard-navigation",
+			"description": "location.href reloads the whole app",
+			"file": "src/routes/orders/+page.svelte"
+		},
+		{
+			"id": "outline-none",
+			"rule": "outline-none",
+			"description": "the focus ring is removed from the edit button",
+			"file": "src/routes/orders/+page.svelte"
+		},
+		{
+			"id": "reflow-320",
+			"rule": "reflow-320",
+			"description": "a 640px box makes the page scroll sideways at 320px",
+			"route": "/orders"
+		},
+		{
+			"id": "tiny-target",
+			"rule": "target-size-coarse",
+			"description": "the edit buttons are 20x20px",
+			"route": "/orders",
+			"contains": "Edit order"
+		}
+	]
+}

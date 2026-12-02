@@ -1,0 +1,12 @@
+{
+	"id": "build-settings",
+	"kind": "build",
+	"screen": "settings",
+	"brief": {
+		"pt": "Preciso da página de configurações da conta em /settings: perfil (nome, e-mail, foto), idioma e fuso horário, notificações (e-mail de novos pedidos, resumo diário, alertas de estoque baixo), segurança (trocar senha, sessões ativas) e a opção de excluir a conta, que é perigosa e precisa de confirmação. Cada mudança deve avisar que foi salva.",
+		"en": "I need the account settings page at /settings: profile (name, email, photo), language and time zone, notifications (email for new orders, daily summary, low stock alerts), security (change password, active sessions) and the option to delete the account, which is dangerous and needs confirmation. Each change should say it was saved."
+	},
+	"data": "Profile: Ana Souza, ana.souza@example.com, no photo yet\nLanguage: Português (Brasil); time zone: America/Sao_Paulo (UTC-03:00)\nNotifications: new orders by email ON; daily summary ON; low stock alerts OFF\nActive sessions: MacBook Pro, Chrome, São Paulo, this device; iPhone 15, Safari, São Paulo, 2 hours ago; Windows PC, Edge, Campinas, 12 days ago",
+	"states": ["success", "error"],
+	"routes": ["/settings"]
+}

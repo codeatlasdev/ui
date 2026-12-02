@@ -44,7 +44,8 @@
 			"!**/test-results",
 			"!**/playwright-report",
 			"!site/src/generated",
-			"!site/public/api"
+			"!site/public/api",
+			"!docs/ax-eval/*.json"
 		]
 	}
 }
