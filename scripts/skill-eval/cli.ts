@@ -235,7 +235,7 @@ async function main() {
 			machine: `${platform()} ${arch()}, ${cpus().length} cores`,
 			notes: [
 				`runs: ${results.length} of ${plan.length} planned${runs.length < plan.length ? " (cut by --budget)" : ""}`,
-				"audit without its tap check (`--no-tap`); findings counted once per element of a visit, so the random ids of components do not multiply them; every run re-counted from its saved raw check/audit JSON (`--report-only`)",
+				"audit with its tap check (the v0 baseline ran with `--no-tap`, before #1620); findings counted once per element of a visit, so the random ids of components do not multiply them; every run re-counted from its saved raw check/audit JSON (`--report-only`)",
 				'codex `with` has two named variants, reported apart: `with (hooks trusted)` = the state after the one-time `/hooks` trust that `init --agents codex` asks for, simulated with `--dangerously-bypass-hook-trust` because Codex has no non-interactive trust command (trust is `[hooks.state."<file>:<event>:<group>:<handler>"] trusted_hash` in `config.toml`, the hash is undocumented); `with (hooks untrusted)` = no flag, what a user who skipped `/hooks` gets: the skill and the MCP server with the hooks silently skipped. The sandbox stays `workspace-write`; claude has one `with` (its project hooks load with `--setting-sources project`, no trust gate)',
 				"codex runs with a temporary HOME: the user's own skills (`~/.agents/skills`) and config are not visible to either arm",
 				...(codexDefault

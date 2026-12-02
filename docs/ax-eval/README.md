@@ -52,7 +52,7 @@ The **score** (0 to 100) exists only to take a paired difference: a build is `10
 
 Tasks are data (`scripts/skill-eval/tasks/*.json`): the brief as a user writes it in both languages, the realistic data (including a long name and a failed payment), the states that must exist (reported as found or not in the source, not scored), the routes to audit. A review task points at a `seeds/<name>/` tree and carries the answer key: for each planted defect, the rule that must report it and the file or route. The harness refuses to start when a key lists a defect that no detector reports on the untouched seed.
 
-`--no-tap`: the audit runs without its tap check, because a button that navigates (`location.href`) destroys the page context and the audit then reports a page that renders as not rendered. Every run is measured alike; `focus-after-tap` is not part of the evaluation until the audit survives that case.
+The audit runs with its tap check, so `focus-after-tap` is measured like every other rule. The v0 baseline ran with `--no-tap`, because before #1620 a button that navigates destroyed the page context and the audit reported a page that renders as not rendered; compare its tap findings with that in mind.
 
 ## Read the gate
 
