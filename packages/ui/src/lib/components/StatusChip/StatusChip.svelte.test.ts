@@ -5,7 +5,8 @@ import StatusChip from "./StatusChip.svelte";
 
 describe("StatusChip", () => {
 	// #1232: a long label in a narrow flex cell wrapped to a second line and spilled out of the fixed-height pill.
-	it("keeps a long label on one line inside a narrow flex cell", async () => {
+	// #1619: the pill now grows with the wrapped label instead of ending it with an ellipsis.
+	it("wraps a long label inside a narrow flex cell and the pill grows around it", async () => {
 		const screen = await render(StatusChip, {
 			status: "success",
 			label: "Running healthy (2 restarts)",
@@ -19,13 +20,15 @@ describe("StatusChip", () => {
 		const range = document.createRange();
 		range.selectNodeContents(text);
 		const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-		expect(lines.size).toBe(1);
-		expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(
-			cell.getBoundingClientRect().right + 0.5
-		);
+		expect(lines.size).toBeGreaterThan(1);
+		const box = chip.getBoundingClientRect();
+		expect(box.right).toBeLessThanOrEqual(cell.getBoundingClientRect().right + 0.5);
+		for (const r of range.getClientRects()) {
+			expect(r.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+			expect(r.top).toBeGreaterThanOrEqual(box.top - 0.5);
+		}
 		const label = chip.querySelector(".ca-status-chip__label") as HTMLElement;
-		expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
-		expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+		expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
 	});
 });
 

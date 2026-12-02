@@ -86,9 +86,9 @@
       display: inline-flex;
       align-items: center;
       gap: var(--ca-space-1);
-      height: var(--ca-space-7);
+      min-height: var(--ca-space-7);
       border-radius: var(--ca-radius-chip);
-      padding: 0 var(--ca-space-3);
+      padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-3);
       font-size: var(--ca-font-size-caption);
       font-weight: var(--ca-font-weight-medium);
       color: var(--ca-text-secondary);
@@ -99,9 +99,8 @@
         background var(--ca-paint-fast) var(--ca-ease-standard),
         color var(--ca-paint-fast) var(--ca-ease-standard);
       user-select: none;
-      /* A single-line pill like StatusChip (#1232, #1340): never wraps out of its fixed height. In a cell narrower
-         than the label it shrinks to the cell and ends the label with an ellipsis. */
-      white-space: nowrap;
+      /* One line when it fits. In a cell narrower than the label, or under a larger text size or the spacing of
+         WCAG 1.4.12, the label wraps and the chip grows: it never cuts its text (#1232, #1340, #1619). */
       max-width: 100%;
       min-width: 0;
     }
@@ -155,10 +154,9 @@
     }
 
     .ca-chip__label {
-      line-height: 1;
+      line-height: var(--ca-line-height-snug);
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
     .ca-chip__delete {
@@ -229,6 +227,6 @@
     :global([data-theme-scope='light']) .ca-chip--info    { color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info)    65%, black)); }
 
     /* Size */
-    .ca-chip--sm { font-size: var(--ca-font-size-micro); height: var(--ca-space-5); padding: 0 var(--ca-space-2); }
+    .ca-chip--sm { font-size: var(--ca-font-size-micro); min-height: var(--ca-space-5); padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-2); }
 }
 </style>

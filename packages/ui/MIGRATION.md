@@ -210,6 +210,13 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `codeatlas-ui lint` adds `own-edge` (a border, outline or box-shadow that reads `--ca-outline-*` directly), `outline-none` (an outline removed outside `:not(:focus-visible)`) and `edge-state` (`:hover` or `:active` changing a border or outline), so an app that passed before can fail on upgrade (#1464).
 
+### `v5-text-wraps-not-clipped`
+
+- **Before** (behavior): <StatusChip>, <Chip>, <Stat>, <KpiCard>, <Select>, <Combobox>
+- **After**: give the cell a width that holds the label, or shorten it; to keep one line with an ellipsis, set white-space: nowrap on .ca-status-chip, .ca-chip, .ca-stat__label, .ca-sel__value or .ca-combobox__trigger-label with overflow: hidden and text-overflow: ellipsis in your own layer
+- **migrate**: no
+- **Why / notes**: A label, title or selected value too long for its box wraps and the box grows (`min-height`) instead of ending with an ellipsis, so a larger text size or the spacing of WCAG 1.4.12 never cuts it. A text that fits looks the same (#1619).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

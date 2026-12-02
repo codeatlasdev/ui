@@ -718,8 +718,8 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 0 var(--ca-space-2-5);
-      height: var(--ca-control-height);
+      padding: var(--ca-space-1) var(--ca-space-2-5);
+      min-height: var(--ca-control-height);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
       background: var(--ca-field-bg);
       border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
@@ -749,9 +749,7 @@
     :global(.ca-combobox__trigger-label) {
       flex: 1;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     :global(.ca-combobox__trigger-count) {
@@ -771,8 +769,8 @@
 
     /* ── Size: sm ──────────────────────────────────────────────── */
     :global(.ca-combobox--sm .ca-combobox__trigger) {
-      height: var(--ca-control-height-sm);
-      padding: 0 var(--ca-space-2);
+      min-height: var(--ca-control-height-sm);
+      padding: calc(var(--ca-space-1) / 2) var(--ca-space-2);
       font-size: var(--ca-input-font-size-sm);
     }
 

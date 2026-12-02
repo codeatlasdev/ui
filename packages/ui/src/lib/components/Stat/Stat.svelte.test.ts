@@ -284,14 +284,17 @@ describe("Stat", () => {
 		expect(getComputedStyle(q(start.container, ".ca-stat")).textAlign).toBe("start");
 	});
 
-	it("at 390px the label truncates with an ellipsis and the value never wraps", async () => {
+	it("in a narrow container the label wraps (never cut, #1619) and the value never wraps", async () => {
 		const screen = await render(Narrow, {});
 		const root = q(screen.container, ".ca-stat");
 		const lbl = q(root, ".ca-stat__label");
 		const val = q(root, ".ca-stat__value");
-		expect(getComputedStyle(lbl).textOverflow).toBe("ellipsis");
-		expect(getComputedStyle(lbl).whiteSpace).toBe("nowrap");
-		expect(lbl.scrollWidth).toBeGreaterThan(lbl.clientWidth);
+		expect(getComputedStyle(lbl).textOverflow).toBe("clip");
+		expect(getComputedStyle(lbl).whiteSpace).toBe("normal");
+		expect(lbl.scrollWidth).toBeLessThanOrEqual(lbl.clientWidth);
+		expect(lbl.getBoundingClientRect().height).toBeGreaterThan(
+			Number.parseFloat(getComputedStyle(lbl).lineHeight) * 1.5
+		);
 		expect(getComputedStyle(val).whiteSpace).toBe("nowrap");
 		expect(val.getBoundingClientRect().height).toBeLessThan(
 			Number.parseFloat(getComputedStyle(val).fontSize) * 1.6
