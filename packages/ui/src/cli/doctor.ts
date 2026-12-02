@@ -6,7 +6,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
+import { installCommand, OPTIONAL_PEERS } from "../lib/optional-peers.ts";
 import { detectFramework } from "./init.ts";
+import { peerChecker } from "./optional-peers.ts";
 import { relPosix } from "./paths.ts";
 
 export interface Finding {
@@ -28,15 +30,6 @@ export interface DoctorOptions {
 	fix?: boolean;
 	log?: (line: string) => void;
 }
-
-/** Optional peers and the entry that needs each one: an app importing the entry must install the peer. */
-const FEATURE_PEERS: { entry: RegExp; peer: string; feature: string }[] = [
-	{ entry: /@codeatlasdev\/ui\/table/, peer: "@tanstack/svelte-table", feature: "DataTable" },
-	{ entry: /@codeatlasdev\/ui\/charts/, peer: "echarts", feature: "charts" },
-	{ entry: /@codeatlasdev\/ui\/code/, peer: "shiki", feature: "CodeSnippet" },
-	{ entry: /@codeatlasdev\/ui\/markdown/, peer: "shiki", feature: "Markdown code blocks" },
-	{ entry: /@codeatlasdev\/ui\/testing/, peer: "axe-core", feature: "the testing helpers" },
-];
 
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css|html)$/;
 const lineOf = (src: string, index: number) => src.slice(0, index).split("\n").length;
@@ -83,19 +76,20 @@ function peerFindings(deps: Record<string, string>, installed: (n: string) => st
 }
 
 /** An optional peer the app's own imports need but package.json does not list. */
-function optionalPeerFindings(files: string[], root: string, deps: Record<string, string>) {
+function optionalPeerFindings(files: string[], root: string) {
 	const out: Finding[] = [];
+	const has = peerChecker(root);
 	for (const file of files.filter((f) => /\.(svelte|ts|js|astro)$/.test(f))) {
 		const src = readFileSync(file, "utf8");
-		for (const need of FEATURE_PEERS) {
-			if (deps[need.peer]) continue;
-			const m = src.match(new RegExp(`from\\s+["']${need.entry.source}[^"']*["']`));
+		for (const need of OPTIONAL_PEERS) {
+			if (has(need.peer)) continue;
+			const m = src.match(new RegExp(`from\\s+["']${need.entry}["']`));
 			if (m?.index !== undefined)
 				out.push({
 					id: "optional-peer",
 					level: "error",
 					message: `${need.feature} needs the optional peer ${need.peer}`,
-					fix: `bun add ${need.peer}`,
+					fix: installCommand(need.peer),
 					file: relPosix(root, file),
 					line: lineOf(src, m.index),
 				});
@@ -363,7 +357,7 @@ export function runDoctor(
 
 	const findings = [
 		...peerFindings(deps, installed),
-		...optionalPeerFindings(files, root, deps),
+		...optionalPeerFindings(files, root),
 		...(framework === "sveltekit" ? wiringFindings(root, files) : []),
 		...viewportFinding(root),
 		...rootFontFindings(files, root),

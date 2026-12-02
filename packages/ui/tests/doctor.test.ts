@@ -84,6 +84,29 @@ describe("doctor", () => {
 		expect(peers[0].line).toBe(1);
 	});
 
+	it("names the peer and the install command of every entry that needs one (#1621)", () => {
+		const r = run({
+			...HEALTHY,
+			"src/a.svelte": `<script>import { Highlight } from "@codeatlasdev/ui/code";\nimport { Md } from "@codeatlasdev/ui/markdown";</script>\n`,
+			"src/b.ts": `import { expectNoA11yViolations } from "@codeatlasdev/ui/testing";\nimport { detect } from "@codeatlasdev/ui/testing/detectors";\n`,
+		});
+		const peers = r.findings.filter((f) => f.id === "optional-peer");
+		expect(peers.map((f) => `${f.file}:${f.line} ${f.fix}`).sort()).toEqual([
+			"src/a.svelte:1 bun add shiki",
+			"src/a.svelte:2 bun add shiki",
+			"src/b.ts:1 bun add axe-core",
+		]);
+	});
+
+	it("does not ask for a peer that is installed in node_modules but not listed", () => {
+		const r = run({
+			...HEALTHY,
+			"node_modules/echarts/package.json": "{}",
+			"src/a.svelte": `<script>import { LineChart } from "@codeatlasdev/ui/charts";</script>\n`,
+		});
+		expect(r.ids).not.toContain("optional-peer");
+	});
+
 	it("does not ask for a peer that is already installed", () => {
 		const r = run({
 			...HEALTHY,

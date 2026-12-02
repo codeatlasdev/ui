@@ -196,6 +196,39 @@ describe("check: planted defects", () => {
 		]);
 	});
 
+	it("optional-peer: a value import of an entry whose peer is not installed, with the install command (#1621)", () => {
+		const peers = (installed: string[]) => ({
+			peerInstalled: (p: string) => installed.includes(p),
+		});
+		const src = `<script lang="ts">
+  import { LineChart } from "@codeatlasdev/ui/charts";
+  import type { Bar } from "@codeatlasdev/ui/table";
+  import { Button } from "@codeatlasdev/ui";
+</script>
+<LineChart data={[]} /><Button />`;
+		const found = checkSource("a.svelte", src, catalog, { guard: false, ...peers([]) });
+		const peer = found.filter((f) => f.rule === "optional-peer");
+		expect(peer.map((f) => `${f.source.line}:${f.source.column} ${f.measured} | ${f.fix}`)).toEqual(
+			[
+				"2:29 `@codeatlasdev/ui/charts` (charts) needs the optional peer `echarts`, which is not installed | bun add echarts",
+			]
+		);
+		expect(peer[0].severity).toBe("error");
+		expect(peer[0].message).toContain(peer[0].check);
+		const ok = checkSource("a.svelte", src, catalog, { guard: false, ...peers(["echarts"]) });
+		expect(ok.filter((f) => f.rule === "optional-peer")).toEqual([]);
+		// A type-only import is erased: the build does not need the peer for it.
+		const typed = `<script lang="ts">import type { LineChart } from "@codeatlasdev/ui/charts";</script>`;
+		expect(
+			checkSource("a.svelte", typed, catalog, { guard: false, ...peers([]) }).filter(
+				(f) => f.rule === "optional-peer"
+			)
+		).toEqual([]);
+		// Without a project to look at (the MCP `check_svelte` snippet) the rule does not run.
+		const none = checkSource("a.svelte", src, catalog, { guard: false });
+		expect(none.filter((f) => f.rule === "optional-peer")).toEqual([]);
+	});
+
 	it("uses the registry's wording and severity for every rule it reports", () => {
 		for (const f of run(src)) {
 			expect(f.message).toContain(`Fix: ${f.fix}`);

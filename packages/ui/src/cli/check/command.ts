@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { peerChecker } from "../optional-peers.ts";
 import { loadGuardConfig } from "../ui-guard.ts";
 import {
 	BASELINE_FILE,
@@ -111,7 +112,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	try {
 		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"));
 		result = targets.length
-			? runCheck(targets, env.catalog(), { cwd, ...config })
+			? runCheck(targets, env.catalog(), { cwd, ...config, peerInstalled: peerChecker(cwd) })
 			: { files: [], findings: [], errors: [] };
 	} catch (e) {
 		err(e instanceof CatalogError ? e.message : `could not check: ${(e as Error).message}`);

@@ -1,10 +1,11 @@
 /**
  * The static check (#1583, ADR 0004 §3): what a `.svelte` file gets wrong about the library, found without
- * a browser. Four checks of its own, all against the generated manifest:
+ * a browser. Five checks of its own, all against the generated manifest:
  *
  *   unknown-component  an imported name the entry point does not export
  *   unknown-prop       an attribute that is no prop, snippet, forwarded attribute, `data-*`, `aria-*` or handler
  *   internal-import    an import that reaches into the package's files
+ *   optional-peer      an entry point imported while the peer it needs is not installed
  *   part-override      app CSS on a `.ca-*` class that is not a stable part
  *
  * plus every `ui-guard` rule (`hex`, `px`, `inline-style`, `global-ca`, `i18n-literal`, ...), run by the
@@ -12,6 +13,7 @@
  * that names the real API.
  */
 import { type AST, parse } from "svelte/compiler";
+import { installCommand, missingPeerMessage, peerOf } from "../../lib/optional-peers.ts";
 import { findingFrom, getRule, rules as registry } from "../../lib/rules/index.ts";
 import { type GuardOptions, guardSource } from "../ui-guard.ts";
 import { unstableSelectors } from "../workarounds.ts";
@@ -57,6 +59,8 @@ const GUARD_RULE = new Map(
 const DEEP_PATH = /node_modules\/@codeatlasdev\/ui\//;
 
 export interface CheckOptions extends GuardOptions {
+	/** Whether an optional peer is installed in the project (`peerChecker`); without it `optional-peer` does not run. */
+	peerInstalled?: (peer: string) => boolean;
 	/** Skip the `ui-guard` rules: only the checks that need the manifest. */
 	guard?: boolean;
 }
@@ -78,7 +82,7 @@ export function checkSource(
 	file: string,
 	src: string,
 	catalog: Catalog,
-	{ guard = true, ...guardOptions }: CheckOptions = {}
+	{ guard = true, peerInstalled, ...guardOptions }: CheckOptions = {}
 ): CheckFinding[] {
 	const out: CheckFinding[] = [];
 	const starts = lineStarts(src);
@@ -97,7 +101,7 @@ export function checkSource(
 		if (r) out.push({ ...findingFrom(r, measured, { fix }), source: where(offset) });
 	};
 
-	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report);
+	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report, peerInstalled);
 	for (const s of unstableSelectors(src, file, catalog.stableParts)) {
 		const offset = starts[s.line - 1] + s.column - 1;
 		report(
@@ -119,7 +123,13 @@ function lineStarts(src: string): number[] {
 	return starts;
 }
 
-function checkMarkup(file: string, src: string, catalog: Catalog, report: Report) {
+function checkMarkup(
+	file: string,
+	src: string,
+	catalog: Catalog,
+	report: Report,
+	peerInstalled?: (peer: string) => boolean
+) {
 	let root: AST.Root;
 	try {
 		root = parse(src, { modern: true });
@@ -132,7 +142,7 @@ function checkMarkup(file: string, src: string, catalog: Catalog, report: Report
 	for (const script of [root.module, root.instance])
 		for (const node of (script?.content.body ?? []) as unknown as ImportNode[]) {
 			if (node.type !== "ImportDeclaration") continue;
-			checkImport(node, catalog, report, named, spaces);
+			checkImport(node, catalog, report, named, spaces, peerInstalled);
 		}
 	if (named.size || spaces.size)
 		walk(root.fragment as unknown as Node, (n) => checkUse(n, catalog, report, named, spaces));
@@ -146,7 +156,8 @@ function checkImport(
 	catalog: Catalog,
 	report: Report,
 	named: Map<string, { spec: string; imported: string }>,
-	spaces: Map<string, string>
+	spaces: Map<string, string>,
+	peerInstalled?: (peer: string) => boolean
 ) {
 	const spec = node.source.value;
 	const at = node.source.start;
@@ -162,6 +173,10 @@ function checkImport(
 		);
 		return;
 	}
+	const need = peerOf(spec);
+	// A type-only import is erased: the peer is needed to build the app only when a value comes from the entry.
+	if (need && peerInstalled && node.importKind !== "type" && !peerInstalled(need.peer))
+		report("optional-peer", at, missingPeerMessage(need), installCommand(need.peer));
 	const exported = catalog.exportsAt.get(spec);
 	if (!exported) return; // a CSS or JSON entry, or one the manifest does not list: nothing to compare
 	for (const s of node.specifiers) {
