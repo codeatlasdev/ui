@@ -46,24 +46,24 @@ const uid = nextId(Astro.url.pathname, "cs");
 	}
 	.cs text {
 		font-family: var(--ca-font-body, inherit);
-		font-size: 13px;
+		font-size: var(--ca-font-size-body2);
 		fill: var(--ca-text-primary);
 		paint-order: normal;
 	}
 	.cs .cs-cap {
 		font-family: var(--ca-font-display, inherit);
 		font-style: italic;
-		font-size: 13px;
+		font-size: var(--ca-font-size-body2);
 		fill: var(--ca-text-secondary);
 	}
 	.cs .cs-mono {
 		font-family: var(--ca-font-mono);
-		font-size: 12px;
+		font-size: var(--ca-font-size-caption);
 		font-variant-numeric: tabular-nums;
 	}
 	.cs .cs-num {
 		font-family: var(--ca-font-mono);
-		font-size: 20px;
+		font-size: var(--ca-font-size-h4);
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 		fill: var(--ca-text-primary);

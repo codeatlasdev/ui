@@ -108,7 +108,7 @@
     align-items: stretch;
     gap: var(--ca-space-1);
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--ca-touch-target);
     padding: var(--ca-space-1);
     background: transparent;
     border: 0;
@@ -120,12 +120,12 @@
     cursor: pointer;
   }
   .ts-tile[aria-checked='true'] {
-    box-shadow: inset 0 0 0 2px var(--ca-brand-main);
+    box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main);
     color: var(--ca-text-primary);
   }
   .ts-tile:focus-visible {
     outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-    outline-offset: 2px;
+    outline-offset: var(--ca-focus-ring-offset);
   }
   .ts-tile__name {
     text-align: center;

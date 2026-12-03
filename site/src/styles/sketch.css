@@ -19,12 +19,15 @@
 	box-shadow: var(--ca-shadow-md);
 }
 .sk-page::before {
+	--sk-hole-radius: 2px;
+	--sk-hole-edge: 2.5px;
+	--sk-hole-pitch: 2rem;
 	content: "";
 	position: absolute;
 	inset-block: 0;
 	inset-inline-start: 0;
 	inline-size: var(--sk-spiral);
-	background: radial-gradient(circle, var(--ca-outline-strong) 2px, transparent 2.5px) center / 100% 2rem repeat-y;
+	background: radial-gradient(circle, var(--ca-outline-strong) var(--sk-hole-radius), transparent var(--sk-hole-edge)) center / 100% var(--sk-hole-pitch) repeat-y;
 	pointer-events: none;
 }
 .sk-page__num {
@@ -56,6 +59,8 @@
 }
 /* Pencil hatch: the corner is shaded in the active preset's brand color and fades toward the middle. */
 .sk-hatch::before {
+	--sk-hatch-line: 1.5px;
+	--sk-hatch-pitch: 7px;
 	content: "";
 	position: absolute;
 	inset-block-end: 0;
@@ -65,10 +70,10 @@
 	border-end-start-radius: inherit;
 	background: repeating-linear-gradient(
 		135deg,
-		color-mix(in oklab, var(--ca-brand-main) 55%, transparent) 0 1.5px,
-		transparent 1.5px 7px
+		color-mix(in oklab, var(--ca-brand-main) 55%, transparent) 0 var(--sk-hatch-line),
+		transparent var(--sk-hatch-line) var(--sk-hatch-pitch)
 	);
-	mask: linear-gradient(to top right, #000, transparent 72%);
+	mask: linear-gradient(to top right, currentColor, transparent 72%);
 	opacity: 0.5;
 	pointer-events: none;
 }
@@ -87,8 +92,8 @@
 }
 
 .foot a:focus-visible {
-	outline: 2px solid var(--ca-focus-ring);
-	outline-offset: 3px;
+	outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
+	outline-offset: var(--ca-space-1);
 	border-radius: var(--ca-radius-sm);
 }
 
@@ -112,7 +117,7 @@
 }
 .foot a {
 	color: var(--ca-text-secondary);
-	min-block-size: 44px;
+	min-block-size: var(--ca-touch-target);
 	display: inline-flex;
 	align-items: center;
 }

@@ -116,22 +116,23 @@ export const theme: ThemeOptions = {
 		color: var(--ca-text-secondary);
 	}
 	.lab__hex input {
+		--input-font-size: max(16px, var(--ca-font-size-body2));
 		inline-size: 7.5rem;
-		min-block-size: 44px;
+		min-block-size: var(--ca-touch-target);
 		padding: 0 var(--ca-space-3);
 		border-radius: var(--ca-radius-md);
 		border: 1px solid var(--ca-outline-default);
 		background: var(--ca-surface-raised);
 		color: var(--ca-text-primary);
 		font-family: var(--ca-font-mono);
-		font-size: max(16px, var(--ca-font-size-body2));
+		font-size: var(--input-font-size);
 	}
 	.lab__hex input[aria-invalid="true"] {
 		border-color: var(--ca-error-main, currentColor);
 	}
 	.lab__hex input:focus-visible {
-		outline: 2px solid var(--ca-focus-ring);
-		outline-offset: 2px;
+		outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
+		outline-offset: var(--ca-focus-ring-offset);
 	}
 	.lab__preview {
 		padding: var(--ca-space-6);

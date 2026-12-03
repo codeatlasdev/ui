@@ -28,8 +28,8 @@ html.lenis body {
 }
 
 .landing a:focus-visible {
-	outline: 2px solid var(--ca-focus-ring);
-	outline-offset: 3px;
+	outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
+	outline-offset: var(--ca-space-1);
 	border-radius: var(--ca-radius-sm);
 }
 
@@ -72,7 +72,7 @@ html.lenis body {
 }
 .hero__title {
 	font-family: var(--lp-display);
-	font-weight: 600;
+	font-weight: var(--ca-font-weight-semibold);
 	font-size: clamp(2.25rem, 1.2rem + 3vw, 4.25rem);
 	line-height: 1;
 	letter-spacing: -0.025em;
@@ -82,8 +82,9 @@ html.lenis body {
 
 /* Strike-and-rewrite. Static HTML already reads as final: old phrase struck, new phrase shown. */
 .rewrite {
+	--rewrite-gap: 0.12em;
 	display: grid;
-	gap: 0.12em;
+	gap: var(--rewrite-gap);
 }
 .rewrite__old {
 	--strike: 1;
@@ -91,19 +92,20 @@ html.lenis body {
 	display: block;
 	text-decoration: none;
 	color: var(--ca-text-secondary);
-	font-weight: 500;
+	font-weight: var(--ca-font-weight-medium);
 	font-size: 0.5em;
 	letter-spacing: -0.02em;
 	line-height: 1.15;
 	inline-size: fit-content;
 }
 .rewrite__old::after {
+	--rewrite-old-min-block-size: 2px;
 	content: "";
 	position: absolute;
 	inset-inline: -0.04em;
 	inset-block-start: 54%;
 	block-size: 0.07em;
-	min-block-size: 2px;
+	min-block-size: var(--rewrite-old-min-block-size);
 	background: var(--ca-brand-main);
 	transform-origin: left center;
 	transform: scaleX(var(--strike));
@@ -120,7 +122,7 @@ html.lenis body {
 	text-wrap: pretty;
 	max-inline-size: 36rem;
 	font-size: clamp(var(--ca-font-size-body1), 0.95rem + 0.3vw, var(--ca-font-size-lg));
-	line-height: 1.5;
+	line-height: var(--ca-line-height-relaxed);
 	color: var(--ca-text-secondary);
 }
 .hero__count {
@@ -161,7 +163,7 @@ html.lenis body {
 }
 .display {
 	font-family: var(--lp-display);
-	font-weight: 600;
+	font-weight: var(--ca-font-weight-semibold);
 	font-size: clamp(2rem, 4.6vw, 3.6rem);
 	line-height: 1.02;
 	letter-spacing: -0.03em;
@@ -172,7 +174,7 @@ html.lenis body {
 	margin: var(--ca-space-5) 0 0;
 	max-inline-size: 36rem;
 	font-size: var(--ca-font-size-lg);
-	line-height: 1.6;
+	line-height: var(--ca-line-height-prose);
 	color: var(--ca-text-secondary);
 	text-wrap: pretty;
 }
@@ -186,10 +188,10 @@ html.lenis body {
 }
 .chapter__facts li {
 	padding-inline-start: var(--ca-space-4);
-	border-inline-start: 2px solid var(--ca-brand-main);
+	border-inline-start: var(--ca-border-width-strong) solid var(--ca-brand-main);
 	color: var(--ca-text-secondary);
 	font-size: var(--ca-font-size-body1);
-	line-height: 1.55;
+	line-height: var(--ca-line-height-body);
 }
 .chapter__demo {
 	display: grid;
@@ -229,7 +231,7 @@ html.lenis body {
 	margin: 0 0 var(--ca-space-2);
 	font-family: var(--lp-display);
 	font-size: var(--ca-font-size-h4);
-	font-weight: 600;
+	font-weight: var(--ca-font-weight-semibold);
 	letter-spacing: -0.015em;
 }
 .loop__n {
@@ -242,12 +244,12 @@ html.lenis body {
 	margin: 0;
 	max-inline-size: 36ch;
 	color: var(--ca-text-secondary);
-	line-height: 1.55;
+	line-height: var(--ca-line-height-body);
 	text-wrap: pretty;
 }
 .loop a {
 	color: var(--ca-brand-text);
-	text-underline-offset: 3px;
+	text-underline-offset: var(--ca-space-1);
 }
 .loop__proof {
 	display: grid;
@@ -324,7 +326,7 @@ html.lenis body {
 	margin: 0;
 	font-family: var(--lp-display);
 	font-size: var(--ca-font-size-h3);
-	font-weight: 600;
+	font-weight: var(--ca-font-weight-semibold);
 	font-variant-numeric: tabular-nums;
 	line-height: 1;
 }
@@ -332,7 +334,7 @@ html.lenis body {
 	margin: 0;
 	color: var(--ca-text-secondary);
 	font-size: var(--ca-font-size-body2);
-	line-height: 1.55;
+	line-height: var(--ca-line-height-body);
 	text-wrap: pretty;
 }
 .loop__setup {
@@ -353,7 +355,7 @@ html.lenis body {
 	margin: 0;
 	color: var(--ca-text-secondary);
 	font-size: var(--ca-font-size-body2);
-	line-height: 1.6;
+	line-height: var(--ca-line-height-prose);
 }
 
 /* ── Phone frame (hosts a real 390px document) ───────────────────────── */
@@ -363,7 +365,8 @@ html.lenis body {
 	justify-items: start;
 }
 .phone__frame {
-	inline-size: min(100%, calc(390px + 2 * var(--ca-space-3)));
+	--phone-frame-inline-size: min(100%, calc(390px + 2 * var(--ca-space-3)));
+	inline-size: var(--phone-frame-inline-size);
 	padding: var(--ca-space-3);
 	border-radius: 3rem;
 	background: var(--ca-surface-sunken);
@@ -372,9 +375,10 @@ html.lenis body {
 		var(--ca-shadow-lg);
 }
 .phone__screen {
+	--phone-screen-block-size: 760px;
 	display: block;
 	inline-size: 100%;
-	block-size: 760px;
+	block-size: var(--phone-screen-block-size);
 	max-block-size: 82vh;
 	border: 0;
 	border-radius: 2.25rem;

@@ -65,7 +65,7 @@ const { id, beforeLabel = "Before", afterLabel = "After", caption } = Astro.prop
 		display: inline-flex;
 		align-items: center;
 		flex-shrink: 0;
-		min-block-size: 44px;
+		min-block-size: var(--ca-touch-target);
 		padding-inline: var(--ca-space-4);
 		white-space: nowrap;
 		cursor: pointer;
@@ -81,7 +81,7 @@ const { id, beforeLabel = "Before", afterLabel = "After", caption } = Astro.prop
 		color: var(--ca-brand-contrast);
 	}
 	.cmp__r:focus-visible + label {
-		outline: 2px solid var(--ca-focus-ring);
+		outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
 		outline-offset: -3px;
 	}
 	/* One cell, both panes stacked in it: the stage is as tall as the taller pane whichever one shows. */

@@ -37,7 +37,7 @@
     font-weight: var(--ca-font-weight-medium);
     text-decoration: underline;
     text-decoration-color: var(--ca-outline-strong);
-    text-underline-offset: 4px;
+    text-underline-offset: var(--ca-space-1);
     min-block-size: var(--ca-touch-target);
     display: inline-flex;
     align-items: center;
@@ -54,7 +54,7 @@
   }
   .hp__note a {
     color: inherit;
-    text-underline-offset: 3px;
+    text-underline-offset: var(--ca-space-1);
   }
   @media (max-width: 599.98px) {
     .hp__bar :global(.hp__copy) {

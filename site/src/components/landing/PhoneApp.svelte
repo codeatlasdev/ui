@@ -132,12 +132,13 @@
 		gap: var(--ca-space-2);
 	}
 	.app__row {
+		--app-row-min-block-size: 56px;
 		inline-size: 100%;
 		display: grid;
 		grid-template-columns: 1fr auto auto;
 		gap: var(--ca-space-3);
 		align-items: center;
-		min-block-size: 56px;
+		min-block-size: var(--app-row-min-block-size);
 		padding: 0 var(--ca-space-4);
 		border: 0;
 		border-radius: var(--ca-radius-lg);
@@ -152,8 +153,8 @@
 		scale: 0.98;
 	}
 	.app__row:focus-visible {
-		outline: 2px solid var(--ca-focus-ring);
-		outline-offset: 2px;
+		outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
+		outline-offset: var(--ca-focus-ring-offset);
 	}
 	.app__meta {
 		color: var(--ca-text-secondary);
