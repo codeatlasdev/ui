@@ -1,4 +1,5 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
+import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runner.js";
 
 /**
  * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Eighteen checks that run on ANY page
@@ -1394,17 +1395,11 @@ export async function detect(
 	opts: DetectOptions = {}
 ): Promise<Finding[]> {
 	const { only: asked, ...thresholds } = opts;
-	for (const name of asked ?? [])
-		if (!(DETECTORS as readonly string[]).includes(name))
-			throw new Error(`unknown detector: ${name}`);
-	const only = asked?.length ? asked : null;
+	const only = askedDetectors(asked, DETECTORS);
 	const o = { ...DEFAULTS, ...thresholds };
 	const want = (name: DetectorName) => !only || only.includes(name);
-	const page = "evaluate" in target && typeof target.evaluate === "function" ? target : null;
-	const run = <A, R>(fn: (arg: A) => R, arg?: A): Promise<R> =>
-		page
-			? (page.evaluate(fn as (a: never) => unknown, arg) as Promise<R>)
-			: Promise.resolve(fn(arg as A));
+	const page = pageOf(target);
+	const run = runnerFor(page);
 
 	await run(() => window.scrollTo(0, 0));
 	const { findings, taps } = await run(inPage, [only, o, RAW_TEXT] as [
@@ -1463,6 +1458,5 @@ export async function detect(
 		});
 	}
 
-	const rank = { error: 0, warn: 1 };
-	return out.sort((a, b) => rank[a.severity] - rank[b.severity]);
+	return bySeverity(out);
 }
