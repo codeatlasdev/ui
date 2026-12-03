@@ -8,8 +8,7 @@
 //                                                    tags: every change with its PR and issue, grouped by area.
 // A version with no post still renders: the page falls back to the data file, then to packages/ui/CHANGELOG.md.
 
-export const SITE = "https://ui.codeatlas.com.br";
-export const REPO = "codeatlasdev/ui";
+import { REPO_URL, SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
 
 /** Areas a change is filed under, in display order. `label` is the heading of the group on the page. */
 export const AREAS = [
@@ -170,8 +169,8 @@ export function groupByArea(changes: Change[]): { id: AreaId; label: string; cha
 }
 
 /** `#123` as a link target on GitHub: the issue and PR namespaces share numbers, GitHub redirects either. */
-export const prUrl = (n: number) => `https://github.com/${REPO}/pull/${n}`;
-export const issueUrl = (n: number) => `https://github.com/${REPO}/issues/${n}`;
+export const prUrl = (n: number) => `${REPO_URL}/pull/${n}`;
+export const issueUrl = (n: number) => `${REPO_URL}/issues/${n}`;
 
 // ── Classification of a commit ──────────────────────────────────────────────────────────────────────
 // scripts/changelog-data.ts calls these over `git log --name-only`; they live here so the rules are tested once and

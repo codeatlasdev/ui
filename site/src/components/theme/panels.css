@@ -1,0 +1,20 @@
+/* Rules every Theme Studio panel shares: a vertical stack of fields, each a label over its control.
+   A panel keeps in its own <style> only what differs from these (a wider gap, a heavier label). */
+.ts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-space-4);
+  min-width: 0;
+}
+.ts-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-space-2);
+  min-width: 0;
+}
+.ts-label {
+  margin: 0;
+  font-size: var(--ca-font-size-label);
+  font-weight: var(--ca-font-weight-medium);
+  color: var(--ca-text-primary);
+}

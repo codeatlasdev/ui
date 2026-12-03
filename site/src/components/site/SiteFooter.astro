@@ -1,8 +1,8 @@
 ---
 import catalog from "../../../public/api/v1/catalog.json";
 
-const REPO = "https://github.com/codeatlasdev/ui";
-const NPM = "https://www.npmjs.com/package/@codeatlasdev/ui";
+import { NPM_URL, REPO_URL } from "../../../../packages/ui/src/cli/agent-guide.ts";
+import { FOOTER_LINKS } from "~/lib/nav";
 const last = catalog.elements[catalog.elements.length - 1].id;
 ---
 <footer class="foot">
@@ -11,17 +11,10 @@ const last = catalog.elements[catalog.elements.length - 1].id;
 		Interaction patterns inspired by <a href="https://bits-ui.com" rel="noopener">Bits UI</a>.
 	</p>
 	<nav aria-label="Footer">
-		<a href="/docs/">Docs</a>
-		<a href="/docs/getting-started/agents/">Agents</a>
-		<a href="/gallery/">Gallery</a>
-		<a href="/styles/">Styles</a>
-		<a href="/templates/">Templates</a>
-		<a href="/theme/">Theme editor</a>
-		<a href="/atlas/">Design atlas</a>
-		<a href="/changelog/">Changelog</a>
-		<a href={REPO} rel="noopener">GitHub</a>
-		<a href={NPM} rel="noopener">npm</a>
-		<a href={`${REPO}/blob/main/.claude-plugin/marketplace.json`} rel="noopener">Plugin</a>
+		{FOOTER_LINKS.map((l) => <a href={l.href}>{l.label}</a>)}
+		<a href={REPO_URL} rel="noopener">GitHub</a>
+		<a href={NPM_URL} rel="noopener">npm</a>
+		<a href={`${REPO_URL}/blob/main/.claude-plugin/marketplace.json`} rel="noopener">Plugin</a>
 		<a href="/llms.txt">llms.txt</a>
 		<a href="/api/v1/endpoints.json">api/v1</a>
 	</nav>

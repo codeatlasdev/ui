@@ -145,10 +145,7 @@
 
 <style>
   .ts-stack {
-    display: flex;
-    flex-direction: column;
     gap: var(--ca-space-6);
-    min-width: 0;
   }
   .ts-group {
     display: flex;
@@ -166,17 +163,8 @@
     justify-content: space-between;
     gap: var(--ca-space-2);
   }
-  .ts-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-2);
-    min-width: 0;
-  }
   .ts-label {
-    margin: 0;
-    font-size: var(--ca-font-size-label);
     font-weight: var(--ca-font-weight-semibold);
-    color: var(--ca-text-primary);
   }
   .ts-caption {
     font-size: var(--ca-font-size-caption);

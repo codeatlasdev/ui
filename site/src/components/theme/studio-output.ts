@@ -2,6 +2,7 @@
 // Live CSS for the preview island, CSS for the whole site, the code a user pastes, the AI prompt
 // and the contrast findings. All pure functions of the state.
 
+import type { SiteThemeInput } from "../../lib/apply-site";
 import {
 	BUILTIN_PRESETS,
 	contrast,
@@ -56,6 +57,20 @@ export function islandCSS(s: StudioState): string {
 /** CSS that restyles the whole page (the "apply to site" payload). Same text a real app would ship. */
 export function siteCSS(s: StudioState): string {
 	return themeCSS(defineTheme(resolveOptions(s)));
+}
+
+/**
+ * What "apply to site" stores for `s`. A custom brand is an extra preset the build never emitted, so its id is the
+ * site's own default preset: the compiled CSS redefines `[data-preset="<id>"]` and the existing theme store keeps
+ * working (scheme toggle, preset reads) with no special cases.
+ */
+export function siteTheme(s: StudioState, sitePreset: string): SiteThemeInput {
+	return {
+		css: siteCSS(s).replaceAll(`[data-preset="${STUDIO_PRESET}"]`, `[data-preset="${sitePreset}"]`),
+		preset: s.preset === STUDIO_PRESET ? sitePreset : s.preset,
+		style: s.surface,
+		share: encodeState(s),
+	};
 }
 
 // ─── Code ────────────────────────────────────────────────────────────────────

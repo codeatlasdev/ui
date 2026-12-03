@@ -5,8 +5,9 @@
   } from "@codeatlasdev/ui";
   import { CodeSnippet } from "@codeatlasdev/ui/code";
   import { onMount } from "svelte";
-  import { applyToSite, readApplied, resetSite } from "../apply-site";
-  import { agentPrompt, cssSource, shareURL, themeSource, wiringSource } from "../studio-output";
+  import { applyToSite, readApplied, resetSite } from "~/lib/apply-site";
+  import { SITE_OFF_KEY } from "~/lib/theme-keys";
+  import { agentPrompt, cssSource, shareURL, siteTheme, themeSource, wiringSource } from "../studio-output";
   import { decodeState, encodeState, type StudioState } from "../studio-state";
   import { extractCode } from "./output-model";
 
@@ -58,7 +59,6 @@
   // ── Apply to site ──────────────────────────────────────────────────────────
   // On by default: an edit in the studio shows on the whole site (this browser only). Opening the studio
   // changes nothing; the first edit does. Turning it off is remembered, so the visitor's "no" sticks.
-  const OFF_KEY = "ca-site-studio-off";
   let applied = $state(true);
   let appliedCode = $state<string | null>(null);
   let frame = 0;
@@ -68,8 +68,8 @@
 
   function rememberOff(off: boolean) {
     try {
-      if (off) localStorage.setItem(OFF_KEY, "1");
-      else localStorage.removeItem(OFF_KEY);
+      if (off) localStorage.setItem(SITE_OFF_KEY, "1");
+      else localStorage.removeItem(SITE_OFF_KEY);
     } catch {
       /* private mode */
     }
@@ -80,18 +80,19 @@
     const stored = readApplied();
     let off = false;
     try {
-      off = localStorage.getItem(OFF_KEY) === "1";
+      off = localStorage.getItem(SITE_OFF_KEY) === "1";
     } catch {
       /* private mode: on */
     }
     applied = stored !== null || !off;
-    appliedCode = stored?.code ?? null;
+    // A record without a share code (a style page's) never equals the editor's.
+    appliedCode = stored ? (stored.share ?? "") : null;
     start = code;
     return () => cancelAnimationFrame(frame);
   });
 
   function apply() {
-    appliedCode = applyToSite(theme, sitePreset).code;
+    appliedCode = applyToSite(siteTheme(theme, sitePreset)).share ?? "";
   }
 
   function toggle(on: boolean) {
@@ -210,14 +211,14 @@
     gap: var(--ca-space-4);
     min-width: 0;
   }
-  .ts-apply,
-  .ts-stack {
+  .ts-apply {
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
     min-width: 0;
   }
   .ts-stack {
+    gap: var(--ca-space-3);
     padding-block-start: var(--ca-space-3);
   }
   .ts-row {

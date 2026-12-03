@@ -7,6 +7,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
+import { SITE } from "../../packages/ui/src/cli/agent-guide.ts";
 
 export interface PostEntry {
 	headline: string;
@@ -23,8 +24,6 @@ const decode = (s: string) =>
 		.replace(/&lt;/g, "<")
 		.replace(/&gt;/g, ">")
 		.replace(/&amp;/g, "&");
-
-const SITE = "https://ui.codeatlas.com.br";
 
 /** A feed reader has no base URL: `/docs/x/` and `#theme-studio` become absolute, anchors pointing into the post's own page. */
 export function absolutize(html: string, pageUrl: string): string {

@@ -3,7 +3,7 @@
 // tool that reads the network: on any failure (offline, the unauthenticated rate limit) it returns the web
 // search link instead, so the agent can still open it.
 
-const REPO = "codeatlasdev/ui";
+import { REPO, REPO_URL } from "./agent-guide.ts";
 
 interface Issue {
 	number: number;
@@ -16,7 +16,7 @@ export function issueSearchUrls(query: string): { api: string; web: string } {
 	const q = query.trim();
 	return {
 		api: `https://api.github.com/search/issues?q=${encodeURIComponent(`${q} repo:${REPO} is:issue is:open`)}&per_page=10`,
-		web: `https://github.com/${REPO}/issues?q=${encodeURIComponent(`is:issue is:open ${q}`)}`,
+		web: `${REPO_URL}/issues?q=${encodeURIComponent(`is:issue is:open ${q}`)}`,
 	};
 }
 

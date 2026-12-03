@@ -6,6 +6,8 @@
  * a false negative leaks a project, a person or a secret into a public issue tracker.
  */
 
+import { REPO, REPO_URL } from "./agent-guide.ts";
+
 export type ReportKind = "bug" | "missing" | "migration-gap" | "docs";
 
 export interface ReportInput {
@@ -33,7 +35,6 @@ export interface Report {
 	command: string;
 }
 
-const REPO = "codeatlasdev/ui";
 const FOOTER = "Reported by an AI agent via ca-ui-mcp; reviewed for private details";
 const LABELS: Record<ReportKind, string> = {
 	bug: "bug",
@@ -152,7 +153,7 @@ export function buildReport(input: ReportInput, manifestVersion: string): Report
 		title,
 		body,
 		redactions: [...seen],
-		url: `https://github.com/${REPO}/issues/new?${params}`,
+		url: `${REPO_URL}/issues/new?${params}`,
 		command: `gh issue create --repo ${REPO} --title ${sh(title)} --label ${sh(`${LABELS[input.kind]},ai-report`)} --body ${sh(body)}`,
 	};
 }

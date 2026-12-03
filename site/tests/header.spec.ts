@@ -72,7 +72,7 @@ for (const [name, width, height] of [
 					"Gallery",
 					"Styles",
 					"Templates",
-					"Theme editor",
+					"Theme Studio",
 					"Changelog",
 				]);
 			for (const route of rest) {

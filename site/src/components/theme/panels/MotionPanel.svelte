@@ -33,12 +33,3 @@
     onchange={(on) => patch({ motionEnter: on ? 'none' : 'default' })}
   />
 </div>
-
-<style>
-  .ts-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-4);
-    min-width: 0;
-  }
-</style>

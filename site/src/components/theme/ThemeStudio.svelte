@@ -5,6 +5,8 @@
   } from '@codeatlasdev/ui';
   import { Dices, Redo2, RotateCcw, SlidersHorizontal, Undo2 } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
+  import { ISLAND_CACHE_PREFIX as ISLAND_CACHE } from '~/lib/theme-keys';
+  import './panels.css';
   import { randomLook } from './generate';
   import type { Look } from './looks';
   import Controls from './panels/Controls.svelte';
@@ -26,8 +28,6 @@
   let { sitePreset }: Props = $props();
 
   const EDITOR_KEY = 'ca-studio-editor';
-  /** Same prefix `scripts/theme-boot.ts` replays before first paint: compiled preview CSS by share code. */
-  const ISLAND_CACHE = 'ca-studio-island:';
 
   /** The state the URL or storage holds, read in the browser only; the server and a bare visit start from the default. */
   function startState(): StudioState | null {
@@ -204,7 +204,7 @@
 <Toaster />
 
 {#snippet toolbar()}
-  <div class="ts-toolbar" role="toolbar" aria-label="Theme studio actions">
+  <div class="ts-toolbar" role="toolbar" aria-label="Theme Studio actions">
     <span class="ts-narrow">
       <Button variant="outlined" size="sm" onclick={() => (controlsOpen = true)}>
         {#snippet leading()}<SlidersHorizontal size={16} />{/snippet}

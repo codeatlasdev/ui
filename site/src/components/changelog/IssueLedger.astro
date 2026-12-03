@@ -3,7 +3,7 @@
 // a bar per week, split by kind, and the list grouped by area, each group a disclosure so 500 lines do not become
 // one wall. Server-rendered: the chart and the list are on the page with no JS, and find-in-page reaches every title.
 import { byGroup, perWeek, type ReleaseIssues } from "~/lib/changelog/issues";
-import { REPO } from "~/lib/changelog/model";
+import { issueUrl } from "~/lib/changelog/model";
 
 interface Props {
 	data: ReleaseIssues;
@@ -71,7 +71,7 @@ const KIND = { bug: "Bug", feature: "Feature", docs: "Docs" } as const;
 				<ul class="il__list">
 					{g.issues.map((i) => (
 						<li>
-							<a href={`https://github.com/${REPO}/issues/${i.n}`} rel="noopener noreferrer">#{i.n}</a>
+							<a href={issueUrl(i.n)} rel="noopener noreferrer">#{i.n}</a>
 							<span class="il__kind" data-k={i.kind}>{KIND[i.kind]}</span>
 							<span class="il__title">{i.title}</span>
 						</li>

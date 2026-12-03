@@ -19,9 +19,7 @@
 //
 // `<ClientRouter />`: the swap replaces `<head>`, so the visitor style is copied onto the incoming
 // document first (`astro:before-swap`), exactly as `caUI` does for its own style tags.
-/** Storage keys shared with `src/components/theme/apply-site.ts` and `ThemeStudio.svelte`. */
-export const SITE_KEY = "ca-site-studio";
-export const ISLAND_CACHE_PREFIX = "ca-studio-island:";
+import { ISLAND_CACHE_PREFIX, SITE_KEY } from "../src/lib/theme-keys.ts";
 
 export const THEME_BOOT = /* js */ `(function(){try{
 var d=document,h=d.documentElement,ls=localStorage;

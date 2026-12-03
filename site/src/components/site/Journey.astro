@@ -2,21 +2,16 @@
 // The four places a visitor builds from, in the order a product gets built: decide the look, start from a whole
 // screen, add parts, tune the brand. Shown under the title of each of those pages, with the current one marked, so
 // "why are there Styles, Templates and a Gallery?" has its answer where the question comes up.
+import { JOURNEY, type JourneyId } from "~/lib/nav";
+
 interface Props {
-	current: "styles" | "templates" | "gallery" | "theme";
+	current: JourneyId;
 }
 const { current } = Astro.props;
-
-const STEPS = [
-	{ id: "styles", href: "/styles/", label: "Styles", question: "How should it look?", answer: "One theme object, six design languages" },
-	{ id: "templates", href: "/templates/", label: "Templates", question: "Where do I start?", answer: "Whole app screens to open and copy" },
-	{ id: "gallery", href: "/gallery/", label: "Gallery", question: "What goes in it?", answer: "Every component, section and effect, live" },
-	{ id: "theme", href: "/theme/", label: "Theme editor", question: "Is it my brand?", answer: "Colour, type, radius and density" },
-] as const;
 ---
 <nav class="journey" aria-label="Build with CodeAtlas UI">
 	<ol class="journey__list">
-		{STEPS.map((s, i) => (
+		{JOURNEY.map((s, i) => (
 			<li class="journey__step">
 				<a class="journey__link" href={s.href} aria-current={s.id === current ? "page" : undefined}>
 					<span class="journey__n" aria-hidden="true">{i + 1}</span>
