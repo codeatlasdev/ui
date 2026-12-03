@@ -38,6 +38,8 @@ const phase1: Step[] = [
 	{ name: "themes up to date", cmd: ["bun", "run", "themes:check"], cwd: "packages/ui" },
 	{ name: "token lint", cmd: ["bun", "run", "lint:tokens"], cwd: "packages/ui" },
 	{ name: "biome", cmd: ["bun", "run", "lint"] },
+	{ name: "file size ratchet", cmd: ["bun", "run", "lint:size"] },
+	{ name: "literal value ratchet", cmd: ["bun", "run", "lint:literals"] },
 	{ name: "types (tests, configs)", cmd: ["bun", "run", "check:native"] },
 	{ name: "size budget", cmd: ["bun", "run", "size"], cwd: "packages/ui" },
 ];

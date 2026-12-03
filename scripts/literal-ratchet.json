@@ -1,0 +1,8 @@
+{
+	"site/src/components/changelog/ChangeList.astro": 1,
+	"site/src/components/changelog/IssueLedger.astro": 1,
+	"site/src/components/changelog/ReleaseCard.astro": 1,
+	"site/src/components/changelog/scenes/Hero500.astro": 3,
+	"site/src/demos-changelog/5.0.0/BrandContrast.svelte": 7,
+	"site/src/demos-changelog/5.0.0/CheckRun.svelte": 48
+}
