@@ -4,6 +4,8 @@ import { article, breadcrumbList, graph } from "@codeatlasdev/ui/seo";
 import { existsSync } from "node:fs";
 import ChangeList from "~/components/changelog/ChangeList.astro";
 import Migrations from "~/components/changelog/Migrations.astro";
+import IssueLedger from "~/components/changelog/IssueLedger.astro";
+import type { ReleaseIssues } from "~/lib/changelog/issues";
 import Install from "~/components/changelog/Install.astro";
 import Numbers from "~/components/changelog/Numbers.astro";
 import { SCENES, isScene } from "~/components/changelog/scenes";
@@ -31,6 +33,10 @@ const Body = rendered?.Content;
 const majorOf = /^(\d+)\.0\.0$/.exec(page.version);
 const major = majorOf && existsSync(`../packages/ui/migrations/${majorOf[1]}.json`) ? Number(majorOf[1]) : null;
 
+// The issues the release closed (scripts/changelog-issues.ts), when that file exists for this version.
+const issueFiles = import.meta.glob<ReleaseIssues>("../../data/changelog-issues/*.json", { eager: true, import: "default" });
+const issues = Object.values(issueFiles).find((d) => d.version === page.version) ?? null;
+
 const fmt = (iso: string) =>
 	iso
 		? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
@@ -41,6 +47,7 @@ const toc = [
 	{ id: "upgrade", text: "Upgrade", depth: 2 as const },
 	...(major !== null ? [{ id: "migration", text: `From ${major - 1}.x`, depth: 2 as const }] : []),
 	...(page.behaviour.length ? [{ id: "behaviour", text: "Behaviour changes", depth: 2 as const }] : []),
+	...(issues ? [{ id: "issues", text: `${issues.issues.length} issues closed`, depth: 2 as const }] : []),
 	...(page.data ? [{ id: "all-changes", text: "All changes", depth: 2 as const }] : []),
 ];
 const url = releaseUrl(page.version);
@@ -142,6 +149,17 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 				</section>
 			)}
 
+			{issues && (
+				<section aria-labelledby="issues" class="post__issues">
+					<h2 id="issues">{issues.issues.length} issues closed</h2>
+					<p class="sk-caption">
+						Every issue closed as done since <code>{issues.from.replace("@codeatlasdev/ui@", "")}</code>, by the week it closed and by area.
+						Open a group for the titles, kept as they were filed (some in Portuguese); each number links to the issue. Generated from GitHub: <code>bun scripts/changelog-issues.ts {page.version}</code>.
+					</p>
+					<IssueLedger data={issues} />
+				</section>
+			)}
+
 			{page.data && (
 				<section aria-labelledby="all-changes" class="post__all">
 					<h2 id="all-changes">All changes</h2>
@@ -158,6 +176,11 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 </Base>
 
 <style is:global>
+	/* Versions and refs in the meta and captions read as numbers: digits of one width. */
+	.post__meta code,
+	.post .sk-caption code {
+		font-variant-numeric: tabular-nums;
+	}
 	.post__meta {
 		display: flex;
 		flex-wrap: wrap;

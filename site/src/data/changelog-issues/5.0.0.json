@@ -1,0 +1,3816 @@
+{
+	"version": "5.0.0",
+	"from": "@codeatlasdev/ui@4.6.0",
+	"since": "2026-10-25T22:30:36.000Z",
+	"until": "2026-12-03",
+	"issues": [
+		{
+			"n": 380,
+			"title": "NotificationBell: controllable open state and independent unread count (lazy list loading)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 626,
+			"title": "refactor: site templates admin/* and app/* duplicate their screen bodies (~600 lines)",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 632,
+			"title": "fix: test: our tooling peaks at ~9 cores in one land; cap it at 4 and run components and screenshots in one Vitest start",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 640,
+			"title": "test: browser suite flake 'Failed to fetch dynamically imported module' on a test file during test:full",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 643,
+			"title": "fix: release workflow fails Verify on the wall-time budget (GitHub runner, 4 cores)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-10-25"
+		},
+		{
+			"n": 645,
+			"title": "docs: record that the Release workflow's Verify runs validate without a wall-time budget",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-10-25"
+		},
+		{
+			"n": 648,
+			"title": "test: AGENTS.md budget table is hand-written; check it against BUDGETS",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-10-26"
+		},
+		{
+			"n": 649,
+			"title": "refactor: one breakpoints owner (layout.ts); a test fails on any @media width outside the set",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-10-26"
+		},
+		{
+			"n": 650,
+			"title": "test: touch-target tests read --ca-touch-target instead of hard-coding 44",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-10-26"
+		},
+		{
+			"n": 651,
+			"title": "refactor: export VISUAL_ROUTES from route-impact.ts and import it in pages.visual.spec",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-10-26"
+		},
+		{
+			"n": 652,
+			"title": "refactor: one module owns the /api/v1 paths used by ai-entry, index-build and the manifest",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-10-26"
+		},
+		{
+			"n": 653,
+			"title": "refactor: generated-paths is the one list used by issue-land.sh and release-meta.ts",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-10-26"
+		},
+		{
+			"n": 654,
+			"title": "refactor: tokens/presets.ts derives every preset field from builtins.ts",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-10-26"
+		},
+		{
+			"n": 662,
+			"title": "Native-safe defaults: stale frames, overlay lifecycle and native-view coexistence for webview apps (Tauri/WKWebView, WebKitGTK, WebView2)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 663,
+			"title": "Tooltip stays open when the window loses focus (pointerleave never fires)",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 665,
+			"title": "feat: performance mode (data-ca-perf auto/high/low) that drops backdrop-filter, big shadows and animated gradients on weak GPUs (WebKitGTK, WebView2)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 666,
+			"title": "feat: MessageComposer (auto-grow, send keys, drafts, reply/edit banner, attachments, @mention and :emoji: triggers) and TypingIndicator",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 667,
+			"title": "feat: team-chat timeline: VirtualList scrollToKey/at-bottom/separators and a flat MessageRow (hover actions, reactions, compact groups)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 668,
+			"title": "feat: voice/video room primitives: StageGrid (best-fit 16:9), StageTile with speaking ring, CallControls, fullscreen/PiP helpers",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 669,
+			"title": "feat: EmojiPicker (search, categories, recents, skin tones, custom emoji, virtualized) and ReactionBar",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 670,
+			"title": "feat: imperative, data-driven context menu (createMenu/MenuHost) and a shortcut hint on menu items",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 671,
+			"title": "feat: community app shell: squircle rail with pill indicator and groups, richer toasts (avatar, position, promise), and a hotkeys registry",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 672,
+			"title": "docs+feat: adoption path for desktop/web SPAs (plain Vite, Tauri): compact density preset, theme import from existing tokens, engine compat floors",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 673,
+			"title": "PageShell: scrollbar floats beside the content, and RecordList hidden labels add a second document scrollbar",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 674,
+			"title": "Dialog, Drawer and AlertDialog: no surface tokens, the panel is hard-wired solid with a CSS border",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 675,
+			"title": "Badge subtle and status surfaces: no per-status muted background / on-muted text tokens (derived from one solid hue)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 676,
+			"title": "NumberField, Select, Combobox, Checkbox, Switch: no hideLabel (visible name duplicated in label|control grids)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 677,
+			"title": "Theming from an existing design system: public token list, alias helper and a single radius knob",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 678,
+			"title": "ChipGroup: multi-select mode (toggle chips that wrap, aria-pressed, check icon, 28px chip with 44px hit area)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 679,
+			"title": "SegmentedControl: content-sized segments and a configurable gap (equal columns stretch short labels)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 680,
+			"title": "AppShellLayout and PageFrame: rail width, mobile header, frame spacing and solid material are not configurable (map-first apps need local overrides)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 681,
+			"title": "MapStage: tooltip and picking hooks, canvas size vs mapbox-gl CSS, rest props and MapControls position/size",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 682,
+			"title": "Kanban: frameless dense variant, keyboard navigation between cards and stable column/card hooks",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 683,
+			"title": "SimpleTable compact: configurable row height, group-row leading accent, numeric alignment on TableSortHeader",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 684,
+			"title": "Stat label placement/case/font and Badge custom (domain) tone; toast missing from API.md",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 685,
+			"title": "map: polygon drawing mode and map click event on MapStage (vertex add/undo/cancel, draft layer, edit)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 686,
+			"title": "IconButton: link form (href/target) for icon-only links such as tel: and external navigation",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 687,
+			"title": "Theme: colors.dark.brand copies the light-scheme brand ramp into dark (--ca-brand-text becomes dark text on a dark surface)",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 688,
+			"title": "Theme: preset roles for brand text, focus ring, hover, selected and a fourth (floating) surface",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 689,
+			"title": "NotificationBell: placement, width, rich rows, loading/error states and a controlled unread badge",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 690,
+			"title": "LocaleSwitcher: size, icon and component tokens (height, weight, icon sizes) for a compact public-header trigger",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 691,
+			"title": "Switch geometry/colors and Heading display size as theme tokens (no selectors against .ca-switch parts)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 692,
+			"title": "SimpleTable: cell padding, header surface/typography, body colour and non-interactive row hover are not configurable",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 693,
+			"title": "NumberField: option to hide the +/- steppers and size the field to its content (compact numeric inputs)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 694,
+			"title": "Breadcrumb: icon separator (snippet), link snippet for client routers and type tokens",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 695,
+			"title": "Theme: preset role for the control border (--ca-outline-control) used by neutral outlined Button and fields",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 696,
+			"title": "Tabs variant=\"line\": full-width strip and trigger size/radius/type as tokens",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 697,
+			"title": "Button: per-size icon/label gap token (--ca-btn-<size>-gap and theme components.button.<size>.gap)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 698,
+			"title": "Popover: content padding and surface as tokens (menu-style popovers need 8px padding)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 699,
+			"title": "DropdownMenuRadioItem/CheckboxItem (and LocaleSwitcher) render unstyled unless a plain DropdownMenuItem is on the route",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 700,
+			"title": "Button: tone=\"danger\" for ghost/outlined (quiet error-coloured text button for Remove/Disconnect)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 701,
+			"title": "TableSortHeader: option to hide the idle sort icon (show an arrow only on the sorted column)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 702,
+			"title": "TextField/Progress: component tokens for the reveal button, hint/label typography, error ring, empty below slot and bar colours",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 703,
+			"title": "PasswordStrength: inline layout, hide-when-empty and tokens for gap, empty segment colour and label typography",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 704,
+			"title": "Slider: compact size (6px control and track, 16px thumb) and size tokens",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 705,
+			"title": "Select: label line-height, tracking and label-to-trigger gap as component tokens",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 706,
+			"title": "Theme: preset roles for the solid error fill and its label (--ca-semantic-error-fill / -contrast)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 707,
+			"title": "EmptyState: tokens for icon tile, title-to-description gap, description typography and actions margin",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 708,
+			"title": "Button (and form controls): configurable disabled look, with the AA contrast look kept as the default",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 709,
+			"title": "TextField/Select: no component token for label-to-control gap (--ca-field-gap falls back to --ca-space-1, 4px)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 710,
+			"title": "CopyButton: forward tone=\"neutral\" like Button",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 711,
+			"title": "Kanban: horizontal trackpad swipe (two fingers) does not pan the board over a column — list uses overscroll-behavior: contain on both axes",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 712,
+			"title": "MapStage engine=\"mapbox\" breaks in production builds: loader uses import(/* @vite-ignore */ \"mapbox-gl\"), leaving a bare specifier in the client chunk",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 713,
+			"title": "TextField: letter-spacing and line-height tokens for the input text (--ca-input-letter-spacing, --ca-input-line-height)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 714,
+			"title": "Select: option-level triggerLabel so the closed trigger can differ from the list label",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 715,
+			"title": "AppShell: NavModule.fullLabel so the accessible name can differ from the short rail/tab label",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 716,
+			"title": "Dialog: top placement with a fixed offset, free width and radius tokens (palette / quick-switcher dialogs)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 717,
+			"title": "IconButton: letter-spacing token (--ca-icon-btn-letter-spacing), inheriting the body tracking today",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 718,
+			"title": "DropdownMenuItem destructive: highlighted label drops to ~2:1 contrast in dark schemes",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 719,
+			"title": "Layout: usar a área útil do desktop (slot aside padrão + regra de não deixar espaço vazio)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 720,
+			"title": "Combobox: search input UX (async loadOptions, virtualized list, Sheet on coarse pointer)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 721,
+			"title": "feat: VideoPlayer (controles próprios, capítulos, legendas .vtt, vertical imersivo) e VideoCard",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 722,
+			"title": "feat(Toaster): deslocamento acima da BottomNav no mobile (offset/token)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 723,
+			"title": "ConversationItem and MessageBubble: forward rest attributes/handlers (prefetch on hover/focus, data-*, id) and support status=\"failed\"",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 724,
+			"title": "Truncate/ellipsis and line-clamp utilities (.ca-truncate, .ca-clamp): the pattern is hand-written 27× in wi and 27× inside the lib",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 725,
+			"title": "MobilePane and Sheet: opt-in browser history integration (Back / system back gesture closes the layer instead of leaving the page)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 726,
+			"title": "longpress action never cancels on pointer move or pointercancel (fires while scrolling) and ContextMenu carries the correct copy",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 727,
+			"title": "Chip: the 44px touch hit area is clipped by horizontal scrollers; add a ChipRow (or hit-bleed utility) that reserves it",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 728,
+			"title": "AppShellLayout: the inline shellScript embeds the module ids, so a nav that changes after SSR logs hydration_html_changed on every load",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 729,
+			"title": "colorScheme.preset/preference/style are the library built-ins during SSR: markup bound to them flashes amber on branded apps",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 730,
+			"title": "AuthLayout: panelBleed never hides the side panel below panelHidden (display:block beats the media-query display:none)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 731,
+			"title": "RecordList: the documented actions track 2.75rem is 41px at the 15px root (44px cell overflows it); use --ca-touch-target or an actions keyword",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 732,
+			"title": "Dialog: the closing <dialog> stays modal and hit-testable for the whole exit animation, swallowing taps on UI that changed when it closed",
+			"kind": "bug",
+			"group": "motion",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 733,
+			"title": "AppShellLayout: a linked brand logo is 28x28 on touch (brand snippet has no hit area); add brandHref/brandLabel and cover it in the touch-target rule",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 734,
+			"title": "BarChart horizontal: the first category is drawn at the bottom (no inverse axis), consumers must reverse their data",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 735,
+			"title": "Combobox multiple: a redundant \"N selected\" trigger text under the chips replaces the placeholder",
+			"kind": "bug",
+			"group": "forms",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 736,
+			"title": "AppShellLayout: no top-navigation mode and no overflow behaviour for the mobile top bar actions",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 737,
+			"title": "DocsShell: main padding cannot be turned off, so a full-bleed landing needs negative margins against private spacing tokens",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 738,
+			"title": "TableOfContents variant=\"inline\": links are 40px (--ca-space-10) while the summary uses --ca-touch-target (44px)",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 739,
+			"title": "PageShell: icon tile, count badge and title extras in the header; KpiCard: icon tile variant",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 740,
+			"title": "Select, TextField, Combobox, NumberField: no width/intrinsic-size contract for toolbars (always width:100%, one wrapper div per field)",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 741,
+			"title": "prose tables: every td has min-width 7rem (105px at the 15px root), so short columns squeeze the description column on phones",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 742,
+			"title": "Kanban on mobile: no cross-column drag, no touch drag affordance, no swipe between stages, no snap",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 743,
+			"title": "DocsShell: an opaque header over the glass/frosted page mesh leaves a hard-edged gradient band under the nav; reading shells should be flat",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 744,
+			"title": "Master/detail (inbox) on mobile: no responsive split; MobilePane glue double-mounts the detail and flashes the desktop split on first paint",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 745,
+			"title": "CodeSnippet reports \"Copied\" when the clipboard write fails; no read-only copy box or show-a-secret-once dialog for multiline credentials",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 746,
+			"title": "AuthLayout hero panel: no docs or helpers for a lazy WebGL scene (reduced-motion / Save-Data / low-power), no panelTone none, no frosted form card",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 747,
+			"title": "No layout for a centred transactional page (invite, OAuth consent, notices): AuthLayout always draws its brand panel; wi re-implements main + safe-area + --ca-vh centring",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 748,
+			"title": "AudioPlayer: no way to sit on a brand-filled MessageBubble (played bars and play button are the bubble colour); add tone=\"inherit\", a voice variant and public size tokens",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 749,
+			"title": "Dark scheme: solid semantic Badge/counter fills use a fixed white --ca-on-semantic (1.54 to 2.25:1); only error has a fill/contrast pair",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 750,
+			"title": "Editable lists for settings (stages, tags, reasons): no SortableList / EditableRow, so every app hand-builds reorder + a row that collapses on mobile",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 751,
+			"title": "Agent DX report: no recipes for CRM screens (board, inbox, settings editor, record page), no single-page mobile layout audit, no \"not provided yet\" list",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 752,
+			"title": "Seo is Svelte-only: in an Astro page it renders nothing (svelte:head is dropped by @astrojs/svelte), so every Astro site hand-writes canonical/og/twitter",
+			"kind": "bug",
+			"group": "seo",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 753,
+			"title": "Marketing sites: no static (zero-JS) blocks for hero, card grid, team, logo grid, gallery, contact cards, FAQ, footer, video facade",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 754,
+			"title": "Static marketing header: no no-JS dropdown/mobile menu primitive or recipe (NavigationMenu and SiteHeader both need hydration)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 755,
+			"title": "Forms without hydration: no static form markup recipe or framework-free enhancer (validation messages, focus, announce) for Astro/static pages",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 756,
+			"title": "Astro docs gaps: brand icons recipe, images/sizes in Astro, marketing prose, fontsource + caUI fonts (297 @font-face inlined per page)",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 757,
+			"title": "Agent DX report (Astro): AGENTS.md assumes SvelteKit, silent Seo failure, charset after theme style, layout audit not shipped, lint scope on .astro",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 758,
+			"title": "AppSettings: an empty header (no title, description or actions) still renders its padding and border",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 763,
+			"title": "Fields: theme-level and per-field variant (outlined, filled, underline)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 764,
+			"title": "Field, Fieldset, Label components",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 765,
+			"title": "InputGroup component",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 766,
+			"title": "Toggle component",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 767,
+			"title": "Rating component",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 768,
+			"title": "AvatarGroup component",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 769,
+			"title": "Alert variant=\"banner\"",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 770,
+			"title": "TreeView component",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 771,
+			"title": "ColorPicker component",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 772,
+			"title": "TimePicker and MonthPicker",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 773,
+			"title": "Tour component",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 774,
+			"title": "EventCalendar (@codeatlasdev/ui/calendar)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 775,
+			"title": "DataTable: pinning, reorder, virtualization, inline edit",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 776,
+			"title": "Charts: Treemap, Sankey, Funnel, Candlestick",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 777,
+			"title": "Back button contract for AppForm/PageShell/AppSettings",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 793,
+			"title": "test: land gate over its 240 s budget with 4 parallel agents (269 s, 254 s)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 801,
+			"title": "Infinite canvas foundation (@codeatlasdev/ui/canvas): engine, renderers, primitives, FlowEditor and Whiteboard kits",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 807,
+			"title": "styles/global.css is 22 B over its size limit on main: every preset repeats neutrals identical across presets",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 811,
+			"title": "Button align=\"start\", Timeline item meta/icon, NumberField unit companion and grouped options (gaps from a node-graph editor)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 820,
+			"title": "AppShellLayout Rail: height-aware overflow (\"More\"), groups, scroll affordances and arrow-key navigation",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 821,
+			"title": "tooling: a land repeats work and installs browsers on every install",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 822,
+			"title": "tooling: CI is the land gate, merged through a queue",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 826,
+			"title": "appShellLayout: panel scroll is not restored before hydration when no module is stored (regression from #762)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 829,
+			"title": "Theme: guaranteed contrast and comfort for every token pair (WCAG AA + APCA, OKLCH-derived on-colours, theme check)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 830,
+			"title": "VirtualList: height=\"100%\" never bounds the scroller (it grows to its content and never scrolls)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 831,
+			"title": "ConversationItem: the <button> keeps the browser default border (2px outset) when the app has no button reset",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 832,
+			"title": "base.css: reset `* { margin: 0 }` descentraliza [popover] e <dialog> nativos",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 833,
+			"title": "test: motion-micro press spring (#535) flakes on the CI runner",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 834,
+			"title": "TextArea inherits controlRadius: with controlRadius='pill' multi-line fields render as stadiums; add a multiline radius token",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 835,
+			"title": "feat: form error summary, scroll/focus first invalid field, and disabled-reason on Button",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 836,
+			"title": "Receita de modal/popover nativo: animação de saída 'quebra' o layout ao fechar",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 837,
+			"title": "MessageBubble: short messages collapse to one character per line (overflow-wrap: anywhere) and the footer overflows the bubble",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 838,
+			"title": "ci: browser suites run once per land, in the queue, not also on the PR",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 842,
+			"title": "Header/AppShell: backdrop-filter (ou transform/filter/contain) no header quebra menus position:fixed dentro dele",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 843,
+			"title": "Princípio de UI: grades de cartões sem área vazia (alturas iguais, conteúdo desigual)",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 844,
+			"title": "test: CPU-throttled component tests hang on the CI runner (out of the merge gate until fixed)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 845,
+			"title": "Receita: botões de ação com rótulo + dado (ex.: cidade + telefone) no celular",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 846,
+			"title": "Pesquisa: zero piscada ao recarregar e navegação fluida (medições + receitas)",
+			"kind": "docs",
+			"group": "perf",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 847,
+			"title": "test: no-flash share URL (desktop) flakes on the CI runner",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 850,
+			"title": "test: Dialog #732 and AudioPlayer seek assert wall-clock and stale geometry, fail under load",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 852,
+			"title": "test: SplashScreen minDuration test runs on a real 300 ms timer, fails under load",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-10"
+		},
+		{
+			"n": 854,
+			"title": "tooling: issue-land reports a merged PR as dropped",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 856,
+			"title": "test: presence exit test clicks through Playwright before pausing a 400 ms animation",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 858,
+			"title": "overlay history: Back pressed in the same instant as a close leaves the page",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 859,
+			"title": "tooling: land merges directly after the local gate; full CI runs on main",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 861,
+			"title": "tooling: the land's full component run fails a different timing test each pass",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 863,
+			"title": "tooling: a land lists the tests that passed only on their retry",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 865,
+			"title": "VirtualList: swapping items for a different list keeps the previous list's atBottom/started/sizes (opens far from the end)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 873,
+			"title": "tooling: validate evicts the artifacts of a browser run in progress",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 881,
+			"title": "tooling: issue-land fails when GitHub reports 'Base branch was modified' right after the push",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 889,
+			"title": "test: Select VRT baselines predate field width (#740)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 893,
+			"title": "MessageBubble: failed status and a clickable quote",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 896,
+			"title": "BottomNav: a tab with a count badge fails label-content-name-mismatch",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 906,
+			"title": "tooling: every land conflicts on docs/css-api.md token lines",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 912,
+			"title": "Collapsible/Accordion: variante plana (sem caixa, sem vidro) para uso dentro de painéis",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 913,
+			"title": "VirtualList: scroller desenha borda e raio próprios (caixa dentro de caixa)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 914,
+			"title": "Toolbar: estratégia de overflow (menu \"mais\" / rolagem) em vez de só quebrar linha",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 915,
+			"title": "Tokens: raio concêntrico para superfícies aninhadas",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 916,
+			"title": "Tokens: breakpoints e limiares de container como fonte única (CSS + TS + lint)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 917,
+			"title": "PageShell/Container/AppSettings: um só contrato de largura e de gutter",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 918,
+			"title": "PageShell: cabeçalho responsivo com prioridade de ações",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 919,
+			"title": "Tema: estilo flat deixa vazar vidro (glass-bg, glass-shadow) e não há receita de neutros",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 920,
+			"title": "Lint: regras de layout no codeatlas-ui lint",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 921,
+			"title": "Select: painel de opções herda controlRadius (pill vira \"estádio\" e corta as opções)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 922,
+			"title": "docs+lint: princípios de layout — toda tela com ritmo, alinhamento e densidade consistentes",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 926,
+			"title": "caUI: the theme <style> lands before <meta charset> in an Astro page",
+			"kind": "bug",
+			"group": "seo",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 929,
+			"title": "testing: ship the layout audit as auditLayout(page, { mobile })",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 930,
+			"title": "MobilePane: header pushed ~48px down on iOS Safari (empty band above the header); long titleSlot does not truncate",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 935,
+			"title": "PageShell: scroll={false} mode, shell-inset bottom clearance and --ca-page-max token",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 938,
+			"title": "tooling: issue:start reuses a closed PR and leaves the branch tracking origin/main",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 940,
+			"title": "docs: generated breakpoints table and a responsive.width warning in the mobile guide",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 941,
+			"title": "llms.txt: a 'not provided yet' section generated from open enhancement issues",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 942,
+			"title": "MCP: search_issues tool (known issues for a component or prop)",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 943,
+			"title": "recipes: CRM screens (board, inbox, settings editor, record page) verified at 390px",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 944,
+			"title": "llms-full.txt: one link line per entry (8 KB of repeated URLs)",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 946,
+			"title": "test: a Playwright trace dir vanished mid-run and failed 100 surface-migration tests",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 952,
+			"title": "test: test-run-lock.test.ts fails under load (fast assertion, not a timeout)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 959,
+			"title": "test: Vite re-optimises deps mid-run and breaks hundreds of component tests",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 962,
+			"title": "demos: Inbox touch targets 32px and Stages controls overlap at 390px",
+			"kind": "bug",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 973,
+			"title": "head helpers: scroll restore before first paint and a first-paint guard",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 974,
+			"title": "testing: reload-stability check (filmstrip + CLS on a scrolled reload)",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 980,
+			"title": "tooling: AUDIT.read.catalog/unread are hand-typed and conflict on every demo PR",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 988,
+			"title": "Stepper: texto preso em space-20 e conector com flex:1 (4 palavras por linha, rótulo cortado); falta orientação vertical/auto",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 989,
+			"title": "llms-full.txt: props summaries outgrow the cap (63 KB of tables)",
+			"kind": "bug",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 991,
+			"title": "KpiGrid/KpiCard: variante compacta em faixa, contexto por padrão e contagem animada (tiles grandes com um número só)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 992,
+			"title": "EmptyState em coleções: size=\"row\" e agrupador que junta vazios numa linha (cinco cartões 'ninguém aqui')",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 996,
+			"title": "ResizablePanels: tamanho mínimo em px e recolhimento por largura do contêiner (lista + conversa + contexto)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 997,
+			"title": "PieChart centerLabel: valor sem tabular-nums (dígitos proporcionais no número central)",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 999,
+			"title": "theme: desktop density resolved from the pointer (control height, text, spacing together)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1000,
+			"title": "docs: the kit in a desktop shell (Tauri, Electron) and in an app with its own tokens",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1003,
+			"title": "UI viva por padrão: densidade, ritmo, movimento e vazios que a lib garante sozinha (regras mensuráveis + auditAlive)",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1004,
+			"title": "test: bun run test:vrt -- <filter> ignores the filter and runs all 87 files",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1005,
+			"title": "test: EmptyState screenshots fail on main (4), likely since #895 tokens",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1007,
+			"title": "test: Vite still re-optimises mid-run: echarts subpaths are not in optimizeDeps.include",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1009,
+			"title": "test: Dialog closing (#732) 'revealed button is clickable at once' failed in a land gate under load",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1012,
+			"title": "NavigationMenu: item de barra com ícone e grupo atual, painel largo com seções em colunas",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1013,
+			"title": "ci: main red since 11:45 (Linux-only component races, SegmentedControl subpixel thumb, stale llms-full specs)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1015,
+			"title": "perf: remaining first-paint proposals from #846 (image placeholder, view transitions, content-visibility, early hints, theme-color per surface)",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1016,
+			"title": "test: MotionStage 'pressing a key is a takeover' clicks a looping input and times out under load",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1018,
+			"title": "test: overlay-history asserts history.length, which a pending traversal from the previous test truncates",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1020,
+			"title": "Estado de tela na URL: primitivo para filtro, busca, ordem, aba, página e item aberto (F5, voltar e link restauram)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1021,
+			"title": "SplitView mestre/detalhe: colunas de largura fixa independentes da seleção (lista/detalhe/lateral) e degraus por contêiner",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1022,
+			"title": "ConversationItem: o cartão inteiro como alvo de clique (linha de etiquetas e respiro hoje ficam fora do botão)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1023,
+			"title": "ci: main runs of landed code get cancelled, and a manual run tests nothing",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1030,
+			"title": "test: Vite re-optimises mid-run for packages only the tests import (@deck.gl/layers)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-11"
+		},
+		{
+			"n": 1032,
+			"title": "VirtualList: \"Carregar mensagens anteriores\" é sticky de altura zero e cobre a linha do topo durante toda a rolagem",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-12"
+		},
+		{
+			"n": 1033,
+			"title": "VirtualList: atBottom fica falso para sempre ao voltar ao offset fixado; linha que cresce no fim deixa a lista acima do fim",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-12"
+		},
+		{
+			"n": 1039,
+			"title": "Kanban: colunas recolhidas/ocultas, vazias sem ruído e soltar em coluna recolhida (ref. Linear/Trello)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1040,
+			"title": "Kanban: raias (rows) com cabeçalho sticky, recolher e arrastar entre raias (ref. Linear)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1041,
+			"title": "Opções de exibição: popover padrão com layout, agrupar, ordenar, propriedades do card, persistência e indicador 'modificado' (ref. Linear)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1042,
+			"title": "Kanban: visual 'quiet' (tokens de superfície, tipografia 12/13, chips discretos, densidade) a partir do Linear",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1043,
+			"title": "Kanban: rolagem nativa, arrasto com clone fixo, seleção múltipla, auto-scroll, atalhos e peek (ref. Linear)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1044,
+			"title": "PageShell/AppList compactos: cabeçalho de tela de uma linha, filtros recolhidos e orçamento de altura medível",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1045,
+			"title": "Board/Kanban: referência de usabilidade e visual (colunas recolhíveis, raias, opções de exibição, rolagem, arrastar, cabeçalho compacto)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1046,
+			"title": "VirtualList: altura só é conhecida ao montar; medir linhas na borda reescreve scrollTop no meio do gesto (roda anda 34% a menos)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1047,
+			"title": "Layout de foco para editores: página inteira como espaço de trabalho (barra fina, trilho, painel lateral, controles flutuantes, avisos como fichas)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1048,
+			"title": "Canvas de fluxo: detalhes de especificação aprendidos em produção (trilho de paleta, canto de controles, roteamento por raias, teclado, leitura no celular)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1049,
+			"title": "Kanban: alvo da roda muda no meio do gesto, Shift+roda cai na lista e o auto-scroll do arrasto não age fora da caixa do quadro",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1050,
+			"title": "Stepper: sem modo compacto (6 passos não cabem em 360px; rótulo nowrap, passos flex-shrink:0, conector de 450px)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1051,
+			"title": "SegmentedControl: rótulos longos ou 4+ opções em ~330px ficam colados ou cortados (sem quebra, rolagem nem modo lista)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1052,
+			"title": "Lista editável (configurações): adicionar, reordenar, editar e excluir em escala",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1053,
+			"title": "PropertyList / painel de propriedades: linhas rótulo-valor com edição inline, estado vazio, densidade e acessibilidade",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1054,
+			"title": "Painel de produto com acabamento de referência: lista de verificação (74 itens) e mapa das issues de estrutura, movimento e bugs de interação",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1055,
+			"title": "Layout de página sem área morta: coluna principal + aside com prévia ao vivo; regras por tipo de tela",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1056,
+			"title": "Alvos < 24 px no desktop (Breadcrumb, Chip clicável, TextField), foco do Sheet só após a saída e Tooltip com filho interativo",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1057,
+			"title": "Kanban: corpo do cartão com role=\"button\" impede links dentro do cartão (nested-interactive)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1059,
+			"title": "Drawer/Sheet/Dialog: o <dialog> recebe Tab no WebKit sem anel de foco (outline: none)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1060,
+			"title": "EmptyState: sistema de ilustrações para estados vazios (cenas por assunto, tamanhos, tokens, a11y)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1061,
+			"title": "HeatmapChart matrix: faixas do eixo e rampa branca viram xadrez no escuro; sem controle de legenda",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1062,
+			"title": "RadioGroup variant=\"cards\": sem opção de 1 coluna; auto-fill deixa área morta com poucos itens",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1063,
+			"title": "Botão de fechar (.ca-layer-close) mede 28 px e não amplia a área de toque no celular",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1064,
+			"title": "Kanban (celular): abre numa coluna vazia, aba ativa não rola, sem peek e sem contagem das etapas (caso medido, 390×844)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1066,
+			"title": "Badge e outros componentes folha não repassam atributos (data-testid, aria-*, id): 139 de 206 sem rest props",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1067,
+			"title": "VirtualList: o botão 'Carregar anteriores' é trocado pelo 'carregando' ao cruzar o limiar (element was detached); documentar e manter o nó",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1068,
+			"title": "Salto de layout (CLS) com dados lentos: linha de status do cabeçalho sem altura reservada, painel lateral que troca de lugar, Badge/Chip sem skeleton",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1069,
+			"title": "Popover no celular: painel ancorado cobre a marca do cabeçalho; falta ResponsivePopover (folha abaixo de 900 px, popover no desktop)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1070,
+			"title": "docs: app-navigation e performance recomendam startViewTransition em toda rota, e product-screens proíbe: barras persistentes piscam",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1071,
+			"title": "testing: auditoria de release como pacote: veredito que reprova por visita faltando, exceções com teto, rede lenta e cabeçalho de IP",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1072,
+			"title": "Aprendizados de um app em produção: armadilhas e receitas",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1074,
+			"title": "DropdownMenu: sem altura máxima nem rolagem (22 itens dão um painel de ~800 px, itens finais inalcançáveis no celular)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1075,
+			"title": "Tabs: onchange não pode vetar a troca e o foco seleciona a aba (sem onbeforechange nem ativação manual)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1076,
+			"title": "TabsList: scroll-snap desfaz a revelação por teclado e a aba focada fica cortada ou sob o esmaecido",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1077,
+			"title": "EditableSection: seção de leitura que vira formulário (rascunho, estado sujo, foco, Esc/Ctrl+Enter, onsave assíncrono) e guarda de saída",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1078,
+			"title": "Menu aberto por hover: fixar no clique, caminho diagonal seguro e focusOnOpen (Popover e NavigationMenu)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1079,
+			"title": "Gráficos sem estado vazio/exemplo, sem lista de barras com número e sem receita de esqueleto com a mesma altura (inclui critério de contraste)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1080,
+			"title": "Largura de página por receita de layout (record/dashboard/settings/form/table/fluid) e teto de texto corrido separado (--ca-measure sem consumidor)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1081,
+			"title": "codeatlas-ui lint/workarounds: o marcador ca-ui-workaround só aceita #número; falta o estado 'pendente'",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1084,
+			"title": "Regra inegociável: nenhuma tela com vazio sem função, conteúdo empurrado para baixo da dobra ou composição confusa no celular",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1085,
+			"title": "Padrão de acabamento: \"feito com carinho\" é critério de aceite — formulários em folha, cabeçalhos de registro, ações e abas no celular",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1086,
+			"title": "Combobox multiple: fichas selecionadas saem sem estilo (texto solto + botão cinza padrão do navegador) porque o CSS do Chip é escopado",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1088,
+			"title": "ScrollRow: faixa horizontal que rola com grupos, divisor, revelação do item ativo e fade (sem itens se sobrepondo por construção)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1089,
+			"title": "Migração do AC (React) para @codeatlasdev/ui: mapa completo de lacunas",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1090,
+			"title": "defineBrand: marca como dado (glifos com papel e ordem) gerando logo, favicon, ícones PWA, splash e cópias",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1091,
+			"title": "BrandMark animado: moods printing, scanning, breathing, pulse",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1092,
+			"title": "PrintMark: loader da marca (barras impressas)",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1093,
+			"title": "BootSplash: splash de cold start que voa até o logo do shell (latch, sessão lembrada, mesmo nó)",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1094,
+			"title": "NavigationProgress determinado: trickle, conclusão e fade",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1095,
+			"title": "ContentLoader: espera de dados com a marca, atraso e legenda tardia",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1096,
+			"title": "devFavicon: favicon tingido por app em dev",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1097,
+			"title": "Subpath ./motion: reveal, stagger e fade com tokens e reduced motion",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1098,
+			"title": "Indicador deslizante compartilhado (rail, abas, bottom nav)",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1099,
+			"title": "AnimatedNumber e LiveFlash",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1100,
+			"title": "Celebrate: confete sob demanda",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1101,
+			"title": "Feedback de toque (press scale) para itens não-Button",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1102,
+			"title": "reducedMotion: snapshot de servidor deve ser true",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1103,
+			"title": "Back inteligente: overlay, histórico próprio, pai lógico, nada",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1104,
+			"title": "Memória por aba: pilha, scroll e toque na aba ativa volta à raiz",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1105,
+			"title": "Edge-swipe back em modo standalone",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1106,
+			"title": "PullToRefresh",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1107,
+			"title": "Large title: barra que ganha hairline e blur com o scroll",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1108,
+			"title": "Contrato float-layer: escala z, bottom-clearance, FAB slot e teclado",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1109,
+			"title": "Script de viewport antes do primeiro paint (--ca-app-h, viewport-gap)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1110,
+			"title": "Service worker de app: atualização segura, precache do boot, bypass de API",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1111,
+			"title": "Push: permissão, assinatura, handler no SW, badge, reassinatura",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1112,
+			"title": "Release watcher: aviso de versão, reload seguro e recuperação de chunk",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1113,
+			"title": "Regras de instalação PWA (dwell, sessões, momento de valor, adiar)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1114,
+			"title": "Reabertura instantânea: sessão semeada e cache de queries por usuário",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1115,
+			"title": "iOS startup images e ícones versionados",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1116,
+			"title": "Cliente SSE resiliente (fetch + ReadableStream)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1117,
+			"title": "Banner de conexão e fila offline",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1118,
+			"title": "Pré-carregamento ocioso de rotas filhas",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1119,
+			"title": "StepWizard, ChoiceList, StepSearch, StepList e useStepForm (uma pergunta por tela, teclado, busca e rascunho)",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1120,
+			"title": "CharCounter",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1121,
+			"title": "SpreadsheetGrid: edição em grade de células",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1122,
+			"title": "ChartCard com legenda por pontos, gradiente e eixos de dinheiro",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1123,
+			"title": "RankedBar e SegmentedBar",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1124,
+			"title": "TrendBadge, BetaBadge e InfoTip",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1125,
+			"title": "CountdownRing",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1126,
+			"title": "Markdown seguro e HtmlContent confiável (inclui streaming)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1127,
+			"title": "QueryError, RouteError e AccessDenied padronizados",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1128,
+			"title": "Status: tier -fill e tons accent/neutral",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1129,
+			"title": "Cores de gráfico: atribuição categórica, escalas sequencial e divergente, aliases semânticos",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1130,
+			"title": "What's new: timeline e modal de novidades",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1131,
+			"title": "NewItemsPill e FeedList com buffer",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1132,
+			"title": "Swipe-to-archive com desfazer",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1133,
+			"title": "NativeList: linhas pressionáveis estilo iOS",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1134,
+			"title": "Editor rich text (Lexical vanilla) com variáveis",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1135,
+			"title": "Editor de e-mail por blocos",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1136,
+			"title": "PDF e QR no cliente",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1137,
+			"title": "Command palette com permissões e desambiguação por módulo",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1138,
+			"title": "Opções de exportação CSV pt-BR (BOM e ;)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1139,
+			"title": "DateRangePicker com presets pt-BR",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1140,
+			"title": "utils/money: centavos inteiros com bigint (soma, multiplicação, rateio, basis points)",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1141,
+			"title": "Locale pt-BR: formatadores (dinheiro compacto, eixo, %, datas no fuso de negócio, tempo relativo curto, bytes, nomes)",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1142,
+			"title": "Busca fuzzy sem acento e slugify",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1143,
+			"title": "Commerce: ProductCard, QtyStepper, PriceTiers, CartSummary, FreeShippingBar",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1144,
+			"title": "Checkout em acordeão de passos",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1145,
+			"title": "AEO: llms.txt por seção, gêmeos markdown, relações de descoberta",
+			"kind": "feature",
+			"group": "seo",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1146,
+			"title": "Sitemaps segmentados e feed de comércio",
+			"kind": "feature",
+			"group": "seo",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1147,
+			"title": "Consentimento e analytics (Consent Mode v2 negado por padrão, contrato de eventos)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1148,
+			"title": "Imagem responsiva com picture AVIF/WebP e placeholder",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1149,
+			"title": "Fallback de fonte com métricas (size-adjust)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1150,
+			"title": "Export de tema e marca para Dart (Flutter)",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1151,
+			"title": "Navegação espacial por controle remoto e escala 10-foot",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1152,
+			"title": "Teclado na tela (QWERTY pt-BR e numérico) e PinPad",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1153,
+			"title": "Entrada de leitor de código de barras (keyboard wedge)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1154,
+			"title": "codeatlas-ui lint: regras mobile (vh cru, fixed-bottom mágico, barra sem safe-area, gutter, header sem frame, superfície aninhada)",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1155,
+			"title": "codeatlas-ui lint: navegação (a href interno, navegação dura)",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1156,
+			"title": "codeatlas-ui lint: termos proibidos configuráveis",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1157,
+			"title": "Contrato de KPI: valor nowrap, moeda colada (NBSP), grid por container",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1158,
+			"title": "Overlay opaco ≥ 90%",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1159,
+			"title": "Anexos: área de soltar, colar, bandeja com texto alternativo e limites por tipo",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1160,
+			"title": "Presença online: ponto de estado, lista de pessoas e heartbeat",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1161,
+			"title": "Preferências de notificação: horário silencioso, níveis por canal e dispositivos",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1162,
+			"title": "Central de notificações: inbox com filtros, marcar todas, arquivar e som com desbloqueio por gesto",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1163,
+			"title": "Stories: faixa de avatares e visualizador com progresso segmentado",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1164,
+			"title": "Gate de política de uso: modal de aceite que repete a ação",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1165,
+			"title": "Faixa de ambiente e de conta de teste",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1166,
+			"title": "Checklist de primeiros passos por papel e dica dispensável",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1167,
+			"title": "Texto com recorte e \"Ver mais\" só quando estoura",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1168,
+			"title": "Tooltip de navegação com descrição e atalho",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1169,
+			"title": "Painel com cabeçalho, rodapé de atalhos e modo conta",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1170,
+			"title": "Seleção de módulo sem navegar e painel de um destino",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1171,
+			"title": "Recolhimento automático do painel por largura, sem apagar a preferência",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1172,
+			"title": "Breakpoint do shell configurável",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1173,
+			"title": "Seções do painel: chave por módulo e padrão fechado",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1174,
+			"title": "Barra inferior por rota (destinos com URL)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1175,
+			"title": "Folha \"Mais\" com destinos de rota e linhas agrupadas",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1176,
+			"title": "Tons de selo: aviso, perigo e neutro em itens e módulos",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1177,
+			"title": "Breadcrumb do SiteHeader com rótulos de tela e IDs",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1178,
+			"title": "Menu de conta padrão (avatar) com tema em três estados",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1179,
+			"title": "Paleta de comandos: gatilho visível e comandos além de rotas",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1180,
+			"title": "Registro de rotas: título, modo, pai e ação de criação em um lugar",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1181,
+			"title": "Contador de não lidas não é anunciado no item do painel",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1182,
+			"title": "Badging API: helper único para o contador de avisos",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1183,
+			"title": "Háptica e som independentes das preferências de movimento",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1184,
+			"title": "Telemetria do funil de instalação",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1185,
+			"title": "Detecção de plataforma e de app instalado",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1186,
+			"title": "Navegador embutido: detectar e oferecer \"abrir no navegador\"",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1187,
+			"title": "Manifesto gerado com shortcuts, screenshots e launch_handler",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1188,
+			"title": "WebMCP: registro com fallback e ciclo de vida",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1189,
+			"title": "Conteúdo por blocos: schema, editor ordenável, prévia ao vivo e renderização HTML e PDF",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1190,
+			"title": "persisted(): estado persistido com versão, migração, escopo por usuário e sync entre abas (substitui o persist do zustand)",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1191,
+			"title": "Estado de app por contexto (defineStore) sem vazar entre requisições no SSR",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1192,
+			"title": "FilterBar: filtros instantâneos ou com Aplicar, chips de filtros ativos, Limpar tudo e resultado vazio útil",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1193,
+			"title": "DataTable: cabeçalho fixo, primeira coluna e ações fixadas com rolagem interna",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1194,
+			"title": "DataTable: linhas acionáveis por teclado, rolagem focável e pré-carregamento",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1195,
+			"title": "DataTable: ações de linha com atalhos no hover, menu sempre visível e confirmação",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1196,
+			"title": "DataTable no celular: cartões com papéis e sem corte silencioso",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1197,
+			"title": "DataTable: skeleton de mesma altura e indicador com linhas antigas",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1198,
+			"title": "DataTable: estado vazio correto e \"Limpar filtros\" que limpa tudo",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1199,
+			"title": "DataTable: densidade e visibilidade de colunas persistidas por tabela",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1200,
+			"title": "ToolCallCard (estados de ferramenta)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1201,
+			"title": "ApprovalCard (confirmação antes de ação de escrita)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1202,
+			"title": "Reasoning (raciocínio do modelo)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1203,
+			"title": "Sources (fontes e citações)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1204,
+			"title": "PromptSuggestions (sugestões por contexto)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1205,
+			"title": "ChatThreadList (lista de conversas)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1206,
+			"title": "StreamControls (parar, tentar de novo, erro e limites)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1207,
+			"title": "MessageFeedback e ações da mensagem (copiar, avaliar)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1208,
+			"title": "MoneyInput: digitação pt-BR (vírgula decimal, sinal e faixa) como no AC",
+			"kind": "bug",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1209,
+			"title": "NumberField: valor vazio, limites ao digitar e vírgula decimal pt-BR",
+			"kind": "bug",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1210,
+			"title": "DatePicker e DateRangePicker: valor opcional limpável e nome no gatilho compacto",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1211,
+			"title": "Autosave e salvar ao sair: estado visível, Esc reverte, erro preserva texto",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1212,
+			"title": "SearchField: busca com limpar, Esc, role=search e estado vazio",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1213,
+			"title": "Atributos de teclado por tipo como padrão (inputmode, enterkeyhint, autocomplete)",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1214,
+			"title": "Etiquetas (TagInput): recusa com mensagem e texto preservado",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1215,
+			"title": "Campo opcional e obrigatório: marcação textual e aria-required consistentes",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1216,
+			"title": "DateField: modo nativo (type=date) para celular com min/max",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1217,
+			"title": "Recorte de imagem com ponto focal (moldura proporcional, arrastar, teclado, saída 2x)",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1218,
+			"title": "Espelhamento de tela (captura + WebRTC + prévia com retângulo)",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1219,
+			"title": "Seletor de intervalo sobre histograma (dois cursores, toque, teclado, playhead)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1220,
+			"title": "Camadas geográficas prontas (H3, voronoi, heatmap KDE, arcos, trips, colunas)",
+			"kind": "feature",
+			"group": "perf",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1221,
+			"title": "Gerador de etiqueta ZPL raster (canvas, dithering, mídia e margens)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1222,
+			"title": "Relato de problema com captura de tela redigida (Koatla)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1223,
+			"title": "Sinais de frustração (clique repetido, envio inválido repetido) com gate e ajuda",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1224,
+			"title": "Geração de imagem social (OG e capa) a partir de JSX",
+			"kind": "feature",
+			"group": "seo",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1225,
+			"title": "Mascote de ajuda com balão de canto (decisão de produto)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1226,
+			"title": "Paridade Liquid Glass: valores e borda do AC como receita da lib",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1227,
+			"title": "Lint de vidro: proibir `border` de vidro e `backdrop-filter` inline",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1228,
+			"title": "Tokens de mola (spring) nomeados para movimento",
+			"kind": "feature",
+			"group": "motion",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1229,
+			"title": "Linguagem de bordas e foco do núcleo: um sistema de foco (só teclado, nunca recortado, duas tintas) e bordas por intenção",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1230,
+			"title": "Calendar: option to fill the container width (columns share the width, day buttons stay square)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1232,
+			"title": "StatusChip: no white-space: nowrap, a long label wraps out of the fixed-height pill (Badge inline does not)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1233,
+			"title": "Button e IconButton: variante sem fundo com nomes diferentes (ghost vs text)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1235,
+			"title": "SegmentedControl/ToggleGroup: valor genérico (união literal) e comportamento em largura estreita",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1236,
+			"title": "Padrão de tela de consentimento OAuth (conectar app/IA)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1238,
+			"title": "AppShellLayout: escolher as abas mobile e receber todos os módulos no moreSheet",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1239,
+			"title": "NavMoreSheet: variante em lista agrupada com links externos e seção de conta",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1240,
+			"title": "KpiGrid: modo denso de 2 colunas no celular para 3 ou 5 cards",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1243,
+			"title": "Windows: validate fails on main (52 unit tests on path separators, budget enforced with loadavg 0)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1248,
+			"title": "test-run: node_modules/.bin joined to PATH with ':' on Windows, so test:changed cannot start vitest",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1250,
+			"title": "Component tests read the host: OS transparency, browser locale, fresh imports (34 fail on Windows)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1252,
+			"title": "Menubar: a short top-level label is narrower than the 44px touch target under a coarse pointer",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1259,
+			"title": "test:changed runs *.throttled specs beside the other component tests; CI isolates them (150x times out)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1263,
+			"title": "Land gate on Windows: CPU-throttled specs cannot finish (150x CommandPalette > 240 s alone, ~19 s on the reference Mac)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1279,
+			"title": "AppList search ignores case but not accents: \"joao\" does not find \"João\"",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1284,
+			"title": "AppList: docs say searchKeys defaults to every string field, but without searchKeys the list is not searched",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1287,
+			"title": "utils/format: formatCopy, plural, formatPhone, formatCompanyName, month labels (follow-up of #1141)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1290,
+			"title": "testing: detectores de UI como pacote consumível (faixa vazia, gutter, sobreposição, texto cru, hierarquia de ações, CLS com origem, foco após toque)",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1292,
+			"title": "Tabs no celular: gatilhos colados (gap 2px) e faixa cortada sem indicar rolagem",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1293,
+			"title": "SegmentedControl: colunas iguais truncam e colam rótulos longos no celular",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1295,
+			"title": "test: color-scheme.ssr first test pays the cold SSR transform and hits the 5 s timeout on Windows",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1296,
+			"title": "test: a Windows host with animation effects off reports reduced motion and 20 component tests fail",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-14"
+		},
+		{
+			"n": 1299,
+			"title": "Overlay contract: text contrast over the panel and a guard for new overlays (follow-up of #1158)",
+			"kind": "feature",
+			"group": "a11y",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1304,
+			"title": "test: Windows unit gates fail on cold first loads (lightningcss, esbuild, MCP spawn) at Bun's 5 s default",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1308,
+			"title": "docs/css-api.md: Date line misses ca-date__clear, ca-date-native, ca-date__preset, ca-date__presets",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1311,
+			"title": "ca-table-wrap--cards was renamed to ca-table-root--cards in 1.2.0 without a changelog note",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1313,
+			"title": "TextField and Checkbox drop the caller's id: <TextField id=\"email\"> renders a generated id",
+			"kind": "bug",
+			"group": "forms",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1315,
+			"title": "Native window chrome: one title row on every OS (no stacked bars), a contract every desktop app follows",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1316,
+			"title": "TextField and TextArea overwrite a caller's aria-describedby instead of merging it",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1318,
+			"title": "codeatlas-ui lint: gutter, header sem frame e superfície aninhada (resto de #1154)",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1322,
+			"title": "docs: spring tables on the transitions page scroll sideways on mobile and fail axe (main CI)",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1324,
+			"title": "contributor loop: fast pre-push, validate on PR CI, agent inner-loop guide",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1326,
+			"title": "issue-land: run from a worktree's copy, it cleans up inside the deleted worktree (getcwd ENOENT)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-15"
+		},
+		{
+			"n": 1329,
+			"title": "Dialog with description + actions and no children: text touches the footer rule",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1330,
+			"title": "Acabamento mobile: aprendizados do Atlas Mobile (primeira execução, título de aba, lista agrupada, vazio com próximo passo, erro para pessoas, painel de status, sem salto de layout)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1331,
+			"title": "Acabamento desktop: aprendizados do Atlas (lista de dispositivos, ação no alvo, permissões com risco, cartão de pareamento, vazio que ensina)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1333,
+			"title": "Sheet no celular: corpo fica atrás da barra inferior do navegador (ancora no layout viewport, não no visual viewport)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1334,
+			"title": "Modals stay modal (page inert, scrim live) for the whole exit animation: the first click after an outside dismissal is lost",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1335,
+			"title": "Text and button items of one compact row draw at different heights: reset 'font: inherit' resets line-height, no shared item primitive",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1336,
+			"title": "Alert closable: botão de fechar de 28px sem área de toque de 44px",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1337,
+			"title": "PageShell/AppShellLayout: avisos acima da página não entram na coluna do PageShell (título, aviso e corpo em eixos diferentes)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1338,
+			"title": "EmptyState hero: a ação vira barra de 360px em qualquer coluna < 648px (o @container mede a caixa de conteúdo)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1339,
+			"title": "BottomNav/MobileHeader: sem legenda curta por aba (legendas longas parecem de tamanhos diferentes) e sem convenção para título de página + contexto no cabeçalho mobile",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1340,
+			"title": "Chip: pílula de uma linha só (nowrap, max-width: 100%, reticências); rótulo longo quebra e transborda os 20px",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1341,
+			"title": "SimpleTable responsive=\"cards\": célula de vários valores (chips) e de ações tratadas como escalar (legenda 31%, um chip por linha, linha AÇÕES)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1342,
+			"title": "Charts: primitivo leve de faixa de atividade espelhada (24 colunas, sem echarts)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1343,
+			"title": "prose: code inline quebra no meio do identificador no celular (overflow-wrap: anywhere) e parte o chip",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1344,
+			"title": "prose tables: tabela que rola no celular não mostra sinal (sombra a 14% some no escuro e fica sob o cabeçalho) e a região não tem nome",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1345,
+			"title": "prose tables: tabela de definição (identificador + texto) precisa empilhar linhas em coluna estreita, com regra determinística",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1346,
+			"title": "DocsShell: o pager fixo cobre ~10% da tela de leitura no celular; precisa de variante inline",
+			"kind": "bug",
+			"group": "docs",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1347,
+			"title": "Composição por tela: ver tudo sem rolar e nada cortado na dobra (regra do dono) + aprendizados do wi em painel, docs e landing",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1348,
+			"title": "DocsShell no celular: o índice 'Nesta página' é um cartão solto entre dois vazios (título a 25% da tela) e não compartilha a borda do conteúdo",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1349,
+			"title": "Campos: o foco some num campo com erro (foco + erro = erro); regra de um contorno por controle",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1350,
+			"title": "Rodapé de ações quebra em linha órfã (Drawer/Dialog/Sheet) + regras de espaço e consistência que o dono do wi cobra em toda tela",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1351,
+			"title": "Tela muda conforme o caminho: <noscript><style> via {@html} vale com JS na navegação pelo cliente; fallback sem JS, coluna lateral e formulário em passos precisam ser da lib",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1352,
+			"title": "MobilePane + keyboardAware: no visual-viewport frame on iOS Safari (gap above the keyboard, pane ends behind it, safe-area counted under the keyboard)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1353,
+			"title": "Manutenção 2026-11-29: 39 branches locais salvas como backup",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1354,
+			"title": "5.0.0: núcleo estável, testes em camadas e DX/AX do repositório (épico)",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1362,
+			"title": "test: mcp-atlas hardcodes the number of evidence sources (main red after #1065)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1364,
+			"title": "deps: dependabot PRs never update bun.lock, so every one fails CI (frozen lockfile)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1367,
+			"title": "deps: the grouped Dependabot PR mixes majors (typescript 7) with patches, so one major blocks every update",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1375,
+			"title": "deps: svelte 5.59 adds ~4.2 kB gzip to every bundle; astro 7.4.13 breaks astro check",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1377,
+			"title": "deps: @types/node 24 → 26 (root and packages/ui)",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1381,
+			"title": "release: three default changes went in as minor changesets; declare them major with 5.0.0 migrations",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-29"
+		},
+		{
+			"n": 1391,
+			"title": "test: AlertDialog VRT baselines (8) fail on main",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1395,
+			"title": "test: AuthLayout align=start test fails on main (computed align-items is 'flow-start')",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1410,
+			"title": "Kanban (desktop): affordance de rolagem além do fade (setas de etapa)",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1412,
+			"title": "test: Kanban.wheel 'Shift+wheel over a card pans the board' flakes under a parallel folder run",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1415,
+			"title": "WizardForm: formulário em passos com progresso, célula única e modo sem JavaScript embutido",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1420,
+			"title": "docs: two unverified claims in a test comment and the skeleton guide",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1428,
+			"title": "test: NavigationMenu 'hover opens only after openDelay' opens before the fake 150 ms",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1431,
+			"title": "test: perf init-script test reads the runner's navigator and fails on Linux CI",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1434,
+			"title": "test: surface-migration pager baseline stale since #1374; HoverCard crossing test weakened by #1430",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1440,
+			"title": "test: ButtonHint 'between' compares the flex-start keyword; Chromium 14x serializes it as flow-start",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1453,
+			"title": "test-graph: widenedBecause rebuilds the route impact map on every call; resolveBudget test times out under load",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1462,
+			"title": "Receita de lista de administração e slot de contexto no AppShellLayout",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1464,
+			"title": "Bordas por intenção (--ca-edge-*) e o fim dos anéis de foco por componente",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1467,
+			"title": "test: AudioPlayer keyboard seek reads currentTime 5.066 instead of 5 (flaky)",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1471,
+			"title": "Surface grain animated keeps moving under prefers-reduced-motion (regression of #665)",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1476,
+			"title": "test: VirtualList 'stays at the bottom after PageUp then End' fails alone and intermittently in its file",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1478,
+			"title": "main: site axe failures: brand link and demo tiles name mismatch, destructive label at 2.5:1 on a light error fill",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1480,
+			"title": "deps: the five updates of #1477 left after #1375",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-11-30"
+		},
+		{
+			"n": 1498,
+			"title": "test: contrast.test.ts CSS-rule scans backtrack quadratically and time out under load",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1500,
+			"title": "chore: biome.json schema is 2.5.15 while the CLI is 2.6.9",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1502,
+			"title": "docs: recipes.mdx keeps llms-full.txt at its cap",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1514,
+			"title": "skill: SKILL.md lists swipeAction, undoable and edgeSwipeBack twice",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1521,
+			"title": "ci: the 30 s job budget counts the bun binary download, so a slow runner fails a green job",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1526,
+			"title": "test: styling contract (#381) scans the whole lib per part and times out in the land gate",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1531,
+			"title": "test: dnd auto-scroll 'keeps scrolling at full speed' flakes under load",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1535,
+			"title": "Sheet/Drawer bottom: body collapses to 0 height on Safari iOS 26 (flex: 1 in a content-height dialog)",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1537,
+			"title": "manifest: the token extractor drops rules that precede a comment inside @layer",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1547,
+			"title": "docs: site build fails on notification-center.mdx (raw <title> in a table cell)",
+			"kind": "bug",
+			"group": "docs",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1549,
+			"title": "docs: llms-full.txt cap raised three times in one batch; move reference detail out of core pages",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1553,
+			"title": "size-limit: report prints a literal $(n / 1024).toFixed(2)kB instead of the size",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1556,
+			"title": "--ca-edge-* tokens do not re-resolve in a data-preset island (field edge keeps the root preset)",
+			"kind": "bug",
+			"group": "theme",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1558,
+			"title": "ImageCrop tests fail under load: 1 s waitFor for a 3840x2160 encode",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1560,
+			"title": "Release gate: component tests fail on a loaded machine (1 s poll default, keystroke races)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1562,
+			"title": "Release gate: test:fixtures and a unit test fail on main (hydration guess, 5 s defaults, init script size)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1569,
+			"title": "test: NavigationMenu 'a press outside closes it' still fails in a full browser run",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1570,
+			"title": "ci: the job budget counts a stalled bun install on the runner's disk",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1576,
+			"title": "test: Avatar ring animation test reads a 150 ms entrance after it ended",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1578,
+			"title": "5.0: experiência de agente (AX), do kit de componentes ao padrão de design verificável",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1579,
+			"title": "ax: registro único de regras de interface (Check / Why / Fix, fonte e força)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1580,
+			"title": "ax: detectores de norma (alvo 24 px, reflow 320, espaçamento de texto, texto 200%, foco encoberto, movimento reduzido, modais)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1581,
+			"title": "ax: detectores que conhecem os componentes (reimplementação, contrato, sobrescrita de parte, local no código)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1582,
+			"title": "ax: `codeatlas-ui audit`: a tela renderizada em várias larguras, achados acionáveis",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1583,
+			"title": "ax: MCP `audit_screen`, `check_svelte` e `get_rules`: o agente vê e valida o que escreveu",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1584,
+			"title": "ax: overlay de dev e `window.__caAudit` injetados pelo `caThemePlugin`",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1585,
+			"title": "ax: skills reestruturadas no nível de processo (roteador, playbooks, referências geradas)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1586,
+			"title": "ax: `init` grava o bloco de roteamento no AGENTS.md e o hook de verificação",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1587,
+			"title": "ax: avaliação RED/GREEN das skills medida pelos detectores",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1588,
+			"title": "ax: `Screen` com contrato de ações e título humano, sobre os layouts App*",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1589,
+			"title": "ax: receitas por tipo de tela em `Screen kind`",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1590,
+			"title": "ax: ciclo de vida de dados: `Boundary` com vazio e erro obrigatórios e esqueleto na forma final",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1591,
+			"title": "ax: registro de insets para barras fixas (nada sob barra, toast nem folha)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1596,
+			"title": "ax: integração nativa com Claude Code, Codex, omp, Cursor e Gemini (skills, MCP, hooks, comandos)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1597,
+			"title": "test: landing screenshot breaks on every new demo (the demo count is in the shot)",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1598,
+			"title": "test: migrate-cli starts the built bin three times in one 5 s test",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1602,
+			"title": "test: playwright-workers spawns bun three times to read one config",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1609,
+			"title": "test: check.test reads dist in a skipped describe body, main CI red",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1613,
+			"title": "test: agent-skills-package returns without assertions when packages/ui/skills is not built (main CI red)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1615,
+			"title": "ax: the Claude Code plugin installs from main but runs the published package, which has no check",
+			"kind": "bug",
+			"group": "cli",
+			"closed": "2026-12-01"
+		},
+		{
+			"n": 1617,
+			"title": "MediaGrid: a video without thumb or poster renders as a failed tile",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1618,
+			"title": "a11y: library defaults fail target-size-coarse under a coarse pointer (Button 36, IconButton 40, Select 30)",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1619,
+			"title": "a11y: StatusChip, Stat/KpiCard title and Select value clip under text-zoom and text-spacing",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1620,
+			"title": "cli: audit reports 'did not render' when the tap check activates a navigating button",
+			"kind": "bug",
+			"group": "cli",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1621,
+			"title": "charts: importing @codeatlasdev/ui/charts without echarts fails with MISSING_EXPORT __vite-optional-peer-dep",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1626,
+			"title": "ax: doctor --agents reports codex hooks that are not trusted yet",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1628,
+			"title": "ax: doctor suggests codex exec --trust without its side effect",
+			"kind": "bug",
+			"group": "cli",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1630,
+			"title": "ax-eval: 5.0 baseline with the library fixes, tap check back in",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1632,
+			"title": "list recipe: AppList + SimpleTable responsive=cards overflows at 360 px (gutter -70 px) and shifts rows (cls)",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1633,
+			"title": "check: optional-peer treats a peer listed in package.json but not installed as installed",
+			"kind": "bug",
+			"group": "cli",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1634,
+			"title": "ax-eval: quota or auth failures are scored as the model's failures; installs are denied",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1637,
+			"title": "tests: unit suite inherits GIT_* from git hooks; a temp-repo test rewrote the real repository again",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1639,
+			"title": "test: check speed ratios flake under validate load (median of two-window ratios reached 15 > 10)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1642,
+			"title": "detectors: gutter and label-measure flag items inside a horizontal scroll strip (AppSettings tabs below 900 px)",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1643,
+			"title": "AppSettings: the side nav label clips under text-zoom and text-spacing (152 px box)",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1644,
+			"title": "ax-eval: the allowlist blocks node and starting a dev server; the skill's audit loop is cut in 26/70 runs",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1648,
+			"title": "test: two unit tests take ~2.5 s idle and time out at 5 s under load (skills NavModule type-check, styling-parts applied index)",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1649,
+			"title": "ax-eval: the harness runs the dev server; the agent's own background server is denied and the skill loses its audit",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1654,
+			"title": "ci: unit shard 1/6 runs at 24-25 s of the 30 s budget while the others take 13-17 s",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1657,
+			"title": "a11y: KpiCard value, RankedBar/list labels and PropertyList terms clip under text-zoom and text-spacing",
+			"kind": "bug",
+			"group": "a11y",
+			"closed": "2026-12-02"
+		},
+		{
+			"n": 1658,
+			"title": "ax-eval: the 5.0 baseline report misstates the sandbox confound",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-12-02"
+		}
+	]
+}

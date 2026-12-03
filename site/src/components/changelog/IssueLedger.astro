@@ -1,0 +1,240 @@
+---
+// Every issue a release closed, from `site/src/data/changelog-issues/<version>.json` (scripts/changelog-issues.ts):
+// a bar per week, split by kind, and the list grouped by area, each group a disclosure so 500 lines do not become
+// one wall. Server-rendered: the chart and the list are on the page with no JS, and find-in-page reaches every title.
+import { byGroup, perWeek, type ReleaseIssues } from "~/lib/changelog/issues";
+import { REPO } from "~/lib/changelog/model";
+
+interface Props {
+	data: ReleaseIssues;
+}
+const { data } = Astro.props;
+const weeks = perWeek(data.issues);
+const groups = byGroup(data.issues);
+const total = data.issues.length;
+const count = (k: "bug" | "feature" | "docs") => data.issues.filter((i) => i.kind === k).length;
+const peak = Math.max(...weeks.map((w) => w.bug + w.feature + w.docs), 1);
+
+const W = 640;
+const H = 200;
+const LEFT = 8;
+const BOTTOM = 26;
+const slot = (W - LEFT) / Math.max(weeks.length, 1);
+const bar = Math.min(56, slot * 0.62);
+const y = (n: number) => ((H - BOTTOM - 18) * n) / peak;
+const day = (iso: string) =>
+	new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const KIND = { bug: "Bug", feature: "Feature", docs: "Docs" } as const;
+---
+<div class="il">
+	<figure class="il__chart">
+		<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="il-t il-d">
+			<title id="il-t">Issues closed per week since {data.from.replace("@codeatlasdev/ui@", "")}</title>
+			<desc id="il-d">
+				{weeks.map((w) => `Week of ${day(w.week)}: ${w.feature} features, ${w.bug} bugs, ${w.docs} docs.`).join(" ")}
+			</desc>
+			<line x1={LEFT} x2={W} y1={H - BOTTOM} y2={H - BOTTOM} class="il__axis" />
+			{weeks.map((w, i) => {
+				const x = LEFT + i * slot + (slot - bar) / 2;
+				const base = H - BOTTOM;
+				const hf = y(w.feature);
+				const hb = y(w.bug);
+				const hd = y(w.docs);
+				const sum = w.feature + w.bug + w.docs;
+				return (
+					<g>
+						<rect x={x} y={base - hf} width={bar} height={hf} class="il__f" />
+						<rect x={x} y={base - hf - hb} width={bar} height={hb} class="il__b" />
+						<rect x={x} y={base - hf - hb - hd} width={bar} height={hd} class="il__d" />
+						{sum > 0 && <text x={x + bar / 2} y={base - hf - hb - hd - 6} class="il__n">{sum}</text>}
+						<text x={x + bar / 2} y={H - 8} class="il__w">{day(w.week)}</text>
+					</g>
+				);
+			})}
+		</svg>
+		<figcaption class="il__legend">
+			<span><i class="il__k il__k--f"></i>{count("feature")} features</span>
+			<span><i class="il__k il__k--b"></i>{count("bug")} bugs</span>
+			<span><i class="il__k il__k--d"></i>{count("docs")} docs</span>
+			<span class="il__src">Weeks start on Monday. Issues closed as not planned or duplicate are left out. Read from GitHub on {data.until}.</span>
+		</figcaption>
+	</figure>
+
+	<div class="il__groups">
+		{groups.map((g) => (
+			<details class="il__group">
+				<summary>
+					<span class="il__gname">{g.label}</span>
+					<span class="il__gcount">{g.issues.length}</span>
+					<span class="il__gbar" style={`--w:${(g.issues.length / total) * 100}%`} aria-hidden="true"></span>
+				</summary>
+				<ul class="il__list">
+					{g.issues.map((i) => (
+						<li>
+							<a href={`https://github.com/${REPO}/issues/${i.n}`} rel="noopener noreferrer">#{i.n}</a>
+							<span class="il__kind" data-k={i.kind}>{KIND[i.kind]}</span>
+							<span class="il__title">{i.title}</span>
+						</li>
+					))}
+				</ul>
+			</details>
+		))}
+	</div>
+</div>
+
+<style is:global>
+	.il {
+		display: grid;
+		gap: var(--ca-space-6);
+	}
+	.il__chart {
+		margin: 0;
+		display: grid;
+		gap: var(--ca-space-3);
+	}
+	.il__chart svg {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		max-block-size: 16rem;
+		font-family: var(--ca-font-mono);
+	}
+	.il__axis {
+		stroke: var(--ca-outline-strong);
+	}
+	.il__f {
+		fill: var(--ca-brand-main);
+	}
+	.il__b {
+		fill: var(--ca-text-primary);
+	}
+	.il__d {
+		fill: var(--ca-outline-strong);
+	}
+	.il__n {
+		fill: var(--ca-text-primary);
+		font-size: 13px;
+		font-weight: 600;
+		text-anchor: middle;
+		font-variant-numeric: tabular-nums;
+	}
+	.il__w {
+		fill: var(--ca-text-secondary);
+		font-size: 11px;
+		text-anchor: middle;
+	}
+	.il__legend {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ca-space-2) var(--ca-space-5);
+		font-size: var(--ca-font-size-body2);
+		font-variant-numeric: tabular-nums;
+	}
+	.il__legend > span {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ca-space-2);
+	}
+	.il__k {
+		inline-size: 0.75rem;
+		block-size: 0.75rem;
+	}
+	.il__k--f {
+		background: var(--ca-brand-main);
+	}
+	.il__k--b {
+		background: var(--ca-text-primary);
+	}
+	.il__k--d {
+		background: var(--ca-outline-strong);
+	}
+	.il__src {
+		flex-basis: 100%;
+		color: var(--ca-text-secondary);
+	}
+	.il__groups {
+		border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+	}
+	.il__group {
+		border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle);
+	}
+	.il__group > summary {
+		display: grid;
+		grid-template-columns: minmax(0, 14rem) 3rem minmax(0, 1fr);
+		align-items: center;
+		gap: var(--ca-space-3);
+		min-block-size: var(--ca-touch-target);
+		padding-block: var(--ca-space-2);
+		cursor: pointer;
+		list-style: none;
+	}
+	.il__group > summary::-webkit-details-marker {
+		display: none;
+	}
+	.il__gname {
+		font-weight: var(--ca-font-weight-semibold);
+	}
+	.il__gcount {
+		font-family: var(--ca-font-mono);
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+	}
+	.il__gbar {
+		display: block;
+		inline-size: var(--w);
+		min-inline-size: 2px;
+		block-size: var(--ca-space-2);
+		background: var(--ca-outline-strong);
+	}
+	.il__group[open] .il__gbar {
+		background: var(--ca-brand-main);
+	}
+	.il__list {
+		display: grid;
+		gap: var(--ca-space-1);
+		margin: 0 0 var(--ca-space-4);
+		padding: 0;
+		list-style: none;
+		max-block-size: 28rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.il__list li {
+		display: grid;
+		grid-template-columns: 3.75rem 4.5rem minmax(0, 1fr);
+		align-items: baseline;
+		gap: var(--ca-space-2);
+		font-size: var(--ca-font-size-body2);
+		line-height: 1.5;
+	}
+	.il__list a {
+		font-family: var(--ca-font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+	.il__kind {
+		color: var(--ca-text-secondary);
+		font-size: var(--ca-font-size-caption);
+	}
+	.il__kind[data-k="bug"] {
+		color: var(--ca-text-primary);
+		font-weight: var(--ca-font-weight-semibold);
+	}
+	.il__title {
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 599.98px) {
+		.il__group > summary {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.il__gbar {
+			grid-column: 1 / -1;
+		}
+		.il__list li {
+			grid-template-columns: 3.75rem minmax(0, 1fr);
+		}
+		.il__kind {
+			display: none;
+		}
+	}
+</style>
