@@ -344,7 +344,7 @@
 	"scripts": {
 		"build": "bun scripts/build-package.ts",
 		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --tsgo",
-		"build:watch": "svelte-package -i src/lib --watch",
+		"build:watch": "svelte-package -i src/lib --watch --preserve-output",
 		"test": "bun run test:unit && bun ../../scripts/test-run.ts vitest run",
 		"test:watch": "bun ../../scripts/test-run.ts vitest",
 		"test:unit": "bun ../../scripts/unit-tests.ts --parallel --cwd ../..",

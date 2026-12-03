@@ -40,7 +40,7 @@ bun install
 bun dev
 ```
 
-> The site consumes `@codeatlasdev/ui` from `packages/ui/dist`; `bun dev` keeps it current with `svelte-package --watch`, so library edits reach the running site.
+> The site consumes `@codeatlasdev/ui` from `packages/ui/dist`; `bun dev` keeps it current with `svelte-package --watch --preserve-output` (after a full, content-hashed package build), so library edits reach the running site.
 
 ## Project structure
 

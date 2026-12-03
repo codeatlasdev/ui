@@ -1,0 +1,13 @@
+name: ui
+services:
+  dev:
+    # `bun dev`: builds the package (cached by content hash), then runs the package watcher and the docs
+    # site. Astro listens on 4321 (its default, also the port CONTRIBUTING.md documents).
+    command: bun scripts/dev.ts
+    port: 4321
+    ready_log: 'Local\s+http://localhost:4321'
+    start_timeout: 180
+    ready:
+      http: http://localhost:4321/
+      status: 200
+      timeout: 30
