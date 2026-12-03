@@ -1,0 +1,54 @@
+#!/usr/bin/env bun
+/**
+ * `bun run lint:literals` (#1690): the library and the site hold themselves to the rule they give apps. Every value
+ * is a token: a written-out colour, a raw px size or a rem/em spacing (the `hex`, `px` and `layout-css` rules of
+ * `codeatlas-ui lint`, packages/ui/src/cli/ui-guard.ts) is counted per file on the ratchet engine (scripts/ratchet.ts).
+ * A new file has none; a file that still has some has a ceiling in `scripts/literal-ratchet.json` and only goes down.
+ * A geometry the token scale lacks becomes a named component variable (`--ca-<component>-<property>: 3px` declared
+ * once on the root): a custom property definition is the token, not a literal.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { type GuardRule, guardSource } from "../packages/ui/src/cli/ui-guard.ts";
+import { isGenerated } from "./generated-paths.ts";
+import { type Measure, runRatchet } from "./ratchet.ts";
+
+const ROOT = join(import.meta.dir, "..");
+const ROOTS = ["packages/ui/src/lib", "site/src"];
+/** The rules of `codeatlas-ui lint` that find a written-out value. */
+export const LITERAL_RULES: readonly GuardRule[] = ["hex", "px", "layout-css"];
+/** Not hand-written CSS: generated from TypeScript (the scale, the layout utilities, the presets). */
+const GENERATED_CSS = /styles\/(breakpoints|layout)\.css$|styles\/presets\//;
+
+export const counted = (path: string): boolean =>
+	/\.(svelte|css|astro)$/.test(path) &&
+	!/(^|\/)(tests?|__screenshots__)\//.test(path) &&
+	!/\.test\.svelte$/.test(path) &&
+	!GENERATED_CSS.test(path) &&
+	!isGenerated(path);
+
+export const LITERALS: Measure = {
+	unit: "literal values",
+	limitOf: () => 0,
+	fix: "use a --ca-* token, or a named --ca-<component>-<property> for a geometry the scale lacks",
+	update: "bun run lint:literals -- --update",
+};
+
+/** Written-out values of every counted file that has any. */
+export function measure(): Record<string, number> {
+	const now: Record<string, number> = {};
+	const glob = new Bun.Glob("**/*.{svelte,css,astro}");
+	for (const root of ROOTS)
+		for (const f of glob.scanSync({ cwd: join(ROOT, root) })) {
+			const path = `${root}/${f.split("\\").join("/")}`;
+			if (!counted(path)) continue;
+			const n = guardSource(path, readFileSync(join(ROOT, path), "utf8"), {
+				rules: LITERAL_RULES,
+			}).length;
+			if (n) now[path] = n;
+		}
+	return now;
+}
+
+if (import.meta.main)
+	runRatchet(join(import.meta.dir, "literal-ratchet.json"), measure(), LITERALS, "literal ratchet");
