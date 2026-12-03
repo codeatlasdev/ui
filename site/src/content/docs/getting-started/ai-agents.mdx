@@ -53,6 +53,14 @@ Every page is also linked with `<link rel="alternate" type="text/plain" href="/l
 | `get_related` | Entries related to a numbered demo: named relations first, then shared subtype, style and components. |
 | `get_demo` | The source and spec of up to 8 demos by id. |
 | `get_style` | A design style as markdown by id or title (`swiss`, `editorial`, `brutalism`, `sketchbook`, `glassmorphism`, `terminal`): origin, traits, do and don't, accessibility pitfalls with their sources and strength labels, where it fits, the `designStyle("<id>")` recipe and a prompt. Without a name it returns the digest of every style. The same text is at [/llms/styles.txt](/llms/styles.txt); the pages are at [/styles/](/styles/). |
+| `list_concepts` | The concept pages (why interfaces are built a certain way): id, title, last-reviewed date and what each covers. |
+| `get_concept` | One concept page as markdown: definition, evidence claims with strength label, scope and sources, contract, checklist, limits and references. |
+| `search_terms` | The design atlas: terms for aesthetics, layouts, interaction patterns and design-system languages, one line each with its heuristic scales. |
+| `get_term` | One design atlas term as markdown: definition, traits, when to use it and when not, UX risk, evidence and its limits. |
+| `get_reference` | One verified source behind the atlas and the concept pages: citation, kind, strength, what it supports and what it does not. Without `id`, every source. |
+| `get_release` | A release as markdown: what changed and why, behaviour changes to check after upgrading, the upgrade command. Without `version`, every release. |
+| `get_rules` | The interface rules from the one registry that feeds the linters, the detectors and the audit: what each checks, why, the fix and how well it is backed. |
+| `check_svelte` | A static check of a Svelte file against the library, no browser: unknown components and props (with the nearest real name), deep imports, overrides of non-stable `.ca-*` classes, lint rules. |
 | `search_issues` | Open issues that match a query (a component, prop or symptom). Call it before `report_issue`: a filed gap gets a comment, not a duplicate. The only tool that needs the network; offline it returns the GitHub search link. |
 | `report_issue` | Drafts a sanitized GitHub issue when the library gets in the agent's way: markdown body, the redactions applied, a prefilled form link and a `gh issue create` command. It never posts. See [Reporting problems](/docs/getting-started/reporting/). |
 | `audit_screen` | Renders a running page at 320 (reflow), 360, 390, 768 and 1280 px, light and dark, scrolled to the end, and returns the detectors' findings with the measured value, the fix and where it is, plus the screenshot paths. A route that does not render is reported as that and never critiqued. Needs Playwright and a Chromium in the project. See [Audit a screen](/docs/getting-started/audit/). |

@@ -4,7 +4,7 @@
 
 `--ca-*` `--ca-<component>-<property>` `--ca-<component>-<size|part>-<property>` `.ca-*` `@keyframes` `API.md` `Data attributes` `Internal` `Parts` `Variables` `ca-block--modifier` `ca-block__element` `ca-x-` `codeatlas-ui workarounds --strict` `dist/components.json` `dist/parts.json` `list_parts` `packages/ui/scripts/build-manifest.ts` `packages/ui/src/lib/styles/tokens.css` `styling` `tests/styling-parts.test.ts`
 
-First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/components/<Component>/`, now kept by hand and checked by `packages/ui/tests/css-api-drift.test.ts` (#1308): every stable part the manifest reads from a component's CSS (the extraction behind `dist/parts.json` and `list_parts`) must be listed in a section whose heading names the component or its folder, and every class listed here must still exist in the library. When you add or rename a class, update its section in the same change. Some listed names may be `@keyframes` or internal identifiers (e.g. `ca-accordion-down`) rather than classes; treat them as stable to be safe.
+First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/components/<Component>/`, now kept by hand and checked by `packages/ui/tests/css-api-drift.slow.ts` (#1308): every stable part the manifest reads from a component's CSS (the extraction behind `dist/parts.json` and `list_parts`) must be listed in a section whose heading names the component or its folder, and every class listed here must still exist in the library. When you add or rename a class, update its section in the same change. Some listed names may be `@keyframes` or internal identifiers (e.g. `ca-accordion-down`) rather than classes; treat them as stable to be safe.
 
 ---
 

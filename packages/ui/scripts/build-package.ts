@@ -13,7 +13,7 @@
  * of nothing here and unchanged when the inputs are, so skipping them leaves the tree as a build would.
  */
 import { existsSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { contentKey, upToDate } from "../../../scripts/content-hash.ts";
 import { INPUTS, PKG, ROOT, toolVersions } from "./build-inputs.ts";
 
@@ -29,19 +29,19 @@ if (!process.env.CA_BUILD_COLD && existsSync(join(PKG, "dist/index.js")) && upTo
 
 const steps = [
 	["svelte-package", "-i", "src/lib"],
-	["node", "../../scripts/prune-dist.js", "dist"],
+	["bun", "../../scripts/prune-dist.js", "dist"],
 	["bun", "scripts/build-manifest.ts"],
 	["bun", "scripts/build-equivalents.ts"],
 	["bun", "scripts/build-skills.ts"],
 	["bun", "scripts/build-bin.ts"],
 ];
-const bins = [join(PKG, "node_modules/.bin"), join(ROOT, "node_modules/.bin")].join(":");
+const bins = [join(PKG, "node_modules/.bin"), join(ROOT, "node_modules/.bin")].join(delimiter);
 for (const cmd of steps) {
 	const p = Bun.spawnSync(cmd, {
 		cwd: PKG,
 		stdio: ["inherit", "inherit", "inherit"],
 		// `svelte-package` is a package binary: resolve it as `bun run` does, so the script also works run directly
-		env: { ...process.env, PATH: `${bins}:${process.env.PATH}` },
+		env: { ...process.env, PATH: [bins, process.env.PATH].join(delimiter) },
 	});
 	if (p.exitCode !== 0) process.exit(p.exitCode ?? 1);
 }

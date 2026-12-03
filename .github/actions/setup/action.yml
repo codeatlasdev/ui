@@ -29,7 +29,7 @@ runs:
     # No postinstall: it would download browsers and install git hooks. Timed: the budget forgives a stall past 10 s (#1570).
     - run: echo "CI_INSTALL_START=$(date +%s)" >> "$GITHUB_ENV"
       shell: bash
-    - run: bun install --frozen-lockfile --ignore-scripts && node scripts/fix-ts-symlink.js
+    - run: bun install --frozen-lockfile --ignore-scripts && bun scripts/fix-ts-symlink.js
       shell: bash
     - run: echo "CI_INSTALL_S=$(( $(date +%s) - CI_INSTALL_START ))" >> "$GITHUB_ENV"
       shell: bash
