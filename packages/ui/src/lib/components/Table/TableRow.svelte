@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { ROW_CONTROL } from '../../primitives/selectors.js';
   import type { HTMLAttributes } from 'svelte/elements';
 
   interface Props extends Omit<HTMLAttributes<HTMLTableRowElement>, 'children' | 'onclick' | 'onkeydown'> {
@@ -15,9 +16,8 @@
   let { children, selected = undefined, onactivate, class: className = '', ...rest }: Props = $props();
 
   /** True when the event came from a control inside the row, which owns it. */
-  const CONTROL = 'a[href], button, input, select, textarea, summary, label, [role="button"], [role="checkbox"], [role="menuitem"], [role="switch"], [role="link"], [contenteditable=""], [contenteditable="true"], [data-row-ignore]';
   function fromControl(e: Event, row: HTMLElement): boolean {
-    const hit = (e.target as Element | null)?.closest(CONTROL);
+    const hit = (e.target as Element | null)?.closest(ROW_CONTROL);
     return !!hit && row.contains(hit);
   }
 

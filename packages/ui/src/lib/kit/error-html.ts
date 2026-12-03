@@ -5,9 +5,8 @@ import { getGroup, type Locale } from "../i18n/catalog.js";
 import { errorPage } from "../i18n/groups/errorPage.js";
 import { defaultPresetTokens, defineTheme } from "../theme/define.js";
 import { type ThemeOptions, themeHead } from "../theme-script.js";
+import { escapeHtml } from "../utils/html.js";
 import { cssBlock } from "../utils/palette-generator.js";
-
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Tokens the page reads. They are re-declared from the theme's default preset: the static page loads no stylesheet. */
 const TOKENS = [

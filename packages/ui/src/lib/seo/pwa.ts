@@ -1,6 +1,7 @@
 // ─── PWA: web app manifest and Apple meta tags ───────────────────────────────
 
 import { defineTheme, type ThemeDefinition } from "../theme/define.js";
+import { escapeHtml } from "../utils/html.js";
 
 export interface ManifestIcon {
 	src: string;
@@ -98,14 +99,12 @@ export interface AppleMetaOptions {
  * or `{@html}` inside `<svelte:head>`. Android and desktop read the manifest instead.
  */
 export function appleMeta(o: AppleMetaOptions): string {
-	const attr = (s: string) =>
-		s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 	return [
 		'<meta name="mobile-web-app-capable" content="yes" />',
 		'<meta name="apple-mobile-web-app-capable" content="yes" />',
 		`<meta name="apple-mobile-web-app-status-bar-style" content="${o.statusBarStyle ?? "black-translucent"}" />`,
-		o.title ? `<meta name="apple-mobile-web-app-title" content="${attr(o.title)}" />` : "",
-		`<link rel="apple-touch-icon" href="${attr(o.touchIcon)}" />`,
+		o.title ? `<meta name="apple-mobile-web-app-title" content="${escapeHtml(o.title)}" />` : "",
+		`<link rel="apple-touch-icon" href="${escapeHtml(o.touchIcon)}" />`,
 	]
 		.filter(Boolean)
 		.join("\n");

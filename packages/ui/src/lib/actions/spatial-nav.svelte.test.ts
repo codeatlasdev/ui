@@ -70,6 +70,15 @@ describe("spatialNav (#1151)", () => {
 		expect(document.activeElement).toBe(el("b"));
 	});
 
+	it("reaches a contenteditable field like Tab does", async () => {
+		const { el } = mount(`
+			<button id="a" style="${at(0, 0)}">A</button>
+			<div id="b" contenteditable="true" style="${at(150, 0)}">B</div>`);
+		el("a").focus();
+		await userEvent.keyboard("{ArrowRight}");
+		expect(document.activeElement).toBe(el("b"));
+	});
+
 	it("focuses the first item when focus is on the container", async () => {
 		const { el, root } = mount(GRID);
 		root.tabIndex = -1;

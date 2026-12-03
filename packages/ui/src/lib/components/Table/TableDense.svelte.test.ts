@@ -96,6 +96,9 @@ describe("SimpleTable dense mode (#360)", () => {
 		(row.querySelector('input[type="checkbox"]') as HTMLElement).focus();
 		await userEvent.keyboard(" ");
 		expect(onactivate).not.toHaveBeenCalled();
+		// `data-no-row-click` (the DataTable mark) opts any other element out too
+		await (document.querySelector('[data-testid^="skip-"]') as HTMLElement).click();
+		expect(onactivate).not.toHaveBeenCalled();
 	});
 
 	it("pinned columns paint an opaque background in every row state", async () => {

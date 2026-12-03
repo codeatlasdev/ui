@@ -8,6 +8,8 @@
  * Pure: no Node, no DOM. A Vite config and a component import the same file.
  */
 
+import { escapeHtml } from "./utils/html.js";
+
 export type BrandGlyphRole = "letter" | "bar";
 
 /** Which brand color a glyph is filled with: `ink` is the outline color, `spark` the accent. */
@@ -179,8 +181,6 @@ export function rankGlyphs(brand: BrandDefinition): RankedGlyph[] {
 	return brand.mark.glyphs.map((g) => ({ ...g, rank: rank.get(g) ?? 0, last: lastOf.has(g) }));
 }
 
-const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-
 /**
  * The mark as an SVG string with the `{{ink}}` / `{{spark}}` placeholders `renderMark` fills: one
  * `<path>` per glyph, with `data-role` and `data-order`, and the declared `d` and `fill-rule` untouched.
@@ -189,7 +189,7 @@ export function brandMarkSvg(brand: BrandDefinition): string {
 	const paths = brand.mark.glyphs
 		.map(
 			(g) =>
-				`<path data-role="${g.role}" data-order="${g.order}" fill="{{${g.tone}}}"${g.fillRule ? ` fill-rule="${g.fillRule}"` : ""} d="${attr(g.d)}"/>`
+				`<path data-role="${g.role}" data-order="${g.order}" fill="{{${g.tone}}}"${g.fillRule ? ` fill-rule="${g.fillRule}"` : ""} d="${escapeHtml(g.d)}"/>`
 		)
 		.join("");
 	return `<svg viewBox="${brand.mark.viewBox}">${paths}</svg>`;

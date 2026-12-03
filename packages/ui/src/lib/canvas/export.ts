@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils/html.js";
 import { type Measure, paletteColor, wrapLines } from "./board/shapes.js";
 import { nodeBounds } from "./core/doc.js";
 import { routeDoc } from "./core/geometry.js";
@@ -33,8 +34,6 @@ export interface ExportOptions {
 	title?: string;
 }
 
-const esc = (s: string) =>
-	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const f = (n: number) => +n.toFixed(2);
 
 function nameOf(node: CanvasNode): string {
@@ -62,7 +61,7 @@ function box(node: CanvasNode, theme: ExportTheme, o: ExportOptions): string {
 	const accent = paletteColor(node.color, theme, theme.border);
 	const label = (o.nodeLabel ?? nameOf)(node);
 	if (node.type === "group")
-		return `<rect x="${f(node.x)}" y="${f(node.y)}" width="${f(node.width)}" height="${f(node.height)}" rx="10" fill="${accent}" fill-opacity="0.08" stroke="${accent}" stroke-dasharray="6 4"/><text x="${f(node.x + 12)}" y="${f(node.y + 22)}" font-size="13" font-weight="600" fill="${theme.text}">${esc(label)}</text>`;
+		return `<rect x="${f(node.x)}" y="${f(node.y)}" width="${f(node.width)}" height="${f(node.height)}" rx="10" fill="${accent}" fill-opacity="0.08" stroke="${accent}" stroke-dasharray="6 4"/><text x="${f(node.x + 12)}" y="${f(node.y + 22)}" font-size="13" font-weight="600" fill="${theme.text}">${escapeHtml(label)}</text>`;
 	const size = 14;
 	const lines = wrapLines(label, node.width - 24, size, o.measure).slice(
 		0,
@@ -71,7 +70,7 @@ function box(node: CanvasNode, theme: ExportTheme, o: ExportOptions): string {
 	const tspans = lines
 		.map(
 			(l, i) =>
-				`<tspan x="${f(node.x + 12)}" dy="${i === 0 ? 0 : f(size * 1.35)}">${esc(l)}</tspan>`
+				`<tspan x="${f(node.x + 12)}" dy="${i === 0 ? 0 : f(size * 1.35)}">${escapeHtml(l)}</tspan>`
 		)
 		.join("");
 	return `<rect x="${f(node.x)}" y="${f(node.y)}" width="${f(node.width)}" height="${f(node.height)}" rx="8" fill="${theme.surface}" stroke="${accent}" stroke-width="${node.color ? 2 : 1}"/><text x="${f(node.x + 12)}" y="${f(node.y + 12 + size)}" font-size="${size}" fill="${theme.text}">${tspans}</text>`;
@@ -85,13 +84,13 @@ export function exportSVG(doc: CanvasDoc, options: ExportOptions = {}): string {
 		.map((g) => {
 			const color = paletteColor(g.edge.color, theme, theme.edge);
 			const text = g.label
-				? `<text x="${f(g.label.x)}" y="${f(g.label.y - 6)}" font-size="12" text-anchor="middle" fill="${theme.text}" stroke="${theme.background}" stroke-width="4" paint-order="stroke">${esc(String(g.edge.label))}</text>`
+				? `<text x="${f(g.label.x)}" y="${f(g.label.y - 6)}" font-size="12" text-anchor="middle" fill="${theme.text}" stroke="${theme.background}" stroke-width="4" paint-order="stroke">${escapeHtml(String(g.edge.label))}</text>`
 				: "";
-			return `<g data-edge="${esc(g.id)}"><path d="${g.d}" fill="none" stroke="${color}" stroke-width="1.5" marker-end="url(#ca-arrow)"/>${text}</g>`;
+			return `<g data-edge="${escapeHtml(g.id)}"><path d="${g.d}" fill="none" stroke="${color}" stroke-width="1.5" marker-end="url(#ca-arrow)"/>${text}</g>`;
 		})
 		.join("");
 	const node = (n: CanvasNode) =>
-		`<g data-node="${esc(n.id)}">${options.renderNode?.(n, theme) ?? box(n, theme, options)}</g>`;
+		`<g data-node="${escapeHtml(n.id)}">${options.renderNode?.(n, theme) ?? box(n, theme, options)}</g>`;
 	const groups = doc.nodes
 		.filter((n) => n.type === "group")
 		.map(node)
@@ -100,7 +99,7 @@ export function exportSVG(doc: CanvasDoc, options: ExportOptions = {}): string {
 		.filter((n) => n.type !== "group")
 		.map(node)
 		.join("");
-	const title = options.title ? `<title>${esc(options.title)}</title>` : "";
+	const title = options.title ? `<title>${escapeHtml(options.title)}</title>` : "";
 	const bg =
 		options.background === false
 			? ""

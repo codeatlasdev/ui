@@ -3,6 +3,7 @@
 	// A rising period is hollow and a falling one filled, so the direction never rests on colour alone.
 	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
+	import { escapeHtml } from "../utils/html.js";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
 	import ChartFrame from "./ChartFrame.svelte";
@@ -35,7 +36,6 @@
 	const write = $derived(valueFormatter ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
 	const status = $derived(loading ? "loading" : empty || !data.length ? "empty" : "ready");
 	const scope = useChartScope();
-	const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 	const signed = (change: number) => (change > 0 ? "+" : change < 0 ? "-" : "") + write(Math.abs(change));
 
 	const option = $derived.by<EChartsOption>(() => {
@@ -54,8 +54,8 @@
 					const c = data[i];
 					if (!c) return "";
 					const m = msg().charts;
-					const row = (k: string, v: string) => `<div>${k}: <b>${escape(v)}</b></div>`;
-					return `<div>${escape(c.label)}</div>${row(m.open, write(c.open))}${row(m.high, write(c.high))}${row(m.low, write(c.low))}${row(m.close, write(c.close))}`;
+					const row = (k: string, v: string) => `<div>${k}: <b>${escapeHtml(v)}</b></div>`;
+					return `<div>${escapeHtml(c.label)}</div>${row(m.open, write(c.open))}${row(m.high, write(c.high))}${row(m.low, write(c.low))}${row(m.close, write(c.close))}`;
 				},
 			},
 			series: [

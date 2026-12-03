@@ -1,3 +1,5 @@
+import { escapeHtml } from "../utils/html.js";
+
 // ─── Helpers of the static blocks: escaping, URLs, images, links ──────────────────────────────────────────
 // Every block returns an HTML string. Text is escaped; markup is opt-in with `raw()`.
 
@@ -7,11 +9,9 @@ export type Rich = string | { html: string };
 /** Marks `html` as trusted markup: it is written as is. Never pass user input. */
 export const raw = (html: string): { html: string } => ({ html });
 
-export const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
 /** Text or trusted markup, as HTML. */
 export const rich = (v: Rich | undefined): string =>
-	v === undefined ? "" : typeof v === "string" ? esc(v) : v.html;
+	v === undefined ? "" : typeof v === "string" ? escapeHtml(v) : v.html;
 
 /** An `href` or `src`: relative, `#`, `http(s)`, `mailto` and `tel` pass; `javascript:` and the rest become `#`. */
 export function safeUrl(url: string): string {
@@ -26,7 +26,7 @@ export function attrs(o: Record<string, AttrValue>): string {
 	let out = "";
 	for (const [k, v] of Object.entries(o)) {
 		if (v === undefined || v === false) continue;
-		out += v === true ? ` ${k}` : ` ${k}="${esc(String(v))}"`;
+		out += v === true ? ` ${k}` : ` ${k}="${escapeHtml(String(v))}"`;
 	}
 	return out;
 }
@@ -84,7 +84,7 @@ export const iconHtml = (l: { icon?: Rich }): string =>
 
 /** The inside of a link: its icon, then its label (visually hidden when `iconOnly`, so the link keeps its name). */
 export const linkInner = (l: StaticLink, iconOnly = false): string =>
-	`${iconHtml(l)}${iconOnly && l.icon ? `<span class="ca-sr-only">${esc(l.label)}</span>` : esc(l.label)}`;
+	`${iconHtml(l)}${iconOnly && l.icon ? `<span class="ca-sr-only">${escapeHtml(l.label)}</span>` : escapeHtml(l.label)}`;
 
 /** `<a>` of a link; `cls` is its class, `newTab` the words added for an external one. */
 export function anchor(l: StaticLink, cls: string, newTab: string, inner?: string): string {
@@ -95,7 +95,7 @@ export function anchor(l: StaticLink, cls: string, newTab: string, inner?: strin
 		lang: l.lang,
 		target: l.external ? "_blank" : undefined,
 		rel: l.external ? "noopener noreferrer" : undefined,
-	})}>${inner ?? linkInner(l)}${l.external ? ` <span class="ca-sr-only">${esc(newTab)}</span>` : ""}</a>`;
+	})}>${inner ?? linkInner(l)}${l.external ? ` <span class="ca-sr-only">${escapeHtml(newTab)}</span>` : ""}</a>`;
 }
 
 /** A short, stable id fragment from text: the same input is the same id on every render. */

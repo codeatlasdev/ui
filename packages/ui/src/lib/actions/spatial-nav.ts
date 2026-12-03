@@ -1,4 +1,5 @@
 import type { Action } from "svelte/action";
+import { FOCUSABLE } from "../primitives/selectors.js";
 
 export type SpatialDirection = "left" | "right" | "up" | "down";
 
@@ -18,8 +19,7 @@ export interface SpatialNavOptions {
 	autofocus?: boolean;
 }
 
-const ITEMS =
-	'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [data-ca-spatial]';
+const ITEMS = `${FOCUSABLE},[data-ca-spatial]`;
 /** Keys a TV browser sends for Back besides Escape: the standard media key, Tizen and webOS key codes. */
 const BACK_CODES = new Set([461, 10009]);
 

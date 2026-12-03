@@ -1,6 +1,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { table as tableGroup } from '../../i18n/groups/table.js';
+  import { ROW_CONTROL } from '../../primitives/selectors.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { tableMessages } from './table-messages.js';
@@ -392,10 +393,9 @@
   }
 
   /** Clicks that belong to a control inside the cell are not row clicks. */
-  const CONTROL = 'a, button, input, select, textarea, label, summary, [role=button], [role=menuitem], [role=checkbox], [role=switch], [contenteditable=true], [data-no-row-click]';
   function rowClick(e: MouseEvent, row: TData) {
     const target = e.target as Element | null;
-    const control = target?.closest(CONTROL);
+    const control = target?.closest(ROW_CONTROL);
     if (control && e.currentTarget instanceof Element && e.currentTarget.contains(control)) return;
     onRowClick?.(row);
   }

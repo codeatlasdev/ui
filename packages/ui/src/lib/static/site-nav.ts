@@ -8,11 +8,11 @@
 
 import { getGroup } from "../i18n/catalog.js";
 import { staticSite } from "../i18n/groups/staticSite.js";
+import { escapeHtml } from "../utils/html.js";
 import { actions } from "./blocks.js";
 import {
 	anchor,
 	attrs,
-	esc,
 	iconHtml,
 	img,
 	type StaticImage,
@@ -56,22 +56,22 @@ export function siteHeader(o: SiteHeaderOptions): string {
 	const m = getGroup(staticSite, o.locale ?? "en");
 	const id = o.id ?? "ca-mk-nav";
 	const label = o.label ?? (o.locale === "pt-BR" ? LABEL["pt-BR"] : LABEL.en);
-	const brandHref = esc(safeUrl(o.brand.href ?? "/"));
+	const brandHref = escapeHtml(safeUrl(o.brand.href ?? "/"));
 	const brand = `<a class="ca-mk-nav__brand" href="${brandHref}">${
 		o.brand.logo
 			? img({ alt: o.brand.name, ...o.brand.logo }, "ca-mk-nav__logo", true)
-			: esc(o.brand.name)
+			: escapeHtml(o.brand.name)
 	}</a>`;
 	const entry = (e: StaticLink | NavGroup) =>
 		isGroup(e)
-			? `<li><details class="ca-mk-nav__group"${attrs({ name: id })}><summary class="ca-mk-nav__link ca-mk-nav__trigger">${esc(e.label)}</summary><ul class="ca-mk-nav__sub">${e.items
+			? `<li><details class="ca-mk-nav__group"${attrs({ name: id })}><summary class="ca-mk-nav__link ca-mk-nav__trigger">${escapeHtml(e.label)}</summary><ul class="ca-mk-nav__sub">${e.items
 					.map(
 						(i) =>
 							`<li>${anchor(
 								i,
 								"ca-mk-nav__sublink",
 								m.newTab,
-								`<span class="ca-mk-nav__sublabel">${iconHtml(i)}${esc(i.label)}</span>${i.description ? `<span class="ca-mk-nav__desc">${esc(i.description)}</span>` : ""}`
+								`<span class="ca-mk-nav__sublabel">${iconHtml(i)}${escapeHtml(i.label)}</span>${i.description ? `<span class="ca-mk-nav__desc">${escapeHtml(i.description)}</span>` : ""}`
 							)}</li>`
 					)
 					.join("")}</ul></details></li>`
@@ -80,5 +80,5 @@ export function siteHeader(o: SiteHeaderOptions): string {
 		"ca-mk-actions",
 		"ca-mk-nav__actions ca-mk-actions"
 	);
-	return `<header class="ca-mk-nav${o.class ? ` ${esc(o.class)}` : ""}"${attrs({ "data-overlay": o.overlay })}><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${esc(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${esc(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
+	return `<header class="ca-mk-nav${o.class ? ` ${escapeHtml(o.class)}` : ""}"${attrs({ "data-overlay": o.overlay })}><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${escapeHtml(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${escapeHtml(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
 }

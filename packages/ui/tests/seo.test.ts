@@ -338,6 +338,6 @@ describe("appleMeta", () => {
 			'name="apple-mobile-web-app-status-bar-style" content="black-translucent"'
 		);
 		expect(out).toContain('rel="apple-touch-icon" href="/a.png?x=1&amp;y=&quot;2&quot;"');
-		expect(out).toContain('content="A &lt;b>"');
+		expect(out).toContain('content="A &lt;b&gt;"');
 	});
 });

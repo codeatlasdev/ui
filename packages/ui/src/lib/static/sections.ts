@@ -5,7 +5,8 @@
 
 import { getGroup } from "../i18n/catalog.js";
 import { staticSite } from "../i18n/groups/staticSite.js";
-import { el, esc, iconHtml, type Rich, rich, safeUrl, slug } from "./html.js";
+import { escapeHtml } from "../utils/html.js";
+import { el, iconHtml, type Rich, rich, safeUrl, slug } from "./html.js";
 
 interface Common {
 	/** Language of the built-in words. Default `en`. */
@@ -39,7 +40,7 @@ export function breadcrumbs(o: BreadcrumbsOptions): string {
 			n === last
 				? `<span aria-current="page">${rich(i.label)}</span>`
 				: i.href
-					? `<a class="ca-mk-crumbs__link" href="${esc(safeUrl(i.href))}">${rich(i.label)}</a>`
+					? `<a class="ca-mk-crumbs__link" href="${escapeHtml(safeUrl(i.href))}">${rich(i.label)}</a>`
 					: `<span>${rich(i.label)}</span>`
 		}</li>`;
 	return el(
@@ -105,7 +106,7 @@ export function section(o: SectionOptions): string {
 		tid || o.intro
 			? `<div class="ca-mk-section__head">${
 					tid
-						? `<h${lvl} class="ca-mk-section__title" id="${esc(tid)}">${rich(o.title)}</h${lvl}>`
+						? `<h${lvl} class="ca-mk-section__title" id="${escapeHtml(tid)}">${rich(o.title)}</h${lvl}>`
 						: ""
 				}${o.intro ? `<div class="ca-mk-section__intro">${rich(o.intro)}</div>` : ""}</div>`
 			: "";
@@ -145,8 +146,8 @@ export function floatingLink(o: FloatingLinkOptions): string {
 			target: o.external ? "_blank" : undefined,
 			rel: o.external ? "noopener noreferrer" : undefined,
 		},
-		`${iconHtml(o)}<span class="ca-mk-fab__label">${esc(o.label)}</span>${
-			o.external ? ` <span class="ca-sr-only">${esc(t(o.locale).newTab)}</span>` : ""
+		`${iconHtml(o)}<span class="ca-mk-fab__label">${escapeHtml(o.label)}</span>${
+			o.external ? ` <span class="ca-sr-only">${escapeHtml(t(o.locale).newTab)}</span>` : ""
 		}`
 	);
 }
