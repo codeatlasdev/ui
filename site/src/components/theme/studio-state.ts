@@ -111,7 +111,7 @@ export const DEFAULT_STATE: StudioState = {
 	preset: STUDIO_PRESET,
 	brand: "#2b5fd9",
 	colors: { light: {}, dark: {} },
-	scheme: "dark",
+	scheme: "system",
 	surface: "solid",
 	radius: 0.8,
 	controlRadius: "md",

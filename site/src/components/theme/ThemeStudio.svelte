@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    Button, IconButton, SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster,
+    Button, colorScheme, IconButton, SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster,
     toast,
   } from '@codeatlasdev/ui';
   import { Dices, Redo2, RotateCcw, SlidersHorizontal, Undo2 } from '@lucide/svelte';
@@ -242,8 +242,8 @@
       aria-label="Color scheme"
       size="sm"
       items={schemeItems}
-      value={theme.scheme}
-      onchange={(v) => patch({ scheme: v as StudioState['scheme'] }, 'scheme')}
+      value={colorScheme.preference}
+      onchange={(v) => colorScheme.setPreference(v as StudioState['scheme'])}
     />
     <Switch bind:checked={compare} label="Light and dark side by side" />
   </div>

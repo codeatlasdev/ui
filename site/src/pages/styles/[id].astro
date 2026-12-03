@@ -30,7 +30,6 @@ export const getStaticPaths = (() =>
 const { doc } = Astro.props as { doc: StyleDoc };
 const recipe = DESIGN_STYLES[doc.id].theme;
 const material = recipe.defaultStyle ?? "solid";
-const scheme = recipe.defaultScheme === "dark" ? "dark" : "light";
 const refs = styleReferences(doc);
 const AXIS_LABEL = { type: "Type", colour: "Colour", shape: "Shape", depth: "Depth", motion: "Motion" } as const;
 const others = STYLE_LIST.filter((s) => s.id !== doc.id);
@@ -40,7 +39,7 @@ const others = STYLE_LIST.filter((s) => s.id !== doc.id);
 	description={`${doc.tagline} Origin, traits, do and don't, accessibility pitfalls, before and after on real components, the ThemeOptions recipe and a prompt for your AI. This page is rendered in the ${doc.name} style.`}
 >
 	<SiteHeader client:load sections={SECTIONS} active="styles" pathname={Astro.url.pathname} />
-	<StyleView client:load id={doc.id} material={material} scheme={scheme}>
+	<StyleView client:load id={doc.id} material={material}>
 		<main id="main" tabindex="-1" class="sx">
 			<header class="sx__head">
 				<p class="sx__crumb"><a href="/styles/">&larr; Design styles</a></p>

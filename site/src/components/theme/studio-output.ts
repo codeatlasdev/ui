@@ -49,7 +49,7 @@ export function islandCSS(s: StudioState): string {
 		.replace(':root,\n[data-theme-scope="light"] {', `.${ISLAND} {`)
 		.replace(
 			':root.dark,\n:root [data-theme-scope="dark"] {',
-			`.${ISLAND}[data-theme-scope="dark"] {`
+			`.${ISLAND}[data-theme-scope="dark"],\n:root.dark .${ISLAND}:not([data-theme-scope]) {`
 		)}`;
 }
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Alert, ColorField, SegmentedControl, SwatchGroup, Switch } from '@codeatlasdev/ui';
+  import { Alert, ColorField, colorScheme, SegmentedControl, SwatchGroup, Switch } from '@codeatlasdev/ui';
   import type { SwatchItem } from '@codeatlasdev/ui';
   import { THEME_PRESETS } from '../engine';
   import { STUDIO_PRESET, type StudioState } from '../studio-state';
@@ -18,8 +18,8 @@
     ...THEME_PRESETS.map((p) => ({ value: p.id, label: p.label })),
   ]);
 
-  // 'system' is previewed as dark by the studio.
-  const shown = $derived(theme.scheme === 'light' ? 'light' : 'dark');
+  // The contrast shown is the one of the scheme the visitor is looking at (the site's one scheme).
+  const shown = $derived(colorScheme.isDark ? 'dark' : 'light');
   const findings = $derived(
     contrastReport(theme)
       .filter((f) => f.scheme === shown)
@@ -68,9 +68,9 @@
   </div>
 
   <div class="ts-field">
-    <span class="ts-label">Color scheme</span>
+    <span class="ts-label">Default scheme of the theme</span>
     <SegmentedControl
-      aria-label="Color scheme"
+      aria-label="Default scheme of the theme"
       fullWidth
       size="sm"
       items={[
