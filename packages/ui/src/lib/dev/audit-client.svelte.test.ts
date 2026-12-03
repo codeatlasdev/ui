@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
+import { contrast, rgba } from "../../../tests/contrast-probe";
 import { expectNoA11yViolations } from "../testing/index.js";
 import { type AuditFinding, type CaAudit, formatAudit, installAudit } from "./audit-client.js";
 
@@ -87,18 +88,10 @@ describe("dev audit client (#1584)", () => {
 		await expectNoA11yViolations(host());
 		// axe answers "unable to determine" (incomplete) for text over a fixed layer in a shadow root, so the
 		// WCAG 1.4.3 ratio is computed from the computed colours (all of them solid): 4.5 for every text.
-		const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
-		const lum = (c: string) => {
-			const [r = 0, g = 0, b = 0] = rgb(c).map((v) => {
-				const x = v / 255;
-				return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-			});
-			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-		};
 		const bgOf = (el: Element) => {
 			for (let n: Element | null = el; n; n = n.parentElement) {
-				const c = getComputedStyle(n).backgroundColor;
-				if (rgb(c)[3] !== 0 && !c.endsWith("0)")) return c;
+				const c = rgba(getComputedStyle(n).backgroundColor);
+				if (c[3] > 0) return c;
 			}
 			throw new Error("no solid background");
 		};
@@ -107,10 +100,7 @@ describe("dev audit client (#1584)", () => {
 		);
 		expect(texts.length).toBeGreaterThan(8);
 		for (const el of texts) {
-			const [hi = 0, lo = 0] = [lum(getComputedStyle(el).color), lum(bgOf(el))].sort(
-				(a, b) => b - a
-			);
-			const ratio = (hi + 0.05) / (lo + 0.05);
+			const ratio = contrast(rgba(getComputedStyle(el).color), bgOf(el));
 			expect(ratio, `${el.tagName} "${el.textContent?.slice(0, 20)}"`).toBeGreaterThanOrEqual(4.5);
 		}
 	});

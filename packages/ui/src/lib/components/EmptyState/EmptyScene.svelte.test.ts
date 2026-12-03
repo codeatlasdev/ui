@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cdp } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { contrast, over, rgba } from "../../../../tests/contrast-probe";
 import { q } from "../../../../tests/dom";
 import EmptyScene, { EMPTY_SCENES } from "./EmptyScene.svelte";
 import EmptyState from "./EmptyState.svelte";
@@ -13,35 +14,10 @@ afterEach(async () => {
 	await cdp().send("Emulation.setEmulatedMedia", { features: [] });
 });
 
-/** sRGB of any computed CSS colour, by painting it on a canvas pixel. */
-function rgba(color: string): [number, number, number, number] {
-	const c = document.createElement("canvas");
-	c.width = c.height = 1;
-	const ctx = c.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D;
-	ctx.fillStyle = "#000";
-	ctx.clearRect(0, 0, 1, 1);
-	ctx.fillStyle = color;
-	ctx.fillRect(0, 0, 1, 1);
-	const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-	return [r, g, b, a / 255];
-}
-const lum = ([r, g, b]: number[]) =>
-	[r, g, b]
-		.map((v) => v / 255)
-		.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-		.reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-const ratio = (a: number[], b: number[]) => {
-	const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
-};
 /** The stroke composited over the surface it sits on. */
 function strokeOver(scene: Element, surface: string) {
 	const bg = rgba(surface);
-	const s = rgba(getComputedStyle(q(scene, ".s")).stroke);
-	return ratio(
-		s.slice(0, 3).map((v, i) => v * s[3] + bg[i] * (1 - s[3])),
-		bg
-	);
+	return contrast(over(rgba(getComputedStyle(q(scene, ".s")).stroke), bg), bg);
 }
 
 describe("EmptyScene (#1060)", () => {

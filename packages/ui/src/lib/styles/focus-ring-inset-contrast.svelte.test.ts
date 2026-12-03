@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { rgba } from "../../../tests/overlay-panels";
+import { contrast, over, rgba } from "../../../tests/contrast-probe";
 import ChipRow from "../components/Chip/ChipRow.test.svelte";
 import Tabs from "../components/Tabs/TabsViews.test.svelte";
 import Segmented from "../components/ToggleGroup/SegmentedControlHarness.test.svelte";
@@ -11,28 +11,12 @@ import { withTheme } from "../testing";
 // (#1416, #1417) is seen against the item's own fill. On a selected item that fill is brand-tinted,
 // and the ring is a brand hue too, so it must keep 3:1 against it (WCAG 1.4.11) in every preset.
 const PRESETS = ["amber", "ocean", "crimson", "cyan", "violet", "emerald", "rose", "slate"];
-const over = ([r, g, b, a]: number[], [R, G, B]: number[]) => [
-	r * a + R * (1 - a),
-	g * a + G * (1 - a),
-	b * a + B * (1 - a),
-];
-const lum = (c: number[]) => {
-	const [r, g, b] = c.map((v) => {
-		const s = v / 255;
-		return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-	});
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const ratio = (a: number[], b: number[]) => {
-	const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-	return (x + 0.05) / (y + 0.05);
-};
 /** The colour behind `el`: its own fill composited over every ancestor's, down to the page. */
 function behind(el: HTMLElement): number[] {
 	const chain: HTMLElement[] = [];
 	for (let e: HTMLElement | null = el; e; e = e.parentElement) chain.push(e);
 	let c = rgba(getComputedStyle(document.body).backgroundColor);
-	let base = c[3] > 0 ? c.slice(0, 3) : [255, 255, 255];
+	let base: number[] = c[3] > 0 ? c.slice(0, 3) : [255, 255, 255];
 	for (const e of chain.reverse()) {
 		c = rgba(getComputedStyle(e).backgroundColor);
 		if (c[3] > 0) base = over(c, base);
@@ -99,7 +83,7 @@ describe("inset focus ring against the item's own fill (#1229)", () => {
 					restore = withTheme({ scheme, preset });
 					await new Promise((r) => requestAnimationFrame(r));
 					const ring = rgba(getComputedStyle(el).outlineColor).slice(0, 3);
-					expect(ratio(ring, inside(el)), `${preset}`).toBeGreaterThanOrEqual(3);
+					expect(contrast(ring, inside(el)), `${preset}`).toBeGreaterThanOrEqual(3);
 				}
 			});
 });

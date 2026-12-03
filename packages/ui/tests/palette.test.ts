@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { type Rgb, srgbEncode, wcagRatio } from "../src/lib/utils/color-space.js";
 import {
 	generatePreset,
 	hexToOklch,
@@ -13,24 +14,22 @@ function parseOklch(s: string): { l: number; c: number; h: number } {
 	return { l: Number(m[1]), c: Number(m[2]), h: Number(m[3]) };
 }
 
-/** WCAG relative luminance of an OKLCH colour (independent re-implementation). */
-function luminance({ l, c, h }: { l: number; c: number; h: number }): number {
+/** Encoded sRGB of an OKLCH colour (independent re-implementation of the OKLab step). */
+function srgbOf({ l, c, h }: { l: number; c: number; h: number }): Rgb {
 	const a = c * Math.cos((h * Math.PI) / 180);
 	const b = c * Math.sin((h * Math.PI) / 180);
 	const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
 	const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
 	const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	const lin = [
+	return [
 		4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
 		-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
 		-0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
-	].map((v) => Math.min(1, Math.max(0, v)));
-	return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+	].map(srgbEncode) as Rgb;
 }
 
 function contrast(fill: string, text: string): number {
-	const [hi, lo] = [luminance(parseOklch(fill)), luminance(parseOklch(text))].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
+	return wcagRatio(srgbOf(parseOklch(fill)), srgbOf(parseOklch(text)));
 }
 
 describe("hexToOklch", () => {

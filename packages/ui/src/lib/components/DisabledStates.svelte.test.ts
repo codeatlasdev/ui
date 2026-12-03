@@ -1,34 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
+import { contrast, over, type RGBA, rgba } from "../../../tests/contrast-probe";
 import DisabledMatrix from "./DisabledMatrix.test.svelte";
 
-/** Resolve any CSS colour (oklch, color-mix, var) to sRGB 0..1 + alpha through a canvas pixel. */
-function toRgba(color: string): [number, number, number, number] {
-	const c = document.createElement("canvas");
-	c.width = c.height = 1;
-	const ctx = c.getContext("2d", { willReadFrequently: true })!;
-	ctx.clearRect(0, 0, 1, 1);
-	ctx.fillStyle = color;
-	ctx.fillRect(0, 0, 1, 1);
-	const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-	return [r / 255, g / 255, b / 255, a / 255];
-}
-const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-const ratio = (a: number[], b: number[]) => {
-	const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
-};
 /** Colour of `el` with the elements behind it composited, walking up to the document. */
 function effectiveBackground(el: Element): number[] {
-	const layers: [number, number, number, number][] = [];
+	const layers: RGBA[] = [];
 	for (let n: Element | null = el; n; n = n.parentElement) {
-		const bg = getComputedStyle(n).backgroundColor;
-		if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") layers.push(toRgba(bg));
+		const bg = rgba(getComputedStyle(n).backgroundColor);
+		if (bg[3] > 0) layers.push(bg);
 	}
-	let out: number[] = toRgba(getComputedStyle(document.body).backgroundColor || "white");
-	if (out[3] === 0) out = [1, 1, 1, 1];
-	for (const l of layers.reverse()) out = [0, 1, 2].map((i) => l[i] * l[3] + out[i] * (1 - l[3]));
+	const body = rgba(getComputedStyle(document.body).backgroundColor);
+	let out: number[] = body[3] === 0 ? [255, 255, 255] : body;
+	for (const l of layers.reverse()) out = over(l, out);
 	return out;
 }
 
@@ -60,9 +44,9 @@ describe("disabled controls (#19)", () => {
 		const buttons = [...screen.container.querySelectorAll<HTMLElement>(".ca-btn:disabled")];
 		expect(buttons.length).toBeGreaterThanOrEqual(5);
 		for (const b of buttons) {
-			const fg = toRgba(getComputedStyle(b).color);
+			const fg = rgba(getComputedStyle(b).color);
 			const bg = effectiveBackground(b);
-			expect(ratio(fg, bg), b.className).toBeGreaterThanOrEqual(3);
+			expect(contrast(fg, bg), b.className).toBeGreaterThanOrEqual(3);
 		}
 	});
 });

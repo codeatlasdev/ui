@@ -13,6 +13,7 @@ import {
 	wrapLines,
 } from "../src/lib/canvas/board/shapes.js";
 import type { CanvasNode } from "../src/lib/canvas/core/types.js";
+import { hexToRgb, wcagRatio } from "../src/lib/utils/color-space.js";
 import { readableOn } from "../src/lib/utils/css-color.js";
 
 // DOM only for this file (the XML parser); `afterAll` removes it so other unit files keep a bare Bun global.
@@ -28,17 +29,7 @@ const node = (o: Partial<CanvasNode> & { type: string }): CanvasNode => ({
 	...o,
 });
 
-function luminance(hex: string) {
-	const [r, g, b] = [1, 3, 5].map((i) => {
-		const s = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-		return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-	});
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-const contrast = (a: string, b: string) => {
-	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
-};
+const contrast = (a: string, b: string) => wcagRatio(hexToRgb(a), hexToRgb(b));
 
 describe("wrapLines", () => {
 	const wide = (t: string, size: number) => t.length * size; // 1 em per glyph: easy to count

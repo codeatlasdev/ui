@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { OVERLAY_PANELS, openPanel, rgba } from "../../../../tests/overlay-panels";
+import { rgba } from "../../../../tests/contrast-probe";
+import { OVERLAY_PANELS, openPanel } from "../../../../tests/overlay-panels";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import { expectOpaqueSurface, withTheme } from "../../testing";
 
