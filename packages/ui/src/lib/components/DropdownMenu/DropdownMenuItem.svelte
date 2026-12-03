@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import './dropdown-item.css';
+  import DropdownMenuRow from './DropdownMenuRow.svelte';
   import DropdownMenuShortcut from './DropdownMenuShortcut.svelte';
   import { MENU_CONTEXT, type MenuContext } from './menu-context.js';
 
@@ -39,35 +40,23 @@
   }: Props = $props();
 
   const menu = getContext<MenuContext | undefined>(MENU_CONTEXT);
-  let highlighted = $state(false);
 
   function select() {
-    if (disabled) return;
     onclick?.();
     menu?.close();
   }
 </script>
 
-<!-- Enter/Space are handled by the menu's keydown (roving focus), which clicks the focused item. -->
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<div
+<DropdownMenuRow
   {...rest}
   role="menuitem"
-  tabindex="-1"
   class="ca-dropdown-item ca-dropdown-item--{variant} {className}"
-  aria-disabled={disabled ? 'true' : undefined}
-  data-disabled={disabled ? '' : undefined}
-  data-highlighted={highlighted ? '' : undefined}
-  onclick={select}
-  onfocus={() => (highlighted = true)}
-  onblur={() => (highlighted = false)}
-  onpointermove={(e) => {
-    if (!disabled && e.currentTarget !== document.activeElement) e.currentTarget.focus({ preventScroll: true });
-  }}
+  {disabled}
+  onselect={select}
 >
   {#if icon}
     <span class="ca-dropdown-item__icon" data-brand={brandIcon ? '' : undefined} aria-hidden="true">{@render icon()}</span>
   {/if}
   {@render children?.()}
   {#if shortcut}<DropdownMenuShortcut keys={shortcut} />{/if}
-</div>
+</DropdownMenuRow>

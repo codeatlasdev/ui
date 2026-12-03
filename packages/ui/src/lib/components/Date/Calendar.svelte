@@ -2,9 +2,9 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import type { DateValue } from '@internationalized/date';
-  import { announce } from '../../utils/announce.js';
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
+  import { calendarOptions } from './calendar-options.js';
   import type { CalendarBaseProps } from './types.js';
   import './date.css';
   const t = useMessages(calendar);
@@ -37,30 +37,21 @@
     ...rest
   }: Props = $props();
 
-  const cal = new CalendarState({
-    mode: 'single',
-    getValue: () => value,
-    getRange: () => ({ start: undefined, end: undefined }),
-    getPlaceholder: () => placeholder,
-    setPlaceholder: (d) => (placeholder = d),
-    commit: (d) => {
-      value = d;
-      placeholder = d;
-      onchange?.(d);
+  const cal = new CalendarState(calendarOptions(
+    () => ({ minValue, maxValue, disabled, readonly, locale, weekStartsOn, numberOfMonths, fixedWeeks, isDateDisabled, isDateUnavailable }),
+    {
+      mode: 'single',
+      getValue: () => value,
+      getPlaceholder: () => placeholder,
+      setPlaceholder: (d) => (placeholder = d),
+      commit: (d) => {
+        value = d;
+        placeholder = d;
+        onchange?.(d);
+      },
+      getLabel: () => label ?? t().calendar.label,
     },
-    getMin: () => minValue,
-    getMax: () => maxValue,
-    getDisabled: () => disabled,
-    getReadonly: () => readonly,
-    getLocale: () => locale,
-    getWeekStartsOn: () => weekStartsOn,
-    getNumberOfMonths: () => numberOfMonths,
-    getFixedWeeks: () => fixedWeeks,
-    getIsDateDisabled: () => isDateDisabled,
-    getIsDateUnavailable: () => isDateUnavailable,
-    getLabel: () => label ?? t().calendar.label,
-    announce,
-  });
+  ));
 
   // A selected date always drives the visible month.
   $effect(() => {

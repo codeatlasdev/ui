@@ -1,15 +1,12 @@
 <script lang="ts">
   import { useMessages } from '../i18n/state.svelte.js';
   import { forms } from '../i18n/groups/forms.js';
-  import type { Snippet } from 'svelte';
   import MaskedField from './MaskedField.svelte';
   import { maskCEP } from './masks.js';
-  import type { CepAddress } from './types.js';
+  import type { CepAddress, FormFieldProps } from './types.js';
   const t = useMessages(forms);
 
-  interface Props {
-    label?:         string;
-    placeholder?:   string;
+  interface Props extends FormFieldProps {
     /** Masked CEP (`01310-100`). */
     value?:         string;
     /**
@@ -21,19 +18,6 @@
     onresolve?:     (address: CepAddress) => void;
     /** True while `onlookup` is in flight. Bind it to disable dependent fields. */
     lookupPending?: boolean;
-    error?:         string;
-    description?:   string;
-    disabled?:      boolean;
-    required?:      boolean;
-    readonly?:      boolean;
-    size?:          'sm' | 'md';
-    class?:         string;
-    name?:          string;
-    /** The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. */
-    id?:            string;
-    /** Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). */
-    'aria-describedby'?: string;
-    onblur?:        (e: FocusEvent) => void;
   }
 
   let {

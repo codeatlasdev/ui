@@ -13,6 +13,7 @@
   import '../field-ring.css';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
+  import FieldFoot from '../FieldFoot.svelte';
   import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   const t = useMessages(textField, common);
@@ -264,27 +265,7 @@
     {/if}
   </div>
 
-  {#snippet message()}
-    {#if error}
-      <p id="{id}-err" class="ca-tf__hint ca-tf__hint--error" role="alert">{error}</p>
-    {:else if hint}
-      <p id="{id}-hint" class="ca-tf__hint">{hint}</p>
-    {/if}
-  {/snippet}
-  <!-- With a counter the hint and the count share a row; the row stays while the hint does, so a shown
-       error is never re-mounted (and re-announced) when the count appears. -->
-  {#if count.on && (count.visible || error || hint)}
-    <div class="ca-field-foot">
-      {@render message()}
-      {#if count.visible}
-        <p id="{id}-count" class="ca-field-counter" class:ca-field-counter--warn={count.level === 'warn'} class:ca-field-counter--over={count.level === 'over'}>
-          <span aria-hidden="true">{count.text}</span><span class="ca-sr-only">{count.label}</span>
-        </p>
-      {/if}
-    </div>
-  {:else}
-    {@render message()}
-  {/if}
+  <FieldFoot {id} {error} {hint} hintClass="ca-tf__hint" errorClass="ca-tf__hint ca-tf__hint--error" {count} />
 
   {#if onsave}
     <AutosaveStatus id={saveId} state={auto.state} onretry={() => void auto.save(value, true)} />
@@ -462,7 +443,7 @@
     .ca-tf__below:empty { display: none; }
 
     /* ── Helper / error text ───────────────────────────────────── */
-    .ca-tf__hint {
+    :global(.ca-tf__hint) {
       font-size: var(--ca-font-size-caption);
       color: var(--ca-field-hint-color, var(--ca-text-secondary));
       margin: 0;
@@ -470,7 +451,7 @@
       letter-spacing: var(--ca-tf-hint-tracking, var(--ca-field-hint-tracking, inherit));
     }
 
-    .ca-tf__hint--error {
+    :global(.ca-tf__hint--error) {
       color: var(--ca-semantic-error);
     }
 

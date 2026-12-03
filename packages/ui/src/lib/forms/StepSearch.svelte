@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './step-control.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, untrack } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -169,7 +170,7 @@
     bind:this={input}
     type="text"
     role="combobox"
-    class="ca-step-search__input"
+    class="ca-step-search__input ca-x-step-control"
     autocomplete="off"
     value={query}
     {placeholder}
@@ -227,15 +228,6 @@
       min-width: 0;
     }
     .ca-step-search__input {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-3);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      background: var(--ca-field-bg);
-      color: var(--ca-text-primary);
-      font: inherit;
       font-size: var(--ca-font-size-h5);
     }
     .ca-step-search__input[aria-invalid="true"] { border-color: var(--ca-semantic-error); }

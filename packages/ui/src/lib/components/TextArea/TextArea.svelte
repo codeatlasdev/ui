@@ -7,6 +7,7 @@
   import '../field-ring.css';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
+  import FieldFoot from '../FieldFoot.svelte';
   const t = useMessages(common);
 
   interface Props
@@ -130,26 +131,7 @@
     ></textarea>
   </div>
 
-  {#snippet message()}
-    {#if error}
-      <p id="{id}-err" class="ca-ta__hint ca-ta__hint--error" role="alert">{error}</p>
-    {:else if hint}
-      <p id="{id}-hint" class="ca-ta__hint">{hint}</p>
-    {/if}
-  {/snippet}
-  <!-- Same row as TextField: hint and count side by side, the row kept while the hint is shown. -->
-  {#if count.on && (count.visible || error || hint)}
-    <div class="ca-field-foot">
-      {@render message()}
-      {#if count.visible}
-        <p id="{id}-count" class="ca-field-counter" class:ca-field-counter--warn={count.level === 'warn'} class:ca-field-counter--over={count.level === 'over'}>
-          <span aria-hidden="true">{count.text}</span><span class="ca-sr-only">{count.label}</span>
-        </p>
-      {/if}
-    </div>
-  {:else}
-    {@render message()}
-  {/if}
+  <FieldFoot {id} {error} {hint} hintClass="ca-ta__hint" errorClass="ca-ta__hint ca-ta__hint--error" {count} />
 </div>
 
 <style>
@@ -237,14 +219,14 @@
     }
 
     /* ── Helper / error text ───────────────────────────────────── */
-    .ca-ta__hint {
+    :global(.ca-ta__hint) {
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-secondary);
       margin: 0;
       line-height: var(--ca-line-height-snug);
     }
 
-    .ca-ta__hint--error {
+    :global(.ca-ta__hint--error) {
       color: var(--ca-semantic-error);
     }
 

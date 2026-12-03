@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './step-control.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { untrack, type Snippet } from 'svelte';
   import { Check } from '@lucide/svelte';
@@ -120,7 +121,7 @@
       bind:this={input}
       type="text"
       role="combobox"
-      class="ca-choice__filter"
+      class="ca-choice__filter ca-x-step-control"
       autocomplete="off"
       value={filter}
       placeholder={t().stepWizard.filter}
@@ -202,15 +203,6 @@
     }
 
     .ca-choice__filter {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-3);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      background: var(--ca-field-bg);
-      color: var(--ca-text-primary);
-      font: inherit;
       font-size: var(--ca-input-font-size);
     }
 

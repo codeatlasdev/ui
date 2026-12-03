@@ -1,7 +1,35 @@
+import type { Snippet } from "svelte";
+
 /** Address shape returned by a CEP lookup (ViaCEP field names). */
 export interface CepAddress {
 	logradouro: string;
 	bairro: string;
 	localidade: string;
 	uf: string;
+}
+
+/** What MaskedField, CepField, PhoneField and MoneyInput hand to the `TextField` underneath, as they got it. */
+// biome-ignore format: single quotes keep the manifest's `size` text as it was
+export interface FormFieldProps {
+	label?: string;
+	placeholder?: string;
+	error?: string;
+	description?: string;
+	disabled?: boolean;
+	required?: boolean;
+	readonly?: boolean;
+	size?: 'sm' | 'md';
+	class?: string;
+	name?: string;
+	/** The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. */
+	id?: string;
+	/** Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). */
+	"aria-describedby"?: string;
+	onblur?: (e: FocusEvent) => void;
+}
+
+/** A `FormFieldProps` field with content before and after the input. */
+export interface FormFieldAdornProps extends FormFieldProps {
+	leading?: Snippet;
+	trailing?: Snippet;
 }
