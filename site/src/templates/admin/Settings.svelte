@@ -52,5 +52,5 @@
 {/snippet}
 
 <style>
-  .ip-reveal { padding-top: 12px; }
+  .ip-reveal { padding-top: var(--ca-space-3); }
 </style>

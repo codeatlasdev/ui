@@ -39,13 +39,13 @@
 <style>
   .login-loc__city {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--ca-font-size-caption);
     color: var(--ca-text-primary);
   }
 
   .login-loc__ip {
     margin: 0;
-    font-size: 11px;
+    font-size: var(--ca-font-size-micro);
     color: var(--ca-text-hint);
     font-family: ui-monospace, monospace;
   }

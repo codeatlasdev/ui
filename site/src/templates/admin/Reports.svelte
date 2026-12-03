@@ -33,14 +33,14 @@
   }
 
   .plan-name {
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--ca-font-size-body2);
+    font-weight: var(--ca-font-weight-medium);
     color: var(--ca-text-primary);
   }
 
   .plan-pct {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--ca-font-size-body2);
+    font-weight: var(--ca-font-weight-semibold);
     color: var(--ca-text-secondary);
   }
 
@@ -49,16 +49,16 @@
   }
 
   .page-path code {
-    font-size: 12px;
+    font-size: var(--ca-font-size-caption);
     color: var(--ca-text-secondary);
     background: var(--ca-action-hover);
-    padding: 2px 6px;
+    padding: var(--ca-space-0-5) var(--ca-space-1-5);
     border-radius: var(--ca-radius-xs);
     font-family: ui-monospace, monospace;
   }
 
   .conv {
     color: var(--ca-semantic-success);
-    font-weight: 600;
+    font-weight: var(--ca-font-weight-semibold);
   }
 </style>

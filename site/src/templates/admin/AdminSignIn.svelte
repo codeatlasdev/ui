@@ -61,37 +61,38 @@
 
 <style>
   .panel-copy__title {
-    font-size: clamp(22px, 3vw, 30px);
+    --panel-copy-title-font-size: clamp(22px, 3vw, 30px);
+    font-size: var(--panel-copy-title-font-size);
     font-weight: 800;
-    line-height: 1.2;
+    line-height: var(--ca-line-height-tight);
     letter-spacing: -0.02em;
-    margin: 0 0 10px;
+    margin: 0 0 var(--ca-space-2-5);
     color: var(--panel-text-primary);
   }
   .panel-copy__sub {
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: var(--ca-font-size-body1);
+    line-height: var(--ca-line-height-prose);
     color: var(--panel-text-secondary);
     margin: 0;
   }
   .panel-hint__label {
-    font-size: 11px;
+    font-size: var(--ca-font-size-micro);
     text-transform: uppercase;
     letter-spacing: .08em;
     color: var(--panel-text-tertiary);
-    margin: 0 0 8px;
+    margin: 0 0 var(--ca-space-2);
   }
   .panel-hint__code {
     display: block;
     font-family: var(--ca-font-mono);
-    font-size: 13px;
+    font-size: var(--ca-font-size-body2);
     color: var(--panel-text-primary);
     background: var(--panel-surface);
     border: 1px solid var(--panel-border);
-    padding: 4px 10px;
-    border-radius: 6px;
-    margin-top: 4px;
+    padding: var(--ca-space-1) var(--ca-space-2-5);
+    border-radius: var(--ca-radius-sm);
+    margin-top: var(--ca-space-1);
   }
-  .auth-link--muted { font-size: 13px; color: var(--ca-text-secondary); text-decoration: none; }
+  .auth-link--muted { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); text-decoration: none; }
   .auth-link--muted:hover { color: var(--ca-brand-text); }
 </style>

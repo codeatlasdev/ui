@@ -208,14 +208,14 @@
 <style>
   /* Current plan */
   .plan-hero        { display: flex; flex-direction: column; gap: var(--ca-space-1, 4px); }
-  .plan-hero__name  { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: 18px; font-weight: 700; color: var(--ca-text-primary); }
+  .plan-hero__name  { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: var(--ca-font-size-lg); font-weight: var(--ca-font-weight-bold); color: var(--ca-text-primary); }
   .plan-hero__price { display: flex; align-items: baseline; gap: var(--ca-space-1, 4px); margin-top: var(--ca-space-1, 4px); }
-  .price-amount     { font-size: 32px; font-weight: 800; color: var(--ca-text-primary); line-height: 1; }
-  .price-cycle      { font-size: 14px; color: var(--ca-text-secondary); }
-  .plan-next        { margin: 0; font-size: 12px; color: var(--ca-text-hint); }
+  .price-amount     { --price-amount-font-size: 32px; font-size: var(--price-amount-font-size); font-weight: 800; color: var(--ca-text-primary); line-height: 1; }
+  .price-cycle      { font-size: var(--ca-font-size-button); color: var(--ca-text-secondary); }
+  .plan-next        { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-hint); }
   .plan-features    { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ca-space-2, 8px); }
-  .plan-feature     { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: 13px; color: var(--ca-text-secondary); }
-  .plan-feature__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ca-semantic-success); flex-shrink: 0; }
+  .plan-feature     { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  .plan-feature__dot { --plan-feature-dot-width: 6px; --plan-feature-dot-height: 6px; width: var(--plan-feature-dot-width); height: var(--plan-feature-dot-height); border-radius: 50%; background: var(--ca-semantic-success); flex-shrink: 0; }
 
   /* Payment card */
   .card-display {
@@ -230,29 +230,29 @@
     gap: var(--ca-space-3, 12px);
     border: 1px solid var(--ca-glass-border);
   }
-  .card-chip       { width: 32px; height: 24px; border-radius: 4px; background: color-mix(in oklch, var(--ca-brand-main) 60%, var(--ca-surface-base)); opacity: 0.8; }
-  .card-number     { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0.15em; color: var(--ca-text-primary); font-family: ui-monospace, monospace; }
-  .card-meta-label { margin: 0; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ca-text-secondary); }
-  .card-meta-value { margin: 0; font-size: 13px; font-weight: 500; color: var(--ca-text-primary); }
+  .card-chip       { --card-chip-width: 32px; --card-chip-height: 24px; width: var(--card-chip-width); height: var(--card-chip-height); border-radius: var(--ca-radius-sm); background: color-mix(in oklch, var(--ca-brand-main) 60%, var(--ca-surface-base)); opacity: 0.8; }
+  .card-number     { margin: 0; font-size: var(--ca-font-size-dialog); font-weight: var(--ca-font-weight-semibold); letter-spacing: 0.15em; color: var(--ca-text-primary); font-family: ui-monospace, monospace; }
+  .card-meta-label { margin: 0; font-size: var(--ca-font-size-nano); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ca-text-secondary); }
+  .card-meta-value { margin: 0; font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
 
   /* Usage bars */
   .usage-item      { display: flex; flex-direction: column; gap: var(--ca-space-1, 6px); }
   .usage-header    { display: flex; justify-content: space-between; align-items: center; }
-  .usage-label     { font-size: 13px; font-weight: 500; color: var(--ca-text-primary); }
-  .usage-value     { font-size: 12px; color: var(--ca-text-secondary); }
-  .usage-track     { height: 6px; border-radius: 999px; background: var(--ca-action-hover); overflow: hidden; }
-  .usage-unlimited { margin: 0; font-size: 12px; color: var(--ca-semantic-success); }
+  .usage-label     { font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
+  .usage-value     { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .usage-track     { --usage-track-height: 6px; height: var(--usage-track-height); border-radius: var(--ca-radius-pill); background: var(--ca-action-hover); overflow: hidden; }
+  .usage-unlimited { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-semantic-success); }
 
   /* Pricing cards */
   .pricing-card     { display: flex; flex-direction: column; height: 100%; gap: var(--ca-space-4, 16px); }
-  .pricing-name     { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: 16px; font-weight: 700; color: var(--ca-text-primary); }
+  .pricing-name     { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: var(--ca-font-size-dialog); font-weight: var(--ca-font-weight-bold); color: var(--ca-text-primary); }
   .pricing-price    { display: flex; align-items: baseline; gap: var(--ca-space-1, 4px); }
-  .pricing-amount   { font-size: 28px; font-weight: 800; color: var(--ca-text-primary); line-height: 1; }
-  .pricing-cycle    { font-size: 13px; color: var(--ca-text-secondary); }
+  .pricing-amount   { --pricing-amount-font-size: 28px; font-size: var(--pricing-amount-font-size); font-weight: 800; color: var(--ca-text-primary); line-height: 1; }
+  .pricing-cycle    { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .pricing-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ca-space-2, 8px); flex: 1; }
-  .pricing-feature  { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: 13px; color: var(--ca-text-secondary); }
-  .pricing-check    { color: var(--ca-semantic-success); font-weight: 700; font-size: 12px; }
+  .pricing-feature  { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  .pricing-check    { color: var(--ca-semantic-success); font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-caption); }
 
-  .inv-id     { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ca-text-secondary); }
-  .inv-amount { font-weight: 600; }
+  .inv-id     { font-family: ui-monospace, monospace; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .inv-amount { font-weight: var(--ca-font-weight-semibold); }
 </style>

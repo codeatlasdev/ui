@@ -68,14 +68,14 @@
 </AuthLayout>
 
 <style>
-  .auth-quote { margin: 0; max-width: 380px; }
+  .auth-quote { --auth-quote-max-width: 380px; margin: 0; max-width: var(--auth-quote-max-width); }
   .auth-quote__text {
-    font-size: 22px; line-height: 1.4; font-weight: 500;
+    font-size: var(--ca-font-size-xl); line-height: var(--ca-line-height-snug); font-weight: var(--ca-font-weight-medium);
     letter-spacing: -0.01em; margin: 0;
     color: var(--panel-text-primary);
   }
   .auth-quote__attr {
-    font-size: 13px; margin-top: 16px;
+    font-size: var(--ca-font-size-body2); margin-top: var(--ca-space-4);
     color: var(--panel-text-secondary);
   }
 </style>

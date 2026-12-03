@@ -120,5 +120,5 @@
 </AppList>
 
 <style>
-  .ca-col-actions { width: 80px; }
+  .ca-col-actions { --col-actions-width: 80px; width: var(--col-actions-width); }
 </style>

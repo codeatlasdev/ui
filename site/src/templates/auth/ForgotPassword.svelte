@@ -51,23 +51,25 @@
 </AuthLayout>
 
 <style>
-  .auth-quote { margin: 0; max-width: 380px; }
+  .auth-quote { --auth-quote-max-width: 380px; margin: 0; max-width: var(--auth-quote-max-width); }
   .auth-quote__text {
-    font-size: 22px; line-height: 1.4; font-weight: 500;
+    font-size: var(--ca-font-size-xl); line-height: var(--ca-line-height-snug); font-weight: var(--ca-font-weight-medium);
     letter-spacing: -0.01em; margin: 0;
     color: var(--panel-text-primary);
   }
   .auth-quote__attr {
-    font-size: 13px; margin-top: 16px;
+    font-size: var(--ca-font-size-body2); margin-top: var(--ca-space-4);
     color: var(--panel-text-secondary);
   }
 
   .success-icon {
-    width: 48px; height: 48px; border-radius: 50%;
+    --success-icon-width: 48px;
+    --success-icon-height: 48px;
+    width: var(--success-icon-width); height: var(--success-icon-height); border-radius: 50%;
     background: color-mix(in oklch, var(--ca-brand-main) 12%, transparent);
     color: var(--ca-brand-text);
     display: flex; align-items: center; justify-content: center;
   }
-  .sent-title { font-size: 20px; font-weight: 600; color: var(--ca-text-primary); margin: 0; }
-  .sent-sub   { font-size: 14px; color: var(--ca-text-secondary); margin: 0; text-align: center; }
+  .sent-title { font-size: var(--ca-font-size-h4); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); margin: 0; }
+  .sent-sub   { font-size: var(--ca-font-size-button); color: var(--ca-text-secondary); margin: 0; text-align: center; }
 </style>

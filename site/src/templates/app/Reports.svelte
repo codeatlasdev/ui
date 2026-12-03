@@ -24,10 +24,10 @@
 {/snippet}
 
 <style>
-  .plan-name  { font-size:13px; font-weight:500; color:var(--ca-text-primary); }
-  .plan-pct   { font-size:13px; font-weight:600; color:var(--ca-text-secondary); }
+  .plan-name  { font-size:var(--ca-font-size-body2); font-weight:var(--ca-font-weight-medium); color:var(--ca-text-primary); }
+  .plan-pct   { font-size:var(--ca-font-size-body2); font-weight:var(--ca-font-weight-semibold); color:var(--ca-text-secondary); }
 
   .num { text-align:right; }
-  .page-code { font-size:12px; color:var(--ca-text-secondary); background:var(--ca-action-hover); padding:2px 6px; border-radius:var(--ca-radius-xs); font-family:ui-monospace,monospace; }
-  .conv { color:var(--ca-semantic-success); font-weight:600; }
+  .page-code { font-size:var(--ca-font-size-caption); color:var(--ca-text-secondary); background:var(--ca-action-hover); padding:var(--ca-space-0-5) var(--ca-space-1-5); border-radius:var(--ca-radius-xs); font-family:ui-monospace,monospace; }
+  .conv { color:var(--ca-semantic-success); font-weight:var(--ca-font-weight-semibold); }
 </style>
