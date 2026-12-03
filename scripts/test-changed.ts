@@ -1,9 +1,11 @@
 #!/usr/bin/env bun
 /**
- * `bun run test` / `bun run test:changed`: run what the diff against origin/main affects, say what was
- * selected and why, and stay inside the `changed` time budget (scripts/test-run.ts). `--land` is the
- * same selection plus the route canaries, the gate `issue-land.ts` runs. `bun run test:full`, `test:e2e`
- * and `test:routes` run the whole suite and `bun run test:vrt` every screenshot; all four run at release.
+ * `bun run test:changed`: run what the diff against origin/main affects, say what was selected and why, and
+ * stay inside the `changed` time budget (scripts/test-run.ts). Opt-in: the land gate (`issue-land.ts`) runs
+ * `validate`, not this. The site's Playwright part runs only with `--site` (AGENTS.md "Tests": no Playwright
+ * while working until a fast e2e tool exists); `--land` is `--site` plus the package and site builds and the
+ * route canaries. `bun run test:full`, `test:e2e` and `test:routes` run the whole suite and `bun run test:vrt`
+ * every screenshot; all four run at release.
  *
  * A SHARED change (a shared component file, or a route-wide one: styles, tokens, theme, primitives, the
  * site layout, a test setup file, or a file the route map cannot place) runs every component test and, when
@@ -20,8 +22,8 @@
  *               of them render through it);
  *   visual      component screenshots (`*.vrt.test.ts`) through the same module graph, and the site's visual
  *               project when a changed route is one of its five pages (landing, templates, theme);
- *   site        the docs routes whose source changed (scripts/route-impact.ts), or EVERY route when a
- *               changed file is shared by all pages or unknown to the map; changed non-route Playwright
+ *   site        with `--site`: the docs routes whose source changed (scripts/route-impact.ts), or EVERY route
+ *               when a changed file is shared by all pages or unknown to the map; changed non-route Playwright
  *               specs run themselves. A dev run needs `site/dist` to be fresh (a build is ~80 s, over
  *               the 60 s budget) and says so when it is not; `--land` builds and adds the canaries below.
  *
@@ -73,6 +75,7 @@ const ownSpec = (f: string) =>
 	!/\/(routes|routes\.axe|dist-html|header|no-flash)\.spec\.ts$/.test(f);
 
 const land = process.argv.includes("--land");
+const withSite = land || process.argv.includes("--site");
 const git = (...args: string[]) =>
 	spawnSync("git", args, { cwd: ROOT, encoding: "utf8" }).stdout.trim().split("\n").filter(Boolean);
 
@@ -111,7 +114,7 @@ const sharedFile = changed.find(isSharedComponent);
 const specs = changed.filter(ownSpec);
 const routes = sel.all ? [] : [...new Set([...sel.routes, ...(land ? CANARIES : [])])].sort();
 const sweepAll = sel.all || (land && sharedFile !== undefined);
-const siteRun = sweepAll || routes.length > 0 || specs.length > 0;
+const siteRun = withSite && (sweepAll || routes.length > 0 || specs.length > 0);
 const visualRun = sel.all || sel.routes.some((r) => VISUAL_ROUTES.includes(r));
 const routeRun = sweepAll || routes.length > 0;
 // A narrow site run builds only the pages it audits (`CA_SITE_ROUTES`, site/src/lib/only-routes.ts): a behaviour spec
@@ -161,6 +164,10 @@ else if (routes.length) {
 } else console.log("  routes      none: no changed file reaches a docs route");
 if (specs.length)
 	console.log(`  specs       ${specs.map((f) => f.replace("site/tests/", "")).join(" ")}`);
+if (!withSite && (sweepAll || routes.length > 0 || specs.length > 0))
+	console.log(
+		"  site        SKIPPED: no Playwright while working (AGENTS.md Tests); --site runs it"
+	);
 
 const runEnv = (env: Record<string, string>) => ({ ...process.env, ...env });
 const testRun = (cmd: string[]) => [join(ROOT, "scripts/test-run.ts"), ...cmd];
@@ -186,7 +193,9 @@ const step = async (name: string, work: () => number | Promise<number>, note = "
 	if (code !== 0) failed.push(name);
 };
 
-const vitestExtra = process.argv.slice(2).filter((a) => a !== "--" && a !== "--land");
+const vitestExtra = process.argv
+	.slice(2)
+	.filter((a) => a !== "--" && a !== "--land" && a !== "--site");
 const pkgDir = join(ROOT, "packages/ui");
 
 /** Unit tests (only the files the diff reaches), then the component tests. */

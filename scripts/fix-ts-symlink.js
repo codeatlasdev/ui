@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
  * Fixes a bun symlink issue where @sveltejs/package cannot find typescript
  * because it resolves from the bun global cache, not the workspace.
@@ -28,5 +28,5 @@ try {
 	}
 } catch (e) {
 	console.warn("Warning: could not apply typescript fix:", e.message);
-	console.warn("If build:pkg fails, run: bun install && node scripts/fix-ts-symlink.js");
+	console.warn("If build:pkg fails, run: bun install && bun scripts/fix-ts-symlink.js");
 }
