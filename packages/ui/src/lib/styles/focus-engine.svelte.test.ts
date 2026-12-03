@@ -45,6 +45,12 @@ describe("focus engine", () => {
 		expect(ring("region").outlineStyle).toBe("none");
 	});
 
+	it("a list that keeps focus and moves aria-activedescendant keeps its ring (it is the Tab stop)", async () => {
+		await render(Harness);
+		await keyFocus("choices");
+		expect(ring("choices").outlineStyle).toBe("solid");
+	});
+
 	it("a roving item focused by script keeps its ring", async () => {
 		await render(Harness);
 		await keyFocus("option");
@@ -57,5 +63,31 @@ describe("focus engine", () => {
 		expect(Number.parseFloat(ring("cell").borderTopLeftRadius)).toBeGreaterThan(0);
 		await keyFocus("link");
 		expect(ring("link").outlineStyle).toBe("solid");
+	});
+});
+
+// The real composites, reached from the keyboard: each shows where focus is (WCAG 2.4.7).
+describe("focus engine: composites by keyboard", () => {
+	it("ChoiceList: the focused list draws the ring", async () => {
+		const { render: r } = await import("vitest-browser-svelte");
+		const { default: Composites } = await import("./FocusComposites.test.svelte");
+		await r(Composites, { kind: "choices" });
+		await userEvent.keyboard("{Tab}");
+		const list = document.activeElement as HTMLElement;
+		expect(list.getAttribute("role")).toBe("listbox");
+		await userEvent.keyboard("{ArrowDown}");
+		expect(getComputedStyle(list).outlineStyle).toBe("solid");
+	});
+
+	it("TreeView: the focused row draws the ring after an arrow key", async () => {
+		const { render: r } = await import("vitest-browser-svelte");
+		const { default: Composites } = await import("./FocusComposites.test.svelte");
+		await r(Composites, { kind: "tree" });
+		await userEvent.keyboard("{Tab}");
+		await userEvent.keyboard("{ArrowDown}");
+		const item = document.activeElement as HTMLElement;
+		expect(item.getAttribute("role")).toBe("treeitem");
+		const row = (item.querySelector(".ca-tree__row") ?? item) as HTMLElement;
+		expect(getComputedStyle(row).outlineStyle).toBe("solid");
 	});
 });

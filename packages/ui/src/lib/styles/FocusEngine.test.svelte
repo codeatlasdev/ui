@@ -16,6 +16,7 @@
 	<div id="panel" role="dialog" aria-label="Panel" tabindex="-1">Panel</div>
 	<section id="region" tabindex="-1" aria-label="Region">Region</section>
 	<div role="listbox" aria-label="Fruit"><div id="option" role="option" tabindex="-1" aria-selected="false">Apple</div></div>
+	<div id="choices" role="listbox" aria-label="Plan" tabindex="0" aria-activedescendant="plan-a"><div id="plan-a" role="option" aria-selected="true">Basic</div></div>
 </div>
 
 <style>
