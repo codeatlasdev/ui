@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { countByFile, DUPES, counted as dupeCounted } from "../../../scripts/dupe-ratchet.ts";
 import { LITERALS, counted as literalCounted } from "../../../scripts/literal-ratchet.ts";
 import { checkCeilings, lowerCeilings } from "../../../scripts/ratchet.ts";
 import { counted, SIZE } from "../../../scripts/size-ratchet.ts";
@@ -61,5 +62,23 @@ describe("literal ratchet (#1690)", () => {
 		])
 			expect(literalCounted(p)).toBe(false);
 		expect(literalCounted("site/src/templates/app/Billing.svelte")).toBe(true);
+	});
+});
+
+describe("dupe ratchet (#1727)", () => {
+	it("a clone counts once per side, twice in a file that copies itself", () => {
+		const clone = (a: string, b: string) =>
+			({ duplicationA: { sourceId: a }, duplicationB: { sourceId: b } }) as never;
+		expect(countByFile([clone("a.ts", "b.ts"), clone("a.ts", "a.ts")])).toEqual({
+			"a.ts": 3,
+			"b.ts": 1,
+		});
+	});
+
+	it("the docs demos are copies by design and are not counted; the site's own code is", () => {
+		expect(dupeCounted("site/src/demos/inputs/slider/Single.svelte")).toBe(false);
+		expect(dupeCounted("site/src/demos-changelog/5.0.0/CheckRun.svelte")).toBe(false);
+		expect(dupeCounted("site/src/templates/app/Billing.svelte")).toBe(true);
+		expect(checkCeilings({ "x.ts": 1 }, {}, DUPES)[0]).toContain("at most 0");
 	});
 });

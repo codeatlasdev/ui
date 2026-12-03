@@ -40,6 +40,8 @@ const phase1: Step[] = [
 	{ name: "biome", cmd: ["bun", "run", "lint"] },
 	{ name: "file size ratchet", cmd: ["bun", "run", "lint:size"] },
 	{ name: "literal value ratchet", cmd: ["bun", "run", "lint:literals"] },
+	// ~23 s of jscpd: over CI's 30 s job budget, so the land gate holds it (#1727).
+	{ name: "duplicate ratchet", cmd: ["bun", "run", "lint:dupes"] },
 	{ name: "types (tests, configs)", cmd: ["bun", "run", "check:native"] },
 	{ name: "size budget", cmd: ["bun", "run", "size"], cwd: "packages/ui" },
 ];
