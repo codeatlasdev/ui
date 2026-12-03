@@ -431,7 +431,7 @@ WCAG 2 ratios gate in both schemes. APCA is reported and never gates: WCAG 3 has
 
 ### `literal-color`: Colors are tokens, not literals
 
-- Check: No `#rrggbb` color is written in a template or stylesheet.
+- Check: No color is written out in a template or stylesheet: no `#rrggbb`, no `rgb()` / `hsl()` / `oklch()` / `oklab()` literal, no named color (`white`, `red`) in a color property.
 - Why: A literal color ignores the theme, so it fails in dark mode and in high contrast.
 - Fix: Use a `--ca-*` color token.
 - Strength: heuristic · error · check by static · lint `guard/hex`

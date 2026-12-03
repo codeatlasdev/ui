@@ -255,7 +255,8 @@ export const color: RuleTopic = {
 		{
 			id: "literal-color",
 			title: "Colors are tokens, not literals",
-			check: "No `#rrggbb` color is written in a template or stylesheet.",
+			check:
+				"No color is written out in a template or stylesheet: no `#rrggbb`, no `rgb()` / `hsl()` / `oklch()` / `oklab()` literal, no named color (`white`, `red`) in a color property.",
 			why: "A literal color ignores the theme, so it fails in dark mode and in high contrast.",
 			fix: "Use a `--ca-*` color token.",
 			strength: "heuristic",
