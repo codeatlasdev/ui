@@ -9,6 +9,7 @@ import {
 	SURFACE_TOKENS,
 } from "../src/lib/theme/contrast-pairs.js";
 import { presetCSS, ROLE_TOKENS } from "../src/lib/theme/define.js";
+import { hexToRgb, type Rgb, wcagRatio } from "../src/lib/utils/color-space.js";
 import { evalColor } from "../src/lib/utils/css-color-mix.js";
 import { oklchToHex } from "../src/lib/utils/palette-generator.js";
 
@@ -20,18 +21,13 @@ import { oklchToHex } from "../src/lib/utils/palette-generator.js";
  * every position of a brace-free run and is quadratic in it (5 s under load over every component, #1498). */
 const cssRules = (src: string) =>
 	[...src.matchAll(/([^{}]*)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1], body: m[2] }));
-const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
-const linear = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const lum = ([r, g, b]: number[]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-const ratio = (a: number[], b: number[]) => {
-	const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
-};
+const rgb = hexToRgb;
+const ratio = wcagRatio;
 /** Composite an `oklch(L C H / a)` over an opaque background (encoded sRGB, like a browser). */
-const over = (color: string, bg: number[]) => {
+const over = (color: string, bg: Rgb): Rgb => {
 	const alpha = Number(color.match(/\/\s*([\d.]+)\)/)?.[1] ?? 1);
 	const fg = rgb(oklchToHex(color));
-	return fg.map((v, i) => v * alpha + bg[i] * (1 - alpha));
+	return fg.map((v, i) => v * alpha + bg[i] * (1 - alpha)) as Rgb;
 };
 
 /** Token map of the `prefers-contrast: more` block for one scheme (`light` = first rule, `dark` = second). */

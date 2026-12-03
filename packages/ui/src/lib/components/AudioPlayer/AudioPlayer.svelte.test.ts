@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { contrast, over, type RGBA, rgba } from "../../../../tests/contrast-probe";
 import { withTheme } from "../../testing";
 import AudioPlayer from "./AudioPlayer.svelte";
 import Pair from "./AudioPlayer.test.svelte";
@@ -429,38 +430,14 @@ describe("AudioPlayer", () => {
 });
 
 // #748: the player on a brand-filled MessageBubble.
-type Rgba = [number, number, number, number];
-const ctx2d = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-/** Any computed CSS colour (oklch, oklab, color-mix result) as sRGB 0-255 plus alpha, via the canvas. */
-function rgba(css: string): Rgba {
-	ctx2d.clearRect(0, 0, 1, 1);
-	ctx2d.fillStyle = "#000";
-	ctx2d.fillStyle = css;
-	ctx2d.fillRect(0, 0, 1, 1);
-	const d = ctx2d.getImageData(0, 0, 1, 1).data;
-	return [d[0]!, d[1]!, d[2]!, d[3]! / 255];
-}
-const over = (top: Rgba, base: Rgba): Rgba => [
-	top[0] * top[3] + base[0] * (1 - top[3]),
-	top[1] * top[3] + base[1] * (1 - top[3]),
-	top[2] * top[3] + base[2] * (1 - top[3]),
-	1,
-];
-const lin = (v: number) => {
-	const x = v / 255;
-	return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-};
-const lum = (c: Rgba) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 /** WCAG ratio of `fg` painted on `bg`; a translucent fg is composited over bg first. */
-function ratio(fg: Rgba, bg: Rgba): number {
-	const [hi, lo] = [lum(over(fg, bg)), lum(bg)].sort((a, b) => b - a);
-	return (hi! + 0.05) / (lo! + 0.05);
-}
+const ratio = (fg: RGBA, bg: readonly number[]) => contrast(over(fg, bg), bg);
 const cs = (el: Element) => getComputedStyle(el);
 const paint = (el: Element, prop: "backgroundColor" | "color" | "outlineColor") =>
 	rgba(cs(el)[prop]);
 /** The opaque colour a control sits on: its own translucent background over the bubble. */
-const onSurface = (el: Element, surface: Rgba) => over(paint(el, "backgroundColor"), surface);
+const onSurface = (el: Element, surface: readonly number[]) =>
+	over(paint(el, "backgroundColor"), surface);
 const barSel = (played: boolean) =>
 	played ? ".ca-audio__bar--played" : ".ca-audio__bar:not(.ca-audio__bar--played)";
 const bothKinds = (c: Element) =>

@@ -108,18 +108,3 @@ export async function openPanel(p: OverlayPanel): Promise<HTMLElement> {
 	for (const a of el.getAnimations({ subtree: true })) a.finish();
 	return el;
 }
-
-/** sRGB 0-255 and alpha 0-1. */
-export type RGBA = [r: number, g: number, b: number, a: number];
-let ctx: CanvasRenderingContext2D | null = null;
-/** Any computed CSS color (oklab, color(srgb ...), color-mix results) as sRGB 0-255 plus alpha. */
-export function rgba(color: string): RGBA {
-	ctx ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-	if (!ctx) throw new Error("no 2d canvas");
-	ctx.clearRect(0, 0, 1, 1);
-	ctx.fillStyle = "#000";
-	ctx.fillStyle = color;
-	ctx.fillRect(0, 0, 1, 1);
-	const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-	return a === 0 ? [0, 0, 0, 0] : [(r * 255) / a, (g * 255) / a, (b * 255) / a, a / 255];
-}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { BUILTIN_PRESETS } from "../src/lib/theme/builtins.js";
+import { hexToRgb, wcagRatio } from "../src/lib/utils/color-space.js";
 import {
 	generatePreset,
 	hexToOklch,
@@ -30,17 +31,7 @@ function apca(text: string, bg: string): number {
 	const s = (yb ** 0.65 - yt ** 0.62) * 1.14;
 	return s > -0.1 ? 0 : (s + 0.027) * 100;
 }
-function wcag(a: string, b: string): number {
-	const lum = (hex: string) => {
-		const [r, g, bl] = [1, 3, 5].map((i) => {
-			const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-			return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-		});
-		return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-	};
-	const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-	return (x + 0.05) / (y + 0.05);
-}
+const wcag = (a: string, b: string) => wcagRatio(hexToRgb(a), hexToRgb(b));
 const hex = (c: string) => oklchToHex(c);
 
 function holds(fill: string, text: string, label: string) {
