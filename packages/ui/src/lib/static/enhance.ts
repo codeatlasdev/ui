@@ -2,8 +2,10 @@
 // The blocks work without any of this. Each function takes a root (default `document`) and returns the
 // function that undoes it. Plain DOM, no framework: import it in a page `<script>`.
 
+import { mediaUp } from "../components/Layout/breakpoints.js";
+
 const MENU = "[data-ca-nav]";
-const DESKTOP = "(min-width: 900px)";
+const DESKTOP = mediaUp("md");
 
 /**
  * What a `siteHeader()` cannot do without script:

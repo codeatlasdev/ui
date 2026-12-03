@@ -27,7 +27,7 @@
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
   import Button from '../Button/Button.svelte';
   import Drawer from '../Drawer/Drawer.svelte';
-  import { BREAKPOINTS } from '../Layout/layout.js';
+  import { mediaBelow } from '../Layout/breakpoints.js';
   import DataTableCard from './DataTableCard.svelte';
   import DataTableRowActions from './DataTableRowActions.svelte';
   import CellEditor from './DataTableCellEdit.svelte';
@@ -237,7 +237,7 @@
   // Below `md` a row is a card. Measured after mount, so the server HTML is the table.
   let narrow = $state(false);
   onMount(() => {
-    const mq = matchMedia(`(max-width: ${BREAKPOINTS.md - 0.02}px)`);
+    const mq = matchMedia(mediaBelow('md'));
     narrow = mq.matches;
     const on = (e: MediaQueryListEvent) => (narrow = e.matches);
     mq.addEventListener('change', on);

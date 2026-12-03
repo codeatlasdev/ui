@@ -2,14 +2,8 @@
 // (`data-gap="4"`, `data-md-p="2"`, ...). Run: bun scripts/build-layout.ts   (--check fails if stale)
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-	ALIGN,
-	BREAKPOINTS,
-	COLUMNS,
-	DIRECTION,
-	JUSTIFY,
-	SPACE,
-} from "../src/lib/components/Layout/layout.ts";
+import { BREAKPOINTS } from "../src/lib/components/Layout/breakpoints.ts";
+import { ALIGN, COLUMNS, DIRECTION, JUSTIFY, SPACE } from "../src/lib/components/Layout/layout.ts";
 
 const flex = (v: string) => (v === "start" || v === "end" ? `flex-${v}` : v);
 const justify = (v: string) =>

@@ -25,7 +25,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BREAKPOINTS } from "../src/lib/components/Layout/layout.ts";
+import { BREAKPOINTS } from "../src/lib/components/Layout/breakpoints.ts";
 
 /** Every rule `lintSource` can report: each has an entry in the rules registry (`lint: "tokens/<rule>"`). */
 export const TOKEN_RULES = [
@@ -36,6 +36,7 @@ export const TOKEN_RULES = [
 	"input-font-size",
 	"svelte-ignore",
 	"breakpoint",
+	"media-literal",
 	"text-disabled",
 	"focus-ring",
 ] as const;
@@ -129,13 +130,23 @@ export function lintSource(file: string, source: string): Violation[] {
 						'backdrop-filter belongs to styles/surface.css: set data-ca-blur="<role>" on the element (tiers: ultra-thin, thin, regular, thick, chrome, mat-thin, mat-regular, overlay, chrome-layer, tooltip, sheet) or use .ca-surface',
 				});
 
-	// A width in a `matchMedia("(max-width: …)")` string is the same viewport scale as one in a stylesheet.
+	// A width in a `matchMedia("(max-width: …)")` string is the same viewport scale as one in a stylesheet. A script
+	// that can import reads it from the scale (`mediaUp` / `mediaBelow`); an Astro inline script, which ships as
+	// written, keeps a literal on the scale.
 	if (!isHarness && /\.(ts|js|astro|svelte)$/.test(file))
 		for (const m of src.matchAll(
 			/matchMedia\(\s*["'`][^"'`]*?\((min|max)-width:\s*([\d.]+)(px|rem|em)\)/g
 		)) {
+			const line = lineOf(src, m.index ?? 0);
 			const bad = offScale(m[1], m[2], m[3]);
-			if (bad) v.push({ file, line: lineOf(src, m.index ?? 0), rule: "breakpoint", message: bad });
+			if (bad) v.push({ file, line, rule: "breakpoint", message: bad });
+			else if (!file.endsWith(".astro"))
+				v.push({
+					file,
+					line,
+					rule: "media-literal",
+					message: `matchMedia with a typed width: use mediaUp("md") / mediaBelow("md") from @codeatlasdev/ui (Layout/breakpoints.ts in the package)`,
+				});
 		}
 
 	for (const r of regions) {

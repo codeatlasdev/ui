@@ -5,7 +5,7 @@ import {
 	focusDebt,
 	lintSource,
 } from "../scripts/lint-tokens.ts";
-import { BREAKPOINTS } from "../src/lib/components/Layout/layout.ts";
+import { BREAKPOINTS } from "../src/lib/components/Layout/breakpoints.ts";
 
 const rules = (file: string, src: string) => lintSource(file, src).map((v) => v.rule);
 
@@ -135,9 +135,21 @@ describe("lint-tokens", () => {
 		expect(lintSource("x.test.css", css).filter((x) => x.rule === "breakpoint")).toEqual([]);
 	});
 
-	// One owner of the scale (#649): layout.ts. The lint derives from it (the store: responsive.svelte.test.ts), so a new step is one edit.
-	it("the lint takes its scale from layout.ts", () => {
+	// One owner of the scale (#649, #1687): Layout/breakpoints.ts. The lint derives from it (the store: responsive.svelte.test.ts), so a new step is one edit.
+	it("the lint takes its scale from breakpoints.ts", () => {
 		expect(BREAKPOINT_WIDTHS).toEqual(Object.values(BREAKPOINTS));
+	});
+
+	it("a script reads the scale through mediaUp / mediaBelow, never a width it typed (#1687)", () => {
+		expect(rules("motion.ts", 'matchMedia("(max-width: 899.98px)")')).toEqual(["media-literal"]);
+		expect(rules("A.svelte", "<script>matchMedia('(min-width: 900px)')</script>")).toEqual([
+			"media-literal",
+		]);
+		expect(rules("motion.ts", 'matchMedia(mediaBelow("md"))')).toEqual([]);
+		// An inline script ships as written and cannot import: the scale is checked, not the spelling.
+		const inline =
+			'<script is:inline>if (matchMedia("(max-width: 899.98px)").matches) go();</script>';
+		expect(rules("index.astro", inline)).toEqual([]);
 	});
 
 	it("flags an off-scale width in a .astro <style> block and in a matchMedia string", () => {
@@ -146,7 +158,7 @@ describe("lint-tokens", () => {
 		expect(rules("Foo.astro", astro.replace("900px", "899.98px"))).toEqual([]);
 		const ts = 'const small = matchMedia("(max-width: 900px)").matches;';
 		expect(rules("motion.ts", ts)).toEqual(["breakpoint"]);
-		expect(rules("motion.ts", 'matchMedia("(max-width: 899.98px)")')).toEqual([]);
+		expect(rules("motion.ts", 'matchMedia("(max-width: 899.98px)")')).toEqual(["media-literal"]);
 		expect(rules("motion.ts", 'matchMedia("(pointer: coarse)")')).toEqual([]);
 		const inline = '<script is:inline>if (matchMedia("(max-width: 900px)").matches) go();</script>';
 		expect(rules("index.astro", inline)).toEqual(["breakpoint"]);

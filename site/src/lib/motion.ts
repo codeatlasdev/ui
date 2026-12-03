@@ -4,6 +4,8 @@
 //   reduced motion -> nothing runs.
 //   touch / narrow -> native scroll.
 // Glass rule: only opacity, clip-path and transforms on inner wrappers; never on a backdrop-filter element or its ancestors.
+
+import { mediaBelow } from "@codeatlasdev/ui";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -15,7 +17,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Phones and tablets: native scroll only. Mirrors the `touch` class set by the inline script in index.astro. */
 export const touch = () =>
-	matchMedia("(pointer: coarse)").matches || matchMedia("(max-width: 899.98px)").matches;
+	matchMedia("(pointer: coarse)").matches || matchMedia(mediaBelow("md")).matches;
 export { gsap, ScrollTrigger };
 
 let lenis: Lenis | undefined;

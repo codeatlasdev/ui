@@ -225,7 +225,8 @@ const fullName = $derived(`${first} ${last}`);
 | `vh-offset` | No magic offset from the viewport height | Use the shell's inset tokens (`--ca-shell-inset-top`, `--ca-shell-inset-bottom`) or let `AppShellLayout` size the content. |
 | `layout-css` | Spacing comes from the scale | Write `var(--ca-space-3)` (or another step of the scale) instead of a literal length. |
 | `breakpoint-scale` | Width media queries use the breakpoint scale | Use `min-width: 900px` and the like, or a container query when the box and not the window decides. |
-| `breakpoint-scale-css` | Width media queries in the package use the breakpoint scale | Use a width of `BREAKPOINTS` from `Layout/layout.ts`, or a container query. |
+| `breakpoint-scale-css` | Width media queries in the package use the breakpoint scale | Use a width of `BREAKPOINTS`, or a container query. |
+| `breakpoint-from-scale` | A script reads its breakpoint from the scale | `matchMedia(mediaBelow('md'))` with `mediaBelow` / `mediaUp` from `@codeatlasdev/ui`. |
 
 ### Viewport and safe areas
 

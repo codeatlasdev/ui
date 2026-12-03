@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { VIEWPORTS } from "../../../tests/viewports";
-import { BREAKPOINTS } from "../components/Layout/layout.js";
+import { BREAKPOINTS } from "../components/Layout/breakpoints.js";
 import { responsive } from "./responsive.svelte.js";
 
 responsive.init();

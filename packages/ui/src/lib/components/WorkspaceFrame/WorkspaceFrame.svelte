@@ -24,6 +24,7 @@
   import IconButton from '../Button/IconButton.svelte';
   import Sheet from '../Sheet/Sheet.svelte';
   import Tooltip from '../Tooltip/Tooltip.svelte';
+  import { mediaBelow } from '../Layout/breakpoints.js';
   import './workspace-frame.css';
 
   /** Other attributes go to the root `<section>`. */
@@ -85,7 +86,7 @@
   let mobile = $state(false);
 
   $effect(() => {
-    const mq = window.matchMedia('(max-width: 899.98px)');
+    const mq = window.matchMedia(mediaBelow('md'));
     const sync = () => (mobile = mq.matches);
     sync();
     mq.addEventListener('change', sync);

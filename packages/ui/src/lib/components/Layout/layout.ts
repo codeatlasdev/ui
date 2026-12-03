@@ -4,6 +4,7 @@
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 import { devWarn } from "../../utils/dev-warn.js";
+import type { Breakpoint } from "./breakpoints.js";
 
 /** Step of the spacing scale (`--ca-space-<step>`; `0.5` maps to `--ca-space-0-5`). Strings and numbers both work. */
 export const SPACE = [
@@ -11,9 +12,7 @@ export const SPACE = [
 ] as const;
 export type Space = (typeof SPACE)[number] | `${(typeof SPACE)[number]}`;
 
-/** Breakpoints of the shared scale (min-width): sm 600, md 900, lg 1200, xl 1536. `base` has no media query. */
-export const BREAKPOINTS = { sm: 600, md: 900, lg: 1200, xl: 1536 } as const;
-export type Breakpoint = keyof typeof BREAKPOINTS;
+export type { Breakpoint } from "./breakpoints.js";
 
 /** A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. */
 export type Responsive<T> = T | ({ base?: T } & { [B in Breakpoint]?: T });

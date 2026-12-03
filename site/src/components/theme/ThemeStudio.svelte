@@ -1,7 +1,7 @@
 <script lang="ts">
   import {
     Button, IconButton, SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster,
-    toast,
+    mediaUp, toast,
   } from '@codeatlasdev/ui';
   import { Dices, Redo2, RotateCcw, SlidersHorizontal, Undo2 } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
@@ -124,7 +124,7 @@
 
   // ── Restore and persist ─────────────────────────────────────────────────────
   onMount(() => {
-    const mq = matchMedia('(min-width: 900px)');
+    const mq = matchMedia(mediaUp('md'));
     const measure = () => {
       if (studioEl) top = Math.max(0, Math.round(studioEl.getBoundingClientRect().top + scrollY));
     };

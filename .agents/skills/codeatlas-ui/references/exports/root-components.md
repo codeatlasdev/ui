@@ -23,6 +23,16 @@ Replaces `start..caret` with `insertion`; returns the new text and where the car
 function applyTrigger(text: string, caret: number, start: number, insertion: string): { text: string; caret: number }
 ```
 
+## BREAKPOINTS
+
+`import { BREAKPOINTS } from "@codeatlasdev/ui"`
+
+Breakpoints of the shared scale (min-width): sm 600, md 900, lg 1200, xl 1536. `base` has no media query.
+
+```ts
+const BREAKPOINTS: { readonly sm: 600; readonly md: 900; readonly lg: 1200; readonly xl: 1536; }
+```
+
 ## clearDraft
 
 `import { clearDraft } from "@codeatlasdev/ui"`
@@ -197,6 +207,26 @@ Type guard: true for a `NavSection` (a titled group of items), false for a plain
 
 ```ts
 function isNavSection(item: NavItem | NavSection): item is NavSection
+```
+
+## mediaBelow
+
+`import { mediaBelow } from "@codeatlasdev/ui"`
+
+`(max-width: 899.98px)` for `md`: below this step; never true together with `mediaUp(bp)`.
+
+```ts
+const mediaBelow: (bp: Breakpoint) => string
+```
+
+## mediaUp
+
+`import { mediaUp } from "@codeatlasdev/ui"`
+
+`(min-width: 900px)` for `md`: from this step up.
+
+```ts
+const mediaUp: (bp: Breakpoint) => string
 ```
 
 ## parsePolicy
