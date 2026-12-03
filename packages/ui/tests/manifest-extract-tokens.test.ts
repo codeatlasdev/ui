@@ -13,6 +13,52 @@ const names = (css: string) => {
 	return [...out.keys()];
 };
 
+describe("a comment describes only the declaration directly under it (#1710)", () => {
+	const described = (body: string) => {
+		const out = new Map<string, { description?: string }>();
+		extractTokens(`@layer a {\n  .q {\n${body}\n  }\n}`, "x.css", out as never);
+		return Object.fromEntries([...out].map(([k, v]) => [k, v.description]));
+	};
+
+	it("a comment followed by a blank line and a section divider describes nothing below", () => {
+		expect(
+			described(`    --ca-a: 1;
+    /* Text on the fill. */
+
+    /* ── Action states ── */
+    --ca-b: 2;`)
+		).toEqual({ "--ca-a": undefined, "--ca-b": undefined });
+	});
+
+	it("a comment followed by a blank line does not describe the next declaration", () => {
+		expect(described("    /* Orphan note. */\n\n    --ca-a: 1;")["--ca-a"]).toBeUndefined();
+	});
+
+	it("a section divider between a comment and a declaration drops the comment", () => {
+		expect(
+			described("    /* Note. */\n    /* ── Next group ── */\n    --ca-a: 1;")["--ca-a"]
+		).toBeUndefined();
+	});
+
+	it("only the first declaration under a comment takes it; the next one has none", () => {
+		expect(described("    /* The gap. */\n    --ca-a: 1;\n    --ca-b: 2;")).toEqual({
+			"--ca-a": "The gap.",
+			"--ca-b": undefined,
+		});
+	});
+
+	it("a comment on the line of a declaration belongs to that declaration, not to the one below", () => {
+		expect(described("    --ca-a: 1; /* 15px */\n    --ca-b: 2;")).toEqual({
+			"--ca-a": undefined,
+			"--ca-b": undefined,
+		});
+	});
+
+	it("a multi-line comment directly above a declaration still describes it", () => {
+		expect(described("    /* Two\n     * lines. */\n    --ca-a: 1;")["--ca-a"]).toBe("Two lines.");
+	});
+});
+
 describe("extractTokens keeps every rule around comments (#1537)", () => {
 	it("a rule before a comment survives a leading comment and a layer statement", () => {
 		const css = `/* head */

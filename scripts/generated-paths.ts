@@ -8,7 +8,7 @@ const SKILL_REFERENCES = ".agents/skills/codeatlas-ui/references/";
 const isGeneratedSkillReference = (path: string): boolean =>
 	path.startsWith(`${SKILL_REFERENCES}components/`) ||
 	path.startsWith(`${SKILL_REFERENCES}exports/`) ||
-	["components.md", "exports.md", "incorrect-correct.md", "rules.md", "demos.md"].some(
+	["components.md", "exports.md", "incorrect-correct.md", "tokens.md", "rules.md", "demos.md"].some(
 		(f) => path === `${SKILL_REFERENCES}${f}`
 	);
 

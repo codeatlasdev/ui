@@ -47,6 +47,10 @@ src/
 6. API calls belong in `*.api.ts`, not in components or stores.
 7. Constants belong in `*.constants.ts` or top of the file that uses them. Not scattered.
 
+## No literal values
+
+No colour, size, radius, duration or z-index literal: see rule 2 of [codeatlas-ui](../codeatlas-ui/SKILL.md).
+
 ## Naming
 
 | Thing | Convention | Example |

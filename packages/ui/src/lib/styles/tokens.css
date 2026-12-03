@@ -194,6 +194,7 @@
 [data-theme-scope],
 [data-preset],
 [data-style] {
+  /* ── Edges by intent ─────────────────────────────────────────────────── */
   /* Edge of a control nothing else marks (empty field, checkbox box): >= 3:1 on every surface (WCAG 1.4.11). */
   --ca-edge-boundary:  var(--ca-outline-control);
   /* Divider inside one surface; never the only cue of a control. */
@@ -215,6 +216,7 @@
  * theme editor preview and density islands do). */
 :root,
 [data-ca-tokens] {
+  /* ── Typography (derived) ────────────────────────────────────────────── */
   --ca-font-size-h1:      calc(2.25rem * var(--ca-font-scale));    /* 36px */
   --ca-font-size-h2:      calc(1.875rem * var(--ca-font-scale));   /* 30px */
   --ca-font-size-h3:      calc(1.5rem * var(--ca-font-scale));     /* 24px */
@@ -231,6 +233,7 @@
   --ca-font-size-dialog:  calc(1rem * var(--ca-font-scale));       /* 16px: dialog/drawer titles */
   --ca-font-size-lg:      calc(1.125rem * var(--ca-font-scale));   /* 18px: logo names, large UI labels */
   --ca-font-size-xl:      calc(1.375rem * var(--ca-font-scale));   /* 22px: auth headings, quote text */
+  /* ── Radius ──────────────────────────────────────────────────────────── */
   --ca-radius-xs:   calc(var(--ca-radius-base) * 0.4 * var(--ca-radius-scale));
   --ca-radius-sm:   calc(var(--ca-radius-base) * 0.6 * var(--ca-radius-scale));
   --ca-radius-md:   calc(var(--ca-radius-base) * var(--ca-radius-scale));
@@ -241,6 +244,7 @@
   /* "Fully rounded at the current scale": pill/circle decorations (swatches, pips, dots, tags). 0 when a recipe sets radius 0 (square identity). Functional shapes (switch, slider, progress) keep --ca-radius-pill. */
   --ca-radius-round: calc(999px * var(--ca-radius-scale));
   --ca-radius-chip: var(--ca-radius-round);
+  /* ── Motion (derived) ────────────────────────────────────────────────── */
   --ca-duration-press:  calc(80ms * var(--ca-motion-scale));
   --ca-duration-fast:   calc(150ms * var(--ca-motion-scale));
   --ca-duration-base:   calc(240ms * var(--ca-motion-scale));
@@ -250,6 +254,7 @@
   --ca-enter-fast:      calc(var(--ca-duration-fast) * var(--ca-enter-scale));
   --ca-enter-base:      calc(var(--ca-duration-base) * var(--ca-enter-scale));
   --ca-enter-slow:      calc(var(--ca-duration-slow) * var(--ca-enter-scale));
+  /* ── Spacing (derived) ───────────────────────────────────────────────── */
   --ca-space-0-5: calc(var(--ca-space-unit) * 0.5 * var(--ca-density));
   --ca-space-1:   calc(var(--ca-space-unit) * 1 * var(--ca-density));
   --ca-space-1-5: calc(var(--ca-space-unit) * 1.5 * var(--ca-density));
@@ -269,6 +274,7 @@
   --ca-space-16:  calc(var(--ca-space-unit) * 16 * var(--ca-density));
   --ca-space-20:  calc(var(--ca-space-unit) * 20 * var(--ca-density));
   --ca-space-24:  calc(var(--ca-space-unit) * 24 * var(--ca-density));
+  /* ── Layout (derived) ────────────────────────────────────────────────── */
   --ca-gutter:      clamp(var(--ca-space-4), 0.5rem + 3vw, var(--ca-space-12));
   --ca-section-gap: clamp(var(--ca-space-10), 1.5rem + 5vw, var(--ca-space-24));
   --ca-page-px:    var(--ca-gutter);
@@ -359,14 +365,14 @@
 .dark,
 [data-theme-scope="dark"] {
   --ca-tooltip-bg: color-mix(in oklab, var(--ca-surface-overlay) 96%, transparent);
-  /* Shadows */
+  /* ── Shadows (dark) ───────────────────────────────────────────────────── */
   --ca-shadow-xs: 0 1px 3px oklch(0 0 0 / 0.30);
   --ca-shadow-sm: 0 2px 6px oklch(0 0 0 / 0.30);
   --ca-shadow-md: 0 4px 12px oklch(0 0 0 / 0.30);
   --ca-shadow-lg: 0 8px 24px oklch(0 0 0 / 0.35);
   --ca-shadow-xl: 0 16px 40px oklch(0 0 0 / 0.40);
 
-  /* Semantic */
+  /* ── Semantic colours (dark) ──────────────────────────────────────────── */
   --ca-semantic-secondary: oklch(0.250 0.005 88);
   --ca-semantic-success:   oklch(0.86 0.165 150);
   --ca-semantic-warning:   oklch(0.86 0.155 88);
@@ -378,13 +384,13 @@
   --ca-semantic-warning-contrast: oklch(0.10 0 0);
   --ca-semantic-info-contrast: oklch(0.10 0 0);
 
-  /* Action states */
+  /* ── Action states (dark) ─────────────────────────────────────────────── */
   --ca-action-hover:       oklch(1 0 0 / 0.075);
   --ca-action-selected:    oklch(1 0 0 / 0.13);
   --ca-action-disabled:    oklch(1 0 0 / 0.30);
   --ca-action-disabled-bg: oklch(1 0 0 / 0.10);
 
-  /* Glass optical constants */
+  /* ── Glass optical constants (dark) ───────────────────────────────────── */
   --ca-glass-rim:         oklch(1 0 0 / 0.22);
   --ca-glass-rim-opacity: 0.22;
   --ca-glass-highlight:   oklch(1 0 0 / 0.08);
