@@ -186,6 +186,7 @@
     {type}
     {rel}
     class="ca-btn ca-btn--{look} ca-btn--{size} {className}"
+    data-ca-edge={look === 'outlined' || undefined}
     class:ca-btn--neutral={neutral}
     class:ca-btn--danger={danger}
     class:ca-btn--between={align === 'between'}
@@ -215,6 +216,7 @@
     type={(type as 'button' | 'submit' | 'reset' | undefined) ?? 'button'}
     disabled={isDisabled && !reasoned}
     class="ca-btn ca-btn--{look} ca-btn--{size} {className}"
+    data-ca-edge={look === 'outlined' || undefined}
     class:ca-btn--neutral={neutral}
     class:ca-btn--danger={danger}
     class:ca-btn--between={align === 'between'}
@@ -346,7 +348,7 @@
     /* Outlined */
     .ca-btn--outlined {
       background: transparent;
-      border: var(--ca-border-width) solid var(--ca-brand-main);
+      border: var(--ca-border-width) solid var(--ca-edge-border, var(--ca-brand-main));
       color: var(--ca-brand-text);
     }
     .ca-btn--outlined:hover:not(:disabled) {
@@ -366,7 +368,7 @@
     /* Neutral tone (outlined, ghost): a secondary action next to a brand one. Label, border and the
        hover/pressed fills come from neutral tokens, never --ca-brand-*. */
     .ca-btn--neutral.ca-btn--outlined {
-      border-color: var(--ca-outline-control);
+      border-color: var(--ca-edge-border, var(--ca-outline-control));
       color: var(--ca-text-primary);
     }
     .ca-btn--neutral.ca-btn--ghost {
@@ -386,7 +388,7 @@
     /* Danger tone (outlined, ghost): a quiet destructive action. Label, border and tints come from the error
        semantic; the tints stop at 10% so the label keeps 4.5:1 on them in every preset (#700, contrast.test.ts). */
     .ca-btn--danger.ca-btn--outlined {
-      border-color: var(--ca-semantic-error);
+      border-color: var(--ca-edge-border, var(--ca-semantic-error));
       color: var(--ca-semantic-error);
     }
     .ca-btn--danger.ca-btn--ghost {
