@@ -5,6 +5,7 @@
 // absolute http(s) or `mailto:`, a colour only when it is `#rrggbb`. A field can never add markup or run script.
 import { type Block, defineBlocks } from "../content/blocks.js";
 import { type Inline, parseInline } from "../markdown/parse.js";
+import { readableOn } from "../utils/css-color.js";
 
 export interface EmailSettings {
 	/** The `<title>`; mail apps show their own subject line. */
@@ -98,17 +99,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const color = (v: unknown, fallback: string) =>
 	typeof v === "string" && HEX.test(v) ? v.toLowerCase() : fallback;
 const channels = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-const lin = (c: number) =>
-	c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4;
-const luminance = (hex: string) => {
-	const [r, g, b] = channels(hex).map(lin);
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-/** `#000000` or `#ffffff`, whichever reads better on `hex`. */
-export function readableOn(hex: string): string {
-	const l = luminance(hex);
-	return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
-}
+
 const mix = (a: string, b: string, t: number) =>
 	`#${channels(a)
 		.map((c, i) =>

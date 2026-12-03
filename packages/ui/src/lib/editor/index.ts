@@ -1,5 +1,7 @@
 // @codeatlasdev/ui/editor: a rich text editor with variables, and an email builder.
 // RichTextEditor needs the optional peers `lexical`, `@lexical/rich-text` and `@lexical/history`.
+
+export { readableOn } from "../utils/css-color.js";
 export { default as EmailBuilder } from "./EmailBuilder.svelte";
 export {
 	defaultEmailDesign,
@@ -7,7 +9,6 @@ export {
 	type EmailSettings,
 	emailBlocks,
 	parseEmailDesign,
-	readableOn,
 	renderEmailHtml,
 	serializeEmailDesign,
 } from "./email.js";

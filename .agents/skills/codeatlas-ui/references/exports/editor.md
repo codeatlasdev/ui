@@ -60,10 +60,10 @@ function parseRich(source: string, variables: readonly Variable[]): RichDoc
 
 `import { readableOn } from "@codeatlasdev/ui/editor"`
 
-`#000000` or `#ffffff`, whichever reads better on `hex`.
+`#000000` or `#ffffff`, whichever has the higher WCAG contrast on `color` (alpha ignored). Black when the color cannot be evaluated.
 
 ```ts
-function readableOn(hex: string): string
+function readableOn(color: string): "#000000" | "#ffffff"
 ```
 
 ## renderEmailHtml

@@ -1,4 +1,5 @@
 import { DEV } from "esm-env";
+import { WCAG, wcagRatio } from "./color-space.js";
 import { devWarn } from "./dev-warn.js";
 
 type RGBA = [number, number, number, number];
@@ -21,18 +22,13 @@ function rgba(color: string): RGBA | null {
 	return [r, g, b, a / 255];
 }
 
+const rgb01 = (c: RGBA): [number, number, number] => [c[0] / 255, c[1] / 255, c[2] / 255];
 const over = (top: RGBA, under: RGBA): RGBA => [
 	top[0] * top[3] + under[0] * (1 - top[3]),
 	top[1] * top[3] + under[1] * (1 - top[3]),
 	top[2] * top[3] + under[2] * (1 - top[3]),
 	1,
 ];
-const lum = (c: RGBA) =>
-	[c[0], c[1], c[2]]
-		.map((v) => v / 255)
-		.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-		.reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-
 /**
  * WCAG contrast of an element's text on what is painted behind it: its background composited over every
  * ancestor's until an opaque one (the page canvas is white). Null when a colour cannot be read.
@@ -51,13 +47,12 @@ export function checkContrast(el: HTMLElement): { ratio: number; fg: string; bg:
 	const fgRaw = rgba(color);
 	if (!fgRaw) return null;
 	const fg = over(fgRaw, bg);
-	const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
 	const hex = (c: RGBA) =>
 		`#${c
 			.slice(0, 3)
 			.map((v) => Math.round(v).toString(16).padStart(2, "0"))
 			.join("")}`;
-	return { ratio: (a + 0.05) / (b + 0.05), fg: hex(fg), bg: hex(bg) };
+	return { ratio: wcagRatio(rgb01(fg), rgb01(bg)), fg: hex(fg), bg: hex(bg) };
 }
 
 /**
@@ -72,7 +67,7 @@ export function devContrast(component: string) {
 			// A loading placeholder hides its text on purpose.
 			if (el.closest("[aria-busy='true'], [data-skeleton]")) return;
 			const r = checkContrast(el);
-			if (r && r.ratio < 4.5)
+			if (r && r.ratio < WCAG.AA)
 				devWarn(
 					`contrast-${component}-${r.fg}-${r.bg}`,
 					`<${component}> text ${r.fg} on ${r.bg}: contrast ${r.ratio.toFixed(2)}:1, under WCAG AA (4.5:1): check the theme's pair for it (codeatlas-ui theme check).`

@@ -2,7 +2,16 @@
 // DOM-free, so they run in Vite, Astro, workers and the browser alike. Everything is built on the
 // parser the theme build already trusts (`evalColor`) and the OKLab matrices of `palette-generator`.
 
-import { oklabToRgb, type ParsedColor } from "./css-color.js";
+import {
+	hexByte,
+	oklabToRgb,
+	oklchToLinearRgb,
+	rgbToHex,
+	rgbToOklab,
+	srgbEncode,
+	WCAG,
+	wcagRatio,
+} from "./color-space.js";
 import { compositeOver, evalColor } from "./css-color-mix.js";
 import { hexToOklch, oklchToHex } from "./palette-generator.js";
 
@@ -17,15 +26,10 @@ export interface Oklch {
 
 const round = (n: number, p: number) => Number(n.toFixed(p));
 
-const hex2 = (v: number) =>
-	Math.round(Math.min(1, Math.max(0, v)) * 255)
-		.toString(16)
-		.padStart(2, "0");
-
 /** Opaque `#rrggbb` of any color the theme parser understands (alpha is dropped). Null if it cannot be evaluated. */
 export function toHex(color: string): string | null {
 	const p = evalColor(color);
-	return p ? `#${p.rgb.map(hex2).join("")}` : null;
+	return p ? rgbToHex(p.rgb) : null;
 }
 
 /** OKLCH of any evaluable CSS color (alpha dropped). Null if it cannot be evaluated. */
@@ -44,20 +48,6 @@ export function oklchHex({ l, c, h }: Oklch): string {
 	return oklchToHex(`oklch(${l.toFixed(5)} ${c.toFixed(5)} ${h.toFixed(3)})`);
 }
 
-/** Linear sRGB of an OKLCH triple, not clamped: a channel outside 0..1 is outside the sRGB gamut. */
-function linearRgb({ l, c, h }: Oklch): [number, number, number] {
-	const a = c * Math.cos((h * Math.PI) / 180);
-	const b = c * Math.sin((h * Math.PI) / 180);
-	const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-	const M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-	const S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	return [
-		4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S,
-		-1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S,
-		-0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S,
-	];
-}
-
 /**
  * The largest chroma that still fits the sRGB gamut at lightness `l` and hue `h` (0 at black and
  * white), found by bisection to 0.0005. A color picker draws its chroma axis up to it so the area
@@ -65,7 +55,7 @@ function linearRgb({ l, c, h }: Oklch): [number, number, number] {
  */
 export function maxChroma(l: number, h: number): number {
 	if (l <= 0 || l >= 1) return 0;
-	const inside = (c: number) => linearRgb({ l, c, h }).every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+	const inside = (c: number) => oklchToLinearRgb(l, c, h).every((v) => v >= -1e-4 && v <= 1 + 1e-4);
 	let lo = 0;
 	let hi = 0.5;
 	while (hi - lo > 0.0005) {
@@ -98,14 +88,11 @@ export function oklchSlice(
 	for (let y = 0; y < height; y++) {
 		const l = 1 - (y + 0.5) / height;
 		for (let x = 0; x < width; x++) {
-			const rgb = linearRgb({ l, c: ((x + 0.5) / width) * cmax, h });
+			const rgb = oklchToLinearRgb(l, ((x + 0.5) / width) * cmax, h);
 			if (rgb.some((v) => v < -1e-4 || v > 1 + 1e-4)) continue;
 			const i = (y * width + x) * 4;
 			for (let k = 0; k < 3; k++) {
-				const v = Math.min(1, Math.max(0, rgb[k] ?? 0));
-				out[i + k] = Math.round(
-					(v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055) * 255
-				);
+				out[i + k] = Math.round(srgbEncode(rgb[k] ?? 0) * 255);
 			}
 			out[i + 3] = 255;
 		}
@@ -120,7 +107,7 @@ export function oklchSlice(
 export function formatColor(color: Oklch, alpha: number, format: "oklch" | "hex"): string {
 	const a = round(Math.min(1, Math.max(0, alpha)), 2);
 	if (format === "hex") {
-		return a < 1 ? `${oklchHex(color)}${hex2(a)}` : oklchHex(color);
+		return a < 1 ? `${oklchHex(color)}${hexByte(a)}` : oklchHex(color);
 	}
 	return a < 1 ? formatOklch(color).replace(/\)$/, ` / ${a})`) : formatOklch(color);
 }
@@ -136,12 +123,9 @@ export function parseColorInput(
 	if (/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(t)) t = `#${t}`;
 	const p = evalColor(t);
 	if (!p) return null;
-	const hex = `#${p.rgb.map(hex2).join("")}`;
+	const hex = rgbToHex(p.rgb);
 	return { hex, oklch: hexToOklch(hex), alpha: p.alpha, css: t };
 }
-
-const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const lum = (c: ParsedColor["rgb"]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 
 /**
  * WCAG contrast ratio of `fg` on `bg`. A translucent `fg` is composited over `bg`, and a
@@ -154,15 +138,20 @@ export function contrast(fg: string, bg: string): number | null {
 	if (!f || !b) return null;
 	const base = compositeOver(b, [1, 1, 1]);
 	const top = compositeOver(f, base);
-	const [hi, lo] = [lum(top), lum(base)].sort((x, y) => y - x);
-	return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+	return wcagRatio(top, base);
 }
 
 export type WcagLevel = "AAA" | "AA" | "AA-large" | "fail";
 
 /** WCAG level a ratio reaches for normal text: AAA 7, AA 4.5, AA-large 3 (large text and UI parts), else fail. */
 export function wcagLevel(ratio: number): WcagLevel {
-	return ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA-large" : "fail";
+	return ratio >= WCAG.AAA
+		? "AAA"
+		: ratio >= WCAG.AA
+			? "AA"
+			: ratio >= WCAG.AA_LARGE
+				? "AA-large"
+				: "fail";
 }
 
 // ─── Palette extraction (logo / image → brand colors) ────────────────────────
@@ -175,18 +164,6 @@ export interface PaletteColor {
 }
 
 type Lab = [number, number, number];
-
-const toLab = (rgb: [number, number, number]): Lab => {
-	const [r, g, b] = rgb.map(lin) as [number, number, number];
-	const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-	const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-	const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-	return [
-		0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-	];
-};
 
 const labDist = (a: Lab, b: Lab) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 
@@ -206,7 +183,11 @@ export function extractPalette(
 	for (let i = 0; i < total; i += stride) {
 		if ((rgba[i * 4 + 3] ?? 255) < 128) continue;
 		px.push(
-			toLab([(rgba[i * 4] ?? 0) / 255, (rgba[i * 4 + 1] ?? 0) / 255, (rgba[i * 4 + 2] ?? 0) / 255])
+			rgbToOklab([
+				(rgba[i * 4] ?? 0) / 255,
+				(rgba[i * 4 + 1] ?? 0) / 255,
+				(rgba[i * 4 + 2] ?? 0) / 255,
+			])
 		);
 	}
 	if (px.length === 0) return [];
@@ -265,7 +246,7 @@ export function extractPalette(
 	}
 	return merged.map(({ lab, n }) => {
 		// The hex comes from the unrounded center so a single-color cluster returns its exact color.
-		const hex = `#${oklabToRgb(lab[0], lab[1], lab[2]).map(hex2).join("")}`;
+		const hex = rgbToHex(oklabToRgb(lab[0], lab[1], lab[2]));
 		return { hex, oklch: hexToOklch(hex), share: n / px.length };
 	});
 }

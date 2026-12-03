@@ -7,6 +7,8 @@
  * Crimson = generate(26, 0.23, 0.44)
  */
 
+import { hexToRgb, oklchToRgb, rgbToHex, rgbToOklch, WCAG, wcagRatio } from "./color-space.js";
+
 export interface PresetTokens {
 	// ── Light ──────────────────────────────────────────────────
 	brandMain: string;
@@ -119,7 +121,7 @@ function cl(n: number) {
 const WHITE = "oklch(1 0 0)";
 const INK = "oklch(0.10 0 0)";
 /** WCAG AA for normal text. */
-const AA = 4.5;
+const AA = WCAG.AA;
 
 // ── Role solvers (WCAG 1.4.3 / 1.4.11) ───────────────────────────────────────
 // Tokens that must hold a ratio against known neighbours are solved, not guessed: the lightness
@@ -129,16 +131,9 @@ type RGB = [number, number, number];
 
 /** OKLCH → encoded sRGB 0..1 (gamut-clipped), the space browsers blend alpha in. */
 function encoded(L: number, C: number, H: number): RGB {
-	const hex = oklchToHex(`oklch(${L} ${C} ${H})`);
-	return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as RGB;
+	return hexToRgb(oklchToHex(`oklch(${L} ${C} ${H})`));
 }
-const toLinear = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const lumOf = (c: RGB) =>
-	0.2126 * toLinear(c[0]) + 0.7152 * toLinear(c[1]) + 0.0722 * toLinear(c[2]);
-const ratioOf = (a: RGB, b: RGB) => {
-	const [hi, lo] = [lumOf(a), lumOf(b)].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
-};
+const ratioOf = wcagRatio;
 const blend = (fg: RGB, a: number, bg: RGB): RGB =>
 	fg.map((v, i) => v * a + bg[i] * (1 - a)) as RGB;
 
@@ -361,49 +356,19 @@ export function contrastRatio(a: string, b: string): number | null {
 const ERROR_FILL = { l: 0.52, c: 0.2, h: 22 };
 
 /**
- * Convert `#rrggbb` (sRGB) to OKLCH via OKLab (Björn Ottosson's matrices).
+ * Convert `#rrggbb` (sRGB) to OKLCH via OKLab (Björn Ottosson's matrices), rounded to 3 decimals.
  * Hue is 0 for achromatic colors.
  */
 export function hexToOklch(hex: string): { l: number; c: number; h: number } {
-	const [R, G, B] = [1, 3, 5].map((i) => {
-		const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-	});
-	const l_ = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-	const m_ = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-	const s_ = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-	const L = 0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_;
-	const a = 1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_;
-	const b = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_;
-	const c = Math.hypot(a, b);
-	const h = c < 1e-4 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
-	return { l: r(L), c: r(c), h: r(h) };
+	const { l, c, h } = rgbToOklch(hexToRgb(hex));
+	return { l: r(l), c: r(c), h: r(h) };
 }
 
 /** Convert an opaque `oklch(L C H)` string to `#rrggbb` (gamut-clipped). For browser chrome/canvas. */
 export function oklchToHex(color: string): string {
 	const m = color.match(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
 	if (!m) throw new Error(`[codeatlasdev/ui] not an oklch() color: ${color}`);
-	const [L, C, H] = [+m[1], +m[2], (+m[3] * Math.PI) / 180];
-	const a = C * Math.cos(H);
-	const b = C * Math.sin(H);
-	const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-	const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-	const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	const lin = [
-		4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
-		-1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
-		-0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
-	];
-	return `#${lin
-		.map((v) => {
-			const x = Math.max(0, Math.min(1, v));
-			const g = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
-			return Math.round(g * 255)
-				.toString(16)
-				.padStart(2, "0");
-		})
-		.join("")}`;
+	return rgbToHex(oklchToRgb(+m[1], +m[2], +m[3]));
 }
 
 /** How much lighter the dark scheme's brand main is than the light one (so it reads on dark surfaces). */

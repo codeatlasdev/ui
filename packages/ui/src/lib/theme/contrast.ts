@@ -3,6 +3,7 @@
 // package barrel. The runtime entries (seo/pwa.ts) never import it, so the color evaluation stays
 // out of the bundles that only need `defineTheme` for its defaults.
 
+import { WCAG, wcagRatio } from "../utils/color-space.js";
 import type { ParsedColor } from "../utils/css-color.js";
 import { compositeOver, evalColor } from "../utils/css-color-mix.js";
 import { contrastRatio } from "../utils/palette-generator.js";
@@ -19,7 +20,7 @@ export interface PresetContrastIssue {
 }
 
 /** WCAG AA for normal text: the floor for a label on a brand fill. */
-const AA = 4.5;
+const AA = WCAG.AA;
 
 /** Label roles on a solid fill, measured as a pair at 4.5:1. `fallback`: the stylesheet fill when the preset sets only the label. */
 const FILL_PAIRS = [
@@ -62,8 +63,8 @@ const MEASURED_ROLES = [
 	{ role: "textSecondary", min: AA, use: "text" },
 	{ role: "textHint", min: AA, use: "text" },
 	{ role: "brandText", min: AA, use: "brand text" },
-	{ role: "borderControl", min: 3, use: "a control edge" },
-	{ role: "focusRing", min: 3, use: "a focus ring" },
+	{ role: "borderControl", min: WCAG.AA_LARGE, use: "a control edge" },
+	{ role: "focusRing", min: WCAG.AA_LARGE, use: "a focus ring" },
 ] as const;
 type TextRole = "text" | "textSecondary" | "textHint";
 
@@ -75,15 +76,6 @@ const SURFACE_TOKENS = [
 	"--ca-surface-raised",
 	"--ca-surface-overlay",
 ] as const;
-
-/** WCAG ratio between two opaque encoded-sRGB colors. */
-function rgbRatio(a: [number, number, number], b: [number, number, number]): number {
-	const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-	const lum = (c: [number, number, number]) =>
-		0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-	const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-	return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
-}
 
 /**
  * The pair each colour role is measured against, by token: what a theme that maps its own colours onto the kit
@@ -134,7 +126,7 @@ function glassOverlayIssues(
 				for (const role of OVERLAY_TEXT) {
 					const color = evalColor(vars[ROLE_TOKENS[role]] ?? "");
 					if (!color) continue;
-					const ratio = rgbRatio(compositeOver(color, bg), bg);
+					const ratio = wcagRatio(compositeOver(color, bg), bg);
 					if (ratio < worst) [worst, weakest] = [ratio, role];
 				}
 			}
@@ -203,7 +195,7 @@ export function presetContrastIssues(
 				const worst = Math.min(
 					...surfaces.map((s) => {
 						const bg = compositeOver(muted, s);
-						return rgbRatio(compositeOver(text, bg), bg);
+						return wcagRatio(compositeOver(text, bg), bg);
 					})
 				);
 				if (worst >= AA) continue;
@@ -219,7 +211,7 @@ export function presetContrastIssues(
 				if (set[role] === undefined) continue;
 				const color = evalColor(vars[ROLE_TOKENS[role]] ?? "");
 				if (!color || surfaces.length === 0) continue;
-				const worst = Math.min(...surfaces.map((s) => rgbRatio(compositeOver(color, s), s)));
+				const worst = Math.min(...surfaces.map((s) => wcagRatio(compositeOver(color, s), s)));
 				if (worst >= min) continue;
 				issues.push({
 					preset: p.id,
@@ -238,7 +230,7 @@ export function presetContrastIssues(
 				const worst = Math.min(
 					...surfaces.map((s) => {
 						const bg = compositeOver(fill, s);
-						return rgbRatio(compositeOver(text, bg), bg);
+						return wcagRatio(compositeOver(text, bg), bg);
 					})
 				);
 				if (worst >= AA) continue;

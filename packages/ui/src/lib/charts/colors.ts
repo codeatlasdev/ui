@@ -1,13 +1,7 @@
 // ─── Chart colour maths (#1129): pure, canvas-safe hex in and out ───────────────
+import { hexToRgb, relativeLuminance, WCAG } from "../utils/color-space.js";
 import { contrastRatio, hexToOklch, oklchToHex } from "../utils/palette-generator.js";
 
-const lum = (hex: string) => {
-	const [r, g, b] = [1, 3, 5].map((i) => {
-		const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-	});
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
 const hex = (l: number, c: number, h: number) =>
 	oklchToHex(`oklch(${l.toFixed(4)} ${c.toFixed(4)} ${h.toFixed(2)})`);
 
@@ -15,10 +9,10 @@ const hex = (l: number, c: number, h: number) =>
  * `color` moved in OKLCH lightness (hue kept) until it reads `min`:1 on `bg`: darker on a light card,
  * lighter on a dark one. A colour that already passes comes back unchanged. Both `#rrggbb`.
  */
-export function withContrast(color: string, bg: string, min = 3): string {
+export function withContrast(color: string, bg: string, min = WCAG.AA_LARGE): string {
 	if ((contrastRatio(color, bg) ?? 0) >= min) return color;
 	const { l, c, h } = hexToOklch(color);
-	const step = lum(bg) > 0.18 ? -0.01 : 0.01;
+	const step = relativeLuminance(hexToRgb(bg)) > 0.18 ? -0.01 : 0.01;
 	for (let L = l + step; L > 0.05 && L < 0.98; L += step) {
 		// Chroma shrinks with lightness so the colour stays in the sRGB gamut instead of clipping off hue.
 		const out = hex(L, Math.min(c, L * 0.4), h);
@@ -120,11 +114,4 @@ export function scaleColors(
 		});
 	const middle = steps % 2 ? [hex(from, 0, 0)] : [];
 	return [...side(DIVERGE[0]), ...middle, ...side(DIVERGE[1]).reverse()];
-}
-
-/** Black or white, whichever reads better as text on `bg` (`#rrggbb`): the label of a treemap tile. */
-export function readableOn(bg: string): "#000000" | "#ffffff" {
-	return (contrastRatio("#000000", bg) ?? 0) >= (contrastRatio("#ffffff", bg) ?? 0)
-		? "#000000"
-		: "#ffffff";
 }

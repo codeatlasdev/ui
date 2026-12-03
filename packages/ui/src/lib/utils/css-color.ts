@@ -5,36 +5,20 @@
 // Colors the parser cannot evaluate (`var()`, named keywords, relative color syntax) are valid but
 // `parseCssColor` returns null for them (`color-mix()` too, unless the caller passes the evaluator from `css-color-mix.ts`), so a contrast check skips them instead of guessing.
 
+import { clamp01, oklchToRgb, type Rgb, wcagRatio } from "./color-space.js";
+
 /** Encoded sRGB 0..1 and alpha 0..1, the space and order browsers blend in. */
 export interface ParsedColor {
-	rgb: [number, number, number];
+	rgb: Rgb;
 	alpha: number;
 }
 
 const NUM = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)";
 const ALPHA = `(?:\\s*/\\s*(${NUM})(%)?)?`;
-export const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
 function alphaOf(value: string | undefined, percent: string | undefined): number {
 	if (value === undefined) return 1;
 	return clamp01(percent ? Number.parseFloat(value) / 100 : Number.parseFloat(value));
-}
-
-const encode = (lin: number) => {
-	const x = clamp01(lin);
-	return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
-};
-
-/** OKLab → encoded sRGB (gamut-clipped by clamping, like the rest of the package). */
-export function oklabToRgb(L: number, a: number, b: number): [number, number, number] {
-	const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-	const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-	const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	return [
-		encode(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-		encode(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-		encode(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-	];
 }
 
 function hexColor(t: string): ParsedColor | null {
@@ -69,9 +53,8 @@ function oklchColor(t: string): ParsedColor | null {
 	if (!m) return null;
 	const L = m[2] ? Number.parseFloat(m[1]) / 100 : Number.parseFloat(m[1]);
 	const C = Number.parseFloat(m[3]);
-	const H = (Number.parseFloat(m[4]) * Math.PI) / 180;
 	return {
-		rgb: oklabToRgb(L, C * Math.cos(H), C * Math.sin(H)),
+		rgb: oklchToRgb(L, C, Number.parseFloat(m[4])),
 		alpha: alphaOf(m[5], m[6]),
 	};
 }
@@ -132,4 +115,14 @@ export function isCssColor(value: string): boolean {
 	if (depth !== 0) return false;
 	if (parseCssColor(t)) return true;
 	return /^(?:var|color-mix|color|light-dark|hsl|hsla|hwb|lab|lch|oklab|oklch|rgb|rgba)\(/i.test(t);
+}
+
+/**
+ * `#000000` or `#ffffff`, whichever has the higher WCAG contrast on `color` (alpha ignored). Black
+ * when the color cannot be evaluated.
+ */
+export function readableOn(color: string): "#000000" | "#ffffff" {
+	const p = parseCssColor(color);
+	if (!p) return "#000000";
+	return wcagRatio([0, 0, 0], p.rgb) >= wcagRatio([1, 1, 1], p.rgb) ? "#000000" : "#ffffff";
 }

@@ -95,7 +95,7 @@ describe("scaleColors (#1129)", () => {
 
 describe("readableOn (#776)", () => {
 	it("picks black on a light fill and white on a dark one", async () => {
-		const { readableOn } = await import("../src/lib/charts/colors.js");
+		const { readableOn } = await import("../src/lib/utils/css-color.js");
 		expect(readableOn("#f59e0b")).toBe("#000000");
 		expect(readableOn("#fde68a")).toBe("#000000");
 		expect(readableOn("#1e3a8a")).toBe("#ffffff");
