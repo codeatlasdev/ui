@@ -3,6 +3,8 @@
 // function that undoes it. Plain DOM, no framework: import it in a page `<script>`.
 
 const MENU = "[data-ca-nav]";
+// The `md` step written out: a call to mediaUp costs this bundle its size budget. tests/breakpoints-css.test.ts
+// holds it equal to mediaUp("md").
 const DESKTOP = "(min-width: 900px)";
 
 /**

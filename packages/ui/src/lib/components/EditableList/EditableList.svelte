@@ -24,6 +24,7 @@
   import SearchField from '../SearchField/SearchField.svelte';
   import Sheet from '../Sheet/Sheet.svelte';
   import SortableList, { type SortableListReorder } from '../SortableList/SortableList.svelte';
+  import { mediaBelow } from '../Layout/breakpoints.js';
 
   interface Props {
     items: T[];
@@ -119,7 +120,7 @@
   // Below 900px the panel is a bottom sheet. Server and first render are the side panel (closed: nothing to mismatch).
   let narrow = $state(false);
   onMount(() => {
-    const mq = matchMedia('(max-width: 899.98px)');
+    const mq = matchMedia(mediaBelow('md'));
     const sync = () => (narrow = mq.matches);
     sync();
     mq.addEventListener('change', sync);

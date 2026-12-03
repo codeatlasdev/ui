@@ -28,6 +28,7 @@
   import { reducedMotion } from '../stores/reduced-motion.svelte.js';
   import { devWarn } from '../utils/dev-warn.js';
   import { chapterAt, cueAt, formatTime, parseVtt, sortChapters, type Cue } from './vtt.js';
+  import { mediaBelow } from '../components/Layout/breakpoints.js';
   const t = useMessages(videoPlayer);
 
   /**
@@ -303,7 +304,7 @@
   }
 
   const phone = () =>
-    typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 599.98px)').matches;
+    typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && matchMedia(mediaBelow('sm')).matches;
 
   async function toggle() {
     if (playing) return pause();

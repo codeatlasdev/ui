@@ -4,6 +4,7 @@
   import FloatingLayer from './FloatingLayer.svelte';
   import Sheet from '../Sheet/Sheet.svelte';
   import { createTriggerProps, tabIntoPopup } from './trigger.js';
+  import { mediaBelow } from '../Layout/breakpoints.js';
 
   interface Props {
     class?: string;
@@ -58,7 +59,7 @@
   let narrow = $state(false);
   $effect(() => {
     if (mobile !== 'sheet') return;
-    const mq = matchMedia('(max-width: 899.98px)');
+    const mq = matchMedia(mediaBelow('md'));
     const sync = () => (narrow = mq.matches);
     sync();
     mq.addEventListener('change', sync);

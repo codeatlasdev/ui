@@ -303,12 +303,25 @@ export const layout: RuleTopic = {
 			check:
 				"A width `@media` or `matchMedia` in the package or site CSS uses 600, 900, 1200 or 1536 px (max-width minus 0.02); a container query is exempt.",
 			why: "One scale of breakpoints keeps every component changing at the same widths.",
-			fix: "Use a width of `BREAKPOINTS` from `Layout/layout.ts`, or a container query.",
+			fix: "Use a width of `BREAKPOINTS`, or a container query.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
 			checkable: "static",
 			lint: "tokens/breakpoint",
+		},
+		{
+			id: "breakpoint-from-scale",
+			title: "A script reads its breakpoint from the scale",
+			check:
+				"A `matchMedia` width query in the package or site script is `mediaUp(step)` or `mediaBelow(step)`, not a typed width (an Astro inline script, which cannot import, is exempt).",
+			why: "A typed width is a second copy of the scale: it drifts when the scale changes and an agent copies it.",
+			fix: "`matchMedia(mediaBelow('md'))` with `mediaBelow` / `mediaUp` from `@codeatlasdev/ui`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+			lint: "tokens/media-literal",
 		},
 	],
 };

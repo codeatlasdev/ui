@@ -30,6 +30,7 @@
   import DropdownMenuSeparator from '../DropdownMenu/DropdownMenuSeparator.svelte';
   import Sheet from '../Sheet/Sheet.svelte';
   import SegmentedControl from '../ToggleGroup/SegmentedControl.svelte';
+  import { mediaBelow } from '../Layout/breakpoints.js';
   const t = useMessages(accountMenu);
 
   interface Props {
@@ -82,7 +83,7 @@
 
   let narrow = $state(false);
   onMount(() => {
-    const mq = matchMedia('(max-width: 899.98px)');
+    const mq = matchMedia(mediaBelow('md'));
     narrow = mq.matches;
     const on = () => (narrow = mq.matches);
     mq.addEventListener('change', on);

@@ -54,7 +54,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { BREAKPOINTS } from "../lib/components/Layout/layout.ts";
+import { BREAKPOINTS } from "../lib/components/Layout/breakpoints.ts";
 import {
 	CONTRAST_PAIRS,
 	SURFACES as ON_SURFACES,

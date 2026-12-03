@@ -1,4 +1,5 @@
 import { tick } from "svelte";
+import { mediaUp } from "../components/Layout/breakpoints.js";
 import type { canvas as canvasGroup } from "../i18n/groups/canvas.js";
 import type { MessagesOf } from "../i18n/state.svelte.js";
 import { announce } from "../utils/announce.js";
@@ -66,10 +67,10 @@ export class CanvasState {
 	/** Keyboard or pointer connection in progress: the output and the targets it may reach. */
 	connect = $state.raw<{ from: Endpoint; targets: Endpoint[]; index: number; preview?: Point }>();
 	dragging = $state(false);
-	/** The minimap is shown: the saved choice, else on from 1280px (it covers blocks on a small screen). */
+	/** The minimap is shown: the saved choice, else on from the `lg` step (it covers blocks on a small screen). */
 	minimap = $state(
 		storageGet<boolean | undefined>(MINIMAP_KEY, undefined) ??
-			(typeof window !== "undefined" && window.matchMedia?.("(min-width: 1280px)").matches === true)
+			(typeof window !== "undefined" && window.matchMedia?.(mediaUp("lg")).matches === true)
 	);
 	/** The viewport element, set by `<Canvas>`. */
 	el: HTMLElement | undefined;

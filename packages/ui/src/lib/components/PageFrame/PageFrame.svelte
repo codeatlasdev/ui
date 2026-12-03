@@ -9,6 +9,7 @@
   import { stageInsets } from '../../stores/stage-insets.svelte.js';
   import { provideSectionHeadingLevel } from '../PageShell/heading-context.js';
   import { warnNoMain } from '../../utils/warn-no-main.js';
+  import { mediaBelow } from '../Layout/breakpoints.js';
 
   /**
    * PageFrame: the page container for a map-first app, where a live stage (map, canvas) sits
@@ -119,7 +120,7 @@
 
   // The same 900px the shell uses to swap rail for bottom navigation.
   $effect(() => {
-    const mq = window.matchMedia('(max-width: 899.98px)');
+    const mq = window.matchMedia(mediaBelow('md'));
     const sync = () => (mobile = mq.matches);
     sync();
     mq.addEventListener('change', sync);

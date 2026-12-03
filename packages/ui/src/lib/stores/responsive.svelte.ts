@@ -1,6 +1,6 @@
 // ─── Responsive breakpoint store (Svelte 5 runes) ────────────────────────────
 
-import { BREAKPOINTS as SCALE } from "../components/Layout/layout.js";
+import { BREAKPOINTS as SCALE } from "../components/Layout/breakpoints.js";
 
 export type Breakpoint = "xs" | keyof typeof SCALE;
 

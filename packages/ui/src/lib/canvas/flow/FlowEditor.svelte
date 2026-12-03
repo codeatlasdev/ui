@@ -28,6 +28,7 @@
   import FlowList from './FlowList.svelte';
   import Palette from './Palette.svelte';
   import { flowStart, placeFree } from './start.js';
+  import { mediaBelow } from '../../components/Layout/breakpoints.js';
   import './flow.css';
 
   type Positions = Record<string, { x: number; y: number }>;
@@ -94,7 +95,7 @@
   let issueAt = 0;
 
   $effect(() => {
-    const mq = window.matchMedia('(max-width: 899.98px)');
+    const mq = window.matchMedia(mediaBelow('md'));
     const sync = () => (mobile = mq.matches);
     sync();
     mq.addEventListener('change', sync);
