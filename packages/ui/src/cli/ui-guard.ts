@@ -2,7 +2,7 @@
  * `codeatlas-ui lint` (#383): the UI guard an app runs next to its linter. Biome and ESLint do not
  * read what a Svelte template renders, so these rules read the markup and the style blocks:
  *
- *   hex            a literal `#rrggbb` color: use a `--ca-*` token
+ *   hex            a literal color (`#rrggbb`, `oklch(0 0 0)`, `white`): use a `--ca-*` token
  *   px             a raw `Npx` size (0 and 1px hairlines excepted): use a `--ca-space-*` / radius token
  *   inline-style   a `style=""` that sets anything but a custom property
  *   global-ca      `:global(.ca-*)` outside the allow-list: use a documented part, variable or data attribute
@@ -213,6 +213,13 @@ const NAVIGATION = new RegExp(
 const DESTRUCTURING = /(?:\b(?:const|let|var)\s*|\(\s*)\{[^{}]*$/;
 /** A prefix that is the app's own origin: SvelteKit's `base`, or `location.origin`. */
 const SAME_ORIGIN = /^\$\{\s*(?:base|(?:window\.)?location\.origin)\s*\}/;
+/** A colour written out by function (`oklch(0 0 0)`), not a relative colour over a token (`oklch(from var(--x) …)`). */
+const COLOR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*(?!from\b)/;
+/** Properties whose value is a colour (or holds one): a named colour there is a literal colour. */
+const COLOR_PROPERTY =
+	/^(?:color|background(?:-color)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-start|-end)?)?(?:-color)?|outline(?:-color)?|fill|stroke|(?:box|text)-shadow|caret-color|accent-color|text-decoration(?:-color)?|column-rule(?:-color)?)$/;
+const NAMED_COLOR =
+	/\b(?:white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|navy|teal|maroon|olive|lime|aqua|fuchsia)\b/;
 
 /** Blank `//` and block comments outside string literals, keeping offsets and newlines. */
 const blankScript = (s: string) =>
@@ -530,6 +537,10 @@ export function guardSource(
 		for (const decl of values.matchAll(/([a-z-]+)\s*:\s*([^;{}]+)[;}]?/g)) {
 			if (decl[1].startsWith("--")) continue;
 			const value = decl[2].replace(/var\([^)]*\)/g, "");
+			// A colour written out by function or by name is as literal as a hex (#1712); a relative colour
+			// over a token and a mix of tokens are not.
+			if (COLOR_FN.test(value) || (COLOR_PROPERTY.test(decl[1]) && NAMED_COLOR.test(value)))
+				add(offset + (decl.index ?? 0), "hex", "literal color: use a --ca-* token");
 			const px = value
 				.match(/(?<![\w.-])(\d*\.?\d+)px\b/g)
 				?.filter((p) => p !== "0px" && p !== "1px");

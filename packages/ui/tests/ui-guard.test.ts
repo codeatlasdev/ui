@@ -17,12 +17,30 @@ describe("ui guard: styles", () => {
 		expect(rules("app.css", ".a {\n  background: #fff;\n}")).toEqual(["hex:2"]);
 	});
 
+	it("a colour function or a named colour is a literal colour too (#1712)", () => {
+		expect(
+			rules(
+				"app.css",
+				".a { color: rgb(255 0 0); }\n.b { background: oklch(0 0 0 / 0.5); }\n.c { border-color: hsl(0 0% 100%); }\n.d { fill: white; }\n.e { background: linear-gradient(transparent, oklab(0 0 0 / 0.7)); }"
+			)
+		).toEqual(["hex:1", "hex:2", "hex:3", "hex:4", "hex:5"]);
+		// A token's definition, a var() fallback, a colour function over tokens and keywords are not literals.
+		expect(
+			rules(
+				"app.css",
+				":root { --brand: oklch(0.6 0.2 30); }\n.a { color: var(--ca-text-primary, oklch(0 0 0)); background: color-mix(in oklab, var(--ca-brand-main) 20%, transparent); border-color: currentColor; outline-color: transparent; }\n.b { color: oklch(from var(--ca-brand-main) l c h / 0.5); }"
+			)
+		).toEqual([]);
+	});
+
 	it("flags a raw px size but not 0px, 1px hairlines, media queries or a token fallback", () => {
 		expect(rules("app.css", ".a { padding: 12px; }")).toEqual(["px:1"]);
 		expect(
 			rules("app.css", ".a { border: 1px solid var(--ca-edge-separator); margin: 0px; }")
 		).toEqual([]);
-		expect(rules("app.css", "@media (min-width: 900px) { .a { color: red } }")).toEqual([]);
+		expect(
+			rules("app.css", "@media (min-width: 900px) { .a { color: var(--ca-text-primary) } }")
+		).toEqual([]);
 		expect(rules("app.css", ".a { padding: var(--ca-space-3, 12px); }")).toEqual([]);
 	});
 
@@ -308,9 +326,9 @@ describe("ui guard: layout rules (#920)", () => {
 	});
 
 	it("breakpoint: a media width off the 600/900/1200/1536 scale", () => {
-		expect(rules("app.css", "@media (max-width: 768px) { .a { color: red } }")).toEqual([
-			"breakpoint:1",
-		]);
+		expect(
+			rules("app.css", "@media (max-width: 768px) { .a { color: var(--ca-text-primary) } }")
+		).toEqual(["breakpoint:1"]);
 		expect(
 			rules(
 				"app.css",
