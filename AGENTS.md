@@ -82,6 +82,8 @@ Never run e2e, route sweeps, VRT or `validate` after each edit, and never wait f
 
 ## Tests
 
+> **Owner rule (2026-12-02): no Playwright e2e until there is a fast, stable e2e tool.** Do not write, run or rely on `site/tests/*.spec.ts`, `test:e2e`, `test:routes`, `test:a11y` or `test:vrt` (site) while working. A new test goes in the cheapest layer that can fail: `bun test` (unit) or `*.dom.test.ts` on happy-dom (`bun run test:dom`). A browser test (`*.svelte.test.ts`, Vitest) only when the behavior needs a real browser (layout, measurement, top layer, real focus). A visual or page-level change is checked by hand in a real browser on the running site (`atlas dev`, or the browser relay), with a screenshot, not by an e2e run. Existing specs stay in the tree, unrun, until the replacement exists.
+
 Unit tests run on `bun test` (repo root, `bunfig.toml`; `bun run test` runs them all in parallel); component and visual tests need a real Chromium and stay on Vitest, opt-in until 6.0.0 (#1354). **A command is a time budget, not a coverage promise**: `bun run test:changed` runs only what the diff against `origin/main` affects; the whole suite runs at release, as four commands (`test:full`, `test:e2e`, `test:routes`, then `test:vrt`) so that none takes five minutes. A run over its budget fails (below), so slowness is caught like any other regression.
 
 | Command | What it runs | Budget | Measured |
