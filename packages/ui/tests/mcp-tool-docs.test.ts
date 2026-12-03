@@ -21,7 +21,7 @@ describe("MCP tool lists (#1688)", () => {
 	it("the AI agents page has one row per registered tool, no more", () => {
 		const page = read("site/src/content/docs/getting-started/ai-agents.mdx");
 		const rows = [...page.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
-		expect(rows.toSorted()).toEqual(registered.toSorted());
+		expect([...rows].sort()).toEqual([...registered].sort());
 	});
 
 	for (const file of [
