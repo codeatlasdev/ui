@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    Button, colorScheme, IconButton, SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster,
+    Button, IconButton, SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster,
     toast,
   } from '@codeatlasdev/ui';
   import { Dices, Redo2, RotateCcw, SlidersHorizontal, Undo2 } from '@lucide/svelte';
@@ -199,11 +199,6 @@
     { value: '1280', label: '1280' },
     { value: 'fit', label: 'Fit' },
   ];
-  const schemeItems = [
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
-    { value: 'system', label: 'System' },
-  ];
 </script>
 
 <Toaster />
@@ -238,13 +233,7 @@
       <Select aria-label="Preview screen" options={SCREENS.map((s) => ({ value: s.id, label: s.label }))} bind:value={screen} />
     </div>
     <SegmentedControl aria-label="Preview width in pixels" size="sm" items={widthItems} bind:value={width} />
-    <SegmentedControl
-      aria-label="Color scheme"
-      size="sm"
-      items={schemeItems}
-      value={colorScheme.preference}
-      onchange={(v) => colorScheme.setPreference(v as StudioState['scheme'])}
-    />
+    <!-- Light or dark is the site's one toggle, in the header: the preview follows it. -->
     <Switch bind:checked={compare} label="Light and dark side by side" />
   </div>
 {/snippet}
@@ -347,7 +336,7 @@
   .ts-col--right { border-inline-end: 0; }
   .ts-scroll { flex: 1; min-width: 0; min-height: 0; overflow: hidden auto; padding: var(--ca-space-3); }
   .ts-stage { display: flex; flex-direction: column; gap: var(--ca-space-3); min-width: 0; padding: var(--ca-space-3); }
-  .ts-stagebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-3); }
+  .ts-stagebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-4); }
   .ts-preview { min-width: 0; }
-  .ts-screen-select { inline-size: 100%; max-inline-size: 16rem; }
+  .ts-screen-select { flex: 1 1 10rem; min-inline-size: 10rem; max-inline-size: 14rem; }
 </style>
