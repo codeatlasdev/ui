@@ -11,7 +11,7 @@
 
 <style>
   .box {
-    padding: 24px;
+    padding: var(--ca-space-6);
     border-radius: var(--ca-radius-md);
     box-shadow: inset 0 0 0 1px var(--ca-outline-subtle);
     display: inline-block;

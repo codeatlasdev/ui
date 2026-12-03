@@ -239,32 +239,32 @@
 
 <style>
 
-  .member-name   { margin: 0; font-size: 13px; font-weight: 500; color: var(--ca-text-primary); }
-  .member-email  { margin: 0; font-size: 11px; color: var(--ca-text-hint); }
+  .member-name   { margin: 0; font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
+  .member-email  { margin: 0; font-size: var(--ca-font-size-micro); color: var(--ca-text-hint); }
 
   .session-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 20px;
+    padding: var(--ca-space-3-5) var(--ca-space-5);
     border-bottom: 1px solid var(--ca-outline-subtle);
-    gap: 16px;
+    gap: var(--ca-space-4);
   }
   .session-row:last-child { border-bottom: none; }
 
   .session-device {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0 0 2px;
-    font-size: 13px;
-    font-weight: 500;
+    gap: var(--ca-space-2);
+    margin: 0 0 var(--ca-space-0-5);
+    font-size: var(--ca-font-size-body2);
+    font-weight: var(--ca-font-weight-medium);
     color: var(--ca-text-primary);
   }
 
   .session-meta {
     margin: 0;
-    font-size: 11px;
+    font-size: var(--ca-font-size-micro);
     color: var(--ca-text-hint);
     font-family: var(--ca-font-mono);
   }

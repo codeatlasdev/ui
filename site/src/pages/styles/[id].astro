@@ -185,7 +185,7 @@ const others = STYLE_LIST.filter((s) => s.id !== doc.id);
 	@media (min-width: 900px) { .sx__dd { grid-template-columns: 1fr 1fr; } }
 	.sx__dd h3 { margin: 0 0 var(--ca-space-2); }
 	.sx__dd ul, .sx__fitlist { margin: 0; padding-inline-start: var(--ca-space-5); display: grid; gap: var(--ca-space-2); }
-	.sx__knobs summary { cursor: pointer; min-block-size: 44px; display: flex; align-items: center; }
+	.sx__knobs summary { cursor: pointer; min-block-size: var(--ca-touch-target); display: flex; align-items: center; }
 	.sx__more ul { display: flex; flex-wrap: wrap; gap: var(--ca-space-2) var(--ca-space-5); padding: 0; list-style: none; }
-	.sx__more a { display: inline-flex; align-items: center; min-block-size: 44px; }
+	.sx__more a { display: inline-flex; align-items: center; min-block-size: var(--ca-touch-target); }
 </style>

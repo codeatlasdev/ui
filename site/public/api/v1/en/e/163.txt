@@ -34,8 +34,8 @@ Live demo: https://ui.codeatlas.com.br/docs/navigation/tabs#controlled
 </div>
 
 <style>
-  .wrap { width: 100%; max-width: 480px; }
-  .panel { padding: 20px 0 8px; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
-  .state { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); margin: 12px 0 0; }
+  .wrap { --wrap-max-width: 480px; width: 100%; max-width: var(--wrap-max-width); }
+  .panel { padding: var(--ca-space-5) 0 var(--ca-space-2); font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  .state { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); margin: var(--ca-space-3) 0 0; }
   .state code { font-family: var(--ca-font-mono); color: var(--ca-brand-text); }
 </style>

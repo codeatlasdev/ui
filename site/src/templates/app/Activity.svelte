@@ -35,6 +35,6 @@
 {/snippet}
 
 <style>
-  .loc-city   { margin:0; font-size:12px; color:var(--ca-text-primary); }
-  .loc-ip     { margin:0; font-size:11px; color:var(--ca-text-hint); font-family:ui-monospace,monospace; }
+  .loc-city   { margin:0; font-size:var(--ca-font-size-caption); color:var(--ca-text-primary); }
+  .loc-ip     { margin:0; font-size:var(--ca-font-size-micro); color:var(--ca-text-hint); font-family:ui-monospace,monospace; }
 </style>

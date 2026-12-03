@@ -66,11 +66,13 @@
 		background: var(--ca-surface-sunken, var(--ca-surface-raised));
 	}
 	.thumb__frame {
+		--thumb-frame-width: 1280px;
+		--thumb-frame-height: 800px;
 		position: absolute;
 		inset-block-start: 0;
 		inset-inline-start: 0;
-		width: 1280px;
-		height: 800px;
+		width: var(--thumb-frame-width);
+		height: var(--thumb-frame-height);
 		border: 0;
 		transform: scale(var(--thumb-scale));
 		transform-origin: top left;

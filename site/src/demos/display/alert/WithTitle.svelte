@@ -12,5 +12,5 @@
 </div>
 
 <style>
-  .col { display: flex; flex-direction: column; gap: var(--ca-space-3); width: 100%; max-width: 560px; }
+  .col { --col-max-width: 560px; display: flex; flex-direction: column; gap: var(--ca-space-3); width: 100%; max-width: var(--col-max-width); }
 </style>

@@ -9,6 +9,10 @@
     );
 </script>
 
-<div style="max-width: 360px">
+<div class="frame">
   <Image {src} alt="Gradient placeholder, 4 by 3" width={800} height={600} />
 </div>
+
+<style>
+  .frame { --frame-max-width: 360px; max-width: var(--frame-max-width); }
+</style>

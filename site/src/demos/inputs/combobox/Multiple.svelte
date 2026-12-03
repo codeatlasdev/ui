@@ -26,8 +26,9 @@
 
 <style>
   .col {
+    --col-max-width: 360px;
     width: 100%;
-    max-width: 360px;
+    max-width: var(--col-max-width);
   }
 
   .out {

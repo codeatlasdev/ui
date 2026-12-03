@@ -14,7 +14,7 @@
   .input {
     min-height: var(--ca-control-height);
     flex-basis: 100%;
-    padding: 8px 12px;
+    padding: var(--ca-space-2) var(--ca-space-3);
     border-radius: var(--ca-radius-md);
     border: 1px solid var(--ca-outline-subtle);
     background: transparent;

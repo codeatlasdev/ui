@@ -27,14 +27,14 @@
 </div>
 
 <style>
-  .group { flex-basis: 100%; display: grid; gap: 8px; }
+  .group { flex-basis: 100%; display: grid; gap: var(--ca-space-2); }
   .label {
     margin: 0;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--ca-font-size-caption);
+    font-weight: var(--ca-font-weight-medium);
     color: var(--ca-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
 </style>

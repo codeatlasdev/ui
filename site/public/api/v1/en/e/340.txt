@@ -11,7 +11,7 @@ Spec:
 - Autoplay moves an `aria-hidden` ghost dot; under reduced motion `--mx` and `--my` stay at 0
 Motion:
 - transform: translate3d (pointer pull): spring spring spring stiffness: 0.12, damping: 0.55
-- transform: translate3d (fake cursor, autoplay only): 520ms cubic-bezier(0.2, 0, 0, 1)
+- transform: translate3d (fake cursor, autoplay only): 520ms var(--ca-ease-emphasized)
 Names: Magnetic button | Botão magnético | Bouton magnétique
 Tags: motion, magnetic, button, hover, spring, pointer
 Needs: @codeatlasdev/ui@4.6.0
@@ -115,11 +115,12 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/micro#magnetic-button
 
 <style>
   .mag {
+    --mag-max-inline-size: 320px;
     position: relative;
     display: grid;
     place-items: center;
     inline-size: 100%;
-    max-inline-size: 320px;
+    max-inline-size: var(--mag-max-inline-size);
     min-block-size: 9rem;
   }
   .mag__btn {
@@ -154,7 +155,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/micro#magnetic-button
     opacity: 0.55;
     pointer-events: none;
     transform: translate3d(var(--gx), var(--gy), 0);
-    transition: transform 520ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 520ms var(--ca-ease-emphasized);
   }
   @media (pointer: coarse) {
     .mag__btn {

@@ -60,11 +60,11 @@
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
-    outline-offset: 6px;
+    outline-offset: var(--ca-space-1-5);
     box-sizing: border-box;
   }
-  .shine__title:focus-visible { outline: 2px solid var(--ca-focus-ring); border-radius: var(--ca-radius-sm); }
-  .shine__title--run { animation: shine-sweep 2200ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .shine__title:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); border-radius: var(--ca-radius-sm); }
+  .shine__title--run { animation: shine-sweep 2200ms var(--ca-ease-standard) both; }
   .shine__title--manual { background-position: var(--x) 0; }
   .shine__hint { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   @keyframes shine-sweep {

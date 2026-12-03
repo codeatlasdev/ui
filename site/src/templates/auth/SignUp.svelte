@@ -61,21 +61,23 @@
   /* Steps use the dark panel vars defined by AuthLayout */
   .auth-steps {
     list-style: none; margin: 0; padding: 0;
-    display: flex; flex-direction: column; gap: 16px;
+    display: flex; flex-direction: column; gap: var(--ca-space-4);
   }
   .auth-step {
-    display: flex; align-items: center; gap: 12px;
-    font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: var(--ca-space-3);
+    font-size: var(--ca-font-size-button); font-weight: var(--ca-font-weight-medium);
     color: var(--panel-text-tertiary);
   }
   .auth-step--done   { color: var(--panel-text-secondary); }
   .auth-step--active { color: var(--panel-text-primary); }
 
   .auth-step__num {
-    width: 24px; height: 24px; border-radius: 50%;
+    --auth-step-num-width: 24px;
+    --auth-step-num-height: 24px;
+    width: var(--auth-step-num-width); height: var(--auth-step-num-height); border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; flex-shrink: 0;
-    border: 1.5px solid var(--panel-border);
+    font-size: var(--ca-font-size-micro); font-weight: var(--ca-font-weight-bold); flex-shrink: 0;
+    border: var(--ca-border-width-medium) solid var(--panel-border);
     background: var(--panel-surface);
     color: inherit;
   }
@@ -85,5 +87,5 @@
     border-color: transparent;
   }
 
-  .auth-terms { display: block; font-size: 12px; color: var(--ca-text-hint); }
+  .auth-terms { display: block; font-size: var(--ca-font-size-caption); color: var(--ca-text-hint); }
 </style>

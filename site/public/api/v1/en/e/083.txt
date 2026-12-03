@@ -30,8 +30,8 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/dialog#chromeless
 <style>
   .media {
     display: grid;
-    gap: 12px;
-    padding: 24px;
+    gap: var(--ca-space-3);
+    padding: var(--ca-space-6);
     justify-items: start;
     color: var(--ca-text-secondary);
     font-size: var(--ca-font-size-body2);

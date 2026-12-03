@@ -19,6 +19,6 @@
 
 <style>
   .stack { display: flex; align-items: center; }
-  .item { margin-left: -10px; position: relative; z-index: var(--z, 0); }
+  .item { margin-left: calc(var(--ca-space-2-5) * -1); position: relative; z-index: var(--z, 0); }
   .item:first-child { margin-left: 0; }
 </style>

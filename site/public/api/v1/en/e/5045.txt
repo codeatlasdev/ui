@@ -191,7 +191,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10
   .divider { display: flex; align-items: center; gap: var(--ca-space-3); padding: var(--ca-space-2) var(--ca-space-4); color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
   .divider::before, .divider::after { content: ''; flex: 1; border-block-start: 1px solid var(--ca-outline-subtle); }
   .unread { color: var(--ca-semantic-error); }
-  .avatar { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--ca-radius-pill); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-weight: 600; }
+  .avatar { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--ca-radius-pill); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-weight: var(--ca-font-weight-semibold); }
   .jump { position: absolute; inset-block-end: var(--ca-space-3); inset-inline: 0; display: flex; justify-content: center; pointer-events: none; }
   .jump :global(button) { pointer-events: auto; }
   .tools { display: flex; justify-content: flex-end; padding: var(--ca-space-1) var(--ca-space-3); }

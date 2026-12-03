@@ -73,15 +73,15 @@
 </MotionStage>
 
 <style>
-  .ts { width: 100%; max-width: 340px; display: grid; gap: var(--ca-space-3); }
+  .ts { --ts-max-width: 340px; width: 100%; max-width: var(--ts-max-width); display: grid; gap: var(--ca-space-3); }
   .ts__stack { position: relative; margin: 0; padding: 0; list-style: none; block-size: 9.5rem; }
   /* Newest on top (i = 0). Older ones sit lower, smaller and dimmer: the stack reads as depth. */
   .ts__item {
     position: absolute; inset-inline: 0; inset-block-start: 0;
     transform: translateY(calc(var(--i) * 0.9rem)) scale(calc(1 - var(--i) * 0.05));
     transform-origin: 50% 0; opacity: calc(1 - var(--i) * 0.28); z-index: calc(10 - var(--i));
-    transition: transform 320ms cubic-bezier(0.2, 0, 0, 1), opacity 320ms cubic-bezier(0.2, 0, 0, 1);
-    animation: ts-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+    transition: transform var(--ca-duration-slow) var(--ca-ease-emphasized), opacity var(--ca-duration-slow) var(--ca-ease-emphasized);
+    animation: ts-in var(--ca-duration-slow) var(--ca-ease-emphasized) both;
   }
   .ts__item--instant { transition: none; animation: none; }
   @keyframes ts-in { from { opacity: 0; transform: translateY(-1.5rem) scale(0.96); } }
@@ -92,7 +92,7 @@
     border-radius: var(--ca-radius-md); box-shadow: var(--ca-shadow-md);
   }
   /* Behind the front toast: only the surface peeks out; its text fades in when it moves to the front. */
-  .ts__toast > :global(*) { transition: opacity 320ms cubic-bezier(0.2, 0, 0, 1); }
+  .ts__toast > :global(*) { transition: opacity var(--ca-duration-slow) var(--ca-ease-emphasized); }
   .ts__toast--behind > :global(*) { opacity: 0; }
   .ts__toast--success { border-inline-start-color: var(--ca-semantic-success); }
   .ts__toast--warning { border-inline-start-color: var(--ca-semantic-warning); }

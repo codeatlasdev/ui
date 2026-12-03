@@ -64,10 +64,11 @@
 
 <style>
   .stage {
+    --stage-height: 440px;
     --ca-vh: 440px;
     position: relative;
     width: 100%;
-    height: 440px;
+    height: var(--stage-height);
     contain: layout paint;
     overflow: hidden;
     border-radius: var(--ca-radius-lg);

@@ -152,10 +152,11 @@
     outline: none;
   }
   .cmp__handle::before {
+    --cmp-handle-inline-size: 2px;
     content: '';
     position: absolute;
     inset-block: 0;
-    inline-size: 2px;
+    inline-size: var(--cmp-handle-inline-size);
     background: var(--ca-brand-fill);
   }
   .cmp__grip {

@@ -9,10 +9,11 @@
 
 <style>
   .col {
+    --col-max-width: 320px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-2);
     width: 100%;
-    max-width: 320px;
+    max-width: var(--col-max-width);
   }
 </style>

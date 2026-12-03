@@ -111,7 +111,9 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/transitions#sheet-spring
 
 <style>
   .sh {
-    position: relative; overflow: hidden; inline-size: 100%; max-inline-size: 340px; block-size: calc(10rem + 256px);
+    --sh-max-inline-size: 340px;
+    --sh-block-size: 256px;
+    position: relative; overflow: hidden; inline-size: 100%; max-inline-size: var(--sh-max-inline-size); block-size: calc(10rem + var(--sh-block-size));
     background: var(--ca-surface-raised); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-lg);
   }
   .sh__page { display: grid; gap: var(--ca-space-1); justify-items: start; align-content: start; block-size: 10rem; padding: var(--ca-space-4); }

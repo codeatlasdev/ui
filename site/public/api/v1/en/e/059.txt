@@ -20,6 +20,7 @@ Live demo: https://ui.codeatlas.com.br/docs/inputs/theme-toggle#basic
 
 <style>
   .rail {
-    width: 52px;
+    --rail-width: 52px;
+    width: var(--rail-width);
   }
 </style>

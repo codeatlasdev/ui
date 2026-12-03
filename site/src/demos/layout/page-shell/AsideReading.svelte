@@ -28,11 +28,12 @@
 
 <style>
   .stage {
+    --stage-height: 420px;
     --ca-vh: 420px;
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 420px;
+    height: var(--stage-height);
     contain: layout paint;
     overflow: hidden;
     border-radius: var(--ca-radius-lg);

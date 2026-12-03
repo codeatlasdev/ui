@@ -5,7 +5,7 @@ Spec:
 - `sizes="(min-width: 768px) 420px, 100vw"`
 - `src={large}` with `width={800}` and `height={450}`
 - `alt="Two renditions of the same 16 by 9 picture"`
-- Wrapper is `<div style="max-width: 420px">`
+- Wrapper is `<div class="frame">`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

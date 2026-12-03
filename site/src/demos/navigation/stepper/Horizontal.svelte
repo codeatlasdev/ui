@@ -21,6 +21,6 @@
 </Card>
 
 <style>
-  .body { min-height: 80px; display: flex; align-items: center; padding: 0 4px; }
+  .body { --body-min-height: 80px; min-height: var(--body-min-height); display: flex; align-items: center; padding: 0 var(--ca-space-1); }
   .body p { margin: 0; font-size: var(--ca-font-size-body1); color: var(--ca-text-secondary); }
 </style>

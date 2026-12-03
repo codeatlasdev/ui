@@ -17,6 +17,6 @@
 </div>
 
 <style>
-  .wrap { width: 100%; max-width: 420px; }
-  .out { margin: 16px 0 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  .wrap { --wrap-max-width: 420px; width: 100%; max-width: var(--wrap-max-width); }
+  .out { margin: var(--ca-space-4) 0 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

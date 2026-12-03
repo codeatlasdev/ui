@@ -95,7 +95,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#text-scramble
     letter-spacing: 0.04em;
     white-space: pre;
   }
-  .scramble__btn:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: 2px; }
+  .scramble__btn:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   .scramble__text { display: inline-block; min-inline-size: 23ch; }
   .scramble__hint { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

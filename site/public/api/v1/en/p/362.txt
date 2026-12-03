@@ -5,11 +5,11 @@ Spec:
 - One `new Spring(0, { stiffness: 0.18, damping: 0.72 })` per panel drives the height in px; its target is the measured `scrollHeight` when open and `0` when closed
 - A `ResizeObserver` keeps the target correct when the text wraps differently
 - The clipped box reads `block-size: var(--h)` and a closed panel is `inert`
-- The chevron rotates with `transition: transform 240ms cubic-bezier(0.2, 0, 0, 1)`
+- The chevron rotates with `transition: transform var(--ca-duration-base) var(--ca-ease-emphasized)`
 - Under reduced motion the spring is set with `{ instant: true }`
 Motion:
 - block-size of the panel: stiffness: 0.18 damping: 0.72 spring { stiffness: 0.18, damping: 0.72 }
-- transform: rotate of the chevron: 240ms cubic-bezier(0.2, 0, 0, 1)
+- transform: rotate of the chevron: var(--ca-duration-base) var(--ca-ease-emphasized)
 Names: Height spring | Spring accordion | Auto height animation | Mola de altura | Animación de altura con resorte
 Reproduce the motion values exactly; do not guess timing or curves. Under prefers-reduced-motion render the final state.
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

@@ -6,7 +6,7 @@ Spec:
 - `<Card flush full>`
 - `<Skeleton variant="rectangular" height="180px" />` fills the top of the card
 - Caption in `<Stack gap="2">`: `height="16px" width="50%"` and `height="13px" width="80%"`
-- Caption wrapper `<div class="caption">` has `padding: 16px`
+- Caption wrapper `<div class="caption">` has `padding: var(--ca-space-4)`
 Tags: skeleton, image, card, flush, loading, placeholder
 Needs: @codeatlasdev/ui@4.6.0
 Components: Skeleton, Card, Stack
@@ -27,5 +27,5 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/skeleton#image-placeholder
 </Card>
 
 <style>
-  .caption { padding: 16px; }
+  .caption { padding: var(--ca-space-4); }
 </style>

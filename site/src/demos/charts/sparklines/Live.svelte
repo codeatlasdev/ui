@@ -42,5 +42,5 @@
 
 <style>
   .label { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
-  .value { color: var(--ca-brand-text); font-weight: 600; }
+  .value { color: var(--ca-brand-text); font-weight: var(--ca-font-weight-semibold); }
 </style>

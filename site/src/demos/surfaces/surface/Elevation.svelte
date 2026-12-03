@@ -15,5 +15,5 @@
 <style>
   .row { display: flex; flex-wrap: wrap; gap: var(--ca-space-4); width: 100%; padding: var(--ca-space-4); }
   .row :global(.tile) { flex: 1; min-width: 7rem; text-align: center; }
-  .name { margin: 0; font-size: var(--ca-font-size-caption); font-weight: 600; }
+  .name { margin: 0; font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); }
 </style>

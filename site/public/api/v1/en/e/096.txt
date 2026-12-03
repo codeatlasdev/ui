@@ -34,7 +34,7 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/sheet#swipe-to-dismiss
     display: flex;
     align-items: center;
     width: 100%;
-    padding: 9px 12px;
+    padding: var(--ca-space-2-5) var(--ca-space-3);
     background: transparent;
     border: none;
     border-radius: var(--ca-radius-md);

@@ -44,7 +44,7 @@
   .dz__tray { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--ca-space-2); min-height: 2.75rem; }
   .dz__chip { background: var(--ca-brand-fill); color: var(--ca-brand-contrast); border-radius: var(--ca-radius-pill); }
   .dz__btn { all: unset; box-sizing: border-box; min-height: var(--ca-touch-target); display: flex; align-items: center; padding: var(--ca-space-2) var(--ca-space-4); cursor: grab; touch-action: manipulation; border-radius: var(--ca-radius-pill); }
-  .dz__btn:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: 2px; }
+  .dz__btn:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   .dz__empty { color: var(--ca-text-secondary); align-self: center; }
   .dz__days { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--ca-space-2); }
   .dz__day { min-height: 6rem; padding: var(--ca-space-2); background: var(--ca-surface-raised); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-md); display: grid; align-content: start; gap: var(--ca-space-1); }

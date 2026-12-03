@@ -15,6 +15,6 @@
 </Stack>
 
 <style>
-  :global(.collapsible-faq) { width: 100%; max-width: 560px; }
-  p { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); line-height: 1.6; }
+  :global(.collapsible-faq) { --demo-max-width: 560px; width: 100%; max-width: var(--demo-max-width); }
+  p { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); line-height: var(--ca-line-height-prose); }
 </style>

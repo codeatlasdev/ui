@@ -13,5 +13,5 @@
 </Card>
 
 <style>
-  .caption { padding: 16px; }
+  .caption { padding: var(--ca-space-4); }
 </style>

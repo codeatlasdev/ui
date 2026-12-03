@@ -93,7 +93,7 @@ const withW = (FULL * 14) / 235;
 	}
 	.h5 .h5-bang {
 		font-family: var(--ca-font-mono);
-		font-size: 11px;
+		font-size: var(--ca-font-size-micro);
 		font-weight: 700;
 		fill: var(--ca-semantic-error-contrast, #fff);
 	}
@@ -145,7 +145,7 @@ const withW = (FULL * 14) / 235;
 		100% { opacity: 0; translate: 30px 0; }
 	}
 	@keyframes h5-build {
-		from { opacity: 0; translate: 0 6px; }
+		from { opacity: 0; translate: 0 var(--ca-space-1-5); }
 		to { opacity: 1; translate: 0 0; }
 	}
 	@keyframes h5-scan {

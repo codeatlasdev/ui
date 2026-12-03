@@ -67,10 +67,11 @@
 
 <style>
   .frame {
+    --frame-height: 440px;
     --ca-vh: 440px;
     position: relative;
     width: 100%;
-    height: 440px;
+    height: var(--frame-height);
     contain: layout paint;
     overflow: hidden;
     border-radius: var(--ca-radius-lg);
@@ -78,12 +79,13 @@
   }
   .panel { max-width: 22rem; }
   .map {
+    --map-grid-size: 48px;
     position: absolute;
     inset: 0;
     cursor: grab;
     background:
-      linear-gradient(var(--ca-outline-subtle) 1px, transparent 1px) var(--x) var(--y) / 48px 48px,
-      linear-gradient(90deg, var(--ca-outline-subtle) 1px, transparent 1px) var(--x) var(--y) / 48px 48px,
+      linear-gradient(var(--ca-outline-subtle) 1px, transparent 1px) var(--x) var(--y) / var(--map-grid-size) var(--map-grid-size),
+      linear-gradient(90deg, var(--ca-outline-subtle) 1px, transparent 1px) var(--x) var(--y) / var(--map-grid-size) var(--map-grid-size),
       color-mix(in oklab, var(--ca-brand-main) 10%, var(--ca-surface-base));
     touch-action: none;
   }

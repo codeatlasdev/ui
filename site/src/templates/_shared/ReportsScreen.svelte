@@ -159,13 +159,13 @@
 </PageShell>
 
 <style>
-  .chart-header { padding: 16px 20px 0; }
-  .chart-wrap   { padding: 16px 8px 8px; }
+  .chart-header { padding: var(--ca-space-4) var(--ca-space-5) 0; }
+  .chart-wrap   { padding: var(--ca-space-4) var(--ca-space-2) var(--ca-space-2); }
 
-  .plan-bars  { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
-  .plan-row   { display: flex; flex-direction: column; gap: 6px; }
-  .plan-track { height: 8px; border-radius: 999px; background: var(--ca-action-hover); overflow: hidden; }
-  .plan-total { display: flex; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--ca-outline-subtle); }
-  .plan-total__label { font-size: 13px; color: var(--ca-text-secondary); }
-  .plan-total__value { font-size: 15px; font-weight: 700; color: var(--ca-text-primary); }
+  .plan-bars  { display: flex; flex-direction: column; gap: var(--ca-space-4); margin-bottom: var(--ca-space-6); }
+  .plan-row   { display: flex; flex-direction: column; gap: var(--ca-space-1-5); }
+  .plan-track { --plan-track-height: 8px; height: var(--plan-track-height); border-radius: var(--ca-radius-pill); background: var(--ca-action-hover); overflow: hidden; }
+  .plan-total { display: flex; justify-content: space-between; padding-top: var(--ca-space-4); border-top: 1px solid var(--ca-outline-subtle); }
+  .plan-total__label { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  .plan-total__value { font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-bold); color: var(--ca-text-primary); }
 </style>

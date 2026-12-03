@@ -470,7 +470,7 @@
 			overflow-y: auto;
 			overscroll-behavior: contain;
 			padding-inline-end: var(--ca-space-2);
-			mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ca-space-6)), transparent);
+			mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ca-space-6)), transparent);
 		}
 		:global(.gx__filters-btn) {
 			display: none;

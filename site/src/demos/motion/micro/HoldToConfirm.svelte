@@ -103,18 +103,21 @@
 
 <style>
   .hold {
+    --hold-max-inline-size: 280px;
     display: grid;
     justify-items: center;
     gap: var(--ca-space-3);
-    max-inline-size: 280px;
+    max-inline-size: var(--hold-max-inline-size);
     text-align: center;
   }
   .hold__btn {
+    --hold-btn-inline-size: 64px;
+    --hold-btn-block-size: 64px;
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: 64px;
-    block-size: 64px;
+    inline-size: var(--hold-btn-inline-size);
+    block-size: var(--hold-btn-block-size);
     padding: 0;
     border: none;
     border-radius: var(--ca-radius-pill);

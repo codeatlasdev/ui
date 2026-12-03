@@ -23,5 +23,5 @@
 </Card>
 
 <style>
-  .label { text-align: center; font-size: var(--ca-font-size-h6); font-weight: 700; color: var(--ca-semantic-success); margin: 0; }
+  .label { text-align: center; font-size: var(--ca-font-size-h6); font-weight: var(--ca-font-weight-bold); color: var(--ca-semantic-success); margin: 0; }
 </style>

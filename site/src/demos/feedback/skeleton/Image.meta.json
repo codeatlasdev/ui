@@ -5,7 +5,7 @@
 		"`<Card flush full>`",
 		"`<Skeleton variant=\"rectangular\" height=\"180px\" />` fills the top of the card",
 		"Caption in `<Stack gap=\"2\">`: `height=\"16px\" width=\"50%\"` and `height=\"13px\" width=\"80%\"`",
-		"Caption wrapper `<div class=\"caption\">` has `padding: 16px`"
+		"Caption wrapper `<div class=\"caption\">` has `padding: var(--ca-space-4)`"
 	],
 	"tags": ["skeleton", "image", "card", "flush", "loading", "placeholder"],
 	"shape": "wide",

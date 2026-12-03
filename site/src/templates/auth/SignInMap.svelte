@@ -59,17 +59,20 @@
     text-decoration: none;
   }
   .map {
+    --map-ink: oklch(0.12 0 0);
+    --map-ink-deep: oklch(0.09 0 0);
     position: relative;
     isolation: isolate;
     background:
       radial-gradient(circle at 30% 30%, color-mix(in oklab, var(--ca-brand-main) 45%, transparent), transparent 60%),
-      linear-gradient(145deg, color-mix(in oklab, var(--ca-brand-main) 40%, oklch(0.12 0 0)), oklch(0.09 0 0));
+      linear-gradient(145deg, color-mix(in oklab, var(--ca-brand-main) 40%, var(--map-ink)), var(--map-ink-deep));
   }
   .map::after {
+    --map-shade: oklch(0 0 0 / 0.55);
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, oklch(0 0 0 / 0.55), transparent 45%);
+    background: linear-gradient(to top, var(--map-shade), transparent 45%);
   }
   .map__pin {
     position: absolute;
@@ -83,12 +86,13 @@
     z-index: 1;
   }
   .map__queue {
+    --map-queue-ink: oklch(1 0 0 / 0.92);
     position: absolute;
     z-index: 2;
     left: var(--ca-space-8);
     bottom: var(--ca-space-8);
     margin: 0;
-    color: oklch(1 0 0 / 0.92);
+    color: var(--map-queue-ink);
     font-size: var(--ca-font-size-body1);
   }
 </style>

@@ -79,11 +79,12 @@
 
 <style>
   .story {
+    --story-max-inline-size: 420px;
     display: grid;
     grid-template-columns: 9rem 1fr;
     align-items: start;
     inline-size: 100%;
-    max-inline-size: 420px;
+    max-inline-size: var(--story-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -105,14 +106,14 @@
     align-items: center;
     gap: var(--ca-space-1);
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
-    transition: opacity 320ms cubic-bezier(0.2, 0, 0, 1), transform 320ms cubic-bezier(0.2, 0, 0, 1);
+    transform: translateY(var(--ca-space-3)) scale(0.96);
+    transition: opacity var(--ca-duration-slow) var(--ca-ease-emphasized), transform var(--ca-duration-slow) var(--ca-ease-emphasized);
   }
   .story__fig--on { opacity: 1; transform: none; }
   .story__num { font-size: var(--ca-font-size-h3); font-weight: var(--ca-font-weight-semibold); color: var(--ca-brand-text); font-variant-numeric: tabular-nums; }
   .story__note { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .story__dots { position: absolute; inset-block-end: var(--ca-space-3); display: flex; gap: var(--ca-space-1); }
-  .story__dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ca-outline-default); transition: background 320ms; }
+  .story__dot { --story-dot-inline-size: 6px; --story-dot-block-size: 6px; inline-size: var(--story-dot-inline-size); block-size: var(--story-dot-block-size); border-radius: 50%; background: var(--ca-outline-default); transition: background var(--ca-duration-slow); }
   .story__dot--on { background: var(--ca-brand-main); }
   .story__steps { margin: 0; padding: 0; list-style: none; }
   .story__step {
@@ -125,7 +126,7 @@
   }
   /* The step in view is the loud one. Passed and upcoming steps drop to the secondary text colour
      (AA on the stage), never to a lower opacity: opacity dims text below 4.5:1. */
-  .story__title { margin: 0; font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); transition: color 320ms; }
+  .story__title { margin: 0; font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); transition: color var(--ca-duration-slow); }
   .story__body { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .story__step--on .story__title { color: var(--ca-text-primary); }
 </style>

@@ -8,6 +8,7 @@
 
 <style>
   .rail {
-    width: 52px;
+    --rail-width: 52px;
+    width: var(--rail-width);
   }
 </style>

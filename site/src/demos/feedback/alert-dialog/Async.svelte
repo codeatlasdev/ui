@@ -25,5 +25,5 @@
 {#if done}<span class="note" aria-live="polite">Item removed (async onconfirm resolved).</span>{/if}
 
 <style>
-  .note { font-size: 13px; color: var(--ca-text-secondary); }
+  .note { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

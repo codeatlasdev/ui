@@ -16,7 +16,7 @@
 		background: linear-gradient(135deg, var(--ca-brand-main), var(--ca-semantic-info));
 	}
 	.backdrop button {
-		padding: 10px 22px;
+		padding: var(--ca-space-2-5) var(--ca-space-6);
 		border: none;
 		border-radius: var(--ca-radius-md);
 		font: 500 var(--ca-font-size-button) var(--ca-font-sans);

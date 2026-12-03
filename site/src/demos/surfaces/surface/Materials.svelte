@@ -23,5 +23,5 @@
     background: linear-gradient(135deg, var(--ca-brand-main) 0%, var(--ca-semantic-info) 50%, var(--ca-semantic-success) 100%);
   }
   .backdrop :global(.tile) { flex: 1; min-width: 7rem; text-align: center; }
-  .name { margin: 0; font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); font-weight: 600; }
+  .name { margin: 0; font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); }
 </style>

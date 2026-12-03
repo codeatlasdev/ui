@@ -43,7 +43,7 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/gauge#custom-zones
     text-align: center;
     font-size: var(--ca-font-size-caption);
     color: var(--ca-text-secondary);
-    font-weight: 600;
+    font-weight: var(--ca-font-weight-semibold);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     margin: 0 0 var(--ca-space-1);

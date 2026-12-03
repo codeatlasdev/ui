@@ -75,7 +75,7 @@
     font: inherit;
     font-weight: var(--ca-font-weight-medium);
     cursor: pointer;
-    transition: color 200ms cubic-bezier(0.2, 0, 0, 1);
+    transition: color 200ms var(--ca-ease-emphasized);
   }
   .like__btn--on {
     color: var(--ca-semantic-error);
@@ -88,7 +88,7 @@
     display: grid;
   }
   .like__heart--pop {
-    animation: like-pop 460ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: like-pop 460ms var(--ca-ease-spring);
   }
   .like__count {
     min-inline-size: 3ch;
@@ -96,18 +96,21 @@
   }
   .like__ring {
     position: absolute;
-    inset-inline-start: calc(var(--ca-space-5) + 11px);
+    inset-inline-start: calc(var(--ca-space-5) + var(--ca-space-3));
     inset-block-start: 50%;
+    --like-ring-reach: 26px;
     pointer-events: none;
   }
   .like__ring i {
+    --i-inline-size: 5px;
+    --i-block-size: 5px;
     position: absolute;
-    inline-size: 5px;
-    block-size: 5px;
-    margin: -2.5px;
+    inline-size: var(--i-inline-size);
+    block-size: var(--i-block-size);
+    margin: calc(var(--i-inline-size) / -2);
     border-radius: var(--ca-radius-pill);
     background: var(--ca-semantic-error);
-    animation: like-particle 560ms cubic-bezier(0, 0, 0.2, 1) both;
+    animation: like-particle 560ms var(--ca-ease-decelerate) both;
   }
   @keyframes like-pop {
     0% { transform: scale(1); }
@@ -116,6 +119,6 @@
   }
   @keyframes like-particle {
     from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
-    to { opacity: 0; transform: rotate(var(--a)) translateY(-26px) scale(0.3); }
+    to { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--like-ring-reach) * -1)) scale(0.3); }
   }
 </style>

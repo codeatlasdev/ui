@@ -11,11 +11,12 @@
 
 <style>
   .col {
+    --col-max-width: 400px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
     width: 100%;
-    max-width: 400px;
+    max-width: var(--col-max-width);
   }
 
   .out {

@@ -8,7 +8,7 @@
   const large = svg(800, 450, '#1a7a50');
 </script>
 
-<div style="max-width: 420px">
+<div class="frame">
   <Image
     src={large}
     srcset={`${small} 400w, ${large} 800w`}
@@ -18,3 +18,7 @@
     height={450}
   />
 </div>
+
+<style>
+  .frame { --frame-max-width: 420px; max-width: var(--frame-max-width); }
+</style>

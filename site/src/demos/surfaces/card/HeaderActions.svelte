@@ -8,6 +8,6 @@
 </Card>
 
 <style>
-  :global(.titled) { max-width: 420px; width: 100%; }
+  :global(.titled) { --demo-max-width: 420px; max-width: var(--demo-max-width); width: 100%; }
   p { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

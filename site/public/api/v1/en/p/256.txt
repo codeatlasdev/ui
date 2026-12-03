@@ -3,10 +3,10 @@ What it shows: A card that fades in while rising 16px into place, replaying on a
 Spec:
 - `MotionStage` from `@codeatlasdev/ui` with `label="Fade rise: a card fades in while rising into place"` and `loop={2400}`
 - `{#key m.cycle}` remounts the card so `animation: fade-rise` runs again each cycle
-- Keyframes: `from { opacity: 0; transform: translateY(16px); }` to `to { opacity: 1; transform: translateY(0); }`
+- Keyframes: `from { opacity: 0; transform: translateY(var(--ca-space-4)); }` to `to { opacity: 1; transform: translateY(0); }`
 - Under reduced motion `class:rise--run={!m.reduced}` drops the animation and the card renders in its final state
 Motion:
-- opacity, transform: translateY: 420ms cubic-bezier(0.2, 0, 0, 1) delay 80ms
+- opacity, transform: translateY: 420ms var(--ca-ease-emphasized) delay var(--ca-duration-press)
 Names: Fade rise | Fade up | Subir com fade
 Reproduce the motion values exactly; do not guess timing or curves. Under prefers-reduced-motion render the final state.
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

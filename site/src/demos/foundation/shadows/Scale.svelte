@@ -32,7 +32,7 @@
 	}
 	.name {
 		margin: 0;
-		font-weight: 600;
+		font-weight: var(--ca-font-weight-semibold);
 		color: var(--ca-text-primary);
 	}
 	.token {

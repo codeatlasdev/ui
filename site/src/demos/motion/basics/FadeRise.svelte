@@ -17,12 +17,12 @@
 </MotionStage>
 
 <style>
-  .rise { width: 100%; max-width: 320px; }
-  .rise--run { animation: fade-rise 420ms cubic-bezier(0.2, 0, 0, 1) 80ms both; }
+  .rise { --rise-max-width: 320px; width: 100%; max-width: var(--rise-max-width); }
+  .rise--run { animation: fade-rise 420ms var(--ca-ease-emphasized) var(--ca-duration-press) both; }
   .rise__title { margin: 0; font-weight: var(--ca-font-weight-semibold); }
   .rise__body { margin: var(--ca-space-1) 0 0; color: var(--ca-text-secondary); }
   @keyframes fade-rise {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(var(--ca-space-4)); }
     to { opacity: 1; transform: translateY(0); }
   }
 </style>

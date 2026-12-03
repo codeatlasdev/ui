@@ -71,7 +71,7 @@
   }
   /* The eased follow: --spot-x and --spot-y are registered, so the browser interpolates them. */
   .spot--run {
-    transition: --spot-x 520ms cubic-bezier(0.2, 0, 0, 1), --spot-y 520ms cubic-bezier(0.2, 0, 0, 1);
+    transition: --spot-x 520ms var(--ca-ease-emphasized), --spot-y 520ms var(--ca-ease-emphasized);
   }
   .spot__grid {
     display: grid;
@@ -102,8 +102,8 @@
       linear-gradient(to right, var(--ca-brand-fill) 1px, transparent 1px),
       linear-gradient(to bottom, var(--ca-brand-fill) 1px, transparent 1px);
     background-size: 1.5rem 1.5rem;
-    -webkit-mask-image: radial-gradient(circle 8rem at var(--spot-x) var(--spot-y), #000, transparent 72%);
-    mask-image: radial-gradient(circle 8rem at var(--spot-x) var(--spot-y), #000, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle 8rem at var(--spot-x) var(--spot-y), currentColor, transparent 72%);
+    mask-image: radial-gradient(circle 8rem at var(--spot-x) var(--spot-y), currentColor, transparent 72%);
     opacity: 0.35;
   }
   @media (pointer: coarse) {

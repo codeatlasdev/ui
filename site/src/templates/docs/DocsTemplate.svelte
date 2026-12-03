@@ -115,11 +115,11 @@
   .doc {
     max-width: 46rem;
     margin: 0 auto;
-    padding: 2.5rem max(1.25rem, env(safe-area-inset-left, 0px)) 4rem;
+    padding: var(--ca-space-10) max(var(--ca-space-5), env(safe-area-inset-left, 0px)) var(--ca-space-16);
   }
 
   .doc h1 {
-    margin: 0.75rem 0 1rem;
+    margin: var(--ca-space-3) 0 var(--ca-space-4);
     font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.125rem);
     letter-spacing: -0.025em;
     color: var(--ca-text-primary);
@@ -129,8 +129,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: var(--ca-control-height-lg);
+    height: var(--ca-control-height-lg);
     color: var(--ca-text-secondary);
   }
 </style>

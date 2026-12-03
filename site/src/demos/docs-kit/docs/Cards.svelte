@@ -17,6 +17,6 @@
 </div>
 
 <style>
-  .wrap { width: 100%; display: grid; gap: 16px; }
-  .methods { display: flex; flex-wrap: wrap; gap: 12px; }
+  .wrap { width: 100%; display: grid; gap: var(--ca-space-4); }
+  .methods { display: flex; flex-wrap: wrap; gap: var(--ca-space-3); }
 </style>

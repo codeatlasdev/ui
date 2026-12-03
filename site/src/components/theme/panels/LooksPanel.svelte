@@ -146,12 +146,12 @@
     box-shadow: inset 0 0 0 1px var(--ca-outline-strong);
   }
   .ts-card[aria-pressed='true'] {
-    box-shadow: inset 0 0 0 2px var(--ca-brand-main);
+    box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main);
   }
   .ts-card:focus-visible,
   .ts-preset:focus-visible {
     outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-    outline-offset: 2px;
+    outline-offset: var(--ca-focus-ring-offset);
   }
   .ts-dots {
     display: flex;
@@ -196,7 +196,7 @@
     cursor: pointer;
   }
   .ts-preset[aria-pressed='true'] {
-    box-shadow: inset 0 0 0 2px var(--ca-brand-main);
+    box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main);
   }
   .ts-empty {
     margin: 0;

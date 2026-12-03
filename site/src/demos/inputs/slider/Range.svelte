@@ -12,27 +12,30 @@
 
 <style>
   .row {
+    --row-max-width: 480px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: var(--ca-space-3-5);
     width: 100%;
-    max-width: 480px;
+    max-width: var(--row-max-width);
   }
 
   .label {
+    --label-min-width: 76px;
     flex-shrink: 0;
-    min-width: 76px;
+    min-width: var(--label-min-width);
     font-size: var(--ca-font-size-body2);
     color: var(--ca-text-secondary);
   }
 
   .val {
+    --val-min-width: 88px;
     flex-shrink: 0;
-    min-width: 88px;
+    min-width: var(--val-min-width);
     text-align: right;
     font-family: var(--ca-font-mono);
     font-size: var(--ca-font-size-body2);
-    font-weight: 600;
+    font-weight: var(--ca-font-weight-semibold);
     color: var(--ca-brand-text);
   }
 </style>

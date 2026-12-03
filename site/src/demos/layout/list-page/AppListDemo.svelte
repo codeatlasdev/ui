@@ -45,8 +45,9 @@
 
 <style>
   .frame {
+    --frame-height: 420px;
     width: 100%;
-    height: 420px;
+    height: var(--frame-height);
     border-radius: var(--ca-radius-lg);
     box-shadow: inset 0 0 0 1px var(--ca-outline-subtle);
     overflow: hidden;

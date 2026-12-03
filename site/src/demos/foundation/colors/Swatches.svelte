@@ -24,13 +24,15 @@
 		gap: var(--ca-space-4);
 	}
 	.swatch {
+		--swatch-width: 120px;
 		display: flex;
 		flex-direction: column;
 		gap: var(--ca-space-1);
-		width: 120px;
+		width: var(--swatch-width);
 	}
 	.swatch__color {
-		height: 56px;
+		--swatch-color-height: 56px;
+		height: var(--swatch-color-height);
 		border-radius: var(--ca-radius-md);
 		background: var(--swatch-bg);
 	}
@@ -40,7 +42,7 @@
 	.swatch__label {
 		margin: 0;
 		font-size: var(--ca-font-size-caption);
-		font-weight: 600;
+		font-weight: var(--ca-font-weight-semibold);
 		color: var(--ca-text-primary);
 	}
 	.swatch__var {

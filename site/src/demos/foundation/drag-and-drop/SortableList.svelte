@@ -34,7 +34,7 @@
 </ul>
 
 <style>
-  .sl { width: 100%; max-width: 360px; margin: 0; padding: 0; list-style: none; display: grid; gap: var(--ca-space-2); }
+  .sl { --sl-max-width: 360px; width: 100%; max-width: var(--sl-max-width); margin: 0; padding: 0; list-style: none; display: grid; gap: var(--ca-space-2); }
   .sl__row {
     display: flex; align-items: center; gap: var(--ca-space-2);
     padding: var(--ca-space-2) var(--ca-space-3);

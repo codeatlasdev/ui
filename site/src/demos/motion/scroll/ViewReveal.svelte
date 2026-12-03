@@ -84,11 +84,12 @@
 
 <style>
   .vt {
+    --vt-max-inline-size: 360px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--vt-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -100,7 +101,7 @@
     --v: 1;
     flex: none;
     opacity: var(--v);
-    transform: translateY(calc((1 - var(--v)) * 28px)) scale(calc(0.92 + var(--v) * 0.08));
+    transform: translateY(calc((1 - var(--v)) * var(--ca-space-7))) scale(calc(0.92 + var(--v) * 0.08));
   }
   .vt--final .vt__tile { opacity: 1; transform: none; }
   .vt__k { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
@@ -117,7 +118,7 @@
       animation-range: entry 0% entry 70%;
     }
     @keyframes view-in {
-      from { opacity: 0; transform: translateY(28px) scale(0.92); }
+      from { opacity: 0; transform: translateY(var(--ca-space-7)) scale(0.92); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
   }

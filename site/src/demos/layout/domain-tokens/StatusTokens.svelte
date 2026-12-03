@@ -69,8 +69,10 @@
     color: var(--ca-token-status-lost);
   }
   .st__chart {
-    width: 300px;
-    height: 80px;
+    --st-chart-width: 300px;
+    --st-chart-height: 80px;
+    width: var(--st-chart-width);
+    height: var(--st-chart-height);
   }
   .st__chart canvas {
     display: block;

@@ -57,5 +57,5 @@
 </div>
 
 <style>
-  .stage { width: 100%; height: 360px; border-radius: var(--ca-radius-lg); overflow: hidden; }
+  .stage { --stage-height: 360px; width: 100%; height: var(--stage-height); border-radius: var(--ca-radius-lg); overflow: hidden; }
 </style>

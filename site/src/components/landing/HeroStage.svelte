@@ -250,17 +250,19 @@
 	.stage__chart-title {
 		margin: 0;
 		font-size: var(--ca-font-size-body2);
-		font-weight: 600;
+		font-weight: var(--ca-font-weight-semibold);
 	}
 	.stage__spark {
+		--stage-spark-block-size: 64px;
 		display: block;
 		inline-size: 100%;
-		block-size: 64px;
+		block-size: var(--stage-spark-block-size);
 		color: var(--ca-brand-main);
 		overflow: visible;
 	}
 	.stage__spark--bars {
-		block-size: 40px;
+		--stage-spark-bars-block-size: 40px;
+		block-size: var(--stage-spark-bars-block-size);
 		margin-top: var(--ca-space-3);
 		color: var(--ca-brand-light);
 	}

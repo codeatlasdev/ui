@@ -26,8 +26,9 @@
 
 <style>
   .wrap {
+    --wrap-max-width: 480px;
     width: 100%;
-    max-width: 480px;
+    max-width: var(--wrap-max-width);
   }
 
   .head {

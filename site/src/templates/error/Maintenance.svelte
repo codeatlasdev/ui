@@ -70,27 +70,29 @@
   .countdown {
     display: flex;
     align-items: flex-start;
-    gap: 4px;
+    gap: var(--ca-space-1);
   }
 
   .countdown__sep {
-    font-size: 36px;
-    font-weight: 700;
+    font-size: var(--ca-font-size-h1);
+    font-weight: var(--ca-font-weight-bold);
     color: var(--ca-text-hint);
-    margin-top: 4px;
+    margin-top: var(--ca-space-1);
     line-height: 1;
   }
 
   .countdown__tick {
+    --countdown-tick-min-width: 72px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    min-width: 72px;
+    gap: var(--ca-space-1);
+    min-width: var(--countdown-tick-min-width);
   }
 
   .countdown__val {
-    font-size: 44px;
+    --countdown-val-font-size: 44px;
+    font-size: var(--countdown-val-font-size);
     font-weight: 800;
     color: var(--ca-brand-text);
     letter-spacing: -0.03em;
@@ -99,7 +101,7 @@
   }
 
   .countdown__label {
-    font-size: 11px;
+    font-size: var(--ca-font-size-micro);
     color: var(--ca-text-hint);
     text-transform: uppercase;
     letter-spacing: 0.08em;

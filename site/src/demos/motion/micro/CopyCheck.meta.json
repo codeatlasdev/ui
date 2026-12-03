@@ -15,12 +15,12 @@
 		{
 			"property": "transform, opacity (sheets)",
 			"duration": "280ms",
-			"easing": "cubic-bezier(0.2, 0, 0, 1)"
+			"easing": "var(--ca-ease-emphasized)"
 		},
 		{
 			"property": "stroke-dashoffset (check tick)",
-			"duration": "320ms",
-			"easing": "cubic-bezier(0.2, 0, 0, 1)",
+			"duration": "var(--ca-duration-slow)",
+			"easing": "var(--ca-ease-emphasized)",
 			"delay": "120ms"
 		}
 	],

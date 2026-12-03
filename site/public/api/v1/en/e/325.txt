@@ -6,12 +6,12 @@ Spec:
 - `MotionStage` from `@codeatlasdev/ui` with `loop={5600}`: autoplay scrolls the container, a wheel or touch scroll takes over
 - `.story__media` is `position: sticky;` with `inset-block-start: 0;` and pins the media while the steps list scrolls past
 - `IntersectionObserver` with `rootMargin: '-45% 0px -45% 0px'` makes the step crossing the middle 10% band the active one
-- Figure transition: `opacity 320ms cubic-bezier(0.2, 0, 0, 1)` and a `translateY(12px) scale(0.96)` start state
+- Figure transition: `opacity var(--ca-duration-slow) var(--ca-ease-emphasized)` and a `translateY(var(--ca-space-3)) scale(0.96)` start state
 - The active step title is `var(--ca-text-primary)`, the others `var(--ca-text-secondary)` (a colour change, never a lower opacity, so every state stays AA)
 - Under reduced motion the last step is active and nothing scrolls by itself
 Motion:
-- opacity, transform: translateY, scale (media figure): 320ms cubic-bezier(0.2, 0, 0, 1)
-- color (step title, secondary to primary): 320ms cubic-bezier(0.2, 0, 0, 1)
+- opacity, transform: translateY, scale (media figure): var(--ca-duration-slow) var(--ca-ease-emphasized)
+- color (step title, secondary to primary): var(--ca-duration-slow) var(--ca-ease-emphasized)
 Names: Pinned step story | Sticky scrollytelling | Scrollytelling fixo por etapas | Récit épinglé par étapes
 Tags: motion, scroll, pinned, sticky, steps, storytelling
 Needs: @codeatlasdev/ui@4.6.0
@@ -99,11 +99,12 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#pinned-step-story
 
 <style>
   .story {
+    --story-max-inline-size: 420px;
     display: grid;
     grid-template-columns: 9rem 1fr;
     align-items: start;
     inline-size: 100%;
-    max-inline-size: 420px;
+    max-inline-size: var(--story-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -125,14 +126,14 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#pinned-step-story
     align-items: center;
     gap: var(--ca-space-1);
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
-    transition: opacity 320ms cubic-bezier(0.2, 0, 0, 1), transform 320ms cubic-bezier(0.2, 0, 0, 1);
+    transform: translateY(var(--ca-space-3)) scale(0.96);
+    transition: opacity var(--ca-duration-slow) var(--ca-ease-emphasized), transform var(--ca-duration-slow) var(--ca-ease-emphasized);
   }
   .story__fig--on { opacity: 1; transform: none; }
   .story__num { font-size: var(--ca-font-size-h3); font-weight: var(--ca-font-weight-semibold); color: var(--ca-brand-text); font-variant-numeric: tabular-nums; }
   .story__note { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .story__dots { position: absolute; inset-block-end: var(--ca-space-3); display: flex; gap: var(--ca-space-1); }
-  .story__dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ca-outline-default); transition: background 320ms; }
+  .story__dot { --story-dot-inline-size: 6px; --story-dot-block-size: 6px; inline-size: var(--story-dot-inline-size); block-size: var(--story-dot-block-size); border-radius: 50%; background: var(--ca-outline-default); transition: background var(--ca-duration-slow); }
   .story__dot--on { background: var(--ca-brand-main); }
   .story__steps { margin: 0; padding: 0; list-style: none; }
   .story__step {
@@ -145,7 +146,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#pinned-step-story
   }
   /* The step in view is the loud one. Passed and upcoming steps drop to the secondary text colour
      (AA on the stage), never to a lower opacity: opacity dims text below 4.5:1. */
-  .story__title { margin: 0; font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); transition: color 320ms; }
+  .story__title { margin: 0; font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); transition: color var(--ca-duration-slow); }
   .story__body { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .story__step--on .story__title { color: var(--ca-text-primary); }
 </style>

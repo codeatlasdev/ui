@@ -32,9 +32,9 @@
     color: var(--ca-text-primary);
   }
   .bi__line { display: block; }
-  .bi__line--run { animation: blur-in 900ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 160ms) both; }
+  .bi__line--run { --bi-blur: 12px; animation: blur-in 900ms var(--ca-ease-emphasized) calc(var(--i) * 160ms) both; }
   @keyframes blur-in {
-    from { opacity: 0; filter: blur(12px); transform: translateY(8px); }
+    from { opacity: 0; filter: blur(var(--bi-blur)); transform: translateY(var(--ca-space-2)); }
     to { opacity: 1; filter: blur(0); transform: translateY(0); }
   }
 </style>

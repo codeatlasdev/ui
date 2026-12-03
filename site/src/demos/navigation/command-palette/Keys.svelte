@@ -16,7 +16,7 @@
 </ul>
 
 <style>
-  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; max-width: 480px; }
-  li { display: flex; align-items: center; gap: 16px; padding: 8px 4px; }
+  .list { --list-max-width: 480px; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ca-space-1); width: 100%; max-width: var(--list-max-width); }
+  li { display: flex; align-items: center; gap: var(--ca-space-4); padding: var(--ca-space-2) var(--ca-space-1); }
   span { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

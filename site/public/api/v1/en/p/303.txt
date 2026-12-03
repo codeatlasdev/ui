@@ -10,7 +10,7 @@ Spec:
 - Under reduced motion `m.playing` is false, so the strip stays static and every name is readable
 Motion:
 - transform: translateX (the track moves -50% of its own width): 18s linear
-- transform: translateX (manual nudge after takeover): 240ms cubic-bezier(0.2, 0, 0, 1)
+- transform: translateX (manual nudge after takeover): var(--ca-duration-base) var(--ca-ease-emphasized)
 Names: Infinite marquee | Ticker | Logo wall scroll | Letreiro infinito | Faixa rolante | Défilement infini
 Reproduce the motion values exactly; do not guess timing or curves. Under prefers-reduced-motion render the final state.
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

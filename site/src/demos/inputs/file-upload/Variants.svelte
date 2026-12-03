@@ -9,10 +9,11 @@
 
 <style>
   .wrap {
+    --wrap-max-width: 480px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-4);
     width: 100%;
-    max-width: 480px;
+    max-width: var(--wrap-max-width);
   }
 </style>

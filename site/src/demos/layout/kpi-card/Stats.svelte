@@ -11,6 +11,6 @@
 </Card>
 
 <style>
-  :global(.stats-card) { width: 100%; max-width: 640px; }
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ca-space-5); }
+  :global(.stats-card) { --demo-max-width: 640px; width: 100%; max-width: var(--demo-max-width); }
+  .row { --row-min-width: 150px; display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--row-min-width), 1fr)); gap: var(--ca-space-5); }
 </style>

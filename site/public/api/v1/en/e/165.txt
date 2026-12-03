@@ -41,16 +41,17 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy
 
 <style>
   .shell-diagram {
+    --shell-diagram-height: 280px;
     display: flex;
     width: 100%;
-    height: 280px;
+    height: var(--shell-diagram-height);
     border-radius: var(--ca-radius-lg);
     overflow: hidden;
     box-shadow: inset 0 0 0 1px var(--ca-outline-subtle);
   }
   .shell-label {
-    font-size: 10px;
-    font-weight: 600;
+    font-size: var(--ca-font-size-nano);
+    font-weight: var(--ca-font-weight-semibold);
     color: var(--ca-text-hint);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -58,33 +59,36 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy
     text-align: center;
   }
   .shell-rail {
-    width: 52px;
+    --shell-rail-width: 52px;
+    width: var(--shell-rail-width);
     flex-shrink: 0;
     box-shadow: inset -1px 0 0 var(--ca-outline-subtle);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 0;
-    gap: 16px;
+    padding: var(--ca-space-3) 0;
+    gap: var(--ca-space-4);
   }
-  .rail-icons { display: flex; flex-direction: column; gap: 8px; align-items: center; }
-  .rail-icon { width: 32px; height: 32px; border-radius: var(--ca-radius-md); background: var(--ca-action-hover); }
+  .rail-icons { display: flex; flex-direction: column; gap: var(--ca-space-2); align-items: center; }
+  .rail-icon { --rail-icon-width: 32px; --rail-icon-height: 32px; width: var(--rail-icon-width); height: var(--rail-icon-height); border-radius: var(--ca-radius-md); background: var(--ca-action-hover); }
   .rail-icon--active {
+    --rail-icon-active-box-shadow: 3px;
     background: color-mix(in oklch, var(--ca-brand-main) 20%, transparent);
-    box-shadow: inset 3px 0 0 var(--ca-brand-main);
+    box-shadow: inset var(--rail-icon-active-box-shadow) 0 0 var(--ca-brand-main);
   }
   .shell-panel {
-    width: 200px;
+    --shell-panel-width: 200px;
+    width: var(--shell-panel-width);
     flex-shrink: 0;
     box-shadow: inset -1px 0 0 var(--ca-outline-subtle);
     display: flex;
     flex-direction: column;
-    padding: 12px 8px;
-    gap: 12px;
+    padding: var(--ca-space-3) var(--ca-space-2);
+    gap: var(--ca-space-3);
   }
-  .panel-items { display: flex; flex-direction: column; gap: 4px; }
+  .panel-items { display: flex; flex-direction: column; gap: var(--ca-space-1); }
   .panel-item {
-    padding: 6px 10px;
+    padding: var(--ca-space-1-5) var(--ca-space-2-5);
     border-radius: var(--ca-radius-sm);
     font-size: var(--ca-font-size-caption);
     color: var(--ca-text-secondary);
@@ -92,12 +96,12 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy
   .panel-item--active {
     background: color-mix(in oklch, var(--ca-brand-main) 12%, transparent);
     color: var(--ca-brand-text);
-    font-weight: 600;
+    font-weight: var(--ca-font-weight-semibold);
   }
-  .shell-main { flex: 1; display: flex; flex-direction: column; padding: 12px; gap: 8px; overflow: hidden; min-width: 0; }
-  .main-topbar { height: 40px; border-radius: var(--ca-radius-md); background: var(--ca-action-hover); flex-shrink: 0; }
-  .content-block { height: 48px; border-radius: var(--ca-radius-md); background: var(--ca-action-hover); }
-  .content-block--short { height: 32px; width: 60%; }
+  .shell-main { flex: 1; display: flex; flex-direction: column; padding: var(--ca-space-3); gap: var(--ca-space-2); overflow: hidden; min-width: 0; }
+  .main-topbar { --main-topbar-height: 40px; height: var(--main-topbar-height); border-radius: var(--ca-radius-md); background: var(--ca-action-hover); flex-shrink: 0; }
+  .content-block { --content-block-height: 48px; height: var(--content-block-height); border-radius: var(--ca-radius-md); background: var(--ca-action-hover); }
+  .content-block--short { --content-block-short-height: 32px; height: var(--content-block-short-height); width: 60%; }
 
   @media (max-width: 599.98px) {
     .shell-panel { display: none; }

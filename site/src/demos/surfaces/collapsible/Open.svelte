@@ -12,7 +12,7 @@
 </div>
 
 <style>
-  .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: var(--ca-space-2); }
-  p { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); line-height: 1.6; }
+  .wrap { --wrap-max-width: 560px; width: 100%; max-width: var(--wrap-max-width); display: flex; flex-direction: column; gap: var(--ca-space-2); }
+  p { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); line-height: var(--ca-line-height-prose); }
   .state { font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); }
 </style>

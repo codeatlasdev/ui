@@ -50,10 +50,10 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/drawer#right-default
 
 <style>
   .label {
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--ca-font-size-caption);
+    font-weight: var(--ca-font-weight-medium);
     color: var(--ca-text-secondary);
-    margin: 0 0 8px;
+    margin: 0 0 var(--ca-space-2);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
