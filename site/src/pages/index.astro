@@ -38,22 +38,38 @@ const install = await Promise.all(
 	].map(async ([label, cmd]) => ({ label, html: await hl(cmd, "bash") })),
 );
 
+// Same setup as /docs/getting-started/installation/: `init` writes it, the tabs show what it writes.
 const setup = await Promise.all(
 	[
+		[
+			"init",
+			`# SvelteKit or Astro: writes the theme, the plugins, the hook and the layout
+bunx @codeatlasdev/ui init --write
+
+# Optional: wire your coding agent (skills, MCP, post-edit check)
+./node_modules/.bin/codeatlas-ui init --agents auto --write`,
+			"bash",
+		],
 		[
 			"SvelteKit",
 			`// vite.config.ts
 import { sveltekit } from "@sveltejs/kit/vite";
-import { caThemePlugin } from "@codeatlasdev/ui/vite";
+import { caErrorPlugin, caThemePlugin } from "@codeatlasdev/ui/vite";
 import { defineConfig } from "vite";
+import { theme } from "./src/lib/theme.ts";
 
-export default defineConfig({ plugins: [sveltekit(), caThemePlugin()] });
+export default defineConfig({
+  plugins: [sveltekit(), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
+});
 
 // src/hooks.server.ts
 import { sequence } from "@sveltejs/kit/hooks";
-import { caThemeHandle } from "@codeatlasdev/ui/kit";
+import { caThemeHandle, createErrorHandler } from "@codeatlasdev/ui/kit";
+import { theme } from "#lib/theme.ts";
 
-export const handle = sequence(caThemeHandle());`,
+export const handle = sequence(caThemeHandle(theme));
+export const handleError = createErrorHandler();`,
+			"ts",
 		],
 		[
 			"Astro",
@@ -61,12 +77,14 @@ export const handle = sequence(caThemeHandle());`,
 import svelte from "@astrojs/svelte";
 import { caUI } from "@codeatlasdev/ui/astro";
 import { defineConfig } from "astro/config";
+import { theme } from "./src/theme.ts";
 
 export default defineConfig({
-  integrations: [svelte(), caUI({ defaultPreset: "ocean" })],
+  integrations: [svelte(), caUI(theme)],
 });`,
+			"ts",
 		],
-	].map(async ([label, code]) => ({ label, html: await hl(code, "ts") })),
+	].map(async ([label, code, lang]) => ({ label, html: await hl(code, lang) })),
 );
 
 const title = "CodeAtlas UI";
@@ -139,7 +157,7 @@ const jsonLd = graph(
 		<Chapter
 			id="agents"
 			title="Your AI gets the same page."
-			lead="search_demos finds a page by words; get_demo returns its license line, spec, components and source. The skill tells the agent to keep the reference's components, props and motion, and to change only data, copy and theme."
+			lead="Every demo, component and rule is served to agents as text and through MCP. Your AI finds a page, builds with it, and checks the result against the same rules before it says it is done."
 			layout="wide"
 		>
 			<p class="agents__prompt" data-reveal>
@@ -150,20 +168,24 @@ const jsonLd = graph(
 				<div class="agents__code"><pre>{agentPrompt}</pre></div>
 				<ul class="agents__list">
 					<li>
+						<strong>One command</strong>
+						<span><code>codeatlas-ui init --agents auto --write</code>: skills, the MCP server and a post-edit check for Claude Code, Codex, omp and others.</span>
+					</li>
+					<li>
 						<strong>MCP server</strong>
-						<span><code>npx -y -p @codeatlasdev/ui ca-ui-mcp</code>: search_demos, get_demo, get_component, search_tokens, get_guide.</span>
+						<span><code>npx -y -p @codeatlasdev/ui ca-ui-mcp</code>: <code>search_demos</code>, <code>get_demo</code>, <code>get_component</code>, <code>get_rules</code>, <code>check_svelte</code>, <code>audit_screen</code>.</span>
+					</li>
+					<li>
+						<strong>Checks</strong>
+						<span><code>codeatlas-ui check</code> reads the code, <code>codeatlas-ui audit</code> renders the screen at 320 to 1280 px; both report rule ids with their fix.</span>
 					</li>
 					<li>
 						<strong>Claude Code plugin</strong>
-						<span><code>/plugin install codeatlas-ui --marketplace codeatlasdev/ui</code>: skills + MCP in one line.</span>
+						<span><code>claude plugin install codeatlas-ui@codeatlas</code>, after <code>claude plugin marketplace add codeatlasdev/ui</code>.</span>
 					</li>
 					<li>
-						<strong>Skills</strong>
-						<span><code>npx skills add codeatlasdev/ui</code></span>
-					</li>
-					<li>
-						<strong>llms.txt</strong>
-						<span><a href="/llms.txt">A plain-text index</a> of the whole library for any AI to read.</span>
+						<strong>Text for any AI</strong>
+						<span><a href="/llms.txt">llms.txt</a>, <a href="/api/v1/endpoints.json">the endpoint map</a> and <a href="/docs/getting-started/agents/">the agent setup</a>.</span>
 					</li>
 				</ul>
 			</div>

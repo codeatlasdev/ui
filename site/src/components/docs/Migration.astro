@@ -1,0 +1,41 @@
+---
+import { SimpleTable } from "@codeatlasdev/ui";
+
+// The breaking changes of one major, read from packages/ui/migrations/<major>.json: the same file that writes
+// MIGRATION.md, dist/migrations.json and the MCP tool get_migration, so this table cannot drift from them.
+interface Entry {
+	id: string;
+	kind: string;
+	selector: string;
+	replacement: string;
+	codemod: "yes" | "partial" | "no";
+	note: string;
+}
+interface Props {
+	major: number;
+}
+const { major } = Astro.props;
+const files = import.meta.glob<{ default: { entries: Entry[] } }>("../../../../packages/ui/migrations/*.json", {
+	eager: true,
+});
+const file = files[`../../../../packages/ui/migrations/${major}.json`];
+if (!file) throw new Error(`Migration: no packages/ui/migrations/${major}.json`);
+const entries = file.default.entries;
+const CODEMOD = { yes: "rewritten", partial: "partly rewritten", no: "by hand" } as const;
+// Inline code only: the notes use backticks for names, never other markdown.
+const parts = (text: string) => text.split("`").map((t, i) => ({ code: i % 2 === 1, t }));
+---
+<SimpleTable responsive="cards">
+	<thead><tr><th>Change</th><th>Where</th><th>What changed</th><th>What to do</th><th>migrate</th></tr></thead>
+	<tbody>
+		{entries.map((e) => (
+			<tr id={e.id}>
+				<td data-label="Change"><code>{e.id}</code><br />{e.kind}</td>
+				<td data-label="Where"><code>{e.selector}</code></td>
+				<td data-label="What changed">{parts(e.note).map((p) => (p.code ? <code>{p.t}</code> : p.t))}</td>
+				<td data-label="What to do">{parts(e.replacement).map((p) => (p.code ? <code>{p.t}</code> : p.t))}</td>
+				<td data-label="migrate">{CODEMOD[e.codemod]}</td>
+			</tr>
+		))}
+	</tbody>
+</SimpleTable>

@@ -5,31 +5,38 @@ group: Getting started
 order: 15
 ---
 import { Callout } from "@codeatlasdev/ui";
+import Migration from "~/components/docs/Migration.astro";
 
 Every breaking change since 1.0.0 is recorded once, in `migrations/<major>.json`: what to look for, what to write instead, why, and whether `migrate` rewrites it. That file generates [`MIGRATION.md`](https://github.com/codeatlasdev/ui/blob/main/packages/ui/MIGRATION.md), `dist/migrations.json` and the MCP tool `get_migration`, so the three never disagree.
 
 ## Upgrade in four steps
 
-1. Read what changed between your major and the one you are moving to. In MCP: `get_migration({ from: 2, to: 4 })`. Without MCP: `node_modules/@codeatlasdev/ui/dist/MIGRATION.md`.
+1. Read what changed between your major and the one you are moving to. In MCP: `get_migration({ from: 4, to: 5 })`. Without MCP: `node_modules/@codeatlasdev/ui/dist/MIGRATION.md`, or the table for [4.x to 5.0](#4x-to-50) below.
 2. Dry run. It prints a diff and a report, and changes nothing:
 
    ```bash
-   bunx @codeatlasdev/ui migrate --from 2 --to 4 src
+   bunx @codeatlasdev/ui migrate --from 4 --to 5 src
    ```
 
 3. Apply the rewrites, then fix what the report lists:
 
    ```bash
-   bunx @codeatlasdev/ui migrate --from 2 --to 4 --write src
+   bunx @codeatlasdev/ui migrate --from 4 --to 5 --write src
    ```
 
 4. Gate it in CI. `--strict` exits 1 while anything is left for a person:
 
    ```bash
-   bunx @codeatlasdev/ui migrate --from 2 --to 4 --strict src
+   bunx @codeatlasdev/ui migrate --from 4 --to 5 --strict src
    ```
 
 `--from` is the major your project is on, `--to` the one it moves to (default: the newest). Only the changes of the majors in `(from, to]` run and are reported, so a project already on 3 never gets the 3.0 rewrites. Without both flags every codemod runs, as before.
+
+## 4.x to 5.0
+
+5.0 renames almost nothing: its entries are behaviour changes (a default, a measure, a focus rule, a new lint rule), so most are yours to review, and `migrate` lists them under `Review by hand` (the last column says which ones it rewrites). Read them by where they show up in your app: the new `codeatlas-ui lint` rules can fail a project that passed on 4.x, and the visual defaults (text wraps instead of clipping, the 52ch measure, tonal bubbles, the dark success and error colours) change screenshots.
+
+<Migration major={5} />
 
 ## What the report says
 
