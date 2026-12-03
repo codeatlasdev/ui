@@ -15,6 +15,8 @@ The installed package outranks this file: `get_component("Sheet")` (MCP) answers
 | `swipeToDismiss?` | `boolean` | `true` | Drag the handle/header down to dismiss (bottom-sheet layout only). Default: true. |
 | `inline?` | `boolean` | `false` | Render inside its container (absolute, no top layer, scroll lock or focus trap) so it follows a `data-preset` island. Default false. |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
+| `snapPoints?` | `number[]` |  | Resting heights of the bottom sheet, as fractions of its max height (e.g. `[0.5, 1]`). A drag settles on the nearest one. Unset, the sheet is as tall as its content. The centered desktop dialog ignores them. |
+| `snap?` | `number` | `0` | `bind:` Index in `snapPoints` the sheet rests at. Bindable: a drag writes it. Default 0. |
 
 Snippets: `children`; `footer`
 
@@ -26,8 +28,8 @@ Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__action
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-viewport-gap`
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-sheet-h` `--ca-sheet-scrim` `--ca-viewport-gap`
 
-Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
+Data attributes: `data-fullscreen-below` (`md` `sm`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-stacked`, `data-state` (`closed` `open`)
 
-Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
+Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-sheet-scrim`

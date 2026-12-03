@@ -310,6 +310,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@4.6.
 | [Sheet](./components/Sheet.md) | `@codeatlasdev/ui` |  |
 | [ShellContext](./components/ShellContext.md) | `@codeatlasdev/ui` |  |
 | [ShortcutsDialog](./components/ShortcutsDialog.md) | `@codeatlasdev/ui` |  |
+| [SidebarNav](./components/SidebarNav.md) | `@codeatlasdev/ui/shell/sidebar` |  |
 | [SimpleTable](./components/SimpleTable.md) | `@codeatlasdev/ui` |  |
 | [SiteHeader](./components/SiteHeader.md) | `@codeatlasdev/ui` |  |
 | [Skeleton](./components/Skeleton.md) | `@codeatlasdev/ui` |  |
