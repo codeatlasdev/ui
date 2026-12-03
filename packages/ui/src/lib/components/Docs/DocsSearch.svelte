@@ -160,6 +160,7 @@
                     aria-selected={i === selected}
                     class="ca-docs-search__result"
                     class:ca-docs-search__result--on={i === selected}
+                    data-highlighted={i === selected ? '' : undefined}
                     onmousemove={() => (selected = i)}
                     onclick={(e) => {
                       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

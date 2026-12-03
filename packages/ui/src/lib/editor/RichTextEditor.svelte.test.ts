@@ -5,6 +5,18 @@ import { checkA11y } from "../../../tests/a11y";
 import { VIEWPORTS } from "../../../tests/viewports";
 import Harness from "./RichTextEditor.test.svelte";
 
+/** The keyboard highlight of an option (#1671): a fill in `--ca-focus-ring`, the label in `--ca-focus-ring-contrast`. */
+const ringColors = () => {
+	const probe = document.createElement("i");
+	document.body.append(probe);
+	probe.style.backgroundColor = "var(--ca-focus-ring)";
+	const fill = getComputedStyle(probe).backgroundColor;
+	probe.style.backgroundColor = "var(--ca-focus-ring-contrast)";
+	const text = getComputedStyle(probe).backgroundColor;
+	probe.remove();
+	return { fill, text };
+};
+
 // #1134: the template editor. `{{` opens the variable list; a variable is one token; the output keeps it.
 /** `{{` is how the keyboard helper writes one `{`: four typed make the two braces that open the list. */
 const OPEN = "{{{{";
@@ -160,5 +172,18 @@ describe("RichTextEditor (#1134)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 		const off = await render(Harness, { disabled: true });
 		expect(await checkA11y(off.container)).toHaveNoViolations();
+	});
+
+	it("keyboard: the active variable is the solid highlight", async () => {
+		await page.viewport(...VIEWPORTS.desktop);
+		const screen = await render(Harness);
+		const box = await ready(screen);
+		await box.click();
+		await userEvent.keyboard(OPEN);
+		await expect.poll(() => document.querySelector('[role="option"][data-active]')).not.toBeNull();
+		const active = document.querySelector('[role="option"][data-active]') as HTMLElement;
+		const { fill, text } = ringColors();
+		await expect.poll(() => getComputedStyle(active).backgroundColor).toBe(fill);
+		expect(getComputedStyle(active).color).toBe(text);
 	});
 });

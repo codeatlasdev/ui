@@ -335,7 +335,7 @@
         <ul id="{uid}-list" class="ca-rte__list" role="listbox" aria-label={t().editor.richText.variablesList} style:--ca-rte-x="{at.x}px" style:--ca-rte-y="{at.y}px">
           {#each items as v, i (v.key)}
             <!-- The list is driven from the editor's keys (the editor keeps the focus), so an option takes the pointer only. -->
-            <li id={optionId(i)} role="option" aria-selected={i === active} data-active={i === active ? '' : undefined} onmousedown={(e) => { e.preventDefault(); insert(v, true); }}>
+            <li id={optionId(i)} role="option" aria-selected={i === active} data-active={i === active ? '' : undefined} data-highlighted={i === active ? '' : undefined} onmousedown={(e) => { e.preventDefault(); insert(v, true); }}>
               <span class="ca-rte__opt-label">{v.label}</span>
               <code class="ca-rte__opt-key">{`{{${v.key}}}`}</code>
             </li>

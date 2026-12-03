@@ -6,6 +6,18 @@ import { setLocale } from "../../i18n/index.js";
 import DocsSearchHarness from "./DocsSearchHarness.test.svelte";
 import type { DocsSearchEntry } from "./types";
 
+/** The keyboard highlight of an option (#1671): a fill in `--ca-focus-ring`, the label in `--ca-focus-ring-contrast`. */
+const ringColors = () => {
+	const probe = document.createElement("i");
+	document.body.append(probe);
+	probe.style.backgroundColor = "var(--ca-focus-ring)";
+	const fill = getComputedStyle(probe).backgroundColor;
+	probe.style.backgroundColor = "var(--ca-focus-ring-contrast)";
+	const text = getComputedStyle(probe).backgroundColor;
+	probe.remove();
+	return { fill, text };
+};
+
 const entries: DocsSearchEntry[] = [
 	{
 		href: "/guide/start",
@@ -185,5 +197,15 @@ describe("DocsSearch", () => {
 		await expect
 			.element(page.getByRole("status"))
 			.toMatchTextContent("Não foi possível carregar o índice de busca.");
+	});
+
+	it("keyboard: the active result is the solid highlight", async () => {
+		await render(DocsSearchHarness, { index: entries, open: true });
+		await userEvent.keyboard("configuracao");
+		await expect.element(page.getByRole("option", { name: /Webhooks/ })).toBeVisible();
+		const active = document.querySelector('[role="option"][aria-selected="true"]') as HTMLElement;
+		const { fill, text } = ringColors();
+		await expect.poll(() => getComputedStyle(active).backgroundColor).toBe(fill);
+		expect(getComputedStyle(active).color).toBe(text);
 	});
 });
