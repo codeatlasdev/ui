@@ -40,7 +40,7 @@ bun install
 bun dev
 ```
 
-`bun dev` runs `bun install` and the package build first (both under a second when nothing changed), then `svelte-package --watch --preserve-output` and Astro. The site consumes `@codeatlasdev/ui` from `packages/ui/dist`, so library edits reach the running site. The site listens on `PORT` when it is set (4321 otherwise).
+`bun dev` runs `bun install` and the package build first (both under a second when nothing changed), then `svelte-package --watch --preserve-output` and Astro. The site consumes `@codeatlasdev/ui` from `packages/ui/dist`, so library edits reach the running site. The site listens on 4321, plus the port offset Atlas gives a worktree (`ATLAS_PORT_OFFSET`).
 
 ### Dev environment with Atlas
 
@@ -57,7 +57,7 @@ bun dev
 | `x` | `codeatlas-ui audit` on the running site: the library's own detectors at 320 to 1280 px, light and dark. |
 | `d` | `codeatlas-ui doctor --agents`: which coding agents are wired, and what is stale. |
 
-Every action that builds or tests goes through Atlas's machine-wide heavy queue, so two worktrees never run two suites at once. A worktree that Atlas creates installs and builds on its own (`worktree.setup`) and gets its own port (4421, 4521, ...): `scripts/dev.ts` passes atlas's `PORT` on to Astro. The `atlas_affected` MCP tool answers "what does this change affect?" with `scripts/affected.ts`, the same selection `bun run test:changed` uses, so an agent runs those tests and routes instead of the whole suite. Changes to `atlas.yaml` need a restart of `atlas dev` (`q`, then `atlas dev`).
+Every action that builds or tests goes through Atlas's machine-wide heavy queue, so two worktrees never run two suites at once. A worktree that Atlas creates installs and builds on its own (`worktree.setup`) and gets its own port (4421, 4521, ...): `scripts/dev.ts` adds `ATLAS_PORT_OFFSET` to 4321, the same port Atlas probes. The `atlas_affected` MCP tool answers "what does this change affect?" with `scripts/affected.ts`, the same selection `bun run test:changed` uses, so an agent runs those tests and routes instead of the whole suite. Changes to `atlas.yaml` need a restart of `atlas dev` (`q`, then `atlas dev`).
 
 ## Project structure
 

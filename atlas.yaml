@@ -6,7 +6,7 @@ services:
   site:
     # Installs, builds the package (content-hashed, 0.1 s when current), then runs the package watcher and Astro.
     command: bun scripts/dev.ts
-    # Astro's port. Each atlas worktree adds its offset (4421, 4521, ...) and dev.ts passes PORT on to Astro.
+    # Astro's port. Each atlas worktree adds its offset (4421, 4521, ...); dev.ts adds the same ATLAS_PORT_OFFSET.
     port: 4321
     open_key: w
     ready_log: 'Local\s+http://localhost:\d+/'
