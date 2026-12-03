@@ -46,7 +46,9 @@ const engine = {
 };
 plugin({
 	name: "ui-engine-for-site-modules",
-	setup: (build) => build.module("@codeatlasdev/ui", () => ({ exports: engine, loader: "object" })),
+	setup: (build) => {
+		build.module("@codeatlasdev/ui", () => ({ exports: engine, loader: "object" }));
+	},
 });
 
 type Apply = typeof import("../../../site/src/lib/apply-site.ts");
