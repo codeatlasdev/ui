@@ -1,12 +1,10 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import TextField from '../components/TextField/TextField.svelte';
   import { mask as maskAction } from './mask.js';
+  import type { FormFieldAdornProps } from './types.js';
 
-  interface Props {
-    label?:        string;
-    placeholder?:  string;
+  interface Props extends FormFieldAdornProps {
     /** Masked value (what the user sees). */
     value?:        string;
     /** Pure formatter, e.g. `maskCPF`. */
@@ -15,24 +13,9 @@
     validate?:     (value: string) => string | undefined;
     /** Overrides the auto-detected `inputmode` (numeric for digit-only masks). */
     inputmode?:    HTMLInputAttributes['inputmode'];
-    error?:        string;
-    description?:  string;
-    disabled?:     boolean;
-    required?:     boolean;
-    readonly?:     boolean;
     autocomplete?: HTMLInputAttributes['autocomplete'];
-    leading?:      Snippet;
-    trailing?:     Snippet;
-    size?:         'sm' | 'md';
-    class?:        string;
-    name?:         string;
-    /** The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. */
-    id?:           string;
-    /** Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). */
-    'aria-describedby'?: string;
     oninput?:      (value: string) => void;
     onchange?:     (value: string) => void;
-    onblur?:       (e: FocusEvent) => void;
   }
 
   let {

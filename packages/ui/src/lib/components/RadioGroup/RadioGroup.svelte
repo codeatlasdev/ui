@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../native-control.css';
 	import type { HTMLAttributes } from "svelte/elements";
 	export interface RadioItem {
 		value: string;
@@ -112,7 +113,7 @@
 						name={groupName}
 						value={item.value}
 						id="{uid}-{item.value}"
-						class="ca-radio-input__native"
+						class="ca-radio-input__native ca-x-native-control"
 						{checked}
 						aria-checked={checked}
 						disabled={off}
@@ -192,25 +193,7 @@
 
   	/* The native radio is the control; it covers its painted circle and stays invisible. */
   	:global(.ca-radio-input__native) {
-  		position: absolute;
-  		inset: 0;
-  		width: 100%;
-  		height: 100%;
-  		margin: 0;
-  		opacity: 0;
   		cursor: inherit;
-  	}
-
-  	/* Under coarse pointers the input is the 44px hit area (base.css drops the overlay's taps). */
-  	@media (pointer: coarse) {
-  		:global(.ca-radio-input__native) {
-  			inset: auto;
-  			top: 50%;
-  			left: 50%;
-  			width: max(100%, var(--ca-touch-target));
-  			height: max(100%, var(--ca-touch-target));
-  			translate: -50% -50%;
-  		}
   	}
 
   	.ca-radio-label {

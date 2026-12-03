@@ -4,6 +4,7 @@
   import { Circle } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import './dropdown-item.css';
+  import DropdownMenuRow from './DropdownMenuRow.svelte';
   import {
     MENU_CONTEXT,
     RADIO_GROUP_CONTEXT,
@@ -33,34 +34,21 @@
   const menu = getContext<MenuContext | undefined>(MENU_CONTEXT);
   const group = getContext<RadioGroupContext | undefined>(RADIO_GROUP_CONTEXT);
   const checked = $derived(group?.value === value);
-  let highlighted = $state(false);
 
   function select() {
-    if (disabled) return;
     group?.select(value);
     if (closeOnSelect) menu?.close();
   }
 </script>
 
-<!-- Enter/Space are handled by the menu's keydown (roving focus), which clicks the focused item. -->
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<div
+<DropdownMenuRow
   {...rest}
   role="menuitemradio"
-  tabindex="-1"
   class="ca-dropdown-item ca-dropdown-item--default ca-dropdown-item--selectable {className}"
-  aria-checked={checked}
-  aria-disabled={disabled ? 'true' : undefined}
-  data-state={checked ? 'checked' : 'unchecked'}
-  data-disabled={disabled ? '' : undefined}
-  data-highlighted={highlighted ? '' : undefined}
-  onclick={select}
-  onfocus={() => (highlighted = true)}
-  onblur={() => (highlighted = false)}
-  onpointermove={(e) => {
-    if (!disabled && e.currentTarget !== document.activeElement) e.currentTarget.focus({ preventScroll: true });
-  }}
+  {checked}
+  {disabled}
+  onselect={select}
 >
   <span class="ca-dropdown-item__indicator" aria-hidden="true">{#if checked}<Circle size={6} fill="currentColor" />{/if}</span>
   {@render children?.()}
-</div>
+</DropdownMenuRow>

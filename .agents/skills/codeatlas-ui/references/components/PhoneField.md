@@ -9,8 +9,6 @@ The installed package outranks this file: `get_component("PhoneField")` (MCP) an
 |---|---|---|---|
 | `label?` | `string` |  |  |
 | `placeholder?` | `string` | `'(11) 98765-4321'` |  |
-| `value?` | `string` | `''` | `bind:` E.164 value, e.g. `+5511987654321`. Empty string when incomplete or empty. |
-| `country?` | `'BR'` | `'BR'` | Only `BR` is supported today. |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `disabled?` | `boolean` |  |  |
@@ -22,6 +20,8 @@ The installed package outranks this file: `get_component("PhoneField")` (MCP) an
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
+| `value?` | `string` | `''` | `bind:` E.164 value, e.g. `+5511987654321`. Empty string when incomplete or empty. |
+| `country?` | `'BR'` | `'BR'` | Only `BR` is supported today. |
 
 Snippets: `leading`; `trailing`
 

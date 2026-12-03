@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../native-control.css';
   import { onDestroy, untrack } from 'svelte';
   import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
@@ -69,7 +70,7 @@
       {name}
       type="checkbox"
       role="switch"
-      class="ca-switch__input"
+      class="ca-switch__input ca-x-native-control"
       {checked}
       {disabled}
       aria-checked={checked}
@@ -162,25 +163,7 @@
     }
 
     :global(.ca-switch__input) {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      opacity: 0;
-      cursor: inherit;
-    }
-
-    /* Under coarse pointers the input is the 44px hit area (base.css drops the overlay's taps). */
-    @media (pointer: coarse) {
-      :global(.ca-switch__input) {
-        inset: auto;
-        top: 50%;
-        left: 50%;
-        width: max(100%, var(--ca-touch-target));
-        height: max(100%, var(--ca-touch-target));
-        translate: -50% -50%;
-      }
+    	cursor: inherit;
     }
 
     :global(.ca-switch__thumb) {

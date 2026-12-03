@@ -26,6 +26,8 @@ Forwards other attributes to `<input>`.
 
 Parts: `ca-switch` `ca-switch-wrapper` `ca-switch__input` `ca-switch__label` `ca-switch__label--disabled` `ca-switch__thumb`
 
+Internal (may change in any release): `ca-x-native-control`
+
 Variables: `--ca-switch-border-color` `--ca-switch-border-width` `--ca-switch-on-bg` `--ca-switch-padding` `--ca-switch-sm-padding` `--ca-switch-sm-thumb-size` `--ca-switch-sm-track-height` `--ca-switch-sm-track-width` `--ca-switch-thumb-bg` `--ca-switch-thumb-shadow` `--ca-switch-thumb-size` `--ca-switch-track-height` `--ca-switch-track-width`
 
 Data attributes: `data-disabled`, `data-size` (`sm`), `data-state` (`checked`)

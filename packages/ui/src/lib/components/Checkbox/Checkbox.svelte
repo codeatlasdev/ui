@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../native-control.css';
 	import { Check, Minus } from "@lucide/svelte";
 	import type { HTMLInputAttributes } from "svelte/elements";
 
@@ -60,7 +61,7 @@
 			id={checkId}
 			{name}
 			type="checkbox"
-			class="ca-checkbox__input"
+			class="ca-checkbox__input ca-x-native-control"
 			{checked}
 			{indeterminate}
 			{disabled}
@@ -134,25 +135,7 @@
   	}
 
   	:global(.ca-checkbox__input) {
-  		position: absolute;
-  		inset: 0;
-  		width: 100%;
-  		height: 100%;
-  		margin: 0;
-  		opacity: 0;
   		cursor: inherit;
-  	}
-
-  	/* Under coarse pointers the input is the 44px hit area (base.css drops the overlay's taps). */
-  	@media (pointer: coarse) {
-  		:global(.ca-checkbox__input) {
-  			inset: auto;
-  			top: 50%;
-  			left: 50%;
-  			width: max(100%, var(--ca-touch-target));
-  			height: max(100%, var(--ca-touch-target));
-  			translate: -50% -50%;
-  		}
   	}
 
   	:global(.ca-checkbox__indicator) {

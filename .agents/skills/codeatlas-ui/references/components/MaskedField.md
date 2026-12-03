@@ -9,24 +9,24 @@ The installed package outranks this file: `get_component("MaskedField")` (MCP) a
 |---|---|---|---|
 | `label?` | `string` |  |  |
 | `placeholder?` | `string` |  |  |
-| `value?` | `string` | `''` | `bind:` Masked value (what the user sees). |
-| `mask` | `(raw: string) => string` |  | Pure formatter, e.g. `maskCPF`. |
-| `validate?` | `(value: string) => string \| undefined` |  | Return an error message, or undefined when valid. Runs on blur for non-empty values. |
-| `inputmode?` | `HTMLInputAttributes['inputmode']` |  | Overrides the auto-detected `inputmode` (numeric for digit-only masks). |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `disabled?` | `boolean` |  |  |
 | `required?` | `boolean` |  |  |
 | `readonly?` | `boolean` |  |  |
-| `autocomplete?` | `HTMLInputAttributes['autocomplete']` |  |  |
 | `size?` | `'sm' \| 'md'` |  |  |
 | `class?` | `string` |  |  |
 | `name?` | `string` |  |  |
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
+| `onblur?` | `(e: FocusEvent) => void` |  |  |
+| `value?` | `string` | `''` | `bind:` Masked value (what the user sees). |
+| `mask` | `(raw: string) => string` |  | Pure formatter, e.g. `maskCPF`. |
+| `validate?` | `(value: string) => string \| undefined` |  | Return an error message, or undefined when valid. Runs on blur for non-empty values. |
+| `inputmode?` | `HTMLInputAttributes['inputmode']` |  | Overrides the auto-detected `inputmode` (numeric for digit-only masks). |
+| `autocomplete?` | `HTMLInputAttributes['autocomplete']` |  |  |
 | `oninput?` | `(value: string) => void` |  |  |
 | `onchange?` | `(value: string) => void` |  |  |
-| `onblur?` | `(e: FocusEvent) => void` |  |  |
 
 Snippets: `leading`; `trailing`
 

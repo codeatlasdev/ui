@@ -1,15 +1,14 @@
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte';
+  import { untrack } from 'svelte';
   import TextField from '../components/TextField/TextField.svelte';
   import { useLocale } from '../i18n/index.js';
   import { forms } from '../i18n/groups/forms.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import { parseAmountToCents, parseInputToCents, toFieldText } from './money.js';
   import { clamp } from '../utils/math.js';
+  import type { FormFieldAdornProps } from './types.js';
 
-  interface Props {
-    label?:         string;
-    placeholder?:   string;
+  interface Props extends FormFieldAdornProps {
     /** Amount in the currency's minor unit (integer). BRL: `123456` = R$ 1.234,56; JPY: `1234` = ¥1,234. */
     value?:         number;
     /**
@@ -35,22 +34,7 @@
      * separators (`12,5` → R$ 12,50, `1.234` → R$ 1.234,00); formatted on blur.
      */
     entry?:         'fill' | 'typed';
-    error?:         string;
-    description?:   string;
-    disabled?:      boolean;
-    required?:      boolean;
-    readonly?:      boolean;
-    size?:          'sm' | 'md';
-    class?:         string;
-    name?:          string;
-    /** The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. */
-    id?:            string;
-    /** Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). */
-    'aria-describedby'?: string;
-    leading?:       Snippet;
-    trailing?:      Snippet;
     onchange?:      (cents: number) => void;
-    onblur?:        (e: FocusEvent) => void;
   }
 
   let {

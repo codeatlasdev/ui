@@ -29,4 +29,6 @@ Forwards other attributes to `<input>`.
 
 Parts: `ca-checkbox` `ca-checkbox-wrapper` `ca-checkbox__indicator` `ca-checkbox__input` `ca-checkbox__label` `ca-checkbox__label--disabled`
 
+Internal (may change in any release): `ca-x-native-control`
+
 Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate`)

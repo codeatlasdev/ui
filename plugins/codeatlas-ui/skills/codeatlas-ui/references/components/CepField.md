@@ -9,10 +9,6 @@ The installed package outranks this file: `get_component("CepField")` (MCP) answ
 |---|---|---|---|
 | `label?` | `string` |  |  |
 | `placeholder?` | `string` | `'00000-000'` |  |
-| `value?` | `string` | `''` | `bind:` Masked CEP (`01310-100`). |
-| `onlookup?` | `(cep: string) => Promise<CepAddress \| null>` |  | Resolve an 8-digit CEP to an address. The package never fetches: inject ViaCEP (or any provider) here. Return `null` when the CEP is unknown. |
-| `onresolve?` | `(address: CepAddress) => void` |  | Called with the address after a successful lookup. |
-| `lookupPending?` | `boolean` | `false` | `bind:` True while `onlookup` is in flight. Bind it to disable dependent fields. |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `disabled?` | `boolean` |  |  |
@@ -24,5 +20,9 @@ The installed package outranks this file: `get_component("CepField")` (MCP) answ
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
+| `value?` | `string` | `''` | `bind:` Masked CEP (`01310-100`). |
+| `onlookup?` | `(cep: string) => Promise<CepAddress \| null>` |  | Resolve an 8-digit CEP to an address. The package never fetches: inject ViaCEP (or any provider) here. Return `null` when the CEP is unknown. |
+| `onresolve?` | `(address: CepAddress) => void` |  | Called with the address after a successful lookup. |
+| `lookupPending?` | `boolean` | `false` | `bind:` True while `onlookup` is in flight. Bind it to disable dependent fields. |
 
 Forwards other attributes to `<input>`.

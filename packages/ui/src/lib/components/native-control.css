@@ -1,0 +1,27 @@
+/*
+ * The native input of a checkbox, switch or radio (`ca-x-native-control`): it covers the painted control,
+ * invisible, and is the focus target and the hit area. Under coarse pointers the hit area grows to the touch
+ * target around the painted control (base.css drops the overlay's taps). The cursor stays with the component.
+ */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-x-native-control {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+
+  @media (pointer: coarse) {
+    .ca-x-native-control {
+      inset: auto;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--ca-touch-target));
+      height: max(100%, var(--ca-touch-target));
+      translate: -50% -50%;
+    }
+  }
+}

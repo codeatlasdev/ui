@@ -24,6 +24,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-radio-card` `ca-radio-card__desc` `ca-radio-card__head` `ca-radio-card__input` `ca-radio-card__label` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item` `ca-radio-label` `ca-radio-label--disabled`
 
+Internal (may change in any release): `ca-x-native-control`
+
 Variables: `--ca-radio-card-min`
 
 Data attributes: `data-columns` (`2` `3`), `data-disabled`, `data-state` (`checked` `unchecked`)

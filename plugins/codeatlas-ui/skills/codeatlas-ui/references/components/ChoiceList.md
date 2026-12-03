@@ -26,6 +26,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-choice` `ca-choice__badge` `ca-choice__check` `ca-choice__empty` `ca-choice__filter` `ca-choice__hint` `ca-choice__label` `ca-choice__list` `ca-choice__more` `ca-choice__num` `ca-choice__option` `ca-choice__text`
 
+Internal (may change in any release): `ca-x-step-control`
+
 Variables: `--ca-field-border-width`
 
 Data attributes: `data-highlighted`, `data-selected`, `data-unavailable`

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './step-control.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -158,7 +159,7 @@
           {#if f.type === 'choice'}
             <select
               id={fieldId(f)}
-              class="ca-step-list__control"
+              class="ca-step-list__control ca-x-step-control"
               bind:value={draft[f.id]}
               aria-invalid={problem?.id === f.id ? 'true' : undefined}
               onkeydown={(e) => onfieldkeydown(e, f)}
@@ -171,7 +172,7 @@
           {:else}
             <input
               id={fieldId(f)}
-              class="ca-step-list__control"
+              class="ca-step-list__control ca-x-step-control"
               type="text"
               inputmode={f.type === 'number' ? 'decimal' : undefined}
               autocomplete="off"
@@ -230,15 +231,6 @@
       color: var(--ca-text-primary);
     }
     .ca-step-list__control {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-3);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      background: var(--ca-field-bg);
-      color: var(--ca-text-primary);
-      font: inherit;
       font-size: var(--ca-input-font-size);
     }
     .ca-step-list__control[aria-invalid="true"] { border-color: var(--ca-semantic-error); }

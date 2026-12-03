@@ -13,6 +13,7 @@
   import { uid } from '../../utils/index.js';
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
+  import { calendarOptions } from './calendar-options.js';
   import DateSegments from './DateSegments.svelte';
   import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
@@ -127,29 +128,20 @@
   $effect(() => startField.sync(value.start));
   $effect(() => endFieldState.sync(value.end));
 
-  const cal = new CalendarState({
-    mode: 'range',
-    getValue: () => undefined,
-    getRange: () => value,
-    getPlaceholder: () => placeholder ?? value.start,
-    setPlaceholder: (d) => (placeholder = d),
-    commitRange: commit,
-    onSelect: () => {
-      if (closeOnRangeSelect) close(true);
+  const cal = new CalendarState(calendarOptions(
+    () => ({ minValue, maxValue, disabled, readonly, locale, weekStartsOn, numberOfMonths, isDateDisabled, isDateUnavailable }),
+    {
+      mode: 'range',
+      getRange: () => value,
+      getPlaceholder: () => placeholder ?? value.start,
+      setPlaceholder: (d) => (placeholder = d),
+      commitRange: commit,
+      onSelect: () => {
+        if (closeOnRangeSelect) close(true);
+      },
+      getLabel: () => label ?? t().calendar.rangeLabel,
     },
-    getMin: () => minValue,
-    getMax: () => maxValue,
-    getDisabled: () => disabled,
-    getReadonly: () => readonly,
-    getLocale: () => locale,
-    getWeekStartsOn: () => weekStartsOn,
-    getNumberOfMonths: () => numberOfMonths,
-    getFixedWeeks: () => false,
-    getIsDateDisabled: () => isDateDisabled,
-    getIsDateUnavailable: () => isDateUnavailable,
-    getLabel: () => label ?? t().calendar.rangeLabel,
-    announce,
-  });
+  ));
 
   /** Both ends at once, reported like a cleared end is; focus moves to the calendar trigger. */
   function clear() {

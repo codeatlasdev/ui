@@ -1,33 +1,17 @@
 <script lang="ts">
   import { useMessages } from '../i18n/state.svelte.js';
   import { forms } from '../i18n/groups/forms.js';
-  import { untrack, type Snippet } from 'svelte';
+  import { untrack } from 'svelte';
   import MaskedField from './MaskedField.svelte';
   import { maskPhoneBR } from './masks.js';
+  import type { FormFieldAdornProps } from './types.js';
   const t = useMessages(forms);
 
-  interface Props {
-    label?:        string;
-    placeholder?:  string;
+  interface Props extends FormFieldAdornProps {
     /** E.164 value, e.g. `+5511987654321`. Empty string when incomplete or empty. */
     value?:        string;
     /** Only `BR` is supported today. */
     country?:      'BR';
-    error?:        string;
-    description?:  string;
-    disabled?:     boolean;
-    required?:     boolean;
-    readonly?:     boolean;
-    size?:         'sm' | 'md';
-    class?:        string;
-    name?:         string;
-    /** The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. */
-    id?:           string;
-    /** Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). */
-    'aria-describedby'?: string;
-    leading?:      Snippet;
-    trailing?:     Snippet;
-    onblur?:       (e: FocusEvent) => void;
   }
 
   let {

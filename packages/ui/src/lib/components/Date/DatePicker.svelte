@@ -3,10 +3,10 @@
   import { calendar } from '../../i18n/groups/calendar.js';
   import { CalendarDays } from '@lucide/svelte';
   import type { DateValue } from '@internationalized/date';
-  import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
+  import { calendarOptions } from './calendar-options.js';
   import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
   import { defaultDate, focusOwnDay } from './date-utils.js';
@@ -86,29 +86,20 @@
   }));
   $effect(() => field.sync(value));
 
-  const cal = new CalendarState({
-    mode: 'single',
-    getValue: () => value,
-    getRange: () => ({ start: undefined, end: undefined }),
-    getPlaceholder: () => placeholder ?? value,
-    setPlaceholder: (d) => (placeholder = d),
-    commit,
-    onSelect: () => {
-      if (closeOnDateSelect) close(true);
+  const cal = new CalendarState(calendarOptions(
+    () => ({ minValue, maxValue, disabled, readonly, locale, weekStartsOn, numberOfMonths, isDateDisabled, isDateUnavailable }),
+    {
+      mode: 'single',
+      getValue: () => value,
+      getPlaceholder: () => placeholder ?? value,
+      setPlaceholder: (d) => (placeholder = d),
+      commit,
+      onSelect: () => {
+        if (closeOnDateSelect) close(true);
+      },
+      getLabel: () => label ?? t().calendar.label,
     },
-    getMin: () => minValue,
-    getMax: () => maxValue,
-    getDisabled: () => disabled,
-    getReadonly: () => readonly,
-    getLocale: () => locale,
-    getWeekStartsOn: () => weekStartsOn,
-    getNumberOfMonths: () => numberOfMonths,
-    getFixedWeeks: () => false,
-    getIsDateDisabled: () => isDateDisabled,
-    getIsDateUnavailable: () => isDateUnavailable,
-    getLabel: () => label ?? t().calendar.label,
-    announce,
-  });
+  ));
 
   /** The clear button leaves the DOM with the value: focus moves to the calendar trigger. */
   function clear() {

@@ -1,0 +1,15 @@
+/* The text control of a step's field (`ca-x-step-control`): the filter of ChoiceList, the input of StepList and StepSearch. The font size stays with each. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-x-step-control {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: var(--ca-touch-target);
+    padding: 0 var(--ca-space-3);
+    border-radius: var(--ca-field-radius, var(--ca-radius-control));
+    border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
+    background: var(--ca-field-bg);
+    color: var(--ca-text-primary);
+    font: inherit;
+  }
+}
