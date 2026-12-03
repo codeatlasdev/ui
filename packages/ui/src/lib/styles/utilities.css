@@ -121,12 +121,28 @@ tr:hover .ca-row-actions,
 tr:focus-within .ca-row-actions {
   opacity: 1;
 }
+/* No hover to reveal them: a touch screen, and a table whose rows are cards, show them always. */
+@media (hover: none) {
+  .ca-row-actions { opacity: 1; }
+}
+@container (max-width: 599.98px) {
+  .ca-table--cards .ca-row-actions { opacity: 1; }
+}
 
 /* Checkbox column: fixed width + compact padding */
 .ca-col-check {
   width: 44px;
   padding-left: 20px !important;
   padding-right: 4px !important;
+}
+
+/* In a table whose rows are cards the selection cell is a header item, not a padded column. */
+@container (max-width: 599.98px) {
+  .ca-table--cards td.ca-col-check {
+    width: auto;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
 }
 
 /* Inline actions column (edit/delete buttons) */
