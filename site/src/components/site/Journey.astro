@@ -1,0 +1,107 @@
+---
+// The four places a visitor builds from, in the order a product gets built: decide the look, start from a whole
+// screen, add parts, tune the brand. Shown under the title of each of those pages, with the current one marked, so
+// "why are there Styles, Templates and a Gallery?" has its answer where the question comes up.
+interface Props {
+	current: "styles" | "templates" | "gallery" | "theme";
+}
+const { current } = Astro.props;
+
+const STEPS = [
+	{ id: "styles", href: "/styles/", label: "Styles", question: "How should it look?", answer: "One theme object, six design languages" },
+	{ id: "templates", href: "/templates/", label: "Templates", question: "Where do I start?", answer: "Whole app screens to open and copy" },
+	{ id: "gallery", href: "/gallery/", label: "Gallery", question: "What goes in it?", answer: "Every component, section and effect, live" },
+	{ id: "theme", href: "/theme/", label: "Theme editor", question: "Is it my brand?", answer: "Colour, type, radius and density" },
+] as const;
+---
+<nav class="journey" aria-label="Build with CodeAtlas UI">
+	<ol class="journey__list">
+		{STEPS.map((s, i) => (
+			<li class="journey__step">
+				<a class="journey__link" href={s.href} aria-current={s.id === current ? "page" : undefined}>
+					<span class="journey__n" aria-hidden="true">{i + 1}</span>
+					<span class="journey__text">
+						<span class="journey__q">{s.question}</span>
+						<span class="journey__a"><strong>{s.label}</strong>: {s.answer}</span>
+					</span>
+				</a>
+			</li>
+		))}
+	</ol>
+</nav>
+
+<script>
+	// On a phone the steps are one sideways row: start it at the current step instead of at step 1.
+	for (const list of document.querySelectorAll<HTMLElement>(".journey__list")) {
+		const cur = list.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
+		if (cur && list.scrollWidth > list.clientWidth) list.scrollLeft = cur.offsetLeft - Number.parseFloat(getComputedStyle(list).paddingInlineStart);
+	}
+</script>
+
+<style>
+	/* A grid or flex child: without this the phone row's min-content widens the page. */
+	.journey { min-inline-size: 0; }
+	.journey__list {
+		position: relative;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+		gap: var(--ca-space-2);
+	}
+	.journey__link {
+		display: flex;
+		gap: var(--ca-space-3);
+		align-items: flex-start;
+		block-size: 100%;
+		padding: var(--ca-space-3) var(--ca-space-4);
+		border-radius: var(--ca-radius-lg);
+		background: var(--ca-surface-sunken);
+		color: var(--ca-text-secondary);
+		text-decoration: none;
+		transition: background-color var(--ca-duration-fast) var(--ca-ease-standard);
+	}
+	.journey__link:hover { background: var(--ca-action-hover); }
+	.journey__link[aria-current="page"] {
+		background: var(--ca-surface-raised);
+		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-default);
+		color: var(--ca-text-primary);
+	}
+	.journey__n {
+		flex: none;
+		display: inline-grid;
+		place-items: center;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		border-radius: var(--ca-radius-pill);
+		background: var(--ca-surface-base);
+		font-size: var(--ca-font-size-caption);
+		font-weight: var(--ca-font-weight-semibold);
+		font-variant-numeric: tabular-nums;
+	}
+	[aria-current="page"] .journey__n {
+		background: var(--ca-brand-fill);
+		color: var(--ca-brand-contrast);
+	}
+	.journey__text { display: grid; gap: var(--ca-space-0-5); min-inline-size: 0; }
+	.journey__q { font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }
+	.journey__a { font-size: var(--ca-font-size-caption); line-height: var(--ca-line-height-snug); }
+	.journey__a strong { font-weight: var(--ca-font-weight-semibold); }
+
+	/* A phone: one swipeable row instead of four stacked boxes before the content. */
+	@media (max-width: 599.98px) {
+		.journey__list {
+			grid-template-columns: none;
+			grid-auto-flow: column;
+			grid-auto-columns: minmax(15rem, 78%);
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+			margin-inline: calc(var(--lp-gutter, var(--ca-space-5)) * -1);
+			padding-inline: var(--lp-gutter, var(--ca-space-5));
+			scroll-padding-inline: var(--lp-gutter, var(--ca-space-5));
+		}
+		.journey__step { scroll-snap-align: start; }
+	}
+</style>
