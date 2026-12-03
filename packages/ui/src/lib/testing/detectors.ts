@@ -995,13 +995,25 @@ function inPage([only, o, rawText]: [
 			range.selectNodeContents(node);
 			const lines = [...range.getClientRects()].filter((x) => x.width > 0);
 			if (lines.length !== 1) continue;
-			// An icon or image above or below the label (a bottom-bar tab, a tile) makes the pair the centred unit, not the label.
+			// An icon or image above or below the label (a bottom-bar tab, a tile) makes the pair the unit to centre:
+			// the box from the top of the upper part to the bottom of the lower one, within `opticalMaxPx` of the middle.
 			const line = lines[0];
-			const stacked = [...c.querySelectorAll("svg,img,canvas,picture")].some((m) => {
-				const b = m.getBoundingClientRect();
-				return b.height > 0 && (b.bottom <= line.top + 0.5 || b.top >= line.bottom - 0.5);
-			});
-			if (stacked) continue;
+			const stack = [...c.querySelectorAll("svg,img,canvas,picture")]
+				.map((m) => m.getBoundingClientRect())
+				.filter((b) => b.height > 0 && (b.bottom <= line.top + 0.5 || b.top >= line.bottom - 0.5));
+			if (stack.length) {
+				const top = Math.min(line.top, ...stack.map((b) => b.top));
+				const bottom = Math.max(line.bottom, ...stack.map((b) => b.bottom));
+				const off = (top + bottom) / 2 - (r.top + r.height / 2);
+				if (Math.abs(off) > o.opticalMaxPx)
+					add(
+						"optical-center",
+						"error",
+						`"${ownText(leaves[0]).slice(0, 30)}" and its icon sit ${Math.abs(off).toFixed(1)}px ${off < 0 ? "above" : "below"} the middle of their control (at most ${o.opticalMaxPx}px)`,
+						c
+					);
+				continue;
+			}
 			const cs = getComputedStyle(leaves[0]);
 			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
 			const m = ctx.measureText("H");
