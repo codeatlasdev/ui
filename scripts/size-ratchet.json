@@ -10,7 +10,7 @@
 	"packages/ui/scripts/index-schema.ts": 471,
 	"packages/ui/scripts/index-search.ts": 195,
 	"packages/ui/scripts/lint-tokens.ts": 339,
-	"packages/ui/scripts/manifest/components.ts": 476,
+	"packages/ui/scripts/manifest/components.ts": 475,
 	"packages/ui/scripts/manifest/demos.ts": 359,
 	"packages/ui/scripts/manifest/exports.ts": 240,
 	"packages/ui/scripts/manifest/rules.ts": 189,

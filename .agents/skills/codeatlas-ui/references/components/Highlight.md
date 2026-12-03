@@ -7,8 +7,8 @@ The installed package outranks this file: `get_component("Highlight")` (MCP) ans
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `animated?` | `boolean` | `false` | Sweep the marker in on mount. |
 | `class?` | `string` | `''` |  |
+| `animated?` | `boolean` | `false` | Sweep the marker in on mount. |
 
 Snippets: `children`
 

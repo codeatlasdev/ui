@@ -24,7 +24,7 @@ Also accepts: `Omit<HTMLDialogAttributes, "children" \| "open" \| "title" \| "cl
 
 Forwards other attributes to `<dialog>`.
 
-Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-drawer` `ca-drawer--bottom` `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet` `ca-sheet__body` `ca-sheet__close` `ca-sheet__description` `ca-sheet__footer` `ca-sheet__grab` `ca-sheet__grab--active` `ca-sheet__handle` `ca-sheet__header` `ca-sheet__meta` `ca-sheet__title`
+Parts: `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet` `ca-sheet__body` `ca-sheet__close` `ca-sheet__description` `ca-sheet__footer` `ca-sheet__grab` `ca-sheet__grab--active` `ca-sheet__handle` `ca-sheet__header` `ca-sheet__meta` `ca-sheet__title`
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
 
@@ -32,4 +32,4 @@ Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-stacked`, `data-state` (`closed` `open`)
 
-Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-sheet-scrim`
+Tokens: `--ca-sheet-scrim`

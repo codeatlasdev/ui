@@ -15,6 +15,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'on
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item--sub-trigger` `ca-dropdown-item__chevron` `ca-dropdown-item__icon` `ca-dropdown-item__indicator` `ca-dropdown-item__label` `ca-dropdown-item__shortcut`
+Parts: `ca-dropdown-item` `ca-dropdown-item--sub-trigger` `ca-dropdown-item__chevron` `ca-dropdown-item__icon` `ca-dropdown-item__label`
 
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`, `data-state` (`open`)

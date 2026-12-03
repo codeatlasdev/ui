@@ -7,8 +7,8 @@ The installed package outranks this file: `get_component("StrikeThrough")` (MCP)
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `animated?` | `boolean` | `false` | Draw the line in on mount. |
 | `class?` | `string` | `''` |  |
+| `animated?` | `boolean` | `false` | Draw the line in on mount. |
 
 Snippets: `children`
 
