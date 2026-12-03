@@ -58,6 +58,19 @@ export const finish: RuleTopic = {
 			detector: "edge-mismatch",
 		},
 		{
+			id: "optical-center",
+			title: "A control's label sits on its optical center",
+			check:
+				"The capitals of a one-line control label (button, tab, option, menu item) are centered in the control within 1 px, in every font the theme can pick.",
+			why: "A label that rides high or low reads as a misaligned control, and it shifts when the theme changes the font: a centered line box is not centered caps, because each face places its baseline differently.",
+			fix: "Leave it to the library: controls trim their line box to the caps (`text-box: trim-both cap alphabetic`, `--ca-text-trim`). Never nudge a label with padding on one side or a `translateY`; center the control's content and let the trim do the rest.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "optical-center",
+		},
+		{
 			id: "glued-panel",
 			title: "A tab panel starts apart from its tabs",
 			check:

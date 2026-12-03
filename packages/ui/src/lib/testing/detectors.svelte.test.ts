@@ -145,6 +145,14 @@ const CASES: Case[] = [
 		fixed: `<main><div role="tablist" aria-label="Panels" style="display:flex;gap:4px"><button role="tab" aria-selected="true">Controls</button><button role="tab" aria-selected="false">Looks</button></div><div role="tabpanel" style="margin-top:12px"><div style="${card}"><h3>Brand</h3></div></div></main>`,
 	},
 	{
+		// A label pushed off the optical center: 6px of padding on top only, so the caps sit 3px low.
+		detector: "optical-center",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><button style="display:inline-flex;align-items:center;height:40px;padding:6px 16px 0;font:500 14px/20px system-ui">Save changes</button></main>`,
+		fixed: `<main><button style="display:inline-flex;align-items:center;height:40px;padding:0 16px;font:500 14px/20px system-ui;text-box:trim-both cap alphabetic">Save changes</button></main>`,
+	},
+	{
 		// R8: the line between two steps is a hundred times longer than what it joins.
 		detector: "long-connector",
 		viewport: [1280, 800],

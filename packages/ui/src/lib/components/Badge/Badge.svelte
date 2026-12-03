@@ -69,7 +69,7 @@
     {@attach devContrast('Badge')}
   >
     {#if dot}<span class="ca-badge__dot" aria-hidden="true"></span>{/if}
-    {@render children?.()}
+    {#if children}<span class="ca-badge__label">{@render children()}</span>{/if}
   </span>
 {:else}
 <span {...rest} class="ca-badge-wrapper {className}" {style}>

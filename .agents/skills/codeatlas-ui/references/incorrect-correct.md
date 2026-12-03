@@ -335,6 +335,7 @@ const fullName = $derived(`${first} ${last}`);
 | `long-connector` | A connector does not outgrow what it connects | Cap it with `flex: 0 1 var(--ca-space-8)`. |
 | `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
+| `optical-center` | A control's label sits on its optical center | Leave it to the library: controls trim their line box to the caps (`text-box: trim-both cap alphabetic`, `--ca-text-trim`). Never nudge a label with padding on one side or a `translateY`; center the control's content and let the trim do the rest. |
 | `glued-panel` | A tab panel starts apart from its tabs | Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin. |
 | `tight-stack` | Stacked fields are at least 8 px apart | Leave the spacing to `FormSection`, or give each pair 12 to 16 px (`--ca-space-3` to `--ca-space-4`). |
 

@@ -315,3 +315,20 @@ html[data-ca-native] .ca-selectable * {
     calc(var(--ca-sticky-top, var(--ca-header-height)) + var(--ca-safe-top) + var(--ca-space-2))
     calc(var(--ca-sticky-bottom, 0px) + var(--ca-safe-bottom) + var(--ca-space-2));
 }
+
+/* ── Optical center of control labels (rule `optical-center`) ──────────────
+ * Golden rule: a control's label is centered on its capitals, in any font the theme picks. A centered line
+ * box is not centered caps: each face places its baseline at its own height in the box, so the same button
+ * reads high in one font and low in another (measured 0.6 to 3 px). Trimming the line box to the cap height
+ * and the baseline makes the box the caps, and the control's own centering does the rest. One knob for the
+ * whole kit: `--ca-text-trim` (`normal` turns it off). One-line labels only: a chip or a select value wraps a long
+ * label over several lines, where trimming would squeeze the lines into the border. */
+:where(
+    .ca-btn__label,
+    .ca-tabs-trigger__label,
+    .ca-seg__item > span,
+    .ca-toggle-group__item > span,
+    .ca-badge__label
+  ) {
+  text-box: var(--ca-text-trim, trim-both cap alphabetic);
+}

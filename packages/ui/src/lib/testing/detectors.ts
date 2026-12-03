@@ -54,6 +54,7 @@ export const DETECTORS = [
 	"label-measure",
 	"control-wrap",
 	"glued-panel",
+	"optical-center",
 	"long-connector",
 	"row-alignment",
 	"proportional-digits",
@@ -109,6 +110,9 @@ export const DEFAULTS = {
 	truncRoomPx: 24,
 	/** `edge-mismatch`: the fewest stacked fields that make a group. */
 	edgeMinFields: 3,
+	/** `optical-center`: how far, in px, a control's capitals may sit from its vertical center. Half a pixel is
+	 * the rounding floor of a line box; past one pixel the eye sees a label riding high or low. */
+	opticalMaxPx: 1,
 	/** `glued-panel`: the least room, in px, between a tab list and the first thing its panel paints. */
 	panelGapPx: 8,
 	/** `tight-stack`: the smallest gap, in px, between two stacked fields (with their labels). */
@@ -935,6 +939,46 @@ function inPage([only, o, rawText]: [
 						panel
 					);
 			}
+		}
+	}
+
+	// ── optical-center ────────────────────────────────────────────────────────────────────────────
+	// A one-line label of a control (button, tab, option, menu item, link styled as a button) has its
+	// capitals centered in the control: the middle of the cap height, measured from the baseline the font
+	// sets, within `opticalMaxPx` of the box's middle. The baseline comes from the text's own line box and
+	// the font's ascent (the canvas measures the same face, overrides included), so the check holds for any
+	// font: a face with a tall ascent rides high unless the line box is trimmed to the caps.
+	if (want("optical-center")) {
+		const ctx = document.createElement("canvas").getContext("2d");
+		const CTRL =
+			"button,[role=button],[role=tab],[role=option],[role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],a.ca-btn";
+		for (const c of ctx ? document.body.querySelectorAll(CTRL) : []) {
+			if (!ctx || !visible(c)) continue;
+			const r = c.getBoundingClientRect();
+			if (r.height < 16 || r.height > 64) continue;
+			const leaves = [...c.querySelectorAll("*"), c].filter(
+				(el) => textLeaves.includes(el) && !el.closest(".ca-sr-only")
+			);
+			if (leaves.length !== 1) continue;
+			const node = [...leaves[0].childNodes].find((n) => n.nodeType === 3 && n.nodeValue?.trim());
+			if (!node) continue;
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			const lines = [...range.getClientRects()].filter((x) => x.width > 0);
+			if (lines.length !== 1) continue;
+			const cs = getComputedStyle(leaves[0]);
+			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+			const m = ctx.measureText("H");
+			if (!m.actualBoundingBoxAscent) continue;
+			const baseline = lines[0].top + m.fontBoundingBoxAscent;
+			const off = baseline - m.actualBoundingBoxAscent / 2 - (r.top + r.height / 2);
+			if (Math.abs(off) > o.opticalMaxPx)
+				add(
+					"optical-center",
+					"error",
+					`"${ownText(leaves[0]).slice(0, 30)}" sits ${Math.abs(off).toFixed(1)}px ${off < 0 ? "above" : "below"} the middle of its control (at most ${o.opticalMaxPx}px)`,
+					c
+				);
 		}
 	}
 

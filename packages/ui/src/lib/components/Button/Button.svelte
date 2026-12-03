@@ -203,7 +203,7 @@
     onpointerup={up}
   >
     {@render leadingSlot()}
-    {@render children?.()}
+    {#if children}<span class="ca-btn__label">{@render children()}</span>{/if}
     {#if trailing}
       <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
     {/if}
@@ -231,7 +231,7 @@
     onpointerup={up}
   >
     {@render leadingSlot()}
-    {@render children?.()}
+    {#if children}<span class="ca-btn__label">{@render children()}</span>{/if}
     {#if trailing}
       <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
     {/if}
