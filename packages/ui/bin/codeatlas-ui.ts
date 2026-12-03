@@ -384,5 +384,7 @@ function readStdin(): Promise<string> {
 	});
 }
 
-const collect = (path: string, pattern = /\.(svelte|ts|js|astro|mdx|css)$/): string[] =>
-	walkFiles(path, { skip: isHiddenOrVendor, test: (name) => pattern.test(name) });
+// A declaration, not a const: the commands above run at module load and call it before this line.
+function collect(path: string, pattern = /\.(svelte|ts|js|astro|mdx|css)$/): string[] {
+	return walkFiles(path, { skip: isHiddenOrVendor, test: (name) => pattern.test(name) });
+}
