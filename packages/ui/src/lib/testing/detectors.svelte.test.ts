@@ -217,6 +217,14 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		);
 	});
 
+	it("sibling-overlap: shapes of an SVG drawing overlap by design and are not reported", async () => {
+		await page.viewport(1280, 800);
+		mount(
+			`<main><svg viewBox="0 0 200 100" width="400" height="200"><rect x="10" y="10" width="120" height="60" fill="#eee"/><rect x="60" y="30" width="120" height="60" fill="#ccc"/><text x="70" y="60">label</text></svg></main>`
+		);
+		expect(await detect(window, { only: ["sibling-overlap"] })).toEqual([]);
+	});
+
 	for (const c of CASES) {
 		it(`${c.detector}: the failing page is reported by it alone, the fixed one is clean`, async () => {
 			await page.viewport(...c.viewport);

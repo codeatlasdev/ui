@@ -555,6 +555,8 @@ function inPage([only, o, rawText]: [
 		};
 		const parents = new Set(vis.map((e) => e.parentElement).filter((p): p is HTMLElement => !!p));
 		for (const p of parents) {
+			// Inside an SVG, shapes are placed by coordinates and overlap by design: a drawing, not a layout.
+			if (p.closest("svg")) continue;
 			const kids = [...p.children].filter(flows);
 			for (let i = 0; i < kids.length; i++)
 				for (let j = i + 1; j < kids.length; j++) {
