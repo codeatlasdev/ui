@@ -75,7 +75,7 @@
 			<label
 				class="ca-radio-card"
 				data-ca-ring
-				data-ca-edge
+				data-ca-edge={!checked || undefined}
 				data-state={checked ? 'checked' : 'unchecked'}
 				data-disabled={off ? '' : undefined}
 			>
@@ -103,7 +103,7 @@
 				<span
 					class="ca-radio-input"
 					data-ca-ring
-					data-ca-edge
+					data-ca-edge={!checked || undefined}
 					data-state={checked ? 'checked' : 'unchecked'}
 					data-disabled={off ? '' : undefined}
 				>

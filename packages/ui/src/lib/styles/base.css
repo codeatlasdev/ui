@@ -168,6 +168,8 @@ p {
 /* A control with a visible border and no fill in the ring's colour (an outlined Button or IconButton, a LinkCard,
    an unchecked Checkbox, a Radio, a radio card, a Chip, a ChipGroup chip) marks itself `data-ca-edge`. Focused,
    its border takes the ring colour and the ring sits flush on it: one edge, not a border, a gap and a second edge.
+   Only while it is not already drawn in the ring colour: a checked checkbox, radio, radio card or chip keeps the
+   gap, so focus stays a ring of its own instead of thickening the selected edge.
    The 2px outside the border are the indicator (recolouring the border alone barely changes contrast). A filled
    control keeps the gap: its fill is the ring's colour. After a pointer press the border stays as it is.
    !important: the border colour is the control's own, declared in `ca.components`, in every state. */
