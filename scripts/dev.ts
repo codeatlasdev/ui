@@ -22,6 +22,8 @@ const procs = [
 	// script owns its lifetime. --port: 4321 (atlas.yaml `services.site.port`) plus the offset atlas gives each
 	// worktree (ATLAS_PORT_OFFSET: 100, 200, ...), where atlas probes it. Not the generic PORT: atlas passes the
 	// shell's environment through, and a PORT exported for another project would move the site off the probe.
+	// --host 127.0.0.1: on macOS `localhost` resolves to ::1 first and Astro listened there only, while atlas probes
+	// 127.0.0.1, so the service sat in `starting` with the site up. Browsers reach `localhost` on either.
 	Bun.spawn(
 		[
 			"bun",
@@ -32,6 +34,8 @@ const procs = [
 			"--ignore-lock",
 			"--port",
 			String(4321 + Number(process.env.ATLAS_PORT_OFFSET ?? 0)),
+			"--host",
+			"127.0.0.1",
 		],
 		{ stdio: io }
 	),
