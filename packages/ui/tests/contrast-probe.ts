@@ -17,12 +17,12 @@ export function rgba(color: string): RGBA {
 }
 
 /** `fg` painted over the opaque `bg` (0-255; any alpha on `bg` is ignored). */
-export function over([r, g, b, a]: RGBA, bg: readonly number[]): Rgb {
-	return [r * a + bg[0]! * (1 - a), g * a + bg[1]! * (1 - a), b * a + bg[2]! * (1 - a)];
+export function over([r, g, b, a]: RGBA, [R = 0, G = 0, B = 0]: readonly number[]): Rgb {
+	return [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a)];
 }
 
 /** WCAG contrast ratio of two opaque 0-255 colors (a fourth alpha entry is ignored): the ratio the library ships. */
 export function contrast(a: readonly number[], b: readonly number[]): number {
-	const unit = (c: readonly number[]): Rgb => [c[0]! / 255, c[1]! / 255, c[2]! / 255];
+	const unit = ([r = 0, g = 0, b = 0]: readonly number[]): Rgb => [r / 255, g / 255, b / 255];
 	return wcagRatio(unit(a), unit(b));
 }
