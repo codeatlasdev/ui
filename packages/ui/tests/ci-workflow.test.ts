@@ -134,8 +134,9 @@ describe("CI budget forgives a stalled install, not a slow one (#1570)", () => {
 	it("an install slow on every runner still counts up to 10 s", () => {
 		// 12 s install + 22 s of tests: 10 + 22 = 32 > 30.
 		expect(run({ CI_JOB_START: String(now() - 34), CI_INSTALL_S: "12" }).code).toBe(1);
-		// 8 s install + 22 s of tests: nothing forgiven, 30 s.
-		expect(run({ CI_JOB_START: String(now() - 30), CI_INSTALL_S: "8" }).code).toBe(0);
+		// 8 s install + 20 s of tests: nothing forgiven, inside the budget. Not on the 30 s boundary: the
+		// script reads the clock when bash has started, a second or more later on a loaded machine (#1719).
+		expect(run({ CI_JOB_START: String(now() - 28), CI_INSTALL_S: "8" }).code).toBe(0);
 	});
 
 	it("the setup action times exactly the install step", () => {
