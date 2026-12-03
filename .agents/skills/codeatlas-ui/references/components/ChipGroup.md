@@ -22,6 +22,8 @@ The installed package outranks this file: `get_component("ChipGroup")` (MCP) ans
 | `value?` | `Value` | `'' as Value` | `bind:` Selected value: a string (`''` = none), or `string[]` with `multiple`. |
 | `onchange?` | `(value: Value) => void` |  |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange'>`
+
 Forwards other attributes to `<div>`.
 
 Parts: `ca-chip-group` `ca-chip-group__check` `ca-chip-group__chip` `ca-chip-group__hint` `ca-chip-group__hint--error` `ca-chip-group__input` `ca-chip-group__label` `ca-chip-group__list` `ca-chip-group__req` `ca-chip-group__text`

@@ -15,18 +15,18 @@ The installed package outranks this file: `get_component("TimeField")` (MCP) ans
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
+| `locale?` | `string` | `'pt-BR'` |  |
+| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
+| `class?` | `string` | `''` |  |
+| `name?` | `string` |  | Name for the hidden input (ISO string) in native forms. |
 | `value?` | `Time` |  | `bind:` Selected time. Bindable. Use `new Time(h, m)` from `@internationalized/date`. |
 | `placeholder?` | `TimeValue` |  | `bind:` Starting point of an empty field. Bindable. |
 | `minValue?` | `TimeValue` |  |  |
 | `maxValue?` | `TimeValue` |  |  |
-| `locale?` | `string` | `'pt-BR'` |  |
 | `granularity?` | `'hour' \| 'minute' \| 'second'` | `'minute'` | Default 'minute'. |
 | `hourCycle?` | `12 \| 24` |  | Default follows the locale (pt-BR → 24h). |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
-| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
-| `name?` | `string` |  | Name for the hidden input (ISO string) in native forms. |
 | `onchange?` | `(value: Time \| undefined) => void` |  |  |
-| `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
 

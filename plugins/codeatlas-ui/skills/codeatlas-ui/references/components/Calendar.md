@@ -7,24 +7,24 @@ The installed package outranks this file: `get_component("Calendar")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `value?` | `DateValue` |  | `bind:` Selected date. Bindable. |
-| `placeholder?` | `DateValue` |  | `bind:` Controls the visible month when no value is set. Bindable. |
 | `minValue?` | `DateValue` |  |  |
 | `maxValue?` | `DateValue` |  |  |
+| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
+| `numberOfMonths?` | `number` | `1` |  |
+| `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
+| `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
 | `disabled?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
 | `locale?` | `string` | `'pt-BR'` |  |
-| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
-| `numberOfMonths?` | `number` | `1` |  |
 | `fixedWeeks?` | `boolean` | `false` |  |
 | `fill?` | `boolean` | `false` | Take the full width of the container instead of sizing to the content: the seven columns (and the months) share it, and a day keeps its square size, centred in its column. Adds `.ca-cal--fill`. |
-| `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
-| `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
 | `label?` | `string` |  | Screen-reader label; the visible month/year is appended automatically. |
-| `onchange?` | `(value: DateValue \| undefined) => void` |  |  |
 | `class?` | `string` | `''` |  |
+| `value?` | `DateValue` |  | `bind:` Selected date. Bindable. |
+| `placeholder?` | `DateValue` |  | `bind:` Controls the visible month when no value is set. Bindable. |
+| `onchange?` | `(value: DateValue \| undefined) => void` |  |  |
 
-Also accepts: `Omit<ComponentProps<typeof CalendarFrame>, 'value' \| 'placeholder' \| 'minValue' \| 'maxValue' \| 'disabled' \| 'readonly' \| 'locale' \| 'weekStartsOn' \| 'numberOfMonths' \| 'fixedWeeks' \| 'fill' \| 'isDateDisabled' \| 'isDateUnavailable' \| 'label' \| 'onchange' \| 'class' \| 'state' \| 'standalone' \| 'children'>`
+Also accepts: `Omit<ComponentProps<typeof CalendarFrame>, 'value' \| 'placeholder' \| 'minValue' \| 'maxValue' \| 'disabled' \| 'readonly' \| 'locale' \| 'weekStartsOn' \| 'numberOfMonths' \| 'fixedWeeks' \| 'fill' \| 'isDateDisabled' \| 'isDateUnavailable' \| 'label' \| 'onchange' \| 'class' \| 'state' \| 'range' \| 'standalone' \| 'children'>`
 
 Forwards other attributes to `<div>`.
 
