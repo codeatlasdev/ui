@@ -31,6 +31,7 @@
     <TabsContent value="b">Two</TabsContent>
   </Tabs>
   <SegmentedControl aria-label="Range" bind:value={seg} items={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
+  <SegmentedControl aria-label="Discount" fullWidth sizing="equal" bind:value={seg} items={[{ value: 'week', label: 'Atendimento prioritário' }, { value: 'month', label: 'Sem desconto (só indicação)' }]} />
   <ToggleGroup type="single" aria-label="Align" bind:value={align} items={[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]} />
   <Badge tone="success">Active</Badge>
 </div>

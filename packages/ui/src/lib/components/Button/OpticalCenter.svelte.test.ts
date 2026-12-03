@@ -18,4 +18,40 @@ describe("optical center of control labels", () => {
 		const found = await detect(window, { only: ["optical-center"] });
 		expect(found.map((f) => f.message)).toEqual([]);
 	});
+
+	it("at 200% text the controls grow with their labels instead of cutting them", async () => {
+		await page.viewport(...VIEWPORTS.desktop);
+		const screen = await render(OpticalCenter, {});
+		await expect.element(screen.getByRole("button", { name: "Save changes" })).toBeVisible();
+		document.documentElement.style.setProperty("font-size", "32px", "important");
+		try {
+			await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+			// Nothing a control hides is cut, and each label keeps a full line of height: a control grows with
+			// its text exactly as before the trim.
+			const cut = [
+				...screen.container.querySelectorAll<HTMLElement>("button, [role=tab], .ca-seg__item"),
+			]
+				.filter(
+					(el) =>
+						/hidden|clip/.test(getComputedStyle(el).overflowY) &&
+						el.scrollHeight > el.clientHeight + 1
+				)
+				.map((el) => el.textContent?.trim());
+			const short = [
+				...screen.container.querySelectorAll<HTMLElement>(
+					".ca-btn__label, .ca-tabs-trigger__label, .ca-seg__item > span, .ca-badge__label"
+				),
+			]
+				.filter(
+					(el) =>
+						el.getBoundingClientRect().height + 1 < parseFloat(getComputedStyle(el).lineHeight)
+				)
+				.map((el) => el.textContent?.trim());
+			expect(short).toEqual([]);
+			expect(cut).toEqual([]);
+			expect(await detect(window, { only: ["optical-center"] })).toEqual([]);
+		} finally {
+			document.documentElement.style.fontSize = "";
+		}
+	});
 });

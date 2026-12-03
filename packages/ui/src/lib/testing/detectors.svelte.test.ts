@@ -341,7 +341,7 @@ describe("the recipes of the Finish page give nothing", () => {
 		] as const)
 			it(`${name} at ${w}px`, async () => {
 				await page.viewport(w, h);
-				render(Recipe);
+				await render(Recipe);
 				// An open modal on a bare page is an empty band behind it and closes on activation: the
 				// finish rules are what is checked here.
 				expect(await detect(window, { only: FINISH })).toEqual([]);

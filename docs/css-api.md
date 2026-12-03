@@ -10,7 +10,7 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 ## Optical center of labels
 
-The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trigger__label`), `SegmentedControl`, `ToggleGroup` and `Badge` (`.ca-badge__label`) trims its line box to the cap height and the baseline (`text-box: trim-both cap alphabetic`), so the label is centered on its capitals in every font. `--ca-text-trim: normal` turns it off.
+The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trigger__label`), `SegmentedControl`, `ToggleGroup` and `Badge` (`.ca-badge__label`) trims its line box to the cap height and the baseline (`text-box: trim-both cap alphabetic`), then gives the same leading back on both sides: the label keeps one line of height and its capitals sit in the middle, in every font.
 
 ## Accordion
 

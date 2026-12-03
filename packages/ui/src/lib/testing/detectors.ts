@@ -491,7 +491,9 @@ function inPage([only, o, rawText]: [
 			if (r.width >= vw * 0.96 && (!ownText(el) || r.left <= 0.5) && tag) continue;
 			let from = r.left;
 			let to = r.right;
-			if (ownText(el)) {
+			// A control with a label is measured by its text, whether the text is its own or sits in a label
+			// element inside it (`.ca-btn__label`): the markup of a component must not change the verdict.
+			if (ownText(el) || (tag === "BUTTON" && text(el) !== "")) {
 				const range = document.createRange();
 				range.selectNodeContents(el);
 				const rr = [...range.getClientRects()].filter((x) => x.width > 0);
