@@ -52,6 +52,7 @@ export const DETECTORS = [
 	"lonely-kpi",
 	"repeated-empty",
 	"label-measure",
+	"control-wrap",
 	"long-connector",
 	"row-alignment",
 	"proportional-digits",
@@ -839,6 +840,50 @@ function inPage([only, o, rawText]: [
 					why = `wraps into a column of ${num(ch)} characters (at least ${o.labelMinCh})`;
 				if (why) add("label-measure", "error", `"${ownText(el).slice(0, 40)}" ${why}`, el);
 			}
+		}
+	}
+
+	// ── control-wrap ──────────────────────────────────────────────────────────────────────────────
+	// Heuristic: the controls of one row (the links or buttons that are children of a nav, tablist,
+	// toolbar, menubar, radiogroup or `[role=group]`, laid out side by side) are read as one line each.
+	// A control whose label breaks into two lines or more while its siblings stay on one ran out of
+	// room: the row needs to collapse (a menu, an overflow, a scroller), not squeeze the label.
+	if (want("control-wrap")) {
+		const ROW = "nav,[role=tablist],[role=toolbar],[role=menubar],[role=radiogroup],[role=group]";
+		const CTRL = "a[href],button,[role=tab],[role=menuitem],[role=radio],[role=button]";
+		const lineCount = (el: El) => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			const tops = [...range.getClientRects()]
+				.filter((r) => r.width > 0)
+				.map((r) => r.top)
+				.sort((a, b) => a - b);
+			const fs = px(getComputedStyle(el).fontSize);
+			let n = tops.length ? 1 : 0;
+			for (let i = 1; i < tops.length; i++) if (tops[i] - tops[i - 1] > fs * 0.5) n++;
+			return n;
+		};
+		for (const row of document.body.querySelectorAll(ROW)) {
+			if (!visible(row)) continue;
+			const items = [...row.querySelectorAll(CTRL)].filter(
+				(c) => visible(c) && c.closest(ROW) === row && text(c) !== ""
+			);
+			if (items.length < 3) continue;
+			// Side by side: the items share one band of height (a vertical list is not a row).
+			const rects = items.map((c) => c.getBoundingClientRect());
+			const band = Math.min(...rects.map((r) => r.bottom)) - Math.max(...rects.map((r) => r.top));
+			if (band <= 0) continue;
+			const lines = items.map(lineCount);
+			const single = lines.filter((n) => n === 1).length;
+			const wrapped = items.filter((_, i) => lines[i] > 1);
+			if (!wrapped.length || single === 0) continue;
+			const first = wrapped[0];
+			add(
+				"control-wrap",
+				"error",
+				`"${text(first).slice(0, 40)}" in ${sel(row)} breaks into ${lines[items.indexOf(first)]} lines while ${single} of ${items.length} controls fit on one`,
+				first
+			);
 		}
 	}
 

@@ -129,6 +129,14 @@ const CASES: Case[] = [
 		fixed: `<main><ol><li class="step"><span>Confirm your billing address now</span></li><li class="step"><span>Choose your plan today</span></li></ol></main>`,
 	},
 	{
+		// A header nav that ran out of room: "Theme editor" breaks into two lines while its siblings stay on one.
+		detector: "control-wrap",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><nav aria-label="Sections" style="display:flex;width:430px;gap:4px"><a href="/docs" style="padding:0 12px">Docs</a><a href="/gallery" style="padding:0 12px">Gallery</a><a href="/templates" style="padding:0 12px">Templates</a><a href="/theme" style="padding:0 12px">Theme editor</a><a href="/changelog" style="padding:0 12px">Changelog</a></nav></main>`,
+		fixed: `<main><nav aria-label="Sections" style="display:flex;width:520px;gap:4px"><a href="/docs" style="padding:0 12px;white-space:nowrap">Docs</a><a href="/gallery" style="padding:0 12px;white-space:nowrap">Gallery</a><a href="/templates" style="padding:0 12px;white-space:nowrap">Templates</a><a href="/theme" style="padding:0 12px;white-space:nowrap">Theme editor</a><a href="/changelog" style="padding:0 12px;white-space:nowrap">Changelog</a></nav><p style="max-width:20ch">A paragraph of running text that wraps over several lines is not a control and is fine.</p></main>`,
+	},
+	{
 		// R8: the line between two steps is a hundred times longer than what it joins.
 		detector: "long-connector",
 		viewport: [1280, 800],

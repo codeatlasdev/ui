@@ -251,6 +251,7 @@ const fullName = $derived(`${first} ${last}`);
 | `proportional-digits` | Changing numbers use tabular digits | Use `.ca-text-num`, or `Stat`, `KpiCard` and `AnimatedNumber`, which already use tabular digits. |
 | `truncated-with-room` | Text is not cut when there is room beside it | Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` for a box that really is tight. |
 | `label-measure` | A wrapping label has room | Stack the label above its field (`Field`) or give its column `min-width: 20ch`. |
+| `control-wrap` | A control in a row keeps its label on one line | Let the row collapse instead of squeezing the label: `DocsHeader` moves its sections into the menu, `Tabs` scroll, a toolbar sends the rest to an overflow menu. Give the labels `white-space: nowrap` and the row a way out. |
 | `raw-text` | Visible text is words, not an identifier | Map the value to a label from your messages (`useMessages`, i18n groups) and show it with `StatusChip` or `Badge`. |
 | `i18n-literal` | Visible text comes from the messages | Read the text from your messages (`useMessages`, en and pt-BR groups). |
 | `forbidden-term` | The words the app bans are not used | Write the word named in the message's `use`; add or remove terms in `forbiddenTerms`. |

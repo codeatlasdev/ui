@@ -287,6 +287,8 @@ The popover content is `.ca-display-options` (300px body; the tokens `--ca-popov
 
 DocsShell content gutter: tokens `--ca-docs-main-pt` `--ca-docs-main-pb` `--ca-docs-main-px` (set on `:root` or an ancestor); prop `padding="none|x|y"` adds `.ca-docs-main--flush`, `.ca-docs-main--flush-x`, `.ca-docs-main--flush-y`; `data-ca-bleed` on a child of the content spans it edge to edge (cancels the horizontal gutter).
 
+DocsHeader: `[data-compact]` on `.ca-docs-header` while its sections do not fit on one line; they move into the menu (`.ca-docs-menu` shows) and no section label wraps.
+
 ## Drawer
 
 `.ca-drawer` `.ca-drawer--bottom` `.ca-drawer--left` `.ca-drawer--right` `.ca-drawer-bottom-in` `.ca-drawer-bottom-out` `.ca-drawer-left-in` `.ca-drawer-left-out` `.ca-drawer-right-in` `.ca-drawer-right-out` `.ca-drawer__actions` `.ca-drawer__body` `.ca-drawer__header` `.ca-drawer__header--bare` `.ca-drawer__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay--drawer`
