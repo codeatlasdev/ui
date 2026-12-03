@@ -9,13 +9,14 @@ services:
     # Astro's port. Each atlas worktree adds its offset (4421, 4521, ...); dev.ts adds the same ATLAS_PORT_OFFSET.
     port: 4321
     open_key: w
-    ready_log: 'Local\s+http://localhost:\d+/'
-    # The first start after a branch switch builds the package from cold (15 s) before Astro starts.
+    # The first start after a branch switch builds the package from cold (15 s) before Astro opens the port.
     start_timeout: 180
+    # Ready when the home page renders, not only when the port is open. No `ready_log` beside it: with one, atlas
+    # resolves this path without the service port and stays degraded (codeatlasdev/atlas#837).
     ready:
       http: /
       timeout: 30
-    # Measured 2.4 to 2.6 GB for the watcher plus Astro on the full site.
+    # Measured 2.4 to 3.4 GB for the watcher plus Astro on the full site.
     memory_warn: 4GB
     max_memory: 6GB
     on_memory_max: notify
