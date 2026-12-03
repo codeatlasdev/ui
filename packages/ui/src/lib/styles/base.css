@@ -178,7 +178,8 @@ html:not([data-ca-focus="pointer"]) :is([data-ca-edge]:focus-visible, [data-ca-e
   border-color: var(--ca-edge-focus) !important;
 }
 
-/* An item of a list or a menu under the keyboard (an option a listbox highlights, a menu item roving focus lands on)
+/* An item of a list or a menu under the keyboard (the option a listbox or a combobox marks `data-highlighted`, a menu
+   item roving focus lands on)
    is a solid fill in the ring colour, its text in the contrast colour: a highlight, as a desktop menu shows it, not a
    ring inside a panel. The text tokens switch on the row, so a hint or a check mark in it follows. With a pointer the
    row keeps the component's soft hover fill. !important: the component paints its highlighted row in `ca.components`. */

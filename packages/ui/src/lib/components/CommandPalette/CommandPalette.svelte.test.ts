@@ -6,6 +6,18 @@ import { settled } from "../../../../tests/settled";
 import Harness from "./CommandPalette.test.svelte";
 import TwoPalettes from "./TwoPalettes.test.svelte";
 
+/** The keyboard highlight of an option (#1671): a fill in `--ca-focus-ring`, the label in `--ca-focus-ring-contrast`. */
+const ringColors = () => {
+	const probe = document.createElement("i");
+	document.body.append(probe);
+	probe.style.backgroundColor = "var(--ca-focus-ring)";
+	const fill = getComputedStyle(probe).backgroundColor;
+	probe.style.backgroundColor = "var(--ca-focus-ring-contrast)";
+	const text = getComputedStyle(probe).backgroundColor;
+	probe.remove();
+	return { fill, text };
+};
+
 const palette = () => page.getByRole("dialog", { name: "Command palette" });
 const input = () => page.getByPlaceholder("Search…");
 
@@ -183,5 +195,14 @@ describe("CommandPalette pointer vs keyboard (#80)", () => {
 		await userEvent.keyboard("{ArrowDown}");
 		await input().fill("rep");
 		await expect.element(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+	});
+
+	it("keyboard: active item is the solid fill", async () => {
+		await open();
+		await userEvent.keyboard("{ArrowDown}");
+		const active = document.querySelector('[role="option"][aria-selected="true"]') as HTMLElement;
+		const { fill, text } = ringColors();
+		await expect.poll(() => getComputedStyle(active).backgroundColor).toBe(fill);
+		expect(getComputedStyle(active).color).toBe(text);
 	});
 });

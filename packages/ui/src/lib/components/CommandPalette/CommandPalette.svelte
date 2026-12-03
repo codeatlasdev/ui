@@ -371,6 +371,7 @@
           role="option"
           aria-selected={i === selectedIndex}
           class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
+          data-highlighted={i === selectedIndex ? '' : undefined}
           onclick={() => clickItem(command)}
           onmousemove={() => { selectedIndex = i; }}
         >
@@ -401,6 +402,7 @@
               role="option"
               aria-selected={i === selectedIndex}
               class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
+          data-highlighted={i === selectedIndex ? '' : undefined}
               onclick={() => clickItem(item)}
               onmousemove={() => { selectedIndex = i; }}
             >
@@ -420,6 +422,7 @@
                   role="option"
                   aria-selected={i === selectedIndex}
                   class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
+          data-highlighted={i === selectedIndex ? '' : undefined}
                   onclick={() => clickItem(item)}
                   onmousemove={() => { selectedIndex = i; }}
                 >
@@ -441,6 +444,7 @@
                 role="option"
                 aria-selected={i === selectedIndex}
                 class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
+          data-highlighted={i === selectedIndex ? '' : undefined}
                 onclick={() => clickItem(item)}
                 onmousemove={() => { selectedIndex = i; }}
               >
