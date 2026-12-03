@@ -10,6 +10,8 @@ import Swipe from "~/demos/feedback/sheet/Swipe.svelte";
 import SwipeSrc from "~/demos/feedback/sheet/Swipe.svelte?raw";
 import Footer from "~/demos/feedback/sheet/Footer.svelte";
 import FooterSrc from "~/demos/feedback/sheet/Footer.svelte?raw";
+import Snap from "~/demos/feedback/sheet/Snap.svelte";
+import SnapSrc from "~/demos/feedback/sheet/Snap.svelte?raw";
 
 ```svelte
 <script>
@@ -28,6 +30,9 @@ Below 900px the sheet rises from the bottom edge with a drag handle, safe-area p
 **Swipe to dismiss.** Drag the handle or the header down. Releasing past 30% of the panel height, or faster than 0.5 px/ms, closes the sheet; otherwise it springs back. The gesture is off under `prefers-reduced-motion` and in the centered desktop layout. Keyboard users close it with Escape or the close button. Open the demos below on a phone or in a mobile viewport to try the gesture.
 
 <Demo title="Swipe to dismiss" description="Drag the handle or header down on a viewport below 900px. Above that, it is a centered dialog." src={SwipeSrc}><Swipe client:visible /></Demo>
+**Snap points.** `snapPoints={[0.5, 1]}` rests the sheet at half and at full of its max height, the way a map's result list peeks over the map. It opens at `snap` (bindable, default 0); a drag settles on the nearest point, a quick flick moves one point in its direction, and a drag down from the lowest point dismisses. The body scrolls and the footer stays on screen at every point. While the panel is dragged down the scrim fades with it. The centered desktop dialog ignores the points.
+
+<Demo title="Snap points" description="Opens at half height; drag the handle up for every stop, down to close. Below 900px." src={SnapSrc}><Snap client:visible /></Demo>
 <Demo title="Footer and swipeToDismiss" description="A pinned footer, and swipeToDismiss set to false so only the close button, Escape and the overlay dismiss it." src={FooterSrc}><Footer client:visible /></Demo>
 
 <Props for="Sheet" rows={[
@@ -37,6 +42,8 @@ Below 900px the sheet rises from the bottom edge with a drag handle, safe-area p
   { name: "title", type: "string", description: "Header title. Without it the panel falls back to a localized generic aria-label." },
   { name: "description", type: "string", description: "Supporting text under the title." },
   { name: "swipeToDismiss", type: "boolean", default: "true", description: "Drag the handle or header down to dismiss in the bottom-sheet layout. Ignored under reduced motion and on desktop." },
+  { name: "snapPoints", type: "number[]", description: "Resting heights of the bottom sheet as fractions of its max height, e.g. [0.5, 1]. A drag settles on the nearest one. Unset, the sheet is as tall as its content. Ignored by the desktop dialog." },
+  { name: "snap", type: "number", default: "0", description: "Bindable index into snapPoints the sheet rests at. A drag writes it." },
   { name: "onclose", type: "() => void", description: "Called when the sheet closes by swipe, close button, Escape or overlay." },
   { name: "children", type: "Snippet", description: "Required. Scrollable body." },
   { name: "footer", type: "Snippet", description: "Pinned footer below the body." },

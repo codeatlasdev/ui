@@ -9,13 +9,16 @@
 		swipeToDismiss?: boolean;
 		/** Extra paragraphs in the body, to make it taller than the panel's max-height. */
 		rows?: number;
+		snapPoints?: number[];
 	}
-	let { title = "Switch session", description = "Choose the active account", onclose, swipeToDismiss = true, rows = 0 }: Props = $props();
+	let { title = "Switch session", description = "Choose the active account", onclose, swipeToDismiss = true, rows = 0, snapPoints }: Props = $props();
 	let open = $state(false);
+	let snap = $state(0);
 </script>
 
 <Button onclick={() => (open = true)}>Open sheet</Button>
-<Sheet bind:open {title} {description} {onclose} {swipeToDismiss}>
+<output data-testid="snap">{snap}</output>
+<Sheet bind:open bind:snap {title} {description} {onclose} {swipeToDismiss} {snapPoints}>
 	<ul>
 		<li><button type="button">Account A</button></li>
 		<li><button type="button">Account B</button></li>

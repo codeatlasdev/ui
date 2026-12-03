@@ -23,6 +23,11 @@
 	 * Swipe to dismiss: drag the handle or header down on the bottom sheet. Past 30% of the panel
 	 * height, or a release faster than 0.5 px/ms, closes it; otherwise it springs back.
 	 * Disabled under reduced-motion and in the centered desktop layout (tap/close button still work).
+ * The scrim fades with the panel as it is dragged down.
+ *
+ * Snap points: `snapPoints={[0.5, 1]}` rests the bottom sheet at half and at full of its max height. It opens at
+ * `snap` (bindable, default 0, an index into the points); a drag settles on the nearest point, a flick moves one
+ * point in its direction, and a drag down from the lowest one dismisses. The footer stays on screen at every point.
 	 *
 	 * Usage:
 	 *   <Sheet bind:open title="Switch session" description="Choose the active account">
@@ -49,6 +54,13 @@
 		inline?: boolean;
 		/** Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. */
 		history?: boolean;
+		/**
+		 * Resting heights of the bottom sheet, as fractions of its max height (e.g. `[0.5, 1]`). A drag settles on the
+		 * nearest one. Unset, the sheet is as tall as its content. The centered desktop dialog ignores them.
+		 */
+		snapPoints?: number[];
+		/** Index in `snapPoints` the sheet rests at. Bindable: a drag writes it. Default 0. */
+		snap?: number;
 	}
 
 	let {
@@ -61,6 +73,8 @@
 		swipeToDismiss = true,
 		inline = false,
 		history = true,
+		snapPoints,
+		snap = $bindable(0),
 		class: className = "",
 		style,
 		"aria-label": ariaLabel,
@@ -72,12 +86,33 @@
 	const DISMISS_RATIO = 0.3;
 	const DISMISS_VELOCITY = 0.5; // px/ms
 
+	/** How far, in ms, a release keeps moving at its speed when it picks a snap point. */
+	const PROJECT_MS = 200;
+
 	const offset = new Spring(0, { stiffness: 0.25, damping: 0.8 });
+	/** Height of a snapping sheet (px); with no snap points the content sizes it. */
+	const height = new Spring(0, { stiffness: 0.25, damping: 0.8 });
 	let dragging = $state(false);
 	let panel = $state<HTMLElement | null>(null);
 	let startY = 0;
 	let lastY = 0;
+	let startH = 0;
+	/** Panel height at the start of a drag: the dismiss distance the scrim fades over. */
+	let dragH = $state(1);
 	const velocity = createVelocity();
+
+	const points = $derived(snapPoints?.length ? [...snapPoints].sort((a, b) => a - b) : null);
+	let maxH = $state(0);
+	const snapAt = (i: number) => (points ? points[Math.min(Math.max(i, 0), points.length - 1)] * maxH : 0);
+	// Place the sheet on its point when it opens or `snap` changes from outside; a drag places it itself.
+	let placed = false;
+	$effect(() => {
+		if (!open) return void (placed = false);
+		if (!points || !panel || dragging) return;
+		maxH = Number.parseFloat(getComputedStyle(panel).maxHeight) || panel.getBoundingClientRect().height;
+		height.set(snapAt(snap), { instant: !placed || reducedMotion.value });
+		placed = true;
+	});
 
 	const canSwipe = $derived(swipeToDismiss && !reducedMotion.value);
 
@@ -97,6 +132,8 @@
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		dragging = true;
 		startY = lastY = e.clientY;
+		startH = height.current;
+		dragH = panel?.getBoundingClientRect().height || 1;
 		velocity.reset(e.clientX, e.clientY, e.timeStamp);
 		offset.set(0, { instant: true });
 	}
@@ -105,18 +142,56 @@
 		if (!dragging) return;
 		velocity.push(e.clientX, e.clientY, e.timeStamp);
 		lastY = e.clientY;
-		offset.set(Math.max(0, e.clientY - startY), { instant: true });
+		const dy = e.clientY - startY;
+		if (!points) return offset.set(Math.max(0, dy), { instant: true });
+		// Above the lowest point the sheet grows and shrinks; below it the lowest sheet slides away.
+		const want = startH - dy;
+		const low = snapAt(0);
+		height.set(Math.min(maxH, Math.max(low, want)), { instant: true });
+		offset.set(Math.max(0, low - want), { instant: true });
 	}
 
 	function onDragEnd(e: PointerEvent) {
 		if (!dragging) return;
 		dragging = false;
 		(e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
-		const height = panel?.getBoundingClientRect().height ?? 0;
 		// Distance comes from the pointer, not `offset.current`: the Spring only advances on the next frame.
-		if (commits(lastY - startY, height * DISMISS_RATIO, velocity.y, DISMISS_VELOCITY)) dismiss();
+		if (!points) {
+			const h = panel?.getBoundingClientRect().height ?? 0;
+			if (commits(lastY - startY, h * DISMISS_RATIO, velocity.y, DISMISS_VELOCITY)) dismiss();
+			offset.target = 0;
+			return;
+		}
+		const want = startH - (lastY - startY);
+		const low = snapAt(0);
+		if (want < low && commits(low - want, low * DISMISS_RATIO, velocity.y, DISMISS_VELOCITY)) {
+			dismiss();
+			offset.target = 0;
+			return;
+		}
+		// Where the release would carry the sheet, then the nearest point to that.
+		const projected = want - velocity.y * PROJECT_MS;
+		let best = 0;
+		for (let i = 1; i < points.length; i++)
+			if (Math.abs(snapAt(i) - projected) < Math.abs(snapAt(best) - projected)) best = i;
+		snap = best;
+		height.target = snapAt(best);
 		offset.target = 0;
 	}
+
+	/** The scrim follows the dismiss drag: 1 at rest, 0 once the panel has left. */
+	const scrim = $derived(Math.max(0, 1 - offset.current / dragH));
+	const moving = $derived(dragging || offset.current > 0);
+	const panelStyle = $derived(
+		[
+			offset.current > 0 ? `translate: 0 ${offset.current}px` : "",
+			moving ? `--ca-sheet-scrim: ${scrim}` : "",
+			points ? `--ca-sheet-h: ${height.current}px` : "",
+			style ?? "",
+		]
+			.filter(Boolean)
+			.join(";") || undefined
+	);
 
 	const uid = $props.id();
 	const ids = createIds(uid);
@@ -138,7 +213,9 @@
 		data-state={open ? "open" : "closed"}
 		data-ca-blur="sheet"
 		data-inline={inline ? "" : undefined}
-		style={offset.current > 0 ? `translate: 0 ${offset.current}px;${style ?? ""}` : style}
+		data-moving={moving ? "" : undefined}
+		data-snap={points ? "" : undefined}
+		style={panelStyle}
 		{@attach presence.ref}
 		{@attach modalLayer(() => ({ onDismiss: dismiss, initial: 'container', closing: !open, inline, history }))}
 	>
@@ -197,6 +274,17 @@
   		border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
   		box-shadow: var(--ca-sheet-shadow);
   		overflow: hidden;
+  	}
+
+  	/* Snap points: the panel is the height of its point (the body scrolls, the footer stays on screen). */
+  	@media (max-width: 899.98px) {
+  		:global(dialog.ca-sheet[data-snap]) {
+  			height: var(--ca-sheet-h);
+  		}
+  	}
+  	/* While a drag or its spring moves the panel the scrim's colour follows it (its opacity stays the open animation's). */
+  	:global(dialog.ca-sheet[data-moving]::backdrop) {
+  		background: color-mix(in oklab, var(--ca-scrim-color) calc(var(--ca-sheet-scrim, 1) * 100%), transparent);
   	}
 
   	:global(dialog.ca-sheet:not([open])) {
