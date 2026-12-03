@@ -1,5 +1,5 @@
 ---
-// One idea per chapter. `id` doubles as the rail target and the data-chapter key.
+// One idea per chapter; `id` is the anchor of the section.
 interface Props {
 	id: string;
 	title: string;
@@ -10,13 +10,13 @@ interface Props {
 }
 const { id, title, lead, layout = "split", flip = false } = Astro.props;
 ---
-<section id={id} class:list={["chapter", `chapter--${layout}`, { "chapter--flip": flip }]} data-chapter={id} aria-labelledby={`${id}-h`}>
+<section id={id} class:list={["chapter", `chapter--${layout}`, { "chapter--flip": flip }]} aria-labelledby={`${id}-h`}>
 	<div class="chapter__copy">
-		<h2 id={`${id}-h`} class="display" data-rise>{title}</h2>
-		{lead && <p class="chapter__lead" data-reveal>{lead}</p>}
+		<h2 id={`${id}-h`} class="display">{title}</h2>
+		{lead && <p class="chapter__lead">{lead}</p>}
 		<slot name="copy" />
 	</div>
-	<div class="chapter__demo" data-reveal="0.1">
+	<div class="chapter__demo">
 		<slot />
 	</div>
 </section>

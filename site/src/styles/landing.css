@@ -1,6 +1,8 @@
 /* Landing only. Colors, radii, spacing and blur all come from @codeatlasdev/ui tokens.
  * Glass rule: nothing here puts transform/will-change on an element with backdrop-filter or its ancestors.
- * Motion targets (data-rise, data-reveal, .rewrite) are animated on inner wrappers or via opacity/clip-path. */
+ * Motion: only the headline's strike-and-rewrite (.rewrite), via a custom property and clip-path.
+ * One frame: every band uses --lp-max and --lp-gutter (sketch.css), the header's own content box, so the
+ * brand, the headline and every section start on the same vertical line. */
 
 :root {
 	/* Journal display: the theme's serif (site/src/theme.ts), no extra web font to download. */
@@ -31,42 +33,39 @@ html.lenis body {
 	border-radius: var(--ca-radius-sm);
 }
 
+.landing code {
+	font-family: var(--ca-font-mono);
+	font-size: 0.92em;
+	color: var(--ca-text-primary);
+	overflow-wrap: anywhere;
+}
+
 /* ── Hero ────────────────────────────────────────────────────────────── */
+/* The promise and its one action on the left; on the right the product at its real size, built from the
+   library's components and restyled from its own dock. Both columns sit inside the frame: nothing bleeds,
+   nothing is scaled down. */
 .hero {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--ca-space-10);
-	align-content: center;
+	gap: var(--ca-space-12);
 	max-inline-size: var(--lp-max);
 	margin-inline: auto;
-	padding: var(--ca-space-8) var(--lp-gutter) var(--ca-space-12);
+	padding: var(--ca-space-10) var(--lp-gutter) var(--ca-space-16);
 }
-/* Wide screens: one screen tall (below the header). The promise and its action keep the text column's
-   left edge; the page the AI is pointed at runs live on the right and bleeds off the viewport edge, large
-   enough to read as a product, not a thumbnail. */
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
 	.hero {
-		grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
 		align-items: center;
 		gap: clamp(var(--ca-space-10), 5vw, var(--ca-space-16));
-		max-inline-size: none;
-		min-block-size: calc(var(--ca-vh) - var(--ca-docs-header-h) - var(--ca-safe-top));
+		min-block-size: calc(var(--ca-vh) - var(--ca-docs-header-h, 56px) - var(--ca-safe-top));
 		padding-block: var(--ca-space-10);
-		padding-inline: max(var(--lp-gutter), calc((100vw - var(--lp-max)) / 2 + var(--lp-gutter))) 0;
-	}
-	.hero__visual :global(.hpage__frame) {
-		border-start-end-radius: 0;
-		border-end-end-radius: 0;
-	}
-	.hero__visual :global(.hpage__caption) {
-		padding-inline-end: var(--lp-gutter);
 	}
 }
+.hero__copy,
 .hero__visual {
 	min-inline-size: 0;
 }
 .hero__copy {
-	min-inline-size: 0;
 	display: grid;
 	gap: var(--ca-space-6);
 	align-content: center;
@@ -124,37 +123,37 @@ html.lenis body {
 	line-height: 1.5;
 	color: var(--ca-text-secondary);
 }
-.agents__prompt {
-	margin-block-end: var(--ca-space-8);
-	max-inline-size: 48rem;
-}
-.chapter__facts code,
-.agents__list code {
-	font-family: var(--ca-font-mono);
-	font-size: 0.92em;
-	color: var(--ca-text-primary);
-	overflow-wrap: anywhere;
+.hero__count {
+	font-variant-numeric: tabular-nums;
 }
 
-/* ── Chapters ────────────────────────────────────────────────────────── */
-.chapter {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--ca-space-8);
+/* ── Sections ────────────────────────────────────────────────────────── */
+.chapter,
+.loop,
+.finale {
 	max-inline-size: var(--lp-max);
 	margin-inline: auto;
 	padding: 0 var(--lp-gutter);
 	margin-block-end: var(--lp-chapter-gap);
+}
+.chapter {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ca-space-8);
 	align-items: start;
 }
 @media (min-width: 1200px) {
+	/* The copy starts level with the demo's first row: centering a short column against a tall demo leaves a
+	   hole above and below the heading. */
 	.chapter--split {
 		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 		gap: clamp(var(--ca-space-8), 6vw, var(--ca-space-16));
-		align-items: center;
+		align-items: start;
 	}
+	/* The phone is a fixed-width object: its column is its own width, the copy takes the rest. */
 	.chapter--split.chapter--flip {
-		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
 	}
 	.chapter--flip .chapter__copy {
 		order: 2;
@@ -169,23 +168,13 @@ html.lenis body {
 	text-wrap: balance;
 	margin: 0;
 }
-/* Split words clip their own rise; the unsplit text is the aria-label on the heading. */
-.display .w {
-	display: inline-block;
-	overflow: clip;
-	vertical-align: top;
-	padding-block-end: 0.12em;
-	margin-block-end: -0.12em;
-}
-.display .w > span {
-	display: inline-block;
-}
 .chapter__lead {
 	margin: var(--ca-space-5) 0 0;
 	max-inline-size: 36rem;
 	font-size: var(--ca-font-size-lg);
 	line-height: 1.6;
 	color: var(--ca-text-secondary);
+	text-wrap: pretty;
 }
 .chapter__facts ul {
 	margin: var(--ca-space-6) 0 0;
@@ -211,10 +200,167 @@ html.lenis body {
 	margin-top: var(--ca-space-2);
 }
 
+/* ── The agent loop ──────────────────────────────────────────────────── */
+/* A real sequence (pick, hand over, check), then its two pieces of evidence: the text an agent receives
+   and the measured effect of the agent layer. Denser than the chapters around it, on purpose. */
+.loop {
+	display: grid;
+	gap: var(--ca-space-10);
+}
+.loop__steps {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ca-space-6);
+	margin: 0;
+	padding: var(--ca-space-6) 0 0;
+	list-style: none;
+	border-block-start: var(--ca-border-width-strong) solid var(--ca-text-primary);
+}
+@media (min-width: 900px) {
+	.loop__steps {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--ca-space-8);
+	}
+}
+.loop__steps h3 {
+	display: flex;
+	align-items: baseline;
+	gap: var(--ca-space-3);
+	margin: 0 0 var(--ca-space-2);
+	font-family: var(--lp-display);
+	font-size: var(--ca-font-size-h4);
+	font-weight: 600;
+	letter-spacing: -0.015em;
+}
+.loop__n {
+	color: var(--ca-brand-text);
+	font-family: var(--ca-font-mono);
+	font-size: var(--ca-font-size-body2);
+	font-variant-numeric: tabular-nums;
+}
+.loop__steps p {
+	margin: 0;
+	max-inline-size: 36ch;
+	color: var(--ca-text-secondary);
+	line-height: 1.55;
+	text-wrap: pretty;
+}
+.loop a {
+	color: var(--ca-brand-text);
+	text-underline-offset: 3px;
+}
+.loop__proof {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ca-space-8);
+	align-items: start;
+}
+@media (min-width: 1200px) {
+	.loop__proof {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		gap: var(--ca-space-12);
+	}
+}
+.loop__text {
+	margin: 0;
+	min-inline-size: 0;
+	display: grid;
+	gap: var(--ca-space-3);
+}
+.loop__text figcaption,
+.loop__bench figcaption {
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+}
+.loop__text pre {
+	margin: 0;
+	padding: var(--ca-space-5);
+	border-radius: var(--ca-radius-md);
+	background: var(--ca-surface-sunken);
+	box-shadow: 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+	font-family: var(--ca-font-mono);
+	font-size: var(--ca-font-size-caption);
+	line-height: var(--ca-code-line-height);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.loop__side {
+	display: grid;
+	gap: var(--ca-space-10);
+	min-inline-size: 0;
+}
+.loop__bench {
+	margin: 0;
+	display: grid;
+	gap: var(--ca-space-4);
+}
+.loop__bench dl {
+	margin: 0;
+	display: grid;
+	gap: var(--ca-space-4);
+}
+/* Each row: the label, the value, and a bar whose length is the value against the larger one. */
+.loop__bench dl > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: baseline;
+	gap: var(--ca-space-1) var(--ca-space-4);
+}
+.loop__bench dl > div::after {
+	content: "";
+	grid-column: 1 / -1;
+	inline-size: var(--bar);
+	min-inline-size: var(--ca-space-1);
+	block-size: var(--ca-space-2);
+	background: var(--ca-text-secondary);
+}
+.loop__bench .loop__bench-good::after {
+	background: var(--ca-brand-main);
+}
+.loop__bench dt {
+	color: var(--ca-text-primary);
+}
+.loop__bench dd {
+	margin: 0;
+	font-family: var(--lp-display);
+	font-size: var(--ca-font-size-h3);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+.loop__source {
+	margin: 0;
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+	line-height: 1.55;
+	text-wrap: pretty;
+}
+.loop__setup {
+	margin: 0;
+	display: grid;
+	gap: var(--ca-space-4);
+}
+.loop__setup > div {
+	display: grid;
+	gap: var(--ca-space-1);
+	padding-block-start: var(--ca-space-4);
+	border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+}
+.loop__setup dt {
+	font-weight: var(--ca-font-weight-semibold);
+}
+.loop__setup dd {
+	margin: 0;
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+	line-height: 1.6;
+}
+
 /* ── Phone frame (hosts a real 390px document) ───────────────────────── */
+/* Starts on the frame's edge like every other block; it is not centered in its column. */
 .phone {
 	display: grid;
-	place-items: center;
+	justify-items: start;
 }
 .phone__frame {
 	inline-size: min(100%, calc(390px + 2 * var(--ca-space-3)));
@@ -235,80 +381,20 @@ html.lenis body {
 	background: var(--ca-surface-base);
 	color-scheme: light dark;
 }
-
 .phone__fallback {
 	margin: var(--ca-space-3) 0 0;
-	text-align: center;
 	font-size: var(--ca-font-size-body2);
 }
 .phone__fallback a {
 	color: var(--ca-brand-text);
 }
 
-/* ── Agents ──────────────────────────────────────────────────────────── */
-.agents {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--ca-space-8);
-	align-items: start;
-}
-@media (min-width: 1200px) {
-	.agents {
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-	}
-}
-.agents__code {
-	min-inline-size: 0;
-	padding: var(--ca-space-5);
-	border-radius: var(--ca-radius-lg);
-	background: var(--ca-surface-sunken);
-	box-shadow: 0 0 0 1px var(--ca-outline-subtle);
-	overflow-x: auto;
-}
-
-.agents__code pre {
-	margin: 0;
-	font-family: var(--ca-font-mono);
-	font-size: var(--ca-font-size-body2);
-	line-height: 1.7;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-}
 /* shiki dual theme: pick by the package's own .dark class */
 .chapter .ca-codetab .shiki span {
 	color: var(--shiki-light);
 }
 .dark .chapter .ca-codetab .shiki span {
 	color: var(--shiki-dark);
-}
-.agents__list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	display: grid;
-	gap: var(--ca-space-5);
-}
-.agents__list li {
-	display: grid;
-	gap: var(--ca-space-1);
-	font-size: var(--ca-font-size-body1);
-}
-.agents__list strong {
-	font-family: var(--lp-display);
-	font-size: var(--ca-font-size-h5);
-	font-weight: 650;
-}
-.agents__list span {
-	color: var(--ca-text-secondary);
-	line-height: 1.55;
-}
-.agents__list a {
-	color: var(--ca-brand-text);
-}
-
-/* ── Pick ────────────────────────────────────────────────────────────── */
-.pick {
-	min-inline-size: 0;
 }
 
 /* ── Data ────────────────────────────────────────────────────────────── */
@@ -317,12 +403,6 @@ html.lenis body {
 }
 
 /* ── Finale ──────────────────────────────────────────────────────────── */
-.finale {
-	max-inline-size: var(--lp-max);
-	margin-inline: auto;
-	padding: 0 var(--lp-gutter);
-	margin-block-end: var(--lp-chapter-gap);
-}
 .finale .display {
 	font-size: clamp(2.4rem, 7vw, 5.6rem);
 	max-inline-size: 16ch;
@@ -332,95 +412,4 @@ html.lenis body {
 	flex-wrap: wrap;
 	gap: var(--ca-space-3);
 	margin-top: var(--ca-space-8);
-}
-/* ── Chapter rail (desktop, after the hero) ──────────────────────────── */
-.rail {
-	position: fixed;
-	inset-inline-end: var(--ca-space-5);
-	inset-block-start: 50%;
-	translate: 0 -50%;
-	z-index: var(--ca-z-fixed);
-	display: none;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity var(--ca-duration-base) var(--ca-ease-standard);
-}
-@media (min-width: 1200px) and (min-height: 34rem) {
-	.rail {
-		display: block;
-	}
-}
-.rail-on .rail,
-.rail:focus-within {
-	opacity: 1;
-	pointer-events: auto;
-}
-.rail ol {
-	list-style: none;
-	margin: 0;
-	padding: var(--ca-space-2);
-	display: grid;
-	gap: var(--ca-space-1);
-	border-radius: var(--ca-radius-pill);
-	background: var(--ca-glass-bg);
-	box-shadow: 0 0 0 1px var(--ca-outline-subtle);
-}
-.rail__line {
-	position: absolute;
-	inset-block: var(--ca-space-4);
-	inset-inline-start: 50%;
-	inline-size: 2px;
-	translate: -50% 0;
-	border-radius: var(--ca-radius-pill);
-	background: linear-gradient(
-		to bottom,
-		var(--ca-brand-main) calc(var(--rail-progress, 0) * 100%),
-		transparent calc(var(--rail-progress, 0) * 100%)
-	);
-	opacity: 0.55;
-	pointer-events: none;
-}
-.rail a {
-	position: relative;
-	display: grid;
-	place-items: center;
-	inline-size: 36px;
-	block-size: 36px;
-	border-radius: var(--ca-radius-pill);
-	color: var(--ca-text-secondary);
-	transition: color var(--ca-duration-fast) var(--ca-ease-standard), background var(--ca-duration-fast) var(--ca-ease-standard);
-}
-.rail a:hover,
-.rail a[aria-current="true"] {
-	color: var(--ca-brand-text);
-	background: color-mix(in oklab, var(--ca-brand-main) 16%, transparent);
-}
-.rail a:focus-visible {
-	outline: 2px solid var(--ca-focus-ring);
-	outline-offset: 2px;
-}
-.rail__tip {
-	position: absolute;
-	inset-inline-end: calc(100% + var(--ca-space-3));
-	padding: var(--ca-space-1) var(--ca-space-3);
-	border-radius: var(--ca-radius-md);
-	background: var(--ca-surface-overlay);
-	color: var(--ca-text-primary);
-	font-size: var(--ca-font-size-caption);
-	white-space: nowrap;
-	opacity: 0;
-	pointer-events: none;
-	box-shadow: 0 0 0 1px var(--ca-outline-subtle);
-}
-.rail a:hover .rail__tip,
-.rail a:focus-visible .rail__tip {
-	opacity: 1;
-}
-
-/* ── Reduced motion: final states, no transitions ────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-	.rail,
-	.rail a {
-		transition: none;
-	}
 }

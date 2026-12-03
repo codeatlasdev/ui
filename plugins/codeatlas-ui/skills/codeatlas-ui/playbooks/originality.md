@@ -34,17 +34,24 @@ Each row is evidence to check on the page in front of you, not a verdict. When o
 | "Unlock", "seamless", "supercharge", "Not just X. A Y." | Copy that could sell anything | What it does, for whom, with a concrete noun or number |
 | A blinking caret, a pulsing dot, a ticker that never stops | Motion that asks for attention forever | Animate a real change once; static status stays static |
 | One radius and one big shadow on everything | No role behind the shape | The theme's radius scale by role (controls small, containers medium); elevation only on what floats |
+| A whole page shrunk into a frame beside the headline | Nothing in it is readable; it is a thumbnail pretending to be a product, and a frame that bleeds off the screen reads as broken | Components at their real size, few enough to read (two numbers, one chart, one action), in the page's own look; a page thumbnail belongs in a gallery grid, not the hero |
+| A demo that cycles colors, styles and dark mode by itself | Motion with no cause, and a first screen in a look the page does not have | Start as the page is (preset, `defaultStyle`, scheme inherited); restyle only when the person touches the dock |
+| Sections that fade or rise in as you scroll | The content is missing for a screenshot, an audit, find-in-page and a fast reader | Paint the final state; animate one real gesture (the headline), once |
 
-## 3. The first viewport has one job
+## 3. One frame, one edge
 
-At 1280 px and at 390 px: the visitor reads what the product does and sees the one action without scrolling. A persuade hero is one screen tall at most, its headline at most three lines at 1440 px and its action above the fold on a phone. The visual beside it is the product, running: a page of the gallery, a template, a live component.
+Measure it, do not eyeball it. On a wide screen (1440 to 1600 px) and at 390 px, read the left edge (`getBoundingClientRect().left`) of the header's brand, the `h1`, every section heading and the first block of each section: they are one number. A page that is not the header's width (a hero whose content box is 76rem under a 1440 px header) puts the headline 200 px right of the logo, and the eye reads every section after it as misaligned. Give every band the header's content box: the same max width and the same inline padding (on this site `--lp-max` and `--lp-gutter`). Nothing bleeds off the right edge unless the whole page is built to bleed. On a phone, every control keeps 12 px from the screen edge (`gutter`).
 
-## 4. Type, space and color come from the theme
+## 4. The first viewport has one job
+
+At 1280 px and at 390 px: the visitor reads what the product does and sees the one action without scrolling. A persuade hero is one screen tall at most, its headline at most three lines at 1440 px and its action above the fold on a phone. The visual beside it is the product, running and readable at its real size: a few real components in the page's own look, the one thing a visitor can try in five seconds. In a two-column hero the copy and the product are centered on each other, and the product's top edge never rises above the headline's.
+
+## 5. Type, space and color come from the theme
 
 - Display and body faces are the theme's (`fonts.display`, `fonts.body`); a headline is at least 2.5 times the body size on desktop, `text-wrap: balance`; body copy `text-wrap: pretty`, 45 to 75 characters a line.
 - Space is the scale (`--ca-space-N`): close for related things, far between groups, farther between sections.
 - One accent with one job: the brand color marks the primary action and the current state.
 
-## 5. Check
+## 6. Check
 
-The detectors judge what they can measure: run `audit_screen` at 390 and 1280 px, light and dark. `optical-center`, `control-wrap`, `glued-panel`, `tight-stack`, `status-as-action`, `empty-band` and `proportional-digits` catch the craft half of this list; the rest (composition, copy, honesty) goes through the proof gate of [critique](./critique.md): the rule, the measured value, one change. Close with **Made / Decisions / Checked / Left open**; every `TODO(content)` you left goes under **Left open**.
+The detectors judge what they can measure: run `audit_screen` at 390 and 1280 px, light and dark (in a running dev app, the overlay pill reads the same detectors live). `optical-center`, `control-wrap`, `glued-panel`, `tight-stack`, `status-as-action`, `empty-band`, `gutter` and `proportional-digits` catch the craft half of this list; the frame of §3 is one `getBoundingClientRect().left` per heading; the rest (composition, copy, honesty) goes through the proof gate of [critique](./critique.md): the rule, the measured value, one change. Look at a screenshot of every section before saying done: a check that passes on a page you never looked at proves nothing about how it looks. Close with **Made / Decisions / Checked / Left open**; every `TODO(content)` you left goes under **Left open**.

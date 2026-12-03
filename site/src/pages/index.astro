@@ -1,20 +1,17 @@
 ---
 import { readFileSync } from "node:fs";
 import { codeToHtml } from "shiki";
-import { CardGrid, LinkCard } from "@codeatlasdev/ui";
 import { graph, website } from "@codeatlasdev/ui/seo";
 import FinaleActions from "~/components/landing/FinaleActions.svelte";
 import Chapter from "~/components/landing/Chapter.astro";
 import DataShowcase from "~/components/landing/DataShowcase.svelte";
 import HeroStage from "~/components/landing/HeroStage.svelte";
 import QuickStart from "~/components/landing/QuickStart.svelte";
-import Rail from "~/components/landing/Rail.astro";
 import ThemeLab from "~/components/landing/ThemeLab.svelte";
 import SiteHeader from "~/components/site/SiteHeader.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import { SECTIONS } from "~/lib/nav";
 import HeroPrompt from "~/components/landing/HeroPrompt.svelte";
-import HeroPage from "~/components/landing/HeroPage.svelte";
 import Base from "~/layouts/Base.astro";
 import catalog from "../../public/api/v1/catalog.json";
 import "~/styles/landing.css";
@@ -108,19 +105,7 @@ const jsonLd = graph(
 );
 ---
 <Base title={title} description={description} jsonLd={jsonLd}>
-	<Fragment slot="head">
-		<script is:inline>
-			(function () {
-				var d = document.documentElement;
-				if (matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("calm");
-				if (matchMedia("(pointer: coarse)").matches || matchMedia("(max-width: 899.98px)").matches) d.classList.add("touch");
-			})();
-		</script>
-	</Fragment>
-
 	<SiteHeader client:load sections={SECTIONS} pathname={Astro.url.pathname} />
-
-	<Rail />
 
 	<main id="main" tabindex="-1" class="landing">
 		<section class="hero" aria-labelledby="hero-h">
@@ -132,66 +117,80 @@ const jsonLd = graph(
 					</span>
 				</h1>
 				<p class="hero__lead">
-					A Svelte 5 library of <span data-vrt-freeze>{total}</span> numbered, finished screens. Copy one prompt: your AI picks the right ones and builds your app with them.
+					A Svelte 5 library of <span class="hero__count" data-vrt-freeze>{total}</span> numbered, finished screens. Copy one prompt: your AI picks the right ones and builds your app with them.
 				</p>
 				<HeroPrompt client:load />
 			</div>
 			<div class="hero__visual">
-				<HeroPage client:load route="/templates/admin/dashboard/" title="Admin dashboard" href="/gallery/page-admin-dashboard/" />
+				<HeroStage client:load />
 			</div>
 		</section>
 
-		<Chapter
-			id="pick"
-			title="Pick pages, not pixels."
-			lead='Every demo in the docs has a number. Filter the gallery, tick the pages you want, and copy one message: "I picked these 3 from the @codeatlasdev/ui gallery: #012 …". A link with ?pick=012,045 is the same selection.'
-			layout="wide"
-		>
-			<div class="pick" data-reveal>
-				<CardGrid>
-					<LinkCard title="The gallery" href="/gallery/" description={`${total} numbered demos, live.`} />
-					<LinkCard title="One page as text: #012" href="/api/v1/en/e/012.txt" description="License line, spec, components and source." />
-					<LinkCard title="The whole index as JSON" href="/api/v1/catalog.json" description="Every id, title, tag and component." />
-				</CardGrid>
+		<section id="loop" class="loop" aria-labelledby="loop-h">
+			<div class="loop__head">
+				<h2 id="loop-h" class="display">Your AI reads the page you picked.</h2>
+				<p class="chapter__lead">
+					Every screen in the gallery has a number, and every number is also plain text an agent can read. Pick, hand it over, and the result is checked against the same rules before your AI says it is done.
+				</p>
 			</div>
-		</Chapter>
-
-		<Chapter
-			id="agents"
-			title="Your AI gets the same page."
-			lead="Every demo, component and rule is served to agents as text and through MCP. Your AI finds a page, builds with it, and checks the result against the same rules before it says it is done."
-			layout="wide"
-		>
-			<p class="agents__prompt" data-reveal>
-				The prompt at the top of this page is the whole setup. It is also served as plain text at
-				<a href="/prompt.txt">/prompt.txt</a>, so you can just tell your AI to follow that URL.
-			</p>
-			<div class="agents">
-				<div class="agents__code"><pre>{agentPrompt}</pre></div>
-				<ul class="agents__list">
-					<li>
-						<strong>One command</strong>
-						<span><code>codeatlas-ui init --agents auto --write</code>: skills, the MCP server and a post-edit check for Claude Code, Codex, omp and others.</span>
-					</li>
-					<li>
-						<strong>MCP server</strong>
-						<span><code>npx -y -p @codeatlasdev/ui ca-ui-mcp</code>: <code>search_demos</code>, <code>get_demo</code>, <code>get_component</code>, <code>get_rules</code>, <code>check_svelte</code>, <code>audit_screen</code>.</span>
-					</li>
-					<li>
-						<strong>Checks</strong>
-						<span><code>codeatlas-ui check</code> reads the code, <code>codeatlas-ui audit</code> renders the screen at 320 to 1280 px; both report rule ids with their fix.</span>
-					</li>
-					<li>
-						<strong>Claude Code plugin</strong>
-						<span><code>claude plugin install codeatlas-ui@codeatlas</code>, after <code>claude plugin marketplace add codeatlasdev/ui</code>.</span>
-					</li>
-					<li>
-						<strong>Text for any AI</strong>
-						<span><a href="/llms.txt">llms.txt</a>, <a href="/api/v1/endpoints.json">the endpoint map</a> and <a href="/docs/getting-started/agents/">the agent setup</a>.</span>
-					</li>
-				</ul>
+			<ol class="loop__steps">
+				<li>
+					<h3><span class="loop__n" aria-hidden="true">1</span>Pick</h3>
+					<p>Tick the screens you want in <a href="/gallery/">the gallery</a>. A link with <code>?pick=012,045</code> is the same selection.</p>
+				</li>
+				<li>
+					<h3><span class="loop__n" aria-hidden="true">2</span>Hand it over</h3>
+					<p>Each number is text at <a href="/api/v1/en/e/012.txt"><code>/api/v1/en/e/012.txt</code></a>; over MCP, <code>get_demo</code> returns the same.</p>
+				</li>
+				<li>
+					<h3><span class="loop__n" aria-hidden="true">3</span>Check</h3>
+					<p><code>codeatlas-ui check</code> reads the code and <code>codeatlas-ui audit</code> renders the screen. Every finding names its rule and its fix.</p>
+				</li>
+			</ol>
+			<div class="loop__proof">
+				<figure class="loop__text">
+					<figcaption>What your AI receives for <a href="/api/v1/en/p/001.txt">#001</a></figcaption>
+					<pre>{agentPrompt}</pre>
+				</figure>
+				<div class="loop__side">
+					<figure class="loop__bench">
+						<figcaption>Findings left on the screen after the agent said it was done</figcaption>
+						<dl>
+							<div style="--bar:100%">
+								<dt>Without the agent layer</dt>
+								<dd>235</dd>
+							</div>
+							<div class="loop__bench-good" style="--bar:6%">
+								<dt>With <code>init --agents</code></dt>
+								<dd>14</dd>
+							</div>
+						</dl>
+						<p class="loop__source">
+							140 runs on 2026-12-02: 7 tasks, two models, 5 repetitions each, scored by <code>check</code> and <code>audit</code> after the run.{" "}
+							<a href={`${REPO}/blob/main/docs/ax-eval/2026-12-02-baseline.md`}>Method and the table per task</a>.
+						</p>
+					</figure>
+					<dl class="loop__setup">
+						<div>
+							<dt>One command</dt>
+							<dd><code>codeatlas-ui init --agents auto --write</code> writes the skills, the MCP server and a check after every edit.</dd>
+						</div>
+						<div>
+							<dt>MCP server</dt>
+							<dd><code>npx -y -p @codeatlasdev/ui ca-ui-mcp</code>: <code>search_demos</code>, <code>get_demo</code>, <code>get_component</code>, <code>check_svelte</code>, <code>audit_screen</code>.</dd>
+						</div>
+						<div>
+							<dt>Claude Code plugin</dt>
+							<dd><code>claude plugin marketplace add codeatlasdev/ui</code>, then <code>claude plugin install codeatlas-ui@codeatlas</code>.</dd>
+						</div>
+						<div>
+							<dt>Any other AI</dt>
+							<dd><a href="/prompt.txt">/prompt.txt</a>, <a href="/llms.txt">llms.txt</a> and <a href="/api/v1/endpoints.json">the endpoint map</a>.</dd>
+						</div>
+					</dl>
+				</div>
 			</div>
-		</Chapter>
+		</section>
 
 		<Chapter
 			id="theme"
@@ -199,8 +198,7 @@ const jsonLd = graph(
 			lead="Choose a brand color and every button, chart and card follows. Eight ready-made palettes come built in. Light and dark modes switch with no flash, and any part of a page can have its own look."
 		>
 			<ThemeLab client:visible />
-			<HeroStage client:visible />
-			<div slot="copy" class="chapter__facts" data-reveal>
+			<div slot="copy" class="chapter__facts">
 				<ul>
 					<li>The same settings always give the same result, so design stays predictable.</li>
 					<li>Switch between solid, flat, frosted and glass surfaces without touching a component.</li>
@@ -215,7 +213,7 @@ const jsonLd = graph(
 			lead="Notches, the on-screen keyboard and finger-sized buttons are handled for you. This phone is real: tap the tabs, open the bell for a sheet you can swipe away, open a thread for a full-screen view."
 			flip
 		>
-			<div class="phone" data-reveal="0.1">
+			<div class="phone">
 				<div class="phone__frame">
 					<iframe
 						class="phone__screen"
@@ -227,7 +225,7 @@ const jsonLd = graph(
 				</div>
 				<p class="phone__fallback"><a href="/landing-embed/mobile/">Open the mobile demo in its own page</a></p>
 			</div>
-			<div slot="copy" class="chapter__facts" data-reveal>
+			<div slot="copy" class="chapter__facts">
 				<ul>
 					<li>Bottom tabs, swipe-away sheets, full-screen views and sticky action bars.</li>
 					<li>The layout adapts when the keyboard opens instead of jumping.</li>
@@ -257,8 +255,8 @@ const jsonLd = graph(
 		</Chapter>
 
 		<section class="finale" aria-labelledby="finale-h">
-			<h2 id="finale-h" class="display" data-rise>Hand them the sketchbook.</h2>
-			<div class="finale__actions" data-reveal>
+			<h2 id="finale-h" class="display">Hand them the sketchbook.</h2>
+			<div class="finale__actions">
 				<FinaleActions repo={REPO} npm={NPM} />
 			</div>
 		</section>

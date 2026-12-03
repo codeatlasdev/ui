@@ -3,8 +3,10 @@
 
 :root {
 	--sk-spiral: 1.25rem;
-	--lp-max: 76rem;
-	--lp-gutter: clamp(var(--ca-space-4), 4vw, var(--ca-space-12));
+	/* The frame of every marketing page is the header's content box (DocsHeader: 1440px wide, --ca-space-5 of
+	   padding), so the brand, the headline and each section start on one vertical line. */
+	--lp-max: var(--ca-docs-max-w, 1440px);
+	--lp-gutter: var(--ca-space-5);
 }
 
 /* ── Page ────────────────────────────────────────────────────────────── */

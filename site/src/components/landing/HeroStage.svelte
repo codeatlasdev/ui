@@ -1,10 +1,9 @@
 <script lang="ts">
-	// The hero focal point: a compact product surface made only of real @codeatlasdev/ui components.
-	// It cycles presets, surface styles and the dark scope by setting attributes on its own wrapper
-	// (theme islands), which is the same mechanism apps use. Nothing here is imagery.
-	// Alive, but calm: numbers tick, the chart draws in, "Ship it" runs a release and toasts. Every
-	// timer is skipped under prefers-reduced-motion (the e2e and visual suites run with it), so the
-	// first paint and the screenshots are the static final state.
+	// The hero's product surface, made only of real @codeatlasdev/ui components at their real size.
+	// It starts as the page is (preset, surface style and scheme inherited from <html>), so the first
+	// screen is one look; the dock below restyles this island only, through the same attributes an app
+	// uses (data-preset, data-style, data-theme-scope). Nothing moves on its own: the chart draws in once
+	// (skipped under reduced motion) and "Ship it" runs a release when someone presses it.
 	import {
 		Button,
 		Chip,
@@ -23,24 +22,21 @@
 	import { Activity, Boxes, Gauge, Layers, Rocket, Users } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	// A curated order of six built-ins for the hero, not the full set: a rename of one fails the type check.
+	// A curated order of six built-ins for the dock, not the full set: a rename of one fails the type check.
 	const PRESETS = ["ocean", "violet", "emerald", "rose", "cyan", "amber"] as const satisfies readonly BuiltinPresetId[];
-	const STYLES: SurfaceStyle[] = ["glass", "frosted", "solid", "flat"];
+	const STYLES: SurfaceStyle[] = ["solid", "flat", "frosted", "glass"];
 
-	let presetIdx = $state(0);
-	let styleIdx = $state(0);
-	let dark = $state(true);
-	let auto = $state(true);
+	// null = inherit the page. A pick scopes this island only; nothing is written back to the page.
+	let preset = $state<string | null>(null);
+	let style = $state<SurfaceStyle | null>(null);
+	let dark = $state<boolean | null>(null);
 	let live = $state(false);
-	let stopTimer = () => {};
 
-	const preset = $derived(PRESETS[presetIdx]);
-	const style = $derived(STYLES[styleIdx]);
-	const scope = $derived(dark ? "dark" : "light");
+	const scope = $derived(dark === null ? undefined : dark ? "dark" : "light");
 
 	// ── Product state ────────────────────────────────────────────────────
-	let revenue = $state(41.2);
-	let teams = $state(1284);
+	const revenue = 41.2;
+	const teams = 1284;
 	let autoDeploy = $state(true);
 	let releasing = $state(false);
 	let shipped = $state(false);
@@ -83,23 +79,8 @@
 
 	const fmt = new Intl.NumberFormat("en-US");
 
-	// One beat every 2.6s: preset moves each beat, surface style every second beat, scheme every fourth.
-	let beat = 0;
-	function step() {
-		beat += 1;
-		presetIdx = (presetIdx + 1) % PRESETS.length;
-		if (beat % 2 === 0) styleIdx = (styleIdx + 1) % STYLES.length;
-		if (beat % 4 === 0) dark = !dark;
-	}
-
-	// Small, believable drift: revenue creeps up, teams wobble by one or two.
-	function tick() {
-		if (!autoDeploy || releasing) return;
-		revenue = Math.round((revenue + 0.1) * 10) / 10;
-		teams += Math.random() < 0.7 ? 1 : 2;
-	}
-
 	let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+
 	function ship() {
 		if (releasing) return;
 		releasing = true;
@@ -117,44 +98,16 @@
 
 	onMount(() => {
 		live = true;
-		dark = colorScheme.isDark;
-		const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-		let timer: ReturnType<typeof setInterval> | undefined;
-		let ticker: ReturnType<typeof setInterval> | undefined;
-		const sync = () => {
-			if (timer) clearInterval(timer);
-			if (ticker) clearInterval(ticker);
-			timer = ticker = undefined;
-			const play = !reduce.matches && !document.hidden;
-			if (auto && play) timer = setInterval(step, 2600);
-			if (play) ticker = setInterval(tick, 1800);
-		};
-		stopTimer = () => {
-			auto = false;
-			sync();
-		};
 		// The chart draws in once, only when motion is welcome; otherwise it is already complete.
-		if (!reduce.matches) requestAnimationFrame(() => (drawn = true));
+		if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(() => (drawn = true));
 		else drawn = true;
-		sync();
-		document.addEventListener("visibilitychange", sync);
-		reduce.addEventListener("change", sync);
 		return () => {
-			if (timer) clearInterval(timer);
-			if (ticker) clearInterval(ticker);
 			if (releaseTimer) clearTimeout(releaseTimer);
-			document.removeEventListener("visibilitychange", sync);
-			reduce.removeEventListener("change", sync);
 		};
 	});
-
-	function pick(v: string) {
-		stopTimer();
-		presetIdx = PRESETS.indexOf(v as (typeof PRESETS)[number]);
-	}
 </script>
 
-<div class="stage" data-preset={preset} data-style={style} data-live={live ? "" : undefined} data-drawn={drawn ? "" : undefined}>
+<div class="stage" data-preset={preset ?? undefined} data-style={style ?? undefined} data-live={live ? "" : undefined} data-drawn={drawn ? "" : undefined}>
 	<!-- Theme island: [data-preset] on the wrapper, [data-theme-scope] on the descendant that repaints. -->
 	<div class="stage__surface" data-theme-scope={scope}>
 		<header class="stage__bar">
@@ -203,33 +156,23 @@
 					<Switch bind:checked={autoDeploy} label="Auto deploy" />
 				</div>
 				<div class="stage__row">
-					<Button size="sm" disabled={releasing} onclick={ship}>{releasing ? "Shipping…" : shipped ? "Ship again" : "Ship it"}</Button>
-					<Button size="sm" variant="outlined" onclick={() => (range = range === "12w" ? "4w" : "12w")}>Preview</Button>
+					<Button size="sm" variant="outlined" disabled={releasing} onclick={ship}>{releasing ? "Shipping…" : shipped ? "Ship again" : "Ship it"}</Button>
+					<Button size="sm" variant="ghost" onclick={() => (range = range === "12w" ? "4w" : "12w")}>Preview</Button>
 				</div>
 			</Card>
 		</div>
 	</div>
 
-	<div class="stage__dock" role="group" aria-label="Restyle the preview">
-		<SwatchGroup aria-label="Color" size="sm" value={preset} items={PRESETS.map((p) => ({ value: p }))} onchange={pick} />
+	<div class="stage__dock" role="group" aria-label="Restyle this panel">
+		<SwatchGroup aria-label="Color" size="sm" value={preset ?? ""} items={PRESETS.map((p) => ({ value: p }))} onchange={(v) => (preset = v)} />
 		<SegmentedControl
 			size="sm"
 			aria-label="Surface style"
-			value={style}
+			value={style ?? colorScheme.style}
 			items={STYLES.map((s) => ({ value: s, label: s }))}
-			onchange={(v) => {
-				stopTimer();
-				styleIdx = STYLES.indexOf(v as SurfaceStyle);
-			}}
+			onchange={(v) => (style = v as SurfaceStyle)}
 		/>
-		<Switch
-			label="Dark"
-			checked={dark}
-			onchange={(v) => {
-				stopTimer();
-				dark = v;
-			}}
-		/>
+		<Switch label="Dark" checked={dark ?? colorScheme.isDark} onchange={(v) => (dark = v)} />
 	</div>
 </div>
 
@@ -241,36 +184,19 @@
 		gap: var(--ca-space-4);
 		min-width: 0;
 	}
-	/* The island repaints its own ground: surface tokens re-resolve through data-theme-scope.
-	   No glow: the corner is penciled in, a diagonal hatch in the active preset's brand color that
-	   fades toward the middle, like shading on grid paper. */
+	/* The island repaints its own ground: surface tokens re-resolve through data-theme-scope. It is a
+	   container, so its grid follows its own width, not the viewport's. */
 	.stage__surface {
 		position: relative;
+		container-type: inline-size;
 		padding: var(--ca-space-5);
-		border-radius: var(--ca-radius-xl);
+		border-radius: var(--ca-radius-lg);
 		background: var(--ca-surface-base);
 		color: var(--ca-text-primary);
 		box-shadow: 0 0 0 1px var(--ca-outline-subtle);
 		transition:
 			background var(--ca-duration-slow) var(--ca-ease-standard),
 			color var(--ca-duration-slow) var(--ca-ease-standard);
-	}
-	.stage__surface::before {
-		content: "";
-		position: absolute;
-		inset-block-end: 0;
-		inset-inline-start: 0;
-		inline-size: min(44%, 13rem);
-		block-size: 5rem;
-		border-end-start-radius: inherit;
-		background: repeating-linear-gradient(
-			135deg,
-			color-mix(in oklab, var(--ca-brand-main) 55%, transparent) 0 1.5px,
-			transparent 1.5px 7px
-		);
-		mask: linear-gradient(to top right, #000, transparent 72%);
-		opacity: 0.5;
-		pointer-events: none;
 	}
 	.stage__bar {
 		position: relative;
