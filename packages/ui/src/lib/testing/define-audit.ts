@@ -48,6 +48,7 @@ import {
 	type VisitRecord,
 	type Waiver,
 } from "./release-audit.js";
+import { VIEWPORT_SETS, VIEWPORTS } from "./viewports.js";
 
 export type { AuditFinding };
 
@@ -59,20 +60,17 @@ export interface AuditProject {
 	touch: boolean;
 }
 
-/** Four viewports (1440, 1920 wide; 390, 360 phone) in light and dark: the matrix of the guide. */
-export const AUDIT_MATRIX: AuditProject[] = [
-	{ id: "desktop-1440", viewport: { width: 1440, height: 900 }, touch: false },
-	{ id: "desktop-1920", viewport: { width: 1920, height: 1080 }, touch: false },
-	{ id: "phone-390", viewport: { width: 390, height: 844 }, touch: true },
-	{ id: "phone-360", viewport: { width: 360, height: 800 }, touch: true },
-].flatMap(({ id, viewport, touch }) =>
-	(["light", "dark"] as const).map((colorScheme) => ({
-		name: `${id}-${colorScheme}`,
-		viewport,
-		colorScheme,
-		touch,
-	}))
-);
+/** The `release` set of `./viewports.ts` (1440, 1920 wide; 390, 360 phone) in light and dark, touch on phones. */
+export const AUDIT_MATRIX: AuditProject[] = VIEWPORT_SETS.release
+	.map((id) => ({ id, viewport: VIEWPORTS[id], touch: VIEWPORTS[id].width < 600 }))
+	.flatMap(({ id, viewport, touch }) =>
+		(["light", "dark"] as const).map((colorScheme) => ({
+			name: `${id}-${colorScheme}`,
+			viewport,
+			colorScheme,
+			touch,
+		}))
+	);
 
 /** What a visit needs of a Playwright `Page`. */
 export interface AuditPage extends RoutablePage {

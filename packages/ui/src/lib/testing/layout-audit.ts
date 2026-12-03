@@ -1,3 +1,5 @@
+import { VIEWPORT_SETS, VIEWPORTS, type Viewport } from "./viewports.js";
+
 /** Options of {@link auditLayout}. */
 export interface LayoutAuditOptions {
 	/** Also check that every control in `main` is at least `--ca-touch-target` square (a phone viewport). */
@@ -32,17 +34,11 @@ export interface LayoutAuditOptions {
 
 /**
  * The viewports a screen is checked at (#1347): desktop and phone, with the short heights (768, 720, 640)
- * where a composition breaks first.
+ * where a composition breaks first. The `composition` set of `./viewports.ts`.
  */
-export const REFERENCE_VIEWPORTS = [
-	{ width: 1920, height: 1080 },
-	{ width: 1440, height: 900 },
-	{ width: 1366, height: 768 },
-	{ width: 1280, height: 720 },
-	{ width: 430, height: 932 },
-	{ width: 390, height: 844 },
-	{ width: 360, height: 640 },
-] as const;
+export const REFERENCE_VIEWPORTS: readonly Viewport[] = VIEWPORT_SETS.composition.map(
+	(name) => VIEWPORTS[name]
+);
 
 /**
  * Layout integrity of the current page, as a list of problems (empty when clean): the page never scrolls

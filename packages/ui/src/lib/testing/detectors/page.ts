@@ -30,6 +30,7 @@
  */
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
+import { REFLOW_WIDTH } from "../viewports.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 
 /** Every detector of this subpath, in the order {@link detectPage} runs them. */
@@ -61,7 +62,7 @@ export const PAGE_DEFAULTS = {
 	/** `target-size`: the smallest side, under a coarse pointer, from which no warning is given (HIG 44 pt). */
 	targetCoarsePx: 44,
 	/** `reflow`: the viewport width, in CSS px, the page must fit (WCAG 1.4.10). */
-	reflowWidth: 320,
+	reflowWidth: REFLOW_WIDTH,
 	/** `text-zoom`: the factor the root font size is multiplied by. */
 	zoom: 2,
 	/** `focus-obscured`: how many stops of the Tab order are visited at most. */
