@@ -16,6 +16,8 @@
 		withContext?: boolean;
 		elevated?: boolean;
 		withH1?: boolean;
+		/** The page's title comes from `PageShell title` instead of a bare `<h1>`. */
+		shellTitle?: boolean;
 		onAction?: (id: string) => void;
 		onContext?: () => void;
 	}
@@ -27,6 +29,7 @@
 		withContext = false,
 		elevated = false,
 		withH1 = true,
+		shellTitle = false,
 		onAction,
 		onContext,
 	}: Props = $props();
@@ -97,8 +100,8 @@
 	mobileHeader={header === "large" ? large : true}
 	context={withContext ? ctx : undefined}
 >
-	<PageShell>
-		{#if withH1}<h1>Inbox</h1>{/if}
+	<PageShell title={shellTitle ? "Inbox" : undefined} description={shellTitle ? "Everything to answer today." : undefined}>
+		{#if withH1 && !shellTitle}<h1>Inbox</h1>{/if}
 		<div style="height: 2400px">Long page</div>
 	</PageShell>
 </AppShellLayout>

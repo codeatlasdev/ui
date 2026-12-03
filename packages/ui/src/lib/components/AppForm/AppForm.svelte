@@ -202,7 +202,7 @@
 
     .ca-app-form__title {
       font-family: var(--ca-font-display);
-      font-size: var(--ca-font-size-h5);
+      font-size: var(--ca-shell-title-size, var(--ca-font-size-h5));
       font-weight: var(--ca-font-weight-heading);
       letter-spacing: var(--ca-heading-tracking);
       text-transform: var(--ca-heading-case);

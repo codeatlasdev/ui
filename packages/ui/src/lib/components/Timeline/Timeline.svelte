@@ -164,7 +164,12 @@
       align-items: baseline;
       justify-content: space-between;
       gap: var(--ca-space-3);
-      flex-wrap: wrap;
+    }
+    /* The label wraps inside its own column, so the date stays on the first line of every row, long label or short. */
+    .ca-timeline__header > .ca-timeline__label,
+    .ca-timeline__header > .ca-timeline__toggle {
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .ca-timeline__header:has(.ca-timeline__toggle) {

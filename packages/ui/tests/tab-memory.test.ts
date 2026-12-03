@@ -16,6 +16,25 @@ describe("tabOf (#1104)", () => {
 	});
 });
 
+describe("trailing-slash routes (static hosting)", () => {
+	const roots = ["/app/users/", "/app/reports/"];
+	it("a page under a root with a trailing slash belongs to its tab", () => {
+		expect(tabOf(roots, "/app/users/new/")).toBe("/app/users/");
+		expect(tabOf(roots, "/app/usersx/")).toBeUndefined();
+	});
+	it("returns to the deeper screen the tab was left on", () => {
+		const mem = {};
+		expect(decideTab(mem, roots, "/app/users/new/", "/app/reports/", 120)).toEqual({
+			to: "/app/reports/",
+			scroll: 0,
+		});
+		expect(decideTab(mem, roots, "/app/reports/", "/app/users/", 0)).toEqual({
+			to: "/app/users/new/",
+			scroll: 120,
+		});
+	});
+});
+
 describe("decideTab (#1104)", () => {
 	it("returns to the last screen of a tab with its scroll", () => {
 		const mem = {};

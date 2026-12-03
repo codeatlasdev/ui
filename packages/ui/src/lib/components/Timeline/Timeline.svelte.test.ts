@@ -134,4 +134,27 @@ describe("Timeline icon, meta and detail (#811)", () => {
 			.toHaveAttribute("aria-expanded", "true");
 		await expect.element(screen.getByText("Tool call payload")).toBeVisible();
 	});
+
+	it("narrow: the date sits on the first line of every row, long label or short", async () => {
+		const wrap = document.createElement("div");
+		wrap.style.width = "260px";
+		document.body.append(wrap);
+		const screen = render(Timeline, {
+			target: wrap,
+			props: {
+				items: [
+					{ label: "Hana Park joined the Pro plan after a trial", date: "2 min ago" },
+					{ label: "Export done", date: "1 hr ago" },
+				],
+			},
+		});
+		await (await screen).rerender({});
+		for (const row of wrap.querySelectorAll(".ca-timeline__header")) {
+			const label = row.querySelector(".ca-timeline__label")!.getBoundingClientRect();
+			const date = row.querySelector("time")!.getBoundingClientRect();
+			expect(date.top).toBeLessThan(label.top + 8);
+			expect(date.left).toBeGreaterThan(label.left);
+		}
+		wrap.remove();
+	});
 });

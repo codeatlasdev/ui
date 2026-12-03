@@ -167,6 +167,28 @@ describe("LargeTitle (#1107)", () => {
 		expect(wrap().dataset.title).toBe("hidden");
 	});
 
+	it("a PageShell title is the large title on a phone, then moves to the bar", async () => {
+		await page.viewport(390, 844);
+		await render(Harness, { header: "large", shellTitle: true });
+		await settled();
+		const h1 = document.querySelector("h1") as HTMLElement;
+		// Shown as the page's large title, not hidden behind the bar's copy of it.
+		expect(h1.getBoundingClientRect().height).toBeGreaterThan(28);
+		expect(Number.parseFloat(getComputedStyle(h1).fontSize)).toBeGreaterThanOrEqual(26);
+		expect(wrap().dataset.title).toBe("hidden");
+		scroller().scrollTop = 600;
+		await expect.poll(() => wrap().dataset.title).toBe("shown");
+	});
+
+	it("the plain header keeps a PageShell title out of sight on a phone", async () => {
+		await page.viewport(390, 844);
+		await render(Harness, { shellTitle: true });
+		await settled();
+		expect(
+			(document.querySelector("h1") as HTMLElement).getBoundingClientRect().height
+		).toBeLessThanOrEqual(1);
+	});
+
 	it("no h1 keeps the title in the bar", async () => {
 		await page.viewport(390, 844);
 		await render(Harness, { header: "large", withH1: false });
