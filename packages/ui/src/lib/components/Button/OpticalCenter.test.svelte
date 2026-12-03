@@ -10,6 +10,8 @@
   import SegmentedControl from '../ToggleGroup/SegmentedControl.svelte';
   import ToggleGroup from '../ToggleGroup/ToggleGroup.svelte';
   import Badge from '../Badge/Badge.svelte';
+  import CodeTabs from '../Docs/CodeTabs.svelte';
+  import CodeTab from '../Docs/CodeTab.svelte';
 
   const face = `@font-face{font-family:"Skewed";src:url(${interUrl}) format("woff2");font-weight:100 900;ascent-override:130%;descent-override:10%;line-gap-override:0%}`;
   let tab = $state('a');
@@ -34,6 +36,7 @@
   <SegmentedControl aria-label="Discount" fullWidth sizing="equal" bind:value={seg} items={[{ value: 'week', label: 'Atendimento prioritário' }, { value: 'month', label: 'Sem desconto (só indicação)' }]} />
   <ToggleGroup type="single" aria-label="Align" bind:value={align} items={[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]} />
   <Badge tone="success">Active</Badge>
+  <CodeTabs><CodeTab label="bun">bun add x</CodeTab><CodeTab label="npm">npm i x</CodeTab></CodeTabs>
 </div>
 
 <style>

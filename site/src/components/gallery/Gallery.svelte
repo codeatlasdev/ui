@@ -66,7 +66,7 @@
 	const byId = $derived(new Map(elements.map((e) => [e.id, e])));
 	const groupItems = $derived([
 		{ value: "all", label: "All" },
-		...groups.map((g) => ({ value: g, label: g })),
+		...groups.map((g) => ({ value: g, label: groupLabel(g) })),
 	]);
 
 	const entryHay = new Map(entries.map((e) => [e.id, haystack(e)]));
@@ -164,11 +164,15 @@
 		const hash = location.hash.match(/^#(\d{3}|page-[a-z0-9-]+)$/)?.[1];
 		if (hash) document.getElementById(hash)?.scrollIntoView({ block: "center" });
 	});
+	/** A group id as a person reads it: `docs-kit` is "Docs kit". */
+	function groupLabel(g: string): string {
+		const words = g.replace(/-/g, " ");
+		return words.charAt(0).toUpperCase() + words.slice(1);
+	}
 </script>
 
 <div class="gallery">
 	<header class="gallery__head">
-		<p class="sk-eyebrow">Sketchbook</p>
 		<h1>{elements.length - pageCount} demos and {pageCount} full pages</h1>
 		<p class="gallery__lead">
 			Every demo in the docs has a number, and the full pages of the templates sit beside them. Open any card to see it large, at phone, tablet or desktop width, in light and dark.

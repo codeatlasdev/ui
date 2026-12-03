@@ -327,6 +327,7 @@ html[data-ca-native] .ca-selectable * {
   :where(
       .ca-btn__label,
       .ca-tabs-trigger__label,
+      .ca-codetabs__label,
       .ca-seg__item > span,
       .ca-toggle-group__item > span,
       .ca-badge__label
