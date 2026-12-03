@@ -32,6 +32,9 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 		join(pkgRoot, "src/lib/theme/contrast-pairs.ts"),
 		join(cli, "src/lib/theme/contrast-pairs.ts")
 	);
+	// `audit`, `compare` and `init` read the viewport table (plain data, no imports).
+	mkdirSync(join(cli, "src/lib/testing"), { recursive: true });
+	cpSync(join(pkgRoot, "src/lib/testing/viewports.ts"), join(cli, "src/lib/testing/viewports.ts"));
 	// `doctor` and `check` read the table of entry points and their optional peers (plain data).
 	cpSync(join(pkgRoot, "src/lib/optional-peers.ts"), join(cli, "src/lib/optional-peers.ts"));
 	// `check` reports under the ids of the rules registry (plain data; its type imports are erased).

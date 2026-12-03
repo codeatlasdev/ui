@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { VIEWPORT_SETS, VIEWPORTS } from "../lib/testing/viewports.ts";
 import { withGuide } from "./agent-guide.ts";
 import { initAgents } from "./agents/index.ts";
 import { unifiedDiff } from "./diff.ts";
@@ -828,9 +829,9 @@ const GUARD_CONFIG = `{
 
 const PLAYWRIGHT_CONFIG = `import { defineConfig, devices } from "@playwright/test";
 
-// One project per width: the library's breakpoints are 600/900/1200, so 390 is a phone,
-// 768 a tablet and 1280 a laptop.
-const widths = [390, 768, 1280];
+// One project per viewport: the library's breakpoints are 600/900/1200, so 390 is a phone,
+// 768 a tablet and 1280 a laptop (the \`e2e\` set of VIEWPORT_SETS in @codeatlasdev/ui/testing).
+const viewports = ${JSON.stringify(VIEWPORT_SETS.e2e.map((name) => VIEWPORTS[name]))};
 
 export default defineConfig({
 \ttestDir: "./e2e",
@@ -840,9 +841,9 @@ export default defineConfig({
 \treporter: process.env.CI ? "github" : "list",
 \tuse: { baseURL: "http://localhost:4173", trace: "retain-on-failure" },
 \twebServer: { command: "bun run build && bun run preview --port 4173", url: "http://localhost:4173", reuseExistingServer: !process.env.CI },
-\tprojects: widths.map((width) => ({
-\t\tname: \`w\${width}\`,
-\t\tuse: { ...devices["Desktop Chrome"], viewport: { width, height: width < 600 ? 844 : 800 }, hasTouch: width < 600 },
+\tprojects: viewports.map((viewport) => ({
+\t\tname: \`w\${viewport.width}\`,
+\t\tuse: { ...devices["Desktop Chrome"], viewport, hasTouch: viewport.width < 600 },
 \t})),
 });
 `;

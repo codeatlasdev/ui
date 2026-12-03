@@ -8,6 +8,7 @@ import {
 	type PartsData,
 } from "../../lib/testing/detectors/page.ts";
 import { DETECTORS, detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
+import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
 import {
@@ -24,9 +25,9 @@ export { AuditSetupError };
 export const MISSING_PLAYWRIGHT =
 	"audit needs playwright and a Chromium: bun add -d playwright && bunx playwright install chromium";
 
-export const DEFAULT_VIEWPORTS = [360, 390, 768, 1280];
+export const DEFAULT_VIEWPORTS = widthsOf("audit");
 export const DEFAULT_SCHEMES: Scheme[] = ["light", "dark"];
-export const DEFAULT_REFLOW = 320;
+export const DEFAULT_REFLOW = REFLOW_WIDTH;
 
 /** The slice of a Playwright `Route` the tap check uses. */
 interface AuditRoute {
@@ -104,7 +105,10 @@ export interface AuditOptions {
 	launch?: () => Promise<AuditBrowser>;
 }
 
-const heightFor = (width: number) => (width < 600 ? 844 : width < 1000 ? 1024 : 800);
+/** The height of the named viewport of that width, else a phone, tablet or laptop height. */
+const heightFor = (width: number) =>
+	Object.values(VIEWPORTS).find((v) => v.width === width)?.height ??
+	(width < 600 ? 844 : width < 1000 ? 1024 : 800);
 const slug = (s: string) =>
 	s
 		.replace(/^https?:\/\/[^/]+/, "")

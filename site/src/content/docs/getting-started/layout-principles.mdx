@@ -14,7 +14,7 @@ These are working rules, not findings about users: they keep screens built by di
 3. **Vertical rhythm in three steps:** `--ca-space-2` inside an item, `--ca-space-4` between items, `--ca-space-6` between sections.
 4. **Every flex row says what shrinks.** The growing item gets `min-width: 0` and an ellipsis; the title wins over the actions.
 5. **Action bars stay on one line.** What does not fit goes into a menu (`Toolbar overflow="menu"`).
-6. **Check three widths: 360, 1280, 1920.** No sideways scroll, no one-character column, no empty area over a third of the screen.
+6. **Check the audit widths and a wide screen.** `codeatlas-ui audit` covers 320 (reflow) to 1280, and `REFERENCE_VIEWPORTS` adds 1440, 1920 and the short heights; every set is `VIEWPORT_SETS` in `@codeatlasdev/ui/testing`. No sideways scroll, no one-character column, no empty area over a third of the screen.
 7. **Components answer their container, the page answers the viewport.** Use `@container` inside a component and only the 600 / 900 / 1200 / 1536 scale in `@media`: `min-width: 900px` from a step up, `max-width: 899.98px` below it, so the two sides never both match at exactly 900px. With a bundler that supports `@custom-media` (Lightning CSS `drafts.customMedia`, PostCSS preset-env), `@import "@codeatlasdev/ui/styles/breakpoints.css"` gives `@media (--ca-md)` and `@media (--ca-below-md)`; in TypeScript the same scale is `BREAKPOINTS`. [Where components switch](/docs/getting-started/mobile/#where-components-switch) lists the library's own widths.
 
    | Step | From (`min-width`) | `@custom-media` | Below (`max-width`) | `@custom-media` |

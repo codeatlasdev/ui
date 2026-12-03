@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { widthsOf } from "../lib/testing/viewports.ts";
 
 export interface Rect {
 	x: number;
@@ -158,7 +159,7 @@ export interface PlaywrightLike {
 	chromium: { launch(): Promise<CompareBrowser> };
 }
 
-export const DEFAULT_VIEWPORTS = [390, 1280];
+export const DEFAULT_VIEWPORTS = widthsOf("compare");
 export const DEFAULT_PROPS = [
 	"fontWeight",
 	"fontSize",
