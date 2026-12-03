@@ -11,6 +11,7 @@
 	import { withChartTheme } from "./theme.js";
 	import { chartTokens, useChartScope } from "./tokens.js";
 	import type { TreemapNode } from "./types.js";
+	import { numberWriter } from "../utils/format.js";
 
 	/** Other attributes go to the root `<ChartFrame>`, which forwards them to its element. */
 	interface Props extends Omit<ComponentProps<typeof ChartFrame>, "data" | "label" | "valueFormatter" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "name" | "table" | "status" | "children"> {
@@ -32,7 +33,7 @@
 	let { data, label, valueFormatter, height = "320px", class: className = "", empty = false, emptyLabel, loading = false, ...rest }: Props = $props();
 	const msg = useMessages(charts);
 	const locale = useLocale();
-	const write = $derived(valueFormatter ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+	const write = $derived(valueFormatter ?? numberWriter(locale));
 	const status = $derived(loading ? "loading" : empty || !treemapLeaves(data).length ? "empty" : "ready");
 	const scope = useChartScope();
 	const palette = $derived(chartPalette(scope.el));

@@ -11,8 +11,9 @@
  * `node_modules`, test artifacts and editor noise are skipped: they are outputs, not inputs.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { walkFiles } from "../packages/ui/src/cli/paths.ts";
 
 const SKIP: Record<string, true> = {
 	node_modules: true,
@@ -23,12 +24,6 @@ const SKIP: Record<string, true> = {
 	".git": true,
 };
 
-function* walk(path: string): Generator<string> {
-	if (!statSync(path).isDirectory()) return yield path;
-	for (const name of readdirSync(path).sort())
-		if (!Object.hasOwn(SKIP, name)) yield* walk(join(path, name));
-}
-
 export function contentKey(root: string, inputs: string[], extra: string[] = []): string {
 	const hash = createHash("sha256");
 	for (const input of [...inputs].sort()) {
@@ -37,7 +32,7 @@ export function contentKey(root: string, inputs: string[], extra: string[] = [])
 			hash.update(`absent\0${input}\0`);
 			continue;
 		}
-		for (const file of walk(path)) {
+		for (const file of walkFiles(path, { skip: (name) => Object.hasOwn(SKIP, name) })) {
 			hash.update(`${relative(root, file)}\0`);
 			hash.update(readFileSync(file));
 			hash.update("\0");

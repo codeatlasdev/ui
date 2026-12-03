@@ -1,11 +1,11 @@
+import { clamp01 } from "../utils/math.js";
+
 // ─── Annotation geometry, in fractions of the picture (0..1) so it does not depend on its size ─
 export type Point = { x: number; y: number };
 export type Shape =
 	| { kind: "rect"; a: Point; b: Point }
 	| { kind: "arrow"; a: Point; b: Point }
 	| { kind: "text"; at: Point; text: string };
-
-export const clamp01 = (n: number): number => Math.min(Math.max(n, 0), 1);
 
 /** The box between two corners, whichever way the drag went. */
 export function normalizeRect(a: Point, b: Point): { x: number; y: number; w: number; h: number } {

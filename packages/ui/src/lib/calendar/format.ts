@@ -1,19 +1,12 @@
 // ─── EventCalendar text: titles and times through Intl, in the calendar's locale and zone ───
 import type { CalendarDate } from "@internationalized/date";
 import { toZoned } from "@internationalized/date";
+import { dateFormatter } from "../utils/intl.js";
 import type { Segment, Span } from "./model.js";
 import type { CalendarView } from "./types.js";
 
-const cache = new Map<string, Intl.DateTimeFormat>();
-
-function formatter(locale: string, tz: string, o: Intl.DateTimeFormatOptions) {
-	const key = `${locale}|${tz}|${JSON.stringify(o)}`;
-	const hit = cache.get(key);
-	if (hit) return hit;
-	const f = new Intl.DateTimeFormat(locale, { ...o, timeZone: tz });
-	cache.set(key, f);
-	return f;
-}
+const formatter = (locale: string, tz: string, o: Intl.DateTimeFormatOptions) =>
+	dateFormatter(locale, { ...o, timeZone: tz });
 
 /** A calendar day formatted in `tz` (read at its midnight there, so the zone never moves the day). */
 export function fmtDay(

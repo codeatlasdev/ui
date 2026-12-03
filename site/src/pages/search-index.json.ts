@@ -1,5 +1,6 @@
 import type { DocsSearchEntry } from "@codeatlasdev/ui";
 import { loadDocs } from "~/lib/docs";
+import { slugOf } from "~/lib/heading-ids";
 import { docHref } from "~/lib/nav";
 
 const strip = (md: string) =>
@@ -20,10 +21,7 @@ export async function GET() {
 		description: e.data.description,
 		headings: [...(e.body ?? "").matchAll(/^#{2,3} (.+)$/gm)].map((m) => ({
 			text: m[1],
-			id: m[1]
-				.toLowerCase()
-				.replace(/[^a-z0-9]+/g, "-")
-				.replace(/^-|-$/g, ""),
+			id: slugOf(m[1]),
 		})),
 		text: strip(e.body ?? ""),
 	}));

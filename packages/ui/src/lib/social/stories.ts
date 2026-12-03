@@ -1,3 +1,4 @@
+import { clamp } from "../utils/math.js";
 // ─── Story gestures and progress, pure so they test without a DOM ─────────────
 
 export type TapZone = "prev" | "next";
@@ -13,7 +14,7 @@ export function tapZone(x: number, rect: { left: number; width: number }, rtl = 
 
 /** `index` kept inside `0..count-1` (0 when empty). */
 export function clampIndex(index: number, count: number): number {
-	return Math.min(Math.max(index, 0), Math.max(count - 1, 0));
+	return clamp(index, 0, Math.max(count - 1, 0));
 }
 
 /**

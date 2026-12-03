@@ -11,6 +11,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { getContext, tick, type Snippet } from 'svelte';
   import MobileHeader from './MobileHeader.svelte';
+  import { clamp01 } from '../../utils/math.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class'> {
@@ -36,8 +37,6 @@
   let progress = $state(0);
   let hasH1 = $state(false);
 
-  const clamp = (n: number) => Math.min(1, Math.max(0, n));
-
   /** The nearest ancestor that scrolls (the content region, or a page that scrolls itself). */
   function scrollerOf(el: Element): HTMLElement | null {
     for (let p = el.parentElement; p; p = p.parentElement) {
@@ -50,10 +49,10 @@
   function read(h1: Element | null, scroller: HTMLElement | null) {
     hasH1 = !!h1;
     if (!scroller) return void (progress = 0);
-    if (!h1) return void (progress = clamp(scroller.scrollTop / FALLBACK));
+    if (!h1) return void (progress = clamp01(scroller.scrollTop / FALLBACK));
     // Where the title ends, from the top of the scrolled content: past it the title is off the page.
     const end = h1.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top + scroller.scrollTop;
-    progress = end > 0 ? clamp(scroller.scrollTop / end) : 1;
+    progress = end > 0 ? clamp01(scroller.scrollTop / end) : 1;
   }
 
   $effect(() => {

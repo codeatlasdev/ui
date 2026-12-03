@@ -1,6 +1,8 @@
 /** The demo catalog: sidecar and registry checks, the `ManifestDemo` entries and the per-demo e/ and p/ texts. */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { slugOf } from "../../../../site/src/lib/heading-ids.ts";
+import { relPosix, walkFiles } from "../../src/cli/paths.ts";
 import { checkIdRange, checkIndexFacets, ID_PATTERN, type IndexFacets } from "../index-schema.ts";
 import type { Manifest } from "./components.ts";
 import { mdxFiles } from "./guides.ts";
@@ -184,12 +186,8 @@ export function checkCatalog(
 	const ids = new Set(catalog.map((d) => d.id));
 	const known = new Set(components.map((c) => c.name));
 	const walk = (dir: string, ext: string): string[] =>
-		readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-			e.isDirectory()
-				? walk(join(dir, e.name), ext)
-				: e.name.endsWith(ext)
-					? [relative(DEMOS_DIR, join(dir, e.name)).replaceAll("\\", "/").slice(0, -ext.length)]
-					: []
+		walkFiles(dir, { test: (name) => name.endsWith(ext) }).map((f) =>
+			relPosix(DEMOS_DIR, f).slice(0, -ext.length)
 		);
 	const paths = new Set(catalog.map((d) => d.path));
 	for (const p of walk(DEMOS_DIR, ".svelte"))
@@ -270,11 +268,7 @@ export function buildDemos(
 		const use = usages.get(path);
 		const title = use?.title || variant;
 		const description = use?.description ?? "";
-		// Same transform as site/src/components/docs/Demo.astro (heading id).
-		const slug = title
-			.toLowerCase()
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-|-$/g, "");
+		const slug = slugOf(title);
 		const peers = [...new Set(imports.map((i) => PEERS[i.from]).filter(Boolean))];
 		return {
 			id,

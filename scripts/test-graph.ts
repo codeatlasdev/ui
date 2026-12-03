@@ -13,25 +13,22 @@
  * selection can only grow, never shrink.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { isTestFile, lockReachesRuntime, ROOT, relPosix, select } from "./route-impact.ts";
+import { relPosix, walkFiles } from "../packages/ui/src/cli/paths.ts";
+import { isTestFile, lockReachesRuntime, ROOT, select } from "./route-impact.ts";
 
 const PKG = join(ROOT, "packages/ui");
 const SRC = join(PKG, "src");
 const LIB_INDEX = join(SRC, "lib/index.ts");
 const EXT = ["", ".ts", ".js", ".svelte", ".svelte.ts", ".svelte.js", ".css", ".json"];
 
-const walk = (dir: string, out: string[] = []): string[] => {
-	if (!existsSync(dir)) return out;
-	for (const name of readdirSync(dir)) {
-		if (name === "node_modules" || name === "__screenshots__" || name === "__traces__") continue;
-		const full = join(dir, name);
-		if (statSync(full).isDirectory()) walk(full, out);
-		else if (/\.(ts|js|svelte|css)$/.test(name)) out.push(full);
-	}
-	return out;
-};
+const SKIP = new Set(["node_modules", "__screenshots__", "__traces__"]);
+const walk = (dir: string) =>
+	walkFiles(dir, {
+		skip: (name) => SKIP.has(name),
+		test: (name) => /\.(ts|js|svelte|css)$/.test(name),
+	});
 
 function resolveFile(from: string, spec: string): string | undefined {
 	if (/^@codeatlasdev\/ui(\/|$)/.test(spec)) return LIB_INDEX;

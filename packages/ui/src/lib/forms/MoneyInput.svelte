@@ -5,6 +5,7 @@
   import { forms } from '../i18n/groups/forms.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import { parseAmountToCents, parseInputToCents, toFieldText } from './money.js';
+  import { clamp } from '../utils/math.js';
 
   interface Props {
     label?:         string;
@@ -74,19 +75,16 @@
   });
   const shownPlaceholder = $derived(placeholder ?? toFieldText(0, opts));
 
-  function clamp(cents: number): number {
-    let v = allowNegative ? cents : Math.abs(cents);
-    if (min !== undefined && v < min) v = min;
-    if (max !== undefined && v > max) v = max;
-    return v;
+  function bound(cents: number): number {
+    return clamp(allowNegative ? cents : Math.abs(cents), min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
   }
 
   /** What the current text means: a typed amount, or the formatted text of a fill field. */
   function read(raw: string): number {
-    return entry === 'typed' ? clamp(parseAmountToCents(raw, opts)) : parseInputToCents(raw, opts);
+    return entry === 'typed' ? bound(parseAmountToCents(raw, opts)) : parseInputToCents(raw, opts);
   }
 
-  let text = $state(toFieldText(clamp(value), untrack(() => opts)));
+  let text = $state(toFieldText(bound(value), untrack(() => opts)));
 
   // External value changes (reset, programmatic set) refresh the display; an out-of-bounds
   // value is clamped back into `value`. `text` is read untracked: bind:value overwrites it
@@ -95,7 +93,7 @@
   // (the old text would parse to the same number but show the wrong symbol/separators).
   let formatKey = untrack(() => `${opts.locale}\u0000${opts.currency}`);
   $effect(() => {
-    const v = clamp(value);
+    const v = bound(value);
     if (v !== value) value = v;
     const key = `${opts.locale}\u0000${opts.currency}`;
     const changed = key !== formatKey;
@@ -119,7 +117,7 @@
     // Type-to-fill: digits shift in from the right. A "-" anywhere toggles negative.
     const digits = raw.replace(/\D/g, '');
     const negative = allowNegative && raw.includes('-');
-    const cents = clamp((negative ? -1 : 1) * Number(digits || 0));
+    const cents = bound((negative ? -1 : 1) * Number(digits || 0));
     text = digits === '' && !negative ? '' : toFieldText(cents, opts);
     emit(cents);
   }
@@ -134,7 +132,7 @@
     }
     if (entry === 'typed') return;
     e.preventDefault();
-    const cents = clamp(parseAmountToCents(pasted, opts));
+    const cents = bound(parseAmountToCents(pasted, opts));
     text = toFieldText(cents, opts);
     emit(cents);
   }
@@ -144,7 +142,7 @@
   const negativeShown = $derived(value < 0 || /^\s*[-−]/.test(text));
 
   function toggleSign() {
-    const cents = clamp(-value);
+    const cents = bound(-value);
     // Zero has no sign to show: keep a leading "-" so the digits typed next come in negative.
     text = toFieldText(cents === 0 && !negativeShown ? -0 : cents, opts);
     emit(cents);

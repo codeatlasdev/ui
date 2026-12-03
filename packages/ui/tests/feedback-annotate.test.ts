@@ -1,13 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { arrowHead, clamp01, moveCursor, normalizeRect } from "../src/lib/feedback/annotate.js";
-
-describe("clamp01", () => {
-	it("keeps a number inside 0..1", () => {
-		expect(clamp01(-0.2)).toBe(0);
-		expect(clamp01(1.4)).toBe(1);
-		expect(clamp01(0.3)).toBe(0.3);
-	});
-});
+import { arrowHead, moveCursor, normalizeRect } from "../src/lib/feedback/annotate.js";
 
 describe("normalizeRect", () => {
 	it("orders the corners whatever the drag direction", () => {

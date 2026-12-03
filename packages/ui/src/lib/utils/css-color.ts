@@ -5,7 +5,8 @@
 // Colors the parser cannot evaluate (`var()`, named keywords, relative color syntax) are valid but
 // `parseCssColor` returns null for them (`color-mix()` too, unless the caller passes the evaluator from `css-color-mix.ts`), so a contrast check skips them instead of guessing.
 
-import { clamp01, oklchToRgb, type Rgb, wcagRatio } from "./color-space.js";
+import { oklchToRgb, type Rgb, wcagRatio } from "./color-space.js";
+import { clamp01 } from "./math.js";
 
 /** Encoded sRGB 0..1 and alpha 0..1, the space and order browsers blend in. */
 export interface ParsedColor {

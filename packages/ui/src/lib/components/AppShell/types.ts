@@ -7,12 +7,13 @@ export const PANEL_MAX_WIDTH = 480; // px, widest
 /** `width` rounded to a whole pixel and held inside `[PANEL_MIN_WIDTH, PANEL_MAX_WIDTH]`; `PANEL_WIDTH` for a non-finite value. */
 export function clampPanelWidth(width: number): number {
 	if (!Number.isFinite(width)) return PANEL_WIDTH;
-	return Math.min(PANEL_MAX_WIDTH, Math.max(PANEL_MIN_WIDTH, Math.round(width)));
+	return clamp(Math.round(width), PANEL_MIN_WIDTH, PANEL_MAX_WIDTH);
 }
 
 import type { Component, Snippet } from "svelte";
 import type { IconComponent } from "../../types.js";
 import { devWarn } from "../../utils/dev-warn.js";
+import { clamp } from "../../utils/math.js";
 
 /**
  * Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for

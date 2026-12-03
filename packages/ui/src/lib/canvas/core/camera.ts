@@ -1,9 +1,8 @@
+import { clamp } from "../../utils/math.js";
 import type { Camera, Point, Rect, Size } from "./types.js";
 
 /** One step of the zoom buttons, the `+` and `-` keys and a mouse-wheel notch. */
 export const ZOOM_STEP = 1.2;
-
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 export function screenToWorld(c: Camera, p: Point): Point {
 	return { x: (p.x - c.x) / c.z, y: (p.y - c.y) / c.z };

@@ -1,12 +1,12 @@
 // ─── sRGB, WCAG and OKLab/OKLCH maths: the one home, no parsing, no DOM ───────────
 
+import { clamp01 } from "./math.js";
+
 /** WCAG 2 contrast floors: AAA text, AA text, AA large text and UI parts (1.4.3, 1.4.6, 1.4.11). */
 export const WCAG = { AAA: 7, AA: 4.5, AA_LARGE: 3 } as const;
 
 /** Encoded sRGB, each channel 0..1. */
 export type Rgb = [number, number, number];
-
-export const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
 /** sRGB transfer, encoded 0..1 → linear light. */
 export const srgbDecode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

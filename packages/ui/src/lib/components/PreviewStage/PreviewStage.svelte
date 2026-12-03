@@ -9,6 +9,7 @@
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   import SegmentedControl from '../ToggleGroup/SegmentedControl.svelte';
   import ThemeIsland from '../ThemeIsland/ThemeIsland.svelte';
+  import { clamp } from '../../utils/math.js';
   const t = useMessages(previewStage);
 
   /**
@@ -103,7 +104,7 @@
   function move(e: PointerEvent) {
     if (!dragging) return;
     // The frame is centred: one edge moves half as far as the width changes.
-    width = clamp(Math.round(startW + (e.clientX - startX) * 2));
+    width = bound(Math.round(startW + (e.clientX - startX) * 2));
   }
   function up(e: PointerEvent) {
     if (!dragging) return;
@@ -111,7 +112,7 @@
     const el = e.currentTarget as HTMLElement;
     if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
   }
-  const clamp = (n: number) => Math.min(Math.max(n, minWidth), max);
+  const bound = (n: number) => clamp(n, minWidth, max);
 
   function key(e: KeyboardEvent) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -126,7 +127,7 @@
     else if (e.key === 'End') next = max;
     else return;
     e.preventDefault();
-    width = clamp(next);
+    width = bound(next);
   }
 
   onMount(() => {

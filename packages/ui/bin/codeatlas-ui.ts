@@ -21,7 +21,7 @@
  * unified diff of the change it proposes to existing ones. Files that already exist are never
  * overwritten wholesale.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runAgentsDoctor } from "../src/cli/agents/doctor.ts";
@@ -32,6 +32,7 @@ import { runDoctor } from "../src/cli/doctor.ts";
 import { init } from "../src/cli/init.ts";
 import { migrate } from "../src/cli/migrate.ts";
 import { migrateReact } from "../src/cli/migrate-react.ts";
+import { isHiddenOrVendor, walkFiles } from "../src/cli/paths.ts";
 import { parseIds, runPick } from "../src/cli/pick.ts";
 import { runTokensImport } from "../src/cli/tokens-import.ts";
 import {
@@ -383,16 +384,5 @@ function readStdin(): Promise<string> {
 	});
 }
 
-function collect(path: string, pattern = /\.(svelte|ts|js|astro|mdx|css)$/): string[] {
-	if (!existsSync(path)) return [];
-	if (statSync(path).isFile()) return [path];
-	return readdirSync(path, { withFileTypes: true }).flatMap((e) =>
-		e.name === "node_modules" || e.name.startsWith(".")
-			? []
-			: e.isDirectory()
-				? collect(join(path, e.name), pattern)
-				: pattern.test(e.name)
-					? [join(path, e.name)]
-					: []
-	);
-}
+const collect = (path: string, pattern = /\.(svelte|ts|js|astro|mdx|css)$/): string[] =>
+	walkFiles(path, { skip: isHiddenOrVendor, test: (name) => pattern.test(name) });

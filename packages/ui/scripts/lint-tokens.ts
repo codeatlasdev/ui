@@ -22,9 +22,10 @@
 //   focus ratchet    (#1229) one focus system: a package rule that draws its own focus edge, or an
 //                    `outline: none`, is debt counted per file; scripts/focus-ratchet.json holds the
 //                    ceiling, which only goes down (`--update-focus` lowers it, never raises it).
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { walkFiles } from "../src/cli/paths.ts";
 import { BREAKPOINTS } from "../src/lib/components/Layout/breakpoints.ts";
 
 /** Every rule `lintSource` can report: each has an entry in the rules registry (`lint: "tokens/<rule>"`). */
@@ -285,14 +286,11 @@ export function checkFocusRatchet(
 	return out;
 }
 
-function* walk(dir: string): Generator<string> {
-	for (const e of readdirSync(dir, { withFileTypes: true })) {
-		const p = join(dir, e.name);
-		if (e.isDirectory()) {
-			if (e.name !== "node_modules" && e.name !== "__screenshots__") yield* walk(p);
-		} else if (/\.(css|svelte|astro|ts|js)$/.test(e.name)) yield p;
-	}
-}
+const walk = (dir: string) =>
+	walkFiles(dir, {
+		skip: (name) => name === "node_modules" || name === "__screenshots__",
+		test: (name) => /\.(css|svelte|astro|ts|js)$/.test(name),
+	});
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const here = dirname(fileURLToPath(import.meta.url));

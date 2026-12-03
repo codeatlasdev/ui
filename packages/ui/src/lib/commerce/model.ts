@@ -4,6 +4,7 @@
 // `utils/money`), come from the server and pass through unchanged; the only arithmetic is the
 // subtraction that shows "what is missing" and the limits of a quantity field.
 
+import { clamp } from "../utils/math.js";
 import type { Cents } from "../utils/money.js";
 
 export interface QtyRules {
@@ -29,19 +30,19 @@ function bounds({ min = 1, max, multiple = 1 }: QtyRules) {
 	};
 }
 
-function clamp(n: number, rules: QtyRules): number {
+function clampQty(n: number, rules: QtyRules): number {
 	const { lo, hi } = bounds(rules);
 	// No allowed quantity at all (a minimum of 7 with a maximum of 9 in boxes of 6): the minimum, never a loop.
 	if (hi < lo) return rules.min ?? 1;
-	return Math.min(hi, Math.max(lo, n));
+	return clamp(n, lo, hi);
 }
 
 /** The nearest allowed quantity: a whole number, a multiple of `multiple`, within `min` and `max`. */
 export function snapQty(value: number, rules: QtyRules = {}): number {
 	const { multiple = 1 } = rules;
 	if (!Number.isFinite(value))
-		return clamp(value > 0 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY, rules);
-	return clamp(Math.round(value / multiple) * multiple, rules);
+		return clampQty(value > 0 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY, rules);
+	return clampQty(Math.round(value / multiple) * multiple, rules);
 }
 
 /** One step up (`1`) or down (`-1`) to the next multiple, stopping at `min` and `max`. */
@@ -51,7 +52,7 @@ export function stepQty(value: number, direction: 1 | -1, rules: QtyRules = {}):
 		direction === 1
 			? Math.floor(value / multiple) * multiple + multiple
 			: Math.ceil(value / multiple) * multiple - multiple;
-	return clamp(next, rules);
+	return clampQty(next, rules);
 }
 
 /** Index (in `tiers` as given) of the tier whose range holds `qty`, or -1 below the first. */

@@ -22,6 +22,7 @@ import {
 	toCalendarDate,
 	ZonedDateTime,
 } from "@internationalized/date";
+import { dateFormatter } from "../../utils/intl.js";
 import type { DateRangePresetId } from "./types.js";
 
 export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -202,7 +203,7 @@ export function dayLabel(date: DateValue, locale: string): string {
 
 /** "Selected Date" style long form used for screen-reader announcements. */
 export function longDate(date: DateValue, locale: string): string {
-	return new DateFormatter(locale, { dateStyle: "long" }).format(toJsDate(date));
+	return dateFormatter(locale, { dateStyle: "long" }).format(toJsDate(date));
 }
 
 /* ── time helpers ──────────────────────────────────────────────── */

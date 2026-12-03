@@ -129,13 +129,6 @@ export function createTypingThrottle(fn: () => void, every = 8000, now: () => nu
 	};
 }
 
-/** Human size: `820 B`, `12 kB`, `3.4 MB`. */
-export function formatBytes(n: number): string {
-	if (n < 1024) return `${n} B`;
-	if (n < 1024 * 1024) return `${Math.round(n / 1024)} kB`;
-	return `${(n / 1024 / 1024).toFixed(1)} MB`;
-}
-
 export type FileRejection = { file: File; reason: "type" | "size" | "count" };
 
 /** Splits `incoming` into what fits and what does not (type by `accept` tokens, size, remaining slots). */

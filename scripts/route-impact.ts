@@ -9,9 +9,10 @@
  *   symbol <- exported from a component folder (`packages/ui/src/lib/index.ts` and subpath barrels)
  * Anything that every page depends on (styles, tokens, theme, stores, the shared layout) selects all routes.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { relPosix, walkFiles } from "../packages/ui/src/cli/paths.ts";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "site/src");
@@ -119,17 +120,7 @@ const NO_ROUTE_IMPACT = [
 export const isTestFile = (f: string) =>
 	/\.(svelte\.test|vrt\.test|ssr\.test)\.ts$|\.test\.svelte$|__screenshots__\//.test(f);
 
-const walk = (dir: string, ext: RegExp, out: string[] = []): string[] => {
-	if (!existsSync(dir)) return out;
-	for (const name of readdirSync(dir)) {
-		const full = join(dir, name);
-		if (statSync(full).isDirectory()) walk(full, ext, out);
-		else if (ext.test(name)) out.push(full);
-	}
-	return out;
-};
-/** `relative()` with `/` on every OS: routes, repo paths and git diffs all use it, never Windows' `\` (#1243). */
-export const relPosix = (from: string, to: string) => relative(from, to).split(sep).join("/");
+const walk = (dir: string, ext: RegExp) => walkFiles(dir, { test: (name) => ext.test(name) });
 const rel = (p: string) => relPosix(ROOT, p);
 const read = (p: string) => readFileSync(p, "utf8");
 

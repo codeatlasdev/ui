@@ -1,6 +1,7 @@
 /** The docs site pages as markdown (offline `get_guide`), and the recipes parsed out of the Recipes page. */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import { walkFiles } from "../../src/cli/paths.ts";
 import { collectRecipes, type Recipe } from "../ai-entry.ts";
 import { demoSources, mdxToMarkdown } from "../mdx-to-markdown.ts";
 import { DEMOS_DIR, DOCS_DIR } from "./paths.ts";
@@ -14,15 +15,8 @@ export interface ManifestGuide {
 	markdown: string;
 }
 
-export function mdxFiles(dir: string): string[] {
-	return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-		e.isDirectory()
-			? mdxFiles(join(dir, e.name))
-			: e.name.endsWith(".mdx")
-				? [join(dir, e.name)]
-				: []
-	);
-}
+export const mdxFiles = (dir: string): string[] =>
+	walkFiles(dir, { test: (name) => name.endsWith(".mdx") });
 
 /** Raw demo source under site/src/demos, or undefined (also for paths that escape that folder). */
 function readDemo(demoPath: string): string | undefined {

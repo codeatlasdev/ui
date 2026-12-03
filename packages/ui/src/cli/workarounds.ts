@@ -6,10 +6,10 @@
  * `pendente:`): it excuses the selector like a numbered one and is listed apart until the number replaces it
  * (#1081). Read-only; offline-safe. Exit code is 0 unless `--strict` finds such a selector or a pending marker.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { WORKAROUND_MARKER } from "./markers.ts";
-import { relPosix } from "./paths.ts";
+import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";
 
 export interface Marker {
 	line: number;
@@ -101,19 +101,11 @@ export function findSelectors(src: string, file: string): Selector[] {
 	return out;
 }
 
-function collect(path: string): string[] {
-	if (!existsSync(path)) return [];
-	if (statSync(path).isFile()) return [path];
-	return readdirSync(path, { withFileTypes: true }).flatMap((e) =>
-		e.name === "node_modules" || e.name.startsWith(".")
-			? []
-			: e.isDirectory()
-				? collect(join(path, e.name))
-				: SOURCE.test(e.name) || STYLE_FILE.test(e.name)
-					? [join(path, e.name)]
-					: []
-	);
-}
+const collect = (path: string): string[] =>
+	walkFiles(path, {
+		skip: isHiddenOrVendor,
+		test: (name) => SOURCE.test(name) || STYLE_FILE.test(name),
+	});
 
 async function state(issue: number, f: typeof fetch): Promise<IssueState> {
 	// `#0` (a placeholder) is never an issue: asking would report "unknown", or worse another issue's state.

@@ -7,6 +7,7 @@
   import { imageCrop } from '../i18n/groups/imageCrop.js';
   import { announce } from '../utils/announce.js';
   import { cropPlan, moveFocal, renderCrop, type CropFocal } from './crop.js';
+  import { clamp01 } from '../utils/math.js';
   const t = useMessages(imageCrop);
 
   /**
@@ -136,10 +137,9 @@
     const move = (m: PointerEvent) => {
       const dx = ((m.clientX - start.x) / box.width) * (size?.width ?? 0);
       const dy = ((m.clientY - start.y) / box.height) * (size?.height ?? 0);
-      const clamp = (n: number) => Math.min(1, Math.max(0, n));
       focal = {
-        x: roomX > 0 ? clamp(start.focal.x + dx / roomX) : start.focal.x,
-        y: roomY > 0 ? clamp(start.focal.y + dy / roomY) : start.focal.y,
+        x: roomX > 0 ? clamp01(start.focal.x + dx / roomX) : start.focal.x,
+        y: roomY > 0 ? clamp01(start.focal.y + dy / roomY) : start.focal.y,
       };
     };
     const end = () => {

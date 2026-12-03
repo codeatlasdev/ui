@@ -4,6 +4,7 @@
   import type { RowData } from '@tanstack/svelte-table';
   import { announce } from '../../utils/announce.js';
   import type { CaColumn } from './table-hook.svelte.js';
+  import { clamp } from '../../utils/math.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'role' | 'aria-orientation' | 'aria-label' | 'aria-valuenow' | 'aria-valuemin' | 'aria-valuemax' | 'tabindex'> {
@@ -23,12 +24,10 @@
   const initial = $derived(column.columnDef.size ?? 150);
   let dragging = $state(false);
 
-  function clamp(n: number) {
-    return Math.min(Number.isFinite(max) ? max : n, Math.max(min, Math.round(n)));
-  }
+  const bound = (n: number) => clamp(Math.round(n), min, Number.isFinite(max) ? max : n);
 
   function set(n: number) {
-    const next = clamp(n);
+    const next = bound(n);
     if (next === column.getSize()) return;
     column.table.setColumnSizing((old) => ({ ...old, [column.id]: next }));
   }

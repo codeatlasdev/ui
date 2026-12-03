@@ -3,6 +3,7 @@
 // tests. How to read it (heuristic scores, hypothesis audiences, what the references do and do not support):
 // site/src/content/docs/concepts/evidence.mdx.
 import { DESIGN_STYLES } from "../../../../packages/ui/src/lib/theme/styles.ts";
+import { slugOf } from "../../lib/heading-ids.ts";
 import { getReference, type Reference } from "../evidence/references.ts";
 import { STYLE_PAGE_IDS } from "../styles/styles.ts";
 import data from "./terms.json";
@@ -158,14 +159,8 @@ export const ATLAS_LIMITS: readonly string[] = [
 	"Terms in the Future / AI category rest on exploratory work, some of it preprints, with no causal validation.",
 ];
 
-export const slugify = (s: string) =>
-	s
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-|-$/g, "");
-
 /** The path segment of a term's page: `swiss-style`. Unique across the atlas (checked by `checkAtlas`). */
-export const termSlug = (t: Pick<Term, "term">) => slugify(t.term);
+export const termSlug = (t: Pick<Term, "term">) => slugOf(t.term);
 export const termHref = (t: Pick<Term, "term">) => `/atlas/${termSlug(t)}/`;
 
 /** Terms by slug, for the static routes. */
