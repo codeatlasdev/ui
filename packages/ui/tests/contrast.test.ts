@@ -136,7 +136,7 @@ const SURFACES = [
 ];
 const surfaceRgb = (t: Record<string, string>, name: string) => rgb(oklchToHex(resolve(t, name)));
 /** The 5% text tint a field is filled with, over a surface. */
-const tint = (t: Record<string, string>, base: number[]) =>
+const tint = (t: Record<string, string>, base: Rgb) =>
 	over(`oklch(${/oklch\(([^)/]+)/.exec(resolve(t, "--ca-text-primary"))![1]} / 0.05)`, base);
 
 describe("--ca-text-disabled (#21)", () => {
@@ -360,7 +360,7 @@ describe("overlay surfaces (#23)", () => {
 					[1, 1, 1],
 					[0, 0, 0],
 					[0.5, 0.5, 0.5],
-				]) {
+				] as Rgb[]) {
 					const surface = over(colour, backdrop);
 					for (const text of ["--ca-text-primary", "--ca-text-secondary"])
 						expect(
@@ -379,7 +379,7 @@ describe("overlay surfaces (#23)", () => {
 describe("--ca-focus-ring (#24)", () => {
 	const NEIGHBOURS = ["--ca-action-hover", "--ca-action-selected"];
 	const fills = (t: Record<string, string>) => {
-		const out: [string, number[], number[]][] = [];
+		const out: [string, Rgb, Rgb][] = [];
 		for (const s of SURFACES) {
 			const bg = surfaceRgb(t, s);
 			out.push([s, bg, bg]);
@@ -779,8 +779,8 @@ describe("contrast pair registry (#829)", () => {
 		}
 		return min;
 	};
-	const blend = (c: { rgb: number[]; alpha: number }, bg: number[]) =>
-		c.rgb.map((v, i) => v * c.alpha + (bg[i] as number) * (1 - c.alpha));
+	const blend = (c: { rgb: Rgb; alpha: number }, bg: Rgb): Rgb =>
+		c.rgb.map((v, i) => v * c.alpha + bg[i] * (1 - c.alpha)) as Rgb;
 
 	for (const src of sources)
 		for (const scheme of ["light", "dark"] as const) {
