@@ -11,7 +11,9 @@ import {
 	attrs,
 	el,
 	esc,
+	iconHtml,
 	img,
+	linkInner,
 	type Rich,
 	rich,
 	type StaticImage,
@@ -46,7 +48,8 @@ export function actions(links: StaticLink[], locale?: string): string {
 // ─── Hero ────────────────────────────────────────────────────────────────────────────────────────────────
 
 export interface HeroOptions extends Common {
-	title: string;
+	/** Text, or `raw("Acme<sup>®</sup>")` for a mark. */
+	title: Rich;
 	/** Small label above the title. */
 	tag?: string;
 	text?: Rich;
@@ -59,6 +62,11 @@ export interface HeroOptions extends Common {
 	actions?: StaticLink[];
 	/** A strip of facts under the band: `{ value: "20 years", label: "on the road" }`. */
 	highlights?: { label: string; value?: string }[];
+	/**
+	 * Breadcrumbs above the title: the markup of `breadcrumbs()` from `@codeatlasdev/ui/static/sections`, wrapped
+	 * in `raw()`. Over a `cover` image they read light (the `media` look) unless their `tone` says otherwise.
+	 */
+	breadcrumbs?: Rich;
 	/** Default 1. */
 	headingLevel?: number;
 }
@@ -66,8 +74,9 @@ export interface HeroOptions extends Common {
 export function hero(o: HeroOptions): string {
 	const variant = o.variant ?? (o.image ? "cover" : "split");
 	const copy = [
+		rich(o.breadcrumbs),
 		o.tag ? `<p class="ca-mk-hero__tag">${esc(o.tag)}</p>` : "",
-		heading(level(o.headingLevel, 1), "ca-mk-hero__title", esc(o.title)),
+		heading(level(o.headingLevel, 1), "ca-mk-hero__title", rich(o.title)),
 		o.text ? `<p class="ca-mk-hero__text">${rich(o.text)}</p>` : "",
 		actions(o.actions ?? [], o.locale),
 	].join("");
@@ -102,6 +111,10 @@ export interface CardItem {
 	icon?: Rich;
 	/** A line under the text: a price, a date, a place. */
 	meta?: string;
+	/** A small label over the image corner (the card corner without an image): "New", "-20%". */
+	badge?: Rich;
+	/** A line at the foot of the card: a price, a date. */
+	footer?: Rich;
 }
 
 export interface CardGridOptions extends Common {
@@ -121,9 +134,11 @@ export function cardGrid(o: CardGridOptions): string {
 			: esc(c.title);
 		return `<li class="ca-mk-card"${attrs({ "data-linked": !!c.href })}>${
 			c.image ? img(c.image, "ca-mk-card__img") : ""
-		}<div class="ca-mk-card__body">${c.icon ? `<span class="ca-mk-card__icon" aria-hidden="true">${rich(c.icon)}</span>` : ""}${heading(lvl, "ca-mk-card__title", title)}${
+		}${c.badge ? `<span class="ca-mk-card__badge">${rich(c.badge)}</span>` : ""}<div class="ca-mk-card__body">${c.icon ? `<span class="ca-mk-card__icon" aria-hidden="true">${rich(c.icon)}</span>` : ""}${heading(lvl, "ca-mk-card__title", title)}${
 			c.text ? `<p class="ca-mk-card__text">${rich(c.text)}</p>` : ""
-		}${c.meta ? `<p class="ca-mk-card__meta">${esc(c.meta)}</p>` : ""}</div></li>`;
+		}${c.meta ? `<p class="ca-mk-card__meta">${esc(c.meta)}</p>` : ""}</div>${
+			c.footer ? `<div class="ca-mk-card__footer">${rich(c.footer)}</div>` : ""
+		}</li>`;
 	};
 	return el(
 		"ul",
@@ -142,27 +157,42 @@ export interface TeamMember {
 	photo?: StaticImage;
 	/** Socials or a mail address: `{ label: "LinkedIn", href }`. The label is the accessible name. */
 	links?: StaticLink[];
+	/** More about the person (text or trusted markup): the card opens it in a native popover (Esc closes it, no script). */
+	detail?: Rich;
 }
 
 export interface TeamGridOptions extends Common {
 	members: TeamMember[];
 	headingLevel?: number;
+	/** Prefix of the popover ids (`<id>-<n>`). Set it when a page has two team grids with details. Default `ca-mk-team`. */
+	id?: string;
 }
 
 export function teamGrid(o: TeamGridOptions): string {
 	const nt = t(o.locale).newTab;
-	const member = (m: TeamMember) =>
-		`<li class="ca-mk-member">${m.photo ? img({ alt: m.name, ...m.photo }, "ca-mk-member__photo") : ""}${heading(
-			level(o.headingLevel, 3),
+	const lvl = level(o.headingLevel, 3);
+	const base = o.id ?? "ca-mk-team";
+	const member = (m: TeamMember, n: number) => {
+		const pid = esc(`${base}-${n}`);
+		const role = m.role ? `<p class="ca-mk-member__role">${esc(m.role)}</p>` : "";
+		const name = m.detail
+			? `<button class="ca-mk-member__more" type="button" popovertarget="${pid}">${esc(m.name)}</button>`
+			: esc(m.name);
+		const pop = m.detail
+			? `<div class="ca-mk-pop" id="${pid}" popover role="dialog" aria-labelledby="${pid}-name">${
+					m.photo ? img({ ...m.photo, alt: "" }, "ca-mk-pop__photo") : ""
+				}<h${lvl} class="ca-mk-pop__name" id="${pid}-name">${esc(m.name)}</h${lvl}>${role}<div class="ca-mk-pop__detail">${rich(m.detail)}</div></div>`
+			: "";
+		return `<li class="ca-mk-member">${m.photo ? img({ alt: m.name, ...m.photo }, "ca-mk-member__photo") : ""}${heading(
+			lvl,
 			"ca-mk-member__name",
-			esc(m.name)
-		)}${m.role ? `<p class="ca-mk-member__role">${esc(m.role)}</p>` : ""}${
-			m.city ? `<p class="ca-mk-member__city">${esc(m.city)}</p>` : ""
-		}${
+			name
+		)}${role}${m.city ? `<p class="ca-mk-member__city">${esc(m.city)}</p>` : ""}${
 			m.links?.length
 				? `<ul class="ca-mk-member__links">${m.links.map((l) => `<li>${anchor(l, "ca-mk-member__link", nt)}</li>`).join("")}</ul>`
 				: ""
-		}</li>`;
+		}${pop}</li>`;
+	};
 	return el("ul", cx("ca-mk-team", o.class), {}, o.members.map(member).join(""));
 }
 
@@ -198,6 +228,8 @@ export function logoGrid(o: LogoGridOptions): string {
 export interface GalleryOptions extends Common {
 	/** `alt` is required: say what the photo shows, or `""` for a decoration. */
 	images: (StaticImage & { alt: string; caption?: string })[];
+	/** Columns from 900px up (2 below, on phones too). 4 stays 4 and never drops to 3, so 8 photos never end on a short row. Default 3. */
+	columns?: 2 | 3 | 4;
 }
 
 export function gallery(o: GalleryOptions): string {
@@ -205,7 +237,12 @@ export function gallery(o: GalleryOptions): string {
 		`<li><figure class="ca-mk-figure">${img(i, "ca-mk-figure__img")}${
 			i.caption ? `<figcaption class="ca-mk-figure__caption">${esc(i.caption)}</figcaption>` : ""
 		}</figure></li>`;
-	return el("ul", cx("ca-mk-gallery", o.class), {}, o.images.map(fig).join(""));
+	return el(
+		"ul",
+		cx("ca-mk-gallery", o.class),
+		{ "data-cols": o.columns ?? 3 },
+		o.images.map(fig).join("")
+	);
 }
 
 // ─── Contact cards ───────────────────────────────────────────────────────────────────────────────────────
@@ -221,6 +258,8 @@ export interface ContactCard {
 	mapLabel?: string;
 	/** Opening hours or a note. */
 	hours?: string;
+	/** On top of the card. */
+	image?: StaticImage;
 }
 
 export interface ContactCardsOptions extends Common {
@@ -241,7 +280,7 @@ export function contactCards(o: ContactCardsOptions): string {
 				: "",
 			c.hours ? `<p class="ca-mk-contact__hours">${esc(c.hours)}</p>` : "",
 		].join("");
-		return `<li class="ca-mk-contact">${heading(level(o.headingLevel, 3), "ca-mk-contact__title", esc(c.title))}<address class="ca-mk-contact__body">${rows}</address></li>`;
+		return `<li class="ca-mk-contact">${c.image ? img(c.image, "ca-mk-contact__img") : ""}${heading(level(o.headingLevel, 3), "ca-mk-contact__title", esc(c.title))}<address class="ca-mk-contact__body">${rows}</address></li>`;
 	};
 	return el("ul", cx("ca-mk-contacts", o.class), {}, o.items.map(card).join(""));
 }
@@ -291,7 +330,7 @@ export function siteFooter(o: FooterOptions): string {
 		.join("");
 	const socials = o.socials?.length
 		? `<ul class="ca-mk-footer__socials" aria-label="${esc(m.social)}">${o.socials
-				.map((l) => `<li>${anchor(l, "ca-mk-footer__link", m.newTab)}</li>`)
+				.map((l) => `<li>${anchor(l, "ca-mk-footer__link", m.newTab, linkInner(l, true))}</li>`)
 				.join("")}</ul>`
 		: "";
 	return el(

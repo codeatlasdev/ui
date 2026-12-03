@@ -1,6 +1,6 @@
 ---
 title: Marketing site blocks
-description: "Zero-JavaScript blocks for a brochure site: hero, card grid, team, logo wall, gallery, contact cards, FAQ, footer, video facade and a header with a dropdown and a phone menu that work with scripts off. In @codeatlasdev/ui/static."
+description: "Zero-JavaScript blocks for a brochure site: hero, breadcrumbs, card grid, team, logo wall, gallery, contact cards, timeline, facts, section bands, carousel, FAQ, footer, video facade, floating link, marketing prose and a header with a dropdown and a phone menu that work with scripts off. In @codeatlasdev/ui/static."
 group: Layout
 order: 110
 ---
@@ -12,7 +12,8 @@ A brochure site should paint, read and navigate before any script loads, and kee
 ---
 import "@codeatlasdev/ui/styles/global.css";
 import "@codeatlasdev/ui/styles/static.css";
-import { hero, cardGrid, faq, siteHeader, siteFooter } from "@codeatlasdev/ui/static";
+import { hero, cardGrid, faq, siteHeader, siteFooter, raw } from "@codeatlasdev/ui/static";
+import { section } from "@codeatlasdev/ui/static/sections";
 ---
 <Fragment set:html={siteHeader({
   brand: { name: "Acme Travel" },
@@ -28,11 +29,13 @@ import { hero, cardGrid, faq, siteHeader, siteFooter } from "@codeatlasdev/ui/st
     image: { src: "/coast.jpg", width: 1600, height: 900, alt: "" },
     actions: [{ label: "Plan a trip", href: "/plan" }],
   })} />
-  <Fragment set:html={cardGrid({ headingLevel: 2, items: [{ title: "Day trips", href: "/day-trips", text: "Back for dinner." }] })} />
-  <Fragment set:html={faq({ exclusive: "faq", items: [{ question: "Can I cancel?", answer: "Yes, up to 7 days before." }] })} />
+  <Fragment set:html={section({ title: "Trips", body: raw(cardGrid({ headingLevel: 3, items: [{ title: "Day trips", href: "/day-trips", text: "Back for dinner." }] })) })} />
+  <Fragment set:html={section({ title: "Questions", tone: "muted", body: raw(faq({ exclusive: "faq", items: [{ question: "Can I cancel?", answer: "Yes, up to 7 days before." }] })) })} />
 </main>
 <Fragment set:html={siteFooter({ brand: { name: "Acme Travel" }, legal: "2026 Acme Travel" })} />
 ```
+
+`hero`, `siteHeader`, `siteFooter` and `section` run edge to edge and keep the page gutter inside. Every other block (grids, gallery, contact cards, timeline, facts, FAQ, carousel) is content: it takes the width it is given, so put it in a `section` (or your own container with a gutter), never straight in `<main>`, or it touches the screen edge on a phone.
 
 Text you pass is escaped; the only way to write markup is `raw("<em>…</em>")`, for strings you wrote. A link whose scheme is not `http`, `https`, `mailto` or `tel` becomes `#`. An external link (`external: true`) opens in a new tab with `rel="noopener noreferrer"` and a screen-reader-only "(opens in a new tab)" in the page language (`locale`: `en` or `pt-BR`).
 
@@ -40,17 +43,59 @@ Text you pass is escaped; the only way to write markup is `raw("<em>…</em>")`,
 
 | Function | Writes | Notes |
 |---|---|---|
-| `hero` | `section.ca-mk-hero` | `variant: cover` (full-bleed image, eager and high priority) or `split` (gradient band, text left, `media` right). One `h1`; `headingLevel` changes it. |
-| `cardGrid` | `ul.ca-mk-cards` | A card with `href` is one link, on its title, that covers the card. 1 column on a phone, 2 from 600px, `columns` (3 by default) from 900px. |
-| `teamGrid` | `ul.ca-mk-team` | The photo is named after the person; each social link needs its own `label`. |
+| `hero` | `section.ca-mk-hero` | `variant: cover` (full-bleed image, eager and high priority) or `split` (gradient band, text left, `media` right). One `h1`; `headingLevel` changes it. `title` is text or `raw("Acme<sup>®</sup>")`; `breadcrumbs` renders above it. |
+| `cardGrid` | `ul.ca-mk-cards` | A card with `href` is one link, on its title, that covers the card; `badge` sits on the image corner and `footer` is a line at its foot. 1 column on a phone, 2 from 600px, `columns` (3 by default) from 900px. |
+| `teamGrid` | `ul.ca-mk-team` | The photo is named after the person; each social link needs its own `label`. `detail` turns the name into a button that opens a native popover (photo, name, role, detail): Esc and a press outside close it, no script. |
 | `logoGrid` | `ul.ca-mk-logos` | The logo is named after the brand; linked when it has an `href`. |
-| `gallery` | `ul.ca-mk-gallery` | `alt` is required on every image; `srcset` and `sizes` pass through. 3 → 2 → 1 columns. |
-| `contactCards` | `ul.ca-mk-contacts` | `address`, `tel:` (digits only) and `mailto:` links. |
+| `gallery` | `ul.ca-mk-gallery` | `alt` is required on every image; `srcset` and `sizes` pass through. `columns` (2, 3 or 4, from 900px; 2 on every smaller screen, phones included), so 8 photos at 4 columns never end on a short row. |
+| `contactCards` | `ul.ca-mk-contacts` | `address`, `tel:` (digits only) and `mailto:` links; an `image` goes on top of the card. |
 | `faq` | `div.ca-mk-faq` of `details` | Native disclosure. The same `exclusive` name on every item makes opening one close the others. |
 | `siteFooter` | `footer.ca-mk-footer` | Named navigation columns, labelled social links, a legal line; safe-area aware. |
+| `breadcrumbs` | `nav.ca-mk-crumbs` | An ordered list: links, then the current page as `span[aria-current="page"]`. Separators are CSS, not text. `tone: "media"` for use over a photo. |
+| `timeline` | `ol.ca-mk-timeline` | Each item: a `label` (a year), a heading and text, on a vertical rail. |
+| `facts` | `dl.ca-mk-facts` | The label is the `dt`; the `dd` value shows first and large. 2 columns on a phone. |
+| `section` | `section.ca-mk-section` | A band around other blocks (`body` is their HTML in `raw()`). `tone: "inverse"` is `data-theme-scope="dark"`: the theme guarantees contrast. |
+| `carousel` | `section.ca-mk-carousel` | First slide visible with no script, the others `hidden`; see below. |
+| `floatingLink` | `a.ca-mk-fab` | Fixed at the bottom end, safe-area aware, 44px. With an `icon` the label shows from 900px and stays the accessible name on a phone. |
 | `videoFacade` | `div.ca-mk-video` | A poster and a play button that is a plain link to the video: it works with no script. |
 
 Every image is lazy except the hero's, carries `width` and `height` when you give them (the box is reserved before it loads) and an empty `alt` unless you set one.
+
+Breadcrumbs, timeline, facts, section bands and the floating link live in their own entry, `@codeatlasdev/ui/static/sections`, so a landing page that needs none of them ships none. Pass breadcrumbs to a `hero` as markup: `hero({ title, image, breadcrumbs: raw(breadcrumbs({ items })) })`; over a `cover` image they read light unless you set a `tone`.
+
+```ts
+import { raw } from "@codeatlasdev/ui/static";
+import { breadcrumbs, facts, timeline, section, floatingLink } from "@codeatlasdev/ui/static/sections";
+
+breadcrumbs({ items: [{ label: "Home", href: "/" }, { label: "Trips", href: "/trips" }, { label: "Coast" }] });
+timeline({ items: [{ label: "2019", title: "Founded", text: "Two people and a van." }] });
+facts({ items: [{ value: raw("20<small>+</small>"), label: "years on the road" }] });
+section({ title: "Why us", intro: "Short.", tone: "inverse", body: raw(facts({ items: [{ value: "3", label: "coasts" }] })) });
+floatingLink({ href: "/chat", label: "Chat with us", icon: raw("<svg aria-hidden='true'>…</svg>") });
+```
+
+A `StaticLink` (in `actions`, the header nav and the footer socials) takes an optional `icon` (trusted markup, `aria-hidden`, before the text), `hreflang` and `lang`. A footer social with an icon shows only the icon and keeps its label as visually hidden text, so the link is never empty.
+
+## Prose
+
+Markdown rendered for a marketing page goes in `<div class="ca-mk-prose">`: a 68ch measure, larger text than `.ca-prose`, display-font headings, underlined links (thickness and offset from tokens), lists, images and figures, and the spacing between blocks.
+
+## Carousel
+
+`carousel({ label, slides: [{ id, label, body }], interval? })` writes every slide with the first visible and the rest `hidden`: with no script that is the whole feature. Both live in their own entry, `@codeatlasdev/ui/static/carousel`, so a site without a carousel does not ship its script. `enhanceCarousel()` makes it a WAI-ARIA carousel with tabs: a tablist of the slide names (Arrow, Home and End keys), inactive slides `inert`, swipe, and, when `interval` is set, a Pause/Play button that is the first control. It rotates only when `prefers-reduced-motion` is not `reduce`; hover or focus inside holds it, and once the user presses Pause it never restarts by itself. The words of the controls come from `pause`, `play` and `slideOf` (`"Slide {n} of {total}"`), in English by default.
+
+```ts
+import { carousel, enhanceCarousel } from "@codeatlasdev/ui/static/carousel";
+
+carousel({
+  label: "Stories",
+  interval: 6000,
+  slides: [
+    { id: "s1", label: "Coast", body: raw("<p>Seven days by the sea.</p>") },
+    { id: "s2", label: "Hills", body: raw("<p>Slow trains and long lunches.</p>") },
+  ],
+});
+```
 
 ## Header
 
@@ -65,8 +110,10 @@ With scripts off, Tab walks brand, menu button, links; Enter or Space opens the 
 ```astro
 <script>
   import { enhanceSiteNav, enhanceVideoFacades } from "@codeatlasdev/ui/static";
+  import { enhanceCarousel } from "@codeatlasdev/ui/static/carousel";
   enhanceSiteNav();
   enhanceVideoFacades();
+  enhanceCarousel();
 </script>
 ```
 
@@ -74,6 +121,7 @@ With scripts off, Tab walks brand, menu button, links; Enter or Space opens the 
 |---|---|
 | `enhanceSiteNav(root?)` | Escape closes the open dropdown (or the phone menu) and returns focus to its trigger; a press outside closes them; the menu is opened on desktop and closed on a phone, kept in step when the window crosses 900px. Returns a function that removes it. |
 | `enhanceVideoFacades(root?)` | A click on the poster puts the player in its place and focuses it; the link is left alone if the script never runs. Returns a function that removes it. |
+| `enhanceCarousel(root?)` | From `@codeatlasdev/ui/static/carousel`. Tabs, Pause/Play, rotation, swipe; see Carousel. Returns a function that puts the no-script markup back. |
 
 The video player URL is `youtube-nocookie.com` (or `player.vimeo.com` with `dnt=1`) and the id is checked (`letters, digits, - and _`), so it cannot break out of its attribute. The YouTube poster defaults to its own frame, a request to its image host: pass `poster` to stay first-party.
 
@@ -86,6 +134,7 @@ Classes are `ca-mk-*`; see `docs/css-api.md`. Tokens the blocks read: `--ca-mk-m
   { name: "nav", type: "(StaticLink | NavGroup)[]", description: "A link, or a group of links with a label." },
   { name: "actions", type: "StaticLink[]", description: "Calls to action at the end of the nav; inside the menu on a phone." },
   { name: "label", type: "string", description: "Accessible name of the nav. Default Main, or Principal in pt-BR." },
+  { name: "overlay", type: "boolean", description: "Transparent over the hero at the top (put the header just before it), solid past 24px of scroll. CSS only, a scroll-driven animation; solid in a browser without one." },
   { name: "id", type: "string", default: "ca-mk-nav", description: "Shared name of the groups. Unique per header on a page." },
   { name: "locale", type: "string", default: "en", description: "Language of the built-in words." },
 ]} />

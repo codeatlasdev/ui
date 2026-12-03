@@ -95,6 +95,16 @@ const ENTRIES: Entry[] = [
 	{ name: "./brand", js: `export * from "./brand-model.js";`, requires: "brand-model.js" },
 	// Zero-JS marketing blocks and their optional DOM helpers: plain TypeScript, no Svelte; an Astro page imports it alone.
 	{ name: "./static", js: `export * from "./static/index.js";`, requires: "static/index.js" },
+	{
+		name: "./static/sections",
+		js: `export * from "./static/sections.js";`,
+		requires: "static/sections.js",
+	},
+	{
+		name: "./static/carousel",
+		js: `export * from "./static/carousel.js";`,
+		requires: "static/carousel.js",
+	},
 	// Platform and install detection, in-app browsers, install rules: no Svelte, a server or a worker imports it alone.
 	{ name: "./pwa", js: `export * from "./pwa/index.js";`, requires: "pwa/index.js" },
 	// Opt-in motion: reveal, stagger, fadeIn, the sliding markers, liveFlash, AnimatedNumber and celebrate

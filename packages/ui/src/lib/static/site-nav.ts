@@ -9,7 +9,16 @@
 import { getGroup } from "../i18n/catalog.js";
 import { staticSite } from "../i18n/groups/staticSite.js";
 import { actions } from "./blocks.js";
-import { anchor, attrs, esc, img, type StaticImage, type StaticLink, safeUrl } from "./html.js";
+import {
+	anchor,
+	attrs,
+	esc,
+	iconHtml,
+	img,
+	type StaticImage,
+	type StaticLink,
+	safeUrl,
+} from "./html.js";
 
 export interface NavLink extends StaticLink {
 	/** A line under the label, in a dropdown. */
@@ -32,6 +41,11 @@ export interface SiteHeaderOptions {
 	locale?: string;
 	/** Needed once more than one header is on a page (exclusive groups share it). Default `ca-mk-nav`. */
 	id?: string;
+	/**
+	 * Transparent over the hero at the top of the page (put the header just before it), solid once the page
+	 * scrolls past 24px. CSS only (a scroll-driven animation): a browser without one keeps the header solid.
+	 */
+	overlay?: boolean;
 	class?: string;
 }
 
@@ -57,7 +71,7 @@ export function siteHeader(o: SiteHeaderOptions): string {
 								i,
 								"ca-mk-nav__sublink",
 								m.newTab,
-								`<span class="ca-mk-nav__sublabel">${esc(i.label)}</span>${i.description ? `<span class="ca-mk-nav__desc">${esc(i.description)}</span>` : ""}`
+								`<span class="ca-mk-nav__sublabel">${iconHtml(i)}${esc(i.label)}</span>${i.description ? `<span class="ca-mk-nav__desc">${esc(i.description)}</span>` : ""}`
 							)}</li>`
 					)
 					.join("")}</ul></details></li>`
@@ -66,5 +80,5 @@ export function siteHeader(o: SiteHeaderOptions): string {
 		"ca-mk-actions",
 		"ca-mk-nav__actions ca-mk-actions"
 	);
-	return `<header class="ca-mk-nav${o.class ? ` ${esc(o.class)}` : ""}"><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${esc(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${esc(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
+	return `<header class="ca-mk-nav${o.class ? ` ${esc(o.class)}` : ""}"${attrs({ "data-overlay": o.overlay })}><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${esc(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${esc(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
 }
