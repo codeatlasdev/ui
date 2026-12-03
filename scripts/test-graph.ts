@@ -12,9 +12,10 @@
  * resolve (`import * as`, a namespace barrel import, a bare `export *`) keeps the barrel edge, so the
  * selection can only grow, never shrink.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { isTestFile, ROOT, relPosix, select } from "./route-impact.ts";
+import { isTestFile, lockReachesRuntime, ROOT, relPosix, select } from "./route-impact.ts";
 
 const PKG = join(ROOT, "packages/ui");
 const SRC = join(PKG, "src");
@@ -223,6 +224,43 @@ export function manifestReachesRuntime(before: string, after: string): boolean {
 	const a = strip(before);
 	const b = strip(after);
 	return a === undefined || b === undefined || a !== b;
+}
+
+/** A changed file's text at the base and now: `before` is `undefined` when the base does not have it. */
+export interface Revisions {
+	before: (file: string) => string | undefined;
+	after: (file: string) => string;
+}
+
+/** Revisions against git `base` and the working tree. */
+export function gitRevisions(base: string): Revisions {
+	return {
+		before: (file) => {
+			const r = spawnSync("git", ["show", `${base}:${file}`], { cwd: ROOT, encoding: "utf8" });
+			return r.status === 0 ? r.stdout : undefined;
+		},
+		after: (file) => readFileSync(join(ROOT, file), "utf8"),
+	};
+}
+
+const MANIFEST = "packages/ui/package.json";
+
+/**
+ * `changed` without the changes that reach no test and no page: a lockfile change that only touches a workspace's
+ * devDependencies (route-impact `lockReachesRuntime`) and a manifest change to its `scripts` alone
+ * (`manifestReachesRuntime`). The land gate (scripts/test-changed.ts) and atlas_affected (scripts/affected.ts)
+ * both select from this, so an agent is told to run what the gate runs.
+ */
+export function withoutInert(changed: string[], rev: Revisions): string[] {
+	const inert = (file: string, reaches: (before: string, after: string) => boolean) => {
+		const before = rev.before(file);
+		return before !== undefined && !reaches(before, rev.after(file));
+	};
+	return changed.filter(
+		(f) =>
+			!(f === "bun.lock" && inert(f, lockReachesRuntime)) &&
+			!(f === MANIFEST && inert(f, manifestReachesRuntime))
+	);
 }
 
 /**

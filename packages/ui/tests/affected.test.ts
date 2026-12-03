@@ -20,6 +20,23 @@ describe("atlas_affected plugin", () => {
 		expect(p.builds.some((b) => b.startsWith("packages/ui"))).toBe(true);
 	});
 
+	it("a scripts-only manifest change widens nothing, as in the land gate", () => {
+		const pkg = (scripts: Record<string, string>) =>
+			JSON.stringify({ name: "@codeatlasdev/ui", scripts, dependencies: { esm: "1.0.0" } });
+		const read = {
+			before: () => pkg({ "build:watch": "svelte-package -w" }),
+			after: () => pkg({ "build:watch": "svelte-package -w --preserve-output" }),
+		};
+		const p = plan(["packages/ui/package.json"], read);
+		expect(p.tests).toEqual([]);
+		expect(p.routes).toEqual([]);
+		const deps = plan(["packages/ui/package.json"], {
+			...read,
+			after: () => pkg({}).replace("1.0.0", "2.0.0"),
+		});
+		expect(deps.tests).toEqual(["every component test (a shared file changed)"]);
+	});
+
 	it("no change, no work", () => {
 		expect(plan(["", "  "])).toEqual({ tasks: [], tests: [], routes: [], builds: [] });
 	});
