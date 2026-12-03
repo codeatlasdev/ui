@@ -782,14 +782,17 @@ function inPage([only, o, rawText]: [
 	// most four texts that holds an element marked empty (a class token, `data-empty`,
 	// `data-state="empty"`) or a short text that says there is nothing ("No ...", "Nenhum ...",
 	// "Ninguém ...", "Sem ..."). One empty state that fills a whole painted grid card (>= 120px) among
-	// other children is the same finding: they are one line, "Nothing pending in A, B and C".
+	// other children is the same finding: they are one line, "Nothing pending in A, B and C". The label of a
+	// control ("No literal 100vh" on a button) names an action or an item, never an empty state.
 	if (want("repeated-empty")) {
 		const EMPTY_TEXT = /^(no |none\b|nobody|nothing|empty\b|nenhum|ningu[eé]m|nada\b|sem )/i;
 		const marker = (el: El) =>
 			[...el.classList].some((c) => /(^|[-_])empty($|[-_])/i.test(c)) ||
 			el.hasAttribute("data-empty") ||
 			el.getAttribute("data-state") === "empty" ||
-			(ownText(el).length <= 60 && EMPTY_TEXT.test(ownText(el)));
+			(ownText(el).length <= 60 &&
+				EMPTY_TEXT.test(ownText(el)) &&
+				!el.closest("button,a[href],[role=button],[role=tab],[role=option],[role=menuitem]"));
 		const isEmptyTile = (k: El) => {
 			if (leavesIn(k).length > 4) return false;
 			return marker(k) || [...k.querySelectorAll("*")].some((d) => vis.includes(d) && marker(d));

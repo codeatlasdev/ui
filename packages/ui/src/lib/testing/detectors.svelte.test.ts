@@ -253,6 +253,15 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(await detect(window, { only: ["label-measure"] })).toEqual([]);
 	});
 
+	it("repeated-empty: a control whose label starts with 'No' is not an empty state", async () => {
+		// A list of rules, each a disclosure button titled with a prohibition ("No literal 100vh").
+		await page.viewport(1280, 800);
+		mount(
+			`<main><ul><li><button type="button"><code>reflow-320</code> <span>No two-dimensional scrolling at 320 px</span></button></li><li><button type="button"><code>viewport-unit</code> <span>No literal 100vh in app CSS</span></button></li><li><button type="button"><code>gutter</code> <span>Content keeps its gutter</span></button></li></ul></main>`
+		);
+		expect(await detect(window, { only: ["repeated-empty"] })).toEqual([]);
+	});
+
 	for (const c of CASES) {
 		it(`${c.detector}: the failing page is reported by it alone, the fixed one is clean`, async () => {
 			await page.viewport(...c.viewport);
