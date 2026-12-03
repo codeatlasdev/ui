@@ -1,7 +1,11 @@
 ---
-// Hero of release 5.0.0: the loop the release is about. A brief goes to an agent, the agent builds a screen from the
-// library, the library's own checker measures the rendered screen and sends the findings back until it is clean. The
-// two counts are the measured result of the skill evaluation (docs/ax-eval/2026-12-02-baseline.md).
+// Hero of release 5.0.0: the loop the release is about, played once. A brief goes to an agent, the agent builds a
+// screen from the library, the library's checker scans the rendered screen and sends three findings back, the agent
+// fixes them one by one until the checker reads 0. Under it, the measured result of the skill evaluation
+// (docs/ax-eval/2026-12-02-baseline.md): 235 findings without the agent layer, 14 with it.
+//
+// The markup is the final state: under reduced motion, in an index card (`decorative`) and with no CSS animation the
+// picture is complete. Only the post hero plays, once, and settles; nothing loops.
 import Arrow from "../Arrow.astro";
 import Hatch from "../Hatch.astro";
 import Scene from "../Scene.astro";
@@ -11,42 +15,165 @@ interface Props {
 	decorative?: boolean;
 }
 const { decorative = false } = Astro.props;
+// Bars on one scale: 360 px is 235 findings.
+const FULL = 360;
+const withW = (FULL * 14) / 235;
 ---
 <Scene
 	{decorative}
+	class={decorative ? "h5" : "h5 h5--live"}
 	title="Release 5.0.0: build, check, fix"
-	desc="A brief goes to an AI agent, which builds a screen from the library. The library's checker renders the screen at five widths in light and dark and sends its findings back to the agent, in a loop. Below, two measured totals from 140 evaluation runs: 235 findings without the library's agent layer, 14 with it."
+	desc="A brief goes to an AI agent, which builds a screen from the library. The library's checker scans the rendered screen at 320 to 1280 px in light and dark, sends three findings back with their fix, and the agent fixes them until the checker reads 0 findings. Below, two measured totals from 140 evaluation runs: 235 findings without the library's agent layer, 14 with it."
 >
+	<!-- Brief -->
 	<rect x="24" y="64" width="120" height="76" rx="2" class="cs-paper" />
 	<text x="84" y="90" class="cs-mid cs-strong">Brief</text>
 	<path d="M44 108 H124 M44 122 H104" class="cs-line" />
+	<Arrow x1={144} y1={102} x2={184} y2={102} />
+	<rect x="146" y="98" width="10" height="8" rx="1" class="cs-brand h5-pkt h5-pkt--1" />
 
+	<!-- The screen the agent builds -->
 	<rect x="186" y="40" width="268" height="168" rx="2" class="cs-box" />
 	<Hatch x={186} y={160} w={96} h={48} />
 	<rect x="374" y="36" width="72" height="24" class="cs-brand" />
 	<text x="410" y="53" class="cs-mono cs-mid cs-onbrand">5.0.0</text>
-	<rect x="206" y="72" width="64" height="116" rx="2" class="cs-sunk" />
-	<rect x="282" y="72" width="152" height="30" rx="2" class="cs-paper" />
-	<rect x="282" y="112" width="72" height="34" rx="2" class="cs-paper" />
-	<rect x="362" y="112" width="72" height="34" rx="2" class="cs-paper" />
-	<rect x="282" y="156" width="152" height="32" rx="2" class="cs-paper" />
+	<rect x="206" y="72" width="64" height="116" rx="2" class="cs-sunk h5-b h5-b--1" />
+	<rect x="282" y="72" width="152" height="30" rx="2" class="cs-paper h5-b h5-b--2" />
+	<rect x="282" y="112" width="72" height="34" rx="2" class="cs-paper h5-b h5-b--3" />
+	<rect x="362" y="112" width="72" height="34" rx="2" class="cs-paper h5-b h5-b--4" />
+	<rect x="282" y="156" width="152" height="32" rx="2" class="cs-paper h5-b h5-b--5" />
+	<line x1="196" x2="444" y1="48" y2="48" class="h5-scan" />
+	<g class="h5-mark h5-mark--1"><circle cx="428" cy="78" r="8" class="h5-dot" /><text x="428" y="82" class="cs-mid h5-bang">!</text></g>
+	<g class="h5-mark h5-mark--2"><circle cx="348" cy="118" r="8" class="h5-dot" /><text x="348" y="122" class="cs-mid h5-bang">!</text></g>
+	<g class="h5-mark h5-mark--3"><circle cx="428" cy="162" r="8" class="h5-dot" /><text x="428" y="166" class="cs-mid h5-bang">!</text></g>
 	<text x="320" y="228" class="cs-cap cs-mid">a screen built from library pieces</text>
 
-	<rect x="496" y="64" width="120" height="76" rx="2" class="cs-paper" />
-	<text x="556" y="90" class="cs-mid cs-strong">Checker</text>
-	<text x="556" y="112" class="cs-mono cs-mid">320 to 1280 px</text>
-	<text x="556" y="128" class="cs-mono cs-mid">light, dark</text>
-
-	<Arrow x1={144} y1={102} x2={184} y2={102} />
+	<!-- Checker -->
 	<Arrow x1={454} y1={92} x2={494} y2={92} />
-	<path d="M556 140 V176 H470" class="cs-line cs-dash" />
-	<Arrow x1={470} y1={176} x2={456} y2={176} dashed />
-	<text x="556" y="196" class="cs-cap cs-mid">findings, with the fix</text>
+	<rect x="456" y="88" width="10" height="8" rx="1" class="cs-brand h5-pkt h5-pkt--2" />
+	<rect x="496" y="56" width="120" height="104" rx="2" class="cs-paper" />
+	<text x="556" y="80" class="cs-mid cs-strong">Checker</text>
+	<text x="556" y="100" class="cs-mono cs-mid">320 to 1280 px</text>
+	<text x="556" y="116" class="cs-mono cs-mid">light, dark</text>
+	<text x="556" y="144" class="cs-mono cs-mid h5-res h5-res--bad">3 findings</text>
+	<text x="556" y="144" class="cs-mono cs-mid cs-strong cs-brandtext h5-res h5-res--ok">0 findings</text>
+	<g class="h5-back">
+		<path d="M556 160 V180 H470" class="cs-line cs-dash" />
+		<Arrow x1={470} y1={180} x2={456} y2={180} dashed />
+	</g>
+	<text x="556" y="200" class="cs-cap cs-mid">findings, with the fix</text>
 
-	<line x1="24" y1="262" x2="616" y2="262" class="cs-line" />
-	<text x="24" y="292" class="cs-cap">without the agent layer</text>
-	<text x="226" y="294" class="cs-num">235</text>
-	<text x="336" y="292" class="cs-cap">with it</text>
-	<text x="402" y="294" class="cs-num cs-brandtext">14</text>
-	<text x="24" y="320" class="cs-mono">findings over 140 runs, 7 tasks, 2 models (2026-12-02)</text>
+	<!-- The measured result -->
+	<line x1="24" y1="250" x2="616" y2="250" class="cs-line" />
+	<text x="24" y="282" class="cs-cap">without the agent layer</text>
+	<rect x="196" y="270" width={FULL} height="14" class="cs-bar cs-bar--a h5-bar h5-bar--a" />
+	<text x={196 + FULL + 10} y="284" class="cs-num h5-n h5-n--a">235</text>
+	<text x="24" y="314" class="cs-cap">with init --agents</text>
+	<rect x="196" y="302" width={withW} height="14" class="cs-bar cs-bar--b h5-bar h5-bar--b" />
+	<text x={196 + withW + 10} y="316" class="cs-num cs-brandtext h5-n h5-n--b">14</text>
+	<text x="24" y="344" class="cs-mono">findings over 140 runs, 7 tasks, 2 models (2026-12-02)</text>
 </Scene>
+
+<style is:global>
+	/* Final state (no animation, reduced motion, index card): the screen is built, the findings are fixed, the
+	   checker reads 0. What only exists during the play (packets, scan line, markers, "3 findings") is hidden. */
+	.h5 .h5-pkt,
+	.h5 .h5-scan,
+	.h5 .h5-mark,
+	.h5 .h5-res--bad {
+		opacity: 0;
+	}
+	.h5 .h5-scan {
+		stroke: var(--ca-brand-main);
+		stroke-width: 2;
+	}
+	.h5 .h5-dot {
+		fill: var(--ca-semantic-error-fill, var(--ca-semantic-error));
+		stroke: none;
+	}
+	.h5 .h5-bang {
+		font-family: var(--ca-font-mono);
+		font-size: 11px;
+		font-weight: 700;
+		fill: var(--ca-semantic-error-contrast, #fff);
+	}
+	.h5 .h5-res--bad {
+		fill: var(--ca-semantic-error-text, var(--ca-semantic-error));
+	}
+	.h5 .h5-b,
+	.h5 .h5-mark,
+	.h5 .h5-bar {
+		transform-box: fill-box;
+	}
+	.h5 .h5-mark {
+		transform-origin: center;
+	}
+	.h5 .h5-bar {
+		transform-origin: left center;
+	}
+
+	/* The play: about 7 s, once. Every keyframe starts from the "before" look and ends on the final state above,
+	   and `both` holds the start during each delay, so nothing flashes in its final place before its turn. */
+	@media (prefers-reduced-motion: no-preference) {
+		.h5--live .h5-pkt--1 { animation: h5-pkt 0.5s 0.3s var(--ca-ease-standard) both; }
+		.h5--live .h5-b { animation: h5-build 0.45s var(--ca-ease-decelerate) both; }
+		.h5--live .h5-b--1 { animation-delay: 0.8s; }
+		.h5--live .h5-b--2 { animation-delay: 1s; }
+		.h5--live .h5-b--3 { animation-delay: 1.2s; }
+		.h5--live .h5-b--4 { animation-delay: 1.35s; }
+		.h5--live .h5-b--5 { animation-delay: 1.5s; }
+		.h5--live .h5-pkt--2 { animation: h5-pkt 0.5s 2.1s var(--ca-ease-standard) both; }
+		.h5--live .h5-scan { animation: h5-scan 0.9s 2.6s var(--ca-ease-standard) both; }
+		.h5--live .h5-mark { animation: h5-mark 2.2s var(--ca-ease-standard) both; }
+		.h5--live .h5-mark--1 { animation-delay: 3.3s; animation-duration: 1.8s; }
+		.h5--live .h5-mark--2 { animation-delay: 3.4s; animation-duration: 2.2s; }
+		.h5--live .h5-mark--3 { animation-delay: 3.5s; animation-duration: 2.6s; }
+		.h5--live .h5-res--bad { animation: h5-flash 2.8s 3.3s linear both; }
+		.h5--live .h5-res--ok { animation: h5-in 0.4s 6.1s var(--ca-ease-decelerate) both; }
+		.h5--live .h5-back { animation: h5-in 0.5s 3.6s var(--ca-ease-decelerate) both; }
+		.h5--live .h5-bar { animation: h5-grow 0.9s var(--ca-ease-decelerate) both; }
+		.h5--live .h5-bar--a { animation-delay: 6.3s; }
+		.h5--live .h5-bar--b { animation-delay: 6.6s; }
+		.h5--live .h5-n { animation: h5-in 0.4s var(--ca-ease-decelerate) both; }
+		.h5--live .h5-n--a { animation-delay: 7s; }
+		.h5--live .h5-n--b { animation-delay: 7.2s; }
+	}
+	@keyframes h5-pkt {
+		0% { opacity: 0; translate: 0 0; }
+		20% { opacity: 1; }
+		80% { opacity: 1; }
+		100% { opacity: 0; translate: 30px 0; }
+	}
+	@keyframes h5-build {
+		from { opacity: 0; translate: 0 6px; }
+		to { opacity: 1; translate: 0 0; }
+	}
+	@keyframes h5-scan {
+		0% { opacity: 0; translate: 0 0; }
+		15% { opacity: 1; }
+		85% { opacity: 1; }
+		100% { opacity: 0; translate: 0 152px; }
+	}
+	/* A marker pops in, holds while the agent works, and is fixed: it shrinks away. */
+	@keyframes h5-mark {
+		0% { opacity: 0; scale: 0.4; }
+		12% { opacity: 1; scale: 1.15; }
+		20% { scale: 1; }
+		80% { opacity: 1; scale: 1; }
+		100% { opacity: 0; scale: 0.2; }
+	}
+	@keyframes h5-flash {
+		0% { opacity: 0; }
+		8% { opacity: 1; }
+		90% { opacity: 1; }
+		100% { opacity: 0; }
+	}
+	@keyframes h5-in {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	@keyframes h5-grow {
+		from { scale: 0 1; }
+		to { scale: 1 1; }
+	}
+</style>
