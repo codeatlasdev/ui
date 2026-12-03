@@ -6,7 +6,7 @@
 //              GITHUB_TOKEN binding, when configured, lifts the limit.
 //   outage     if GitHub is down, slow or rate-limited, the last good copy is served (kept for a week) and flagged
 //              `stale`; with nothing cached the error surfaces, and the page serves its own build-time body.
-import { REPO } from "../../../packages/ui/src/cli/agent-guide.ts";
+import { REPO } from "../../../packages/ui/src/cli/agent-guide";
 import { isRelease, type Post, parseGithubReleases, type Release } from "./changelog";
 
 export const TTL = 60;

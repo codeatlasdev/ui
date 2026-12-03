@@ -2,7 +2,7 @@
 // (edge) or packages/ui/CHANGELOG.md (build-time fallback) into one list of releases, render each to
 // sanitized HTML, and build the Atom feed. Fetching and caching live in edge.ts.
 import { marked } from "marked";
-import { NPM_URL, REPO_URL, SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
+import { NPM_URL, REPO_URL, SITE } from "../../../packages/ui/src/cli/agent-guide";
 
 export const TAG_PREFIX = "@codeatlasdev/ui@";
 
