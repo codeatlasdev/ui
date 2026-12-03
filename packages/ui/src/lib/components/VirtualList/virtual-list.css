@@ -1,0 +1,118 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-virtual-list {
+      min-width: 0;
+      /* A flex child gives way to its siblings instead of overflowing the column (#667). */
+      min-height: 0;
+      /* A percentage height resolves against the parent, not an auto-height root (#830). */
+      height: var(--ca-virtual-list-h);
+    }
+
+    .ca-virtual-list__scroller {
+      position: relative;
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      /* Anchoring is done by hand (keyed): the browser heuristic fights absolute rows. */
+      overflow-anchor: none;
+    }
+    /* No frame by default: the screen around the list (header, panel, footer) decides (#913). */
+    .ca-virtual-list--bordered .ca-virtual-list__scroller {
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+      border-radius: var(--ca-radius-lg);
+    }
+    /*
+     * In flow at the top of the content, so it is only in view when the start of the history is and never
+     * covers a row (#1032). Its measured height is part of the list offsets. One fixed block-size for the
+     * button and the loading note: the swap between them, or the header going away, moves nothing.
+     */
+    .ca-virtual-list__head {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      block-size: calc(var(--ca-touch-target) + var(--ca-space-2) * 2);
+    }
+
+    .ca-virtual-list__older {
+      min-block-size: var(--ca-touch-target);
+      padding: var(--ca-space-1-5) var(--ca-space-4);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-surface-raised);
+      color: var(--ca-text-primary);
+      font: inherit;
+      font-size: var(--ca-font-size-caption);
+      cursor: pointer;
+    }
+    .ca-virtual-list__older:hover { background: var(--ca-action-hover); }
+    /* The same button while a page loads: muted, no hover fill, the reset's not-allowed cursor (aria-disabled). */
+    .ca-virtual-list__older.ca-virtual-list__loading,
+    .ca-virtual-list__older.ca-virtual-list__loading:hover {
+      background: var(--ca-surface-raised);
+      color: var(--ca-text-secondary);
+    }
+
+    .ca-virtual-list__list {
+      position: relative;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .ca-virtual-list__item {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      contain: layout style;
+    }
+    .ca-virtual-list__item[data-ca-flash] {
+      animation: ca-virtual-list-flash calc(1.6s * var(--ca-paint-scale, 1)) ease-out;
+    }
+    @keyframes ca-virtual-list-flash {
+      0%, 35% {
+        background: color-mix(in oklab, var(--ca-focus-ring) 16%, transparent);
+        box-shadow: inset 0 0 0 2px var(--ca-focus-ring);
+      }
+      100% {
+        background: transparent;
+        box-shadow: inset 0 0 0 2px transparent;
+      }
+    }
+
+    /* Reduced motion keeps the cue, still: the ring stays until the flash is cleared. */
+    @media (prefers-reduced-motion: reduce) {
+      .ca-virtual-list__item[data-ca-flash] {
+        animation: none;
+        background: color-mix(in oklab, var(--ca-focus-ring) 16%, transparent);
+        box-shadow: inset 0 0 0 2px var(--ca-focus-ring);
+      }
+    }
+
+    /* Zero-height anchor at the top of the content; the pinned separator hangs from it. */
+    .ca-virtual-list__pin {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 0;
+      z-index: 1;
+    }
+    .ca-virtual-list__sticky {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      background: var(--ca-surface-base);
+    }
+
+    .ca-virtual-list__empty {
+      display: grid;
+      place-items: center;
+      min-block-size: 100%;
+      padding: var(--ca-space-6);
+      color: var(--ca-text-secondary);
+      font-size: var(--ca-font-size-body2);
+    }
+
+    @media (forced-colors: active) {
+      .ca-virtual-list__older { border: 1px solid CanvasText; }
+    }
+}

@@ -51,18 +51,42 @@ const walk = (dir: string): string[] =>
 		return statSync(p).isDirectory() ? walk(p) : [p];
 	});
 
-/** One row per shipped component file (or shared component stylesheet) that switches at a width. */
+const isShipped = (file: string) =>
+	(file.endsWith(".svelte") && !file.endsWith(".test.svelte")) ||
+	(file.endsWith(".css") && !file.includes("__"));
+
+/** The relative stylesheets a component imports (`import './kanban.css'`), as absolute paths. */
+const cssImports = (file: string, src: string): string[] =>
+	[...src.matchAll(/^\s*import\s+'(\.{1,2}\/[^']+\.css)'/gm)].map((m) =>
+		join(dirname(file), m[1] ?? "")
+	);
+
+/**
+ * One row per shipped component (or shared component stylesheet) that switches at a width. A stylesheet
+ * imported by exactly one component counts as that component's own CSS; one imported by several (the
+ * dialog sheet) or by none stays a row of its own.
+ */
 export function breakpointRows(): BreakpointRow[] {
+	const files = walk(LIB).filter(isShipped);
+	const sources = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
+	const importers = new Map<string, string[]>();
+	for (const f of files)
+		if (f.endsWith(".svelte"))
+			for (const css of cssImports(f, sources.get(f) ?? ""))
+				importers.set(css, [...(importers.get(css) ?? []), f]);
 	const rows: BreakpointRow[] = [];
-	for (const file of walk(LIB)) {
-		const shipped =
-			(file.endsWith(".svelte") && !file.endsWith(".test.svelte")) ||
-			(file.endsWith(".css") && !file.includes("__"));
-		if (!shipped) continue;
-		const src = readFileSync(file, "utf8");
+	for (const file of files) {
+		const src = sources.get(file) ?? "";
+		const owned = file.endsWith(".css") && importers.get(file)?.length === 1;
+		if (owned) continue;
 		const css = file.endsWith(".css")
 			? src
-			: [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+			: [
+					...[...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
+					...cssImports(file, src)
+						.filter((c) => importers.get(c)?.length === 1)
+						.map((c) => sources.get(c) ?? ""),
+				].join("\n");
 		const switches = parseSwitches(css);
 		// A component that measures itself in script (Kanban: `width < 600`) switches on its own width too.
 		if (file.endsWith(".svelte"))
