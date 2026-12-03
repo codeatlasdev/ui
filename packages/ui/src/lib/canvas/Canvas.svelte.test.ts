@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
 import Harness from "./Canvas.test.svelte";
@@ -57,6 +58,19 @@ describe("Canvas keyboard", () => {
 		expect(document.activeElement).toBe(nodeEl(container, "c"));
 		expect(nodeEl(container, "c").tabIndex).toBe(0);
 		expect(nodeEl(container, "a").tabIndex).toBe(-1);
+	});
+
+	it("a node reached by Tab and arrow keys draws the focus ring (WCAG 2.4.7)", async () => {
+		const { container } = await render(Harness, { doc });
+		// Keyboard modality (a key press), then the tab stop takes focus as Tab would land on it.
+		await userEvent.keyboard("{Shift}");
+		nodeEl(container, "a").focus();
+		expect(getComputedStyle(nodeEl(container, "a")).outlineStyle).not.toBe("none");
+		await userEvent.keyboard("{ArrowRight}");
+		const b = nodeEl(container, "b");
+		expect(document.activeElement).toBe(b);
+		expect(b.matches(":focus-visible")).toBe(true);
+		expect(getComputedStyle(b).outlineStyle).not.toBe("none");
 	});
 
 	it("Space selects the focused node and names it as selected", async () => {

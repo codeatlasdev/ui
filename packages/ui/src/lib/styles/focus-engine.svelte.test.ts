@@ -51,6 +51,20 @@ describe("focus engine", () => {
 		expect(ring("choices").outlineStyle).toBe("solid");
 	});
 
+	it("a heading or a plain surface focused by script draws no ring", async () => {
+		await render(Harness);
+		await keyFocus("heading");
+		expect(ring("heading").outlineStyle).toBe("none");
+		await keyFocus("surface");
+		expect(ring("surface").outlineStyle).toBe("none");
+	});
+
+	it("a roving item with any role keeps its ring (a canvas node is a group)", async () => {
+		await render(Harness);
+		await keyFocus("node");
+		expect(ring("node").outlineStyle).toBe("solid");
+	});
+
 	it("a roving item focused by script keeps its ring", async () => {
 		await render(Harness);
 		await keyFocus("option");
