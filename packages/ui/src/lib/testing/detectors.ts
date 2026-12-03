@@ -397,13 +397,17 @@ function inPage([only, o, rawText]: [
 	// cut, so the span is clamped to it. A side clamped by a scroller flush with the viewport has no edge of
 	// its own to judge (the items run under the scroller's): it goes 1e9 px away, out of every distance and
 	// every cut test. Under `hidden` or `clip` nothing scrolls, and the span is left as it is (#1642).
+	// The strip's edge is its content box: padding cancelled by a negative margin is hit room for touch
+	// (ScrollRow), not where the strip's items stop being on screen.
 	const scrolled = (el: El, l: number, r: number): [number, number] => {
 		for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-			if (!/auto|scroll/.test(getComputedStyle(p).overflowX)) continue;
-			const pl = p.getBoundingClientRect().left + p.clientLeft;
-			const pr = pl + p.clientWidth;
-			if (l < pl - 0.5) l = Math.abs(pl) <= 0.5 ? 1e9 : pl;
-			if (r > pr + 0.5) r = Math.abs(pr - vw) <= 0.5 ? -1e9 : pr;
+			const cs = getComputedStyle(p);
+			if (!/auto|scroll/.test(cs.overflowX)) continue;
+			const box = p.getBoundingClientRect().left + p.clientLeft;
+			const pl = box + Number.parseFloat(cs.paddingLeft);
+			const pr = box + p.clientWidth - Number.parseFloat(cs.paddingRight);
+			if (l < pl - 0.5) l = Math.abs(box) <= 0.5 ? 1e9 : pl;
+			if (r > pr + 0.5) r = Math.abs(box + p.clientWidth - vw) <= 0.5 ? -1e9 : pr;
 		}
 		return [l, r];
 	};

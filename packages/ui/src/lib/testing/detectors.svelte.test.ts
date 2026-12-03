@@ -429,6 +429,17 @@ describe("detect()", () => {
 		).toEqual([]);
 	});
 
+	it("gutter: a strip's touch padding is not its edge (a ScrollRow in a padded page)", async () => {
+		await page.viewport(390, 844);
+		// 20px page gutter; the strip reserves 12px of hit room with padding and cancels it with a negative margin.
+		mount(
+			`<main style="padding:0 20px"><div style="overflow-x:auto;padding:12px;margin:-12px"><div style="display:flex;gap:8px;width:max-content"><span style="flex:none;width:120px">Alpha group</span><span style="flex:none;width:120px">Beta group</span><span style="flex:none;width:120px">Gamma group</span><span style="flex:none;width:120px">Delta group</span></div></div></main>`
+		);
+		expect(
+			(await detect(window, { only: ["gutter"] })).filter((f) => f.severity === "error")
+		).toEqual([]);
+	});
+
 	it("thresholds are options", async () => {
 		await page.viewport(390, 844);
 		mount(CASES[1].fail);
