@@ -23,7 +23,7 @@ Parts: `ca-story` `ca-story__author` `ca-story__bars` `ca-story__btn` `ca-story_
 
 Internal (may change in any release): `ca-story-fill` `ca-story-in` `ca-story-out`
 
-Variables: `--ca-story-ms`
+Variables: `--ca-story-bg` `--ca-story-fg` `--ca-story-ms`
 
 Data attributes: `data-calm`, `data-paused`, `data-state` (`active` `closed` `done` `open`)
 

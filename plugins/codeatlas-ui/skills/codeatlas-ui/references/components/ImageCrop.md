@@ -29,4 +29,4 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-crop` `ca-crop__actions` `ca-crop__error` `ca-crop__frame` `ca-crop__hint` `ca-crop__img` `ca-crop__loading` `ca-crop__stage`
 
-Variables: `--ca-crop-ratio`
+Variables: `--ca-crop-ratio` `--ca-crop-shade`

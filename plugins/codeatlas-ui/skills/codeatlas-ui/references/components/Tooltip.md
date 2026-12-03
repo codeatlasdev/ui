@@ -18,4 +18,6 @@ Parts: `ca-tooltip-content` `ca-tooltip__trigger`
 
 Internal (may change in any release): `ca-tooltip-in` `ca-tooltip-out`
 
+Variables: `--ca-tooltip-max-width`
+
 Data attributes: `data-state` (`closed`)

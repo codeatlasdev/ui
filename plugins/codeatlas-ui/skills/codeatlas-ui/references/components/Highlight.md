@@ -20,6 +20,6 @@ Parts: `ca-highlight` `ca-highlight--animated`
 
 Internal (may change in any release): `ca-highlight-sweep`
 
-Variables: `--ca-highlight-color`
+Variables: `--ca-highlight-color` `--ca-highlight-pad`
 
 Tokens: `--ca-highlight-color`

@@ -22,7 +22,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-color-picker` `ca-color-picker__alpha` `ca-color-picker__area` `ca-color-picker__hue` `ca-color-picker__slice` `ca-color-picker__thumb` `ca-color-picker__track`
 
-Variables: `--ca-color-picker-color` `--ca-color-picker-gap` `--ca-color-picker-pos` `--ca-color-picker-radius` `--ca-color-picker-ratio` `--ca-color-picker-thumb-size` `--ca-color-picker-top` `--ca-color-picker-track-height` `--ca-color-picker-width` `--ca-color-picker-x` `--ca-color-picker-y`
+Variables: `--ca-color-picker-color` `--ca-color-picker-gap` `--ca-color-picker-hue-ramp` `--ca-color-picker-pos` `--ca-color-picker-radius` `--ca-color-picker-ratio` `--ca-color-picker-thumb-ring` `--ca-color-picker-thumb-size` `--ca-color-picker-top` `--ca-color-picker-track-height` `--ca-color-picker-width` `--ca-color-picker-x` `--ca-color-picker-y`
 
 Data attributes: `data-disabled`, `data-dragging`
 

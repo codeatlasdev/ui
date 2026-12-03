@@ -21,7 +21,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-swatch` `ca-swatch-group` `ca-swatch-group--sm`
 
-Variables: `--ca-swatch-color` `--ca-swatch-size`
+Variables: `--ca-swatch-check-fg` `--ca-swatch-check-halo` `--ca-swatch-color` `--ca-swatch-size`
 
 Data attributes: `data-state` (`on`)
 

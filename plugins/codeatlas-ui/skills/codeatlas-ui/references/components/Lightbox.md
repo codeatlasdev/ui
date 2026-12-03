@@ -25,4 +25,6 @@ Parts: `ca-lightbox` `ca-lightbox__action` `ca-lightbox__caption` `ca-lightbox__
 
 Internal (may change in any release): `ca-lightbox-in` `ca-lightbox-out`
 
+Variables: `--ca-lightbox-bg` `--ca-lightbox-fg`
+
 Data attributes: `data-state` (`closed` `open`)

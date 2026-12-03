@@ -27,6 +27,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-audio` `ca-audio--inherit` `ca-audio--voice` `ca-audio__bar` `ca-audio__bar--played` `ca-audio__error` `ca-audio__meta` `ca-audio__rate` `ca-audio__scrub` `ca-audio__wave`
 
-Variables: `--ca-audio-bar-gap` `--ca-audio-bar-w` `--ca-audio-max-w` `--ca-audio-min-w` `--ca-audio-surface` `--ca-audio-wave-h`
+Variables: `--ca-audio-bar-gap` `--ca-audio-bar-w` `--ca-audio-max-w` `--ca-audio-min-w` `--ca-audio-shade` `--ca-audio-surface` `--ca-audio-wave-h`
 
 Tokens: `--ca-audio-bar-gap` `--ca-audio-bar-w` `--ca-audio-max-w` `--ca-audio-min-w` `--ca-audio-surface` `--ca-audio-wave-h`

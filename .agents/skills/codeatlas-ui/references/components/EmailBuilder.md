@@ -20,4 +20,4 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-email-builder` `ca-email-builder__bar` `ca-email-builder__colors` `ca-email-builder__edit` `ca-email-builder__frame` `ca-email-builder__scroll` `ca-email-builder__title` `ca-email-builder__view`
 
-Variables: `--ca-email-h`
+Variables: `--ca-email-h` `--ca-email-paper` `--ca-email-width`

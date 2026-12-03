@@ -19,4 +19,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-skeleton` `ca-skeleton--circular` `ca-skeleton--rectangular` `ca-skeleton--rounded` `ca-skeleton--text` `ca-skeleton-rows`
 
+Variables: `--ca-skeleton-text-gap`
+
 Data attributes: `data-style` (`flat` `outlined` `solid`)

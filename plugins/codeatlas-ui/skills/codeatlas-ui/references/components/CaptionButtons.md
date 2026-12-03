@@ -21,7 +21,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-caption` `ca-caption__glyph` `ca-captions`
 
-Variables: `--ca-caption-width`
+Variables: `--ca-caption-hit` `--ca-caption-width`
 
 Data attributes: `data-glyphs` (`symbolic`), `data-kind` (`close`)
 

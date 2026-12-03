@@ -26,6 +26,6 @@ Parts: `ca-dropdown-content` `ca-dropdown__point` `ca-dropdown__trigger`
 
 Internal (may change in any release): `ca-dropdown-in` `ca-dropdown-out`
 
-Variables: `--ca-available-height` `--ca-menu-max` `--ca-point-x` `--ca-point-y`
+Variables: `--ca-available-height` `--ca-dropdown-min-width` `--ca-menu-max` `--ca-point-x` `--ca-point-y`
 
 Data attributes: `data-align` (`end`), `data-side` (`top`), `data-state` (`closed`)

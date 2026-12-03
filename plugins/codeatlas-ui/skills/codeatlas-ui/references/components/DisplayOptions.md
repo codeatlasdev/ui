@@ -24,4 +24,4 @@ The installed package outranks this file: `get_component("DisplayOptions")` (MCP
 
 Parts: `ca-display-options` `ca-display-options__body` `ca-display-options__chip` `ca-display-options__chiplist` `ca-display-options__chips` `ca-display-options__control` `ca-display-options__dot` `ca-display-options__flip` `ca-display-options__foot` `ca-display-options__hint` `ca-display-options__label` `ca-display-options__layout` `ca-display-options__link` `ca-display-options__row` `ca-display-options__title` `ca-display-options__trigger`
 
-Variables: `--ca-popover-max-width` `--ca-popover-padding`
+Variables: `--ca-display-options-width` `--ca-popover-max-width` `--ca-popover-padding`
