@@ -181,12 +181,13 @@ html:not([data-ca-focus="pointer"]) :is([data-ca-edge]:focus-visible, [data-ca-e
   --ca-edge-border: var(--ca-edge-focus);
 }
 
-/* Focus that lands on something you do not operate draws no ring: a dialog panel a layer focuses on open, a
-   region or heading a route change focuses. The cue is the content itself, and the ring belongs to the control
-   inside. A `tabindex="0"` element is a Tab stop and keeps it: a scroller, and a list that keeps focus and moves
-   `aria-activedescendant` (its active option only says which item, not that the list has focus). So does any item
-   role, which roving focus moves with `tabindex="-1"`. */
-:where([tabindex="-1"]):not(:where(a[href], button, input, select, textarea, summary, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="treeitem"], [role="gridcell"], [role="row"], [role="radio"], [role="checkbox"], [role="switch"], [role="button"], [role="link"], [role="slider"], [role="spinbutton"])):focus-visible {
+/* Focus that lands on something you do not operate draws no ring: a dialog panel a layer focuses on open, the
+   `<main>` a skip link or a route change focuses, a step's heading or section, an error summary, a work surface.
+   The cue is the content itself, and the ring belongs to the control inside. An allow-list of containers, not a
+   list of item roles: roving focus moves `tabindex="-1"` through items of any role (a canvas node is a `group`),
+   and every one of those keeps its ring, as does any Tab stop (`tabindex="0"`). */
+:where(dialog, [role="dialog"], [role="alertdialog"], main, [role="main"], section, [role="region"], article, form,
+  fieldset, h1, h2, h3, h4, h5, h6, [role="heading"], p, [role="alert"], [role="status"], div:not([role]))[tabindex="-1"]:focus-visible {
   outline: none;
 }
 
