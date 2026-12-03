@@ -130,7 +130,7 @@
     else if (onNavigate && (!e || isPlainClick(e))) {
       e?.preventDefault();
       onNavigate(href);
-    }
+    } else if (e && !isPlainClick(e)) pressed = null; // a new tab: this page stays where it is
   }
 </script>
 

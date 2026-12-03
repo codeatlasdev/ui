@@ -52,6 +52,17 @@ describe("NavigationMenu bar items", () => {
 		expect(await checkA11y(panel())).toHaveNoViolations();
 	});
 
+	it("pill: a toned badge on the current group keeps its tone", async () => {
+		await render(Harness, { currentTone: "error" });
+		const badge = trigger("Sales").element().querySelector(".ca-navmenu__badge") as HTMLElement;
+		const plain = document.createElement("span");
+		plain.className = "ca-navmenu__badge";
+		plain.dataset.tone = "error";
+		document.body.append(plain);
+		expect(getComputedStyle(badge).backgroundColor).toBe(getComputedStyle(plain).backgroundColor);
+		plain.remove();
+	});
+
 	it("labels=current: only the current group shows its text; the others keep it as their name", async () => {
 		const screen = await render(Harness, { labels: "current" });
 		const text = (el: Element) =>

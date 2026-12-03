@@ -128,6 +128,24 @@ describe("BottomNav route destinations (#1174)", () => {
 			.toHaveAttribute("aria-current", "page");
 	});
 
+	it("a modified click (new tab) does not leave the tab lit", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await render(BottomNav, {
+			destinations: eight.slice(0, 3),
+			activeHref: "/hoje",
+			onNavigate: vi.fn(),
+		});
+		const target = bar().getByRole("link", { name: "Clientes" });
+		pointer(target.element(), "pointerdown");
+		const click = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+		document.addEventListener("click", (e) => e.preventDefault(), { once: true });
+		target.element().dispatchEvent(click);
+		await expect
+			.element(bar().getByRole("link", { name: "Hoje" }))
+			.toHaveAttribute("aria-current", "page");
+		await expect.element(target).not.toHaveAttribute("aria-current");
+	});
+
 	it("leaves a modified click to the browser", async () => {
 		await page.viewport(...VIEWPORTS.mobile);
 		const onNavigate = vi.fn();

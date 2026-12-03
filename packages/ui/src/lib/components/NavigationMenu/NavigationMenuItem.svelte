@@ -248,7 +248,7 @@
       font-size: var(--ca-font-size-nano);
       font-weight: var(--ca-font-weight-semibold);
     }
-    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list > .ca-navmenu__entry > [data-current] .ca-navmenu__badge) {
+    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list > .ca-navmenu__entry > [data-current] .ca-navmenu__badge:not([data-tone])) {
       background: var(--ca-brand-contrast);
       color: var(--ca-brand-fill);
     }
