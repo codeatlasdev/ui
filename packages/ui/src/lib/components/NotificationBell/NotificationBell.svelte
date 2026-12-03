@@ -294,7 +294,8 @@
     :global(.ca-notif-panel) {
       width: var(--ca-notif-width, 340px);
       max-width: calc(100vw - var(--ca-space-4));
-      max-height: min(480px, var(--ca-available-height, 480px));
+      --ca-notif-max-height: 480px;
+      max-height: min(var(--ca-notif-max-height), var(--ca-available-height, var(--ca-notif-max-height)));
       border-radius: var(--ca-radius-xl);
       display: flex;
       flex-direction: column;
@@ -388,8 +389,8 @@
     }
 
     .ca-notif-item__dot {
-      width: 8px;
-      height: 8px;
+      width: var(--ca-space-2);
+      height: var(--ca-space-2);
       border-radius: 50%;
       flex-shrink: 0;
       margin-top: var(--ca-space-1-5);

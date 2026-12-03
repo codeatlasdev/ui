@@ -43,7 +43,7 @@
   @media (pointer: coarse) { .ca-board__resize::after { inset: calc((var(--ca-space-unit) * 3 - var(--ca-touch-target)) / 2); } }
 
   .ca-board__ink { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .ca-board__ink path { fill: none; stroke: var(--ca-text-primary); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; }
+  .ca-board__ink path { fill: none; stroke: var(--ca-text-primary); stroke-width: calc(var(--ca-border-width-strong) * 1.5); stroke-linecap: round; stroke-linejoin: round; }
 
   .ca-board__bar {
     display: flex;
@@ -66,7 +66,7 @@
     cursor: pointer;
   }
   .ca-board__swatch[data-none] { background: linear-gradient(135deg, transparent 45%, var(--ca-outline-strong) 45% 55%, transparent 55%), var(--ca-surface-base); }
-  .ca-board__swatch[aria-pressed='true'] { outline: var(--ca-border-width-strong) solid var(--ca-canvas-selection); outline-offset: 2px; }
+  .ca-board__swatch[aria-pressed='true'] { outline: var(--ca-border-width-strong) solid var(--ca-canvas-selection); outline-offset: var(--ca-space-0-5); }
   @media (pointer: coarse) { .ca-board__swatch { width: var(--ca-touch-target); height: var(--ca-touch-target); } }
 
   @media (forced-colors: active) {

@@ -195,7 +195,7 @@
       cursor: pointer;
     }
 
-    .ca-toast__action:hover { text-decoration-thickness: 2px; }
+    .ca-toast__action:hover { text-decoration-thickness: var(--ca-border-width-strong); }
 
     .ca-toast__actions {
       display: flex;

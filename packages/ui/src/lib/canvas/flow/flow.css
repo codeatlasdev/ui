@@ -144,7 +144,8 @@
     background: var(--ca-surface-raised);
     color: var(--ca-text-primary);
     font: inherit;
-    font-size: max(16px, var(--ca-font-size-body2));
+    --ca-zoom-floor: 16px;
+    font-size: max(var(--ca-zoom-floor), var(--ca-font-size-body2));
   }
   @media (pointer: coarse) { .ca-flow__select { min-height: var(--ca-touch-target); } }
   .ca-flow__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ca-space-2); }

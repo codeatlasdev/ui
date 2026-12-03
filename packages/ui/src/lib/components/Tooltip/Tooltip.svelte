@@ -164,7 +164,8 @@
       padding: var(--ca-space-1-5) var(--ca-space-2-5);
       font-size: var(--ca-font-size-caption);
       color: var(--ca-tooltip-fg);
-      max-width: 240px;
+      --ca-tooltip-max-width: 240px;
+      max-width: var(--ca-tooltip-max-width);
       box-shadow: var(--ca-shadow-md);
       animation: ca-tooltip-in var(--ca-enter-fast) var(--ca-ease-decelerate);
       line-height: var(--ca-line-height-body);

@@ -36,7 +36,7 @@
       position: absolute;
       inset-inline: -0.06em;
       top: 54%;
-      height: max(2px, 0.08em);
+      height: max(var(--ca-border-width-strong), 0.08em);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-strike-color, var(--ca-semantic-error, currentColor));
       transform: rotate(-1.2deg) scaleX(1);

@@ -200,7 +200,8 @@
       --ca-popover-max-width: var(--ca-notif-center-width, 380px);
       width: calc(100vw - var(--ca-space-4));
       max-width: var(--ca-popover-max-width);
-      max-height: min(520px, var(--ca-available-height, 520px));
+      --ca-notif-center-max-height: 520px;
+      max-height: min(var(--ca-notif-center-max-height), var(--ca-available-height, var(--ca-notif-center-max-height)));
       overflow-y: auto;
     }
 

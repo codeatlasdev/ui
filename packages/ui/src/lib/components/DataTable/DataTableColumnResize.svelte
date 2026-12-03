@@ -111,7 +111,7 @@
       position: absolute;
       inset-block: var(--ca-space-2);
       inset-inline-end: 0;
-      width: 2px;
+      width: var(--ca-border-width-strong);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-outline-subtle);
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);

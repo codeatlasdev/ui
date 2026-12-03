@@ -427,7 +427,7 @@
     box-shadow: var(--ca-shadow-md, 0 8px 24px rgb(0 0 0 / 0.16));
   }
   .ca-rte__list li { display: flex; justify-content: space-between; gap: var(--ca-space-3); align-items: baseline; padding: var(--ca-space-2); border-radius: var(--ca-radius-sm); font-size: var(--ca-font-size-body2); color: var(--ca-text-primary); }
-  .ca-rte__list li[data-active] { background: var(--ca-action-hover); outline: 2px solid var(--ca-focus-ring); outline-offset: -2px; }
+  .ca-rte__list li[data-active] { background: var(--ca-action-hover); outline: var(--ca-border-width-strong) solid var(--ca-focus-ring); outline-offset: calc(-1 * var(--ca-border-width-strong)); }
   .ca-rte__opt-key { color: var(--ca-text-secondary); font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); }
   .ca-rte__none { color: var(--ca-text-secondary); }
   .ca-rte__hint, .ca-rte__missing { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }

@@ -285,6 +285,9 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
   :global(dialog.ca-story) {
+    /* On-media colours, named once: the stage is black, its controls white, every scrim a mix of the two. */
+    --ca-story-fg: oklch(1 0 0);
+    --ca-story-bg: oklch(0 0 0);
     position: fixed;
     inset: 0;
     width: 100%;
@@ -294,8 +297,8 @@
     margin: 0;
     border: 0;
     padding: 0;
-    background: oklch(0 0 0 / 0.92);
-    color: oklch(1 0 0);
+    background: color-mix(in oklab, var(--ca-story-bg) 92%, transparent);
+    color: var(--ca-story-fg);
     font: var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
     display: flex;
     align-items: center;
@@ -303,7 +306,7 @@
     box-sizing: border-box;
     /* The container takes focus on open: keep the global ring (white on this dark surface) off its edge. */
     outline-color: transparent;
-    --ca-focus-ring: oklch(1 0 0);
+    --ca-focus-ring: var(--ca-story-fg);
     overflow: hidden;
   }
   :global(dialog.ca-story:not([open])) { display: none; }
@@ -315,7 +318,7 @@
     block-size: 100%;
     max-inline-size: 100%;
     aspect-ratio: 9 / 16;
-    background: oklch(0 0 0);
+    background: var(--ca-story-bg);
     overflow: hidden;
     border-radius: var(--ca-radius-lg);
   }
@@ -339,23 +342,23 @@
       max(var(--ca-space-2), var(--ca-safe-top))
       var(--ca-space-3)
       var(--ca-space-6);
-    background: linear-gradient(oklch(0 0 0 / 0.6), transparent);
+    background: linear-gradient(color-mix(in oklab, var(--ca-story-bg) 60%, transparent), transparent);
     pointer-events: none;
   }
   :global(.ca-story__bars) { display: flex; gap: var(--ca-space-1); }
   :global(.ca-story__seg) {
     flex: 1;
     block-size: var(--ca-space-0-5);
-    min-block-size: 2px;
+    min-block-size: var(--ca-border-width-strong);
     border-radius: var(--ca-radius-pill);
-    background: oklch(1 0 0 / 0.35);
+    background: color-mix(in oklab, var(--ca-story-fg) 35%, transparent);
     overflow: hidden;
   }
   :global(.ca-story__fill) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    background: oklch(1 0 0);
+    background: var(--ca-story-fg);
     transform-origin: left center;
     transform: scaleX(0);
   }
@@ -383,7 +386,7 @@
     margin-block-start: var(--ca-space-2);
   }
   :global(.ca-story__author) { font-weight: var(--ca-font-weight-semibold); }
-  :global(.ca-story__time) { color: oklch(1 0 0 / 0.75); font-size: var(--ca-font-size-caption); }
+  :global(.ca-story__time) { color: color-mix(in oklab, var(--ca-story-fg) 75%, transparent); font-size: var(--ca-font-size-caption); }
   :global(.ca-story__spacer) { flex: 1; }
 
   :global(.ca-story__btn),
@@ -395,13 +398,13 @@
     block-size: var(--ca-touch-target);
     border: none;
     border-radius: var(--ca-radius-pill);
-    background: oklch(0 0 0 / 0.45);
-    color: oklch(1 0 0);
+    background: color-mix(in oklab, var(--ca-story-bg) 45%, transparent);
+    color: var(--ca-story-fg);
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
   }
   :global(.ca-story__btn:hover),
-  :global(.ca-story__nav:hover:not([aria-disabled="true"])) { background: oklch(0 0 0 / 0.7); }
+  :global(.ca-story__nav:hover:not([aria-disabled="true"])) { background: color-mix(in oklab, var(--ca-story-bg) 70%, transparent); }
   :global(.ca-story__nav) {
     position: absolute;
     top: 50%;
@@ -411,7 +414,7 @@
   :global(.ca-story__nav--next) { inset-inline-end: max(var(--ca-space-3), var(--ca-safe-right)); }
   :global(.ca-story__nav[aria-disabled="true"]) {
     background: transparent;
-    box-shadow: inset 0 0 0 var(--ca-border-width) oklch(1 0 0 / 0.6);
+    box-shadow: inset 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-story-fg) 60%, transparent);
   }
   :global([dir="rtl"] .ca-story__nav svg) { scale: -1 1; }
 
@@ -421,7 +424,7 @@
     bottom: 0;
     margin: 0;
     padding: var(--ca-space-8) var(--ca-space-4) max(var(--ca-space-4), var(--ca-safe-bottom));
-    background: linear-gradient(transparent, oklch(0 0 0 / 0.7));
+    background: linear-gradient(transparent, color-mix(in oklab, var(--ca-story-bg) 70%, transparent));
     text-align: center;
     pointer-events: none;
   }

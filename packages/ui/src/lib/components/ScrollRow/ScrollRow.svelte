@@ -143,16 +143,16 @@
 
     .ca-scroll-row[data-gutter] { scroll-padding-inline: var(--ca-scroll-row-fade); }
     .ca-scroll-row[data-fade='end'] {
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-scroll-row-fade)), transparent);
-      mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-scroll-row-fade)), transparent);
+      -webkit-mask-image: linear-gradient(to right, Canvas calc(100% - var(--ca-scroll-row-fade)), transparent);
+      mask-image: linear-gradient(to right, Canvas calc(100% - var(--ca-scroll-row-fade)), transparent);
     }
     .ca-scroll-row[data-fade='start'] {
-      -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--ca-scroll-row-fade)), transparent);
-      mask-image: linear-gradient(to left, #000 calc(100% - var(--ca-scroll-row-fade)), transparent);
+      -webkit-mask-image: linear-gradient(to left, Canvas calc(100% - var(--ca-scroll-row-fade)), transparent);
+      mask-image: linear-gradient(to left, Canvas calc(100% - var(--ca-scroll-row-fade)), transparent);
     }
     .ca-scroll-row[data-fade='both'] {
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ca-scroll-row-fade), #000 calc(100% - var(--ca-scroll-row-fade)), transparent);
-      mask-image: linear-gradient(to right, transparent, #000 var(--ca-scroll-row-fade), #000 calc(100% - var(--ca-scroll-row-fade)), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, Canvas var(--ca-scroll-row-fade), Canvas calc(100% - var(--ca-scroll-row-fade)), transparent);
+      mask-image: linear-gradient(to right, transparent, Canvas var(--ca-scroll-row-fade), Canvas calc(100% - var(--ca-scroll-row-fade)), transparent);
     }
 }
 </style>

@@ -266,7 +266,8 @@
   		width: 100%;
   		display: flex;
   		flex-direction: column;
-  		max-height: min(calc(var(--ca-app-h) * 0.88), 720px, calc(var(--ca-app-h) - var(--ca-inset-top, 0px)));
+  		--ca-sheet-max-height: 720px;
+  		max-height: min(calc(var(--ca-app-h) * 0.88), var(--ca-sheet-max-height), calc(var(--ca-app-h) - var(--ca-inset-top, 0px)));
   		/* The `sheet` role, like Dialog and Drawer (#1299): the four --ca-sheet-* tokens reach it too. */
   		background: var(--ca-sheet-bg);
   		border: var(--ca-border-width) solid var(--ca-sheet-border);
@@ -318,8 +319,9 @@
 
   	:global(.ca-sheet__handle) {
   		flex-shrink: 0;
-  		width: 36px;
-  		height: 4px;
+  		--ca-sheet-handle-width: 36px;
+  		width: var(--ca-sheet-handle-width);
+  		height: var(--ca-space-1);
   		margin: var(--ca-space-2) auto var(--ca-space-1);
   		border-radius: var(--ca-radius-pill);
   		background: var(--ca-outline-default);
@@ -390,7 +392,8 @@
   		:global(dialog.ca-sheet) {
   			inset: 0;
   			margin: auto;
-  			width: min(480px, calc(100vw - 2 * var(--ca-space-4)));
+  			--ca-sheet-width: 480px;
+  			width: min(var(--ca-sheet-width), calc(100vw - 2 * var(--ca-space-4)));
   			height: fit-content;
   			max-height: calc(var(--ca-vh) * 0.85);
   			border: var(--ca-border-width) solid var(--ca-outline-subtle);

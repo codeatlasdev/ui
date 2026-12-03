@@ -47,7 +47,7 @@
       border-radius: var(--ca-radius-xs);
     }
 
-    .ca-external-link:hover { text-decoration-thickness: 2px; }
+    .ca-external-link:hover { text-decoration-thickness: var(--ca-border-width-strong); }
 
     .ca-external-link :global(.ca-external-link__icon) { flex: none; }
 

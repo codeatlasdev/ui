@@ -102,7 +102,7 @@
     }
     @media (forced-colors: active) {
       .ca-reactions__chip { border: 1px solid CanvasText; }
-      .ca-reactions__chip--mine { border-width: 2px; }
+      .ca-reactions__chip--mine { border-width: var(--ca-border-width-strong); }
     }
 }
 </style>

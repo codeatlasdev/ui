@@ -219,8 +219,8 @@
       flex-direction: column;
       gap: var(--ca-space-0-5);
       padding: var(--ca-space-1) var(--ca-space-2) var(--ca-space-4);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ca-space-2), #000 calc(100% - var(--ca-space-4)), transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ca-space-2), #000 calc(100% - var(--ca-space-4)), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, Canvas var(--ca-space-2), Canvas calc(100% - var(--ca-space-4)), transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, Canvas var(--ca-space-2), Canvas calc(100% - var(--ca-space-4)), transparent 100%);
     }
 
     /* A group: the module's icon and name as a quiet trigger; its pages indent under a hairline. */

@@ -390,7 +390,8 @@
     /* ── Dropdown content ──────────────────────────────────────── */
     :global(.ca-sel__content) {
       min-width: var(--ca-anchor-width);
-      max-height: 280px;
+      --ca-sel-max-height: 280px;
+      max-height: var(--ca-sel-max-height);
       overflow-y: auto;
       background: var(--ca-surface-floating, var(--ca-surface-overlay));
       border: var(--ca-border-width) solid var(--ca-outline-subtle);

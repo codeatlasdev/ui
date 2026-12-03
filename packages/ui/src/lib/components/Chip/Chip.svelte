@@ -84,6 +84,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-chip {
+      --ca-chip-shade: oklch(0 0 0);
       display: inline-flex;
       align-items: center;
       gap: var(--ca-space-1);
@@ -203,10 +204,10 @@
     .ca-chip__delete { --ca-focus-offset: var(--ca-border-width); }
 
     /* Variant colours */
-    .ca-chip--success { background: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)); color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, black)); border-color: color-mix(in oklab, var(--ca-semantic-success) 30%, transparent); }
-    .ca-chip--error   { background: var(--ca-semantic-error-muted, color-mix(in oklab, var(--ca-semantic-error)   14%, transparent)); color: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error)   65%, black)); border-color: color-mix(in oklab, var(--ca-semantic-error)   30%, transparent); }
-    .ca-chip--warning { background: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)); color: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, black)); border-color: color-mix(in oklab, var(--ca-semantic-warning) 30%, transparent); }
-    .ca-chip--info    { background: var(--ca-semantic-info-muted, color-mix(in oklab, var(--ca-semantic-info)    14%, transparent)); color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info)    65%, black)); border-color: color-mix(in oklab, var(--ca-semantic-info)    30%, transparent); }
+    .ca-chip--success { background: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)); color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-success) 30%, transparent); }
+    .ca-chip--error   { background: var(--ca-semantic-error-muted, color-mix(in oklab, var(--ca-semantic-error)   14%, transparent)); color: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error)   65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-error)   30%, transparent); }
+    .ca-chip--warning { background: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)); color: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-warning) 30%, transparent); }
+    .ca-chip--info    { background: var(--ca-semantic-info-muted, color-mix(in oklab, var(--ca-semantic-info)    14%, transparent)); color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info)    65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-info)    30%, transparent); }
     .ca-chip--brand   { background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent); color: var(--ca-brand-text);  border-color: color-mix(in oklab, var(--ca-brand-main) 30%, transparent); }
 
     /* Dark mode variants: raise L for legibility */
@@ -220,10 +221,10 @@
     :global([data-theme-scope='dark']) .ca-chip--info { color: var(--ca-semantic-info-fg, var(--ca-semantic-info)); border-color: color-mix(in oklab, var(--ca-semantic-info)    35%, transparent); }
 
     /* A light island inside a dark page: back to the light-mode text of the variants above. */
-    :global([data-theme-scope='light']) .ca-chip--success { color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, black)); }
-    :global([data-theme-scope='light']) .ca-chip--error   { color: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error)   65%, black)); }
-    :global([data-theme-scope='light']) .ca-chip--warning { color: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, black)); }
-    :global([data-theme-scope='light']) .ca-chip--info    { color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info)    65%, black)); }
+    :global([data-theme-scope='light']) .ca-chip--success { color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-chip-shade))); }
+    :global([data-theme-scope='light']) .ca-chip--error   { color: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error)   65%, var(--ca-chip-shade))); }
+    :global([data-theme-scope='light']) .ca-chip--warning { color: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-chip-shade))); }
+    :global([data-theme-scope='light']) .ca-chip--info    { color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info)    65%, var(--ca-chip-shade))); }
 
     /* Size */
     .ca-chip--sm { font-size: var(--ca-font-size-micro); min-height: var(--ca-space-5); padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-2); }

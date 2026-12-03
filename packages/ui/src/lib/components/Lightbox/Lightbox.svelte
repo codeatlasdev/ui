@@ -227,6 +227,9 @@
 @layer ca.components {
   	/* The dialog is the full-screen stage and carries the scrim colour itself. */
   	:global(dialog.ca-lightbox) {
+  	/* On-media colours, named once: the stage is black, its controls white, every scrim a mix of the two. */
+  	--ca-lightbox-fg: oklch(1 0 0);
+  	--ca-lightbox-bg: oklch(0 0 0);
   		position: fixed;
   		inset: 0;
   		width: 100%;
@@ -235,9 +238,9 @@
   		max-height: none;
   		margin: 0;
   		border: 0;
-  		background: oklch(0 0 0 / 0.88);
+  		background: color-mix(in oklab, var(--ca-lightbox-bg) 88%, transparent);
   		/* The ring on the dark stage is white, whatever the theme. */
-  		--ca-edge-focus: oklch(1 0 0);
+  		--ca-edge-focus: var(--ca-lightbox-fg);
   		/* Native <dialog> inherits from where it is declared: start from the base text roles. */
   		color: var(--ca-text-primary);
   		font: var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
@@ -289,7 +292,7 @@
   	}
 
   	:global(.ca-lightbox__video) {
-  		background: oklch(0 0 0);
+  		background: var(--ca-lightbox-bg);
   	}
 
   	/* Caption sits over the bottom of the stage on a scrim so it never changes the media box. */
@@ -302,8 +305,8 @@
   			max(var(--ca-space-4), var(--ca-safe-right))
   			max(var(--ca-space-3), var(--ca-safe-bottom))
   			max(var(--ca-space-4), var(--ca-safe-left));
-  		background: linear-gradient(transparent, oklch(0 0 0 / 0.7));
-  		color: oklch(1 0 0);
+  		background: linear-gradient(transparent, color-mix(in oklab, var(--ca-lightbox-bg) 70%, transparent));
+  		color: var(--ca-lightbox-fg);
   		text-align: center;
   		pointer-events: none;
   	}
@@ -311,7 +314,7 @@
   	:global(.ca-lightbox__meta) {
   		margin: var(--ca-space-1) 0 0;
   		font-size: var(--ca-font-size-caption);
-  		color: oklch(1 0 0 / 0.75);
+  		color: color-mix(in oklab, var(--ca-lightbox-fg) 75%, transparent);
   	}
 
   	:global(.ca-lightbox__tools) {
@@ -332,8 +335,8 @@
   		height: var(--ca-touch-target);
   		border: none;
   		border-radius: var(--ca-radius-pill);
-  		background: oklch(0 0 0 / 0.55);
-  		color: oklch(1 0 0);
+  		background: color-mix(in oklab, var(--ca-lightbox-bg) 55%, transparent);
+  		color: var(--ca-lightbox-fg);
   		cursor: pointer;
   		text-decoration: none;
   		-webkit-tap-highlight-color: transparent;
@@ -342,7 +345,7 @@
   	:global(.ca-lightbox__close:hover),
   	:global(.ca-lightbox__action:hover),
   	:global(.ca-lightbox__nav:hover:not([aria-disabled="true"])) {
-  		background: oklch(0 0 0 / 0.75);
+  		background: color-mix(in oklab, var(--ca-lightbox-bg) 75%, transparent);
   	}
 
   	:global(.ca-lightbox__nav) {
@@ -355,7 +358,7 @@
   	/* The end of the gallery: no fill (a flat outline) instead of a dimmed label, so the chevron stays legible. */
   	:global(.ca-lightbox__nav[aria-disabled="true"]) {
   		background: transparent;
-  		box-shadow: inset 0 0 0 var(--ca-border-width) oklch(1 0 0 / 0.6);
+  		box-shadow: inset 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-lightbox-fg) 60%, transparent);
   		cursor: default;
   	}
   	:global([dir="rtl"] .ca-lightbox__nav svg) { scale: -1 1; }
@@ -367,8 +370,8 @@
   		margin: 0;
   		padding: var(--ca-space-1) var(--ca-space-3);
   		border-radius: var(--ca-radius-pill);
-  		background: oklch(0 0 0 / 0.55);
-  		color: oklch(1 0 0);
+  		background: color-mix(in oklab, var(--ca-lightbox-bg) 55%, transparent);
+  		color: var(--ca-lightbox-fg);
   		font-size: var(--ca-font-size-caption);
   		font-variant-numeric: tabular-nums;
   	}

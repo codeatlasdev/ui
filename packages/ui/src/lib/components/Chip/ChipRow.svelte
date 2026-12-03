@@ -67,8 +67,8 @@
     }
 
     .ca-chip-row--fade {
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-3), #000 calc(100% - var(--ca-space-6)), transparent);
-      mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-3), #000 calc(100% - var(--ca-space-6)), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, Canvas var(--ca-space-3), Canvas calc(100% - var(--ca-space-6)), transparent);
+      mask-image: linear-gradient(to right, transparent, Canvas var(--ca-space-3), Canvas calc(100% - var(--ca-space-6)), transparent);
     }
 }
 </style>

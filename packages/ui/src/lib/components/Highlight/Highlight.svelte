@@ -25,9 +25,10 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-highlight {
+      --ca-highlight-pad: 0.12em;
       color: inherit;
-      padding-inline: 0.12em;
-      margin-inline: -0.12em;
+      padding-inline: var(--ca-highlight-pad);
+      margin-inline: calc(-1 * var(--ca-highlight-pad));
       border-radius: var(--ca-radius-xs);
       background-color: transparent;
       background-image: linear-gradient(var(--ca-highlight-color, color-mix(in oklab, var(--ca-brand-main) 38%, transparent)), var(--ca-highlight-color, color-mix(in oklab, var(--ca-brand-main) 38%, transparent)));

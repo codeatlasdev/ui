@@ -252,7 +252,13 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-  :global(.ca-annot) { display: grid; gap: var(--ca-space-3); }
+  :global(.ca-annot) {
+    --ca-annot-ink: rgb(229 50 43);
+    --ca-annot-paper: rgb(255 255 255);
+    --ca-annot-paper-fg: rgb(17 17 17);
+    display: grid;
+    gap: var(--ca-space-3);
+  }
   :global(.ca-annot__tools) { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
   :global(.ca-annot__hint) { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   :global(.ca-annot__surface) {
@@ -278,8 +284,8 @@
     block-size: var(--ca-space-3);
     translate: -50% -50%;
     border-radius: var(--ca-radius-pill);
-    border: 2px solid #e5322b;
-    box-shadow: 0 0 0 2px #fff;
+    border: var(--ca-border-width-strong) solid var(--ca-annot-ink);
+    box-shadow: 0 0 0 var(--ca-border-width-strong) var(--ca-annot-paper);
     pointer-events: none;
   }
   :global(.ca-annot__surface:not(:focus-visible)) > :global(.ca-annot__cursor) { opacity: 0; }
@@ -287,10 +293,10 @@
     position: absolute;
     min-inline-size: 10rem;
     padding: var(--ca-space-1) var(--ca-space-2);
-    border: 2px solid #e5322b;
+    border: var(--ca-border-width-strong) solid var(--ca-annot-ink);
     border-radius: var(--ca-radius-sm);
-    background: #fff;
-    color: #111;
+    background: var(--ca-annot-paper);
+    color: var(--ca-annot-paper-fg);
     font: inherit;
   }
   :global(.ca-annot__actions) { display: flex; justify-content: flex-end; gap: var(--ca-space-2); flex-wrap: wrap; }

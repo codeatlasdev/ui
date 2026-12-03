@@ -76,7 +76,8 @@
       top: var(--ca-map-tip-y);
       transform: translate(var(--ca-space-3), var(--ca-space-3));
       z-index: 2;
-      max-width: 240px;
+      --ca-map-tip-max-width: 240px;
+      max-width: var(--ca-map-tip-max-width);
       padding: var(--ca-space-1-5) var(--ca-space-2-5);
       border: var(--ca-border-width) solid var(--ca-glass-border);
       border-radius: var(--ca-radius-sm);

@@ -232,6 +232,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-crop {
+      --ca-crop-shade: oklch(0 0 0);
       display: grid;
       gap: var(--ca-space-3);
       min-inline-size: 0;
@@ -259,10 +260,10 @@
     .ca-crop__frame {
       position: absolute;
       box-sizing: border-box;
-      border: 2px solid var(--ca-brand-contrast);
+      border: var(--ca-border-width-strong) solid var(--ca-brand-contrast);
       outline: 1px solid var(--ca-brand-fill);
       /* The scrim around the frame is the rest of the picture dimmed. */
-      box-shadow: 0 0 0 100vmax color-mix(in oklab, black 55%, transparent);
+      box-shadow: 0 0 0 100vmax color-mix(in oklab, var(--ca-crop-shade) 55%, transparent);
       touch-action: none;
       cursor: move;
     }

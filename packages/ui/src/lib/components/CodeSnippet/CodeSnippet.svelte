@@ -144,8 +144,10 @@
     }
 
     /* github-light-high-contrast comments (#66707B) sit at 4.48:1 on the glass surface; nudge to AA. */
-    .ca-code-snippet__pre :global(.shiki span[style*='--shiki-light:#66707B']) {
-      color: light-dark(#5a636d, var(--shiki-dark));
+    /* The selector matches the colour shiki writes into the span; `\23 ` is its `#`. */
+    .ca-code-snippet__pre :global(.shiki span[style*='--shiki-light:\23 66707B']) {
+      --ca-code-snippet-comment-light: rgb(90 99 109);
+      color: light-dark(var(--ca-code-snippet-comment-light), var(--shiki-dark));
     }
 
     /* Fallback raw pre */

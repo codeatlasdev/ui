@@ -86,7 +86,7 @@
 		background: var(--ca-action-selected);
 		color: var(--ca-text-primary);
 		font-weight: var(--ca-font-weight-semibold);
-		box-shadow: inset 3px 0 0 var(--ca-brand-fill);
+		box-shadow: inset calc(var(--ca-border-width-strong) * 1.5) 0 0 var(--ca-brand-fill);
 	}
 	.ca-price-tiers__price { font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.ca-price-tiers__unit { font-weight: var(--ca-font-weight-regular, 400); color: var(--ca-text-hint); }

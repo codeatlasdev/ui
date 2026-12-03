@@ -108,7 +108,7 @@
     color: var(--ca-text-secondary);
   }
   @media (forced-colors: active) {
-    :global(.ca-story-rail__ring) { border: 2px solid CanvasText; background: Canvas; }
+    :global(.ca-story-rail__ring) { border: var(--ca-border-width-strong) solid CanvasText; background: Canvas; }
     :global(.ca-story-rail__item[data-seen] .ca-story-rail__ring) { border-style: dotted; }
   }
 }

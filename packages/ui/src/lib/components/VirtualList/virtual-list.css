@@ -72,11 +72,11 @@
     @keyframes ca-virtual-list-flash {
       0%, 35% {
         background: color-mix(in oklab, var(--ca-focus-ring) 16%, transparent);
-        box-shadow: inset 0 0 0 2px var(--ca-focus-ring);
+        box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-focus-ring);
       }
       100% {
         background: transparent;
-        box-shadow: inset 0 0 0 2px transparent;
+        box-shadow: inset 0 0 0 var(--ca-border-width-strong) transparent;
       }
     }
 
@@ -85,7 +85,7 @@
       .ca-virtual-list__item[data-ca-flash] {
         animation: none;
         background: color-mix(in oklab, var(--ca-focus-ring) 16%, transparent);
-        box-shadow: inset 0 0 0 2px var(--ca-focus-ring);
+        box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-focus-ring);
       }
     }
 

@@ -180,6 +180,8 @@
 
     /* ── Left column, always dark ──────────────────────── */
     .ca-auth__panel {
+      --ca-auth-panel-shade-top: oklch(0.10 0 0);
+      --ca-auth-panel-shade-bottom: oklch(0.08 0 0);
       flex: 0 0 44%;
       position: relative;
       /* clip, not hidden: hidden makes a scroll container, and the sticky content below would stick to it. */
@@ -187,8 +189,8 @@
       /* --ca-auth-panel-bg overrides the whole background (a color or a gradient). */
       background: var(--ca-auth-panel-bg, linear-gradient(
         145deg,
-        color-mix(in oklab, var(--ca-brand-main) 60%, oklch(0.10 0 0)) 0%,
-        color-mix(in oklab, var(--ca-brand-main) 30%, oklch(0.08 0 0)) 100%
+        color-mix(in oklab, var(--ca-brand-main) 60%, var(--ca-auth-panel-shade-top)) 0%,
+        color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-auth-panel-shade-bottom)) 100%
       ));
       --ca-auth-panel-fg: oklch(1 0 0);
       display: flex;
@@ -338,20 +340,23 @@
     }
 
     .ca-auth__blob--a {
+      --ca-auth-blob-tint: oklch(0.90 0 0);
       width: calc(var(--ca-space-unit) * 80); height: calc(var(--ca-space-unit) * 80);
-      background: color-mix(in oklab, var(--ca-brand-main) 70%, oklch(0.90 0 0));
+      background: color-mix(in oklab, var(--ca-brand-main) 70%, var(--ca-auth-blob-tint));
       top: calc(var(--ca-space-20) * -1); right: calc(var(--ca-space-20) * -1);
       animation: ca-auth-float calc(9s * var(--ca-motion-scale)) ease-in-out infinite;
     }
     .ca-auth__blob--b {
+      --ca-auth-blob-tint: oklch(0.60 0.18 235);
       width: calc(var(--ca-space-unit) * 60); height: calc(var(--ca-space-unit) * 60);
-      background: color-mix(in oklch, var(--ca-brand-main) 50%, oklch(0.60 0.18 235));
+      background: color-mix(in oklch, var(--ca-brand-main) 50%, var(--ca-auth-blob-tint));
       bottom: calc(var(--ca-space-unit) * 15); left: calc(var(--ca-space-unit) * -15);
       animation: ca-auth-float calc(12s * var(--ca-motion-scale)) ease-in-out infinite reverse;
     }
     .ca-auth__blob--c {
+      --ca-auth-blob-tint: oklch(0.85 0.12 150);
       width: calc(var(--ca-space-unit) * 45); height: calc(var(--ca-space-unit) * 45);
-      background: color-mix(in oklch, var(--ca-brand-main) 40%, oklch(0.85 0.12 150));
+      background: color-mix(in oklch, var(--ca-brand-main) 40%, var(--ca-auth-blob-tint));
       bottom: calc(var(--ca-space-10) * -1); right: calc(var(--ca-space-unit) * 15);
       animation: ca-auth-float calc(15s * var(--ca-motion-scale)) ease-in-out infinite 3s;
     }

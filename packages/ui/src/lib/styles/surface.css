@@ -41,7 +41,7 @@
   --ca-surface-frost-blur-4: blur(18px) saturate(175%);
   --ca-surface-frost-blur-5: blur(24px) saturate(185%);
   /* Drop shadows by elevation step (0 = none). Neutral, no hue. */
-  --ca-elevation-0: 0 0 #0000;
+  --ca-elevation-0: 0 0 transparent;
   --ca-elevation-1: 0 1px 2px oklch(0 0 0 / 0.06);
   --ca-elevation-2: 0 2px 8px oklch(0 0 0 / 0.08);
   --ca-elevation-3: 0 4px 16px oklch(0 0 0 / 0.1);
@@ -72,6 +72,7 @@
 /* ── The rule ─────────────────────────────────────────────────────────────── */
 .ca-surface {
   --ca-surface-radius: var(--ca-radius-lg);
+  --ca-surface-flood: 999px;
   /* The variables below are filled in by the [data-material] / [data-elevation] / [data-tone]
    * blocks; these are the values of data-material="auto", elevation 1. */
   --ca-surface-filter: var(--ca-mat-ultra-thin-filter);
@@ -79,7 +80,7 @@
   --ca-surface-shadow: var(--ca-mat-ultra-thin-shadow);
   --ca-surface-edge: var(--ca-mat-edge);
   --ca-surface-tint: none;
-  --ca-surface-glow: 0 0 #0000;
+  --ca-surface-glow: 0 0 transparent;
   position: relative;
   box-sizing: border-box;
   /* Tint over fill; the fill may be a color or a gradient (the chrome recipe). */
@@ -100,7 +101,7 @@
 .ca-surface[data-elevation="5"] { --ca-surface-shadow: var(--ca-elevation-5); }
 
 /* ── material="auto": the theme decides (data-style rewrites --ca-mat-*) ───── */
-.ca-surface[data-material="auto"][data-elevation="0"] { --ca-surface-filter: var(--ca-mat-ultra-thin-filter); --ca-surface-fill: var(--ca-mat-ultra-thin-fill); --ca-surface-shadow: 0 0 #0000; }
+.ca-surface[data-material="auto"][data-elevation="0"] { --ca-surface-filter: var(--ca-mat-ultra-thin-filter); --ca-surface-fill: var(--ca-mat-ultra-thin-fill); --ca-surface-shadow: 0 0 transparent; }
 .ca-surface[data-material="auto"][data-elevation="1"] { --ca-surface-filter: var(--ca-mat-ultra-thin-filter); --ca-surface-fill: var(--ca-mat-ultra-thin-fill); --ca-surface-shadow: var(--ca-mat-ultra-thin-shadow); }
 .ca-surface[data-material="auto"][data-elevation="2"] { --ca-surface-filter: var(--ca-mat-thin-filter); --ca-surface-fill: var(--ca-mat-thin-fill); --ca-surface-shadow: var(--ca-mat-thin-shadow); }
 .ca-surface[data-material="auto"][data-elevation="3"] { --ca-surface-filter: var(--ca-mat-regular-filter); --ca-surface-fill: var(--ca-mat-regular-fill); --ca-surface-shadow: var(--ca-mat-regular-shadow); }
@@ -159,16 +160,16 @@
 .ca-surface[data-variant="outlined"][data-material] {
   --ca-surface-fill: transparent;
   --ca-surface-filter: none;
-  --ca-surface-shadow: 0 0 #0000;
+  --ca-surface-shadow: 0 0 transparent;
   --ca-surface-edge: inset 0 0 0 var(--ca-border-width) var(--ca-surface-tone, var(--ca-border-color));
   --ca-surface-tint: none;
 }
 .ca-surface[data-variant="ghost"][data-material] {
   --ca-surface-fill: transparent;
   --ca-surface-filter: none;
-  --ca-surface-shadow: 0 0 #0000;
-  --ca-surface-edge: 0 0 #0000;
-  --ca-surface-glow: 0 0 #0000;
+  --ca-surface-shadow: 0 0 transparent;
+  --ca-surface-edge: 0 0 transparent;
+  --ca-surface-glow: 0 0 transparent;
 }
 
 /* ── grain (paper noise over the surface; --ca-grain-opacity / --ca-grain-size tune it) ──
@@ -176,6 +177,7 @@
  * the backdrop blur), clipped by the surface radius, never catches pointer events. `animated`
  * steps the tile around; reduced motion leaves it still. */
 .ca-surface[data-grain]::after {
+  --ca-grain-jitter: 5px;
   content: "";
   position: absolute;
   inset: 0;
@@ -192,8 +194,8 @@
    there. Same specificity as the reduced-motion rule below, which wins by order. */
 .ca-surface[data-grain="animated"]::after { animation: ca-grain-shift calc(0.8s * var(--ca-paint-scale, 1)) steps(4) infinite; }
 @keyframes ca-grain-shift {
-  33% { background-position: -40px 25px; }
-  66% { background-position: 30px -35px; }
+  33% { background-position: calc(var(--ca-grain-jitter) * -8) calc(var(--ca-grain-jitter) * 5); }
+  66% { background-position: calc(var(--ca-grain-jitter) * 6) calc(var(--ca-grain-jitter) * -7); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ca-surface[data-grain="animated"]::after { animation: none; }
@@ -220,10 +222,10 @@
     background-color var(--ca-paint-fast) var(--ca-ease-standard);
 }
 .ca-surface[data-interactive]:hover {
-  box-shadow: var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow), inset 0 0 0 999px var(--ca-action-hover);
+  box-shadow: var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow), inset 0 0 0 var(--ca-surface-flood) var(--ca-action-hover);
 }
 .ca-surface[data-interactive]:active {
-  box-shadow: var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow), inset 0 0 0 999px var(--ca-action-selected);
+  box-shadow: var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow), inset 0 0 0 var(--ca-surface-flood) var(--ca-action-selected);
 }
 
 @media (prefers-reduced-motion: reduce) {

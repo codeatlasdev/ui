@@ -51,7 +51,7 @@
       gap: var(--ca-space-2);
       min-inline-size: 0;
       padding: var(--ca-space-1) var(--ca-space-2) var(--ca-space-1) var(--ca-space-3);
-      border-inline-start: 3px solid var(--ca-brand-main);
+      border-inline-start: calc(var(--ca-border-width-strong) * 1.5) solid var(--ca-brand-main);
       border-radius: var(--ca-radius-sm);
       background: var(--ca-action-selected);
       font-size: var(--ca-font-size-caption);

@@ -575,7 +575,7 @@
       padding: var(--ca-space-2) var(--ca-space-3);
       border-radius: var(--ca-radius-lg);
     }
-    .ca-composer[data-dragging] { box-shadow: inset 0 0 0 2px var(--ca-brand-main); background: var(--ca-action-selected); }
+    .ca-composer[data-dragging] { box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main); background: var(--ca-action-selected); }
 
     /* The banner and the attachment strip open over 160 ms; the row below stays where it is. */
     .ca-composer__grow { display: grid; grid-template-rows: 1fr; }
@@ -691,7 +691,7 @@
 
     @media (forced-colors: active) {
       .ca-composer__input { border: 1px solid CanvasText; }
-      :global(.ca-composer__opt[data-highlighted]) { outline: 2px solid Highlight; }
+      :global(.ca-composer__opt[data-highlighted]) { outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }
 </style>

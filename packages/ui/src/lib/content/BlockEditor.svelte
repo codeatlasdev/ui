@@ -342,7 +342,7 @@
     text-align: start;
     color: var(--ca-text-primary);
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-underline-offset: calc(var(--ca-space-1) * 0.75);
   }
   .ca-block-editor__preview { min-width: 0; padding: var(--ca-space-4); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-md); background: var(--ca-surface-raised); }
   @container (min-width: 60rem) {

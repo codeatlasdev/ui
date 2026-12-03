@@ -444,8 +444,8 @@
         scroll-padding-inline: var(--ca-page-px-sm);
         -webkit-overflow-scrolling: touch;
         /* Fade the trailing edge so it reads as scrollable. */
-        mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-page-px-sm)), transparent);
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-page-px-sm)), transparent);
+        mask-image: linear-gradient(to right, Canvas calc(100% - var(--ca-page-px-sm)), transparent);
+        -webkit-mask-image: linear-gradient(to right, Canvas calc(100% - var(--ca-page-px-sm)), transparent);
       }
 
       .ca-app-settings__nav::-webkit-scrollbar { height: 0; }

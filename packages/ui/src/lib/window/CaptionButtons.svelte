@@ -103,10 +103,11 @@
       position: absolute;
       inset-block-start: 50%;
       inset-inline-start: 50%;
-      width: 24px;
-      height: 24px;
-      margin-block-start: -12px;
-      margin-inline-start: -12px;
+      --ca-caption-hit: 24px;
+      width: var(--ca-caption-hit);
+      height: var(--ca-caption-hit);
+      margin-block-start: calc(var(--ca-caption-hit) / -2);
+      margin-inline-start: calc(var(--ca-caption-hit) / -2);
       border-radius: 50%;
       background: color-mix(in oklab, var(--ca-text-primary) 8%, transparent);
     }

@@ -215,7 +215,7 @@
       align-self: flex-start;
       max-inline-size: 100%;
       padding: var(--ca-space-0-5) var(--ca-space-2);
-      border-inline-start: 3px solid var(--ca-outline-default);
+      border-inline-start: calc(var(--ca-border-width-strong) * 1.5) solid var(--ca-outline-default);
       border-radius: var(--ca-radius-xs);
       color: var(--ca-text-secondary);
       font-size: var(--ca-font-size-caption);
@@ -291,7 +291,7 @@
     }
     @media (forced-colors: active) {
       .ca-msg-row__actions { border: 1px solid CanvasText; }
-      .ca-msg-row[data-highlighted] { outline: 2px solid Highlight; }
+      .ca-msg-row[data-highlighted] { outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }
 </style>

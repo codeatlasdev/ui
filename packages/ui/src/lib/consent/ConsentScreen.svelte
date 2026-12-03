@@ -158,7 +158,7 @@
     :global(.ca-consent__check) { animation: none; }
   }
   @media (forced-colors: active) {
-    :global(.ca-consent__check) { border: 2px solid CanvasText; background: Canvas; color: CanvasText; }
+    :global(.ca-consent__check) { border: var(--ca-border-width-strong) solid CanvasText; background: Canvas; color: CanvasText; }
   }
 }
 </style>
