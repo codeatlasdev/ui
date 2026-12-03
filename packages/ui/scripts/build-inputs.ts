@@ -23,6 +23,7 @@ export const INPUTS = [
 	"site/src/demos",
 	"site/src/data",
 	"site/src/lib/changelog",
+	"site/src/lib/heading-ids.ts",
 	"site/src/content/docs",
 	"site/functions/_lib",
 	"site/public/api/v1",
