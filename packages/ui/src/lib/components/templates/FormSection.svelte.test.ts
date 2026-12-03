@@ -36,3 +36,24 @@ describe("FormSection heading level", () => {
 		expect(levels(screen.container)[1]).toBe("H3:Theme");
 	});
 });
+
+describe("FormSection nested", () => {
+	it("a section inside a section lays out its fields without a second surface", async () => {
+		const screen = await render(InPages, { page: "nested" });
+		const [outer, inner] = [...screen.container.querySelectorAll<HTMLElement>(".ca-form-section")];
+		const cs = getComputedStyle(inner);
+		expect(cs.borderTopWidth).toBe("0px");
+		expect(cs.paddingLeft).toBe("0px");
+		expect(cs.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+		expect(inner.hasAttribute("data-ca-blur")).toBe(false);
+		// Its fields line up with the outer section's own content.
+		const pad = Number.parseFloat(getComputedStyle(outer).paddingLeft);
+		expect(Math.round(inner.getBoundingClientRect().left)).toBe(
+			Math.round(
+				outer.getBoundingClientRect().left +
+					pad +
+					Number.parseFloat(getComputedStyle(outer).borderLeftWidth)
+			)
+		);
+	});
+});
