@@ -2,43 +2,24 @@ import { describe, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import {
+	announced,
+	board,
+	center,
+	frame,
+	live,
+	pointer,
+	press,
+	waitFor,
+} from "../../../../tests/kanban";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import type { KanbanMove } from "./Kanban.svelte";
 import Harness from "./KanbanCollapse.test.svelte";
 
 type Card = { id: string; title: string };
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const section = (id: string) =>
 	document.querySelector(`[data-kanban-column="${id}"]`) as HTMLElement;
 const card = (id: string) => document.querySelector(`[data-dnd-item="${id}"]`) as HTMLElement;
-const board = () => document.querySelector(".ca-kanban__board") as HTMLElement;
-const center = (el: HTMLElement) => {
-	const r = el.getBoundingClientRect();
-	return [r.left + r.width / 2, r.top + r.height / 2] as const;
-};
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
-const announced = (text: string) => expect.poll(live, { timeout: 30_000 }).toContain(text);
-const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
-function pointer(type: string, x: number, y: number, target?: EventTarget) {
-	(target ?? document).dispatchEvent(
-		new PointerEvent(type, {
-			bubbles: true,
-			cancelable: true,
-			composed: true,
-			clientX: x,
-			clientY: y,
-			pointerId: 3,
-			pointerType: "mouse",
-			isPrimary: true,
-			button: 0,
-		})
-	);
-}
-const key = (el: HTMLElement, k: string) => {
-	el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
-	return frame();
-};
 const collapsed = () => [...document.querySelectorAll<HTMLElement>("[data-collapsed]")];
 
 describe("Kanban strips (#1039)", () => {
@@ -125,7 +106,7 @@ describe("Kanban strips (#1039)", () => {
 			.getByRole("button", { name: "Lost, 0 cards, collapsed" })
 			.element() as HTMLElement;
 		el.focus();
-		await key(el, "\\");
+		await press(el, "\\");
 		await waitFor(() => collapses.length === 1);
 		expect(collapses[0]).toEqual(["lost", false]);
 	});
@@ -136,11 +117,11 @@ describe("Kanban strips (#1039)", () => {
 		await render(Harness, { moves });
 		const handle = card("c1").querySelector("[tabindex]") as HTMLElement;
 		handle.focus();
-		await key(handle, " ");
-		await key(handle, "ArrowRight");
-		await key(handle, "ArrowRight");
+		await press(handle, " ");
+		await press(handle, "ArrowRight");
+		await press(handle, "ArrowRight");
 		await announced("Won");
-		await key(handle, "Enter");
+		await press(handle, "Enter");
 		await waitFor(() => moves.length === 1);
 		expect(moves[0].to).toEqual({ column: "won", index: 0 });
 	});
