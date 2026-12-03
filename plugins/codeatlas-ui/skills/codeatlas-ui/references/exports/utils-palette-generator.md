@@ -47,7 +47,7 @@ function generatePreset(hue: number, chroma?: number, lightL?: number): PresetTo
 
 `import { hexToOklch } from "@codeatlasdev/ui/utils/palette-generator"`
 
-Convert `#rrggbb` (sRGB) to OKLCH via OKLab (Björn Ottosson's matrices). Hue is 0 for achromatic colors.
+Convert `#rrggbb` (sRGB) to OKLCH via OKLab (Björn Ottosson's matrices), rounded to 3 decimals. Hue is 0 for achromatic colors.
 
 ```ts
 function hexToOklch(hex: string): { l: number; c: number; h: number }
