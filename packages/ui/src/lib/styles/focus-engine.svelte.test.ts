@@ -143,25 +143,23 @@ describe("focus engine: controls, items, scrollers", () => {
 		expect(target.matches(":focus-visible")).toBe(true);
 	};
 
-	it("checkbox, radio, radio card and chip group: the border is the ring's inner edge", async () => {
+	it("unchecked checkbox, radio, radio card, chip: the border is the ring's edge", async () => {
 		const screen = await mount();
-		const boxes: [HTMLElement, HTMLElement][] = [
-			[
-				screen.container.querySelector("#cb-off") as HTMLElement,
-				screen.container.querySelector(".ca-checkbox") as HTMLElement,
-			],
-			[
-				screen.container.querySelector(".ca-radio-item input") as HTMLElement,
-				screen.container.querySelector(".ca-radio-item .ca-radio-input") as HTMLElement,
-			],
-			[
-				screen.container.querySelector(".ca-radio-card input") as HTMLElement,
-				screen.container.querySelector(".ca-radio-card") as HTMLElement,
-			],
-			[
-				screen.container.querySelector(".ca-chip-group__chip input") as HTMLElement,
-				screen.container.querySelector(".ca-chip-group__chip") as HTMLElement,
-			],
+		const pair = (input: string, box: string): [HTMLElement, HTMLElement] => [
+			screen.container.querySelector(input) as HTMLElement,
+			screen.container.querySelector(box) as HTMLElement,
+		];
+		const boxes = [
+			pair("#cb-off", ".ca-checkbox"),
+			pair(
+				".ca-radio-item input:not(:checked)",
+				".ca-radio-item .ca-radio-input[data-state='unchecked']"
+			),
+			pair(".ca-radio-card input:not(:checked)", ".ca-radio-card[data-state='unchecked']"),
+			pair(
+				".ca-chip-group__chip input:not(:checked)",
+				".ca-chip-group__chip[data-state='unchecked']"
+			),
 		];
 		for (const [input, box] of boxes) {
 			await keyTo(input);
@@ -175,6 +173,21 @@ describe("focus engine: controls, items, scrollers", () => {
 		await keyTo(screen.container.querySelector("#cb-on") as HTMLElement);
 		const box = screen.container.querySelectorAll<HTMLElement>(".ca-checkbox")[1];
 		expect(getComputedStyle(box).outlineOffset).toBe("2px");
+	});
+
+	it("a checked radio, radio card or chip group chip is already drawn in the ring colour: it keeps the gap", async () => {
+		const screen = await mount();
+		const pairs: [string, string][] = [
+			[".ca-radio-item input:checked", ".ca-radio-item .ca-radio-input[data-state='checked']"],
+			[".ca-radio-card input:checked", ".ca-radio-card[data-state='checked']"],
+			[".ca-chip-group__chip input:checked", ".ca-chip-group__chip[data-state='checked']"],
+		];
+		for (const [input, box] of pairs) {
+			await keyTo(screen.container.querySelector(input) as HTMLElement);
+			const cs = getComputedStyle(screen.container.querySelector(box) as HTMLElement);
+			expect(cs.outlineStyle, box).toBe("solid");
+			expect(cs.outlineOffset, box).toBe("2px");
+		}
 	});
 
 	it("a clickable chip: one edge", async () => {
