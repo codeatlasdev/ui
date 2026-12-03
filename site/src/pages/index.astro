@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { codeToHtml } from "shiki";
 import { graph, website } from "@codeatlasdev/ui/seo";
+import { NPM_URL as NPM, REPO_URL as REPO, SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
 import FinaleActions from "~/components/landing/FinaleActions.svelte";
 import Chapter from "~/components/landing/Chapter.astro";
 import DataShowcase from "~/components/landing/DataShowcase.svelte";
@@ -16,9 +17,6 @@ import Base from "~/layouts/Base.astro";
 import catalog from "../../public/api/v1/catalog.json";
 import "~/styles/landing.css";
 
-const REPO = "https://github.com/codeatlasdev/ui";
-const NPM = "https://www.npmjs.com/package/@codeatlasdev/ui";
-const SITE = "https://ui.codeatlas.com.br";
 
 const hl = (code: string, lang: string) =>
 	codeToHtml(code.trim(), { lang, themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" }, defaultColor: false });

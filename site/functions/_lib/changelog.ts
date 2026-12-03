@@ -2,10 +2,9 @@
 // (edge) or packages/ui/CHANGELOG.md (build-time fallback) into one list of releases, render each to
 // sanitized HTML, and build the Atom feed. Fetching and caching live in edge.ts.
 import { marked } from "marked";
+import { NPM_URL, REPO_URL, SITE } from "../../../packages/ui/src/cli/agent-guide";
 
-export const REPO = "codeatlasdev/ui";
 export const TAG_PREFIX = "@codeatlasdev/ui@";
-export const SITE = "https://ui.codeatlas.com.br";
 
 export type Channel = "latest" | "alpha" | "beta" | "rc" | (string & {});
 
@@ -94,8 +93,7 @@ export function isRelease(v: unknown): v is Release {
 	);
 }
 
-const releaseUrl = (tag: string) =>
-	`https://github.com/${REPO}/releases/tag/${encodeURIComponent(tag)}`;
+const releaseUrl = (tag: string) => `${REPO_URL}/releases/tag/${encodeURIComponent(tag)}`;
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -235,7 +233,7 @@ export function renderRelease(r: Release, post?: Post, site = SITE): RenderedRel
 		published: r.published,
 		channel: r.channel,
 		url: r.url,
-		npm: `https://www.npmjs.com/package/@codeatlasdev/ui/v/${r.version}`,
+		npm: `${NPM_URL}/v/${r.version}`,
 		html: post ? post.html : renderMarkdown(changes, r.id),
 		thanks,
 	};

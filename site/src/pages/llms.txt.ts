@@ -6,8 +6,7 @@ import { docHref, GROUPS } from "~/lib/nav";
 import pkg from "../../../packages/ui/package.json";
 import { buildLlmsIndex, collectRecipes } from "../../../packages/ui/scripts/ai-entry";
 import { demoSources, mdxToMarkdown } from "../../../packages/ui/scripts/mdx-to-markdown";
-
-const SITE = "https://ui.codeatlas.com.br";
+import { SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
 
 export async function GET() {
 	const { entries, flat } = await loadDocs();

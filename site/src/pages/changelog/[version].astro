@@ -13,7 +13,8 @@ import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
 import { loadChangelog } from "~/lib/changelog/load";
-import { channelOf, llmsPath, releaseUrl, SITE, REPO } from "~/lib/changelog/model";
+import { channelOf, llmsPath, releaseUrl } from "~/lib/changelog/model";
+import { NPM_URL, REPO_URL, SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
 import { SECTIONS } from "~/lib/nav";
 
 export async function getStaticPaths() {
@@ -63,7 +64,7 @@ const jsonLd = graph(
 		description: page.lede,
 		url,
 		datePublished: page.date ? `${page.date}T00:00:00Z` : "2026-01-01T00:00:00Z",
-		author: { name: "CodeAtlas", url: `https://github.com/${REPO}` },
+		author: { name: "CodeAtlas", url: REPO_URL },
 		inLanguage: "en",
 	})
 );
@@ -80,8 +81,8 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 				{page.date && <time datetime={page.date}>{fmt(page.date)}</time>}
 				<span aria-hidden="true">·</span>
 				<code>@codeatlasdev/ui@{page.version}</code>
-				<a href={`https://www.npmjs.com/package/@codeatlasdev/ui/v/${page.version}`} rel="noopener noreferrer">npm</a>
-				<a href={`https://github.com/${REPO}/releases/tag/${encodeURIComponent(`@codeatlasdev/ui@${page.version}`)}`} rel="noopener noreferrer">GitHub release</a>
+				<a href={`${NPM_URL}/v/${page.version}`} rel="noopener noreferrer">npm</a>
+				<a href={`${REPO_URL}/releases/tag/${encodeURIComponent(`@codeatlasdev/ui@${page.version}`)}`} rel="noopener noreferrer">GitHub release</a>
 				<a href={llmsPath(page.version)}>For agents</a>
 			</p>
 			<p class="doc__lead">{page.lede}</p>

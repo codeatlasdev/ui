@@ -7,6 +7,7 @@ import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
 import { loadChangelog } from "~/lib/changelog/load";
 import { SECTIONS } from "~/lib/nav";
+import { SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
 import { THANKS } from "../../../../scripts/release-meta";
 import { parseChangelogMd, renderRelease } from "../../../functions/_lib/changelog";
 import { changelogBody } from "../../../functions/_lib/page";
@@ -22,7 +23,6 @@ const [latest, ...rest] = pages;
 const releases = parseChangelogMd(readFileSync("../packages/ui/CHANGELOG.md", "utf8")).map((r) => ({ ...r, body: `${r.body}\n\n${THANKS}` }));
 const body = changelogBody(releases.map((r) => renderRelease(r)), { stale: false, fallback: true });
 
-const SITE = "https://ui.codeatlas.com.br";
 const jsonLd = graph(breadcrumbList([{ name: "CodeAtlas UI", href: `${SITE}/` }, { name: "Changelog", href: `${SITE}/changelog/` }]));
 ---
 <Base

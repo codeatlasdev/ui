@@ -7,8 +7,7 @@ import {
 	type Recipe,
 } from "../../../../../packages/ui/scripts/ai-entry";
 import { demoSources, mdxToMarkdown } from "../../../../../packages/ui/scripts/mdx-to-markdown";
-
-const SITE = "https://ui.codeatlas.com.br";
+import { SITE } from "../../../../../packages/ui/src/cli/agent-guide.ts";
 
 /** `/llms/recipes/<id>.txt`: one section of a recipe page, so an agent can fetch it without anchors. */
 export const getStaticPaths = (async () => {

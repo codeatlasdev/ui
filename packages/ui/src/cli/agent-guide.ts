@@ -2,6 +2,11 @@
 // src/cli so the CLI stays self-contained; scripts/ai-entry.ts re-exports it for the site and MCP.
 export const SITE = "https://ui.codeatlas.com.br";
 
+/** The GitHub repository as `owner/name`, and its web and npm addresses: the one place the repo is named. */
+export const REPO = "codeatlasdev/ui";
+export const REPO_URL = `https://github.com/${REPO}`;
+export const NPM_URL = "https://www.npmjs.com/package/@codeatlasdev/ui";
+
 /** Where the machine-readable endpoints live under the site root (and under `dist/` and `site/public/`). */
 export const API_DIR = "api/v1";
 

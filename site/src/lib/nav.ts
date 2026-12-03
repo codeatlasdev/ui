@@ -21,15 +21,81 @@ export const GROUPS = [
 ] as const;
 export type Group = (typeof GROUPS)[number];
 
-export const SECTIONS: DocsSection[] = [
+/** The "build with" journey: where a visitor starts, in the order a product gets built (see `Journey.astro`). */
+interface JourneyStep {
+	/** 1-based position in the journey; `Journey.astro` lists the destinations that have one in this order. */
+	step: number;
+	question: string;
+	answer: string;
+}
+
+/** One top-level destination of the site. This is the only list of them: the header, the footer and the journey derive from it. */
+export interface Destination extends DocsSection {
+	/** `false`: not in the header (it has no room for more), only in the footer. Defaults to shown. */
+	header?: false;
+	journey?: JourneyStep;
+}
+
+export const DESTINATIONS = [
 	{ id: "docs", label: "Docs", href: "/docs/" },
 	{ id: "agents", label: "Agents", href: "/docs/getting-started/agents/" },
-	{ id: "gallery", label: "Gallery", href: "/gallery/" },
-	{ id: "styles", label: "Styles", href: "/styles/" },
-	{ id: "templates", label: "Templates", href: "/templates/" },
-	{ id: "theme", label: "Theme editor", href: "/theme/" },
+	{
+		id: "gallery",
+		label: "Gallery",
+		href: "/gallery/",
+		journey: {
+			step: 3,
+			question: "What goes in it?",
+			answer: "Every component, section and effect, live",
+		},
+	},
+	{
+		id: "styles",
+		label: "Styles",
+		href: "/styles/",
+		journey: {
+			step: 1,
+			question: "How should it look?",
+			answer: "One theme object, six design languages",
+		},
+	},
+	{
+		id: "templates",
+		label: "Templates",
+		href: "/templates/",
+		journey: {
+			step: 2,
+			question: "Where do I start?",
+			answer: "Whole app screens to open and copy",
+		},
+	},
+	{
+		id: "theme",
+		label: "Theme Studio",
+		href: "/theme/",
+		journey: { step: 4, question: "Is it my brand?", answer: "Colour, type, radius and density" },
+	},
+	{ id: "atlas", label: "Design atlas", href: "/atlas/", header: false },
 	{ id: "changelog", label: "Changelog", href: "/changelog/" },
-];
+] as const satisfies readonly Destination[];
+
+/** The header's sections. */
+export const SECTIONS: DocsSection[] = DESTINATIONS.filter((d) => !("header" in d)).map(
+	({ id, label, href }) => ({ id, label, href })
+);
+
+/** The footer's site links: every destination, in the same order. */
+export const FOOTER_LINKS: DocsSection[] = DESTINATIONS.map(({ id, label, href }) => ({
+	id,
+	label,
+	href,
+}));
+
+/** The journey steps in order, each with the destination's own label and address. */
+export const JOURNEY = DESTINATIONS.flatMap((d) =>
+	"journey" in d ? [{ id: d.id, label: d.label, href: d.href, ...d.journey }] : []
+).sort((a, b) => a.step - b.step);
+export type JourneyId = (typeof JOURNEY)[number]["id"];
 
 export interface DocMeta {
 	slug: string;

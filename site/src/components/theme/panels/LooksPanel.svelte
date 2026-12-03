@@ -96,10 +96,7 @@
 
 <style>
   .ts-stack {
-    display: flex;
-    flex-direction: column;
     gap: var(--ca-space-5);
-    min-width: 0;
   }
   .ts-section {
     display: flex;

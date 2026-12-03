@@ -86,12 +86,6 @@
 </div>
 
 <style>
-  .ts-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-4);
-    min-width: 0;
-  }
   .ts-hint {
     margin: 0;
     font-size: var(--ca-font-size-caption);

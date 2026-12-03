@@ -17,8 +17,8 @@ import {
 	type ReleaseData,
 	type ReleasePage,
 	releaseUrl,
-	SITE,
 } from "../../../site/src/lib/changelog/model.ts";
+import { SITE } from "../src/cli/agent-guide.ts";
 
 /**
  * The repo root. From source this file sits at packages/ui/scripts; inside the Astro prerender bundle (site/dist/.prerender)

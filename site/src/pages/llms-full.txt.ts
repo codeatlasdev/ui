@@ -1,8 +1,7 @@
 import { loadDocs } from "~/lib/docs";
 import { docHref, GROUPS } from "~/lib/nav";
 import { buildLlmsFull } from "../../../packages/ui/scripts/llms-full";
-
-const SITE = "https://ui.codeatlas.com.br";
+import { SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
 
 export async function GET() {
 	const { entries, flat } = await loadDocs();

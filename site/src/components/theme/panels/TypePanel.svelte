@@ -144,22 +144,6 @@
 </div>
 
 <style>
-  .ts-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-4);
-    min-width: 0;
-  }
-  .ts-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-2);
-  }
-  .ts-label {
-    font-size: var(--ca-font-size-label);
-    font-weight: var(--ca-font-weight-medium);
-    color: var(--ca-text-primary);
-  }
   .ts-chips {
     display: flex;
     flex-wrap: wrap;

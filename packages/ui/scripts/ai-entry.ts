@@ -12,7 +12,7 @@ export {
 	SITE,
 } from "../src/cli/agent-guide.ts";
 
-import { API_PATHS, apiUrl, ENTRY_PAGES, SITE } from "../src/cli/agent-guide.ts";
+import { API_PATHS, apiUrl, ENTRY_PAGES, NPM_URL, REPO_URL, SITE } from "../src/cli/agent-guide.ts";
 
 export interface DocLink {
 	slug: string;
@@ -157,7 +157,7 @@ export function buildLlmsIndex(i: {
 						heading: "Not provided yet",
 						links: i.notProvided.map((r) => ({
 							title: r.title,
-							href: `https://github.com/codeatlasdev/ui/issues/${r.number}`,
+							href: `${REPO_URL}/issues/${r.number}`,
 							description: "open request: comment there with your use case",
 						})),
 					},
@@ -278,12 +278,12 @@ export function buildLlmsIndex(i: {
 			links: [
 				{
 					title: "Source",
-					href: "https://github.com/codeatlasdev/ui",
+					href: REPO_URL,
 					description: "repository, issues and changelog",
 				},
 				{
 					title: "npm",
-					href: "https://www.npmjs.com/package/@codeatlasdev/ui",
+					href: NPM_URL,
 					description: "published package",
 				},
 			],

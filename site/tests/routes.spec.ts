@@ -94,7 +94,7 @@ for (const panel of ["Controls", "Code"]) {
 		await page.setViewportSize({ width: 360, height: 780 });
 		await gotoReady(page, "/theme/");
 		await page
-			.getByRole("toolbar", { name: "Theme studio actions" })
+			.getByRole("toolbar", { name: "Theme Studio actions" })
 			.getByRole("button", { name: panel, exact: true })
 			.click();
 		await expect(page.getByRole("dialog")).toBeVisible();

@@ -142,7 +142,7 @@
     {#if preview}
       <div class="ts-image">
         <img class="ts-preview" src={preview} alt="Preview of your upload" width="96" height="96" />
-        <div class="ts-field">
+        <div class="ts-section">
           <span class="ts-label">Palette</span>
           <SwatchGroup
             aria-label="Palette from image"
@@ -179,13 +179,9 @@
 
 <style>
   .ts-stack {
-    display: flex;
-    flex-direction: column;
     gap: var(--ca-space-6);
-    min-width: 0;
   }
-  .ts-section,
-  .ts-field {
+  .ts-section {
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
@@ -195,11 +191,6 @@
     margin: 0;
     font-size: var(--ca-font-size-body2);
     font-weight: var(--ca-font-weight-semibold);
-    color: var(--ca-text-primary);
-  }
-  .ts-label {
-    font-size: var(--ca-font-size-label);
-    font-weight: var(--ca-font-weight-medium);
     color: var(--ca-text-primary);
   }
   .ts-row,

@@ -1,9 +1,9 @@
 <script lang="ts">
   // "Apply to site": this browser wears the style until you reset. Visitor-only: it writes the
-  // Theme Studio's storage key and nothing else, never the published theme (see lib/visitor-theme.ts).
+  // Theme Studio's storage key and nothing else, never the published theme (see lib/apply-site.ts).
   import { announce, Button, type DesignStyleId } from '@codeatlasdev/ui';
   import { onMount } from 'svelte';
-  import { appliedStyle, applyStyleToSite, resetSite } from '~/lib/visitor-theme';
+  import { appliedStyle, applyStyleToSite, resetSite } from '~/lib/apply-site';
 
   interface Props {
     id: DesignStyleId;

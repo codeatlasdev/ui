@@ -97,23 +97,6 @@
 </div>
 
 <style>
-  .ts-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-4);
-    min-width: 0;
-  }
-  .ts-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-2);
-    min-width: 0;
-  }
-  .ts-label {
-    font-size: var(--ca-font-size-label);
-    font-weight: var(--ca-font-weight-medium);
-    color: var(--ca-text-primary);
-  }
   .ts-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));

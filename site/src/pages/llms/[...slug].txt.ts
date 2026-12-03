@@ -4,8 +4,7 @@ import { loadDocs } from "~/lib/docs";
 import { docHref } from "~/lib/nav";
 import { buildLlmsPage } from "../../../../packages/ui/scripts/ai-entry";
 import { demoSources } from "../../../../packages/ui/scripts/mdx-to-markdown";
-
-const SITE = "https://ui.codeatlas.com.br";
+import { SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
 
 /** `/llms/<slug>.txt`: one docs page as markdown with the complete source of every demo. */
 export const getStaticPaths = (async () => {

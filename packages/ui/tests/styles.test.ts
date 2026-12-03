@@ -171,9 +171,9 @@ describe("the site wires the pages in (#583)", () => {
 	});
 
 	it("applies to the site through the Studio's visitor-only key, never the published theme", () => {
-		const src = read("src/lib/visitor-theme.ts");
-		expect(src).toContain('SITE_KEY = "ca-site-studio"');
-		expect(read("scripts/theme-boot.ts")).toContain('SITE_KEY = "ca-site-studio"');
+		const src = read("src/lib/apply-site.ts");
+		expect(read("src/lib/theme-keys.ts")).toContain('SITE_KEY = "ca-site-studio"');
+		expect(src).toContain("SITE_KEY");
 		// Nothing writes the build's own theme or the shared scheme/preset keys directly.
 		expect(src).not.toMatch(/writeFile|ca-theme-def|"ca-preset"|"ca-scheme"/);
 	});
