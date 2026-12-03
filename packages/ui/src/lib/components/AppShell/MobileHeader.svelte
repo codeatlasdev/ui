@@ -55,8 +55,10 @@
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
+      /* One 48px row; a title that wraps (zoom, text spacing, a long name) grows it. The vertical air is the
+         title's own padding, so a single line keeps the row at 48px and only a wrapped one adds to it. */
       min-height: var(--ca-space-12);
-      padding: var(--ca-space-1-5) max(var(--ca-space-4), var(--ca-safe-left)) var(--ca-space-1-5) max(var(--ca-space-4), var(--ca-safe-right));
+      padding: 0 max(var(--ca-space-4), var(--ca-safe-left)) 0 max(var(--ca-space-4), var(--ca-safe-right));
     }
 
     .ca-mobile-header__leading {
@@ -73,6 +75,7 @@
       text-transform: var(--ca-heading-case);
       color: var(--ca-text-primary);
       overflow-wrap: anywhere;
+      padding-block: var(--ca-space-1-5);
       flex: 1 1 auto;
       min-width: 0;
     }

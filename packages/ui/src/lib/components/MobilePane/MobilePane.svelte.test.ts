@@ -79,6 +79,23 @@ describe("MobilePane", () => {
 			expect(h.height).toBe(48);
 		});
 
+		it("a title too long for one line wraps and the header grows, nothing clipped (#1646)", async () => {
+			const title = "Quarterly reconciliation for the northern warehouse cooperative";
+			await open({ title });
+			const { header } = geometry();
+			const t = header.querySelector(".ca-mobile-header__title") as HTMLElement;
+			expect(t.scrollHeight).toBeLessThanOrEqual(t.clientHeight + 1);
+			expect(header.getBoundingClientRect().height).toBeGreaterThan(48);
+			// The wrapped title keeps air above and below inside the bar.
+			// The text's own box, not the title element (which may carry the padding).
+			const range = document.createRange();
+			range.selectNodeContents(t);
+			const tb = range.getBoundingClientRect();
+			const hb = header.getBoundingClientRect();
+			expect(tb.top - hb.top).toBeGreaterThanOrEqual(4);
+			expect(hb.bottom - tb.bottom).toBeGreaterThanOrEqual(4);
+		});
+
 		it("grows by exactly the safe-area inset", async () => {
 			document.documentElement.style.setProperty("--ca-safe-top", "59px");
 			try {
@@ -102,10 +119,12 @@ describe("MobilePane", () => {
 		});
 
 		for (const richTitle of [false, true]) {
-			it(`truncates a very long ${richTitle ? "headerTitle" : "title"} in one row`, async () => {
+			// A plain title wraps (#1646: nothing cut at a larger text size); a custom `headerTitle` lays out its own row.
+			it(`a very long ${richTitle ? "headerTitle" : "title"} keeps the bar inside the screen`, async () => {
 				await open({ title: "A".repeat(120), richTitle });
 				const { header, h } = geometry();
-				expect(h.height).toBe(48);
+				if (richTitle) expect(h.height).toBe(48);
+				else expect(h.height).toBeGreaterThan(48);
 				expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth);
 				for (const b of header.querySelectorAll("button")) {
 					const r = b.getBoundingClientRect();
