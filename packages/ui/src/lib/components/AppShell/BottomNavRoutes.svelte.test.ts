@@ -102,6 +102,32 @@ describe("BottomNav route destinations (#1174)", () => {
 		expect(onPreload).toHaveBeenCalledExactlyOnceWith("/clientes");
 	});
 
+	it("marks the tapped destination current before the route changes", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const screen = await render(BottomNav, {
+			destinations: eight.slice(0, 3),
+			activeHref: "/hoje",
+			onNavigate: vi.fn(),
+		});
+		const target = bar().getByRole("link", { name: "Clientes" });
+		pointer(target.element(), "pointerdown");
+		await expect.element(target).toHaveAttribute("aria-current", "page");
+		await expect
+			.element(bar().getByRole("link", { name: "Hoje" }))
+			.not.toHaveAttribute("aria-current");
+		// The press became a scroll (pointercancel): the route's tab answers again.
+		pointer(target.element(), "pointercancel");
+		await expect
+			.element(bar().getByRole("link", { name: "Hoje" }))
+			.toHaveAttribute("aria-current", "page");
+		// A real tap: current until the route arrives, and then the route decides.
+		pointer(target.element(), "pointerdown");
+		await screen.rerender({ activeHref: "/propostas" });
+		await expect
+			.element(bar().getByRole("link", { name: "Propostas" }))
+			.toHaveAttribute("aria-current", "page");
+	});
+
 	it("leaves a modified click to the browser", async () => {
 		await page.viewport(...VIEWPORTS.mobile);
 		const onNavigate = vi.fn();
@@ -148,6 +174,18 @@ describe("BottomNav tabs (#1238)", () => {
 			.getByRole("button", { name: "Clientes" })
 			.click();
 		expect(onSelect).toHaveBeenCalledExactlyOnceWith(2);
+	});
+
+	it("preloads the first route of a module tab on pointerdown", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const onPreload = vi.fn();
+		const withItems = modules.map((m) => ({
+			...m,
+			items: [{ id: m.id, label: m.label, icon: m.icon, path: `${m.basePath}/inicio` }],
+		}));
+		await render(BottomNav, { modules: withItems, activeIndex: 0, onPreload });
+		pointer(bar().getByRole("button", { name: "Propostas" }).element(), "pointerdown");
+		expect(onPreload).toHaveBeenCalledExactlyOnceWith("/propostas/inicio");
 	});
 
 	it("has no More tab when every module is a tab", async () => {

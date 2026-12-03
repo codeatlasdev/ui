@@ -24,6 +24,8 @@
     filterModules?: (module: NavModule) => boolean;
     pathname:       string;
     onNavigate?:    (path: string) => void;
+    /** Called on `pointerdown` on a bottom-bar tab with the route it opens, to preload it before the click (`preloadData` in SvelteKit). */
+    onPreload?:     (path: string) => void;
     defaultModule?: number;
     /**
      * Keeps the shell across page loads: panel open/closed, selected module, expanded sections
@@ -248,6 +250,13 @@
      * paired yet), derived from state, not written from the page.
      */
     fullscreen?:    boolean;
+    /**
+     * Below the breakpoint, show the bottom bar (default). `false` for a pushed screen (a record, a thread, an
+     * editor): the bar and the space it reserved go in the same render, so a detail never shows under the tabs,
+     * and the mobile header (`RouteHeader` with `onBack`) leads back. Decide it from the route, not from data:
+     * `bottomNav={!routes.showsBack(pathname)}`. Desktop is unchanged.
+     */
+    bottomNav?:     boolean;
     children?:      Snippet;
   }
 
@@ -256,6 +265,7 @@
     filterModules,
     pathname,
     onNavigate,
+    onPreload,
     defaultModule = 0,
     persistPanel  = true,
     panelWidth    = PANEL_WIDTH,
@@ -298,6 +308,7 @@
     mainId = 'main',
     skipLink = true,
     fullscreen = false,
+    bottomNav = true,
     children,
   }: Props = $props();
 
@@ -474,6 +485,7 @@
   class:ca-shell--stage={!!stage}
   class:ca-shell--no-mobile-header={!mobileHeader}
   class:ca-shell--fullscreen={fullscreen}
+  class:ca-shell--no-bottom-nav={!bottomNav}
   data-ca-nav={navigation}
   data-ca-shell={shellMode}
   style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}"
@@ -569,7 +581,7 @@
   </div>
 
   <!-- Mobile bottom nav -->
-  {#if !fullscreen}
+  {#if !fullscreen && bottomNav}
   <BottomNav
     {modules}
     primary={bottomNavPrimary}
@@ -577,6 +589,7 @@
     groups={bottomNavGroups}
     activeHref={pathname}
     {onNavigate}
+    {onPreload}
     {moreSheet}
     overflow={bottomNavOverflow}
     activeIndex={selectedIndex}
@@ -791,6 +804,11 @@
     .ca-shell[data-ca-shell='mobile'] .ca-shell__mobile-header {
       display: flex !important;
     }
+    /* No bottom bar (a pushed screen): nothing reserves its space. */
+    .ca-shell.ca-shell--no-bottom-nav {
+      --ca-bottom-nav-h: 0px;
+    }
+
     /* First run (#1330): the chrome is not rendered, so nothing reserves its space. Last in the sheet so it
        beats the desktop and mobile shell rules by order; only margin-left needs !important, against the
        pre-hydration panel rules above. */

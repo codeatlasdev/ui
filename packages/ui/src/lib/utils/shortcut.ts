@@ -17,7 +17,8 @@ export type ShortcutNames = Record<
 	| "up"
 	| "down"
 	| "left"
-	| "right",
+	| "right"
+	| "sequence",
 	string
 >;
 
@@ -71,13 +72,29 @@ export function isApplePlatform(): boolean {
 /**
  * Turns a platform-neutral shortcut (`"Mod+Shift+P"`, `"Alt+Enter"`, `"Delete"`) into the keycap text,
  * the spoken form and the `aria-keyshortcuts` value for one platform. Modifiers are `Mod`, `Ctrl`, `Alt`,
- * `Shift` (case-insensitive; `Cmd`, `Meta`, `Option` are accepted); the last part is the key.
+ * `Shift` (case-insensitive; `Cmd`, `Meta`, `Option` are accepted); the last part is the key. A space makes a
+ * sequence (`"g i"`): keycaps `G I`, spoken `G then I`, and no `aria` value, since `aria-keyshortcuts` cannot
+ * express a sequence (a space there means "or").
  */
 export function formatShortcut(
 	spec: string,
 	apple: boolean,
 	names: ShortcutNames
 ): FormattedShortcut {
+	const chords = spec
+		.trim()
+		.replace(/\s*\+\s*/g, "+")
+		.split(/\s+/);
+	if (chords.length === 1) return formatChord(chords[0] ?? "", apple, names);
+	const each = chords.map((c) => formatChord(c, apple, names));
+	return {
+		text: each.map((f) => f.text).join(" "),
+		spoken: each.map((f) => f.spoken).join(` ${names.sequence} `),
+		aria: "",
+	};
+}
+
+function formatChord(spec: string, apple: boolean, names: ShortcutNames): FormattedShortcut {
 	const parts = spec
 		.split("+")
 		.map((p) => p.trim())

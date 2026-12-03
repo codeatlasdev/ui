@@ -327,7 +327,7 @@ function formatRelativeTimeShort(value: Date | number | string | null | undefine
 
 `import { formatShortcut } from "@codeatlasdev/ui"`
 
-Turns a platform-neutral shortcut (`"Mod+Shift+P"`, `"Alt+Enter"`, `"Delete"`) into the keycap text, the spoken form and the `aria-keyshortcuts` value for one platform. Modifiers are `Mod`, `Ctrl`, `Alt`, `Shift` (case-insensitive; `Cmd`, `Meta`, `Option` are accepted); the last part is the key.
+Turns a platform-neutral shortcut (`"Mod+Shift+P"`, `"Alt+Enter"`, `"Delete"`) into the keycap text, the spoken form and the `aria-keyshortcuts` value for one platform. Modifiers are `Mod`, `Ctrl`, `Alt`, `Shift` (case-insensitive; `Cmd`, `Meta`, `Option` are accepted); the last part is the key. A space makes a sequence (`"g i"`): keycaps `G I`, spoken `G then I`, and no `aria` value, since `aria-keyshortcuts` cannot express a sequence (a space there means "or").
 
 ```ts
 function formatShortcut(spec: string, apple: boolean, names: ShortcutNames): FormattedShortcut
@@ -810,7 +810,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `Routes` | `interface Routes<Mode extends string = string> { at(path: string): ResolvedRoute<Mode> \| undefined; title(path: string): string \| undefined; parent(path: string): string \| undefined; mode(path: string): Mode \| undefined; create(path: string): { label: string; href: string } \| undefined; tabs(): string[]; tabRoot(path: string): string \| undefined; showsBack(path: string): boolean; trail(path: string): { path: string; title: string }[]; commands(go: (path: string) => void): RouteCommand[]; }` |  |
 | `SearchItemsOptions` | `interface SearchItemsOptions<T> { keys?: readonly SearchKey<T>[]; limit?: number; }` | Options of `searchItems`: which fields to read and how many results to keep. |
 | `SearchKey` | `type SearchKey<T> = keyof T \| ((item: T) => unknown);` | A field `searchItems` reads: a property name or a getter. |
-| `ShortcutNames` | `type ShortcutNames = Record< \| "command" \| "control" \| "shift" \| "option" \| "alt" \| "enter" \| "escape" \| "backspace" \| "delete" \| "tab" \| "space" \| "up" \| "down" \| "left" \| "right", string >;` | Words for the spoken form of a shortcut, from the `shortcut` message group. |
+| `ShortcutNames` | `type ShortcutNames = Record< \| "command" \| "control" \| "shift" \| "option" \| "alt" \| "enter" \| "escape" \| "backspace" \| "delete" \| "tab" \| "space" \| "up" \| "down" \| "left" \| "right" \| "sequence", string >;` | Words for the spoken form of a shortcut, from the `shortcut` message group. |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
 | `TabMemory` | `interface TabMemory { visit(from: string, to: string, go: (path: string) => void \| Promise<void>): Promise<void>; navigate( go: (path: string) => void \| Promise<void>, current: () => string ): (path: string) => Promise<void>; }` |  |
 | `TabMemoryOptions` | `interface TabMemoryOptions { roots: readonly string[] \| Routes; storage?: Pick<Storage, "getItem" \| "setItem"> \| null; key?: string; scroll?: { get(): number; set(y: number): void }; after?: (fn: () => void) => void; }` |  |

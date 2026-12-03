@@ -277,7 +277,7 @@ const viewport: {
 
 | Field | Type | Notes |
 |---|---|---|
-| `keys` | `string` | Platform-neutral keys: `mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`. `mod` is Command on Apple platforms and Control elsewhere. |
+| `keys` | `string` | Platform-neutral keys: `mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`. `mod` is Command on Apple platforms and Control elsewhere. A space makes a sequence: `g i` is G, then I within a second. A key that starts a sequence is consumed, so do not also bind it alone. |
 | `handler` | `(event: KeyboardEvent) => void` |  |
 | `scope?` | `string` | Where it applies. `global` always; any other name only while `hotkeys.pushScope(name)` holds. @default "global" |
 | `description?` | `string` | What it does, for the shortcuts dialog. A hotkey without one is bound but not listed. |

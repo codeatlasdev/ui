@@ -17,6 +17,8 @@ export interface NavMenuContext {
 	readonly focusOnOpen: "trigger" | "first";
 	/** `pill`: the list is one rounded bar and every panel is centered under it. */
 	readonly variant: "default" | "pill";
+	/** `current`: a top-level item with an icon shows its text only while it is the current group. */
+	readonly labels: "all" | "current";
 	/** The element panels are placed against: the list in `pill`, null in `default` (each panel uses its own button). */
 	readonly panelAnchor: HTMLElement | null;
 	/** A panel opened while another was open: it takes the other's place without an entrance animation. */

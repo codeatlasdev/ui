@@ -23,6 +23,12 @@
      * the whole bar (the same place for each group, always inside the window) instead of under its own button.
      */
     variant?: 'default' | 'pill';
+    /**
+     * `current` shows the text of the current group only; the other top-level items with an icon show the icon
+     * (their text stays their accessible name). For a bar that runs out of room on a mid-size window:
+     * switch it from the width your bar runs out of room at. Default `all`.
+     */
+    labels?: 'all' | 'current';
   }
 
   let {
@@ -31,6 +37,7 @@
     openDelay = 150,
     closeDelay = 250,
     focusOnOpen = 'trigger',
+    labels = 'all',
     variant = 'default',
     ...rest
   }: Props = $props();
@@ -98,6 +105,9 @@
     get variant() {
       return variant;
     },
+    get labels() {
+      return labels;
+    },
     get panelAnchor() {
       return variant === 'pill' ? list : null;
     },
@@ -135,7 +145,7 @@
   });
 </script>
 
-<nav {...rest} class="ca-navmenu {className}" data-variant={variant}>
+<nav {...rest} class="ca-navmenu {className}" data-variant={variant} data-labels={labels === 'current' ? 'current' : undefined}>
   <ul bind:this={list} class="ca-navmenu__list">
     {@render children?.()}
   </ul>
@@ -164,6 +174,10 @@
       border-radius: var(--ca-radius-pill);
       background: var(--ca-surface-overlay);
       box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
+    }
+    /* labels="current": the other items' text gets `.ca-sr-only` (see NavigationMenuItem/Link); the chevron goes too. */
+    :global(.ca-navmenu[data-labels='current'] .ca-navmenu__list > .ca-navmenu__entry > :not([data-current]) .ca-navmenu__chevron) {
+      display: none;
     }
 }
 </style>

@@ -17,6 +17,7 @@ export const shortcut = defineGroup("shortcut", {
 		down: "Down arrow",
 		left: "Left arrow",
 		right: "Right arrow",
+		sequence: "then",
 	},
 	"pt-BR": {
 		command: "Command",
@@ -34,5 +35,6 @@ export const shortcut = defineGroup("shortcut", {
 		down: "Seta para baixo",
 		left: "Seta para a esquerda",
 		right: "Seta para a direita",
+		sequence: "depois",
 	},
 });
