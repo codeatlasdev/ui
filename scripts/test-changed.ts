@@ -42,6 +42,7 @@ import {
 	buildGraph,
 	componentRuns,
 	isSharedComponent,
+	manifestReachesRuntime,
 	resolveBudget,
 	vrtRun,
 	widenedBecause,
@@ -90,12 +91,24 @@ const lockIsDevOnly = () => {
 		!lockReachesRuntime(before.stdout, readFileSync(join(ROOT, "bun.lock"), "utf8"))
 	);
 };
+// The same for the package manifest: a change to its `scripts` alone loads nothing new in a test or a page
+// (test-graph `manifestReachesRuntime`).
+const MANIFEST = "packages/ui/package.json";
+const manifestIsScriptsOnly = () => {
+	const before = spawnSync("git", ["show", `${base}:${MANIFEST}`], { cwd: ROOT, encoding: "utf8" });
+	return (
+		before.status === 0 &&
+		!manifestReachesRuntime(before.stdout, readFileSync(join(ROOT, MANIFEST), "utf8"))
+	);
+};
 const changed = [
 	...new Set([
 		...git("diff", "--name-only", base),
 		...git("ls-files", "--others", "--exclude-standard"),
 	]),
-].filter((f) => f !== "bun.lock" || !lockIsDevOnly());
+]
+	.filter((f) => f !== "bun.lock" || !lockIsDevOnly())
+	.filter((f) => f !== MANIFEST || !manifestIsScriptsOnly());
 const short = base.slice(0, 8);
 // The budget follows the selection's scope (scripts/test-graph.ts `resolveBudget`): scripts/test-changed-run.ts and
 // `issue-land.ts` read it from here before the clock starts.

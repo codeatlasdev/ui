@@ -105,7 +105,7 @@ export function lockReachesRuntime(before: string, after: string): boolean {
 const NO_ROUTE_IMPACT = [
 	/\.md$/,
 	/^(\.github|\.changeset|\.agents|\.vscode|docs)\//,
-	/^(llms\.txt|lefthook\.yml|biome\.json|bunfig\.toml|tsconfig\.json|\.editorconfig|\.gitignore|LICENSE|NOTICE|package\.json)$/,
+	/^(atlas(\.local)?\.yaml|llms\.txt|lefthook\.yml|biome\.json|bunfig\.toml|tsconfig\.json|\.editorconfig|\.gitignore|LICENSE|NOTICE|package\.json)$/,
 	/^scripts\//,
 	/^packages\/ui\/bin\//, // CLIs (codeatlas-ui, ca-ui-mcp): Node programs no page renders or imports
 	/^packages\/ui\/tests\//,

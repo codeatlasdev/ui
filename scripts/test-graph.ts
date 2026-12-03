@@ -206,23 +206,46 @@ export const isSharedComponent = (file: string) =>
 	!isTestFile(file) && SHARED_COMPONENT.some((re) => re.test(file));
 
 /**
- * Why a selection widens to EVERY component test: the first shared file, or the file the route map says reaches
- * every page or does not know. `undefined` when the selection is narrow.
+ * Does the change from `packages/ui/package.json` text `before` to `after` reach the tests? The manifest is shared
+ * because its dependencies, test tools, exports and conditions change what every test loads; its `scripts` run
+ * nothing a test imports (a `build:watch` flag, #site-ax-dx widened a one-line change to all 2,200 component tests).
+ * Anything it cannot read counts as reaching: a wrong "no" is a hole, a wrong "yes" is only a full run.
+ */
+export function manifestReachesRuntime(before: string, after: string): boolean {
+	const strip = (text: string) => {
+		try {
+			const { scripts: _scripts, ...rest } = JSON.parse(text) as Record<string, unknown>;
+			return JSON.stringify(rest);
+		} catch {
+			return undefined;
+		}
+	};
+	const a = strip(before);
+	const b = strip(after);
+	return a === undefined || b === undefined || a !== b;
+}
+
+/**
+ * Why a selection widens to EVERY component test: the first shared file, or the file outside `site/` the route map
+ * says reaches every page or does not know. `undefined` when the selection is narrow. A file under `site/` never
+ * widens it: no component test imports the site (its layout, nav or data), so a site-wide change runs the full route
+ * sweep (`resolveBudget`) and only the component tests its own imports reach.
  */
 export function widenedBecause(changed: string[]): string | undefined {
 	const shared = changed.find(isSharedComponent);
 	if (shared !== undefined) return shared;
-	const sel = select(changed);
+	const sel = select(changed.filter((f) => !f.startsWith("site/")));
 	return sel.all ? sel.reason.split(":")[0] : undefined;
 }
 
 /**
  * The budget a run gets, from the scope of its selection (the budget assumed a narrow one: a dependency bump
- * selects every component test, ~80 s alone, 95 s at load 10.5 in #588). Widened to all components: `landShared`
- * (dev run and land gate alike). Narrow: `changed` (60 s) for a dev run, `land` (180 s) with the canaries.
+ * selects every component test, ~80 s alone, 95 s at load 10.5 in #588). Widened to all components, or a change
+ * that sends every route to the sweep: `landShared` (dev run and land gate alike). Narrow: `changed` (60 s) for a
+ * dev run, `land` (180 s) with the canaries.
  */
 export function resolveBudget(changed: string[], land: boolean): "changed" | "land" | "landShared" {
-	if (widenedBecause(changed) !== undefined) return "landShared";
+	if (widenedBecause(changed) !== undefined || select(changed).all) return "landShared";
 	return land ? "land" : "changed";
 }
 

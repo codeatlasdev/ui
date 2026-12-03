@@ -1,0 +1,56 @@
+---
+import { SimpleTable } from "@codeatlasdev/ui";
+import { TOPICS } from "@codeatlasdev/ui/rules";
+
+// How much of the rules registry a machine checks today, generated from the registry itself: a rule with a `detector`
+// is checked on the rendered page (`audit`, `audit_screen`, `detectPage`), one with a `lint` rule in the code
+// (`check`, `lint`); the rest are checkable in principle but not automated yet, or need a person.
+type State = "detector" | "lint" | "open" | "person";
+const LABEL: Record<State, string> = {
+	detector: "Checked on the rendered page",
+	lint: "Checked in the code",
+	open: "Checkable, not automated yet",
+	person: "Needs a person (or a vision model)",
+};
+const stateOf = (r: (typeof TOPICS)[number]["rules"][number]): State =>
+	r.detector ? "detector" : r.lint ? "lint" : r.checkable === "human" || r.checkable === "vision" ? "person" : "open";
+const rows = TOPICS.map((t) => {
+	const count = { detector: 0, lint: 0, open: 0, person: 0 } as Record<State, number>;
+	for (const r of t.rules) count[stateOf(r)]++;
+	return { topic: t, count };
+});
+const total = { detector: 0, lint: 0, open: 0, person: 0 } as Record<State, number>;
+for (const r of rows) for (const k of Object.keys(total) as State[]) total[k] += r.count[k];
+const all = TOPICS.flatMap((t) => t.rules);
+const open = all.filter((r) => stateOf(r) === "open" || stateOf(r) === "person");
+const STATES = Object.keys(LABEL) as State[];
+---
+<SimpleTable responsive="cards">
+	<thead><tr><th>Topic</th>{STATES.map((s) => <th>{LABEL[s]}</th>)}</tr></thead>
+	<tbody>
+		{rows.map(({ topic, count }) => (
+			<tr>
+				<td data-label="Topic"><a href={`/docs/concepts/design-language/#rules-${topic.id}`}>{topic.title}</a></td>
+				{STATES.map((s) => <td data-label={LABEL[s]}>{count[s]}</td>)}
+			</tr>
+		))}
+		<tr>
+			<td data-label="Topic"><strong>All {all.length} rules</strong></td>
+			{STATES.map((s) => <td data-label={LABEL[s]}><strong>{total[s]}</strong></td>)}
+		</tr>
+	</tbody>
+</SimpleTable>
+
+<h2 id="not-checked-by-a-machine">Not checked by a machine</h2>
+<p>
+	A clean <code>check</code> and a clean <code>audit</code> say nothing about these {open.length} rules. Review them by hand
+	before you call a screen done; each links to its check and its fix.
+</p>
+<ul>
+	{open.map((r) => (
+		<li>
+			<a href={`/docs/concepts/design-language/#rule-${r.id}`}>{r.title}</a> (<code>{r.id}</code>,{" "}
+			{stateOf(r) === "person" ? "needs a person" : "checkable, not automated yet"})
+		</li>
+	))}
+</ul>

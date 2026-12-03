@@ -4,6 +4,7 @@ import {
 	buildGraph,
 	componentRuns,
 	isSharedComponent,
+	manifestReachesRuntime,
 	resolveBudget,
 	vrtRun,
 	widenedBecause,
@@ -78,6 +79,36 @@ describe("test-graph", () => {
 	});
 });
 
+describe("manifestReachesRuntime", () => {
+	const pkg = (over: Record<string, unknown>) =>
+		JSON.stringify({
+			name: "@codeatlasdev/ui",
+			scripts: { "build:watch": "svelte-package -i src/lib --watch" },
+			dependencies: { esm: "1.0.0" },
+			devDependencies: { vitest: "5.1.0" },
+			exports: { ".": "./dist/index.js" },
+			...over,
+		});
+	it("a change to scripts alone does not widen the run (it runs nothing the tests load)", () => {
+		expect(
+			manifestReachesRuntime(
+				pkg({}),
+				pkg({ scripts: { "build:watch": "svelte-package -i src/lib --watch --preserve-output" } })
+			)
+		).toBe(false);
+	});
+	it("dependencies, test tools and exports still widen it", () => {
+		expect(manifestReachesRuntime(pkg({}), pkg({ dependencies: { esm: "1.1.0" } }))).toBe(true);
+		expect(manifestReachesRuntime(pkg({}), pkg({ devDependencies: { vitest: "5.2.0" } }))).toBe(
+			true
+		);
+		expect(manifestReachesRuntime(pkg({}), pkg({ exports: { ".": "./dist/main.js" } }))).toBe(true);
+	});
+	it("a manifest it cannot read counts as reaching", () => {
+		expect(manifestReachesRuntime("{", pkg({}))).toBe(true);
+	});
+});
+
 // The budget follows the scope of the selection. A dependency bump (happy-dom, #588) correctly selects every
 // component test, and the full set alone is ~80 s (95 s at load 10.5), over the 60 s `changed` budget that
 // assumed a narrow selection. Widened to all components: `landShared`; narrow: `changed` (dev) or `land`.
@@ -103,17 +134,26 @@ describe("resolveBudget", () => {
 		"packages/ui/tests/setup.browser.ts",
 		"packages/ui/vite.config.ts",
 		"packages/ui/package.json",
-		"site/src/layouts/Base.astro",
 	])("%s widens to all components: landShared, dev run and land gate", (file) => {
 		for (const land of [false, true])
 			expect(resolveBudget([...narrow, file], land)).toBe("landShared");
 		expect(widenedBecause([...narrow, file])).toBe(file);
 	});
 
+	it("a site file that reaches every page takes the shared budget for the full route sweep, but no component test imports it", () => {
+		const file = "site/src/layouts/Base.astro";
+		for (const land of [false, true])
+			expect(resolveBudget([...narrow, file], land)).toBe("landShared");
+		expect(widenedBecause([...narrow, file])).toBeUndefined();
+	});
+
 	it("a file the route map does not know widens too, and the reason names it", () => {
-		const file = "site/public/some-new-asset.svg";
+		const file = "packages/ui/src/lib/new-top-level-module.ts";
 		expect(resolveBudget([file], false)).toBe("landShared");
 		expect(widenedBecause([...narrow, file])).toBe(file);
+		// An unknown site file still sweeps every route, but no component test can import it.
+		expect(resolveBudget(["site/public/some-new-asset.svg"], false)).toBe("landShared");
+		expect(widenedBecause([...narrow, "site/public/some-new-asset.svg"])).toBeUndefined();
 	});
 
 	it("isSharedComponent only flags what every component test renders through", () => {
