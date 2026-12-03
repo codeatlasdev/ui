@@ -1,38 +1,25 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { VIEWPORTS } from "../../../tests/viewports";
+import {
+	backInSameTaskAsClose,
+	openSheet,
+	pressEscape,
+	pushSentinels,
+	layers as state,
+	useOverlayBridge,
+	settle as wait,
+} from "../../../tests/overlay-history";
 import Harness from "./OverlayHistoryHarness.test.svelte";
-import { bridgeOverlaysToHistory } from "./overlay-history.js";
 
 // #725: Back closes the topmost modal layer instead of leaving the page. Real Chromium history.
-const state = () =>
-	JSON.parse(document.querySelector('[data-testid="state"]')?.textContent ?? "{}") as Record<
-		string,
-		boolean
-	>;
-// real-time: popstate after history.go/back is delivered by the browser's own traversal, which no fake clock owns.
-const settle = () => new Promise((r) => setTimeout(r, 120));
+const settle = () => wait(120);
 const back = async () => {
 	history.back();
 	await settle();
 };
 
-let stop = () => {};
-beforeEach(async () => {
-	await page.viewport(VIEWPORTS.mobile[0], VIEWPORTS.mobile[1]);
-	// An earlier file in the same tab can leave an overlay entry under the page; the bridge would step out of it with
-	// an async Back that the test's first push then truncates (history.length L, not L + 1). Start every test clean.
-	if (history.state?.caOverlays)
-		history.replaceState({ ...history.state, caOverlays: undefined }, "");
-	stop = bridgeOverlaysToHistory();
-});
-// A close calls history.go, whose popstate arrives later: tearing the bridge down before it lands let the next test's
-// bridge read it as a Back, and its own go(-1) then stepped past the start and unloaded the test page (#725).
-afterEach(async () => {
-	await settle();
-	stop();
-});
+const bridge = useOverlayBridge({ grace: 120 });
 
 describe("bridgeOverlaysToHistory", () => {
 	it("opens and closes on Back also when the tab starts one entry back (#1018)", async () => {
@@ -95,9 +82,7 @@ describe("bridgeOverlaysToHistory", () => {
 		const before = history.state;
 		await screen.getByRole("button", { name: "Open sheet" }).click();
 		await page.getByRole("dialog", { name: "Filters" }).click();
-		document.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
-		);
+		pressEscape();
 		await settle();
 		expect(state().sheet).toBe(false);
 		expect(history.state).toEqual(before);
@@ -105,16 +90,10 @@ describe("bridgeOverlaysToHistory", () => {
 
 	it("a Back after a close has settled is one more step back, never two (#725)", async () => {
 		// Escape closes the layer and the bridge gives its entry back; a Back after that is a new step back, as
-		// in any page: the bridge must add nothing to it. Two sentinel entries keep the test page in the
-		// document whatever happens.
-		history.pushState({ sentinel: 1 }, "");
-		history.pushState({ sentinel: 2 }, "");
-		const screen = await render(Harness);
-		await screen.getByRole("button", { name: "Open sheet" }).click();
-		await expect.element(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
-		document.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
-		);
+		// in any page: the bridge must add nothing to it.
+		pushSentinels();
+		await openSheet();
+		pressEscape();
 		await settle();
 		expect(history.state).toEqual({ sentinel: 2 });
 		history.back();
@@ -123,24 +102,11 @@ describe("bridgeOverlaysToHistory", () => {
 		expect(history.state).toEqual({ sentinel: 1 });
 	});
 
-	it("a Back in the same task as a close is the close: the page keeps its own entry (#858)", async () => {
-		// Escape closes the layer and the bridge starts history.go(-1); a user Back before it lands is a second
-		// traversal. The entry that Back stood for is the one the close already gives back, so the page must
-		// end on sentinel 2, not step past it to sentinel 1.
-		history.pushState({ sentinel: 1 }, "");
-		history.pushState({ sentinel: 2 }, "");
-		const screen = await render(Harness);
-		await screen.getByRole("button", { name: "Open sheet" }).click();
-		await expect.element(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
-		document.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
-		);
-		history.back();
-		await settle();
-		await settle();
-		expect(state().sheet).toBe(false);
-		expect(history.state).toEqual({ sentinel: 2 });
-	});
+	it("a Back in the same task as a close is the close: the page keeps its own entry (#858)", () =>
+		backInSameTaskAsClose(async () => {
+			await settle();
+			await settle();
+		}));
 
 	it("history={false} layers never get an entry", async () => {
 		const screen = await render(Harness);
@@ -151,10 +117,11 @@ describe("bridgeOverlaysToHistory", () => {
 	});
 
 	it("a stale overlay entry left by a reload is stepped out of once", async () => {
-		stop();
-		history.pushState({ caOverlays: 1 }, "");
-		const staleLength = history.length;
-		stop = bridgeOverlaysToHistory();
+		let staleLength = 0;
+		bridge.reinstall(() => {
+			history.pushState({ caOverlays: 1 }, "");
+			staleLength = history.length;
+		});
 		await settle();
 		expect((history.state as { caOverlays?: number } | null)?.caOverlays).toBeUndefined();
 		expect(history.length).toBe(staleLength);
