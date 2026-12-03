@@ -8,12 +8,12 @@ import {
 	opsToSvg,
 	paletteColor,
 	penNode,
-	readableOn,
 	simplifyStroke,
 	smoothPath,
 	wrapLines,
 } from "../src/lib/canvas/board/shapes.js";
 import type { CanvasNode } from "../src/lib/canvas/core/types.js";
+import { readableOn } from "../src/lib/utils/css-color.js";
 
 // DOM only for this file (the XML parser); `afterAll` removes it so other unit files keep a bare Bun global.
 GlobalRegistrator.register();

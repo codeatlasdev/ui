@@ -100,9 +100,6 @@ const color = (v: unknown, fallback: string) =>
 	typeof v === "string" && HEX.test(v) ? v.toLowerCase() : fallback;
 const channels = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
-// `readableOn` lives in utils/css-color.ts; the editor subpath keeps exporting it from here.
-export { readableOn };
-
 const mix = (a: string, b: string, t: number) =>
 	`#${channels(a)
 		.map((c, i) =>

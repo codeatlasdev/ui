@@ -1,8 +1,6 @@
 // ─── Chart colour maths (#1129): pure, canvas-safe hex in and out ───────────────
-import { hexToRgb, readableOn, relativeLuminance, WCAG } from "../utils/css-color.js";
+import { hexToRgb, relativeLuminance, WCAG } from "../utils/css-color.js";
 import { contrastRatio, hexToOklch, oklchToHex } from "../utils/palette-generator.js";
-
-export { readableOn };
 
 const hex = (l: number, c: number, h: number) =>
 	oklchToHex(`oklch(${l.toFixed(4)} ${c.toFixed(4)} ${h.toFixed(2)})`);

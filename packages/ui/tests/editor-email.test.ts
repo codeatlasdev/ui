@@ -5,10 +5,10 @@ import {
 	type EmailDesign,
 	emailBlocks,
 	parseEmailDesign,
-	readableOn,
 	renderEmailHtml,
 	serializeEmailDesign,
 } from "../src/lib/editor/email.js";
+import { readableOn } from "../src/lib/utils/css-color.js";
 
 // #1135: an email is a JSON of blocks; the HTML it makes has no external CSS and no way to run script.
 const design = (): EmailDesign => ({

@@ -6,7 +6,7 @@
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
 	import ChartFrame from "./ChartFrame.svelte";
 	import { chartPalette } from "./palette.js";
-	import { readableOn } from "./colors.js";
+	import { readableOn } from "../utils/css-color.js";
 	import { funnelRows } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
 	import { chartTokens, useChartScope } from "./tokens.js";

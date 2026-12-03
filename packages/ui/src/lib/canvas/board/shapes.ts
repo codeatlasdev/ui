@@ -1,8 +1,6 @@
 import { readableOn } from "../../utils/css-color.js";
 import type { CanvasNode, Point } from "../core/types.js";
 
-export { readableOn };
-
 // The drawing of a whiteboard item as data. One function turns a node into a list of drawing operations
 // in world units; the Canvas2D layer paints them, the export writes them as SVG, and the DOM card of a
 // selected item draws the same SVG, so an item looks the same in all three.

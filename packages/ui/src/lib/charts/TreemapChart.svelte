@@ -5,7 +5,7 @@
 	import { charts } from "../i18n/groups/charts.js";
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
 	import ChartFrame from "./ChartFrame.svelte";
-	import { readableOn } from "./colors.js";
+	import { readableOn } from "../utils/css-color.js";
 	import { chartPalette } from "./palette.js";
 	import { treemapLeaves } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
