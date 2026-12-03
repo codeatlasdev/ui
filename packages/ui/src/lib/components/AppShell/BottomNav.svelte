@@ -8,7 +8,7 @@
   import type { Component } from 'svelte';
   import { X } from '@lucide/svelte';
   import type { NavDestination, NavModule, NavMoreGroup, NavMoreSheetProps } from './types.js';
-  import { findActiveHrefIndex, hasModuleBadge, isPlainClick, moduleName, startsGroup } from './types.js';
+  import { findActiveHrefIndex, firstModulePath, hasModuleBadge, isPlainClick, moduleName, startsGroup } from './types.js';
   const t = useMessages(appShell);
 
   interface Props {
@@ -26,7 +26,10 @@
     activeHref?: string;
     /** Routes a plain click on a destination or a row of `groups`. */
     onNavigate?: (href: string) => void;
-    /** Called on `pointerdown` on a destination tab, so the app can preload its route before the click lands. */
+    /**
+     * Called on `pointerdown` on a tab, so the app can preload its route before the click lands: the `href`
+     * of a destination, or the first route of a module (`firstModulePath`). SvelteKit: `onPreload={preloadData}`.
+     */
     onPreload?: (href: string) => void;
     /**
      * Most tabs on the bar. With more modules than this, the first `primary - 1` stay and the last
@@ -74,7 +77,18 @@
       ? destinations.map((d) => ({ ...d, id: d.href, basePath: d.href, items: [] }))
       : modules
   );
-  let current = $derived(destinations ? findActiveHrefIndex(items.map((m) => m.href ?? ''), activeHref ?? '') : activeIndex);
+  let routed = $derived(destinations ? findActiveHrefIndex(items.map((m) => m.href ?? ''), activeHref ?? '') : activeIndex);
+  // The tab under a press is current at once (the route arrives a frame or a fetch later). It holds only
+  // while the route is the one it was pressed on: any route change, or a press that turns into a scroll
+  // (`pointercancel`), hands `current` back to the route.
+  let pressed = $state<{ index: number; on: string | number | undefined } | null>(null);
+  let routeKey = $derived(destinations ? activeHref : activeIndex);
+  let current = $derived(pressed && pressed.on === routeKey ? pressed.index : routed);
+  function press(i: number) {
+    pressed = { index: i, on: routeKey };
+    const mod = items[i] as LinkModule;
+    onPreload?.(mod.href ?? firstModulePath(mod));
+  }
   let cap = $derived(Math.max(2, Math.floor(primary)));
   let visibleIdx = $derived.by(() => {
     if (tabs) return tabs.map((id) => items.findIndex((m) => m.id === id)).filter((i) => i >= 0);
@@ -116,7 +130,7 @@
     else if (onNavigate && (!e || isPlainClick(e))) {
       e?.preventDefault();
       onNavigate(href);
-    }
+    } else if (e && !isPlainClick(e)) pressed = null; // a new tab: this page stays where it is
   }
 </script>
 
@@ -150,7 +164,8 @@
       aria-label={name(tab(mod))}
       title={full(mod) !== tab(mod).label ? full(mod) : undefined}
       aria-current={i === current ? 'page' : undefined}
-      onpointerdown={() => href !== undefined && onPreload?.(href)}
+      onpointerdown={(e: PointerEvent) => e.button === 0 && press(i)}
+      onpointercancel={() => (pressed = null)}
       onclick={(e: MouseEvent) => act(e, i)}
     >{@render tabBody(mod, i)}</svelte:element>
   {/each}

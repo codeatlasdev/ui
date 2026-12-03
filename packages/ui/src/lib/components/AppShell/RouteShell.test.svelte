@@ -9,8 +9,10 @@
 	interface Props {
 		start?: string;
 		backLabel?: string;
+		/** A pushed screen hides the bottom bar (`bottomNav={!routes.showsBack(pathname)}`). */
+		pushed?: boolean;
 	}
-	let { start = "/propostas", backLabel }: Props = $props();
+	let { start = "/propostas", backLabel, pushed = false }: Props = $props();
 
 	let proposals = $state("Propostas");
 	let allowed = $state(true);
@@ -46,10 +48,11 @@
 </script>
 
 {#snippet brand()}<span data-testid="brand">AC</span>{/snippet}
+{#snippet photo()}<span data-testid="photo">P</span>{/snippet}
 {#snippet header()}
-	<RouteHeader {routes} {backLabel} onBack={() => backs++} leading={brand} />
+	<RouteHeader {routes} {backLabel} onBack={() => backs++} leading={brand} media={pathname === "/propostas/12" ? photo : undefined} />
 {/snippet}
 
-<AppShellLayout {modules} {pathname} onNavigate={navigate} {brand} mobileHeader={header} persistPanel={false} skipLink={false}>
+<AppShellLayout {modules} {pathname} onNavigate={navigate} {brand} mobileHeader={header} bottomNav={!pushed || !routes.showsBack(pathname)} persistPanel={false} skipLink={false}>
 	<div class="ca-page-shell" data-testid="page" style="min-height: {pathname.startsWith('/propostas') ? 3000 : 0}px"><a href="/propostas">{pathname}</a></div>
 </AppShellLayout>

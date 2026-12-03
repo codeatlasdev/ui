@@ -3,6 +3,8 @@
   import { getContext } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import type { IconComponent } from '../../types.js';
+  import { DEV } from 'esm-env';
+  import { type NavBadgeTone, warnToneLabel } from '../AppShell/types.js';
   import { NAVMENU_CONTEXT, NAVMENU_PANEL_CONTEXT, type NavMenuContext } from './navmenu-context.js';
 
   interface Props extends Omit<HTMLAnchorAttributes, 'class' | 'children'> {
@@ -17,6 +19,10 @@
     icon?: IconComponent;
     /** A count after the title (unread items), part of the link's name as a bare number. */
     badge?: number | string;
+    /** Colour of `badge`. Default `'brand'`; another tone needs a `badgeLabel`. */
+    badgeTone?: NavBadgeTone;
+    /** Accessible text for `badge` ("3 waiting"), read in place of the bare number. */
+    badgeLabel?: string;
     children?: Snippet;
   }
 
@@ -27,6 +33,8 @@
     description,
     icon: Icon,
     badge,
+    badgeTone,
+    badgeLabel,
     children,
     onclick,
     ...rest
@@ -35,6 +43,9 @@
   const nav = getContext<NavMenuContext | undefined>(NAVMENU_CONTEXT);
   /** A link inside a panel (the panel is in the top layer, outside the list) is not a top-level roving item. */
   const inPanel = getContext<boolean | undefined>(NAVMENU_PANEL_CONTEXT) === true;
+  if (DEV) $effect(() => {
+    if (badge !== undefined && badge !== '') warnToneLabel('NavigationMenuLink', { label: href ?? '', badgeTone, badgeLabel });
+  });
 </script>
 
 {#snippet anchor()}
@@ -52,10 +63,10 @@
   >
     {#if Icon}<span class="ca-navmenu__block" aria-hidden="true"><Icon size={16} /></span>{/if}
     <span class="ca-navmenu__text">
-      <span class="ca-navmenu__title">{@render children?.()}</span>
+      <span class="ca-navmenu__title ca-navmenu__label" class:ca-sr-only={Icon && !current && !inPanel && nav?.labels === 'current'}>{@render children?.()}</span>
       {#if description}<span class="ca-navmenu__desc">{description}</span>{/if}
     </span>
-    {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge">{badge}</span>{/if}
+    {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge" data-tone={badgeTone} aria-hidden={badgeLabel ? 'true' : undefined}>{badge}</span>{#if badgeLabel}<span class="ca-sr-only">, {badgeLabel}</span>{/if}{/if}
   </a>
 {/snippet}
 

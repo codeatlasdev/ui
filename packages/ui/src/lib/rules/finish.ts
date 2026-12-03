@@ -58,6 +58,32 @@ export const finish: RuleTopic = {
 			detector: "edge-mismatch",
 		},
 		{
+			id: "optical-center",
+			title: "A control's label sits on its optical center",
+			check:
+				"The capitals of a one-line control label (button, tab, option, menu item) are centered in the control within 1 px, in every font the theme can pick.",
+			why: "A label that rides high or low reads as a misaligned control, and it shifts when the theme changes the font: a centered line box is not centered caps, because each face places its baseline differently.",
+			fix: "Leave it to the library: controls trim their label to the caps and give the leading back on both sides (`text-box: trim-both cap alphabetic`, in `base.css`). Never nudge a label with padding on one side or a `translateY`; center the control's content and let the trim do the rest.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "optical-center",
+		},
+		{
+			id: "glued-panel",
+			title: "A tab panel starts apart from its tabs",
+			check:
+				"The first thing a tab panel paints (a filled or bordered box, or text) starts at least 8 px below its horizontal tab list.",
+			why: "Elements close together are read as one group; a panel glued to its tabs reads as one block with them, and the selected tab loses its edge.",
+			fix: "Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "glued-panel",
+		},
+		{
 			id: "tight-stack",
 			title: "Stacked fields are at least 8 px apart",
 			check: "Two stacked fields (with their labels) are at least 8 px apart.",

@@ -33,10 +33,9 @@
   } as const;
   const Current = $derived(SCREEN[screen]);
 
-  // One island per scheme. `system` has no meaning inside a scoped island, so it previews as dark.
-  const schemes = $derived<('light' | 'dark')[]>(
-    compare ? ['light', 'dark'] : [theme.scheme === 'light' ? 'light' : 'dark']
-  );
+  // Side by side: one island per scheme. Otherwise one island with no scope of its own, which follows
+  // the page's scheme (the header toggle) from the first paint: the site has one scheme, everywhere.
+  const schemes = $derived<('light' | 'dark' | 'page')[]>(compare ? ['light', 'dark'] : ['page']);
 
   // A single text change per token write: the screens are never re-mounted by it.
   const css = $derived(islandCSS(theme));
@@ -63,7 +62,7 @@
           <div
             class="{ISLAND} te-island ts-island"
             data-ca-tokens
-            data-theme-scope={scheme}
+            data-theme-scope={scheme === 'page' ? undefined : scheme}
             data-preset={theme.preset}
             data-style={theme.surface}
             data-testid="te-island"

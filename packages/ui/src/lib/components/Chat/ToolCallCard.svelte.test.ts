@@ -161,3 +161,18 @@ describe("ToolCallCard motion", () => {
 		await vi.waitFor(() => expect(spin(screen.container)).toBe("none"));
 	});
 });
+
+describe("ToolCallCard in a narrow column", () => {
+	it("keeps the name readable: state and toggle move below it", async () => {
+		// A chat column on a phone: 240px. The head was one row, so icon, state and "Show result" left the name ~60px.
+		const { detect } = await import("../../testing/detectors.js");
+		const screen = await render(ToolCallCard, {
+			part: part("output-available", { output: { sent: 3 } }),
+			label: "Message 3 customers",
+			style: "inline-size: 240px",
+		});
+		const label = q(screen.container, ".ca-toolcall__label");
+		expect(label.getBoundingClientRect().width).toBeGreaterThan(120);
+		expect(await detect(window, { only: ["label-measure"] })).toEqual([]);
+	});
+});

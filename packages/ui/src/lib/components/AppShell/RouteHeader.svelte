@@ -31,13 +31,15 @@
     onNavigate?: (path: string) => void;
     /** Brand mark, shown where there is no Back button (give the one you give the shell's `brand`). */
     leading?: Snippet;
+    /** Drawn between Back and the title (a photo, an avatar, an icon). Unlike `leading` it stays when Back shows. */
+    media?: Snippet;
     /** Shown when the path has no entry in `routes`. */
     title?: string;
     titleSlot?: Snippet;
     trailing?: Snippet;
   }
 
-  let { routes, pathname, onBack, backLabel, onNavigate, leading, title, titleSlot, trailing, ...rest }: Props = $props();
+  let { routes, pathname, onBack, backLabel, onNavigate, leading, media, title, titleSlot, trailing, ...rest }: Props = $props();
   const shell = getContext<{ pathname: string; navigate: (path: string) => void } | undefined>('appshell');
   const path = $derived(pathname ?? shell?.pathname ?? '');
   const go = $derived(onNavigate ?? shell?.navigate);
@@ -51,6 +53,7 @@
   <button type="button" class="ca-route-header__back" aria-label={backLabel ?? t().common.back} onclick={back}>
     <ChevronLeft size={24} aria-hidden="true" />
   </button>
+  {#if media}<span class="ca-route-header__media">{@render media()}</span>{/if}
 {/snippet}
 
 {#snippet actions()}
@@ -93,6 +96,7 @@
     }
     /* The 44px target sits on the header's 16px gutter: pull the chevron back to the page edge. */
     .ca-route-header__back { margin-inline-start: calc(var(--ca-space-2) * -1); }
+    .ca-route-header__media { display: flex; align-items: center; margin-inline-end: var(--ca-space-1); }
     .ca-route-header__create { color: var(--ca-brand-text); }
 }
 </style>

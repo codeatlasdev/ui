@@ -52,6 +52,9 @@ export const DETECTORS = [
 	"lonely-kpi",
 	"repeated-empty",
 	"label-measure",
+	"control-wrap",
+	"glued-panel",
+	"optical-center",
 	"long-connector",
 	"row-alignment",
 	"proportional-digits",
@@ -107,10 +110,17 @@ export const DEFAULTS = {
 	truncRoomPx: 24,
 	/** `edge-mismatch`: the fewest stacked fields that make a group. */
 	edgeMinFields: 3,
+	/** `optical-center`: how far, in px, a control's capitals may sit from its vertical center. Half a pixel is
+	 * the rounding floor of a line box; past one pixel the eye sees a label riding high or low. */
+	opticalMaxPx: 1,
+	/** `glued-panel`: the least room, in px, between a tab list and the first thing its panel paints. */
+	panelGapPx: 8,
 	/** `tight-stack`: the smallest gap, in px, between two stacked fields (with their labels). */
 	stackMinPx: 8,
 	/** `status-as-action`: a status as tall as this share of a button beside it reads as a button. */
 	statusActionShare: 0.9,
+	/** `status-as-action`: how far, in px, a button may be from the status and still be "beside" it. */
+	statusActionNearPx: 64,
 };
 
 /** The thresholds of {@link DEFAULTS}. */
@@ -483,7 +493,9 @@ function inPage([only, o, rawText]: [
 			if (r.width >= vw * 0.96 && (!ownText(el) || r.left <= 0.5) && tag) continue;
 			let from = r.left;
 			let to = r.right;
-			if (ownText(el)) {
+			// A control with a label is measured by its text, whether the text is its own or sits in a label
+			// element inside it (`.ca-btn__label`): the markup of a component must not change the verdict.
+			if (ownText(el) || (tag === "BUTTON" && text(el) !== "")) {
 				const range = document.createRange();
 				range.selectNodeContents(el);
 				const rr = [...range.getClientRects()].filter((x) => x.width > 0);
@@ -530,7 +542,8 @@ function inPage([only, o, rawText]: [
 	// Heuristic: two element children of the same parent, both in normal flow (not absolute/fixed/
 	// sticky, not floated, not dialogs, tooltips, menus), that share an area of at least
 	// `overlapMinPx2` AND `overlapMinShare` of the smaller box. Negative margins and transforms are
-	// how a layout bug produces this; deliberate stacking uses positioning, which is skipped.
+	// how a layout bug produces this; deliberate stacking uses positioning, which is skipped. An inline
+	// element that wraps is measured by its line boxes: its bounding box spans lines it does not paint.
 	if (want("sibling-overlap")) {
 		const OVERLAY =
 			"[role=dialog],[role=alertdialog],[role=tooltip],[role=menu],[role=listbox],[popover],dialog";
@@ -543,16 +556,35 @@ function inPage([only, o, rawText]: [
 				visible(el)
 			);
 		};
+		const frags = (el: El): DOMRect[] =>
+			getComputedStyle(el).display === "inline"
+				? [...el.getClientRects()]
+				: [el.getBoundingClientRect()];
 		const parents = new Set(vis.map((e) => e.parentElement).filter((p): p is HTMLElement => !!p));
 		for (const p of parents) {
+			// Inside an SVG, shapes are placed by coordinates and overlap by design: a drawing, not a layout.
+			if (p.closest("svg")) continue;
 			const kids = [...p.children].filter(flows);
 			for (let i = 0; i < kids.length; i++)
 				for (let j = i + 1; j < kids.length; j++) {
+					const fa = frags(kids[i]);
+					const fb = frags(kids[j]);
+					let w = 0;
+					let h = 0;
+					let at = { x: 0, y: 0 };
+					for (const ra of fa)
+						for (const rb of fb) {
+							const fw = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+							const fh = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+							if (fw > 0 && fh > 0 && fw * fh > w * h) {
+								w = fw;
+								h = fh;
+								at = { x: Math.max(ra.left, rb.left), y: Math.max(ra.top, rb.top) };
+							}
+						}
+					if (w <= 0 || h <= 0) continue;
 					const a = kids[i].getBoundingClientRect();
 					const b = kids[j].getBoundingClientRect();
-					const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-					const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-					if (w <= 0 || h <= 0) continue;
 					const area = w * h;
 					const small = Math.min(a.width * a.height, b.width * b.height);
 					if (area >= o.overlapMinPx2 && small > 0 && area / small >= o.overlapMinShare)
@@ -561,12 +593,7 @@ function inPage([only, o, rawText]: [
 							"error",
 							`${sel(kids[i])} and ${sel(kids[j])} overlap by ${num(w)}x${num(h)}px (${num((100 * area) / small)}% of the smaller)`,
 							kids[j],
-							{
-								x: Math.max(a.left, b.left) + sx,
-								y: Math.max(a.top, b.top) + sy,
-								width: w,
-								height: h,
-							}
+							{ x: at.x + sx, y: at.y + sy, width: w, height: h }
 						);
 				}
 		}
@@ -755,14 +782,17 @@ function inPage([only, o, rawText]: [
 	// most four texts that holds an element marked empty (a class token, `data-empty`,
 	// `data-state="empty"`) or a short text that says there is nothing ("No ...", "Nenhum ...",
 	// "Ninguém ...", "Sem ..."). One empty state that fills a whole painted grid card (>= 120px) among
-	// other children is the same finding: they are one line, "Nothing pending in A, B and C".
+	// other children is the same finding: they are one line, "Nothing pending in A, B and C". The label of a
+	// control ("No literal 100vh" on a button) names an action or an item, never an empty state.
 	if (want("repeated-empty")) {
 		const EMPTY_TEXT = /^(no |none\b|nobody|nothing|empty\b|nenhum|ningu[eé]m|nada\b|sem )/i;
 		const marker = (el: El) =>
 			[...el.classList].some((c) => /(^|[-_])empty($|[-_])/i.test(c)) ||
 			el.hasAttribute("data-empty") ||
 			el.getAttribute("data-state") === "empty" ||
-			(ownText(el).length <= 60 && EMPTY_TEXT.test(ownText(el)));
+			(ownText(el).length <= 60 &&
+				EMPTY_TEXT.test(ownText(el)) &&
+				!el.closest("button,a[href],[role=button],[role=tab],[role=option],[role=menuitem]"));
 		const isEmptyTile = (k: El) => {
 			if (leavesIn(k).length > 4) return false;
 			return marker(k) || [...k.querySelectorAll("*")].some((d) => vis.includes(d) && marker(d));
@@ -795,7 +825,8 @@ function inPage([only, o, rawText]: [
 	// Heuristic: the texts of a label, legend or step (an element called `label`/`step`) that wrap
 	// into a column narrower than `labelMinCh` ch (a ch is 0.55em) over two lines or more and three
 	// words or more, that take more than `labelMaxLines` lines, or that are cut by the edge of the
-	// screen or of their own box (without an ellipsis). A narrow box around a short word is fine.
+	// screen or of their own box (without an ellipsis). A narrow box around a short word is fine. A
+	// paragraph or code block inside a step (the body of the step, not its title) is running text.
 	if (want("label-measure")) {
 		const seen = new Set<El>();
 		for (const cand of document.body.querySelectorAll(
@@ -804,6 +835,8 @@ function inPage([only, o, rawText]: [
 			if (!visible(cand)) continue;
 			for (const el of [cand, ...cand.querySelectorAll("*")]) {
 				if (seen.has(el) || !textLeaves.includes(el)) continue;
+				const body = el.closest("p,pre,blockquote");
+				if (body && body !== cand && cand.contains(body)) continue;
 				seen.add(el);
 				const range = document.createRange();
 				range.selectNodeContents(el);
@@ -839,6 +872,138 @@ function inPage([only, o, rawText]: [
 					why = `wraps into a column of ${num(ch)} characters (at least ${o.labelMinCh})`;
 				if (why) add("label-measure", "error", `"${ownText(el).slice(0, 40)}" ${why}`, el);
 			}
+		}
+	}
+
+	// ── control-wrap ──────────────────────────────────────────────────────────────────────────────
+	// Heuristic: the controls of one row (the links or buttons that are children of a nav, tablist,
+	// toolbar, menubar, radiogroup or `[role=group]`, laid out side by side) are read as one line each.
+	// A control whose label breaks into two lines or more while its siblings stay on one ran out of
+	// room: the row needs to collapse (a menu, an overflow, a scroller), not squeeze the label.
+	if (want("control-wrap")) {
+		const ROW = "nav,[role=tablist],[role=toolbar],[role=menubar],[role=radiogroup],[role=group]";
+		const CTRL = "a[href],button,[role=tab],[role=menuitem],[role=radio],[role=button]";
+		const lineCount = (el: El) => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			const tops = [...range.getClientRects()]
+				.filter((r) => r.width > 0)
+				.map((r) => r.top)
+				.sort((a, b) => a - b);
+			const fs = px(getComputedStyle(el).fontSize);
+			let n = tops.length ? 1 : 0;
+			for (let i = 1; i < tops.length; i++) if (tops[i] - tops[i - 1] > fs * 0.5) n++;
+			return n;
+		};
+		for (const row of document.body.querySelectorAll(ROW)) {
+			if (!visible(row)) continue;
+			const items = [...row.querySelectorAll(CTRL)].filter(
+				(c) => visible(c) && c.closest(ROW) === row && text(c) !== ""
+			);
+			if (items.length < 3) continue;
+			// Side by side: the items share one band of height (a vertical list is not a row).
+			const rects = items.map((c) => c.getBoundingClientRect());
+			const band = Math.min(...rects.map((r) => r.bottom)) - Math.max(...rects.map((r) => r.top));
+			if (band <= 0) continue;
+			const lines = items.map(lineCount);
+			const single = lines.filter((n) => n === 1).length;
+			const wrapped = items.filter((_, i) => lines[i] > 1);
+			if (!wrapped.length || single === 0) continue;
+			const first = wrapped[0];
+			add(
+				"control-wrap",
+				"error",
+				`"${text(first).slice(0, 40)}" in ${sel(row)} breaks into ${lines[items.indexOf(first)]} lines while ${single} of ${items.length} controls fit on one`,
+				first
+			);
+		}
+	}
+
+	// ── glued-panel ───────────────────────────────────────────────────────────────────────────────
+	// Heuristic: a tab list and the panel it controls are two groups; when the first thing the panel
+	// paints (a box with a fill or a border, or a line of text) starts less than `panelGapPx` below the
+	// list, the two read as one block (proximity groups what is close). Only a panel BELOW its list is
+	// judged: a vertical tab list beside its panel is a different layout.
+	if (want("glued-panel")) {
+		const painted = (el: El) => {
+			const cs = getComputedStyle(el);
+			const fill =
+				cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent";
+			const edge = ["Top", "Left"].some(
+				(s) =>
+					px(cs.getPropertyValue(`border-${s.toLowerCase()}-width`)) > 0 &&
+					cs.getPropertyValue(`border-${s.toLowerCase()}-style`) !== "none"
+			);
+			return fill || edge || ownText(el) !== "" || cs.boxShadow !== "none";
+		};
+		for (const list of document.body.querySelectorAll("[role=tablist]")) {
+			if (!visible(list) || list.getAttribute("aria-orientation") === "vertical") continue;
+			const lr = list.getBoundingClientRect();
+			const ids = [...list.querySelectorAll("[role=tab][aria-selected=true]")]
+				.map((t) => t.getAttribute("aria-controls"))
+				.filter((id): id is string => !!id);
+			const panels = ids.length
+				? ids.map((id) => document.getElementById(id)).filter((p): p is HTMLElement => !!p)
+				: [list.parentElement?.querySelector(":scope > [role=tabpanel]")].filter(
+						(p): p is HTMLElement => !!p
+					);
+			for (const panel of panels) {
+				if (!visible(panel)) continue;
+				const first = [panel, ...panel.querySelectorAll("*")]
+					.filter((el) => visible(el) && painted(el))
+					.map((el) => el.getBoundingClientRect())
+					.filter((r) => r.left < lr.right && r.right > lr.left)
+					.sort((a, b) => a.top - b.top)[0];
+				if (!first) continue;
+				const gap = first.top - lr.bottom;
+				if (gap >= -1 && gap < o.panelGapPx)
+					add(
+						"glued-panel",
+						"error",
+						`the panel of ${sel(list)} starts ${num(Math.max(0, gap))}px below its tabs (at least ${o.panelGapPx}px)`,
+						panel
+					);
+			}
+		}
+	}
+
+	// ── optical-center ────────────────────────────────────────────────────────────────────────────
+	// A one-line label of a control (button, tab, option, menu item, link styled as a button) has its
+	// capitals centered in the control: the middle of the cap height, measured from the baseline the font
+	// sets, within `opticalMaxPx` of the box's middle. The baseline comes from the text's own line box and
+	// the font's ascent (the canvas measures the same face, overrides included), so the check holds for any
+	// font: a face with a tall ascent rides high unless the line box is trimmed to the caps.
+	if (want("optical-center")) {
+		const ctx = document.createElement("canvas").getContext("2d");
+		const CTRL =
+			"button,[role=button],[role=tab],[role=option],[role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],a.ca-btn";
+		for (const c of ctx ? document.body.querySelectorAll(CTRL) : []) {
+			if (!ctx || !visible(c)) continue;
+			const r = c.getBoundingClientRect();
+			if (r.height < 16 || r.height > 64) continue;
+			const leaves = [...c.querySelectorAll("*"), c].filter(
+				(el) => textLeaves.includes(el) && !el.closest(".ca-sr-only")
+			);
+			if (leaves.length !== 1) continue;
+			const node = [...leaves[0].childNodes].find((n) => n.nodeType === 3 && n.nodeValue?.trim());
+			if (!node) continue;
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			const lines = [...range.getClientRects()].filter((x) => x.width > 0);
+			if (lines.length !== 1) continue;
+			const cs = getComputedStyle(leaves[0]);
+			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+			const m = ctx.measureText("H");
+			if (!m.actualBoundingBoxAscent) continue;
+			const baseline = lines[0].top + m.fontBoundingBoxAscent;
+			const off = baseline - m.actualBoundingBoxAscent / 2 - (r.top + r.height / 2);
+			if (Math.abs(off) > o.opticalMaxPx)
+				add(
+					"optical-center",
+					"error",
+					`"${ownText(leaves[0]).slice(0, 30)}" sits ${Math.abs(off).toFixed(1)}px ${off < 0 ? "above" : "below"} the middle of its control (at most ${o.opticalMaxPx}px)`,
+					c
+				);
 		}
 	}
 
@@ -1107,8 +1272,9 @@ function inPage([only, o, rawText]: [
 	// Heuristic: a status (`role=status`, or a class token `badge`, `chip`, `pill`, `tag`, `status`
 	// on something that is not itself a control) that is painted (fill or border) and at least
 	// `statusActionShare` as tall as a painted, enabled button in the same region (its parent, or
-	// the parent's parent when the parent holds no button) looks like one more button: a status
-	// is smaller and quieter than the actions beside it.
+	// the parent's parent when the parent holds no button) and within `statusActionNearPx` of it
+	// looks like one more button: a status is smaller and quieter than the actions beside it. A
+	// button farther away in the same panel is not compared with it.
 	if (want("status-as-action")) {
 		const CTRL = "button,[role=button],input[type=submit],input[type=button]";
 		const STATUS = /(^|[-_])(badge|chip|pill|tag|status)($|[-_])/i;
@@ -1131,8 +1297,14 @@ function inPage([only, o, rawText]: [
 				region = region.parentElement;
 				near = buttons(region);
 			}
-			const h = el.getBoundingClientRect().height;
-			const twin = near.find((b) => h >= o.statusActionShare * b.getBoundingClientRect().height);
+			const r = el.getBoundingClientRect();
+			const h = r.height;
+			const twin = near.find((b) => {
+				const br = b.getBoundingClientRect();
+				const dx = Math.max(0, br.left - r.right, r.left - br.right);
+				const dy = Math.max(0, br.top - r.bottom, r.top - br.bottom);
+				return Math.hypot(dx, dy) <= o.statusActionNearPx && h >= o.statusActionShare * br.height;
+			});
 			if (twin)
 				add(
 					"status-as-action",

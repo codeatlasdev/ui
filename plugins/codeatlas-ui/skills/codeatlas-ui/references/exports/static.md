@@ -53,7 +53,7 @@ function enhanceForm(form: HTMLFormElement, opts?: EnhanceFormOptions): () => vo
 
 `import { enhanceSiteNav } from "@codeatlasdev/ui/static"`
 
-What a `siteHeader()` cannot do without script: - Escape closes the open dropdown and returns focus to its trigger (on a phone: closes the menu and focuses its button); - a click or tap outside closes them; - the menu is open on desktop and closed on a phone, re-synced when the window crosses the breakpoint (a browser without `::details-content` needs it; the others already show the nav).
+What a `siteHeader()` cannot do without script: - Escape closes the open dropdown and returns focus to its trigger (on a phone: closes the menu and focuses its button); - a click or tap outside closes them; - the menu is open on desktop and closed on a phone, re-synced when the window crosses the breakpoint (a browser without `::details-content` needs it; the others already show the nav);
 
 ```ts
 function enhanceSiteNav(root?: ParentNode): () => void
@@ -176,8 +176,8 @@ function videoFacade(o: VideoFacadeOptions): string
 | Type | Declaration | Notes |
 |---|---|---|
 | `CardGridOptions` | `interface CardGridOptions extends Common { items: CardItem[]; columns?: 2 \| 3 \| 4; headingLevel?: number; }` |  |
-| `CardItem` | `interface CardItem { title: string; text?: Rich; href?: string; external?: boolean; image?: StaticImage; icon?: Rich; meta?: string; }` |  |
-| `ContactCard` | `interface ContactCard { title: string; address?: string[]; phone?: string; email?: string; mapHref?: string; mapLabel?: string; hours?: string; }` |  |
+| `CardItem` | `interface CardItem { title: string; text?: Rich; href?: string; external?: boolean; image?: StaticImage; icon?: Rich; meta?: string; badge?: Rich; footer?: Rich; }` |  |
+| `ContactCard` | `interface ContactCard { title: string; address?: string[]; phone?: string; email?: string; mapHref?: string; mapLabel?: string; hours?: string; image?: StaticImage; }` |  |
 | `ContactCardsOptions` | `interface ContactCardsOptions extends Common { items: ContactCard[]; headingLevel?: number; }` |  |
 | `EnhanceFormError` | `interface EnhanceFormError { message: string; field?: string; status?: number; }` |  |
 | `EnhanceFormMessages` | `type EnhanceFormMessages = Partial< Pick< FormMessages, \| "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline" > >;` |  |
@@ -185,20 +185,20 @@ function videoFacade(o: VideoFacadeOptions): string
 | `FaqOptions` | `interface FaqOptions extends Common { items: { question: string; answer: Rich; open?: boolean }[]; exclusive?: string; }` |  |
 | `FooterOptions` | `interface FooterOptions extends Common { brand?: { name: string; href?: string; text?: string; logo?: StaticImage }; columns?: { title: string; links: StaticLink[] }[]; socials?: StaticLink[]; legal?: Rich; headingLevel?: number; }` |  |
 | `FormFieldOptions` | `interface FormFieldOptions { name: string; label: string; kind?: FieldKind; required?: boolean; optional?: boolean; description?: string; value?: string; placeholder?: string; options?: { value: string; label: string }[]; attrs?: Record<string, string \| number \| boolean>; locale?: string; class?: string; }` |  |
-| `GalleryOptions` | `interface GalleryOptions extends Common { images: (StaticImage & { alt: string; caption?: string })[]; }` |  |
-| `HeroOptions` | `interface HeroOptions extends Common { title: string; tag?: string; text?: Rich; variant?: "cover" \| "split"; image?: StaticImage; media?: Rich; actions?: StaticLink[]; highlights?: { label: string; value?: string }[]; headingLevel?: number; }` |  |
+| `GalleryOptions` | `interface GalleryOptions extends Common { images: (StaticImage & { alt: string; caption?: string })[]; columns?: 2 \| 3 \| 4; }` |  |
+| `HeroOptions` | `interface HeroOptions extends Common { title: Rich; tag?: string; text?: Rich; variant?: "cover" \| "split"; image?: StaticImage; media?: Rich; actions?: StaticLink[]; highlights?: { label: string; value?: string }[]; breadcrumbs?: Rich; headingLevel?: number; }` |  |
 | `LogoGridOptions` | `interface LogoGridOptions extends Common { items: LogoItem[]; }` |  |
 | `LogoItem` | `interface LogoItem { name: string; logo: StaticImage; href?: string; external?: boolean; text?: string; }` |  |
 | `NavGroup` | `interface NavGroup { label: string; items: NavLink[]; }` |  |
 | `NavLink` | `interface NavLink extends StaticLink { description?: string; }` |  |
 | `Politeness` | `type Politeness = "polite" \| "assertive";` |  |
 | `Rich` | `type Rich = string \| { html: string };` | Text (escaped) or `{ html }` (trusted markup, written as is). |
-| `SiteHeaderOptions` | `interface SiteHeaderOptions { brand: { name: string; href?: string; logo?: StaticImage }; nav: (StaticLink \| NavGroup)[]; actions?: StaticLink[]; label?: string; locale?: string; id?: string; class?: string; }` |  |
+| `SiteHeaderOptions` | `interface SiteHeaderOptions { brand: { name: string; href?: string; logo?: StaticImage }; nav: (StaticLink \| NavGroup)[]; actions?: StaticLink[]; label?: string; locale?: string; id?: string; overlay?: boolean; class?: string; }` |  |
 | `StaticFormOptions` | `interface StaticFormOptions { action: string; method?: "post" \| "get"; fields: string[]; submit: string; label?: string; hidden?: string; class?: string; }` |  |
 | `StaticImage` | `interface StaticImage { src: string; alt?: string; width?: number; height?: number; srcset?: string; sizes?: string; }` |  |
-| `StaticLink` | `interface StaticLink { label: string; href: string; external?: boolean; current?: boolean; variant?: "primary" \| "secondary"; }` |  |
-| `TeamGridOptions` | `interface TeamGridOptions extends Common { members: TeamMember[]; headingLevel?: number; }` |  |
-| `TeamMember` | `interface TeamMember { name: string; role?: string; city?: string; photo?: StaticImage; links?: StaticLink[]; }` |  |
+| `StaticLink` | `interface StaticLink { label: string; href: string; external?: boolean; current?: boolean; variant?: "primary" \| "secondary"; icon?: Rich; hreflang?: string; lang?: string; }` |  |
+| `TeamGridOptions` | `interface TeamGridOptions extends Common { members: TeamMember[]; headingLevel?: number; id?: string; }` |  |
+| `TeamMember` | `interface TeamMember { name: string; role?: string; city?: string; photo?: StaticImage; links?: StaticLink[]; detail?: Rich; }` |  |
 | `VideoFacadeOptions` | `interface VideoFacadeOptions extends Common { provider: "youtube" \| "vimeo"; id: string; title: string; poster?: StaticImage; ratio?: string; }` |  |
 
 ### CardGridOptions
@@ -220,6 +220,8 @@ function videoFacade(o: VideoFacadeOptions): string
 | `image?` | `StaticImage` |  |
 | `icon?` | `Rich` | An icon (inline SVG or an emoji), as trusted markup: `raw("<svg …>")`. |
 | `meta?` | `string` | A line under the text: a price, a date, a place. |
+| `badge?` | `Rich` | A small label over the image corner (the card corner without an image): "New", "-20%". |
+| `footer?` | `Rich` | A line at the foot of the card: a price, a date. |
 
 ### ContactCard
 
@@ -232,6 +234,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `mapHref?` | `string` | A link to the map; labelled by `mapLabel`. |
 | `mapLabel?` | `string` |  |
 | `hours?` | `string` | Opening hours or a note. |
+| `image?` | `StaticImage` | On top of the card. |
 
 ### ContactCardsOptions
 
@@ -300,12 +303,13 @@ function videoFacade(o: VideoFacadeOptions): string
 | Field | Type | Notes |
 |---|---|---|
 | `images` | `(StaticImage & { alt: string; caption?: string })[]` | `alt` is required: say what the photo shows, or `""` for a decoration. |
+| `columns?` | `2 \| 3 \| 4` | Columns from 900px up (2 below, on phones too). 4 stays 4 and never drops to 3, so 8 photos never end on a short row. Default 3. |
 
 ### HeroOptions
 
 | Field | Type | Notes |
 |---|---|---|
-| `title` | `string` |  |
+| `title` | `Rich` | Text, or `raw("Acme<sup>®</sup>")` for a mark. |
 | `tag?` | `string` | Small label above the title. |
 | `text?` | `Rich` |  |
 | `variant?` | `"cover" \| "split"` | `cover`: the image fills the band behind the text. `split`: a gradient band, the text left and `media` right. |
@@ -313,6 +317,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `media?` | `Rich` | The `split` aside: a picture, a video facade, a logo. |
 | `actions?` | `StaticLink[]` |  |
 | `highlights?` | `{ label: string; value?: string }[]` | A strip of facts under the band: `{ value: "20 years", label: "on the road" }`. |
+| `breadcrumbs?` | `Rich` | Breadcrumbs above the title: the markup of `breadcrumbs()` from `@codeatlasdev/ui/static/sections`, wrapped in `raw()`. Over a `cover` image they read light (the `media` look) unless their `tone` says otherwise. |
 | `headingLevel?` | `number` | Default 1. |
 
 ### LogoGridOptions
@@ -354,6 +359,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `label?` | `string` | Accessible name of the `<nav>`. Default: `Main` / `Principal`. |
 | `locale?` | `string` | Language of the built-in words. Default `en`. |
 | `id?` | `string` | Needed once more than one header is on a page (exclusive groups share it). Default `ca-mk-nav`. |
+| `overlay?` | `boolean` | Transparent over the hero at the top of the page (put the header just before it), solid once the page scrolls past 24px. CSS only (a scroll-driven animation): a browser without one keeps the header solid. |
 | `class?` | `string` |  |
 
 ### StaticFormOptions
@@ -388,6 +394,9 @@ function videoFacade(o: VideoFacadeOptions): string
 | `external?` | `boolean` | Opens in a new tab with `rel="noopener noreferrer"`, and says so to a screen reader. |
 | `current?` | `boolean` | The link to the current page: `aria-current="page"`. |
 | `variant?` | `"primary" \| "secondary"` | For a call to action: `primary` (default) or `secondary`. |
+| `icon?` | `Rich` | An icon (trusted markup) before the text, hidden from assistive tech: the label stays the name. |
+| `hreflang?` | `string` | Language of the page it points to. |
+| `lang?` | `string` | Language of the label, when it differs from the page. |
 
 ### TeamGridOptions
 
@@ -395,6 +404,7 @@ function videoFacade(o: VideoFacadeOptions): string
 |---|---|---|
 | `members` | `TeamMember[]` |  |
 | `headingLevel?` | `number` |  |
+| `id?` | `string` | Prefix of the popover ids (`<id>-<n>`). Set it when a page has two team grids with details. Default `ca-mk-team`. |
 
 ### TeamMember
 
@@ -405,6 +415,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `city?` | `string` |  |
 | `photo?` | `StaticImage` |  |
 | `links?` | `StaticLink[]` | Socials or a mail address: `{ label: "LinkedIn", href }`. The label is the accessible name. |
+| `detail?` | `Rich` | More about the person (text or trusted markup): the card opens it in a native popover (Esc closes it, no script). |
 
 ### VideoFacadeOptions
 

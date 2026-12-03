@@ -4,7 +4,11 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 GlobalRegistrator.register();
 afterAll(() => GlobalRegistrator.unregister());
 
-const S = await import("../src/lib/static/index.js");
+const S = {
+	...(await import("../src/lib/static/index.js")),
+	...(await import("../src/lib/static/carousel.js")),
+	...(await import("../src/lib/static/sections.js")),
+};
 
 const mount = (html: string) => {
 	document.body.innerHTML = html;
@@ -26,7 +30,14 @@ describe("static blocks write HTML and nothing else (#753)", () => {
 			columns: [{ title: "Co", links: [{ label: "A", href: "/a" }] }],
 		}),
 		S.videoFacade({ provider: "youtube", id: "abc_123", title: "Tour" }),
-		S.siteHeader({ brand: { name: "Acme" }, nav: [{ label: "Home", href: "/" }] }),
+		S.siteHeader({ brand: { name: "Acme" }, nav: [{ label: "Home", href: "/" }], overlay: true }),
+		S.breadcrumbs({ items: [{ label: "Home", href: "/" }, { label: "Now" }] }),
+		S.timeline({ items: [{ label: "2020", title: "Start" }] }),
+		S.facts({ items: [{ value: "20", label: "years" }] }),
+		S.section({ title: "T", body: "B", tone: "inverse" }),
+		S.floatingLink({ href: "/chat", label: "Chat", icon: S.raw("<svg></svg>") }),
+		S.carousel({ label: "News", interval: 4000, slides: [{ id: "a", label: "A", body: "x" }] }),
+		S.teamGrid({ members: [{ name: "Ana", detail: "Bio" }] }),
 		S.staticForm({
 			action: "/x",
 			fields: [S.formField({ name: "a", label: "A" })],
@@ -485,5 +496,576 @@ describe("enhanceSiteNav (#754)", () => {
 		(groups[0] as HTMLDetailsElement).open = true;
 		key("Escape");
 		expect((groups[0] as HTMLDetailsElement).open).toBe(true);
+	});
+});
+
+describe("breadcrumbs", () => {
+	const items = [{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: "Item" }];
+
+	it("a named nav with an ordered list: links, then the current page as a span", () => {
+		const root = mount(S.breadcrumbs({ items }));
+		const nav = root.querySelector("nav.ca-mk-crumbs");
+		expect(nav?.getAttribute("aria-label")).toBe("Breadcrumb");
+		expect(nav?.querySelectorAll("ol > li")).toHaveLength(3);
+		expect([...root.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+			"/",
+			"/shop",
+		]);
+		const last = root.querySelector("li:last-child > *");
+		expect(last?.tagName).toBe("SPAN");
+		expect(last?.getAttribute("aria-current")).toBe("page");
+	});
+
+	it("the separators are not text: the list reads as its labels alone", () => {
+		expect(mount(S.breadcrumbs({ items })).querySelector("nav")?.textContent).toBe("HomeShopItem");
+	});
+
+	it("the last item is the current page even when it has an href; a middle one without href is text", () => {
+		const root = mount(
+			S.breadcrumbs({
+				items: [{ label: "A" }, { label: "B", href: "/b" }, { label: "C", href: "/c" }],
+			})
+		);
+		expect(root.querySelectorAll("a")).toHaveLength(1);
+		expect(root.querySelector('[aria-current="page"]')?.textContent).toBe("C");
+	});
+
+	it("takes a label, a tone and rich labels; escapes the rest; neutralises a script URL", () => {
+		const root = mount(
+			S.breadcrumbs({
+				label: "Trail",
+				tone: "media",
+				items: [
+					{ label: S.raw("R<sup>®</sup>"), href: "javascript:alert(1)" },
+					{ label: "<b>x</b>" },
+				],
+			})
+		);
+		expect(root.querySelector("nav")?.getAttribute("aria-label")).toBe("Trail");
+		expect(root.querySelector("nav")?.getAttribute("data-tone")).toBe("media");
+		expect(root.querySelector("a sup")?.textContent).toBe("®");
+		expect(root.querySelector("a")?.getAttribute("href")).toBe("#");
+		expect(root.querySelector("b")).toBeNull();
+	});
+
+	it("speaks pt-BR", () => {
+		const root = mount(S.breadcrumbs({ items, locale: "pt-BR" }));
+		expect(root.querySelector("nav")?.getAttribute("aria-label")).toBe("Trilha de navegação");
+	});
+});
+
+describe("hero: rich title and breadcrumbs", () => {
+	it("a string title is escaped as before; raw() writes markup", () => {
+		expect(mount(S.hero({ title: "<i>a</i> & b" })).querySelector("h1")?.textContent).toBe(
+			"<i>a</i> & b"
+		);
+		const root = mount(S.hero({ title: S.raw("Acme<sup>®</sup>") }));
+		expect(root.querySelector("h1 sup")?.textContent).toBe("®");
+	});
+
+	it("breadcrumbs sit above the title, inside the copy", () => {
+		const crumbs = S.raw(S.breadcrumbs({ items: [{ label: "Home", href: "/" }, { label: "T" }] }));
+		const root = mount(S.hero({ title: "T", image: img, breadcrumbs: crumbs }));
+		const nav = root.querySelector(".ca-mk-hero__copy nav.ca-mk-crumbs");
+		const h1 = root.querySelector("h1") as Element;
+		expect(nav).not.toBeNull();
+		expect((nav as Element).compareDocumentPosition(h1) & 4).toBe(4);
+	});
+});
+
+describe("timeline, facts, section", () => {
+	it("timeline: an ordered list of label, heading and text; the heading level is chosen", () => {
+		const root = mount(
+			S.timeline({
+				items: [
+					{ label: "2019", title: "Founded", text: "Two people." },
+					{ label: S.raw("<b>2022</b>"), title: S.raw("Grew<sup>1</sup>") },
+				],
+			})
+		);
+		const items = root.querySelectorAll("ol.ca-mk-timeline > li");
+		expect(items).toHaveLength(2);
+		expect(items[0]?.querySelector(".ca-mk-timeline__label")?.textContent).toBe("2019");
+		expect(items[0]?.querySelector("h3")?.textContent).toBe("Founded");
+		expect(items[0]?.querySelector(".ca-mk-timeline__text")?.textContent).toBe("Two people.");
+		expect(items[1]?.querySelector(".ca-mk-timeline__label b")?.textContent).toBe("2022");
+		expect(items[1]?.querySelector(".ca-mk-timeline__text")).toBeNull();
+		expect(
+			mount(S.timeline({ headingLevel: 2, items: [{ label: "1", title: "x" }] })).querySelector(
+				"h2"
+			)
+		).not.toBeNull();
+	});
+
+	it("facts: a description list whose term is the label; the value follows it in the markup", () => {
+		const root = mount(
+			S.facts({
+				items: [
+					{ value: S.raw("20<small>+</small>"), label: "years" },
+					{ value: "3", label: "<x>" },
+				],
+			})
+		);
+		const rows = root.querySelectorAll("dl.ca-mk-facts > div");
+		expect(rows).toHaveLength(2);
+		expect(rows[0]?.children[0]?.tagName).toBe("DT");
+		expect(rows[0]?.children[0]?.textContent).toBe("years");
+		expect(rows[0]?.children[1]?.tagName).toBe("DD");
+		expect(rows[0]?.querySelector("dd small")?.textContent).toBe("+");
+		expect(rows[1]?.querySelector("dt")?.textContent).toBe("<x>");
+	});
+
+	it("section: a band labelled by its title, with intro, body and outro", () => {
+		const root = mount(
+			S.section({
+				id: "why",
+				title: "Why us",
+				intro: "Short.",
+				outro: S.raw("<a href='/x'>More</a>"),
+				body: S.raw(S.facts({ items: [{ value: "1", label: "a" }] })),
+			})
+		);
+		const s = root.querySelector("section.ca-mk-section");
+		expect(s?.getAttribute("id")).toBe("why");
+		const h = s?.querySelector("h2");
+		expect(h?.textContent).toBe("Why us");
+		expect(s?.getAttribute("aria-labelledby")).toBe(h?.getAttribute("id") as string);
+		expect(root.querySelectorAll(`#${h?.getAttribute("id")}`)).toHaveLength(1);
+		expect(s?.querySelector(".ca-mk-section__intro")?.textContent).toBe("Short.");
+		expect(s?.querySelector(".ca-mk-section__body dl.ca-mk-facts")).not.toBeNull();
+		expect(s?.querySelector(".ca-mk-section__outro a")?.getAttribute("href")).toBe("/x");
+	});
+
+	it("section: no title, no heading and no aria-labelledby; the tone is a data attribute", () => {
+		const root = mount(S.section({ body: "B" }));
+		const s = root.querySelector("section");
+		expect(s?.querySelector("h2, h3")).toBeNull();
+		expect(s?.hasAttribute("aria-labelledby")).toBe(false);
+		expect(s?.hasAttribute("data-theme-scope")).toBe(false);
+		expect(
+			mount(S.section({ body: "B", tone: "muted" }))
+				.querySelector("section")
+				?.getAttribute("data-tone")
+		).toBe("muted");
+	});
+
+	it("section: inverse takes the dark theme scope; the heading level is 2 or 3; text is escaped", () => {
+		const root = mount(
+			S.section({ title: "<i>t</i>", headingLevel: 3, body: "<b>b</b>", tone: "inverse" })
+		);
+		const s = root.querySelector("section");
+		expect(s?.getAttribute("data-theme-scope")).toBe("dark");
+		expect(s?.querySelector("h3")?.textContent).toBe("<i>t</i>");
+		expect(root.querySelector("b, i")).toBeNull();
+	});
+
+	it("two sections with different titles never share a title id", () => {
+		const root = mount(S.section({ title: "A", body: "" }) + S.section({ title: "B", body: "" }));
+		const ids = [...root.querySelectorAll("h2")].map((h) => h.id);
+		expect(new Set(ids).size).toBe(2);
+	});
+});
+
+describe("gallery columns", () => {
+	const images = Array.from({ length: 8 }, (_, i) => ({ ...img, alt: `p${i}` }));
+	it("carries its column count: 3 by default, 2 or 4 on request", () => {
+		expect(mount(S.gallery({ images })).querySelector("ul")?.getAttribute("data-cols")).toBe("3");
+		expect(
+			mount(S.gallery({ images, columns: 4 }))
+				.querySelector("ul")
+				?.getAttribute("data-cols")
+		).toBe("4");
+		expect(
+			mount(S.gallery({ images, columns: 2 }))
+				.querySelector("ul")
+				?.getAttribute("data-cols")
+		).toBe("2");
+	});
+});
+
+describe("StaticLink icon, hreflang and lang", () => {
+	const icon = S.raw("<svg><path/></svg>");
+	it("an action puts its icon, hidden from assistive tech, before the text", () => {
+		const a = mount(S.actions([{ label: "Call", href: "/c", icon }])).querySelector("a") as Element;
+		expect(a.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
+		expect(a.firstElementChild?.querySelector("svg")).not.toBeNull();
+		expect(a.textContent).toBe("Call");
+	});
+
+	it("hreflang and lang reach the <a>", () => {
+		const a = mount(
+			S.actions([{ label: "EN", href: "/en", hreflang: "en", lang: "en" }])
+		).querySelector("a");
+		expect(a?.getAttribute("hreflang")).toBe("en");
+		expect(a?.getAttribute("lang")).toBe("en");
+		expect(
+			mount(S.actions([{ label: "x", href: "/" }]))
+				.querySelector("a")
+				?.hasAttribute("lang")
+		).toBe(false);
+	});
+
+	it("an icon-only footer social keeps its name as visually hidden text", () => {
+		const a = mount(
+			S.siteFooter({
+				socials: [{ label: "Instagram", href: "https://i.test", icon, external: true }],
+			})
+		).querySelector(".ca-mk-footer__socials a") as Element;
+		expect(a.querySelector('[aria-hidden="true"] svg')).not.toBeNull();
+		expect(a.querySelector(".ca-sr-only")?.textContent).toBe("Instagram");
+		expect(a.textContent).toContain("Instagram");
+	});
+
+	it("a header nav link takes an icon and a language", () => {
+		const a = mount(
+			S.siteHeader({
+				brand: { name: "A" },
+				nav: [{ label: "EN", href: "/en", icon, hreflang: "en" }],
+			})
+		).querySelector(".ca-mk-nav__link") as Element;
+		expect(a.querySelector('[aria-hidden="true"] svg')).not.toBeNull();
+		expect(a.getAttribute("hreflang")).toBe("en");
+	});
+});
+
+describe("team detail popover", () => {
+	const html = () =>
+		S.teamGrid({
+			id: "team",
+			members: [
+				{
+					name: "Ana",
+					role: "CEO",
+					photo: { src: "/ana.jpg", alt: "" },
+					detail: S.raw("<p>Bio <em>here</em></p>"),
+				},
+				{ name: "Bia" },
+				{ name: "Caio", detail: "Plain <b>text</b>" },
+			],
+		});
+
+	it("a member with detail has a button that opens a native popover with photo, name, role and detail", () => {
+		const root = mount(html());
+		const btn = root.querySelector("button[popovertarget]") as Element;
+		const pop = root.querySelector(`[popover]#${btn.getAttribute("popovertarget")}`) as Element;
+		expect(pop).not.toBeNull();
+		expect(btn.getAttribute("type")).toBe("button");
+		expect(btn.textContent).toBe("Ana");
+		expect(pop.querySelector("img")?.getAttribute("src")).toBe("/ana.jpg");
+		expect(pop.textContent).toContain("Ana");
+		expect(pop.textContent).toContain("CEO");
+		expect(pop.querySelector("em")?.textContent).toBe("here");
+		expect(pop.getAttribute("role")).toBe("dialog");
+		expect(root.querySelector(`#${pop.getAttribute("aria-labelledby")}`)?.textContent).toBe("Ana");
+	});
+
+	it("only the members with detail get one; ids are unique; the heading keeps the name", () => {
+		const root = mount(html());
+		expect(root.querySelectorAll("button[popovertarget]")).toHaveLength(2);
+		expect(root.querySelectorAll("[popover]")).toHaveLength(2);
+		const ids = [...root.querySelectorAll("[id]")].map((e) => e.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(root.querySelector(".ca-mk-member__name")?.textContent).toBe("Ana");
+	});
+
+	it("a plain-string detail is escaped", () => {
+		expect(mount(html()).querySelector("b")).toBeNull();
+	});
+
+	it("a grid with no detail has no button and no popover", () => {
+		const root = mount(S.teamGrid({ members: [{ name: "Bia" }] }));
+		expect(root.querySelector("button, [popover]")).toBeNull();
+	});
+});
+
+describe("card badge and footer, contact image", () => {
+	it("a card takes a badge and a footer slot, both rich", () => {
+		const root = mount(
+			S.cardGrid({
+				items: [
+					{ title: "A", image: img, badge: S.raw("<b>New</b>"), footer: "From $9" },
+					{ title: "B" },
+				],
+			})
+		);
+		const [a, b] = root.querySelectorAll("li.ca-mk-card");
+		expect(a?.querySelector(".ca-mk-card__badge b")?.textContent).toBe("New");
+		expect(a?.querySelector(".ca-mk-card__footer")?.textContent).toBe("From $9");
+		expect(b?.querySelector(".ca-mk-card__badge, .ca-mk-card__footer")).toBeNull();
+	});
+
+	it("a contact card puts its image first", () => {
+		const root = mount(
+			S.contactCards({ items: [{ title: "HQ", image: { ...img, alt: "Front" } }, { title: "B" }] })
+		);
+		const [a, b] = root.querySelectorAll("li.ca-mk-contact");
+		expect(a?.firstElementChild?.tagName).toBe("IMG");
+		expect(a?.firstElementChild?.getAttribute("alt")).toBe("Front");
+		expect(b?.querySelector("img")).toBeNull();
+	});
+});
+
+describe("overlay header", () => {
+	it("overlay is a data attribute the stylesheet reads; the nav enhancer leaves it alone", () => {
+		const header = (overlay?: boolean) =>
+			mount(S.siteHeader({ brand: { name: "A" }, nav: [], overlay })).querySelector(
+				"header"
+			) as HTMLElement;
+		expect(header().hasAttribute("data-overlay")).toBe(false);
+		const h = header(true);
+		expect(h.hasAttribute("data-overlay")).toBe(true);
+		(window as unknown as { matchMedia: unknown }).matchMedia = () => ({
+			matches: false,
+			addEventListener() {},
+			removeEventListener() {},
+		});
+		const off = S.enhanceSiteNav(document.body);
+		expect([...h.attributes].map((x) => x.name).sort()).toEqual(["class", "data-overlay"]);
+		off();
+	});
+});
+
+describe("floatingLink", () => {
+	it("a link with its label as the name; an icon is hidden from assistive tech", () => {
+		const root = mount(
+			S.floatingLink({ href: "/chat", label: "Chat with us", icon: S.raw("<svg></svg>") })
+		);
+		const a = root.querySelector("a.ca-mk-fab") as Element;
+		expect(a.getAttribute("href")).toBe("/chat");
+		expect(a.getAttribute("data-icon")).not.toBeNull();
+		expect(a.querySelector('[aria-hidden="true"] svg')).not.toBeNull();
+		expect(a.querySelector(".ca-mk-fab__label")?.textContent).toBe("Chat with us");
+	});
+
+	it("without an icon the label is always shown (no data-icon); the URL is made safe; external opens a tab", () => {
+		const a = mount(
+			S.floatingLink({ href: "javascript:x", label: "Go", external: true })
+		).querySelector("a") as Element;
+		expect(a.hasAttribute("data-icon")).toBe(false);
+		expect(a.getAttribute("href")).toBe("#");
+		expect(a.getAttribute("target")).toBe("_blank");
+		expect(a.getAttribute("rel")).toBe("noopener noreferrer");
+	});
+});
+
+describe("carousel", () => {
+	const slides = [
+		{ id: "one", label: "First", body: "<one>" },
+		{ id: "two", label: "Second", body: S.raw("<p>two</p>") },
+		{ id: "three", label: "Third", body: "three" },
+	];
+
+	it("without script: the first slide is visible, the others hidden; a named region", () => {
+		const root = mount(S.carousel({ slides, label: "News" }));
+		const c = root.querySelector("[data-ca-carousel]") as Element;
+		expect(c.getAttribute("aria-roledescription")).toBe("carousel");
+		expect(c.getAttribute("aria-label")).toBe("News");
+		const s = [...root.querySelectorAll(".ca-mk-carousel__slide")];
+		expect(s.map((e) => e.hasAttribute("hidden"))).toEqual([false, true, true]);
+		expect(s.map((e) => e.id)).toEqual(["one", "two", "three"]);
+		expect(s[0]?.textContent).toBe("<one>");
+		expect(s[1]?.querySelector("p")?.textContent).toBe("two");
+		expect(root.querySelector("button, [role=tablist]")).toBeNull();
+	});
+
+	it("writes the interval and the strings for the script; English by default", () => {
+		const c = mount(S.carousel({ slides, label: "N", interval: 4000 })).querySelector(
+			"[data-ca-carousel]"
+		) as HTMLElement;
+		expect(c.dataset.interval).toBe("4000");
+		expect(c.dataset.pause).toBe("Pause");
+		expect(c.dataset.play).toBe("Play");
+		expect(c.dataset.slideOf).toBe("Slide {n} of {total}");
+		const d = mount(
+			S.carousel({
+				slides,
+				label: "N",
+				pause: "Pausar",
+				play: "Reproduzir",
+				slideOf: "{n} de {total}",
+			})
+		).querySelector("[data-ca-carousel]") as HTMLElement;
+		expect(d.dataset.pause).toBe("Pausar");
+		expect(d.hasAttribute("data-interval")).toBe(false);
+	});
+
+	it("refuses a slide id that is not an id; an empty list writes nothing", () => {
+		expect(() =>
+			S.carousel({ label: "N", slides: [{ id: 'a"b', label: "x", body: "" }] })
+		).toThrow();
+		expect(S.carousel({ label: "N", slides: [] })).toBe("");
+	});
+});
+
+describe("enhanceCarousel", () => {
+	type Timer = { fn: () => void; ms: number; live: boolean };
+	let timers: Timer[] = [];
+	const realSet = globalThis.setInterval;
+	const realClear = globalThis.clearInterval;
+	const reduce = { matches: false };
+	let off: () => void = () => {};
+	beforeEach(() => {
+		off();
+		timers = [];
+		reduce.matches = false;
+		(globalThis as unknown as { setInterval: unknown }).setInterval = (
+			fn: () => void,
+			ms: number
+		) => timers.push({ fn, ms, live: true });
+		(globalThis as unknown as { clearInterval: unknown }).clearInterval = (id: number) => {
+			if (timers[id - 1]) (timers[id - 1] as Timer).live = false;
+		};
+		(window as unknown as { matchMedia: unknown }).matchMedia = (q: string) => ({
+			get matches() {
+				return q.includes("reduce") ? reduce.matches : false;
+			},
+			addEventListener() {},
+			removeEventListener() {},
+		});
+	});
+	afterAll(() => {
+		globalThis.setInterval = realSet;
+		globalThis.clearInterval = realClear;
+	});
+	const slides = ["a", "b", "c"].map((id) => ({ id, label: id.toUpperCase(), body: `body ${id}` }));
+	const setup = (interval?: number) => {
+		const root = mount(S.carousel({ slides, label: "News", interval }));
+		off = S.enhanceCarousel(root);
+		const c = root.querySelector("[data-ca-carousel]") as HTMLElement;
+		return {
+			root,
+			c,
+			tabs: [...c.querySelectorAll<HTMLElement>('[role="tab"]')],
+			panels: [...c.querySelectorAll<HTMLElement>(".ca-mk-carousel__slide")],
+			toggle: c.querySelector<HTMLButtonElement>(".ca-mk-carousel__toggle"),
+		};
+	};
+	const live = () => timers.filter((t) => t.live);
+	const tick = () => live()[0]?.fn();
+	const shown = (panels: HTMLElement[]) => panels.map((p) => !p.hasAttribute("hidden"));
+
+	it("builds a tablist named after the slides; one tab selected; the others inert and hidden", () => {
+		const { c, tabs, panels } = setup();
+		expect(c.querySelector('[role="tablist"]')).not.toBeNull();
+		expect(tabs.map((t) => t.textContent)).toEqual(["A", "B", "C"]);
+		expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
+		expect(tabs.map((t) => t.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+		expect(tabs[1]?.getAttribute("aria-controls")).toBe("b");
+		expect(panels.map((p) => p.getAttribute("role"))).toEqual(["tabpanel", "tabpanel", "tabpanel"]);
+		expect(panels[1]?.getAttribute("aria-labelledby")).toBe(tabs[1]?.id as string);
+		expect(panels[1]?.getAttribute("aria-label")).toBe("Slide 2 of 3");
+		expect(panels.map((p) => p.hasAttribute("inert"))).toEqual([false, true, true]);
+		expect(shown(panels)).toEqual([true, false, false]);
+	});
+
+	it("a click on a tab shows its slide", () => {
+		const { tabs, panels } = setup();
+		tabs[2]?.click();
+		expect(shown(panels)).toEqual([false, false, true]);
+		expect(tabs[2]?.getAttribute("aria-selected")).toBe("true");
+		expect(panels[0]?.hasAttribute("inert")).toBe(true);
+		expect(panels[2]?.hasAttribute("inert")).toBe(false);
+	});
+
+	it("Arrow keys in the tablist move and wrap, focus follows; Home and End jump", () => {
+		const { tabs, panels } = setup();
+		const press = (el: HTMLElement | undefined, key: string) =>
+			el?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+		press(tabs[0], "ArrowLeft");
+		expect(shown(panels)).toEqual([false, false, true]);
+		expect(document.activeElement).toBe(tabs[2] as Element);
+		press(tabs[2], "ArrowRight");
+		expect(shown(panels)).toEqual([true, false, false]);
+		press(tabs[0], "End");
+		expect(shown(panels)).toEqual([false, false, true]);
+		press(tabs[2], "Home");
+		expect(shown(panels)).toEqual([true, false, false]);
+	});
+
+	it("with no interval: no Pause button, no timer", () => {
+		const { toggle } = setup();
+		expect(toggle).toBeNull();
+		expect(live()).toHaveLength(0);
+	});
+
+	it("with an interval: the Pause button is the first control and a timer rotates the slides", () => {
+		const { c, toggle, panels } = setup(3000);
+		expect(c.querySelector("button") === toggle).toBe(true);
+		expect(toggle?.getAttribute("aria-label") ?? toggle?.textContent).toBe("Pause");
+		expect(live()[0]?.ms).toBe(3000);
+		tick();
+		expect(shown(panels)).toEqual([false, true, false]);
+		tick();
+		tick();
+		expect(shown(panels)).toEqual([true, false, false]);
+	});
+
+	it("Pause stops the timer and says Play; Play restarts it", () => {
+		const { toggle } = setup(3000);
+		toggle?.click();
+		expect(live()).toHaveLength(0);
+		expect(toggle?.getAttribute("aria-label")).toBe("Play");
+		toggle?.click();
+		expect(live()).toHaveLength(1);
+		expect(toggle?.getAttribute("aria-label")).toBe("Pause");
+	});
+
+	it("hover and focus inside stop the rotation and give it back; an explicit pause is never undone", () => {
+		const { c, toggle } = setup(3000);
+		c.dispatchEvent(new Event("mouseenter"));
+		expect(live()).toHaveLength(0);
+		c.dispatchEvent(new Event("mouseleave"));
+		expect(live()).toHaveLength(1);
+		c.dispatchEvent(new Event("focusin", { bubbles: true }));
+		expect(live()).toHaveLength(0);
+		c.dispatchEvent(new Event("focusout", { bubbles: true }));
+		expect(live()).toHaveLength(1);
+		toggle?.click();
+		c.dispatchEvent(new Event("mouseenter"));
+		c.dispatchEvent(new Event("mouseleave"));
+		c.dispatchEvent(new Event("focusout", { bubbles: true }));
+		expect(live()).toHaveLength(0);
+	});
+
+	it("prefers-reduced-motion: no rotation until the user presses Play", () => {
+		reduce.matches = true;
+		const { toggle } = setup(3000);
+		expect(live()).toHaveLength(0);
+		expect(toggle?.getAttribute("aria-label")).toBe("Play");
+		toggle?.click();
+		expect(live()).toHaveLength(1);
+	});
+
+	it("the live region is off while rotating and polite when it is not", () => {
+		const { c, toggle } = setup(3000);
+		const region = c.querySelector("[aria-live]") as Element;
+		expect(region.getAttribute("aria-live")).toBe("off");
+		toggle?.click();
+		expect(region.getAttribute("aria-live")).toBe("polite");
+	});
+
+	it("a swipe moves one slide; a tap does not", () => {
+		const { c, panels } = setup();
+		const vp = c.querySelector(".ca-mk-carousel__viewport") as Element;
+		const at = (type: string, x: number) =>
+			vp.dispatchEvent(new MouseEvent(type, { clientX: x, bubbles: true }));
+		at("pointerdown", 200);
+		at("pointerup", 205);
+		expect(shown(panels)).toEqual([true, false, false]);
+		at("pointerdown", 200);
+		at("pointerup", 100);
+		expect(shown(panels)).toEqual([false, true, false]);
+		at("pointerdown", 100);
+		at("pointerup", 200);
+		expect(shown(panels)).toEqual([true, false, false]);
+	});
+
+	it("taking it away restores the no-script markup and stops the timer", () => {
+		const { c, panels } = setup(3000);
+		off();
+		expect(live()).toHaveLength(0);
+		expect(c.querySelector('[role="tablist"], button')).toBeNull();
+		expect(panels.map((p) => p.hasAttribute("hidden"))).toEqual([false, true, true]);
+		expect(panels.some((p) => p.hasAttribute("inert") || p.hasAttribute("role"))).toBe(false);
 	});
 });

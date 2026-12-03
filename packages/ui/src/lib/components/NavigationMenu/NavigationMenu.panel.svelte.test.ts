@@ -41,10 +41,38 @@ describe("NavigationMenu bar items", () => {
 			getComputedStyle(other).backgroundColor
 		);
 		expect(link("Inbox").element().querySelector(".ca-navmenu__badge")?.textContent).toBe("7");
-		await expect
-			.element(page.getByRole("link", { name: /^Inbox.*Conversations.*7/ }))
-			.toBeVisible();
+		await expect.element(page.getByRole("link", { name: /^Inbox.*7 waiting$/ })).toBeVisible();
+		const badge = link("Inbox").element().querySelector(".ca-navmenu__badge") as HTMLElement;
+		expect(badge.dataset.tone).toBe("error");
+		expect(getComputedStyle(badge).backgroundColor).not.toBe(
+			getComputedStyle(
+				trigger("Sales").element().querySelector(".ca-navmenu__badge") as HTMLElement
+			).backgroundColor
+		);
 		expect(await checkA11y(panel())).toHaveNoViolations();
+	});
+
+	it("pill: a toned badge on the current group keeps its tone", async () => {
+		await render(Harness, { currentTone: "error" });
+		const badge = trigger("Sales").element().querySelector(".ca-navmenu__badge") as HTMLElement;
+		const plain = document.createElement("span");
+		plain.className = "ca-navmenu__badge";
+		plain.dataset.tone = "error";
+		document.body.append(plain);
+		expect(getComputedStyle(badge).backgroundColor).toBe(getComputedStyle(plain).backgroundColor);
+		plain.remove();
+	});
+
+	it("labels=current: only the current group shows its text; the others keep it as their name", async () => {
+		const screen = await render(Harness, { labels: "current" });
+		const text = (el: Element) =>
+			[...el.querySelectorAll(".ca-navmenu__label")].map((n) => n.getBoundingClientRect().width);
+		expect(text(trigger("Sales").element())[0]).toBeGreaterThan(8);
+		expect(text(trigger("Support").element())[0]).toBeLessThanOrEqual(1);
+		expect(text(link("Home").element())[0]).toBeLessThanOrEqual(1);
+		await expect.element(page.getByRole("button", { name: "Support", exact: true })).toBeVisible();
+		await expect.element(page.getByRole("link", { name: "Home", exact: true })).toBeVisible();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
 	it("sections are named groups with a title and sit in two columns", async () => {

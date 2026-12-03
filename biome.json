@@ -39,6 +39,7 @@
 			"!**/.svelte-check",
 			"!**/.astro",
 			"!**/.cache",
+			"!**/.logs",
 			"!**/__screenshots__",
 			"!**/.vitest",
 			"!**/test-results",

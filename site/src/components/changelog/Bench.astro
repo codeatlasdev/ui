@@ -113,10 +113,15 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).repla
 		color: var(--ca-text-secondary);
 		font-size: var(--ca-font-size-body2);
 	}
+	/* A phone: the label takes the whole line, the bar and its value share the next one, so a long label never
+	 * wraps into a narrow column beside the number. */
 	@media (max-width: 599.98px) {
 		.bench__row {
-			grid-template-columns: minmax(0, 1fr) max-content;
-			grid-template-areas: "label value" "track track";
+			/* One value column for every row (subgrid would need the list to be the grid): wide enough for "0.14 or
+			 * less", so the bars of a figure end at the same x. */
+			grid-template-columns: minmax(0, 1fr) 7.5rem;
+			grid-template-areas: "label label" "track value";
+			gap: var(--ca-space-1) var(--ca-space-3);
 		}
 		.bench__label {
 			grid-area: label;

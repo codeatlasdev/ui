@@ -12,6 +12,7 @@ The installed package outranks this file: `get_component("NavigationMenu")` (MCP
 | `closeDelay?` | `number` | `250` | Milliseconds a panel stays open after the pointer leaves, so it can cross into it. |
 | `focusOnOpen?` | `'trigger' \| 'first'` | `'trigger'` | Where a panel opened from the keyboard (Enter, Space) puts focus: on its button (default, the disclosure pattern) or on its first link. ArrowDown always goes to the first link. |
 | `variant?` | `'default' \| 'pill'` | `'default'` | `pill` draws the list as one rounded bar centered in its container, and opens every panel centered under the whole bar (the same place for each group, always inside the window) instead of under its own button. |
+| `labels?` | `'all' \| 'current'` | `'all'` | `current` shows the text of the current group only; the other top-level items with an icon show the icon (their text stays their accessible name). For a bar that runs out of room on a mid-size window: switch it from the width your bar runs out of room at. Default `all`. |
 
 Snippets: `children`: `NavigationMenuItem`s (a button with a panel) and `NavigationMenuLink`s (a plain link).
 
@@ -19,6 +20,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
 
 Forwards other attributes to `<nav>`.
 
-Parts: `ca-navmenu` `ca-navmenu__list`
+Parts: `ca-navmenu` `ca-navmenu__chevron` `ca-navmenu__entry` `ca-navmenu__list`
 
-Data attributes: `data-variant` (`pill`)
+Data attributes: `data-current`, `data-labels` (`current`), `data-variant` (`pill`)

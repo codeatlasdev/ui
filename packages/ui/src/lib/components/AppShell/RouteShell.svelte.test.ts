@@ -47,6 +47,34 @@ describe("RouteHeader (#1180 #1103)", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
+	it("a pushed screen hides the bottom bar in the same render, and its space", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const screen = await render(Harness, { start: "/propostas", pushed: true });
+		await expect.element(bar()).toBeVisible();
+		api(screen).go("/propostas/12");
+		await settled();
+		expect(bar().query()).toBeNull();
+		expect(getComputedStyle(content().closest(".ca-main") as HTMLElement).paddingBottom).toBe(
+			"0px"
+		);
+		api(screen).go("/propostas");
+		await settled();
+		await expect.element(bar()).toBeVisible();
+	});
+
+	it("keeps a photo beside Back on a detail header", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		const screen = await render(Harness, { start: "/propostas/12" });
+		await expect.element(page.getByRole("button", { name: "Back" })).toBeVisible();
+		const photo = page.getByTestId("photo").element();
+		const back = page.getByRole("button", { name: "Back" }).element();
+		expect(photo.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+			back.getBoundingClientRect().right
+		);
+		expect(header().querySelector("[data-testid=brand]")).toBeNull();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
 	it("keeps the brand and no Back on a tab root", async () => {
 		await page.viewport(...VIEWPORTS.mobile);
 		await render(Harness, {});

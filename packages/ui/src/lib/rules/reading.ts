@@ -121,6 +121,19 @@ export const text: RuleTopic = {
 			detector: "label-measure",
 		},
 		{
+			id: "control-wrap",
+			title: "A control in a row keeps its label on one line",
+			check:
+				"In a row of three or more links or buttons (a nav, tabs, a toolbar, a segmented group), no label breaks into two lines while the others fit on one.",
+			why: "A wrapped item breaks the row's one baseline, changes its height and reads as two items; it is the row running out of room.",
+			fix: "Let the row collapse instead of squeezing the label: `DocsHeader` moves its sections into the menu, `Tabs` scroll, a toolbar sends the rest to an overflow menu. Give the labels `white-space: nowrap` and the row a way out.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "control-wrap",
+		},
+		{
 			id: "raw-text",
 			title: "Visible text is words, not an identifier",
 			check: "Visible text is not a snake_case or kebab-case id, a UUID or a raw enum value.",

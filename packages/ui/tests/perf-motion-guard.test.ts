@@ -10,7 +10,12 @@ import { Glob } from "bun";
 const root = join(import.meta.dir, "../src/lib");
 const COMPOSITED = new Set(["opacity", "transform", "translate", "scale", "rotate", "none"]);
 /** Stopped by their own low rule (surface.css, navigation-progress.svelte), or driven by scroll, not time. */
-const OWN_RULE = new Set(["ca-grain-shift", "ca-nav-progress", "ca-table-scroll-cue"]);
+const OWN_RULE = new Set([
+	"ca-grain-shift",
+	"ca-nav-progress",
+	"ca-table-scroll-cue",
+	"ca-mk-nav-solid",
+]);
 
 function split(list: string): string[] {
 	const out: string[] = [];

@@ -2,7 +2,7 @@
 title: Astro
 description: What works in an .astro file, what needs a Svelte island, and the rules for SEO, images, icons, fonts, prose and testing on a static Astro site.
 group: Getting started
-order: 17
+order: 6
 ---
 
 Setup is in [Installation](/docs/getting-started/installation/) (`caUI(theme)` with `@astrojs/svelte`). This page covers what changes once you build pages in `.astro` files instead of SvelteKit routes. Where AGENTS.md or a recipe says `+layout.svelte`, `app.html` or `hooks.server.ts`, read "the layout `.astro` file" and the `caUI` integration.
@@ -102,7 +102,7 @@ Pick the subset your content uses (`latin` above) and preload only the faces vis
 
 ## Prose
 
-`.ca-prose` is tuned for documentation: tables, code and callouts. For marketing Markdown (lead paragraphs, larger headings, lists of benefits), write your own prose class in the app, built from the type and spacing tokens, rather than overriding `.ca-prose`.
+`.ca-prose` is tuned for documentation: tables, code and callouts. For marketing Markdown (lead paragraphs, larger headings, lists of benefits) wrap the rendered HTML in `.ca-mk-prose` from `@codeatlasdev/ui/styles/static.css`: a 68ch measure, a larger body size and line height, display-font headings, underlined links, images and figures, and spacing between blocks from the type and spacing tokens. See [Marketing site blocks](/docs/layout/marketing-site/).
 
 ## Mobile head
 

@@ -83,11 +83,45 @@
       searchOpen = true;
     }
   }
+
+  // The sections are one line each, never wrapped: when they do not fit beside the brand and the search,
+  // the header takes its menu (the same layout as below 1200 px), whatever the labels and the locale. The
+  // width it collapsed at is kept, so it opens again only once the header is wider than that.
+  let headerEl = $state<HTMLElement>();
+  let navEl = $state<HTMLElement>();
+  let compact = $state(false);
+  let collapsedAt = 0;
+  $effect(() => {
+    void sections.map((s) => s.label);
+    if (!headerEl || !navEl) return;
+    const header = headerEl;
+    const nav = navEl;
+    compact = false;
+    collapsedAt = 0;
+    const fit = () => {
+      const width = header.clientWidth;
+      if (compact) {
+        if (width > collapsedAt) compact = false;
+        return;
+      }
+      // Hidden by the narrow layout: nothing to measure.
+      if (nav.offsetParent === null) return;
+      if (nav.scrollWidth > nav.clientWidth + 1) {
+        collapsedAt = width;
+        compact = true;
+      }
+    };
+    // The nav is observed too: it reappears after `compact` ends and is measured then.
+    const ro = new ResizeObserver(fit);
+    ro.observe(header);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  });
 </script>
 
 <svelte:window {onkeydown} />
 
-<header class="ca-docs-header">
+<header class="ca-docs-header" bind:this={headerEl} data-compact={compact ? '' : undefined}>
   <div class="ca-docs-header__inner">
     <button type="button" class="ca-docs-icon ca-docs-menu" aria-label={t().docs.openNavigation} onclick={() => (menuOpen = true)}>
       <Menu size={20} />
@@ -95,7 +129,7 @@
 
     <a href={brandHref} class="ca-docs-brand" aria-label={brandLabel}>{@render brand()}</a>
 
-    <nav class="ca-docs-sections" aria-label={t().docs.sections}>
+    <nav class="ca-docs-sections" aria-label={t().docs.sections} bind:this={navEl}>
       {#each sections as s (s.id)}
         <a href={s.href} class="ca-docs-section" aria-current={s.id === active ? 'page' : undefined}>{s.label}</a>
       {/each}
@@ -192,26 +226,46 @@
       display: flex;
       gap: var(--ca-space-1);
       height: 100%;
+      /* Clipped for the frame before the header takes its menu; a section never wraps. */
+      overflow: hidden;
     }
 
+    /* Quiet links: tight padding, and the current page marked by a thin line under the text itself, not a
+       bar across the whole cell. */
     .ca-docs-section {
+      position: relative;
       display: flex;
       align-items: center;
-      padding: 0 var(--ca-space-3);
-      border-bottom: var(--ca-border-width-strong) solid transparent;
-      margin-bottom: calc(var(--ca-border-width) * -1);
+      padding: 0 var(--ca-docs-section-px, var(--ca-space-2));
       color: var(--ca-text-secondary);
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
       text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: color var(--ca-paint-fast) var(--ca-ease-standard);
+    }
+    .ca-docs-section::after {
+      content: '';
+      position: absolute;
+      inset-inline: var(--ca-docs-section-px, var(--ca-space-2));
+      /* Inside the link's box: the section row clips what overflows it. */
+      bottom: 0;
+      height: var(--ca-border-width-strong);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-brand-main);
+      opacity: 0;
+      transition: opacity var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-docs-section:hover { color: var(--ca-text-primary); }
 
     .ca-docs-section[aria-current='page'] {
       color: var(--ca-text-primary);
-      border-bottom-color: var(--ca-brand-main);
+    }
+    .ca-docs-section[aria-current='page']::after { opacity: 1; }
+    @media (forced-colors: active) {
+      .ca-docs-section[aria-current='page']::after { background: CanvasText; forced-color-adjust: none; }
     }
 
     .ca-docs-spacer { flex: 1; }
@@ -314,6 +368,11 @@
       color: var(--ca-brand-contrast);
     }
 
+    /* The sections did not fit on one line (`compact`, set by the script): they move into the menu.
+       The search bar keeps its place; only the section row changes. */
+    .ca-docs-header[data-compact] .ca-docs-sections { display: none; }
+    .ca-docs-header[data-compact] .ca-docs-menu { display: flex; }
+
     @media (max-width: 1199.98px) {
       :global(:root) { --ca-docs-header-h: 52px; }
       .ca-docs-sections,
@@ -321,7 +380,9 @@
       .ca-docs-icon { display: flex; }
       .ca-docs-header__inner {
         gap: var(--ca-space-1);
-        padding: 0 max(var(--ca-space-2), var(--ca-safe-right)) 0 max(var(--ca-space-2), var(--ca-safe-left));
+        /* --ca-space-3 keeps the edge buttons off the screen edge (12 px gutter) and puts their glyphs on the
+           page's text edge (--ca-space-5). */
+        padding: 0 max(var(--ca-space-3), var(--ca-safe-right)) 0 max(var(--ca-space-3), var(--ca-safe-left));
       }
       .ca-docs-brand { margin-right: 0; }
     }

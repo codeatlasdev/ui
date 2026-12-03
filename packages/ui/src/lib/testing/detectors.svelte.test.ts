@@ -129,6 +129,30 @@ const CASES: Case[] = [
 		fixed: `<main><ol><li class="step"><span>Confirm your billing address now</span></li><li class="step"><span>Choose your plan today</span></li></ol></main>`,
 	},
 	{
+		// A header nav that ran out of room: "Theme editor" breaks into two lines while its siblings stay on one.
+		detector: "control-wrap",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><nav aria-label="Sections" style="display:flex;width:430px;gap:4px"><a href="/docs" style="padding:0 12px">Docs</a><a href="/gallery" style="padding:0 12px">Gallery</a><a href="/templates" style="padding:0 12px">Templates</a><a href="/theme" style="padding:0 12px">Theme editor</a><a href="/changelog" style="padding:0 12px">Changelog</a></nav></main>`,
+		fixed: `<main><nav aria-label="Sections" style="display:flex;width:520px;gap:4px"><a href="/docs" style="padding:0 12px;white-space:nowrap">Docs</a><a href="/gallery" style="padding:0 12px;white-space:nowrap">Gallery</a><a href="/templates" style="padding:0 12px;white-space:nowrap">Templates</a><a href="/theme" style="padding:0 12px;white-space:nowrap">Theme editor</a><a href="/changelog" style="padding:0 12px;white-space:nowrap">Changelog</a></nav><p style="max-width:20ch">A paragraph of running text that wraps over several lines is not a control and is fine.</p></main>`,
+	},
+	{
+		// The theme studio's tabs: the panel's card starts 2px under the tab list, so the two read as one block.
+		detector: "glued-panel",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><div role="tablist" aria-label="Panels" style="display:flex;gap:4px"><button role="tab" aria-selected="true">Controls</button><button role="tab" aria-selected="false">Looks</button></div><div role="tabpanel" style="margin-top:2px"><div style="${card}"><h3>Brand</h3></div></div></main>`,
+		fixed: `<main><div role="tablist" aria-label="Panels" style="display:flex;gap:4px"><button role="tab" aria-selected="true">Controls</button><button role="tab" aria-selected="false">Looks</button></div><div role="tabpanel" style="margin-top:12px"><div style="${card}"><h3>Brand</h3></div></div></main>`,
+	},
+	{
+		// A label pushed off the optical center: 6px of padding on top only, so the caps sit 3px low.
+		detector: "optical-center",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><button style="display:inline-flex;align-items:center;height:40px;padding:6px 16px 0;font:500 14px/20px system-ui">Save changes</button></main>`,
+		fixed: `<main><button style="display:inline-flex;align-items:center;height:40px;padding:0 16px;font:500 14px/20px system-ui;text-box:trim-both cap alphabetic">Save changes</button></main>`,
+	},
+	{
 		// R8: the line between two steps is a hundred times longer than what it joins.
 		detector: "long-connector",
 		viewport: [1280, 800],
@@ -191,6 +215,51 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(CASES.map((c) => c.detector).sort()).toEqual(
 			DETECTORS.filter((d) => d !== "cls").sort()
 		);
+	});
+
+	it("sibling-overlap: shapes of an SVG drawing overlap by design and are not reported", async () => {
+		await page.viewport(1280, 800);
+		mount(
+			`<main><svg viewBox="0 0 200 100" width="400" height="200"><rect x="10" y="10" width="120" height="60" fill="#eee"/><rect x="60" y="30" width="120" height="60" fill="#ccc"/><text x="70" y="60">label</text></svg></main>`
+		);
+		expect(await detect(window, { only: ["sibling-overlap"] })).toEqual([]);
+	});
+
+	it("sibling-overlap: two inline runs of one wrapped line are not reported", async () => {
+		// The first <code> wraps onto a second line: its bounding box spans the whole paragraph and
+		// contains the second <code>, but no glyph of one covers the other.
+		await page.viewport(1280, 800);
+		mount(
+			`<main><p style="width:240px;font:16px/24px monospace"><code>codeatlas-ui init --agents auto</code> then <code>check</code></p></main>`
+		);
+		expect(await detect(window, { only: ["sibling-overlap"] })).toEqual([]);
+	});
+
+	it("status-as-action: a button far from the status in the same region is not beside it", async () => {
+		// A status in a panel's top bar and a button 320px further down the panel.
+		await page.viewport(1280, 800);
+		mount(
+			`<main><section><header style="display:flex;justify-content:space-between;align-items:center"><b>Northwind</b><span role="status" style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;background:#dfd">All systems normal</span></header><div style="height:320px"></div><button style="height:30px;padding:0 12px;border:1px solid #c40;background:#fff">Ship it</button></section></main>`
+		);
+		expect(await detect(window, { only: ["status-as-action"] })).toEqual([]);
+	});
+
+	it("label-measure: a paragraph inside a step is running text, not a label", async () => {
+		// A numbered steps list: the step's title is a label, the paragraph under it may run long.
+		await page.viewport(390, 844);
+		mount(
+			`<main><ol class="steps"><li><strong>Import the stylesheet</strong><p style="width:240px">In your root layout import the global stylesheet once, then start the theme store when the page mounts, and every component follows the theme.</p></li></ol></main>`
+		);
+		expect(await detect(window, { only: ["label-measure"] })).toEqual([]);
+	});
+
+	it("repeated-empty: a control whose label starts with 'No' is not an empty state", async () => {
+		// A list of rules, each a disclosure button titled with a prohibition ("No literal 100vh").
+		await page.viewport(1280, 800);
+		mount(
+			`<main><ul><li><button type="button"><code>reflow-320</code> <span>No two-dimensional scrolling at 320 px</span></button></li><li><button type="button"><code>viewport-unit</code> <span>No literal 100vh in app CSS</span></button></li><li><button type="button"><code>gutter</code> <span>Content keeps its gutter</span></button></li></ul></main>`
+		);
+		expect(await detect(window, { only: ["repeated-empty"] })).toEqual([]);
 	});
 
 	for (const c of CASES) {
@@ -317,7 +386,7 @@ describe("the recipes of the Finish page give nothing", () => {
 		] as const)
 			it(`${name} at ${w}px`, async () => {
 				await page.viewport(w, h);
-				render(Recipe);
+				await render(Recipe);
 				// An open modal on a bare page is an empty band behind it and closes on activation: the
 				// finish rules are what is checked here.
 				expect(await detect(window, { only: FINISH })).toEqual([]);

@@ -2,7 +2,7 @@
 // A deterministic keyword mapper, not a model: words in the text fire knobs, nothing is sent
 // anywhere and the same text always gives the same theme. Pure and DOM-free (unit-testable).
 
-import { DESIGN_STYLES, type DesignStyleId } from "@codeatlasdev/ui/astro";
+import { DESIGN_STYLES, type DesignStyleId } from "@codeatlasdev/ui";
 import { toHex, toOklch } from "@codeatlasdev/ui/utils/color";
 import { FONTS, PAIRS, stackOf } from "./fonts";
 import { DEFAULT_STATE, type StudioState, sanitizeState } from "./studio-state";

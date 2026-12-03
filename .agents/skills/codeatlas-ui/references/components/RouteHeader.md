@@ -16,10 +16,10 @@ The mobile header driven by a route registry (`defineRoutes`): the route's `titl
 | `onNavigate?` | `(path: string) => void` |  | A plain click on the "+" goes here; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
 | `title?` | `string` |  | Shown when the path has no entry in `routes`. |
 
-Snippets: `leading`: Brand mark, shown where there is no Back button (give the one you give the shell's `brand`).; `titleSlot`; `trailing`
+Snippets: `leading`: Brand mark, shown where there is no Back button (give the one you give the shell's `brand`).; `media`: Drawn between Back and the title (a photo, an avatar, an icon). Unlike `leading` it stays when Back shows.; `titleSlot`; `trailing`
 
 Also accepts: `Omit<ComponentProps<typeof MobileHeader>, 'routes' \| 'pathname' \| 'onBack' \| 'backLabel' \| 'onNavigate' \| 'leading' \| 'title' \| 'titleSlot' \| 'trailing' \| 'children' \| 'class'>`
 
 Forwards other attributes to `<header>`.
 
-Parts: `ca-route-header__back` `ca-route-header__create`
+Parts: `ca-route-header__back` `ca-route-header__create` `ca-route-header__media`

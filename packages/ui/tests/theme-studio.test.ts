@@ -11,6 +11,8 @@ plugin({
 	setup(build) {
 		build.module("@codeatlasdev/ui/utils/color", () => ({ exports: color, loader: "object" }));
 		build.module("@codeatlasdev/ui/astro", () => ({ exports: styles, loader: "object" }));
+		// Island code takes DESIGN_STYLES from the root (the astro entry pulls node:fs into the browser).
+		build.module("@codeatlasdev/ui", () => ({ exports: styles, loader: "object" }));
 	},
 });
 const { randomLook, themeFromPrompt } = await import(
@@ -71,7 +73,7 @@ describe("studio state → ThemeOptions", () => {
 
 	it("emits nothing for a default state beyond the preset choice", () => {
 		const o = toThemeOptions(edit({ preset: "ocean" }));
-		expect(o).toEqual({ defaultPreset: "ocean", defaultScheme: "dark", defaultStyle: "solid" });
+		expect(o).toEqual({ defaultPreset: "ocean", defaultScheme: "system", defaultStyle: "solid" });
 	});
 
 	it("hand-picked roles land in the preset's per-scheme colors", () => {
@@ -81,6 +83,35 @@ describe("studio state → ThemeOptions", () => {
 		expect(o.presets?.[0]?.colors?.light).toMatchObject({ text: "#111111" });
 		expect(o.presets?.[0]?.colors?.dark).toMatchObject({ background: "#101018" });
 		expect(() => defineTheme(o)).not.toThrow();
+	});
+});
+
+describe("inputs and buttons", () => {
+	it("field look, height, border and error ring reach components.field and textField", () => {
+		const o = toThemeOptions(
+			edit({ fieldVariant: "filled", controlHeight: 40, fieldBorder: 2, fieldErrorRing: false })
+		);
+		expect(o.components?.field).toEqual({ variant: "filled", height: "40px", borderWidth: "2px" });
+		expect(o.components?.textField).toEqual({ errorRing: "none" });
+		const css = themeCSS(defineTheme(o));
+		expect(css).toContain("--ca-control-height: 40px");
+		expect(css).toContain("--ca-field-border-width: 2px");
+	});
+
+	it("survive the share code and drop out-of-range values", () => {
+		const s = edit({
+			fieldVariant: "underline",
+			controlHeight: 32,
+			fieldBorder: 1.5,
+			fieldErrorRing: false,
+		});
+		expect(decodeState(encodeState(s))).toEqual(s);
+		const bad = sanitizeState({ controlHeight: 200, fieldBorder: -1, fieldErrorRing: "yes" });
+		expect([bad.controlHeight, bad.fieldBorder, bad.fieldErrorRing]).toEqual([
+			undefined,
+			undefined,
+			undefined,
+		]);
 	});
 });
 

@@ -228,6 +228,14 @@
 			"types": "./dist/static/index.d.ts",
 			"default": "./dist/static/index.js"
 		},
+		"./static/sections": {
+			"types": "./dist/static/sections.d.ts",
+			"default": "./dist/static/sections.js"
+		},
+		"./static/carousel": {
+			"types": "./dist/static/carousel.d.ts",
+			"default": "./dist/static/carousel.js"
+		},
 		"./styles/global.css": "./dist/styles/global.css",
 		"./styles/core.css": "./dist/styles/core.css",
 		"./styles/presets/*.css": "./dist/styles/presets/*.css",
@@ -344,7 +352,7 @@
 	"scripts": {
 		"build": "bun scripts/build-package.ts",
 		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --tsgo",
-		"build:watch": "svelte-package -i src/lib --watch",
+		"build:watch": "svelte-package -i src/lib --watch --preserve-output",
 		"test": "bun run test:unit && bun ../../scripts/test-run.ts vitest run",
 		"test:watch": "bun ../../scripts/test-run.ts vitest",
 		"test:unit": "bun ../../scripts/unit-tests.ts --parallel --cwd ../..",

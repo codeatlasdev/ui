@@ -251,6 +251,7 @@ const fullName = $derived(`${first} ${last}`);
 | `proportional-digits` | Changing numbers use tabular digits | Use `.ca-text-num`, or `Stat`, `KpiCard` and `AnimatedNumber`, which already use tabular digits. |
 | `truncated-with-room` | Text is not cut when there is room beside it | Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` for a box that really is tight. |
 | `label-measure` | A wrapping label has room | Stack the label above its field (`Field`) or give its column `min-width: 20ch`. |
+| `control-wrap` | A control in a row keeps its label on one line | Let the row collapse instead of squeezing the label: `DocsHeader` moves its sections into the menu, `Tabs` scroll, a toolbar sends the rest to an overflow menu. Give the labels `white-space: nowrap` and the row a way out. |
 | `raw-text` | Visible text is words, not an identifier | Map the value to a label from your messages (`useMessages`, i18n groups) and show it with `StatusChip` or `Badge`. |
 | `i18n-literal` | Visible text comes from the messages | Read the text from your messages (`useMessages`, en and pt-BR groups). |
 | `forbidden-term` | The words the app bans are not used | Write the word named in the message's `use`; add or remove terms in `forbiddenTerms`. |
@@ -334,6 +335,8 @@ const fullName = $derived(`${first} ${last}`);
 | `long-connector` | A connector does not outgrow what it connects | Cap it with `flex: 0 1 var(--ca-space-8)`. |
 | `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
+| `optical-center` | A control's label sits on its optical center | Leave it to the library: controls trim their label to the caps and give the leading back on both sides (`text-box: trim-both cap alphabetic`, in `base.css`). Never nudge a label with padding on one side or a `translateY`; center the control's content and let the trim do the rest. |
+| `glued-panel` | A tab panel starts apart from its tabs | Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin. |
 | `tight-stack` | Stacked fields are at least 8 px apart | Leave the spacing to `FormSection`, or give each pair 12 to 16 px (`--ca-space-3` to `--ca-space-4`). |
 
 ### Using the components

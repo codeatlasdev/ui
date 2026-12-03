@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("ColorField")` (MCP) an
 | `against?` | `string` |  | Background to measure contrast against (any CSS color). Omit to hide the readout. |
 | `role?` | `'text' \| 'fill'` | `'text'` | Role of `value` in the contrast pair: `text` (value on `against`) or `fill` (against on value). |
 | `minRatio?` | `number` | `4.5` | Minimum ratio that counts as passing. 4.5 for text, 3 for UI parts. |
-| `picker?` | `boolean` | `false` | Open a `ColorPicker` in a Popover from the chip instead of the native picker. Writes in `format`. |
+| `picker?` | `boolean` | `false` | Open a `ColorPicker` in a Popover from the swatch instead of the native picker. Writes in `format`. |
 | `alpha?` | `boolean` | `false` | With `picker`: adds the opacity slider, so `value` can carry alpha. |
 | `swatches?` | `string[]` |  | With `picker`: colors to pick from. |
 | `description?` | `string` |  |  |
@@ -27,10 +27,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'role' \| 'class' \| 'onchan
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-color-field` `ca-color-field__contrast` `ca-color-field__level` `ca-color-field__native` `ca-color-field__pick` `ca-color-field__popover` `ca-color-field__ratio` `ca-color-field__swatch`
+Parts: `ca-color-field` `ca-color-field__contrast` `ca-color-field__eyedropper` `ca-color-field__level` `ca-color-field__native` `ca-color-field__pick` `ca-color-field__popover` `ca-color-field__ratio` `ca-color-field__swatch` `ca-tf__addon--prefix` `ca-tf__input` `ca-tf__wrap`
 
-Variables: `--ca-color-field-fill` `--ca-color-field-popover-width` `--ca-field-width`
+Variables: `--ca-color-field-fill` `--ca-color-field-popover-width` `--ca-color-field-swatch-size` `--ca-field-width`
 
 Data attributes: `data-disabled`, `data-pass`
 
-Tokens: `--ca-color-field-popover-width`
+Tokens: `--ca-color-field-popover-width` `--ca-color-field-swatch-size`

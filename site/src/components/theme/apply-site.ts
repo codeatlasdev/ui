@@ -72,7 +72,6 @@ export function applyToSite(state: StudioState, sitePreset: string): SiteTheme {
 	}
 	writeStyle(css);
 	colorScheme.setStyle(state.surface);
-	colorScheme.setPreference(state.scheme);
 	// A built-in preset must be one the page's init script knows; a custom one rides on `sitePreset`.
 	if (colorScheme.presets.includes(preset)) colorScheme.setPreset(preset);
 	return applied;

@@ -78,6 +78,22 @@ describe("NavigationMenu pin (#1078)", () => {
 		expect(crossed).toBe(true);
 	});
 
+	it("a pointer that stops on the way to the panel keeps it; leaving the path closes it", async () => {
+		await page.viewport(1280, 720);
+		await render(Harness, { closeDelay: 150, wide: true });
+		const t = rect(trigger("Products").element());
+		await move(t.left + t.width / 2, t.top + t.height / 2);
+		await expect.poll(() => expanded("Products")).toBe("true");
+		const panel = rect(document.querySelector(".ca-navmenu-panel") as HTMLElement);
+		// Halfway down toward the panel, under the trigger, then the hand rests: 7 close delays.
+		await move(t.left + t.width / 2, (t.bottom + panel.top) / 2);
+		await wait(1050);
+		expect(expanded("Products")).toBe("true");
+		// Off the path, far from both: the usual close delay closes it.
+		await move(t.left + t.width / 2, panel.bottom + 200);
+		await expect.poll(() => expanded("Products"), { timeout: 2000 }).toBe("false");
+	});
+
 	it("focusOnOpen=first: Enter focuses the first link", async () => {
 		await render(Harness, { focusOnOpen: "first" });
 		(trigger("Products").element() as HTMLElement).focus();

@@ -208,3 +208,62 @@ describe("hotkeys registry", () => {
 		expect(String(hits[0]?.[0])).toContain("[ca-ui]");
 	});
 });
+
+describe("hotkeys sequences", () => {
+	it('"g i" fires on g then i, not on i alone', () => {
+		const handler = vi.fn();
+		reg({ keys: "g i", handler });
+		press({ key: "i" });
+		expect(handler).not.toHaveBeenCalled();
+		const g = new KeyboardEvent("keydown", { key: "g", bubbles: true, cancelable: true });
+		document.body.dispatchEvent(g);
+		expect(g.defaultPrevented).toBe(true);
+		expect(handler).not.toHaveBeenCalled();
+		press({ key: "i" });
+		expect(handler).toHaveBeenCalledTimes(1);
+		press({ key: "i" });
+		expect(handler).toHaveBeenCalledTimes(1);
+	});
+
+	it("the second key must come within a second", () => {
+		const handler = vi.fn();
+		reg({ keys: "g i", handler });
+		const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
+		press({ key: "g" });
+		now.mockReturnValue(2_100);
+		press({ key: "i" });
+		now.mockRestore();
+		expect(handler).not.toHaveBeenCalled();
+	});
+
+	it("a Shift press between the keys keeps the sequence; another key ends it", () => {
+		const help = vi.fn();
+		const go = vi.fn();
+		reg({ keys: "g ?", handler: help });
+		reg({ keys: "g i", handler: go });
+		press({ key: "g" });
+		press({ key: "Shift", shiftKey: true });
+		press({ key: "?", shiftKey: true });
+		expect(help).toHaveBeenCalledTimes(1);
+		press({ key: "g" });
+		press({ key: "x" });
+		press({ key: "i" });
+		expect(go).not.toHaveBeenCalled();
+	});
+
+	it("a sequence is quiet in a field and under a modal, like a single key", () => {
+		const handler = vi.fn();
+		reg({ keys: "g i", handler });
+		const input = document.createElement("input");
+		document.body.append(input);
+		press({ key: "g" }, input);
+		press({ key: "i" }, input);
+		input.remove();
+		expect(handler).not.toHaveBeenCalled();
+	});
+
+	it("lists a sequence with its keys as registered", () => {
+		reg({ keys: "g i", description: "Go to inbox", handler: () => {} });
+		expect(hotkeys.list.find((h) => h.description === "Go to inbox")?.keys).toBe("g i");
+	});
+});

@@ -9,18 +9,23 @@ test.describe("theme studio", () => {
 	const cssVar = (page: import("@playwright/test").Page, selector: string, name: string) =>
 		page.locator(selector).evaluate((e, n) => getComputedStyle(e).getPropertyValue(n).trim(), name);
 
-	test("a brand change shows in the preview and the code, never on the page", async ({ page }) => {
+	test("an edit shows in the preview, the code and, by default, on the whole site", async ({
+		page,
+	}) => {
 		await gotoReady(page, "/theme/");
 		const island = '[data-testid="te-island"]';
 		const before = await cssVar(page, island, "--ca-brand-main");
 		const pageBefore = await cssVar(page, "html", "--ca-brand-main");
+		// Opening the studio changes nothing: only an edit reaches the site.
+		expect(await page.evaluate(() => localStorage.getItem("ca-site-studio"))).toBeNull();
+		await expect(page.getByRole("switch", { name: "Apply to the whole site" })).toBeChecked();
 
 		await brandField(page).fill("#e8590c");
 		await brandField(page).press("Enter");
 
 		await expect.poll(() => cssVar(page, island, "--ca-brand-main")).not.toBe(before);
 		await expect(page.getByRole("region", { name: "Code" })).toContainText("#e8590c");
-		expect(await cssVar(page, "html", "--ca-brand-main")).toBe(pageBefore);
+		await expect.poll(() => cssVar(page, "html", "--ca-brand-main")).not.toBe(pageBefore);
 	});
 
 	test("the share URL restores the editor", async ({ page, context }) => {
@@ -39,22 +44,32 @@ test.describe("theme studio", () => {
 		await fresh.close();
 	});
 
-	test("apply to site persists across navigation and resets to sketchbook", async ({ page }) => {
+	test("the site keeps the theme across pages; off resets it and stays off", async ({ page }) => {
 		await gotoReady(page, "/theme/#t=v1.eyJicmFuZCI6IiNlODU5MGMiLCJyYWRpdXMiOjEuNH0");
 		const siteBrand = () => cssVar(page, "html", "--ca-brand-main");
-		const original = await siteBrand();
-
-		await page.getByRole("switch", { name: "Apply to the whole site" }).click();
-		await expect.poll(siteBrand).not.toBe(original);
+		const toggle = page.getByRole("switch", { name: "Apply to the whole site" });
+		await expect(toggle).toBeChecked();
+		await expect
+			.poll(() => page.evaluate(() => localStorage.getItem("ca-site-studio")))
+			.not.toBeNull();
 		const applied = await siteBrand();
 
 		await gotoReady(page, "/docs/inputs/color-field/");
 		expect(await siteBrand()).toBe(applied);
 
 		await gotoReady(page, "/theme/");
-		await page.getByRole("button", { name: "Reset to sketchbook" }).click();
-		await expect.poll(siteBrand).toBe(original);
+		await toggle.click();
+		await expect.poll(siteBrand).not.toBe(applied);
+		const sketchbook = await siteBrand();
 		expect(await page.evaluate(() => localStorage.getItem("ca-site-studio"))).toBeNull();
+
+		// Off is the visitor's choice: an edit after it stays in the editor.
+		await brandField(page).fill("#16a34a");
+		await brandField(page).press("Enter");
+		await expect(page.getByRole("region", { name: "Code" })).toContainText("#16a34a");
+		expect(await siteBrand()).toBe(sketchbook);
+		await page.reload();
+		await expect(toggle).not.toBeChecked();
 	});
 
 	test("a slider moves from the keyboard, lands in the code, and undo reverts it", async ({

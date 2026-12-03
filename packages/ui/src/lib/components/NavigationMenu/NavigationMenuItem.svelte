@@ -5,6 +5,8 @@
   import { createAttachmentKey } from 'svelte/attachments';
   import { focusables, modalBlocks } from '../../primitives/index.js';
   import type { IconComponent } from '../../types.js';
+  import { DEV } from 'esm-env';
+  import { type NavBadgeTone, warnToneLabel } from '../AppShell/types.js';
   import { uid } from '../../utils/index.js';
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
   import { NAVMENU_CONTEXT, NAVMENU_PANEL_CONTEXT, type NavMenuContext } from './navmenu-context.js';
@@ -19,6 +21,10 @@
     current?: boolean;
     /** A count after the label (unread items). It is part of the button's name as a bare number. */
     badge?: number | string;
+    /** Colour of `badge`. Default `'brand'`; another tone needs a `badgeLabel`. */
+    badgeTone?: NavBadgeTone;
+    /** Accessible text for `badge` ("3 waiting"), read in place of the bare number. */
+    badgeLabel?: string;
     /** Panel content: `NavigationMenuSection`s, `NavigationMenuLink`s, or any links and text. */
     children?: Snippet;
     /** Class on the panel. */
@@ -35,6 +41,8 @@
     icon: Icon,
     current = false,
     badge,
+    badgeTone,
+    badgeLabel,
     children,
     panelClass = '',
     align = 'start',
@@ -44,6 +52,9 @@
   const nav = getContext<NavMenuContext | undefined>(NAVMENU_CONTEXT);
   if (!nav) throw new Error('NavigationMenuItem must be used inside a NavigationMenu');
   setContext(NAVMENU_PANEL_CONTEXT, true);
+  if (DEV) $effect(() => {
+    if (badge !== undefined && badge !== '') warnToneLabel('NavigationMenuItem', { label, badgeTone, badgeLabel });
+  });
 
   const id = uid('navmenu');
   const open = $derived(nav.openId === id);
@@ -160,8 +171,8 @@
     }}
   >
     {#if Icon}<span class="ca-navmenu__icon" aria-hidden="true"><Icon size={16} /></span>{/if}
-    {label}
-    {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge">{badge}</span>{/if}
+    <span class="ca-navmenu__label" class:ca-sr-only={Icon && !current && nav.labels === 'current'}>{label}</span>
+    {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge" data-tone={badgeTone} aria-hidden={badgeLabel ? 'true' : undefined}>{badge}</span>{#if badgeLabel}<span class="ca-sr-only">, {badgeLabel}</span>{/if}{/if}
     <ChevronDown class="ca-navmenu__chevron" size={14} aria-hidden="true" />
   </button>
 </li>
@@ -237,10 +248,13 @@
       font-size: var(--ca-font-size-nano);
       font-weight: var(--ca-font-weight-semibold);
     }
-    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list > .ca-navmenu__entry > [data-current] .ca-navmenu__badge) {
+    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list > .ca-navmenu__entry > [data-current] .ca-navmenu__badge:not([data-tone])) {
       background: var(--ca-brand-contrast);
       color: var(--ca-brand-fill);
     }
+    :global(.ca-navmenu__badge[data-tone='error']) { background: var(--ca-semantic-error-fill); color: var(--ca-semantic-error-contrast); }
+    :global(.ca-navmenu__badge[data-tone='warning']) { background: var(--ca-semantic-warning-fill, var(--ca-semantic-warning)); color: var(--ca-semantic-warning-contrast); }
+    :global(.ca-navmenu__badge[data-tone='neutral']) { background: var(--ca-text-secondary); color: var(--ca-surface-base); }
     :global(.ca-navmenu__chevron) {
       transition: transform var(--ca-duration-fast) var(--ca-ease-standard);
     }

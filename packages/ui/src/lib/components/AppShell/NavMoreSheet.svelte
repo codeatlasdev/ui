@@ -32,18 +32,19 @@
   // A bar of destinations: the entries are links (`href`), like the rows.
   const hrefOf = (mod: NavMoreSheetProps['rest'][number]) => (mod as { href?: string }).href;
 
-  // The row that is current: the longest route among every row of every group.
+  // Every row of every group and section, in reading order.
+  let allRows = $derived((groups ?? []).flatMap((g) => [...g.rows, ...(g.sections ?? []).flatMap((s) => s.rows)]));
+  // The row that is current: the longest route among every row.
   let activeRow = $derived.by(() => {
-    const rows = (groups ?? []).flatMap((g) => g.rows);
-    const at = findActiveHrefIndex(rows.map((r) => (r.external ? '' : r.href)), activeHref ?? '');
-    return at < 0 ? undefined : rows[at];
+    const at = findActiveHrefIndex(allRows.map((r) => (r.external ? '' : r.href)), activeHref ?? '');
+    return at < 0 ? undefined : allRows[at];
   });
   const badgeText = (b: number | string) => (typeof b === 'number' && b > MODULE_BADGE_MAX ? `${MODULE_BADGE_MAX}+` : String(b));
   const hasBadge = (row: NavMoreRow) => row.badge !== undefined && row.badge !== 0 && row.badge !== '';
   const badgeName = (row: NavMoreRow) => row.badgeLabel ?? (typeof row.badge === 'number' ? t().appShell.unread(row.badge) : undefined);
 
   if (DEV) $effect(() => {
-    for (const row of (groups ?? []).flatMap((g) => g.rows)) if (hasBadge(row)) warnToneLabel('NavMoreRow', row);
+    for (const row of allRows) if (hasBadge(row)) warnToneLabel('NavMoreRow', row);
   });
 
   /** A plain click on an internal row goes to the app's router and closes the sheet; a new-tab or modified click is the browser's. */
@@ -65,6 +66,37 @@
   </span>
   <span class="ca-bottom-nav__more-label">{mod.label}</span>
 {/snippet}
+{#snippet rowList(rows: NavMoreRow[], key: string)}
+  <ul class="ca-nav-more__list" role="list">
+    {#each rows as row, r}
+      {@const descId = row.description ? `${uid}-${key}-${r}-d` : undefined}
+      <li>
+        <a
+          class="ca-nav-more__row"
+          data-tone={row.tone}
+          href={row.href}
+          target={row.external ? '_blank' : undefined}
+          rel={row.external ? 'noopener noreferrer' : undefined}
+          aria-current={row === activeRow ? 'page' : undefined}
+          aria-describedby={descId}
+          onclick={(e) => go(e, row)}
+        >
+          {#if row.icon}<span class="ca-nav-more__icon"><row.icon size={22} /></span>{/if}
+          <span class="ca-nav-more__text">
+            <span class="ca-nav-more__label">{row.label}{#if row.external}<span class="ca-sr-only"> ({t().appShell.newTab})</span>{/if}{#if hasBadge(row) && badgeName(row)}<span class="ca-sr-only">, {badgeName(row)}</span>{/if}</span>
+            {#if row.description}<span id={descId} class="ca-nav-more__desc" aria-hidden="true">{row.description}</span>{/if}
+          </span>
+          {#if hasBadge(row)}
+            <span class="ca-nav-more__badge" data-tone={row.badgeTone}>
+              <span aria-hidden={badgeName(row) ? 'true' : undefined}>{badgeText(row.badge!)}</span>
+            </span>
+          {/if}
+          {#if row.external}<ExternalLink class="ca-nav-more__end" size={18} />{:else}<ChevronRight class="ca-nav-more__end ca-nav-more__chevron" size={18} />{/if}
+        </a>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <Sheet bind:open {title}>
   {#if groups}
@@ -73,30 +105,13 @@
         {@const headingId = group.title ? `${uid}-${g}` : undefined}
         <section class="ca-nav-more__group" aria-labelledby={headingId}>
           {#if group.title}<h3 id={headingId} class="ca-nav-more__title">{group.title}</h3>{/if}
-          <ul class="ca-nav-more__list" role="list">
-            {#each group.rows as row}
-              <li>
-                <a
-                  class="ca-nav-more__row"
-                  data-tone={row.tone}
-                  href={row.href}
-                  target={row.external ? '_blank' : undefined}
-                  rel={row.external ? 'noopener noreferrer' : undefined}
-                  aria-current={row === activeRow ? 'page' : undefined}
-                  onclick={(e) => go(e, row)}
-                >
-                  {#if row.icon}<span class="ca-nav-more__icon"><row.icon size={22} /></span>{/if}
-                  <span class="ca-nav-more__label">{row.label}{#if row.external}<span class="ca-sr-only"> ({t().appShell.newTab})</span>{/if}{#if hasBadge(row) && badgeName(row)}<span class="ca-sr-only">, {badgeName(row)}</span>{/if}</span>
-                  {#if hasBadge(row)}
-                    <span class="ca-nav-more__badge" data-tone={row.badgeTone}>
-                      <span aria-hidden={badgeName(row) ? 'true' : undefined}>{badgeText(row.badge!)}</span>
-                    </span>
-                  {/if}
-                  {#if row.external}<ExternalLink class="ca-nav-more__end" size={18} />{:else}<ChevronRight class="ca-nav-more__end ca-nav-more__chevron" size={18} />{/if}
-                </a>
-              </li>
-            {/each}
-          </ul>
+          {#if group.rows.length > 0}{@render rowList(group.rows, `${g}`)}{/if}
+          {#each group.sections ?? [] as section, s}
+            <div class="ca-nav-more__section">
+              <h4 class="ca-nav-more__subtitle">{section.title}</h4>
+              {@render rowList(section.rows, `${g}-${s}`)}
+            </div>
+          {/each}
         </section>
       {/each}
     </div>
@@ -237,11 +252,34 @@
     .ca-nav-more__row[data-tone='warning'] .ca-nav-more__icon { color: var(--ca-semantic-warning); }
     .ca-nav-more__row[data-tone='error'] .ca-nav-more__icon { color: var(--ca-semantic-error); }
     .ca-nav-more__row[data-tone='info'] .ca-nav-more__icon { color: var(--ca-semantic-info); }
-    .ca-nav-more__label {
+    .ca-nav-more__text {
       flex: 1 1 auto;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-block: var(--ca-space-2);
+    }
+    .ca-nav-more__label {
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
+    }
+    .ca-nav-more__desc {
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+    }
+    .ca-nav-more__row[aria-current='page'] .ca-nav-more__desc {
+      color: inherit;
+    }
+    .ca-nav-more__section + .ca-nav-more__section,
+    .ca-nav-more__list + .ca-nav-more__section {
+      margin-top: var(--ca-space-2);
+    }
+    .ca-nav-more__subtitle {
+      margin: 0;
+      padding: var(--ca-space-1) var(--ca-space-3);
+      font-size: var(--ca-font-size-caption);
+      font-weight: var(--ca-font-weight-medium);
+      color: var(--ca-text-secondary);
     }
     .ca-nav-more__badge {
       flex: none;

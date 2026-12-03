@@ -214,6 +214,8 @@ const ENTRY_FILES: Record<string, string> = {
 	"@codeatlasdev/ui/scene": join(LIB, "scene/index.ts"),
 	"@codeatlasdev/ui/agent": join(LIB, "agent/index.ts"),
 	"@codeatlasdev/ui/static": join(LIB, "static/index.ts"),
+	"@codeatlasdev/ui/static/carousel": join(LIB, "static/carousel.ts"),
+	"@codeatlasdev/ui/static/sections": join(LIB, "static/sections.ts"),
 	"@codeatlasdev/ui/offline": join(LIB, "offline/index.ts"),
 	"@codeatlasdev/ui/resource": join(LIB, "resource/index.ts"),
 	"@codeatlasdev/ui/markdown": join(LIB, "markdown/index.ts"),

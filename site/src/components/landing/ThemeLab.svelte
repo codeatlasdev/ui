@@ -2,15 +2,20 @@
 	// Theme chapter: pick any built-in preset or paste a hex; the preview below is a real set of
 	// package components re-themed on its own wrapper. Brand presets are generated in the browser
 	// with the package's own palette generator, the same function defineTheme() uses at build time.
-	import { BUILTIN_PRESETS, Button, Chip, Card, Progress, SegmentedControl, SwatchGroup, Switch } from "@codeatlasdev/ui";
+	import { BUILTIN_PRESETS, Button, Chip, Card, Progress, SegmentedControl, SwatchGroup, Switch, colorScheme } from "@codeatlasdev/ui";
 	import { generatePreset, hexToOklch, presetVars } from "@codeatlasdev/ui/utils/palette-generator";
+	import { onMount } from "svelte";
 
 	const BUILTIN = BUILTIN_PRESETS.map((p) => p.id);
-	const STYLES = ["glass", "frosted", "solid", "flat"] as const;
+	const STYLES = ["solid", "flat", "frosted", "glass"] as const;
 
+	// Starts as the page is (solid, the page's scheme), so the section reads as part of it until someone plays.
 	let preset = $state<string>("ocean");
-	let style = $state<(typeof STYLES)[number]>("glass");
-	let dark = $state(true);
+	let style = $state<(typeof STYLES)[number]>("solid");
+	let dark = $state(false);
+	onMount(() => {
+		dark = colorScheme.isDark;
+	});
 	let hex = $state("#e8590c");
 	let custom = $state(false);
 	let progress = $state(68);

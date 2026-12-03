@@ -189,4 +189,17 @@ describe("dev audit client (#1584)", () => {
 		expect(open()).toBe("none");
 		await cdp().send("Emulation.setEmulatedMedia", { features: [] });
 	});
+
+	it("a frame inside a page that already shows the audit draws no pill of its own", async () => {
+		// An embed (a phone demo, a gallery thumbnail) would paint its pill over the parent's demo.
+		const frame = document.createElement("iframe");
+		frame.srcdoc = "<!doctype html><main><h1>Inbox</h1></main>";
+		document.body.append(frame);
+		await new Promise<void>((r) => frame.addEventListener("load", () => r(), { once: true }));
+		const inner = frame.contentWindow as Window & typeof globalThis;
+		const api = installAudit(inner);
+		expect(typeof api.run).toBe("function");
+		expect(inner.document.querySelector("ca-x-audit")).toBeNull();
+		frame.remove();
+	});
 });

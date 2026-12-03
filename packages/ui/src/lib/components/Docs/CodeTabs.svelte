@@ -153,7 +153,7 @@
           tabindex={i === current ? 0 : -1}
           onclick={() => select(i)}
         >
-          {label}
+          <span class="ca-codetabs__label">{label}</span>
         </button>
       {/each}
     </div>
@@ -206,10 +206,16 @@
     .ca-codetabs__tabs::-webkit-scrollbar { display: none; }
 
     .ca-codetabs__tab {
+      /* Flex so the label is a block the optical-center trim applies to; a transparent top border as thick
+         as the underline keeps the label in the middle of the tab, not of the tab minus its underline. */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
       min-height: var(--ca-touch-target);
       padding: 0 var(--ca-space-4);
       border: none;
+      border-top: var(--ca-border-width-strong) solid transparent;
       border-bottom: var(--ca-border-width-strong) solid transparent;
       margin-bottom: calc(var(--ca-border-width) * -1);
       background: transparent;

@@ -56,17 +56,37 @@
   const prompt = $derived(agentPrompt(theme));
 
   // ── Apply to site ──────────────────────────────────────────────────────────
-  let applied = $state(false);
+  // On by default: an edit in the studio shows on the whole site (this browser only). Opening the studio
+  // changes nothing; the first edit does. Turning it off is remembered, so the visitor's "no" sticks.
+  const OFF_KEY = "ca-site-studio-off";
+  let applied = $state(true);
   let appliedCode = $state<string | null>(null);
   let frame = 0;
+  let start = "";
 
   const differs = $derived(appliedCode !== null && appliedCode !== code);
+
+  function rememberOff(off: boolean) {
+    try {
+      if (off) localStorage.setItem(OFF_KEY, "1");
+      else localStorage.removeItem(OFF_KEY);
+    } catch {
+      /* private mode */
+    }
+  }
 
   onMount(() => {
     base = location.href;
     const stored = readApplied();
-    applied = stored !== null;
+    let off = false;
+    try {
+      off = localStorage.getItem(OFF_KEY) === "1";
+    } catch {
+      /* private mode: on */
+    }
+    applied = stored !== null || !off;
     appliedCode = stored?.code ?? null;
+    start = code;
     return () => cancelAnimationFrame(frame);
   });
 
@@ -77,6 +97,7 @@
   function toggle(on: boolean) {
     cancelAnimationFrame(frame);
     frame = 0;
+    rememberOff(!on);
     if (on) {
       apply();
       announce("Theme applied to the site", "polite");
@@ -91,15 +112,18 @@
     cancelAnimationFrame(frame);
     frame = 0;
     resetSite();
+    rememberOff(true);
     applied = false;
     appliedCode = null;
     announce("Site theme reset to sketchbook", "polite");
   }
 
-  // While on, every change of `theme` re-applies, at most once per frame.
+  // While on, every change of `theme` re-applies, at most once per frame. The theme the studio opened
+  // with is not an edit: it reaches the site only if it was already applied.
   $effect(() => {
     JSON.stringify($state.snapshot(theme));
-    if (!applied) return;
+    if (!applied || !start) return;
+    if (code === start && appliedCode === null) return;
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;

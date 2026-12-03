@@ -33,18 +33,20 @@
  * Extra args go to Vitest: `bun run test:changed -- --reporter=minimal`.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { distCovers, distStale, readScope } from "./dist-fresh.ts";
-import { lockReachesRuntime, ownRoutes, ROOT, select, VISUAL_ROUTES } from "./route-impact.ts";
+import { ownRoutes, ROOT, select, VISUAL_ROUTES } from "./route-impact.ts";
 import {
 	affected,
 	buildGraph,
 	componentRuns,
+	gitRevisions,
 	isSharedComponent,
 	resolveBudget,
 	vrtRun,
 	widenedBecause,
+	withoutInert,
 } from "./test-graph.ts";
 import { BUDGETS } from "./test-run.ts";
 import { unitTestArgs, unitTestEnv } from "./unit-tests.ts";
@@ -81,21 +83,16 @@ if (!base) {
 	console.error("test:changed: no base commit (run `git fetch origin main`, or set CA_TEST_BASE)");
 	process.exit(2);
 }
-// A lockfile change that only touches a workspace's devDependencies cannot change a page or a component:
-// it does not widen the run to every route and every component test (route-impact `lockReachesRuntime`).
-const lockIsDevOnly = () => {
-	const before = spawnSync("git", ["show", `${base}:bun.lock`], { cwd: ROOT, encoding: "utf8" });
-	return (
-		before.status === 0 &&
-		!lockReachesRuntime(before.stdout, readFileSync(join(ROOT, "bun.lock"), "utf8"))
-	);
-};
-const changed = [
-	...new Set([
-		...git("diff", "--name-only", base),
-		...git("ls-files", "--others", "--exclude-standard"),
-	]),
-].filter((f) => f !== "bun.lock" || !lockIsDevOnly());
+// A dev-only lockfile change or a scripts-only manifest change reaches no test and no page (test-graph `withoutInert`).
+const changed = withoutInert(
+	[
+		...new Set([
+			...git("diff", "--name-only", base),
+			...git("ls-files", "--others", "--exclude-standard"),
+		]),
+	],
+	gitRevisions(base)
+);
 const short = base.slice(0, 8);
 // The budget follows the selection's scope (scripts/test-graph.ts `resolveBudget`): scripts/test-changed-run.ts and
 // `issue-land.ts` read it from here before the clock starts.

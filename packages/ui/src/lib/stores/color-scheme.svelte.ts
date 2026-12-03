@@ -26,8 +26,12 @@ function resolveScheme(pref: ColorScheme): "light" | "dark" {
 	return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-/** Stored value if it is one of `ok`, else `fallback`. Invalid entries are removed. */
+/**
+ * Stored value if it is one of `ok`, else `fallback`. Invalid entries are removed. The server never reads it: Node 25+
+ * defines `localStorage` and warns on the first access without `--localstorage-file`.
+ */
 function readStorage<T>(key: string, ok: readonly T[], fallback: T): T {
+	if (!hasDOM) return fallback;
 	try {
 		const raw = localStorage.getItem(key);
 		if (raw === null) return fallback;
@@ -40,6 +44,7 @@ function readStorage<T>(key: string, ok: readonly T[], fallback: T): T {
 
 // Private mode / quota errors must never break a theme switch.
 function writeStorage(key: string, value: unknown): void {
+	if (!hasDOM) return;
 	try {
 		localStorage.setItem(key, JSON.stringify(value));
 	} catch {}

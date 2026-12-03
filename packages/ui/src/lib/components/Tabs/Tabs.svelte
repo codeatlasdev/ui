@@ -101,6 +101,8 @@
     :global(.ca-tabs) {
       display: flex;
       flex-direction: column;
+      /* The tab list and its panel are two groups: room between them, so they do not read as one block. */
+      gap: var(--ca-tabs-gap, var(--ca-space-3));
       width: 100%;
     }
 }

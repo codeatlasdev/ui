@@ -27,7 +27,7 @@ export type NavBadgeTone = "brand" | "error" | "warning" | "neutral";
  * `badgeTone` other than `'brand'` and no `badgeLabel`. Called by `PanelNavItem` and `NavModuleBadge`.
  */
 export function warnToneLabel(
-	kind: "NavItem" | "NavModule" | "NavMoreRow",
+	kind: "NavItem" | "NavModule" | "NavMoreRow" | "NavigationMenuItem" | "NavigationMenuLink",
 	b: { label: string; badgeTone?: NavBadgeTone; badgeLabel?: string }
 ): void {
 	if (b.badgeTone && b.badgeTone !== "brand" && !b.badgeLabel?.trim())
@@ -250,6 +250,8 @@ export interface NavMoreRow {
 	label: string;
 	href: string;
 	icon?: IconComponent;
+	/** Second line under the label (what the screen is for); the row's accessible description. */
+	description?: string;
 	/** Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`) and says so in its name; the sheet never calls `onNavigate` for it. */
 	external?: boolean;
 	/** Tints the icon. Default: the text colour. */
@@ -267,6 +269,8 @@ export interface NavMoreGroup {
 	/** Heading of the group; the list is named by it. */
 	title?: string;
 	rows: NavMoreRow[];
+	/** Titled sub-lists after `rows`, one heading level below the group (a group with sections and no rows of its own: `rows: []`). One level only. */
+	sections?: { title: string; rows: NavMoreRow[] }[];
 }
 
 /** Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). */

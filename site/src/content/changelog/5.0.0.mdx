@@ -1,0 +1,297 @@
+---
+version: 5.0.0
+date: "2026-12-03"
+headline: "From a component kit to a pattern your AI can follow"
+lede: "5.0.0 is the release where the library starts checking the screens built with it. One command gives your coding agent the skill, the MCP server and a check after every edit; 117 interface rules, each with its check, its reason and its fix, are measured on the rendered page from 320 to 1280 px, in light and dark. Under that sit defaults that make a screen right without anyone asking: text that reads on any brand colour, labels that are never cut at 200% text, every control label centred on its capitals in any font. The kit grows from 26 entry points to 76 and the root from 157 components to 272: a canvas and a flow editor, rich text and email, AI chat blocks, offline apps, label printing. 544 issues closed in 434 pull requests; the 32 changes you can observe are listed below, each with what to do."
+hero: hero-5-0-0
+description: "@codeatlasdev/ui 5.0.0: the agent loop (init --agents, check, audit, MCP), a registry of 117 interface rules, Screen recipes and the data lifecycle, contrast solved on every brand, text that is never cut, labels on their optical centre, DataTable and Kanban for real work, AI chat blocks, named springs, 50 new entry points, 544 issues closed and the 32 changes to know when you upgrade from 4.x."
+highlights:
+  - id: agent-loop
+    title: Your AI builds with it, and is checked by it
+    summary: One command wires the skill, the MCP server and a check after every edit into the agents you use; the check renders the screen and hands the findings back until it is clean.
+  - id: rules
+    title: One registry of interface rules
+    summary: 117 rules with Check, Why and Fix, a strength and their sources, read by the linter, the static check, the page detectors, the docs and your agent.
+  - id: screens
+    title: Screens by intent
+    summary: "Screen kind lays the page out from what it is for; Boundary and createResource give every load its skeleton, its empty state and its error."
+  - id: contrast
+    title: Contrast that holds on any brand
+    summary: The text on a generated brand fill passes WCAG AA and APCA Lc 60 in both schemes, every token pair is checked, and a colour-vision check ships in the testing entry.
+  - id: text
+    title: Text that is never cut, labels on their centre
+    summary: Display, navigation and input text survive 200% text and the WCAG text spacing, and every control label is centred on its capitals in any font.
+  - id: work
+    title: Tables, boards and lists for real work
+    summary: DataTable gets pinned columns, row actions, phone cards and inline editing; Kanban gets lanes, collapsed columns, keyboard moves and a quiet look.
+  - id: chat
+    title: Blocks for an AI chat
+    summary: Tool calls, approvals before a write, reasoning, sources and stream controls, plus the composer, emoji and a timeline that stays at the bottom.
+  - id: apps
+    title: Apps that behave installed
+    summary: One rule for Back, tabs that remember, edge swipe, pull to refresh, a release watcher, an offline outbox and state that reopens instantly.
+  - id: motion
+    title: Motion with names
+    summary: Eight named springs in TypeScript and CSS, a motion entry for reveals and numbers, and a low-performance mode for devices that cannot keep up.
+  - id: kit
+    title: Fifty new entry points
+    summary: Canvas and flow editor, rich text and email builder, commerce and label printing, maps with drawing, media, calls, SEO feeds and the checks themselves.
+  - id: built
+    title: How it was built, and what it cost
+    summary: 544 issues in 39 days, four people and several agents, a test suite twice as large, and the sizes and limits this release did not meet.
+headlineNumbers:
+  - value: "544"
+    label: Issues closed as done
+    note: "On GitHub between the 4.6.0 tag (2026-10-25 19:30 -03) and 2026-12-03: 362 features, 160 bugs, 22 docs. Not planned and duplicates left out. The full list is at the end of this page."
+  - value: "434"
+    label: Merged pull requests
+    note: "Between the 4.6.0 tag and commit e5b6f9bb, from git log: 214 features, 190 fixes, 30 docs, tests and chores."
+  - value: "235 to 14"
+    label: Findings in screens built by an AI
+    note: "Sum over 140 runs (7 tasks, claude:sonnet and claude:haiku, 5 repetitions, without and with the agent layer), scored by codeatlas-ui check and audit after each run. docs/ax-eval/2026-12-02-baseline.md."
+  - value: "26 to 76"
+    label: Entry points
+    note: "Keys of exports in packages/ui/package.json at the 4.6.0 tag and at the commit this post was written on; 44 of the 50 new ones are code, the rest stylesheets and JSON."
+---
+import Section from "~/components/changelog/Section.astro";
+import Live from "~/components/changelog/Live.astro";
+import Bench from "~/components/changelog/Bench.astro";
+import Compare from "~/components/changelog/Compare.astro";
+import CheckRun from "~/demos-changelog/5.0.0/CheckRun.svelte";
+import CheckRunSrc from "~/demos-changelog/5.0.0/CheckRun.svelte?raw";
+import RuleExplorer from "~/demos-changelog/5.0.0/RuleExplorer.svelte";
+import RuleExplorerSrc from "~/demos-changelog/5.0.0/RuleExplorer.svelte?raw";
+import DataLifecycle from "~/demos-changelog/5.0.0/DataLifecycle.svelte";
+import DataLifecycleSrc from "~/demos-changelog/5.0.0/DataLifecycle.svelte?raw";
+import BrandContrast from "~/demos-changelog/5.0.0/BrandContrast.svelte";
+import BrandContrastSrc from "~/demos-changelog/5.0.0/BrandContrast.svelte?raw";
+import OpticalCenter from "~/demos-changelog/5.0.0/OpticalCenter.svelte";
+import OpticalCenterSrc from "~/demos-changelog/5.0.0/OpticalCenter.svelte?raw";
+import SegmentBefore from "~/demos-changelog/5.0.0/SegmentBefore.svelte";
+import SegmentAfter from "~/demos-changelog/5.0.0/SegmentAfter.svelte";
+import ChatBlocks from "~/demos-changelog/5.0.0/ChatBlocks.svelte";
+import ChatBlocksSrc from "~/demos-changelog/5.0.0/ChatBlocks.svelte?raw";
+import SpringLab from "~/demos-changelog/5.0.0/SpringLab.svelte";
+import SpringLabSrc from "~/demos-changelog/5.0.0/SpringLab.svelte?raw";
+import EntryMap from "~/demos-changelog/5.0.0/EntryMap.svelte";
+
+<Section id="agent-loop" n={1} title="Your AI builds with it, and is checked by it">
+
+Most interface bugs an AI writes are not exotic. A button too small to tap, a label cut at 200% text, a number column that jiggles, a page gutter applied twice, a status chip as loud as the button beside it. Models are poor at spotting these by looking at a screenshot, so 5.0 does not ask them to look. The library measures the rendered screen and tells the agent what is wrong, with the fix, until it is clean.
+
+This is that check, running in your browser on a screen with the mistakes an agent commonly makes. It is not a recording: the detectors measure the frame on the left each time you press the button.
+
+<Live title="The check, on a screen an AI wrote" hint="Switch to the fixed screen and the errors go to zero. Hover or focus a finding to outline the element it measured." src={CheckRunSrc} minHeight={600} minHeightMobile={1180}>
+  <CheckRun client:visible />
+</Live>
+
+One command wires three parts into the coding agents you use: the `codeatlas-ui` skill (how to work), the MCP server (what the installed version has) and a hook that runs the check after every edit and before the agent stops.
+
+```bash
+./node_modules/.bin/codeatlas-ui init --agents auto --write
+codeatlas-ui doctor --agents   # what is wired, at which version, what is stale
+```
+
+`--agents auto` looks in the project first, then on `PATH`, then in your home, and prints each agent it picked with the reason (`claude (.claude)`, `codex (codex on PATH)`). Claude Code, Codex, omp, Cursor, Gemini, Copilot and OpenCode each get their own config files; Claude Code can instead install a plugin from this repository's marketplace. The agent gains tools beyond search:
+
+- `check_svelte` reads the code against the manifest: an unknown component, an unknown prop (snippets included), an internal import, a part override.
+- `audit_screen` renders the page at 360, 390, 768 and 1280 px in light and dark, reflows it at 320, and returns the detectors' findings with their fix.
+- `get_rules` explains a rule, `get_migration` answers for an upgrade, `search_issues` says whether a gap is already filed.
+
+The same checks are commands for you:
+
+```bash
+codeatlas-ui check src/routes                       # the code, no browser
+codeatlas-ui audit "$DEV_URL" /orders /settings     # the rendered screen, on your running dev server
+```
+
+In development you do not have to run anything: `caThemePlugin` puts an overlay in the corner of every page with the same detectors, and `window.__caAudit` gives an agent with a browser the findings as data. It is on by default; `caThemePlugin(theme, { audit: false })` turns it off, and it never reaches a build.
+
+The skill was rewritten as a process: a short router, five playbooks (build a screen, critique, polish, states, and one for pages that look generated) and references generated from the code, so a prop in the skill is a prop in the package. A task ends the same way every time: **Made**, **Decisions**, **Checked**, **Left open**.
+
+We measured whether any of this helps, on the same tasks with and without it, scored by the checker after the run and never by the agent's own report.
+
+<Bench title="Findings left in the screen after the agent said it was done" unit="findings" rows={[{ label: "Without the agent layer", value: 235, note: "128 errors, 107 warnings" }, { label: "With init --agents", value: 14, good: true, note: "13 errors, 1 warning" }]} conditions="140 runs on 2026-12-02: 7 tasks (5 builds, 2 reviews), claude:sonnet and claude:haiku, 5 repetitions per cell, briefs alternating Portuguese and English. Every screen rendered and built in both arms. Findings counted once per element of a visit by codeatlas-ui check and audit after the run. The full table, per task and model, is docs/ax-eval/2026-12-02-baseline.md." />
+
+The largest single gap was a dashboard built by the larger model: a score of 35.2 without the layer and 96.0 with it (0 to 100, mean of 5 runs). On one task the layer changed nothing measurable: a customer form, where the larger model scored 100 in both arms. Five repetitions per cell is small; a difference of a few points is inside the noise. This baseline ran two models of one vendor. The harness also drives Codex, whose hooks need a one-time trust step that cannot be scripted yet, and the report says how that was handled.
+
+</Section>
+
+<Section id="rules" n={2} title="One registry of interface rules">
+
+Until 4.6, what "correct" meant lived in four places: the linter, the docs, the skill and a few tests, and they did not always agree. 5.0 has one registry, `@codeatlasdev/ui/rules`, and everything else reads it. This is the registry itself, imported into the page:
+
+<Live title="The 117 rules" hint="Search a word, keep only the rules measured on a page, or only those with a source. Open one for its Check, Why and Fix." src={RuleExplorerSrc} minHeight={560} minHeightMobile={760}>
+  <RuleExplorer client:visible />
+</Live>
+
+Every rule has an id, what to check, why it matters, how to fix it with the library's own pieces, a strength and its sources. The strength says how the rule is backed, and a source's kind caps it: 11 rules rest on a standard (WCAG), 35 on a platform guideline, 1 on a peer-reviewed study, 8 on practice, and 62 are our own judgement. Those 62 are labelled heuristic, carry no source, and say so. The 44 sources were opened and read before a rule could cite them.
+
+How a rule is decided matters as much: 73 are decided by measuring the rendered page, 41 by reading the source, 3 need a person or a screenshot. 47 have a detector, 36 a lint rule.
+
+```ts
+import { explain, getRule } from "@codeatlasdev/ui/rules";
+import { detect } from "@codeatlasdev/ui/testing/detectors";
+
+getRule("target-size-coarse");            // { check, why, fix, strength: "guideline", sources: [...] }
+(await detect(page)).map(explain);         // each finding with the rule's check, why and fix
+```
+
+21 detectors measure a page in Chromium and WebKit through `@codeatlasdev/ui/testing/detectors`, and 13 more drive the page through `@codeatlasdev/ui/testing/detectors/page`: they zoom the text to 200%, apply the WCAG text spacing, reflow at 320 px, measure targets under a coarse pointer and look for focus hidden under a bar. New in 5.0, among others: `text-zoom` and `text-spacing` (WCAG 1.4.4 and 1.4.12), `reflow` (reported as `reflow-320`), `focus-obscured`, `optical-center`, `control-wrap` (a nav item that breaks into two lines while its siblings fit on one), `glued-panel` (a tab panel stuck to its tabs), `status-as-action` (a status as loud as the button beside it) and `truncated-with-room` (a text cut while the row has space).
+
+The linter grew the same way: `codeatlas-ui lint` now knows the mobile rules (a raw `100vh`, a magic fixed bottom, a bar without the safe area, a nested surface), navigation (a hard reload where a client navigation belongs), banned terms you configure, and `mixed-pair`, a text colour and a background taken from two different token pairs. A workaround in your code is marked `ca-ui-workaround(#issue)` or `(pending)` and `codeatlas-ui workarounds` lists them, so the day a fix ships you know what to delete.
+
+</Section>
+
+<Section id="screens" n={3} title="Screens by intent">
+
+An app screen is almost always one of a few things. `Screen` takes that as `kind`: `record`, `list`, `board`, `dashboard`, `settings`, `form`, `wizard`, `master-detail`, `focus`, `auth` or `custom`. The kind decides the width, how the body scrolls, how many panes, what a phone shows first, and the shape of the loading state, so a list and a record never share one generic page.
+
+```svelte
+<Screen kind="list" entity={{ title: "Orders" }} primary={{ label: "New order", href: "/orders/new" }}>
+  <Boundary resource={orders} shape="list:8">
+    {#snippet children(rows)}<OrdersTable {rows} />{/snippet}
+    {#snippet empty()}<EmptyState title="No orders yet" />{/snippet}
+  </Boundary>
+</Screen>
+```
+
+`Boundary` is the data lifecycle in one piece. It waits a second (`delay`, 1000 ms) before it shows a skeleton, so a fast load never flashes one; it draws that skeleton in the final shape of the content (`list:8`, `record:6`, `cards:4`), so nothing jumps when the data lands; it warns in development when a collection has no empty state; and it shows the error with a retry. `createResource` from `@codeatlasdev/ui/resource` is the load: a `reload()` aborts the one in flight, and the entry is 617 bytes of its own code, gzip.
+
+<Live title="Boundary and createResource" hint="Pick how the load ends, then load again. The delay is shortened to 300 ms here so you see the skeleton." src={DataLifecycleSrc} minHeight={300} minHeightMobile={340}>
+  <DataLifecycle client:visible />
+</Live>
+
+Bars that stay on screen register their height, so content keeps clear of them. A bar that takes room (the bottom navigation, a top header) sets `--ca-inset-*` and the page pads by it; a bar that floats (`StickyActions`, the mobile header, the consent banner) sets `--ca-float-*`, and toasts and floating buttons sit above it. Nothing ends up under a bar, and a toast never lands on the bottom navigation.
+
+Layout learned to fill a desktop instead of leaving half of it empty: `AppForm`, `AppSettings`, `PageShell` and `PageFrame` take an `aside` (a preview, a checklist, help) that sits beside the content from a 1280 px page and after it on a phone, and `PageShell` takes its width from what the page is (`layout`: `record`, `dashboard`, `settings`, `form`, `table`, `fluid`) instead of one cap for everything. Screen state can live in the URL (`useUrlState`: filter, search, sort, tab, page and the open item), so a reload, Back and a shared link all land where you were.
+
+</Section>
+
+<Section id="contrast" n={4} title="Contrast that holds on any brand">
+
+Pick a light yellow, a lime or a cyan as your brand. 4.6 darkened the fill a little until white text reached WCAG AA, and switched to ink only when ink passed on the original colour; with a cap on how far the fill could move, some light colours ended with neither. And it never looked at APCA, which weighs the thin strokes of a small label that a ratio alone misses.
+
+5.0 solves the pair. White is preferred in the light scheme and ink in the dark one; when the preferred text does not read, the fill moves in lightness, with no cap, until a pair reads at WCAG AA **and** APCA Lc 60, and the hover fill follows so it never drops below. Try it with any colour: each tile measures its own button.
+
+<Live title="Any brand, solved" hint="Pick a swatch or type a hex. The first tile is the colour as typed with white text; the other two are what the theme generates." src={BrandContrastSrc} minHeight={260} minHeightMobile={560}>
+  <BrandContrast client:visible />
+</Live>
+
+The rest of the theme follows the same contract (ADR 0003). Every pair of tokens meant to be read together is checked in both schemes; `codeatlas-ui theme check` reports yours; `codeatlas-ui lint` adds `mixed-pair`; and in development `Badge`, `Chip`, `Alert` and `MessageBubble` warn once when a pair you passed them falls under 4.5:1. `simulateCvd` (`@codeatlasdev/ui/testing`) shows a colour the way `protan`, `deutan` and `tritan` vision sees it, and in the dark scheme success and error now differ in lightness, so a red-green deficiency still tells them apart.
+
+A sent `MessageBubble` is tonal by default now (a brand tint with the primary text colour), which reads at any length on any brand; `variant="solid"` keeps the brand fill for short messages. Status colours gained a `-fill` tier and their own on-colours, and a new edge language names what a border is for (`--ca-edge-boundary`, `-separator`, `-surface`, `-focus`, `-selected`, `-error`), so focus is one system and not a ring per component.
+
+</Section>
+
+<Section id="text" n={5} title="Text that is never cut, labels on their centre">
+
+People read your app with their own text size. At 200% text or with the WCAG text spacing applied, 4.x cut labels: a KPI value, a chip, a select value, a settings item, a step label. In 5.0 the display, navigation and input components grow with their text instead, and their tests run the text-zoom and text-spacing detectors on each one.
+
+One of those defaults you can see right away. A segmented control used to split the width into equal columns and cut any label longer than its share. Now each label gets the room it needs, and the strip scrolls sideways when even that does not fit.
+
+<Compare id="segment" beforeLabel="4.x: equal columns" afterLabel="5.0: sized by label" caption="The same three choices in a 22rem column.">
+  <SegmentBefore slot="before" client:visible />
+  <SegmentAfter slot="after" client:visible />
+</Compare>
+
+The other is quieter and everywhere. A label centred in its line box is not centred on its letters: each font places its baseline at its own height, so the same button reads a pixel or more high in one face and low in another. Every control label is now trimmed to its cap height and baseline (`text-box: trim-both cap alphabetic`) and given the same leading back on both sides, so the capitals sit in the middle of the control in any font, and the control still grows with 200% text. Switch the font below and watch the labels stay put.
+
+<Live title="Labels on their optical centre" hint="Switch the font: the capitals stay in the middle of each control." src={OpticalCenterSrc} minHeight={180} minHeightMobile={260}>
+  <OpticalCenter client:visible />
+</Live>
+
+<Bench title="Distance of a button's capitals from its centre" unit="px" rows={[{ label: "Sora, before", value: 1.11 }, { label: "Space Grotesk, before", value: 0.92 }, { label: "Inter, before", value: 0.59 }, { label: "Any of the nine, after", value: 0.14, display: "0.14 or less", good: true }]} conditions="A filled Button at 14 px in nine fonts the Theme Studio offers (Inter, Manrope, Sora, DM Sans, Space Grotesk, Poppins, Nunito, Figtree, Geist), measured in Chromium on the docs site: the middle of the cap height, from the font's own metrics, against the middle of the button box. The detector optical-center fails a label more than 1 px off." />
+
+Opt-in text helpers came with it: `.ca-truncate` and `.ca-clamp` (`styles/text.css`) for the ellipsis that was hand-written dozens of times across apps, a "Show more" that appears only when the text overflows, and `--ca-measure` at 52ch so running text stays near 75 characters a line.
+
+</Section>
+
+<Section id="work" n={6} title="Tables, boards and lists for real work">
+
+`DataTable` (`@codeatlasdev/ui/table`) now behaves like a work table. The header sticks by default; the row-actions column is pinned to the end and the first column can be pinned too (`pinFirstColumn`), both with opaque backgrounds so nothing shows through when you scroll sideways. Every visible row action is also in the row's menu, so a row never overflows. On a phone each row becomes a card (`mobileLayout="cards"`) with no silent cut. Density and column visibility are remembered per table (`persistKey`), large sets can be virtualized (`virtualize`), a cell can be edited in place (`meta.editable`), the skeleton has the height of the rows it replaces, and "Clear filters" clears all of them.
+
+`Kanban` got more work than any other component:
+
+- swimlanes with sticky headers, and moving cards between lanes;
+- empty columns that collapse to a strip and still take a drop;
+- on a phone, the next stage peeking at the edge and a swipe between stages;
+- keyboard moves and multi-select (`Shift+X` to pick, `Ctrl+A` for all, `Alt+Shift+Up` and `Down` to move);
+- a `quiet` variant for dense boards: surface tokens, 12 and 13 px type, discreet chips;
+- a wheel that leaves the page scroll alone, with `Shift+wheel` to pan the board.
+
+Around them: `MasterDetail` keeps the list, the detail and an aside at fixed widths that do not change with the selection, stepping by the width of its container. `PropertyList` and `EditableSection` turn a record page into rows you edit in place, with a draft, a dirty state and Escape to revert. `FilterBar` and `SearchField` give a list instant filters, active-filter chips and an empty result that says what to clear. `EventCalendar` lives in `@codeatlasdev/ui/calendar`. `Combobox` loads options as you type (debounced, the previous request cancelled) and can open in a sheet on a touch screen (`sheet="coarse"`). `SpreadsheetGrid` edits a grid of cells. And `AppList` search now ignores accents, so "joao" finds "João".
+
+</Section>
+
+<Section id="chat" n={7} title="Blocks for an AI chat">
+
+Apps are adding an assistant, and every team was drawing the same pieces by hand: a tool call that spins, a confirmation before the assistant writes, the sources under an answer. They are in the root now. Run one turn below: the assistant thinks, reads, then asks before it sends anything.
+
+<Live title="One agent turn" hint="Run the turn, then Approve to send or Deny to hand back { denied: true } and run nothing." src={ChatBlocksSrc} minHeight={420} minHeightMobile={560}>
+  <ChatBlocks client:visible />
+</Live>
+
+- `ToolCallCard` shows a tool call as waiting, running, waiting for approval, done or failed, accepts the AI SDK part states as they are, reads a failure hidden in a successful output (`errorFrom`), and turns a call that never answers into an error after 30 s instead of spinning forever.
+- `ApprovalCard` asks before an action with consequences, with its risk (`read`, `write`, `send`, `delete`); `createApprovalGate()` holds the tool back until the person approves, so nothing is written before the click.
+- `Reasoning`, `Sources` with `InlineCitation`, `PromptSuggestions`, `ChatThreadList`, `StreamControls` with `ChatError`, and `MessageFeedback`.
+
+For the conversation itself: `MessageComposer` (grows with the text, send keys, drafts, a reply or edit banner, attachments, `@mention` and `:emoji:` triggers), `EmojiPicker` with skin tones and recents, `ReactionBar`, `TypingIndicator`, and a `VirtualList` that keeps a timeline at the bottom as messages arrive, loads earlier ones without moving what you are reading, and jumps to a message by key. For calls, `@codeatlasdev/ui/room` lays out a best-fit 16:9 stage with a speaking ring.
+
+</Section>
+
+<Section id="apps" n={8} title="Apps that behave installed">
+
+A web app on a phone is judged against the native ones beside it. Most of what makes the difference is behaviour, not looks, and most of it was missing.
+
+**Back means one thing.** `decideBack` makes the one decision behind every Back press: close the open overlay first (the URL does not change), else step back through the app's own history, else go to the declared parent of the route (after a deep link or a reload), else nothing. `useAppBack` wires it in SvelteKit, `defineRoutes` declares each route's title, mode, parent and create action in one place, and the bottom tabs remember their own stack and scroll, with a tap on the active tab going back to its root. `MobilePane` and `Sheet` can join the browser history, so the system back gesture closes the layer instead of leaving the page, and `edgeSwipeBack` adds the edge swipe in a standalone app.
+
+**The phone's own furniture.** `PullToRefresh`, a large title that gains a hairline as you scroll, `swipeAction` with `undoable` for swipe-to-archive, `NewItemsPill` and `FeedList` that buffer new items instead of pushing the list down, `VirtualKeyboard` and `PinPad` for kiosks, `spatialNav` for a TV remote, and `haptic` that respects the user's settings independently of motion.
+
+**Installed and offline.** `@codeatlasdev/ui/pwa` decides when to offer installation (time on the page, sessions, a moment of value, a dismissal remembered) and detects an in-app browser to offer "open in the browser". `@codeatlasdev/ui/offline` has a release watcher that tells the user a new version is ready and recovers from a missing chunk, an outbox that holds writes until the connection returns, and resilient SSE and push flows; `@codeatlasdev/ui/offline/worker` is the service worker side, with updates that wait for the page instead of reloading under you. `persisted()` (`@codeatlasdev/ui/state`) keeps state with a version, migrations, a scope per user and sync between tabs, so a reopened app shows its last screen before the network answers.
+
+**First paint without a flash.** A viewport script runs before the first paint (`--ca-app-h`, the keyboard gap), scroll is restored before the page shows, `SplashScreen` holds a cold start without a white frame, and `NavigationProgress` (`@codeatlasdev/ui/kit`) shows a determinate bar on slow navigations. A sheet on iOS Safari now anchors to the visual viewport, so its body never sits behind the browser's bottom bar or the keyboard.
+
+</Section>
+
+<Section id="motion" n={9} title="Motion with names">
+
+Motion used to be a duration and a curve picked per component. 5.0 names it. Eight springs, from the one that never overshoots to the one that wobbles, are the same physical numbers in TypeScript (`springs`, `springPosition`, `springCurve`) and in CSS (`--ca-spring-<name>` and its duration, from the opt-in `styles/springs.css`). Each curve below is drawn from the spring's exact solution, and "Play" runs it as CSS `linear()`.
+
+<Live title="The eight springs" hint="Play all eight: same distance, each with its own spring. Under reduced motion every one jumps straight to the end." src={SpringLabSrc} minHeight={420} minHeightMobile={900}>
+  <SpringLab client:visible />
+</Live>
+
+`@codeatlasdev/ui/motion` adds what apps kept writing: `reveal` and `stagger` on entry, `AnimatedNumber`, `liveFlash` for a value that just changed, `slideMarkers` for the indicator that slides between tabs, the rail and the bottom navigation, `viewTransition` for route changes, and `celebrate` for a moment that earned confetti. Everything resolves to no motion under `prefers-reduced-motion`, and the server assumes reduced motion until the client knows, so nothing animates before the first paint.
+
+For devices that cannot keep up, `data-ca-perf="low"` (or `auto` while live media plays) removes backdrop blur, replaces large shadows with a 1 px outline, drops the page mesh and stills the animated grain. A brand can now animate too: `@codeatlasdev/ui/brand` builds the logo, favicon and icons from one `defineBrand`, and `BrandMark` and `ContentLoader` give loading its own identity.
+
+</Section>
+
+<Section id="kit" n={10} title="Fifty new entry points">
+
+The package went from 26 entry points to 76: 44 of the 50 new ones are code, the other 6 stylesheets and JSON. Each one is a separate import, so an app pays only for what it uses, and each code entry has a gzip ceiling in `size-limit.json` that a build cannot exceed.
+
+<Live title="The new entries" hint="Pick a group. The bar is the entry's gzip ceiling against the largest in its group.">
+  <EntryMap client:visible />
+</Live>
+
+The root grew from 157 components to 272, many of them taken from apps in production: `SearchField` and `FilterBar`, `PropertyList` and `EditableSection`, `TrendBadge`, `TimePicker` and `MonthPicker`, `Rating`, `Tour`, `TreeView`, `ColorPicker`, `CollectionGroup`, `ScrollRow`, `ReleaseNotes`, `CountdownRing`, `RangeHistogram`, and the shell's rail overflow, panel modes, route-based bottom tabs and its "More" sheet. Fields got a variant per field or per theme (outlined, filled, underline), `Field`, `Fieldset`, `Label`, `InputGroup` and `Toggle`, the keyboard attributes each input type should have by default (`inputmode`, `enterkeyhint`, `autocomplete`), and a form error summary that takes focus to the first invalid field. pt-BR formatting is in `@codeatlasdev/ui/utils/format` and money in integer cents with `bigint` in `@codeatlasdev/ui/utils/money`.
+
+</Section>
+
+<Section id="built" n={11} title="How it was built, and what it cost">
+
+544 issues closed between the 4.6.0 tag on October 25 and December 3, most of them in two weeks of work: 236 in the week of November 9 and 281 in the week of November 30. The full list, by week and by area, is at the end of this page.
+
+Four people wrote the commits. Fábio Henrique Araújo landed 58 of them, among them the Windows support (his machine found 52 unit tests that assumed `/` in paths, a test runner that joined `PATH` with `:`, and 34 component tests that read the host's locale and transparency settings), the named springs, the pt-BR formatters, money in cents, the accent-blind search, and pt-BR typing in `MoneyInput` and `NumberField`. Luan Coleto fixed the Safari iOS 26 sheet that collapsed to zero height, the edge tokens that did not follow a themed island, and three tests that failed only on a loaded machine. Peter Z made the notification bell controllable, with lazy loading. Several coding agents wrote and reviewed code under the same checks as people; a commit they co-wrote says so.
+
+The suite doubled, from 456 test files to 954, and got faster to run: a change runs only the tests it reaches, a run takes one lock on the machine, CI jobs have a 30 s budget each, and a run over its time budget fails like any other regression. Some of the 544 issues are about the tests themselves: 89 are tooling, from flakes reproduced under load to a full run that took 18 minutes against a 5 minute budget.
+
+What it cost, stated plainly:
+
+- **Size.** The gzip ceiling for an app that imports only `Button` went from 25.7 kB to 30.2 kB, and `styles/global.css` from 17.3 kB to 18.2 kB (gzip, `size-limit.json` at the 4.6.0 tag and now; 1 kB is 1000 bytes). Defaults that fix contrast, text and focus for everyone are paid by everyone. The new entries cost nothing until imported.
+- **32 changes you can observe** after upgrading, listed below with what to do; `bunx @codeatlasdev/ui migrate --from 4 --to 5` and the MCP tool `get_migration` give an agent the same list.
+- **Not done.** One test flake (#1035) is still open because it has not been reproduced. Six issues were closed as not planned, each with the reason written on it.
+
+</Section>

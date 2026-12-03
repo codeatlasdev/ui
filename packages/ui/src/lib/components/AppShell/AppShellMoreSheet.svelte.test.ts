@@ -59,9 +59,28 @@ describe("NavMoreSheet grouped list (#1175, #1239)", () => {
 		const { screen, dialog } = await openGroups();
 		await expect.element(dialog.getByRole("heading", { name: "Painel" })).toBeVisible();
 		await expect.element(dialog.getByRole("heading", { name: "Ajuda" })).toBeVisible();
-		expect(dialog.getByRole("link").elements()).toHaveLength(5);
+		expect(dialog.getByRole("link").elements()).toHaveLength(7);
 		expect(dialog.getByRole("button", { name: "Clientes" }).elements()).toHaveLength(0);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("nests the sections of a group under it, one heading level down", async () => {
+		const { screen, dialog } = await openGroups();
+		const group = dialog.getByRole("region", { name: "Vendas" });
+		await expect.element(group.getByRole("heading", { name: "Funil", level: 4 })).toBeVisible();
+		await expect.element(group.getByRole("link", { name: /Cupons/ })).toBeVisible();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("shows a row's description under its label and reads it after the name", async () => {
+		const { dialog } = await openGroups();
+		const link = dialog.getByRole("link", { name: "Negócios" });
+		await expect.element(link).toHaveAccessibleDescription("Etapas e valores");
+		const label = link.element().querySelector(".ca-nav-more__label") as HTMLElement;
+		const desc = link.element().querySelector(".ca-nav-more__desc") as HTMLElement;
+		expect(desc.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+			label.getBoundingClientRect().bottom - 1
+		);
 	});
 
 	it("draws every row at least 56px tall with the badge at the end", async () => {

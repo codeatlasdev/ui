@@ -35,6 +35,17 @@
 			],
 		},
 		{
+			title: "Vendas",
+			rows: [],
+			sections: [
+				{
+					title: "Funil",
+					rows: [{ label: "Negócios", href: "/negocios", icon: FileText, description: "Etapas e valores" }],
+				},
+				{ title: "Ofertas", rows: [{ label: "Cupons", href: "/cupons", icon: Settings }] },
+			],
+		},
+		{
 			title: "Ajuda",
 			rows: [
 				{ label: "Documentação", href: "https://docs.example.com", icon: LifeBuoy, external: true },

@@ -32,3 +32,17 @@ describe("formatShortcut", () => {
 		expect(formatShortcut("Mod+ArrowUp", true, names).spoken).toBe("Command Up arrow");
 	});
 });
+
+describe("formatShortcut sequences", () => {
+	it('a space separates the keys of a sequence, spoken with "then"', () => {
+		expect(formatShortcut("g i", false, names)).toEqual({
+			text: "G I",
+			spoken: "G then I",
+			aria: "",
+		});
+		expect(formatShortcut("g shift+?", true, names).text).toBe("G ⇧?");
+	});
+	it("spaces around + still mean one chord", () => {
+		expect(formatShortcut("Mod + K", false, names).text).toBe("Ctrl+K");
+	});
+});

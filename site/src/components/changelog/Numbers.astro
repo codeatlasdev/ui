@@ -21,36 +21,49 @@ const { items } = Astro.props;
 )}
 
 <style is:global>
+	/* The numbers sit on one ruled band, value first: each is read as a figure with its fine print, not as a card. */
 	.nums {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: var(--ca-space-3);
-		margin: var(--ca-space-6) 0;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		margin: var(--ca-space-8) 0;
+		border-block: var(--ca-border-width) solid var(--ca-outline-strong);
 	}
 	.nums__item {
 		display: grid;
+		grid-template-rows: auto auto 1fr;
 		align-content: start;
 		gap: var(--ca-space-1);
-		padding: var(--ca-space-4);
-		border: var(--ca-border-width) solid var(--ca-outline-strong);
-		border-radius: var(--ca-radius-md);
-		background: var(--ca-surface-raised);
+		padding: var(--ca-space-5) var(--ca-space-5) var(--ca-space-5) 0;
 	}
-	.nums__label {
-		color: var(--ca-text-secondary);
-		font-size: var(--ca-font-size-body2);
+	.nums__item + .nums__item {
+		padding-inline-start: var(--ca-space-5);
+		border-inline-start: var(--ca-border-width) solid var(--ca-outline-subtle);
 	}
 	.nums__value {
+		order: -1;
 		margin: 0;
 		font-family: var(--ca-font-mono);
-		font-size: var(--ca-font-size-h3);
+		font-size: clamp(var(--ca-font-size-h3), 1.6rem + 1.2vw, 2.75rem);
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
-		line-height: 1.1;
+		letter-spacing: -0.02em;
+		line-height: 1;
+	}
+	.nums__label {
+		font-weight: var(--ca-font-weight-semibold);
+		font-size: var(--ca-font-size-body2);
 	}
 	.nums__note {
 		margin: 0;
 		color: var(--ca-text-secondary);
 		font-size: var(--ca-font-size-caption);
+		text-wrap: pretty;
+	}
+	@media (max-width: 599.98px) {
+		.nums__item + .nums__item {
+			padding-inline-start: 0;
+			border-inline-start: 0;
+			border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+		}
 	}
 </style>

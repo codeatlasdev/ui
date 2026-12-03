@@ -8,6 +8,10 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 ---
 
+## Optical center of labels
+
+The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trigger__label`), `SegmentedControl`, `ToggleGroup`, `CodeTabs` (`.ca-codetabs__label`) and `Badge` (`.ca-badge__label`) trims its line box to the cap height and the baseline (`text-box: trim-both cap alphabetic`), then gives the same leading back on both sides: the label keeps one line of height and its capitals sit in the middle, in every font.
+
 ## Accordion
 
 `.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__title` `.ca-accordion-item__trigger` `.ca-accordion-up`
@@ -36,7 +40,7 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-acc
 
 ## AppShell
 
-`.ca-bottom-nav__btn--active` `.ca-bottom-nav__btn` `.ca-shell__banner` `.ca-bottom-nav__dialog-close` `.ca-bottom-nav__dialog-head` `.ca-bottom-nav__dialog-title` `.ca-bottom-nav__dialog` `.ca-bottom-nav__icon` `.ca-bottom-nav__label` `.ca-bottom-nav__more-btn--active` `.ca-bottom-nav__more-btn` `.ca-bottom-nav__more-extra` `.ca-bottom-nav__more-icon` `.ca-bottom-nav__more-label` `.ca-bottom-nav__more` `.ca-bottom-nav` `.ca-main` `.ca-mobile-header__inner` `.ca-mobile-header__leading` `.ca-mobile-header__title--custom` `.ca-mobile-header__title` `.ca-mobile-header__trailing` `.ca-mobile-header` `.ca-nav-item--active` `.ca-nav-item--grip` `.ca-nav-item__actions` `.ca-nav-item__badge` `.ca-nav-item__color` `.ca-nav-item__count` `.ca-nav-item__dot` `.ca-nav-item__grip` `.ca-nav-item__icon` `.ca-nav-item__label` `.ca-nav-item__leading` `.ca-nav-item__link` `.ca-nav-item__pip` `.ca-nav-item` `.ca-nav-list` `.ca-nav-module-badge--dot` `.ca-nav-module-badge` `.ca-panel-open` `.ca-panel__header` `.ca-panel__nav` `.ca-panel__resize--active` `.ca-panel__resize` `.ca-panel__title` `.ca-panel` `.ca-rail__bottom-sep` `.ca-rail__bottom` `.ca-rail__dock` `.ca-rail__icon--active` `.ca-rail__icon--labeled` `.ca-rail__icon` `.ca-rail__label` `.ca-rail__logo-mark` `.ca-rail__logo` `.ca-rail__pip` `.ca-rail__sep` `.ca-rail__top` `.ca-rail` `.ca-section__chevron--open` `.ca-section__chevron` `.ca-section__header` `.ca-section__label` `.ca-section__trigger` `.ca-section` `.ca-shell--fullscreen` `.ca-shell--no-mobile-header` `.ca-shell--stage` `.ca-shell-brand` `.ca-shell__body` `.ca-shell__content` `.ca-shell__desktop-header` `.ca-shell__mobile-header` `.ca-shell__stage--hidden` `.ca-shell__stage` `.ca-shell` `.ca-sidebar` `.ca-stage-panel` `.ca-bottom-nav__more-li--group-start` `.ca-panel__close` `.ca-panel__footer` `.ca-panel__override` `.ca-rail__dock--down` `.ca-rail__dock--up` `.ca-rail__dock-wrap` `.ca-rail__li--group-start` `.ca-rail__menu` `.ca-rail__menu-item` `.ca-rail__menu-item--active` `.ca-rail__menu-label` `.ca-rail__scroll` `.ca-rail__scroll--down` `.ca-rail__scroll--up` `.ca-nav-more` `.ca-nav-more__title` `.ca-nav-more__list` `.ca-nav-more__row` `.ca-nav-more__icon` `.ca-nav-more__label` `.ca-nav-more__badge` `.ca-nav-more__end` `.ca-nav-more__chevron` `.ca-route-header__back` `.ca-route-header__create`
+`.ca-bottom-nav__btn--active` `.ca-bottom-nav__btn` `.ca-shell__banner` `.ca-bottom-nav__dialog-close` `.ca-bottom-nav__dialog-head` `.ca-bottom-nav__dialog-title` `.ca-bottom-nav__dialog` `.ca-bottom-nav__icon` `.ca-bottom-nav__label` `.ca-bottom-nav__more-btn--active` `.ca-bottom-nav__more-btn` `.ca-bottom-nav__more-extra` `.ca-bottom-nav__more-icon` `.ca-bottom-nav__more-label` `.ca-bottom-nav__more` `.ca-bottom-nav` `.ca-main` `.ca-mobile-header__inner` `.ca-mobile-header__leading` `.ca-mobile-header__title--custom` `.ca-mobile-header__title` `.ca-mobile-header__trailing` `.ca-mobile-header` `.ca-nav-item--active` `.ca-nav-item--grip` `.ca-nav-item__actions` `.ca-nav-item__badge` `.ca-nav-item__color` `.ca-nav-item__count` `.ca-nav-item__dot` `.ca-nav-item__grip` `.ca-nav-item__icon` `.ca-nav-item__label` `.ca-nav-item__leading` `.ca-nav-item__link` `.ca-nav-item__pip` `.ca-nav-item` `.ca-nav-list` `.ca-nav-module-badge--dot` `.ca-nav-module-badge` `.ca-panel-open` `.ca-panel__header` `.ca-panel__nav` `.ca-panel__resize--active` `.ca-panel__resize` `.ca-panel__title` `.ca-panel` `.ca-rail__bottom-sep` `.ca-rail__bottom` `.ca-rail__dock` `.ca-rail__icon--active` `.ca-rail__icon--labeled` `.ca-rail__icon` `.ca-rail__label` `.ca-rail__logo-mark` `.ca-rail__logo` `.ca-rail__pip` `.ca-rail__sep` `.ca-rail__top` `.ca-rail` `.ca-section__chevron--open` `.ca-section__chevron` `.ca-section__header` `.ca-section__label` `.ca-section__trigger` `.ca-section` `.ca-shell--fullscreen` `.ca-shell--no-bottom-nav` `.ca-shell--no-mobile-header` `.ca-shell--stage` `.ca-shell-brand` `.ca-shell__body` `.ca-shell__content` `.ca-shell__desktop-header` `.ca-shell__mobile-header` `.ca-shell__stage--hidden` `.ca-shell__stage` `.ca-shell` `.ca-sidebar` `.ca-stage-panel` `.ca-bottom-nav__more-li--group-start` `.ca-panel__close` `.ca-panel__footer` `.ca-panel__override` `.ca-rail__dock--down` `.ca-rail__dock--up` `.ca-rail__dock-wrap` `.ca-rail__li--group-start` `.ca-rail__menu` `.ca-rail__menu-item` `.ca-rail__menu-item--active` `.ca-rail__menu-label` `.ca-rail__scroll` `.ca-rail__scroll--down` `.ca-rail__scroll--up` `.ca-nav-more` `.ca-nav-more__title` `.ca-nav-more__text` `.ca-nav-more__desc` `.ca-nav-more__section` `.ca-nav-more__subtitle` `.ca-nav-more__list` `.ca-nav-more__row` `.ca-nav-more__icon` `.ca-nav-more__label` `.ca-nav-more__badge` `.ca-nav-more__end` `.ca-nav-more__chevron` `.ca-route-header__back` `.ca-route-header__media` `.ca-route-header__create`
 
 `.ca-rail-group` `.ca-rail-group__list` `.ca-rail-icon` `.ca-rail-icon__badge` `.ca-rail-icon__pill` `.ca-rail-icon__tile` `.ca-rail-list`
 
@@ -82,7 +86,7 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 ## Badge
 
-`.ca-badge` `.ca-badge--brand` `.ca-badge--custom` `.ca-badge--danger` `.ca-badge--dot` `.ca-badge--error` `.ca-badge--info` `.ca-badge--inline` `.ca-badge--md` `.ca-badge--neutral` `.ca-badge--sm` `.ca-badge--subtle` `.ca-badge--success` `.ca-badge--warning` `.ca-badge__dot` `.ca-badge-wrapper`
+`.ca-badge` `.ca-badge--brand` `.ca-badge--custom` `.ca-badge--danger` `.ca-badge--dot` `.ca-badge--error` `.ca-badge--info` `.ca-badge--inline` `.ca-badge--md` `.ca-badge--neutral` `.ca-badge--sm` `.ca-badge--subtle` `.ca-badge--success` `.ca-badge--warning` `.ca-badge__dot` `.ca-badge__label` `.ca-badge-wrapper`
 
 `tone="custom"` sets `--ca-badge-custom` (the `color` prop) on `.ca-badge--custom`; fill, label and subtle tint derive from it. Inline pill tokens (set on the pill or an ancestor): `--ca-badge-h` (height; default 20px `sm`, 24px `md`), `--ca-badge-font-size`, `--ca-badge-weight` (default medium), `--ca-badge-border` (a `border` shorthand; default none).
 
@@ -115,7 +119,7 @@ Each bar carries `[data-role="bar"]` and `[data-order]`. Tokens: `--ca-print-mar
 
 ## Button
 
-`.ca-btn` `.ca-btn--destructive` `.ca-btn--filled` `.ca-btn--full-width` `.ca-btn--ghost` `.ca-btn--glass` `.ca-btn--lg` `.ca-btn--between` `.ca-btn--start` `.ca-btn--danger` `.ca-btn--loading` `.ca-btn--md` `.ca-btn--neutral` `.ca-btn--outlined` `.ca-btn--sm` `.ca-btn__leading` `.ca-btn__trailing` `.ca-btn__trailing--hint` `.ca-icon-btn` `.ca-icon-btn--danger` `.ca-icon-btn--filled` `.ca-icon-btn--glass` `.ca-icon-btn--lg` `.ca-icon-btn--loading` `.ca-icon-btn--md` `.ca-icon-btn--neutral` `.ca-icon-btn--outlined` `.ca-icon-btn--sm` `.ca-icon-btn--text` `.ca-spinner__arc` `.ca-spinner__track`
+`.ca-btn` `.ca-btn--destructive` `.ca-btn--filled` `.ca-btn--full-width` `.ca-btn--ghost` `.ca-btn--glass` `.ca-btn--lg` `.ca-btn--between` `.ca-btn--start` `.ca-btn--danger` `.ca-btn--loading` `.ca-btn--md` `.ca-btn--neutral` `.ca-btn--outlined` `.ca-btn--sm` `.ca-btn__leading` `.ca-btn__label` `.ca-btn__trailing` `.ca-btn__trailing--hint` `.ca-icon-btn` `.ca-icon-btn--danger` `.ca-icon-btn--filled` `.ca-icon-btn--glass` `.ca-icon-btn--lg` `.ca-icon-btn--loading` `.ca-icon-btn--md` `.ca-icon-btn--neutral` `.ca-icon-btn--outlined` `.ca-icon-btn--sm` `.ca-icon-btn--text` `.ca-spinner__arc` `.ca-spinner__track`
 
 ## ButtonGroup
 
@@ -185,9 +189,9 @@ State attributes on `.ca-chip-group__chip`: `data-state="checked|unchecked"`, `d
 
 ## ColorField
 
-`.ca-color-field` `.ca-color-field__contrast` `.ca-color-field__level` `.ca-color-field__native` `.ca-color-field__pick` `.ca-color-field__popover` `.ca-color-field__ratio` `.ca-color-field__swatch`
+`.ca-color-field` `.ca-color-field__contrast` `.ca-color-field__eyedropper` `.ca-color-field__level` `.ca-color-field__native` `.ca-color-field__pick` `.ca-color-field__popover` `.ca-color-field__ratio` `.ca-color-field__swatch`
 
-Contrast state is exposed as `[data-pass]` and `[data-level]` on `.ca-color-field__contrast`.
+Contrast state is exposed as `[data-pass]` and `[data-level]` on `.ca-color-field__contrast`. The swatch is the picker (`.ca-color-field__pick` holds `.ca-color-field__swatch`, sized by `--ca-color-field-swatch-size`); `.ca-color-field__eyedropper` renders only where the browser has `EyeDropper`.
 
 ## ColorPicker
 
@@ -283,9 +287,11 @@ The popover content is `.ca-display-options` (300px body; the tokens `--ca-popov
 
 ## Docs
 
-`.ca-alert__content` `.ca-callout` `.ca-card-grid` `.ca-code` `.ca-codetab` `.ca-codetabs` `.ca-codetabs__bar` `.ca-codetabs__copy` `.ca-codetabs__panels` `.ca-codetabs__tab` `.ca-codetabs__tabs` `.ca-docs` `.ca-docs--bare` `.ca-docs-actions` `.ca-docs-brand` `.ca-docs-header` `.ca-docs-header__inner` `.ca-docs-icon` `.ca-docs-main` `.ca-docs-menu` `.ca-docs-nav` `.ca-docs-nav__group` `.ca-docs-nav__label` `.ca-docs-nav__link` `.ca-docs-nav__title` `.ca-docs-pager` `.ca-docs-pager--bar` `.ca-docs-pager__link` `.ca-docs-pager__link--next` `.ca-docs-pager__text` `.ca-docs-pager__title` `.ca-docs-search` `.ca-docs-search-btn` `.ca-docs-search-btn__label` `.ca-docs-search-icon` `.ca-docs-search-in` `.ca-docs-search-out` `.ca-docs-search-pop-in` `.ca-docs-search-pop-out` `.ca-docs-search-results` `.ca-docs-search__bar` `.ca-docs-search__body` `.ca-docs-search__cancel` `.ca-docs-search__context` `.ca-docs-search__empty` `.ca-docs-search__enter` `.ca-docs-search__esc` `.ca-docs-search__icon` `.ca-docs-search__input` `.ca-docs-search__overlay` `.ca-docs-search__result` `.ca-docs-search__result--on` `.ca-docs-search__results` `.ca-docs-search__text` `.ca-docs-search__title` `.ca-docs-section` `.ca-docs-sections` `.ca-docs-sheet-sections` `.ca-docs-sidebar` `.ca-docs-skip` `.ca-docs-spacer` `.ca-docs-theme` `.ca-docs-toc` `.ca-docs-toc-inline` `.ca-kbd` `.ca-link-card` `.ca-link-card__desc` `.ca-link-card__title` `.ca-method` `.ca-method--pill` `.ca-method--plain` `.ca-overlay` `.ca-prose` `.ca-rail-btn` `.ca-step` `.ca-steps` `.ca-toc` `.ca-toc--inline` `.ca-toc--rail` `.ca-toc__current` `.ca-toc__label` `.ca-toc__list` `.ca-toc__sub` `.ca-toc__summary-label` `.ca-release` `.ca-release-jump` `.ca-release-thanks` `.ca-release__meta`
+`.ca-alert__content` `.ca-callout` `.ca-card-grid` `.ca-code` `.ca-codetab` `.ca-codetabs` `.ca-codetabs__bar` `.ca-codetabs__copy` `.ca-codetabs__label` `.ca-codetabs__panels` `.ca-codetabs__tab` `.ca-codetabs__tabs` `.ca-docs` `.ca-docs--bare` `.ca-docs-actions` `.ca-docs-brand` `.ca-docs-header` `.ca-docs-header__inner` `.ca-docs-icon` `.ca-docs-main` `.ca-docs-menu` `.ca-docs-nav` `.ca-docs-nav__group` `.ca-docs-nav__label` `.ca-docs-nav__link` `.ca-docs-nav__title` `.ca-docs-pager` `.ca-docs-pager--bar` `.ca-docs-pager__link` `.ca-docs-pager__link--next` `.ca-docs-pager__text` `.ca-docs-pager__title` `.ca-docs-search` `.ca-docs-search-btn` `.ca-docs-search-btn__label` `.ca-docs-search-icon` `.ca-docs-search-in` `.ca-docs-search-out` `.ca-docs-search-pop-in` `.ca-docs-search-pop-out` `.ca-docs-search-results` `.ca-docs-search__bar` `.ca-docs-search__body` `.ca-docs-search__cancel` `.ca-docs-search__context` `.ca-docs-search__empty` `.ca-docs-search__enter` `.ca-docs-search__esc` `.ca-docs-search__icon` `.ca-docs-search__input` `.ca-docs-search__overlay` `.ca-docs-search__result` `.ca-docs-search__result--on` `.ca-docs-search__results` `.ca-docs-search__text` `.ca-docs-search__title` `.ca-docs-section` `.ca-docs-sections` `.ca-docs-sheet-sections` `.ca-docs-sidebar` `.ca-docs-skip` `.ca-docs-spacer` `.ca-docs-theme` `.ca-docs-toc` `.ca-docs-toc-inline` `.ca-kbd` `.ca-link-card` `.ca-link-card__desc` `.ca-link-card__title` `.ca-method` `.ca-method--pill` `.ca-method--plain` `.ca-overlay` `.ca-prose` `.ca-rail-btn` `.ca-step` `.ca-steps` `.ca-toc` `.ca-toc--inline` `.ca-toc--rail` `.ca-toc__current` `.ca-toc__label` `.ca-toc__list` `.ca-toc__sub` `.ca-toc__summary-label` `.ca-release` `.ca-release-jump` `.ca-release-thanks` `.ca-release__meta`
 
 DocsShell content gutter: tokens `--ca-docs-main-pt` `--ca-docs-main-pb` `--ca-docs-main-px` (set on `:root` or an ancestor); prop `padding="none|x|y"` adds `.ca-docs-main--flush`, `.ca-docs-main--flush-x`, `.ca-docs-main--flush-y`; `data-ca-bleed` on a child of the content spans it edge to edge (cancels the horizontal gutter).
+
+DocsHeader: `[data-compact]` on `.ca-docs-header` while its sections do not fit on one line; they move into the menu (`.ca-docs-menu` shows) and no section label wraps.
 
 ## Drawer
 
@@ -746,7 +752,7 @@ State attributes on `.ca-motion-stage`: `data-playing`, `data-taken`, `data-redu
 
 ## NavigationMenu
 
-`.ca-navmenu` `.ca-navmenu-in` `.ca-navmenu-out` `.ca-navmenu-panel` `.ca-navmenu__badge` `.ca-navmenu__block` `.ca-navmenu__chevron` `.ca-navmenu__desc` `.ca-navmenu__entry` `.ca-navmenu__icon` `.ca-navmenu__link` `.ca-navmenu__list` `.ca-navmenu__section` `.ca-navmenu__section-title` `.ca-navmenu__text` `.ca-navmenu__title` `.ca-navmenu__trigger`
+`.ca-navmenu` `.ca-navmenu-in` `.ca-navmenu-out` `.ca-navmenu-panel` `.ca-navmenu__badge` `.ca-navmenu__block` `.ca-navmenu__chevron` `.ca-navmenu__desc` `.ca-navmenu__entry` `.ca-navmenu__icon` `.ca-navmenu__label` `.ca-navmenu__link` `.ca-navmenu__list` `.ca-navmenu__section` `.ca-navmenu__section-title` `.ca-navmenu__text` `.ca-navmenu__title` `.ca-navmenu__trigger` (`.ca-navmenu[data-labels="current"]`; `.ca-navmenu__badge[data-tone="error|warning|neutral"]`)
 
 State hooks: `data-variant="default|pill"` on `.ca-navmenu`; `data-current` on `.ca-navmenu__trigger` and `.ca-navmenu__link` (the current group or page); `data-columns="1|2"` and `data-switch` on `.ca-navmenu-panel` (a panel that took the place of another has no entrance animation).
 
@@ -973,6 +979,12 @@ The `skeleton` prop of `Avatar`, `KpiCard`, `TextField`, `Table`, `Card` and `Gl
 
 Opt-in sheet `@codeatlasdev/ui/styles/static.css` (a layer of `ca.components`); the markup comes from the functions of `@codeatlasdev/ui/static`. `[data-variant="cover|split"]` on `.ca-mk-hero`, `[data-cols="2|3|4"]` on `.ca-mk-cards`, `[data-linked]` on a linked `.ca-mk-card`, `[data-ca-video]` on `.ca-mk-video` (`data-embed`, `data-title`: read by `enhanceVideoFacades`). Tokens: `--ca-mk-max`, `--ca-mk-gap`, `--ca-mk-hero-min-h`, `--ca-mk-nav-h`, `--ca-mk-video-ratio`.
 
+## Marketing blocks, second set (`@codeatlasdev/ui/static`)
+
+`.ca-mk-crumbs` `.ca-mk-crumbs__link` `.ca-mk-timeline` `.ca-mk-timeline__item` `.ca-mk-timeline__label` `.ca-mk-timeline__title` `.ca-mk-timeline__text` `.ca-mk-facts` `.ca-mk-facts__item` `.ca-mk-facts__label` `.ca-mk-facts__value` `.ca-mk-section` `.ca-mk-section__inner` `.ca-mk-section__head` `.ca-mk-section__title` `.ca-mk-section__intro` `.ca-mk-section__body` `.ca-mk-section__outro` `.ca-mk-carousel` `.ca-mk-carousel__viewport` `.ca-mk-carousel__slide` `.ca-mk-carousel__controls` `.ca-mk-carousel__tabs` `.ca-mk-carousel__tab` `.ca-mk-carousel__toggle` `.ca-mk-fab` `.ca-mk-fab__label` `.ca-mk-icon` `.ca-mk-prose` `.ca-mk-card__badge` `.ca-mk-card__footer` `.ca-mk-contact__img` `.ca-mk-member__more` `.ca-mk-pop` `.ca-mk-pop__photo` `.ca-mk-pop__name` `.ca-mk-pop__detail`
+
+`[data-tone="media"]` on `.ca-mk-crumbs` (light text over a photo), `[data-tone="muted|inverse"]` on `.ca-mk-section` (`inverse` also carries `data-theme-scope="dark"`), `[data-cols="2|3|4"]` on `.ca-mk-gallery`, `[data-icon]` on `.ca-mk-fab` (the label hides on a phone), `[data-ca-carousel]` on `.ca-mk-carousel` (`data-interval`, `data-pause`, `data-play`, `data-slide-of`: read by `enhanceCarousel`; the script adds `role="tab"`, `data-state="playing|paused"` on the toggle). `.ca-mk-nav[data-overlay]` is transparent over a hero until the page scrolls past 24px (a scroll-driven animation; solid where unsupported). `.ca-mk-prose` is the marketing counterpart of `.ca-prose`: 68ch measure, larger body, display headings, underlined links.
+
 ## Marketing header (`@codeatlasdev/ui/static`)
 
 `.ca-mk-nav` `.ca-mk-nav__actions` `.ca-mk-nav__bar` `.ca-mk-nav__brand` `.ca-mk-nav__desc` `.ca-mk-nav__group` `.ca-mk-nav__link` `.ca-mk-nav__list` `.ca-mk-nav__logo` `.ca-mk-nav__menu` `.ca-mk-nav__panel` `.ca-mk-nav__sub` `.ca-mk-nav__sublabel` `.ca-mk-nav__sublink` `.ca-mk-nav__toggle` `.ca-mk-nav__trigger`
@@ -1064,7 +1076,7 @@ Tokens: `--ca-switch-{track-width,track-height,padding,border-width,border-color
 
 ## Tabs
 
-`.ca-tabs` `.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__marker`
+`.ca-tabs` `.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker`
 
 `.ca-tabs-trigger__marker` is the active tab's marker, drawn only while `slideMarkers()` (`@codeatlasdev/ui/motion`) is on (`data-ca-markers` on `<html>`): it then paints the pill fill or the line underline and slides to the next tab, and the trigger itself stops painting them.
 

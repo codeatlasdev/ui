@@ -18,6 +18,7 @@ Svelte 5 components that are prop-driven and compose like Lego. You build a scre
    | Review a screen, or refine it from findings | [critique](./playbooks/critique.md) |
    | Make a working screen look finished | [polish](./playbooks/polish.md) |
    | Decide which states a screen has (empty, error, loading, long data) | [states](./playbooks/states.md) |
+   | Make a landing, marketing or showcase page not look generated, or answer "it looks generic" | [originality](./playbooks/originality.md) |
 
 3. **Definition of done.** A screen is done when all five hold:
    1. It compiles and renders. A page that does not render is fixed first, never critiqued.

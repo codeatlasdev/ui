@@ -60,7 +60,7 @@
   {#if icon}
     <span class="ca-tabs-trigger__icon" data-brand={brandIcon ? '' : undefined} aria-hidden="true">{@render icon()}</span>
   {/if}
-  {@render children?.()}
+  {#if children}<span class="ca-tabs-trigger__label">{@render children()}</span>{/if}
 </button>
 
 <style>

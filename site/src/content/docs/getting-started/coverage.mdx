@@ -1,0 +1,20 @@
+---
+title: What the checks cover
+description: "How much of the rules registry `check` and `audit` verify today, and the rules no machine checks yet: what a clean run proves and what it does not."
+group: Agents
+order: 46
+---
+import Coverage from "~/components/docs/Coverage.astro";
+
+Every finding of `codeatlas-ui check`, `codeatlas-ui audit` and the MCP tools `check_svelte` and `audit_screen` is a rule of the [registry](/docs/concepts/design-language/). Not every rule has a checker. This page is generated from the registry, so it changes the day a rule gets a detector or a lint rule.
+
+- **Checked on the rendered page**: a detector measures it in the browser (`audit`, `audit_screen`, `detectPage` from `@codeatlasdev/ui/testing/detectors/page`), at every width and scheme the audit renders.
+- **Checked in the code**: a lint rule finds it without a browser (`check`, `check_svelte`, `codeatlas-ui lint`).
+- **Checkable, not automated yet**: a machine could measure it, nothing does today. A clean run is silent about it.
+- **Needs a person**: judgement a measurement does not settle (or that only a vision model could flag, which the library does not use as a verdict).
+
+<Coverage />
+
+## What a clean run means
+
+A clean `audit` means that no detector found a problem on the routes and states it rendered: the routes you passed, at 320, 360, 390, 768 and 1280 px, in light and dark, scrolled to the end. A tab, a dialog or an error state the audit did not open was not checked, and neither were the rules in the list above. An agent reports what it ran and what it did not, and never "done" on the strength of a clean run alone.

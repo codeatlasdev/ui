@@ -42,7 +42,7 @@ export function scopeCSS(css: string, scope: string): string {
 		.replace(':root,\n[data-theme-scope="light"] {', `.${scope} {`)
 		.replace(
 			':root.dark,\n:root [data-theme-scope="dark"] {',
-			`.${scope}[data-theme-scope="dark"] {`
+			`.${scope}[data-theme-scope="dark"],\n:root.dark .${scope}:not([data-theme-scope]) {`
 		);
 }
 

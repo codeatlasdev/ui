@@ -3,6 +3,9 @@ import type { DocsNavGroup, DocsSection } from "@codeatlasdev/ui";
 /** Sidebar groups, in display order. A doc's frontmatter `group` must be one of these. */
 export const GROUPS = [
 	"Getting started",
+	"Agents",
+	"Guides",
+	"Recipes",
 	"Concepts",
 	"Foundation",
 	"Surfaces",
@@ -20,6 +23,7 @@ export type Group = (typeof GROUPS)[number];
 
 export const SECTIONS: DocsSection[] = [
 	{ id: "docs", label: "Docs", href: "/docs/" },
+	{ id: "agents", label: "Agents", href: "/docs/getting-started/agents/" },
 	{ id: "gallery", label: "Gallery", href: "/gallery/" },
 	{ id: "styles", label: "Styles", href: "/styles/" },
 	{ id: "templates", label: "Templates", href: "/templates/" },

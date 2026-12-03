@@ -1,8 +1,8 @@
 ---
 title: Agent skills
-description: "What the codeatlas-ui skill makes an agent do: a short router, four playbooks, the definition of done and the generated references."
-group: Getting started
-order: 33
+description: "What the codeatlas-ui skill makes an agent do: a short router, five playbooks, the definition of done and the generated references."
+group: Agents
+order: 42
 ---
 
 The `codeatlas-ui` skill is a process an agent follows, with the library's checks at the end of it. It is short on purpose: the file the agent loads is a router, and the work is in playbooks and generated references one level below it. Install it with `npx skills add codeatlasdev/ui` (see [AI agents](/docs/getting-started/ai-agents/#install-the-skills)).
@@ -12,7 +12,7 @@ The `codeatlas-ui` skill is a process an agent follows, with the library's check
 ```
 .agents/skills/codeatlas-ui/
   SKILL.md        the router: 250 lines at most
-  playbooks/      build-screen.md, critique.md, polish.md, states.md
+  playbooks/      build-screen.md, critique.md, polish.md, states.md, originality.md
   references/     generated and hand-written reference files
 ```
 
@@ -38,6 +38,7 @@ The detectors decide whether a defect exists; the model only fixes what a findin
 | `critique` | Review (report, change nothing) or refine (fix only what a finding names). A finding of the agent's own needs a rule, a measured value and one change. Ranked by what it costs the person: blocks, slows, looks careless. |
 | `polish` | Finish a working screen: one primary action, a human title, labels that meet their fields, numbers that do not jiggle, copy that says what to do. |
 | `states` | Walk a catalogue of states item by item: each one applies (and what it shows) or does not apply (and why). |
+| `originality` | Name the surface (persuade, operate, read, showcase), look for the tells of a generated page (the centered-hero-and-three-cards layout, labels over every heading, unsourced numbers, invented proof, drawn mock products, glow and blur as decoration, one rhythm for every section, generic calls to action) and replace each with what this product has: a real page running, a real number with its source, a verb and an object. The theme stays the brand: a tell is a reason to look, never permission to replace a token. |
 
 ## References
 

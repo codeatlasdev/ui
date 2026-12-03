@@ -201,7 +201,8 @@ export const layout: RuleTopic = {
 		{
 			id: "sibling-overlap",
 			title: "In-flow siblings do not overlap",
-			check: "No two in-flow siblings share more than 16 px² and 15% of the smaller box.",
+			check:
+				"No two in-flow siblings share more than 16 px² and 15% of the smaller box (an inline element that wraps is measured by its lines).",
 			why: "Overlapping content hides text and controls; it usually means a fixed width or an absolute position.",
 			fix: "Let the layout flow with `Stack` or `Grid` and a `gap`, allow `flex-wrap`, set `min-width: 0` on a shrinking child and remove the absolute position.",
 			strength: "heuristic",

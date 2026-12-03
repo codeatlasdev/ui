@@ -97,6 +97,14 @@ describe("route-impact", () => {
 		}
 	});
 
+	it("the dev environment's config (atlas.yaml, scripts/dev.ts) renders nothing and selects no route", () => {
+		for (const file of ["atlas.yaml", "atlas.local.yaml", "scripts/dev.ts"]) {
+			const s = pick(file);
+			expect(s.all).toBe(false);
+			expect(s.routes).toEqual([]);
+		}
+	});
+
 	it("selects every route for a component the site shell renders on every page", () => {
 		// Which components the shell renders changes with the site (#556 moved Button out of it): read it
 		// from the map rather than naming one.

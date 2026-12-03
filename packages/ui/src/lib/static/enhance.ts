@@ -10,7 +10,7 @@ const DESKTOP = "(min-width: 900px)";
  * - Escape closes the open dropdown and returns focus to its trigger (on a phone: closes the menu and focuses its button);
  * - a click or tap outside closes them;
  * - the menu is open on desktop and closed on a phone, re-synced when the window crosses the breakpoint (a browser
- *   without `::details-content` needs it; the others already show the nav).
+ *   without `::details-content` needs it; the others already show the nav);
  */
 export function enhanceSiteNav(root: ParentNode = document): () => void {
 	const menus = [...root.querySelectorAll<HTMLDetailsElement>(MENU)];

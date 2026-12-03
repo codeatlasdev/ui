@@ -1,7 +1,8 @@
 // ─── Hotkeys: a registry that binds keys ──────────────────────────────────────
 // One `keydown` listener on the document, added with the first hotkey and removed with the last. A hotkey belongs
 // to a scope (`global` by default); the scope stack decides which ones answer, and an open modal silences the
-// global ones, so a shortcut of the page never fires under a dialog.
+// global ones, so a shortcut of the page never fires under a dialog. A space separates the keys of a sequence
+// (`g i`): the first key arms it, the next one within `SEQUENCE_MS` completes it.
 
 import { untrack } from "svelte";
 import { modalBlocks } from "../primitives/layer.js";
@@ -9,7 +10,11 @@ import { devWarn } from "../utils/dev-warn.js";
 import { isApplePlatform } from "../utils/shortcut.js";
 
 export interface HotkeyOptions {
-	/** Platform-neutral keys: `mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`. `mod` is Command on Apple platforms and Control elsewhere. */
+	/**
+	 * Platform-neutral keys: `mod+k`, `ctrl+shift+m`, `alt+arrowup`, `escape`, `[`. `mod` is Command on Apple platforms and Control elsewhere.
+	 * A space makes a sequence: `g i` is G, then I within a second. A key that starts a sequence is consumed, so
+	 * do not also bind it alone.
+	 */
 	keys: string;
 	handler: (event: KeyboardEvent) => void;
 	/** Where it applies. `global` always; any other name only while `hotkeys.pushScope(name)` holds. @default "global" */
@@ -41,8 +46,21 @@ interface Chord {
 interface Entry extends HotkeyOptions {
 	id: number;
 	scope: string;
-	chord: Chord;
+	/** One chord, or the chords of a sequence in order. */
+	chords: Chord[];
 }
+
+/** How long a sequence waits for its next key. */
+const SEQUENCE_MS = 1000;
+/** A modifier pressed on its own (Shift before `?`) neither completes nor breaks a sequence. */
+const MODIFIER_KEY = /^(Shift|Control|Alt|AltGraph|Meta|CapsLock)$/;
+
+/** `"g  shift + ?"` → `["g", "shift+?"]`: spaces around `+` stay inside a chord, any other space splits. */
+const steps = (spec: string) =>
+	spec
+		.trim()
+		.replace(/\s*\+\s*/g, "+")
+		.split(/\s+/);
 
 const GLOBAL = "global";
 const ALIAS: Record<string, string> = {
@@ -104,23 +122,47 @@ function createHotkeys() {
 	let scopes = $state.raw<{ id: number; name: string }[]>([]);
 	let next = 0;
 
+	// The sequences whose first `step` chords were just typed, and when the last of them was.
+	let pending: { entries: Entry[]; step: number; at: number } | null = null;
+
 	function onKeydown(e: KeyboardEvent) {
 		if (e.defaultPrevented || e.isComposing) return;
 		const apple = isApplePlatform();
 		const inField = typing(e.target);
 		const modal = modalBlocks();
 		const active = [GLOBAL, ...scopes.map((s) => s.name)];
-		let best: Entry | undefined;
-		let bestRank = -1;
-		for (const entry of entries) {
-			const rank = active.lastIndexOf(entry.scope);
-			if (rank < 0 || rank < bestRank) continue;
-			if (inField && !entry.allowInInput) continue;
-			if (modal && entry.scope === GLOBAL && !entry.allowInModal) continue;
-			if (!matches(entry.chord, e, apple)) continue;
-			best = entry;
-			bestRank = rank;
+		// -1 when the entry cannot answer here: scope off, typing in a field, or a global one under a modal.
+		const rank = (entry: Entry) => {
+			if (inField && !entry.allowInInput) return -1;
+			if (modal && entry.scope === GLOBAL && !entry.allowInModal) return -1;
+			return active.lastIndexOf(entry.scope);
+		};
+		let candidates = entries;
+		let step = 0;
+		if (pending) {
+			if (MODIFIER_KEY.test(e.key)) return;
+			const armed = pending;
+			pending = null;
+			const live = armed.entries.filter((x) => entries.includes(x));
+			if (
+				Date.now() - armed.at <= SEQUENCE_MS &&
+				live.some((x) => matches(x.chords[armed.step], e, apple))
+			) {
+				candidates = live;
+				step = armed.step;
+			}
 		}
+		const hit = candidates.filter((x) => rank(x) >= 0 && matches(x.chords[step], e, apple));
+		if (hit.length === 0) return;
+		const longer = hit.filter((x) => x.chords.length > step + 1);
+		if (longer.length > 0) {
+			// A key that starts a sequence is the sequence's, even if the same key is also bound alone.
+			pending = { entries: longer, step: step + 1, at: Date.now() };
+			e.preventDefault();
+			return;
+		}
+		let best: Entry | undefined;
+		for (const entry of hit) if (!best || rank(entry) >= rank(best)) best = entry;
 		if (!best) return;
 		if (best.preventDefault !== false) e.preventDefault();
 		best.handler(e);
@@ -136,19 +178,17 @@ function createHotkeys() {
 
 	function add(options: HotkeyOptions): () => void {
 		const scope = options.scope ?? GLOBAL;
-		const chord = parse(options.keys);
-		const normalized = options.keys.toLowerCase().replace(/\s+/g, "");
+		const chords = steps(options.keys).map(parse);
+		const normalized = steps(options.keys.toLowerCase()).join(" ");
 		if (
-			entries.some(
-				(x) => x.scope === scope && x.keys.toLowerCase().replace(/\s+/g, "") === normalized
-			)
+			entries.some((x) => x.scope === scope && steps(x.keys.toLowerCase()).join(" ") === normalized)
 		)
 			devWarn(
 				`hotkey:${scope}:${normalized}`,
 				`hotkey "${normalized}" is registered more than once in scope "${scope}"; the last one answers. Give one of them another scope or other keys.`
 			);
 		attach();
-		const entry: Entry = { ...options, scope, chord, id: next++ };
+		const entry: Entry = { ...options, scope, chords, id: next++ };
 		entries = [...entries, entry];
 		return () =>
 			untrack(() => {

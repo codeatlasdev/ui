@@ -19,7 +19,6 @@ const hrefs = Object.fromEntries(TERMS.map((t) => [t.id, termHref(t)]));
 	<SiteDocsShell client:load sections={SECTIONS} active="docs" {groups} pathname={Astro.url.pathname}>
 		<article class="atlas">
 			<header class="atlas__head">
-				<p class="sk-eyebrow">Atlas</p>
 				<h1>Design atlas</h1>
 				<p class="doc__lead">
 					A broad, living catalogue of {TERMS.length} terms: historical movements, aesthetics, design-system languages, layouts, interaction patterns and principles. It is not every style that exists, and the classes overlap.

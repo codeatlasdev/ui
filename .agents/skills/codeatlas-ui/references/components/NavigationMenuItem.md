@@ -12,6 +12,8 @@ The installed package outranks this file: `get_component("NavigationMenuItem")` 
 | `icon?` | `IconComponent` |  | Icon before the label (decorative: the label stays the name). |
 | `current?` | `boolean` | `false` | This group holds the current page: the button is marked (`aria-current`, `data-current`) and, in the `pill`, filled with the brand color. |
 | `badge?` | `number \| string` |  | A count after the label (unread items). It is part of the button's name as a bare number. |
+| `badgeTone?` | `"brand" \| "error" \| "warning" \| "neutral"` |  | Colour of `badge`. Default `'brand'`; another tone needs a `badgeLabel`. |
+| `badgeLabel?` | `string` |  | Accessible text for `badge` ("3 waiting"), read in place of the bare number. |
 | `panelClass?` | `string` | `''` | Class on the panel. |
 | `align?` | `'start' \| 'center' \| 'end'` | `'start'` | Alignment against the button. Ignored in the `pill` variant, whose panels are centered under the bar. |
 | `columns?` | `1 \| 2` |  | Columns of the panel. Default: two when it holds two or more sections, else one. |
@@ -22,4 +24,6 @@ Parts: `ca-navmenu` `ca-navmenu-panel` `ca-navmenu__badge` `ca-navmenu__chevron`
 
 Internal (may change in any release): `ca-navmenu-in` `ca-navmenu-out`
 
-Data attributes: `data-columns` (`1` `2`), `data-current`, `data-state` (`closed` `open`), `data-switch`, `data-variant` (`pill`)
+Variables: `--ca-semantic-warning-fill`
+
+Data attributes: `data-columns` (`1` `2`), `data-current`, `data-state` (`closed` `open`), `data-switch`, `data-tone` (`error` `neutral` `warning`), `data-variant` (`pill`)

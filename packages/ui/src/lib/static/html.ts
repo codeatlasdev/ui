@@ -44,6 +44,12 @@ export interface StaticLink {
 	current?: boolean;
 	/** For a call to action: `primary` (default) or `secondary`. */
 	variant?: "primary" | "secondary";
+	/** An icon (trusted markup) before the text, hidden from assistive tech: the label stays the name. */
+	icon?: Rich;
+	/** Language of the page it points to. */
+	hreflang?: string;
+	/** Language of the label, when it differs from the page. */
+	lang?: string;
 }
 
 export interface StaticImage {
@@ -72,13 +78,29 @@ export function img(i: StaticImage, cls: string, eager = false): string {
 	})}>`;
 }
 
+/** The icon of a link as a hidden `<span>`; `""` when it has none. */
+export const iconHtml = (l: { icon?: Rich }): string =>
+	l.icon ? `<span class="ca-mk-icon" aria-hidden="true">${rich(l.icon)}</span>` : "";
+
+/** The inside of a link: its icon, then its label (visually hidden when `iconOnly`, so the link keeps its name). */
+export const linkInner = (l: StaticLink, iconOnly = false): string =>
+	`${iconHtml(l)}${iconOnly && l.icon ? `<span class="ca-sr-only">${esc(l.label)}</span>` : esc(l.label)}`;
+
 /** `<a>` of a link; `cls` is its class, `newTab` the words added for an external one. */
 export function anchor(l: StaticLink, cls: string, newTab: string, inner?: string): string {
-	const text = inner ?? esc(l.label);
 	return `<a class="${cls}"${attrs({
 		href: safeUrl(l.href),
 		"aria-current": l.current ? "page" : undefined,
+		hreflang: l.hreflang,
+		lang: l.lang,
 		target: l.external ? "_blank" : undefined,
 		rel: l.external ? "noopener noreferrer" : undefined,
-	})}>${text}${l.external ? ` <span class="ca-sr-only">${esc(newTab)}</span>` : ""}</a>`;
+	})}>${inner ?? linkInner(l)}${l.external ? ` <span class="ca-sr-only">${esc(newTab)}</span>` : ""}</a>`;
 }
+
+/** A short, stable id fragment from text: the same input is the same id on every render. */
+export const slug = (s: string): string => {
+	let h = 5381;
+	for (let i = 0; i < s.length; i++) h = (h * 33) ^ s.charCodeAt(i);
+	return (h >>> 0).toString(36);
+};

@@ -1,0 +1,70 @@
+---
+import { TOPICS } from "@codeatlasdev/ui/rules";
+import components from "@codeatlasdev/ui/components.json";
+import { headingId } from "../../lib/heading-ids";
+
+// What a component guarantees and what an app may target, generated for every component a page documents (the names
+// its <Props> tables describe): the rules of the registry that name the component in code (`Dialog`), and its stable
+// styling hooks from the manifest. Nothing here is hand-written, so the page, `get_rules` and `list_parts` agree.
+interface Props {
+	names: string[];
+}
+const { names } = Astro.props;
+interface Styling {
+	parts: { name: string; stable: boolean }[];
+	variables: string[];
+	data: { name: string; values: string[] }[];
+}
+const byName = new Map(
+	(components as { components: { name: string; styling?: Styling }[] }).components.map((c) => [c.name, c])
+);
+const rules = TOPICS.flatMap((t) => t.rules).filter((r) =>
+	names.some((n) => [r.check, r.why, r.fix].some((s) => s.includes(`\`${n}\``)))
+);
+const styled = names.flatMap((n) => {
+	const s = byName.get(n)?.styling;
+	if (!s) return [];
+	const parts = s.parts.filter((p) => p.stable).map((p) => p.name);
+	return parts.length || s.variables.length || s.data.length ? [{ name: n, parts, variables: s.variables, data: s.data }] : [];
+});
+const path = Astro.url.pathname;
+const id = rules.length || styled.length ? headingId(path, "Contract") : "";
+const code = (text: string) => text.split("`").map((t, i) => ({ code: i % 2 === 1, t }));
+---
+{id && (
+	<section class="demo contract" aria-labelledby={id}>
+		<h2 id={id}>Contract</h2>
+		<p>
+			Generated from the <a href="/docs/concepts/design-language/">rules registry</a> and the component manifest: the
+			same data as <code>get_rules</code>, <code>list_parts</code> and <code>codeatlas-ui check</code>.
+		</p>
+		{rules.length > 0 && (
+			<>
+				<h3 id={headingId(path, "Rules that apply")}>Rules that apply</h3>
+				<ul>
+					{rules.map((r) => (
+						<li>
+							<a href={`/docs/concepts/design-language/#rule-${r.id}`}><strong>{r.title}</strong></a>{" "}
+							(<code>{r.id}</code>, {r.severity === "error" ? "fails" : "warns"}):{" "}
+							{code(r.check).map((p) => (p.code ? <code>{p.t}</code> : p.t))}
+						</li>
+					))}
+				</ul>
+			</>
+		)}
+		{styled.map((s) => (
+			<>
+				<h3 id={headingId(path, `${s.name} styling hooks`)}>{s.name} styling hooks</h3>
+				<p>Stable: an app may target these, and renaming one is a breaking change.</p>
+				{s.parts.length > 0 && <p>Parts: {s.parts.map((p, i) => <>{i > 0 && " "}<code>.{p}</code></>)}</p>}
+				{s.variables.length > 0 && <p>Variables: {s.variables.map((v, i) => <>{i > 0 && " "}<code>{v}</code></>)}</p>}
+				{s.data.length > 0 && (
+					<p>
+						Data attributes:{" "}
+						{s.data.map((d, i) => <>{i > 0 && " "}<code>{d.name}{d.values.length > 0 && `="${d.values.join("|")}"`}</code></>)}
+					</p>
+				)}
+			</>
+		))}
+	</section>
+)}

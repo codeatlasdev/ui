@@ -378,8 +378,8 @@ function writeDraft(key: string, text: string): void
 | `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
 | `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
 | `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; shortcut?: string; description?: string; primary?: boolean; moreOnly?: boolean; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
-| `NavMoreGroup` | `interface NavMoreGroup { title?: string; rows: NavMoreRow[]; }` | A titled list of rows in the "More" sheet (`BottomNav.groups`). |
-| `NavMoreRow` | `interface NavMoreRow { label: string; href: string; icon?: IconComponent; external?: boolean; tone?: NavMoreRowTone; badge?: number \| string; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. |
+| `NavMoreGroup` | `interface NavMoreGroup { title?: string; rows: NavMoreRow[]; sections?: { title: string; rows: NavMoreRow[] }[]; }` | A titled list of rows in the "More" sheet (`BottomNav.groups`). |
+| `NavMoreRow` | `interface NavMoreRow { label: string; href: string; icon?: IconComponent; description?: string; external?: boolean; tone?: NavMoreRowTone; badge?: number \| string; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. |
 | `NavMoreRowTone` | `type NavMoreRowTone = "brand" \| "success" \| "warning" \| "error" \| "info";` | Tint of a `NavMoreRow` icon. |
 | `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; modules: NavModule[]; rest: NavModule[]; visibleCount: number; activeIndex: number; close: () => void; overflow?: Snippet; groups?: NavMoreGroup[]; activeHref?: string; onNavigate?: (href: string) => void; onPick: (index: number, event?: MouseEvent) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
@@ -741,6 +741,7 @@ function writeDraft(key: string, text: string): void
 |---|---|---|
 | `title?` | `string` | Heading of the group; the list is named by it. |
 | `rows` | `NavMoreRow[]` |  |
+| `sections?` | `{ title: string; rows: NavMoreRow[] }[]` | Titled sub-lists after `rows`, one heading level below the group (a group with sections and no rows of its own: `rows: []`). One level only. |
 
 ### NavMoreRow
 
@@ -749,6 +750,7 @@ function writeDraft(key: string, text: string): void
 | `label` | `string` |  |
 | `href` | `string` |  |
 | `icon?` | `IconComponent` |  |
+| `description?` | `string` | Second line under the label (what the screen is for); the row's accessible description. |
 | `external?` | `boolean` | Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`) and says so in its name; the sheet never calls `onNavigate` for it. |
 | `tone?` | `NavMoreRowTone` | Tints the icon. Default: the text colour. |
 | `badge?` | `number \| string` | Text or count at the end of the row; a number is capped at 99+. |
