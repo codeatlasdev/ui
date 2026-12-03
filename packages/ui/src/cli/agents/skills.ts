@@ -4,9 +4,10 @@
  * in a project is ours when it holds `STAMP` (the package and the version that wrote it); a directory without it is
  * the user's own skill of the same name and is never touched.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { relPosix, walkFiles } from "../paths.ts";
 import { PACKAGE } from "./hooks.ts";
 
 /** The skills a project gets: the router with its playbooks and references, and the two commands. */
@@ -45,11 +46,7 @@ export function packagedSkillsDir(): string {
 }
 
 /** Every file under `dir` as `/`-separated paths relative to it. */
-export function filesUnder(dir: string): string[] {
-	return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-		e.isDirectory() ? filesUnder(join(dir, e.name)).map((f) => `${e.name}/${f}`) : [e.name]
-	);
-}
+export const filesUnder = (dir: string): string[] => walkFiles(dir).map((f) => relPosix(dir, f));
 
 /** The files of one skill, plus the stamp. */
 export function readSkill(skillsDir: string, name: string, version: string): Map<string, Buffer> {

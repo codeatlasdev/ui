@@ -28,6 +28,7 @@
   import { BlockConflictError, type BlockDraft, type Draft } from './draft.js';
   import FieldEditor from './FieldEditor.svelte';
   import { duplicateBlock, insertBlock, moveBlock, removeBlock } from './state.js';
+  import { dateFormatter } from '../utils/intl.js';
 
   type AnySet = BlockSet<Readonly<Record<string, BlockDef>>>;
 
@@ -193,7 +194,7 @@
     const d = draft?.load();
     if (d && JSON.stringify(d.blocks) !== JSON.stringify(blocks)) recover = d;
   });
-  const when = (ms: number) => new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(ms);
+  const when = (ms: number) => dateFormatter(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(ms);
   function restore() {
     if (!recover) return;
     const d = recover;

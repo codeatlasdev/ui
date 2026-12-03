@@ -9,6 +9,7 @@
   import type { FieldVariant } from '../../theme/components.js';
   import '../field-variant.css';
   import { common } from '../../i18n/groups/common.js';
+  import { clamp } from '../../utils/math.js';
   import '../field-optional.css';
   import '../field-ring.css';
   const t = useMessages(numberField, common);
@@ -87,8 +88,7 @@
   );
   const shown = $derived(draft ?? (value == null ? '' : String(value).replace('.', decimal)));
 
-  const clamp = (n: number) =>
-    Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min ?? Number.NEGATIVE_INFINITY, n));
+  const bound = (n: number) => clamp(n, min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
 
   function set(next: number | null) {
     if (next === value) return;
@@ -104,11 +104,11 @@
     return p < 0 ? n + delta : Number((n + delta).toFixed(p));
   }
   function increment() {
-    set(clamp(value == null ? 0 : add(value, step)));
+    set(bound(value == null ? 0 : add(value, step)));
   }
 
   function decrement() {
-    set(clamp(value == null ? 0 : add(value, -step)));
+    set(bound(value == null ? 0 : add(value, -step)));
   }
 
   /** `null` for an empty field, `undefined` while the text is not a number yet (`-`, `2,5,`). */
@@ -142,7 +142,7 @@
     focused = false;
     draft = null;
     const el = e.target as HTMLInputElement;
-    if (value != null) set(clamp(value));
+    if (value != null) set(bound(value));
     if (!locale && el.validity.badInput) el.value = value == null ? '' : String(value);
   }
 

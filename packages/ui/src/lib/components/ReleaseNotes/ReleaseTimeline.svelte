@@ -4,6 +4,7 @@
   import { releaseNotes } from '../../i18n/groups/releaseNotes.js';
   import SearchField from '../SearchField/SearchField.svelte';
   import { filterReleases, groupByDate, type ReleaseNote } from './release-notes.js';
+  import { dateFormatter } from '../../utils/intl.js';
   import './release-notes.css';
 
   /** Other attributes go to the root `<div>`. */
@@ -31,7 +32,7 @@
 
   // A date-only string is read at noon UTC and printed in UTC, so no zone moves its day.
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(locale ?? lang(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+    dateFormatter(locale ?? lang(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 </script>
 
 <div {...rest} class="ca-releases {className}">

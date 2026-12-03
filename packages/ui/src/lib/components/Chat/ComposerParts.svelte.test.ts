@@ -26,7 +26,7 @@ describe("ComposerAttachment (#666)", () => {
 		const onremove = vi.fn();
 		const screen = await render(Harness, { props: { onremove } });
 		expect(screen.container.querySelector(".ca-attach__name")?.textContent).toBe("plan.pdf");
-		expect(screen.container.querySelector(".ca-attach__sub")?.textContent).toBe("47 kB");
+		expect(screen.container.querySelector(".ca-attach__sub")?.textContent).toBe("47.1 KB");
 		await screen.getByRole("button", { name: "Remove plan.pdf" }).click();
 		expect(onremove).toHaveBeenCalledTimes(1);
 	});

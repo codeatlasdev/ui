@@ -2,6 +2,7 @@
 
 import { maskPhoneBR } from "../forms/masks.js";
 import { centsToDisplay, currencyDecimals } from "../forms/money.js";
+import { cached, dateFormatter, numberFormat } from "./intl.js";
 
 /**
  * Format a number with locale-aware thousands separator.
@@ -13,7 +14,15 @@ export function formatNumber(
 	locale = "en-US",
 	options?: Intl.NumberFormatOptions
 ): string {
-	return new Intl.NumberFormat(locale, options).format(value);
+	return numberFormat(locale, options ?? {}).format(value);
+}
+
+/** `formatNumber` for a component: the active locale is read when a value is written, so it follows a switch. */
+export function numberWriter(
+	locale: () => string,
+	options?: Intl.NumberFormatOptions
+): (value: number) => string {
+	return (value) => formatNumber(value, locale(), options);
 }
 
 /**
@@ -83,28 +92,6 @@ export interface FormatOptions {
 	/** Text for a missing value: `null`, `undefined`, `NaN`, an invalid date, a blank name. Default `"—"`. */
 	empty?: string;
 }
-
-/** Building an `Intl` formatter costs far more than using one: each is made once per locale and options. */
-const formats = new Map<string, unknown>();
-
-function cached<F>(
-	Kind: new (locale: string, options: object) => F,
-	locale: string,
-	options: object
-): F {
-	const key = `${Kind.name}${locale}${JSON.stringify(options)}`;
-	let hit = formats.get(key) as F | undefined;
-	if (!hit) {
-		hit = new Kind(locale, options);
-		formats.set(key, hit);
-	}
-	return hit;
-}
-
-const numberFormat = (locale: string, options: Intl.NumberFormatOptions) =>
-	cached(Intl.NumberFormat, locale, options);
-const dateFormat = (locale: string, options: Intl.DateTimeFormatOptions) =>
-	cached(Intl.DateTimeFormat, locale, options);
 
 const finite = (value: unknown): value is number =>
 	typeof value === "number" && Number.isFinite(value);
@@ -216,7 +203,7 @@ function inZone(
 ): string | undefined {
 	const { time, day } = instant(value);
 	if (!Number.isFinite(time)) return undefined;
-	return dateFormat(locale, { ...options, timeZone: day ? "UTC" : timeZone }).format(time);
+	return dateFormatter(locale, { ...options, timeZone: day ? "UTC" : timeZone }).format(time);
 }
 
 /**
@@ -509,7 +496,7 @@ export function formatCompanyName(
  * `formatDate` there.
  */
 export function monthLabels(locale = "pt-BR", style: "long" | "short" = "long"): string[] {
-	const format = dateFormat(locale, { month: style, timeZone: "UTC", calendar: "gregory" });
+	const format = dateFormatter(locale, { month: style, timeZone: "UTC", calendar: "gregory" });
 	return Array.from({ length: 12 }, (_, i) => {
 		const name = format.format(Date.UTC(2026, i, 15));
 		return name.slice(0, 1).toLocaleUpperCase(locale) + name.slice(1);

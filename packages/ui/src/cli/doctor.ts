@@ -3,13 +3,13 @@
  * file:line when it has one and a one-line fix. `--fix` applies only the safe ones (a marker rename);
  * everything else is a hint, never a guess. Exit 1 when a finding is an error.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
 import { OPTIONAL_PEERS } from "../lib/optional-peers.ts";
 import { detectFramework } from "./init.ts";
 import { peerChecker } from "./optional-peers.ts";
-import { relPosix } from "./paths.ts";
+import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";
 
 export interface Finding {
 	id: string;
@@ -34,18 +34,8 @@ export interface DoctorOptions {
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css|html)$/;
 const lineOf = (src: string, index: number) => src.slice(0, index).split("\n").length;
 
-function walk(dir: string): string[] {
-	if (!existsSync(dir)) return [];
-	return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-		e.name === "node_modules" || e.name.startsWith(".")
-			? []
-			: e.isDirectory()
-				? walk(join(dir, e.name))
-				: SOURCE.test(e.name)
-					? [join(dir, e.name)]
-					: []
-	);
-}
+const walk = (dir: string): string[] =>
+	walkFiles(dir, { skip: isHiddenOrVendor, test: (name) => SOURCE.test(name) });
 
 /** Lowest major.minor a range admits (`^5.10.0`, `~5.3`, `5.40.1`, `>=5.33`), or null for `workspace:*`, `latest`... */
 function floor(range: string | undefined): [number, number] | null {

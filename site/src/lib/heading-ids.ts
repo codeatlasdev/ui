@@ -10,6 +10,7 @@
  * is published as `…/#slug` in `catalog.json`), so a body heading that clashes with a demo title has
  * its component twin numbered, never the other way round: the demo slugs are claimed up front.
  */
+// Plain ASCII on purpose, unlike the public `slugify` of `utils/search.ts` (folds accents): published `#anchors` must not move.
 export const slugOf = (title: string): string =>
 	title
 		.toLowerCase()

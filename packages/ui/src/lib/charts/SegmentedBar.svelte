@@ -18,6 +18,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useLocale } from '../i18n/state.svelte.js';
   import { chartColors } from './chart-colors.svelte.js';
+  import { numberWriter } from '../utils/format.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
@@ -34,7 +35,7 @@
   let { items, format, percent = true, label, class: className = '', ...rest }: Props = $props();
 
   const locale = useLocale();
-  const write = $derived(format ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+  const write = $derived(format ?? numberWriter(locale));
   const palette = chartColors(() => items.map((i) => i.label), () => true);
   const paint = (item: SegmentedBarItem) => item.color ?? palette.of(item.label);
 

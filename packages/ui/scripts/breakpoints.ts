@@ -8,8 +8,9 @@
  *
  * `packages/ui/tests/breakpoints.test.ts` fails when the guide's table is stale.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { walkFiles } from "../src/cli/paths.ts";
 
 const LIB = join(import.meta.dir, "../src/lib/components");
 const MOBILE = join(import.meta.dir, "../../../site/src/content/docs/getting-started/mobile.mdx");
@@ -45,12 +46,6 @@ export function parseSwitches(css: string): Switch[] {
 	return out;
 }
 
-const walk = (dir: string): string[] =>
-	readdirSync(dir).flatMap((f) => {
-		const p = join(dir, f);
-		return statSync(p).isDirectory() ? walk(p) : [p];
-	});
-
 const isShipped = (file: string) =>
 	(file.endsWith(".svelte") && !file.endsWith(".test.svelte")) ||
 	(file.endsWith(".css") && !file.includes("__"));
@@ -67,7 +62,7 @@ const cssImports = (file: string, src: string): string[] =>
  * dialog sheet) or by none stays a row of its own.
  */
 export function breakpointRows(): BreakpointRow[] {
-	const files = walk(LIB).filter(isShipped);
+	const files = walkFiles(LIB).filter(isShipped);
 	const sources = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
 	const importers = new Map<string, string[]>();
 	for (const f of files)

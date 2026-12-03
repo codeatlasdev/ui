@@ -4,7 +4,6 @@ import {
 	createTypingThrottle,
 	filterFiles,
 	findTrigger,
-	formatBytes,
 	sendsOn,
 } from "../src/lib/components/Chat/composer.js";
 
@@ -100,7 +99,7 @@ describe("createTypingThrottle (#666)", () => {
 	});
 });
 
-describe("filterFiles and formatBytes (#666)", () => {
+describe("filterFiles (#666)", () => {
 	const f = (name: string, type: string, size = 10) =>
 		new File([new Uint8Array(size)], name, { type });
 
@@ -130,11 +129,5 @@ describe("filterFiles and formatBytes (#666)", () => {
 
 	it("takes anything with no rules", () => {
 		expect(filterFiles([f("a", "")], {}).ok.length).toBe(1);
-	});
-
-	it("formatBytes", () => {
-		expect(formatBytes(820)).toBe("820 B");
-		expect(formatBytes(12 * 1024)).toBe("12 kB");
-		expect(formatBytes(3.4 * 1024 * 1024)).toBe("3.4 MB");
 	});
 });

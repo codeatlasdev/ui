@@ -24,6 +24,7 @@
   import { activityStrip } from '../../i18n/groups/activityStrip.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import Skeleton from '../Skeleton/Skeleton.svelte';
+  import { numberWriter } from '../../utils/format.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
@@ -67,7 +68,7 @@
 
   const msg = useMessages(activityStrip);
   const locale = useLocale();
-  const write = $derived(format ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+  const write = $derived(format ?? numberWriter(locale));
   const status = $derived(loading ? 'loading' : empty || !data.length ? 'empty' : 'ready');
   const uid = $props.id();
 

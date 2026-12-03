@@ -7,6 +7,8 @@
  * `object-position: ${x * 100}% ${y * 100}%` without cutting the file.
  */
 
+import { clamp01 } from "../utils/math.js";
+
 /** Frame position on each axis, from 0 to 1. */
 export interface CropFocal {
 	x: number;
@@ -45,7 +47,8 @@ export interface CropPlan {
 /** The step of one arrow key on the frame. */
 export const FOCAL_STEP = 0.02;
 
-const clamp01 = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5);
+/** A focal fraction in `[0, 1]`; the center for a non-finite value (a focal point from a prop may be anything). */
+const focalFraction = (n: number) => (Number.isFinite(n) ? clamp01(n) : 0.5);
 const positive = (n: number | undefined, fallback: number) =>
 	n !== undefined && Number.isFinite(n) && n > 0 ? n : fallback;
 
@@ -62,8 +65,8 @@ export function cropPlan(input: CropPlanInput): CropPlan {
 	const fit = Math.min(W / aw, H / ah);
 	const width = Math.min(W, Math.round(aw * fit));
 	const height = Math.min(H, Math.round(ah * fit));
-	const left = Math.round(clamp01(focal.x) * (W - width));
-	const top = Math.round(clamp01(focal.y) * (H - height));
+	const left = Math.round(focalFraction(focal.x) * (W - width));
+	const top = Math.round(focalFraction(focal.y) * (H - height));
 
 	const scale = (edge * retina) / Math.max(aw, ah);
 	return {
@@ -75,7 +78,7 @@ export function cropPlan(input: CropPlanInput): CropPlan {
 
 /** The focal point that puts the frame where `crop` is: the inverse of `cropPlan`. An axis the frame fills reads `0.5`. */
 export function focalFromCrop(src: { width: number; height: number }, crop: CropRect): CropFocal {
-	const axis = (pos: number, room: number) => (room > 0 ? clamp01(pos / room) : 0.5);
+	const axis = (pos: number, room: number) => (room > 0 ? focalFraction(pos / room) : 0.5);
 	return {
 		x: axis(crop.left, src.width - crop.width),
 		y: axis(crop.top, src.height - crop.height),
@@ -84,7 +87,7 @@ export function focalFromCrop(src: { width: number; height: number }, crop: Crop
 
 /** Moves the focal point by whole steps (`1` is `FOCAL_STEP` to the right or down), kept inside 0..1. */
 export function moveFocal(f: CropFocal, dx: number, dy: number, step = FOCAL_STEP): CropFocal {
-	return { x: clamp01(f.x + dx * step), y: clamp01(f.y + dy * step) };
+	return { x: focalFraction(f.x + dx * step), y: focalFraction(f.y + dy * step) };
 }
 
 /**

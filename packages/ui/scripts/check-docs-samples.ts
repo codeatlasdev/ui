@@ -15,9 +15,10 @@
  *
  *   bun scripts/check-docs-samples.ts
  */
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { walkFiles } from "../src/cli/paths.ts";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const DOCS = join(REPO, "site/src/content/docs");
@@ -36,11 +37,7 @@ export interface Sample {
 	file: string;
 }
 
-const walk = (dir: string): string[] =>
-	readdirSync(dir).flatMap((f) => {
-		const p = join(dir, f);
-		return statSync(p).isDirectory() ? walk(p) : p.endsWith(".mdx") ? [p] : [];
-	});
+const walk = (dir: string) => walkFiles(dir, { test: (name) => name.endsWith(".mdx") });
 
 /** Free identifiers the sample reads but does not declare, found cheaply from the markup and script. */
 function ambientNames(code: string): string[] {

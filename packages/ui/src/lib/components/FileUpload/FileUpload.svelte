@@ -35,7 +35,7 @@
 </script>
 
 <script lang="ts">
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { fileUpload } from '../../i18n/groups/fileUpload.js';
   import { dropfiles } from '../../actions/dropfiles.js';
   import { Upload, X, File as FileIcon, Image as ImageIcon } from '@lucide/svelte';
@@ -43,7 +43,9 @@
   import { SvelteMap } from 'svelte/reactivity';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { admitFiles, type FileLimits } from './files.js';
+  import { formatBytes } from '../../utils/format.js';
   const t = useMessages(fileUpload);
+  const locale = useLocale();
 
   interface Props
     extends Omit<HTMLInputAttributes, 'type' | 'value' | 'files' | 'class' | 'children' | 'onchange' | 'list'> {
@@ -272,7 +274,7 @@
             </div>
             <div class="ca-file-upload__attachment-body">
               <span class="ca-file-upload__file-name">{it.file.name}</span>
-              <span class="ca-file-upload__file-size">{(it.file.size / 1024).toFixed(0)} KB</span>
+              <span class="ca-file-upload__file-size">{formatBytes(it.file.size, { locale: locale() })}</span>
               {#if st.state === 'uploading' || st.state === 'queued'}
                 <progress
                   class="ca-file-upload__progress"
@@ -333,7 +335,7 @@
             <FileIcon size={16} class="ca-file-upload__file-icon" />
           {/if}
           <span class="ca-file-upload__file-name">{f.name}</span>
-          <span class="ca-file-upload__file-size">{(f.size / 1024).toFixed(0)} KB</span>
+          <span class="ca-file-upload__file-size">{formatBytes(f.size, { locale: locale() })}</span>
           <button
             type="button"
             class="ca-file-upload__remove"

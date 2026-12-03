@@ -4,7 +4,7 @@
   import { onDestroy, tick, untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import { ArrowUp, Paperclip, Square } from '@lucide/svelte';
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { composer as composerMessages } from '../../i18n/groups/composer.js';
   import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
@@ -13,13 +13,13 @@
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
   import ComposerAttachment from './ComposerAttachment.svelte';
   import { caretRect } from './caret.js';
+  import { formatBytes } from '../../utils/format.js';
   import {
     applyTrigger,
     clearDraft,
     createTypingThrottle,
     filterFiles,
     findTrigger,
-    formatBytes,
     readDraft,
     sendsOn,
     writeDraft,
@@ -29,6 +29,7 @@
     type FoundTrigger,
   } from './composer.js';
   const t = useMessages(composerMessages);
+  const locale = useLocale();
 
   /**
    * MessageComposer: the field that writes a chat message, built from parts. Auto-grows to `maxRows` and then
@@ -244,7 +245,7 @@
       const m = t().composer.rejected;
       announce(
         rejected
-          .map((r) => (r.reason === 'type' ? m.type(r.file.name) : r.reason === 'size' ? m.size(r.file.name, formatBytes(maxSize ?? 0)) : m.count(r.file.name, maxFiles ?? 0)))
+          .map((r) => (r.reason === 'type' ? m.type(r.file.name) : r.reason === 'size' ? m.size(r.file.name, formatBytes(maxSize ?? 0, { locale: locale() })) : m.count(r.file.name, maxFiles ?? 0)))
           .join('. '),
         'assertive'
       );

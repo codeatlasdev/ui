@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { relPosix } from "../paths.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { isHiddenOrVendor, relPosix, walkFiles } from "../paths.ts";
 import type { Catalog } from "./catalog.ts";
 import { type CheckOptions, checkSource, ParseError } from "./source.ts";
 import type { CheckResult } from "./types.ts";
@@ -9,19 +9,8 @@ import type { CheckResult } from "./types.ts";
 /** The files the static check reads: components, Astro pages and style sheets. */
 export const CHECKED = /\.(?:svelte|astro|css)$/;
 
-function collect(path: string): string[] {
-	if (!existsSync(path)) return [];
-	if (statSync(path).isFile()) return [path];
-	return readdirSync(path, { withFileTypes: true }).flatMap((e) =>
-		e.name === "node_modules" || e.name.startsWith(".")
-			? []
-			: e.isDirectory()
-				? collect(join(path, e.name))
-				: CHECKED.test(e.name)
-					? [join(path, e.name)]
-					: []
-	);
-}
+const collect = (path: string): string[] =>
+	walkFiles(path, { skip: isHiddenOrVendor, test: (name) => CHECKED.test(name) });
 
 /** Runs `git` in `cwd` and returns its lines; a directory that is not a repository throws. */
 export type Git = (args: string[], cwd: string) => string[];

@@ -12,6 +12,7 @@
   import { rangeHistogram } from '../../i18n/groups/rangeHistogram.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import Slider from '../Slider/Slider.svelte';
+  import { numberWriter } from '../../utils/format.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onchange'> {
@@ -55,7 +56,7 @@
 
   const msg = useMessages(rangeHistogram);
   const locale = useLocale();
-  const write = $derived(format ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+  const write = $derived(format ?? numberWriter(locale));
 
   const n = $derived(values.length);
   const last = $derived(Math.max(0, n - 1));

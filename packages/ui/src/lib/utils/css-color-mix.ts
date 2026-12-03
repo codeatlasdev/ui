@@ -2,8 +2,9 @@
 // Only the contrast warning needs these, so they live apart from `css-color.ts`: validating a role
 // color is on the runtime path of `defineTheme` (seo/pwa.ts imports it), evaluation is not.
 
-import { clamp01, oklabToRgb, rgbToOklab } from "./color-space.js";
+import { oklabToRgb, rgbToOklab } from "./color-space.js";
 import { type ParsedColor, parseCssColor, splitTop } from "./css-color.js";
+import { clamp01 } from "./math.js";
 
 /**
  * `color-mix(in oklab|srgb, A [p%], B [q%])`, per CSS Color 5: percentages default to the

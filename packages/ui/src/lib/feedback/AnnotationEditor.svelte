@@ -5,10 +5,10 @@
   import { useMessages } from '../i18n/state.svelte.js';
   import { feedbackPanel } from '../i18n/groups/feedbackPanel.js';
   import { announce } from '../utils/announce.js';
+  import { clamp01 } from '../utils/math.js';
   import {
     ANNOTATION_COLOR,
     arrowHead,
-    clamp01,
     fontFor,
     moveCursor,
     normalizeRect,

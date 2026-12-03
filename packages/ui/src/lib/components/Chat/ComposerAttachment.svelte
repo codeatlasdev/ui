@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { FileText, X, TriangleAlert } from '@lucide/svelte';
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { composer } from '../../i18n/groups/composer.js';
-  import { formatBytes } from './composer.js';
+  import { formatBytes } from '../../utils/format.js';
   const t = useMessages(composer);
+  const locale = useLocale();
 
   /**
    * ComposerAttachment: one chip of a composer's attachment strip: a thumbnail (an image `preview` URL) or a file
@@ -43,7 +44,7 @@
     {#if error}
       <span class="ca-attach__sub ca-attach__sub--error"><TriangleAlert size={12} aria-hidden="true" />{error}</span>
     {:else if size !== undefined}
-      <span class="ca-attach__sub">{formatBytes(size)}</span>
+      <span class="ca-attach__sub">{formatBytes(size, { locale: locale() })}</span>
     {/if}
   </span>
   {#if busy && pct !== undefined}

@@ -19,6 +19,7 @@
   import Progress from '../components/Progress/Progress.svelte';
   import { useLocale } from '../i18n/state.svelte.js';
   import { chartColors } from './chart-colors.svelte.js';
+  import { numberWriter } from '../utils/format.js';
 
   /** Other attributes go to the `<ol>`. */
   interface Props extends Omit<HTMLAttributes<HTMLOListElement>, 'class' | 'children'> {
@@ -39,7 +40,7 @@
   let { items, floor = 0, format, colors = 'brand', size = 'md', label, class: className = '', ...rest }: Props = $props();
 
   const locale = useLocale();
-  const write = $derived(format ?? ((v: number) => new Intl.NumberFormat(locale()).format(v)));
+  const write = $derived(format ?? numberWriter(locale));
   const scale = $derived(Math.max(floor, ...items.map((i) => i.value), 0) || 1);
   const palette = chartColors(() => items.map((i) => i.label), () => colors === 'series');
   const paint = (item: RankedBarItem) => item.color ?? (colors === 'series' ? palette.of(item.label) : palette.brand);

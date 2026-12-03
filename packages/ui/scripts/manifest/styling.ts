@@ -1,6 +1,7 @@
 /** The override surface of a component, read from its CSS: parts, scoped variables, data attributes, tokens. */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { walkFiles } from "../../src/cli/paths.ts";
 import { LIB } from "./paths.ts";
 
 export interface ManifestPart {
@@ -55,15 +56,8 @@ let tokenNames: Set<string> | undefined;
 export function globalTokens(): Set<string> {
 	if (tokenNames) return tokenNames;
 	tokenNames = new Set();
-	const walk = (dir: string) => {
-		for (const e of readdirSync(dir, { withFileTypes: true })) {
-			if (e.isDirectory()) walk(join(dir, e.name));
-			else if (e.name.endsWith(".css"))
-				for (const m of readFileSync(join(dir, e.name), "utf8").matchAll(/(--ca-[\w-]+)\s*:/g))
-					tokenNames?.add(m[1]);
-		}
-	};
-	walk(join(LIB, "styles"));
+	for (const file of walkFiles(join(LIB, "styles"), { test: (name) => name.endsWith(".css") }))
+		for (const m of readFileSync(file, "utf8").matchAll(/(--ca-[\w-]+)\s*:/g)) tokenNames.add(m[1]);
 	return tokenNames;
 }
 

@@ -52,7 +52,7 @@
  * A file in `allow` (ui-guard.config.json) may define the app's own glass: its glass findings are reported as
  * `allowed:` and not counted. Exit 1 on any counted finding.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { BREAKPOINTS } from "../lib/components/Layout/breakpoints.ts";
 import {
@@ -61,7 +61,7 @@ import {
 	SURFACE_TOKENS,
 } from "../lib/theme/contrast-pairs.ts";
 import { WORKAROUND_MARKER } from "./markers.ts";
-import { relPosix } from "./paths.ts";
+import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";
 import { svelteParser } from "./svelte-parse.ts";
 
 export const GUARD_RULES = [
@@ -858,19 +858,11 @@ export function guardSource(
 }
 
 const SOURCE = /\.(svelte|astro|css)$/;
-function collect(path: string): string[] {
-	if (!existsSync(path)) return [];
-	if (statSync(path).isFile()) return [path];
-	return readdirSync(path, { withFileTypes: true }).flatMap((e) =>
-		e.name === "node_modules" || e.name.startsWith(".")
-			? []
-			: e.isDirectory()
-				? collect(join(path, e.name))
-				: SOURCE.test(e.name) || (SCRIPT.test(e.name) && !NOT_APP_CODE.test(e.name))
-					? [join(path, e.name)]
-					: []
-	);
-}
+const collect = (path: string): string[] =>
+	walkFiles(path, {
+		skip: isHiddenOrVendor,
+		test: (name) => SOURCE.test(name) || (SCRIPT.test(name) && !NOT_APP_CODE.test(name)),
+	});
 
 export interface RunGuardOptions extends GuardOptions {
 	cwd?: string;

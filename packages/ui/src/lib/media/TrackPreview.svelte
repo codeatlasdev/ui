@@ -12,6 +12,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../i18n/state.svelte.js';
   import { screenCapture } from '../i18n/groups/screenCapture.js';
+  import { clamp } from '../utils/math.js';
   const t = useMessages(screenCapture);
 
   /**
@@ -60,7 +61,7 @@
     if (video && video.videoWidth > 0) dims = { w: video.videoWidth, h: video.videoHeight };
   }
 
-  const clamp = (n: number, max: number) => Math.min(Math.max(0, n), Math.max(0, max));
+  const within = (n: number, max: number) => clamp(n, 0, Math.max(0, max));
 
   // The first region: the requested size, capped to the picture, centered.
   $effect(() => {
@@ -72,7 +73,7 @@
 
   function place(x: number, y: number) {
     if (!dims || !region) return;
-    region = { ...region, x: clamp(Math.round(x), dims.w - region.width), y: clamp(Math.round(y), dims.h - region.height) };
+    region = { ...region, x: within(Math.round(x), dims.w - region.width), y: within(Math.round(y), dims.h - region.height) };
   }
 
   const KEYS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

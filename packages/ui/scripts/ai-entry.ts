@@ -1,6 +1,7 @@
 // The one canonical AI entry point (#384): builds the `llms.txt` of the docs site and the stub that
 // sits at the repo root, plus the recipe list the MCP `get_recipe` tool serves. Pure functions: the
 // site endpoint, the manifest build and the tests all feed them data, so the three can never drift.
+import { slugOf } from "../../../site/src/lib/heading-ids.ts";
 import { llmsTxt } from "../src/lib/seo/llms.ts";
 import { mdxToMarkdown } from "./mdx-to-markdown.ts";
 
@@ -50,12 +51,6 @@ export const collectRecipes = (markdownOf: (slug: string) => string | undefined)
 		return markdown ? parseRecipes(markdown, slug) : [];
 	});
 
-const slugify = (s: string) =>
-	s
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-|-$/g, "");
-
 /**
  * Splits the markdown of the recipes page into one recipe per `## ` section that carries a fenced example.
  * The intro and the closing "does not fit" section have no example and are not recipes.
@@ -73,7 +68,7 @@ export function parseRecipes(markdown: string, page: string = ENTRY_PAGES.recipe
 			body.match(/```svelte[^\n]*\n([\s\S]*?)\n```/) ?? body.match(/```[a-z]*\n([\s\S]*?)\n```/);
 		if (fence)
 			out.push({
-				id: slugify(cur.title),
+				id: slugOf(cur.title),
 				title: cur.title,
 				example: fence[1],
 				markdown: body,

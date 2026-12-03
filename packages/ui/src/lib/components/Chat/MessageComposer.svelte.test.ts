@@ -455,7 +455,7 @@ describe("MessageComposer files (#666)", () => {
 		drop(root, [file("a.png"), file("b.pdf", "application/pdf", 3000)]);
 		await expect.poll(() => chips(screen.container).length).toBe(2);
 		expect(screen.container.querySelector(".ca-attach img")?.getAttribute("src")).toMatch(/^blob:/);
-		expect(chips(screen.container)[1].textContent).toContain("3 kB");
+		expect(chips(screen.container)[1].textContent).toContain("2.9 KB");
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 		await screen.getByRole("button", { name: "Remove b.pdf" }).click();
 		expect(chips(screen.container).length).toBe(1);

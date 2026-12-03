@@ -10,6 +10,7 @@
   import Badge from '../Badge/Badge.svelte';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { trendBadge } from '../../i18n/groups/trendBadge.js';
+  import { formatNumber } from '../../utils/format.js';
   const t = useMessages(trendBadge);
   const locale = useLocale();
 
@@ -33,7 +34,7 @@
   );
   const tone = $derived(verdict === 'good' ? 'success' : verdict === 'bad' ? 'danger' : 'neutral');
   const text = $derived(
-    new Intl.NumberFormat(locale(), { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(value) + unit
+    formatNumber(value, locale(), { maximumFractionDigits: 1, signDisplay: 'exceptZero' }) + unit
   );
 </script>
 

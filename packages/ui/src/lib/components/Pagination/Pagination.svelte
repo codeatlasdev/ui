@@ -4,6 +4,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { pagination } from '../../i18n/groups/pagination.js';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import { clamp } from '../../utils/math.js';
   const t = useMessages(pagination);
 
   /** Other attributes go to the root `<div>`. */
@@ -56,7 +57,7 @@
   });
 
   function go(next: number) {
-    const clamped = Math.min(Math.max(next, 1), totalPages);
+    const clamped = clamp(next, 1, totalPages);
     if (clamped === page) return;
     page = clamped;
     onPageChange?.(clamped);
