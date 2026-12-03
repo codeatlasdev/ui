@@ -16,6 +16,8 @@
   }
   let { id, material, scheme: initial = 'light', children }: Props = $props();
 
+  // The recipe's default only seeds the toggle; the reader's choice owns it from then on.
+  // svelte-ignore state_referenced_locally
   let scheme = $state<'light' | 'dark'>(initial);
 </script>
 
