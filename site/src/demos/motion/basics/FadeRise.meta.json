@@ -4,7 +4,7 @@
 	"spec": [
 		"`MotionStage` from `@codeatlasdev/ui` with `label=\"Fade rise: a card fades in while rising into place\"` and `loop={2400}`",
 		"`{#key m.cycle}` remounts the card so `animation: fade-rise` runs again each cycle",
-		"Keyframes: `from { opacity: 0; transform: translateY(16px); }` to `to { opacity: 1; transform: translateY(0); }`",
+		"Keyframes: `from { opacity: 0; transform: translateY(var(--ca-space-4)); }` to `to { opacity: 1; transform: translateY(0); }`",
 		"Under reduced motion `class:rise--run={!m.reduced}` drops the animation and the card renders in its final state"
 	],
 	"tags": ["motion", "fade", "rise", "entrance", "card"],
@@ -13,8 +13,8 @@
 		{
 			"property": "opacity, transform: translateY",
 			"duration": "420ms",
-			"easing": "cubic-bezier(0.2, 0, 0, 1)",
-			"delay": "80ms"
+			"easing": "var(--ca-ease-emphasized)",
+			"delay": "var(--ca-duration-press)"
 		}
 	],
 	"shape": "square",

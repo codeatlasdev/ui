@@ -7,11 +7,11 @@ Spec:
 - One `new Spring(0, { stiffness: 0.18, damping: 0.72 })` per panel drives the height in px; its target is the measured `scrollHeight` when open and `0` when closed
 - A `ResizeObserver` keeps the target correct when the text wraps differently
 - The clipped box reads `block-size: var(--h)` and a closed panel is `inert`
-- The chevron rotates with `transition: transform 240ms cubic-bezier(0.2, 0, 0, 1)`
+- The chevron rotates with `transition: transform var(--ca-duration-base) var(--ca-ease-emphasized)`
 - Under reduced motion the spring is set with `{ instant: true }`
 Motion:
 - block-size of the panel: stiffness: 0.18 damping: 0.72 spring { stiffness: 0.18, damping: 0.72 }
-- transform: rotate of the chevron: 240ms cubic-bezier(0.2, 0, 0, 1)
+- transform: rotate of the chevron: var(--ca-duration-base) var(--ca-ease-emphasized)
 Names: Height spring | Spring accordion | Auto height animation | Mola de altura | Animación de altura con resorte
 Tags: motion, accordion, spring, height, disclosure
 Needs: @codeatlasdev/ui@4.6.0
@@ -87,7 +87,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/transitions#height-spring
 </MotionStage>
 
 <style>
-  .hs { width: 100%; max-width: 380px; display: grid; gap: var(--ca-space-2); }
+  .hs { --hs-max-width: 380px; width: 100%; max-width: var(--hs-max-width); display: grid; gap: var(--ca-space-2); }
   .hs__item {
     background: var(--ca-surface-raised); border: var(--ca-border-width) solid var(--ca-outline-subtle);
     border-radius: var(--ca-radius-lg); overflow: hidden;
@@ -100,7 +100,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/transitions#height-spring
   }
   .hs__trigger:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: calc(-1 * var(--ca-border-width-focus)); }
   .hs__item[data-open='true'] :global(.hs__chev) { transform: rotate(180deg); }
-  .hs__trigger :global(.hs__chev) { flex: none; transition: transform 240ms cubic-bezier(0.2, 0, 0, 1); }
+  .hs__trigger :global(.hs__chev) { flex: none; transition: transform var(--ca-duration-base) var(--ca-ease-emphasized); }
   .hs__clip { block-size: var(--h); overflow: hidden; }
   .hs__body { margin: 0; padding: 0 var(--ca-space-4) var(--ca-space-4); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
 </style>

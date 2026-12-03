@@ -21,7 +21,7 @@
 		{
 			"property": "transform: translate3d (fake cursor, autoplay only)",
 			"duration": "520ms",
-			"easing": "cubic-bezier(0.2, 0, 0, 1)"
+			"easing": "var(--ca-ease-emphasized)"
 		}
 	],
 	"shape": "square",

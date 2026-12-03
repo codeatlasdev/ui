@@ -28,6 +28,6 @@ Live demo: https://ui.codeatlas.com.br/docs/surfaces/accordion#controlled
 </div>
 
 <style>
-  .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: var(--ca-space-3); }
+  .wrap { --wrap-max-width: 560px; width: 100%; max-width: var(--wrap-max-width); display: flex; flex-direction: column; gap: var(--ca-space-3); }
   p { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

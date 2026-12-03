@@ -4,7 +4,7 @@
 	"spec": [
 		"`MotionStage` from `@codeatlasdev/ui` with `loop={2400}`",
 		"`role=\"switch\"` with `aria-checked={dark}` and `aria-label=\"Dark mode\"`",
-		"`<mask id=\"{uid}-bite\">` holds a black `circle` that `.tg__bite` moves from `translate(10px, -10px)` to `translate(0, 0)`",
+		"`<mask id=\"{uid}-bite\">` holds a black `circle` that `.tg__bite` moves from `translate(var(--ca-space-2-5), calc(var(--ca-space-2-5) * -1))` to `translate(0, 0)`",
 		"`.tg__btn--dark .tg__rays` goes to `transform: rotate(45deg) scale(0.4)` and `opacity: 0`",
 		"`.tg__btn--dark .tg__icon` rotates to `transform: rotate(-35deg)`",
 		"`.tg__btn--still` sets `transition: none` under reduced motion"
@@ -15,12 +15,12 @@
 		{
 			"property": "transform (bite mask, icon rotation, rays), opacity (rays)",
 			"duration": "420ms",
-			"easing": "cubic-bezier(0.2, 0, 0, 1)"
+			"easing": "var(--ca-ease-emphasized)"
 		},
 		{
 			"property": "opacity (rays)",
 			"duration": "280ms",
-			"easing": "cubic-bezier(0.2, 0, 0, 1)"
+			"easing": "var(--ca-ease-emphasized)"
 		}
 	],
 	"shape": "square",

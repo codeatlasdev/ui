@@ -36,7 +36,8 @@ Live demo: https://ui.codeatlas.com.br/docs/inputs/segmented-control#small-full-
 
 <style>
   .wide {
+    --wide-max-width: 420px;
     width: 100%;
-    max-width: 420px;
+    max-width: var(--wide-max-width);
   }
 </style>

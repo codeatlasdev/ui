@@ -27,8 +27,8 @@
 		},
 		{
 			"property": "transform: translateX (manual nudge after takeover)",
-			"duration": "240ms",
-			"easing": "cubic-bezier(0.2, 0, 0, 1)"
+			"duration": "var(--ca-duration-base)",
+			"easing": "var(--ca-ease-emphasized)"
 		}
 	],
 	"shape": "wide",

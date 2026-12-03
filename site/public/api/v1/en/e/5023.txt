@@ -24,6 +24,6 @@ Live demo: https://ui.codeatlas.com.br/docs/surfaces/accordion#flush-in-a-panel
 </aside>
 
 <style>
-  .panel { width: 100%; max-width: 360px; padding: 0 var(--ca-space-4); box-sizing: border-box; }
+  .panel { --panel-max-width: 360px; width: 100%; max-width: var(--panel-max-width); padding: 0 var(--ca-space-4); box-sizing: border-box; }
   p { margin: 0; }
 </style>

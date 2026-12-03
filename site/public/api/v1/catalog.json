@@ -8245,7 +8245,7 @@
 				"`<Card flush full>`",
 				"`<Skeleton variant=\"rectangular\" height=\"180px\" />` fills the top of the card",
 				"Caption in `<Stack gap=\"2\">`: `height=\"16px\" width=\"50%\"` and `height=\"13px\" width=\"80%\"`",
-				"Caption wrapper `<div class=\"caption\">` has `padding: 16px`"
+				"Caption wrapper `<div class=\"caption\">` has `padding: var(--ca-space-4)`"
 			],
 			"tags": [
 				"skeleton",
@@ -9328,7 +9328,7 @@
 				"`const people` has 4 entries: Alice, Bob and Clara with `src`, and `{ alt: '+4' }` without one",
 				"`{#each people as p, i}` renders `<Avatar src={p.src} alt={p.alt} size=\"md\" />`",
 				"Each avatar is wrapped in `<div class=\"item\" style=\"--z:{people.length - i}\">`",
-				"Overlap uses `.item { margin-left: -10px; position: relative; z-index: var(--z, 0); }`"
+				"Overlap uses `.item { margin-left: calc(var(--ca-space-2-5) * -1); position: relative; z-index: var(--z, 0); }`"
 			],
 			"tags": [
 				"avatar",
@@ -10681,7 +10681,7 @@
 			"spec": [
 				"`<Image {src} alt=\"Gradient placeholder, 4 by 3\" width={800} height={600} />`",
 				"`src` is an inlined `data:image/svg+xml;utf8,` gradient, so the demo needs no asset",
-				"Wrapper is `<div style=\"max-width: 360px\">`"
+				"Wrapper is `<div class=\"frame\">`"
 			],
 			"tags": [
 				"image",
@@ -10764,7 +10764,7 @@
 				"`sizes=\"(min-width: 768px) 420px, 100vw\"`",
 				"`src={large}` with `width={800}` and `height={450}`",
 				"`alt=\"Two renditions of the same 16 by 9 picture\"`",
-				"Wrapper is `<div style=\"max-width: 420px\">`"
+				"Wrapper is `<div class=\"frame\">`"
 			],
 			"tags": [
 				"image",
@@ -22029,7 +22029,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Fade rise: a card fades in while rising into place\"` and `loop={2400}`",
 				"`{#key m.cycle}` remounts the card so `animation: fade-rise` runs again each cycle",
-				"Keyframes: `from { opacity: 0; transform: translateY(16px); }` to `to { opacity: 1; transform: translateY(0); }`",
+				"Keyframes: `from { opacity: 0; transform: translateY(var(--ca-space-4)); }` to `to { opacity: 1; transform: translateY(0); }`",
 				"Under reduced motion `class:rise--run={!m.reduced}` drops the animation and the card renders in its final state"
 			],
 			"tags": [
@@ -22048,8 +22048,8 @@
 				{
 					"property": "opacity, transform: translateY",
 					"duration": "420ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)",
-					"delay": "80ms"
+					"easing": "var(--ca-ease-emphasized)",
+					"delay": "var(--ca-duration-press)"
 				}
 			],
 			"shape": "square",
@@ -22129,7 +22129,7 @@
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Split text reveal: a headline rises in word by word\"` and `loop={3600}`",
 				"`aria-label={headline}` on the heading keeps the unsplit sentence as the accessible name",
 				"Each word is `aria-hidden=\"true\"` inside `.split__mask` (`overflow: hidden`) so it rises from below its own line",
-				"`animation: split-rise 640ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 70ms) both` with `style=\"--i:{i}\"` per word",
+				"`animation: split-rise 640ms var(--ca-ease-emphasized) calc(var(--i) * 70ms) both` with `style=\"--i:{i}\"` per word",
 				"Keyframes: `from { opacity: 0; transform: translateY(110%); }` to `to { opacity: 1; transform: translateY(0); }`",
 				"`{#key` remounts the words on every loop (`m.cycle`) and on the Reveal again button (`manual++`, the takeover path)",
 				"Under reduced motion `class:split__word--run={!m.reduced}` drops the animation: the words render in place"
@@ -22153,7 +22153,7 @@
 				{
 					"property": "opacity, transform: translateY (per word, inside an overflow mask)",
 					"duration": "640ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)",
+					"easing": "var(--ca-ease-emphasized)",
 					"stagger": "calc(var(--i) * 70ms)"
 				}
 			],
@@ -22473,8 +22473,8 @@
 				},
 				{
 					"property": "transform: translateX (manual nudge after takeover)",
-					"duration": "240ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-base)",
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "wide",
@@ -22666,7 +22666,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Shine sweep: a highlight glides across a gradient heading\"` and `loop={3200}`",
 				"`background-size: 250% 100%` with `background-clip: text` makes the gradient show through the letters",
-				"`animation: shine-sweep 2200ms cubic-bezier(0.4, 0, 0.2, 1) both` on the heading while `m.playing && !m.reduced`",
+				"`animation: shine-sweep 2200ms var(--ca-ease-standard) both` on the heading while `m.playing && !m.reduced`",
 				"Keyframes: `from { background-position: 100% 0; }` to `to { background-position: 0% 0; }`",
 				"The heading holds a real `<button` with `onpointermove={onMove}` and `onkeydown={onKey}` that steer `--x`, the manual takeover (`.shine__title--manual` reads `background-position: var(--x) 0`)",
 				"`@media (forced-colors: active)` falls back to `color: CanvasText`, so the heading stays readable"
@@ -22691,7 +22691,7 @@
 				{
 					"property": "background-position (a light band across text-clipped gradient)",
 					"duration": "2200ms",
-					"easing": "cubic-bezier(0.4, 0, 0.2, 1)"
+					"easing": "var(--ca-ease-standard)"
 				}
 			],
 			"shape": "wide",
@@ -22874,8 +22874,8 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Blur in: a headline sharpens from a blur, line by line\"` and `loop={3400}`",
 				"`aria-label={lines.join(' ')}` on the heading is the one accessible name; each `.bi__line` is `aria-hidden=\"true\"`",
-				"`animation: blur-in 900ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 160ms) both` with `style=\"--i:{i}\"` per line",
-				"Keyframes: `from { opacity: 0; filter: blur(12px); transform: translateY(8px); }` to `to { opacity: 1; filter: blur(0); transform: translateY(0); }`",
+				"`animation: blur-in 900ms var(--ca-ease-emphasized) calc(var(--i) * 160ms) both` with `style=\"--i:{i}\"` per line",
+				"Keyframes: `from { opacity: 0; filter: blur(var(--bi-blur)); transform: translateY(var(--ca-space-2)); }` to `to { opacity: 1; filter: blur(0); transform: translateY(0); }`",
 				"The `Button` `onclick` runs `manual++`, which remounts the lines through `{#key`: pressing Sharpen again is the takeover",
 				"Under reduced motion `class:bi__line--run={!m.reduced}` drops the animation: the lines render sharp"
 			],
@@ -22899,7 +22899,7 @@
 				{
 					"property": "opacity, filter: blur, transform: translateY (per line)",
 					"duration": "900ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)",
+					"easing": "var(--ca-ease-emphasized)",
 					"stagger": "calc(var(--i) * 160ms)"
 				}
 			],
@@ -22980,7 +22980,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={4600}`: autoplay scrolls the container itself, a wheel or touch scroll takes over",
 				"`IntersectionObserver` with `root` set to the scroller and `threshold: 0.35`: a row is revealed once, when 35% of it is visible",
-				"Hidden state is `opacity: 0;` with `transform: translateY(24px);`; the revealed state `.feed__row--in` sets `opacity: 1;` and `transform: translateY(0);`",
+				"Hidden state is `opacity: 0;` with `transform: translateY(var(--ca-space-6));`; the revealed state `.feed__row--in` sets `opacity: 1;` and `transform: translateY(0);`",
 				"Returning to `root.scrollTop === 0` clears the revealed set, so a user scrolling down replays the stagger",
 				"Stagger: the transitions share a delay of `calc(var(--i) * 80ms)`, where `--i` is the row index modulo 3 (`style=\"--i:{i % 3}\"`)",
 				"Autoplay scroll is driven by `requestAnimationFrame` over `2400` ms with an ease-in-out cubic",
@@ -23004,7 +23004,7 @@
 				{
 					"property": "opacity, transform: translateY",
 					"duration": "420ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)",
+					"easing": "var(--ca-ease-emphasized)",
 					"stagger": "calc(var(--i) * 80ms)"
 				}
 			],
@@ -23087,7 +23087,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={4600}`: autoplay scrolls the container, a wheel or touch scroll takes over",
 				"CSS `animation-timeline: view(block)` with `animation-range: entry 0% entry 70%` inside `@supports (animation-timeline: view())`",
-				"Keyframes `view-in`: `from { opacity: 0; transform: translateY(28px) scale(0.92); }` to opacity 1, no translate, scale 1",
+				"Keyframes `view-in`: `from { opacity: 0; transform: translateY(var(--ca-space-7)) scale(0.92); }` to opacity 1, no translate, scale 1",
 				"Fallback without support: a `scroll` listener writes each tile's progress to `--v`, which drives the same opacity and transform",
 				"Under reduced motion `.vt--final` shows every tile settled and no listener is attached"
 			],
@@ -23514,7 +23514,7 @@
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={5600}`: autoplay scrolls the container, a wheel or touch scroll takes over",
 				"`.story__media` is `position: sticky;` with `inset-block-start: 0;` and pins the media while the steps list scrolls past",
 				"`IntersectionObserver` with `rootMargin: '-45% 0px -45% 0px'` makes the step crossing the middle 10% band the active one",
-				"Figure transition: `opacity 320ms cubic-bezier(0.2, 0, 0, 1)` and a `translateY(12px) scale(0.96)` start state",
+				"Figure transition: `opacity var(--ca-duration-slow) var(--ca-ease-emphasized)` and a `translateY(var(--ca-space-3)) scale(0.96)` start state",
 				"The active step title is `var(--ca-text-primary)`, the others `var(--ca-text-secondary)` (a colour change, never a lower opacity, so every state stays AA)",
 				"Under reduced motion the last step is active and nothing scrolls by itself"
 			],
@@ -23535,13 +23535,13 @@
 			"motion": [
 				{
 					"property": "opacity, transform: translateY, scale (media figure)",
-					"duration": "320ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-slow)",
+					"easing": "var(--ca-ease-emphasized)"
 				},
 				{
 					"property": "color (step title, secondary to primary)",
-					"duration": "320ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-slow)",
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "wide",
@@ -23756,7 +23756,7 @@
 				{
 					"property": "transform: translate3d (fake cursor, autoplay only)",
 					"duration": "520ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "square",
@@ -23937,7 +23937,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={2400}`",
 				"`role=\"switch\"` with `aria-checked={dark}` and `aria-label=\"Dark mode\"`",
-				"`<mask id=\"{uid}-bite\">` holds a black `circle` that `.tg__bite` moves from `translate(10px, -10px)` to `translate(0, 0)`",
+				"`<mask id=\"{uid}-bite\">` holds a black `circle` that `.tg__bite` moves from `translate(var(--ca-space-2-5), calc(var(--ca-space-2-5) * -1))` to `translate(0, 0)`",
 				"`.tg__btn--dark .tg__rays` goes to `transform: rotate(45deg) scale(0.4)` and `opacity: 0`",
 				"`.tg__btn--dark .tg__icon` rotates to `transform: rotate(-35deg)`",
 				"`.tg__btn--still` sets `transition: none` under reduced motion"
@@ -23960,12 +23960,12 @@
 				{
 					"property": "transform (bite mask, icon rotation, rays), opacity (rays)",
 					"duration": "420ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"easing": "var(--ca-ease-emphasized)"
 				},
 				{
 					"property": "opacity (rays)",
 					"duration": "280ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "square",
@@ -24044,7 +24044,7 @@
 				"`aria-pressed={liked}` on the button, count in `tabular-nums`",
 				"`const PARTICLES = 8;` each `<i style=\"--a:{i * (360 / PARTICLES)}deg\">` is one dot on a ring",
 				"`@keyframes like-pop` scales the heart `1` to `1.45` and back",
-				"`@keyframes like-particle` moves each dot `translateY(-26px)` while it fades to `opacity: 0` and `scale(0.3)`",
+				"`@keyframes like-particle` moves each dot `translateY(calc(var(--like-ring-reach) * -1))` while it fades to `opacity: 0` and `scale(0.3)`",
 				"`{#key burst}` remounts the ring so the burst replays on every like; nothing bursts when reduced"
 			],
 			"tags": [
@@ -24065,12 +24065,12 @@
 				{
 					"property": "transform: scale (heart)",
 					"duration": "460ms",
-					"easing": "cubic-bezier(0.175, 0.885, 0.32, 1.275)"
+					"easing": "var(--ca-ease-spring)"
 				},
 				{
 					"property": "transform, opacity (particles)",
 					"duration": "560ms",
-					"easing": "cubic-bezier(0, 0, 0.2, 1)"
+					"easing": "var(--ca-ease-decelerate)"
 				}
 			],
 			"shape": "square",
@@ -24271,12 +24271,12 @@
 				{
 					"property": "transform, opacity (sheets)",
 					"duration": "280ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"easing": "var(--ca-ease-emphasized)"
 				},
 				{
 					"property": "stroke-dashoffset (check tick)",
-					"duration": "320ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)",
+					"duration": "var(--ca-duration-slow)",
+					"easing": "var(--ca-ease-emphasized)",
 					"delay": "120ms"
 				}
 			],
@@ -24354,7 +24354,7 @@
 			"use": "E-commerce add actions, saving to a list or any action whose result lives somewhere else on screen.",
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={2400}`",
-				"`@keyframes cart-fly` moves the dot `translate(40px, -26px)` at 60% and `translate(72px, -4px)` at 100% while fading out",
+				"`@keyframes cart-fly` moves the dot `translate(var(--ca-space-10), calc(var(--cart-dot-lift) * -1))` at 60% and `translate(var(--cart-dot-fly-x), calc(var(--ca-space-1) * -1))` at 100% while fading out",
 				"`setTimeout` of `520` ms after the click increments `count`, matching the flight length",
 				"`@keyframes cart-bump` scales the badge `1` to `1.5` and back",
 				"`announce(`Cart: ${count} items`)` tells assistive tech; the bag is `role=\"img\"` with the count in its label",
@@ -24378,12 +24378,12 @@
 				{
 					"property": "transform, opacity (flying dot)",
 					"duration": "520ms",
-					"easing": "cubic-bezier(0.4, 0, 0.2, 1)"
+					"easing": "var(--ca-ease-standard)"
 				},
 				{
 					"property": "transform: scale (badge bump)",
 					"duration": "360ms",
-					"easing": "cubic-bezier(0.175, 0.885, 0.32, 1.275)"
+					"easing": "var(--ca-ease-spring)"
 				}
 			],
 			"shape": "wide",
@@ -24564,8 +24564,8 @@
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={2800}`",
 				"`role=\"switch\"` with `aria-checked={on}` and `aria-labelledby` pointing at the visible label",
 				"`.sw__track--press .sw__thumb` is `transform: scaleX(1.3)` while pressed",
-				"`.sw__track--on .sw__thumb` is `transform: translateX(20px)`",
-				"`transition: transform 420ms cubic-bezier(0.175, 0.885, 0.32, 1.275)` overshoots the landing",
+				"`.sw__track--on .sw__thumb` is `transform: translateX(var(--ca-space-5))`",
+				"`transition: transform 420ms var(--ca-ease-spring)` overshoots the landing",
 				"`.sw__track--still` sets `transition: none` under reduced motion"
 			],
 			"tags": [
@@ -24586,12 +24586,12 @@
 				{
 					"property": "transform: translateX, scaleX (thumb)",
 					"duration": "420ms",
-					"easing": "cubic-bezier(0.175, 0.885, 0.32, 1.275)"
+					"easing": "var(--ca-ease-spring)"
 				},
 				{
 					"property": "background (track)",
-					"duration": "240ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-base)",
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "square",
@@ -24668,8 +24668,8 @@
 			"spec": [
 				"`MotionStage` with `label=\"Shared element: a plan cover grows into the detail view\"` and `loop={2800}`",
 				"The cover in the tile and the cover in the detail both carry `view-transition-name: se-cover`",
-				"`doc.startViewTransition(() => flushSync(() => (open = next)))` swaps the view; without the API the new view runs `animation: se-fade 240ms`",
-				"`::view-transition-group(se-cover)` uses `animation-duration: 420ms` and `animation-timing-function: cubic-bezier(0.2, 0, 0, 1)`",
+				"`doc.startViewTransition(() => flushSync(() => (open = next)))` swaps the view; without the API the new view runs `animation: se-fade var(--ca-duration-base)`",
+				"`::view-transition-group(se-cover)` uses `animation-duration: 420ms` and `animation-timing-function: var(--ca-ease-emphasized)`",
 				"Under reduced motion the detail is shown and no transition runs"
 			],
 			"tags": [
@@ -24690,12 +24690,12 @@
 				{
 					"property": "position and size of the shared cover (view-transition-name: se-cover)",
 					"duration": "420ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"easing": "var(--ca-ease-emphasized)"
 				},
 				{
 					"property": "opacity (crossfade fallback)",
-					"duration": "240ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-base)",
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "square",
@@ -24886,7 +24886,7 @@
 				"One `new Spring(0, { stiffness: 0.18, damping: 0.72 })` per panel drives the height in px; its target is the measured `scrollHeight` when open and `0` when closed",
 				"A `ResizeObserver` keeps the target correct when the text wraps differently",
 				"The clipped box reads `block-size: var(--h)` and a closed panel is `inert`",
-				"The chevron rotates with `transition: transform 240ms cubic-bezier(0.2, 0, 0, 1)`",
+				"The chevron rotates with `transition: transform var(--ca-duration-base) var(--ca-ease-emphasized)`",
 				"Under reduced motion the spring is set with `{ instant: true }`"
 			],
 			"tags": [
@@ -24912,8 +24912,8 @@
 				},
 				{
 					"property": "transform: rotate of the chevron",
-					"duration": "240ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-base)",
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "square",
@@ -24992,7 +24992,7 @@
 				"`MotionStage` with `label=\"Tab indicator: a pill slides under the active tab\"` and `loop={1800}`",
 				"`Tabs`, `TabsList`, `TabsTrigger` and `TabsContent` come from `@codeatlasdev/ui`, untouched",
 				"The active trigger's `offsetLeft` and `offsetWidth` are written to `--ti-x` and `--ti-w`; the pill reads `transform: translateX(var(--ti-x))` and `inline-size: var(--ti-w)`",
-				"`transition: transform 360ms cubic-bezier(0.2, 0, 0, 1), inline-size 360ms cubic-bezier(0.2, 0, 0, 1)`; no transition before the first measure and under reduced motion",
+				"`transition: transform 360ms var(--ca-ease-emphasized), inline-size 360ms var(--ca-ease-emphasized)`; no transition before the first measure and under reduced motion",
 				"A `ResizeObserver` re-measures when the list resizes"
 			],
 			"tags": [
@@ -25013,7 +25013,7 @@
 				{
 					"property": "transform: translateX and inline-size of the pill",
 					"duration": "360ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "square",
@@ -25104,7 +25104,7 @@
 				"`MotionStage` with `label=\"Stacked toasts: they enter, stack up and dismiss\"` and `loop={1400}`",
 				"At most `const MAX = 3` toasts; a new one goes first and the oldest is cut",
 				"Depth comes from `--i`: `transform: translateY(calc(var(--i) * 0.9rem)) scale(calc(1 - var(--i) * 0.05))` and `opacity: calc(1 - var(--i) * 0.28)`",
-				"Enter: `animation: ts-in 320ms cubic-bezier(0.2, 0, 0, 1)` from `translateY(-1.5rem) scale(0.96)`; restack: `transition: transform 320ms cubic-bezier(0.2, 0, 0, 1), opacity 320ms cubic-bezier(0.2, 0, 0, 1)`",
+				"Enter: `animation: ts-in var(--ca-duration-slow) var(--ca-ease-emphasized)` from `translateY(-1.5rem) scale(0.96)`; restack: `transition: transform var(--ca-duration-slow) var(--ca-ease-emphasized), opacity var(--ca-duration-slow) var(--ca-ease-emphasized)`",
 				"Only the front toast is announced and readable: older ones get `class:ts__toast--behind={i > 0}` (content `opacity: 0`), `aria-hidden` and `inert`, so the stack never overlaps text",
 				"Dismiss: `out:leave` runs `duration: reduced ? 0 : 240` with `easing: cubicOut`, fading to `opacity:${t}` while `translate:${u * 2.5}rem 0` slides it aside",
 				"Under reduced motion the stack is shown full with `animation: none`"
@@ -25126,8 +25126,8 @@
 			"motion": [
 				{
 					"property": "opacity, transform: translateY and scale (enter)",
-					"duration": "320ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-slow)",
+					"easing": "var(--ca-ease-emphasized)"
 				},
 				{
 					"property": "opacity and translate (dismiss)",
@@ -25136,8 +25136,8 @@
 				},
 				{
 					"property": "transform and opacity (restack as the list changes)",
-					"duration": "320ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"duration": "var(--ca-duration-slow)",
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "square",
@@ -25438,9 +25438,9 @@
 			"use": "Hero or feature grids where hovering should reveal structure: pricing tables, bento grids, docs landing pages.",
 			"spec": [
 				"`MotionStage` with `loop={1600}`; each cycle moves the light to the next entry of `waypoints`",
-				"`@property --spot-x` and `@property --spot-y` are registered percentages, so `transition: --spot-x 520ms cubic-bezier(0.2, 0, 0, 1)` eases them",
+				"`@property --spot-x` and `@property --spot-y` are registered percentages, so `transition: --spot-x 520ms var(--ca-ease-emphasized)` eases them",
 				"The pointer sets `--spot-x` and `--spot-y` from `getBoundingClientRect()`; `onpointerleave` hands control back to the autoplay waypoint",
-				"One mask: `radial-gradient(circle 8rem at var(--spot-x) var(--spot-y), #000, transparent 72%)` reveals the line grid, `circle 10rem` paints the brand glow",
+				"One mask: `radial-gradient(circle 8rem at var(--spot-x) var(--spot-y), currentColor, transparent 72%)` reveals the line grid, `circle 10rem` paints the brand glow",
 				"`@media (pointer: coarse)` sets `touch-action: none` so a finger drags the light instead of scrolling the demo",
 				"Under reduced motion `class:spot--run={!m.reduced}` removes the transition and the light rests at `50%` / `40%`"
 			],
@@ -25464,7 +25464,7 @@
 				{
 					"property": "--spot-x, --spot-y (radial mask center)",
 					"duration": "520ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)"
+					"easing": "var(--ca-ease-emphasized)"
 				}
 			],
 			"shape": "wide",
@@ -25539,7 +25539,7 @@
 			"use": "Empty states, hero backdrops and interactive posters where a click or tap should feel like it disturbs a surface.",
 			"spec": [
 				"`MotionStage` with `loop={2200}`; each cycle starts a ripple from the next entry of `origins`",
-				"The delay is the distance in cells times 70: `--d:{Math.round(dist * 70)}ms`, passed to `animation: rip-wave 700ms cubic-bezier(0.2, 0, 0, 1) var(--d) both`",
+				"The delay is the distance in cells times 70: `--d:{Math.round(dist * 70)}ms`, passed to `animation: rip-wave 700ms var(--ca-ease-emphasized) var(--d) both`",
 				"`rip-wave` keyframes: `transform: scale(2.6)` at the peak, then back to `scale(1)`, colored with `var(--ca-brand-fill)` at the peak",
 				"`{#key src.n}` remounts the dots on every click so all delays restart from the new origin",
 				"Under reduced motion `class:rip__dot--run={!m.reduced}` drops the animation and every dot stays at rest"
@@ -25565,7 +25565,7 @@
 				{
 					"property": "transform: scale, background-color",
 					"duration": "700ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)",
+					"easing": "var(--ca-ease-emphasized)",
 					"stagger": "70ms"
 				}
 			],
@@ -25954,8 +25954,8 @@
 			"use": "The first screen of a landing page or the header of a feature page. The static first frame is already complete, so no content is hidden for crawlers or slow scripts.",
 			"spec": [
 				"`MotionStage` with `loop={4200}`; `{#key m.cycle}` remounts the block so the sequence replays",
-				"Each child gets `--i` (0 to 3) and `animation: intro-in 520ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 90ms) both`",
-				"Keyframes: `from { opacity: 0; transform: translateY(14px); }` to `to { opacity: 1; transform: translateY(0); }`",
+				"Each child gets `--i` (0 to 3) and `animation: intro-in 520ms var(--ca-ease-emphasized) calc(var(--i) * 90ms) both`",
+				"Keyframes: `from { opacity: 0; transform: translateY(var(--ca-space-3-5)); }` to `to { opacity: 1; transform: translateY(0); }`",
 				"`class:intro--run={m.playing && m.cycle > 0}`: server HTML, reduced motion and a taken-over demo render the finished layout with no animation"
 			],
 			"tags": [
@@ -25978,7 +25978,7 @@
 				{
 					"property": "opacity, transform: translateY",
 					"duration": "520ms",
-					"easing": "cubic-bezier(0.2, 0, 0, 1)",
+					"easing": "var(--ca-ease-emphasized)",
 					"stagger": "90ms"
 				}
 			],
@@ -26059,7 +26059,7 @@
 			"spec": [
 				"`const MAX = 10`: the card leans at most 10 degrees (`ry.target = nx * MAX`, `rx.target = -ny * MAX`)",
 				"Two springs: `new Spring(0, { stiffness: 0.12, damping: 0.55 })` for `rx` and for `ry`",
-				"`transform: rotateX(var(--rx)) rotateY(var(--ry))` inside a `perspective: 700px` parent; the glare is `radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.38), transparent 55%)`",
+				"`transform: rotateX(var(--rx)) rotateY(var(--ry))` inside a `perspective: 700px` parent; the glare is `radial-gradient(circle at var(--gx) var(--gy), var(--tilt-glare-tint), transparent 55%)`",
 				"Disabled on touch: `matchMedia('(hover: hover) and (pointer: fine)')` sets `fine`, and `@media (hover: none), (pointer: coarse)` removes the transform",
 				"Autoplay sweeps `sweep` every `loop={1500}`; under reduced motion the card is flat (`--rx:{m.reduced || !fine ? 0 : rx.current}deg`)"
 			],
@@ -29514,7 +29514,7 @@
 				"`<Stat label=\"Leads this week\" value=\"128\" hint=\"12 more than last week\" />`",
 				"`<Stat label=\"Reply rate\" value=\"18\" unit=\"%\" trend={-2.4} hint=\"Goal: 25%\" />`",
 				"`<Stat label=\"Booked calls\" value=\"9\" trend={12.5} />`",
-				"The Stats sit in an auto-fit grid, `minmax(150px, 1fr)`, `gap: var(--ca-space-5)`"
+				"The Stats sit in an auto-fit grid, `minmax(var(--row-min-width), 1fr)`, `gap: var(--ca-space-5)`"
 			],
 			"tags": [
 				"stat",

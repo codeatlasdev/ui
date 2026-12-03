@@ -5,11 +5,11 @@ Spec:
 - `aria-pressed={liked}` on the button, count in `tabular-nums`
 - `const PARTICLES = 8;` each `<i style="--a:{i * (360 / PARTICLES)}deg">` is one dot on a ring
 - `@keyframes like-pop` scales the heart `1` to `1.45` and back
-- `@keyframes like-particle` moves each dot `translateY(-26px)` while it fades to `opacity: 0` and `scale(0.3)`
+- `@keyframes like-particle` moves each dot `translateY(calc(var(--like-ring-reach) * -1))` while it fades to `opacity: 0` and `scale(0.3)`
 - `{#key burst}` remounts the ring so the burst replays on every like; nothing bursts when reduced
 Motion:
-- transform: scale (heart): 460ms cubic-bezier(0.175, 0.885, 0.32, 1.275)
-- transform, opacity (particles): 560ms cubic-bezier(0, 0, 0.2, 1)
+- transform: scale (heart): 460ms var(--ca-ease-spring)
+- transform, opacity (particles): 560ms var(--ca-ease-decelerate)
 Names: Like burst | Heart burst | Explosão de curtida | Explosion de cœur
 Reproduce the motion values exactly; do not guess timing or curves. Under prefers-reduced-motion render the final state.
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

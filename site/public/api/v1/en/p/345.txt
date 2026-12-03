@@ -8,8 +8,8 @@ Spec:
 - `setTimeout(() => (copied = false), 1600)` reverts the icon
 - `announce('Copied to clipboard')` and a `ca-sr-only` label carry the state for screen readers
 Motion:
-- transform, opacity (sheets): 280ms cubic-bezier(0.2, 0, 0, 1)
-- stroke-dashoffset (check tick): 320ms cubic-bezier(0.2, 0, 0, 1) delay 120ms
+- transform, opacity (sheets): 280ms var(--ca-ease-emphasized)
+- stroke-dashoffset (check tick): var(--ca-duration-slow) var(--ca-ease-emphasized) delay 120ms
 Names: Copy to check | Copy confirmation | Copiar e confirmar | Copier puis valider
 Reproduce the motion values exactly; do not guess timing or curves. Under prefers-reduced-motion render the final state.
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

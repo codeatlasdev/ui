@@ -2,14 +2,14 @@ Use @codeatlasdev/ui demo #346 "Add to cart fly" (motion/micro).
 What it shows: Tapping Add to cart sends a dot flying from the button to the bag, then the badge count bumps with an overshoot. When to use: E-commerce add actions, saving to a list or any action whose result lives somewhere else on screen.
 Spec:
 - `MotionStage` from `@codeatlasdev/ui` with `loop={2400}`
-- `@keyframes cart-fly` moves the dot `translate(40px, -26px)` at 60% and `translate(72px, -4px)` at 100% while fading out
+- `@keyframes cart-fly` moves the dot `translate(var(--ca-space-10), calc(var(--cart-dot-lift) * -1))` at 60% and `translate(var(--cart-dot-fly-x), calc(var(--ca-space-1) * -1))` at 100% while fading out
 - `setTimeout` of `520` ms after the click increments `count`, matching the flight length
 - `@keyframes cart-bump` scales the badge `1` to `1.5` and back
 - `announce(`Cart: ${count} items`)` tells assistive tech; the bag is `role="img"` with the count in its label
 - `{#key flight}` remounts the dot so each add flies again; nothing flies when reduced
 Motion:
-- transform, opacity (flying dot): 520ms cubic-bezier(0.4, 0, 0.2, 1)
-- transform: scale (badge bump): 360ms cubic-bezier(0.175, 0.885, 0.32, 1.275)
+- transform, opacity (flying dot): 520ms var(--ca-ease-standard)
+- transform: scale (badge bump): 360ms var(--ca-ease-spring)
 Names: Add to cart fly | Fly to cart | Adicionar ao carrinho | Ajout au panier
 Reproduce the motion values exactly; do not guess timing or curves. Under prefers-reduced-motion render the final state.
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

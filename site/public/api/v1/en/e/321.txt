@@ -5,7 +5,7 @@ When to use: Scroll-driven entrances that must scrub with the finger (and revers
 Spec:
 - `MotionStage` from `@codeatlasdev/ui` with `loop={4600}`: autoplay scrolls the container, a wheel or touch scroll takes over
 - CSS `animation-timeline: view(block)` with `animation-range: entry 0% entry 70%` inside `@supports (animation-timeline: view())`
-- Keyframes `view-in`: `from { opacity: 0; transform: translateY(28px) scale(0.92); }` to opacity 1, no translate, scale 1
+- Keyframes `view-in`: `from { opacity: 0; transform: translateY(var(--ca-space-7)) scale(0.92); }` to opacity 1, no translate, scale 1
 - Fallback without support: a `scroll` listener writes each tile's progress to `--v`, which drives the same opacity and transform
 - Under reduced motion `.vt--final` shows every tile settled and no listener is attached
 Motion:
@@ -102,11 +102,12 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#view-timeline-reveal
 
 <style>
   .vt {
+    --vt-max-inline-size: 360px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--vt-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -118,7 +119,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#view-timeline-reveal
     --v: 1;
     flex: none;
     opacity: var(--v);
-    transform: translateY(calc((1 - var(--v)) * 28px)) scale(calc(0.92 + var(--v) * 0.08));
+    transform: translateY(calc((1 - var(--v)) * var(--ca-space-7))) scale(calc(0.92 + var(--v) * 0.08));
   }
   .vt--final .vt__tile { opacity: 1; transform: none; }
   .vt__k { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
@@ -135,7 +136,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#view-timeline-reveal
       animation-range: entry 0% entry 70%;
     }
     @keyframes view-in {
-      from { opacity: 0; transform: translateY(28px) scale(0.92); }
+      from { opacity: 0; transform: translateY(var(--ca-space-7)) scale(0.92); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
   }

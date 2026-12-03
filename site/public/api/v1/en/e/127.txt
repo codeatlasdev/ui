@@ -5,7 +5,7 @@ When to use: Content images where width and height are declared so the layout do
 Spec:
 - `<Image {src} alt="Gradient placeholder, 4 by 3" width={800} height={600} />`
 - `src` is an inlined `data:image/svg+xml;utf8,` gradient, so the demo needs no asset
-- Wrapper is `<div style="max-width: 360px">`
+- Wrapper is `<div class="frame">`
 Tags: image, alt, width, height, aspect-ratio, placeholder
 Needs: @codeatlasdev/ui@4.6.0
 Components: Image
@@ -22,6 +22,10 @@ Live demo: https://ui.codeatlas.com.br/docs/display/image#fixed-ratio
     );
 </script>
 
-<div style="max-width: 360px">
+<div class="frame">
   <Image {src} alt="Gradient placeholder, 4 by 3" width={800} height={600} />
 </div>
+
+<style>
+  .frame { --frame-max-width: 360px; max-width: var(--frame-max-width); }
+</style>

@@ -6,7 +6,7 @@ Spec:
 - `const people` has 4 entries: Alice, Bob and Clara with `src`, and `{ alt: '+4' }` without one
 - `{#each people as p, i}` renders `<Avatar src={p.src} alt={p.alt} size="md" />`
 - Each avatar is wrapped in `<div class="item" style="--z:{people.length - i}">`
-- Overlap uses `.item { margin-left: -10px; position: relative; z-index: var(--z, 0); }`
+- Overlap uses `.item { margin-left: calc(var(--ca-space-2-5) * -1); position: relative; z-index: var(--z, 0); }`
 Tags: avatar, stack, avatar-group, overlap, overflow, collaborators
 Needs: @codeatlasdev/ui@4.6.0
 Components: Avatar
@@ -33,6 +33,6 @@ Live demo: https://ui.codeatlas.com.br/docs/display/avatar#avatar-stack
 
 <style>
   .stack { display: flex; align-items: center; }
-  .item { margin-left: -10px; position: relative; z-index: var(--z, 0); }
+  .item { margin-left: calc(var(--ca-space-2-5) * -1); position: relative; z-index: var(--z, 0); }
   .item:first-child { margin-left: 0; }
 </style>

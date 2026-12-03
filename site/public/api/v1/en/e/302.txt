@@ -111,5 +111,5 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#odometer-roll
     font: inherit;
     font-variant-numeric: tabular-nums;
   }
-  .odo__input:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: 2px; }
+  .odo__input:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
 </style>

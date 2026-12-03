@@ -20,7 +20,7 @@ describe("item prompt", () => {
 		expect(p).toContain('get_demo({ ids: ["#256"] })');
 		expect(p).toContain("MotionStage");
 		expect(p).toContain(
-			"opacity, transform: translateY: 420ms, cubic-bezier(0.2, 0, 0, 1), delay 80ms"
+			"opacity, transform: translateY: 420ms, var(--ca-ease-emphasized), delay var(--ca-duration-press)"
 		);
 		expect(p).toContain("Reduced motion: the demo handles it");
 	});

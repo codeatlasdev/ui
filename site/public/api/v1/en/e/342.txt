@@ -5,13 +5,13 @@ When to use: Theme switch, mute toggle or any two-state icon button where the ic
 Spec:
 - `MotionStage` from `@codeatlasdev/ui` with `loop={2400}`
 - `role="switch"` with `aria-checked={dark}` and `aria-label="Dark mode"`
-- `<mask id="{uid}-bite">` holds a black `circle` that `.tg__bite` moves from `translate(10px, -10px)` to `translate(0, 0)`
+- `<mask id="{uid}-bite">` holds a black `circle` that `.tg__bite` moves from `translate(var(--ca-space-2-5), calc(var(--ca-space-2-5) * -1))` to `translate(0, 0)`
 - `.tg__btn--dark .tg__rays` goes to `transform: rotate(45deg) scale(0.4)` and `opacity: 0`
 - `.tg__btn--dark .tg__icon` rotates to `transform: rotate(-35deg)`
 - `.tg__btn--still` sets `transition: none` under reduced motion
 Motion:
-- transform (bite mask, icon rotation, rays), opacity (rays): 420ms cubic-bezier(0.2, 0, 0, 1)
-- opacity (rays): 280ms cubic-bezier(0.2, 0, 0, 1)
+- transform (bite mask, icon rotation, rays), opacity (rays): 420ms var(--ca-ease-emphasized)
+- opacity (rays): 280ms var(--ca-ease-emphasized)
 Names: Morphing toggle | Icon morph | Toggle com morph | Bascule animée
 Tags: motion, toggle, morph, icon, theme, switch
 Needs: @codeatlasdev/ui@4.6.0
@@ -82,7 +82,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/micro#morphing-toggle
     background: var(--ca-surface-raised);
     color: var(--ca-text-primary);
     cursor: pointer;
-    transition: background 280ms cubic-bezier(0.2, 0, 0, 1);
+    transition: background 280ms var(--ca-ease-emphasized);
   }
   .tg__btn--dark {
     background: var(--ca-brand-fill);
@@ -93,26 +93,28 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/micro#morphing-toggle
     outline-offset: var(--ca-focus-ring-offset);
   }
   .tg__icon {
-    inline-size: 26px;
-    block-size: 26px;
+    --tg-icon-inline-size: 26px;
+    --tg-icon-block-size: 26px;
+    inline-size: var(--tg-icon-inline-size);
+    block-size: var(--tg-icon-block-size);
     fill: currentColor;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
-    transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 420ms var(--ca-ease-emphasized);
   }
   .tg__disc {
     stroke: none;
   }
   .tg__rays {
-    transform-origin: 12px 12px;
+    transform-origin: var(--ca-space-3) var(--ca-space-3);
     transition:
-      transform 420ms cubic-bezier(0.2, 0, 0, 1),
-      opacity 280ms cubic-bezier(0.2, 0, 0, 1);
+      transform 420ms var(--ca-ease-emphasized),
+      opacity 280ms var(--ca-ease-emphasized);
   }
   .tg__bite {
-    transform: translate(10px, -10px);
-    transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    transform: translate(var(--ca-space-2-5), calc(var(--ca-space-2-5) * -1));
+    transition: transform 420ms var(--ca-ease-emphasized);
   }
   .tg__btn--dark .tg__icon {
     transform: rotate(-35deg);

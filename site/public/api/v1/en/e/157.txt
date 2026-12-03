@@ -46,12 +46,12 @@ Live demo: https://ui.codeatlas.com.br/docs/navigation/drawer#left-and-right
 </Drawer>
 
 <style>
-  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav { display: flex; flex-direction: column; gap: var(--ca-space-0-5); }
   .nav__item {
-    padding: 10px 16px;
+    padding: var(--ca-space-2-5) var(--ca-space-4);
     border-radius: var(--ca-radius-sm);
     font-size: var(--ca-font-size-body2);
-    font-weight: 500;
+    font-weight: var(--ca-font-weight-medium);
     color: var(--ca-text-primary);
     text-decoration: none;
     transition: background var(--ca-duration-fast) var(--ca-ease-standard);
@@ -61,10 +61,10 @@ Live demo: https://ui.codeatlas.com.br/docs/navigation/drawer#left-and-right
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 0;
+    padding: var(--ca-space-3-5) 0;
     border-bottom: 1px solid var(--ca-outline-subtle);
   }
   .label, .value { margin: 0; font-size: var(--ca-font-size-body2); }
   .label { color: var(--ca-text-secondary); }
-  .value { font-weight: 500; color: var(--ca-text-primary); }
+  .value { font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
 </style>

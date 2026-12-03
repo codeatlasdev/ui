@@ -7,7 +7,7 @@ Spec:
 - `sizes="(min-width: 768px) 420px, 100vw"`
 - `src={large}` with `width={800}` and `height={450}`
 - `alt="Two renditions of the same 16 by 9 picture"`
-- Wrapper is `<div style="max-width: 420px">`
+- Wrapper is `<div class="frame">`
 Tags: image, srcset, sizes, responsive, alt, width
 Needs: @codeatlasdev/ui@4.6.0
 Components: Image
@@ -23,7 +23,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/image#srcset-and-sizes
   const large = svg(800, 450, '#1a7a50');
 </script>
 
-<div style="max-width: 420px">
+<div class="frame">
   <Image
     src={large}
     srcset={`${small} 400w, ${large} 800w`}
@@ -33,3 +33,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/image#srcset-and-sizes
     height={450}
   />
 </div>
+
+<style>
+  .frame { --frame-max-width: 420px; max-width: var(--frame-max-width); }
+</style>

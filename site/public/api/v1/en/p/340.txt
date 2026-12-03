@@ -9,7 +9,7 @@ Spec:
 - Autoplay moves an `aria-hidden` ghost dot; under reduced motion `--mx` and `--my` stay at 0
 Motion:
 - transform: translate3d (pointer pull): spring spring spring stiffness: 0.12, damping: 0.55
-- transform: translate3d (fake cursor, autoplay only): 520ms cubic-bezier(0.2, 0, 0, 1)
+- transform: translate3d (fake cursor, autoplay only): 520ms var(--ca-ease-emphasized)
 Names: Magnetic button | Botão magnético | Bouton magnétique
 Reproduce the motion values exactly; do not guess timing or curves. Under prefers-reduced-motion render the final state.
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

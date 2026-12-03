@@ -53,22 +53,24 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/drawer#notification-panel
   .notif {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 14px 0 14px 17px;
+    gap: var(--ca-space-2-5);
+    padding: var(--ca-space-3-5) 0 var(--ca-space-3-5) var(--ca-space-4-5);
     border-bottom: 1px solid var(--ca-outline-subtle);
   }
   .notif:last-child { border-bottom: none; }
   .notif--unread { padding-left: 0; }
   .dot {
-    width: 7px;
-    height: 7px;
+    --dot-width: 7px;
+    --dot-height: 7px;
+    width: var(--dot-width);
+    height: var(--dot-height);
     border-radius: 50%;
     background: var(--ca-brand-main);
     flex-shrink: 0;
-    margin-top: 5px;
+    margin-top: var(--ca-space-1-5);
   }
   .content { flex: 1; min-width: 0; }
-  .title { font-size: 13px; font-weight: 500; color: var(--ca-text-primary); margin: 0 0 3px; }
-  .body { font-size: 12px; color: var(--ca-text-secondary); margin: 0; line-height: 1.4; }
-  .time { font-size: 11px; color: var(--ca-text-hint); flex-shrink: 0; margin-top: 2px; }
+  .title { font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); margin: 0 0 var(--ca-space-1); }
+  .body { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); margin: 0; line-height: var(--ca-line-height-snug); }
+  .time { font-size: var(--ca-font-size-micro); color: var(--ca-text-hint); flex-shrink: 0; margin-top: var(--ca-space-0-5); }
 </style>

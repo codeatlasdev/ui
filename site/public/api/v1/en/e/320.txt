@@ -5,13 +5,13 @@ When to use: Lists, activity feeds, search results and dashboards that load more
 Spec:
 - `MotionStage` from `@codeatlasdev/ui` with `loop={4600}`: autoplay scrolls the container itself, a wheel or touch scroll takes over
 - `IntersectionObserver` with `root` set to the scroller and `threshold: 0.35`: a row is revealed once, when 35% of it is visible
-- Hidden state is `opacity: 0;` with `transform: translateY(24px);`; the revealed state `.feed__row--in` sets `opacity: 1;` and `transform: translateY(0);`
+- Hidden state is `opacity: 0;` with `transform: translateY(var(--ca-space-6));`; the revealed state `.feed__row--in` sets `opacity: 1;` and `transform: translateY(0);`
 - Returning to `root.scrollTop === 0` clears the revealed set, so a user scrolling down replays the stagger
 - Stagger: the transitions share a delay of `calc(var(--i) * 80ms)`, where `--i` is the row index modulo 3 (`style="--i:{i % 3}"`)
 - Autoplay scroll is driven by `requestAnimationFrame` over `2400` ms with an ease-in-out cubic
 - Under reduced motion every row renders revealed (`m.reduced`) and nothing scrolls by itself
 Motion:
-- opacity, transform: translateY: 420ms cubic-bezier(0.2, 0, 0, 1) stagger calc(var(--i) * 80ms)
+- opacity, transform: translateY: 420ms var(--ca-ease-emphasized) stagger calc(var(--i) * 80ms)
 Names: Staggered reveal on scroll | Scroll reveal | Reveal ao rolar | Révélation au défilement
 Tags: motion, scroll, reveal, stagger, intersectionobserver, list
 Needs: @codeatlasdev/ui@4.6.0
@@ -102,11 +102,12 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#staggered-reveal-on-sc
 
 <style>
   .feed {
+    --feed-max-inline-size: 360px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--feed-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -117,14 +118,14 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#staggered-reveal-on-sc
   .feed__row {
     flex: none;
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(var(--ca-space-6));
   }
   .feed__row--in {
     opacity: 1;
     transform: translateY(0);
     transition:
-      opacity 420ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 80ms),
-      transform 420ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 80ms);
+      opacity 420ms var(--ca-ease-emphasized) calc(var(--i) * 80ms),
+      transform 420ms var(--ca-ease-emphasized) calc(var(--i) * 80ms);
   }
   .feed__title { margin: 0; font-weight: var(--ca-font-weight-semibold); }
   .feed__meta { margin: var(--ca-space-1) 0 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
