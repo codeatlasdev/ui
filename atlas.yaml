@@ -1,13 +1,64 @@
-name: ui
+# Dev environment of codeatlasdev/ui. `atlas dev` runs the docs site on top of the package watcher; agents read it
+# through the atlas MCP tools (status, logs, affected). What each key does: CONTRIBUTING.md, "Dev environment".
+name: codeatlas-ui
+
 services:
-  dev:
-    # `bun dev`: builds the package (cached by content hash), then runs the package watcher and the docs
-    # site. Astro listens on 4321 (its default, also the port CONTRIBUTING.md documents).
+  site:
+    # Installs, builds the package (content-hashed, 0.1 s when current), then runs the package watcher and Astro.
     command: bun scripts/dev.ts
+    # Astro's port. Each atlas worktree adds its offset (4421, 4521, ...) and dev.ts passes PORT on to Astro.
     port: 4321
-    ready_log: 'Local\s+http://localhost:4321'
+    open_key: w
+    ready_log: 'Local\s+http://localhost:\d+/'
+    # The first start after a branch switch builds the package from cold (15 s) before Astro starts.
     start_timeout: 180
     ready:
-      http: http://localhost:4321/
-      status: 200
+      http: /
       timeout: 30
+    # Measured 2.4 to 2.6 GB for the watcher plus Astro on the full site.
+    memory_warn: 4GB
+    max_memory: 6GB
+    on_memory_max: notify
+    critical: true
+    critical_help: "Read .logs/site.log. The package build must pass first: bun install, then bun run build:pkg."
+
+actions:
+  - key: c
+    label: Check
+    command: bun run check
+    heavy: true
+  - key: u
+    label: Unit tests
+    command: bun run test:unit
+    heavy: true
+  - key: a
+    label: Affected tests
+    command: bun run test:changed
+    heavy: true
+  - key: b
+    label: Build package
+    command: bun run build:pkg
+    heavy: true
+  - key: B
+    label: Build site
+    command: bun run --cwd site build
+    heavy: true
+  - key: l
+    label: Validate
+    command: bun run validate
+    heavy: true
+  - key: x
+    label: Audit the site
+    # The library's own audit on the running site: every detector at 320 to 1280 px, light and dark.
+    command: ./node_modules/.bin/codeatlas-ui audit http://localhost:4321/ / /docs/ /docs/getting-started/agents/
+    heavy: true
+  - key: d
+    label: Agents doctor
+    command: ./node_modules/.bin/codeatlas-ui doctor --agents
+
+# atlas_affected: the component tests, routes and builds a change reaches, from the gate's own selection.
+affected:
+  command: bun scripts/affected.ts
+
+worktree:
+  setup: "bun install && bun run build:pkg"

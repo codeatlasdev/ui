@@ -19,8 +19,14 @@ for (const cmd of [
 const procs = [
 	Bun.spawn(["bun", "run", "--cwd", "packages/ui", "build:watch"], { stdio: io }),
 	// --ignore-lock keeps Astro in the foreground (it auto-backgrounds under AI agents) so this
-	// script owns its lifetime.
-	Bun.spawn(["bun", "run", "--cwd", "site", "dev", "--ignore-lock"], { stdio: io }),
+	// script owns its lifetime. --port: atlas injects PORT (4321 plus the worktree's offset, 100, 200, ...),
+	// so every worktree's site listens where atlas probes it and none collides with the main checkout's.
+	Bun.spawn(
+		["bun", "run", "--cwd", "site", "dev", "--ignore-lock", "--port", process.env.PORT ?? "4321"],
+		{
+			stdio: io,
+		}
+	),
 ];
 const stop = (code: number) => {
 	for (const p of procs) p.kill();

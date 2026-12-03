@@ -36,11 +36,28 @@ git clone https://github.com/codeatlasdev/ui.git
 cd ui
 bun install
 
-# Package watcher + docs site in one command (builds dist/ once if missing)
+# Install, build the package, then run the package watcher and the docs site at http://localhost:4321
 bun dev
 ```
 
-> The site consumes `@codeatlasdev/ui` from `packages/ui/dist`; `bun dev` keeps it current with `svelte-package --watch --preserve-output` (after a full, content-hashed package build), so library edits reach the running site.
+`bun dev` runs `bun install` and the package build first (both under a second when nothing changed), then `svelte-package --watch --preserve-output` and Astro. The site consumes `@codeatlasdev/ui` from `packages/ui/dist`, so library edits reach the running site. The site listens on `PORT` when it is set (4321 otherwise).
+
+### Dev environment with Atlas
+
+[Atlas](https://atlas.codeatlas.com.br/) runs the same thing from `atlas.yaml`, adds health and memory watching, and gives agents the running project over MCP. Run `atlas dev` in a terminal (agents never start or stop it themselves):
+
+| Key | Does |
+|---|---|
+| `w` | Opens the site in the browser. |
+| `c` | `bun run check`: package build check, `bun --check`, `svelte-check`, `astro check`. |
+| `u` | `bun run test:unit`. |
+| `a` | `bun run test:changed`: what your diff affects (component tests, screenshots, docs routes). |
+| `b` / `B` | Build the package / the site. |
+| `l` | `bun run validate`: themes, token lint, Biome, unit tests, types, build and size (part of the land gate). |
+| `x` | `codeatlas-ui audit` on the running site: the library's own detectors at 320 to 1280 px, light and dark. |
+| `d` | `codeatlas-ui doctor --agents`: which coding agents are wired, and what is stale. |
+
+Every action that builds or tests goes through Atlas's machine-wide heavy queue, so two worktrees never run two suites at once. A worktree that Atlas creates installs and builds on its own (`worktree.setup`) and gets its own port (4421, 4521, ...): `scripts/dev.ts` passes atlas's `PORT` on to Astro. The `atlas_affected` MCP tool answers "what does this change affect?" with `scripts/affected.ts`, the same selection `bun run test:changed` uses, so an agent runs those tests and routes instead of the whole suite. Changes to `atlas.yaml` need a restart of `atlas dev` (`q`, then `atlas dev`).
 
 ## Project structure
 
