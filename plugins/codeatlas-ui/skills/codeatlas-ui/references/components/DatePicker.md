@@ -15,25 +15,25 @@ The installed package outranks this file: `get_component("DatePicker")` (MCP) an
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
-| `value?` | `DateValue` |  | `bind:` Selected date. Bindable. |
-| `placeholder?` | `DateValue` |  | `bind:` Controls the visible month when empty. Bindable. |
-| `open?` | `boolean` | `false` | `bind:` Popover open state. Bindable. |
+| `locale?` | `string` | `'pt-BR'` |  |
+| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
+| `class?` | `string` | `''` |  |
 | `minValue?` | `DateValue` |  |  |
 | `maxValue?` | `DateValue` |  |  |
-| `locale?` | `string` | `'pt-BR'` |  |
 | `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
-| `granularity?` | `'day' \| 'hour' \| 'minute' \| 'second'` | `'day'` | Adds hour/minute segments to the field. Default 'day'. |
 | `numberOfMonths?` | `number` | `1` |  |
 | `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
 | `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
-| `closeOnDateSelect?` | `boolean` | `true` |  |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
-| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
-| `name?` | `string` |  | Name for the hidden input (ISO string) in native forms. |
+| `placeholder?` | `DateValue` |  | `bind:` Controls the visible month when empty. Bindable. |
+| `open?` | `boolean` | `false` | `bind:` Popover open state. Bindable. |
 | `triggerLabel?` | `string` |  | aria-label of the calendar button. |
+| `value?` | `DateValue` |  | `bind:` Selected date. Bindable. |
+| `name?` | `string` |  | Name for the hidden input (ISO string) in native forms. |
+| `granularity?` | `'day' \| 'hour' \| 'minute' \| 'second'` | `'day'` | Adds hour/minute segments to the field. Default 'day'. |
+| `closeOnDateSelect?` | `boolean` | `true` |  |
 | `clearable?` | `boolean` | `false` | A "Clear date" button while there is a value: back to no date, `onchange(undefined)` (#1210). |
 | `onchange?` | `(value: DateValue \| undefined) => void` |  |  |
-| `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
 

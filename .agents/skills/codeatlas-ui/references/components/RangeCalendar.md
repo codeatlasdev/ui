@@ -7,22 +7,22 @@ The installed package outranks this file: `get_component("RangeCalendar")` (MCP)
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `value?` | `DateRange` | `{ start: undefined, end: undefined }` | `bind:` Selected range. Bindable. `start`/`end` are undefined until chosen. |
-| `placeholder?` | `DateValue` |  | `bind:` |
 | `minValue?` | `DateValue` |  |  |
 | `maxValue?` | `DateValue` |  |  |
+| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
+| `numberOfMonths?` | `number` | `2` |  |
+| `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
+| `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
 | `disabled?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
 | `locale?` | `string` | `'pt-BR'` |  |
-| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
-| `numberOfMonths?` | `number` | `2` |  |
 | `fixedWeeks?` | `boolean` | `false` |  |
 | `fill?` | `boolean` | `false` | Take the full width of the container instead of sizing to the content: the seven columns (and the months) share it, and a day keeps its square size, centred in its column. Adds `.ca-cal--fill`. |
-| `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
-| `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
 | `label?` | `string` |  | Screen-reader label; the visible month/year is appended automatically. |
-| `onchange?` | `(value: DateRange) => void` |  |  |
 | `class?` | `string` | `''` |  |
+| `value?` | `DateRange` | `{ start: undefined, end: undefined }` | `bind:` Selected range. Bindable. `start`/`end` are undefined until chosen. |
+| `placeholder?` | `DateValue` |  | `bind:` |
+| `onchange?` | `(value: DateRange) => void` |  |  |
 
 Also accepts: `Omit<ComponentProps<typeof CalendarFrame>, 'value' \| 'placeholder' \| 'minValue' \| 'maxValue' \| 'disabled' \| 'readonly' \| 'locale' \| 'weekStartsOn' \| 'numberOfMonths' \| 'fixedWeeks' \| 'fill' \| 'isDateDisabled' \| 'isDateUnavailable' \| 'label' \| 'onchange' \| 'class' \| 'state' \| 'range' \| 'standalone' \| 'children'>`
 

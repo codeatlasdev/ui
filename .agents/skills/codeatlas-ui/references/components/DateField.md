@@ -15,19 +15,19 @@ The installed package outranks this file: `get_component("DateField")` (MCP) ans
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
+| `locale?` | `string` | `'pt-BR'` |  |
+| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
+| `class?` | `string` | `''` |  |
+| `name?` | `string` |  | Name for the hidden input (ISO string) in native forms. |
 | `value?` | `DateValue` |  | `bind:` Selected date. Bindable. |
 | `placeholder?` | `DateValue` |  | `bind:` Starting point of an empty field (decides the segment format). Bindable. |
 | `minValue?` | `DateValue` |  |  |
 | `maxValue?` | `DateValue` |  |  |
-| `locale?` | `string` | `'pt-BR'` |  |
 | `granularity?` | `'day' \| 'hour' \| 'minute' \| 'second'` | `'day'` | Adds hour/minute(/second) segments. Default 'day'. |
 | `hourCycle?` | `12 \| 24` |  |  |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
-| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
-| `name?` | `string` |  | Name for the hidden input (ISO string) in native forms. |
 | `native?` | `boolean` | `false` | The system date picker (`<input type="date">`, a wheel on a phone) instead of typed segments, with `min` and `max` from `minValue` / `maxValue`; `value` stays a `DateValue` (a `CalendarDate`). Day granularity only (#1216). |
 | `onchange?` | `(value: DateValue \| undefined) => void` |  |  |
-| `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
 

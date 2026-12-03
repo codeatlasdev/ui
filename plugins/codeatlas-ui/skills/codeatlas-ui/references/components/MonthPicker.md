@@ -15,18 +15,18 @@ The installed package outranks this file: `get_component("MonthPicker")` (MCP) a
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
+| `locale?` | `string` | `'pt-BR'` |  |
+| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
+| `class?` | `string` | `''` |  |
 | `value?` | `CalendarDate` |  | `bind:` Selected month, always the 1st of it (`new CalendarDate(2026, 3, 1)`). Any other day passed in is read as its month, and a pick writes the 1st. Bindable. |
 | `placeholder?` | `DateValue` |  | `bind:` Year the grid shows while the field is empty. Defaults to the current year. Bindable. |
 | `open?` | `boolean` | `false` | `bind:` Popover open state. Bindable. |
 | `minValue?` | `DateValue` |  | A month that ends before this day is disabled. |
 | `maxValue?` | `DateValue` |  | A month that starts after this day is disabled. |
-| `locale?` | `string` | `'pt-BR'` |  |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
-| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
 | `name?` | `string` |  | Name for the hidden input (ISO date of the 1st of the month) in native forms. |
 | `triggerLabel?` | `string` |  | aria-label of the button that opens the grid. |
 | `onchange?` | `(value: CalendarDate \| undefined) => void` |  |  |
-| `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
 

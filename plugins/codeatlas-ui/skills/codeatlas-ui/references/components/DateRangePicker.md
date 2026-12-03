@@ -15,26 +15,26 @@ The installed package outranks this file: `get_component("DateRangePicker")` (MC
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
-| `value?` | `DateRange` | `{ start: undefined, end: undefined }` | `bind:` Selected range. Bindable. |
-| `placeholder?` | `DateValue` |  | `bind:` Controls the visible month when empty. Bindable. |
-| `open?` | `boolean` | `false` | `bind:` Popover open state. Bindable. |
+| `locale?` | `string` | `'pt-BR'` |  |
+| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
+| `class?` | `string` | `''` |  |
 | `minValue?` | `DateValue` |  |  |
 | `maxValue?` | `DateValue` |  |  |
-| `locale?` | `string` | `'pt-BR'` |  |
 | `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
 | `numberOfMonths?` | `number` | `2` |  |
 | `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
 | `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
-| `closeOnRangeSelect?` | `boolean` | `true` |  |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
-| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
+| `placeholder?` | `DateValue` |  | `bind:` Controls the visible month when empty. Bindable. |
+| `open?` | `boolean` | `false` | `bind:` Popover open state. Bindable. |
 | `triggerLabel?` | `string` |  | aria-label of the calendar button. |
+| `value?` | `DateRange` | `{ start: undefined, end: undefined }` | `bind:` Selected range. Bindable. |
+| `closeOnRangeSelect?` | `boolean` | `true` |  |
 | `clearable?` | `boolean` | `false` | A "Clear dates" button while either end is set: both ends go back to empty (#1210). |
 | `presets?` | `boolean \| readonly (DateRangePresetId \| DateRangePreset)[]` | `false` | Shortcut ranges listed beside the calendar (#1139). `true`: today, last 7 days, last 30 days, this month and last month, labelled from the catalog. An array mixes built-in ids (`'yesterday'`, `'last90Days'`, `'thisYear'`, …) with `{ label, range }`, `range` being a `{ start, end }` or a function of today. Ranges are clamped to `minValue` / `maxValue` (one wholly outside is disabled). Picking one sets both ends, calls `onchange` once and closes like a completed range; the one equal to the value is `aria-pressed`. |
 | `today?` | `DateValue` |  | The day presets count from. Default: today in `timeZone`. |
 | `timeZone?` | `string` |  | IANA time zone of "today" for presets (`'America/Sao_Paulo'`). Default: the browser's. |
 | `onchange?` | `(value: DateRange) => void` |  |  |
-| `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
 
