@@ -18,7 +18,8 @@ describe("atlas_affected plugin", () => {
 		expect(p.tests).toContain("packages/ui/src/lib/components/Avatar/Avatar.svelte.test.ts");
 		expect(p.routes).toContain("/docs/display/avatar/");
 		expect(p.builds.some((b) => b.startsWith("packages/ui"))).toBe(true);
-	});
+		// Walks the real import graph: 0.5 s alone, up to 11 s inside `validate` beside the type checks.
+	}, 15000);
 
 	it("a scripts-only manifest change widens nothing, as in the land gate", () => {
 		const pkg = (scripts: Record<string, string>) =>
@@ -35,7 +36,7 @@ describe("atlas_affected plugin", () => {
 			after: () => pkg({}).replace("1.0.0", "2.0.0"),
 		});
 		expect(deps.tests).toEqual(["every component test (a shared file changed)"]);
-	});
+	}, 15000);
 
 	it("no change, no work", () => {
 		expect(plan(["", "  "])).toEqual({ tasks: [], tests: [], routes: [], builds: [] });

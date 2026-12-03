@@ -16,7 +16,8 @@ describe("style island CSS (#583)", () => {
 	it("never writes a recipe on :root or html: the page around it keeps its theme", () => {
 		for (const id of STYLE_PAGE_IDS) {
 			const css = afterCSS(id);
-			expect(css).not.toMatch(/(^|\n):root[\s,{.]/);
+			// A rule on the root itself; `:root.dark .sx-after` (the island following the page toggle) is a descendant.
+			expect(css).not.toMatch(/(^|\n):root(\.dark)?\s*[,{]/);
 			expect(css).not.toMatch(/(^|\n)html[\s,{.[]/);
 			expect(css).not.toContain('[data-theme-scope="light"] {');
 		}
@@ -35,7 +36,10 @@ describe("style island CSS (#583)", () => {
 
 	it("keeps the dark block of a recipe inside the island", () => {
 		const css = afterCSS("glassmorphism");
-		expect(css).toContain(`.${AFTER}[data-theme-scope="dark"] {`);
+		// Dark when the island asks for it, or when the page is dark and the island has no scope of its own.
+		expect(css).toContain(
+			`.${AFTER}[data-theme-scope="dark"],\n:root.dark .${AFTER}:not([data-theme-scope]) {`
+		);
 		expect(css).toContain("--ca-glass-rim: oklch(1 0 0 / 0.32);");
 	});
 
@@ -50,8 +54,10 @@ describe("style island CSS (#583)", () => {
 	it("scopeCSS rewrites exactly the two selectors themeCSS emits for the root", () => {
 		const css = themeCSS(defineTheme(designStyle("glassmorphism")));
 		const scoped = scopeCSS(css, "x");
-		expect(scoped).not.toContain(":root");
+		expect(scoped).not.toMatch(/(^|\n):root(\.dark)?\s*[,{]/);
 		expect(scoped).toContain(".x {");
-		expect(scoped).toContain('.x[data-theme-scope="dark"] {');
+		expect(scoped).toContain(
+			'.x[data-theme-scope="dark"],\n:root.dark .x:not([data-theme-scope]) {'
+		);
 	});
 });
