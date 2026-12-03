@@ -26,6 +26,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__density` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
+Parts: `ca-col-toggle__check` `ca-col-toggle__item` `ca-col-toggle__trigger` `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__density` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
 
 Internal (may change in any release): `ca-spin`

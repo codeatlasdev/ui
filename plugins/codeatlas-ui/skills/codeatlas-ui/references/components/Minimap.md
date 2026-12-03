@@ -13,7 +13,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-hidden'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-canvas` `ca-canvas__bg` `ca-canvas__controls` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view` `ca-canvas__node` `ca-canvas__panel` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world` `ca-canvas__zoom`
+Parts: `ca-canvas` `ca-canvas__minimap` `ca-canvas__minimap-node` `ca-canvas__minimap-view`
 
 Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-cursor-fg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-edge-hit` `--ca-canvas-edge-width` `--ca-canvas-edge-width-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
 
