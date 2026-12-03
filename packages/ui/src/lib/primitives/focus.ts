@@ -1,16 +1,4 @@
-const FOCUSABLE = [
-	"a[href]",
-	"area[href]",
-	"button:not([disabled])",
-	"input:not([disabled]):not([type=hidden])",
-	"select:not([disabled])",
-	"textarea:not([disabled])",
-	"summary",
-	"audio[controls]",
-	"video[controls]",
-	'[contenteditable]:not([contenteditable="false"])',
-	"[tabindex]",
-].join(",");
+import { FOCUSABLE } from "./selectors.js";
 
 function isVisible(el: HTMLElement) {
 	if (el.hidden || el.closest("[inert]")) return false;
@@ -54,9 +42,7 @@ if (typeof document !== "undefined") {
 		(e) => {
 			const el =
 				e.target instanceof Element
-					? e.target.closest<HTMLElement>(
-							"button, a[href], [role='button'], input, select, summary, [tabindex]"
-						)
+					? e.target.closest<HTMLElement>(`${FOCUSABLE},[role="button"]`)
 					: null;
 			lastPressed = el ? { el, at: performance.now() } : null;
 		},

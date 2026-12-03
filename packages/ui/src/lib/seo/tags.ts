@@ -1,6 +1,7 @@
 // ─── seoTags — the one place that decides which head tags a page gets ───────
 // `Seo.svelte` renders the result with <svelte:head>; `seoHead()` renders it to a string for layouts
 // that cannot (Astro: @astrojs/svelte drops <svelte:head>, so `<Seo>` in an .astro page emits nothing).
+import { escapeHtml } from "../utils/html.js";
 import { serializeJsonLd } from "./jsonld.js";
 
 export interface SeoOpenGraph {
@@ -137,9 +138,6 @@ export function seoTags(props: SeoProps): SeoTags {
 		indexable: !directives.includes("noindex"),
 	};
 }
-
-export const escapeHtml = (s: string) =>
-	s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Everything of the head except `<title>`, as HTML: the part `<Seo>` injects next to its own `<title>`. */
 export function seoMeta({ tags, jsonLd }: SeoTags): string {

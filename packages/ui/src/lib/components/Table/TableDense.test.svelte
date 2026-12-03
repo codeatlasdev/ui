@@ -67,7 +67,7 @@
 						<td class="primary"><a href="#{r.id}">{r.name}</a></td>
 						<td data-testid="stage-{r.id}">{r.stage}</td>
 						<td>Matheus</td>
-						<td>R$ 1.000</td>
+						<td data-no-row-click data-testid="skip-{r.id}">R$ 1.000</td>
 					</TableRow>
 				{/each}
 			{/if}

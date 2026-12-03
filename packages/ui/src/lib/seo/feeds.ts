@@ -1,7 +1,8 @@
 // ─── Segmented sitemaps, commerce feed and IndexNow ──────────────────────────
 // Plain string builders for prerendered routes or a build script. Kept out of `./seo` (its size
 // budget) and out of the root: a catalog site imports `@codeatlasdev/ui/seo/feeds` on its own.
-import { esc, type SitemapEntry, sitemapXml } from "./sitemap.js";
+import { escapeHtml } from "../utils/html.js";
+import { type SitemapEntry, sitemapXml } from "./sitemap.js";
 
 /** Sitemaps protocol: at most 50,000 `<url>` per file and 50,000 `<sitemap>` per index. */
 const LIMIT = 50_000;
@@ -66,8 +67,8 @@ export function sitemapIndex(sitemaps: { loc: string; lastmod?: string | Date }[
 		...sitemaps.map((s) =>
 			[
 				"  <sitemap>",
-				`    <loc>${esc(s.loc)}</loc>`,
-				s.lastmod ? `    <lastmod>${esc(iso(s.lastmod))}</lastmod>` : "",
+				`    <loc>${escapeHtml(s.loc)}</loc>`,
+				s.lastmod ? `    <lastmod>${escapeHtml(iso(s.lastmod))}</lastmod>` : "",
 				"  </sitemap>",
 			]
 				.filter(Boolean)
@@ -137,7 +138,7 @@ export interface MerchantFeedOptions {
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: strips what XML 1.0 cannot carry
 const XML_INVALID = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
-const text = (s: string) => esc(s.replace(XML_INVALID, ""));
+const text = (s: string) => escapeHtml(s.replace(XML_INVALID, ""));
 const isUrl = (s: string) => {
 	try {
 		return /^https?:$/.test(new URL(s).protocol) && s.length <= 2000;

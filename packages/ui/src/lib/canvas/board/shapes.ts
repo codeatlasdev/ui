@@ -1,4 +1,5 @@
 import { readableOn } from "../../utils/css-color.js";
+import { escapeHtml } from "../../utils/html.js";
 import type { CanvasNode, Point } from "../core/types.js";
 
 // The drawing of a whiteboard item as data. One function turns a node into a list of drawing operations
@@ -284,9 +285,6 @@ export function boardOps(node: CanvasNode, p: Palette, measure: Measure = estima
 	}
 }
 
-const esc = (s: string) =>
-	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
 /** The operations as SVG markup in world units: what the export writes and a selected item shows. */
 export function opsToSvg(ops: readonly Op[]): string {
 	return ops
@@ -299,7 +297,8 @@ export function opsToSvg(ops: readonly Op[]): string {
 				return `<path d="${o.d}" fill="${o.fill ?? "none"}" stroke="${o.stroke}" stroke-width="${o.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`;
 			const tspans = o.lines
 				.map(
-					(l, i) => `<tspan x="${f(o.x)}" dy="${i === 0 ? 0 : f(o.lineHeight)}">${esc(l)}</tspan>`
+					(l, i) =>
+						`<tspan x="${f(o.x)}" dy="${i === 0 ? 0 : f(o.lineHeight)}">${escapeHtml(l)}</tspan>`
 				)
 				.join("");
 			return `<text x="${f(o.x)}" y="${f(o.y)}" font-size="${o.size}" fill="${o.color}" text-anchor="${o.align}"${o.weight ? ` font-weight="${o.weight}"` : ""}>${tspans}</text>`;

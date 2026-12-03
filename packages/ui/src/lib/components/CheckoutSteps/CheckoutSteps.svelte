@@ -2,6 +2,7 @@
 	import type { HTMLOlAttributes } from "svelte/elements";
 	import { Check } from "@lucide/svelte";
 	import { type Snippet, tick, untrack } from "svelte";
+	import { FORM_FIELD } from "../../primitives/selectors.js";
 	import { checkoutSteps } from "../../i18n/groups/checkoutSteps.js";
 	import { useMessages } from "../../i18n/state.svelte.js";
 	import type { HeadingLevel } from "../../types.js";
@@ -59,13 +60,10 @@
 	// Plain variable on purpose: the effect below must depend on `open` only.
 	let seen = untrack(() => open);
 
-	const FIELD =
-		'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"]';
-
 	function focusFirst(): void {
 		const body = root?.querySelector<HTMLElement>(".ca-checkout-steps__body");
 		if (!body) return;
-		const field = [...body.querySelectorAll<HTMLElement>(FIELD)].find((el) => el.checkVisibility());
+		const field = [...body.querySelectorAll<HTMLElement>(FORM_FIELD)].find((el) => el.checkVisibility());
 		(field ?? body.parentElement?.querySelector<HTMLElement>(".ca-checkout-steps__title"))?.focus();
 	}
 

@@ -6,11 +6,11 @@
 
 import { getGroup } from "../i18n/catalog.js";
 import { staticSite } from "../i18n/groups/staticSite.js";
+import { escapeHtml } from "../utils/html.js";
 import {
 	anchor,
 	attrs,
 	el,
-	esc,
 	iconHtml,
 	img,
 	linkInner,
@@ -75,7 +75,7 @@ export function hero(o: HeroOptions): string {
 	const variant = o.variant ?? (o.image ? "cover" : "split");
 	const copy = [
 		rich(o.breadcrumbs),
-		o.tag ? `<p class="ca-mk-hero__tag">${esc(o.tag)}</p>` : "",
+		o.tag ? `<p class="ca-mk-hero__tag">${escapeHtml(o.tag)}</p>` : "",
 		heading(level(o.headingLevel, 1), "ca-mk-hero__title", rich(o.title)),
 		o.text ? `<p class="ca-mk-hero__text">${rich(o.text)}</p>` : "",
 		actions(o.actions ?? [], o.locale),
@@ -84,7 +84,7 @@ export function hero(o: HeroOptions): string {
 		? `<ul class="ca-mk-hero__highlights">${o.highlights
 				.map(
 					(h) =>
-						`<li>${h.value ? `<strong class="ca-mk-hero__value">${esc(h.value)}</strong> ` : ""}${esc(h.label)}</li>`
+						`<li>${h.value ? `<strong class="ca-mk-hero__value">${escapeHtml(h.value)}</strong> ` : ""}${escapeHtml(h.label)}</li>`
 				)
 				.join("")}</ul>`
 		: "";
@@ -131,12 +131,12 @@ export function cardGrid(o: CardGridOptions): string {
 	const card = (c: CardItem) => {
 		const title = c.href
 			? anchor({ label: c.title, href: c.href, external: c.external }, "ca-mk-card__link", nt)
-			: esc(c.title);
+			: escapeHtml(c.title);
 		return `<li class="ca-mk-card"${attrs({ "data-linked": !!c.href })}>${
 			c.image ? img(c.image, "ca-mk-card__img") : ""
 		}${c.badge ? `<span class="ca-mk-card__badge">${rich(c.badge)}</span>` : ""}<div class="ca-mk-card__body">${c.icon ? `<span class="ca-mk-card__icon" aria-hidden="true">${rich(c.icon)}</span>` : ""}${heading(lvl, "ca-mk-card__title", title)}${
 			c.text ? `<p class="ca-mk-card__text">${rich(c.text)}</p>` : ""
-		}${c.meta ? `<p class="ca-mk-card__meta">${esc(c.meta)}</p>` : ""}</div>${
+		}${c.meta ? `<p class="ca-mk-card__meta">${escapeHtml(c.meta)}</p>` : ""}</div>${
 			c.footer ? `<div class="ca-mk-card__footer">${rich(c.footer)}</div>` : ""
 		}</li>`;
 	};
@@ -173,21 +173,21 @@ export function teamGrid(o: TeamGridOptions): string {
 	const lvl = level(o.headingLevel, 3);
 	const base = o.id ?? "ca-mk-team";
 	const member = (m: TeamMember, n: number) => {
-		const pid = esc(`${base}-${n}`);
-		const role = m.role ? `<p class="ca-mk-member__role">${esc(m.role)}</p>` : "";
+		const pid = escapeHtml(`${base}-${n}`);
+		const role = m.role ? `<p class="ca-mk-member__role">${escapeHtml(m.role)}</p>` : "";
 		const name = m.detail
-			? `<button class="ca-mk-member__more" type="button" popovertarget="${pid}">${esc(m.name)}</button>`
-			: esc(m.name);
+			? `<button class="ca-mk-member__more" type="button" popovertarget="${pid}">${escapeHtml(m.name)}</button>`
+			: escapeHtml(m.name);
 		const pop = m.detail
 			? `<div class="ca-mk-pop" id="${pid}" popover role="dialog" aria-labelledby="${pid}-name">${
 					m.photo ? img({ ...m.photo, alt: "" }, "ca-mk-pop__photo") : ""
-				}<h${lvl} class="ca-mk-pop__name" id="${pid}-name">${esc(m.name)}</h${lvl}>${role}<div class="ca-mk-pop__detail">${rich(m.detail)}</div></div>`
+				}<h${lvl} class="ca-mk-pop__name" id="${pid}-name">${escapeHtml(m.name)}</h${lvl}>${role}<div class="ca-mk-pop__detail">${rich(m.detail)}</div></div>`
 			: "";
 		return `<li class="ca-mk-member">${m.photo ? img({ alt: m.name, ...m.photo }, "ca-mk-member__photo") : ""}${heading(
 			lvl,
 			"ca-mk-member__name",
 			name
-		)}${role}${m.city ? `<p class="ca-mk-member__city">${esc(m.city)}</p>` : ""}${
+		)}${role}${m.city ? `<p class="ca-mk-member__city">${escapeHtml(m.city)}</p>` : ""}${
 			m.links?.length
 				? `<ul class="ca-mk-member__links">${m.links.map((l) => `<li>${anchor(l, "ca-mk-member__link", nt)}</li>`).join("")}</ul>`
 				: ""
@@ -218,7 +218,7 @@ export function logoGrid(o: LogoGridOptions): string {
 		const body = i.href
 			? anchor({ label: i.name, href: i.href, external: i.external }, "ca-mk-logo__link", nt, logo)
 			: logo;
-		return `<li class="ca-mk-logo">${body}${i.text ? `<p class="ca-mk-logo__text">${esc(i.text)}</p>` : ""}</li>`;
+		return `<li class="ca-mk-logo">${body}${i.text ? `<p class="ca-mk-logo__text">${escapeHtml(i.text)}</p>` : ""}</li>`;
 	};
 	return el("ul", cx("ca-mk-logos", o.class), {}, o.items.map(item).join(""));
 }
@@ -235,7 +235,9 @@ export interface GalleryOptions extends Common {
 export function gallery(o: GalleryOptions): string {
 	const fig = (i: GalleryOptions["images"][number]) =>
 		`<li><figure class="ca-mk-figure">${img(i, "ca-mk-figure__img")}${
-			i.caption ? `<figcaption class="ca-mk-figure__caption">${esc(i.caption)}</figcaption>` : ""
+			i.caption
+				? `<figcaption class="ca-mk-figure__caption">${escapeHtml(i.caption)}</figcaption>`
+				: ""
 		}</figure></li>`;
 	return el(
 		"ul",
@@ -270,17 +272,17 @@ export interface ContactCardsOptions extends Common {
 export function contactCards(o: ContactCardsOptions): string {
 	const card = (c: ContactCard) => {
 		const rows = [
-			c.address?.length ? `<p>${c.address.map(esc).join("<br>")}</p>` : "",
+			c.address?.length ? `<p>${c.address.map(escapeHtml).join("<br>")}</p>` : "",
 			c.phone
-				? `<p><a href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}">${esc(c.phone)}</a></p>`
+				? `<p><a href="tel:${escapeHtml(c.phone.replace(/[^\d+]/g, ""))}">${escapeHtml(c.phone)}</a></p>`
 				: "",
-			c.email ? `<p><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>` : "",
+			c.email ? `<p><a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a></p>` : "",
 			c.mapHref
-				? `<p><a href="${esc(safeUrl(c.mapHref))}">${esc(c.mapLabel ?? c.mapHref)}</a></p>`
+				? `<p><a href="${escapeHtml(safeUrl(c.mapHref))}">${escapeHtml(c.mapLabel ?? c.mapHref)}</a></p>`
 				: "",
-			c.hours ? `<p class="ca-mk-contact__hours">${esc(c.hours)}</p>` : "",
+			c.hours ? `<p class="ca-mk-contact__hours">${escapeHtml(c.hours)}</p>` : "",
 		].join("");
-		return `<li class="ca-mk-contact">${c.image ? img(c.image, "ca-mk-contact__img") : ""}${heading(level(o.headingLevel, 3), "ca-mk-contact__title", esc(c.title))}<address class="ca-mk-contact__body">${rows}</address></li>`;
+		return `<li class="ca-mk-contact">${c.image ? img(c.image, "ca-mk-contact__img") : ""}${heading(level(o.headingLevel, 3), "ca-mk-contact__title", escapeHtml(c.title))}<address class="ca-mk-contact__body">${rows}</address></li>`;
 	};
 	return el("ul", cx("ca-mk-contacts", o.class), {}, o.items.map(card).join(""));
 }
@@ -295,7 +297,7 @@ export interface FaqOptions extends Common {
 
 export function faq(o: FaqOptions): string {
 	const item = (i: FaqOptions["items"][number]) =>
-		`<details class="ca-mk-faq__item"${attrs({ name: o.exclusive, open: i.open })}><summary class="ca-mk-faq__q">${esc(i.question)}</summary><div class="ca-mk-faq__a">${rich(i.answer)}</div></details>`;
+		`<details class="ca-mk-faq__item"${attrs({ name: o.exclusive, open: i.open })}><summary class="ca-mk-faq__q">${escapeHtml(i.question)}</summary><div class="ca-mk-faq__a">${rich(i.answer)}</div></details>`;
 	return el("div", cx("ca-mk-faq", o.class), {}, o.items.map(item).join(""));
 }
 
@@ -316,20 +318,20 @@ export function siteFooter(o: FooterOptions): string {
 	const brand = o.brand
 		? `<div class="ca-mk-footer__brand">${
 				o.brand.logo
-					? `<a class="ca-mk-footer__logo" href="${esc(safeUrl(o.brand.href ?? "/"))}">${img({ alt: o.brand.name, ...o.brand.logo }, "ca-mk-footer__logo-img")}</a>`
-					: `<a class="ca-mk-footer__name" href="${esc(safeUrl(o.brand.href ?? "/"))}">${esc(o.brand.name)}</a>`
-			}${o.brand.text ? `<p class="ca-mk-footer__text">${esc(o.brand.text)}</p>` : ""}</div>`
+					? `<a class="ca-mk-footer__logo" href="${escapeHtml(safeUrl(o.brand.href ?? "/"))}">${img({ alt: o.brand.name, ...o.brand.logo }, "ca-mk-footer__logo-img")}</a>`
+					: `<a class="ca-mk-footer__name" href="${escapeHtml(safeUrl(o.brand.href ?? "/"))}">${escapeHtml(o.brand.name)}</a>`
+			}${o.brand.text ? `<p class="ca-mk-footer__text">${escapeHtml(o.brand.text)}</p>` : ""}</div>`
 		: "";
 	const cols = (o.columns ?? [])
 		.map(
 			(c) =>
-				`<nav class="ca-mk-footer__col" aria-label="${esc(c.title)}">${heading(level(o.headingLevel, 2), "ca-mk-footer__title", esc(c.title))}<ul>${c.links
+				`<nav class="ca-mk-footer__col" aria-label="${escapeHtml(c.title)}">${heading(level(o.headingLevel, 2), "ca-mk-footer__title", escapeHtml(c.title))}<ul>${c.links
 					.map((l) => `<li>${anchor(l, "ca-mk-footer__link", m.newTab)}</li>`)
 					.join("")}</ul></nav>`
 		)
 		.join("");
 	const socials = o.socials?.length
-		? `<ul class="ca-mk-footer__socials" aria-label="${esc(m.social)}">${o.socials
+		? `<ul class="ca-mk-footer__socials" aria-label="${escapeHtml(m.social)}">${o.socials
 				.map((l) => `<li>${anchor(l, "ca-mk-footer__link", m.newTab, linkInner(l, true))}</li>`)
 				.join("")}</ul>`
 		: "";
@@ -390,8 +392,8 @@ export function videoFacade(o: VideoFacadeOptions): string {
 			"data-title": o.title,
 			style: ratio ? `--ca-mk-video-ratio:${ratio}` : undefined,
 		},
-		`<a class="ca-mk-video__link" href="${esc(p.watch(o.id))}" rel="noopener">${
+		`<a class="ca-mk-video__link" href="${escapeHtml(p.watch(o.id))}" rel="noopener">${
 			src.src ? img({ alt: "", ...src }, "ca-mk-video__poster") : ""
-		}<span class="ca-mk-video__play" aria-hidden="true"></span><span class="ca-sr-only">${esc(label)}</span></a>`
+		}<span class="ca-mk-video__play" aria-hidden="true"></span><span class="ca-sr-only">${escapeHtml(label)}</span></a>`
 	);
 }

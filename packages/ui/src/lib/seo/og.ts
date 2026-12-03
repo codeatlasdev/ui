@@ -5,6 +5,8 @@
 // is injected structurally, so this package depends on neither Playwright nor Puppeteer.
 // Pass a Playwright `Browser` (from `chromium.launch()`); keep one alive per process.
 
+import { escapeHtml } from "../utils/html.js";
+
 /** Open Graph image size, 1200x630. */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
@@ -154,16 +156,13 @@ export interface OgCardOptions {
 	lang?: string;
 }
 
-const esc = (s: string) =>
-	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
 /**
  * Complete 1200x630 HTML document for a social card. Feed it to `renderOgImage` (or return it from
  * `ogImageRoute({ render })`). Colors are literal hex, so the card renders without the app's CSS.
  */
 export function ogCard(o: OgCardOptions): string {
 	const font = o.fontFamily ?? "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-	return `<!doctype html><html lang="${esc(o.lang ?? "en")}"><head><meta charset="utf-8"><style>${o.css ?? ""}
+	return `<!doctype html><html lang="${escapeHtml(o.lang ?? "en")}"><head><meta charset="utf-8"><style>${o.css ?? ""}
 *{box-sizing:border-box;margin:0}
 body{width:${OG_SIZE.width}px;height:${OG_SIZE.height}px;overflow:hidden;background:radial-gradient(900px 520px at 100% 0%,color-mix(in srgb,${o.colors.spark} 22%,transparent),transparent 70%),${o.colors.surface};color:${o.colors.ink};font-family:${font};display:flex;flex-direction:column;justify-content:space-between;padding:72px 80px;border-left:16px solid ${o.colors.spark}}
 .brand{display:flex;align-items:center;gap:24px;font-size:36px;font-weight:600}
@@ -172,7 +171,7 @@ body{width:${OG_SIZE.width}px;height:${OG_SIZE.height}px;overflow:hidden;backgro
 h1{font-size:76px;line-height:1.08;font-weight:700;letter-spacing:-.02em;max-width:1000px;overflow-wrap:anywhere}
 p{font-size:34px;line-height:1.35;margin-top:24px;max-width:960px;opacity:.78;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style></head><body>
-<div class="brand">${o.mark}<span>${esc(o.siteName)}</span></div>
-<div>${o.eyebrow ? `<div class="eyebrow">${esc(o.eyebrow)}</div>` : ""}<h1>${esc(o.title)}</h1>${o.description ? `<p>${esc(o.description)}</p>` : ""}</div>
+<div class="brand">${o.mark}<span>${escapeHtml(o.siteName)}</span></div>
+<div>${o.eyebrow ? `<div class="eyebrow">${escapeHtml(o.eyebrow)}</div>` : ""}<h1>${escapeHtml(o.title)}</h1>${o.description ? `<p>${escapeHtml(o.description)}</p>` : ""}</div>
 </body></html>`;
 }

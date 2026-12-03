@@ -3,9 +3,11 @@
 // `renderEmailHtml` writes what mail clients agree on: a table layout 600 px wide, every style inline (no
 // `<style>`, no class, no external file, nothing a client strips), text escaped, a link only when it is
 // absolute http(s) or `mailto:`, a colour only when it is `#rrggbb`. A field can never add markup or run script.
+
 import { type Block, defineBlocks } from "../content/blocks.js";
 import { type Inline, parseInline } from "../markdown/parse.js";
 import { readableOn } from "../utils/css-color.js";
+import { escapeHtml } from "../utils/html.js";
 
 export interface EmailSettings {
 	/** The `<title>`; mail apps show their own subject line. */
@@ -110,12 +112,7 @@ const mix = (a: string, b: string, t: number) =>
 		.join("")}`;
 
 // ── HTML ────────────────────────────────────────────────────────────────────────────────────────────
-const esc = (s: unknown) =>
-	String(s ?? "")
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
+const esc = (s: unknown) => escapeHtml(String(s ?? ""));
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 /** An absolute http(s) or `mailto:` address, else nothing: a client has no page to resolve a relative one against. */
 function href(v: unknown): string | undefined {

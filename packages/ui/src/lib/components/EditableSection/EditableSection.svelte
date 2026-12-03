@@ -18,6 +18,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
+  import { FORM_FIELD } from '../../primitives/selectors.js';
   import { editableSection } from '../../i18n/groups/editableSection.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { announce } from '../../utils/announce.js';
@@ -90,10 +91,9 @@
     dirty = changed;
   });
 
-  const FIRST = 'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [role=combobox], [contenteditable=true]';
   /** Focus the first field of the form (to give the focus back after "Keep editing"). */
   export function focus() {
-    form?.querySelector<HTMLElement>(FIRST)?.focus();
+    form?.querySelector<HTMLElement>(FORM_FIELD)?.focus();
   }
 
   async function start() {

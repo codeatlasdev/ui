@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { ROW_CONTROL } from '../primitives/selectors.js';
   import CaptionButtons from './CaptionButtons.svelte';
   import { type WindowProbe, windowChrome } from './plan.js';
 
@@ -49,10 +50,9 @@
   const plan = $derived(windowChrome(probe));
   const glyphs = $derived(plan.glyphs === 'symbolic' ? 'symbolic' : 'windows');
 
-  const INTERACTIVE = 'button, a, input, select, textarea, [role="menuitem"], [role="button"], [contenteditable]';
   function dblclick(e: MouseEvent) {
     if (!plan.doubleClickMaximizes) return;
-    if ((e.target as Element).closest(INTERACTIVE)) return;
+    if ((e.target as Element).closest(ROW_CONTROL)) return;
     onmaximize?.();
   }
 </script>

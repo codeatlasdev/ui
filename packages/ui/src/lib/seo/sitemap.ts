@@ -1,6 +1,8 @@
 // ─── sitemap.xml and robots.txt ──────────────────────────────────────────────
 // Plain string builders for prerendered `+server.ts` routes (or any server).
 
+import { escapeHtml } from "../utils/html.js";
+
 export interface SitemapEntry {
 	/** Absolute URL. */
 	loc: string;
@@ -9,14 +11,6 @@ export interface SitemapEntry {
 	/** Translations of this URL, including itself and an `x-default` entry. */
 	alternates?: { hreflang: string; href: string }[];
 }
-
-export const esc = (s: string) =>
-	s
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;")
-		.replace(/'/g, "&apos;");
 
 /**
  * Builds a `sitemap.xml` document. Adds the `xhtml` namespace only when some entry
@@ -33,11 +27,11 @@ export function sitemapXml(entries: SitemapEntry[]): string {
 		const lastmod = e.lastmod instanceof Date ? e.lastmod.toISOString() : e.lastmod;
 		return [
 			"  <url>",
-			`    <loc>${esc(e.loc)}</loc>`,
-			lastmod ? `    <lastmod>${esc(lastmod)}</lastmod>` : "",
+			`    <loc>${escapeHtml(e.loc)}</loc>`,
+			lastmod ? `    <lastmod>${escapeHtml(lastmod)}</lastmod>` : "",
 			...(e.alternates ?? []).map(
 				(a) =>
-					`    <xhtml:link rel="alternate" hreflang="${esc(a.hreflang)}" href="${esc(a.href)}" />`
+					`    <xhtml:link rel="alternate" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(a.href)}" />`
 			),
 			"  </url>",
 		]

@@ -2,7 +2,7 @@
 // `<Seo>` is dropped with no error. `<Seo>` cannot see that from inside, but the Astro middleware
 // (`caUI`) sees the final HTML: `<Seo>` notes here that it rendered on the server, the middleware
 // calls `checkSeoDropped` with the page and warns when the title never reached the document.
-import { escapeHtml } from "./tags.js";
+import { escapeHtml } from "../utils/html.js";
 
 const rendered = new Set<string>();
 
