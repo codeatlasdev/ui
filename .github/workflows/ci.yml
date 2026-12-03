@@ -34,7 +34,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           bun-cache: "false"
-      - run: bun run lint
+      - run: bun run lint && bun run lint:size
       - run: bun run lint:tokens && bun run themes:check
         working-directory: packages/ui
       # svelte-check resolves the package to src (packages/ui/tsconfig.json paths): no build needed. `--tsgo` (the

@@ -29,6 +29,7 @@
 		"release:check": "node scripts/release.js",
 		"clean": "rm -rf packages/ui/dist site/dist site/.astro",
 		"lint:fix": "biome check --write .",
+		"lint:size": "bun scripts/size-ratchet.ts",
 		"validate": "CA_TEST_LOCK=0 bun scripts/test-run.ts --budget=validate bun scripts/validate.ts",
 		"postinstall": "bun scripts/fix-ts-symlink.js && bun scripts/install-hooks.js",
 		"test": "bun scripts/unit-tests.ts --parallel",
