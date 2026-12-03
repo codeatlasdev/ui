@@ -104,6 +104,8 @@
   /* The ring colour is solved per preset and scheme (>= 3:1 on every surface, hover/selected fill
    * and the brand fill): presets/*.css and themeCSS emit --ca-focus-ring. Components read only this. */
   --ca-focus-ring-offset: 2px;
+  /* Text on a fill in the ring colour (the keyboard highlight of a list or menu item): >= 4.5:1 in every preset. */
+  --ca-focus-ring-contrast: var(--ca-brand-contrast);
   /* Marker that shows a selected/on state by itself (switch track, slider range, segmented thumb edge).
    * Alias of --ca-edge-selected: >= 3:1 on every surface and on the hover/selected fills. */
   --ca-state-indicator:   var(--ca-edge-selected);

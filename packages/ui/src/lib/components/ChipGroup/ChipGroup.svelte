@@ -127,6 +127,7 @@
       <label
         class="ca-chip-group__chip"
         data-ca-ring
+        data-ca-edge
         data-state={checked ? 'checked' : 'unchecked'}
         data-disabled={off ? '' : undefined}
       >

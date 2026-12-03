@@ -31,6 +31,7 @@
   --ca-outline-control: oklch(0.580 0.008 55);
   /* Keyboard focus ring and focus border: >= 3:1 on every surface and on the hover/selected fills. Components read this, never --ca-brand-main. */
   --ca-focus-ring: oklch(0.540 0.21 55);
+  --ca-focus-ring-contrast: oklch(1 0 0);
   /* Text colour for --ca-semantic-error-fill (>= 4.5:1), the way --ca-brand-contrast pairs with --ca-brand-fill. Re-theming the fill means re-setting this. */
   --ca-semantic-error-contrast: oklch(1 0 0);
   --ca-glass-bg: oklch(0.97 0.003 55 / 0.82);
@@ -77,6 +78,7 @@
   --ca-text-hint: oklch(0.700 0.008 55);
   --ca-outline-control: oklch(0.565 0.008 55);
   --ca-focus-ring: oklch(0.645 0.206 55);
+  --ca-focus-ring-contrast: oklch(0.10 0 0);
   --ca-semantic-error-contrast: oklch(1 0 0);
   --ca-glass-bg: oklch(0.14 0 0 / 0.80);
   --ca-glow-primary: oklch(0.63 0.21 55 / 0.16);

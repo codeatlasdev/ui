@@ -65,10 +65,10 @@ describe("focus engine", () => {
 		expect(ring("node").outlineStyle).toBe("solid");
 	});
 
-	it("a roving item focused by script keeps its ring", async () => {
+	it("a roving option focused by script still shows focus: the item highlight", async () => {
 		await render(Harness);
 		await keyFocus("option");
-		expect(ring("option").outlineStyle).toBe("solid");
+		expect(ring("option").backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
 	});
 
 	it("an element without corners of its own gets a soft ring, a link included", async () => {
@@ -103,5 +103,114 @@ describe("focus engine: composites by keyboard", () => {
 		expect(item.getAttribute("role")).toBe("treeitem");
 		const row = (item.querySelector(".ca-tree__row") ?? item) as HTMLElement;
 		expect(getComputedStyle(row).outlineStyle).toBe("solid");
+	});
+});
+
+// #1670: the selection controls draw one edge, a list or menu item under the keyboard is a solid fill,
+// and a scroller draws its ring inside (overflow would clip it outside).
+describe("focus engine: controls, items, scrollers", () => {
+	const mount = async () => {
+		const { render: r } = await import("vitest-browser-svelte");
+		const { default: Controls } = await import("./FocusControls.test.svelte");
+		return r(Controls);
+	};
+	const flush = (box: HTMLElement) => {
+		const cs = getComputedStyle(box);
+		expect(cs.outlineStyle).toBe("solid");
+		expect(cs.outlineOffset).toBe("0px");
+		return cs;
+	};
+	const keyTo = async (target: HTMLElement) => {
+		await userEvent.keyboard("{Shift>}{/Shift}");
+		target.focus();
+		expect(target.matches(":focus-visible")).toBe(true);
+	};
+
+	it("checkbox, radio, radio card and chip group: the border is the ring's inner edge", async () => {
+		const screen = await mount();
+		const boxes: [HTMLElement, HTMLElement][] = [
+			[
+				screen.container.querySelector("#cb-off") as HTMLElement,
+				screen.container.querySelector(".ca-checkbox") as HTMLElement,
+			],
+			[
+				screen.container.querySelector(".ca-radio-item input") as HTMLElement,
+				screen.container.querySelector(".ca-radio-item .ca-radio-input") as HTMLElement,
+			],
+			[
+				screen.container.querySelector(".ca-radio-card input") as HTMLElement,
+				screen.container.querySelector(".ca-radio-card") as HTMLElement,
+			],
+			[
+				screen.container.querySelector(".ca-chip-group__chip input") as HTMLElement,
+				screen.container.querySelector(".ca-chip-group__chip") as HTMLElement,
+			],
+		];
+		for (const [input, box] of boxes) {
+			await keyTo(input);
+			const cs = flush(box);
+			await expect.poll(() => getComputedStyle(box).borderTopColor).toBe(cs.outlineColor);
+		}
+	});
+
+	it("a checked checkbox is filled with the ring colour: it keeps the gap", async () => {
+		const screen = await mount();
+		await keyTo(screen.container.querySelector("#cb-on") as HTMLElement);
+		const box = screen.container.querySelectorAll<HTMLElement>(".ca-checkbox")[1];
+		expect(getComputedStyle(box).outlineOffset).toBe("2px");
+	});
+
+	it("a clickable chip: one edge", async () => {
+		const screen = await mount();
+		const chip = screen.container.querySelector("#chip") as HTMLElement;
+		await keyTo(chip);
+		flush(chip);
+	});
+
+	it("keyboard: the active option is a solid fill in the ring colour, its text in the contrast colour", async () => {
+		const screen = await mount();
+		const opt = screen.container.querySelector("#opt-hi") as HTMLElement;
+		const ringColor = getComputedStyle(document.documentElement)
+			.getPropertyValue("--ca-focus-ring")
+			.trim();
+		const probe = document.createElement("div");
+		probe.style.background = ringColor;
+		document.body.append(probe);
+		const want = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		expect(getComputedStyle(opt).backgroundColor).toBe(want);
+		const hint = opt.querySelector(".hint") as HTMLElement;
+		expect(getComputedStyle(hint).color).toBe(getComputedStyle(opt).color);
+		expect(getComputedStyle(opt).color).not.toBe(
+			getComputedStyle(screen.container.querySelector("#opt-lo") as HTMLElement).color
+		);
+	});
+
+	it("pointer: the active option keeps its soft fill", async () => {
+		document.documentElement.setAttribute("data-ca-focus", "pointer");
+		try {
+			const screen = await mount();
+			const opt = screen.container.querySelector("#opt-hi") as HTMLElement;
+			const lo = screen.container.querySelector("#opt-lo") as HTMLElement;
+			expect(getComputedStyle(opt).backgroundColor).toBe(getComputedStyle(lo).backgroundColor);
+		} finally {
+			document.documentElement.removeAttribute("data-ca-focus");
+		}
+	});
+
+	it("a menu item under the keyboard is the same solid fill, no ring", async () => {
+		const screen = await mount();
+		const item = screen.container.querySelector("#item") as HTMLElement;
+		await keyTo(item);
+		expect(getComputedStyle(item).outlineStyle).toBe("none");
+		expect(getComputedStyle(item).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+	});
+
+	it("a focusable scroller draws its ring inside", async () => {
+		const screen = await mount();
+		const sc = screen.container.querySelector("#scroller") as HTMLElement;
+		await expect.poll(() => sc.tabIndex).toBe(0);
+		await keyTo(sc);
+		expect(Number.parseFloat(getComputedStyle(sc).outlineOffset)).toBeLessThan(0);
 	});
 });

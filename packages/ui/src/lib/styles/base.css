@@ -165,20 +165,37 @@ p {
   border-radius: var(--ca-radius-sm);
 }
 
-/* A control with a visible border and no fill in the ring's colour (an outlined Button or IconButton, a LinkCard)
-   marks itself `data-ca-edge` and draws its border in `var(--ca-edge-border, <its colour>)`. Focused, the border
-   takes the ring colour and the ring sits flush on it: one 3px edge, not a border, a gap and a second edge. The
-   2px outside the border are the indicator (recolouring the border alone barely changes contrast). A filled
-   control keeps the gap: its fill is the ring's colour. After a pointer press the border stays as it is. */
-@property --ca-edge-border {
-  syntax: "*";
-  inherits: false;
-}
+/* A control with a visible border and no fill in the ring's colour (an outlined Button or IconButton, a LinkCard,
+   an unchecked Checkbox, a Radio, a radio card, a Chip, a ChipGroup chip) marks itself `data-ca-edge`. Focused,
+   its border takes the ring colour and the ring sits flush on it: one edge, not a border, a gap and a second edge.
+   The 2px outside the border are the indicator (recolouring the border alone barely changes contrast). A filled
+   control keeps the gap: its fill is the ring's colour. After a pointer press the border stays as it is.
+   !important: the border colour is the control's own, declared in `ca.components`, in every state. */
 [data-ca-edge] {
   --ca-focus-offset: 0px;
 }
 html:not([data-ca-focus="pointer"]) :is([data-ca-edge]:focus-visible, [data-ca-edge][data-ca-ring]:has(:focus-visible)) {
-  --ca-edge-border: var(--ca-edge-focus);
+  border-color: var(--ca-edge-focus) !important;
+}
+
+/* An item of a list or a menu under the keyboard (an option a listbox highlights, a menu item roving focus lands on)
+   is a solid fill in the ring colour, its text in the contrast colour: a highlight, as a desktop menu shows it, not a
+   ring inside a panel. The text tokens switch on the row, so a hint or a check mark in it follows. With a pointer the
+   row keeps the component's soft hover fill. !important: the component paints its highlighted row in `ca.components`. */
+html:not([data-ca-focus="pointer"]) :is([role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):is([data-highlighted], :focus-visible) {
+  --ca-text-primary: var(--ca-focus-ring-contrast);
+  --ca-text-secondary: var(--ca-focus-ring-contrast);
+  --ca-text-hint: var(--ca-focus-ring-contrast);
+  --ca-brand-text: var(--ca-focus-ring-contrast);
+  background: var(--ca-focus-ring) !important;
+  color: var(--ca-focus-ring-contrast) !important;
+  outline: none;
+}
+
+/* A scroll region that is a Tab stop (`scrollFocusable`, `data-ca-scroller`) draws its ring inside: outside, its own
+   overflow or its parent's clips it. */
+[data-ca-scroller] {
+  --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
 }
 
 /* Focus that lands on something you do not operate draws no ring: a dialog panel a layer focuses on open, the
@@ -266,6 +283,7 @@ html[data-ca-native] .ca-selectable * {
 @media (forced-colors: active) {
   :root {
     --ca-focus-ring: Highlight;
+    --ca-focus-ring-contrast: HighlightText;
     --ca-focus-ring-offset: 2px;
   }
   :focus-visible,
@@ -287,6 +305,7 @@ html[data-ca-native] .ca-selectable * {
 @media (prefers-contrast: more) {
   :root {
     --ca-focus-ring: var(--ca-text-primary);
+    --ca-focus-ring-contrast: var(--ca-surface-overlay);
   }
   /* !important: a component that still draws its own ring (#1229 ratchet) sets outline in a later layer;
      a layered !important in ca.base wins over it, so every ring is 3px here (AC5). */

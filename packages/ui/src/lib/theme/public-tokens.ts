@@ -11,38 +11,38 @@ density display-leading display-tracking duration-base duration-fast duration-lo
 duration-press duration-slow duration-spin ease-accelerate ease-decelerate ease-emphasized
 ease-in-out-quart ease-out-expo ease-out-quart ease-spring ease-standard edge-boundary
 edge-error edge-focus edge-selected edge-separator edge-surface enter-base enter-fast
-enter-scale enter-slow focus-ring focus-ring-offset font-display font-mono font-sans font-scale
-font-size-body1 font-size-body2 font-size-button font-size-caption font-size-dialog
-font-size-display-1 font-size-display-2 font-size-display-3 font-size-display-hero font-size-h1
-font-size-h2 font-size-h3 font-size-h4 font-size-h5 font-size-h6 font-size-label font-size-lg
-font-size-micro font-size-nano font-size-xl font-weight-bold font-weight-heading
-font-weight-medium font-weight-regular font-weight-semibold glass-bg glass-border glass-frost
-glass-highlight glass-rim glass-rim-opacity glass-separator glass-shadow glass-tint
-glass-tint-chrome glass-tint-solid glass-tint-thick glass-tint-thin glass-tint-ultra-thin
-glow-primary glow-primary-strong gutter header-height heading-case heading-tracking icon-stroke
-input-font-size input-font-size-sm kb-inset label-case label-tracking line-height-body
-line-height-prose line-height-relaxed line-height-snug line-height-tight mat-chrome-shadow
-mat-regular-shadow mat-thick-shadow mat-thin-shadow mat-ultra-thin-shadow measure motion-scale
-noise-image noise-opacity on-semantic outline-control outline-default outline-strong
-outline-subtle overline-tracking page-gap page-mesh page-pt page-pt-sm page-px page-px-sm
-paint-fast panel-width preset-swatch-amber preset-swatch-crimson preset-swatch-cyan
-preset-swatch-emerald preset-swatch-ocean preset-swatch-rose preset-swatch-slate
-preset-swatch-violet radius-base radius-chip radius-control radius-lg radius-md radius-pill
-radius-round radius-scale radius-sm radius-xl radius-xs rail-width ring-hairline safe-bottom
-safe-left safe-right safe-top scrim-blur scrim-color scrollbar-thumb scrollbar-thumb-hover
-section-gap selection-bg semantic-error semantic-error-contrast semantic-error-fg
-semantic-error-fill semantic-error-muted semantic-info semantic-info-contrast semantic-info-fg
-semantic-info-muted semantic-neutral-fg semantic-neutral-muted semantic-secondary
-semantic-success semantic-success-contrast semantic-success-fg semantic-success-muted
-semantic-warning semantic-warning-contrast semantic-warning-fg semantic-warning-muted shadow-lg
-shadow-md shadow-sm shadow-xl shadow-xs space-0-5 space-1 space-1-5 space-10 space-11 space-12
-space-16 space-2 space-2-5 space-20 space-24 space-3 space-3-5 space-4 space-4-5 space-5 space-6
-space-7 space-8 space-unit spring-bouncy spring-bouncy-duration spring-glide
-spring-glide-duration spring-heavy spring-heavy-duration spring-pop spring-pop-duration
-spring-rebound spring-rebound-duration spring-snappy spring-snappy-duration spring-soft
-spring-soft-duration spring-wobble spring-wobble-duration state-indicator surface-base
-surface-floating surface-overlay surface-raised surface-sunken text-body-leading
-text-body-tracking text-body-weight text-caption-leading text-caption-tracking
+enter-scale enter-slow focus-ring focus-ring-contrast focus-ring-offset font-display font-mono
+font-sans font-scale font-size-body1 font-size-body2 font-size-button font-size-caption
+font-size-dialog font-size-display-1 font-size-display-2 font-size-display-3
+font-size-display-hero font-size-h1 font-size-h2 font-size-h3 font-size-h4 font-size-h5
+font-size-h6 font-size-label font-size-lg font-size-micro font-size-nano font-size-xl
+font-weight-bold font-weight-heading font-weight-medium font-weight-regular font-weight-semibold
+glass-bg glass-border glass-frost glass-highlight glass-rim glass-rim-opacity glass-separator
+glass-shadow glass-tint glass-tint-chrome glass-tint-solid glass-tint-thick glass-tint-thin
+glass-tint-ultra-thin glow-primary glow-primary-strong gutter header-height heading-case
+heading-tracking icon-stroke input-font-size input-font-size-sm kb-inset label-case
+label-tracking line-height-body line-height-prose line-height-relaxed line-height-snug
+line-height-tight mat-chrome-shadow mat-regular-shadow mat-thick-shadow mat-thin-shadow
+mat-ultra-thin-shadow measure motion-scale noise-image noise-opacity on-semantic outline-control
+outline-default outline-strong outline-subtle overline-tracking page-gap page-mesh page-pt
+page-pt-sm page-px page-px-sm paint-fast panel-width preset-swatch-amber preset-swatch-crimson
+preset-swatch-cyan preset-swatch-emerald preset-swatch-ocean preset-swatch-rose
+preset-swatch-slate preset-swatch-violet radius-base radius-chip radius-control radius-lg
+radius-md radius-pill radius-round radius-scale radius-sm radius-xl radius-xs rail-width
+ring-hairline safe-bottom safe-left safe-right safe-top scrim-blur scrim-color scrollbar-thumb
+scrollbar-thumb-hover section-gap selection-bg semantic-error semantic-error-contrast
+semantic-error-fg semantic-error-fill semantic-error-muted semantic-info semantic-info-contrast
+semantic-info-fg semantic-info-muted semantic-neutral-fg semantic-neutral-muted
+semantic-secondary semantic-success semantic-success-contrast semantic-success-fg
+semantic-success-muted semantic-warning semantic-warning-contrast semantic-warning-fg
+semantic-warning-muted shadow-lg shadow-md shadow-sm shadow-xl shadow-xs space-0-5 space-1
+space-1-5 space-10 space-11 space-12 space-16 space-2 space-2-5 space-20 space-24 space-3
+space-3-5 space-4 space-4-5 space-5 space-6 space-7 space-8 space-unit spring-bouncy
+spring-bouncy-duration spring-glide spring-glide-duration spring-heavy spring-heavy-duration
+spring-pop spring-pop-duration spring-rebound spring-rebound-duration spring-snappy
+spring-snappy-duration spring-soft spring-soft-duration spring-wobble spring-wobble-duration
+state-indicator surface-base surface-floating surface-overlay surface-raised surface-sunken
+text-body-leading text-body-tracking text-body-weight text-caption-leading text-caption-tracking
 text-caption-weight text-disabled text-heading-leading text-heading-size text-heading-tracking
 text-heading-weight text-hint text-label-leading text-label-weight text-num-leading
 text-num-size text-num-tracking text-num-weight text-primary text-secondary text-title-leading

@@ -400,6 +400,16 @@ describe("--ca-focus-ring (#24)", () => {
 					expect(ratio(ring, fill), name).toBeGreaterThanOrEqual(3);
 			});
 
+	// #1670: a list or menu item under the keyboard is a fill in the ring colour; its label must read on it.
+	for (const src of sources)
+		for (const scheme of ["light", "dark"] as const)
+			it(`${src.id} ${scheme}: --ca-focus-ring-contrast >= 4.5:1 on the ring fill`, () => {
+				const t = resolved(src, scheme);
+				const ring = rgb(oklchToHex(resolve(t, "--ca-focus-ring")));
+				const fg = rgb(oklchToHex(resolve(t, "--ca-focus-ring-contrast")));
+				expect(ratio(fg, ring)).toBeGreaterThanOrEqual(4.5);
+			});
+
 	it("a ring floats off filled controls: the offset gap shows the surface, not the fill", () => {
 		// The brand fill is mid-tone, so no brand-hued ring is 3:1 from it AND from the page; WCAG 2.4.11
 		// compares the ring with its adjacent pixels, which the 2px offset makes the surface.

@@ -111,6 +111,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
 	{ fg: "--ca-focus-ring", on: SURFACES, min: 3, use: "Focus ring" },
 	{ fg: "--ca-focus-ring", on: "--ca-action-hover", min: 3, use: "Focus ring on a hovered fill" },
 	{
+		fg: "--ca-focus-ring-contrast",
+		on: "--ca-focus-ring",
+		min: 4.5,
+		use: "Label of a list or menu item under the keyboard",
+	},
+	{
 		fg: "--ca-focus-ring",
 		on: "--ca-action-selected",
 		min: 3,

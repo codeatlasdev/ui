@@ -25,6 +25,7 @@
   --ca-outline-strong: oklch(0 0 0 / 0.30);
   --ca-outline-control: oklch(0.580 0.008 220);
   --ca-focus-ring: oklch(0.480 0.1 220);
+  --ca-focus-ring-contrast: oklch(1 0 0);
   --ca-semantic-error-contrast: oklch(1 0 0);
   --ca-glass-bg: oklch(0.97 0.003 220 / 0.82);
   --ca-glass-tint-ultra-thin: oklch(0.970 0.003 220 / 0.15);
@@ -66,6 +67,7 @@
   --ca-text-hint: oklch(0.700 0.008 220);
   --ca-outline-control: oklch(0.565 0.008 220);
   --ca-focus-ring: oklch(0.620 0.098 220);
+  --ca-focus-ring-contrast: oklch(0.10 0 0);
   --ca-semantic-error-contrast: oklch(1 0 0);
   --ca-glass-bg: oklch(0.14 0 0 / 0.80);
   --ca-glow-primary: oklch(0.57 0.1 220 / 0.16);
