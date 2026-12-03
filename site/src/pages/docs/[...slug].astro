@@ -31,7 +31,7 @@ const next = flat[i + 1];
 const edit = `https://github.com/codeatlasdev/ui/edit/main/site/src/content/docs/${entry.filePath?.split("content/docs/")[1] ?? ""}`;
 ---
 <Base title={entry.data.title} description={entry.data.description} skipLink={false}>
-	<SiteDocsShell client:load sections={SECTIONS} active="docs" {groups} pathname={Astro.url.pathname} headings={toc} pager={{ prev: prev && { href: docHref(prev.slug), title: prev.title }, next: next && { href: docHref(next.slug), title: next.title } }}>
+	<SiteDocsShell client:load sections={SECTIONS} active={entry.data.group === "Agents" ? "agents" : "docs"} {groups} pathname={Astro.url.pathname} headings={toc} pager={{ prev: prev && { href: docHref(prev.slug), title: prev.title }, next: next && { href: docHref(next.slug), title: next.title } }}>
 		<article class="ca-prose doc">
 			<p class="doc__eyebrow sk-eyebrow">{entry.data.group}</p>
 			<h1>{entry.data.title}</h1>

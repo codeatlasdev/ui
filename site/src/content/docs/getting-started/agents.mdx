@@ -1,8 +1,8 @@
 ---
 title: Coding agents
 description: "One command wires Claude Code, Codex, omp, Cursor, Gemini CLI, Copilot and OpenCode to the library: the skills, the MCP server, and a hook that feeds new findings back before the agent says done."
-group: Getting started
-order: 35
+group: Agents
+order: 40
 ---
 
 An agent that builds with `@codeatlasdev/ui` needs three things: the skill that tells it how to work, the MCP server that answers for the installed version, and a check that runs after it edits and tells it what is wrong. One command installs all three for the agents you use:
@@ -26,6 +26,21 @@ codeatlas-ui doctor --agents
 ```
 
 lists, per installed agent, the version that wrote its files, the version of the package, and every file that `init --agents` would change.
+
+## The loop, and where each part lives
+
+What an agent does with the library, in order. Each step is one page of this group, and each runs the same rules registry, so the code check, the screen audit and the docs never disagree.
+
+| Step | What the agent gets | Page |
+|---|---|---|
+| 1. Wire it | the skills, the MCP server and the hooks, for every agent you use | this page |
+| 2. Learn the way of working | a short router, four playbooks (build a screen, critique, polish, states) and the generated references | [Agent skills](/docs/getting-started/agent-skills/) |
+| 3. Find and read | `search_demos`, `get_demo`, `get_component`, `get_recipe`, `get_migration` over MCP; `llms.txt` and one text file per page without it | [MCP and text](/docs/getting-started/ai-agents/) |
+| 4. Check the code | `codeatlas-ui check` and the MCP `check_svelte`: unknown props, deep imports, unstable parts and the lint rules, no browser | [Static check](/docs/getting-started/check/) |
+| 5. Check the screen | `codeatlas-ui audit` and the MCP `audit_screen`: every route at 320 to 1280 px in light and dark, scrolled to the end, with each finding's fix | [Audit a screen](/docs/getting-started/audit/) |
+| 6. Know the rule | every finding is a rule id with its check, its reason, its fix and its source; `get_rules` and `@codeatlasdev/ui/rules` | [Design language](/docs/concepts/design-language/) |
+
+The hooks close the loop on their own: after each edit the agent sees only the findings that are new since its session started, and before it stops it is told what is still open, at most three times in a row (omp has no stop hook, so there it gets the after-edit report only).
 
 ## What it writes
 
