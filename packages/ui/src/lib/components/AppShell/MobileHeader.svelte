@@ -107,9 +107,9 @@
       align-items: center;
       justify-content: flex-end;
       gap: var(--ca-space-2);
-      flex: 0 1 auto;
-      min-width: 0;
-      /* Keep the title readable: actions may shrink to at most ~60% of the row. */
+      /* The actions keep their size: a long title wraps in its own column and never runs under them. */
+      flex: 0 0 auto;
+      /* Keep the title readable: the actions take at most ~60% of the row. */
       max-width: 60%;
       margin-left: auto;
     }
