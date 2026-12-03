@@ -1268,3 +1268,11 @@
     </Sheet>
   {/if}
 </div>
+
+<style>
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* Targets CardMeta's class, which another component owns: `:global()` keeps it out of this component's override surface. */
+  .ca-kanban--tight :global(.ca-card-meta) { line-height: var(--ca-line-height-tight); }
+}
+</style>

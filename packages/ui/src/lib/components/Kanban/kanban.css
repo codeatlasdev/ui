@@ -378,7 +378,6 @@
   /* Density: padding 8/12 to 6/10, a tighter list and chips; touch keeps its 44px target. */
   .ca-kanban { --ca-kanban-chip-h: var(--ca-space-6); }
   .ca-kanban--tight { --ca-kanban-chip-h: calc(var(--ca-space-unit) * 4.5); }
-  .ca-kanban--tight .ca-card-meta { line-height: var(--ca-line-height-tight); }
   .ca-kanban--tight .ca-kanban__list { gap: var(--ca-space-1); }
   .ca-kanban--tight .ca-kanban__body { min-height: 0; padding: calc(var(--ca-space-unit) * 1.5) calc(var(--ca-space-unit) * 2.5); }
 

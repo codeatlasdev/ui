@@ -647,3 +647,22 @@
   />
   {/if}
 </div>
+
+<style>
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* Rules that target a class another component owns (Panel, PageShell) or an app hook (`.ca-stage-panel`):
+       `:global()` keeps them out of this component's override surface. The rest of the shell is in app-shell.css. */
+    :global(html[data-ca-panel='closed']:not([data-ca-hydrated])) :global(.ca-panel) {
+      display: none;
+    }
+    :global(html[style*='--ca-panel-w-stored']:not([data-ca-hydrated])) :global(.ca-panel) {
+      width: var(--ca-panel-w-stored) !important;
+    }
+    .ca-shell--stage :global(.ca-stage-panel) {
+      pointer-events: auto;
+    }
+    .ca-shell__content:has(> :global(.ca-page-shell)) { overflow-y: auto; }
+    .ca-shell__content > :global(.ca-page-shell) { flex: 1 0 auto; overflow: visible; }
+}
+</style>
