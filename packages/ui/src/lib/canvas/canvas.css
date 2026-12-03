@@ -2,7 +2,8 @@
    Tokens: --ca-canvas-bg, --ca-canvas-grid, --ca-canvas-node-bg, --ca-canvas-node-border,
    --ca-canvas-node-radius, --ca-canvas-node-shadow, --ca-canvas-edge, --ca-canvas-edge-active,
    --ca-canvas-port, --ca-canvas-selection, --ca-canvas-guide, --ca-canvas-error,
-   --ca-canvas-minimap-w, --ca-canvas-minimap-h. */
+   --ca-canvas-minimap-w, --ca-canvas-minimap-h, --ca-canvas-edge-width, --ca-canvas-edge-width-active,
+   --ca-canvas-edge-hit, --ca-canvas-cursor-fg. */
 
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
@@ -21,6 +22,10 @@
     --ca-canvas-error: var(--ca-semantic-error);
     --ca-canvas-minimap-w: calc(var(--ca-space-unit) * 40);
     --ca-canvas-minimap-h: calc(var(--ca-space-unit) * 28);
+    --ca-canvas-edge-width: var(--ca-border-width-strong);
+    --ca-canvas-edge-width-active: calc(var(--ca-border-width-strong) * 1.5);
+    --ca-canvas-edge-hit: 16px;
+    --ca-canvas-cursor-fg: oklch(1 0 0);
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -57,7 +62,7 @@
     background-position: var(--ca-bg-x) var(--ca-bg-y);
     background-size: var(--ca-bg-step) var(--ca-bg-step);
   }
-  .ca-canvas__bg[data-variant='dots'] { background-image: radial-gradient(circle, var(--ca-canvas-grid) 1px, transparent 1.5px); }
+  .ca-canvas__bg[data-variant='dots'] { background-image: radial-gradient(circle, var(--ca-canvas-grid) 1px, transparent var(--ca-border-width-medium)); }
   .ca-canvas__bg[data-variant='lines'] {
     background-image:
       linear-gradient(to right, var(--ca-canvas-grid) 1px, transparent 1px),
@@ -65,8 +70,8 @@
   }
   .ca-canvas__bg[data-variant='cross'] {
     background-image:
-      linear-gradient(to right, transparent calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-      linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% - 0.5px), var(--ca-canvas-grid) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+      linear-gradient(to right, transparent calc(50% - var(--ca-border-width-thin)), var(--ca-canvas-grid) calc(50% - var(--ca-border-width-thin)), var(--ca-canvas-grid) calc(50% + var(--ca-border-width-thin)), transparent calc(50% + var(--ca-border-width-thin))),
+      linear-gradient(to bottom, transparent calc(50% - var(--ca-border-width-thin)), var(--ca-canvas-grid) calc(50% - var(--ca-border-width-thin)), var(--ca-canvas-grid) calc(50% + var(--ca-border-width-thin)), transparent calc(50% + var(--ca-border-width-thin)));
   }
   .ca-canvas__bg[data-dense] { opacity: 0; }
 
@@ -107,7 +112,7 @@
   .ca-canvas__node[data-error] { border-color: var(--ca-canvas-error); }
   .ca-canvas__node[data-highlight] { box-shadow: 0 0 0 var(--ca-border-width-strong) var(--ca-canvas-edge-active); }
   .ca-canvas__node[data-connect-from] { box-shadow: 0 0 0 var(--ca-border-width-strong) var(--ca-canvas-selection); }
-  .ca-canvas__node[data-connect-target] { outline: var(--ca-border-width-strong) dashed var(--ca-canvas-selection); outline-offset: 3px; }
+  .ca-canvas__node[data-connect-target] { outline: var(--ca-border-width-strong) dashed var(--ca-canvas-selection); outline-offset: calc(var(--ca-space-1) * 0.75); }
   .ca-canvas[data-readonly] .ca-canvas__node { cursor: default; }
 
   /* ── ports ─────────────────────────────────────────────────── */
@@ -166,20 +171,20 @@
   .ca-canvas__edge-line {
     fill: none;
     stroke: var(--ca-edge-color, var(--ca-canvas-edge));
-    stroke-width: 2px;
+    stroke-width: var(--ca-canvas-edge-width);
     stroke-linejoin: round;
     pointer-events: none;
   }
   .ca-canvas__edge-line[data-preview] { stroke: var(--ca-canvas-selection); stroke-dasharray: 6 4; }
-  .ca-canvas__edge-hit { fill: none; stroke: transparent; stroke-width: 16px; pointer-events: stroke; }
-  .ca-canvas__edge[data-selected] .ca-canvas__edge-line { stroke: var(--ca-canvas-selection); stroke-width: 3px; }
-  .ca-canvas__edge[data-highlight] .ca-canvas__edge-line { stroke: var(--ca-canvas-edge-active); stroke-width: 3px; }
+  .ca-canvas__edge-hit { fill: none; stroke: transparent; stroke-width: var(--ca-canvas-edge-hit); pointer-events: stroke; }
+  .ca-canvas__edge[data-selected] .ca-canvas__edge-line { stroke: var(--ca-canvas-selection); stroke-width: var(--ca-canvas-edge-width-active); }
+  .ca-canvas__edge[data-highlight] .ca-canvas__edge-line { stroke: var(--ca-canvas-edge-active); stroke-width: var(--ca-canvas-edge-width-active); }
   .ca-canvas__edge-label {
     fill: var(--ca-text-secondary);
     font-size: 0.8125rem;
     paint-order: stroke;
     stroke: var(--ca-canvas-bg);
-    stroke-width: 4px;
+    stroke-width: var(--ca-space-1);
   }
   .ca-canvas__guide { stroke: var(--ca-canvas-guide); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 
@@ -245,7 +250,7 @@
   .ca-canvas__minimap-view {
     fill: color-mix(in oklab, var(--ca-canvas-selection) 10%, transparent);
     stroke: var(--ca-canvas-selection);
-    stroke-width: 2px;
+    stroke-width: var(--ca-canvas-edge-width);
     vector-effect: non-scaling-stroke;
   }
 
@@ -255,12 +260,12 @@
   .ca-canvas__cursor svg { display: block; fill: currentColor; stroke: var(--ca-canvas-bg); stroke-width: 1px; }
   .ca-canvas__cursor-name {
     position: absolute;
-    left: 14px;
-    top: 12px;
+    left: var(--ca-space-3-5);
+    top: var(--ca-space-3);
     padding: 0 var(--ca-space-1-5);
     border-radius: var(--ca-radius-pill);
     background: var(--ca-cursor-color);
-    color: #fff;
+    color: var(--ca-canvas-cursor-fg);
     font-size: 0.75rem;
     line-height: 1.5;
     white-space: nowrap;

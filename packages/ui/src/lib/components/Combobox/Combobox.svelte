@@ -815,7 +815,8 @@
     }
 
     :global(.ca-combobox__viewport) {
-      max-height: 240px;
+      --ca-combobox-max-height: 240px;
+      max-height: var(--ca-combobox-max-height);
       overflow-y: auto;
       padding: var(--ca-space-1);
     }

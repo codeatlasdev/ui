@@ -53,7 +53,7 @@
     position: relative;
     inline-size: var(--ca-space-12);
     block-size: var(--ca-border-width);
-    min-block-size: 2px;
+    min-block-size: var(--ca-border-width-strong);
     background: var(--ca-outline-strong);
     border-radius: var(--ca-radius-pill);
   }

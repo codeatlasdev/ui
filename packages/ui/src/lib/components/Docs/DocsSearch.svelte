@@ -239,7 +239,8 @@
       color: var(--ca-text-primary);
       font: inherit;
       /* 16px floor: iOS Safari zooms into focused fields below it. */
-      font-size: max(16px, var(--ca-input-font-size));
+      --ca-zoom-floor: 16px;
+      font-size: max(var(--ca-zoom-floor), var(--ca-input-font-size));
       outline: none;
       appearance: none;
       -webkit-appearance: none;

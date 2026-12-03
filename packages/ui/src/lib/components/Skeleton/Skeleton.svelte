@@ -73,7 +73,8 @@
       height: 1em;
       border-radius: var(--ca-radius-sm);
       width: 100%;
-      margin-block: 0.25em;
+      --ca-skeleton-text-gap: 0.25em;
+      margin-block: var(--ca-skeleton-text-gap);
     }
     .ca-skeleton--circular {
       border-radius: 50%;

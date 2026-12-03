@@ -33,16 +33,16 @@
   }
   .ca-kanban__board[data-panning] { cursor: grabbing; user-select: none; }
   .ca-kanban--fade[data-fade='end'] .ca-kanban__board {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-space-8)), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--ca-space-8)), transparent);
+    -webkit-mask-image: linear-gradient(to right, Canvas calc(100% - var(--ca-space-8)), transparent);
+    mask-image: linear-gradient(to right, Canvas calc(100% - var(--ca-space-8)), transparent);
   }
   .ca-kanban--fade[data-fade='start'] .ca-kanban__board {
-    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--ca-space-8)), transparent);
-    mask-image: linear-gradient(to left, #000 calc(100% - var(--ca-space-8)), transparent);
+    -webkit-mask-image: linear-gradient(to left, Canvas calc(100% - var(--ca-space-8)), transparent);
+    mask-image: linear-gradient(to left, Canvas calc(100% - var(--ca-space-8)), transparent);
   }
   .ca-kanban--fade[data-fade='both'] .ca-kanban__board {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-8), #000 calc(100% - var(--ca-space-8)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 var(--ca-space-8), #000 calc(100% - var(--ca-space-8)), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, Canvas var(--ca-space-8), Canvas calc(100% - var(--ca-space-8)), transparent);
+    mask-image: linear-gradient(to right, transparent, Canvas var(--ca-space-8), Canvas calc(100% - var(--ca-space-8)), transparent);
   }
 
   /* Stage arrows: over the fade of the edge that has hidden columns, level with the column titles. */
@@ -334,7 +334,7 @@
   }
   .ca-kanban__hidden-title { padding: var(--ca-space-1) var(--ca-space-2); color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
   .ca-kanban__hidden-row { border-radius: var(--ca-radius-md); background: var(--ca-surface-raised); }
-  .ca-kanban__hidden-row[data-dnd-over] { outline: 2px dashed var(--ca-brand-fill); outline-offset: calc(-1 * var(--ca-space-1)); background: var(--ca-action-hover); }
+  .ca-kanban__hidden-row[data-dnd-over] { outline: var(--ca-border-width-strong) dashed var(--ca-brand-fill); outline-offset: calc(-1 * var(--ca-space-1)); background: var(--ca-action-hover); }
   .ca-kanban__hidden-btn {
     all: unset;
     box-sizing: border-box;
@@ -367,7 +367,7 @@
   .ca-kanban--quiet .ca-kanban__card:hover {
     background: var(--ca-kanban-card-bg-hover, color-mix(in oklab, var(--ca-kanban-card-bg, var(--ca-surface-raised)), var(--ca-text-primary) 5%));
   }
-  .ca-kanban--quiet .ca-kanban__card[data-selected] { background: var(--ca-action-selected); box-shadow: inset 0 0 0 2px var(--ca-brand-fill); }
+  .ca-kanban--quiet .ca-kanban__card[data-selected] { background: var(--ca-action-selected); box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-fill); }
   .ca-kanban--quiet .ca-kanban__body {
     font-size: var(--ca-font-size-label);
     font-weight: var(--ca-kanban-text-weight, 450);
@@ -474,9 +474,9 @@
   }
   /* A card under the pointer or held: the fixed clone keeps full opacity and the card's own ring, no extra shadow. */
   .ca-kanban__card.ca-dnd-overlay { position: fixed; opacity: 1; box-shadow: 0 0 0 1px var(--ca-outline-strong); }
-  .ca-kanban__card[data-selected] { background: var(--ca-action-selected); box-shadow: inset 0 0 0 2px var(--ca-brand-fill); }
+  .ca-kanban__card[data-selected] { background: var(--ca-action-selected); box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-fill); }
   .ca-kanban__list[data-dnd-over] {
-    outline: 2px dashed var(--ca-brand-fill);
+    outline: var(--ca-border-width-strong) dashed var(--ca-brand-fill);
     outline-offset: calc(-1 * var(--ca-space-1));
     background: var(--ca-action-hover);
   }
@@ -678,10 +678,10 @@
     .ca-kanban--quiet .ca-kanban__card[data-selected] { border-color: Highlight; }
     .ca-kanban__col, .ca-kanban__card { border-color: CanvasText; }
     .ca-kanban__rail, .ca-kanban__dot { background: Highlight; forced-color-adjust: none; }
-    .ca-kanban__tab[aria-selected='true'] { outline: 2px solid Highlight; }
+    .ca-kanban__tab[aria-selected='true'] { outline: var(--ca-border-width-strong) solid Highlight; }
     .ca-kanban__pick:disabled { color: GrayText; }
     .ca-kanban__list[data-dnd-over], .ca-kanban__hidden-row[data-dnd-over] { outline-color: Highlight; }
-    .ca-kanban__card[data-selected] { outline: 2px solid Highlight; }
+    .ca-kanban__card[data-selected] { outline: var(--ca-border-width-strong) solid Highlight; }
     .ca-kanban__peek, .ca-kanban__selbar { border: 1px solid CanvasText; }
     .ca-kanban__count[data-over-limit] { color: Highlight; forced-color-adjust: none; }
   }

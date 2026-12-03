@@ -21,7 +21,7 @@
   /* forced-colors drops box-shadow: the focus is an outline in the system colour. */
   @media (forced-colors: active) {
     [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"]):focus-visible)) {
-      outline: 2px solid Highlight;
+      outline: var(--ca-border-width-strong) solid Highlight;
     }
   }
 }

@@ -20,6 +20,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-map__overlay` `ca-map__tooltip`
 
-Variables: `--ca-map-tip-x` `--ca-map-tip-y`
+Variables: `--ca-map-tip-max-width` `--ca-map-tip-x` `--ca-map-tip-y`
 
 Data attributes: `data-flip-x`, `data-flip-y`

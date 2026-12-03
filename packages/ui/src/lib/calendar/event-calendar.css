@@ -199,8 +199,8 @@
     content: '';
     position: absolute;
     inset-inline: 30%;
-    inset-block-end: 2px;
-    height: 2px;
+    inset-block-end: var(--ca-space-0-5);
+    height: var(--ca-border-width-strong);
     border-radius: var(--ca-radius-pill);
     background: var(--ca-evcal-color);
   }
@@ -209,7 +209,7 @@
     position: absolute;
     inset-inline: 0;
     inset-block-start: calc(var(--ca-evcal-start) / 60 * var(--ca-evcal-hour-h));
-    height: 2px;
+    height: var(--ca-border-width-strong);
     background: var(--ca-semantic-error);
     z-index: 2;
     pointer-events: none;

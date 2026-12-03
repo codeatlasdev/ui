@@ -17,3 +17,5 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'oncancel' \| 'class'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-annot` `ca-annot__actions` `ca-annot__cursor` `ca-annot__hint` `ca-annot__img` `ca-annot__surface` `ca-annot__svg` `ca-annot__text` `ca-annot__tools`
+
+Variables: `--ca-annot-ink` `--ca-annot-paper` `--ca-annot-paper-fg`

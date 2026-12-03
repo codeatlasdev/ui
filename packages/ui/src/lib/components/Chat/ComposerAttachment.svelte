@@ -98,7 +98,7 @@
       position: absolute;
       inset-inline: 0;
       inset-block-end: 0;
-      block-size: 3px;
+      block-size: calc(var(--ca-border-width-strong) * 1.5);
       background: var(--ca-outline-subtle);
     }
     .ca-attach__bar > span { display: block; block-size: 100%; background: var(--ca-brand-main); }

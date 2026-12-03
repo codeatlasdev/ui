@@ -543,7 +543,7 @@
 
     .ca-md__split:hover::after,
     .ca-md__split:focus-visible::after {
-      width: 3px;
+      width: calc(var(--ca-border-width-strong) * 1.5);
       inset-inline-start: -1px;
       background: var(--ca-focus-ring);
     }

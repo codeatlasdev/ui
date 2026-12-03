@@ -10,18 +10,18 @@
   --ca-mark-scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13 C60 5 120 4 180 8 S270 12 297 6 M30 16 C110 10 200 11 280 13' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
   --ca-mark-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M6 36 C8 20 20 9 40 6 M31 2 L41 6 L34 14' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.ca-mark-underline { display: inline-block; }
+.ca-mark-underline { --ca-mark-underline-gap: 0.06em; display: inline-block; }
 .ca-mark-underline::after {
   content: "";
   display: block;
   block-size: 0.22em;
-  margin-block-start: 0.06em;
+  margin-block-start: var(--ca-mark-underline-gap);
   background: var(--ca-mark-color);
   mask: var(--ca-mark-scribble) center / 100% 100% no-repeat;
 }
 .ca-mark-note {
   position: relative;
-  padding-inline-start: 3.25rem;
+  padding-inline-start: calc(var(--ca-space-12) + var(--ca-space-1));
   font-family: var(--ca-font-display);
   font-style: italic;
 }

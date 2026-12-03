@@ -28,4 +28,4 @@ Snippets: `emptyContent`: Replaces the `empty` string when there are no notifica
 
 Parts: `ca-notif-actions` `ca-notif-bell` `ca-notif-empty` `ca-notif-error` `ca-notif-header` `ca-notif-item` `ca-notif-item--unread` `ca-notif-item__body` `ca-notif-item__btn` `ca-notif-item__dot` `ca-notif-item__dot--default` `ca-notif-item__dot--error` `ca-notif-item__dot--info` `ca-notif-item__dot--success` `ca-notif-item__dot--warning` `ca-notif-item__icon` `ca-notif-item__read` `ca-notif-item__text` `ca-notif-item__time` `ca-notif-item__title` `ca-notif-list` `ca-notif-panel` `ca-notif-title` `ca-notif-trigger`
 
-Variables: `--ca-available-height` `--ca-notif-body-lines` `--ca-notif-width` `--ca-semantic-error-text`
+Variables: `--ca-available-height` `--ca-notif-body-lines` `--ca-notif-max-height` `--ca-notif-width` `--ca-semantic-error-text`

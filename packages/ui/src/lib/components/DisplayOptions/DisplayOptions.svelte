@@ -211,7 +211,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
-    width: 300px;
+    --ca-display-options-width: 300px;
+    width: var(--ca-display-options-width);
     max-width: 100%;
     box-sizing: border-box;
   }
@@ -321,7 +322,7 @@
   }
   @media (forced-colors: active) {
     .ca-display-options__dot { background: Highlight; forced-color-adjust: none; }
-    .ca-display-options__chip[aria-pressed='true'], .ca-display-options__flip[aria-pressed='true'] { outline: 2px solid Highlight; }
+    .ca-display-options__chip[aria-pressed='true'], .ca-display-options__flip[aria-pressed='true'] { outline: var(--ca-border-width-strong) solid Highlight; }
   }
 }
 </style>

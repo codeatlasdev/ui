@@ -495,18 +495,18 @@
     }
     .ca-audio--inherit :global(.ca-audio__play),
     .ca-audio--inherit :global(.ca-audio__play):hover:not(:disabled) {
-      background: color-mix(in oklab, black 18%, transparent);
+      background: color-mix(in oklab, var(--ca-audio-shade) 18%, transparent);
       color: inherit;
     }
     .ca-audio--inherit .ca-audio__rate {
       border-color: transparent;
-      background: color-mix(in oklab, black 18%, transparent);
+      background: color-mix(in oklab, var(--ca-audio-shade) 18%, transparent);
       color: inherit;
     }
     .ca-audio--inherit .ca-audio__rate:hover:not(:disabled) {
-      background: color-mix(in oklab, black 26%, transparent);
+      background: color-mix(in oklab, var(--ca-audio-shade) 26%, transparent);
     }
-    .ca-audio--inherit { --ca-edge-focus: currentColor; }
+    .ca-audio--inherit { --ca-edge-focus: currentColor; --ca-audio-shade: oklch(0 0 0); }
 
     /* variant="voice": a round filled play button. Fill is the text colour, the glyph the surface colour
        (--ca-audio-surface; MessageBubble sets it, a standalone player falls back to the page surface). */

@@ -59,10 +59,10 @@
     }
     .ca-typing--reserve { min-block-size: 1.5rem; }
     .ca-typing__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ca-typing__dots { display: inline-flex; gap: 3px; flex: none; }
+    .ca-typing__dots { display: inline-flex; gap: calc(var(--ca-space-1) * 0.75); flex: none; }
     .ca-typing__dots i {
-      inline-size: 5px;
-      block-size: 5px;
+      inline-size: calc(var(--ca-space-1) * 1.25);
+      block-size: calc(var(--ca-space-1) * 1.25);
       border-radius: var(--ca-radius-pill);
       background: currentColor;
       animation: ca-typing-bounce calc(1.2s * var(--ca-motion-scale, 1)) ease-in-out infinite;

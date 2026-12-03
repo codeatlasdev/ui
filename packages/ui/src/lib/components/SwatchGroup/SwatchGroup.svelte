@@ -114,10 +114,12 @@
     /* A custom color has no preset to take a contrast color from. A white check with a dark halo
        stays legible on any fill, so no contrast math is needed. */
     :global(.ca-swatch[style*='--ca-swatch-color']) {
-      color: #fff;
+      --ca-swatch-check-fg: rgb(255 255 255);
+      --ca-swatch-check-halo: rgb(0 0 0);
+      color: var(--ca-swatch-check-fg);
     }
     :global(.ca-swatch[style*='--ca-swatch-color'] svg) {
-      filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+      filter: drop-shadow(0 0 var(--ca-border-width) var(--ca-swatch-check-halo)) drop-shadow(0 0 var(--ca-border-width) var(--ca-swatch-check-halo));
     }
 
     :global(.ca-swatch[data-state='on']) {

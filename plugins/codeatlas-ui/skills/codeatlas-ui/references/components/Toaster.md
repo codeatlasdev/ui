@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("Toaster")` (MCP) answe
 
 Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`
 
-Variables: `--ca-float-bottom` `--ca-float-top` `--ca-toaster-bottom` `--ca-toaster-top` `--ca-viewport-gap`
+Variables: `--ca-float-bottom` `--ca-float-top` `--ca-toaster-bottom` `--ca-toaster-max-width` `--ca-toaster-top` `--ca-viewport-gap`
 
 Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 

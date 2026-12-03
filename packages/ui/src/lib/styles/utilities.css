@@ -96,9 +96,11 @@
 /* ─── AppList toolbar ────────────────────────────────────────────── */
 
 .ca-search-field {
+  --ca-search-field-min: 180px;
+  --ca-search-field-max: 320px;
   flex: 1;
-  min-width: 180px;
-  max-width: 320px;
+  min-width: var(--ca-search-field-min);
+  max-width: var(--ca-search-field-max);
 }
 
 .ca-toolbar-spacer { flex: 1; }
@@ -131,9 +133,9 @@ tr:focus-within .ca-row-actions {
 
 /* Checkbox column: fixed width + compact padding */
 .ca-col-check {
-  width: 44px;
-  padding-left: 20px !important;
-  padding-right: 4px !important;
+  width: var(--ca-touch-target);
+  padding-left: var(--ca-space-5) !important;
+  padding-right: var(--ca-space-1) !important;
 }
 
 /* In a table whose rows are cards the selection cell is a header item, not a padded column. */
@@ -146,7 +148,7 @@ tr:focus-within .ca-row-actions {
 }
 
 /* Inline actions column (edit/delete buttons) */
-.ca-col-actions { width: 80px; }
+.ca-col-actions { width: var(--ca-space-20); }
 
 /* Selected row */
 .ca-row--selected td {
@@ -180,7 +182,7 @@ tr:focus-within .ca-row-actions {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 40px;
+  height: var(--ca-space-10);
   border-radius: var(--ca-radius-md);
   border: none;
   background: transparent;
@@ -206,7 +208,7 @@ tr:focus-within .ca-row-actions {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 40px;
+  height: var(--ca-space-10);
   border-radius: var(--ca-radius-md);
   text-decoration: none;
   transition: opacity var(--ca-duration-fast);

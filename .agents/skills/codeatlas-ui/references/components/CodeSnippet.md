@@ -16,3 +16,5 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-code-snippet` `ca-code-snippet__copy` `ca-code-snippet__lang` `ca-code-snippet__pre` `ca-code-snippet__pre--raw` `ca-code-snippet__toolbar`
+
+Variables: `--ca-code-snippet-comment-light`

@@ -43,8 +43,8 @@
       width: 100%;
       background-color: var(--ca-glass-tint-chrome);
       box-shadow:
-        inset 0 0.5px 0 var(--ca-glass-rim),
-        inset 0 -0.5px 0 var(--ca-glass-border);
+        inset 0 var(--ca-border-width-thin) 0 var(--ca-glass-rim),
+        inset 0 -var(--ca-border-width-thin) 0 var(--ca-glass-border);
     }
 
     /* No transparency asked: an opaque fill (the blur layer is already off); forced colours: the system canvas. */

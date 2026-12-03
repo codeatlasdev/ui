@@ -148,6 +148,9 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-stage-tile {
+      /* On-media colours, named once: the stage is black, its controls white, every scrim a mix of the two. */
+      --ca-stage-tile-fg: oklch(1 0 0);
+      --ca-stage-tile-bg: oklch(0 0 0);
       position: relative;
       width: 100%;
       height: 100%;
@@ -205,8 +208,8 @@
       width: fit-content;
       padding: var(--ca-space-0-5) var(--ca-space-2);
       border-radius: var(--ca-radius-sm);
-      background: oklch(0 0 0 / 0.68);
-      color: oklch(1 0 0);
+      background: color-mix(in oklab, var(--ca-stage-tile-bg) 68%, transparent);
+      color: var(--ca-stage-tile-fg);
       font-size: var(--ca-font-size-caption);
       line-height: 1.4;
     }
@@ -251,11 +254,11 @@
       padding: 0;
       border: 0;
       border-radius: var(--ca-radius-sm);
-      background: oklch(0 0 0 / 0.68);
-      color: oklch(1 0 0);
+      background: color-mix(in oklab, var(--ca-stage-tile-bg) 68%, transparent);
+      color: var(--ca-stage-tile-fg);
       font: inherit;
     }
-    .ca-stage-tile__btn:hover { background: oklch(0 0 0 / 0.82); }
+    .ca-stage-tile__btn:hover { background: color-mix(in oklab, var(--ca-stage-tile-bg) 82%, transparent); }
     @media (forced-colors: active) {
       .ca-stage-tile__bar, .ca-stage-tile__btn { border: 1px solid CanvasText; }
     }

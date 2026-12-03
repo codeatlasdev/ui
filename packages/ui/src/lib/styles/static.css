@@ -66,7 +66,8 @@
     z-index: -1;
     background: linear-gradient(to top, color-mix(in oklab, var(--ca-scrim-color) 78%, transparent), color-mix(in oklab, var(--ca-scrim-color) 22%, transparent));
   }
-  .ca-mk-hero[data-variant='cover'] { color: oklch(0.99 0 0); }
+  .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs { --ca-mk-media-fg: oklch(0.99 0 0); }
+  .ca-mk-hero[data-variant='cover'] { color: var(--ca-mk-media-fg); }
   .ca-mk-hero__inner {
     display: grid;
     gap: var(--ca-space-8);
@@ -223,7 +224,7 @@
   .ca-mk-footer__legal { margin: var(--ca-space-6) 0 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
 
   /* ── video facade ─────────────────────────────────────────────── */
-  .ca-mk-video { --ca-mk-video-ratio: 16 / 9; position: relative; aspect-ratio: var(--ca-mk-video-ratio); overflow: hidden; border-radius: var(--ca-radius-lg); background: oklch(0.2 0 0); }
+  .ca-mk-video { --ca-mk-video-ratio: 16 / 9; --ca-mk-video-bg: oklch(0.2 0 0); position: relative; aspect-ratio: var(--ca-mk-video-ratio); overflow: hidden; border-radius: var(--ca-radius-lg); background: var(--ca-mk-video-bg); }
   .ca-mk-video__link, .ca-mk-video__frame { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
   .ca-mk-video__link { display: block; }
   .ca-mk-video__poster { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -231,16 +232,16 @@
   .ca-mk-video__play::after { content: ''; position: absolute; inset: 50% auto auto 54%; translate: -50% -50%; border-style: solid; border-width: var(--ca-space-3) 0 var(--ca-space-3) var(--ca-space-5); border-color: transparent transparent transparent var(--ca-brand-contrast); }
 
   /* ── marketing header (no script) ─────────────────────────────── */
-  .ca-mk-nav { --ca-mk-nav-h: 4rem; position: sticky; inset-block-start: 0; z-index: var(--ca-z-nav, 100); background: var(--ca-surface-base); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
+  .ca-mk-nav { --ca-mk-nav-h: 4rem; --ca-mk-nav-solid-at: 24px; position: sticky; inset-block-start: 0; z-index: var(--ca-z-nav, 100); background: var(--ca-surface-base); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
   .ca-mk-nav__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ca-space-4); min-block-size: var(--ca-mk-nav-h); max-inline-size: var(--ca-mk-max); margin-inline: auto; padding-inline: var(--ca-space-5); box-sizing: border-box; }
   /* overlay: transparent over the hero at the top, solid past 24px of scroll. CSS only: a scroll-driven
      animation runs from the transparent look to the solid one, so where it is unsupported the header stays
      solid, and nothing moves when a script loads. */
   @supports (animation-timeline: scroll()) {
-    .ca-mk-nav[data-overlay] { margin-block-end: calc(var(--ca-mk-nav-h) * -1); animation: ca-mk-nav-solid linear both; animation-timeline: scroll(root); animation-range: 0 24px; }
+    .ca-mk-nav[data-overlay] { margin-block-end: calc(var(--ca-mk-nav-h) * -1); animation: ca-mk-nav-solid linear both; animation-timeline: scroll(root); animation-range: 0 var(--ca-mk-nav-solid-at); }
     .ca-mk-nav[data-overlay] :where(.ca-mk-nav__panel, .ca-mk-nav__sub) { color: var(--ca-text-primary); text-shadow: none; }
     @keyframes ca-mk-nav-solid {
-      from { background: transparent; border-block-end-color: transparent; color: oklch(0.99 0 0); text-shadow: 0 1px var(--ca-space-2) color-mix(in oklab, var(--ca-scrim-color) 60%, transparent); }
+      from { background: transparent; border-block-end-color: transparent; color: var(--ca-mk-media-fg); text-shadow: 0 1px var(--ca-space-2) color-mix(in oklab, var(--ca-scrim-color) 60%, transparent); }
     }
   }
   .ca-mk-nav__brand { display: inline-flex; align-items: center; min-block-size: var(--ca-touch-target); color: inherit; font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-bold); text-decoration: none; }
@@ -317,7 +318,8 @@
     background: var(--ca-surface-base);
     color: var(--ca-text-primary);
     font: inherit;
-    font-size: max(16px, var(--ca-input-font-size));
+    --ca-zoom-floor: 16px;
+    font-size: max(var(--ca-zoom-floor), var(--ca-input-font-size));
   }
   textarea.ca-sform__control { min-block-size: calc(var(--ca-touch-target) * 2.5); resize: vertical; }
   .ca-sform__control[aria-invalid='true'] { border-color: var(--ca-semantic-error); }
@@ -343,8 +345,8 @@
   .ca-mk-crumbs__link:hover { color: var(--ca-text-primary); text-decoration-color: currentColor; }
   .ca-mk-crumbs [aria-current='page'] { color: var(--ca-text-primary); font-weight: var(--ca-font-weight-medium); }
   .ca-mk-crumbs[data-tone='media'],
-  .ca-mk-hero[data-variant='cover'] .ca-mk-crumbs:not([data-tone]) { color: oklch(0.99 0 0 / 0.85); text-shadow: 0 1px var(--ca-space-2) color-mix(in oklab, var(--ca-scrim-color) 70%, transparent); }
-  .ca-mk-crumbs[data-tone='media'] :where(.ca-mk-crumbs__link:hover, [aria-current='page']) { color: oklch(0.99 0 0); }
+  .ca-mk-hero[data-variant='cover'] .ca-mk-crumbs:not([data-tone]) { color: color-mix(in oklab, var(--ca-mk-media-fg) 85%, transparent); text-shadow: 0 1px var(--ca-space-2) color-mix(in oklab, var(--ca-scrim-color) 70%, transparent); }
+  .ca-mk-crumbs[data-tone='media'] :where(.ca-mk-crumbs__link:hover, [aria-current='page']) { color: var(--ca-mk-media-fg); }
   @media (pointer: coarse) { .ca-mk-crumbs__link { min-block-size: var(--ca-touch-target); } }
 
   /* ── timeline ─────────────────────────────────────────────────── */

@@ -106,7 +106,7 @@
       top: 0;
       bottom: 0;
       right: 0;
-      width: 2px;
+      width: var(--ca-border-width-strong);
       background: transparent;
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }

@@ -151,6 +151,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-trackpreview {
+      --ca-trackpreview-shade: oklch(0 0 0);
       min-inline-size: 0;
     }
     .ca-trackpreview__stage {
@@ -175,9 +176,9 @@
     .ca-trackpreview__region {
       position: absolute;
       box-sizing: border-box;
-      border: 2px solid var(--ca-brand-contrast);
+      border: var(--ca-border-width-strong) solid var(--ca-brand-contrast);
       outline: 1px solid var(--ca-brand-fill);
-      box-shadow: 0 0 0 100vmax color-mix(in oklab, black 45%, transparent);
+      box-shadow: 0 0 0 100vmax color-mix(in oklab, var(--ca-trackpreview-shade) 45%, transparent);
       touch-action: none;
       cursor: move;
     }

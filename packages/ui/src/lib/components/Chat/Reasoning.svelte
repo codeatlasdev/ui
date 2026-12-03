@@ -66,7 +66,7 @@
       position: absolute;
       inset-block-start: 0;
       inset-inline: 0;
-      block-size: 2px;
+      block-size: var(--ca-border-width-strong);
       overflow: hidden;
       border-radius: var(--ca-radius-pill);
       animation: ca-reasoning-shimmer 1.6s linear infinite;

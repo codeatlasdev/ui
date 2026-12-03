@@ -22,4 +22,6 @@ Parts: `ca-info-tip` `ca-info-tip-content`
 
 Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
 
+Variables: `--ca-info-tip-max-width`
+
 Data attributes: `data-state` (`closed` `open`)

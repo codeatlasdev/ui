@@ -273,7 +273,7 @@
       border-style: dashed;
     }
     @media (forced-colors: active) {
-      .ca-step-search__option[data-highlighted] { outline: 2px solid Highlight; }
+      .ca-step-search__option[data-highlighted] { outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }
 </style>

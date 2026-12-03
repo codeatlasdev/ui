@@ -66,7 +66,8 @@
       flex-direction: column;
       gap: var(--ca-space-2);
       pointer-events: none;
-      max-width: 380px;
+      --ca-toaster-max-width: 380px;
+      max-width: var(--ca-toaster-max-width);
       width: calc(100vw - 2 * var(--ca-space-6));
     }
     /* Positions: the default is the bottom right corner above; the others move one or both edges. */

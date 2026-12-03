@@ -229,8 +229,8 @@ html[data-ca-focus="pointer"] :is(:focus-visible:not(:is(input:not([type="button
 
 /* ── Scrollbar ───────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: var(--ca-space-1-5);
+  height: var(--ca-space-1-5);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -256,7 +256,8 @@ html[data-ca-focus="pointer"] :is(:focus-visible:not(:is(input:not([type="button
    still opt a field out explicitly. Package controls use --ca-input-font-size. */
 @media (pointer: coarse), (max-width: 899.98px) {
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"])) {
-    font-size: max(16px, 1em);
+    --ca-zoom-floor: 16px;
+    font-size: max(var(--ca-zoom-floor), 1em);
   }
 }
 
@@ -294,7 +295,7 @@ html[data-ca-native] .ca-selectable * {
     outline-color: Highlight;
   }
   :focus-visible {
-    outline-width: 2px;
+    outline-width: var(--ca-border-width-focus);
   }
   ::selection {
     background: Highlight;
@@ -314,7 +315,7 @@ html[data-ca-native] .ca-selectable * {
      a layered !important in ca.base wins over it, so every ring is 3px here (AC5). */
   :focus-visible,
   [data-ca-ring]:has(:focus-visible) {
-    outline-width: 3px !important;
+    outline-width: calc(var(--ca-border-width-focus) * 1.5) !important;
   }
 }
 

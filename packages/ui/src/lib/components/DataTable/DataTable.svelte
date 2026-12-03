@@ -875,7 +875,7 @@
     .ca-datatable__table--fixed { table-layout: fixed; width: var(--ca-datatable-w); }
     .ca-datatable__table--fixed td { overflow: hidden; text-overflow: ellipsis; }
     .ca-datatable__thead th { position: relative; }
-    .ca-datatable__grip-col { width: 44px; }
+    .ca-datatable__grip-col { width: var(--ca-touch-target); }
     .ca-datatable__table--fixed col:not(.ca-datatable__grip-col) { width: var(--ca-col-w); }
 
     .ca-datatable__tbody tr:hover { background: var(--ca-action-hover); }

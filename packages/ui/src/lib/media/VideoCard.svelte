@@ -104,6 +104,9 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-video-card {
+      /* On-media colours, named once: the stage is black, its controls white, every scrim a mix of the two. */
+      --ca-video-card-fg: oklch(1 0 0);
+      --ca-video-card-bg: oklch(0 0 0);
       display: grid;
       gap: var(--ca-space-2);
       inline-size: 100%;
@@ -137,8 +140,8 @@
       inline-size: var(--ca-touch-target);
       block-size: var(--ca-touch-target);
       border-radius: var(--ca-radius-pill);
-      background: oklch(0 0 0 / 0.6);
-      color: oklch(1 0 0);
+      background: color-mix(in oklab, var(--ca-video-card-bg) 60%, transparent);
+      color: var(--ca-video-card-fg);
       transition: transform var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-video-card:hover .ca-video-card__play {
@@ -148,10 +151,10 @@
       position: absolute;
       inset-block-end: var(--ca-space-2);
       inset-inline-end: var(--ca-space-2);
-      padding: 2px var(--ca-space-2);
+      padding: var(--ca-space-0-5) var(--ca-space-2);
       border-radius: var(--ca-radius-sm);
-      background: oklch(0 0 0 / 0.75);
-      color: oklch(1 0 0);
+      background: color-mix(in oklab, var(--ca-video-card-bg) 75%, transparent);
+      color: var(--ca-video-card-fg);
       font-size: var(--ca-font-size-caption);
       font-variant-numeric: tabular-nums;
     }

@@ -277,7 +277,8 @@
     :global(.ca-dropdown-content) {
       border-radius: var(--ca-radius-lg);
       padding: var(--ca-space-1);
-      min-width: 160px;
+      --ca-dropdown-min-width: 160px;
+      min-width: var(--ca-dropdown-min-width);
       /* A long menu scrolls inside its panel (#1074): capped by --ca-menu-max (32rem) and by the room the
          layer engine measured beside the trigger (--ca-available-height). Submenus are their own top-layer
          boxes, so the scroll does not clip them. */

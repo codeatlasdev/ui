@@ -81,8 +81,8 @@
     .ca-form-errors__link {
       color: inherit;
       text-decoration: underline;
-      text-underline-offset: 2px;
+      text-underline-offset: var(--ca-space-0-5);
     }
-    .ca-form-errors__link:hover { text-decoration-thickness: 2px; }
+    .ca-form-errors__link:hover { text-decoration-thickness: var(--ca-border-width-strong); }
 }
 </style>

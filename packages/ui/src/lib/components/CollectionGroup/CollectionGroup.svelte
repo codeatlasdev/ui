@@ -104,7 +104,7 @@
 
     a.ca-collection-group__name:hover,
     button.ca-collection-group__name:hover {
-      text-decoration-thickness: 2px;
+      text-decoration-thickness: var(--ca-border-width-strong);
     }
 
     button.ca-collection-group__name {

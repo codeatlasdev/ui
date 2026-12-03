@@ -309,6 +309,12 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     :global(.ca-color-picker) {
+      --ca-color-picker-thumb-ring: rgb(255 255 255);
+      --ca-color-picker-hue-ramp: linear-gradient(
+        to right,
+        oklch(0.7 0.15 0), oklch(0.7 0.15 60), oklch(0.7 0.15 120), oklch(0.7 0.15 180),
+        oklch(0.7 0.15 240), oklch(0.7 0.15 300), oklch(0.7 0.15 360)
+      );
       display: flex;
       flex-direction: column;
       gap: var(--ca-color-picker-gap, var(--ca-space-3));
@@ -348,16 +354,12 @@
       user-select: none;
     }
     :global(.ca-color-picker__hue) {
-      background: linear-gradient(
-        to right,
-        oklch(0.7 0.15 0), oklch(0.7 0.15 60), oklch(0.7 0.15 120), oklch(0.7 0.15 180),
-        oklch(0.7 0.15 240), oklch(0.7 0.15 300), oklch(0.7 0.15 360)
-      );
+      background: var(--ca-color-picker-hue-ramp);
     }
     /* A checkerboard under the ramp so transparency reads as transparency, not as a lighter color. */
     :global(.ca-color-picker__alpha) {
       background:
-        linear-gradient(to right, oklch(0 0 0 / 0), var(--ca-color-picker-color)),
+        linear-gradient(to right, transparent, var(--ca-color-picker-color)),
         repeating-conic-gradient(var(--ca-outline-default) 0 25%, transparent 0 50%) 0 0 / var(--ca-space-3) var(--ca-space-3);
     }
 
@@ -381,7 +383,7 @@
       box-sizing: border-box;
       border-radius: var(--ca-radius-round);
       background: var(--ca-color-picker-color);
-      border: var(--ca-border-width-strong) solid #fff;
+      border: var(--ca-border-width-strong) solid var(--ca-color-picker-thumb-ring);
       box-shadow: 0 0 0 var(--ca-border-width) var(--ca-outline-control), var(--ca-shadow-sm);
     }
     :global(.ca-color-picker__track .ca-color-picker__thumb) {

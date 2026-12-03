@@ -529,7 +529,9 @@ export function guardSource(
 
 	const bare = blank(src);
 	for (const { text, offset } of cssRegions(file, bare)) {
-		for (const m of text.matchAll(/#[0-9a-fA-F]{3,8}\b/g))
+		// An attribute selector matches text another tool wrote (`[style*='--shiki-light:#66707B']`): it is not a colour.
+		const painted = text.replace(/\[[^\]]*\]/g, (s) => " ".repeat(s.length));
+		for (const m of painted.matchAll(/#[0-9a-fA-F]{3,8}\b/g))
 			add(offset + (m.index ?? 0), "hex", "literal color: use a --ca-* token");
 		// A declaration value only: not a media query, and not the fallback inside var(--x, 12px).
 		// At-rule preludes (`@media (min-width: 900px)`) are conditions, not sizes: blank them, keep offsets.

@@ -28,4 +28,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-stage-tile` `ca-stage-tile__actions` `ca-stage-tile__bar` `ca-stage-tile__btn` `ca-stage-tile__live` `ca-stage-tile__media` `ca-stage-tile__name` `ca-stage-tile__ring`
 
+Variables: `--ca-stage-tile-bg` `--ca-stage-tile-fg`
+
 Data attributes: `data-speaking`

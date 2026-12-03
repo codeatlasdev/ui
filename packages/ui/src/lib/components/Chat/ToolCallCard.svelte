@@ -127,7 +127,7 @@
       gap: var(--ca-space-2);
       padding: var(--ca-space-2-5) var(--ca-space-3);
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      border-inline-start: 3px solid var(--ca-toolcall-accent);
+      border-inline-start: calc(var(--ca-border-width-strong) * 1.5) solid var(--ca-toolcall-accent);
       border-radius: var(--ca-radius-md);
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);

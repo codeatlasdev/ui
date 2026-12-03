@@ -221,15 +221,16 @@
       color: var(--ca-text-primary);
     }
     .ca-bubble--out[data-variant='solid'] {
+      --ca-bubble-shade: oklch(0 0 0);
       --ca-audio-surface: var(--ca-brand-fill);
       background: var(--ca-brand-fill);
       color: var(--ca-brand-contrast);
     }
     .ca-bubble--out[data-variant='solid'] .ca-bubble__quote {
-      background: color-mix(in oklab, black 18%, transparent);
+      background: color-mix(in oklab, var(--ca-bubble-shade) 18%, transparent);
     }
     .ca-bubble--out[data-variant='solid'] .ca-bubble__quote--button:hover {
-      background: color-mix(in oklab, black 26%, transparent);
+      background: color-mix(in oklab, var(--ca-bubble-shade) 26%, transparent);
     }
 
     /* Tail: the corner next to the sender gets a small radius on single and last. */
@@ -255,7 +256,7 @@
     .ca-bubble__quote {
       padding: var(--ca-space-1) var(--ca-space-2);
       border-radius: var(--ca-radius-sm);
-      border-inline-start: 3px solid currentColor;
+      border-inline-start: calc(var(--ca-border-width-strong) * 1.5) solid currentColor;
       background: color-mix(in oklab, currentColor 12%, transparent);
       font-size: var(--ca-font-size-caption);
       overflow: hidden;

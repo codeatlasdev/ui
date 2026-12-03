@@ -302,7 +302,7 @@
     .ca-choice__more:hover { background: var(--ca-action-hover); }
 
     @media (forced-colors: active) {
-      .ca-choice__option[data-highlighted] { outline: 2px solid Highlight; }
+      .ca-choice__option[data-highlighted] { outline: var(--ca-border-width-strong) solid Highlight; }
       .ca-choice__option[data-selected] { border-color: Highlight; }
     }
 }

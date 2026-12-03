@@ -23,4 +23,4 @@ The installed package outranks this file: `get_component("VideoCard")` (MCP) ans
 
 Parts: `ca-video-card` `ca-video-card__img` `ca-video-card__length` `ca-video-card__play` `ca-video-card__thumb` `ca-video-card__title`
 
-Variables: `--ca-video-aspect`
+Variables: `--ca-video-aspect` `--ca-video-card-bg` `--ca-video-card-fg`

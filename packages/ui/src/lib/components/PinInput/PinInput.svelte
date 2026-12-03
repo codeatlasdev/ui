@@ -215,7 +215,8 @@
       font: inherit;
       /* Glyphs are transparent; 16px+ keeps iOS from zooming the page on focus. */
       letter-spacing: -0.5em;
-      font-size: max(16px, 1em);
+      --ca-zoom-floor: 16px;
+      font-size: max(var(--ca-zoom-floor), 1em);
     }
 
     .ca-pin__input::selection {

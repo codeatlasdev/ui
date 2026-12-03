@@ -380,7 +380,8 @@
     /* Autofill override */
     .ca-tf__input:-webkit-autofill,
     .ca-tf__input:-webkit-autofill:focus {
-      -webkit-box-shadow: 0 0 0 1000px var(--ca-field-bg) inset;
+      --ca-tf-autofill-flood: 1000px;
+      -webkit-box-shadow: 0 0 0 var(--ca-tf-autofill-flood) var(--ca-field-bg) inset;
       -webkit-text-fill-color: var(--ca-text-primary);
       caret-color: var(--ca-text-primary);
     }

@@ -478,7 +478,8 @@
       top: 20%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(560px, calc(100vw - 2 * var(--ca-space-4)));
+      --ca-palette-width: 560px;
+      width: min(var(--ca-palette-width), calc(100vw - 2 * var(--ca-space-4)));
       max-height: calc(var(--ca-vh) * 0.6);
       flex-direction: column;
       border: 1px solid var(--ca-panel-border);

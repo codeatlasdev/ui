@@ -615,7 +615,7 @@
       font: inherit;
       cursor: pointer;
     }
-    .ca-emoji__tone[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--ca-brand-main); }
+    .ca-emoji__tone[aria-checked='true'] { box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main); }
     .ca-emoji__tone:hover { background: var(--ca-action-hover); }
     @media (pointer: coarse) {
       .ca-emoji__tone { inline-size: var(--ca-touch-target); block-size: var(--ca-touch-target); }
@@ -633,7 +633,7 @@
 
     @media (forced-colors: active) {
       .ca-emoji__input { border: 1px solid CanvasText; }
-      .ca-emoji__tone[aria-checked='true'] { outline: 2px solid Highlight; }
+      .ca-emoji__tone[aria-checked='true'] { outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }
 </style>

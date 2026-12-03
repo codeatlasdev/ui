@@ -120,7 +120,7 @@
   .ca-email-builder__title { margin: 0; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }
   .ca-email-builder__scroll { overflow-x: auto; border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-md); background: var(--ca-surface-sunken); }
   /* The width mail clients draw is 600 px: the frame keeps it, the box scrolls when the window is narrower. */
-  .ca-email-builder__frame { display: block; width: 600px; max-width: none; height: var(--ca-email-h); margin-inline: auto; border: 0; background: #fff; }
+  .ca-email-builder__frame { --ca-email-width: 600px; --ca-email-paper: rgb(255 255 255); display: block; width: var(--ca-email-width); max-width: none; height: var(--ca-email-h); margin-inline: auto; border: 0; background: var(--ca-email-paper); }
   @container (min-width: 70rem) {
     .ca-email-builder { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
     .ca-email-builder__view { position: sticky; top: var(--ca-space-4); }

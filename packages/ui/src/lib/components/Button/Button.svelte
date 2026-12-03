@@ -245,6 +245,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-btn {
+      --ca-btn-shade: oklch(0 0 0);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -331,7 +332,7 @@
     }
     .ca-btn--filled:active:not(:disabled) {
       background: var(--ca-brand-fill-hover);
-      box-shadow: inset 0 var(--ca-border-width) var(--ca-space-0-5) color-mix(in oklab, black 15%, transparent);
+      box-shadow: inset 0 var(--ca-border-width) var(--ca-space-0-5) color-mix(in oklab, var(--ca-btn-shade) 15%, transparent);
     }
 
     /* Glass */
@@ -407,7 +408,7 @@
       color: var(--ca-semantic-error-contrast);
     }
     .ca-btn--destructive:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-semantic-error-fill) 85%, black);
+      background: color-mix(in oklab, var(--ca-semantic-error-fill) 85%, var(--ca-btn-shade));
     }
 
     .ca-btn__leading,

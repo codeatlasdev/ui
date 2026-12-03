@@ -100,7 +100,7 @@
     .ca-install-mock__btn { inline-size: var(--ca-space-12); block-size: var(--ca-space-6); border-radius: var(--ca-radius-sm); background: var(--ca-action-hover); }
     .ca-install-mock__btn--hit { background: var(--ca-brand-fill); box-shadow: 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main); }
     @media (forced-colors: active) {
-      .ca-install-mock__hit, .ca-install-mock__icon, .ca-install-mock__btn--hit { forced-color-adjust: none; outline: 2px solid Highlight; }
+      .ca-install-mock__hit, .ca-install-mock__icon, .ca-install-mock__btn--hit { forced-color-adjust: none; outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }
 </style>

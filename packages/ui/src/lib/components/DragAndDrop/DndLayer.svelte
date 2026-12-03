@@ -41,8 +41,8 @@
     background: var(--ca-brand-fill);
     border-radius: var(--ca-radius-pill);
   }
-  :global(.ca-dnd-indicator[data-axis="y"]) { height: 2px; }
-  :global(.ca-dnd-indicator[data-axis="x"]) { width: 2px; }
+  :global(.ca-dnd-indicator[data-axis="y"]) { height: var(--ca-border-width-strong); }
+  :global(.ca-dnd-indicator[data-axis="x"]) { width: var(--ca-border-width-strong); }
 
   :global([data-dnd-item]) { touch-action: manipulation; }
   :global([data-dnd-item][data-dnd-pressing]) {
@@ -52,11 +52,11 @@
   }
   /* The source stays fully legible (a dimmed one fails contrast and hides what is held). */
   :global([data-dnd-item][data-dnd-dragging]) {
-    outline: 2px dashed var(--ca-outline-strong);
+    outline: var(--ca-border-width-strong) dashed var(--ca-outline-strong);
     outline-offset: -2px;
   }
   :global([data-dnd-zone][data-dnd-over]) {
-    outline: 2px dashed var(--ca-brand-fill);
+    outline: var(--ca-border-width-strong) dashed var(--ca-brand-fill);
     outline-offset: -2px;
   }
   :global(html[data-dnd-active]) {
@@ -71,7 +71,7 @@
 
   @media (forced-colors: active) {
     :global(.ca-dnd-indicator) { background: Highlight; forced-color-adjust: none; }
-    :global(.ca-dnd-overlay) { border: 2px solid CanvasText; box-shadow: none; }
+    :global(.ca-dnd-overlay) { border: var(--ca-border-width-strong) solid CanvasText; box-shadow: none; }
     :global([data-dnd-item][data-dnd-dragging]) { outline-color: CanvasText; }
     :global([data-dnd-zone][data-dnd-over]) { outline-color: Highlight; }
   }

@@ -28,7 +28,7 @@ Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__action
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-sheet-h` `--ca-sheet-scrim` `--ca-viewport-gap`
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-sheet-h` `--ca-sheet-handle-width` `--ca-sheet-max-height` `--ca-sheet-scrim` `--ca-sheet-width` `--ca-viewport-gap`
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-stacked`, `data-state` (`closed` `open`)
 

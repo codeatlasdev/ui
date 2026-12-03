@@ -3,11 +3,14 @@
     /* Tokens (set on the player or any ancestor): --ca-video-max-h (tallest the picture grows, default 80vh),
        --ca-video-cue-bg, --ca-video-cue-fg, --ca-video-cue-size (caption box and text). */
     .ca-video {
+      /* On-media colours, named once: the picture is black, its controls white, every scrim a mix of the two. */
+      --ca-video-fg: oklch(1 0 0);
+      --ca-video-bg: oklch(0 0 0);
       position: relative;
       inline-size: min(100%, calc(var(--ca-video-max-h, calc(var(--ca-vh) * 0.8)) * var(--ca-video-aspect)));
       aspect-ratio: var(--ca-video-aspect);
       margin-inline: auto;
-      color: oklch(1 0 0);
+      color: var(--ca-video-fg);
     }
     .ca-video__frame {
       position: relative;
@@ -15,7 +18,7 @@
       inline-size: 100%;
       block-size: 100%;
       border-radius: var(--ca-radius-md);
-      background: oklch(0 0 0);
+      background: var(--ca-video-bg);
     }
     .ca-video__media {
       display: block;
@@ -41,7 +44,7 @@
       inline-size: calc(var(--ca-touch-target) * 1.5);
       block-size: calc(var(--ca-touch-target) * 1.5);
       border-radius: var(--ca-radius-pill);
-      background: oklch(0 0 0 / 0.55);
+      background: color-mix(in oklab, var(--ca-video-bg) 55%, transparent);
       transition: opacity var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-video--playing .ca-video__play-icon {
@@ -75,8 +78,8 @@
       margin: 0;
       padding: var(--ca-space-1) var(--ca-space-3);
       border-radius: var(--ca-radius-sm);
-      background: var(--ca-video-cue-bg, oklch(0 0 0 / 0.75));
-      color: var(--ca-video-cue-fg, oklch(1 0 0));
+      background: var(--ca-video-cue-bg, color-mix(in oklab, var(--ca-video-bg) 75%, transparent));
+      color: var(--ca-video-cue-fg, var(--ca-video-fg));
       font-size: var(--ca-video-cue-size, var(--ca-font-size-body2));
       text-align: center;
       white-space: pre-line;
@@ -87,8 +90,8 @@
       margin: 0;
       padding: var(--ca-space-2) var(--ca-space-3);
       border-radius: var(--ca-radius-sm);
-      background: oklch(0 0 0 / 0.8);
-      color: oklch(1 0 0);
+      background: color-mix(in oklab, var(--ca-video-bg) 80%, transparent);
+      color: var(--ca-video-fg);
       font-size: var(--ca-font-size-caption);
     }
 
@@ -97,7 +100,7 @@
       flex-direction: column;
       gap: var(--ca-space-1);
       padding: var(--ca-space-2) var(--ca-space-3) calc(var(--ca-space-2) + env(safe-area-inset-bottom, 0px));
-      background: linear-gradient(transparent, oklch(0 0 0 / 0.7));
+      background: linear-gradient(transparent, color-mix(in oklab, var(--ca-video-bg) 70%, transparent));
     }
     .ca-video__chapter-title {
       font-size: var(--ca-font-size-caption);
@@ -119,7 +122,7 @@
       inline-size: 100%;
       block-size: var(--ca-space-1);
       border-radius: var(--ca-radius-pill);
-      background: oklch(1 0 0 / 0.4);
+      background: color-mix(in oklab, var(--ca-video-fg) 40%, transparent);
     }
     .ca-video__fill {
       position: absolute;
@@ -131,9 +134,9 @@
     .ca-video__chapter {
       position: absolute;
       inset-block: calc(50% - var(--ca-space-2));
-      inline-size: 2px;
+      inline-size: var(--ca-border-width-strong);
       block-size: var(--ca-space-4);
-      background: oklch(1 0 0);
+      background: var(--ca-video-fg);
       pointer-events: none;
     }
 
@@ -160,10 +163,10 @@
       font: inherit;
     }
     .ca-video__btn:hover:not(:disabled) {
-      background: oklch(1 0 0 / 0.18);
+      background: color-mix(in oklab, var(--ca-video-fg) 18%, transparent);
     }
     .ca-video__btn[aria-pressed='true'] {
-      background: oklch(1 0 0 / 0.28);
+      background: color-mix(in oklab, var(--ca-video-fg) 28%, transparent);
     }
     .ca-video__btn:disabled {
       opacity: 0.5;
@@ -173,7 +176,7 @@
       max-inline-size: 9rem;
       border: 0;
       border-radius: var(--ca-radius-sm);
-      background: oklch(0 0 0 / 0.5);
+      background: color-mix(in oklab, var(--ca-video-bg) 50%, transparent);
       color: inherit;
       font: inherit;
     }
@@ -192,7 +195,7 @@
       position: absolute;
       inset-block-start: max(var(--ca-space-2), env(safe-area-inset-top, 0px));
       inset-inline-end: var(--ca-space-2);
-      background: oklch(0 0 0 / 0.55);
+      background: color-mix(in oklab, var(--ca-video-bg) 55%, transparent);
     }
     .ca-video:fullscreen,
     .ca-video__frame:fullscreen {
@@ -216,7 +219,7 @@
         forced-color-adjust: none;
       }
       .ca-video__btn[aria-pressed='true'] {
-        outline: 2px solid Highlight;
+        outline: var(--ca-border-width-strong) solid Highlight;
       }
     }
 }

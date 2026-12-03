@@ -56,11 +56,15 @@ Top navigation, action bar, rail tooltip, context and large title (opt-in compon
 
 `.ca-audio` `.ca-audio--inherit` `.ca-audio--voice` `.ca-audio__bar` `.ca-audio__bar--played` `.ca-audio__error` `.ca-audio__meta` `.ca-audio__rate` `.ca-audio__scrub` `.ca-audio__wave`
 
+Tokens: `--ca-audio-shade` (the scrim the `inherit` tone draws the play button and the rate chip with, default black).
+
 ## AuthLayout
 
 `.ca-auth` `.ca-auth--right` `.ca-auth-card` `.ca-auth-card--plain` `.ca-auth-card__body` `.ca-auth-card__footer` `.ca-auth-card__header` `.ca-auth-card__subtitle` `.ca-auth-card__title` `.ca-auth-card__title--display` `.ca-auth-float` `.ca-auth__blob` `.ca-auth__blob--a` `.ca-auth__blob--b` `.ca-auth__blob--c` `.ca-auth__blobs` `.ca-auth__col` `.ca-auth__col--framed` `.ca-auth__col--start` `.ca-auth__header` `.ca-auth__logo` `.ca-auth__main` `.ca-auth__mark` `.ca-auth__mobile-brand` `.ca-auth__mobile-mark` `.ca-auth__mobile-name` `.ca-auth__name` `.ca-auth__panel` `.ca-auth__panel--bleed` `.ca-auth__panel-inner` `.ca-auth__slot`
 
 Tokens: `--ca-auth-panel-bg` (any tone: overrides the panel background, a color or gradient) and `--ca-auth-panel-fg` (panel text base color; the slot's `--panel-*` vars derive from it). `data-panel-tone="auto|brand|flat|none"` on `.ca-auth` selects the tone (`none` paints nothing: the `panel` snippet owns the backdrop). `data-surface="frosted"` on `.ca-auth-card` (`AuthCard surface="frosted"`): fill, hairline, padding (`--ca-space-4`, `--ca-space-8` from 600px) and a glow from `--ca-auth-glow` (default the brand at 20%); the blur is `data-ca-blur="regular"`, and forced colors draw `Canvas` with a `CanvasText` border.
+
+Tokens: `--ca-auth-panel-shade-top` and `--ca-auth-panel-shade-bottom` (the dark ends the default panel gradient mixes the brand with), `--ca-auth-blob-tint` (set on each `.ca-auth__blob--a|b|c`: the colour its blob mixes the brand with).
 
 ## AspectRatio
 
@@ -121,6 +125,8 @@ Each bar carries `[data-role="bar"]` and `[data-order]`. Tokens: `--ca-print-mar
 
 `.ca-btn` `.ca-btn--destructive` `.ca-btn--filled` `.ca-btn--full-width` `.ca-btn--ghost` `.ca-btn--glass` `.ca-btn--lg` `.ca-btn--between` `.ca-btn--start` `.ca-btn--danger` `.ca-btn--loading` `.ca-btn--md` `.ca-btn--neutral` `.ca-btn--outlined` `.ca-btn--sm` `.ca-btn__leading` `.ca-btn__label` `.ca-btn__trailing` `.ca-btn__trailing--hint` `.ca-icon-btn` `.ca-icon-btn--danger` `.ca-icon-btn--filled` `.ca-icon-btn--glass` `.ca-icon-btn--lg` `.ca-icon-btn--loading` `.ca-icon-btn--md` `.ca-icon-btn--neutral` `.ca-icon-btn--outlined` `.ca-icon-btn--sm` `.ca-icon-btn--text` `.ca-spinner__arc` `.ca-spinner__track`
 
+Tokens: `--ca-btn-shade` (the dark the destructive hover and the pressed inset shadow mix with, default black).
+
 ## ButtonGroup
 
 `.ca-btn-group` (`min-width: 0`, so inside a flex row it shrinks below its buttons); `data-orientation="horizontal|vertical"` on the root. Members are its direct children (`.ca-btn`, `.ca-icon-btn`), which lose their inner corner radius and overlap by one `--ca-border-width`; the hovered, open or `:focus-visible` member gets `z-index` 1 or 2.
@@ -165,6 +171,8 @@ The body carries `[data-status="ready|loading|empty|error"]`. Tokens: `--ca-char
 
 `.ca-chip` `.ca-chip--brand` `.ca-chip--error` `.ca-chip--info` `.ca-chip--interactive` `.ca-chip--selected` `.ca-chip--sm` `.ca-chip--success` `.ca-chip--warning` `.ca-chip__delete` `.ca-chip__icon` `.ca-chip__label`
 
+Tokens: `--ca-chip-shade` (the dark the status text colours mix with when the theme has no `--ca-semantic-*-fg`, default black).
+
 ## ChipRow
 
 `.ca-chip-row` `.ca-chip-row--fade` `.ca-chip-row--sm` `.ca-chip-row--wrap`
@@ -187,6 +195,8 @@ State attributes on `.ca-chip-group__chip`: `data-state="checked|unchecked"`, `d
 
 `.ca-code-snippet` `.ca-code-snippet__copy` `.ca-code-snippet__lang` `.ca-code-snippet__pre` `.ca-code-snippet__pre--raw` `.ca-code-snippet__toolbar`
 
+Tokens: `--ca-code-snippet-comment-light` (the comment colour in light mode where the theme's own comment colour is below 4.5:1).
+
 ## ColorField
 
 `.ca-color-field` `.ca-color-field__contrast` `.ca-color-field__eyedropper` `.ca-color-field__level` `.ca-color-field__native` `.ca-color-field__pick` `.ca-color-field__popover` `.ca-color-field__ratio` `.ca-color-field__swatch`
@@ -198,6 +208,8 @@ Contrast state is exposed as `[data-pass]` and `[data-level]` on `.ca-color-fiel
 `.ca-color-picker` `.ca-color-picker__alpha` `.ca-color-picker__area` `.ca-color-picker__slice` `.ca-color-picker__hue` `.ca-color-picker__thumb` `.ca-color-picker__track`
 
 `[data-disabled]` on the root, `[data-dragging]` on the area. Tokens: `--ca-color-picker-width`, `--ca-color-picker-gap`, `--ca-color-picker-radius`, `--ca-color-picker-ratio`, `--ca-color-picker-track-height`, `--ca-color-picker-thumb-size`. With `ColorField picker` the popover content also carries `.ca-color-field__popover` (`--ca-color-field-popover-width`).
+
+Tokens: `--ca-color-picker-thumb-ring` (the ring of the thumb, default white), `--ca-color-picker-hue-ramp` (the gradient of the hue track).
 
 ## Collapsible
 
@@ -211,9 +223,13 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-col
 
 `loadOptions` marks the listbox `aria-busy`; with `virtualize`, `--ca-cb-row` is the fixed row height (36px, `--ca-touch-target` on a coarse pointer) and a row sits at `--ca-cb-top` rows from the top of `.ca-combobox__spacer`.
 
+Tokens: `--ca-combobox-max-height` (the list scrolls past it, default `240px`).
+
 ## CommandPalette
 
 `.ca-cmd-dialog` `.ca-cmd-empty` `.ca-cmd-error` `.ca-cmd-group__label` `.ca-cmd-group` `.ca-cmd-item--active` `.ca-cmd-item__description` `.ca-cmd-item__icon` `.ca-cmd-item__label` `.ca-cmd-item__module` `.ca-cmd-item` `.ca-cmd-list` `.ca-cmd-loading` `.ca-cmd-overlay` `.ca-cmd-search__hint` `.ca-cmd-search__icon` `.ca-cmd-search__input` `.ca-cmd-search__spinner` `.ca-cmd-search` `.ca-cmd-slide-in` `.ca-cmd-slide-out` `.ca-cmd-trigger__kbd` `.ca-cmd-trigger__label` `.ca-cmd-trigger`
+
+Tokens: `--ca-palette-width` (widest the palette grows, default `560px`).
 
 ## Container
 
@@ -271,11 +287,15 @@ Dialog panel: `--ca-dialog-width` (overrides the size's max width), `--ca-dialog
 
 `.ca-overlay--inline` (with `data-inline` on the `<dialog>`) is the `inline` prop of Dialog, Sheet and Drawer: the panel is `position: absolute` inside the nearest positioned ancestor instead of in the top layer, with no scrim, scroll lock or focus trap, and resolves the tokens of its container (a `data-preset` / `data-theme-scope` island).
 
+Tokens: `--ca-overlay-inline-width` (width of an inline overlay sheet from 900px, default `480px`).
+
 ## DisplayOptions
 
 `.ca-display-options` `.ca-display-options__body` `.ca-display-options__chip` `.ca-display-options__chiplist` `.ca-display-options__chips` `.ca-display-options__control` `.ca-display-options__dot` `.ca-display-options__flip` `.ca-display-options__foot` `.ca-display-options__hint` `.ca-display-options__label` `.ca-display-options__layout` `.ca-display-options__link` `.ca-display-options__row` `.ca-display-options__title` `.ca-display-options__trigger`
 
 The popover content is `.ca-display-options` (300px body; the tokens `--ca-popover-padding` and `--ca-popover-max-width` are set on it). `.ca-display-options__trigger` is the round 32px button (44px under a coarse pointer or below 900px) and `.ca-display-options__dot` its "modified" dot. A chip is `.ca-display-options__chip[aria-pressed]`; the sort reverse button is `.ca-display-options__flip[aria-pressed]`.
+
+Tokens: `--ca-display-options-width` (default `300px`).
 
 ## Divider
 
@@ -304,6 +324,8 @@ State attributes on `dialog.ca-drawer`: `data-chromeless` (body padding 0, no he
 `.ca-dropdown-content` `.ca-dropdown-group` `.ca-dropdown-in` `.ca-dropdown-item` `.ca-dropdown-item--destructive` `.ca-dropdown-item--selectable` `.ca-dropdown-item--sub-trigger` `.ca-dropdown-item__chevron` `.ca-dropdown-item__icon` `.ca-dropdown-item__indicator` `.ca-dropdown-item__label` `.ca-dropdown-item__shortcut` `.ca-dropdown-label` `.ca-dropdown-out` `.ca-dropdown-sep` `.ca-dropdown-sub` `.ca-dropdown__point` `.ca-dropdown__trigger`
 
 Scoped variable: `--ca-menu-max` (default `32rem`) caps the panel height together with the room beside the trigger; a longer menu scrolls inside `.ca-dropdown-content` and opens with its checked item in view.
+
+Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 ## EmojiPicker
 
@@ -492,6 +514,8 @@ The modifier is the look (`size`, default the `level`), independent of the `h1`-
 
 `.ca-highlight` `.ca-highlight--animated`
 
+Tokens: `--ca-highlight-pad` (inline overhang of the mark, default `0.12em`).
+
 ## HoverCard
 
 `.ca-hovercard-content` `.ca-hovercard-in` `.ca-hovercard-out` `.ca-hovercard__trigger`
@@ -508,21 +532,29 @@ The modifier is the look (`size`, default the `level`), independent of the `h1`-
 
 `.ca-crop__stage` carries `--ca-crop-ratio` (the picture's width / height) and never passes 55 of the viewport height; `.ca-crop__frame` is the `role="slider"` and takes `left`, `top`, `width` and `height` in percent of the picture.
 
+Tokens: `--ca-crop-shade` (the dark the dimmed picture around the frame mixes with, default black).
+
 ## VideoPlayer
 
 `.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track`
 
 Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the picture grows, default 80 of the viewport height), `--ca-video-cue-bg`, `--ca-video-cue-fg` and `--ca-video-cue-size` (the caption box). `--ca-video-aspect` is set from the `aspect` prop. `data-immersive` is on `.ca-video` while a vertical video fills the phone screen; `.ca-video__frame` is then `position: fixed`. `.ca-video__play` is the big button over the picture; the small controls are `.ca-video__btn` and carry `ca-video__rate`, `ca-video__cc`, `ca-video__mute` and `ca-video__full`.
 
+On-media colours, set on `.ca-video`: `--ca-video-fg` (controls, default white) and `--ca-video-bg` (the picture and every scrim, default black); each scrim, hover and track is a mix of the two.
+
 ## VideoCard
 
 `.ca-video-card` `.ca-video-card__img` `.ca-video-card__length` `.ca-video-card__play` `.ca-video-card__thumb` `.ca-video-card__title`
+
+On-media colours, set on `.ca-video-card`: `--ca-video-card-fg` (default white) and `--ca-video-card-bg` (default black) for the play disc and the length badge.
 
 ## TrackPreview
 
 `.ca-trackpreview` `.ca-trackpreview__region` `.ca-trackpreview__stage` `.ca-trackpreview__video` `.ca-trackpreview__wait`
 
 `.ca-trackpreview__region` is the `role="slider"` rectangle; its position and size are percentages of the picture.
+
+Tokens: `--ca-trackpreview-shade` (the dark the dimmed track around the region mixes with, default black).
 
 ## StoryRail
 
@@ -535,6 +567,8 @@ Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the pictur
 `.ca-story` `.ca-story__author` `.ca-story__bars` `.ca-story__btn` `.ca-story__caption` `.ca-story__fill` `.ca-story__frame` `.ca-story__head` `.ca-story__media` `.ca-story__nav` `.ca-story__nav--next` `.ca-story__nav--prev` `.ca-story__seg` `.ca-story__spacer` `.ca-story__stage` `.ca-story__time` `.ca-story__top`
 
 `.ca-story` is the native `<dialog>`; `data-paused` is on it while the bar is stopped (a hold, the pause button, Space, a video that has not loaded) and `data-calm` while `prefers-reduced-motion: reduce` is on, when the bar does not animate. Each `.ca-story__seg` carries `data-state="done" | "active" | "todo"`, and `--ca-story-ms` on `.ca-story__frame` is how long the active segment takes. `.ca-story__frame` is a 9:16 column, the whole screen on a phone.
+
+On-media colours, set on `dialog.ca-story`: `--ca-story-fg` (default white) and `--ca-story-bg` (default black); every scrim, bar and hover is a mix of the two.
 
 ## ConsentScreen
 
@@ -575,6 +609,8 @@ The panel is a `Dialog` that carries `data-ca-feedback-exclude`: the screenshot 
 `.ca-annot` `.ca-annot__actions` `.ca-annot__cursor` `.ca-annot__hint` `.ca-annot__img` `.ca-annot__surface` `.ca-annot__svg` `.ca-annot__text` `.ca-annot__tools`
 
 `.ca-annot__surface` is the focusable drawing area with `touch-action: none`; the keyboard pointer `.ca-annot__cursor` shows only while it has keyboard focus.
+
+Tokens, set on `.ca-annot`: `--ca-annot-ink` (the cursor ring and the text box border), `--ca-annot-paper` (the halo and the text box fill, white) and `--ca-annot-paper-fg` (the text box text).
 
 ## HelpOffer
 
@@ -638,6 +674,8 @@ Scoped variable: `--ca-feed-list-h` (height of the scrolling area, set by the `h
 
 `.ca-notif-center` is on the popover (or sheet) panel; `--ca-notif-center-width` (default 380px, capped at the viewport) sizes the popover.
 
+Tokens: `--ca-notif-center-max-height` (tallest the panel grows, default `520px`, capped by the room left).
+
 ## PushPrompt (`@codeatlasdev/ui/offline`)
 
 `.ca-push-prompt` `.ca-push-prompt__copy` `.ca-push-prompt__row` `.ca-push-prompt__text` `.ca-push-prompt__title`
@@ -688,6 +726,8 @@ The trend element (`.ca-kpi__trend`, `.ca-stat__trend`) carries `data-tone="good
 
 `.ca-lightbox` `.ca-lightbox-in` `.ca-lightbox-out` `.ca-lightbox__action` `.ca-lightbox__caption` `.ca-lightbox__caption-text` `.ca-lightbox__close` `.ca-lightbox__counter` `.ca-lightbox__img` `.ca-lightbox__meta` `.ca-lightbox__nav` `.ca-lightbox__nav--next` `.ca-lightbox__nav--prev` `.ca-lightbox__stage` `.ca-lightbox__tools` `.ca-lightbox__video`
 
+On-media colours, set on `dialog.ca-lightbox`: `--ca-lightbox-fg` (default white) and `--ca-lightbox-bg` (default black); the stage, scrims and buttons are mixes of the two.
+
 ## LiveList
 
 `.ca-live-list` `.ca-live-list__bar` `.ca-live-list__count` `.ca-live-list__empty` `.ca-live-list__frame` `.ca-live-list__head` `.ca-live-list__item` `.ca-live-list__jump` `.ca-live-list__list` `.ca-live-list__scroller`
@@ -705,6 +745,8 @@ The trend element (`.ca-kpi__trend`, `.ca-stat__trend`) carries `data-tone="good
 ## MapPick
 
 `.ca-map__tooltip` (`@codeatlasdev/ui/map/interact`): follows the pointer; `data-flip-x` / `data-flip-y` flip it away from the stage edge. `MapDraw` previews the shape with `--ca-map-draft-stroke`, `--ca-map-draft-fill` and `--ca-map-draft-handle`, set on the stage.
+
+Tokens: `--ca-map-tip-max-width` (the tip's width, default `240px`).
 
 ## MapControls
 
@@ -736,6 +778,8 @@ Tokens: `--ca-md-list` (master column width, set from `listWidth`, or the persis
 
 `.ca-bubble` `.ca-bubble--in` `.ca-bubble--out` `.ca-bubble-row` `.ca-bubble-row--in` `.ca-bubble-row--out` `.ca-bubble-row--reacted` `.ca-bubble-row__avatar` `.ca-bubble__actions` `.ca-bubble__body` `.ca-bubble__meta` `.ca-bubble__quote` `.ca-bubble__quote--button` `.ca-bubble__retry` `.ca-bubble__reaction` `.ca-bubble__reaction--mine` `.ca-bubble__reactions` `.ca-bubble__sender` `.ca-bubble__status` `.ca-bubble__status--failed` `.ca-bubble__status--read`
 
+Tokens: `--ca-bubble-shade` (the dark a solid outgoing bubble draws its quote and the quote's hover with, default black).
+
 ## MobilePane
 
 `.ca-mobile-pane` `.ca-mobile-pane__body` `.ca-mobile-pane__body--fixed` `.ca-mobile-pane__header`
@@ -765,6 +809,8 @@ State hooks: `data-variant="default|pill"` on `.ca-navmenu`; `data-current` on `
 ## NotificationBell
 
 `.ca-notif-action` `.ca-notif-actions` `.ca-notif-bell` `.ca-notif-empty` `.ca-notif-error` `.ca-notif-header` `.ca-notif-item` `.ca-notif-item--unread` `.ca-notif-item__body` `.ca-notif-item__btn` `.ca-notif-item__dot` `.ca-notif-item__dot--default` `.ca-notif-item__dot--error` `.ca-notif-item__dot--info` `.ca-notif-item__dot--success` `.ca-notif-item__dot--warning` `.ca-notif-item__icon` `.ca-notif-item__read` `.ca-notif-item__text` `.ca-notif-item__time` `.ca-notif-item__title` `.ca-notif-list` `.ca-notif-panel` `.ca-notif-title` `.ca-notif-trigger`
+
+Tokens: `--ca-notif-max-height` (tallest the panel grows, default `480px`, capped by the room left).
 
 ## NumberField
 
@@ -908,6 +954,8 @@ The field editors inside a block: `.ca-field-editor__row` `.ca-field-editor__ite
 
 The preview frame is always 600px wide (the box scrolls when the window is narrower). Tokens: `--ca-email-h` (the frame's height, measured from the email it shows).
 
+Tokens: `--ca-email-width` (width of the preview frame, default `600px`, the width mail clients draw), `--ca-email-paper` (the frame's backdrop, white: an email assumes a white page).
+
 ## ScrollArea
 
 `.ca-scroll-area` `.ca-scroll-area__scrollbar` `.ca-scroll-area__scrollbar--h` `.ca-scroll-area__scrollbar--v` `.ca-scroll-area__thumb` `.ca-scroll-area__viewport`
@@ -929,6 +977,8 @@ The preview frame is always 600px wide (the box scrolls when the window is narro
 
 `.ca-sel` `.ca-sel--disabled` `.ca-sel--error` `.ca-sel--sm` `.ca-sel__check` `.ca-sel__content` `.ca-sel__group` `.ca-sel__group-label` `.ca-sel__hint` `.ca-sel__hint--error` `.ca-sel__icon` `.ca-sel__item` `.ca-sel__item-label` `.ca-sel__label` `.ca-sel__req` `.ca-sel__trigger` `.ca-sel__value` `.ca-sel__value--placeholder` `.ca-validity-proxy`
 
+Tokens: `--ca-sel-max-height` (the list scrolls past it, default `280px`).
+
 ## SettingItem
 
 `.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
@@ -936,6 +986,8 @@ The preview frame is always 600px wide (the box scrolls when the window is narro
 ## Sheet
 
 `.ca-layer-close` `.ca-overlay` `.ca-sheet` `.ca-sheet-fade-in` `.ca-sheet-fade-out` `.ca-sheet-in` `.ca-sheet-out` `.ca-sheet__body` `.ca-sheet__close` `.ca-sheet__description` `.ca-sheet__footer` `.ca-sheet__grab` `.ca-sheet__grab--active` `.ca-sheet__handle` `.ca-sheet__header` `.ca-sheet__meta` `.ca-sheet__overlay` `.ca-sheet__title`
+
+Tokens: `--ca-sheet-max-height` (tallest the bottom sheet grows, default `720px`), `--ca-sheet-width` (width of the centred desktop sheet, default `480px`), `--ca-sheet-handle-width` (the grab handle, default `36px`).
 
 ## SiteHeader
 
@@ -946,6 +998,8 @@ The preview frame is always 600px wide (the box scrolls when the window is narro
 `.ca-shimmer` `.ca-skeleton` `.ca-skeleton--circular` `.ca-skeleton--rectangular` `.ca-skeleton--rounded` `.ca-skeleton--text` `.ca-skeleton-rows`
 
 The `skeleton` prop of `Avatar`, `KpiCard`, `TextField`, `Table`, `Card` and `GlassCard` sets `[data-skeleton]` (and `aria-busy="true"`) on the component's frame; the placeholder paint and the `ca-shimmer` and `ca-skeleton-pulse` keyframes live in `utilities.css`. Under `data-style` `flat`, `solid` or `outlined` (or with no `data-style` at all, which is `solid`) the sweep is not drawn: the block pulses its opacity (`ca-skeleton-pulse`) instead.
+
+Tokens: `--ca-skeleton-text-gap` (block margin of a text line, default `0.25em`).
 
 ## SkipLink
 
@@ -979,6 +1033,8 @@ The `skeleton` prop of `Avatar`, `KpiCard`, `TextField`, `Table`, `Card` and `Gl
 
 Opt-in sheet `@codeatlasdev/ui/styles/static.css` (a layer of `ca.components`); the markup comes from the functions of `@codeatlasdev/ui/static`. `[data-variant="cover|split"]` on `.ca-mk-hero`, `[data-cols="2|3|4"]` on `.ca-mk-cards`, `[data-linked]` on a linked `.ca-mk-card`, `[data-ca-video]` on `.ca-mk-video` (`data-embed`, `data-title`: read by `enhanceVideoFacades`). Tokens: `--ca-mk-max`, `--ca-mk-gap`, `--ca-mk-hero-min-h`, `--ca-mk-nav-h`, `--ca-mk-video-ratio`.
 
+Tokens: `--ca-mk-video-bg` (the video facade's backdrop, set on `.ca-mk-video`).
+
 ## Marketing blocks, second set (`@codeatlasdev/ui/static`)
 
 `.ca-mk-crumbs` `.ca-mk-crumbs__link` `.ca-mk-timeline` `.ca-mk-timeline__item` `.ca-mk-timeline__label` `.ca-mk-timeline__title` `.ca-mk-timeline__text` `.ca-mk-facts` `.ca-mk-facts__item` `.ca-mk-facts__label` `.ca-mk-facts__value` `.ca-mk-section` `.ca-mk-section__inner` `.ca-mk-section__head` `.ca-mk-section__title` `.ca-mk-section__intro` `.ca-mk-section__body` `.ca-mk-section__outro` `.ca-mk-carousel` `.ca-mk-carousel__viewport` `.ca-mk-carousel__slide` `.ca-mk-carousel__controls` `.ca-mk-carousel__tabs` `.ca-mk-carousel__tab` `.ca-mk-carousel__toggle` `.ca-mk-fab` `.ca-mk-fab__label` `.ca-mk-icon` `.ca-mk-prose` `.ca-mk-card__badge` `.ca-mk-card__footer` `.ca-mk-contact__img` `.ca-mk-member__more` `.ca-mk-pop` `.ca-mk-pop__photo` `.ca-mk-pop__name` `.ca-mk-pop__detail`
@@ -990,6 +1046,8 @@ Opt-in sheet `@codeatlasdev/ui/styles/static.css` (a layer of `ca.components`); 
 `.ca-mk-nav` `.ca-mk-nav__actions` `.ca-mk-nav__bar` `.ca-mk-nav__brand` `.ca-mk-nav__desc` `.ca-mk-nav__group` `.ca-mk-nav__link` `.ca-mk-nav__list` `.ca-mk-nav__logo` `.ca-mk-nav__menu` `.ca-mk-nav__panel` `.ca-mk-nav__sub` `.ca-mk-nav__sublabel` `.ca-mk-nav__sublink` `.ca-mk-nav__toggle` `.ca-mk-nav__trigger`
 
 `.ca-mk-nav__menu` is a `<details>` (`[data-ca-nav]`, read by `enhanceSiteNav`) and `.ca-mk-nav__group` a nested `<details name>`. Under 900px the closed menu is `display: none` through `::details-content` and the open panel scrolls (`max-height: calc(var(--ca-vh) - var(--ca-mk-nav-h))`); from 900px the nav is always shown and the toggle hidden.
+
+Tokens: `--ca-mk-nav-solid-at` (scroll distance at which an overlay header turns solid, default `24px`), `--ca-mk-media-fg` (header, hero and breadcrumb text over media, set on `.ca-mk-nav`, `.ca-mk-hero` and `.ca-mk-crumbs`).
 
 ## Static form (`@codeatlasdev/ui/static`)
 
@@ -1064,6 +1122,8 @@ Both pairs are removed while no bar is registered on the edge, and every reader 
 
 `.ca-swatch` `.ca-swatch-group` `.ca-swatch-group--sm`
 
+Tokens, set on a swatch with a custom colour: `--ca-swatch-check-fg` (the check, default white) and `--ca-swatch-check-halo` (its outline, default black).
+
 ## Switch
 
 `.ca-switch` `.ca-switch-wrapper` `.ca-switch__input` `.ca-switch__label` `.ca-switch__label--disabled` `.ca-switch__thumb`
@@ -1108,6 +1168,8 @@ The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-ro
 
 `.ca-tf` `.ca-tf--disabled` `.ca-tf--error` `.ca-tf--sm` `.ca-tf__addon` `.ca-tf__addon--prefix` `.ca-tf__addon--suffix` `.ca-tf__addon--text` `.ca-tf__adorn` `.ca-tf__adorn--lead` `.ca-tf__adorn--trail` `.ca-tf__below` `.ca-tf__hint` `.ca-tf__hint--error` `.ca-tf__input` `.ca-tf__label` `.ca-tf__req` `.ca-tf__reveal` `.ca-tf__wrap` `.ca-tf__wrap--addons` `.ca-tf__wrap--error` `.ca-tf__wrap--focused`
 
+Tokens: `--ca-tf-autofill-flood` (how far the autofill overrides paint the field background, default `1000px`).
+
 ## ThemeIsland
 
 `.ca-theme-island`
@@ -1127,6 +1189,8 @@ The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-ro
 ## Canvas, FlowEditor
 
 `.ca-canvas` `.ca-canvas__world` `.ca-canvas__bg` `.ca-canvas__stage` `.ca-canvas__node` `.ca-canvas__port` `.ca-canvas__port-label` `.ca-canvas__edges` `.ca-canvas__edge` `.ca-canvas__edge-line` `.ca-canvas__edge-hit` `.ca-canvas__edge-label` `.ca-canvas__guide` `.ca-canvas__marquee` `.ca-canvas__panel` `.ca-canvas__controls` `.ca-canvas__zoom` `.ca-canvas__minimap` `.ca-canvas__minimap-node` `.ca-canvas__minimap-view` `.ca-canvas__cursors` `.ca-canvas__cursor` `.ca-canvas__cursor-name`; tokens `--ca-canvas-bg` `--ca-canvas-grid` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-guide` `--ca-canvas-error` `--ca-canvas-minimap-w` `--ca-canvas-minimap-h`; `data-selected` `data-highlight` `data-error` `data-type` on `.ca-canvas__node`, `data-variant` on `.ca-canvas__bg`, `data-position` on `.ca-canvas__panel`, `data-readonly` `data-panning` `data-dragging` on `.ca-canvas`. `.ca-flow` `.ca-flow__select` `.ca-flow__main` `.ca-flow__stage` `.ca-flow__rail` `.ca-flow__rail-btn` `.ca-flow__rail-label` `.ca-flow__bar` `.ca-flow__issues` `.ca-flow__card` `.ca-flow__card-icon` `.ca-flow__card-text` `.ca-flow__card-title` `.ca-flow__card-summary` `.ca-flow__badge` `.ca-flow__panel` `.ca-flow__panel-head` `.ca-flow__panel-title` `.ca-flow__panel-body` `.ca-flow__note` `.ca-flow__list-wrap` `.ca-flow__list` `.ca-flow__add` `.ca-flow__rows` `.ca-flow__row` `.ca-flow__row-head` `.ca-flow__row-main` `.ca-flow__row-title` `.ca-flow__row-type` `.ca-flow__row-error` `.ca-flow__outs` `.ca-flow__out` `.ca-flow__out-label` `.ca-flow__link` `.ca-flow__link-go` `.ca-flow__empty`; tokens `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-flow-panel-w`; `data-view` on `.ca-flow`.
+
+Tokens: `--ca-canvas-edge-width` (edge stroke, default `var(--ca-border-width-strong)`), `--ca-canvas-edge-width-active` (a selected or highlighted edge, default 1.5 times that), `--ca-canvas-edge-hit` (the invisible hit stroke around an edge, default `16px`), `--ca-canvas-cursor-fg` (text of a remote cursor's name, default white).
 
 ## Whiteboard
 
@@ -1148,6 +1212,8 @@ The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-ro
 
 `.ca-toast` `.ca-toast--error` `.ca-toast--info` `.ca-toast--success` `.ca-toast--visible` `.ca-toast--warning` `.ca-toast__action` `.ca-toast__body` `.ca-toast__close` `.ca-toast__count` `.ca-toast__description` `.ca-toast__icon` `.ca-toast__message` `.ca-toaster` `.ca-toaster--inline` `.ca-toast__actions` `.ca-toast__avatar` `.ca-toast__open` `.ca-toaster--bottom-center` `.ca-toaster--bottom-left` `.ca-toaster--top` `.ca-toaster--top-center` `.ca-toaster--top-left`
 
+Tokens: `--ca-toaster-max-width` (default `380px`).
+
 ## Toggle
 
 `.ca-toggle`
@@ -1162,11 +1228,15 @@ A `Toggle` is a one-item `ToggleGroup`: it wraps its button in `.ca-toggle-group
 
 `.ca-tooltip-content` `.ca-tooltip-in` `.ca-tooltip-out` `.ca-tooltip__trigger`
 
+Tokens: `--ca-tooltip-max-width` (default `240px`).
+
 ## InfoTip
 
 `.ca-info-tip` `.ca-info-tip-content`
 
 `data-state="open|closed"` on `.ca-info-tip`. Under a coarse pointer the button gets an invisible `--ca-touch-target` square (`::after`).
+
+Tokens: `--ca-info-tip-max-width` (default `240px`).
 
 ## TrendBadge
 
@@ -1328,6 +1398,8 @@ One focus ring: `--ca-focus-offset` on an element sets where its ring sits (not 
 
 `.ca-stage-tile` `.ca-stage-tile__actions` `.ca-stage-tile__bar` `.ca-stage-tile__btn` `.ca-stage-tile__live` `.ca-stage-tile__media` `.ca-stage-tile__name` `.ca-stage-tile__ring`. `data-stage-tile` marks the tile (the grid's keyboard navigation reads it); state on the root: `data-speaking`, `data-muted`, `data-live`. The ring is a border whose `opacity` changes (compositor only); the name bar and the buttons are solid scrims, never a backdrop blur. Colours: the ring is `--ca-semantic-success`, `Highlight` in forced colors.
 
+On-media colours, set on `.ca-stage-tile`: `--ca-stage-tile-fg` (default white) and `--ca-stage-tile-bg` (default black) for the name bar and the action buttons.
+
 ## CallControls, CallToggle
 
 `.ca-call-controls` `.ca-call-toggle`. `aria-pressed` on a toggle, `data-danger` on the hang-up, `data-compact` for the 36 px size (44 px, `--ca-touch-target`, otherwise).
@@ -1340,6 +1412,8 @@ One focus ring: `--ca-focus-offset` on an element sets where its ring sits (not 
 
 `.ca-captions` `.ca-caption` `.ca-caption__glyph`. `data-glyphs="windows|symbolic"` on `.ca-captions`, `data-kind="minimize|maximize|close"` on a button. `--ca-caption-width` (46 px Windows, 36 px symbolic) is the hit area's width; its height is the row's.
 
+Tokens: `--ca-caption-hit` (the symbolic glyph's disc, default `24px`).
+
 ## AppMenu
 
 A `DropdownMenu` behind an `IconButton`: it has no class of its own, see `DropdownMenu` and `IconButton`.
@@ -1349,3 +1423,7 @@ A `DropdownMenu` behind an `IconButton`: it has no class of its own, see `Dropdo
 `.ca-scene-host`. `data-state="fallback|live|failed"` and `data-paused` while the scene should stop its loop.
 
 A ring with a colour of its own (a close button on a coloured alert, a control on a dark stage) is the same ring with a scoped `--ca-edge-focus` (`currentColor`, `oklch(1 0 0)`) on the element or its container; a radius or a background that changes on focus belongs on the element at rest, not in a `:focus-visible` rule. A field draws its focus on its own box: `data-ca-field-ring` marks it (the control itself, such as a `Select` trigger, or the wrapper around a text-entry control; `TextField`, `TextArea`, `NumberField`, `Select`, `Combobox` and the date fields carry it), the border takes the ring colour and a ring-wide halo turns on, `--ca-field-ring` on the box sets that colour (the error colour for a field in error), and forced colors draws an outline in the system colour. An anchored layer (`.ca-floating`) and the rows of a menu take focus from the layer engine and draw no ring; the controls inside a layer keep it.
+
+## Style sheets (materials, surface, marks, base, utilities)
+
+Variables the global sheets read, each declared once on its rule and overridable from an app rule: `--ca-glow-blur` (`.glass-glow` halo blur, `16px`), `--ca-surface-flood` (how far the hover and press tint of an interactive surface paints, `999px`), `--ca-grain-jitter` (the step of the animated grain, `5px`), `--ca-mark-underline-gap` (gap above a hand-drawn underline, `0.06em`), `--ca-search-field-min` and `--ca-search-field-max` (width range of `.ca-search-field`, `180px` to `320px`), `--ca-zoom-floor` (`16px`, the font size below which iOS Safari zooms into a focused field; set on text inputs, `DocsSearch`, `PinInput`, the flow select, the pagination select and the static form control).
