@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Pipette } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import TextField from '../TextField/TextField.svelte';
   import Popover from '../Popover/Popover.svelte';
@@ -16,12 +17,13 @@
    *
    *   <ColorField label="Brand" bind:value={brand} against="#ffffff" />
    *
-   * A swatch opens the native color picker, the text field accepts `#rgb`, `#rrggbb`, `rgb()`,
-   * `oklch()` and `color-mix()`. `value` is whatever the user committed, as typed, so an `oklch()`
-   * stays `oklch()`; `format` only decides what the swatch picker writes back. With `against` the
-   * field shows the WCAG contrast of the color on that background, with the level it reaches
-   * (pass `foreground` to measure the color as text on it, or leave it to measure it as the fill).
-   * With `picker` the chip opens a `ColorPicker` in a Popover (OKLCH area, hue, opacity with
+   * The swatch at the start of the field is the picker: it shows the committed color and opens the native
+   * color picker. The text accepts `#rgb`, `#rrggbb`, `rgb()`, `oklch()` and `color-mix()`. `value` is
+   * whatever the user committed, as typed, so an `oklch()` stays `oklch()`; `format` only decides what the
+   * pickers write back. Where the browser has an eyedropper (`EyeDropper`), a button at the end samples any
+   * pixel on screen. With `against` the field shows the WCAG contrast of the color on that background, with
+   * the level it reaches (pass `foreground` to measure the color as text on it, or leave it to measure it as
+   * the fill). With `picker` the swatch opens a `ColorPicker` in a Popover (OKLCH area, hue, opacity with
    * `alpha`, `swatches`) instead of the native picker; the contrast readout stays here.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'class' | 'onchange'> {
@@ -36,7 +38,7 @@
     role?: 'text' | 'fill';
     /** Minimum ratio that counts as passing. 4.5 for text, 3 for UI parts. @default 4.5 */
     minRatio?: number;
-    /** Open a `ColorPicker` in a Popover from the chip instead of the native picker. Writes in `format`. @default false */
+    /** Open a `ColorPicker` in a Popover from the swatch instead of the native picker. Writes in `format`. @default false */
     picker?: boolean;
     /** With `picker`: adds the opacity slider, so `value` can carry alpha. @default false */
     alpha?: boolean;
@@ -111,10 +113,46 @@
     const p = parseColorInput(hex);
     commit(format === 'oklch' && p ? formatOklch(p.oklch) : hex);
   }
+
+  // The eyedropper exists in Chromium browsers only; it is detected after mount so the server and the
+  // first client render agree.
+  type EyeDropperCtor = new () => { open: () => Promise<{ sRGBHex: string }> };
+  let eyeDropper = $state<EyeDropperCtor | null>(null);
+  $effect(() => {
+    eyeDropper = (window as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper ?? null;
+  });
+
+  async function sample() {
+    if (!eyeDropper) return;
+    try {
+      const { sRGBHex } = await new eyeDropper().open();
+      const p = parseColorInput(sRGBHex);
+      commit(format === 'oklch' && p ? formatOklch(p.oklch) : sRGBHex);
+    } catch {
+      // Escape closes the eyedropper with an AbortError: nothing was picked.
+    }
+  }
 </script>
+
+{#snippet swatch()}
+  <span class="ca-color-field__swatch" style="--ca-color-field-fill:{parsed?.css ?? value}"></span>
+{/snippet}
+
+{#snippet sampler()}
+  <button
+    type="button"
+    class="ca-color-field__eyedropper"
+    aria-label={t().colorField.sample(label)}
+    {disabled}
+    onclick={sample}
+  >
+    <Pipette size={16} aria-hidden="true" />
+  </button>
+{/snippet}
 
 <div {...rest} class="ca-color-field {className}" data-disabled={disabled ? '' : undefined} style:--ca-field-width={fieldWidth(width)}>
   <TextField
+    trailing={eyeDropper ? sampler : undefined}
     size="sm"
     {variant}
     {label}
@@ -137,14 +175,12 @@
       }
     }}
   >
-    {#snippet leading()}
-      <span class="ca-color-field__swatch" style="--ca-color-field-fill:{parsed?.css ?? value}"></span>
-    {/snippet}
-    {#snippet trailing()}
+    {#snippet prefix()}
       {#if picker}
-        <Popover side="bottom" align="end" class="ca-color-field__popover">
+        <Popover side="bottom" align="start" class="ca-color-field__popover">
           {#snippet triggerChild(props)}
             <button type="button" class="ca-color-field__pick" {disabled} {...props}>
+              {@render swatch()}
               <span class="ca-sr-only">{t().colorField.pick(label)}</span>
             </button>
           {/snippet}
@@ -158,17 +194,18 @@
           />
         </Popover>
       {:else}
-      <label class="ca-color-field__pick" data-ca-ring for="{id}-native">
-        <span class="ca-sr-only">{t().colorField.pick(label)}</span>
-        <input
-          id="{id}-native"
-          type="color"
-          class="ca-color-field__native"
-          {disabled}
-          value={pickerHex}
-          oninput={pick}
-        />
-      </label>
+        <label class="ca-color-field__pick" data-ca-ring for="{id}-native">
+          {@render swatch()}
+          <span class="ca-sr-only">{t().colorField.pick(label)}</span>
+          <input
+            id="{id}-native"
+            type="color"
+            class="ca-color-field__native"
+            {disabled}
+            value={pickerHex}
+            oninput={pick}
+          />
+        </label>
       {/if}
     {/snippet}
   </TextField>
@@ -191,42 +228,53 @@
       min-width: 0;
     }
 
-    /* The swatch sits in the field's leading slot. Its ring uses the control outline so a color
-       close to the field background stays visible. */
+    /* The swatch is the color itself, large enough to read at a glance. An inset ring in the control
+       outline keeps a color close to the field background visible. */
     :global(.ca-color-field__swatch) {
       display: block;
-      inline-size: var(--ca-space-4);
-      block-size: var(--ca-space-4);
-      border-radius: var(--ca-radius-round);
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: inherit;
       background: var(--ca-color-field-fill);
-      box-shadow: 0 0 0 var(--ca-border-width) var(--ca-outline-control);
+      box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-control);
+    }
+
+    /* The field's start slot holds the picker with no addon fill or divider: one surface, the swatch
+       first. Addons clip the field to its radius; nothing here needs it, and the clip would cut the
+       swatch's focus ring. */
+    :global(.ca-color-field .ca-tf__wrap) {
+      overflow: visible;
+    }
+    :global(.ca-color-field .ca-tf__addon--prefix) {
+      padding-inline: var(--ca-space-1-5) var(--ca-space-0-5);
+      background: transparent;
+      box-shadow: none;
     }
 
     :global(.ca-color-field__pick) {
       position: relative;
+      display: block;
+      flex-shrink: 0;
       padding: 0;
       border: 0;
-      display: inline-grid;
-      place-items: center;
-      inline-size: var(--ca-space-6);
-      block-size: var(--ca-space-6);
+      inline-size: var(--ca-color-field-swatch-size, var(--ca-space-6));
+      block-size: var(--ca-color-field-swatch-size, var(--ca-space-6));
       border-radius: var(--ca-radius-sm);
-      cursor: pointer;
+      background: transparent;
       --ca-focus-offset: var(--ca-space-0-5);
-      background: conic-gradient(
-        oklch(0.72 0.17 25),
-        oklch(0.8 0.15 90),
-        oklch(0.75 0.17 150),
-        oklch(0.72 0.12 220),
-        oklch(0.65 0.2 290),
-        oklch(0.7 0.2 350),
-        oklch(0.72 0.17 25)
-      );
-      box-shadow: 0 0 0 var(--ca-border-width) var(--ca-outline-control);
+      transition: transform var(--ca-duration-fast) var(--ca-ease-standard);
+    }
+    :global(.ca-color-field__pick:hover) {
+      transform: scale(1.08);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :global(.ca-color-field__pick) {
+        transition: none;
+      }
     }
 
-    /* The native input fills the rainbow chip and is invisible but real: it keeps its own focus
-       ring, keyboard behavior and the OS picker. */
+    /* The native input fills the swatch and is invisible but real: keyboard, screen readers and the
+       OS picker all reach it; the ring is drawn on the swatch (`data-ca-ring`). */
     :global(.ca-color-field__native) {
       position: absolute;
       inset: 0;
@@ -239,8 +287,40 @@
       cursor: pointer;
     }
     :global(.ca-color-field[data-disabled] .ca-color-field__pick) {
-      cursor: not-allowed;
       filter: grayscale(1);
+      transform: none;
+    }
+    :global(.ca-color-field[data-disabled] .ca-color-field__native) {
+      cursor: not-allowed;
+    }
+
+    :global(.ca-color-field__eyedropper) {
+      display: grid;
+      place-items: center;
+      inline-size: var(--ca-space-7);
+      block-size: var(--ca-space-7);
+      margin-inline-end: calc(var(--ca-space-1) * -1);
+      padding: 0;
+      border: 0;
+      border-radius: var(--ca-radius-sm);
+      background: transparent;
+      color: var(--ca-text-hint);
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
+    }
+    :global(.ca-color-field__eyedropper:hover) {
+      color: var(--ca-text-primary);
+      background: var(--ca-action-hover);
+    }
+    :global(.ca-color-field__eyedropper:disabled) {
+      color: var(--ca-text-disabled);
+      background: transparent;
+    }
+
+    /* Color notation reads better in mono: digits line up and `0`/`O` never mix. */
+    :global(.ca-color-field .ca-tf__input) {
+      font-family: var(--ca-font-mono);
+      font-variant-numeric: tabular-nums;
     }
 
     :global(.ca-color-field__popover) {

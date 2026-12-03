@@ -48,4 +48,36 @@ describe("ColorField", () => {
 		await expect.element(screen.getByTestId("bound")).toHaveTextContent("#ff0000");
 		await expect.element(screen.getByRole("textbox", { name: "Brand" })).toHaveValue("#ff0000");
 	});
+
+	it("the swatch is the picker: one control, named, showing the current color", async () => {
+		const screen = await render(ColorFieldHarness);
+		const pick = screen.container.querySelector(".ca-color-field__pick");
+		if (!pick) throw new Error("picker control missing");
+		expect(pick.querySelector(".ca-color-field__swatch")).not.toBeNull();
+		expect(pick.querySelector('input[type="color"]')).not.toBeNull();
+		expect(screen.container.querySelectorAll(".ca-color-field__pick")).toHaveLength(1);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("the eyedropper writes the color it samples, where the browser has one", async () => {
+		const win = window as unknown as { EyeDropper?: unknown };
+		win.EyeDropper = class {
+			open() {
+				return Promise.resolve({ sRGBHex: "#112233" });
+			}
+		};
+		try {
+			const screen = await render(ColorFieldHarness);
+			await screen.getByRole("button", { name: "Pick Brand from the screen" }).click();
+			await expect.element(screen.getByTestId("bound")).toHaveTextContent("#112233");
+			expect(await checkA11y(screen.container)).toHaveNoViolations();
+		} finally {
+			delete win.EyeDropper;
+		}
+	});
+
+	it("no eyedropper button where the browser has none", async () => {
+		const screen = await render(ColorFieldHarness);
+		expect(screen.container.querySelector(".ca-color-field__eyedropper")).toBeNull();
+	});
 });

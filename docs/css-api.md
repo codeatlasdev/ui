@@ -185,9 +185,9 @@ State attributes on `.ca-chip-group__chip`: `data-state="checked|unchecked"`, `d
 
 ## ColorField
 
-`.ca-color-field` `.ca-color-field__contrast` `.ca-color-field__level` `.ca-color-field__native` `.ca-color-field__pick` `.ca-color-field__popover` `.ca-color-field__ratio` `.ca-color-field__swatch`
+`.ca-color-field` `.ca-color-field__contrast` `.ca-color-field__eyedropper` `.ca-color-field__level` `.ca-color-field__native` `.ca-color-field__pick` `.ca-color-field__popover` `.ca-color-field__ratio` `.ca-color-field__swatch`
 
-Contrast state is exposed as `[data-pass]` and `[data-level]` on `.ca-color-field__contrast`.
+Contrast state is exposed as `[data-pass]` and `[data-level]` on `.ca-color-field__contrast`. The swatch is the picker (`.ca-color-field__pick` holds `.ca-color-field__swatch`, sized by `--ca-color-field-swatch-size`); `.ca-color-field__eyedropper` renders only where the browser has `EyeDropper`.
 
 ## ColorPicker
 
