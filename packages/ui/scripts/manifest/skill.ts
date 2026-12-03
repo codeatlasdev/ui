@@ -11,6 +11,7 @@ import { rules, TOPICS } from "../../src/lib/rules/index.ts";
 import type { Manifest, ManifestComponent } from "./components.ts";
 import type { ManifestExport } from "./exports.ts";
 import { restLine } from "./rest.ts";
+import { buildTokens, type ManifestToken } from "./tokens.ts";
 import { cell, stylingLines } from "./writers.ts";
 
 const GENERATED =
@@ -193,6 +194,71 @@ export function incorrectCorrectMarkdown(): string {
 	return tidy(out);
 }
 
+// ---- tokens -----------------------------------------------------------------------------------------------
+
+/** Groups in reading order: the scales first, then colour, then the rest; a group not listed follows, A to Z. */
+const TOKEN_GROUP_ORDER = [
+	"Spacing",
+	"Radius",
+	"Typography",
+	"Semantic colours",
+	"Colour roles",
+	"Action states",
+	"Edges by intent",
+	"Glass and surfaces",
+	"Shadows",
+	"Shape",
+	"Motion",
+	"Springs",
+	"Z-index",
+	"Layout",
+	"Shell layout",
+	"Touch target",
+];
+
+const code = (v: string) => (v ? `\`${cell(v.length > 64 ? `${v.slice(0, 63)}…` : v)}\`` : "");
+
+/** `references/tokens.md`: every public token by group (the data of `dist/tokens.json`), one table per group. */
+export function tokensMarkdown(tokens: readonly ManifestToken[]): string {
+	const groups = new Map<string, ManifestToken[]>();
+	for (const t of tokens)
+		if (t.public) groups.set(t.group ?? "Other", [...(groups.get(t.group ?? "Other") ?? []), t]);
+	const rank = (g: string) => {
+		const i = TOKEN_GROUP_ORDER.indexOf(g);
+		return i < 0 ? TOKEN_GROUP_ORDER.length : i;
+	};
+	const out = [
+		GENERATED,
+		"# Tokens",
+		"",
+		"Every public `--ca-*` token: light value, dark value when it differs, and what it is for. The installed package outranks this file: `search_tokens` (MCP) answers for the version the project compiles against.",
+		"",
+	];
+	for (const [group, list] of [...groups].sort(
+		([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)
+	)) {
+		const dark = list.some((t) => t.dark && t.dark !== t.value);
+		out.push(
+			`## ${group}`,
+			"",
+			dark ? "| Token | Light | Dark | For |" : "| Token | Value | For |",
+			dark ? "|---|---|---|---|" : "|---|---|---|"
+		);
+		for (const t of [...list].sort((a, b) =>
+			a.name.localeCompare(b.name, "en", { numeric: true })
+		)) {
+			const use = brief(t.description);
+			out.push(
+				dark
+					? `| \`${t.name}\` | ${code(t.value)} | ${t.dark && t.dark !== t.value ? code(t.dark) : ""} | ${use} |`
+					: `| \`${t.name}\` | ${code(t.value)} | ${use} |`
+			);
+		}
+		out.push("");
+	}
+	return tidy(out);
+}
+
 // ---- Need -> Component ------------------------------------------------------------------------------------
 
 /** The hand map: what a person asks for, and the components that answer it (the first is the usual one). */
@@ -279,11 +345,15 @@ export function withNeedTable(router: string, table: string): string {
 // ---- all of it --------------------------------------------------------------------------------------------
 
 /** The generated files of the skill, by path relative to `.agents/skills/codeatlas-ui`. */
-export function skillReferences(m: Manifest): Record<string, string> {
+export function skillReferences(
+	m: Manifest,
+	tokens: readonly ManifestToken[] = buildTokens()
+): Record<string, string> {
 	const files: Record<string, string> = {
 		"references/components.md": componentsIndexMarkdown(m),
 		"references/exports.md": exportsIndexMarkdown(m),
 		"references/incorrect-correct.md": incorrectCorrectMarkdown(),
+		"references/tokens.md": tokensMarkdown(tokens),
 	};
 	for (const c of m.components) files[`references/components/${c.name}.md`] = componentMarkdown(c);
 	for (const [key, { entry, items }] of exportGroups(m.exports))
@@ -303,4 +373,5 @@ export const SKILL_GENERATED_FILES = [
 	"references/components.md",
 	"references/exports.md",
 	"references/incorrect-correct.md",
+	"references/tokens.md",
 ] as const;

@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
 import { appshellFixture, FIXTURE } from "../scripts/appshell-doc-fixture.ts";
+import { tokensMarkdown } from "../scripts/manifest/skill.ts";
+import { buildTokens } from "../scripts/manifest/tokens.ts";
 
 /**
  * Mirrors the discovery rules of the `skills` CLI (vercel-labs/skills, src/skills.ts):
@@ -213,6 +215,30 @@ describe("codeatlas-ui router", () => {
 		expect(doc).toMatch(
 			/<!-- generated:need-to-component[^>]*-->[\s\S]*<!-- \/generated:need-to-component -->/
 		);
+	});
+});
+
+describe("codeatlas-ui references/tokens.md (#1710)", () => {
+	const file = join(SKILLS, "codeatlas-ui/references/tokens.md");
+	const tokens = buildTokens();
+
+	it("is the generated token table and up to date in the tree", () => {
+		expect(existsSync(file), "run: bun run --cwd packages/ui manifest -- --skill").toBe(true);
+		expect(readFileSync(file, "utf8"), "run: bun run --cwd packages/ui manifest -- --skill").toBe(
+			tokensMarkdown(tokens)
+		);
+	});
+
+	it("lists every public token once and no private one", () => {
+		const doc = readFileSync(file, "utf8");
+		const listed = [...doc.matchAll(/^\| `(--ca-[\w-]+)` \|/gm)].map((m) => m[1]);
+		expect(listed.sort()).toEqual(tokens.filter((t) => t.public).map((t) => t.name));
+	});
+
+	it("is linked from the router, which states the rule once", () => {
+		const router = readFileSync(join(SKILLS, "codeatlas-ui/SKILL.md"), "utf8");
+		expect(router.match(/\*\*Every value is a token\*\*/g)).toHaveLength(1);
+		expect(router).toContain("./references/tokens.md");
 	});
 });
 

@@ -195,6 +195,7 @@ describe("issue-land.ts", () => {
 			".agents/skills/codeatlas-ui/references/exports/root-utils.md",
 			".agents/skills/codeatlas-ui/references/components.md",
 			".agents/skills/codeatlas-ui/references/rules.md",
+			".agents/skills/codeatlas-ui/references/tokens.md",
 			".agents/skills/codeatlas-ui/references/demos.md",
 			"packages/ui/components.json",
 			"site/public/api/v1/catalog.json",

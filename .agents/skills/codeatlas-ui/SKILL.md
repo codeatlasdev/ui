@@ -82,8 +82,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | "I know this prop." | A name that compiles by luck is not a contract. `get_component` before you write it, `check_svelte` after. |
 | "The empty state can wait." | A collection with no empty state fails `empty-state-present`. Load data through `Boundary`: it requires the empty and the error state. |
 | "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768 and 1280, light and dark: read its findings, not your own eye. |
-| "A little padding, margin or `px` is harmless." | `Stack`, `Flex` and `Grid` take a step (`gap="4"`); CSS takes `var(--ca-space-N)`. A literal size fails `layout-css` and `literal-size`. |
-| "One hex, just here." | A `--ca-*` token. A status color the theme lacks is a domain token on the preset, not a hex (rule `literal-color`). |
+| "A little padding, one hex, a 20px icon box is harmless." | Rule 2: every value is a token. A literal fails `literal-color`, `literal-size` or `layout-css`. |
 | "`confirm()` is quicker." | `AlertDialog`, or `destructive` with `confirm` on a `Screen` action. |
 | "`100vh`, a `setTimeout` focus, a 44 px override." | `var(--ca-vh)`; `primeKeyboard()` then `use:autofocus`; nothing, the 44 px is global under `(pointer: coarse)` ([mobile-theme-seo.md](./references/mobile-theme-seo.md)). |
 | "The test data fits on one line." | It never does. Walk 40 rows, a 45-character name, `R$ 1.234.567,89`, empty and error ([states](./playbooks/states.md)). |
@@ -98,13 +97,12 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 Each one has the thing to do instead.
 
 1. **Layout is `Flex`, `Stack`, `Grid` with token props**, never layout CSS: `gap="4"` is a spacing step (not pixels) and `Grid` takes `columns`, never `cols` ([layout.md](./references/layout.md)).
-2. **Colors are `--ca-*` semantic tokens or component variants**, never arbitrary colors.
-3. **Spacing is a component prop or `--ca-space-N`**, never an inline `padding:` or `margin:`.
-4. **`AppShellLayout` belongs in authenticated route layouts** (`painel/+layout.svelte`), never in a shared one ([appshell.md](./references/appshell.md)).
-5. **A live map or canvas behind every screen goes in the `stage` snippet of `AppShellLayout`**, not a hand-built `position: absolute` layer: it mounts once, is click-through (panels use `class="ca-stage-panel"`) and reads `--ca-shell-inset-*`. Hide and pause it with `stageVisible` or `data-ca-stage="hidden"` on `<html>`.
-6. **CSS imports go once, in the root layout.**
-7. **Import from `@codeatlasdev/ui` or its subpaths**, never from internal paths such as `../../../components/Button`.
-8. **Write for the default style.** The theme decides how things look (`ThemeOptions`, `defaultStyle` is `solid`); do not add `material="glass"`, `variant="glass"` or blur CSS to look finished.
+2. **Every value is a token** ([tokens.md](./references/tokens.md)): a colour is a semantic `--ca-*` role (a status colour the theme lacks is a domain token on the preset); spacing is `--ca-space-N` or a layout prop step (`gap="4"`); radius, type, motion, z-index and borders are their `--ca-*` families. A geometry the scale lacks (an icon box, a track height) is a named component variable `--ca-<component>-<property>`, declared once on the component root, never a bare number. `codeatlas-ui lint` and `check_svelte` flag a literal colour (`literal-color`) and size (`literal-size`, `layout-css`).
+3. **`AppShellLayout` belongs in authenticated route layouts** (`painel/+layout.svelte`), never in a shared one ([appshell.md](./references/appshell.md)).
+4. **A live map or canvas behind every screen goes in the `stage` snippet of `AppShellLayout`**, not a hand-built `position: absolute` layer: it mounts once, is click-through (panels use `class="ca-stage-panel"`) and reads `--ca-shell-inset-*`. Hide and pause it with `stageVisible` or `data-ca-stage="hidden"` on `<html>`.
+5. **CSS imports go once, in the root layout.**
+6. **Import from `@codeatlasdev/ui` or its subpaths**, never from internal paths such as `../../../components/Button`.
+7. **Write for the default style.** The theme decides how things look (`ThemeOptions`, `defaultStyle` is `solid`); do not add `material="glass"`, `variant="glass"` or blur CSS to look finished.
 
 ## References
 
@@ -118,6 +116,7 @@ One level deep from here. The generated ones are rewritten by `bun run --cwd pac
 | [exports.md](./references/exports.md) | Generated: functions, stores, constants and types, one file per import path |
 | [rules.md](./references/rules.md) | Generated: every interface rule with Check, Why, Fix, strength and sources; a finding names its id |
 | [incorrect-correct.md](./references/incorrect-correct.md) | Generated: code pairs and every rule's fix, to look up a finding |
+| [tokens.md](./references/tokens.md) | Generated: every public `--ca-*` token by group, light and dark value, what it is for |
 | [layout.md](./references/layout.md) | `Flex`, `Stack`, `Grid`, `Box`, `Container`, `Section`: token props and composition |
 | [page-templates.md](./references/page-templates.md) | `AppList`, `AppForm`, `AppSettings`, `PageShell` |
 | [appshell.md](./references/appshell.md) | Navigation shell setup |

@@ -61,12 +61,21 @@ export function extractTokens(css: string, source: string, out: Map<string, RawT
 		const isDark = /\.dark\b|data-theme-scope="dark"/.test(selector);
 		// Walk the body so section comments between declarations update `group` in order.
 		let note: string | undefined;
+		let end = 0;
 		for (const t of rule[2].matchAll(/\/\*([\s\S]*?)\*\/|(--ca-[\w-]+)\s*:\s*([^;]+);/g)) {
+			// A comment documents the declaration DIRECTLY under it: a blank line in between cuts it off (#1710).
+			if (/\n[ \t]*\n/.test(rule[2].slice(end, t.index))) note = undefined;
+			// A comment that starts on the line of the declaration before it is that declaration's, not the next one's.
+			const trailing = end > 0 && !rule[2].slice(end, t.index).includes("\n");
+			end = t.index + t[0].length;
 			if (t[1] !== undefined) {
+				if (trailing) continue;
 				const section = t[1].match(SECTION)?.[1];
-				if (section) group = section;
-				// A prose comment (not a `── Section ──` divider) documents the declaration right below it.
-				else note = t[1].replace(/\s*\n\s*\*?\s*/g, " ").trim() || undefined;
+				// A section divider ends the comment above it; a prose comment documents the declaration below it.
+				if (section) {
+					group = section;
+					note = undefined;
+				} else note = t[1].replace(/\s*\n\s*\*?\s*/g, " ").trim() || undefined;
 				continue;
 			}
 			const description = note;
@@ -141,6 +150,15 @@ export function publicTokenNames(core: Iterable<string>): string[] {
 	].sort();
 }
 
+/** Tokens no stylesheet divider names (the generated preset sheets, `defineTheme` roles, springs): their family. */
+const FAMILY_GROUPS: readonly [RegExp, string][] = [
+	[/^--ca-text-(?:title|heading|body|label|caption|num)-/, "Typography"],
+	[/^--ca-semantic-/, "Semantic colours"],
+	[/^--ca-spring-/, "Springs"],
+	[/^--ca-(?:glass|glow|vibrancy|mat)-|^--ca-page-mesh$/, "Glass and surfaces"],
+	[/^--ca-(?:brand|surface|text|outline|focus|scrim|tooltip)-/, "Colour roles"],
+];
+
 export function buildTokens(): ManifestToken[] {
 	const out = new Map<string, RawToken>();
 	const styles = join(LIB, "styles");
@@ -165,6 +183,7 @@ export function buildTokens(): ManifestToken[] {
 	return [...out.values()]
 		.map((t) => ({
 			...t,
+			group: t.group ?? FAMILY_GROUPS.find(([re]) => re.test(t.name))?.[1],
 			public: isPublic.has(t.name),
 			...(floors[t.name] ? { contrast: floors[t.name] } : {}),
 		}))

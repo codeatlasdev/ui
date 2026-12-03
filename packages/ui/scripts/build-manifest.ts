@@ -13,7 +13,7 @@
  *   dist/releases.json    every release as markdown, newest first (offline `get_release`)
  *   --skill               also rewrites the generated parts of the agent skill .agents/skills/codeatlas-ui:
  *                         references/components/<Name>.md, references/exports/<entry>.md, the two indexes,
- *                         incorrect-correct.md, rules.md, demos.md and the Need -> Component block of SKILL.md
+ *                         incorrect-correct.md, tokens.md, rules.md, demos.md and the Need -> Component block of SKILL.md
  *
  *   bun scripts/build-manifest.ts [--check]
  *
@@ -69,6 +69,7 @@ export {
 	NEEDS,
 	needTable,
 	skillReferences,
+	tokensMarkdown,
 	withNeedTable,
 } from "./manifest/skill.ts";
 export type { ManifestDataAttribute, ManifestPart, ManifestStyling } from "./manifest/styling.ts";
