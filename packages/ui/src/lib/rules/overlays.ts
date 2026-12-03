@@ -59,7 +59,7 @@ export const actions: RuleTopic = {
 		{
 			id: "status-as-action",
 			title: "A status is quieter than the action beside it",
-			check: "A status is smaller than the button next to it and not filled like one.",
+			check: "A status is smaller than a button within 64 px of it and not filled like one.",
 			why: "A status that looks like a button invites a press that does nothing.",
 			fix: "Show state with `StatusChip` or `Badge`, smaller and quieter than the actions.",
 			strength: "heuristic",

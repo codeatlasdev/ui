@@ -380,7 +380,9 @@
       .ca-docs-icon { display: flex; }
       .ca-docs-header__inner {
         gap: var(--ca-space-1);
-        padding: 0 max(var(--ca-space-2), var(--ca-safe-right)) 0 max(var(--ca-space-2), var(--ca-safe-left));
+        /* --ca-space-3 keeps the edge buttons off the screen edge (12 px gutter) and puts their glyphs on the
+           page's text edge (--ca-space-5). */
+        padding: 0 max(var(--ca-space-3), var(--ca-safe-right)) 0 max(var(--ca-space-3), var(--ca-safe-left));
       }
       .ca-docs-brand { margin-right: 0; }
     }

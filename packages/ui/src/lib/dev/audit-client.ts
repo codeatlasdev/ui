@@ -426,7 +426,17 @@ export function installAudit(win: Window & typeof globalThis = window): CaAudit 
 			});
 	});
 	render();
-	doc.documentElement.append(host);
+	// A frame inside a page that already shows the audit (a phone demo, a gallery thumbnail) keeps its API
+	// and its reports but draws no pill: the pill would sit over the parent's demo, and the parent's own
+	// pill is the one a person reads. A cross-origin parent throws on access: then the frame is a page.
+	const nested = (() => {
+		try {
+			return win.parent !== win && Reflect.get(win.parent, "__caAudit") !== undefined;
+		} catch {
+			return false;
+		}
+	})();
+	if (!nested) doc.documentElement.append(host);
 
 	// ── when to run ──────────────────────────────────────────────────────────────────────────────────
 	let timer: number | undefined;

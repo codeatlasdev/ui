@@ -174,7 +174,7 @@ Layout is decided by the width available, never by the device: panes and navigat
 
 ### `sibling-overlap`: In-flow siblings do not overlap
 
-- Check: No two in-flow siblings share more than 16 px² and 15% of the smaller box.
+- Check: No two in-flow siblings share more than 16 px² and 15% of the smaller box (an inline element that wraps is measured by its lines).
 - Why: Overlapping content hides text and controls; it usually means a fixed width or an absolute position.
 - Fix: Let the layout flow with `Stack` or `Grid` and a `gap`, allow `flex-wrap`, set `min-width: 0` on a shrinking child and remove the absolute position.
 - Strength: heuristic · error · check by dom · detector `sibling-overlap`
@@ -576,7 +576,7 @@ Few prominent buttons, a primary that is never destructive, one modal and one po
 
 ### `status-as-action`: A status is quieter than the action beside it
 
-- Check: A status is smaller than the button next to it and not filled like one.
+- Check: A status is smaller than a button within 64 px of it and not filled like one.
 - Why: A status that looks like a button invites a press that does nothing.
 - Fix: Show state with `StatusChip` or `Badge`, smaller and quieter than the actions.
 - Strength: heuristic · error · check by dom · detector `status-as-action`

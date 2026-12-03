@@ -225,6 +225,34 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(await detect(window, { only: ["sibling-overlap"] })).toEqual([]);
 	});
 
+	it("sibling-overlap: two inline runs of one wrapped line are not reported", async () => {
+		// The first <code> wraps onto a second line: its bounding box spans the whole paragraph and
+		// contains the second <code>, but no glyph of one covers the other.
+		await page.viewport(1280, 800);
+		mount(
+			`<main><p style="width:240px;font:16px/24px monospace"><code>codeatlas-ui init --agents auto</code> then <code>check</code></p></main>`
+		);
+		expect(await detect(window, { only: ["sibling-overlap"] })).toEqual([]);
+	});
+
+	it("status-as-action: a button far from the status in the same region is not beside it", async () => {
+		// A status in a panel's top bar and a button 320px further down the panel.
+		await page.viewport(1280, 800);
+		mount(
+			`<main><section><header style="display:flex;justify-content:space-between;align-items:center"><b>Northwind</b><span role="status" style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;background:#dfd">All systems normal</span></header><div style="height:320px"></div><button style="height:30px;padding:0 12px;border:1px solid #c40;background:#fff">Ship it</button></section></main>`
+		);
+		expect(await detect(window, { only: ["status-as-action"] })).toEqual([]);
+	});
+
+	it("label-measure: a paragraph inside a step is running text, not a label", async () => {
+		// A numbered steps list: the step's title is a label, the paragraph under it may run long.
+		await page.viewport(390, 844);
+		mount(
+			`<main><ol class="steps"><li><strong>Import the stylesheet</strong><p style="width:240px">In your root layout import the global stylesheet once, then start the theme store when the page mounts, and every component follows the theme.</p></li></ol></main>`
+		);
+		expect(await detect(window, { only: ["label-measure"] })).toEqual([]);
+	});
+
 	for (const c of CASES) {
 		it(`${c.detector}: the failing page is reported by it alone, the fixed one is clean`, async () => {
 			await page.viewport(...c.viewport);

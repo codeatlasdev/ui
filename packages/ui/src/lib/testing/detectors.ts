@@ -119,6 +119,8 @@ export const DEFAULTS = {
 	stackMinPx: 8,
 	/** `status-as-action`: a status as tall as this share of a button beside it reads as a button. */
 	statusActionShare: 0.9,
+	/** `status-as-action`: how far, in px, a button may be from the status and still be "beside" it. */
+	statusActionNearPx: 64,
 };
 
 /** The thresholds of {@link DEFAULTS}. */
@@ -540,7 +542,8 @@ function inPage([only, o, rawText]: [
 	// Heuristic: two element children of the same parent, both in normal flow (not absolute/fixed/
 	// sticky, not floated, not dialogs, tooltips, menus), that share an area of at least
 	// `overlapMinPx2` AND `overlapMinShare` of the smaller box. Negative margins and transforms are
-	// how a layout bug produces this; deliberate stacking uses positioning, which is skipped.
+	// how a layout bug produces this; deliberate stacking uses positioning, which is skipped. An inline
+	// element that wraps is measured by its line boxes: its bounding box spans lines it does not paint.
 	if (want("sibling-overlap")) {
 		const OVERLAY =
 			"[role=dialog],[role=alertdialog],[role=tooltip],[role=menu],[role=listbox],[popover],dialog";
@@ -553,6 +556,10 @@ function inPage([only, o, rawText]: [
 				visible(el)
 			);
 		};
+		const frags = (el: El): DOMRect[] =>
+			getComputedStyle(el).display === "inline"
+				? [...el.getClientRects()]
+				: [el.getBoundingClientRect()];
 		const parents = new Set(vis.map((e) => e.parentElement).filter((p): p is HTMLElement => !!p));
 		for (const p of parents) {
 			// Inside an SVG, shapes are placed by coordinates and overlap by design: a drawing, not a layout.
@@ -560,11 +567,24 @@ function inPage([only, o, rawText]: [
 			const kids = [...p.children].filter(flows);
 			for (let i = 0; i < kids.length; i++)
 				for (let j = i + 1; j < kids.length; j++) {
+					const fa = frags(kids[i]);
+					const fb = frags(kids[j]);
+					let w = 0;
+					let h = 0;
+					let at = { x: 0, y: 0 };
+					for (const ra of fa)
+						for (const rb of fb) {
+							const fw = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+							const fh = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+							if (fw > 0 && fh > 0 && fw * fh > w * h) {
+								w = fw;
+								h = fh;
+								at = { x: Math.max(ra.left, rb.left), y: Math.max(ra.top, rb.top) };
+							}
+						}
+					if (w <= 0 || h <= 0) continue;
 					const a = kids[i].getBoundingClientRect();
 					const b = kids[j].getBoundingClientRect();
-					const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-					const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-					if (w <= 0 || h <= 0) continue;
 					const area = w * h;
 					const small = Math.min(a.width * a.height, b.width * b.height);
 					if (area >= o.overlapMinPx2 && small > 0 && area / small >= o.overlapMinShare)
@@ -573,12 +593,7 @@ function inPage([only, o, rawText]: [
 							"error",
 							`${sel(kids[i])} and ${sel(kids[j])} overlap by ${num(w)}x${num(h)}px (${num((100 * area) / small)}% of the smaller)`,
 							kids[j],
-							{
-								x: Math.max(a.left, b.left) + sx,
-								y: Math.max(a.top, b.top) + sy,
-								width: w,
-								height: h,
-							}
+							{ x: at.x + sx, y: at.y + sy, width: w, height: h }
 						);
 				}
 		}
@@ -807,7 +822,8 @@ function inPage([only, o, rawText]: [
 	// Heuristic: the texts of a label, legend or step (an element called `label`/`step`) that wrap
 	// into a column narrower than `labelMinCh` ch (a ch is 0.55em) over two lines or more and three
 	// words or more, that take more than `labelMaxLines` lines, or that are cut by the edge of the
-	// screen or of their own box (without an ellipsis). A narrow box around a short word is fine.
+	// screen or of their own box (without an ellipsis). A narrow box around a short word is fine. A
+	// paragraph or code block inside a step (the body of the step, not its title) is running text.
 	if (want("label-measure")) {
 		const seen = new Set<El>();
 		for (const cand of document.body.querySelectorAll(
@@ -816,6 +832,8 @@ function inPage([only, o, rawText]: [
 			if (!visible(cand)) continue;
 			for (const el of [cand, ...cand.querySelectorAll("*")]) {
 				if (seen.has(el) || !textLeaves.includes(el)) continue;
+				const body = el.closest("p,pre,blockquote");
+				if (body && body !== cand && cand.contains(body)) continue;
 				seen.add(el);
 				const range = document.createRange();
 				range.selectNodeContents(el);
@@ -1251,8 +1269,9 @@ function inPage([only, o, rawText]: [
 	// Heuristic: a status (`role=status`, or a class token `badge`, `chip`, `pill`, `tag`, `status`
 	// on something that is not itself a control) that is painted (fill or border) and at least
 	// `statusActionShare` as tall as a painted, enabled button in the same region (its parent, or
-	// the parent's parent when the parent holds no button) looks like one more button: a status
-	// is smaller and quieter than the actions beside it.
+	// the parent's parent when the parent holds no button) and within `statusActionNearPx` of it
+	// looks like one more button: a status is smaller and quieter than the actions beside it. A
+	// button farther away in the same panel is not compared with it.
 	if (want("status-as-action")) {
 		const CTRL = "button,[role=button],input[type=submit],input[type=button]";
 		const STATUS = /(^|[-_])(badge|chip|pill|tag|status)($|[-_])/i;
@@ -1275,8 +1294,14 @@ function inPage([only, o, rawText]: [
 				region = region.parentElement;
 				near = buttons(region);
 			}
-			const h = el.getBoundingClientRect().height;
-			const twin = near.find((b) => h >= o.statusActionShare * b.getBoundingClientRect().height);
+			const r = el.getBoundingClientRect();
+			const h = r.height;
+			const twin = near.find((b) => {
+				const br = b.getBoundingClientRect();
+				const dx = Math.max(0, br.left - r.right, r.left - br.right);
+				const dy = Math.max(0, br.top - r.bottom, r.top - br.bottom);
+				return Math.hypot(dx, dy) <= o.statusActionNearPx && h >= o.statusActionShare * br.height;
+			});
 			if (twin)
 				add(
 					"status-as-action",
