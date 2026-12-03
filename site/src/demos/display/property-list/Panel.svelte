@@ -66,6 +66,6 @@
 </div>
 
 <style>
-  .panel { width: 340px; max-width: 100%; }
+  .panel { --panel-width: 340px; width: var(--panel-width); max-width: 100%; }
   .opt { display: flex; align-items: center; gap: var(--ca-space-2); min-height: var(--ca-space-8); }
 </style>

@@ -89,10 +89,11 @@
     width: 100%;
   }
   .stage {
+    --stage-height: 520px;
     --ca-vh: 520px;
     position: relative;
     width: 100%;
-    height: 520px;
+    height: var(--stage-height);
     contain: layout paint;
     overflow: hidden;
     border-radius: var(--ca-radius-lg);

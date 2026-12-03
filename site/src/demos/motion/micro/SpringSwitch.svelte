@@ -54,9 +54,10 @@
   }
   /* The button is the 44px hit area; the visible 52x32 track is its ::before. */
   .sw__track {
+    --sw-track-inline-size: 52px;
     position: relative;
     flex: none;
-    inline-size: 52px;
+    inline-size: var(--sw-track-inline-size);
     block-size: var(--ca-touch-target);
     padding: 0;
     border: none;
@@ -66,11 +67,11 @@
   .sw__track::before {
     content: '';
     position: absolute;
-    inset-block: 6px;
+    inset-block: var(--ca-space-1-5);
     inset-inline: 0;
     border-radius: var(--ca-radius-pill);
     background: var(--ca-outline-default);
-    transition: background 240ms cubic-bezier(0.2, 0, 0, 1);
+    transition: background var(--ca-duration-base) var(--ca-ease-emphasized);
   }
   .sw__track--on::before {
     background: var(--ca-brand-fill);
@@ -80,25 +81,27 @@
     outline-offset: var(--ca-focus-ring-offset);
   }
   .sw__thumb {
+    --sw-thumb-inline-size: 24px;
+    --sw-thumb-block-size: 24px;
     position: absolute;
-    inset-block-start: 10px;
-    inset-inline-start: 4px;
-    inline-size: 24px;
-    block-size: 24px;
+    inset-block-start: var(--ca-space-2-5);
+    inset-inline-start: var(--ca-space-1);
+    inline-size: var(--sw-thumb-inline-size);
+    block-size: var(--sw-thumb-block-size);
     border-radius: var(--ca-radius-pill);
     background: var(--ca-surface-raised);
     box-shadow: var(--ca-shadow-sm);
     transform-origin: left center;
-    transition: transform 420ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 420ms var(--ca-ease-spring);
   }
   .sw__track--on .sw__thumb {
-    transform: translateX(20px);
+    transform: translateX(var(--ca-space-5));
   }
   .sw__track--press .sw__thumb {
     transform: scaleX(1.3);
   }
   .sw__track--on.sw__track--press .sw__thumb {
-    transform: translateX(14px) scaleX(1.3);
+    transform: translateX(var(--ca-space-3-5)) scaleX(1.3);
   }
   .sw__track--still::before,
   .sw__track--still .sw__thumb {

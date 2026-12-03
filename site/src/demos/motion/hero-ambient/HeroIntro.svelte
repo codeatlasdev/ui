@@ -36,10 +36,10 @@
   /* Each child waits 90ms times its position (--i), then rises 14px and fades in. `both` holds the
      hidden first keyframe during the delay, so only a running intro ever hides anything. */
   .intro--run > * {
-    animation: intro-in 520ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 90ms) both;
+    animation: intro-in 520ms var(--ca-ease-emphasized) calc(var(--i) * 90ms) both;
   }
   @keyframes intro-in {
-    from { opacity: 0; transform: translateY(14px); }
+    from { opacity: 0; transform: translateY(var(--ca-space-3-5)); }
     to { opacity: 1; transform: translateY(0); }
   }
 </style>

@@ -14,7 +14,7 @@
 
 <style>
   .item {
-    padding: 10px 16px;
+    padding: var(--ca-space-2-5) var(--ca-space-4);
     font-size: var(--ca-font-size-body2);
     color: var(--ca-text-secondary);
     border-bottom: 1px solid var(--ca-outline-subtle);

@@ -45,5 +45,5 @@
 		line-height: 1.3;
 		color: var(--ca-text-primary);
 	}
-	.sample--heading { font-weight: 700; }
+	.sample--heading { font-weight: var(--ca-font-weight-bold); }
 </style>

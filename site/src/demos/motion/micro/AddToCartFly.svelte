@@ -59,12 +59,13 @@
 
 <style>
   .cart {
+    --cart-max-inline-size: 360px;
     position: relative;
     display: flex;
     align-items: center;
     gap: var(--ca-space-4);
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--cart-max-inline-size);
   }
   .cart__item {
     position: relative;
@@ -80,8 +81,8 @@
   }
   .cart__thumb {
     flex: none;
-    inline-size: 44px;
-    block-size: 44px;
+    inline-size: var(--ca-control-height-lg);
+    block-size: var(--ca-control-height-lg);
     border-radius: var(--ca-radius-md);
     background: var(--ca-brand-light);
   }
@@ -128,13 +129,15 @@
     color: var(--ca-text-primary);
   }
   .cart__badge {
+    --cart-badge-min-inline-size: 18px;
+    --cart-badge-block-size: 18px;
     position: absolute;
-    inset-block-start: 2px;
+    inset-block-start: var(--ca-space-0-5);
     inset-inline-end: 0;
     display: grid;
     place-items: center;
-    min-inline-size: 18px;
-    block-size: 18px;
+    min-inline-size: var(--cart-badge-min-inline-size);
+    block-size: var(--cart-badge-block-size);
     padding-inline: var(--ca-space-1);
     border-radius: var(--ca-radius-pill);
     background: var(--ca-brand-fill);
@@ -144,25 +147,29 @@
     font-variant-numeric: tabular-nums;
   }
   .cart__badge--bump {
-    animation: cart-bump 360ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: cart-bump 360ms var(--ca-ease-spring);
   }
   /* The dot leaves the Add button (right of the item) and lands on the bag. */
   .cart__dot {
+    --cart-dot-inline-size: 12px;
+    --cart-dot-block-size: 12px;
+    --cart-dot-fly-x: 72px;
+    --cart-dot-lift: 26px;
     position: absolute;
     inset-inline-end: var(--ca-space-6);
     inset-block-start: 50%;
-    inline-size: 12px;
-    block-size: 12px;
-    margin-block-start: -6px;
+    inline-size: var(--cart-dot-inline-size);
+    block-size: var(--cart-dot-block-size);
+    margin-block-start: calc(var(--cart-dot-block-size) / -2);
     border-radius: var(--ca-radius-pill);
     background: var(--ca-brand-fill);
     pointer-events: none;
-    animation: cart-fly 520ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    animation: cart-fly 520ms var(--ca-ease-standard) both;
   }
   @keyframes cart-fly {
     0% { opacity: 1; transform: translate(0, 0) scale(1); }
-    60% { opacity: 1; transform: translate(40px, -26px) scale(0.9); }
-    100% { opacity: 0; transform: translate(72px, -4px) scale(0.4); }
+    60% { opacity: 1; transform: translate(var(--ca-space-10), calc(var(--cart-dot-lift) * -1)) scale(0.9); }
+    100% { opacity: 0; transform: translate(var(--cart-dot-fly-x), calc(var(--ca-space-1) * -1)) scale(0.4); }
   }
   @keyframes cart-bump {
     0% { transform: scale(1); }

@@ -16,8 +16,9 @@
 
 <style>
   .placeholder {
+    --placeholder-height: 96px;
     margin: 0;
-    height: 96px;
+    height: var(--placeholder-height);
     display: flex;
     align-items: center;
     justify-content: center;

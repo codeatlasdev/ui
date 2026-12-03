@@ -18,5 +18,5 @@
 </div>
 
 <style>
-  .wrap { width: 100%; max-width: 560px; }
+  .wrap { --wrap-max-width: 560px; width: 100%; max-width: var(--wrap-max-width); }
 </style>

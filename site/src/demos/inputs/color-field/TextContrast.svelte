@@ -21,8 +21,9 @@
   }
 
   .sample {
+    --sample-background: oklch(1 0 0);
     padding: var(--ca-space-3);
-    background: #ffffff;
+    background: var(--sample-background);
     border-radius: var(--ca-radius-md);
   }
 

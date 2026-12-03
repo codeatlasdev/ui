@@ -32,10 +32,11 @@
 
 <style>
   .settings-list {
+    --settings-list-max-width: 480px;
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 480px;
+    max-width: var(--settings-list-max-width);
     border: 1px solid var(--ca-outline-subtle);
     border-radius: var(--ca-radius-lg);
     overflow: hidden;
@@ -55,9 +56,9 @@
   }
 
   .settings-item__title {
-    margin: 0 0 2px;
+    margin: 0 0 var(--ca-space-0-5);
     font-size: var(--ca-font-size-body2);
-    font-weight: 500;
+    font-weight: var(--ca-font-weight-medium);
     color: var(--ca-text-primary);
   }
 

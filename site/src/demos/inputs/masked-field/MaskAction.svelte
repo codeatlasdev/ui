@@ -12,11 +12,12 @@
 
 <style>
   .col {
+    --col-max-width: 400px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-2);
     width: 100%;
-    max-width: 400px;
+    max-width: var(--col-max-width);
   }
 
   .lbl {
@@ -25,7 +26,7 @@
   }
 
   .native {
-    height: 44px;
+    height: var(--ca-control-height-lg);
     padding: 0 var(--ca-space-3);
     border: 1px solid var(--ca-outline-default);
     border-radius: var(--ca-radius-md);

@@ -39,10 +39,10 @@
     color: var(--ca-text-primary);
   }
   /* The mask clips the word while it rises from below its own line box. */
-  .split__mask { display: inline-block; overflow: hidden; vertical-align: top; padding-block-end: 0.12em; }
+  .split__mask { --split-mask-padding: 0.12em; display: inline-block; overflow: hidden; vertical-align: top; padding-block-end: var(--split-mask-padding); }
   .split__word { display: inline-block; }
   .split__word--run {
-    animation: split-rise 640ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 70ms) both;
+    animation: split-rise 640ms var(--ca-ease-emphasized) calc(var(--i) * 70ms) both;
   }
   .split__sub { margin: 0; color: var(--ca-text-secondary); }
   @keyframes split-rise {

@@ -80,7 +80,7 @@
     background: none;
     color: var(--ca-text-secondary);
     cursor: pointer;
-    transition: color 200ms cubic-bezier(0.2, 0, 0, 1);
+    transition: color 200ms var(--ca-ease-emphasized);
   }
   .cc__btn--done {
     color: var(--ca-semantic-success);
@@ -90,8 +90,10 @@
     outline-offset: var(--ca-focus-ring-offset);
   }
   .cc__icon {
-    inline-size: 20px;
-    block-size: 20px;
+    --cc-icon-inline-size: 20px;
+    --cc-icon-block-size: 20px;
+    inline-size: var(--cc-icon-inline-size);
+    block-size: var(--cc-icon-block-size);
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -99,15 +101,15 @@
     stroke-linejoin: round;
   }
   .cc__sheets {
-    transform-origin: 12px 12px;
+    transform-origin: var(--ca-space-3) var(--ca-space-3);
     transition:
-      transform 280ms cubic-bezier(0.2, 0, 0, 1),
-      opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+      transform 280ms var(--ca-ease-emphasized),
+      opacity 200ms var(--ca-ease-emphasized);
   }
   .cc__tick {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 320ms cubic-bezier(0.2, 0, 0, 1) 120ms;
+    transition: stroke-dashoffset var(--ca-duration-slow) var(--ca-ease-emphasized) 120ms;
   }
   .cc__btn--done .cc__sheets {
     transform: scale(0.6);

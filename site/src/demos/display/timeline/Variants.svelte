@@ -13,5 +13,5 @@
 <div class="wrap"><Timeline items={events} /></div>
 
 <style>
-  .wrap { max-width: 440px; width: 100%; }
+  .wrap { --wrap-max-width: 440px; max-width: var(--wrap-max-width); width: 100%; }
 </style>

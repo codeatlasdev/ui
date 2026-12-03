@@ -10,5 +10,5 @@
 </div>
 
 <style>
-  .stack { display: grid; gap: var(--ca-space-4); width: 100%; max-width: 360px; }
+  .stack { --stack-max-width: 360px; display: grid; gap: var(--ca-space-4); width: 100%; max-width: var(--stack-max-width); }
 </style>

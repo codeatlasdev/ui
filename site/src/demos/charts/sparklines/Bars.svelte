@@ -21,6 +21,6 @@
 </Flex>
 
 <style>
-  .item { width: 160px; }
+  .item { --item-width: 160px; width: var(--item-width); }
   .label { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
 </style>

@@ -82,11 +82,12 @@
 
 <style>
   .feed {
+    --feed-max-inline-size: 360px;
     display: flex;
     flex-direction: column;
     gap: var(--ca-space-3);
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--feed-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -97,14 +98,14 @@
   .feed__row {
     flex: none;
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(var(--ca-space-6));
   }
   .feed__row--in {
     opacity: 1;
     transform: translateY(0);
     transition:
-      opacity 420ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 80ms),
-      transform 420ms cubic-bezier(0.2, 0, 0, 1) calc(var(--i) * 80ms);
+      opacity 420ms var(--ca-ease-emphasized) calc(var(--i) * 80ms),
+      transform 420ms var(--ca-ease-emphasized) calc(var(--i) * 80ms);
   }
   .feed__title { margin: 0; font-weight: var(--ca-font-weight-semibold); }
   .feed__meta { margin: var(--ca-space-1) 0 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }

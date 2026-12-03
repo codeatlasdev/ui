@@ -26,5 +26,5 @@
 {#if confirmed}<p class="feedback" aria-live="polite">Item deleted.</p>{/if}
 
 <style>
-  .feedback { margin: 0; font-size: 13px; color: var(--ca-semantic-error); font-style: italic; }
+  .feedback { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-semantic-error); font-style: italic; }
 </style>

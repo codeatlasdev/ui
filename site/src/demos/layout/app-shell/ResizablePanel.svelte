@@ -41,10 +41,11 @@
 
 <style>
   .stage {
+    --stage-height: 360px;
     --ca-vh: 360px;
     position: relative;
     width: 100%;
-    height: 360px;
+    height: var(--stage-height);
     contain: layout paint;
     overflow: hidden;
     border-radius: var(--ca-radius-lg);

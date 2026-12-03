@@ -44,6 +44,6 @@
   .bd__list { margin: 0; padding: var(--ca-space-2); list-style: none; display: grid; gap: var(--ca-space-2); align-content: start; min-height: 8rem; background: var(--ca-surface-sunken, transparent); border: var(--ca-border-width) dashed var(--ca-outline-subtle); border-radius: var(--ca-radius-md); }
   .bd__card { background: var(--ca-surface-raised); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-md); }
   .bd__btn { all: unset; box-sizing: border-box; min-height: var(--ca-touch-target); display: flex; align-items: center; width: 100%; padding: var(--ca-space-2) var(--ca-space-3); cursor: grab; touch-action: manipulation; border-radius: var(--ca-radius-md); }
-  .bd__btn:focus-visible { outline: 2px solid var(--ca-focus-ring); outline-offset: 2px; }
+  .bd__btn:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
   @media (max-width: 599.98px) { .bd { grid-template-columns: minmax(0, 1fr); } }
 </style>

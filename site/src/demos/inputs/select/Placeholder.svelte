@@ -18,7 +18,8 @@
 
 <style>
   .col {
+    --col-max-width: 320px;
     width: 100%;
-    max-width: 320px;
+    max-width: var(--col-max-width);
   }
 </style>

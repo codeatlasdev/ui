@@ -48,8 +48,8 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 4px;
-    font-size: 13px;
+    gap: var(--ca-space-1);
+    font-size: var(--ca-font-size-body2);
     color: var(--ca-text-secondary);
   }
 </style>

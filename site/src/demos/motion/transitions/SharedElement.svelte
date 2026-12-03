@@ -72,8 +72,8 @@
 </MotionStage>
 
 <style>
-  .se { width: 100%; max-width: 360px; }
-  .se__view { animation: se-fade 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+  .se { --se-max-width: 360px; width: 100%; max-width: var(--se-max-width); }
+  .se__view { animation: se-fade var(--ca-duration-base) var(--ca-ease-emphasized) both; }
   .se__list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ca-space-3); margin: 0; padding: 0; list-style: none; }
   .se__tile {
     display: grid; gap: var(--ca-space-1); inline-size: 100%; text-align: start; cursor: pointer;
@@ -83,8 +83,10 @@
   }
   .se__tile:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-border-width-focus); }
   .se__cover {
+    --se-cover-from: oklch(0.72 0.15 var(--h));
+    --se-cover-to: oklch(0.5 0.14 calc(var(--h) + 30));
     display: block; aspect-ratio: 4 / 3; border-radius: var(--ca-radius-md);
-    background: linear-gradient(135deg, oklch(0.72 0.15 var(--h)), oklch(0.5 0.14 calc(var(--h) + 30)));
+    background: linear-gradient(135deg, var(--se-cover-from), var(--se-cover-to));
   }
   .se__cover--shared { view-transition-name: se-cover; }
   .se__cover--big { inline-size: 7.5rem; flex: none; aspect-ratio: 1; }
@@ -98,7 +100,7 @@
 
   :global(::view-transition-group(se-cover)) {
     animation-duration: 420ms;
-    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    animation-timing-function: var(--ca-ease-emphasized);
   }
   @media (prefers-reduced-motion: reduce) { .se__view { animation: none; } }
 </style>

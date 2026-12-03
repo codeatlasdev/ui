@@ -78,9 +78,11 @@
 
 <style>
   .tilt {
-    perspective: 700px;
+    --tilt-max-inline-size: 280px;
+    --tilt-perspective: 700px;
+    perspective: var(--tilt-perspective);
     inline-size: 100%;
-    max-inline-size: 280px;
+    max-inline-size: var(--tilt-max-inline-size);
   }
   .tilt__card {
     padding: var(--ca-space-6);

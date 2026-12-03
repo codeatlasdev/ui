@@ -79,7 +79,7 @@
   }
   /* Each dot waits its distance from the origin (70ms per cell), swells, and settles back. */
   .rip__dot--run {
-    animation: rip-wave 700ms cubic-bezier(0.2, 0, 0, 1) var(--d) both;
+    animation: rip-wave 700ms var(--ca-ease-emphasized) var(--d) both;
   }
   @keyframes rip-wave {
     0% { transform: scale(1); background: var(--ca-outline-strong); }

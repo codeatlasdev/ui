@@ -76,7 +76,7 @@
 </MotionStage>
 
 <style>
-  .fl { width: 100%; max-width: 340px; display: grid; gap: var(--ca-space-3); }
+  .fl { --fl-max-width: 340px; width: 100%; max-width: var(--fl-max-width); display: grid; gap: var(--ca-space-3); }
   .fl__bar { display: flex; gap: var(--ca-space-2); }
   .fl__list { display: grid; gap: var(--ca-space-2); margin: 0; padding: 0; list-style: none; }
   .fl__row {

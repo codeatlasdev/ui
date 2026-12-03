@@ -9,5 +9,5 @@
 </Card>
 
 <style>
-  :global(.stacked) { max-width: 320px; width: 100%; }
+  :global(.stacked) { --demo-max-width: 320px; max-width: var(--demo-max-width); width: 100%; }
 </style>

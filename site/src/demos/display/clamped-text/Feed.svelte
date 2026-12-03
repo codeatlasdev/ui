@@ -28,9 +28,10 @@
 
 <style>
   .feed {
+    --feed-max-width: 560px;
     display: grid;
     gap: var(--ca-space-4);
-    max-width: 560px;
+    max-width: var(--feed-max-width);
   }
 
   .post {

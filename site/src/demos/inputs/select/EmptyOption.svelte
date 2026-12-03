@@ -18,8 +18,9 @@
 
 <style>
   .col {
+    --col-max-width: 320px;
     width: 100%;
-    max-width: 320px;
+    max-width: var(--col-max-width);
   }
   .out {
     margin: var(--ca-space-2) 0 0;

@@ -74,10 +74,11 @@
 
 <style>
   .doc {
+    --doc-max-inline-size: 360px;
     --p: 0;
     position: relative;
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--doc-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -86,10 +87,11 @@
   }
   .doc--final { --p: 1; }
   .doc__bar {
+    --doc-bar-block-size: 4px;
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    block-size: 4px;
+    block-size: var(--doc-bar-block-size);
     background: var(--ca-outline-subtle);
   }
   .doc__fill {
@@ -100,7 +102,7 @@
     transform: scaleX(var(--p));
   }
   .doc__body { padding: var(--ca-space-3) var(--ca-space-4) var(--ca-space-5); }
-  .doc__body p { margin: 0 0 var(--ca-space-3); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); line-height: 1.55; }
+  .doc__body p { margin: 0 0 var(--ca-space-3); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); line-height: var(--ca-line-height-body); }
   .doc__meta { display: flex; justify-content: space-between; font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); color: var(--ca-text-hint); }
   .doc__pct { color: var(--ca-brand-text); }
   .doc__title { margin: 0 0 var(--ca-space-3); font-size: var(--ca-font-size-h6); color: var(--ca-text-primary); }

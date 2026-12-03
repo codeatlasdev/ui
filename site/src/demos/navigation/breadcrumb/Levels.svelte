@@ -18,5 +18,5 @@
 </div>
 
 <style>
-  .stack { display: grid; gap: 18px; }
+  .stack { display: grid; gap: var(--ca-space-4-5); }
 </style>

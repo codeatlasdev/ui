@@ -84,9 +84,10 @@
 
 <style>
   .rev {
+    --rev-max-inline-size: 360px;
     --p: 0;
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--rev-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;

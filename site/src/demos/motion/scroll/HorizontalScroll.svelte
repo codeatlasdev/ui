@@ -82,9 +82,10 @@
 
 <style>
   .hs {
+    --hs-max-inline-size: 360px;
     --p: 0;
     inline-size: 100%;
-    max-inline-size: 360px;
+    max-inline-size: var(--hs-max-inline-size);
     block-size: 13rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -108,7 +109,7 @@
     padding: 0;
     list-style: none;
     inline-size: 400%;
-    block-size: calc(100% - 4px);
+    block-size: calc(100% - var(--ca-space-1));
     transform: translateX(calc(var(--p) * -75%));
   }
   .hs__slide {
@@ -123,7 +124,7 @@
   .hs__n { font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); color: var(--ca-brand-text); letter-spacing: 0.08em; }
   .hs__title { margin: 0; font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }
   .hs__body { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
-  .hs__bar { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 4px; background: var(--ca-outline-subtle); }
+  .hs__bar { --hs-bar-block-size: 4px; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: var(--hs-bar-block-size); background: var(--ca-outline-subtle); }
   .hs__fill { display: block; block-size: 100%; background: var(--ca-brand-main); transform-origin: left center; transform: scaleX(var(--p)); }
 
   @supports (animation-timeline: scroll()) {

@@ -26,12 +26,13 @@
 
 <style>
   .map {
+    --map-min-height: 160px;
     display: grid;
     place-items: center;
-    min-height: 160px;
+    min-height: var(--map-min-height);
     background: color-mix(in oklab, var(--ca-brand-main) 12%, var(--ca-surface-overlay));
     color: var(--ca-text-secondary);
   }
-  .details { padding: 24px; overflow-y: auto; }
+  .details { padding: var(--ca-space-6); overflow-y: auto; }
   .name { margin: 0; color: var(--ca-text-primary); }
 </style>

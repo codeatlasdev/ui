@@ -67,7 +67,7 @@
 </MotionStage>
 
 <style>
-  .ti { width: 100%; max-width: 380px; }
+  .ti { --ti-max-width: 380px; width: 100%; max-width: var(--ti-max-width); }
   .ti__rail { display: inline-flex; max-inline-size: 100%; }
   /* The package trigger paints its own active pill; hand that job to the sliding one. */
   .ti--ready :global(.ca-tabs-trigger[data-state='active']) { background: transparent; }
@@ -78,7 +78,7 @@
     inline-size: var(--ti-w); border-radius: var(--ca-radius-pill); background: var(--ca-brand-fill);
     transform: translateX(var(--ti-x)); opacity: 0;
   }
-  .ti--ready .ti__pill { opacity: 1; transition: transform 360ms cubic-bezier(0.2, 0, 0, 1), inline-size 360ms cubic-bezier(0.2, 0, 0, 1); }
+  .ti--ready .ti__pill { opacity: 1; transition: transform 360ms var(--ca-ease-emphasized), inline-size 360ms var(--ca-ease-emphasized); }
   .ti--instant .ti__pill { transition: none; }
   .ti__body { margin: var(--ca-space-4) 0 0; color: var(--ca-text-secondary); }
 </style>

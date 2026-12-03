@@ -17,7 +17,7 @@
 
 <style>
   .line { margin: 0; font-size: var(--ca-font-size-body1); color: var(--ca-text-primary); }
-  .mention { color: var(--ca-brand-text); font-weight: 600; text-decoration: none; border-radius: var(--ca-radius-xs); }
+  .mention { color: var(--ca-brand-text); font-weight: var(--ca-font-weight-semibold); text-decoration: none; border-radius: var(--ca-radius-xs); }
   .mention:hover { text-decoration: underline; }
   .name { font-size: var(--ca-font-size-body1); }
   .meta { color: var(--ca-text-secondary); }

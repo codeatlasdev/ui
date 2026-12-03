@@ -37,7 +37,7 @@
 	}
 	.label {
 		margin: 0 0 var(--ca-space-1);
-		font-weight: 600;
+		font-weight: var(--ca-font-weight-semibold);
 		color: var(--ca-text-primary);
 	}
 	.desc {

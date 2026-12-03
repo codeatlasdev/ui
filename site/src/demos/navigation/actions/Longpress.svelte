@@ -15,7 +15,7 @@
 <style>
   .btn {
     min-height: var(--ca-control-height);
-    padding: 12px 24px;
+    padding: var(--ca-space-3) var(--ca-space-6);
     border-radius: var(--ca-radius-md);
     border: 1px solid var(--ca-outline-subtle);
     background: var(--ca-action-hover);

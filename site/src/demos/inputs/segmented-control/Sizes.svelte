@@ -21,7 +21,8 @@
 
 <style>
   .wide {
+    --wide-max-width: 420px;
     width: 100%;
-    max-width: 420px;
+    max-width: var(--wide-max-width);
   }
 </style>

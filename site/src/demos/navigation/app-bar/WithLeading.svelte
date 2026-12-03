@@ -15,5 +15,5 @@
 </Card>
 
 <style>
-  .title { font-weight: 600; color: var(--ca-text-primary); }
+  .title { font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }
 </style>

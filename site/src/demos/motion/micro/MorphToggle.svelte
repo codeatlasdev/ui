@@ -62,7 +62,7 @@
     background: var(--ca-surface-raised);
     color: var(--ca-text-primary);
     cursor: pointer;
-    transition: background 280ms cubic-bezier(0.2, 0, 0, 1);
+    transition: background 280ms var(--ca-ease-emphasized);
   }
   .tg__btn--dark {
     background: var(--ca-brand-fill);
@@ -73,26 +73,28 @@
     outline-offset: var(--ca-focus-ring-offset);
   }
   .tg__icon {
-    inline-size: 26px;
-    block-size: 26px;
+    --tg-icon-inline-size: 26px;
+    --tg-icon-block-size: 26px;
+    inline-size: var(--tg-icon-inline-size);
+    block-size: var(--tg-icon-block-size);
     fill: currentColor;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
-    transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 420ms var(--ca-ease-emphasized);
   }
   .tg__disc {
     stroke: none;
   }
   .tg__rays {
-    transform-origin: 12px 12px;
+    transform-origin: var(--ca-space-3) var(--ca-space-3);
     transition:
-      transform 420ms cubic-bezier(0.2, 0, 0, 1),
-      opacity 280ms cubic-bezier(0.2, 0, 0, 1);
+      transform 420ms var(--ca-ease-emphasized),
+      opacity 280ms var(--ca-ease-emphasized);
   }
   .tg__bite {
-    transform: translate(10px, -10px);
-    transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    transform: translate(var(--ca-space-2-5), calc(var(--ca-space-2-5) * -1));
+    transition: transform 420ms var(--ca-ease-emphasized);
   }
   .tg__btn--dark .tg__icon {
     transform: rotate(-35deg);

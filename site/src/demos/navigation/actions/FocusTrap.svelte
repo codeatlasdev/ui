@@ -18,12 +18,12 @@
 <style>
   .trap {
     flex-basis: 100%;
-    padding: 20px;
+    padding: var(--ca-space-5);
     border-radius: var(--ca-radius-md);
     box-shadow: inset 0 0 0 1px var(--ca-brand-main);
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--ca-space-3);
     align-items: center;
     font-size: var(--ca-font-size-body2);
   }

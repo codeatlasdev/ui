@@ -67,7 +67,7 @@
 </MotionStage>
 
 <style>
-  .hs { width: 100%; max-width: 380px; display: grid; gap: var(--ca-space-2); }
+  .hs { --hs-max-width: 380px; width: 100%; max-width: var(--hs-max-width); display: grid; gap: var(--ca-space-2); }
   .hs__item {
     background: var(--ca-surface-raised); border: var(--ca-border-width) solid var(--ca-outline-subtle);
     border-radius: var(--ca-radius-lg); overflow: hidden;
@@ -80,7 +80,7 @@
   }
   .hs__trigger:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: calc(-1 * var(--ca-border-width-focus)); }
   .hs__item[data-open='true'] :global(.hs__chev) { transform: rotate(180deg); }
-  .hs__trigger :global(.hs__chev) { flex: none; transition: transform 240ms cubic-bezier(0.2, 0, 0, 1); }
+  .hs__trigger :global(.hs__chev) { flex: none; transition: transform var(--ca-duration-base) var(--ca-ease-emphasized); }
   .hs__clip { block-size: var(--h); overflow: hidden; }
   .hs__body { margin: 0; padding: 0 var(--ca-space-4) var(--ca-space-4); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
 </style>

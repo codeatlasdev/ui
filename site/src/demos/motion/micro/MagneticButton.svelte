@@ -95,11 +95,12 @@
 
 <style>
   .mag {
+    --mag-max-inline-size: 320px;
     position: relative;
     display: grid;
     place-items: center;
     inline-size: 100%;
-    max-inline-size: 320px;
+    max-inline-size: var(--mag-max-inline-size);
     min-block-size: 9rem;
   }
   .mag__btn {
@@ -134,7 +135,7 @@
     opacity: 0.55;
     pointer-events: none;
     transform: translate3d(var(--gx), var(--gy), 0);
-    transition: transform 520ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 520ms var(--ca-ease-emphasized);
   }
   @media (pointer: coarse) {
     .mag__btn {

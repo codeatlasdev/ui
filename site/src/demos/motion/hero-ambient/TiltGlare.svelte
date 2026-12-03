@@ -69,7 +69,7 @@
 </MotionStage>
 
 <style>
-  .tilt { perspective: 700px; inline-size: 100%; padding: var(--ca-space-2); }
+  .tilt { --tilt-perspective: 700px; perspective: var(--tilt-perspective); inline-size: 100%; padding: var(--ca-space-2); }
   .tilt__card {
     position: relative;
     aspect-ratio: 1.586;
@@ -92,10 +92,11 @@
   .tilt__row { display: flex; justify-content: space-between; font-size: var(--ca-font-size-body2); }
   /* The glare is a white radial highlight that follows --gx / --gy, always on top of the card. */
   .tilt__glare {
+    --tilt-glare-tint: rgb(255 255 255 / 0.38);
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.38), transparent 55%);
+    background: radial-gradient(circle at var(--gx) var(--gy), var(--tilt-glare-tint), transparent 55%);
     mix-blend-mode: soft-light;
   }
   @media (hover: none), (pointer: coarse) {
