@@ -1,0 +1,50 @@
+# Make it not look generated
+
+A screen can pass every check and still look like every other generated page: a centered headline, three equal cards, a glow behind it, numbers nobody can check. This playbook removes those tells. Run it on a marketing, landing, docs or showcase page, and on any screen someone called "generic". It is not a rebrand: the theme (`ThemeOptions`: preset, style, radius, fonts) is the brand, and a match below is a reason to look, never permission to replace a token.
+
+## 1. Name the surface first
+
+One line before any edit: what the visitor is there to do on **this** page.
+
+| Surface | The visitor is here to | First viewport | Library |
+|---|---|---|---|
+| persuade | understand an offer and act | the promise, the one action in working form (a real button, a real field), the product itself | `Section`, `Container`, a live demo or template |
+| operate | get a task done, again and again | the task; no hero | `AppList`, `AppForm`, `AppSettings`, `PageShell` |
+| read | learn or look something up | the title and the text; no hero | `DocsShell`, `.ca-prose`, `TableOfContents` |
+| showcase | experience the work | the work, large | the gallery stage, `Screen` |
+
+Operate and read surfaces keep the kit and its layouts as they are: the work below is for persuade and showcase, plus the copy and honesty rules, which hold everywhere.
+
+## 2. Look for the tells
+
+Each row is evidence to check on the page in front of you, not a verdict. When one is there, say what it breaks for this visitor (hierarchy, reading, the task, honesty), then make the one change.
+
+| Tell | Why it reads as generated | Instead |
+|---|---|---|
+| Centered headline, two equal buttons, then three equal icon cards | The default composition; nothing about the product decides it | Let the content decide: promise on one side and the product on the other, one lead item larger than the rest, or a single statement with its proof under it |
+| Every section has the same label, title, gray subtitle and grid | One rhythm for every job | Vary width and density by job: proof dense, story narrow, pricing tabular |
+| A tiny uppercase label over every heading | Decoration standing in for a heading that says something | Delete it, or move its words into the heading |
+| A row of big round numbers ("99%", "10x", "150+") | Unsourced, so unbelievable | One real number with its unit, date and source, in a sentence |
+| Testimonials, logos or counts nobody can check | Invented proof | Real and linked, or leave the slot as `TODO(content)` and ask |
+| A mock dashboard drawn from styled boxes | Placeholder that pretends to be product | A real page of the library, live (`PageThumb`, a template route) or a real screenshot |
+| Glow, blur blobs, gradient text, a purple-to-indigo wash | Atmosphere with no job | Flat fills from the theme; the brand color on the one primary action and the current state |
+| Glass on cards, nav and badges at once | Blur as a default skin | `defaultStyle` decides the material; `glass` and `frosted` stay opt-in, on surfaces that float over content |
+| An icon in every card, bullet and heading | Icons as filler | Icons where they speed recognition: nav, controls, status |
+| "Get started" or "Learn more" under every card | One label repeated until it weighs the block | Verb and object ("Copy prompt", "Browse the gallery"); one section-level action instead of one per card |
+| "Unlock", "seamless", "supercharge", "Not just X. A Y." | Copy that could sell anything | What it does, for whom, with a concrete noun or number |
+| A blinking caret, a pulsing dot, a ticker that never stops | Motion that asks for attention forever | Animate a real change once; static status stays static |
+| One radius and one big shadow on everything | No role behind the shape | The theme's radius scale by role (controls small, containers medium); elevation only on what floats |
+
+## 3. The first viewport has one job
+
+At 1280 px and at 390 px: the visitor reads what the product does and sees the one action without scrolling. A persuade hero is one screen tall at most, its headline at most three lines at 1440 px and its action above the fold on a phone. The visual beside it is the product, running: a page of the gallery, a template, a live component.
+
+## 4. Type, space and color come from the theme
+
+- Display and body faces are the theme's (`fonts.display`, `fonts.body`); a headline is at least 2.5 times the body size on desktop, `text-wrap: balance`; body copy `text-wrap: pretty`, 45 to 75 characters a line.
+- Space is the scale (`--ca-space-N`): close for related things, far between groups, farther between sections.
+- One accent with one job: the brand color marks the primary action and the current state.
+
+## 5. Check
+
+The detectors judge what they can measure: run `audit_screen` at 390 and 1280 px, light and dark. `optical-center`, `control-wrap`, `glued-panel`, `tight-stack`, `status-as-action`, `empty-band` and `proportional-digits` catch the craft half of this list; the rest (composition, copy, honesty) goes through the proof gate of [critique](./critique.md): the rule, the measured value, one change. Close with **Made / Decisions / Checked / Left open**; every `TODO(content)` you left goes under **Left open**.

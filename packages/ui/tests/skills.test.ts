@@ -191,9 +191,9 @@ describe("codeatlas-ui router", () => {
 			expect(doc, word).toContain(word);
 	});
 
-	it("links the four playbooks", () => {
+	it("links the five playbooks", () => {
 		const links = relativeLinks(doc);
-		for (const p of ["build-screen", "critique", "polish", "states"])
+		for (const p of ["build-screen", "critique", "polish", "states", "originality"])
 			expect(links, p).toContain(`./playbooks/${p}.md`);
 	});
 
