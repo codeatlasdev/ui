@@ -35,6 +35,11 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 	// `audit`, `compare` and `init` read the viewport table (plain data, no imports).
 	mkdirSync(join(cli, "src/lib/testing"), { recursive: true });
 	cpSync(join(pkgRoot, "src/lib/testing/viewports.ts"), join(cli, "src/lib/testing/viewports.ts"));
+	// `tokens import` derives presets with the palette math, which reads the shipped tones (plain data).
+	cpSync(
+		join(pkgRoot, "src/lib/theme/semantic-tones.ts"),
+		join(cli, "src/lib/theme/semantic-tones.ts")
+	);
 	// `doctor` and `check` read the table of entry points and their optional peers (plain data).
 	cpSync(join(pkgRoot, "src/lib/optional-peers.ts"), join(cli, "src/lib/optional-peers.ts"));
 	// `check` reports under the ids of the rules registry (plain data; its type imports are erased).
