@@ -147,7 +147,7 @@ const scannerInput: Action<HTMLElement, ScannerInputOptions, Record<never, any>>
 
 `import { scrollFocusable } from "@codeatlasdev/ui/actions"`
 
-Makes a scroll container keyboard-reachable only while it actually overflows (WCAG 2.1.1, axe `scrollable-region-focusable`): `tabindex="0"` when content is wider/taller than the box, removed otherwise so non-scrolling tables add no tab stop.
+Makes a scroll container keyboard-reachable only while it actually overflows (WCAG 2.1.1, axe `scrollable-region-focusable`): `tabindex="0"` when content is wider/taller than the box, removed otherwise so non-scrolling tables add no tab stop. While it is a Tab stop it carries `data-ca-scroller`, which draws its focus ring inside.
 
 ```ts
 const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>

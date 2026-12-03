@@ -27,7 +27,7 @@
       gap: var(--ca-space-1-5);
       min-height: var(--ca-touch-target);
       padding: var(--ca-space-4) var(--ca-space-5);
-      border: var(--ca-border-width) solid var(--ca-edge-border, var(--ca-outline-subtle));
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
       border-radius: var(--ca-radius-lg);
       background: var(--ca-surface-raised);
       text-decoration: none;
@@ -36,7 +36,7 @@
         transform var(--ca-duration-fast) var(--ca-ease-standard);
     }
 
-    .ca-link-card:hover { border-color: var(--ca-edge-border, var(--ca-brand-main)); }
+    .ca-link-card:hover { border-color: var(--ca-brand-main); }
     .ca-link-card:active { transform: scale(0.995); }
 
 

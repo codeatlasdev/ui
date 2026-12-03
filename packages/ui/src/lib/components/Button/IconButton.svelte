@@ -201,7 +201,7 @@
     /* Outlined */
     .ca-icon-btn--outlined {
       background: transparent;
-      border: var(--ca-border-width) solid var(--ca-edge-border, var(--ca-brand-main));
+      border: var(--ca-border-width) solid var(--ca-brand-main);
       color: var(--ca-brand-text);
     }
     .ca-icon-btn--outlined:hover:not(:disabled) {
@@ -209,7 +209,7 @@
     }
     /* Neutral tone: border, icon and fills from neutral tokens, never --ca-brand-*. */
     .ca-icon-btn--neutral.ca-icon-btn--outlined {
-      border-color: var(--ca-edge-border, var(--ca-outline-control));
+      border-color: var(--ca-outline-control);
       color: var(--ca-text-primary);
     }
     .ca-icon-btn--neutral:hover:not(:disabled) {
@@ -221,7 +221,7 @@
 
     /* Danger tone (outlined, ghost): error border and icon, tints capped at 10% (#700). */
     .ca-icon-btn--danger.ca-icon-btn--outlined {
-      border-color: var(--ca-edge-border, var(--ca-semantic-error));
+      border-color: var(--ca-semantic-error);
     }
     .ca-icon-btn--danger {
       color: var(--ca-semantic-error);

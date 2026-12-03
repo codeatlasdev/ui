@@ -402,11 +402,20 @@ for (const [part, spec] of Object.entries(PARTS))
 					const cs = getComputedStyle(drawn as HTMLElement) as CSSStyleDeclaration &
 						Record<string, string>;
 					got[name] = PROPS.map((p) => `${p}=${cs[p]}`).join(" ");
+					// A list or menu item shows keyboard focus as a fill in the ring colour (#1670), not a ring.
+					const ringFill = getComputedStyle(html).getPropertyValue("--ca-focus-ring").trim();
+					const probe = document.createElement("i");
+					probe.style.backgroundColor = ringFill;
+					document.body.append(probe);
+					const filled = cs.backgroundColor === getComputedStyle(probe).backgroundColor;
+					probe.remove();
 					flat[name] = halo
 						? /0px 0px 0px 2px/.test(cs.boxShadow)
 							? "halo"
 							: "none"
-						: cs.outlineStyle;
+						: filled
+							? "fill"
+							: cs.outlineStyle;
 				}
 				// A control under `all: unset` (or `outline: none`) loses the base ring: it must draw one.
 				if (!capture)

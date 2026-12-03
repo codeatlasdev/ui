@@ -53,7 +53,7 @@
 <div class="ca-checkbox-wrapper {className}">
 	<!-- The native input is the control (role, keyboard, form, label association); the box around
 	     it only paints. The input covers the box so the whole target is clickable. -->
-	<span class="ca-checkbox" data-ca-ring data-state={dataState} data-disabled={disabled ? "" : undefined}>
+	<span class="ca-checkbox" data-ca-ring data-ca-edge={dataState === "unchecked" || undefined} data-state={dataState} data-disabled={disabled ? "" : undefined}>
 		<input
 			{...rest}
 			bind:this={ref}

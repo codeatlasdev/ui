@@ -37,6 +37,8 @@ export interface PresetTokens {
 	outlineControl: string;
 	/** Keyboard focus ring: >= 3:1 on every surface and on hover/selected fills (it floats 2px off a brand fill). */
 	focusRing: string;
+	/** Text on a fill in the ring colour (a list or menu item under the keyboard): >= 4.5:1. */
+	focusRingContrast: string;
 	/** Text on `--ca-semantic-error-fill` (>= 4.5:1), the pair of `brandContrast`/`brandFill`. */
 	semanticErrorContrast: string;
 
@@ -84,6 +86,7 @@ export interface PresetTokens {
 
 		outlineControl: string;
 		focusRing: string;
+		focusRingContrast: string;
 		semanticErrorContrast: string;
 
 		glassBg: string;
@@ -444,6 +447,11 @@ export function generatePreset(hue: number, chroma = 0.21, lightL = 0.54): Prese
 	const nD = neighbours("dark", surfacesD);
 	const lightRing = solveFocusRing("light", L, c, h, nL);
 	const darkRing = solveFocusRing("dark", darkL, darkC, h, nD);
+	// Text on a fill in the ring colour: white or ink, whichever reads (the ring is `oklch(L C H)`).
+	const onRing = (ring: string) => {
+		const [l, rc, rh] = parseColor(ring) as [number, number, number];
+		return onFill(l, rc, rh);
+	};
 	const errorContrast = onFill(ERROR_FILL.l, ERROR_FILL.c, ERROR_FILL.h);
 
 	// Glass bg uses hue for light, neutral for dark
@@ -477,6 +485,7 @@ export function generatePreset(hue: number, chroma = 0.21, lightL = 0.54): Prese
 		outlineStrong: "oklch(0 0 0 / 0.30)",
 		outlineControl: solveOutlineControl("light", h, nL),
 		focusRing: lightRing,
+		focusRingContrast: onRing(lightRing),
 		semanticErrorContrast: errorContrast,
 
 		// ── Glass (light) ─────────────────────────────────────────
@@ -526,6 +535,7 @@ export function generatePreset(hue: number, chroma = 0.21, lightL = 0.54): Prese
 
 			outlineControl: solveOutlineControl("dark", h, nD),
 			focusRing: darkRing,
+			focusRingContrast: onRing(darkRing),
 			semanticErrorContrast: errorContrast,
 
 			glassBg: "oklch(0.14 0 0 / 0.80)",

@@ -42,26 +42,26 @@
 		"date-preset": "borderTopColor=rgba(0, 0, 0, 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	},
 	"time/light": {
-		"time-item": "borderTopColor=oklch(0.2 0.004 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+		"time-item": "borderTopColor=oklch(1 0 0) outlineStyle=none outlineWidth=3px outlineColor=oklch(1 0 0) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	},
 	"time/dark": {
-		"time-item": "borderTopColor=oklch(0.94 0.003 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+		"time-item": "borderTopColor=oklch(0.1 0 0) outlineStyle=none outlineWidth=3px outlineColor=oklch(0.1 0 0) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	},
 	"controls/light": {
-		"checkbox": "borderTopColor=oklch(0.58 0.008 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
+		"checkbox": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=0px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
 		"switch": "borderTopColor=rgba(0, 0, 0, 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
-		"radio-input": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none",
-		"radio-card": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0.54 0.21 55) 0px 0px 0px 1px inset",
-		"chip-group": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.54 0.21 55) 0px 0px 0px 1px inset",
+		"radio-input": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=0px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none",
+		"radio-card": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=0px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0.54 0.21 55) 0px 0px 0px 1px inset",
+		"chip-group": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=0px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.54 0.21 55) 0px 0px 0px 1px inset",
 		"rating-option": "borderTopColor=oklch(0.51 0.155 88) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=1px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
 		"color-pick": "borderTopColor=oklch(0.42 0.01 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=oklch(0.58 0.008 55) 0px 0px 0px 1px"
 	},
 	"controls/dark": {
-		"checkbox": "borderTopColor=oklch(0.565 0.008 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
+		"checkbox": "borderTopColor=oklch(0.645 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=0px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
 		"switch": "borderTopColor=rgba(0, 0, 0, 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
-		"radio-input": "borderTopColor=oklch(0.63 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none",
-		"radio-card": "borderTopColor=oklch(0.63 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0.63 0.206 55) 0px 0px 0px 1px inset",
-		"chip-group": "borderTopColor=oklch(0.63 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.63 0.206 55) 0px 0px 0px 1px inset",
+		"radio-input": "borderTopColor=oklch(0.645 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=0px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none",
+		"radio-card": "borderTopColor=oklch(0.645 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=0px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0.63 0.206 55) 0px 0px 0px 1px inset",
+		"chip-group": "borderTopColor=oklch(0.645 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=0px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.63 0.206 55) 0px 0px 0px 1px inset",
 		"rating-option": "borderTopColor=oklch(0.86 0.155 88) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=1px borderTopLeftRadius=3.2px borderBottomRightRadius=3.2px boxShadow=none",
 		"color-pick": "borderTopColor=oklch(0.7 0.008 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=oklch(0.565 0.008 55) 0px 0px 0px 1px"
 	},
@@ -140,11 +140,11 @@
 		"kanban-pick": "borderTopColor=oklch(0.94 0.003 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=none"
 	},
 	"chip/light": {
-		"chip": "borderTopColor=oklch(0.7 0 0 / 0.28) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+		"chip": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=0px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=rgba(0, 0, 0, 0) 0px 0px 0px 0px",
 		"chip-delete": "borderTopColor=oklch(0.42 0.01 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=1px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none"
 	},
 	"chip/dark": {
-		"chip": "borderTopColor=oklch(1 0 0 / 0.18) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+		"chip": "borderTopColor=oklch(0.645 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=0px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=rgba(0, 0, 0, 0) 0px 0px 0px 0px",
 		"chip-delete": "borderTopColor=oklch(0.73 0.007 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=1px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=none"
 	},
 	"carousel/light": {
@@ -247,7 +247,7 @@
 		"slider-thumb": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=oklch(0 0 0 / 0.08) 0px 1px 3px 0px, oklch(0 0 0 / 0.04) 0px 1px 2px 0px",
 		"alert-close": "borderTopColor=rgb(0, 0, 0) outlineStyle=solid outlineWidth=2px outlineColor=rgb(0, 0, 0) outlineOffset=1px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
 		"seg-item-sized": "borderTopColor=oklch(0.43 0.199 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=6px borderBottomRightRadius=6px boxShadow=none",
-		"chip-in-row": "borderTopColor=oklch(0.7 0 0 / 0.28) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.955 0.002 55) 0px 0px 0px 4px inset",
+		"chip-in-row": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.955 0.002 55) 0px 0px 0px 4px inset",
 		"file-upload-zone": "borderTopColor=oklch(0 0 0 / 0.08) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=11.2px borderBottomRightRadius=11.2px boxShadow=none"
 	},
 	"own-forms/dark": {
@@ -256,7 +256,7 @@
 		"slider-thumb": "borderTopColor=oklch(0.645 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=50% borderBottomRightRadius=50% boxShadow=oklch(0 0 0 / 0.3) 0px 2px 6px 0px",
 		"alert-close": "borderTopColor=rgb(255, 255, 255) outlineStyle=solid outlineWidth=2px outlineColor=rgb(255, 255, 255) outlineOffset=1px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
 		"seg-item-sized": "borderTopColor=oklch(0.75 0.183 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=6px borderBottomRightRadius=6px boxShadow=none",
-		"chip-in-row": "borderTopColor=oklch(1 0 0 / 0.18) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.15 0.002 55) 0px 0px 0px 4px inset",
+		"chip-in-row": "borderTopColor=oklch(0.645 0.206 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=799.2px borderBottomRightRadius=799.2px boxShadow=oklch(0.15 0.002 55) 0px 0px 0px 4px inset",
 		"file-upload-zone": "borderTopColor=oklch(1 0 0 / 0.08) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=11.2px borderBottomRightRadius=11.2px boxShadow=none"
 	},
 	"own-bubble/light": {
@@ -313,11 +313,11 @@
 	},
 	"own-install/light": {
 		"install-close": "borderTopColor=oklch(0.2 0.004 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.2 0.004 55) outlineOffset=1px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
-		"page-shell-status": "borderTopColor=oklch(0.2 0.004 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+		"page-shell-status": "borderTopColor=oklch(0.2 0.004 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.54 0.21 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	},
 	"own-install/dark": {
 		"install-close": "borderTopColor=oklch(0.94 0.003 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.94 0.003 55) outlineOffset=1px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
-		"page-shell-status": "borderTopColor=oklch(0.94 0.003 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
+		"page-shell-status": "borderTopColor=oklch(0.94 0.003 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.645 0.206 55) outlineOffset=-2px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none"
 	},
 	"own-fields/light": {
 		"tf-input": "borderTopColor=oklch(0.54 0.21 55) outlineStyle=none outlineWidth=3px outlineColor=oklch(0.2 0.004 55) outlineOffset=0px borderTopLeftRadius=8px borderBottomRightRadius=8px boxShadow=oklch(0.54 0.21 55) 0px 0px 0px 2px",

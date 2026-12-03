@@ -54,6 +54,7 @@
   class:ca-chip--sm={size === 'sm'}
   role={onclick ? 'button' : undefined}
   tabindex={onclick ? 0 : undefined}
+  data-ca-edge={onclick ? '' : undefined}
   aria-pressed={onclick ? selected : undefined}
   onclick={onclick}
   data-skeleton={skeleton ? '' : undefined}
@@ -144,8 +145,6 @@
       border-color: color-mix(in oklab, var(--ca-brand-main) 40%, transparent);
       color: var(--ca-brand-text);
     }
-
-    .ca-chip { --ca-focus-offset: var(--ca-border-width-focus); }
 
     .ca-chip__icon {
       display: flex;
