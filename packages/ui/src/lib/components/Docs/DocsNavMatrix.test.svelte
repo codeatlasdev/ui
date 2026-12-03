@@ -1,15 +1,10 @@
 <script lang="ts">
+	import { gettingStartedGroup } from "../../../../tests/docs-nav";
 	import DocsNav from "./DocsNav.svelte";
 	import type { DocsNavGroup } from "./types.js";
 
 	const groups: DocsNavGroup[] = [
-		{
-			label: "Getting started",
-			items: [
-				{ href: "/guide/intro", title: "Introduction" },
-				{ href: "/guide/installation", title: "Installation" },
-			],
-		},
+		gettingStartedGroup,
 		{
 			label: "API",
 			items: [

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Home, Settings, Users, FileText } from "@lucide/svelte";
+	import { FileText, Home } from "@lucide/svelte";
+import { appModule, dashItem, docsItem, settingsModule, usersItem } from "../../../../tests/nav-fixtures";
 	import AppShellLayout from "./AppShellLayout.svelte";
 	import SiteHeader from "../SiteHeader/SiteHeader.svelte";
 	import type { NavModule } from "./types.js";
@@ -32,37 +33,19 @@
 	let { pathname = "/app/dashboard", onNavigate, full = false, single = false, ownMain = false, mainId = "main", persist = false, root = false, panelWidth, resizablePanel = false, mobileBreakpoint, fullscreen = false }: Props = $props();
 
 	const modules: NavModule[] = [
-		{
-			id: "app",
-			label: "Application",
-			icon: Home,
-			basePath: "/app",
-			items: [
-				{ id: "dash", label: "Dashboard", icon: Home, path: "/app/dashboard" },
-				{ id: "docs", label: "Documents", icon: FileText, path: "/app/docs", badge: 3 },
-				{
-					label: "Admin",
-					items: [{ id: "usr", label: "Users", icon: Users, path: "/app/users" }],
-				},
-				{
-					label: "Reports",
-					items: [{ id: "rep", label: "Weekly", icon: FileText, path: "/app/reports/weekly" }],
-				},
-			],
-		},
-		{
-			id: "cfg",
-			label: "Settings",
-			icon: Settings,
-			basePath: "/settings",
-			items: [
-				{ id: "gen", label: "General", icon: Settings, path: "/settings/general" },
-				{ id: "sec", label: "Security", icon: Settings, path: "/settings/security" },
-			],
-		},
+		appModule([
+			dashItem,
+			{ ...docsItem, badge: 3 },
+			{ label: "Admin", items: [usersItem] },
+			{
+				label: "Reports",
+				items: [{ id: "rep", label: "Weekly", icon: FileText, path: "/app/reports/weekly" }],
+			},
+		]),
+		settingsModule,
 	];
 
-	const singleModules: NavModule[] = [modules[0], { ...modules[1], items: [modules[1].items[0]] }];
+	const singleModules: NavModule[] = [modules[0], { ...settingsModule, items: [settingsModule.items[0]] }];
 	const rootModules: NavModule[] = [
 		{
 			id: "home",
@@ -74,7 +57,7 @@
 				{ id: "reports", label: "Reports", icon: FileText, path: "/reports" },
 			],
 		},
-		modules[1],
+		settingsModule,
 	];
 	const mods = $derived(root ? rootModules : single ? singleModules : modules);
 </script>

@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { untrack } from "svelte";
-	import { Tag } from "@lucide/svelte";
-	import CardChip from "./CardChip.svelte";
-	import CardMeta from "./CardMeta.svelte";
+	import KanbanQuietCard from "./KanbanQuietCard.test.svelte";
 	import Kanban, { type KanbanColumn } from "./Kanban.svelte";
 
 	type Card = { id: string; title: string; labels: string[] };
@@ -27,22 +25,9 @@
 <div data-testid="matrix" style:width style="height: 560px; display: flex; padding: 16px; box-sizing: border-box">
 	<Kanban {columns} getId={(c) => c.id} variant="quiet" {density} label="Quiet board">
 		{#snippet card(item)}
-			<strong class="title">{item.title}</strong>
-			<CardMeta>#{item.id} · 12 Nov</CardMeta>
-			<div class="chips">
-				{#each item.labels as label, i (label)}
-					<CardChip dot={i ? "var(--ca-semantic-warning)" : "var(--ca-semantic-info)"}>{label}</CardChip>
-				{/each}
-				<CardChip>
-					{#snippet icon()}<Tag />{/snippet}
-					Owner
-				</CardChip>
-			</div>
+			<KanbanQuietCard title={item.title} labels={item.labels}>
+				{#snippet meta()}#{item.id} · 12 Nov{/snippet}
+			</KanbanQuietCard>
 		{/snippet}
 	</Kanban>
 </div>
-
-<style>
-	.title { display: block; font-size: var(--ca-font-size-label); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
-	.chips { display: flex; flex-wrap: wrap; gap: var(--ca-space-1); }
-</style>
