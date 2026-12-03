@@ -44,6 +44,7 @@
   import TextField from '../TextField/TextField.svelte';
   import Pagination from '../Pagination/Pagination.svelte';
   import { Search } from '@lucide/svelte';
+  import '../page-title.css';
   import { tick } from 'svelte';
   import { propertyVisible, type DisplayProperties, type PropertyVisible } from '../DisplayOptions/properties.js';
   import IconButton from '../Button/IconButton.svelte';
@@ -304,25 +305,6 @@
       flex-shrink: 0;
     }
 
-    .ca-app-list__meta { flex: 1; min-width: 0; }
-
-    .ca-app-list__title {
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-shell-title-size, var(--ca-font-size-h5));
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      margin: 0 0 var(--ca-space-0-5);
-      line-height: var(--ca-line-height-tight);
-    }
-
-    .ca-app-list__desc {
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-      margin: 0;
-      line-height: var(--ca-line-height-snug);
-    }
 
     .ca-app-list__actions {
       display: flex;

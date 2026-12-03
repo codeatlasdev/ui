@@ -10,6 +10,7 @@
   import { storageGet, storageSet } from '../../utils/local-storage.js';
   import Button from '../Button/Button.svelte';
   import InstallGuide from './InstallGuide.svelte';
+  import '../dismiss-button.css';
 
   /** The Chromium event: not in `lib.dom`, fired when the page meets the installability criteria. */
   interface BeforeInstallPromptEvent extends Event {
@@ -268,30 +269,6 @@
 
 
 
-    .ca-install__close {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-space-7);
-      height: var(--ca-space-7);
-      border-radius: var(--ca-radius-sm);
-      --ca-edge-focus: currentColor;
-      --ca-focus-offset: var(--ca-border-width);
-      border: none;
-      background: transparent;
-      color: inherit;
-      cursor: pointer;
-      opacity: 0.6;
-      transition: opacity var(--ca-duration-fast) var(--ca-ease-standard),
-                  background var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    .ca-install__close:hover {
-      opacity: 1;
-      background: var(--ca-action-hover);
-    }
-
-    .ca-install__close:focus-visible { opacity: 1; }
+    .ca-install__close { color: inherit; }
 }
 </style>

@@ -364,22 +364,25 @@
       aria-label={t().commandPalette.commands}
       aria-busy={searchStatus === 'loading' ? 'true' : undefined}
     >
-      {#snippet commandRow(command: PaletteCommand, withGroup: boolean)}
-        {@const i = indexOf.get(command) ?? -1}
-        {@const Icon = command.icon}
+      <!-- One option: the button, the active state and the pointer, around the parts the caller gives. -->
+      {#snippet optionRow(item: AnyItem, label: string, Icon?: IconComponent, description?: string, module?: string)}
+        {@const i = indexOf.get(item) ?? -1}
         <button
           role="option"
           aria-selected={i === selectedIndex}
           class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
           data-highlighted={i === selectedIndex ? '' : undefined}
-          onclick={() => clickItem(command)}
+          onclick={() => clickItem(item)}
           onmousemove={() => { selectedIndex = i; }}
         >
           {#if Icon}<Icon size={14} class="ca-cmd-item__icon" />{/if}
-          <span class="ca-cmd-item__label">{command.label}</span>
-          {#if command.description}<span class="ca-cmd-item__description">{command.description}</span>{/if}
-          {#if withGroup}<span class="ca-cmd-item__module">{command.group ?? t().commandPalette.actions}</span>{/if}
+          <span class="ca-cmd-item__label">{label}</span>
+          {#if description}<span class="ca-cmd-item__description">{description}</span>{/if}
+          {#if module}<span class="ca-cmd-item__module">{module}</span>{/if}
         </button>
+      {/snippet}
+      {#snippet commandRow(command: PaletteCommand, withGroup: boolean)}
+        {@render optionRow(command, command.label, command.icon, command.description, withGroup ? (command.group ?? t().commandPalette.actions) : undefined)}
       {/snippet}
       {#if filtering}
         {#each shownCommands as command (command.id)}{@render commandRow(command, true)}{/each}
@@ -396,20 +399,7 @@
         <!-- Filtered: local items first, then server results by group -->
         {#if localFiltered.length > 0}
           {#each localFiltered as item}
-            {@const i = indexOf.get(item) ?? -1}
-            {@const Icon = item.icon}
-            <button
-              role="option"
-              aria-selected={i === selectedIndex}
-              class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
-          data-highlighted={i === selectedIndex ? '' : undefined}
-              onclick={() => clickItem(item)}
-              onmousemove={() => { selectedIndex = i; }}
-            >
-              <Icon size={14} class="ca-cmd-item__icon" />
-              <span class="ca-cmd-item__label">{item.label}</span>
-              <span class="ca-cmd-item__module">{item.moduleLabel}</span>
-            </button>
+            {@render optionRow(item, item.label, item.icon, undefined, item.moduleLabel)}
           {/each}
         {/if}
         {#if serverGroups.size > 0}
@@ -417,17 +407,7 @@
             <div class="ca-cmd-group">
               {#if groupLabel}<div class="ca-cmd-group__label">{groupLabel}</div>{/if}
               {#each items as item}
-                {@const i = indexOf.get(item) ?? -1}
-                <button
-                  role="option"
-                  aria-selected={i === selectedIndex}
-                  class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
-          data-highlighted={i === selectedIndex ? '' : undefined}
-                  onclick={() => clickItem(item)}
-                  onmousemove={() => { selectedIndex = i; }}
-                >
-                  <span class="ca-cmd-item__label">{item.label}</span>
-                </button>
+                {@render optionRow(item, item.label)}
               {/each}
             </div>
           {/each}
@@ -438,19 +418,7 @@
           <div class="ca-cmd-group">
             <div class="ca-cmd-group__label">{groupLabel}</div>
             {#each items as item}
-              {@const i = indexOf.get(item) ?? -1}
-              {@const Icon = item.icon}
-              <button
-                role="option"
-                aria-selected={i === selectedIndex}
-                class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
-          data-highlighted={i === selectedIndex ? '' : undefined}
-                onclick={() => clickItem(item)}
-                onmousemove={() => { selectedIndex = i; }}
-              >
-                <Icon size={14} class="ca-cmd-item__icon" />
-                <span class="ca-cmd-item__label">{item.label}</span>
-              </button>
+              {@render optionRow(item, item.label, item.icon)}
             {/each}
           </div>
         {/each}

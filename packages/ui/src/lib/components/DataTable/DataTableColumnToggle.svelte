@@ -7,6 +7,7 @@
   import { createTriggerProps } from '../Popover/trigger.js';
   import { SlidersHorizontal, Check } from '@lucide/svelte';
   import type { CaTable } from './table-hook.svelte.js';
+  import './data-table-controls.css';
   import type { RowData } from '@tanstack/svelte-table';
   const t = useMessages(dataTable);
 
@@ -131,23 +132,6 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    :global(.ca-col-toggle__trigger) {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--ca-space-1-5);
-      height: var(--ca-control-height-sm);
-      padding: 0 var(--ca-space-2-5);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-control);
-      background: transparent;
-      cursor: pointer;
-      font-size: var(--ca-font-size-body2);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-secondary);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard),
-                  border-color var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
     :global(.ca-col-toggle__trigger:hover) {
       background: var(--ca-action-hover);
       border-color: var(--ca-outline-strong);
@@ -162,35 +146,9 @@
       box-shadow: var(--ca-shadow-lg);
     }
 
-    :global(.ca-col-toggle__item) {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      width: 100%;
-      padding: var(--ca-space-1-5) var(--ca-space-2-5);
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-      border-radius: var(--ca-radius-sm);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
-      text-align: left;
-    }
-
     :global(.ca-col-toggle__item:hover),
     :global(.ca-col-toggle__item:focus) {
       background: var(--ca-action-hover);
-    }
-
-    :global(.ca-col-toggle__check) {
-      width: var(--ca-space-3-5);
-      height: var(--ca-space-3-5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ca-brand-text);
-      flex-shrink: 0;
     }
 }
 </style>

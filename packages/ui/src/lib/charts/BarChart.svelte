@@ -3,6 +3,7 @@
 	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
+	import { chartStatus, valueFormatting } from "./option.js";
 	import { barSeries } from "./series/bar.js";
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
@@ -43,22 +44,20 @@
 		loading = false,
 		...rest
 	}: Props = $props();
-	const status = $derived(
-		loading ? "loading" : empty || series.every((s) => !s.data.length) ? "empty" : "ready"
-	);
+	const status = $derived(chartStatus(loading, empty, series.some((s) => s.data.length > 0)));
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
-	const tick = $derived(axisFormatter ?? valueFormatter);
+	const fmt = $derived(valueFormatting(valueFormatter, axisFormatter));
 
 	const option = $derived<EChartsOption>(
 		withChartTheme({
 			xAxis: horizontal
-				? { type: "value", axisLabel: tick ? { formatter: (v: number) => tick(v) } : undefined }
+				? { type: "value", axisLabel: fmt.axisLabel }
 				: { type: "category", data: categories },
 			yAxis: horizontal
 				? { type: "category", data: categories, inverse: true }
-				: { type: "value", axisLabel: tick ? { formatter: (v: number) => tick(v) } : undefined },
-			tooltip: valueFormatter ? { valueFormatter: (v) => valueFormatter(v as number) } : undefined,
+				: { type: "value", axisLabel: fmt.axisLabel },
+			tooltip: fmt.tooltip,
 			series: series.map((s) =>
 				barSeries({
 					name: s.name,

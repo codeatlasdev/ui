@@ -11,6 +11,7 @@
   import type { IconComponent } from '../../types.js';
   import Badge from '../Badge/Badge.svelte';
   import { Ellipsis, ListFilter } from '@lucide/svelte';
+  import '../page-title.css';
   import { devWarn } from '../../utils/dev-warn.js';
   import Chip from '../Chip/Chip.svelte';
   import Popover from '../Popover/Popover.svelte';
@@ -381,17 +382,6 @@
     .ca-page-shell__heading > .ca-page-shell__title { margin: 0; }
     .ca-page-shell__count,
     .ca-page-shell__extra { display: inline-flex; align-items: center; flex-shrink: 0; }
-
-    .ca-page-shell__title {
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-shell-title-size, var(--ca-font-size-h5));
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      margin: 0 0 var(--ca-space-0-5);
-      line-height: var(--ca-line-height-tight);
-    }
 
     .ca-page-shell__title--display {
       font-size: var(--ca-font-size-display-3);

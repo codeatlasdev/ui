@@ -292,8 +292,10 @@
     .ca-docs-search-btn__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
     .ca-docs-search-btn :global(.ca-kbd) { flex-shrink: 0; margin-left: var(--ca-space-1); }
 
-    .ca-docs-icon {
-      display: none;
+    /* The built-in icon buttons and the consumer's own actions share one 44px box, colour and hover. */
+    .ca-docs-icon,
+    .ca-docs-actions > :global(a),
+    .ca-docs-actions > :global(button) {
       align-items: center;
       justify-content: center;
       width: var(--ca-touch-target);
@@ -304,27 +306,17 @@
       color: var(--ca-text-secondary);
       cursor: pointer;
     }
+    .ca-docs-icon:hover,
+    .ca-docs-actions > :global(a:hover),
+    .ca-docs-actions > :global(button:hover) { color: var(--ca-text-primary); background: var(--ca-action-hover); }
 
-    .ca-docs-icon:hover { color: var(--ca-text-primary); background: var(--ca-action-hover); }
+    .ca-docs-icon { display: none; }
 
     /* Consumer actions (links or buttons) get the same 44px box, color and focus as built-in icons,
        so a plain <a><Icon/></a> can never sit off-axis or show the UA link/visited color. */
     .ca-docs-actions { display: flex; align-items: center; }
     .ca-docs-actions > :global(a),
-    .ca-docs-actions > :global(button) {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-touch-target);
-      height: var(--ca-touch-target);
-      border: none;
-      border-radius: var(--ca-radius-control);
-      background: transparent;
-      color: var(--ca-text-secondary);
-      cursor: pointer;
-    }
-    .ca-docs-actions > :global(a:hover),
-    .ca-docs-actions > :global(button:hover) { color: var(--ca-text-primary); background: var(--ca-action-hover); }
+    .ca-docs-actions > :global(button) { display: inline-flex; }
 
     :global(.ca-docs-theme.ca-rail-btn) {
       flex: 0 0 auto;

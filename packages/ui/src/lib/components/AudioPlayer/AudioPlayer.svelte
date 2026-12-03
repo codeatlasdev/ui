@@ -12,6 +12,7 @@
   import Spinner from '../Spinner/Spinner.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { audioPlayer } from '../../i18n/groups/audioPlayer.js';
+  import { scrubTime, setMediaTime } from '../../utils/media-seek.js';
   const t = useMessages(audioPlayer);
 
   /**
@@ -222,10 +223,7 @@
       attached = true;
       await Promise.resolve();
     }
-    // Before metadata arrives the element ignores the assignment: apply it when it does.
-    if (audio.readyState >= 1) audio.currentTime = next;
-    else
-      audio.addEventListener('loadedmetadata', () => audio && (audio.currentTime = next), { once: true });
+    setMediaTime(audio, next);
   }
 
   const STEPS: Record<string, number> = {
@@ -249,11 +247,8 @@
 
   function seekFromPointer(e: PointerEvent) {
     if (!scrubber || total <= 0) return;
-    const r = scrubber.getBoundingClientRect();
-    if (r.width <= 0) return;
-    let f = (e.clientX - r.left) / r.width;
-    if (getComputedStyle(scrubber).direction === 'rtl') f = 1 - f;
-    void seekTo(Math.min(1, Math.max(0, f)) * total);
+    const at = scrubTime(scrubber, e.clientX, total);
+    if (at !== undefined) void seekTo(at);
   }
   function onPointerdown(e: PointerEvent) {
     if (failed || e.button !== 0) return;

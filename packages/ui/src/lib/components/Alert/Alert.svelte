@@ -5,6 +5,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { CheckCircle2, AlertTriangle, XCircle, Info, X } from '@lucide/svelte';
+  import '../dismiss-button.css';
   const t = useMessages(alert);
 
   /**
@@ -123,30 +124,6 @@
       line-height: var(--ca-line-height-relaxed);
     }
 
-    .ca-alert__close {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-space-7);
-      height: var(--ca-space-7);
-      border-radius: var(--ca-radius-sm);
-      --ca-edge-focus: currentColor;
-      --ca-focus-offset: var(--ca-border-width);
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      opacity: 0.6;
-      transition: opacity var(--ca-duration-fast) var(--ca-ease-standard),
-                  background var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    .ca-alert__close:hover {
-      opacity: 1;
-      background: var(--ca-action-hover);
-    }
-
-    .ca-alert__close:focus-visible { opacity: 1; }
 
     /* Success */
     .ca-alert--success {

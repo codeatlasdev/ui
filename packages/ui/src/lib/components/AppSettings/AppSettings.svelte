@@ -5,6 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appSettings } from '../../i18n/groups/appSettings.js';
   import PageBack from '../PageShell/PageBack.svelte';
+  import '../page-title.css';
   /**
    * AppSettings: settings/preferences page layout.
    *
@@ -232,25 +233,6 @@
 
     .ca-app-settings__leading { flex-shrink: 0; }
 
-    .ca-app-settings__meta { flex: 1; min-width: 0; }
-
-    .ca-app-settings__title {
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-shell-title-size, var(--ca-font-size-h5));
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      margin: 0 0 var(--ca-space-0-5);
-      line-height: var(--ca-line-height-tight);
-    }
-
-    .ca-app-settings__desc {
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-      margin: 0;
-      line-height: var(--ca-line-height-snug);
-    }
 
     .ca-app-settings__actions {
       display: flex;
