@@ -245,7 +245,9 @@
       <TabsTrigger value="looks">Looks</TabsTrigger>
       <TabsTrigger value="generate">Generate</TabsTrigger>
     </TabsList>
-    <TabsContent value="controls"><Controls {theme} {patch} /></TabsContent>
+    <TabsContent value="controls">
+      <Controls {theme} {patch} onsection={(id) => { if (id === 'inputs') screen = 'form'; }} />
+    </TabsContent>
     <TabsContent value="looks"><LooksPanel {theme} onpick={pickLook} /></TabsContent>
     <TabsContent value="generate"><GeneratePanel {theme} onapply={applyGenerated} /></TabsContent>
   </Tabs>

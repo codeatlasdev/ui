@@ -103,6 +103,12 @@ export interface StudioState {
 	buttonGap?: string;
 	/** How every field is drawn (`components.field.variant`). Absent = the surface style's own. */
 	fieldVariant?: "outlined" | "filled" | "underline";
+	/** Height of every field and button in px (`components.field.height`). Absent = 36. */
+	controlHeight?: number;
+	/** Border of every field in px (`components.field.borderWidth`). Absent = the border width. */
+	fieldBorder?: number;
+	/** `false`: an invalid field shows only its error border, no ring (`components.textField.errorRing`). */
+	fieldErrorRing?: boolean;
 }
 
 /** What a brand-new studio shows: the package default with a neutral blue brand. */
@@ -248,7 +254,12 @@ export function toThemeOptions(s: StudioState): ThemeOptions {
 				tracking: s.buttonTracking,
 				gap: s.buttonGap,
 			},
-			field: { variant: s.fieldVariant },
+			field: {
+				variant: s.fieldVariant,
+				height: s.controlHeight === undefined ? undefined : `${s.controlHeight}px`,
+				borderWidth: s.fieldBorder === undefined ? undefined : `${s.fieldBorder}px`,
+			},
+			textField: { errorRing: s.fieldErrorRing === false ? "none" : undefined },
 		},
 	};
 	// A built-in preset is only named, never redefined.
@@ -408,6 +419,9 @@ export function sanitizeState(raw: unknown): StudioState {
 	if (safeText(r.buttonGap, 12)) s.buttonGap = r.buttonGap as string;
 	if (oneOf(r.fieldVariant, ["outlined", "filled", "underline"]))
 		s.fieldVariant = r.fieldVariant as StudioState["fieldVariant"];
+	if (num(r.controlHeight, 28, 56)) s.controlHeight = r.controlHeight as number;
+	if (num(r.fieldBorder, 0, 4)) s.fieldBorder = r.fieldBorder as number;
+	if (r.fieldErrorRing === false) s.fieldErrorRing = false;
 	return s;
 }
 
