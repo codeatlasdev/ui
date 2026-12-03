@@ -75,4 +75,16 @@ describe("AppShell sections: per module (#1173)", () => {
 			.element(page.getByRole("link", { name: "Clientes" }))
 			.toHaveAttribute("aria-current", "page");
 	});
+
+	it("a section trigger centres its label: hover and focus fill the box around it", async () => {
+		await render(Harness, {});
+		const trigger = button("Cadastros").element();
+		const label = trigger.querySelector(".ca-section__label");
+		const middle = (el: Element) => {
+			const r = el.getBoundingClientRect();
+			return r.top + r.height / 2;
+		};
+		expect(label).not.toBeNull();
+		expect(Math.abs(middle(trigger) - middle(label as Element))).toBeLessThanOrEqual(1);
+	});
 });

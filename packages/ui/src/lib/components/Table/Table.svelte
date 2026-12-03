@@ -451,7 +451,6 @@
       /* A leading selection cell (`.ca-col-check`) is the header's first item: checkbox, identity, actions on one
          line. The identity starts in the value column, so the name lines up with the values under it. */
       .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:first-child) {
-        grid-column: 1;
         align-self: center;
         justify-self: start;
         display: flex;

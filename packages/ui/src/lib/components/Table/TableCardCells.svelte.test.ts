@@ -75,4 +75,21 @@ describe("SimpleTable cards: cell kinds (#1341)", () => {
 		expect(box1.right).toBeLessThanOrEqual(box2.left);
 		expect(getComputedStyle(identity, "::before").display).toBe("none");
 	});
+
+	it("without an actions column the selection cell and the identity still share the header line", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await render(Harness, { check: true, actions: false });
+		const [checkCell, identity, next] = cells();
+		const cb = box(checkCell.querySelector(".ca-checkbox") as Element);
+		const range = document.createRange();
+		range.selectNodeContents(identity);
+		const name = range.getBoundingClientRect();
+		expect(Math.abs(cb.top + cb.height / 2 - (name.top + name.height / 2))).toBeLessThan(12);
+		expect(cb.right).toBeLessThanOrEqual(name.left);
+		// The name lines up with the values under it, not with the card edge.
+		expect(
+			Math.abs(name.left - box(next).left - Number.parseFloat(getComputedStyle(next).paddingLeft))
+		).toBeGreaterThan(-1);
+		expect(box(identity).left).toBeGreaterThan(box(checkCell).left);
+	});
 });

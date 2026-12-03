@@ -4,7 +4,7 @@
 	import Chip from "../Chip/Chip.svelte";
 	import SimpleTable from "./Table.svelte";
 
-	let { scroll = "x", multi = true, hoverActions = false, check = false }: { scroll?: "x" | "none"; multi?: boolean; hoverActions?: boolean; check?: boolean } = $props();
+	let { scroll = "x", multi = true, hoverActions = false, check = false, actions = true }: { scroll?: "x" | "none"; multi?: boolean; hoverActions?: boolean; check?: boolean; actions?: boolean } = $props();
 </script>
 
 <div class="frame">
@@ -15,7 +15,7 @@
 				<th scope="col">Endpoint</th>
 				<th scope="col">Events</th>
 				<th scope="col">Attempts</th>
-				<th scope="col"><span class="ca-sr-only">Actions</span></th>
+				{#if actions}<th scope="col"><span class="ca-sr-only">Actions</span></th>{/if}
 			</tr>
 		</thead>
 		<tbody>
@@ -28,12 +28,14 @@
 					</div>
 				</td>
 				<td>3</td>
+				{#if actions}
 				<td>
 					<div class={hoverActions ? "ca-row-actions" : undefined}>
 						<IconButton aria-label="Edit" variant="ghost">E</IconButton>
 						<IconButton aria-label="Delete" variant="ghost">D</IconButton>
 					</div>
 				</td>
+				{/if}
 			</tr>
 		</tbody>
 	</SimpleTable>
