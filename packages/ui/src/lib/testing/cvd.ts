@@ -3,7 +3,7 @@
  * linear sRGB. `protan` (no L cones), `deutan` (no M cones), `tritan` (no S cones). For a check that a pair of
  * colours still differs: compare the OKLab lightness of the simulated colours, since hue collapses.
  */
-import { hexToRgb, rgbToHex, srgbDecode, srgbEncode } from "../utils/css-color.js";
+import { hexToRgb, rgbToHex, srgbDecode, srgbEncode } from "../utils/color-space.js";
 
 export type CvdType = "protan" | "deutan" | "tritan";
 

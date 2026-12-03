@@ -7,7 +7,7 @@
  * Crimson = generate(26, 0.23, 0.44)
  */
 
-import { hexToRgb, oklchToRgb, rgbToHex, rgbToOklch, WCAG, wcagRatio } from "./css-color.js";
+import { hexToRgb, oklchToRgb, rgbToHex, rgbToOklch, WCAG, wcagRatio } from "./color-space.js";
 
 export interface PresetTokens {
 	// ── Light ──────────────────────────────────────────────────

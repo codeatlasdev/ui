@@ -1,5 +1,5 @@
 import { DEV } from "esm-env";
-import { WCAG, wcagRatio } from "./css-color.js";
+import { WCAG, wcagRatio } from "./color-space.js";
 import { devWarn } from "./dev-warn.js";
 
 type RGBA = [number, number, number, number];

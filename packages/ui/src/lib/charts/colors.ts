@@ -1,5 +1,5 @@
 // ─── Chart colour maths (#1129): pure, canvas-safe hex in and out ───────────────
-import { hexToRgb, relativeLuminance, WCAG } from "../utils/css-color.js";
+import { hexToRgb, relativeLuminance, WCAG } from "../utils/color-space.js";
 import { contrastRatio, hexToOklch, oklchToHex } from "../utils/palette-generator.js";
 
 const hex = (l: number, c: number, h: number) =>

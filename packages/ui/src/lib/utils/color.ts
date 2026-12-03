@@ -11,7 +11,7 @@ import {
 	srgbEncode,
 	WCAG,
 	wcagRatio,
-} from "./css-color.js";
+} from "./color-space.js";
 import { compositeOver, evalColor } from "./css-color-mix.js";
 import { hexToOklch, oklchToHex } from "./palette-generator.js";
 

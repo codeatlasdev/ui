@@ -2,12 +2,12 @@ import { describe, expect, it } from "bun:test";
 import {
 	hexToRgb,
 	oklchToRgb,
-	readableOn,
 	rgbToHex,
 	rgbToOklch,
 	WCAG,
 	wcagRatio,
-} from "../src/lib/utils/css-color.js";
+} from "../src/lib/utils/color-space.js";
+import { readableOn } from "../src/lib/utils/css-color.js";
 
 // The one home of the sRGB / WCAG / OKLab maths; every other module imports it.
 describe("css-color maths", () => {
