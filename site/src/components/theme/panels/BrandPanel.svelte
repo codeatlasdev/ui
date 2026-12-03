@@ -111,8 +111,14 @@
   .ts-stack {
     display: flex;
     flex-direction: column;
-    gap: var(--ca-space-4);
+    gap: var(--ca-space-5);
     min-width: 0;
+  }
+  /* Each group after the brand starts on a hairline: the eye reads color, preset, scheme and contrast as
+     four steps, not one list. */
+  .ts-stack > .ts-field {
+    padding-block-start: var(--ca-space-5);
+    border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
   }
   .ts-field {
     display: flex;
@@ -133,7 +139,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--ca-space-1);
+    gap: var(--ca-space-1-5);
   }
   .ts-issues {
     list-style: disc;

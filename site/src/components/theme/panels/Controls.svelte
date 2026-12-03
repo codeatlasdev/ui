@@ -14,11 +14,12 @@
   }
   let { theme, patch }: Props = $props();
 
-  let open = $state<string[]>(['brand', 'surfaces']);
+  // One group open at a time: the column shows one job, not six stacked panels.
+  let open = $state<string>('brand');
 </script>
 
 <div class="ts-controls">
-  <Accordion type="multiple" bind:value={open}>
+  <Accordion type="single" bind:value={open}>
     <AccordionItem value="brand" title="Brand"><BrandPanel {theme} {patch} /></AccordionItem>
     <AccordionItem value="surfaces" title="Surfaces"><SurfacesPanel {theme} {patch} /></AccordionItem>
     <AccordionItem value="style" title="Style"><StylePanel {theme} {patch} /></AccordionItem>
