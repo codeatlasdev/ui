@@ -156,7 +156,7 @@ An app screen is almost always one of a few things. `Screen` takes that as `kind
 </Screen>
 ```
 
-`Boundary` is the data lifecycle in one piece. It waits a second (`delay`, 1000 ms) before it shows a skeleton, so a fast load never flashes one; it draws that skeleton in the final shape of the content (`list:8`, `record:6`, `cards:4`), so nothing jumps when the data lands; it warns in development when a collection has no empty state; and it shows the error with a retry. `createResource` from `@codeatlasdev/ui/resource` is the load: a `reload()` aborts the one in flight, and the entry weighs under 0.6 kB of its own code.
+`Boundary` is the data lifecycle in one piece. It waits a second (`delay`, 1000 ms) before it shows a skeleton, so a fast load never flashes one; it draws that skeleton in the final shape of the content (`list:8`, `record:6`, `cards:4`), so nothing jumps when the data lands; it warns in development when a collection has no empty state; and it shows the error with a retry. `createResource` from `@codeatlasdev/ui/resource` is the load: a `reload()` aborts the one in flight, and the entry is 617 bytes of its own code, gzip.
 
 <Live title="Boundary and createResource" hint="Pick how the load ends, then load again. The delay is shortened to 300 ms here so you see the skeleton." src={DataLifecycleSrc} minHeight={300} minHeightMobile={340}>
   <DataLifecycle client:visible />
@@ -270,7 +270,7 @@ For devices that cannot keep up, `data-ca-perf="low"` (or `auto` while live medi
 
 <Section id="kit" n={10} title="Fifty new entry points">
 
-The package went from 26 entry points to 76. Each one is a separate import, so an app pays only for what it uses, and each code entry has a gzip ceiling in `size-limit.json` that a build cannot exceed.
+The package went from 26 entry points to 76: 44 of the 50 new ones are code, the other 6 stylesheets and JSON. Each one is a separate import, so an app pays only for what it uses, and each code entry has a gzip ceiling in `size-limit.json` that a build cannot exceed.
 
 <Live title="The new entries" hint="Pick a group. The bar is the entry's gzip ceiling against the largest in its group.">
   <EntryMap client:visible />
@@ -290,7 +290,7 @@ The suite doubled, from 456 test files to 954, and got faster to run: a change r
 
 What it cost, stated plainly:
 
-- **Size.** The gzip ceiling for an app that imports only `Button` went from 25.1 kB to 29.5 kB, and `styles/global.css` from 16.8 kB to 17.7 kB. Defaults that fix contrast, text and focus for everyone are paid by everyone. The new entries cost nothing until imported.
+- **Size.** The gzip ceiling for an app that imports only `Button` went from 25.7 kB to 30.2 kB, and `styles/global.css` from 17.3 kB to 18.2 kB (gzip, `size-limit.json` at the 4.6.0 tag and now; 1 kB is 1000 bytes). Defaults that fix contrast, text and focus for everyone are paid by everyone. The new entries cost nothing until imported.
 - **32 changes you can observe** after upgrading, listed below with what to do; `bunx @codeatlasdev/ui migrate --from 4 --to 5` and the MCP tool `get_migration` give an agent the same list.
 - **Not done.** One test flake (#1035) is still open because it has not been reproduced. Six issues were closed as not planned, each with the reason written on it.
 
