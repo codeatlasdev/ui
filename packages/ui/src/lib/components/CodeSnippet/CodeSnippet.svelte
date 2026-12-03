@@ -79,6 +79,8 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-code-snippet {
+      /* The light-mode comment colour where the shiki theme's own (#66707B) misses 4.5:1 on the glass surface. */
+      --ca-code-snippet-comment-light: rgb(90 99 109);
       border-radius: var(--ca-radius-lg);
       overflow: hidden;
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
@@ -144,9 +146,7 @@
     }
 
     /* github-light-high-contrast comments (#66707B) sit at 4.48:1 on the glass surface; nudge to AA. */
-    /* The selector matches the colour shiki writes into the span; `\23 ` is its `#`. */
-    .ca-code-snippet__pre :global(.shiki span[style*='--shiki-light:\23 66707B']) {
-      --ca-code-snippet-comment-light: rgb(90 99 109);
+    .ca-code-snippet__pre :global(.shiki span[style*='--shiki-light:#66707B']) {
       color: light-dark(var(--ca-code-snippet-comment-light), var(--shiki-dark));
     }
 

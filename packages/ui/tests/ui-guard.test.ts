@@ -33,6 +33,12 @@ describe("ui guard: styles", () => {
 		).toEqual([]);
 	});
 
+	it("a hex inside an attribute selector matches text, it paints nothing (#1716)", () => {
+		const css = ".a [style*='--shiki-light:#66707B'] { color: var(--ca-text-hint); }";
+		expect(rules("app.css", css)).toEqual([]);
+		expect(rules("app.css", ".a [data-x] { color: #66707b; }")).toEqual(["hex:1"]);
+	});
+
 	it("flags a raw px size but not 0px, 1px hairlines, media queries or a token fallback", () => {
 		expect(rules("app.css", ".a { padding: 12px; }")).toEqual(["px:1"]);
 		expect(
