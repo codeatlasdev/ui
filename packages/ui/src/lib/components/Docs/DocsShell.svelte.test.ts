@@ -399,4 +399,34 @@ describe("DocsShell page index (#1348)", () => {
 		expect(top(".ca-docs-sidebar")).toBeCloseTo(main, 0);
 		expect(top(".ca-docs-toc")).toBeCloseTo(main, 0);
 	});
+
+	it("a section that does not fit never wraps: the header switches to its menu", async () => {
+		await page.viewport(1260, 800);
+		const long = [
+			"Documentation",
+			"Agents and skills",
+			"Component gallery",
+			"Design styles",
+			"Page templates",
+			"Theme editor",
+			"Release notes",
+		].map((label, i) => ({ id: `s${i}`, label, href: `/s${i}` }));
+		const screen = await render(DocsHarness, { kind: "header", sections: long, active: "s0" });
+		const links = [...screen.container.querySelectorAll<HTMLElement>(".ca-docs-section")];
+		expect(links).toHaveLength(7);
+		const wraps = () =>
+			links
+				.filter((a) => a.offsetParent !== null && a.getClientRects().length > 0)
+				.filter((a) => {
+					const r = document.createRange();
+					r.selectNodeContents(a);
+					return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1;
+				});
+		await expect.poll(() => wraps().map((a) => a.textContent)).toEqual([]);
+		await expect.element(screen.getByRole("button", { name: "Abrir navegação" })).toBeVisible();
+		await page.viewport(2400, 800);
+		await expect.element(screen.getByRole("navigation", { name: "Seções" })).toBeVisible();
+		await expect.poll(() => wraps().map((a) => a.textContent)).toEqual([]);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
 });
