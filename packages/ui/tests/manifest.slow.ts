@@ -33,6 +33,19 @@ describe("components manifest", () => {
 		expect(button?.extends).toContain("ButtonAttributes");
 	});
 
+	it("lists the props a Props interface inherits from a base interface imported from another module (#1686)", () => {
+		const range = byName("DateRangePicker");
+		const label = range?.props.find((p) => p.name === "label");
+		expect(label).toMatchObject({ type: "string", optional: true });
+		expect(range?.props.find((p) => p.name === "locale")?.default).toBe("'pt-BR'");
+		expect(range?.props.find((p) => p.name === "size")?.type).toBe("'sm' | 'md'");
+		expect(range?.props.some((p) => p.name === "name")).toBe(false);
+		expect(range?.extends).toContain("HTMLAttributes<HTMLElement>");
+		expect(byName("MonthPicker")?.props.find((p) => p.name === "name")?.description).toContain(
+			"1st of the month"
+		);
+	});
+
 	it("lists the layout token props of the primitives, from their LayoutProps pick (#477)", () => {
 		const props = (n: string) => byName(n)?.props.map((p) => p.name) ?? [];
 		expect(props("Flex")).toEqual(

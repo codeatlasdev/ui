@@ -1,32 +1,21 @@
 <script lang="ts">
-  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { monthPicker } from '../../i18n/groups/monthPicker.js';
   import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { CalendarDate, DateFormatter, endOfMonth, startOfMonth, type DateValue } from '@internationalized/date';
   import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
-  import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
-  import type { FieldVariant } from '../../theme/components.js';
+  import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
   import { todayDate } from './date-utils.js';
+  import { fieldOptions } from './field-options.js';
   import { FieldState } from './field-state.svelte.js';
   import PickerPopover from './PickerPopover.svelte';
+  import type { DateFieldBaseProps } from './types.js';
   import './date.css';
   const t = useMessages(monthPicker);
 
-  /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'onchange' | 'placeholder'> {
-    label?:        string;
-    /** Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. */
-    hideLabel?:    boolean;
-    /** `full` (default), `auto`, `fit` or a CSS length (`--ca-field-width`). */
-    width?:        FieldWidth;
-    description?:  string;
-    error?:        string;
-    disabled?:     boolean;
-    required?:     boolean;
-    readonly?:     boolean;
+  interface Props extends DateFieldBaseProps {
     /** Selected month, always the 1st of it (`new CalendarDate(2026, 3, 1)`). Any other day passed in is read as its month, and a pick writes the 1st. Bindable. */
     value?:        CalendarDate;
     /** Year the grid shows while the field is empty. Defaults to the current year. Bindable. */
@@ -37,16 +26,11 @@
     minValue?:     DateValue;
     /** A month that starts after this day is disabled. */
     maxValue?:     DateValue;
-    locale?:       string;
-    size?:         'sm' | 'md';
-    /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
-    variant?:      FieldVariant;
     /** Name for the hidden input (ISO date of the 1st of the month) in native forms. */
     name?:         string;
     /** aria-label of the button that opens the grid. */
     triggerLabel?: string;
     onchange?:     (value: CalendarDate | undefined) => void;
-    class?:        string;
   }
 
   let {
@@ -80,21 +64,13 @@
   let root = $state<HTMLElement | null>(null);
 
   // The field has no typed segments; the shell still wants a FieldState (label click, invalid state).
-  const field = new FieldState({
+  const field = new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {
     mode: 'date',
     getValue: () => value,
     setValue: () => {},
     getPlaceholder: () => placeholder ?? value ?? todayDate(),
-    getLocale: () => locale,
-    getGranularity: () => 'day',
-    getHourCycle: () => undefined,
-    getDisabled: () => disabled,
-    getReadonly: () => readonly,
-    getMin: () => minValue,
-    getMax: () => maxValue,
     getRoot: () => wrap,
-    announce,
-  });
+  }));
 
   const monthOf = (v: DateValue) => new CalendarDate(v.year, v.month, 1);
   const current = $derived(value ? monthOf(value) : undefined);

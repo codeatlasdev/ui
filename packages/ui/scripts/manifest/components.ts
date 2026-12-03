@@ -162,6 +162,32 @@ function polymorphicOwn(type: ts.TypeNode): ts.TypeElement[] | undefined {
 	return own && ts.isTypeReferenceNode(own) ? layoutPick(own) : undefined;
 }
 
+/**
+ * Members of one interface: its own, the members of every base interface that is not generic (declared in the
+ * same script or imported from a relative module, recursively) and `Pick<LayoutProps, ...>` picks. Anything
+ * else (`Omit<HTMLAttributes>`) is `extends`.
+ */
+function interfaceMembers(sf: ts.SourceFile, inner: ts.InterfaceDeclaration): PropsMembers {
+	const inherited: ts.TypeElement[] = [];
+	const external: string[] = [];
+	for (const h of inner.heritageClauses ?? [])
+		for (const t of h.types) {
+			const base =
+				ts.isIdentifier(t.expression) && !t.typeArguments
+					? findDecl(sf, t.expression.text)
+					: undefined;
+			const picked = layoutPick(t);
+			if (picked) inherited.push(...picked);
+			else if (base && ts.isInterfaceDeclaration(base.decl)) {
+				const up = interfaceMembers(base.sf, base.decl);
+				inherited.push(...up.members);
+				if (up.ext) external.push(up.ext);
+			} else external.push(t.getText(sf));
+		}
+	const members = [...inherited, ...inner.members];
+	return { members, ext: external.join(", ") || undefined };
+}
+
 /** Members of the `Props` interface/type alias, or of an inline type literal. */
 function resolvePropsType(sf: ts.SourceFile, type: ts.TypeNode | undefined): PropsMembers {
 	let members: readonly ts.TypeElement[] = [];
@@ -176,25 +202,8 @@ function resolvePropsType(sf: ts.SourceFile, type: ts.TypeNode | undefined): Pro
 		);
 		// Props may be declared inside `$$render()` (instance script): search the whole file.
 		const inner = decl ?? findDeclDeep(sf, name);
-		if (inner && ts.isInterfaceDeclaration(inner)) {
-			// A base interface declared in the same file (`interface Own`) is part of the component's
-			// own contract: inline its members. Anything else (`Omit<HTMLAttributes>`) is `extends`.
-			const inherited: ts.TypeElement[] = [];
-			const external: string[] = [];
-			for (const h of inner.heritageClauses ?? [])
-				for (const t of h.types) {
-					const base = ts.isIdentifier(t.expression)
-						? findDeclDeep(sf, t.expression.text)
-						: undefined;
-					const picked = layoutPick(t);
-					if (picked) inherited.push(...picked);
-					else if (base && ts.isInterfaceDeclaration(base) && !t.typeArguments)
-						inherited.push(...base.members);
-					else external.push(t.getText(sf));
-				}
-			members = [...inherited, ...inner.members];
-			ext = external.join(", ") || undefined;
-		} else if (inner && ts.isTypeAliasDeclaration(inner)) {
+		if (inner && ts.isInterfaceDeclaration(inner)) return interfaceMembers(sf, inner);
+		if (inner && ts.isTypeAliasDeclaration(inner)) {
 			const t = inner.type;
 			if (ts.isTypeLiteralNode(t)) members = t.members;
 			else if (ts.isUnionTypeNode(t)) return resolveUnion(sf, t);
@@ -274,15 +283,17 @@ function literalUnionText(type: ts.TypeNode, sf: ts.SourceFile): string | undefi
 	return ok ? oneLine(type.getText(sf)) : undefined;
 }
 
-/** Declaration of `name` (an alias) in `sf` or, when it is imported from a relative module, in that file. */
-function findAliasType(
+/**
+ * Declaration of `name` in `sf` or, when it is imported from a relative module, in that file.
+ * `sf` is the file the declaration is read from: its own folder resolves relative imports.
+ */
+function findDecl(
 	sf: ts.SourceFile,
-	dir: string,
 	name: string,
 	depth = 0
-): { type: ts.TypeNode; sf: ts.SourceFile } | undefined {
+): { decl: ts.InterfaceDeclaration | ts.TypeAliasDeclaration; sf: ts.SourceFile } | undefined {
 	const local = findDeclDeep(sf, name);
-	if (local && ts.isTypeAliasDeclaration(local)) return { type: local.type, sf };
+	if (local) return { decl: local, sf };
 	if (depth > 2) return undefined;
 	for (const st of sf.statements) {
 		if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
@@ -292,7 +303,7 @@ function findAliasType(
 		if (!named || !ts.isNamedImports(named)) continue;
 		const el = named.elements.find((e) => e.name.text === name);
 		if (!el) continue;
-		const base = resolve(dir, spec.replace(/\.js$/, ""));
+		const base = resolve(dirname(sf.fileName), spec.replace(/\.js$/, ""));
 		const file = [`${base}.ts`, join(base, "index.ts")].find((f) => existsSync(f));
 		if (!file) return undefined;
 		const other = ts.createSourceFile(
@@ -301,7 +312,7 @@ function findAliasType(
 			ts.ScriptTarget.ESNext,
 			true
 		);
-		return findAliasType(other, dirname(file), (el.propertyName ?? el.name).text, depth + 1);
+		return findDecl(other, (el.propertyName ?? el.name).text, depth + 1);
 	}
 	return undefined;
 }
@@ -309,11 +320,14 @@ function findAliasType(
 /**
  * A prop typed with a bare alias (`shape?: Shape`) hides its values from the reader. When the alias
  * is a union of literals, show the union. Objects, arrays, generics and external types stay as written.
+ * `sf` is the file that declares the prop (a base interface may live in another module).
  */
-function expandLiteralAlias(sf: ts.SourceFile, dir: string, type: string): string {
+function expandLiteralAlias(sf: ts.SourceFile, type: string): string {
 	if (!/^[A-Z]\w*$/.test(type)) return type;
-	const hit = findAliasType(sf, dir, type);
-	return (hit && literalUnionText(hit.type, hit.sf)) ?? type;
+	const hit = findDecl(sf, type);
+	return (
+		(hit && ts.isTypeAliasDeclaration(hit.decl) && literalUnionText(hit.decl.type, hit.sf)) || type
+	);
 }
 
 /**
@@ -423,7 +437,7 @@ function extractComponent(name: string, file: string, entry: string): ManifestCo
 	for (const m of members) {
 		if (!ts.isPropertySignature(m) || !m.name) continue;
 		const written = m.type?.getText(m.getSourceFile()).replace(/\s+/g, " ") ?? "unknown";
-		const type = expandLiteralAlias(sf, dirname(abs), written);
+		const type = expandLiteralAlias(m.getSourceFile(), written);
 		const d = defaults.get(propName(m.name));
 		const prop: ManifestProp = {
 			name: propName(m.name),

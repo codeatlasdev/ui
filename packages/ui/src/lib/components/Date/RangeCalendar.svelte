@@ -1,41 +1,19 @@
 <script lang="ts">
-  import type { ComponentProps } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import type { DateValue } from '@internationalized/date';
   import { announce } from '../../utils/announce.js';
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
-  import type { WeekStart } from './date-utils.js';
-  import type { DateRange } from './types.js';
+  import type { CalendarBaseProps, DateRange } from './types.js';
   import './date.css';
   const t = useMessages(calendar);
 
-  /** Other attributes go to the root `<CalendarFrame>`, which forwards them to its element. */
-  interface Props extends Omit<ComponentProps<typeof CalendarFrame>, 'value' | 'placeholder' | 'minValue' | 'maxValue' | 'disabled' | 'readonly' | 'locale' | 'weekStartsOn' | 'numberOfMonths' | 'fixedWeeks' | 'fill' | 'isDateDisabled' | 'isDateUnavailable' | 'label' | 'onchange' | 'class' | 'state' | 'range' | 'standalone' | 'children'> {
+  interface Props extends CalendarBaseProps {
     /** Selected range. Bindable. `start`/`end` are undefined until chosen. */
     value?:         DateRange;
     placeholder?:   DateValue;
-    minValue?:      DateValue;
-    maxValue?:      DateValue;
-    disabled?:      boolean;
-    readonly?:      boolean;
-    locale?:        string;
-    /** 0 = Sunday … 6 = Saturday. Default 1 (Monday). */
-    weekStartsOn?:  WeekStart;
-    numberOfMonths?: number;
-    fixedWeeks?:    boolean;
-    /**
-     * Take the full width of the container instead of sizing to the content: the seven columns (and the
-     * months) share it, and a day keeps its square size, centred in its column. Adds `.ca-cal--fill`.
-     */
-    fill?:          boolean;
-    isDateDisabled?:    (date: DateValue) => boolean;
-    isDateUnavailable?: (date: DateValue) => boolean;
-    /** Screen-reader label; the visible month/year is appended automatically. */
-    label?:         string;
     onchange?:      (value: DateRange) => void;
-    class?:         string;
   }
 
   let {

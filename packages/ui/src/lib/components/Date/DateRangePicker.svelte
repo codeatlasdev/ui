@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { dateRangePicker } from '../../i18n/groups/dateRangePicker.js';
@@ -15,8 +14,7 @@
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
   import DateSegments from './DateSegments.svelte';
-  import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
-  import type { FieldVariant } from '../../theme/components.js';
+  import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
   import {
     clampRange,
@@ -27,46 +25,18 @@
     longDate,
     PRESET_RANGES,
     sameDay,
-    type WeekStart,
   } from './date-utils.js';
+  import { fieldOptions } from './field-options.js';
   import { FieldState } from './field-state.svelte.js';
   import PickerPopover from './PickerPopover.svelte';
-  import type { DateRange, DateRangePreset, DateRangePresetId } from './types.js';
+  import type { CalendarPickerBaseProps, DateRange, DateRangePreset, DateRangePresetId } from './types.js';
   import './date.css';
   const t = useMessages(calendar, dateRangePicker);
 
-  /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'onchange' | 'placeholder'> {
-    label?:        string;
-    /** Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. */
-    hideLabel?:    boolean;
-    /** `full` (default), `auto`, `fit` or a CSS length (`--ca-field-width`). */
-    width?:        FieldWidth;
-    description?:  string;
-    error?:        string;
-    disabled?:     boolean;
-    required?:     boolean;
-    readonly?:     boolean;
+  interface Props extends CalendarPickerBaseProps {
     /** Selected range. Bindable. */
     value?:        DateRange;
-    /** Controls the visible month when empty. Bindable. */
-    placeholder?:  DateValue;
-    /** Popover open state. Bindable. */
-    open?:         boolean;
-    minValue?:     DateValue;
-    maxValue?:     DateValue;
-    locale?:       string;
-    /** 0 = Sunday … 6 = Saturday. Default 1 (Monday). */
-    weekStartsOn?: WeekStart;
-    numberOfMonths?: number;
-    isDateDisabled?:    (date: DateValue) => boolean;
-    isDateUnavailable?: (date: DateValue) => boolean;
     closeOnRangeSelect?: boolean;
-    size?:         'sm' | 'md';
-    /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
-    variant?:         FieldVariant;
-    /** aria-label of the calendar button. */
-    triggerLabel?: string;
     /** A "Clear dates" button while either end is set: both ends go back to empty (#1210). */
     clearable?:    boolean;
     /**
@@ -82,7 +52,6 @@
     /** IANA time zone of "today" for presets (`'America/Sao_Paulo'`). Default: the browser's. */
     timeZone?:     string;
     onchange?:     (value: DateRange) => void;
-    class?:        string;
   }
 
   let {
@@ -134,7 +103,7 @@
   }
 
   function endField(which: 'start' | 'end') {
-    return new FieldState({
+    return new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {
       mode: 'date',
       getValue: () => value[which],
       setValue: (v) => {
@@ -149,16 +118,8 @@
         if (!d) onchange?.(next);
       },
       getPlaceholder: () => basePlaceholder,
-      getLocale: () => locale,
-      getGranularity: () => 'day',
-      getHourCycle: () => undefined,
-      getDisabled: () => disabled,
-      getReadonly: () => readonly,
-      getMin: () => minValue,
-      getMax: () => maxValue,
       getRoot: () => wrap,
-      announce,
-    });
+    }));
   }
 
   const startField = endField('start');

@@ -1,34 +1,21 @@
 <script lang="ts">
-  import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { timePicker } from '../../i18n/groups/timePicker.js';
   import { Clock } from '@lucide/svelte';
   import { Time } from '@internationalized/date';
-  import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
   import { createListbox } from '../../primitives/index.js';
-  import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
-  import type { FieldVariant } from '../../theme/components.js';
+  import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
   import { defaultHourCycle, toTime } from './date-utils.js';
+  import { fieldOptions } from './field-options.js';
   import { FieldState } from './field-state.svelte.js';
   import PickerPopover from './PickerPopover.svelte';
-  import type { TimeValue } from './types.js';
+  import type { DateFieldNamedProps, TimeValue } from './types.js';
   import './date.css';
   const t = useMessages(timePicker);
 
-  /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'onchange' | 'placeholder'> {
-    label?:        string;
-    /** Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. */
-    hideLabel?:    boolean;
-    /** `full` (default), `auto`, `fit` or a CSS length (`--ca-field-width`). */
-    width?:        FieldWidth;
-    description?:  string;
-    error?:        string;
-    disabled?:     boolean;
-    required?:     boolean;
-    readonly?:     boolean;
+  interface Props extends DateFieldNamedProps {
     /** Selected time. Bindable. Use `new Time(h, m)` from `@internationalized/date`. */
     value?:        Time;
     /** Starting point of an empty field. Bindable. */
@@ -41,20 +28,13 @@
     maxValue?:     TimeValue;
     /** Minutes between two entries of the list. Default 15 (an hour granularity lists whole hours at least). */
     step?:         number;
-    locale?:       string;
     /** Segments of the field (the list always steps in minutes). Default 'minute'. */
     granularity?:  'hour' | 'minute' | 'second';
     /** Default follows the locale (pt-BR → 24h). */
     hourCycle?:    12 | 24;
-    size?:         'sm' | 'md';
-    /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
-    variant?:      FieldVariant;
-    /** Name for the hidden input (ISO string) in native forms. */
-    name?:         string;
     /** aria-label of the list button. */
     triggerLabel?: string;
     onchange?:     (value: Time | undefined) => void;
-    class?:        string;
   }
 
   let {
@@ -92,21 +72,15 @@
 
   const basePlaceholder = $derived(placeholder ?? new Time(0, 0, 0));
 
-  const field = new FieldState({
+  const field = new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {
     mode: 'time',
     getValue: () => value,
     setValue: (v) => commit(v as Time | undefined),
     getPlaceholder: () => basePlaceholder,
-    getLocale: () => locale,
     getGranularity: () => granularity,
     getHourCycle: () => hourCycle,
-    getDisabled: () => disabled,
-    getReadonly: () => readonly,
-    getMin: () => minValue,
-    getMax: () => maxValue,
     getRoot: () => wrap,
-    announce,
-  });
+  }));
   $effect(() => field.sync(value));
 
   function commit(v: Time | undefined) {
