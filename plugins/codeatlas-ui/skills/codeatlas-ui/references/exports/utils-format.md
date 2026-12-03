@@ -183,6 +183,16 @@ The 12 month names of a locale, January first, from `Intl.DateTimeFormat` (Grego
 function monthLabels(locale?: string, style?: "long" | "short"): string[]
 ```
 
+## numberWriter
+
+`import { numberWriter } from "@codeatlasdev/ui/utils/format"`
+
+`formatNumber` for a component: the active locale is read when a value is written, so it follows a switch.
+
+```ts
+function numberWriter(locale: () => string, options?: Intl.NumberFormatOptions): (value: number) => string
+```
+
 ## phoneDigits
 
 `import { phoneDigits } from "@codeatlasdev/ui/utils/format"`

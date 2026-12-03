@@ -38019,7 +38019,7 @@
 			"variant": "TeamChat",
 			"slug": "team-channel-10-000-messages",
 			"title": "Team channel, 10,000 messages",
-			"description": "Sticky days, an unread divider, flat rows with hover actions, jump to a quote, a jump-to-latest pill and a composer.",
+			"description": "Scroll, press a quote to jump to it, scroll up to see Jump to latest, hover a row for its toolbar.",
 			"summary": "A team channel of 10,000 messages in a windowed list: sticky day headers, an unread divider, flat message rows with hover actions and reactions, jump to a quoted message, a jump-to-latest pill and a composer.",
 			"use": "Team chat, community and support timelines where the history is long and the reader jumps around it.",
 			"spec": [
