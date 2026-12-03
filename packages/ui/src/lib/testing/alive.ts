@@ -10,6 +10,8 @@
  * expect(await auditAlive(page)).toEqual([]);
  * ```
  */
+
+import { pageOf, runnerFor } from "./detectors/runner.js";
 import {
 	type DetectOptions,
 	type DetectorName,
@@ -138,9 +140,6 @@ export async function auditAlive(
 		maxScreens,
 		mobileMaxWidth: thresholds.mobileMaxWidth ?? 500,
 	};
-	const extra =
-		"evaluate" in target && typeof target.evaluate === "function"
-			? ((await target.evaluate(measure as (a: never) => unknown, arg)) as Finding[])
-			: measure(arg);
+	const extra = await runnerFor(pageOf(target))(measure, arg);
 	return [...found, ...extra];
 }

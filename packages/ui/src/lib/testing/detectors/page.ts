@@ -30,6 +30,7 @@
  */
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
+import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 
 /** Every detector of this subpath, in the order {@link detectPage} runs them. */
 export const PAGE_DETECTORS = [
@@ -1397,19 +1398,12 @@ export async function detectPage(
 	opts: PageDetectOptions = {}
 ): Promise<Finding[]> {
 	const { only: asked, parts, coarse, ...thresholds } = opts;
-	for (const name of asked ?? [])
-		if (!(PAGE_DETECTORS as readonly string[]).includes(name))
-			throw new Error(`unknown detector: ${name}`);
-	const only = asked?.length ? asked : null;
+	const only = askedDetectors(asked, PAGE_DETECTORS);
 	const o = { ...PAGE_DEFAULTS, ...thresholds };
 	const want = (name: PageDetectorName) => !only || only.includes(name);
 	const named = (name: PageDetectorName) => !!only && only.includes(name);
-	const page: PageLike | null =
-		"evaluate" in target && typeof target.evaluate === "function" ? target : null;
-	const run = <A, R>(fn: (arg: A) => R, arg?: A): Promise<R> =>
-		page
-			? (page.evaluate(fn as (a: never) => unknown, arg) as Promise<R>)
-			: Promise.resolve(fn(arg as A));
+	const page = pageOf<PageLike>(target);
+	const run = runnerFor(page);
 	if (named("part-override") && !parts)
 		throw new Error("part-override needs `parts`: the library's dist/parts.json");
 	if (named("reflow") && !page?.setViewportSize)
@@ -1498,6 +1492,5 @@ export async function detectPage(
 		}
 	}
 
-	const rank = { error: 0, warn: 1 };
-	return out.sort((a, b) => rank[a.severity] - rank[b.severity]);
+	return bySeverity(out);
 }
