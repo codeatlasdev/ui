@@ -679,7 +679,9 @@ function inPage([only, o, rawText]: [
 	// Heuristic: in a row of a grid or flex container (items sharing a top), a PAINTED item at least
 	// `stretchMinPx` tall whose content (the lowest text or media inside it) fills less than
 	// `stretchFill` of its inner height, beside an item that is full (>= 60%): the neighbour set the
-	// height, and the card is a box of wallpaper. Empty cards are another problem and are skipped.
+	// height, and the card is a box of wallpaper. Empty cards are another problem and are skipped, and
+	// so is the frame of the page, which runs its height on purpose: a navigation or side landmark
+	// (a rail, a section panel) and a column at most a third as wide as the full neighbour.
 	if (want("stretched-card")) {
 		const visSet = new Set(vis);
 		const filled = (el: El) => {
@@ -719,7 +721,12 @@ function inPage([only, o, rawText]: [
 				}));
 				for (const a of info) {
 					if (!a.m || !a.card || a.m.height < o.stretchMinPx || a.m.fill >= o.stretchFill) continue;
-					const full = info.find((b) => b !== a && b.m && b.m.fill >= 0.6);
+					if (a.k.matches("nav, aside, [role=navigation], [role=complementary]")) continue;
+					const width = a.k.getBoundingClientRect().width;
+					const full = info.find(
+						(b) =>
+							b !== a && b.m && b.m.fill >= 0.6 && width * 3 > b.k.getBoundingClientRect().width
+					);
 					if (full)
 						add(
 							"stretched-card",

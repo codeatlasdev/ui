@@ -62,9 +62,9 @@
       mainId={null}
       skipLink={false}
     >
-      {#snippet brand()}<span class="brand"><span class="brand__mark" aria-hidden="true">A</span>Acme</span>{/snippet}
+      {#snippet brand()}<span class="brand"><span class="brand__mark" aria-hidden="true">A</span><span class="brand__name">Acme</span></span>{/snippet}
       {#snippet railTop()}
-        <button type="button" class="search"><Search size={14} aria-hidden="true" /><span class="search__label">Search</span><kbd>⌘K</kbd></button>
+        <button type="button" class="search" aria-label="Search" aria-keyshortcuts="Meta+K"><Search size={14} aria-hidden="true" /><span class="search__label">Search</span><kbd>⌘K</kbd></button>
       {/snippet}
       {#snippet railBottom()}
         <span class="me"><Avatar alt="Ana Lima" size="sm" /><span class="me__name">Ana Lima</span></span>
@@ -142,6 +142,13 @@
     align-items: center;
     gap: var(--ca-space-2);
     font-size: var(--ca-font-size-body2);
+  }
+  /* Collapsed, the same snippets sit in the 52px rail: the marks stay, the words go. */
+  :global(.ca-rail) .search {
+    justify-content: center;
+  }
+  :global(.ca-rail) :is(.brand__name, .search__label, .search kbd, .me__name) {
+    display: none;
   }
   .hint {
     margin: 0;

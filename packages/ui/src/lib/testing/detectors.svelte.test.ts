@@ -262,6 +262,20 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(await detect(window, { only: ["repeated-empty"] })).toEqual([]);
 	});
 
+	it("stretched-card: a navigation column beside the content is the frame, not a card", async () => {
+		// An app shell: a painted 200px panel with five links runs the height of the page beside the
+		// content, and a section panel (`aside`) runs it beside a narrow rail that is full of icons.
+		await page.viewport(1280, 800);
+		mount(
+			`<div style="display:flex;min-height:600px"><div style="${card};width:200px;flex:0 0 auto">${lines(5, "Section")}</div><main style="${card};flex:1">${lines(24, "Report row")}</main></div>`
+		);
+		expect(await detect(window, { only: ["stretched-card"] })).toEqual([]);
+		mount(
+			`<div style="display:flex;height:600px"><nav style="${card};width:52px;flex:0 0 auto">${lines(24, "•")}</nav><aside style="${card};width:200px;flex:0 0 auto">${lines(3, "Page")}</aside><main style="flex:1"></main></div>`
+		);
+		expect(await detect(window, { only: ["stretched-card"] })).toEqual([]);
+	});
+
 	for (const c of CASES) {
 		it(`${c.detector}: the failing page is reported by it alone, the fixed one is clean`, async () => {
 			await page.viewport(...c.viewport);

@@ -121,7 +121,10 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: var(--ca-space-2-5) var(--ca-space-3) var(--ca-space-1);
+      /* The overline sits closer to its items than to the group above: that space is a margin outside the
+         box, so the hover fill and focus ring stay centred on the label. */
+      margin-top: var(--ca-space-1-5);
+      padding: var(--ca-space-1) var(--ca-space-3);
       background: transparent;
       border: none;
       cursor: pointer;
