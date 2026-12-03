@@ -7,6 +7,7 @@
  * Crimson = generate(26, 0.23, 0.44)
  */
 
+import { ERROR_FILL } from "../theme/semantic-tones.js";
 import { hexToRgb, oklchToRgb, rgbToHex, rgbToOklch, WCAG, wcagRatio } from "./color-space.js";
 
 export interface PresetTokens {
@@ -351,9 +352,6 @@ export function contrastRatio(a: string, b: string): number | null {
 	if (!ca || !cb) return null;
 	return ratioOf(encoded(...ca), encoded(...cb));
 }
-
-/** Static error fills (tokens.css): the same in both schemes. */
-const ERROR_FILL = { l: 0.52, c: 0.2, h: 22 };
 
 /**
  * Convert `#rrggbb` (sRGB) to OKLCH via OKLab (Björn Ottosson's matrices), rounded to 3 decimals.
