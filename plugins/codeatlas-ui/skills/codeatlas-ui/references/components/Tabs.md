@@ -23,3 +23,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class' \| 'ch
 Forwards other attributes to `<div>`.
 
 Parts: `ca-tabs`
+
+Variables: `--ca-tabs-gap`
+
+Tokens: `--ca-tabs-gap`

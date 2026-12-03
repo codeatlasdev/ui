@@ -53,6 +53,7 @@ export const DETECTORS = [
 	"repeated-empty",
 	"label-measure",
 	"control-wrap",
+	"glued-panel",
 	"long-connector",
 	"row-alignment",
 	"proportional-digits",
@@ -108,6 +109,8 @@ export const DEFAULTS = {
 	truncRoomPx: 24,
 	/** `edge-mismatch`: the fewest stacked fields that make a group. */
 	edgeMinFields: 3,
+	/** `glued-panel`: the least room, in px, between a tab list and the first thing its panel paints. */
+	panelGapPx: 8,
 	/** `tight-stack`: the smallest gap, in px, between two stacked fields (with their labels). */
 	stackMinPx: 8,
 	/** `status-as-action`: a status as tall as this share of a button beside it reads as a button. */
@@ -884,6 +887,54 @@ function inPage([only, o, rawText]: [
 				`"${text(first).slice(0, 40)}" in ${sel(row)} breaks into ${lines[items.indexOf(first)]} lines while ${single} of ${items.length} controls fit on one`,
 				first
 			);
+		}
+	}
+
+	// ── glued-panel ───────────────────────────────────────────────────────────────────────────────
+	// Heuristic: a tab list and the panel it controls are two groups; when the first thing the panel
+	// paints (a box with a fill or a border, or a line of text) starts less than `panelGapPx` below the
+	// list, the two read as one block (proximity groups what is close). Only a panel BELOW its list is
+	// judged: a vertical tab list beside its panel is a different layout.
+	if (want("glued-panel")) {
+		const painted = (el: El) => {
+			const cs = getComputedStyle(el);
+			const fill =
+				cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent";
+			const edge = ["Top", "Left"].some(
+				(s) =>
+					px(cs.getPropertyValue(`border-${s.toLowerCase()}-width`)) > 0 &&
+					cs.getPropertyValue(`border-${s.toLowerCase()}-style`) !== "none"
+			);
+			return fill || edge || ownText(el) !== "" || cs.boxShadow !== "none";
+		};
+		for (const list of document.body.querySelectorAll("[role=tablist]")) {
+			if (!visible(list) || list.getAttribute("aria-orientation") === "vertical") continue;
+			const lr = list.getBoundingClientRect();
+			const ids = [...list.querySelectorAll("[role=tab][aria-selected=true]")]
+				.map((t) => t.getAttribute("aria-controls"))
+				.filter((id): id is string => !!id);
+			const panels = ids.length
+				? ids.map((id) => document.getElementById(id)).filter((p): p is HTMLElement => !!p)
+				: [list.parentElement?.querySelector(":scope > [role=tabpanel]")].filter(
+						(p): p is HTMLElement => !!p
+					);
+			for (const panel of panels) {
+				if (!visible(panel)) continue;
+				const first = [panel, ...panel.querySelectorAll("*")]
+					.filter((el) => visible(el) && painted(el))
+					.map((el) => el.getBoundingClientRect())
+					.filter((r) => r.left < lr.right && r.right > lr.left)
+					.sort((a, b) => a.top - b.top)[0];
+				if (!first) continue;
+				const gap = first.top - lr.bottom;
+				if (gap >= -1 && gap < o.panelGapPx)
+					add(
+						"glued-panel",
+						"error",
+						`the panel of ${sel(list)} starts ${num(Math.max(0, gap))}px below its tabs (at least ${o.panelGapPx}px)`,
+						panel
+					);
+			}
 		}
 	}
 

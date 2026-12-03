@@ -137,6 +137,14 @@ const CASES: Case[] = [
 		fixed: `<main><nav aria-label="Sections" style="display:flex;width:520px;gap:4px"><a href="/docs" style="padding:0 12px;white-space:nowrap">Docs</a><a href="/gallery" style="padding:0 12px;white-space:nowrap">Gallery</a><a href="/templates" style="padding:0 12px;white-space:nowrap">Templates</a><a href="/theme" style="padding:0 12px;white-space:nowrap">Theme editor</a><a href="/changelog" style="padding:0 12px;white-space:nowrap">Changelog</a></nav><p style="max-width:20ch">A paragraph of running text that wraps over several lines is not a control and is fine.</p></main>`,
 	},
 	{
+		// The theme studio's tabs: the panel's card starts 2px under the tab list, so the two read as one block.
+		detector: "glued-panel",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><div role="tablist" aria-label="Panels" style="display:flex;gap:4px"><button role="tab" aria-selected="true">Controls</button><button role="tab" aria-selected="false">Looks</button></div><div role="tabpanel" style="margin-top:2px"><div style="${card}"><h3>Brand</h3></div></div></main>`,
+		fixed: `<main><div role="tablist" aria-label="Panels" style="display:flex;gap:4px"><button role="tab" aria-selected="true">Controls</button><button role="tab" aria-selected="false">Looks</button></div><div role="tabpanel" style="margin-top:12px"><div style="${card}"><h3>Brand</h3></div></div></main>`,
+	},
+	{
 		// R8: the line between two steps is a hundred times longer than what it joins.
 		detector: "long-connector",
 		viewport: [1280, 800],

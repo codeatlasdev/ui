@@ -230,12 +230,13 @@
       overflow: hidden;
     }
 
+    /* Quiet links: tight padding, and the current page marked by a thin line under the text itself, not a
+       bar across the whole cell. */
     .ca-docs-section {
+      position: relative;
       display: flex;
       align-items: center;
-      padding: 0 var(--ca-space-3);
-      border-bottom: var(--ca-border-width-strong) solid transparent;
-      margin-bottom: calc(var(--ca-border-width) * -1);
+      padding: 0 var(--ca-docs-section-px, var(--ca-space-2));
       color: var(--ca-text-secondary);
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-medium);
@@ -244,12 +245,27 @@
       flex-shrink: 0;
       transition: color var(--ca-paint-fast) var(--ca-ease-standard);
     }
+    .ca-docs-section::after {
+      content: '';
+      position: absolute;
+      inset-inline: var(--ca-docs-section-px, var(--ca-space-2));
+      /* Inside the link's box: the section row clips what overflows it. */
+      bottom: 0;
+      height: var(--ca-border-width-strong);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-brand-main);
+      opacity: 0;
+      transition: opacity var(--ca-paint-fast) var(--ca-ease-standard);
+    }
 
     .ca-docs-section:hover { color: var(--ca-text-primary); }
 
     .ca-docs-section[aria-current='page'] {
       color: var(--ca-text-primary);
-      border-bottom-color: var(--ca-brand-main);
+    }
+    .ca-docs-section[aria-current='page']::after { opacity: 1; }
+    @media (forced-colors: active) {
+      .ca-docs-section[aria-current='page']::after { background: CanvasText; forced-color-adjust: none; }
     }
 
     .ca-docs-spacer { flex: 1; }

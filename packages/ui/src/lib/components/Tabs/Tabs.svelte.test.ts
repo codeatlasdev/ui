@@ -3,6 +3,7 @@ import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
 import { VIEWPORTS } from "../../../../tests/viewports";
+import { detect } from "../../testing/detectors.js";
 import TabsHarness from "./TabsHarness.test.svelte";
 import TabsIcon from "./TabsIcon.test.svelte";
 import TabsOverflow from "./TabsOverflow.test.svelte";
@@ -424,5 +425,15 @@ describe("TabsList on a touch screen (#1292)", () => {
 		} finally {
 			await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
 		}
+	});
+
+	it("leaves room between the tabs and the panel (glued-panel)", async () => {
+		await page.viewport(...VIEWPORTS.desktop);
+		const screen = await render(TabsHarness, {});
+		await expect.element(screen.getByRole("tabpanel")).toBeVisible();
+		expect(await detect(window, { only: ["glued-panel"] })).toEqual([]);
+		const list = screen.getByRole("tablist").element().getBoundingClientRect();
+		const panel = screen.getByRole("tabpanel").element().getBoundingClientRect();
+		expect(panel.top - list.bottom).toBeGreaterThanOrEqual(8);
 	});
 });

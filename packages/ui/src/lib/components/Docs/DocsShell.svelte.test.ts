@@ -410,10 +410,12 @@ describe("DocsShell page index (#1348)", () => {
 			"Page templates",
 			"Theme editor",
 			"Release notes",
+			"Accessibility",
+			"Brand assets",
 		].map((label, i) => ({ id: `s${i}`, label, href: `/s${i}` }));
 		const screen = await render(DocsHarness, { kind: "header", sections: long, active: "s0" });
 		const links = [...screen.container.querySelectorAll<HTMLElement>(".ca-docs-section")];
-		expect(links).toHaveLength(7);
+		expect(links).toHaveLength(9);
 		const wraps = () =>
 			links
 				.filter((a) => a.offsetParent !== null && a.getClientRects().length > 0)

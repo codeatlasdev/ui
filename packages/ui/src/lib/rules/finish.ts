@@ -58,6 +58,19 @@ export const finish: RuleTopic = {
 			detector: "edge-mismatch",
 		},
 		{
+			id: "glued-panel",
+			title: "A tab panel starts apart from its tabs",
+			check:
+				"The first thing a tab panel paints (a filled or bordered box, or text) starts at least 8 px below its horizontal tab list.",
+			why: "Elements close together are read as one group; a panel glued to its tabs reads as one block with them, and the selected tab loses its edge.",
+			fix: "Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "glued-panel",
+		},
+		{
 			id: "tight-stack",
 			title: "Stacked fields are at least 8 px apart",
 			check: "Two stacked fields (with their labels) are at least 8 px apart.",
