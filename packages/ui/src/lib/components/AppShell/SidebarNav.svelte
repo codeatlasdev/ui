@@ -1,8 +1,8 @@
 <script lang="ts">
-  // `navigation="sidebar"`: one column that lists every module as a group, its sections nested under it. Expanded it is
-  // the whole map of the app; collapsed it is the Rail (icons, tooltips, badges) with a button to open it again. The
-  // shell owns the width (one spring with the content offset) and the open state (`[` and the button toggle it).
-  import type { Component, Snippet } from 'svelte';
+  // `AppShellLayout navigation={SidebarNav}` (`@codeatlasdev/ui/shell/sidebar`): one column that lists every module as a
+  // group, its sections nested under it. Expanded it is the whole map of the app; collapsed it is the Rail (icons,
+  // tooltips, badges) with a button to open it again. The shell owns the width (one spring with the content offset) and
+  // the open state; `[` and the button toggle it. It is a subpath of its own so an app on the rail never ships it.
   import { setContext } from 'svelte';
   import { ChevronRight, PanelLeftClose, PanelLeftOpen } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -13,33 +13,17 @@
   import PanelNavItem from './PanelNavItem.svelte';
   import SectionGroup from './SectionGroup.svelte';
   import { readSectionOpen, writeSectionOpen } from './shell-state.js';
-  import type { NavItem, NavModule, NavSection, RailMoreProps, RailTooltipProps } from './types.js';
+  import { registerHotkey } from '../../stores/hotkeys.svelte.js';
+  import type { NavItem, NavModule, NavSection, SidebarNavProps } from './types.js';
   import { findActiveItem, firstModulePath, isNavSection, moduleName } from './types.js';
   const t = useMessages(appShell);
 
-  interface Props {
-    modules: NavModule[];
-    activeIndex: number;
-    pathname: string;
-    /** Expanded (the list) or collapsed (the rail). */
-    open: boolean;
-    /** Animated extra width over the rail, in px: the list fades in as it grows. */
-    extra: number;
-    onToggle: () => void;
-    onNavigate?: (path: string) => void;
-    brand?: Snippet;
-    /** Under the brand: a search or ⌘K trigger (the shell's `railTop`). */
-    top?: Snippet;
-    /** Pinned at the end: account, notifications (the shell's `railBottom`). */
-    bottom?: Snippet;
-    persist: boolean;
-    sectionsDefaultOpen?: boolean;
-    tooltip?: Component<RailTooltipProps>;
-    overflow?: Component<RailMoreProps>;
-  }
-  let { modules, activeIndex, pathname, open, extra, onToggle, onNavigate, brand, top, bottom, persist, sectionsDefaultOpen = true, tooltip, overflow }: Props = $props();
+  let { modules, activeIndex, pathname, open, extra, onToggle, onNavigate, brand, top, bottom, persist, sectionsDefaultOpen = true, tooltip, overflow }: SidebarNavProps = $props();
 
   setContext('appshell-sections', new Map<string, boolean>());
+
+  // `[` opens and closes the sidebar, as in most desktop apps with one; the rail's panel keeps its own controls.
+  $effect(() => registerHotkey({ keys: '[', description: t().appShell.toggleSidebar, handler: () => onToggle() }));
 
   type Run = { section: NavSection; items?: undefined } | { section?: undefined; items: NavItem[] };
   function runsOf(mod: NavModule): Run[] {

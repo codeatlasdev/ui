@@ -448,4 +448,4 @@ id	group	page	title	names	tags	summary
 5065	layout	screen-recipes	Inbox		screen,recipe,master-detail,panes,states	An inbox: the list and the thread side by side from 840 px, the thread as a full-screen pane below it, a context pane from 1600 px.
 5066	layout	screen-recipes	Review proposal		screen,recipe,focus,panes,states	A focus screen: one centred column with a back link and one decision, no side panes at any width.
 5067	layout	screen-recipes	Welcome back		screen,recipe,auth,panes,states	A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.
-5068	layout	app-shell	Sidebar		app-shell,app-shell-layout,navigation,sidebar,inset,rail,collapsible	The app shell with navigation="sidebar": every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.
+5068	layout	app-shell	Sidebar		app-shell,app-shell-layout,navigation,sidebar,inset,rail,collapsible	The app shell with navigation={SidebarNav}: every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.

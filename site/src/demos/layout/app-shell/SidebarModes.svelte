@@ -1,5 +1,6 @@
 <script lang="ts">
   import { AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, SegmentedControl, type NavModule } from '@codeatlasdev/ui';
+  import { SidebarNav } from '@codeatlasdev/ui/shell/sidebar';
   import { Activity, BarChart3, CreditCard, Home, Inbox, LayoutDashboard, Search, Settings, Users } from '@lucide/svelte';
 
   const modules: NavModule[] = [
@@ -54,7 +55,7 @@
     <AppShellLayout
       {modules}
       {pathname}
-      navigation="sidebar"
+      navigation={SidebarNav}
       sidebarSurface={surface}
       onNavigate={(path) => (pathname = path)}
       persistPanel={false}

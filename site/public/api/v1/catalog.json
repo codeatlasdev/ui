@@ -40122,11 +40122,11 @@
 			"variant": "SidebarModes",
 			"slug": "sidebar",
 			"title": "Sidebar",
-			"description": "navigation=&quot;sidebar&quot; with the three surfaces. Press [ inside the frame to fold it to the rail.",
-			"summary": "The app shell with navigation=\"sidebar\": every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.",
+			"description": "navigation={SidebarNav} with the three surfaces. Press [ inside the frame to fold it to the rail.",
+			"summary": "The app shell with navigation={SidebarNav}: every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.",
 			"use": "An app whose whole map fits in one column: a sidebar instead of a rail and panel, with the content inset as its own sheet.",
 			"spec": [
-				"`navigation=\"sidebar\"` and `sidebarSurface={surface}` on `AppShellLayout`",
+				"`navigation={SidebarNav}` and `sidebarSurface={surface}` on `AppShellLayout`",
 				"`surface` switches between 'inset', 'flush' and 'floating' through a `SegmentedControl`",
 				"Three modules: a one-page `home` (a plain link), `sales` with a nested `Insights` section, `account`",
 				"`railTop` holds a search button with a ⌘K hint; `railBottom` the signed-in person",
@@ -40171,7 +40171,8 @@
 					"KpiCard",
 					"KpiGrid",
 					"Card",
-					"SegmentedControl"
+					"SegmentedControl",
+					"SidebarNav"
 				],
 				"aliases": [
 					"sidebar",
@@ -40200,7 +40201,8 @@
 				"KpiCard",
 				"KpiGrid",
 				"Card",
-				"SegmentedControl"
+				"SegmentedControl",
+				"SidebarNav"
 			],
 			"imports": [
 				{
@@ -40214,6 +40216,12 @@
 						"Card",
 						"SegmentedControl",
 						"NavModule"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/shell/sidebar",
+					"names": [
+						"SidebarNav"
 					]
 				}
 			],

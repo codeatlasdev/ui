@@ -66,7 +66,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "collapseShortPanel", type: "boolean", default: "false", description: "Collapses the panel to the rail for a module with 2 destinations or fewer, so a short list does not reserve a 200px column. A module with a single destination never shows a panel either way; with three or more it stays open." },
   { name: "sectionsDefaultOpen", type: "boolean", default: "true", description: "Open state of a panel section that sets no `defaultOpen` of its own. `false` starts those sections closed, for a long panel that should show only its section titles. The section holding the current page still opens, and so does a closed one when the user navigates to a page inside it. A section's own `defaultOpen` and the user's stored choice win over it." },
   { name: "railOverflow", type: "Component", description: "What a rail too short for every module does. Unset, the dock scrolls with an edge fade, a chevron button where more lies beyond and the active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go to a trailing More menu (label, badge, shortcut), so none is unreachable. Opt-in so the measuring and the menu are only bundled by apps that use them. Either way the dock is one tab stop with ArrowUp, ArrowDown, Home and End." },
-  { name: "navigation", type: "'rail' | 'top'", default: "'rail'", description: "`'top'` replaces the rail and the panel with a horizontal bar of the modules: put the exported `TopNav` in `header`. The bar's height becomes `--ca-shell-inset-top` and nothing offsets the content from the left. Below the mobile breakpoint the mobile header and the bottom navigation take over, as with the rail. Skip link, `<main>`, stage, banner and persistence are the same in both modes." },
+  { name: "navigation", type: "'rail' | 'top' | Component<SidebarNavProps>", default: "'rail'", description: "`SidebarNav` (from `@codeatlasdev/ui/shell/sidebar`) lays out every module as a group in one column. `'top'` replaces the rail and the panel with a horizontal bar of the modules: put the exported `TopNav` in `header`. The bar's height becomes `--ca-shell-inset-top` and nothing offsets the content from the left. Below the mobile breakpoint the mobile header and the bottom navigation take over, as with the rail. Skip link, `<main>`, stage, banner and persistence are the same in both modes." },
   { name: "railTooltip", type: "Component", description: "Pass the exported `RailTooltip` for a styled tooltip on every rail icon in place of the browser's `title`: the module's full label, its `description` (192px wide at most) and its `shortcut` as a keycap. It opens after 400ms of hover (at once when moving from one icon to the next) and immediately on keyboard focus, never for touch. The name stays the icon's `aria-label`. Opt-in so the floating layer is only bundled by apps that use it." },
   { name: "navigateOnSelect", type: "boolean", default: "true", description: "`false` makes a click on a module in the rail only select it: the panel shows its items and `onNavigate` is not called until an item is clicked. A module whose panel would not open (a single destination without `panelForSingleItem`) still navigates, or it could not be reached." },
   { name: "panelForSingleItem", type: "boolean", default: "false", description: "Opens the panel for a module with a single destination, with its title and the one item. By default that panel is skipped." },
@@ -318,16 +318,27 @@ Everything here is opt-in: the shell's own bundle does not grow, `RouteHeader`, 
 | `navigation` | Desktop | For |
 |---|---|---|
 | `"rail"` (default) | An icon rail of modules and a panel with the current module's pages | Many modules, each with its own set of pages |
-| `"sidebar"` | One column with every module as a group and its pages under it; folds to the rail | A map of the whole app at a glance; up to ~8 modules |
+| `SidebarNav` | One column with every module as a group and its pages under it; folds to the rail | A map of the whole app at a glance; up to ~8 modules |
 | `"top"` | A horizontal bar (`TopNav` in `header`) | Few sections and a wide content area |
 
-In `"sidebar"` mode a module with one page is a plain link, a module with more is a group you can fold, and its `NavSection`s keep their headings inside it. The button at the top and the `[` key fold it to the rail and back (kept with `persistPanel`). `railTop` (a search field) sits under the brand and `railBottom` (the account) at the foot. `sidebarWidth` (264 by default) sets its width and `sidebarSurface` how the content sits beside it:
+The sidebar is a component you pass, `navigation={SidebarNav}` from `@codeatlasdev/ui/shell/sidebar`, so an app on the rail or the top bar never bundles it. In it a module with one page is a plain link, a module with more is a group you can fold, and its `NavSection`s keep their headings inside it. The button at the top and the `[` key fold it to the rail and back (kept with `persistPanel`). `railTop` (a search field) sits under the brand and `railBottom` (the account) at the foot. `sidebarWidth` (264 by default) sets its width and `sidebarSurface` how the content sits beside it:
 
 - `"inset"` (default): the window takes the sidebar's colour and the content is its own raised sheet, one step in from the window.
 - `"flush"`: one plane, a hairline between the sidebar and the content.
 - `"floating"`: the sidebar is a card off the window edges.
 
-<Demo title="Sidebar" description="navigation=&quot;sidebar&quot; with the three surfaces. Press [ inside the frame to fold it to the rail." src={SidebarModesSrc} stage><SidebarModes client:visible /></Demo>
+```svelte
+<script lang="ts">
+  import { AppShellLayout } from "@codeatlasdev/ui";
+  import { SidebarNav } from "@codeatlasdev/ui/shell/sidebar";
+</script>
+
+<AppShellLayout {modules} {pathname} {onNavigate} navigation={SidebarNav} sidebarSurface="inset">
+  …
+</AppShellLayout>
+```
+
+<Demo title="Sidebar" description="navigation={SidebarNav} with the three surfaces. Press [ inside the frame to fold it to the rail." src={SidebarModesSrc} stage><SidebarModes client:visible /></Demo>
 
 ## Top navigation
 

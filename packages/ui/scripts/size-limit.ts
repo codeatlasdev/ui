@@ -100,6 +100,12 @@ const ENTRIES: Entry[] = [
 		js: `export * from "./static/sections.js";`,
 		requires: "static/sections.js",
 	},
+	// AppShellLayout's sidebar layout (`navigation={SidebarNav}`): its own entry so the rail never pays for it.
+	{
+		name: "./shell/sidebar",
+		js: `export * from "./shell/sidebar.js";`,
+		requires: "shell/sidebar.js",
+	},
 	{
 		name: "./static/carousel",
 		js: `export * from "./static/carousel.js";`,

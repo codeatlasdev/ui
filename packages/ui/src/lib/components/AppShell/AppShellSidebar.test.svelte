@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Home, Inbox, Settings, Users } from "@lucide/svelte";
 	import AppShellLayout from "./AppShellLayout.svelte";
+	import { SidebarNav } from "../../shell/sidebar.js";
 	import type { NavModule } from "./types.js";
 
 	interface Props {
@@ -36,7 +37,7 @@
 	];
 </script>
 
-<AppShellLayout {modules} {pathname} {onNavigate} navigation="sidebar" sidebarSurface={surface} persistPanel={false}>
+<AppShellLayout {modules} {pathname} {onNavigate} navigation={SidebarNav} sidebarSurface={surface} persistPanel={false}>
 	{#snippet brand()}<span>Acme</span>{/snippet}
 	<h1>Page</h1>
 </AppShellLayout>

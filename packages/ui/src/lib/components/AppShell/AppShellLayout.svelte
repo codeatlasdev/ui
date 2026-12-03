@@ -3,15 +3,13 @@
   import { setContext } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import type { NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps } from './types.js';
+  import type { NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
   import { clampPanelWidth, findActiveItem, firstModulePath, isNavSection, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
   import ShellBrand from './ShellBrand.svelte';
   import { warnSmallBrand } from '../../utils/warn-small-brand.js';
   import Rail from './Rail.svelte';
   import Panel from './Panel.svelte';
-  import SidebarNav from './SidebarNav.svelte';
-  import { registerHotkey } from '../../stores/hotkeys.svelte.js';
   import MobileHeader from './MobileHeader.svelte';
   import BottomNav from './BottomNav.svelte';
   import SkipLink from '../SkipLink/SkipLink.svelte';
@@ -110,17 +108,18 @@
      * How the desktop navigation is laid out; below the mobile breakpoint every mode is the mobile header and
      * the bottom navigation, from the same `modules`.
      * - `'rail'` (default): an icon rail of modules and a panel with the current module's pages.
-     * - `'sidebar'`: one column listing every module as a group with its pages; it collapses to the rail
-     *   (button or `[`) and the choice is kept with `persistPanel`. `sidebarWidth` sets its width and
-     *   `sidebarSurface` how the content sits beside it.
+     * - `SidebarNav` (from `@codeatlasdev/ui/shell/sidebar`): one column listing every module as a group with its
+     *   pages; it collapses to the rail (button or `[`) and the choice is kept with `persistPanel`. `sidebarWidth`
+     *   sets its width and `sidebarSurface` how the content sits beside it. A component, not a string, so an app on
+     *   the rail never bundles it.
      * - `'top'`: a horizontal bar: put the exported `TopNav` (with the same `modules`) in `header`. The bar's
      *   height is the content's top inset (`--ca-shell-inset-top`) and nothing offsets the content from the left.
      */
-    navigation?: 'rail' | 'sidebar' | 'top';
-    /** `navigation="sidebar"`: its width when open, in px. Default 264. */
+    navigation?: 'rail' | 'top' | Component<SidebarNavProps>;
+    /** With a sidebar (`navigation={SidebarNav}`): its width when open, in px. Default 264. */
     sidebarWidth?: number;
     /**
-     * `navigation="sidebar"`: `'inset'` (default) lays the content on its own raised sheet inset from the
+     * With a sidebar (`navigation={SidebarNav}`): `'inset'` (default) lays the content on its own raised sheet inset from the
      * window, the sidebar on the window colour around it; `'flush'` keeps one plane with a hairline between;
      * `'floating'` lifts the sidebar itself off the window edges as a card.
      */
@@ -360,8 +359,11 @@
   let dragged = $state<number | null>(resizablePanel && stored?.panelWidth !== undefined ? clampPanelWidth(stored.panelWidth) : null);
   // The sidebar is the rail plus this much: collapsing it to the rail is the same spring as closing the panel.
   const railPx = $derived(railWidth ?? 52);
+  // A component in `navigation` is the sidebar; the strings are the built-in layouts.
+  const Sidebar = $derived(typeof navigation === 'function' ? navigation : null);
+  const navMode = $derived(Sidebar ? 'sidebar' : (navigation as 'rail' | 'top'));
   let width = $derived(
-    navigation === 'sidebar'
+    navMode === 'sidebar'
       ? Math.max(0, sidebarWidth - railPx)
       : resizablePanel && dragged !== null ? dragged : clampPanelWidth(panelWidth)
   );
@@ -395,14 +397,8 @@
     return leaves > (collapseShortPanel ? 2 : 1) || (panelForSingleItem && leaves === 1);
   }
   let panelVisible = $derived(
-    navigation === 'sidebar' ? panelOpen : (panelOpen && hasChoices(modules[selectedIndex])) || !!panelOverride
+    navMode === 'sidebar' ? panelOpen : (panelOpen && hasChoices(modules[selectedIndex])) || !!panelOverride
   );
-  // `[` opens and closes the sidebar, as in most desktop apps with one (only in that mode: the rail's panel
-  // keeps its own controls, and an app that never asked for the key does not get it).
-  $effect(() => {
-    if (navigation !== 'sidebar') return;
-    return registerHotkey({ keys: '[', description: 'Toggle the sidebar', handler: () => setPanelOpen(!panelOpen) });
-  });
 
   // One spring drives the panel width and the main margin so they stay in lock-step.
   // precision 0.5px: a layout pixel is the smallest visible step, and the Spring snaps to
@@ -516,16 +512,16 @@
   class:ca-shell--no-mobile-header={!mobileHeader}
   class:ca-shell--fullscreen={fullscreen}
   class:ca-shell--no-bottom-nav={!bottomNav}
-  data-ca-nav={navigation}
-  data-ca-surface={navigation === 'sidebar' ? sidebarSurface : undefined}
+  data-ca-nav={navMode}
+  data-ca-surface={navMode === 'sidebar' ? sidebarSurface : undefined}
   data-ca-shell={shellMode}
   style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}"
 >
   {#if !fullscreen}
   <!-- Desktop only sidebar -->
   <div class="ca-sidebar">
-    {#if navigation === 'sidebar'}
-    <SidebarNav
+    {#if Sidebar}
+    <Sidebar
       {modules}
       activeIndex={activeModuleIndex}
       {pathname}
@@ -726,7 +722,7 @@
       display: none;
     }
 
-    /* `navigation="sidebar"`: how the content sits beside the sidebar (desktop only; the mobile layout ignores it).
+    /* With a sidebar (`navigation={SidebarNav}`, `data-ca-nav='sidebar'`): how the content sits beside the sidebar (desktop only; the mobile layout ignores it).
        inset: the window wears the sidebar's colour and the content is its own raised sheet, inset by one step.
        floating: the sidebar is a card off the window edges; the content keeps the page plane. */
     @media (min-width: 900px) {

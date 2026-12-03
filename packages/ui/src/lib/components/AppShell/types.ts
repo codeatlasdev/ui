@@ -468,3 +468,28 @@ export function moduleName(
 		mod.badgeLabel ?? (mod.badge === "dot" ? text.fresh : text.unread(mod.badge as number));
 	return `${mod.label}, ${extra}`;
 }
+
+/**
+ * Props the shell passes to the component given as `AppShellLayout navigation` (`SidebarNav` from
+ * `@codeatlasdev/ui/shell/sidebar`, or your own with the same contract).
+ */
+export interface SidebarNavProps {
+	modules: NavModule[];
+	activeIndex: number;
+	pathname: string;
+	/** Expanded (the list) or collapsed (the rail). */
+	open: boolean;
+	/** Animated extra width over the rail, in px: the list fades in as it grows. */
+	extra: number;
+	onToggle: () => void;
+	onNavigate?: (path: string) => void;
+	brand?: Snippet;
+	/** Under the brand: a search or ⌘K trigger (the shell's `railTop`). */
+	top?: Snippet;
+	/** Pinned at the end: account, notifications (the shell's `railBottom`). */
+	bottom?: Snippet;
+	persist: boolean;
+	sectionsDefaultOpen?: boolean;
+	tooltip?: Component<RailTooltipProps>;
+	overflow?: Component<RailMoreProps>;
+}
