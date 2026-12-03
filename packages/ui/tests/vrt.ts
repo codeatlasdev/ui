@@ -1,9 +1,11 @@
 import type { Component } from "svelte";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import type { ColorScheme, SurfaceStyle } from "../src/lib/stores/color-scheme.svelte";
 import { colorScheme } from "../src/lib/stores/color-scheme.svelte";
+import { settled } from "./settled";
+import { VIEWPORTS } from "./viewports";
 
 export const SCHEMES = ["dark", "light"] as const satisfies readonly ColorScheme[];
 export const STYLES = ["glass", "solid"] as const satisfies readonly SurfaceStyle[];
@@ -61,6 +63,27 @@ export function applyTheme({ scheme, style }: Theme) {
 	colorScheme.setStyle(style);
 }
 
+/** Applies the theme, then mounts `Matrix`. `render` overloads cannot resolve an unresolved generic; callers are already checked against P. */
+async function mount<P extends Record<string, unknown>>(
+	theme: Theme,
+	Matrix: Component<P>,
+	props: Partial<NoInfer<P>>
+) {
+	applyTheme(theme);
+	await render(Matrix as unknown as Component<Record<string, unknown>>, props);
+}
+
+/** One `it` per scheme × style, named `${scheme} / ${style}` with baseline `${name}-${scheme}-${style}`. */
+function themeCases(name: string, run: (theme: Theme, shot: string) => Promise<void>) {
+	describe(`${name} (vrt)`, () => {
+		for (const scheme of SCHEMES) {
+			for (const style of STYLES) {
+				it(`${scheme} / ${style}`, () => run({ scheme, style }, `${name}-${scheme}-${style}`));
+			}
+		}
+	});
+}
+
 /**
  * One screenshot per scheme × style of the `data-testid="matrix"` element rendered by `Matrix`.
  * Baseline name: `${name}-${scheme}-${style}`.
@@ -70,19 +93,47 @@ export function matrixVrt<P extends Record<string, unknown>>(
 	Matrix: Component<P>,
 	props: Partial<NoInfer<P>> = {}
 ) {
+	themeCases(name, async (theme, shot) => {
+		await mount(theme, Matrix, props);
+		await vrtReady();
+		await expect.element(page.getByTestId("matrix")).toMatchScreenshot(shot);
+	});
+}
+
+/**
+ * Page-layout variant of `matrixVrt`: every scheme × style at the desktop viewport, plus one
+ * glass mobile shot per scheme (`${name}-mobile-${scheme}-glass`). `settled()` runs before each
+ * shot; `desktopReady` runs right after the desktop render (e.g. wait for a spring-driven size).
+ */
+export function pageVrt(
+	name: string,
+	Matrix: Component,
+	{ desktopReady }: { desktopReady?: () => Promise<void> } = {}
+) {
+	const shoot = async (theme: Theme, shot: string, ready?: () => Promise<void>) => {
+		await mount(theme, Matrix, {});
+		await ready?.();
+		await settled();
+		await vrtReady();
+		await expect.element(page.getByTestId("matrix")).toMatchScreenshot(shot);
+	};
 	describe(`${name} (vrt)`, () => {
+		afterEach(async () => {
+			await page.viewport(...VIEWPORTS.desktop);
+		});
 		for (const scheme of SCHEMES) {
 			for (const style of STYLES) {
-				it(`${scheme} / ${style}`, async () => {
-					applyTheme({ scheme, style });
-					// `render` overloads cannot resolve an unresolved generic; callers are already checked against P.
-					await render(Matrix as unknown as Component<Record<string, unknown>>, props);
-					await vrtReady();
-					await expect
-						.element(page.getByTestId("matrix"))
-						.toMatchScreenshot(`${name}-${scheme}-${style}`);
+				it(`desktop ${scheme} / ${style}`, async () => {
+					await page.viewport(...VIEWPORTS.desktop);
+					await shoot({ scheme, style }, `${name}-${scheme}-${style}`, desktopReady);
 				});
 			}
+		}
+		for (const scheme of SCHEMES) {
+			it(`mobile ${scheme} / glass`, async () => {
+				await page.viewport(...VIEWPORTS.mobile);
+				await shoot({ scheme, style: "glass" }, `${name}-mobile-${scheme}-glass`);
+			});
 		}
 	});
 }
@@ -98,20 +149,12 @@ export function overlayVrt<P extends Record<string, unknown>>(
 	role: "dialog" | "alertdialog" | "menu" | "tooltip" | "listbox",
 	props: Partial<NoInfer<P>> = {}
 ) {
-	describe(`${name} (vrt)`, () => {
-		for (const scheme of SCHEMES) {
-			for (const style of STYLES) {
-				it(`${scheme} / ${style}`, async () => {
-					applyTheme({ scheme, style });
-					// `render` overloads cannot resolve an unresolved generic; callers are already checked against P.
-					await render(Matrix as unknown as Component<Record<string, unknown>>, props);
-					await open();
-					const target = page.getByRole(role);
-					await expect.element(target).toBeVisible();
-					await vrtReady({ parkPointer: false });
-					await expect.element(target).toMatchScreenshot(`${name}-${scheme}-${style}`);
-				});
-			}
-		}
+	themeCases(name, async (theme, shot) => {
+		await mount(theme, Matrix, props);
+		await open();
+		const target = page.getByRole(role);
+		await expect.element(target).toBeVisible();
+		await vrtReady({ parkPointer: false });
+		await expect.element(target).toMatchScreenshot(shot);
 	});
 }
