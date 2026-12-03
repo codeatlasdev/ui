@@ -3,6 +3,8 @@
  * linear sRGB. `protan` (no L cones), `deutan` (no M cones), `tritan` (no S cones). For a check that a pair of
  * colours still differs: compare the OKLab lightness of the simulated colours, since hue collapses.
  */
+import { hexToRgb, rgbToHex, srgbDecode, srgbEncode } from "../utils/css-color.js";
+
 export type CvdType = "protan" | "deutan" | "tritan";
 
 const MACHADO: Record<CvdType, readonly (readonly [number, number, number])[]> = {
@@ -23,21 +25,10 @@ const MACHADO: Record<CvdType, readonly (readonly [number, number, number])[]> =
 	],
 };
 
-const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const toEncoded = (v: number) => {
-	const c = Math.min(1, Math.max(0, v));
-	return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
-};
-
 /** `#rrggbb` as seen with the deficiency, as `#rrggbb`. */
 export function simulateCvd(hex: string, type: CvdType): string {
-	const rgb = [1, 3, 5].map((i) => toLinear(Number.parseInt(hex.slice(i, i + 2), 16) / 255));
-	return `#${MACHADO[type]
-		.map((row) => toEncoded(row[0] * rgb[0] + row[1] * rgb[1] + row[2] * rgb[2]))
-		.map((v) =>
-			Math.round(v * 255)
-				.toString(16)
-				.padStart(2, "0")
-		)
-		.join("")}`;
+	const rgb = hexToRgb(hex).map(srgbDecode);
+	return rgbToHex(
+		MACHADO[type].map((row) => srgbEncode(row[0] * rgb[0] + row[1] * rgb[1] + row[2] * rgb[2]))
+	);
 }

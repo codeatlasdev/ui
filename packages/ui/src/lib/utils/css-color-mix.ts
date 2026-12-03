@@ -2,21 +2,14 @@
 // Only the contrast warning needs these, so they live apart from `css-color.ts`: validating a role
 // color is on the runtime path of `defineTheme` (seo/pwa.ts imports it), evaluation is not.
 
-import { clamp01, oklabToRgb, type ParsedColor, parseCssColor, splitTop } from "./css-color.js";
-
-const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-
-function rgbToOklab([r, g, b]: [number, number, number]): [number, number, number] {
-	const [R, G, B] = [decode(r), decode(g), decode(b)];
-	const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-	const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-	const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-	return [
-		0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-	];
-}
+import {
+	clamp01,
+	oklabToRgb,
+	type ParsedColor,
+	parseCssColor,
+	rgbToOklab,
+	splitTop,
+} from "./css-color.js";
 
 /**
  * `color-mix(in oklab|srgb, A [p%], B [q%])`, per CSS Color 5: percentages default to the

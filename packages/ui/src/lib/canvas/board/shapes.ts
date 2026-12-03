@@ -1,4 +1,7 @@
+import { readableOn } from "../../utils/css-color.js";
 import type { CanvasNode, Point } from "../core/types.js";
+
+export { readableOn };
 
 // The drawing of a whiteboard item as data. One function turns a node into a list of drawing operations
 // in world units; the Canvas2D layer paints them, the export writes them as SVG, and the DOM card of a
@@ -104,31 +107,11 @@ export function wrapLines(
 	return lines;
 }
 
-function hexRgb(hex: string): [number, number, number] | undefined {
-	const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-	if (!m) return undefined;
-	const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
-	return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
-}
-
-/** Black or white, whichever reads better on `hex` (WCAG relative luminance). */
-export function readableOn(hex: string): string {
-	const rgb = hexRgb(hex);
-	if (!rgb) return "#000000";
-	const [r, g, b] = rgb.map((v) => {
-		const s = v / 255;
-		return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-	});
-	const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-	// Contrast with white is 1.05 / (lum + 0.05); with black (lum + 0.05) / 0.05.
-	return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.05 ? "#ffffff" : "#000000";
-}
-
 /** A node color as a plain color: a preset `"1"`-`"6"` from the palette, a hex color as is, else `fallback`. */
 export function paletteColor(color: string | undefined, p: Palette, fallback: string): string {
 	if (color === undefined) return fallback;
 	const preset = /^[1-6]$/.test(color) ? p.presets[Number(color) - 1] : undefined;
-	return preset ?? (hexRgb(color) ? color : fallback);
+	return preset ?? (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color.trim()) ? color : fallback);
 }
 
 const PAD = 12;
