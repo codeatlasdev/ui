@@ -23,8 +23,8 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 	// `lint` reads the breakpoint scale from the same file the components do.
 	mkdirSync(join(cli, "src/lib/components/Layout"), { recursive: true });
 	cpSync(
-		join(pkgRoot, "src/lib/components/Layout/layout.ts"),
-		join(cli, "src/lib/components/Layout/layout.ts")
+		join(pkgRoot, "src/lib/components/Layout/breakpoints.ts"),
+		join(cli, "src/lib/components/Layout/breakpoints.ts")
 	);
 	// `lint` (mixed-pair) reads the contrast pair registry: plain data, no imports.
 	mkdirSync(join(cli, "src/lib/theme"), { recursive: true });
