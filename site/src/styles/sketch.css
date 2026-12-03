@@ -33,6 +33,7 @@
 	background: var(--ca-brand-fill);
 	color: var(--ca-brand-contrast);
 	font-family: var(--ca-font-mono);
+	font-variant-numeric: tabular-nums;
 	font-size: var(--ca-font-size-caption);
 	letter-spacing: 0.08em;
 }

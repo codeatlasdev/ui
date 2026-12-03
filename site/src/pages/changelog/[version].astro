@@ -1,7 +1,9 @@
 ---
 import { render } from "astro:content";
 import { article, breadcrumbList, graph } from "@codeatlasdev/ui/seo";
+import { existsSync } from "node:fs";
 import ChangeList from "~/components/changelog/ChangeList.astro";
+import Migrations from "~/components/changelog/Migrations.astro";
 import Install from "~/components/changelog/Install.astro";
 import Numbers from "~/components/changelog/Numbers.astro";
 import { SCENES, isScene } from "~/components/changelog/scenes";
@@ -25,6 +27,10 @@ const Hero = SCENES[isScene(page.hero) ? page.hero : "generic"];
 const rendered = entry ? await render(entry) : undefined;
 const Body = rendered?.Content;
 
+// A major carries its migration list (`packages/ui/migrations/<major>.json`), the data `codeatlas-ui migrate` reads.
+const majorOf = /^(\d+)\.0\.0$/.exec(page.version);
+const major = majorOf && existsSync(`../packages/ui/migrations/${majorOf[1]}.json`) ? Number(majorOf[1]) : null;
+
 const fmt = (iso: string) =>
 	iso
 		? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
@@ -33,6 +39,7 @@ const toc = [
 	...(page.highlights.length ? [{ id: "tldr", text: "In short", depth: 2 as const }] : []),
 	...(page.hasPost ? page.highlights.map((h) => ({ id: h.id, text: h.title, depth: 2 as const })) : []),
 	{ id: "upgrade", text: "Upgrade", depth: 2 as const },
+	...(major !== null ? [{ id: "migration", text: `From ${major - 1}.x`, depth: 2 as const }] : []),
 	...(page.behaviour.length ? [{ id: "behaviour", text: "Behaviour changes", depth: 2 as const }] : []),
 	...(page.data ? [{ id: "all-changes", text: "All changes", depth: 2 as const }] : []),
 ];
@@ -100,6 +107,13 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 					<a href="/docs/getting-started/upgrading/">Upgrading</a>.
 				</p>
 			</section>
+
+			{major !== null && (
+				<section aria-labelledby="migration" class="post__migration">
+					<h2 id="migration">From {major - 1}.x: what changes on its own</h2>
+					<Migrations major={major} />
+				</section>
+			)}
 
 			{page.behaviour.length > 0 && (
 				<section aria-labelledby="behaviour" class="post__behaviour">
@@ -174,24 +188,45 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 		gap: var(--ca-space-3);
 		padding-inline-start: var(--ca-space-6);
 	}
+	/* Behaviour changes read as a ruled list: the change and its effect on the left, what to do on the right.
+	 * One hairline between items instead of a box around each: a dozen boxed cards read as one grey wall. */
 	.post__bh {
-		display: grid;
-		gap: var(--ca-space-3);
+		margin: 0;
 	}
 	.post__bh-item {
-		padding: var(--ca-space-3) var(--ca-space-4);
-		border: var(--ca-border-width) solid var(--ca-outline-subtle);
-		border-radius: var(--ca-radius-md);
-		background: var(--ca-surface-raised);
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		grid-template-areas: "title fix" "body fix";
+		gap: var(--ca-space-1) var(--ca-space-8);
+		padding-block: var(--ca-space-4);
+		border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
 	}
 	.post__bh-item dt {
+		grid-area: title;
 		font-weight: var(--ca-font-weight-semibold);
 	}
 	.post__bh-item dd {
-		margin: var(--ca-space-1) 0 0;
+		margin: 0;
+		text-wrap: pretty;
+	}
+	.post__bh-item dd:not(.post__bh-fix) {
+		grid-area: body;
 	}
 	.post__bh-fix {
+		grid-area: fix;
 		color: var(--ca-text-secondary);
+		font-size: var(--ca-font-size-body2);
+	}
+	.post__bh-fix strong {
+		display: block;
+		margin-block-end: var(--ca-space-1);
+		color: var(--ca-text-primary);
+	}
+	@media (max-width: 767.98px) {
+		.post__bh-item {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: "title" "body" "fix";
+		}
 	}
 	.post__md {
 		white-space: pre-wrap;

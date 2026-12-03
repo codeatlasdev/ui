@@ -40,14 +40,21 @@ const { id, beforeLabel = "Before", afterLabel = "After", caption } = Astro.prop
 	.cmp {
 		margin: var(--ca-space-6) 0;
 	}
+	/* Labels keep one line each; when the three do not fit (a phone), the control scrolls sideways inside its
+	 * own border instead of squeezing a label into a column of a few characters. */
 	.cmp__ctl {
 		display: inline-flex;
 		gap: 0;
+		/* A fieldset is at least as wide as its content (min-inline-size: min-content) unless told otherwise. */
+		min-inline-size: 0;
+		max-inline-size: 100%;
 		margin: 0 0 var(--ca-space-3);
 		padding: 0;
 		border: var(--ca-border-width) solid var(--ca-outline-strong);
 		border-radius: var(--ca-radius-md);
-		overflow: hidden;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scrollbar-width: none;
 	}
 	.cmp__r {
 		position: absolute;
@@ -57,8 +64,10 @@ const { id, beforeLabel = "Before", afterLabel = "After", caption } = Astro.prop
 	.cmp__ctl label {
 		display: inline-flex;
 		align-items: center;
+		flex-shrink: 0;
 		min-block-size: 44px;
 		padding-inline: var(--ca-space-4);
+		white-space: nowrap;
 		cursor: pointer;
 		font-size: var(--ca-font-size-body2);
 		color: var(--ca-text-secondary);

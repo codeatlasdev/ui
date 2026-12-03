@@ -1,0 +1,162 @@
+---
+// The upgrade list of a major, read from `packages/ui/migrations/<major>.json`: the same data `codeatlas-ui migrate
+// --from <n-1> --to <n>` and the MCP tool `get_migration` answer from, so the page, the CLI and an agent never disagree.
+// One row per entry: what changed, what to do, and the code the CLI looks for. Grouped by area so a reader finds the
+// part of their app that moves, and scanned as a table, not read as a stack of cards.
+import { readFileSync } from "node:fs";
+
+interface Entry {
+	id: string;
+	kind: string;
+	selector: string;
+	replacement: string;
+	codemod: string;
+	note: string;
+}
+interface Props {
+	major: number;
+}
+const { major } = Astro.props;
+const file = JSON.parse(readFileSync(`../packages/ui/migrations/${major}.json`, "utf8")) as { entries: Entry[] };
+
+const AREAS: [string, RegExp][] = [
+	["Colour and contrast", /^v\d+-(bubble|solved|dark)/],
+	["Text that never gets cut", /^v\d+-(text|display|nav-labels|measure)/],
+	["Layout and navigation", /^v\d+-(tabs|segmented|docsshell|pageshell|rail)/],
+	["Overlays and focus", /^v\d+-(sheet|modal|focus)/],
+	["Work surfaces", /^v\d+-(kanban|datatable|dnd|combobox|sparkline)/],
+	["Lint rules", /^v\d+-lint/],
+	["CLI and installed apps", /^v\d+-init/],
+];
+const areaOf = (id: string) => AREAS.find(([, re]) => re.test(id))?.[0] ?? "Other";
+const groups = new Map<string, Entry[]>();
+for (const e of file.entries) groups.set(areaOf(e.id), [...(groups.get(areaOf(e.id)) ?? []), e]);
+const ordered = [...AREAS.map(([a]) => a), "Other"].filter((a) => groups.has(a));
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** Backticks to `<code>`, nothing else: the notes are plain text with inline code. */
+const inline = (s: string) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const sentence = (s: string) => {
+	const t = s.trim();
+	return t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?)]$/.test(t) ? "" : ".");
+};
+---
+<div class="mig">
+	<p class="mig__lead">
+		{file.entries.length} changes you can observe in an app that did nothing, in {ordered.length} areas. Each one has its
+		<code>id</code>: <code>bunx @codeatlasdev/ui migrate --from {major - 1} --to {major}</code> lists the ones your code
+		touches, file by file, and the MCP tool <code>get_migration</code> gives an agent the same list.
+	</p>
+	<nav class="mig__toc" aria-label="Areas">
+		{ordered.map((a) => <a href={`#mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{a} <span>{groups.get(a)?.length}</span></a>)}
+	</nav>
+	{ordered.map((a) => (
+		<section class="mig__group" aria-labelledby={`mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
+			<h3 id={`mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{a}</h3>
+			<ul class="mig__rows">
+				{groups.get(a)?.map((e) => (
+					<li class="mig__row" id={e.id}>
+						<div class="mig__what">
+							<p set:html={inline(e.note)} />
+							<p class="mig__meta"><code>{e.selector}</code> <a href={`#${e.id}`} class="mig__id">{e.id}</a></p>
+						</div>
+						<p class="mig__do"><span class="mig__do-label">{e.kind === "rename" ? "Rename" : "To keep the old behaviour"}</span> <span set:html={inline(sentence(e.replacement))} /></p>
+					</li>
+				))}
+			</ul>
+		</section>
+	))}
+</div>
+
+<style is:global>
+	.mig {
+		display: grid;
+		gap: var(--ca-space-6);
+	}
+	.mig__lead {
+		margin: 0;
+		max-inline-size: 70ch;
+		text-wrap: pretty;
+	}
+	.mig__toc {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ca-space-2);
+	}
+	.mig__toc a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ca-space-2);
+		min-block-size: var(--ca-touch-target);
+		padding-inline: var(--ca-space-3);
+		border: var(--ca-border-width) solid var(--ca-outline-subtle);
+		border-radius: var(--ca-radius-pill);
+		color: var(--ca-text-primary);
+		font-size: var(--ca-font-size-body2);
+		text-decoration: none;
+	}
+	.mig__toc a:hover {
+		border-color: var(--ca-outline-strong);
+	}
+	.mig__toc span {
+		color: var(--ca-text-secondary);
+		font-family: var(--ca-font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+	.mig__group > h3 {
+		margin: 0 0 var(--ca-space-2);
+		scroll-margin-block-start: var(--ca-space-20);
+	}
+	.mig__rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	/* A table without a table: what changed on the left, what to do on the right, one hairline between rows. */
+	.mig__row {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		gap: var(--ca-space-2) var(--ca-space-8);
+		padding-block: var(--ca-space-4);
+		border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+		scroll-margin-block-start: var(--ca-space-20);
+	}
+	.mig__row:target {
+		background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
+	}
+	.mig__row p {
+		margin: 0;
+		text-wrap: pretty;
+	}
+	.mig__what {
+		display: grid;
+		gap: var(--ca-space-2);
+	}
+	.mig__meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--ca-space-1) var(--ca-space-3);
+		font-size: var(--ca-font-size-caption);
+		color: var(--ca-text-secondary);
+	}
+	.mig__id {
+		font-family: var(--ca-font-mono);
+		color: inherit;
+	}
+	.mig__do {
+		font-size: var(--ca-font-size-body2);
+		color: var(--ca-text-secondary);
+	}
+	.mig__do-label {
+		display: block;
+		margin-block-end: var(--ca-space-1);
+		color: var(--ca-text-primary);
+		font-weight: var(--ca-font-weight-semibold);
+	}
+	@media (max-width: 767.98px) {
+		.mig__row {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>
