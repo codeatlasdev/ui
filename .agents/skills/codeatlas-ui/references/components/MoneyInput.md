@@ -9,14 +9,6 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 |---|---|---|---|
 | `label?` | `string` |  |  |
 | `placeholder?` | `string` |  |  |
-| `value?` | `number` | `0` | `bind:` Amount in the currency's minor unit (integer). BRL: `123456` = R$ 1.234,56; JPY: `1234` = ¥1,234. |
-| `currency?` | `string` |  | ISO 4217 code. Decimals (USD 2, JPY 0, BHD 3) come from `Intl`. Default `"BRL"`. |
-| `locale?` | `string` |  | BCP 47 tag for separators and symbol placement. Default: the active i18n locale when `currency` is set; `"pt-BR"` when it is not (so the BRL default keeps its format). |
-| `min?` | `number` |  |  |
-| `max?` | `number` |  |  |
-| `allowNegative?` | `boolean` | `false` |  |
-| `signToggle?` | `boolean` |  | A sign button after the input (`aria-pressed` while the amount is negative), for keypads without a minus key. Default: on when `allowNegative` is set. |
-| `entry?` | `'fill' \| 'typed'` | `'fill'` | `"fill"` (default): digits shift in from the right, `123456` → R$ 1.234,56. `"typed"`: the text is free while focused and read as an amount with the locale's separators (`12,5` → R$ 12,50, `1.234` → R$ 1.234,00); formatted on blur. |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `disabled?` | `boolean` |  |  |
@@ -27,8 +19,16 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 | `name?` | `string` |  |  |
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
-| `onchange?` | `(cents: number) => void` |  |  |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
+| `value?` | `number` | `0` | `bind:` Amount in the currency's minor unit (integer). BRL: `123456` = R$ 1.234,56; JPY: `1234` = ¥1,234. |
+| `currency?` | `string` |  | ISO 4217 code. Decimals (USD 2, JPY 0, BHD 3) come from `Intl`. Default `"BRL"`. |
+| `locale?` | `string` |  | BCP 47 tag for separators and symbol placement. Default: the active i18n locale when `currency` is set; `"pt-BR"` when it is not (so the BRL default keeps its format). |
+| `min?` | `number` |  |  |
+| `max?` | `number` |  |  |
+| `allowNegative?` | `boolean` | `false` |  |
+| `signToggle?` | `boolean` |  | A sign button after the input (`aria-pressed` while the amount is negative), for keypads without a minus key. Default: on when `allowNegative` is set. |
+| `entry?` | `'fill' \| 'typed'` | `'fill'` | `"fill"` (default): digits shift in from the right, `123456` → R$ 1.234,56. `"typed"`: the text is free while focused and read as an amount with the locale's separators (`12,5` → R$ 12,50, `1.234` → R$ 1.234,00); formatted on blur. |
+| `onchange?` | `(cents: number) => void` |  |  |
 
 Snippets: `leading`; `trailing`
 

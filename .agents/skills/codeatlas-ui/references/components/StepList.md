@@ -21,4 +21,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-step-list` `ca-step-list__btn` `ca-step-list__btn--add` `ca-step-list__btn--danger` `ca-step-list__btn--primary` `ca-step-list__control` `ca-step-list__count` `ca-step-list__error` `ca-step-list__field` `ca-step-list__form` `ca-step-list__item` `ca-step-list__item-text` `ca-step-list__items` `ca-step-list__label`
 
+Internal (may change in any release): `ca-x-step-control`
+
 Variables: `--ca-field-border-width`
