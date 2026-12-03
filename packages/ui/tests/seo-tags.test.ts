@@ -7,6 +7,25 @@ const find = (tags: ReturnType<typeof seoTags>["tags"], key: string) =>
 	tags.find((t) => t.attrs.name === key || t.attrs.property === key || t.attrs.rel === key);
 
 describe("seoTags", () => {
+	it("skips titleTemplate when the title is the site name", () => {
+		const home = seoTags({
+			...base,
+			title: "Acme",
+			titleTemplate: "%s · Acme",
+			og: { siteName: "Acme" },
+		});
+		expect(home.title).toBe("Acme");
+		const page = seoTags({
+			...base,
+			title: "Plans",
+			titleTemplate: "%s · Acme",
+			og: { siteName: "Acme" },
+		});
+		expect(page.title).toBe("Plans · Acme");
+		// No og.siteName: the template names the site.
+		expect(seoTags({ ...base, title: "Acme", titleTemplate: "%s | Acme" }).title).toBe("Acme");
+	});
+
 	it("applies titleTemplate, robots default and canonical (#752)", () => {
 		const r = seoTags({ ...base, titleTemplate: "%s · Acme", description: "Plans." });
 		expect(r.title).toBe("Pricing · Acme");

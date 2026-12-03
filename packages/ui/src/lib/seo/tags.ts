@@ -80,10 +80,19 @@ const meta = (attr: "name" | "property", key: string, content: string): SeoTag =
 });
 const link = (attrs: Record<string, string>): SeoTag => ({ tag: "link", attrs });
 
+/**
+ * `template` with `%s` replaced by `title`, unless the title already is the site name: `og.siteName`, or what the
+ * template says around `%s` (`"%s · Acme"` names the site "Acme"), so a home page reads "Acme", not "Acme · Acme".
+ */
+function templated(title: string, template = "%s", siteName?: string): string {
+	const site = siteName ?? template.replace("%s", "").replace(/^[\s|·•:–—-]+|[\s|·•:–—-]+$/g, "");
+	return site && title.trim() === site.trim() ? title : template.replace("%s", title);
+}
+
 /** Head tags for a page, from the same props `<Seo>` takes. Pure: no DOM, no Svelte. */
 export function seoTags(props: SeoProps): SeoTags {
 	const { description, canonical, og, twitter, alternates, manifest, lang, markdown } = props;
-	const title = (props.titleTemplate ?? "%s").replace("%s", props.title);
+	const title = templated(props.title, props.titleTemplate, og?.siteName);
 	const directives = props.noindex ? "noindex,nofollow" : (props.robots ?? "index,follow");
 	const image = og?.image ?? og?.defaultImage;
 	const locale = og?.locale ?? lang?.replace("-", "_");
