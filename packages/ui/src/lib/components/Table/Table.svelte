@@ -429,13 +429,47 @@
       /* The first column identifies the row (name, avatar, id): it heads the card full width,
          without its caption, above a divider; the remaining columns are label/value pairs. */
       .ca-table--cards :global(tbody td:first-child) {
+        grid-row: 1;
         grid-template-columns: 1fr;
         padding-bottom: var(--ca-space-3);
         margin-bottom: var(--ca-space-2);
-        border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
         color: var(--ca-text-primary);
       }
+      /* One divider under the whole header row (identity, selection, actions), drawn by the row: a border per cell
+         breaks at every column gap. */
+      .ca-table--cards :global(tbody tr)::before {
+        content: '';
+        grid-column: 1 / -1;
+        grid-row: 1;
+        align-self: end;
+        margin-bottom: var(--ca-space-2);
+        border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+        pointer-events: none;
+      }
       .ca-table--cards :global(tbody td:first-child)::before { display: none; }
+
+      /* A leading selection cell (`.ca-col-check`) is the header's first item: checkbox, identity, actions on one
+         line. The identity starts in the value column, so the name lines up with the values under it. */
+      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:first-child) {
+        grid-column: 1;
+        align-self: center;
+        justify-self: start;
+        display: flex;
+        padding-top: 0;
+      }
+      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:nth-child(2)) {
+        grid-column: 2 / -1;
+        grid-row: 1;
+        grid-template-columns: 1fr;
+        padding-bottom: var(--ca-space-3);
+        margin-bottom: var(--ca-space-2);
+        color: var(--ca-text-primary);
+      }
+      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:nth-child(2) > *) { grid-column: auto; }
+      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:nth-child(2))::before { display: none; }
+      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child):has(> td[data-cell='actions']) > td:nth-child(2)) {
+        grid-column: 2;
+      }
 
       .ca-table--cards :global(tbody td:not([data-label])) {
         grid-template-columns: 1fr;
@@ -479,7 +513,6 @@
         gap: var(--ca-space-1);
         padding-bottom: var(--ca-space-3);
         margin-bottom: var(--ca-space-2);
-        border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
       }
       .ca-table--cards :global(tbody td[data-cell='actions'])::before { display: none; }
 

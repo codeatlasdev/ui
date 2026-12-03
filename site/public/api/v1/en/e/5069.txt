@@ -1,0 +1,34 @@
+<!-- @codeatlasdev/ui demo #5069 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/sheet#snap-points -->
+Element: #5069 Snap points (feedback/sheet)
+What it shows: A sheet of nearby transit stops that opens at half height and drags up to full height, with the stops as grouped rows.
+When to use: Phone pickers and result lists that start as a peek over the page and expand on demand.
+Spec:
+- `<Sheet bind:open bind:snap snapPoints={[0.5, 1]} title="Nearby stops"`
+- `const stops` has 10 entries, rendered by `{#each stops as stop (stop)}`
+- Each stop is a `<SettingItem label={stop} description="Next in 4 min"` with a `MapPin` icon inside `<SettingGroup label="Stops">`
+- Trigger is `<Button variant="outlined"` labelled Nearby stops
+Tags: sheet, snap points, bottom-sheet, detents, list, mobile
+Needs: @codeatlasdev/ui@4.6.0
+Components: Sheet, Button, SettingGroup, SettingItem
+Live demo: https://ui.codeatlas.com.br/docs/feedback/sheet#snap-points
+
+<script lang="ts">
+  import { Sheet, Button, SettingGroup, SettingItem } from '@codeatlasdev/ui';
+  import { MapPin } from '@lucide/svelte';
+
+  let open = $state(false);
+  let snap = $state(0);
+  const stops = ['Central station', 'Harbour gate', 'Market square', 'North depot', 'Old mill', 'Riverside', 'Stadium', 'University', 'West terminal', 'Zoo entrance'];
+</script>
+
+<Button variant="outlined" onclick={() => (open = true)}>Nearby stops</Button>
+
+<Sheet bind:open bind:snap snapPoints={[0.5, 1]} title="Nearby stops" description={snap === 0 ? 'Drag up for every stop' : 'All stops'}>
+  <SettingGroup label="Stops">
+    {#each stops as stop (stop)}
+      <SettingItem label={stop} description="Next in 4 min" onclick={() => (open = false)} chevron>
+        {#snippet icon()}<MapPin size={18} />{/snippet}
+      </SettingItem>
+    {/each}
+  </SettingGroup>
+</Sheet>

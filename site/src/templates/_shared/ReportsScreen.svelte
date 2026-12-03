@@ -76,7 +76,7 @@
     <KpiCard title="Total Revenue"   value="$112k"  trend={18.4} icon={DollarSign}   />
     <KpiCard title="Net Profit"      value="$41k"   trend={11.2} icon={TrendingUp}   />
     <KpiCard title="New Customers"   value="1,284"  trend={9.7}  icon={Users}        />
-    <KpiCard title="Avg Order Value" value="$87.20" trend={4.3}  icon={ShoppingCart} />
+    <KpiCard title="Avg. order"      value="$87.20" trend={4.3}  icon={ShoppingCart} />
   </KpiGrid>
 
   <Card full>

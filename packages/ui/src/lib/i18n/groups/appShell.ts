@@ -14,6 +14,7 @@ export const appShell = defineGroup("appShell", {
 		newTab: "opens in a new tab",
 		openNavigation: "Open navigation",
 		closeNavigation: "Close navigation",
+		toggleSidebar: "Open or close the sidebar",
 		resizePanel: "Resize navigation panel",
 		/** Name of the close button of a `panelOverride`; `label` is its title. */
 		closePanel: (label: string) => `Close ${label}`,
@@ -32,6 +33,7 @@ export const appShell = defineGroup("appShell", {
 		newTab: "abre em uma nova aba",
 		openNavigation: "Abrir navegação",
 		closeNavigation: "Fechar navegação",
+		toggleSidebar: "Abrir ou fechar a barra lateral",
 		resizePanel: "Redimensionar painel de navegação",
 		closePanel: (label) => `Fechar ${label}`,
 		itemActions: (label) => `Ações de ${label}`,

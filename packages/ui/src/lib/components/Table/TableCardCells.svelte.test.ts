@@ -53,4 +53,26 @@ describe("SimpleTable cards: cell kinds (#1341)", () => {
 			screen.unmount();
 		}
 	});
+
+	it("hover-only row actions are always visible on a card (touch has no hover)", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await render(Harness, { hoverActions: true });
+		const actions = document.querySelector(".ca-row-actions") as HTMLElement;
+		expect(getComputedStyle(actions).opacity).toBe("1");
+	});
+
+	it("a leading selection cell sits in the card header, before the identity", async () => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await render(Harness, { check: true });
+		const [checkCell, identity] = cells();
+		const box1 = box(checkCell.querySelector(".ca-checkbox") as Element);
+		// The identity's text, not its cell (which spans the header row).
+		const range = document.createRange();
+		range.selectNodeContents(identity);
+		const box2 = range.getBoundingClientRect();
+		// Same line: the checkbox is beside the name, not a header row of its own.
+		expect(Math.abs(box1.top + box1.height / 2 - (box2.top + box2.height / 2))).toBeLessThan(12);
+		expect(box1.right).toBeLessThanOrEqual(box2.left);
+		expect(getComputedStyle(identity, "::before").display).toBe("none");
+	});
 });

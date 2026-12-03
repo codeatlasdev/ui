@@ -454,3 +454,5 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5065 | Inbox | layout/screen-recipes | Card, EmptyState, Screen |
 | 5066 | Review proposal | layout/screen-recipes | Card, EmptyState, Screen |
 | 5067 | Welcome back | layout/screen-recipes | EmptyState, Screen, TextField |
+| 5068 | Sidebar | layout/app-shell | AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, SegmentedControl, SidebarNav |
+| 5069 | Snap points | feedback/sheet | Sheet, Button, SettingGroup, SettingItem |

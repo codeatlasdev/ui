@@ -429,6 +429,45 @@ describe("detect()", () => {
 		).toEqual([]);
 	});
 
+	it("gutter: a strip's touch padding is not its edge (a ScrollRow in a padded page)", async () => {
+		await page.viewport(390, 844);
+		// 20px page gutter; the strip reserves 12px of hit room with padding and cancels it with a negative margin.
+		mount(
+			`<main style="padding:0 20px"><div style="overflow-x:auto;padding:12px;margin:-12px"><div style="display:flex;gap:8px;width:max-content"><span style="flex:none;width:120px">Alpha group</span><span style="flex:none;width:120px">Beta group</span><span style="flex:none;width:120px">Gamma group</span><span style="flex:none;width:120px">Delta group</span></div></div></main>`
+		);
+		expect(
+			(await detect(window, { only: ["gutter"] })).filter((f) => f.severity === "error")
+		).toEqual([]);
+	});
+
+	it("optical-center: an icon stacked above the label (a bottom-bar tab) is not a centred label", async () => {
+		await page.viewport(390, 844);
+		mount(
+			`<main><nav><button type="button" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;width:78px;padding:0;border:0;font:12px/1.2 system-ui"><svg width="22" height="22" aria-hidden="true"><rect width="22" height="22"/></svg><span>Main</span></button></nav></main>`
+		);
+		expect(await detect(window, { only: ["optical-center"] })).toEqual([]);
+	});
+
+	it("optical-center: a stacked icon and label pushed to the top of their control still fail", async () => {
+		await page.viewport(390, 844);
+		mount(
+			`<main><nav><button type="button" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;height:56px;width:78px;padding:0;border:0;font:12px/1.2 system-ui"><svg width="22" height="22" aria-hidden="true"><rect width="22" height="22"/></svg><span>Main</span></button></nav></main>`
+		);
+		const found = await detect(window, { only: ["optical-center"] });
+		expect(found.map((f) => f.detector)).toEqual(["optical-center"]);
+	});
+
+	it("gutter: a strip whose items start 4px from the screen still fails", async () => {
+		await page.viewport(390, 844);
+		mount(
+			`<main style="padding:0 4px"><div style="overflow-x:auto;padding:0 0 8px"><div style="display:flex;gap:8px;width:max-content"><span style="flex:none;width:120px">Alpha group</span><span style="flex:none;width:120px">Beta group</span><span style="flex:none;width:120px">Gamma group</span><span style="flex:none;width:120px">Delta group</span></div></div></main>`
+		);
+		const errors = (await detect(window, { only: ["gutter"] })).filter(
+			(f) => f.severity === "error"
+		);
+		expect(errors.length).toBeGreaterThan(0);
+	});
+
 	it("thresholds are options", async () => {
 		await page.viewport(390, 844);
 		mount(CASES[1].fail);

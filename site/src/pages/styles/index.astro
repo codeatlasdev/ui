@@ -1,5 +1,6 @@
 ---
 import { CardGrid, LinkCard } from "@codeatlasdev/ui";
+import Journey from "~/components/site/Journey.astro";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import SiteHeader from "~/components/site/SiteHeader.svelte";
 import { STYLE_LIST, styleHref } from "~/data/styles/styles";
@@ -18,6 +19,7 @@ import { SECTIONS } from "~/lib/nav";
 				Every page below is rendered in the style it describes: open it and the type, corners, depth and motion you see are{" "}
 				<code>designStyle("&hellip;")</code> applied to that page. Each one shows the same components before and after, the recipe to copy, what goes wrong for accessibility and a prompt for your coding agent.
 			</p>
+			<Journey current="styles" />
 		</header>
 		<CardGrid>
 			{STYLE_LIST.map((s) => (

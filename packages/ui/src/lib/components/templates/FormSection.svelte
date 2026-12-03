@@ -20,7 +20,7 @@
    *   </FormSection>
    */
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Snippet } from 'svelte';
+  import { getContext, setContext, type Snippet } from 'svelte';
   import type { HeadingLevel } from '../../types.js';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
 
@@ -54,9 +54,13 @@
   // Read once at init: context lookups are only valid during component initialisation.
   const inheritedLevel = sectionHeadingLevel(5);
   const level = $derived(headingLevel ?? inheritedLevel);
+  // A section inside a section is a group of its fields, not a second card: no surface, padding or blur of its own.
+  const NESTED = 'ca-form-section';
+  const nested = getContext<boolean>(NESTED) === true;
+  setContext(NESTED, true);
 </script>
 
-<section {...rest} class="ca-form-section ca-form-section--{layout} {className}" data-ca-blur="mat-thin">
+<section {...rest} class="ca-form-section ca-form-section--{layout} {className}" class:ca-form-section--nested={nested} data-ca-blur={nested ? undefined : 'mat-thin'}>
   {#if heading || description}
     <div class="ca-form-section__header">
       {#if heading}<svelte:element this={`h${level}`} class="ca-form-section__title">{heading}</svelte:element>{/if}
@@ -138,6 +142,12 @@
     }
     @media (max-width: 599.98px) {
       .ca-form-section { padding: var(--ca-space-4); }
+    }
+    .ca-form-section.ca-form-section--nested {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
     }
 }
 </style>

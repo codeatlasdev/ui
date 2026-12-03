@@ -3,35 +3,48 @@ import {
 	Activity,
 	BarChart2,
 	CreditCard,
-	LayoutDashboard,
+	House,
 	Package,
 	Settings,
+	UserRound,
 	Users,
 } from "@lucide/svelte";
 
-/** Navigation shared by the admin and app templates; `base` is the route prefix. */
+/**
+ * Navigation shared by the admin and app templates; `base` is the route prefix. Four destinations, so the phone's
+ * bottom bar has a tab for each and the desktop rail a module for each: Home, People, Insights, Settings.
+ */
 export function appModules(base: string, opts: { products?: boolean } = {}): NavModule[] {
 	return [
 		{
-			id: "main",
-			label: "Main",
-			icon: LayoutDashboard,
+			id: "home",
+			label: "Home",
+			icon: House,
 			basePath: `${base}/dashboard`,
-			// Main owns every page outside the settings group so the Rail highlights the right module.
-			pathPrefixes: [`${base}/users`, `${base}/products`, `${base}/reports`, `${base}/activity`],
+			items: [{ id: "dashboard", label: "Dashboard", icon: House, path: `${base}/dashboard/` }],
+		},
+		{
+			id: "people",
+			label: opts.products ? "Catalog" : "People",
+			icon: Users,
+			basePath: `${base}/users`,
+			pathPrefixes: [`${base}/products`],
 			items: [
-				{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: `${base}/dashboard/` },
 				{ id: "users", label: "Users", icon: Users, path: `${base}/users/` },
 				...(opts.products
 					? [{ id: "products", label: "Products", icon: Package, path: `${base}/products/` }]
 					: []),
-				{
-					label: "Insights",
-					items: [
-						{ id: "reports", label: "Reports", icon: BarChart2, path: `${base}/reports/` },
-						{ id: "activity", label: "Activity", icon: Activity, path: `${base}/activity/` },
-					],
-				},
+			],
+		},
+		{
+			id: "insights",
+			label: "Insights",
+			icon: BarChart2,
+			basePath: `${base}/reports`,
+			pathPrefixes: [`${base}/activity`],
+			items: [
+				{ id: "reports", label: "Reports", icon: BarChart2, path: `${base}/reports/` },
+				{ id: "activity", label: "Activity", icon: Activity, path: `${base}/activity/` },
 			],
 		},
 		{
@@ -43,7 +56,7 @@ export function appModules(base: string, opts: { products?: boolean } = {}): Nav
 			items: [
 				{ id: "settings", label: "Workspace", icon: Settings, path: `${base}/settings/` },
 				{ id: "billing", label: "Billing", icon: CreditCard, path: `${base}/billing/` },
-				{ id: "profile", label: "My Profile", icon: Users, path: `${base}/profile/` },
+				{ id: "profile", label: "My profile", icon: UserRound, path: `${base}/profile/` },
 			],
 		},
 	];

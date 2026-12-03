@@ -188,6 +188,98 @@ describe("Sheet", () => {
 			await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 		});
 
+		it("the scrim fades as the panel is dragged down", async () => {
+			await page.viewport(...VIEWPORTS.mobile);
+			await open();
+			await settled();
+			const panel = document.querySelector(".ca-sheet") as HTMLElement;
+			const alpha = () => {
+				const c = getComputedStyle(panel, "::backdrop").backgroundColor;
+				const m = c.match(/\/\s*([\d.]+)\)$/) ?? c.match(/rgba\([^)]*,\s*([\d.]+)\)$/);
+				return m ? Number(m[1]) : 1;
+			};
+			const rest = alpha();
+			const { grab, endY, endT } = drag(0.25, 1500);
+			await expect.poll(alpha).toBeLessThan(rest * 0.85);
+			// A slow short drag springs back: the scrim returns with the panel.
+			grab.dispatchEvent(pointer("pointerup", endY, endT));
+			await expect.poll(alpha).toBeCloseTo(rest, 2);
+			await expect.element(page.getByRole("dialog")).toBeVisible();
+		});
+
+		describe("snapPoints", () => {
+			const maxOf = (panel: HTMLElement) => Number.parseFloat(getComputedStyle(panel).maxHeight);
+			const snapNow = () => document.querySelector("[data-testid=snap]")?.textContent;
+
+			it("opens at the first point: half of the max height", async () => {
+				await page.viewport(...VIEWPORTS.mobile);
+				await open({ snapPoints: [0.5, 1], rows: 60 });
+				await settled();
+				const panel = document.querySelector(".ca-sheet") as HTMLElement;
+				await expect
+					.poll(() => Math.round(panel.getBoundingClientRect().height))
+					.toBe(Math.round(maxOf(panel) / 2));
+				// The footer stays on screen at the lower point.
+				const footer = document.querySelector(".ca-sheet__footer") as HTMLElement;
+				expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+			});
+
+			it("a drag up past the middle settles on the full point and binds snap", async () => {
+				await page.viewport(...VIEWPORTS.mobile);
+				await open({ snapPoints: [0.5, 1], rows: 60 });
+				await settled();
+				const panel = document.querySelector(".ca-sheet") as HTMLElement;
+				const max = maxOf(panel);
+				const grab = document.querySelector(".ca-sheet__grab") as HTMLElement;
+				const y = grab.getBoundingClientRect().top + 8;
+				grab.dispatchEvent(pointer("pointerdown", y, 0));
+				for (let i = 1; i <= 10; i++)
+					grab.dispatchEvent(pointer("pointermove", y - (max * 0.35 * i) / 10, i * 60));
+				grab.dispatchEvent(pointer("pointerup", y - max * 0.35, 660));
+				await expect
+					.poll(() => Math.round(panel.getBoundingClientRect().height))
+					.toBe(Math.round(max));
+				expect(snapNow()).toBe("1");
+			});
+
+			it("a slow short drag up springs back to the half point", async () => {
+				await page.viewport(...VIEWPORTS.mobile);
+				await open({ snapPoints: [0.5, 1], rows: 60 });
+				await settled();
+				const panel = document.querySelector(".ca-sheet") as HTMLElement;
+				const max = maxOf(panel);
+				const grab = document.querySelector(".ca-sheet__grab") as HTMLElement;
+				const y = grab.getBoundingClientRect().top + 8;
+				grab.dispatchEvent(pointer("pointerdown", y, 0));
+				for (let i = 1; i <= 10; i++)
+					grab.dispatchEvent(pointer("pointermove", y - (max * 0.1 * i) / 10, i * 80));
+				grab.dispatchEvent(pointer("pointerup", y - max * 0.1, 880));
+				await expect
+					.poll(() => Math.round(panel.getBoundingClientRect().height))
+					.toBe(Math.round(max / 2));
+				expect(snapNow()).toBe("0");
+			});
+
+			it("a drag down from the lowest point dismisses", async () => {
+				await page.viewport(...VIEWPORTS.mobile);
+				const onclose = vi.fn();
+				await open({ snapPoints: [0.5, 1], rows: 60, onclose });
+				await settled();
+				const { grab, endY, endT } = drag(0.6, 400);
+				grab.dispatchEvent(pointer("pointerup", endY, endT));
+				await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+				expect(onclose).toHaveBeenCalledOnce();
+			});
+
+			it("the desktop dialog ignores snap points", async () => {
+				await page.viewport(...VIEWPORTS.desktop);
+				await open({ snapPoints: [0.5, 1] });
+				await settled();
+				const panel = document.querySelector(".ca-sheet") as HTMLElement;
+				expect(panel.getBoundingClientRect().height).toBeLessThan(maxOf(panel) / 2);
+			});
+		});
+
 		it("swipeToDismiss={false} ignores the drag", async () => {
 			await page.viewport(...VIEWPORTS.mobile);
 			await open({ swipeToDismiss: false });

@@ -70,17 +70,17 @@
     {#snippet headerActions()}
       <Button variant="ghost" size="sm" href={usersHref}>View all →</Button>
     {/snippet}
-    <SimpleTable>
+    <SimpleTable responsive="cards">
       <thead>
         <tr><th>User</th><th>Plan</th><th>Status</th><th>Joined</th></tr>
       </thead>
       <tbody>
         {#each recent as u}
           <tr>
-            <td class="primary"><UserCell name={u.name} email={u.email} /></td>
-            <td>{u.plan}</td>
-            <td><StatusChip status={u.status === 'active' ? 'success' : 'neutral'} label={u.status === 'active' ? 'Active' : 'Inactive'} /></td>
-            <td>{u.joined}</td>
+            <td class="primary" data-label="User"><UserCell name={u.name} email={u.email} /></td>
+            <td data-label="Plan">{u.plan}</td>
+            <td data-label="Status"><StatusChip status={u.status === 'active' ? 'success' : 'neutral'} label={u.status === 'active' ? 'Active' : 'Inactive'} /></td>
+            <td data-label="Joined">{u.joined}</td>
           </tr>
         {/each}
       </tbody>
@@ -89,5 +89,9 @@
 </PageShell>
 
 <style>
-  :global(.grid-wide-narrow) { grid-template-columns: 2fr 1fr; }
+  /* Side by side only where the donut keeps its size; on a phone and a narrow tablet the cards stack. */
+  :global(.grid-wide-narrow) { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1200px) {
+    :global(.grid-wide-narrow) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  }
 </style>

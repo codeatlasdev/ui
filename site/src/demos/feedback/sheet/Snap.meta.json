@@ -1,0 +1,36 @@
+{
+	"summary": "A sheet of nearby transit stops that opens at half height and drags up to full height, with the stops as grouped rows.",
+	"use": "Phone pickers and result lists that start as a peek over the page and expand on demand.",
+	"spec": [
+		"`<Sheet bind:open bind:snap snapPoints={[0.5, 1]} title=\"Nearby stops\"`",
+		"`const stops` has 10 entries, rendered by `{#each stops as stop (stop)}`",
+		"Each stop is a `<SettingItem label={stop} description=\"Next in 4 min\"` with a `MapPin` icon inside `<SettingGroup label=\"Stops\">`",
+		"Trigger is `<Button variant=\"outlined\"` labelled Nearby stops"
+	],
+	"tags": ["sheet", "snap points", "bottom-sheet", "detents", "list", "mobile"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "feedback",
+		"industry": ["travel"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["drag", "press", "keyboard"],
+		"layout": "overlay",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Sheet", "Button", "SettingGroup", "SettingItem"],
+		"aliases": ["half sheet", "detents", "snap points", "expandable sheet"],
+		"related": ["095"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-03",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

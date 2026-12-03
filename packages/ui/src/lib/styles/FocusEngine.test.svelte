@@ -1,0 +1,23 @@
+<script lang="ts">
+	import Button from "../components/Button/Button.svelte";
+	import IconButton from "../components/Button/IconButton.svelte";
+	import LinkCard from "../components/Docs/LinkCard.svelte";
+</script>
+
+<div class="frame">
+	<Button id="filled" variant="filled">Save</Button>
+	<Button id="outlined" variant="outlined">Export</Button>
+	<IconButton id="icon-outlined" variant="outlined" aria-label="Add">+</IconButton>
+	<LinkCard id="card" title="Guides" href="#guides" description="How-tos" />
+	<a id="link" href="#x">Plain link</a>
+	<!-- A scroll region is a Tab stop (axe scrollable-region-focusable): the element with no corners of its own. -->
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div id="cell" role="region" aria-label="Cell" tabindex="0">Cell</div>
+	<div id="panel" role="dialog" aria-label="Panel" tabindex="-1">Panel</div>
+	<section id="region" tabindex="-1" aria-label="Region">Region</section>
+	<div role="listbox" aria-label="Fruit"><div id="option" role="option" tabindex="-1" aria-selected="false">Apple</div></div>
+</div>
+
+<style>
+	.frame { display: grid; gap: 16px; padding: 24px; }
+</style>

@@ -397,13 +397,17 @@ function inPage([only, o, rawText]: [
 	// cut, so the span is clamped to it. A side clamped by a scroller flush with the viewport has no edge of
 	// its own to judge (the items run under the scroller's): it goes 1e9 px away, out of every distance and
 	// every cut test. Under `hidden` or `clip` nothing scrolls, and the span is left as it is (#1642).
+	// The strip's edge is its content box: padding cancelled by a negative margin is hit room for touch
+	// (ScrollRow), not where the strip's items stop being on screen.
 	const scrolled = (el: El, l: number, r: number): [number, number] => {
 		for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-			if (!/auto|scroll/.test(getComputedStyle(p).overflowX)) continue;
-			const pl = p.getBoundingClientRect().left + p.clientLeft;
-			const pr = pl + p.clientWidth;
-			if (l < pl - 0.5) l = Math.abs(pl) <= 0.5 ? 1e9 : pl;
-			if (r > pr + 0.5) r = Math.abs(pr - vw) <= 0.5 ? -1e9 : pr;
+			const cs = getComputedStyle(p);
+			if (!/auto|scroll/.test(cs.overflowX)) continue;
+			const box = p.getBoundingClientRect().left + p.clientLeft;
+			const pl = box + Number.parseFloat(cs.paddingLeft);
+			const pr = box + p.clientWidth - Number.parseFloat(cs.paddingRight);
+			if (l < pl - 0.5) l = Math.abs(box) <= 0.5 ? 1e9 : pl;
+			if (r > pr + 0.5) r = Math.abs(box + p.clientWidth - vw) <= 0.5 ? -1e9 : pr;
 		}
 		return [l, r];
 	};
@@ -991,6 +995,25 @@ function inPage([only, o, rawText]: [
 			range.selectNodeContents(node);
 			const lines = [...range.getClientRects()].filter((x) => x.width > 0);
 			if (lines.length !== 1) continue;
+			// An icon or image above or below the label (a bottom-bar tab, a tile) makes the pair the unit to centre:
+			// the box from the top of the upper part to the bottom of the lower one, within `opticalMaxPx` of the middle.
+			const line = lines[0];
+			const stack = [...c.querySelectorAll("svg,img,canvas,picture")]
+				.map((m) => m.getBoundingClientRect())
+				.filter((b) => b.height > 0 && (b.bottom <= line.top + 0.5 || b.top >= line.bottom - 0.5));
+			if (stack.length) {
+				const top = Math.min(line.top, ...stack.map((b) => b.top));
+				const bottom = Math.max(line.bottom, ...stack.map((b) => b.bottom));
+				const off = (top + bottom) / 2 - (r.top + r.height / 2);
+				if (Math.abs(off) > o.opticalMaxPx)
+					add(
+						"optical-center",
+						"error",
+						`"${ownText(leaves[0]).slice(0, 30)}" and its icon sit ${Math.abs(off).toFixed(1)}px ${off < 0 ? "above" : "below"} the middle of their control (at most ${o.opticalMaxPx}px)`,
+						c
+					);
+				continue;
+			}
 			const cs = getComputedStyle(leaves[0]);
 			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
 			const m = ctx.measureText("H");

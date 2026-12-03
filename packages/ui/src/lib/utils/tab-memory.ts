@@ -6,8 +6,9 @@ export type TabStacks = Record<string, { path: string; scroll: number }>;
 /** What a tap on a tab does: go to `to` (and put the scroll back to `scroll`), or scroll the page to the top. */
 export type TabMove = { to: string; scroll: number } | { top: true };
 
+// A root with a trailing slash ("/app/users/", static hosting) is a prefix as it is; "/" only matches itself.
 const underRoot = (root: string, path: string) =>
-	path === root || (root !== "/" && path.startsWith(`${root}/`));
+	path === root || (root !== "/" && path.startsWith(root.endsWith("/") ? root : `${root}/`));
 
 /** The tab `path` lives under: the longest root that is the path or a parent of it. The "/" tab is only "/". */
 export function tabOf(roots: readonly string[], path: string): string | undefined {

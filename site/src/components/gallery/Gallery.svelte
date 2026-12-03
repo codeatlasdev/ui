@@ -4,30 +4,31 @@
 		Button,
 		Checkbox,
 		Chip,
-		Collapsible,
 		CopyButton,
+		ScrollRow,
+		SearchField,
+		SegmentedControl,
+		Sheet,
 		StickyActions,
-		TextField,
-		ToggleGroup,
 	} from "@codeatlasdev/ui";
-	import { ArrowUpRight } from "@lucide/svelte";
+	import { ArrowUpRight, LayoutGrid, Rows3, SlidersHorizontal, X } from "@lucide/svelte";
 	import { onMount } from "svelte";
 	import type { IndexEntry } from "../../../../packages/ui/scripts/index-build";
 	import {
+		chipCounts,
 		FILTER_FACETS,
 		type FilterFacet,
 		type Filters,
-		chipCounts,
 		haystack,
 		parseFilters,
 		searchIndex,
 		writeFilters,
 	} from "../../../../packages/ui/scripts/index-search";
 	import type { GalleryItem } from "~/lib/gallery-items";
+	import { viewerHref } from "~/lib/gallery-items";
 	import { ensureDemoSession } from "./demo-session";
 	import GalleryPreview from "./GalleryPreview.svelte";
 	import PageThumb from "./PageThumb.svelte";
-	import { viewerHref } from "~/lib/gallery-items";
 	import { copyText, parsePicks, safeCallback } from "./picks";
 
 	interface Props {
@@ -35,8 +36,11 @@
 		groups: string[];
 		/** `api/v1/index.json` entries: published facets only. Full pages have no entry. */
 		entries: IndexEntry[];
+		/** Under the lead: the site's journey (Astro passes the `intro` slot as this snippet). */
+		intro?: import("svelte").Snippet;
 	}
-	let { elements, groups, entries }: Props = $props();
+	let { elements, groups, entries, intro }: Props = $props();
+
 	const FACET_TITLES: Record<FilterFacet, string> = {
 		kind: "Kind",
 		subtype: "Subtype",
@@ -50,24 +54,24 @@
 		cost: "Cost",
 		component: "Component",
 	};
-	/** `component` has ~200 values: it is reached through the search words, not chips. */
-	const CHIP_FACETS = FILTER_FACETS.filter((f) => f !== "component");
+	/** `component` has ~200 values: it is reached through the search words, not a list. */
+	const LIST_FACETS = FILTER_FACETS.filter((f) => f !== "component");
+	/** A facet list shows this many values until "Show all". */
+	const SHORT = 6;
 	const pageCount = $derived(elements.filter((e) => e.kind === "page").length);
 
 	let query = $state("");
 	let group = $state("all");
 	let filters = $state<Filters>({});
-	let facetsOpen = $state(false);
+	let sheetOpen = $state(false);
+	let expanded = $state<Partial<Record<FilterFacet, boolean>>>({});
+	let density = $state<"comfortable" | "compact">("comfortable");
 	let picks = $state<string[]>([]);
 	let callback = $state<string | null>(null);
 	let scheme = $state<"light" | "dark">("dark");
 
 	const known = $derived(new Set(elements.map((e) => e.id)));
 	const byId = $derived(new Map(elements.map((e) => [e.id, e])));
-	const groupItems = $derived([
-		{ value: "all", label: "All" },
-		...groups.map((g) => ({ value: g, label: groupLabel(g) })),
-	]);
 
 	const entryHay = new Map(entries.map((e) => [e.id, haystack(e)]));
 	// Pages have no index entry; they match the words of their own card and no facet.
@@ -82,22 +86,30 @@
 		)
 	);
 	const facetActive = $derived(FILTER_FACETS.some((f) => filters[f]?.length));
+	const activeCount = $derived(FILTER_FACETS.reduce((n, f) => n + (filters[f]?.length ?? 0), 0));
 	/** Entries that pass the words and every chosen facet, best match first. */
 	const hits = $derived(searchIndex(entries, { query, filters, haystacks: entryHay }));
 	const hitRank = $derived(new Map(hits.map((e, i) => [e.id, i])));
 	const counts = $derived(chipCounts(entries, { query, filters, haystacks: entryHay }));
+	const words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean));
+	/** Everything the words and facets let through, in every group: the group row counts from it. */
+	const matching = $derived(
+		elements.filter((e) =>
+			e.kind === "page"
+				? !facetActive && words.every((w) => pageHay.get(e.id)?.includes(w))
+				: hitRank.has(e.id)
+		)
+	);
 	const visible = $derived.by(() => {
-		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-		const list = elements.filter((e) => {
-			if (group !== "all" && e.group !== group) return false;
-			if (e.kind === "page") return !facetActive && words.every((w) => pageHay.get(e.id)?.includes(w));
-			return hitRank.has(e.id);
-		});
+		const list = matching.filter((e) => group === "all" || e.group === group);
 		// With words the best match leads; without, the catalog order stays.
 		return words.length
 			? list.sort((a, b) => (hitRank.get(a.id) ?? -1) - (hitRank.get(b.id) ?? -1))
 			: list;
 	});
+	const groupCounts = $derived(
+		matching.reduce((m, e) => m.set(e.group, (m.get(e.group) ?? 0) + 1), new Map<string, number>())
+	);
 	const sorted = $derived([...picks].sort());
 	const picked = $derived(new Set(picks));
 	const text = $derived(
@@ -108,6 +120,7 @@
 			})
 		)
 	);
+	const anything = $derived(facetActive || words.length > 0 || group !== "all");
 
 	function toggle(id: string, on: boolean) {
 		picks = on ? [...picks.filter((p) => p !== id), id] : picks.filter((p) => p !== id);
@@ -116,6 +129,10 @@
 		if (picks.length) url.searchParams.set("pick", [...picks].sort().join(","));
 		else url.searchParams.delete("pick");
 		history.replaceState(history.state, "", url);
+	}
+
+	function clearPicks() {
+		for (const id of [...picks]) toggle(id, false);
 	}
 
 	/** Facets, words and group live in the URL, so every filter combination is a shareable link. */
@@ -138,6 +155,11 @@
 		syncUrl();
 	}
 
+	function pickGroup(g: string) {
+		group = g;
+		syncUrl();
+	}
+
 	function clearAll() {
 		filters = {};
 		query = "";
@@ -149,127 +171,201 @@
 		if (callback) location.href = `${callback}${callback.includes("?") ? "&" : "?"}ids=${sorted.join(",")}`;
 	}
 
+	/** Values of a facet that still match something, plus the chosen ones so they can be unchosen. */
+	function valuesOf(facet: FilterFacet): string[] {
+		return [...new Set([...Object.keys(counts[facet]), ...(filters[facet] ?? [])])].sort(
+			(a, b) => (counts[facet][b] ?? 0) - (counts[facet][a] ?? 0) || a.localeCompare(b)
+		);
+	}
+
 	onMount(() => {
 		const params = new URLSearchParams(location.search);
 		picks = parsePicks(params.get("pick"), known);
 		filters = parseFilters(params);
-		facetsOpen = FILTER_FACETS.some((f) => filters[f]?.length);
 		query = params.get("q") ?? "";
 		const g = params.get("group");
 		if (g && groups.includes(g)) group = g;
 		callback = safeCallback(params.get("cb"));
+		const d = localStorage.getItem("ca-gallery-density");
+		if (d === "compact" || d === "comfortable") density = d;
 		// Thumbnails of the admin pages render signed in with the public demo account.
 		ensureDemoSession();
 		scheme = document.documentElement.classList.contains("dark") ? "dark" : "light";
-		const hash = location.hash.match(/^#(\d{3}|page-[a-z0-9-]+)$/)?.[1];
+		const hash = location.hash.match(/^#(\d{3,4}|page-[a-z0-9-]+)$/)?.[1];
 		if (hash) document.getElementById(hash)?.scrollIntoView({ block: "center" });
 	});
+
+	function setDensity(v: "comfortable" | "compact") {
+		density = v;
+		localStorage.setItem("ca-gallery-density", v);
+	}
+
+	/** A facet value as a person reads it: `component/input` is "Input", `js-light` is "Js light". */
+	function valueLabel(facet: FilterFacet, v: string): string {
+		const tail = facet === "subtype" ? (v.split("/").pop() ?? v) : v;
+		return groupLabel(tail);
+	}
 	/** A group id as a person reads it: `docs-kit` is "Docs kit". */
 	function groupLabel(g: string): string {
-		const words = g.replace(/-/g, " ");
-		return words.charAt(0).toUpperCase() + words.slice(1);
+		const w = g.replace(/-/g, " ");
+		return w.charAt(0).toUpperCase() + w.slice(1);
 	}
+	const densityItems = [
+		{ value: "comfortable" as const, icon: LayoutGrid, "aria-label": "Large cards" },
+		{ value: "compact" as const, icon: Rows3, "aria-label": "Small cards" },
+	];
 </script>
 
-<div class="gallery">
-	<header class="gallery__head">
-		<h1>{elements.length - pageCount} demos and {pageCount} full pages</h1>
-		<p class="gallery__lead">
-			Every demo in the docs has a number, and the full pages of the templates sit beside them. Open any card to see it large, at phone, tablet or desktop width, in light and dark.
-		</p>
-	</header>
-
-	<aside class="gallery__howto sk-page" aria-label="How it works">
-		<p class="sk-caption">1. Open a card, or tick the ones you want.</p>
-		<p class="sk-caption">2. Copy the list, or open <code>?pick=</code> links.</p>
-		<p class="sk-caption">3. Your AI calls <code>get_demo</code> for each number: <code>get_demo({'{'} ids: ["#012"] {'}'})</code></p>
-	</aside>
-
-	<div class="gallery__filters">
-		<TextField
-			label="Filter demos"
-			placeholder="Search title, alias, tag or component"
-			bind:value={query}
-			oninput={syncUrl}
-		/>
-		<ToggleGroup
-			type="single"
-			aria-label="Group"
-			items={groupItems}
-			value={group}
-			onchange={(v) => {
-				group = (v as string) || "all";
-				syncUrl();
-			}}
-		/>
-		<Collapsible title="Filters" bind:open={facetsOpen}>
-		{#each CHIP_FACETS as facet (facet)}
-			<!-- chipCounts lists only values that still match something, so an empty combination has no chip; a chosen value stays so it can be unchosen. -->
-			{@const values = [...new Set([...Object.keys(counts[facet]), ...(filters[facet] ?? [])])].sort()}
+{#snippet facetList()}
+	<div class="gx-facets">
+		{#each LIST_FACETS as facet (facet)}
+			{@const values = valuesOf(facet)}
 			{#if values.length}
-				<div class="gallery__facet" role="group" aria-label={FACET_TITLES[facet]}>
-					<span class="gallery__facet-title sk-caption" aria-hidden="true">{FACET_TITLES[facet]}</span>
-					{#each values as value (value)}
-						<Chip
-							label={`${value} (${counts[facet][value] ?? 0})`}
-							selected={filters[facet]?.includes(value) ?? false}
-							onclick={() => toggleValue(facet, value)}
-						/>
-					{/each}
-				</div>
+				{@const all = expanded[facet] || values.length <= SHORT + 2}
+				<section class="gx-facet" aria-labelledby="gx-facet-{facet}">
+					<h3 class="gx-facet__title" id="gx-facet-{facet}">{FACET_TITLES[facet]}</h3>
+					<ul class="gx-facet__list" role="group" aria-label={FACET_TITLES[facet]}>
+						{#each all ? values : values.slice(0, SHORT) as value (value)}
+							<li class="gx-opt">
+								<Checkbox
+									label={valueLabel(facet, value)}
+									checked={filters[facet]?.includes(value) ?? false}
+									onchange={() => toggleValue(facet, value)}
+								/>
+								<span class="gx-opt__n" aria-hidden="true">{counts[facet][value] ?? 0}</span>
+							</li>
+						{/each}
+					</ul>
+					{#if values.length > SHORT + 2}
+						<button
+							type="button"
+							class="gx-facet__more"
+							aria-expanded={all}
+							onclick={() => (expanded = { ...expanded, [facet]: !all })}
+						>
+							{all ? "Show fewer" : `Show all ${values.length}`}
+						</button>
+					{/if}
+				</section>
 			{/if}
 		{/each}
-		</Collapsible>
-		{#if facetActive || query || group !== "all"}
-			<Button variant="outlined" onclick={clearAll}>Clear filters</Button>
-		{/if}
+	</div>
+{/snippet}
+
+<div class="gx" data-density={density}>
+	<header class="gx__head">
+		<h1 class="gx__h1">Gallery</h1>
+		<p class="gx__lead">
+			{elements.length - pageCount} demos and {pageCount} full pages, every one live. Tick what you like, copy the list, and
+			your agent calls <code>get_demo</code> for each number.
+		</p>
+		{@render intro?.()}
+	</header>
+
+	<div class="gx__bar">
+		<div class="gx__search">
+			<SearchField label="Search the gallery" bind:value={query} debounce={120} onsearch={syncUrl} count={visible.length} />
+		</div>
+		<Button variant="outlined" class="gx__filters-btn" onclick={() => (sheetOpen = true)}>
+			{#snippet leading()}<SlidersHorizontal size={16} aria-hidden="true" />{/snippet}
+			Filters{#if activeCount}<span class="gx__badge">{activeCount}</span>{/if}
+		</Button>
+		<SegmentedControl size="sm" aria-label="Card size" items={densityItems} value={density} onchange={setDensity} />
 	</div>
 
-	<p class="gallery__count">{visible.length} of {elements.length} shown</p>
-
-	<ul class="gallery__grid">
-		{#each visible as e (e.id)}
-			<li class="gallery-card-wrap">
-				<article class="gallery-card sk-page" id={e.id} class:gallery-card--picked={picked.has(e.id)}>
-					<span class="sk-page__num">{e.kind === "page" ? "page" : `#${e.id}`}</span>
-					<header class="gallery-card__head">
-						<span class="gallery-card__group">{e.kind === "page" ? e.page : e.group}</span>
-						{#if e.beta}<span class="gallery-card__beta">beta</span>{/if}
-					</header>
-					<!-- The stretched link: the whole preview opens the viewer, and keyboard focus lands on one real link. -->
-					<div class="gallery-card__preview" class:gallery-card__preview--page={e.kind === "page"}>
-						{#if e.kind === "page" && e.route}
-							<PageThumb route={e.route} title={e.title} {scheme} />
-						{:else if e.path}
-							<GalleryPreview path={e.path} title={e.title} />
-						{/if}
-						<a class="gallery-card__open" href={viewerHref(e.id)} aria-label={`Open ${e.title}`}>
-							<span class="gallery-card__open-label" aria-hidden="true">Open <ArrowUpRight size={14} /></span>
-						</a>
-					</div>
-					<h2 class="gallery-card__title">{e.title}</h2>
-					<p class="gallery-card__summary">{e.summary}</p>
-					<footer class="gallery-card__foot">
-						<Checkbox
-							label={`Pick ${e.kind === "page" ? e.title : `#${e.id}`}`}
-							checked={picked.has(e.id)}
-							onchange={(on) => toggle(e.id, on)}
-						/>
-						<a href={e.docs}>Docs</a>
-					</footer>
-				</article>
-			</li>
+	<ScrollRow label="Groups" size="sm" class="gx__groups">
+		<Chip size="sm" label={`All ${matching.length}`} selected={group === "all"} onclick={() => pickGroup("all")} />
+		{#each groups as g (g)}
+			{@const n = groupCounts.get(g) ?? 0}
+			{#if n || group === g}
+				<Chip size="sm" label={`${groupLabel(g)} ${n}`} selected={group === g} onclick={() => pickGroup(g)} />
+			{/if}
 		{/each}
-	</ul>
+	</ScrollRow>
 
-	{#if visible.length === 0}
-		<p class="gallery__empty">
-			No demo matches. <button type="button" class="gallery__link" onclick={clearAll}>Clear the filters</button> to see all {elements.length}.
-		</p>
-	{/if}
+	<div class="gx__body">
+		<aside class="gx__side" aria-label="Filters">
+			<div class="gx__side-head">
+				<span class="gx__side-title">Filters</span>
+				{#if anything}<button type="button" class="gx__clear" onclick={clearAll}>Clear all</button>{/if}
+			</div>
+			{@render facetList()}
+		</aside>
+
+		<section class="gx__main" aria-label="Results">
+			<div class="gx__status">
+				<p class="gx__count"><strong>{visible.length}</strong> of {elements.length}</p>
+				{#each FILTER_FACETS as facet (facet)}
+					{#each filters[facet] ?? [] as value (value)}
+						<Chip size="sm" deletable label={`${FACET_TITLES[facet]}: ${valueLabel(facet, value)}`} ondelete={() => toggleValue(facet, value)} />
+					{/each}
+				{/each}
+				{#if words.length}
+					<Chip size="sm" deletable label={`“${query.trim()}”`} ondelete={() => { query = ""; syncUrl(); }} />
+				{/if}
+			</div>
+
+			{#if visible.length}
+				<ul class="gx__grid">
+					{#each visible as e (e.id)}
+						<li class="gx-cell">
+							<article class="gx-card" id={e.id} class:gx-card--picked={picked.has(e.id)}>
+								<div class="gx-card__stage" class:gx-card__stage--page={e.kind === "page"}>
+									{#if e.kind === "page" && e.route}
+										<PageThumb route={e.route} title={e.title} {scheme} />
+									{:else if e.path}
+										<div class="gx-card__live"><GalleryPreview path={e.path} title={e.title} /></div>
+									{/if}
+									<!-- The stretched link: the whole stage opens the viewer; one real link per card for the keyboard. -->
+									<a class="gx-card__open" href={viewerHref(e.id)} aria-label={`Open ${e.title}`}>
+										<span class="gx-card__open-label" aria-hidden="true">Open <ArrowUpRight size={14} /></span>
+									</a>
+									<span class="gx-card__pick">
+										<Checkbox
+											hideLabel
+											label={`Pick ${e.kind === "page" ? e.title : `#${e.id}`}`}
+											checked={picked.has(e.id)}
+											onchange={(on) => toggle(e.id, on)}
+										/>
+									</span>
+								</div>
+								<div class="gx-card__meta">
+									<span class="gx-card__num">{e.kind === "page" ? "page" : `#${e.id}`}</span>
+									<h2 class="gx-card__title">{e.title}</h2>
+									{#if e.beta}<span class="gx-card__beta">beta</span>{/if}
+									<a class="gx-card__group" href={e.docs}>{e.kind === "page" ? e.page : groupLabel(e.group)}</a>
+								</div>
+								<p class="gx-card__summary">{e.summary}</p>
+							</article>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<div class="gx__empty">
+					<p class="gx__empty-title">Nothing matches.</p>
+					<p>Try fewer filters, or another word.</p>
+					<Button variant="outlined" onclick={clearAll}>
+						{#snippet leading()}<X size={16} aria-hidden="true" />{/snippet}
+						Clear all
+					</Button>
+				</div>
+			{/if}
+		</section>
+	</div>
+
+	<Sheet bind:open={sheetOpen} title="Filters">
+		{@render facetList()}
+		{#snippet footer()}
+			<div class="gx__sheet-foot">
+				{#if anything}<Button variant="ghost" onclick={clearAll}>Clear all</Button>{/if}
+				<Button onclick={() => (sheetOpen = false)}>Show {visible.length}</Button>
+			</div>
+		{/snippet}
+	</Sheet>
 
 	<StickyActions show={picks.length > 0} align="end">
-		<span class="gallery__picks">{picks.length} picked</span>
+		<span class="gx__picks"><strong>{picks.length}</strong> picked</span>
+		<Button variant="ghost" onclick={clearPicks}>Clear</Button>
 		<span data-testid="gallery-picks" data-value={text}>
 			<CopyButton value={text} label="Copy picks" variant="outlined" toast="Picks copied" />
 		</span>
@@ -280,136 +376,242 @@
 </div>
 
 <style>
-	.gallery {
+	.gx {
+		--gx-cell: 22rem;
+		--gx-stage-h: 17rem;
+		--gx-side: 15rem;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--ca-space-4);
+		min-width: 0;
 	}
-	.gallery__head h1 {
-		margin: var(--ca-space-1) 0;
+	.gx[data-density="compact"] {
+		--gx-cell: 17rem;
+		--gx-stage-h: 13rem;
 	}
-	.gallery__lead {
+	.gx__head {
+		display: grid;
+		gap: var(--ca-space-2);
+	}
+	.gx__head > :global(:not(nav)) { max-width: 52rem; }
+	.gx__head > :global(nav) { margin-block-start: var(--ca-space-3); }
+	.gx__h1 {
 		margin: 0;
-		color: var(--ca-text-body);
+		font-size: var(--ca-font-size-h1);
+		line-height: var(--ca-line-height-tight);
+		text-wrap: balance;
 	}
-	.gallery__howto {
+	.gx__lead {
+		margin: 0;
+		color: var(--ca-text-secondary);
+		text-wrap: pretty;
+	}
+	.gx__lead code {
+		font-family: var(--ca-font-mono);
+		font-size: 0.92em;
+		color: var(--ca-text-primary);
+	}
+
+	/* One bar: search grows, the rest keeps its size. Sticks under the site header while the grid scrolls. */
+	.gx__bar {
+		position: sticky;
+		inset-block-start: var(--ca-docs-header-h, var(--ca-space-12));
+		z-index: var(--ca-z-sticky);
+		display: flex;
+		align-items: center;
+		gap: var(--ca-space-2);
+		padding-block: var(--ca-space-2);
+		background: var(--ca-surface-base);
+	}
+	.gx__search {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+	}
+	/* A phone has one column either way. */
+	@media (max-width: 599.98px) {
+		.gx__bar > :global(.ca-seg) {
+			display: none;
+		}
+	}
+	.gx__badge {
+		display: inline-grid;
+		place-items: center;
+		min-inline-size: var(--ca-space-5);
+		margin-inline-start: var(--ca-space-1-5);
+		padding-inline: var(--ca-space-1);
+		border-radius: var(--ca-radius-pill);
+		background: var(--ca-brand-fill);
+		color: var(--ca-brand-contrast);
+		font-size: var(--ca-font-size-caption);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.gx__body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ca-space-6);
+		min-width: 0;
+	}
+	.gx__side {
+		display: none;
+	}
+	@media (min-width: 1200px) {
+		.gx__body {
+			grid-template-columns: var(--gx-side) minmax(0, 1fr);
+		}
+		.gx__side {
+			position: sticky;
+			inset-block-start: calc(var(--ca-docs-header-h, var(--ca-space-12)) + var(--ca-space-16));
+			align-self: start;
+			display: grid;
+			gap: var(--ca-space-3);
+			max-block-size: calc(var(--ca-vh) - var(--ca-docs-header-h, var(--ca-space-12)) - var(--ca-space-20));
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding-inline-end: var(--ca-space-2);
+			mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ca-space-6)), transparent);
+		}
+		:global(.gx__filters-btn) {
+			display: none;
+		}
+	}
+	.gx__side-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+	.gx__side-title {
+		font-weight: var(--ca-font-weight-semibold);
+	}
+	.gx__clear,
+	.gx-facet__more {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ca-brand-text);
+		font: inherit;
+		font-size: var(--ca-font-size-body2);
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: var(--ca-space-1);
+	}
+	.gx__clear:hover,
+	.gx-facet__more:hover {
+		text-decoration-color: currentColor;
+	}
+	.gx-facets {
+		display: grid;
+		gap: var(--ca-space-5);
+		padding-block-end: var(--ca-space-6);
+	}
+	.gx-facet {
 		display: grid;
 		gap: var(--ca-space-1);
-		padding-block: var(--ca-space-4);
-		padding-inline-end: var(--ca-space-4);
 	}
-	.gallery__howto code {
-		font-family: var(--ca-font-mono);
-		font-style: normal;
-		color: var(--ca-text-primary);
-	}
-	.gallery__filters {
-		display: grid;
-		gap: var(--ca-space-3);
-	}
-	.gallery__facet {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--ca-space-2);
-		align-items: center;
-	}
-	.gallery__facet-title {
-		min-width: 6rem;
-	}
-	.gallery__link {
-		background: none;
-		border: 0;
-		padding: 0;
-		color: var(--ca-text-primary);
-		text-decoration: underline;
-		cursor: pointer;
-		font: inherit;
-	}
-	.gallery__filters :global(.ca-toggle-group) {
-		flex-wrap: wrap;
-		justify-self: start;
-	}
-	.gallery__count {
+	.gx-facet__title {
 		margin: 0;
-		font-size: var(--ca-font-size-body2);
-		color: var(--ca-text-secondary);
+		font-family: var(--ca-font-sans);
+		font-size: var(--ca-font-size-caption);
+		font-weight: var(--ca-font-weight-semibold);
+		letter-spacing: var(--ca-overline-tracking);
+		text-transform: uppercase;
+		color: var(--ca-text-hint);
 	}
-	.gallery__grid {
+	.gx-facet__list {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-		gap: var(--ca-space-5);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
-	.gallery-card-wrap {
-		display: grid;
-		min-width: 0;
-	}
-	.gallery-card {
-		display: grid;
-		grid-template-rows: auto auto auto auto 1fr auto;
-		gap: var(--ca-space-2);
-		min-width: 0;
-		padding-block: var(--ca-space-5) var(--ca-space-4);
-		padding-inline-end: var(--ca-space-4);
-		scroll-margin-top: calc(var(--ca-space-16) + var(--ca-space-4));
-	}
-	.gallery-card--picked {
-		outline: 3px solid var(--ca-brand-main);
-		outline-offset: 2px;
-	}
-	.gallery-card__head {
+	.gx-opt {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: var(--ca-space-2);
-	}
-	.gallery-card__group {
-		padding: 0 var(--ca-space-2);
-		border-radius: var(--ca-radius-pill);
-		font-size: var(--ca-font-size-caption);
-		color: var(--ca-text-secondary);
-		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
-	}
-	.gallery-card__beta {
-		padding: 0 var(--ca-space-2);
-		border-radius: var(--ca-radius-pill);
-		font-size: var(--ca-font-size-caption);
-		font-weight: var(--ca-font-weight-semibold);
-		color: var(--ca-warning-text, var(--ca-text-primary));
-		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-warning-main, var(--ca-outline-strong));
-	}
-	.gallery-card__title {
-		margin: 0;
-		font-size: var(--ca-font-size-h6);
-	}
-	/* Two lines at most: the preview is the card. */
-	.gallery-card__summary {
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		-webkit-box-orient: vertical;
-		margin: 0;
-		overflow: hidden;
-		font-size: var(--ca-font-size-body2);
-		color: var(--ca-text-secondary);
-	}
-	.gallery-card__preview {
-		position: relative;
-		display: block;
-		/* Fixed box: lazily mounted demos must not shift the grid (CLS 0 while scrolling and tapping). */
-		height: 20rem;
-		contain: layout paint;
 		min-width: 0;
-		padding: var(--ca-space-4);
-		border-radius: var(--ca-radius-md);
+	}
+	.gx-opt__n {
+		flex: none;
+		font-size: var(--ca-font-size-caption);
+		font-variant-numeric: tabular-nums;
+		color: var(--ca-text-hint);
+	}
+	.gx-facet__more {
+		justify-self: start;
+		min-block-size: var(--ca-space-8);
+	}
+
+	.gx__status {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ca-space-2);
+		min-block-size: var(--ca-space-8);
+		margin-block-end: var(--ca-space-3);
+	}
+	.gx__count {
+		margin: 0 var(--ca-space-2) 0 0;
+		font-size: var(--ca-font-size-body2);
+		font-variant-numeric: tabular-nums;
+		color: var(--ca-text-secondary);
+	}
+	.gx__count strong {
+		color: var(--ca-text-primary);
+	}
+
+	.gx__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gx-cell)), 1fr));
+		gap: var(--ca-space-6) var(--ca-space-5);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.gx-cell {
+		display: grid;
+		min-width: 0;
+	}
+	.gx-card {
+		display: grid;
+		grid-template-rows: auto auto 1fr;
+		gap: var(--ca-space-2);
+		min-width: 0;
+		scroll-margin-block: calc(var(--ca-space-16) * 2);
+	}
+	/* The stage is the card: a sunken plate the demo sits on, framed by one hairline. */
+	.gx-card__stage {
+		position: relative;
+		height: var(--gx-stage-h);
+		contain: layout paint;
+		border-radius: var(--ca-radius-lg);
+		background: var(--ca-surface-sunken, var(--ca-surface-raised));
 		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
 		overflow: hidden;
+		transition:
+			box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
+			translate var(--ca-duration-fast) var(--ca-ease-standard);
 	}
-	.gallery-card__preview--page {
-		padding: 0;
+	.gx-card__live {
+		display: grid;
+		place-items: center;
+		height: 100%;
+		padding: var(--ca-space-5);
+		box-sizing: border-box;
 	}
-	/* One real link covers the preview; the label shows on hover and keyboard focus. */
-	.gallery-card__open {
+	.gx-card:hover .gx-card__stage,
+	.gx-card:focus-within .gx-card__stage {
+		box-shadow:
+			inset 0 0 0 var(--ca-border-width) var(--ca-outline-strong),
+			var(--ca-shadow-md);
+		translate: 0 calc(var(--ca-border-width) * -2);
+	}
+	.gx-card--picked .gx-card__stage {
+		box-shadow:
+			inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main),
+			var(--ca-shadow-sm);
+	}
+	.gx-card__open {
 		position: absolute;
 		inset: 0;
 		display: flex;
@@ -419,61 +621,149 @@
 		color: var(--ca-text-primary);
 		text-decoration: none;
 		border-radius: inherit;
+		--ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
 	}
-	.gallery-card__open:focus-visible {
-		outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-		outline-offset: calc(var(--ca-border-width-focus) * -1);
-	}
-	.gallery-card__open-label {
+	.gx-card__open-label {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--ca-space-1);
-		min-height: 44px;
+		min-height: var(--ca-space-8);
 		padding-inline: var(--ca-space-3);
 		border-radius: var(--ca-radius-pill);
 		background: var(--ca-surface-raised);
 		box-shadow:
-			inset 0 0 0 var(--ca-border-width) var(--ca-outline-strong),
+			inset 0 0 0 var(--ca-border-width) var(--ca-outline-default),
 			var(--ca-shadow-sm);
 		font-size: var(--ca-font-size-body2);
-		font-weight: var(--ca-font-weight-semibold);
+		font-weight: var(--ca-font-weight-medium);
 		opacity: 0;
-		transform: translateY(var(--ca-space-1));
+		translate: 0 var(--ca-space-1);
 		transition:
 			opacity var(--ca-duration-fast) var(--ca-ease-standard),
-			transform var(--ca-duration-fast) var(--ca-ease-standard);
+			translate var(--ca-duration-fast) var(--ca-ease-standard);
 	}
-	.gallery-card__preview:hover .gallery-card__open-label,
-	.gallery-card__open:focus-visible .gallery-card__open-label {
+	.gx-card__pick {
+		position: absolute;
+		inset-block-start: var(--ca-space-2);
+		inset-inline-start: var(--ca-space-2);
+		display: grid;
+		place-items: center;
+		padding: var(--ca-space-1);
+		border-radius: var(--ca-radius-md);
+		background: var(--ca-surface-raised);
+		box-shadow: var(--ca-shadow-sm);
+		opacity: 0;
+		transition: opacity var(--ca-duration-fast) var(--ca-ease-standard);
+	}
+	.gx-card:hover .gx-card__open-label,
+	.gx-card__open:focus-visible .gx-card__open-label {
 		opacity: 1;
-		transform: none;
+		translate: 0;
 	}
-	/* Touch has no hover: the label is always there. */
+	.gx-card:hover .gx-card__pick,
+	.gx-card__pick:focus-within,
+	.gx-card--picked .gx-card__pick {
+		opacity: 1;
+	}
+	/* Touch has no hover: both controls are always there. */
 	@media (hover: none) {
-		.gallery-card__open-label {
+		.gx-card__open-label,
+		.gx-card__pick {
 			opacity: 1;
-			transform: none;
+			translate: 0;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.gallery-card__open-label {
+		.gx-card__stage,
+		.gx-card__open-label {
 			transition: none;
-			transform: none;
+			translate: none;
+		}
+		.gx-card:hover .gx-card__stage {
+			translate: none;
 		}
 	}
-	.gallery-card__foot {
+	.gx-card__meta {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
+		align-items: baseline;
 		gap: var(--ca-space-2);
-		font-size: var(--ca-font-size-body2);
+		min-width: 0;
 	}
-	.gallery__empty {
+	.gx-card__num {
+		flex: none;
+		font-family: var(--ca-font-mono);
+		font-size: var(--ca-font-size-caption);
+		font-variant-numeric: tabular-nums;
+		color: var(--ca-text-hint);
+	}
+	.gx-card__title {
+		flex: 0 1 auto;
+		min-width: 0;
+		margin: 0;
+		overflow: hidden;
+		font-size: var(--ca-font-size-body1);
+		font-weight: var(--ca-font-weight-semibold);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.gx-card__beta {
+		flex: none;
+		font-size: var(--ca-font-size-caption);
+		font-weight: var(--ca-font-weight-semibold);
+		color: var(--ca-semantic-warning-text, var(--ca-text-secondary));
+	}
+	.gx-card__group {
+		flex: none;
+		margin-inline-start: auto;
+		font-size: var(--ca-font-size-caption);
+		color: var(--ca-text-secondary);
+		text-decoration: none;
+	}
+	.gx-card__group:hover {
+		color: var(--ca-brand-text);
+		text-decoration: underline;
+	}
+	.gx-card__summary {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		margin: 0;
+		overflow: hidden;
+		font-size: var(--ca-font-size-body2);
 		color: var(--ca-text-secondary);
 	}
-	.gallery__picks {
+	.gx[data-density="compact"] .gx-card__summary {
+		display: none;
+	}
+
+	.gx__empty {
+		display: grid;
+		justify-items: start;
+		gap: var(--ca-space-2);
+		padding-block: var(--ca-space-12);
+		color: var(--ca-text-secondary);
+	}
+	.gx__empty p {
+		margin: 0;
+	}
+	.gx__empty-title {
+		font-size: var(--ca-font-size-h4);
+		font-weight: var(--ca-font-weight-semibold);
+		color: var(--ca-text-primary);
+	}
+	.gx__sheet-foot {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--ca-space-2);
+	}
+	.gx__picks {
 		margin-inline-end: auto;
 		font-size: var(--ca-font-size-body2);
 		color: var(--ca-text-secondary);
+	}
+	.gx__picks strong {
+		color: var(--ca-text-primary);
+		font-variant-numeric: tabular-nums;
 	}
 </style>

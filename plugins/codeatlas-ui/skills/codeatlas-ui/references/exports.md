@@ -52,6 +52,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [seo-aeo](./exports/seo-aeo.md) | `@codeatlasdev/ui/seo/aeo` | `aeoAssets` `aeoHandle` `llmsFiles` `markdownTwinHref` `withMarkdownAlternate` | 3 |
 | [seo-feeds](./exports/seo-feeds.md) | `@codeatlasdev/ui/seo/feeds` | `indexNow` `merchantFeed` `sitemap` `sitemapIndex` | 7 |
 | [seo-og](./exports/seo-og.md) | `@codeatlasdev/ui/seo/og` | `h` `ogCardTemplate` `ogTags` `renderOgCard` | 5 |
+| [shell-sidebar](./exports/shell-sidebar.md) | `@codeatlasdev/ui/shell/sidebar` |  | 1 |
 | [social](./exports/social.md) | `@codeatlasdev/ui/social` | `clampIndex` `classifyRelease` `segmentStates` `tapZone` | 3 |
 | [sound](./exports/sound.md) | `@codeatlasdev/ui/sound` | `brutal` `glass` `haptic` `profileFor` `profiles` `sound` `soundBus` `system` `terminal` | 5 |
 | [state](./exports/state.md) | `@codeatlasdev/ui/state` | `clearScope` `createSeed` `Debounced` `defineStore` `endSession` `persisted` `resetAllStores` `restoreUser` `SEED_MAX_AGE` `SEEDED_ATTRIBUTE` `SESSION_KEY` `setPersistedUser` `startSession` `Throttled` | 6 |

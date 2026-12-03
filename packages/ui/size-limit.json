@@ -60,5 +60,6 @@
 	"./resource (own code, Svelte external)": 617,
 	"dev audit client (dev server only)": 33519,
 	"./static/carousel": 1747,
-	"./static/sections": 1763
+	"./static/sections": 1763,
+	"./shell/sidebar": 44218
 }

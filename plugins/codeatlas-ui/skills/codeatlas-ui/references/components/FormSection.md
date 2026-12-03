@@ -22,4 +22,4 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'children
 
 Forwards other attributes to `<section>`.
 
-Parts: `ca-form-section` `ca-form-section--grid` `ca-form-section--list` `ca-form-section--stack` `ca-form-section__desc` `ca-form-section__fields` `ca-form-section__header` `ca-form-section__title`
+Parts: `ca-form-section` `ca-form-section--grid` `ca-form-section--list` `ca-form-section--nested` `ca-form-section--stack` `ca-form-section__desc` `ca-form-section__fields` `ca-form-section__header` `ca-form-section__title`

@@ -1,5 +1,6 @@
 ---
 import Gallery from "~/components/gallery/Gallery.svelte";
+import Journey from "~/components/site/Journey.astro";
 import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
@@ -19,7 +20,9 @@ const groups = ["pages", ...catalog.groups.map((g) => g.slug)];
 	skipLink={false}
 >
 	<SiteDocsShell client:load sections={SECTIONS} active="gallery" pathname={Astro.url.pathname}>
-		<Gallery client:load elements={ITEMS} {groups} entries={index.entries as IndexEntry[]} />
+		<Gallery client:load elements={ITEMS} {groups} entries={index.entries as IndexEntry[]}>
+			<Journey slot="intro" current="gallery" />
+		</Gallery>
 	</SiteDocsShell>
 	<SiteFooter />
 </Base>

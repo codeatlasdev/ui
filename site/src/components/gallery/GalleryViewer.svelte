@@ -3,6 +3,8 @@
 		announce,
 		Button,
 		Chip,
+		IconButton,
+		Kbd,
 		CopyButton,
 		PreviewStage,
 		reducedMotion,
@@ -14,7 +16,7 @@
 		TabsTrigger,
 	} from "@codeatlasdev/ui";
 	import { CodeSnippet } from "@codeatlasdev/ui/code";
-	import { ArrowLeft, ArrowRight, ExternalLink, Moon, RotateCcw, Sun } from "@lucide/svelte";
+	import { ArrowLeft, ArrowRight, Check, ExternalLink, Moon, RotateCcw, Sun } from "@lucide/svelte";
 	import type { Component } from "svelte";
 	import { onMount } from "svelte";
 	import type { IndexEntry } from "../../../../packages/ui/scripts/index-build";
@@ -175,13 +177,40 @@
 
 <div class="viewer">
 	<header class="viewer__head">
-		<nav class="viewer__crumbs" aria-label="Gallery">
-			<a href="/gallery/">&larr; Gallery</a>
-		</nav>
-		<div class="viewer__title">
-			<span class="viewer__num">{isPage ? "page" : `#${item.id}`}</span>
-			<h1>{item.title}</h1>
-			{#if item.beta}<Chip size="sm" variant="warning" label="Beta" />{/if}
+		<div class="viewer__nav">
+			<a class="viewer__back" href="/gallery/"><ArrowLeft size={16} aria-hidden="true" /> Gallery</a>
+			<span class="viewer__pos" aria-hidden="true">{index + 1} / {order.length}</span>
+			<nav class="viewer__steps" aria-label="Demos">
+				<IconButton size="sm" variant="ghost" href={prev ? `/gallery/${prev}/` : undefined} disabled={!prev} aria-label={prev ? `Previous: ${prev}` : "Previous"}>
+					<ArrowLeft size={16} />
+				</IconButton>
+				<IconButton size="sm" variant="ghost" href={next ? `/gallery/${next}/` : undefined} disabled={!next} aria-label={next ? `Next: ${next}` : "Next"}>
+					<ArrowRight size={16} />
+				</IconButton>
+			</nav>
+		</div>
+		<div class="viewer__title-row">
+			<div class="viewer__title">
+				<span class="viewer__num">{isPage ? "page" : `#${item.id}`}</span>
+				<h1>{item.title}</h1>
+				{#if item.beta}<Chip size="sm" variant="warning" label="Beta" />{/if}
+			</div>
+			<div class="viewer__actions">
+				<Button size="sm" variant="ghost" href={item.docs}>
+					{#snippet trailing()}<ExternalLink size={14} aria-hidden="true" />{/snippet}
+					Docs
+				</Button>
+				<Button size="sm" variant={picked ? "filled" : "outlined"} aria-pressed={picked} onclick={togglePick}>
+					{#snippet leading()}{#if picked}<Check size={14} aria-hidden="true" />{/if}{/snippet}
+					{picked ? `Picked #${item.id}` : "Pick"}
+				</Button>
+				<span data-testid="viewer-prompt" data-value={prompt}>
+					<CopyButton value={prompt} label="Copy prompt" variant="filled" size="sm" toast="Prompt copied" />
+				</span>
+				{#if picked}
+					<span data-testid="viewer-pick" data-value={pickText}></span>
+				{/if}
+			</div>
 		</div>
 		<p class="viewer__summary">{item.summary}</p>
 		<ul class="viewer__tags" aria-label="Components">
@@ -189,44 +218,32 @@
 		</ul>
 	</header>
 
-	<div class="viewer__bar">
-		<SegmentedControl
-			size="sm"
-			aria-label="Color scheme"
-			value={scheme}
-			items={schemeItems}
-			onchange={(v) => (scheme = v as StageScheme)}
-		/>
-		<div class="viewer__preset">
-			<Select
+	{#snippet stageTools()}
+		<span class="viewer__tools">
+			<SegmentedControl
 				size="sm"
-				aria-label="Preset"
-				value={preset}
-				options={[{ value: "", label: "Site preset" }, ...presets]}
-				onchange={(v) => (preset = v)}
+				aria-label="Color scheme"
+				value={scheme}
+				items={schemeItems}
+				onchange={(v) => (scheme = v as StageScheme)}
 			/>
-		</div>
-		{#if item.motion || isPage}
-			<Button size="sm" variant="outlined" onclick={replay}>
-				{#snippet leading()}<RotateCcw size={14} aria-hidden="true" />{/snippet}
-				Replay{#if reducedMotion.value}<span class="viewer__rm"> (motion reduced)</span>{/if}
-			</Button>
-		{/if}
-		<span class="viewer__spacer"></span>
-		<Button size="sm" variant="ghost" href={item.docs}>
-			{#snippet trailing()}<ExternalLink size={14} aria-hidden="true" />{/snippet}
-			Docs
-		</Button>
-		<Button size="sm" variant={picked ? "filled" : "outlined"} aria-pressed={picked} onclick={togglePick}>
-			{picked ? `Picked #${item.id}` : "Pick"}
-		</Button>
-		<span data-testid="viewer-prompt" data-value={prompt}>
-			<CopyButton value={prompt} label="Copy prompt" variant="outlined" size="sm" toast="Prompt copied" />
+			<span class="viewer__preset">
+				<Select
+					size="sm"
+					aria-label="Preset"
+					value={preset}
+					options={[{ value: "", label: "Site preset" }, ...presets]}
+					onchange={(v) => (preset = v)}
+				/>
+			</span>
+			{#if item.motion || isPage}
+				<Button size="sm" variant="ghost" onclick={replay}>
+					{#snippet leading()}<RotateCcw size={14} aria-hidden="true" />{/snippet}
+					Replay{#if reducedMotion.value}<span class="viewer__rm"> (motion reduced)</span>{/if}
+				</Button>
+			{/if}
 		</span>
-		{#if picked}
-			<span data-testid="viewer-pick" data-value={pickText}></span>
-		{/if}
-	</div>
+	{/snippet}
 
 	<Tabs bind:value={tab} variant="line">
 		<TabsList aria-label="View">
@@ -236,16 +253,19 @@
 			{#if !isPage}<TabsTrigger value="anatomy">Anatomy</TabsTrigger>{/if}
 		</TabsList>
 		<TabsContent value="preview">
-			<div bind:this={iframeHost}>
+			<div class="viewer__stage" bind:this={iframeHost}>
 				{#key `${cycle}:${item.id}`}
 					{#if isPage}
 						{#if src}
-							<PreviewStage {label} bind:width height={stageHeight} {src} widths={WIDTHS} />
+							<PreviewStage {label} bind:width height={stageHeight} {src} widths={WIDTHS}>
+								{#snippet toolbar()}{@render stageTools()}{/snippet}
+							</PreviewStage>
 						{:else}
 							<div class="viewer__reserve" style="--reserve-h:{stageHeight}px"></div>
 						{/if}
 					{:else}
 						<PreviewStage {label} bind:width {scheme} preset={preset || undefined} height={stageHeight} widths={WIDTHS}>
+							{#snippet toolbar()}{@render stageTools()}{/snippet}
 							{#if Demo}
 								<Demo />
 							{:else if failed}
@@ -255,6 +275,7 @@
 					{/if}
 				{/key}
 			</div>
+			<p class="viewer__hint"><Kbd>←</Kbd> <Kbd>→</Kbd> move between demos</p>
 		</TabsContent>
 		<TabsContent value="prompt">
 			<div class="viewer__panel">
@@ -305,92 +326,126 @@
 		{/if}
 	</Tabs>
 
-	<nav class="viewer__pager" aria-label="Demos">
-		{#if prev}
-			<Button size="sm" variant="outlined" href={`/gallery/${prev}/`} aria-label={`Previous: ${prev}`}>
-				{#snippet leading()}<ArrowLeft size={14} aria-hidden="true" />{/snippet}
-				Previous
-			</Button>
-		{:else}<span></span>{/if}
-		<span class="viewer__hint sk-caption">Left and right arrow keys move between demos</span>
-		{#if next}
-			<Button size="sm" variant="outlined" href={`/gallery/${next}/`} aria-label={`Next: ${next}`}>
-				Next
-				{#snippet trailing()}<ArrowRight size={14} aria-hidden="true" />{/snippet}
-			</Button>
-		{:else}<span></span>{/if}
-	</nav>
+
 </div>
 
 <style>
 	.viewer {
 		display: grid;
-		gap: var(--ca-space-4);
+		gap: var(--ca-space-5);
 		min-width: 0;
 	}
-	.viewer__crumbs a {
+	.viewer__head {
+		display: grid;
+		gap: var(--ca-space-2);
+	}
+	.viewer__nav {
+		display: flex;
+		align-items: center;
+		gap: var(--ca-space-2);
+	}
+	.viewer__back {
 		display: inline-flex;
 		align-items: center;
-		min-height: 44px;
+		gap: var(--ca-space-1);
+		min-height: var(--ca-space-8);
+		margin-inline-end: auto;
 		color: var(--ca-text-secondary);
+		font-size: var(--ca-font-size-body2);
 		text-decoration: none;
 	}
-	.viewer__crumbs a:hover {
-		color: var(--ca-brand-text);
+	.viewer__back:hover {
+		color: var(--ca-text-primary);
+	}
+	.viewer__pos {
+		font-size: var(--ca-font-size-caption);
+		font-variant-numeric: tabular-nums;
+		color: var(--ca-text-hint);
+	}
+	.viewer__steps {
+		display: flex;
+		gap: var(--ca-space-1);
+	}
+	.viewer__title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ca-space-3) var(--ca-space-6);
 	}
 	.viewer__title {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: baseline;
 		gap: var(--ca-space-3);
+		min-width: 0;
 	}
 	.viewer__title h1 {
 		margin: 0;
-		font-size: var(--ca-font-size-h3);
+		font-size: var(--ca-font-size-h2);
+		line-height: var(--ca-line-height-tight);
+		text-wrap: balance;
 	}
 	.viewer__num {
-		padding: var(--ca-space-1) var(--ca-space-3);
-		background: var(--ca-brand-fill);
-		color: var(--ca-brand-contrast);
 		font-family: var(--ca-font-mono);
-		font-size: var(--ca-font-size-caption);
-		letter-spacing: 0.08em;
+		font-size: var(--ca-font-size-body2);
+		font-variant-numeric: tabular-nums;
+		color: var(--ca-text-hint);
+	}
+	.viewer__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ca-space-2);
 	}
 	.viewer__summary {
-		margin: var(--ca-space-2) 0 0;
+		margin: 0;
 		max-width: 46rem;
 		color: var(--ca-text-secondary);
+		text-wrap: pretty;
 	}
 	.viewer__tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--ca-space-2);
-		margin: var(--ca-space-2) 0 0;
+		gap: var(--ca-space-1-5);
+		margin: var(--ca-space-1) 0 0;
 		padding: 0;
 		list-style: none;
 	}
 	.viewer__tags li {
 		padding: 0 var(--ca-space-2);
-		border-radius: var(--ca-radius-pill);
+		border-radius: var(--ca-radius-sm);
+		background: var(--ca-surface-sunken, var(--ca-action-hover));
 		font-family: var(--ca-font-mono);
 		font-size: var(--ca-font-size-caption);
 		color: var(--ca-text-secondary);
-		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
 	}
-	.viewer__bar {
+	/* View controls live in the stage's own toolbar: what you see and how you see it, one row. */
+	.viewer__tools {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--ca-space-3);
+		gap: var(--ca-space-2);
+		margin-inline-start: auto;
 	}
 	.viewer__preset {
-		min-width: 10rem;
+		min-width: 9rem;
 	}
-	.viewer__spacer {
-		flex: 1;
+	.viewer__stage {
+		padding-block-start: var(--ca-space-3);
 	}
 	.viewer__rm {
 		color: var(--ca-text-secondary);
+	}
+	.viewer__hint {
+		margin: var(--ca-space-2) 0 0;
+		font-size: var(--ca-font-size-caption);
+		color: var(--ca-text-hint);
+	}
+	@media (hover: none) {
+		.viewer__hint {
+			display: none;
+		}
 	}
 	/* Same height as the stage: the page never jumps when the stage mounts. */
 	.viewer__reserve {
@@ -400,6 +455,7 @@
 		display: grid;
 		gap: var(--ca-space-3);
 		min-width: 0;
+		padding-block-start: var(--ca-space-4);
 	}
 	.viewer__h {
 		margin: var(--ca-space-3) 0 0;
@@ -412,7 +468,7 @@
 		overflow-wrap: anywhere;
 		font-family: var(--ca-font-mono);
 		font-size: var(--ca-font-size-caption);
-		background: var(--ca-surface-container, transparent);
+		background: var(--ca-surface-sunken, transparent);
 		border-radius: var(--ca-radius-md);
 	}
 	.viewer__parts,
@@ -431,18 +487,10 @@
 	}
 	.viewer__code {
 		min-height: 20rem;
+		padding-block-start: var(--ca-space-4);
 	}
 	.viewer__note {
 		margin: 0;
 		color: var(--ca-text-secondary);
-	}
-	.viewer__pager {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--ca-space-3);
-	}
-	.viewer__hint {
-		text-align: center;
 	}
 </style>

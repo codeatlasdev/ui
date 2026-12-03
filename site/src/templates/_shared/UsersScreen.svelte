@@ -58,7 +58,7 @@
   {/snippet}
 
   {#snippet children(list)}
-    <SimpleTable>
+    <SimpleTable responsive="cards">
       <thead>
         <tr>
           <th class="ca-col-check">
@@ -74,17 +74,17 @@
             <td class="ca-col-check">
               <Checkbox checked={list.selected.has(u.id)} onchange={() => list.toggleRow(u.id)} aria-label="Select {u.name}" />
             </td>
-            <td class="primary"><UserCell name={u.name} email={u.email} /></td>
-            <td>{u.role}</td>
-            <td>{u.plan}</td>
-            <td>
+            <td class="primary" data-label="User"><UserCell name={u.name} email={u.email} /></td>
+            <td data-label="Role">{u.role}</td>
+            <td data-label="Plan">{u.plan}</td>
+            <td data-label="Status">
               <StatusChip
                 status={u.status === 'active' ? 'success' : 'neutral'}
                 label={u.status === 'active' ? 'Active' : 'Inactive'}
               />
             </td>
-            <td>{u.joined}</td>
-            <td class="ca-col-actions">
+            <td data-label="Joined">{u.joined}</td>
+            <td class="ca-col-actions" data-cell="actions">
               <Flex gap="1" class="ca-row-actions">
                 <Button variant="ghost" size="sm" aria-label="Edit"><Edit2 size={13} /></Button>
                 <Button variant="ghost" size="sm" aria-label="Delete"><Trash2 size={13} /></Button>

@@ -152,7 +152,10 @@ p {
   inherits: false;
 }
 /* A control whose native input is hidden (checkbox, switch, radio, chip, rating star, colour chip) draws the
-   same ring on the box that wraps it: `data-ca-ring` on the wrapper, `--ca-focus-offset` for geometry. */
+   same ring on the box that wraps it: `data-ca-ring` on the wrapper, `--ca-focus-offset` for geometry.
+   Outline follows the element's corners (every current engine): a component's own radius shapes its ring, and an
+   element without one (a row, a cell, a link) gets a soft `--ca-radius-sm`. A control with a visible border
+   (`data-ca-edge`, components/field-ring.css) turns that border into the ring's inner edge instead. */
 :focus-visible,
 [data-ca-ring]:has(:focus-visible) {
   outline: var(--ca-border-width-focus) solid var(--ca-edge-focus);
@@ -160,6 +163,31 @@ p {
 }
 :focus-visible {
   border-radius: var(--ca-radius-sm);
+}
+
+/* A control with a visible border and no fill in the ring's colour (an outlined Button or IconButton, a LinkCard)
+   marks itself `data-ca-edge` and draws its border in `var(--ca-edge-border, <its colour>)`. Focused, the border
+   takes the ring colour and the ring sits flush on it: one 3px edge, not a border, a gap and a second edge. The
+   2px outside the border are the indicator (recolouring the border alone barely changes contrast). A filled
+   control keeps the gap: its fill is the ring's colour. After a pointer press the border stays as it is. */
+@property --ca-edge-border {
+  syntax: "*";
+  inherits: false;
+}
+[data-ca-edge] {
+  --ca-focus-offset: 0px;
+}
+html:not([data-ca-focus="pointer"]) :is([data-ca-edge]:focus-visible, [data-ca-edge][data-ca-ring]:has(:focus-visible)) {
+  --ca-edge-border: var(--ca-edge-focus);
+}
+
+/* Focus that lands on something you do not operate draws no ring: a dialog panel a layer focuses on open, a
+   region or heading a route change focuses, an `aria-activedescendant` composite whose active item draws the cue.
+   The cue is the content itself, and the ring belongs to the control inside. A `tabindex="0"` region (a scroller)
+   is a Tab stop and keeps it; so does any item role, which roving focus moves with `tabindex="-1"`. */
+:where([tabindex="-1"]):not(:where(a[href], button, input, select, textarea, summary, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="treeitem"], [role="gridcell"], [role="row"], [role="radio"], [role="checkbox"], [role="switch"], [role="button"], [role="link"], [role="slider"], [role="spinbutton"])):focus-visible,
+:where([aria-activedescendant]):not(input, textarea, [role="combobox"]):focus-visible {
+  outline: none;
 }
 
 /* Focus modality (#1229): one policy for every engine. After a pointer press (`data-ca-focus="pointer"`,
@@ -239,8 +267,12 @@ html[data-ca-native] .ca-selectable * {
     --ca-focus-ring: Highlight;
     --ca-focus-ring-offset: 2px;
   }
+  :focus-visible,
+  [data-ca-ring]:has(:focus-visible) {
+    outline-color: Highlight;
+  }
   :focus-visible {
-    outline: 2px solid Highlight;
+    outline-width: 2px;
   }
   ::selection {
     background: Highlight;

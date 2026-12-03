@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 449,
+	"count": 451,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,16 +8,16 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 410,
+			"component": 412,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
 			"component/display": 81,
-			"component/feedback": 41,
+			"component/feedback": 42,
 			"component/foundation": 19,
 			"component/input": 103,
-			"component/layout": 75,
+			"component/layout": 76,
 			"component/map": 1,
 			"component/navigation": 41,
 			"component/surface": 19,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 432,
+			"default": 434,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,44 +42,44 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 118,
-			"subtle": 271
+			"subtle": 273
 		},
 		"interaction": {
 			"cursor": 13,
-			"drag": 39,
-			"hover": 83,
-			"keyboard": 322,
+			"drag": 40,
+			"hover": 84,
+			"keyboard": 324,
 			"none": 84,
-			"press": 277,
+			"press": 279,
 			"scroll": 24
 		},
 		"layout": {
 			"carousel": 4,
 			"full-bleed": 6,
 			"grid": 42,
-			"overlay": 52,
+			"overlay": 53,
 			"single-column": 143,
-			"split": 18,
+			"split": 19,
 			"stack": 177,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 447,
+			"both": 449,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 374
+			"regular": 376
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 449,
+			"css": 451,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 409,
+			"css": 411,
 			"js-light": 40
 		},
 		"component": {
@@ -90,13 +90,13 @@
 			"AppForm": 3,
 			"AppList": 1,
 			"AppSettings": 2,
-			"AppShellLayout": 6,
+			"AppShellLayout": 7,
 			"AspectRatio": 1,
 			"AudioPlayer": 1,
 			"AuthCard": 2,
 			"AuthLayout": 1,
 			"AvailabilityBar": 1,
-			"Avatar": 19,
+			"Avatar": 20,
 			"AvatarGroup": 2,
 			"Background": 1,
 			"Badge": 5,
@@ -104,13 +104,13 @@
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 124,
+			"Button": 125,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
 			"Canvas": 1,
 			"CanvasPanel": 1,
-			"Card": 84,
+			"Card": 85,
 			"CardGrid": 1,
 			"Carousel": 3,
 			"CarouselItem": 3,
@@ -185,8 +185,8 @@
 			"InstallPrompt": 2,
 			"Kanban": 4,
 			"Kbd": 6,
-			"KpiCard": 14,
-			"KpiGrid": 13,
+			"KpiCard": 15,
+			"KpiGrid": 14,
 			"Lightbox": 2,
 			"LineChart": 5,
 			"LinkCard": 1,
@@ -220,7 +220,7 @@
 			"NotificationBell": 2,
 			"NumberField": 5,
 			"PageFrame": 1,
-			"PageShell": 13,
+			"PageShell": 14,
 			"Pagination": 4,
 			"PasswordStrength": 2,
 			"PhoneField": 1,
@@ -249,10 +249,12 @@
 			"ScrollArea": 2,
 			"SearchField": 1,
 			"Section": 1,
-			"SegmentedControl": 8,
+			"SegmentedControl": 9,
 			"Select": 12,
-			"SettingItem": 2,
-			"Sheet": 2,
+			"SettingGroup": 1,
+			"SettingItem": 3,
+			"Sheet": 3,
+			"SidebarNav": 1,
 			"SimpleTable": 5,
 			"SiteHeader": 1,
 			"Skeleton": 3,
@@ -751,6 +753,8 @@
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen","TextField"],"aliases":["stepper page","multi-step form","onboarding flow"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5064","path":"layout/screen-recipes/Wizard","title":"New deal","summary":"A wizard: the steps as a progress bar on a phone and a vertical list beside the step from 840 px; Back and Continue never change.","use":"A task of several steps done once (onboarding, a purchase, an import).","tags":["screen","recipe","wizard","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen"],"aliases":["inbox","list detail","two pane"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5065","path":"layout/screen-recipes/MasterDetail","title":"Inbox","summary":"An inbox: the list and the thread side by side from 840 px, the thread as a full-screen pane below it, a context pane from 1600 px.","use":"A list whose rows open a detail the person keeps working in (messages, tickets).","tags":["screen","recipe","master-detail","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen"],"aliases":["review page","approval page","single task"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5066","path":"layout/screen-recipes/Focus","title":"Review proposal","summary":"A focus screen: one centred column with a back link and one decision, no side panes at any width.","use":"One decision that needs no distraction (review, approve, confirm).","tags":["screen","recipe","focus","panes","states"],"names":[]},
-		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["EmptyState","Screen","TextField"],"aliases":["login page","sign in","invite page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5067","path":"layout/screen-recipes/Auth","title":"Welcome back","summary":"A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.","use":"Sign in, sign up and invitation pages before the person has a session.","tags":["screen","recipe","auth","panes","states"],"names":[]}
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["EmptyState","Screen","TextField"],"aliases":["login page","sign in","invite page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5067","path":"layout/screen-recipes/Auth","title":"Welcome back","summary":"A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.","use":"Sign in, sign up and invitation pages before the person has a session.","tags":["screen","recipe","auth","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AppShellLayout","Avatar","PageShell","KpiCard","KpiGrid","Card","SegmentedControl","SidebarNav"],"aliases":["sidebar","collapsible sidebar","inset layout","app frame"],"related":["166","165","530"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-03","review":{"industry":"pending"},"id":"5068","path":"layout/app-shell/SidebarModes","title":"Sidebar","summary":"The app shell with navigation={SidebarNav}: every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.","use":"An app whose whole map fits in one column: a sidebar instead of a rail and panel, with the content inset as its own sheet.","tags":["app-shell","app-shell-layout","navigation","sidebar","inset","rail","collapsible"],"names":[]},
+		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Sheet","Button","SettingGroup","SettingItem"],"aliases":["half sheet","detents","snap points","expandable sheet"],"related":["095"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-03","review":{"industry":"pending"},"id":"5069","path":"feedback/sheet/Snap","title":"Snap points","summary":"A sheet of nearby transit stops that opens at half height and drags up to full height, with the stops as grouped rows.","use":"Phone pickers and result lists that start as a peek over the page and expand on demand.","tags":["sheet","snap points","bottom-sheet","detents","list","mobile"],"names":[]}
 	]
 }

@@ -41,6 +41,7 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/markdown`]: "markdown/index.ts",
 	[`${PKG}/content`]: "content/index.ts",
 	[`${PKG}/editor`]: "editor/index.ts",
+	[`${PKG}/shell/sidebar`]: "shell/sidebar.ts",
 };
 
 /** Entries whose non-component exports are documented: specifier → source file (mirrors package.json#exports). */

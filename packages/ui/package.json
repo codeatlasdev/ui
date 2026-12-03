@@ -236,6 +236,11 @@
 			"types": "./dist/static/carousel.d.ts",
 			"default": "./dist/static/carousel.js"
 		},
+		"./shell/sidebar": {
+			"types": "./dist/shell/sidebar.d.ts",
+			"svelte": "./dist/shell/sidebar.js",
+			"default": "./dist/shell/sidebar.js"
+		},
 		"./styles/global.css": "./dist/styles/global.css",
 		"./styles/core.css": "./dist/styles/core.css",
 		"./styles/presets/*.css": "./dist/styles/presets/*.css",
