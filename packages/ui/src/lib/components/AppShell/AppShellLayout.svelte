@@ -10,6 +10,8 @@
   import { warnSmallBrand } from '../../utils/warn-small-brand.js';
   import Rail from './Rail.svelte';
   import Panel from './Panel.svelte';
+  import SidebarNav from './SidebarNav.svelte';
+  import { registerHotkey } from '../../stores/hotkeys.svelte.js';
   import MobileHeader from './MobileHeader.svelte';
   import BottomNav from './BottomNav.svelte';
   import SkipLink from '../SkipLink/SkipLink.svelte';
@@ -105,12 +107,24 @@
      */
     railTooltip?: Component<RailTooltipProps>;
     /**
-     * `'top'` replaces the rail and the panel with a horizontal bar: put the exported `TopNav` (with the same
-     * `modules`) in `header`. The bar's height is the content's top inset (`--ca-shell-inset-top`) and nothing
-     * offsets the content from the left. Below the mobile breakpoint the mobile header and the bottom
-     * navigation take over as with the rail; skip link, `<main>`, stage and banner are unchanged.
+     * How the desktop navigation is laid out; below the mobile breakpoint every mode is the mobile header and
+     * the bottom navigation, from the same `modules`.
+     * - `'rail'` (default): an icon rail of modules and a panel with the current module's pages.
+     * - `'sidebar'`: one column listing every module as a group with its pages; it collapses to the rail
+     *   (button or `[`) and the choice is kept with `persistPanel`. `sidebarWidth` sets its width and
+     *   `sidebarSurface` how the content sits beside it.
+     * - `'top'`: a horizontal bar: put the exported `TopNav` (with the same `modules`) in `header`. The bar's
+     *   height is the content's top inset (`--ca-shell-inset-top`) and nothing offsets the content from the left.
      */
-    navigation?: 'rail' | 'top';
+    navigation?: 'rail' | 'sidebar' | 'top';
+    /** `navigation="sidebar"`: its width when open, in px. Default 264. */
+    sidebarWidth?: number;
+    /**
+     * `navigation="sidebar"`: `'inset'` (default) lays the content on its own raised sheet inset from the
+     * window, the sidebar on the window colour around it; `'flush'` keeps one plane with a hairline between;
+     * `'floating'` lifts the sidebar itself off the window edges as a card.
+     */
+    sidebarSurface?: 'inset' | 'flush' | 'floating';
     /**
      * Enables `onReorder` on sections and modules: pass the exported `NavReorder` component.
      * Opt-in so the drag engine is only bundled by apps that reorder.
@@ -280,7 +294,9 @@
     panelOverride = $bindable(null),
     railOverflow,
     railTooltip,
-    navigation,
+    navigation = 'rail',
+    sidebarWidth = 264,
+    sidebarSurface = 'inset',
     reorder,
     itemMenu,
     stage,
@@ -342,7 +358,13 @@
   // panel: on a fixed one the prop is the contract, whatever an earlier version stored.
   // svelte-ignore state_referenced_locally
   let dragged = $state<number | null>(resizablePanel && stored?.panelWidth !== undefined ? clampPanelWidth(stored.panelWidth) : null);
-  let width = $derived(resizablePanel && dragged !== null ? dragged : clampPanelWidth(panelWidth));
+  // The sidebar is the rail plus this much: collapsing it to the rail is the same spring as closing the panel.
+  const railPx = $derived(railWidth ?? 52);
+  let width = $derived(
+    navigation === 'sidebar'
+      ? Math.max(0, sidebarWidth - railPx)
+      : resizablePanel && dragged !== null ? dragged : clampPanelWidth(panelWidth)
+  );
   // While the pointer holds the edge the panel is exactly where the pointer is: no spring in between.
   let resizing = $state(false);
   // svelte-ignore state_referenced_locally
@@ -372,7 +394,15 @@
     for (const entry of mod.items) leaves += isNavSection(entry) ? entry.items.length : 1;
     return leaves > (collapseShortPanel ? 2 : 1) || (panelForSingleItem && leaves === 1);
   }
-  let panelVisible = $derived((panelOpen && hasChoices(modules[selectedIndex])) || !!panelOverride);
+  let panelVisible = $derived(
+    navigation === 'sidebar' ? panelOpen : (panelOpen && hasChoices(modules[selectedIndex])) || !!panelOverride
+  );
+  // `[` opens and closes the sidebar, as in most desktop apps with one (only in that mode: the rail's panel
+  // keeps its own controls, and an app that never asked for the key does not get it).
+  $effect(() => {
+    if (navigation !== 'sidebar') return;
+    return registerHotkey({ keys: '[', description: 'Toggle the sidebar', handler: () => setPanelOpen(!panelOpen) });
+  });
 
   // One spring drives the panel width and the main margin so they stay in lock-step.
   // precision 0.5px: a layout pixel is the smallest visible step, and the Spring snaps to
@@ -487,12 +517,31 @@
   class:ca-shell--fullscreen={fullscreen}
   class:ca-shell--no-bottom-nav={!bottomNav}
   data-ca-nav={navigation}
+  data-ca-surface={navigation === 'sidebar' ? sidebarSurface : undefined}
   data-ca-shell={shellMode}
   style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}"
 >
   {#if !fullscreen}
   <!-- Desktop only sidebar -->
   <div class="ca-sidebar">
+    {#if navigation === 'sidebar'}
+    <SidebarNav
+      {modules}
+      activeIndex={activeModuleIndex}
+      {pathname}
+      open={panelOpen}
+      extra={panelW.current}
+      onToggle={() => setPanelOpen(!panelOpen)}
+      {onNavigate}
+      brand={linkedBrand}
+      top={railTop}
+      bottom={railBottom}
+      persist={persistPanel}
+      {sectionsDefaultOpen}
+      tooltip={railTooltip}
+      overflow={railOverflow}
+    />
+    {:else}
     <Rail
       {modules}
       activeIndex={selectedIndex}
@@ -531,6 +580,7 @@
       override={panelOverride}
       onCloseOverride={() => (panelOverride = null)}
     />
+    {/if}
   </div>
   {/if}
   {#if persistPanel}{@html shellScript(resizablePanel, autoCollapseBelow)}{/if}
@@ -674,6 +724,45 @@
     }
     .ca-shell[data-ca-nav='top'] .ca-sidebar {
       display: none;
+    }
+
+    /* `navigation="sidebar"`: how the content sits beside the sidebar (desktop only; the mobile layout ignores it).
+       inset: the window wears the sidebar's colour and the content is its own raised sheet, inset by one step.
+       floating: the sidebar is a card off the window edges; the content keeps the page plane. */
+    @media (min-width: 900px) {
+      .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset'] {
+        --ca-sidenav-edge: transparent;
+        --ca-shell-inset-top: var(--ca-space-2);
+        --ca-shell-inset-right: var(--ca-space-2);
+        --ca-shell-inset-bottom: var(--ca-space-2);
+        background: var(--ca-sidenav-bg, var(--ca-chrome-surface, var(--ca-surface-raised)));
+      }
+      .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset'] .ca-main {
+        box-sizing: border-box;
+        padding: var(--ca-space-2) var(--ca-space-2) var(--ca-space-2) 0;
+      }
+      .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset'] .ca-shell__body {
+        overflow: hidden;
+        border-radius: var(--ca-radius-lg);
+        background: var(--ca-surface-base);
+        box-shadow:
+          0 0 0 var(--ca-border-width) var(--ca-outline-subtle),
+          var(--ca-shadow-sm);
+      }
+      .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='floating'] .ca-sidebar {
+        inset: var(--ca-space-2) auto var(--ca-space-2) var(--ca-space-2);
+        overflow: hidden;
+        border-radius: var(--ca-radius-lg);
+        box-shadow:
+          0 0 0 var(--ca-border-width) var(--ca-outline-subtle),
+          var(--ca-shadow-lg);
+      }
+      .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='floating'] {
+        --ca-sidenav-edge: transparent;
+      }
+      .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='floating'] .ca-main {
+        margin-left: calc(var(--ca-main-ml, 0px) + var(--ca-space-2) * 2);
+      }
     }
 
     .ca-shell__mobile-header {

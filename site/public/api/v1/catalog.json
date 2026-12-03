@@ -1,6 +1,6 @@
 {
 	"version": "4.6.0",
-	"count": 449,
+	"count": 450,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5067",
-			"count": 75
+			"last": "5068",
+			"count": 76
 		},
 		{
 			"slug": "charts",
@@ -40113,6 +40113,112 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#welcome-back",
+			"needs": "@codeatlasdev/ui@4.6.0"
+		},
+		{
+			"id": "5068",
+			"group": "layout",
+			"page": "app-shell",
+			"variant": "SidebarModes",
+			"slug": "sidebar",
+			"title": "Sidebar",
+			"description": "navigation=&quot;sidebar&quot; with the three surfaces. Press [ inside the frame to fold it to the rail.",
+			"summary": "The app shell with navigation=\"sidebar\": every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.",
+			"use": "An app whose whole map fits in one column: a sidebar instead of a rail and panel, with the content inset as its own sheet.",
+			"spec": [
+				"`navigation=\"sidebar\"` and `sidebarSurface={surface}` on `AppShellLayout`",
+				"`surface` switches between 'inset', 'flush' and 'floating' through a `SegmentedControl`",
+				"Three modules: a one-page `home` (a plain link), `sales` with a nested `Insights` section, `account`",
+				"`railTop` holds a search button with a ⌘K hint; `railBottom` the signed-in person",
+				"Stage height is `height: 520px`"
+			],
+			"tags": [
+				"app-shell",
+				"app-shell-layout",
+				"navigation",
+				"sidebar",
+				"inset",
+				"rail",
+				"collapsible"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"hover",
+					"keyboard"
+				],
+				"layout": "split",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"AppShellLayout",
+					"Avatar",
+					"PageShell",
+					"KpiCard",
+					"KpiGrid",
+					"Card",
+					"SegmentedControl"
+				],
+				"aliases": [
+					"sidebar",
+					"collapsible sidebar",
+					"inset layout",
+					"app frame"
+				],
+				"related": [
+					"166",
+					"165",
+					"530"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-03",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"AppShellLayout",
+				"Avatar",
+				"PageShell",
+				"KpiCard",
+				"KpiGrid",
+				"Card",
+				"SegmentedControl"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"AppShellLayout",
+						"Avatar",
+						"PageShell",
+						"KpiCard",
+						"KpiGrid",
+						"Card",
+						"SegmentedControl",
+						"NavModule"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#sidebar",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		}
 	]

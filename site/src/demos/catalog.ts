@@ -455,6 +455,7 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5065", path: "layout/screen-recipes/MasterDetail" },
 	{ id: "5066", path: "layout/screen-recipes/Focus" },
 	{ id: "5067", path: "layout/screen-recipes/Auth" },
+	{ id: "5068", path: "layout/app-shell/SidebarModes" },
 ];
 
 /**

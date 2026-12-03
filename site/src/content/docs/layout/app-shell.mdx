@@ -10,6 +10,8 @@ import Anatomy from "~/demos/layout/app-shell/Anatomy.svelte";
 import AnatomySrc from "~/demos/layout/app-shell/Anatomy.svelte?raw";
 import Shell from "~/demos/layout/app-shell/Shell.svelte";
 import ShellSrc from "~/demos/layout/app-shell/Shell.svelte?raw";
+import SidebarModes from "~/demos/layout/app-shell/SidebarModes.svelte";
+import SidebarModesSrc from "~/demos/layout/app-shell/SidebarModes.svelte?raw";
 import ResizablePanel from "~/demos/layout/app-shell/ResizablePanel.svelte";
 import ResizablePanelSrc from "~/demos/layout/app-shell/ResizablePanel.svelte?raw";
 import ShortPanel from "~/demos/layout/app-shell/ShortPanel.svelte";
@@ -308,6 +310,24 @@ A literal key wins over a `:param` key, query and hash are ignored, and a path w
 ```
 
 Everything here is opt-in: the shell's own bundle does not grow, `RouteHeader`, `useAppBack` and `createTabMemory` weigh only in the apps that import them.
+
+## Three layouts, one list of modules
+
+`navigation` decides how the desktop navigation is laid out. The modules, the active matching and the phone layout (mobile header and bottom navigation) are the same in every mode, so switching is one prop.
+
+| `navigation` | Desktop | For |
+|---|---|---|
+| `"rail"` (default) | An icon rail of modules and a panel with the current module's pages | Many modules, each with its own set of pages |
+| `"sidebar"` | One column with every module as a group and its pages under it; folds to the rail | A map of the whole app at a glance; up to ~8 modules |
+| `"top"` | A horizontal bar (`TopNav` in `header`) | Few sections and a wide content area |
+
+In `"sidebar"` mode a module with one page is a plain link, a module with more is a group you can fold, and its `NavSection`s keep their headings inside it. The button at the top and the `[` key fold it to the rail and back (kept with `persistPanel`). `railTop` (a search field) sits under the brand and `railBottom` (the account) at the foot. `sidebarWidth` (264 by default) sets its width and `sidebarSurface` how the content sits beside it:
+
+- `"inset"` (default): the window takes the sidebar's colour and the content is its own raised sheet, one step in from the window.
+- `"flush"`: one plane, a hairline between the sidebar and the content.
+- `"floating"`: the sidebar is a card off the window edges.
+
+<Demo title="Sidebar" description="navigation=&quot;sidebar&quot; with the three surfaces. Press [ inside the frame to fold it to the rail." src={SidebarModesSrc} stage><SidebarModes client:visible /></Demo>
 
 ## Top navigation
 
