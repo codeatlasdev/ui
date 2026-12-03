@@ -9,6 +9,22 @@ import Harness from "./FocusEngine.test.svelte";
 
 const el = (id: string) => document.getElementById(id) as HTMLElement;
 const ring = (id: string) => getComputedStyle(el(id));
+/** A token resolved to the computed colour a property shows it as (oklch stays oklch). */
+const tokenColor = (name: string) => {
+	const probe = document.createElement("i");
+	probe.style.backgroundColor = `var(${name})`;
+	document.body.append(probe);
+	const c = getComputedStyle(probe).backgroundColor;
+	probe.remove();
+	return c;
+};
+/** The keyboard highlight: a fill in the ring colour, the label in its contrast colour, no ring. */
+const expectHighlight = (item: HTMLElement) => {
+	const cs = getComputedStyle(item);
+	expect(cs.backgroundColor).toBe(tokenColor("--ca-focus-ring"));
+	expect(cs.color).toBe(tokenColor("--ca-focus-ring-contrast"));
+	expect(cs.outlineStyle).toBe("none");
+};
 
 /** Keyboard modality, then focus: what a key press or a layer moving focus after one produces. */
 async function keyFocus(id: string) {
@@ -68,7 +84,8 @@ describe("focus engine", () => {
 	it("a roving option focused by script still shows focus: the item highlight", async () => {
 		await render(Harness);
 		await keyFocus("option");
-		expect(ring("option").backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+		expect(el("option").hasAttribute("data-highlighted")).toBe(false);
+		expectHighlight(el("option"));
 	});
 
 	it("an element without corners of its own gets a soft ring, a link included", async () => {
@@ -202,8 +219,7 @@ describe("focus engine: controls, items, scrollers", () => {
 		const screen = await mount();
 		const item = screen.container.querySelector("#item") as HTMLElement;
 		await keyTo(item);
-		expect(getComputedStyle(item).outlineStyle).toBe("none");
-		expect(getComputedStyle(item).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+		expectHighlight(item);
 	});
 
 	it("a focusable scroller draws its ring inside", async () => {
