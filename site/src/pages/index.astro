@@ -14,6 +14,7 @@ import SiteHeader from "~/components/site/SiteHeader.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import { SECTIONS } from "~/lib/nav";
 import HeroPrompt from "~/components/landing/HeroPrompt.svelte";
+import HeroPage from "~/components/landing/HeroPage.svelte";
 import Base from "~/layouts/Base.astro";
 import catalog from "../../public/api/v1/catalog.json";
 import "~/styles/landing.css";
@@ -127,15 +128,16 @@ const jsonLd = graph(
 				<h1 id="hero-h" class="hero__title">
 					<span class="rewrite">
 						<s class="rewrite__old" data-old>Describe a screen and hope.</s>
-						<span class="rewrite__new ca-mark-underline" data-new>Point your AI at page #012.</span>
+						<span class="rewrite__new ca-mark-underline" data-new>Point your AI at a finished page.</span>
 					</span>
 				</h1>
 				<p class="hero__lead">
 					A Svelte 5 library of <span data-vrt-freeze>{total}</span> numbered, finished screens. Copy one prompt: your AI picks the right ones and builds your app with them.
 				</p>
-			</div>
-			<div class="hero__prompt-wrap">
 				<HeroPrompt client:load />
+			</div>
+			<div class="hero__visual">
+				<HeroPage client:load route="/templates/admin/dashboard/" title="Admin dashboard" href="/gallery/page-admin-dashboard/" />
 			</div>
 		</section>
 

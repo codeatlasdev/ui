@@ -35,32 +35,46 @@ html.lenis body {
 .hero {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: clamp(var(--ca-space-4), 3vh, var(--ca-space-8));
-	align-content: start;
+	gap: var(--ca-space-10);
+	align-content: center;
 	max-inline-size: var(--lp-max);
 	margin-inline: auto;
-	padding: clamp(var(--ca-space-4), 3vh, var(--ca-space-12)) var(--lp-gutter) var(--lp-chapter-gap);
+	padding: var(--ca-space-8) var(--lp-gutter) var(--ca-space-12);
 }
-/* Wide screens: the promise on the left, the prompt (the one thing to do) on the right. */
+/* Wide screens: one screen tall (below the header). The promise and its action keep the text column's
+   left edge; the page the AI is pointed at runs live on the right and bleeds off the viewport edge, large
+   enough to read as a product, not a thumbnail. */
 @media (min-width: 900px) {
 	.hero {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+		grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
 		align-items: center;
-		gap: clamp(var(--ca-space-8), 4vw, var(--ca-space-16));
-		min-block-size: calc(var(--ca-vh) - 6rem);
-		align-content: center;
+		gap: clamp(var(--ca-space-10), 5vw, var(--ca-space-16));
+		max-inline-size: none;
+		min-block-size: calc(var(--ca-vh) - var(--ca-docs-header-h) - var(--ca-safe-top));
+		padding-block: var(--ca-space-10);
+		padding-inline: max(var(--lp-gutter), calc((100vw - var(--lp-max)) / 2 + var(--lp-gutter))) 0;
+	}
+	.hero__visual :global(.hpage__frame) {
+		border-start-end-radius: 0;
+		border-end-end-radius: 0;
+	}
+	.hero__visual :global(.hpage__caption) {
+		padding-inline-end: var(--lp-gutter);
 	}
 }
-.hero__prompt-wrap {
+.hero__visual {
 	min-inline-size: 0;
 }
 .hero__copy {
 	min-inline-size: 0;
+	display: grid;
+	gap: var(--ca-space-6);
+	align-content: center;
 }
 .hero__title {
 	font-family: var(--lp-display);
 	font-weight: 600;
-	font-size: clamp(1.85rem, 1.1rem + 3.6vw, 4rem);
+	font-size: clamp(2.25rem, 1.2rem + 3vw, 4.25rem);
 	line-height: 1;
 	letter-spacing: -0.025em;
 	text-wrap: balance;
@@ -103,7 +117,8 @@ html.lenis body {
 	font-style: italic;
 }
 .hero__lead {
-	margin: var(--ca-space-3) 0 0;
+	margin: 0;
+	text-wrap: pretty;
 	max-inline-size: 36rem;
 	font-size: clamp(var(--ca-font-size-body1), 0.95rem + 0.3vw, var(--ca-font-size-lg));
 	line-height: 1.5;
