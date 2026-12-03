@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import Contract from "~/components/docs/Contract.astro";
 import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
@@ -7,7 +8,7 @@ import { loadDocs } from "~/lib/docs";
 import { onlyRoutes } from "~/lib/only-routes";
 import { startPage } from "~/lib/heading-ids";
 import { docHref, SECTIONS } from "~/lib/nav";
-import { restHtml, uncoveredRest } from "~/lib/rest-targets";
+import { describedBy, restHtml, uncoveredRest } from "~/lib/rest-targets";
 import { RESTS } from "~/lib/rests";
 
 export async function getStaticPaths() {
@@ -29,6 +30,8 @@ const i = flat.findIndex((d) => d.slug === entry.id);
 const prev = flat[i - 1];
 const next = flat[i + 1];
 const edit = `https://github.com/codeatlasdev/ui/edit/main/site/src/content/docs/${entry.filePath?.split("content/docs/")[1] ?? ""}`;
+// The components the page's <Props> tables describe: its Contract section lists their rules and styling hooks.
+const described = [...new Set([...(entry.body ?? "").matchAll(/<Props\b([\s\S]*?)rows=\{\[/g)].flatMap((m) => describedBy(m[1], Astro.url.pathname, RESTS)))];
 ---
 <Base title={entry.data.title} description={entry.data.description} skipLink={false}>
 	<SiteDocsShell client:load sections={SECTIONS} active={entry.data.group === "Agents" ? "agents" : "docs"} {groups} pathname={Astro.url.pathname} headings={toc} pager={{ prev: prev && { href: docHref(prev.slug), title: prev.title }, next: next && { href: docHref(next.slug), title: next.title } }}>
@@ -45,8 +48,10 @@ const edit = `https://github.com/codeatlasdev/ui/edit/main/site/src/content/docs
 					</ul>
 				</section>
 			)}
+			<Contract names={described} />
 			<footer class="doc__footer">
 				<a href={edit} rel="noopener">Edit this page on GitHub</a>
+				<a href={`/llms/${entry.id}.txt`}>This page as text</a>
 			</footer>
 		</article>
 	</SiteDocsShell>
