@@ -8,7 +8,7 @@
 	import ThemeToggle from "../ThemeToggle/ThemeToggle.svelte";
 	import PageShell from "./PageShell.svelte";
 
-	let { kind }: { kind: "theme-toggle" | "icon-button" | "labeled" | "mixed" | "status-chip" | "chip" | "badge" | "chip-and-button" } = $props();
+	let { kind }: { kind: "theme-toggle" | "icon-button" | "labeled" | "mixed" | "status-chip" | "chip" | "badge" | "chip-and-button" | "ghost" } = $props();
 </script>
 
 <div style="display:flex;flex-direction:column;width:100vw;height:100vh;overflow:hidden">
@@ -27,6 +27,8 @@
 				<Chip label="Beta" />
 			{:else if kind === "badge"}
 				<Badge count={3} />
+			{:else if kind === "ghost"}
+				<Button variant="ghost" size="sm">Export</Button>
 			{:else if kind === "chip-and-button"}
 				<StatusChip status="success" label="ready" />
 				<Button variant="filled">New report</Button>

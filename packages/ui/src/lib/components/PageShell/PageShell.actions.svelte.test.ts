@@ -34,6 +34,14 @@ describe("PageShell actions at 390px", () => {
 		});
 	}
 
+	it("a lone ghost button keeps its natural size and sits at the end", async () => {
+		const { actions, children } = await mount("ghost");
+		const [btn] = children;
+		// A quiet action is a link-like control: stretched across the screen it reads as a centred, orphaned word.
+		expect(rect(btn).width).toBeLessThan(rect(actions).width / 2);
+		expect(Math.abs(rect(actions).right - rect(btn).right)).toBeLessThan(1);
+	});
+
 	it("labeled buttons still share the row full-width", async () => {
 		const { actions, children } = await mount("labeled");
 		expect(children).toHaveLength(2);

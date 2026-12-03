@@ -123,11 +123,15 @@
 </PageShell>
 
 <style>
-  :global(.grid-main-side) { grid-template-columns: 1fr 360px; }
-  .stat-label { margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ca-text-hint); }
-  .stat-value { margin: 0; font-size: 28px; font-weight: 700; color: var(--ca-text-primary); line-height: 1; }
+  /* The side column stacks under the main one until there is room for both. */
+  :global(.grid-main-side) { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1200px) {
+    :global(.grid-main-side) { grid-template-columns: minmax(0, 1fr) 22.5rem; }
+  }
+  .stat-label { margin: 0 0 var(--ca-space-1); font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); text-transform: uppercase; letter-spacing: var(--ca-overline-tracking); color: var(--ca-text-hint); }
+  .stat-value { margin: 0; font-size: var(--ca-font-size-h3); font-weight: var(--ca-font-weight-bold); font-variant-numeric: tabular-nums; color: var(--ca-text-primary); line-height: 1; }
 
-  .login-user { display: flex; align-items: center; gap: 8px; }
-  .login-name { margin: 0; font-weight: 500; color: var(--ca-text-primary); font-size: 13px; }
-  .login-time { margin: 0; font-size: 11px; color: var(--ca-text-hint); }
+  .login-user { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
+  .login-name { margin: 0; font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); font-size: var(--ca-font-size-body2); }
+  .login-time { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-hint); }
 </style>

@@ -574,7 +574,8 @@
         justify-content: flex-end;
         width: 100%;
       }
-      .ca-page-shell__actions > :global(.ca-btn) {
+      /* A quiet (ghost) action is link-like: it keeps its size at the end instead of spanning the screen. */
+      .ca-page-shell__actions > :global(.ca-btn:not(.ca-btn--ghost)) {
         flex: 1 1 auto;
       }
       /* .ca-rail-btn is width:100% by default (rail slot); here it is an icon control. */

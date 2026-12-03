@@ -995,6 +995,13 @@ function inPage([only, o, rawText]: [
 			range.selectNodeContents(node);
 			const lines = [...range.getClientRects()].filter((x) => x.width > 0);
 			if (lines.length !== 1) continue;
+			// An icon or image above or below the label (a bottom-bar tab, a tile) makes the pair the centred unit, not the label.
+			const line = lines[0];
+			const stacked = [...c.querySelectorAll("svg,img,canvas,picture")].some((m) => {
+				const b = m.getBoundingClientRect();
+				return b.height > 0 && (b.bottom <= line.top + 0.5 || b.top >= line.bottom - 0.5);
+			});
+			if (stacked) continue;
 			const cs = getComputedStyle(leaves[0]);
 			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
 			const m = ctx.measureText("H");

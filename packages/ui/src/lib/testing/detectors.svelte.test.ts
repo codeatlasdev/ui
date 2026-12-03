@@ -440,6 +440,14 @@ describe("detect()", () => {
 		).toEqual([]);
 	});
 
+	it("optical-center: an icon stacked above the label (a bottom-bar tab) is not a centred label", async () => {
+		await page.viewport(390, 844);
+		mount(
+			`<main><nav><button type="button" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;width:78px;padding:0;border:0;font:12px/1.2 system-ui"><svg width="22" height="22" aria-hidden="true"><rect width="22" height="22"/></svg><span>Main</span></button></nav></main>`
+		);
+		expect(await detect(window, { only: ["optical-center"] })).toEqual([]);
+	});
+
 	it("thresholds are options", async () => {
 		await page.viewport(390, 844);
 		mount(CASES[1].fail);
