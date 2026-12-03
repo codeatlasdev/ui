@@ -44,7 +44,7 @@ Measure it, do not eyeball it. On a wide screen (1440 to 1600 px) and at 390 px,
 
 ## 4. The first viewport has one job
 
-At 1280 px and at 390 px: the visitor reads what the product does and sees the one action without scrolling. A persuade hero is one screen tall at most, its headline at most three lines at 1440 px and its action above the fold on a phone. The visual beside it is the product, running and readable at its real size: a few real components in the page's own look, the one thing a visitor can try in five seconds. In a two-column hero the copy and the product are centered on each other, and the product's top edge never rises above the headline's.
+At 1280 px and at 390 px: the visitor reads what the product does and sees the one action without scrolling. A persuade hero is one screen tall at most, its headline at most three lines at 1440 px and its action above the fold on a phone. The visual beside it is the product, running and readable at its real size: a few real components in the page's own look, the one thing a visitor can try in five seconds. In a two-column hero the copy and the product are centered on each other (their vertical centers within a few px), and both stay inside the frame of §3.
 
 ## 5. Type, space and color come from the theme
 
