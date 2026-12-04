@@ -359,6 +359,17 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(f.message).toMatch(/left edge/);
 	});
 
+	// #1751: a hydration island (`astro-island`) is `display: contents` and has no box; the message measured it as
+	// "a 0px box". The box the cause sits in is the first ancestor that generates one.
+	it("sideways-scroll: the box named is the first ancestor with a box, not a display: contents wrapper", async () => {
+		await page.viewport(390, 844);
+		mount(
+			`<main style="width:300px"><div style="display:contents"><nav style="width:520px;height:40px;background:#eee">Menu</nav></div></main>`
+		);
+		const [f] = await detect(window, { only: ["sideways-scroll"] });
+		expect(f.message).toContain("nav:nth-of-type(1) is 520px wide in a 300px box");
+	});
+
 	it("raw-text: a short hex id (d1f21275) is an identifier, a word that is hex only by chance is not", async () => {
 		await page.viewport(390, 844);
 		mount(`<main><h1>d1f21275</h1><button>9f3a7c02b1</button></main>`);
