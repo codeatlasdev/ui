@@ -27,6 +27,9 @@
 		"tests/*.probe.ts",
 		"tests/fixtures/audit-app.ts",
 		"tests/setup.unit.ts",
+		"tests/kit-app.ts",
+		"tests/lib-bundle.ts",
+		"tests/mcp-server.ts",
 		"tests/stub-global.ts",
 		"tests/dom-layer/*.ts",
 		"src/**/*.dom.test.ts"

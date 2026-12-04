@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createErrorHandler } from "../src/lib/kit/create-error-handler.js";
-import { caThemeHandle } from "../src/lib/kit/theme-handle.js";
+import type { caThemeHandle } from "../src/lib/kit/theme-handle.js";
 import {
 	brandPresetCSS,
 	CA_THEME_MARKER,
@@ -12,6 +12,7 @@ import {
 	themeScript,
 } from "../src/lib/theme-script.js";
 import { CA_THEME_SCRIPT_TAG, caErrorPlugin, caThemePlugin } from "../src/lib/vite-plugin.js";
+import { transformPage } from "./theme-handle";
 
 /** A new instance of theme-handle.ts (its own once-per-process `warned` set); Bun keys modules by URL. */
 const freshThemeHandle = (n: number): Promise<{ caThemeHandle: typeof caThemeHandle }> =>
@@ -57,24 +58,7 @@ describe("brandPresetCSS / themeHead", () => {
 // ── caThemeHandle ────────────────────────────────────────────────────────────
 
 describe("caThemeHandle", () => {
-	async function run(html: string, opts?: Parameters<typeof caThemeHandle>[0], done = true) {
-		let out = "";
-		const handle = caThemeHandle(opts) as unknown as (a: {
-			event: unknown;
-			resolve: (
-				e: unknown,
-				o: { transformPageChunk: (c: { html: string; done: boolean }) => string }
-			) => unknown;
-		}) => unknown;
-		await handle({
-			event: {},
-			resolve: (_e, o) => {
-				out = o.transformPageChunk({ html, done });
-				return new Response();
-			},
-		});
-		return out;
-	}
+	const run = transformPage;
 
 	it("injects the theme head right after <head>", async () => {
 		const out = await run("<html><head><title>x</title></head></html>");

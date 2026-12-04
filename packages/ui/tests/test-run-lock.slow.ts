@@ -42,17 +42,31 @@ const until = async (what: string, ok: () => boolean, ms = 10_000) => {
 	}
 };
 
+/** A run that holds the lock until `marker` appears; resolves once its holder file exists. */
+const holdLock = async (dir: string, marker: string) => {
+	const first = run(dir, [
+		"sh",
+		"-c",
+		`while [ ! -f ${JSON.stringify(marker)} ]; do sleep 0.05; done`,
+	]);
+	await until("first run to take the lock", () => existsSync(join(dir, "holder.json")));
+	return first;
+};
+
+/** The run finished with 0 and printed "took-over"; the failure message carries what it printed. */
+const expectTookOver = async (p: ReturnType<typeof run>) => {
+	const code = await p.exited;
+	const [out, err] = [await new Response(p.stdout).text(), await new Response(p.stderr).text()];
+	expect(code, `exit ${code}\nstdout:\n${out}\nstderr:\n${err}`).toBe(0);
+	expect(out, `stderr:\n${err}`).toContain("took-over");
+};
+
 describe("test-run lock", () => {
 	it("a second run waits for the first and names the holder", async () => {
 		const dir = join(tmpDir("ca-lock-"), "lock");
 		const marker = join(tmpDir("ca-lock-m-"), "go");
 		// First run: holds the lock until the marker file appears.
-		const first = run(dir, [
-			"sh",
-			"-c",
-			`while [ ! -f ${JSON.stringify(marker)} ]; do sleep 0.05; done`,
-		]);
-		await until("first run to take the lock", () => existsSync(join(dir, "holder.json")));
+		const first = await holdLock(dir, marker);
 
 		const second = run(dir, ["sh", "-c", "echo second-ran"]);
 		// The signal that it is waiting is the message itself: read stderr until it appears.
@@ -84,11 +98,7 @@ describe("test-run lock", () => {
 			join(dir, "holder.json"),
 			JSON.stringify({ pid: dead.pid, started: new Date().toISOString(), cwd: "/x", cmd: ["gone"] })
 		);
-		const p = run(dir, ["sh", "-c", "echo took-over"]);
-		const code = await p.exited;
-		const [out, err] = [await new Response(p.stdout).text(), await new Response(p.stderr).text()];
-		expect(code, `exit ${code}\nstdout:\n${out}\nstderr:\n${err}`).toBe(0);
-		expect(out, `stderr:\n${err}`).toContain("took-over");
+		await expectTookOver(run(dir, ["sh", "-c", "echo took-over"]));
 	}, 20_000);
 
 	// #952: `writeFileSync` creates holder.json EMPTY and then fills it, and these tests move on as soon as the file
@@ -125,11 +135,7 @@ describe("test-run lock", () => {
 			if (content !== undefined) writeFileSync(join(dir, "holder.json"), content);
 			const old = new Date(Date.now() - 60_000);
 			utimesSync(dir, old, old);
-			const p = run(dir, ["sh", "-c", "echo took-over"]);
-			const code = await p.exited;
-			const [out, err] = [await new Response(p.stdout).text(), await new Response(p.stderr).text()];
-			expect(code, `exit ${code}\nstdout:\n${out}\nstderr:\n${err}`).toBe(0);
-			expect(out, `stderr:\n${err}`).toContain("took-over");
+			await expectTookOver(run(dir, ["sh", "-c", "echo took-over"]));
 		},
 		20_000
 	);
@@ -137,12 +143,7 @@ describe("test-run lock", () => {
 	it("--status reports the holder, --reap never waits for it", async () => {
 		const dir = join(tmpDir("ca-lock-"), "lock");
 		const marker = join(tmpDir("ca-lock-m-"), "go");
-		const first = run(dir, [
-			"sh",
-			"-c",
-			`while [ ! -f ${JSON.stringify(marker)} ]; do sleep 0.05; done`,
-		]);
-		await until("first run to take the lock", () => existsSync(join(dir, "holder.json")));
+		const first = await holdLock(dir, marker);
 
 		const status = run(dir, ["--status"]);
 		await status.exited;

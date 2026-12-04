@@ -1,30 +1,14 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { describe, expect, it } from "bun:test";
+import { mcpBuilt, useMcpServer } from "./mcp-server";
 
 // search_ui, list_facets and get_related over the real stdio server: needs `bun run build` (dist/bin + dist/demos.json).
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/demos.json"));
+const built = mcpBuilt("demos.json");
 
 describe.skipIf(!built)("ca-ui-mcp index tools", () => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-	});
-	afterAll(() => client.close());
-
-	const call = async (name: string, args: Record<string, unknown> = {}) => {
-		const res = (await client.callTool({ name, arguments: args })) as {
-			isError?: boolean;
-			content: { text: string }[];
-		};
-		return { error: res.isError === true, text: res.content[0]?.text ?? "" };
-	};
+	const { call, toolNames } = useMcpServer();
 
 	it("registers the three tools", async () => {
-		const tools = (await client.listTools()).tools.map((t) => t.name);
+		const tools = await toolNames();
 		for (const t of ["search_ui", "list_facets", "get_related"]) expect(tools).toContain(t);
 	});
 

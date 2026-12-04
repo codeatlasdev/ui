@@ -1,49 +1,14 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { build } from "esbuild";
-import { compile } from "svelte/compiler";
+import { bundleLib, LIB } from "./lib-bundle";
 
-const LIB = join(import.meta.dir, "../src/lib");
 const BUDGET = 4096;
 
-/** Bundles a source entry the way a consumer would: ESM, minified, tree-shaken, Svelte runtime aside. */
-async function bundle(entry: string, external: string[] = []) {
-	const res = await build({
-		entryPoints: [join(LIB, entry)],
-		bundle: true,
-		write: false,
-		format: "esm",
-		minify: true,
-		treeShaking: true,
-		metafile: true,
-		platform: "browser",
-		// Component CSS rides in a separate file; only the JS bytes count here.
-		loader: { ".css": "empty" },
-		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*", ...external],
-		plugins: [
-			{
-				name: "svelte",
-				setup(b) {
-					b.onLoad({ filter: /\.svelte$/ }, ({ path }) => ({
-						contents: compile(readFileSync(path, "utf8"), {
-							filename: path,
-							generate: "client",
-							css: "external",
-						}).js.code,
-						loader: "js",
-						resolveDir: dirname(path),
-					}));
-					b.onLoad({ filter: /\.svelte\.(js|ts)$/ }, ({ path }) => ({
-						contents: readFileSync(path, "utf8"),
-						loader: "ts",
-						resolveDir: dirname(path),
-					}));
-				},
-			},
-		],
-	});
+/** Minified, tree-shaken bundle of a source entry: gzip size and the files that went in. */
+async function bundle(entry: string) {
+	const res = await bundleLib(entry, { minify: true, treeShaking: true, metafile: true });
 	return {
 		gzip: gzipSync(res.outputFiles[0].contents).length,
 		inputs: Object.keys(res.metafile.inputs),

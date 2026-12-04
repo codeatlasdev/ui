@@ -1,34 +1,20 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { mcpBuilt, useMcpServer } from "./mcp-server";
 
 // search_terms, get_term and get_reference over the real stdio server: needs `bun run build` (dist/bin + dist/atlas.json).
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/atlas.json"));
+const built = mcpBuilt("atlas.json");
 // One line per verified source: the count follows the data, so adding a source never breaks this suite (#1362).
 const sources: number = JSON.parse(
 	readFileSync(join(import.meta.dir, "../../../site/src/data/evidence/references.json"), "utf8")
 ).references.length;
 
 describe.skipIf(!built)("ca-ui-mcp design atlas", () => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-	});
-	afterAll(() => client.close());
-
-	const call = async (name: string, args: Record<string, unknown> = {}) => {
-		const res = (await client.callTool({ name, arguments: args })) as {
-			isError?: boolean;
-			content: { text: string }[];
-		};
-		return { error: res.isError === true, text: res.content[0]?.text ?? "" };
-	};
+	const { call, toolNames } = useMcpServer();
 
 	it("registers the three tools", async () => {
-		const tools = (await client.listTools()).tools.map((t) => t.name);
+		const tools = await toolNames();
 		for (const t of ["search_terms", "get_term", "get_reference"]) expect(tools).toContain(t);
 	});
 

@@ -13,7 +13,7 @@ export const layers = () =>
 	>;
 
 // real-time: popstate after history.go/back/traverseTo is delivered by the browser's own traversal, which no fake clock owns.
-export const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const settle = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * Every test of the enclosing `describe` runs on a mobile viewport with a fresh bridge. `grace` is how long a close's late popstate gets before the bridge is torn down:

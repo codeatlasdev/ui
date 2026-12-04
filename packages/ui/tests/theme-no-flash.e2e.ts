@@ -4,13 +4,13 @@ import { join } from "node:path";
 import { build } from "astro";
 import type { Server } from "bun";
 import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
-import { caThemeHandle } from "../src/lib/kit/theme-handle.ts";
 import {
 	THEME_SCRIPT,
 	type ThemeOptions,
 	themeHead,
 	themeScript,
 } from "../src/lib/theme-script.ts";
+import { transformPage } from "./theme-handle";
 
 // The zero-flash guarantee of the theme engine, for every way a consumer ships it, measured in a real
 // browser on a slow device and a slow link (6x CPU, Slow 3G). A frame is "painted" once the browser
@@ -122,25 +122,7 @@ function serveSplit(head: string, rest: string) {
 	return { url: `http://localhost:${s.port}`, release };
 }
 
-/** What `caThemeHandle` does to a SvelteKit response, with the real handle. */
-async function kitHtml(html: string, opts = THEME): Promise<string> {
-	let out = "";
-	const handle = caThemeHandle(opts) as unknown as (a: {
-		event: unknown;
-		resolve: (
-			e: unknown,
-			o: { transformPageChunk: (c: { html: string; done: boolean }) => string }
-		) => unknown;
-	}) => unknown;
-	await handle({
-		event: {},
-		resolve: (_e, o) => {
-			out = o.transformPageChunk({ html, done: true });
-			return new Response();
-		},
-	});
-	return out;
-}
+const kitHtml = (html: string, opts = THEME) => transformPage(html, opts);
 
 async function context(opts: { storage?: Record<string, string>; scheme?: "dark" | "light" } = {}) {
 	const ctx = await browser.newContext({ colorScheme: opts.scheme ?? "dark" });
