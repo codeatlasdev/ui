@@ -40,6 +40,6 @@ Parts: `ca-page-shell` `ca-page-shell__layout--reading` `ca-screen` `ca-screen-f
 
 Variables: `--ca-page-max-wide` `--ca-pane-order` `--ca-reading-width` `--ca-screen-main` `--ca-screen-side` `--ca-screen-steps` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
 
-Data attributes: `data-always`, `data-ca-measured`, `data-layout` (`form`), `data-measuring`, `data-overflowed`, `data-pane` (`aside` `feed` `main` `steps`), `data-shown`, `data-slots` (`1` `3`), `data-steps`
+Data attributes: `data-always`, `data-ca-measured`, `data-ca-primary`, `data-layout` (`form`), `data-measuring`, `data-overflowed`, `data-pane` (`aside` `feed` `main` `steps`), `data-shown`, `data-slots` (`1` `3`), `data-steps`
 
 Tokens: `--ca-screen-main` `--ca-screen-side` `--ca-screen-steps`
