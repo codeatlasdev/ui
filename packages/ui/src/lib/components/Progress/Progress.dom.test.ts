@@ -3,7 +3,7 @@ import { q } from "../../../../tests/dom";
 import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
 import Progress from "./Progress.svelte";
 
-// The DOM-layer half of Progress.svelte.test.ts (#1354 pilot); the pixel heights of the sizes stay there.
+// The DOM-layer half of Progress.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot); the pixel heights of the sizes stay there.
 const indicator = (c: HTMLElement) => q<HTMLElement>(c, ".ca-progress__indicator");
 
 describe("Progress", () => {

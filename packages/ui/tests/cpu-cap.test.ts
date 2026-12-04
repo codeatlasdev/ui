@@ -56,15 +56,9 @@ describe("lowPriority", () => {
 // Nothing keeps its own worker count: every tool reads cpuCap().
 describe("no tool keeps its own worker count", () => {
 	const read = (p: string) => readFileSync(join(import.meta.dir, "../../..", p), "utf8");
-	it("vitest, playwright and the card renderer derive from scripts/cpu-cap", () => {
-		for (const f of [
-			"packages/ui/vite.config.ts",
-			"site/playwright.config.ts",
-			"site/scripts/og-integration.ts",
-		])
+	it("vitest and the card renderer derive from scripts/cpu-cap", () => {
+		for (const f of ["packages/ui/vite.config.ts", "site/scripts/og-integration.ts"])
 			expect(read(f), f).toContain("cpu-cap");
-		expect(read("packages/ui/vite.config.ts")).not.toMatch(/availableParallelism\(\)\s*\/\s*4/);
-		expect(read("site/playwright.config.ts")).not.toContain('"25%"');
 		expect(read("site/scripts/og-integration.ts")).not.toMatch(/CARD_WORKERS\s*=\s*4/);
 	});
 	it("test-run starts the command through lowPriority", () => {

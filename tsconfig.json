@@ -19,13 +19,10 @@
 	},
 	"include": [
 		"scripts/**/*.js",
-		"scripts/route-impact.ts",
 		"scripts/test-run.ts",
-		"scripts/test-changed.ts",
 		"scripts/skill-eval/*.ts",
 		"packages/ui/scripts/**/*.ts",
 		"packages/ui/tests/setup.unit.ts",
-		"packages/ui/tests/kit-app.ts",
 		"packages/ui/tests/lib-bundle.ts",
 		"packages/ui/tests/mcp-server.ts",
 		"packages/ui/tests/stub-global.ts",
@@ -34,8 +31,7 @@
 		"packages/ui/tests/*.test.ts",
 		"packages/ui/tests/*.e2e.ts",
 		"packages/ui/tests/*.slow.ts",
-		"packages/ui/tests/fixtures/skill-docs/*.ts",
-		"site/tests/**/*.ts"
+		"packages/ui/tests/fixtures/skill-docs/*.ts"
 	],
 	"exclude": ["**/node_modules", "**/dist", "**/build"]
 }

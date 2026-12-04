@@ -3,7 +3,7 @@ import { createRawSnippet } from "svelte";
 import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
 import Badge from "./Badge.svelte";
 
-// The DOM-layer half of Badge.svelte.test.ts (#1354 pilot); sizes, computed colours and contrast stay there.
+// The DOM-layer half of Badge.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot); sizes, computed colours and contrast stay there.
 const child = createRawSnippet(() => ({ render: () => `<button type="button">Inbox</button>` }));
 
 describe("Badge", () => {

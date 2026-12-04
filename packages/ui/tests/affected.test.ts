@@ -13,30 +13,19 @@ describe("atlas_affected plugin", () => {
 		for (const task of Object.values(TASKS)) expect(labels.has(task), task).toBe(true);
 	});
 
-	it("a component change reaches its own tests and the docs routes that render it", () => {
+	it("a component change reaches the DOM tests next to it and the package build", () => {
 		const p = plan(["packages/ui/src/lib/components/Avatar/Avatar.svelte"]);
-		expect(p.tests).toContain("packages/ui/src/lib/components/Avatar/Avatar.svelte.test.ts");
-		expect(p.routes).toContain("/docs/display/avatar/");
+		expect(p.tests).toEqual(["packages/ui/src/lib/components/Avatar/Avatar.dom.test.ts"]);
+		expect(p.tasks).toContain(TASKS.dom);
 		expect(p.builds.some((b) => b.startsWith("packages/ui"))).toBe(true);
-		// Walks the real import graph: 0.5 s alone, up to 11 s inside `validate` beside the type checks.
-	}, 15000);
+	});
 
-	it("a scripts-only manifest change widens nothing, as in the land gate", () => {
-		const pkg = (scripts: Record<string, string>) =>
-			JSON.stringify({ name: "@codeatlasdev/ui", scripts, dependencies: { esm: "1.0.0" } });
-		const read = {
-			before: () => pkg({ "build:watch": "svelte-package -w" }),
-			after: () => pkg({ "build:watch": "svelte-package -w --preserve-output" }),
-		};
-		const p = plan(["packages/ui/package.json"], read);
+	it("a site change builds the site and names no component test", () => {
+		const p = plan(["site/src/pages/index.astro"]);
 		expect(p.tests).toEqual([]);
-		expect(p.routes).toEqual([]);
-		const deps = plan(["packages/ui/package.json"], {
-			...read,
-			after: () => pkg({}).replace("1.0.0", "2.0.0"),
-		});
-		expect(deps.tests).toEqual(["every component test (a shared file changed)"]);
-	}, 15000);
+		expect(p.tasks).not.toContain(TASKS.dom);
+		expect(p.builds).toEqual(["site (bun run --cwd site build)"]);
+	});
 
 	it("no change, no work", () => {
 		expect(plan(["", "  "])).toEqual({ tasks: [], tests: [], routes: [], builds: [] });

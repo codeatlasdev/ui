@@ -47,7 +47,8 @@
 			"!site/src/generated",
 			"!site/public/api",
 			"!packages/ui/tests/fixtures/skill-docs",
-			"!docs/ax-eval/*.json"
+			"!docs/ax-eval/*.json",
+			"!old_e2e"
 		]
 	}
 }

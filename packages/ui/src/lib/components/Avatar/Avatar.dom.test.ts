@@ -5,7 +5,7 @@ import Avatar from "./Avatar.svelte";
 import AvatarIcon from "./AvatarIcon.test.svelte";
 import AvatarWithName from "./AvatarWithName.test.svelte";
 
-// The DOM-layer half of Avatar.svelte.test.ts (#1354 pilot). happy-dom loads no images: a load failure is the `error`
+// The DOM-layer half of Avatar.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot). happy-dom loads no images: a load failure is the `error`
 // event dispatched on the <img>, which is what the component listens to. Pixel sizes, radii and the ring animation
 // stay in the browser file.
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";

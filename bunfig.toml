@@ -1,9 +1,8 @@
 [install]
 exact = true
 
-# Unit tests run on `bun test` (no browser needed). Browser components and visual tests need a
-# real Chromium, so they stay on Vitest: `bun run test:browser` / `bun run test:vrt`.
-# `*.svelte.test.ts` and `*.vrt.test.ts` live under src/ and are not matched by these roots.
+# Unit tests run on `bun test` (no browser). The DOM layer (`*.dom.test.ts`, happy-dom) lives under src/ and runs
+# on its own (`bun run test:dom`); these roots do not match it. 5.x runs no browser test (#1769).
 [test]
 root = "packages/ui/tests"
 preload = ["./packages/ui/tests/setup.unit.ts"]
