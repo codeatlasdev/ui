@@ -3,20 +3,9 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
 import { frame, live } from "../../../tests/dom";
+import { ringColors } from "../../../tests/focus-ring";
 import { VIEWPORTS } from "../../../tests/viewports";
 import Harness from "./RichTextEditor.test.svelte";
-
-/** The keyboard highlight of an option (#1671): a fill in `--ca-focus-ring`, the label in `--ca-focus-ring-contrast`. */
-const ringColors = () => {
-	const probe = document.createElement("i");
-	document.body.append(probe);
-	probe.style.backgroundColor = "var(--ca-focus-ring)";
-	const fill = getComputedStyle(probe).backgroundColor;
-	probe.style.backgroundColor = "var(--ca-focus-ring-contrast)";
-	const text = getComputedStyle(probe).backgroundColor;
-	probe.remove();
-	return { fill, text };
-};
 
 // #1134: the template editor. `{{` opens the variable list; a variable is one token; the output keeps it.
 /** `{{` is how the keyboard helper writes one `{`: four typed make the two braces that open the list. */
