@@ -298,10 +298,9 @@ describe("persisted: other tabs", () => {
 
 	it("a storage event from another tab changes current at once, and is not written back", () => {
 		const p = make(persisted("ca:t:a", { n: 1 }));
-		const start = performance.now();
 		fromOtherTab("ca:t:a", { n: 9 });
+		// read right after the synchronous dispatch: "at once" with no wall clock (#1771)
 		expect(p.current.n).toBe(9);
-		expect(performance.now() - start).toBeLessThan(100);
 	});
 
 	it("a key removed in another tab goes back to the default", () => {
@@ -323,15 +322,19 @@ describe("persisted: other tabs", () => {
 		expect(off.current.n).toBe(1);
 	});
 
-	it("broadcast: a message from another tab changes current in under 100 ms", async () => {
+	// #1771: no wall clock. A second receiver on the channel, created after the store's, gets the same message after
+	// it (channels receive in creation order), so by then the value has changed: a debounce or deferred apply fails.
+	it("broadcast: a message from another tab changes current as it arrives", async () => {
 		const p = make(persisted("ca:ptr", "a", { sync: "broadcast" }));
 		const other = new BroadcastChannel("ca:persisted");
-		const start = performance.now();
+		const probe = new BroadcastChannel("ca:persisted");
+		const arrived = new Promise<unknown>((r) => {
+			probe.onmessage = () => r(p.current);
+		});
 		other.postMessage({ k: "ca:ptr", raw: JSON.stringify({ v: 1, data: "b" }) });
-		await new Promise((r) => setTimeout(r, 20));
-		expect(p.current).toBe("b");
-		expect(performance.now() - start).toBeLessThan(100);
+		expect(await arrived).toBe("b");
 		other.close();
+		probe.close();
 	});
 
 	it("broadcast: a write is announced to the other tabs", async () => {
