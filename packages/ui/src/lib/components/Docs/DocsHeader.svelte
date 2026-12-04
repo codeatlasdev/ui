@@ -176,10 +176,8 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    :root {
-      --ca-docs-header-h: 56px;
-      --ca-docs-max-w: 1440px;
-    }
+    /* The docs frame: width and side gutter. The header, DocsShell and an app's own pages read them (#1781). */
+    :root { --ca-docs-header-h: 56px; --ca-docs-max-w: 1440px; --ca-docs-gutter: var(--ca-space-5); }
 
     :global(html) {
       scroll-padding-top: calc(var(--ca-docs-header-h) + var(--ca-safe-top) + var(--ca-space-6));
@@ -204,7 +202,7 @@
       height: var(--ca-docs-header-h);
       max-width: var(--ca-docs-max-w);
       margin: 0 auto;
-      padding: 0 max(var(--ca-space-5), var(--ca-safe-right)) 0 max(var(--ca-space-5), var(--ca-safe-left));
+      padding: 0 max(var(--ca-docs-gutter), var(--ca-safe-right)) 0 max(var(--ca-docs-gutter), var(--ca-safe-left));
     }
 
     .ca-docs-brand {

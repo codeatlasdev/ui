@@ -20,7 +20,7 @@ Snippets: `brand`: Brand mark + name inside the header link.; `actions`: Extra h
 
 Parts: `ca-docs-actions` `ca-docs-brand` `ca-docs-header` `ca-docs-header__inner` `ca-docs-icon` `ca-docs-menu` `ca-docs-search-btn` `ca-docs-search-btn__label` `ca-docs-section` `ca-docs-sections` `ca-docs-sheet-sections` `ca-docs-spacer` `ca-docs-theme` `ca-rail-btn`
 
-Variables: `--ca-docs-header-h` `--ca-docs-max-w` `--ca-docs-section-px`
+Variables: `--ca-docs-gutter` `--ca-docs-header-h` `--ca-docs-max-w` `--ca-docs-section-px`
 
 Data attributes: `data-compact`
 
