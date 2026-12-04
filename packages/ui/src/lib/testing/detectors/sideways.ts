@@ -16,18 +16,11 @@ export function sidewaysInPage(): Finding[] {
 	const reach = de.scrollWidth - vw;
 	if (reach <= 1) return [];
 	const out = (el: Element | null) => !!el && el.getBoundingClientRect().right > vw + 1;
-	// The box an element sits in: a `display: contents` wrapper (a hydration island) has none (#1751).
-	const boxOf = (el: Element) => {
-		let p = el.parentElement;
-		while (p && p !== document.body && getComputedStyle(p).display === "contents")
-			p = p.parentElement;
-		return p;
-	};
 	let cause: Element | null = null;
 	for (const el of document.body.querySelectorAll("*")) {
 		const cs = getComputedStyle(el);
 		if (cs.display === "none" || cs.position === "fixed" || !out(el)) continue;
-		if (boxOf(el) !== document.body && out(boxOf(el))) continue;
+		if (el.parentElement !== document.body && out(el.parentElement)) continue;
 		let held = false;
 		for (let a = el.parentElement; a && a !== document.body; a = a.parentElement)
 			held ||= getComputedStyle(a).overflowX !== "visible";
@@ -41,7 +34,10 @@ export function sidewaysInPage(): Finding[] {
 		);
 	const selector = parts.join(" > ");
 	const r = cause?.getBoundingClientRect();
-	const p = cause && boxOf(cause)?.getBoundingClientRect();
+	// The box it sits in: a `display: contents` wrapper (a hydration island) has none (#1751).
+	let box = cause?.parentElement;
+	while (box && getComputedStyle(box).display === "contents") box = box.parentElement;
+	const p = box?.getBoundingClientRect();
 	return [
 		{
 			detector: "sideways-scroll",
