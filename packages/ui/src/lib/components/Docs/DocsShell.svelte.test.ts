@@ -164,6 +164,26 @@ describe("DocsHeader", () => {
 		await expect.element(sheet).toBeVisible();
 		await expect.element(sheet.getByRole("link", { name: "API", exact: true })).toBeVisible();
 	});
+
+	it("fits a 320px screen with a logo, a product name and an app action (#1735)", async () => {
+		await page.viewport(320, 640);
+		await render(DocsHarness, { kind: "header", wideBrand: true });
+		const bar = document.querySelector(".ca-docs-header__inner") as HTMLElement;
+		const buttons = [...bar.querySelectorAll<HTMLElement>("button, .ca-docs-actions a")].filter(
+			(b) => b.offsetParent !== null
+		);
+		expect(buttons.length).toBeGreaterThanOrEqual(4);
+		for (const b of buttons) {
+			const r = b.getBoundingClientRect();
+			expect(r.right, b.getAttribute("aria-label") ?? b.textContent ?? "").toBeLessThanOrEqual(320);
+			expect(r.width).toBeGreaterThanOrEqual(touchTarget() - 0.5);
+		}
+		expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
+		// The name gives way, not the controls: the logo stays and the link keeps its name.
+		const brand = bar.querySelector(".ca-docs-brand") as HTMLElement;
+		expect(brand.getBoundingClientRect().width).toBeGreaterThan(touchTarget() - 0.5);
+		expect(brand.getAttribute("aria-label") ?? brand.textContent).toContain("CodeAtlas UI");
+	});
 });
 
 // A docs site that reloads on every page (static MPA) must not throw the reader back to the top
