@@ -179,4 +179,27 @@ describe("NavigationMenu bar items", () => {
 		await trigger("Support").click();
 		await expect.element(link("Tickets")).toBeVisible();
 	});
+
+	// #1750: the bar scrolls with no scrollbar; the edge that still hides groups fades, as a wide table's does (#1344).
+	it("pill: the edge that hides groups fades, and nothing fades when every group fits", async () => {
+		const fade = () =>
+			["--ca-scroll-fade-start", "--ca-scroll-fade-end"].map((p) =>
+				Number.parseFloat(getComputedStyle(list()).getPropertyValue(p))
+			);
+		await page.viewport(375, 760);
+		const screen = await render(Harness, { narrow: true });
+		expect(getComputedStyle(list()).maskImage).toContain("linear-gradient");
+		await expect.poll(() => fade()[1]).toBeGreaterThan(0);
+		expect(fade()[0]).toBe(0);
+		list().scrollLeft = list().scrollWidth;
+		await expect.poll(() => fade()[1]).toBe(0);
+		expect(fade()[0]).toBeGreaterThan(0);
+		screen.unmount();
+		await page.viewport(1280, 800);
+		await render(Harness, {});
+		// Two frames, not `settled()`: it jumps running animations to their end, the scroll cue's included.
+		for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
+		expect(list().scrollWidth).toBeLessThanOrEqual(list().clientWidth);
+		expect(fade()).toEqual([0, 0]);
+	});
 });

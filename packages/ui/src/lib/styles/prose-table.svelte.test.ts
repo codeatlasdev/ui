@@ -84,8 +84,8 @@ describe("prose table scroll cue (#1344)", () => {
 		const wrap = host.querySelector(".ca-table-wrap") as HTMLElement;
 		expect(wrap.scrollWidth).toBeGreaterThan(wrap.clientWidth);
 		const edges = () => [
-			Number.parseFloat(getComputedStyle(wrap).getPropertyValue("--ca-table-fade-start")),
-			Number.parseFloat(getComputedStyle(wrap).getPropertyValue("--ca-table-fade-end")),
+			Number.parseFloat(getComputedStyle(wrap).getPropertyValue("--ca-scroll-fade-start")),
+			Number.parseFloat(getComputedStyle(wrap).getPropertyValue("--ca-scroll-fade-end")),
 		];
 		expect(getComputedStyle(wrap).maskImage).toContain("linear-gradient");
 		await expect.poll(() => edges()[1]).toBeGreaterThan(0);

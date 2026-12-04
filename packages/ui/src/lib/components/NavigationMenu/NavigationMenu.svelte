@@ -180,6 +180,15 @@
       background: var(--ca-surface-overlay);
       box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
     }
+    /* No scrollbar, so the edge that still hides groups fades, as a wide table's does (#1750): the shared scroll cue of
+       prose.css (`ca-scroll-cue`, core.css). With every group in view the timeline is inactive and nothing fades. */
+    @supports (animation-timeline: scroll()) {
+      :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list) {
+        mask-image: linear-gradient(to right, transparent, Canvas var(--ca-scroll-fade-start), Canvas calc(100% - var(--ca-scroll-fade-end)), transparent);
+        animation: ca-scroll-cue linear both;
+        animation-timeline: scroll(self inline);
+      }
+    }
     /* labels="current": the other items' text gets `.ca-sr-only` (see NavigationMenuItem/Link); the chevron goes too. */
     :global(.ca-navmenu[data-labels='current'] .ca-navmenu__list > .ca-navmenu__entry > :not([data-current]) .ca-navmenu__chevron) {
       display: none;
