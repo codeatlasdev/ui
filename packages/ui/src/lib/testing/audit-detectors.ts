@@ -4,6 +4,8 @@
  * `@codeatlasdev/ui/testing/detectors`); what decides is here, so it is tested without a browser and
  * calibrated in one place. Each carries the false positive a real audit of 456 visits taught.
  */
+
+import { installSelector } from "./detectors/selector.js";
 import type { Finding } from "./detectors.js";
 import type { AuditSeverity, DetectorFinding } from "./release-audit.js";
 
@@ -199,21 +201,12 @@ export interface FocusPageLike {
 function readFocus(): FocusStop | null {
 	const el = document.activeElement;
 	if (!el || el === document.body || el === document.documentElement) return null;
-	const path: string[] = [];
-	for (
-		let n: Element | null = el;
-		n && n !== document.body && path.length < 4;
-		n = n.parentElement
-	) {
-		let i = 1;
-		for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
-			if (s.tagName === n.tagName) i++;
-		path.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-	}
+	// The page's one selector, installed by `collectFocusStops` first (detectors/selector.ts, #1757).
+	const sel = (window as unknown as { __caSel: (e: Element) => string }).__caSel;
 	const r = el.getBoundingClientRect();
 	const cs = getComputedStyle(el);
 	return {
-		selector: el.id ? `#${CSS.escape(el.id)}` : path.join(" > "),
+		selector: sel(el),
 		label: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 60),
 		href: el.getAttribute("href") ?? undefined,
 		rect: { x: r.x, y: r.y, width: r.width, height: r.height },
@@ -226,6 +219,7 @@ function readFocus(): FocusStop | null {
 /** Presses Tab up to `max` times and returns the stops until focus leaves the page or comes round. */
 export async function collectFocusStops(page: FocusPageLike, max = 40): Promise<FocusStop[]> {
 	await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+	await page.evaluate(installSelector);
 	const stops: FocusStop[] = [];
 	for (let i = 0; i < max; i++) {
 		await page.keyboard.press("Tab");

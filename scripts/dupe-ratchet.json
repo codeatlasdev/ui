@@ -95,7 +95,7 @@
 	"packages/ui/src/lib/styles/presets/rose.css": 1,
 	"packages/ui/src/lib/styles/presets/slate.css": 1,
 	"packages/ui/src/lib/styles/presets/violet.css": 1,
-	"packages/ui/src/lib/testing/detectors.ts": 3,
+	"packages/ui/src/lib/testing/detectors.ts": 1,
 	"packages/ui/src/lib/testing/detectors/page.display.svelte.test.ts": 1,
 	"packages/ui/src/lib/testing/detectors/page.nav.svelte.test.ts": 1,
 	"packages/ui/src/lib/testing/detectors/page.ts": 3,

@@ -32,6 +32,7 @@ import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
 import { REFLOW_WIDTH } from "../viewports.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
+import { installSelector } from "./selector.js";
 
 /** Every detector of this subpath, in the order {@link detectPage} runs them. */
 export const PAGE_DETECTORS = [
@@ -170,27 +171,8 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	const sy = window.scrollY;
 	type El = Element;
 
-	const sel = (el: El): string => {
-		if (el.id && document.querySelectorAll(`#${CSS.escape(el.id)}`).length === 1)
-			return `#${CSS.escape(el.id)}`;
-		const parts: string[] = [];
-		for (
-			let n: El | null = el;
-			n && n.nodeType === 1 && n !== document.documentElement && parts.length < 4;
-			n = n.parentElement
-		) {
-			const t = n.getAttribute("data-testid");
-			if (t) {
-				parts.unshift(`[data-testid="${t}"]`);
-				break;
-			}
-			let i = 1;
-			for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
-				if (s.tagName === n.tagName) i++;
-			parts.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-		}
-		return parts.join(" > ");
-	};
+	// One selector for every finding, installed by `detectPage` first (detectors/selector.ts, #1757).
+	const sel = (el: El): string => (window as unknown as { __caSel: (e: El) => string }).__caSel(el);
 	const box = (el: El): DOMRectInit => {
 		const r = el.getBoundingClientRect();
 		return { x: r.left + sx, y: r.top + sy, width: r.width, height: r.height };
@@ -1418,6 +1400,7 @@ export async function detectPage(
 	const phase = async (p: Phase) => (await run(inPage, [p, args] as [Phase, Args])).findings;
 	const out: Finding[] = [];
 	await run(() => window.scrollTo(0, 0));
+	await run(installSelector);
 	out.push(...(await phase("static")));
 
 	// text-spacing and text-zoom: mark what is cut now, change the page, report what is cut that was not (and

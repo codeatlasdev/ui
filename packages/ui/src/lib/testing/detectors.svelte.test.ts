@@ -370,6 +370,20 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(f.message).toContain("nav:nth-of-type(1) is 520px wide in a 300px box");
 	});
 
+	// #1757: a selector four levels deep named eight buttons on a page of alike demos, so the one inspected was not the
+	// one measured. A finding's selector names exactly one element: the one it measured.
+	it("a finding's selector names one element, however alike the page's blocks are", async () => {
+		await page.viewport(375, 760);
+		const block = (pad: number) =>
+			`<section><div><div><div><p style="padding:0 ${pad}px">Notes for this block</p></div></div></div></section>`;
+		mount(`<main style="padding:0">${block(16)}${block(2)}</main>`);
+		const [f, ...rest] = await detect(window, { only: ["gutter"] });
+		expect(rest).toEqual([]);
+		const hits = document.querySelectorAll(f.selector ?? "");
+		expect(hits.length).toBe(1);
+		expect(hits[0]).toBe(document.querySelectorAll("p")[1]);
+	});
+
 	it("raw-text: a short hex id (d1f21275) is an identifier, a word that is hex only by chance is not", async () => {
 		await page.viewport(390, 844);
 		mount(`<main><h1>d1f21275</h1><button>9f3a7c02b1</button></main>`);
