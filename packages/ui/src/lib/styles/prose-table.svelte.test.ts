@@ -113,4 +113,27 @@ describe("prose definition table reflow (#1345)", () => {
 		expect(getComputedStyle(when, "::before").content).toBe('"Quando"');
 		expect(getComputedStyle(host.querySelector("thead") as HTMLElement).position).toBe("absolute");
 	});
+
+	it("a stacked row's title breaks a long code token inside its card (#1740)", async () => {
+		await page.viewport(375, 760);
+		host.innerHTML = `<div class="ca-prose" style="width:336px"><div class="ca-table-wrap" data-reflow><table>
+<thead><tr><th>Option</th><th>Does</th></tr></thead>
+<tbody><tr><td data-label="Option"><code>--agents claude,codex,omp,cursor,gemini,copilot,opencode</code></td><td data-label="Does">Wires exactly those agents.</td></tr></tbody></table></div></div>`;
+		document.body.append(host);
+		const wrap = host.querySelector(".ca-table-wrap") as HTMLElement;
+		expect(wrap.scrollWidth).toBeLessThanOrEqual(wrap.clientWidth);
+		const code = host.querySelector("code") as HTMLElement;
+		expect(code.getBoundingClientRect().right).toBeLessThanOrEqual(
+			wrap.getBoundingClientRect().right
+		);
+	});
+
+	it("a wide table keeps an identifier on one line (#1740)", async () => {
+		await page.viewport(1280, 720);
+		host.innerHTML = `<div class="ca-prose" style="width:720px"><div class="ca-table-wrap" data-reflow><table>
+<thead><tr><th>Option</th><th>Does</th></tr></thead>
+<tbody><tr><td data-label="Option"><code>--agents auto</code></td><td data-label="Does">Wires the agents it finds in the project, the PATH and your home.</td></tr></tbody></table></div></div>`;
+		document.body.append(host);
+		expect(getComputedStyle(host.querySelector("code") as HTMLElement).whiteSpace).toBe("nowrap");
+	});
 });
