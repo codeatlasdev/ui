@@ -6,6 +6,7 @@
   import { Button, SegmentedControl } from '@codeatlasdev/ui';
   import { explain } from '@codeatlasdev/ui/rules';
   import { detect } from '@codeatlasdev/ui/testing/detectors';
+  import { framePage } from './frame-page';
 
   const page = (fix: boolean) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
 :root{--ca-sw-ink: oklch(0.22 0.005 85);--ca-sw-muted: oklch(0.45 0.01 85);--ca-sw-paper: oklch(0.965 0.006 90);--ca-sw-card: oklch(1 0 0);--ca-sw-edge: oklch(0.9 0.01 85);--ca-sw-text: 15px;--ca-sw-title: 40px;--ca-sw-s1: 8px;--ca-sw-s2: 12px;--ca-sw-s3: 16px;--ca-sw-s4: 20px;--ca-sw-r: 10px;--ca-sw-card-w: 9.5rem}
@@ -24,23 +25,23 @@ h1{margin:0;font-size:var(--ca-sw-title);line-height:1.15}.lead{margin:0;color:v
   let version = $state<'before' | 'after'>('before');
   let frame = $state<HTMLIFrameElement>();
   let findings = $state<Shown[] | null>(null);
+  let failed = $state<string | null>(null);
   let width = $state(0);
   let room = $state(360);
   const scale = $derived(Math.min(1, room / 360));
   const sideways = $derived(findings?.find((f) => f.rule === 'sideways-scroll'));
   const others = $derived(findings?.filter((f) => f.rule !== 'sideways-scroll').length ?? 0);
 
-  // `detect` takes any page with `evaluate`: here it evaluates in the frame's own window.
-  function inFrame(win: Window) {
-    const fn = (win as unknown as { Function: FunctionConstructor }).Function;
-    return { evaluate: (f: (a: never) => unknown, a?: unknown) => Promise.resolve(fn('a', `return (${f.toString()})(a)`)(a)) };
-  }
-
   async function check() {
     const win = frame?.contentWindow;
     if (!win) return;
     width = win.document.documentElement.scrollWidth;
-    findings = (await detect(inFrame(win), { only: ['sideways-scroll', 'gutter'] })).map(explain);
+    try {
+      findings = (await detect(framePage(win), { only: ['sideways-scroll', 'gutter'] })).map(explain);
+      failed = null;
+    } catch (e) {
+      failed = e instanceof Error ? e.message : String(e);
+    }
   }
 
   $effect(() => {
@@ -67,6 +68,7 @@ h1{margin:0;font-size:var(--ca-sw-title);line-height:1.15}.lead{margin:0;color:v
       {:else if findings}
         <p class="sw__ok"><strong>No findings.</strong> The page is as wide as the phone.</p>
       {/if}
+      {#if failed}<p class="sw__hit">The check could not run: {failed}.</p>{/if}
       <Button variant="outlined" size="sm" onclick={check}>Check again</Button>
     </div>
   </div>
