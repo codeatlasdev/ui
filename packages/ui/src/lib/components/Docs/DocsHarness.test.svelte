@@ -14,11 +14,14 @@
     kind,
     onnavigate = () => {},
     searchIndex,
+    wideBrand = false,
     ...rest
   }: {
     kind: 'shell' | 'bleed' | 'header' | 'codetabs' | 'codetabs-pair' | 'steps' | 'callout' | 'cardgrid';
     onnavigate?: (href: string) => void;
     searchIndex?: DocsSearchEntry[] | (() => Promise<DocsSearchEntry[]>);
+    /** A real product's bar (#1735): a logo, a two-word name and a tag, and one app action. */
+    wideBrand?: boolean;
     [k: string]: unknown;
   } = $props();
 
@@ -28,6 +31,12 @@
   ];
 
   const brand = createRawSnippet(() => ({ render: () => `<span>Atlas Docs</span>` }));
+  const productBrand = createRawSnippet(() => ({
+    render: () => `<span class="x-brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="currentColor"/></svg> <span>CodeAtlas UI</span> <span>sketchbook</span></span>`,
+  }));
+  const githubAction = createRawSnippet(() => ({
+    render: () => `<a href="https://github.com" aria-label="GitHub repository"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="currentColor"/></svg></a>`,
+  }));
 </script>
 
 {#if kind === 'header'}
@@ -37,7 +46,8 @@
     pathname="/guide/start"
     searchIndex={searchIndex ?? index}
     {onnavigate}
-    {brand}
+    brand={wideBrand ? productBrand : brand}
+    actions={wideBrand ? githubAction : undefined}
     {...rest}
   />
   <div style="height:2000px">page</div>

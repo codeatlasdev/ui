@@ -208,8 +208,7 @@
     }
 
     .ca-docs-brand {
-      display: flex;
-      align-items: center;
+      display: flex; align-items: center;
       gap: var(--ca-space-2);
       min-height: var(--ca-touch-target);
       margin-right: var(--ca-space-4);
@@ -324,9 +323,10 @@
       height: var(--ca-touch-target);
     }
 
-    /* Right cluster (search, consumer actions, theme) is pinned by the spacer; actions never stretch. */
+    /* Right cluster pinned by the spacer, never stretched; on a narrow phone the brand gives way (#1735). */
     .ca-docs-header__inner > :global(:not(.ca-docs-spacer)) { flex-shrink: 0; }
-    .ca-docs-header__inner > .ca-docs-sections { flex-shrink: 1; min-width: 0; }
+    .ca-docs-header__inner > :is(.ca-docs-sections, .ca-docs-brand) { flex-shrink: 1; min-width: 0; }
+    .ca-docs-brand > :global(:not(svg, img, picture)) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
     /* ── Sheet section switcher ─────────────────────────────────────────── */
 
