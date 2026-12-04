@@ -9,7 +9,7 @@ Spec:
 - `<Pagination count={matches.length} {perPage} {page}` under the list; the rows are one slice of the matches
 - `<Drawer open={openId !== null} inline` with 4 sections (Summary, Related, History, Activity); an empty section renders `<EmptyState size="row"`
 Tags: admin, list, drawer, filter-bar, pagination, empty-state, recipe
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, Card, Drawer, EmptyState, FilterBar, PageShell, Pagination, RecordCell, RecordList, RecordRow, SearchField
 Live demo: https://ui.codeatlas.com.br/docs/layout/admin-list#wide
 

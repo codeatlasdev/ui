@@ -10,7 +10,7 @@ Spec:
 - `<SettingItem label={m.email.newDeal} description={m.email.newDealHint}>`
 Names: Settings editor page | Pipeline stages settings | Configurações do funil | Ajustes del embudo
 Tags: app-settings, sortable-list, editable-row, settings, crm, stages, recipe
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: AppSettings, Button, Divider, EditableRow, FormSection, SettingItem, SortableList, Switch, TextField
 Live demo: https://ui.codeatlas.com.br/docs/layout/sortable-list#settings-page
 

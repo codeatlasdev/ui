@@ -9,7 +9,7 @@ Spec:
 - `railTop` holds a search button with a ⌘K hint; `railBottom` the signed-in person
 - Stage height is `height: 520px`
 Tags: app-shell, app-shell-layout, navigation, sidebar, inset, rail, collapsible
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, SegmentedControl, SidebarNav
 Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#sidebar
 

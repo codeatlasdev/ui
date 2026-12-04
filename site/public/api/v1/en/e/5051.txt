@@ -7,7 +7,7 @@ Spec:
 - `<EmptyState scene="search"` at the default md size with an outlined action
 - `<EmptyState scene="offline" sceneSize="lg"` with a primary action
 Tags: empty-state, illustration, scene, size
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, Card, EmptyState
 Live demo: https://ui.codeatlas.com.br/docs/layout/empty-state#sizes
 

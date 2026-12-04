@@ -9,7 +9,7 @@ Spec:
 - `trailing` holds an `EmojiButton`; the send button sits at the end of the same row
 - `<TypingIndicator names={['Bruno', 'Dani']} />` above it
 Tags: composer, chat, mention, attachments, draft, emoji, typing indicator
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: ComposerReply, EmojiButton, MessageComposer, TypingIndicator
 Live demo: https://ui.codeatlas.com.br/docs/inputs/message-composer#chat-composer
 

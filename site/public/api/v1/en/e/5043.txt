@@ -8,7 +8,7 @@ Spec:
 - `onCellEdit` receives the edit with the row id, column, new value and previous value; returning a string refuses the value and keeps the field open
 Names: Large table | Editable table | Tabela grande | Tabla grande
 Tags: data-table, virtualization, inline-edit
-Needs: @codeatlasdev/ui@4.6.0 + @tanstack/svelte-table
+Needs: @codeatlasdev/ui@5.0.0 + @tanstack/svelte-table
 Components: DataTable
 Live demo: https://ui.codeatlas.com.br/docs/display/data-table#5-000-rows-editable
 

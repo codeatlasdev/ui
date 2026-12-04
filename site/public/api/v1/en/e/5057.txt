@@ -6,7 +6,7 @@ Spec:
 - `kind="record"` with `id: 'd1f21275'` as metadata beside the title, one `primary`, three `secondary` actions and a `destructive` one with `confirm`
 - `ondecisions={(d) => (decisions = d)}` reads where each action went; `container-width` is a secondary the header could not hold
 Tags: screen, actions, header, overflow, confirmation, status
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Card, Screen
 Live demo: https://ui.codeatlas.com.br/docs/layout/screen#a-deal
 

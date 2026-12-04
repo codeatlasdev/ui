@@ -9,7 +9,7 @@ Spec:
 - `consent.reset()` withdraws the choice and the banner returns
 - Wrapped in `<div class="stage">` with `min-height: calc(var(--ca-space-8) * 6)`; the banner is `position: static` inside it
 Tags: consent-banner, consent, privacy, cookies, analytics, gdpr, lgpd
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, ConsentBanner
 Live demo: https://ui.codeatlas.com.br/docs/feedback/consent-banner#choose
 

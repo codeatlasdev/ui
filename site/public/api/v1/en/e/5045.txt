@@ -10,7 +10,7 @@ Spec:
 - The pill calls `list?.scrollToBottom({ smooth: true })` while `!atBottom`, with a count of new messages
 - `<MessageComposer` below with `draftKey="demo-team-chat"`, and a `ComposerReply` as the banner
 Tags: chat, timeline, virtual-list, message-row, team-chat, scroll-to-key, unread-divider
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, ComposerReply, EmojiButton, IconButton, MessageComposer, MessageRow, TypingIndicator, VirtualList
 Live demo: https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10-000-messages
 

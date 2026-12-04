@@ -7,7 +7,7 @@ Spec:
 - `multiline size="sm"`
 - `label="Webhook URL"`
 Tags: copy-field, clipboard, copy, secret, api-key, read-only
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: CopyField
 Live demo: https://ui.codeatlas.com.br/docs/inputs/copy-field#single-line-icon-only-and-multiline
 

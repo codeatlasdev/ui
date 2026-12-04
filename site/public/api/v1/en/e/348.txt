@@ -14,7 +14,7 @@ Motion:
 - background (track): var(--ca-duration-base) var(--ca-ease-emphasized)
 Names: Spring switch | Elastic toggle | Switch elástico | Interrupteur élastique
 Tags: motion, switch, toggle, spring, press, settings
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/micro#spring-switch
 

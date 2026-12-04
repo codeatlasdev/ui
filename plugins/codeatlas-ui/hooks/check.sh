@@ -10,4 +10,4 @@ major=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([0-9][0-9]*\)\..*/\1/p' 
 if [ -x "$bin" ] && [ "${major:-0}" -ge 5 ]; then
 	exec "$bin" check --dir "$dir" "$@"
 fi
-exec npx -y -p @codeatlasdev/ui@4.6.0 codeatlas-ui check --dir "$dir" "$@"
+exec npx -y -p @codeatlasdev/ui@5.0.0 codeatlas-ui check --dir "$dir" "$@"

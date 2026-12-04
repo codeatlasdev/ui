@@ -9,7 +9,7 @@ Spec:
 - `<RecordCell label={m.contacts.role}>`
 Names: Record detail page | Company page | Página do registro | Página del registro
 Tags: record-list, page-shell, card, record, detail, crm, recipe
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Avatar, Button, Card, DropdownMenu, DropdownMenuItem, IconButton, PageShell, RecordCell, RecordList, RecordRow
 Live demo: https://ui.codeatlas.com.br/docs/layout/record-list#record-page
 

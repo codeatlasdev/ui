@@ -9,7 +9,7 @@ Spec:
 - `onChange` gets every cell a gesture changed; the grid never changes `rows` itself
 Names: Spreadsheet grid | Price table | Grade de planilha | Tabela de preços
 Tags: spreadsheet, grid, keyboard, paste
-Needs: @codeatlasdev/ui@4.6.0 + @tanstack/svelte-table
+Needs: @codeatlasdev/ui@5.0.0 + @tanstack/svelte-table
 Components: SpreadsheetGrid
 Live demo: https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#price-table
 

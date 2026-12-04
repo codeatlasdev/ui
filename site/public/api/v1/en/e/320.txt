@@ -14,7 +14,7 @@ Motion:
 - opacity, transform: translateY: 420ms var(--ca-ease-emphasized) stagger calc(var(--i) * 80ms)
 Names: Staggered reveal on scroll | Scroll reveal | Reveal ao rolar | Révélation au défilement
 Tags: motion, scroll, reveal, stagger, intersectionobserver, list
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Card, MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#staggered-reveal-on-scroll
 

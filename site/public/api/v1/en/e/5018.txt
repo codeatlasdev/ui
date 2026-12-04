@@ -7,7 +7,7 @@ Spec:
 - A `Rating` labelled `Food` with `step={0.5}` bound to 3.5
 - A `readonly` `size="sm"` `Rating` labelled `Average` showing 4.5
 Tags: rating, stars, review, score, radiogroup, half steps
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Rating
 Live demo: https://ui.codeatlas.com.br/docs/inputs/rating#rating
 

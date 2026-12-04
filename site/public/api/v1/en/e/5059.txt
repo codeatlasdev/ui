@@ -7,7 +7,7 @@ Spec:
 - `primary` and the other actions are data: the same set at every width, only where they sit changes
 - Resize the frame: the panes follow the width of the room the screen is given, never the device
 Tags: screen, recipe, list, panes, states
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, EmptyState, Screen
 Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals
 

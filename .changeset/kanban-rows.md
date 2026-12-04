@@ -1,5 +1,0 @@
----
-"@codeatlasdev/ui": minor
----
-
-Kanban rows (swimlanes) and card properties. `rows` (`{ id, label, status?, collapsed?, total? }`), `getRow`, `emptyRows` (`hide` by default), `onrowcollapse`, `rowHeader`: on desktop one grid with one sideways scroll, column heads sticky to the top, row heads sticky under them and their labels to the left; a row collapses to its head with its count and a small count per column (head, `T`), and a card dropped in another row and column fills `onmove` with `from.row` and `to.row` (`index` counts inside the cell). Cells are named "New · Ana, 3 cards", arrows move along a row and, past the last card, to the next row, the keyboard drag crosses rows with the up and down arrows, and "Move to…" lists every "Column · Row". On a phone each row is a collapsible group inside the active column. `properties` on `Kanban` (card snippet state `visible(key)`) and on `AppList` (`children` gets `visible` as its second argument). The drag engine's sortable gains `navigate` for a grid of whole-list drop targets.

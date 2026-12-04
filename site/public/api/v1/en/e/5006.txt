@@ -7,7 +7,7 @@ Spec:
 - A ghost toggle with an icon and the label `Pin`
 - A `size="sm"` toggle and a `disabled` toggle
 Tags: toggle, pressed, aria-pressed, button, icon-only, ghost
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Toggle
 Live demo: https://ui.codeatlas.com.br/docs/inputs/toggle#icon-only-ghost-small-and-disabled
 

@@ -8,7 +8,7 @@ Spec:
 - `removeBlockedReason="Every pipeline needs a stage"` is the reason shown on the disabled Delete of the last row
 - `{#snippet deleteBody(s)}` asks where the dependents go before the confirmed delete
 Tags: editable-list, sortable-list, settings, reorder, search, delete, stages
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: EditableList, Select, TextField, Toaster
 Live demo: https://ui.codeatlas.com.br/docs/layout/editable-list#pipeline-stages-24-rows
 

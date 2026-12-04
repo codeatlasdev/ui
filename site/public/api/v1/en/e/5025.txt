@@ -9,7 +9,7 @@ Spec:
 - `<EmptyState title={m.empty} />`
 Names: Inbox page | Messages screen | Caixa de entrada | Bandeja de entrada
 Tags: master-detail, inbox, conversation, message-bubble, crm, chat, recipe
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Avatar, ConversationItem, EmptyState, MasterDetail, MessageBubble, TextField
 Live demo: https://ui.codeatlas.com.br/docs/layout/master-detail#inbox-page
 

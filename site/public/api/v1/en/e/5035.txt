@@ -8,7 +8,7 @@ Spec:
 - `onlongpress={(e) => menu.open(e.detail, actions(m))}` opens under the finger
 - Items carry `icon`, `shortcut`, a boolean `checked`, `children` for the Share submenu, `{ sep: true }` and `variant: 'destructive'`
 Tags: context-menu, menu-host, create-menu, data-driven, shortcut, message-actions
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: MenuHost
 Live demo: https://ui.codeatlas.com.br/docs/navigation/context-menu#message-actions
 

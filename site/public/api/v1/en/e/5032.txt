@@ -9,7 +9,7 @@ Spec:
 - Output lines show `fmt(day)`, `fmt(stay.start)` and `fmt(stay.end)`, with `–` when unset
 - Wrapper `.col` is a full-width flex column
 Tags: calendar, range-calendar, fill, full-width, responsive, date
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Calendar, RangeCalendar
 Live demo: https://ui.codeatlas.com.br/docs/inputs/date-picker#calendar-that-fills-its-container
 

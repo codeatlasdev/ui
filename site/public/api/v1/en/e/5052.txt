@@ -7,7 +7,7 @@ Spec:
 - A select picks Safari on iPhone, Chrome on Android, Edge on Windows or Safari on macOS
 - Each slide names the browser and system, draws its screen (bar, menu or dialog) and writes the step
 Tags: install-prompt, pwa, guide, carousel, install
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: InstallGuide
 Live demo: https://ui.codeatlas.com.br/docs/feedback/install-prompt#steps-by-browser-and-system
 

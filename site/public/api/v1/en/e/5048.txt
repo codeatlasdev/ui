@@ -8,7 +8,7 @@ Spec:
 - `actions` snippet with a reply `IconButton` and an `EmojiButton`: shown on hover, on keyboard focus inside the row and by holding the row on touch
 - Row 4 has `state: 'pending' as const`, row 5 `state: 'failed' as const` with a Retry button
 Tags: message-row, thread, flat chat, compact, reactions, grouping
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: EmojiButton, IconButton, MessageRow
 Live demo: https://ui.codeatlas.com.br/docs/display/message-row#a-flat-thread
 

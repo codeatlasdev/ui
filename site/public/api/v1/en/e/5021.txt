@@ -7,7 +7,7 @@ Spec:
 - Eight small outlined neutral `Button`s generated from a list
 - `overflow="scroll"` keeps the row on one line and scrolls it sideways with no scrollbar drawn; the buttons keep their size
 Tags: toolbar, overflow, scroll, filter-strip, quick-filters
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, Toolbar
 Live demo: https://ui.codeatlas.com.br/docs/inputs/toolbar#filter-strip-overflow-scroll
 

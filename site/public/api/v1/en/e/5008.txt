@@ -7,7 +7,7 @@ Spec:
 - `{#each ['xs', 'sm', 'md', 'lg', 'xl'] as const as size (size)}` renders `<AvatarGroup items={team} max={3} {size} label="Team, size {size}" />`
 - A last group uses `shape="rounded"`
 Tags: avatar, avatar-group, sizes, rounded, overflow
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: AvatarGroup
 Live demo: https://ui.codeatlas.com.br/docs/display/avatar#group-sizes
 

@@ -15,7 +15,7 @@ Motion:
 - transform: translateX (manual nudge after takeover): var(--ca-duration-base) var(--ca-ease-emphasized)
 Names: Infinite marquee | Ticker | Logo wall scroll | Letreiro infinito | Faixa rolante | Défilement infini
 Tags: motion, text, marquee, ticker, logos, loop
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/text#infinite-marquee
 

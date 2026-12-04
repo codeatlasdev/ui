@@ -1,5 +1,0 @@
----
-"@codeatlasdev/ui": minor
----
-
-Persisted state and instant reopen (#1190, #1191, #1114). New subpath `@codeatlasdev/ui/state`, no component: `persisted(key, defaults, { version, migrate, validate, storage, scope, sync, throttle })` is reactive state cached in `$state` (storage is read once) and stored as `{ v, data }`, migrated from older versions, defaulting on corrupt data, safe on the server, and synced between tabs through the `storage` event or a `BroadcastChannel`; `scope: "user"` keeps drafts under the signed-in user (`setPersistedUser`) and `clearScope("user", userId)` removes them on logout. `defineStore(() => new Store())` gives one instance per component tree (no leak between server requests, a clear error outside the provider) and `resetAllStores()` resets every live one; `Debounced` and `Throttled` follow a value later. Instant reopen: `restoreUser()`, `startSession()`, `endSession()` and `createSeed()` keep a per-user cache for the first frame, `seededHead()` (`/kit`) sets `<html data-ca-seeded>` before the first paint, and `SplashScreen` leaves at once when it is set.

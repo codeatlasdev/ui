@@ -1,5 +1,0 @@
----
-"@codeatlasdev/ui": minor
----
-
-PWA toolkit (#1185, #1186, #1184, #1113, #1187). New subpath `@codeatlasdev/ui/pwa`, no Svelte: `detectEnv()` (pure; platform, browser, standalone, Android app referrer, in-app host), `platform()`, `browser()`, `isStandalone()`; `inAppBrowser(ua)`, `openInBrowser(url)` with a Chrome intent that keeps the `#` fragment, `androidChromeIntent`, `copyLink`; `installRules({ dwellMs, sessions, snoozeDays })`. `InstallPrompt` takes `rules` (dwell time, visits or a value moment, Not now for 7 days, Don't show again) and `onevent` (`shown`, `accepted`, `dismissed`, `later`, `never`, `installed`, `standalone-open`), reads the platform from `detectEnv` (an `android-app://` referrer counts as installed), and frees the button with a message when `prompt()` rejects. `caBrandPlugin({ manifest })` writes `id`, `start_url`, `display_override`, `launch_handler`, `handle_links`, `shortcuts`, `screenshots`, `categories`, checking shortcuts against scope and routes and screenshots against the public directory.

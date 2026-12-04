@@ -13,7 +13,7 @@ Motion:
 - opacity (crossfade fallback): var(--ca-duration-base) var(--ca-ease-emphasized)
 Names: Shared element transition | Hero transition | Container transform | Transição de elemento compartilhado | Transición de elemento compartido
 Tags: motion, transition, shared-element, view-transitions, card
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, Card, MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/transitions#shared-element
 

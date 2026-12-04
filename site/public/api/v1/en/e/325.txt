@@ -14,7 +14,7 @@ Motion:
 - color (step title, secondary to primary): var(--ca-duration-slow) var(--ca-ease-emphasized)
 Names: Pinned step story | Sticky scrollytelling | Scrollytelling fixo por etapas | Récit épinglé par étapes
 Tags: motion, scroll, pinned, sticky, steps, storytelling
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#pinned-step-story
 

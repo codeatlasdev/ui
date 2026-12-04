@@ -8,7 +8,7 @@ Spec:
 - Both have `rows={3}` and a description beside the count
 - Column wrapper has `max-width: 480px`
 Tags: text-area, textarea, counter, maxlength, character count, limit
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: TextArea
 Live demo: https://ui.codeatlas.com.br/docs/inputs/text-area#soft-limit-and-threshold
 

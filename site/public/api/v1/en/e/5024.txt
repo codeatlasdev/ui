@@ -10,7 +10,7 @@ Spec:
 - `drop="container"` behaviour: `dst.items = [card, ...dst.items];`
 Names: Deals board page | CRM pipeline page | Página de negócios | Página de negocios
 Tags: kanban, deals, pipeline, page, crm, page-shell, board, recipe
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, Kanban, PageShell
 Live demo: https://ui.codeatlas.com.br/docs/display/kanban#deals-page
 

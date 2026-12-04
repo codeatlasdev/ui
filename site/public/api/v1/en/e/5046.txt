@@ -8,7 +8,7 @@ Spec:
 - Searching coracao finds the red heart; arrows move through the grid, Enter picks, Escape returns focus to the button
 - Wrapper has `min-block-size: 22rem` so the popover has room
 Tags: emoji, reactions, picker, reaction bar, skin tone, emoji button
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: EmojiButton, ReactionBar
 Live demo: https://ui.codeatlas.com.br/docs/inputs/emoji-picker#reaction-picker
 

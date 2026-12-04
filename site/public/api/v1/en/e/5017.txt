@@ -9,7 +9,7 @@ Spec:
 - `{#snippet footer()}` has Cancel with `variant="ghost"` and Save with `variant="filled"`
 - Frame size is `height: 560px`
 Tags: app-form, aside, side-column, preview, stat, stepper, card, settings
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: AppForm, Button, Card, FormSection, Select, Stat, Stepper, TextField
 Live demo: https://ui.codeatlas.com.br/docs/layout/form-page#form-with-a-preview-and-help-aside
 

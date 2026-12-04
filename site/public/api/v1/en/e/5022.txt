@@ -7,7 +7,7 @@ Spec:
 - `<Collapsible title="Deal" variant="flush" divided open>` draws a top border
 - Wrapped in `<aside class="panel">` with `padding: 0 var(--ca-space-4)` and `max-width: 360px`
 Tags: collapsible, flush, panel, divided, sidebar
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Collapsible
 Live demo: https://ui.codeatlas.com.br/docs/surfaces/collapsible#flush-in-a-panel
 

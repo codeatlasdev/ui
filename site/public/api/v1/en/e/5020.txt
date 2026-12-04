@@ -7,7 +7,7 @@ Spec:
 - Five text `IconButton`s (Attach, Templates, Emoji, Bold, Italic), each with an `aria-label`
 - `<span class="ca-toolbar-spacer">` then a filled `Send` button carrying `data-priority="primary"`, which never moves into the menu
 Tags: toolbar, overflow, more-menu, action-bar, composer, icon-button, priority
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, IconButton, Toolbar
 Live demo: https://ui.codeatlas.com.br/docs/inputs/toolbar#composer-bar-overflow-menu
 

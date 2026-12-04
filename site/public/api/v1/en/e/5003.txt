@@ -8,7 +8,7 @@ Spec:
 - A `SegmentedControl` (Invite, Consent) bound to `kind` under the card
 - Opened by an outlined small Button inside an overlay with `position: fixed;` and `inset: 0;`
 Tags: centered-page, invite, oauth-consent, notice, landmark, safe-area
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: AuthCard, Button, CenteredPage, SegmentedControl, Stack
 Live demo: https://ui.codeatlas.com.br/docs/layout/centered-page#invite-and-consent
 

@@ -6,7 +6,7 @@ Spec:
 - `const reviewers` has 6 entries: Alice, Bob and Clara with `src`, Davi, Eva and Fabio without
 - `<AvatarGroup items={reviewers} max={4} label="Reviewers" />` renders four avatars and a chip for the rest
 Tags: avatar, avatar-group, overlap, overflow, max, collaborators
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: AvatarGroup
 Live demo: https://ui.codeatlas.com.br/docs/display/avatar#avatar-group
 

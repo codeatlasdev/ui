@@ -8,7 +8,7 @@ Spec:
 - `<Sparkline data={requests} trend="up"` where `null` values are gaps, not zeros
 - `formatTimeInZone(hour(21) + 10 * 60_000, { locale: 'en-US', timeZone: 'America/Sao_Paulo' })` for the last check, the same text on the server and the browser
 Tags: admin, status, availability, sparkline, pulse, recipe
-Needs: @codeatlasdev/ui@4.6.0 + echarts
+Needs: @codeatlasdev/ui@5.0.0 + echarts
 Components: AvailabilityBar, Card, Flex, PulseDot, Stack, Sparkline
 Live demo: https://ui.codeatlas.com.br/docs/layout/admin-list#status-card
 

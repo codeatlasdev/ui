@@ -8,7 +8,7 @@ Spec:
 - `<NavigationMenuSection title="Funnel">` groups links under a small-caps heading; two sections lay out in two columns
 - Panel links pass `icon`, `description` and `badge`; the current link fills its icon block
 Tags: navigation-menu, pill, header, top-nav, sections, mega-menu
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuSection
 Live demo: https://ui.codeatlas.com.br/docs/navigation/navigation-menu#pill-bar-with-sections
 

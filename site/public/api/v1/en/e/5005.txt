@@ -7,7 +7,7 @@ Spec:
 - `<KpiCard title="Revenue" value="$48,200" trend={12.4} icon={DollarSign} iconStyle="tile" />` (brand tone by default)
 - Active users uses `tone="success"`; Open incidents `tone="warning"` with `trendTone="positive-down"`; Error rate `tone="error"` with `trendTone="positive-down"`
 Tags: kpi-card, icon, tile, tone, metrics, dashboard
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: KpiCard, KpiGrid
 Live demo: https://ui.codeatlas.com.br/docs/layout/kpi-card#icon-tile
 

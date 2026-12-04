@@ -1,5 +1,0 @@
----
-"@codeatlasdev/ui": minor
----
-
-`Screen` recipes (#1589). `kind` now takes `board`, `wizard`, `master-detail`, `focus` and `auth` next to `list`, `form`, `settings`, `record`, `dashboard` and `custom`. Each kind decides, from the width of the room the screen is given and never from the device, its page width, its panes (1 below 840 px, 2 from 840 px, 3 from 1600 px, at most what the kind can use), where navigation lives, the order of the panes on a phone, the one scroll owner (`page` or `panes`), the skeleton shape and the empty and error states. New props: `resource` (a `createResource`; the body is drawn by `Boundary`), `shape`, `empty`, `error`, `aside`, `feed`, `steps`, `step`, `master`, `detail`, `unselected`, `selected`, `brand`, `backHref` and their labels. `screenRecipes` exports the table of recipes. `AuthLayout` `panelHidden` and `MasterDetail` `breakpoint` take `expanded` (840 px, a container query). `MasterDetail`'s list is keyboard-reachable while it overflows. Docs: Layout > Screen recipes, with a demo per recipe.

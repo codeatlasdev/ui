@@ -7,7 +7,7 @@ Spec:
 - `async function reorder({ from, to }: SortableListReorder)` applies the move, saves it and restores `before` when the save fails
 - `<EditableRow label={stage.name}>` holds the `TextField`, `Select` and `NumberField` and collapses when its own width is narrow
 Tags: sortable-list, editable-row, reorder, settings, drag, stages
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: EditableRow, IconButton, NumberField, Select, SortableList, TextField
 Live demo: https://ui.codeatlas.com.br/docs/layout/sortable-list#pipeline-stages-editor
 

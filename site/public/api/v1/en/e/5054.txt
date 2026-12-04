@@ -12,7 +12,7 @@ Spec:
 - `type: 'ellipse'`
 Names: Whiteboard | Quadro branco | Pizarra
 Tags: whiteboard, sticky, notes, shapes, pen, draw, canvas, brainstorm, export
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Whiteboard
 Live demo: https://ui.codeatlas.com.br/docs/display/whiteboard#launch-board
 

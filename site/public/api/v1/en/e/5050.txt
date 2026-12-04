@@ -6,7 +6,7 @@ Spec:
 - `<EmptyScene {name} />` for each of `EMPTY_SCENES`, in a grid of 96px boxes
 - Decorative: each scene is hidden from assistive tech; strokes use the control-edge token, fills the raised surface and the brand colour at 38%
 Tags: empty-state, illustration, scene, tokens
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: EmptyScene
 Live demo: https://ui.codeatlas.com.br/docs/layout/empty-state#all-ten-scenes
 

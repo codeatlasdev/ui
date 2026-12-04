@@ -7,7 +7,7 @@ Spec:
 - `niches` has 7 items: dentists, lawyers, doctors, architects, accountants, vets and a disabled `gyms`
 - `bind:value={picked}` is a `string[]` with initial `['dentists', 'lawyers']`; selected chips show a check icon
 Tags: chip-group, chips, multiple, multi-select, toggle, tags, small, filter
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: ChipGroup
 Live demo: https://ui.codeatlas.com.br/docs/inputs/chip-group#multiple-small
 

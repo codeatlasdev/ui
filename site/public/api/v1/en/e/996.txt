@@ -7,7 +7,7 @@ Spec:
 - `const filters = ['All', 'Unread', 'Groups', 'Archived', 'Starred', 'Muted', 'Mentions', 'Drafts']` lists the eight filters
 - `<Chip label={f} selected={active === f} onclick={() => (active = f)} />` makes each one a toggle
 Tags: chip, chip-row, filter, scroll, touch, horizontal
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Chip, ChipRow
 Live demo: https://ui.codeatlas.com.br/docs/display/chip#scrolling-filter-row
 

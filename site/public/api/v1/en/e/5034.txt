@@ -11,7 +11,7 @@ Spec:
 - Back and Next sit in `js-only` wrappers; on the last step Next is replaced by `type="submit"` Finish
 - `@media (scripting: none)` puts every step in the page flow, visible, and hides `.js-only`; no `noscript` element is used
 Tags: wizard, stepper, multi-step-form, no-javascript, progressive-enhancement, focus, form
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Button, Card, Flex, Stack, Stepper, TextField
 Live demo: https://ui.codeatlas.com.br/docs/layout/wizard-form#three-step-form
 

@@ -1,5 +1,0 @@
----
-"@codeatlasdev/ui": minor
----
-
-Four additions from the AC migration. `EnvBanner` and `TestAccountBanner` (#1165): a fixed corner pill for the environment or a test-account session, drawn only after mount (nothing in the server HTML), `pointer-events: none`, never over the header at 390×844. `CountdownRing` (#1125): a `role="timer"` ring on a 250 ms clock that announces once at each `announceAt` threshold (10 s by default) and when it runs out, calls `onexpire` exactly once, takes `seconds`/`max` and has an expired state. `PolicyGate` (#1164): `guard(action)` opens a scrolling policy modal when the action throws `PolicyNotAcceptedError`, keeps the draft, and reruns the action exactly once after `onaccept`. `PresenceDot`, `PresenceList` and the `heartbeat` action (#1160): online, idle and offline dots of one size ("Away" is named, offline is a hollow ring), a people list that scrolls in a Sheet, and a POST heartbeat that sends nothing while the tab is hidden. `Sheet`'s body is now a keyboard stop while it scrolls.

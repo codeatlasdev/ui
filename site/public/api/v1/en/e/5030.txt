@@ -8,7 +8,7 @@ Spec:
 - The count sits beside the description and is the field's accessible description; crossing the threshold is announced once
 - Column wrapper has `max-width: 400px`
 Tags: text-field, counter, maxlength, character count, limit
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: TextField
 Live demo: https://ui.codeatlas.com.br/docs/inputs/text-field#counter-and-warning-tone
 

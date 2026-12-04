@@ -8,7 +8,7 @@ Spec:
 - Two `value:` output lines print the ISO date of the 1st of each chosen month
 - Wrapper `.col` has `max-width: 400px`
 Tags: month-picker, month, year, popover, grid, billing
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: MonthPicker
 Live demo: https://ui.codeatlas.com.br/docs/inputs/month-picker#monthpicker
 

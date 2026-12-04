@@ -8,7 +8,7 @@ Spec:
 - Each stop is a `<SettingItem label={stop} description="Next in 4 min"` with a `MapPin` icon inside `<SettingGroup label="Stops">`
 - Trigger is `<Button variant="outlined"` labelled Nearby stops
 Tags: sheet, snap points, bottom-sheet, detents, list, mobile
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Sheet, Button, SettingGroup, SettingItem
 Live demo: https://ui.codeatlas.com.br/docs/feedback/sheet#snap-points
 

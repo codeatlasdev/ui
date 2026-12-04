@@ -8,7 +8,7 @@ Spec:
 - `.feed` is a grid with `gap: var(--ca-space-4)` and `max-width: 560px`
 - Only the long post shows the Show more button; it reveals the rest and turns into Show less
 Tags: clamped-text, line-clamp, show-more, read-more, feed, post
-Needs: @codeatlasdev/ui@4.6.0
+Needs: @codeatlasdev/ui@5.0.0
 Components: Card, ClampedText
 Live demo: https://ui.codeatlas.com.br/docs/display/clamped-text#posts-in-a-feed
 
