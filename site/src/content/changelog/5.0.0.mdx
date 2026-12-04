@@ -1,17 +1,17 @@
 ---
 version: 5.0.0
-date: "2026-12-03"
+date: "2026-12-04"
 headline: "From a component kit to a pattern your AI can follow"
-lede: "5.0.0 is the release where the library starts checking the screens built with it. One command gives your coding agent the skill, the MCP server and a check after every edit; 117 interface rules, each with its check, its reason and its fix, are measured on the rendered page from 320 to 1280 px, in light and dark. Under that sit defaults that make a screen right without anyone asking: text that reads on any brand colour, labels that are never cut at 200% text, every control label centred on its capitals in any font. The kit grows from 26 entry points to 76 and the root from 157 components to 272: a canvas and a flow editor, rich text and email, AI chat blocks, offline apps, label printing. 544 issues closed in 434 pull requests; the 32 changes you can observe are listed below, each with what to do."
+lede: "5.0.0 is the release where the library starts checking the screens built with it. One command gives your coding agent the skill, the MCP server and a check after every edit; 119 interface rules, each with its check, its reason and its fix, are measured on the rendered page from 320 to 1280 px, in light and dark. Under that sit defaults that make a screen right without anyone asking: text that reads on any brand colour, labels that are never cut at 200% text, every control label centred on its capitals in any font, and pages that never get wider than the phone they are on. The library itself holds no written-out value, and three checks keep size, literals and copies from coming back. The kit grows from 26 entry points to 79 and the root from 157 components to 272: a canvas and a flow editor, rich text and email, AI chat blocks, offline apps, label printing. 587 issues closed in 475 pull requests; the 32 changes you can observe are listed below, each with what to do."
 hero: hero-5-0-0
-description: "@codeatlasdev/ui 5.0.0: the agent loop (init --agents, check, audit, MCP), a registry of 117 interface rules, Screen recipes and the data lifecycle, contrast solved on every brand, text that is never cut, labels on their optical centre, DataTable and Kanban for real work, AI chat blocks, named springs, 50 new entry points, 544 issues closed and the 32 changes to know when you upgrade from 4.x."
+description: "@codeatlasdev/ui 5.0.0: the agent loop (init --agents, check, audit, MCP), a registry of 119 interface rules, Screen recipes and the data lifecycle, contrast solved on every brand, text that is never cut, labels on their optical centre, pages measured on a phone, DataTable and Kanban for real work, AI chat blocks, named springs, 53 new entry points, a library with no written-out values, 587 issues closed and the 32 changes to know when you upgrade from 4.x."
 highlights:
   - id: agent-loop
     title: Your AI builds with it, and is checked by it
     summary: One command wires the skill, the MCP server and a check after every edit into the agents you use; the check renders the screen and hands the findings back until it is clean.
   - id: rules
     title: One registry of interface rules
-    summary: 117 rules with Check, Why and Fix, a strength and their sources, read by the linter, the static check, the page detectors, the docs and your agent.
+    summary: 119 rules with Check, Why and Fix, a strength and their sources, read by the linter, the static check, the page detectors, the docs and your agent.
   - id: screens
     title: Screens by intent
     summary: "Screen kind lays the page out from what it is for; Boundary and createResource give every load its skeleton, its empty state and its error."
@@ -21,6 +21,9 @@ highlights:
   - id: text
     title: Text that is never cut, labels on their centre
     summary: Display, navigation and input text survive 200% text and the WCAG text spacing, and every control label is centred on its capitals in any font.
+  - id: phones
+    title: Pages measured on a phone
+    summary: "A page wider than the phone is found and its cause named; tables become cards, the docs header fits 320 px, and the audit overlay keeps clear of your bottom bar."
   - id: work
     title: Tables, boards and lists for real work
     summary: DataTable gets pinned columns, row actions, phone cards and inline editing; Kanban gets lanes, collapsed columns, keyboard moves and a quiet look.
@@ -34,29 +37,33 @@ highlights:
     title: Motion with names
     summary: Eight named springs in TypeScript and CSS, a motion entry for reveals and numbers, and a low-performance mode for devices that cannot keep up.
   - id: kit
-    title: Fifty new entry points
+    title: Fifty-three new entry points
     summary: Canvas and flow editor, rich text and email builder, commerce and label printing, maps with drawing, media, calls, SEO feeds and the checks themselves.
+  - id: clean
+    title: Clean by construction
+    summary: "No written-out value in the library's components or the site's pages, four in ten copied blocks gone, and three checks that only let those counts go down."
   - id: built
     title: How it was built, and what it cost
-    summary: 544 issues in 39 days, four people and several agents, a test suite twice as large, and the sizes and limits this release did not meet.
+    summary: 587 issues in 40 days, four people and several agents, a test suite twice as large, and the sizes and limits this release did not meet.
 headlineNumbers:
-  - value: "544"
+  - value: "587"
     label: Issues closed as done
-    note: "On GitHub between the 4.6.0 tag (2026-10-25 19:30 -03) and 2026-12-03: 362 features, 160 bugs, 22 docs. Not planned and duplicates left out. The full list is at the end of this page."
-  - value: "434"
+    note: "On GitHub between the 4.6.0 tag (2026-10-25 19:30 -03) and 2026-12-04: 394 features, 169 bugs, 24 docs. Not planned and duplicates left out. The full list is at the end of this page."
+  - value: "475"
     label: Merged pull requests
-    note: "Between the 4.6.0 tag and commit e5b6f9bb, from git log: 214 features, 190 fixes, 30 docs, tests and chores."
+    note: "Between the 4.6.0 tag and commit bc53e87f, from git log: 232 features, 209 fixes, 34 docs, tests and chores."
   - value: "235 to 14"
     label: Findings in screens built by an AI
     note: "Sum over 140 runs (7 tasks, claude:sonnet and claude:haiku, 5 repetitions, without and with the agent layer), scored by codeatlas-ui check and audit after each run. docs/ax-eval/2026-12-02-baseline.md."
-  - value: "26 to 76"
-    label: Entry points
-    note: "Keys of exports in packages/ui/package.json at the 4.6.0 tag and at the commit this post was written on; 44 of the 50 new ones are code, the rest stylesheets and JSON."
+  - value: "304 to 0"
+    label: Written-out values in the library
+    note: "Hex colours, colour functions and pixel sizes in the component CSS of packages/ui, counted by the guardSource rules hex, px and layout-css before and after #1717. Tokens or named component variables replaced every one."
 ---
 import Section from "~/components/changelog/Section.astro";
 import Live from "~/components/changelog/Live.astro";
 import Bench from "~/components/changelog/Bench.astro";
 import Compare from "~/components/changelog/Compare.astro";
+import Fig from "~/components/changelog/Fig.astro";
 import CheckRun from "~/demos-changelog/5.0.0/CheckRun.svelte";
 import CheckRunSrc from "~/demos-changelog/5.0.0/CheckRun.svelte?raw";
 import RuleExplorer from "~/demos-changelog/5.0.0/RuleExplorer.svelte";
@@ -74,6 +81,10 @@ import ChatBlocksSrc from "~/demos-changelog/5.0.0/ChatBlocks.svelte?raw";
 import SpringLab from "~/demos-changelog/5.0.0/SpringLab.svelte";
 import SpringLabSrc from "~/demos-changelog/5.0.0/SpringLab.svelte?raw";
 import EntryMap from "~/demos-changelog/5.0.0/EntryMap.svelte";
+import SidewaysCheck from "~/demos-changelog/5.0.0/SidewaysCheck.svelte";
+import SidewaysCheckSrc from "~/demos-changelog/5.0.0/SidewaysCheck.svelte?raw";
+import TableBefore from "~/demos-changelog/5.0.0/TableBefore.svelte";
+import TableAfter from "~/demos-changelog/5.0.0/TableAfter.svelte";
 
 <Section id="agent-loop" n={1} title="Your AI builds with it, and is checked by it">
 
@@ -121,13 +132,13 @@ The largest single gap was a dashboard built by the larger model: a score of 35.
 
 Until 4.6, what "correct" meant lived in four places: the linter, the docs, the skill and a few tests, and they did not always agree. 5.0 has one registry, `@codeatlasdev/ui/rules`, and everything else reads it. This is the registry itself, imported into the page:
 
-<Live title="The 117 rules" hint="Search a word, keep only the rules measured on a page, or only those with a source. Open one for its Check, Why and Fix." src={RuleExplorerSrc} minHeight={560} minHeightMobile={760}>
+<Live title="The 119 rules" hint="Search a word, keep only the rules measured on a page, or only those with a source. Open one for its Check, Why and Fix." src={RuleExplorerSrc} minHeight={560} minHeightMobile={760}>
   <RuleExplorer client:visible />
 </Live>
 
-Every rule has an id, what to check, why it matters, how to fix it with the library's own pieces, a strength and its sources. The strength says how the rule is backed, and a source's kind caps it: 11 rules rest on a standard (WCAG), 35 on a platform guideline, 1 on a peer-reviewed study, 8 on practice, and 62 are our own judgement. Those 62 are labelled heuristic, carry no source, and say so. The 44 sources were opened and read before a rule could cite them.
+Every rule has an id, what to check, why it matters, how to fix it with the library's own pieces, a strength and its sources. The strength says how the rule is backed, and a source's kind caps it: 11 rules rest on a standard (WCAG), 35 on a platform guideline, 1 on a peer-reviewed study, 8 on practice, and 64 are our own judgement. Those 64 are labelled heuristic, carry no source, and say so. The 44 sources were opened and read before a rule could cite them.
 
-How a rule is decided matters as much: 73 are decided by measuring the rendered page, 41 by reading the source, 3 need a person or a screenshot. 47 have a detector, 36 a lint rule.
+How a rule is decided matters as much: 74 are decided by measuring the rendered page, 42 by reading the source, 3 need a person or a screenshot. 48 have a detector, 37 a lint rule.
 
 ```ts
 import { explain, getRule } from "@codeatlasdev/ui/rules";
@@ -137,7 +148,7 @@ getRule("target-size-coarse");            // { check, why, fix, strength: "guide
 (await detect(page)).map(explain);         // each finding with the rule's check, why and fix
 ```
 
-21 detectors measure a page in Chromium and WebKit through `@codeatlasdev/ui/testing/detectors`, and 13 more drive the page through `@codeatlasdev/ui/testing/detectors/page`: they zoom the text to 200%, apply the WCAG text spacing, reflow at 320 px, measure targets under a coarse pointer and look for focus hidden under a bar. New in 5.0, among others: `text-zoom` and `text-spacing` (WCAG 1.4.4 and 1.4.12), `reflow` (reported as `reflow-320`), `focus-obscured`, `optical-center`, `control-wrap` (a nav item that breaks into two lines while its siblings fit on one), `glued-panel` (a tab panel stuck to its tabs), `status-as-action` (a status as loud as the button beside it) and `truncated-with-room` (a text cut while the row has space).
+22 detectors measure a page in Chromium and WebKit through `@codeatlasdev/ui/testing/detectors`, and 13 more drive the page through `@codeatlasdev/ui/testing/detectors/page`: they zoom the text to 200%, apply the WCAG text spacing, reflow at 320 px, measure targets under a coarse pointer and look for focus hidden under a bar. New in 5.0, among others: `sideways-scroll` (a page wider than its window, with the box that causes it), `text-zoom` and `text-spacing` (WCAG 1.4.4 and 1.4.12), `reflow` (reported as `reflow-320`), `focus-obscured`, `optical-center`, `control-wrap` (a nav item that breaks into two lines while its siblings fit on one), `glued-panel` (a tab panel stuck to its tabs), `status-as-action` (a status as loud as the button beside it) and `truncated-with-room` (a text cut while the row has space).
 
 The linter grew the same way: `codeatlas-ui lint` now knows the mobile rules (a raw `100vh`, a magic fixed bottom, a bar without the safe area, a nested surface), navigation (a hard reload where a client navigation belongs), banned terms you configure, and `mixed-pair`, a text colour and a background taken from two different token pairs. A workaround in your code is marked `ca-ui-workaround(#issue)` or `(pending)` and `codeatlas-ui workarounds` lists them, so the day a fix ships you know what to delete.
 
@@ -207,7 +218,37 @@ Opt-in text helpers came with it: `.ca-truncate` and `.ca-clamp` (`styles/text.c
 
 </Section>
 
-<Section id="work" n={6} title="Tables, boards and lists for real work">
+<Section id="phones" n={6} title="Pages measured on a phone">
+
+A page wider than the phone is the worst bug a phone can show, because the phone hides it: it zooms the whole page out to fit, every line shrinks, and nothing looks broken in a desktop browser. Our own docs had it. The styles page was 964 px wide on a 375 px phone, and the check of the time listed gutter findings with negative distances, none of which said why.
+
+5.0 adds `sideways-scroll`: the document is wider than its window, at any width. It runs first, because it is the cause of what the other checks then measure, and it names the box responsible, the outermost one wider than its parent. Here it runs in a 360 px phone on the commonest shape of the bug, a row of cards that does not wrap:
+
+<Live title="sideways-scroll, in a 360 px phone" hint="Switch to flex-wrap: wrap: the page fits the phone and the finding goes away. The check runs in the frame each time." src={SidewaysCheckSrc} minHeight={360} minHeightMobile={620}>
+  <SidewaysCheck client:visible />
+</Live>
+
+<Fig id="phone-reflow" />
+
+With the check on, we read the site the way a phone does: 293 routes at 375 px, every docs page included. Each screen it caught got its own fix, and four of them were in the library:
+
+- `DocsHeader` fits a 320 px screen: the brand name gives way with an ellipsis, the logo and every 44 px control stay.
+- `NavigationMenu variant="pill"` scrolls inside itself when its box is narrower than the bar, instead of widening the page.
+- A definition table stacked into cards no longer scrolls inside its card when the row's title is long code.
+- The development audit overlay is a round badge above the bottom bars on a phone, opens as a sheet, and moves to the other corner when an app's own button sits there.
+
+Markdown tables changed the most. On a phone a table of an identifier and a description used to keep its columns and give the description one word per line. The docs now emit every table as a named scroll region with each cell labelled by its column, and a table of two to four columns stacks into cards below 600 px of its own width:
+
+<Compare id="tables" beforeLabel="4.x: columns" afterLabel="5.0: cards" caption="The same three rows in a 20rem column.">
+  <TableBefore slot="before" />
+  <TableAfter slot="after" />
+</Compare>
+
+After those fixes, none of the 293 routes is wider than a 375 px phone.
+
+</Section>
+
+<Section id="work" n={7} title="Tables, boards and lists for real work">
 
 `DataTable` (`@codeatlasdev/ui/table`) now behaves like a work table. The header sticks by default; the row-actions column is pinned to the end and the first column can be pinned too (`pinFirstColumn`), both with opaque backgrounds so nothing shows through when you scroll sideways. Every visible row action is also in the row's menu, so a row never overflows. On a phone each row becomes a card (`mobileLayout="cards"`) with no silent cut. Density and column visibility are remembered per table (`persistKey`), large sets can be virtualized (`virtualize`), a cell can be edited in place (`meta.editable`), the skeleton has the height of the rows it replaces, and "Clear filters" clears all of them.
 
@@ -224,7 +265,7 @@ Around them: `MasterDetail` keeps the list, the detail and an aside at fixed wid
 
 </Section>
 
-<Section id="chat" n={7} title="Blocks for an AI chat">
+<Section id="chat" n={8} title="Blocks for an AI chat">
 
 Apps are adding an assistant, and every team was drawing the same pieces by hand: a tool call that spins, a confirmation before the assistant writes, the sources under an answer. They are in the root now. Run one turn below: the assistant thinks, reads, then asks before it sends anything.
 
@@ -240,7 +281,7 @@ For the conversation itself: `MessageComposer` (grows with the text, send keys, 
 
 </Section>
 
-<Section id="apps" n={8} title="Apps that behave installed">
+<Section id="apps" n={9} title="Apps that behave installed">
 
 A web app on a phone is judged against the native ones beside it. Most of what makes the difference is behaviour, not looks, and most of it was missing.
 
@@ -254,7 +295,7 @@ A web app on a phone is judged against the native ones beside it. Most of what m
 
 </Section>
 
-<Section id="motion" n={9} title="Motion with names">
+<Section id="motion" n={10} title="Motion with names">
 
 Motion used to be a duration and a curve picked per component. 5.0 names it. Eight springs, from the one that never overshoots to the one that wobbles, are the same physical numbers in TypeScript (`springs`, `springPosition`, `springCurve`) and in CSS (`--ca-spring-<name>` and its duration, from the opt-in `styles/springs.css`). Each curve below is drawn from the spring's exact solution, and "Play" runs it as CSS `linear()`.
 
@@ -268,9 +309,9 @@ For devices that cannot keep up, `data-ca-perf="low"` (or `auto` while live medi
 
 </Section>
 
-<Section id="kit" n={10} title="Fifty new entry points">
+<Section id="kit" n={11} title="Fifty-three new entry points">
 
-The package went from 26 entry points to 76: 44 of the 50 new ones are code, the other 6 stylesheets and JSON. Each one is a separate import, so an app pays only for what it uses, and each code entry has a gzip ceiling in `size-limit.json` that a build cannot exceed.
+The package went from 26 entry points to 79: 47 of the 53 new ones are code, the other 6 stylesheets and JSON. Each one is a separate import, so an app pays only for what it uses, and each code entry has a gzip ceiling in `size-limit.json` that a build cannot exceed.
 
 <Live title="The new entries" hint="Pick a group. The bar is the entry's gzip ceiling against the largest in its group.">
   <EntryMap client:visible />
@@ -280,18 +321,34 @@ The root grew from 157 components to 272, many of them taken from apps in produc
 
 </Section>
 
-<Section id="built" n={11} title="How it was built, and what it cost">
+<Section id="clean" n={12} title="Clean by construction">
 
-544 issues closed between the 4.6.0 tag on October 25 and December 3, most of them in two weeks of work: 236 in the week of November 9 and 281 in the week of November 30. The full list, by week and by area, is at the end of this page.
+A library that tells your agent "every value is a token" has to hold itself to it. At the start of December it did not: 304 hex colours, colour functions and pixel sizes were written out in the components' CSS, and 463 in the site's templates, demos, pages and styles. Each was a colour that would not follow your theme or a size that would not follow the density.
+
+Every one is now a token or a named component variable. The linter learned that `oklch(0 0 0 / 0.5)`, `rgb()` and `white` are colours too (69 of them had passed the old hex-only rule in the library alone), and the skill's reference of every token is generated from the CSS, so the token an agent reaches for exists.
+
+<Fig id="ratchet" />
+
+<Bench title="Counts that only go down" unit="" rows={[{ label: "Literal values in the library, before", value: 304 }, { label: "after", value: 0, good: true }, { label: "Literal values on the site, before", value: 463 }, { label: "after", value: 6, good: true, note: "in the changelog drawings" }, { label: "Copied blocks, before", value: 272 }, { label: "after", value: 154, good: true }]} conditions="Literal values: the guardSource rules hex, px and layout-css (colour functions and named colours included) over packages/ui component CSS (#1717) and over site/src templates, demos, components, pages and styles (#1718), before and after each change. Copied blocks: jscpd over the repository, 9 lines and 60 tokens or more, 0.78% of lines before and 0.46% after (#1724 to #1728)." />
+
+Copies were the other drift. The same field footer, menu row, calendar options and test setup had been written two or three times, and a fix to one never reached the others. They now have one source each, and four in ten copied blocks are gone.
+
+What keeps it that way is three ratchets on one engine. `lint:size` caps every file (a new component file at 150 lines), `lint:literals` counts written-out values per file, and `lint:dupes` counts copied blocks per file. A new file starts at zero; a file that still has some gets a ceiling, and `--update` only lowers it. Raising one is a decision a person makes in its own commit, with the measured reason.
+
+</Section>
+
+<Section id="built" n={13} title="How it was built, and what it cost">
+
+587 issues closed between the 4.6.0 tag on October 25 and December 4, most of them in two weeks of work: 236 in the week of November 9 and 324 in the week of November 30. The full list, by week and by area, is at the end of this page.
 
 Four people wrote the commits. Fábio Henrique Araújo landed 58 of them, among them the Windows support (his machine found 52 unit tests that assumed `/` in paths, a test runner that joined `PATH` with `:`, and 34 component tests that read the host's locale and transparency settings), the named springs, the pt-BR formatters, money in cents, the accent-blind search, and pt-BR typing in `MoneyInput` and `NumberField`. Luan Coleto fixed the Safari iOS 26 sheet that collapsed to zero height, the edge tokens that did not follow a themed island, and three tests that failed only on a loaded machine. Peter Z made the notification bell controllable, with lazy loading. Several coding agents wrote and reviewed code under the same checks as people; a commit they co-wrote says so.
 
-The suite doubled, from 456 test files to 954, and got faster to run: a change runs only the tests it reaches, a run takes one lock on the machine, CI jobs have a 30 s budget each, and a run over its time budget fails like any other regression. Some of the 544 issues are about the tests themselves: 89 are tooling, from flakes reproduced under load to a full run that took 18 minutes against a 5 minute budget.
+The suite doubled, from 456 test files to 967, and got faster to run: a change runs only the tests it reaches, a run takes one lock on the machine, CI jobs have a 30 s budget each, and a run over its time budget fails like any other regression. Some of the 587 issues are about the tests themselves: 97 are tooling, from flakes reproduced under load to a full run that took 18 minutes against a 5 minute budget.
 
 What it cost, stated plainly:
 
-- **Size.** The gzip ceiling for an app that imports only `Button` went from 25.7 kB to 30.2 kB, and `styles/global.css` from 17.3 kB to 18.2 kB (gzip, `size-limit.json` at the 4.6.0 tag and now; 1 kB is 1000 bytes). Defaults that fix contrast, text and focus for everyone are paid by everyone. The new entries cost nothing until imported.
+- **Size.** The gzip ceiling for an app that imports only `Button` went from 25.7 kB to 30.2 kB, and `styles/global.css` from 17.3 kB to 19.2 kB (gzip, `size-limit.json` at the 4.6.0 tag and now; 1 kB is 1000 bytes). Defaults that fix contrast, text and focus for everyone are paid by everyone. The new entries cost nothing until imported.
 - **32 changes you can observe** after upgrading, listed below with what to do; `bunx @codeatlasdev/ui migrate --from 4 --to 5` and the MCP tool `get_migration` give an agent the same list.
-- **Not done.** One test flake (#1035) is still open because it has not been reproduced. Six issues were closed as not planned, each with the reason written on it.
+- **Not done.** One test flake (#1035) is still open because it has not been reproduced. One CI job sits at its 30 s budget and failed on it once (#1742). The gutter check still reports three elements that are on screen as past the edge (#1748).
 
 </Section>

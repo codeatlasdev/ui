@@ -1,0 +1,41 @@
+---
+// "Clean by construction": three counts that only go down, drawn to one scale per row (the longest bar of a row is
+// 440 px). Written-out values in the library (304 to 0, #1717) and on the site (463 to 6, #1718), and blocks of
+// copied code in the repository (272 to 154, jscpd 9 lines and 60 tokens, #1728). Under them, the ratchet: a check
+// that fails when a count rises, and `--update` that only lowers the ceiling.
+import Scene from "../Scene.astro";
+
+interface Props {
+	version?: string;
+	decorative?: boolean;
+}
+const { decorative = false } = Astro.props;
+const x0 = 196;
+const W = 400;
+const rows = [
+	{ y: 44, label: "Literal values, library", before: 304, after: 0 },
+	{ y: 116, label: "Literal values, site", before: 463, after: 6 },
+	{ y: 188, label: "Copied blocks", before: 272, after: 154 },
+];
+---
+<Scene
+	{decorative}
+	height={320}
+	title="Three counts that only go down"
+	desc="Three pairs of bars, each pair on its own scale. Written-out values in the library's component CSS: 304 before, 0 after. Written-out values in the site's templates, demos, pages and styles: 463 before, 6 after. Blocks of copied code in the repository, 9 lines and 60 tokens or more: 272 before, 154 after. Below, a ratchet: a check fails when any count rises, and its update only lowers the ceiling."
+>
+	<path d={`M${x0} 36 V254`} class="cs-line" />
+	{rows.map((r) => (
+		<>
+			<text x="14" y={r.y + 14} class="cs-strong">{r.label}</text>
+			<text x="14" y={r.y + 34} class="cs-cap">before, after</text>
+			<rect x={x0} y={r.y} width={W} height="20" class="cs-bad" />
+			<text x={x0 + 8} y={r.y + 15} class="cs-mono">{r.before}</text>
+			<rect x={x0} y={r.y + 26} width={Math.max(2, (W * r.after) / r.before)} height="20" class="cs-good" />
+			<text x={x0 + Math.max(2, (W * r.after) / r.before) + 8} y={r.y + 41} class="cs-mono cs-strong">{r.after}</text>
+		</>
+	))}
+	<path d="M14 256 H90 V266 H160 V276 H230 V286 H300" class="cs-line" />
+	<text x="314" y="276" class="cs-cap">a new file starts at zero; a ceiling only goes down</text>
+	<text x="314" y="296" class="cs-mono">bun run lint:size · lint:literals · lint:dupes</text>
+</Scene>

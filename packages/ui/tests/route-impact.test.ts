@@ -64,11 +64,12 @@ describe("route-impact", () => {
 		expect(pick("site/src/demos-changelog/4.6.0/ToastDedupe.svelte").routes).toEqual([
 			"/changelog/4.6.0/",
 		]);
-		// A scene is reached through scenes/index.ts: the hero shows on the index card and on the post.
-		expect(pick("site/src/components/changelog/scenes/Hero460.astro").routes).toEqual([
-			"/changelog/",
-			"/changelog/4.6.0/",
-		]);
+		// A scene is reached through scenes/index.ts: the hero shows on the index card and on its post, and any post
+		// that draws a figure (`<Fig>` reads the registry) can render it; never a page outside the changelog.
+		const hero = pick("site/src/components/changelog/scenes/Hero460.astro").routes;
+		expect(hero).toContain("/changelog/");
+		expect(hero).toContain("/changelog/4.6.0/");
+		expect(hero.every((r) => r.startsWith("/changelog/"))).toBe(true);
 		expect(pick("site/src/components/changelog/ReleaseCard.astro").routes).toEqual(["/changelog/"]);
 	});
 
