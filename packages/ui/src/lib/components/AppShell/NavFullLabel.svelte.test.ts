@@ -1,8 +1,8 @@
-import { Folder } from "@lucide/svelte";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { mod } from "../../../../tests/nav-fixtures";
 import BottomNav from "./BottomNav.svelte";
 import NavMoreSheet from "./NavMoreSheet.svelte";
 import Rail from "./Rail.svelte";
@@ -10,14 +10,6 @@ import { moduleName, type NavModule } from "./types.js";
 
 // #715: `fullLabel` is the full name of a module whose visible `label` is an abbreviation. The
 // accessible name always contains the visible text (WCAG 2.5.3, label in name).
-const mod = (id: string, label: string, extra: Partial<NavModule> = {}): NavModule => ({
-	id,
-	label,
-	icon: Folder,
-	basePath: `/${id}`,
-	items: [{ id: `${id}-i`, label: "Item", icon: Folder, path: `/${id}/a` }],
-	...extra,
-});
 const modules = [
 	mod("crm", "CRM", { fullLabel: "Customer relationships" }),
 	mod("overview", "Home", { fullLabel: "Overview", badge: 3 }),

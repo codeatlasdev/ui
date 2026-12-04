@@ -3,13 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { SLOW_FLOW } from "../../../../tests/settled";
 import { reducedMotion } from "../../stores/reduced-motion.svelte.js";
 import Harness from "./VirtualListScroll.test.svelte";
 
 const scroller = (c: Element) => c.querySelector("[role=region]") as HTMLElement;
 const lis = (c: Element) => Array.from(c.querySelectorAll("li"));
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const settle = async () => {
 	for (let i = 0; i < 6; i++) await frame();
 };

@@ -2,26 +2,12 @@ import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
+import { key as domKey, found, frame, live } from "../../../tests/dom";
 import Harness from "./Canvas.test.svelte";
 import type { CanvasDoc } from "./core/types.js";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-const key = async (el: Element, k: string, init: KeyboardEventInit = {}) => {
-	el.dispatchEvent(
-		new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init })
-	);
-	await frame();
-	await frame();
-};
-const live = () =>
-	Array.from(document.querySelectorAll("[data-ca-announcer]"))
-		.map((el) => el.textContent)
-		.join("|");
+const key = (el: Element, k: string, init: KeyboardEventInit = {}) => domKey(el, k, init, 2);
 const state = (c: Element) => c.querySelector("[data-testid=state]")?.textContent ?? "";
-const found = <T extends Element>(el: T | null | undefined, what: string): T => {
-	expect(el, what).toBeTruthy();
-	return el as T;
-};
 const nodeEl = (c: Element, id: string) =>
 	found(c.querySelector<HTMLElement>(`[data-ca-canvas-node="${id}"]`), `node ${id}`);
 const q = (c: Element, sel: string) => found(c.querySelector<HTMLElement>(sel), sel);

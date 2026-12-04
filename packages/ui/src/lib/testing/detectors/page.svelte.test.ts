@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cdp, page, userEvent } from "vitest/browser";
+import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
+import { playwrightLike } from "../../../../tests/page-probe";
 import { settled } from "../../../../tests/settled";
 import { explain, getRule } from "../../rules/index.js";
 import DetectorsKit from "../DetectorsKit.test.svelte";
@@ -12,7 +13,6 @@ import {
 	observeNativeDialogs,
 	PAGE_DETECTORS,
 	type PageDetectOptions,
-	type PageLike,
 	type PartsData,
 } from "./page.js";
 
@@ -29,24 +29,6 @@ afterEach(async () => {
 	window.scrollTo(0, 0);
 	await cdp().send("Emulation.setEmulatedMedia", { features: [] });
 	await page.viewport(414, 896);
-});
-
-/** The slice of a Playwright `Page` the detectors drive, over Vitest browser mode (Chromium). */
-const playwrightLike = (): PageLike => ({
-	evaluate: (fn, arg) => Promise.resolve(fn(arg as never)),
-	keyboard: {
-		press: async (key) => {
-			await userEvent.keyboard(`{${key}}`);
-		},
-	},
-	setViewportSize: async ({ width, height }) => {
-		await page.viewport(width, height);
-	},
-	emulateMedia: async ({ reducedMotion }) => {
-		await cdp().send("Emulation.setEmulatedMedia", {
-			features: [{ name: "prefers-reduced-motion", value: reducedMotion ?? "" }],
-		});
-	},
 });
 
 type Case = {

@@ -1,17 +1,13 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { useMounted } from "../../../tests/mounted";
 import { colorAlpha, expectOpaqueSurface, surfaceAlpha } from "./index";
 
-const mounted: HTMLElement[] = [];
+const track = useMounted();
 function box(style: string): HTMLElement {
 	const el = Object.assign(document.createElement("div"), { className: "probe" });
 	el.setAttribute("style", `width:40px;height:40px;${style}`);
-	document.body.append(el);
-	mounted.push(el);
-	return el;
+	return track(el);
 }
-afterEach(() => {
-	for (const el of mounted.splice(0)) el.remove();
-});
 
 /** Rejects or resolves: the error message, or the alpha it resolved with. */
 const outcome = (p: Promise<number>): Promise<{ alpha?: number; error?: string }> =>

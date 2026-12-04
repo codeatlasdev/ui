@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { announced, center, frame, live, pointer, press, waitFor } from "../../../../tests/kanban";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import type { KanbanMove } from "./Kanban.svelte";
@@ -10,42 +11,10 @@ import InShell from "./KanbanInShell.test.svelte";
 import ParentHarness from "./KanbanParent.test.svelte";
 
 type Card = { id: string; title: string };
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const card = (id: string) => document.querySelector(`[data-dnd-item="${id}"]`) as HTMLElement;
 const col = (id: string) => document.querySelector(`[data-dnd-container="${id}"]`) as HTMLElement;
 const ids = (c: string) =>
 	[...col(c).querySelectorAll("[data-dnd-item]")].map((e) => e.getAttribute("data-dnd-item"));
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
-// announce() writes its region a frame after the call and the text outlives a test (5 s), so a read
-// right after an action can see the previous test's message: wait for the one being asserted.
-const announced = (text: string) => expect.poll(live, { timeout: 30_000 }).toContain(text);
-const center = (el: HTMLElement) => {
-	const r = el.getBoundingClientRect();
-	return [r.left + r.width / 2, r.top + r.height / 2] as const;
-};
-function pointer(type: string, x: number, y: number, target?: EventTarget, pointerType = "mouse") {
-	(target ?? document).dispatchEvent(
-		new PointerEvent(type, {
-			bubbles: true,
-			cancelable: true,
-			composed: true,
-			clientX: x,
-			clientY: y,
-			pointerId: 3,
-			pointerType,
-			isPrimary: true,
-			button: 0,
-		})
-	);
-}
-const key = (el: HTMLElement, k: string) => {
-	el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
-	return frame();
-};
-// Awaits the condition with Vitest's poll (its timeout is the test's, not a fixed deadline that a starved
-// machine outruns).
-const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
 
 // A real wheel event through CDP: the path a trackpad swipe takes (#711).
 const wheel = (x: number, y: number, deltaX: number, deltaY: number) =>
@@ -144,12 +113,12 @@ describe("Kanban board (desktop)", () => {
 		await render(Harness, { moves });
 		const handle = card("c2").querySelector("button, [tabindex]") as HTMLElement;
 		handle.focus();
-		await key(handle, " ");
+		await press(handle, " ");
 		await announced("Lifted");
-		await key(handle, "ArrowRight");
-		await key(handle, "ArrowRight");
+		await press(handle, "ArrowRight");
+		await press(handle, "ArrowRight");
 		await announced("Won");
-		await key(handle, "Enter");
+		await press(handle, "Enter");
 		await waitFor(() => moves.length === 1);
 		expect(moves[0].to).toEqual({ column: "won", index: 0 });
 		await waitFor(() => ids("won").join() === "c2");
@@ -162,9 +131,9 @@ describe("Kanban board (desktop)", () => {
 		await render(Harness, { moves });
 		const handle = card("c1").querySelector("button, [tabindex]") as HTMLElement;
 		handle.focus();
-		await key(handle, " ");
-		await key(handle, "ArrowRight");
-		await key(handle, "Escape");
+		await press(handle, " ");
+		await press(handle, "ArrowRight");
+		await press(handle, "Escape");
 		await frame();
 		expect(moves).toHaveLength(0);
 		await announced("Cancelled");
@@ -364,10 +333,10 @@ describe("Kanban flat, dense and hooks (#682)", () => {
 		a.focus();
 		await userEvent.keyboard("{Enter}");
 		expect(followed).toBe(1);
-		await key(a, " ");
+		await press(a, " ");
 		await announced("Lifted");
-		await key(a, "ArrowRight");
-		await key(a, "Enter");
+		await press(a, "ArrowRight");
+		await press(a, "Enter");
 		await waitFor(() => moves.length === 1);
 		expect(moves[0].to.column).toBe("talk");
 	});
@@ -376,13 +345,13 @@ describe("Kanban flat, dense and hooks (#682)", () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		await render(Harness);
 		body("c1").focus();
-		await key(body("c1"), "ArrowDown");
+		await press(body("c1"), "ArrowDown");
 		expect(document.activeElement).toBe(body("c2"));
-		await key(body("c2"), "ArrowUp");
+		await press(body("c2"), "ArrowUp");
 		expect(document.activeElement).toBe(body("c1"));
-		await key(body("c1"), "ArrowRight");
+		await press(body("c1"), "ArrowRight");
 		expect(document.activeElement).toBe(body("c4"));
-		await key(body("c4"), "ArrowLeft");
+		await press(body("c4"), "ArrowLeft");
 		expect(document.activeElement).toBe(body("c1"));
 	});
 
@@ -390,11 +359,11 @@ describe("Kanban flat, dense and hooks (#682)", () => {
 		await page.viewport(...VIEWPORTS.desktop);
 		await render(Harness);
 		body("c3").focus();
-		await key(body("c3"), "ArrowRight");
+		await press(body("c3"), "ArrowRight");
 		expect(document.activeElement).toBe(body("c4"));
-		await key(body("c4"), "ArrowDown");
+		await press(body("c4"), "ArrowDown");
 		expect(document.activeElement).toBe(body("c4"));
-		await key(body("c4"), "ArrowRight");
+		await press(body("c4"), "ArrowRight");
 		expect(document.activeElement).toBe(body("c4"));
 	});
 

@@ -1,17 +1,16 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
 import { q } from "../../../tests/dom";
+import { usePortuguese } from "../../../tests/locale";
 import { resetMedia, touchScreen } from "../../../tests/media";
 import { settled } from "../../../tests/settled";
-import { setLocale } from "../i18n/index.js";
 import { createFeedbackCapture } from "./capture.js";
 import type { FeedbackReport } from "./FeedbackPanel.svelte";
 import Harness from "./FeedbackPanel.test.svelte";
 
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 afterEach(async () => {
 	vi.restoreAllMocks();
 	await resetMedia();

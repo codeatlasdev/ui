@@ -2,19 +2,15 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { found, frame } from "../../../../tests/dom";
 import type { CanvasDoc } from "../core/types.js";
 import { pageTheme } from "../theme.js";
 import Harness from "./Whiteboard.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const frames = async (n = 3) => {
 	for (let i = 0; i < n; i++) await frame();
 };
 const state = (c: Element) => c.querySelector("[data-testid=state]")?.textContent ?? "";
-const found = <T extends Element>(el: T | null | undefined, what: string): T => {
-	expect(el, what).toBeTruthy();
-	return el as T;
-};
 const q = <T extends HTMLElement = HTMLElement>(c: Element, sel: string) =>
 	found(c.querySelector<T>(sel), sel);
 const button = (c: Element, name: string) => q(c, `button[aria-label="${name}"]`);

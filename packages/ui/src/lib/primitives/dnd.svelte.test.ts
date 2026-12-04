@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
+import { frame, live } from "../../../tests/dom";
 import type { DndDropEvent } from "./dnd.js";
 import LocaleHarness from "./dnd.locale.test.svelte";
 import Harness from "./dnd.test.svelte";
@@ -11,14 +12,9 @@ const grip = (c: Element, id: string) =>
 const row = (c: Element, id: string) => c.querySelector(`[data-dnd-item="${id}"]`) as HTMLElement;
 // One frame of the controlled clock (60 Hz).
 const FRAME_MS = 16;
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 // Awaits the condition with Vitest's poll (its timeout is the test's, not a fixed deadline that a starved
 // machine outruns).
 const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
-const live = () =>
-	Array.from(document.querySelectorAll("[data-ca-announcer]"))
-		.map((el) => el.textContent)
-		.join("|");
 const key = (el: HTMLElement, k: string) => {
 	el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 	return frame();

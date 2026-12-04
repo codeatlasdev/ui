@@ -1,17 +1,15 @@
 import { CalendarDate } from "@internationalized/date";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
 import { settled } from "../../../../tests/settled";
 import { touchTarget } from "../../../../tests/touch-target";
-import { setLocale } from "../../i18n/index.js";
 import DateHarness from "./DateHarness.test.svelte";
 import DatePickerScrollHarness from "./DatePickerScrollHarness.test.svelte";
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("DatePicker", () => {
 	it("closed: labelled group with pt-BR segments and a calendar trigger; passes axe", async () => {

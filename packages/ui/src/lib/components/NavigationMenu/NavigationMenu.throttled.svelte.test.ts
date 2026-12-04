@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cdp, page } from "vitest/browser";
+import { describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { SLOW_FLOW } from "../../../../tests/settled";
+import { useCpuThrottle } from "../../../../tests/throttle";
 import Harness from "./NavigationMenu.test.svelte";
 
 // #1569: 'a press outside closes it' failed in a full browser run (a starved CPU) with the panel
@@ -12,12 +13,7 @@ const trigger = (name: string) => page.getByRole("button", { name, exact: true }
 const link = (name: string) => page.getByRole("link", { name: new RegExp(`^${name}`) });
 
 describe.each([40, 150])("NavigationMenu %dx throttle, closing (#1569)", (rate) => {
-	beforeEach(async () => {
-		await cdp().send("Emulation.setCPUThrottlingRate", { rate });
-	});
-	afterEach(async () => {
-		await cdp().send("Emulation.setCPUThrottlingRate", { rate: 1 });
-	});
+	useCpuThrottle(rate);
 
 	it(
 		"a link and a press outside close the panel",

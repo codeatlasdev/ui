@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import {
+	announced,
+	board,
+	center,
+	frame,
+	live,
+	pointer,
+	press,
+	waitFor,
+} from "../../../../tests/kanban";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import type { KanbanMove, KanbanMoveMany } from "./Kanban.svelte";
@@ -9,43 +19,12 @@ import Harness from "./KanbanInteract.test.svelte";
 
 type Card = { id: string; title: string };
 type Move = KanbanMove<Card> | KanbanMoveMany<Card>;
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-const board = () => document.querySelector(".ca-kanban__board") as HTMLElement;
 const list = (id: string) => document.querySelector(`[data-dnd-container="${id}"]`) as HTMLElement;
 const body = (id: string) =>
 	document.querySelector(`[data-card-id="${id}"] .ca-kanban__body`) as HTMLElement;
 const li = (id: string) => document.querySelector(`[data-card-id="${id}"]`) as HTMLElement;
 const ids = (c: string) =>
 	[...list(c).querySelectorAll("[data-dnd-item]")].map((e) => e.getAttribute("data-dnd-item"));
-const center = (el: HTMLElement) => {
-	const r = el.getBoundingClientRect();
-	return [r.left + r.width / 2, r.top + r.height / 2] as const;
-};
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
-const announced = (text: string) => expect.poll(live, { timeout: 30_000 }).toContain(text);
-const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
-function pointer(type: string, x: number, y: number, target?: EventTarget) {
-	(target ?? document).dispatchEvent(
-		new PointerEvent(type, {
-			bubbles: true,
-			cancelable: true,
-			composed: true,
-			clientX: x,
-			clientY: y,
-			pointerId: 3,
-			pointerType: "mouse",
-			isPrimary: true,
-			button: 0,
-		})
-	);
-}
-const press = (el: HTMLElement, k: string, init: KeyboardEventInit = {}) => {
-	el.dispatchEvent(
-		new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init })
-	);
-	return frame();
-};
 const wheel = (x: number, y: number, deltaX: number, deltaY: number) =>
 	cdp().send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX, deltaY });
 const mouse = (type: "mousePressed" | "mouseMoved" | "mouseReleased", x: number, y: number) =>

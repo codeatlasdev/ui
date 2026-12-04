@@ -1,15 +1,13 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
-import { setLocale } from "../../i18n/index.js";
 import DocsHarness from "./DocsHarness.test.svelte";
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("DocsShell", () => {
 	it("renders header, section nav, sidebar and page index landmarks; passes axe", async () => {

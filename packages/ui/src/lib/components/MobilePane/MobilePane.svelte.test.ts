@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
 import { VIEWPORTS } from "../../../../tests/viewports";
-import { setLocale } from "../../i18n/index.js";
 import Harness from "./MobilePane.test.svelte";
 
 const open = async (props: { title?: string; richTitle?: boolean; onback?: () => void } = {}) => {
@@ -16,9 +16,7 @@ const open = async (props: { title?: string; richTitle?: boolean; onback?: () =>
 	return { screen, trigger, pane };
 };
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("MobilePane", () => {
 	it("is closed by default and renders title, actions and body when open", async () => {

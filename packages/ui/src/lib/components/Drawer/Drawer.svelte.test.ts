@@ -1,10 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
+import { bodySizedByContent } from "../../../../tests/panel-body";
 import { settled } from "../../../../tests/settled";
 import { VIEWPORTS } from "../../../../tests/viewports";
-import { setLocale } from "../../i18n/index.js";
 import Harness from "./Drawer.test.svelte";
 import Chromeless from "./DrawerChromeless.test.svelte";
 import CustomHeader from "./DrawerCustomHeader.test.svelte";
@@ -20,9 +21,7 @@ const open = async (props = {}) => {
 	return { screen, trigger, dialog };
 };
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("Drawer", () => {
 	it("opens with title, body and actions; no axe violations", async () => {
@@ -68,28 +67,13 @@ describe("Drawer", () => {
 
 	// #1535: the bottom panel has a content height, and Safari on iOS 26 sized it from a `flex: 1` body's
 	// base (0): the body collapsed. Playwright's WebKit does not reproduce it; see the Sheet test.
-	describe("side=bottom: body is sized by its content (#1535)", () => {
-		const measure = async (rows: number) => {
+	bodySizedByContent(
+		"side=bottom: body is sized by its content (#1535)",
+		"ca-drawer",
+		async (rows) => {
 			await open({ side: "bottom", rows });
-			const panel = document.querySelector(".ca-drawer") as HTMLElement;
-			const body = document.querySelector(".ca-drawer__body") as HTMLElement;
-			expect(getComputedStyle(body).flexBasis).toBe("auto");
-			expect(body.clientHeight).toBeGreaterThan(0);
-			return { panel, body };
-		};
-
-		it("short content: the body shows all of it", async () => {
-			const { body } = await measure(0);
-			expect(body.scrollHeight).toBe(body.clientHeight);
-		});
-
-		it("tall content: the panel stops at max-height and the body scrolls", async () => {
-			const { panel, body } = await measure(80);
-			const max = Number.parseFloat(getComputedStyle(panel).maxHeight);
-			expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(max);
-			expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
-		});
-	});
+		}
+	);
 });
 
 describe("Drawer name (#285)", () => {

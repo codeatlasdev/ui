@@ -1,14 +1,13 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
 import { q } from "../../../../tests/dom";
+import { usePortuguese } from "../../../../tests/locale";
 import { touchTarget } from "../../../../tests/touch-target";
-import { setLocale } from "../../i18n/index.js";
 import CopyField from "./CopyField.svelte";
 
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 afterEach(() => vi.restoreAllMocks());
 
 const TOKEN = "acme_demo_".concat("A1b2C3d4E5".repeat(20));

@@ -3,14 +3,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
 import { settled } from "../../../../tests/settled";
 import { setLocale } from "../../i18n/index.js";
 import DateHarness from "./DateHarness.test.svelte";
 import DatePickerScrollHarness from "./DatePickerScrollHarness.test.svelte";
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("DateRangePicker", () => {
 	it("closed: labelled group with start and end segments and a trigger; passes axe", async () => {

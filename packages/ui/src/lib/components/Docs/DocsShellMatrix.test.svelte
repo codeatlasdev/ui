@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { gettingStartedGroup } from "../../../../tests/docs-nav";
 	import DocsShell from "./DocsShell.svelte";
 	import type { DocsHeading, DocsNavGroup, DocsSearchEntry, DocsSection } from "./types.js";
 
@@ -7,13 +8,7 @@
 		{ id: "api", label: "API", href: "/api" },
 	];
 	const groups: DocsNavGroup[] = [
-		{
-			label: "Getting started",
-			items: [
-				{ href: "/guide/intro", title: "Introduction" },
-				{ href: "/guide/installation", title: "Installation" },
-			],
-		},
+		gettingStartedGroup,
 		{ label: "API", items: [{ href: "/api/sessions", title: "List sessions", badge: "GET" }] },
 	];
 	const headings: DocsHeading[] = [

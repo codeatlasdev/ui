@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import Harness from "./LiveList.test.svelte";
 
 const scroller = (c: Element) => c.querySelector(".ca-live-list__scroller") as HTMLElement;
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const announcer = () => document.querySelector('[data-ca-announcer="polite"]')?.textContent ?? "";
 // Awaits the condition with Vitest's poll (its timeout is the test's, not a fixed deadline that a starved
 // machine outruns).

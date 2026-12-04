@@ -1,56 +1,16 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
-import { setLocale } from "../../i18n/index.js";
+import { entries } from "../../../../tests/docs-search";
+import { ringColors } from "../../../../tests/focus-ring";
+import { usePortuguese } from "../../../../tests/locale";
 import DocsSearchHarness from "./DocsSearchHarness.test.svelte";
 import type { DocsSearchEntry } from "./types";
 
-/** The keyboard highlight of an option (#1671): a fill in `--ca-focus-ring`, the label in `--ca-focus-ring-contrast`. */
-const ringColors = () => {
-	const probe = document.createElement("i");
-	document.body.append(probe);
-	probe.style.backgroundColor = "var(--ca-focus-ring)";
-	const fill = getComputedStyle(probe).backgroundColor;
-	probe.style.backgroundColor = "var(--ca-focus-ring-contrast)";
-	const text = getComputedStyle(probe).backgroundColor;
-	probe.remove();
-	return { fill, text };
-};
-
-const entries: DocsSearchEntry[] = [
-	{
-		href: "/guide/start",
-		title: "Getting started",
-		section: "Guide",
-		description: "Start here",
-		headings: [{ text: "Installation", id: "installation" }],
-		text: "install the package",
-	},
-	{
-		href: "/api/messages",
-		title: "Send message",
-		section: "API",
-		description: "Sending endpoint",
-		headings: [],
-		text: "webhook and QR code",
-	},
-	{
-		href: "/api/webhooks",
-		title: "Webhooks",
-		section: "API",
-		description: "Events",
-		headings: [],
-		// Accented on purpose: the "configuracao" query must match it (diacritic folding).
-		text: "configuração of callbacks",
-	},
-];
-
 const input = () => page.getByRole("combobox", { name: "Buscar" });
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("DocsSearch", () => {
 	it("opens focused on the input with the hint and passes axe", async () => {

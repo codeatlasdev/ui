@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { touchTarget } from "../../../../tests/touch-target";
 import { readDraft, writeDraft } from "./composer.js";
 import Harness from "./MessageComposer.test.svelte";
 
 const field = (c: Element) => c.querySelector("textarea") as HTMLTextAreaElement;
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const sendBtn = (c: Element) => c.querySelector(".ca-composer__btn--send") as HTMLElement;
 const opts = () => Array.from(document.querySelectorAll<HTMLElement>(".ca-composer__opt"));
 const listOpen = () => expect.poll(() => opts().length).toBeGreaterThan(0);

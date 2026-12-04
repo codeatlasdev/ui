@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { found } from "../../../../tests/dom";
 import { settled } from "../../../../tests/settled";
 import { setLocale } from "../../i18n/index.js";
 import Harness from "./ReleaseNotes.test.svelte";
@@ -27,10 +28,6 @@ const releases: ReleaseNote[] = [
 	},
 ];
 const KEY = "ca-test-seen";
-const found = <T extends Element>(el: T | null | undefined, what: string): T => {
-	expect(el, what).toBeTruthy();
-	return el as T;
-};
 const q = (sel: string, root: ParentNode = document) =>
 	found(root.querySelector<HTMLElement>(sel), sel);
 const dialog = () => document.querySelector<HTMLElement>("dialog[open], dialog[role=dialog]");

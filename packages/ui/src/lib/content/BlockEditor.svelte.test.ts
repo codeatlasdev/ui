@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
 import { fullDoc } from "../../../tests/content-fixtures";
+import { frame, live } from "../../../tests/dom";
 import { VIEWPORTS } from "../../../tests/viewports";
 import Harness from "./BlockEditor.test.svelte";
 import type { Block } from "./blocks";
@@ -12,8 +13,6 @@ import { BlockConflictError, createBlockDraft } from "./draft";
 const p = (id: string, text: string): Block => ({ id, type: "paragraph", text });
 const ids = (screen: { getByTestId: (id: string) => { element: () => Element } }) =>
 	JSON.parse(screen.getByTestId("json").element().textContent ?? "[]") as string[];
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
 const memory = () => {
 	const m = new Map<string, string>();
 	return {
@@ -23,7 +22,6 @@ const memory = () => {
 		m,
 	};
 };
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
 describe("BlockEditor (#1189)", () => {
 	it("adds a block of a chosen type from the menu and announces it", async () => {

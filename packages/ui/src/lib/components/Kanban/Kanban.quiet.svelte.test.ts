@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./KanbanQuiet.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const col = (id: string) => document.querySelector(`[data-kanban-column="${id}"]`) as HTMLElement;
 const li = (id: string) => document.querySelector(`[data-card-id="${id}"]`) as HTMLElement;
 /** A type token resolved by the browser: the design says 12/13px at the root size the kit sets. */

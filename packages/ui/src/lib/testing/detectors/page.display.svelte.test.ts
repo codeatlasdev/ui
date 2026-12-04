@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
+import { TEXT_PROBES, useTextProbeReset } from "../../../../tests/page-probe";
 import { settled } from "../../../../tests/settled";
 import PageDisplay from "./PageDisplay.test.svelte";
 import { detectPage } from "./page.js";
@@ -9,12 +10,8 @@ import { detectPage } from "./page.js";
 // text-spacing detectors with nothing owned by the library, on a phone, on a desktop and in columns between.
 // A label that fits at 100% and is cut at a doubled text size only shows in a column of the right width, so
 // every component also runs through a sweep of widths.
-afterEach(async () => {
-	document.documentElement.removeAttribute("style");
-	await page.viewport(414, 896);
-});
+useTextProbeReset();
 
-const ONLY = { only: ["text-zoom", "text-spacing"] };
 /**
  * Column widths from a 360 px phone to a wide card. A KPI number never breaks (#1157): in the strip, two cells
  * to a row, it needs more than a 320 px screen has at a doubled text size, so the sweep starts at 360.
@@ -49,7 +46,7 @@ describe("text probes on the display components (#1657)", () => {
 				await page.viewport(w, h);
 				const screen = await render(PageDisplay, { which });
 				await settled();
-				for (const f of await detectPage(window, ONLY))
+				for (const f of await detectPage(window, TEXT_PROBES))
 					if (f.owner === "library") cut.add(`${w}px ${f.rule} ${f.message}`);
 				screen.unmount();
 			}
@@ -63,7 +60,7 @@ describe("text probes on the display components (#1657)", () => {
 			for (const width of WIDTHS) {
 				const screen = await render(PageDisplay, { which, width });
 				await settled();
-				for (const f of await detectPage(window, ONLY))
+				for (const f of await detectPage(window, TEXT_PROBES))
 					if (f.owner === "library") cut.add(`${width}px ${f.rule} ${f.message}`);
 				screen.unmount();
 			}

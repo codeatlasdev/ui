@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./DataTableActions.test.svelte";
 import type { DataTableRowAction } from "./table-hook.svelte.js";
 
 const dataRows = (c: Element) => Array.from(c.querySelectorAll<HTMLElement>("[data-row]"));
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const opacityOf = (el: Element) => Number(getComputedStyle(el).opacity);
 const shortcuts = (row: Element) => row.querySelector<HTMLElement>(".ca-datatable__shortcuts");
 const menuOf = (_screen: unknown, task: number) =>

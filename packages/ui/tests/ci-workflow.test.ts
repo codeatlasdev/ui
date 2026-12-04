@@ -69,22 +69,23 @@ describe("CI workflow stays the 30-second gate (#1354)", () => {
 	});
 });
 
+const ACTIONS = join(import.meta.dir, "../../../.github/actions");
+const budget = Bun.YAML.parse(readFileSync(join(ACTIONS, "budget/action.yml"), "utf8")) as {
+	runs: { steps: Step[] };
+};
+const budgetScript = budget.runs.steps.map((s) => s.run ?? "").join("\n");
+/** Runs the budget action's script with `env` (CI_JOB_START, CI_TOOLCHAIN_S, CI_INSTALL_S): exit code and output. */
+const run = (env: Record<string, string>) => {
+	const p = Bun.spawnSync(["bash", "-c", budgetScript], {
+		env: { PATH: process.env.PATH ?? "", ...env },
+	});
+	return { code: p.exitCode, out: p.stdout.toString() };
+};
+const now = () => Math.floor(Date.now() / 1000);
+
 // The budget counts our work, not the runner's network: the bun binary download (setup-bun) is timed by the
 // setup action and taken out; the tests stay inside the 30 s, and so does `bun install` up to 10 s (#1521, #1570).
 describe("CI budget excludes the toolchain download (#1521)", () => {
-	const ACTIONS = join(import.meta.dir, "../../../.github/actions");
-	const budget = Bun.YAML.parse(readFileSync(join(ACTIONS, "budget/action.yml"), "utf8")) as {
-		runs: { steps: Step[] };
-	};
-	const script = budget.runs.steps.map((s) => s.run ?? "").join("\n");
-	const run = (env: Record<string, string>) => {
-		const p = Bun.spawnSync(["bash", "-c", script], {
-			env: { PATH: process.env.PATH ?? "", ...env },
-		});
-		return { code: p.exitCode, out: p.stdout.toString() };
-	};
-	const now = () => Math.floor(Date.now() / 1000);
-
 	it("passes 38 s of job time when 19 s of it was the toolchain download", () => {
 		const r = run({ CI_JOB_START: String(now() - 38), CI_TOOLCHAIN_S: "19" });
 		expect(r.code).toBe(0);
@@ -112,19 +113,6 @@ describe("CI budget excludes the toolchain download (#1521)", () => {
 // lockfile while its siblings took 3.7 s, and the job went red with 11-17 s of tests (#1570). The install counts up to
 // 10 s, so a dependency that slows every install is still caught; only the stall beyond it is the runner's disk.
 describe("CI budget forgives a stalled install, not a slow one (#1570)", () => {
-	const ACTIONS = join(import.meta.dir, "../../../.github/actions");
-	const budget = Bun.YAML.parse(readFileSync(join(ACTIONS, "budget/action.yml"), "utf8")) as {
-		runs: { steps: Step[] };
-	};
-	const script = budget.runs.steps.map((s) => s.run ?? "").join("\n");
-	const run = (env: Record<string, string>) => {
-		const p = Bun.spawnSync(["bash", "-c", script], {
-			env: { PATH: process.env.PATH ?? "", ...env },
-		});
-		return { code: p.exitCode, out: p.stdout.toString() };
-	};
-	const now = () => Math.floor(Date.now() / 1000);
-
 	it("passes the 65 s job of run 46690368733: 48 s install, 17 s of tests", () => {
 		const r = run({ CI_JOB_START: String(now() - 65), CI_TOOLCHAIN_S: "1", CI_INSTALL_S: "48" });
 		expect(r.code).toBe(0);

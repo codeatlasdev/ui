@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { settled } from "../../../../tests/settled";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./NavItemExtras.test.svelte";
@@ -11,7 +12,6 @@ const rows = () =>
 	Array.from(document.querySelectorAll(".ca-nav-item__link .ca-nav-item__label")).map((a) =>
 		a.textContent?.trim()
 	);
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const key = (el: HTMLElement, k: string) => {
 	el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 	return frame();

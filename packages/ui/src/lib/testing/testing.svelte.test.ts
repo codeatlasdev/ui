@@ -1,17 +1,13 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { useMounted } from "../../../tests/mounted";
 import { A11Y_EXCEPTIONS, checkA11y, expectNoA11yViolations, formatViolations } from "./index";
 
-const mounted: HTMLElement[] = [];
+const track = useMounted();
 function mount(html: string): HTMLElement {
 	const el = document.createElement("div");
 	el.innerHTML = html;
-	document.body.append(el);
-	mounted.push(el);
-	return el;
+	return track(el);
 }
-afterEach(() => {
-	for (const el of mounted.splice(0)) el.remove();
-});
 
 describe("@codeatlasdev/ui/testing", () => {
 	it("passes a clean fragment without a page landmark (the `region` exception)", async () => {

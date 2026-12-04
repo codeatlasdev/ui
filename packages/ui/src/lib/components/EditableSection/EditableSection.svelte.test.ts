@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { live } from "../../../../tests/dom";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./EditableSection.test.svelte";
-
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
 
 describe("EditableSection (#1077)", () => {
 	it("reads as a dl of the filled fields, with no inputs and one Edit button", async () => {

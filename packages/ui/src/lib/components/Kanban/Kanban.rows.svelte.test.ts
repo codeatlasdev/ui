@@ -2,14 +2,22 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import {
+	announced,
+	board,
+	center,
+	frame,
+	live,
+	pointer,
+	press,
+	waitFor,
+} from "../../../../tests/kanban";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import type { KanbanMove, KanbanMoveMany } from "./Kanban.svelte";
 import Harness from "./KanbanRows.test.svelte";
 
 type Card = { id: string; title: string; row: string };
 type Move = KanbanMove<Card> | KanbanMoveMany<Card>;
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-const board = () => document.querySelector(".ca-kanban__board") as HTMLElement;
 const li = (id: string) => document.querySelector(`[data-card-id="${id}"]`) as HTMLElement;
 const body = (id: string) => li(id).querySelector(".ca-kanban__body") as HTMLElement;
 const row = (id: string) =>
@@ -20,35 +28,6 @@ const cell = (c: string, r: string) =>
 	document.querySelector(
 		`.ca-kanban__list[data-kanban-list-col="${c}"][data-kanban-list-row="${r}"]`
 	) as HTMLElement;
-const center = (el: HTMLElement) => {
-	const r = el.getBoundingClientRect();
-	return [r.left + r.width / 2, r.top + r.height / 2] as const;
-};
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
-const announced = (text: string) => expect.poll(live, { timeout: 30_000 }).toContain(text);
-const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
-function pointer(type: string, x: number, y: number, target?: EventTarget) {
-	(target ?? document).dispatchEvent(
-		new PointerEvent(type, {
-			bubbles: true,
-			cancelable: true,
-			composed: true,
-			clientX: x,
-			clientY: y,
-			pointerId: 3,
-			pointerType: "mouse",
-			isPrimary: true,
-			button: 0,
-		})
-	);
-}
-const press = (el: HTMLElement, k: string, init: KeyboardEventInit = {}) => {
-	el.dispatchEvent(
-		new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init })
-	);
-	return frame();
-};
 
 describe("Kanban rows: layout (#1040)", () => {
 	it("3 rows by 4 columns scroll sideways once and their cells align to the column heads", async () => {

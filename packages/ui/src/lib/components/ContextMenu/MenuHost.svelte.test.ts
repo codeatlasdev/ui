@@ -2,11 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { area, expectOpensAtPointer, fire, menu, rightClick } from "../../../../tests/context-menu";
 import { settled } from "../../../../tests/settled";
 import Harness from "./MenuHost.test.svelte";
 
-const area = () => page.getByTestId("area");
-const menu = () => document.querySelector('[role="menu"]') as HTMLElement;
 const item = (name: string | RegExp) => page.getByRole("menuitem", { name });
 const more = () => page.getByRole("button", { name: "More" });
 
@@ -14,33 +13,10 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-function fire(target: Element, type: string, init: PointerEventInit & MouseEventInit = {}) {
-	const Ctor = type.startsWith("pointer") ? PointerEvent : MouseEvent;
-	const e = new Ctor(type, { bubbles: true, cancelable: true, ...init });
-	target.dispatchEvent(e);
-	return e;
-}
-const rightClick = (x: number, y: number) => {
-	const el = area().element();
-	const r = el.getBoundingClientRect();
-	const e = fire(el, "contextmenu", { clientX: r.left + x, clientY: r.top + y });
-	return { x: r.left + x, y: r.top + y, e };
-};
-
 describe("MenuHost", () => {
 	it("a contextmenu event opens the data items at the pointer and cancels the native menu", async () => {
 		await render(Harness);
-		await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
-		const p = rightClick(60, 40);
-		expect(p.e.defaultPrevented).toBe(true);
-		await expect.element(page.getByRole("menu")).toBeVisible();
-		await expect.element(item(/^Rename/)).toHaveFocus();
-		await settled();
-		const r = menu().getBoundingClientRect();
-		expect(Math.abs(r.left - p.x)).toBeLessThan(2);
-		expect(r.top).toBeGreaterThanOrEqual(p.y - 1);
-		expect(r.top).toBeLessThan(p.y + 12);
-		expect(await checkA11y(menu())).toHaveNoViolations();
+		await expectOpensAtPointer(item(/^Rename/));
 	});
 
 	it("a button click anchors the menu under the button and Escape returns focus to it", async () => {

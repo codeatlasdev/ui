@@ -1,20 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Browser, chromium, type Page } from "playwright";
-import { createServer, type ViteDevServer } from "vite";
+import type { Page } from "playwright";
+import { kitApp, PKG, SRC } from "./kit-app";
 
 // #725: in a real SvelteKit app (client router, shallow routing) mounting <OverlayHistory /> makes
 // the browser's Back close the topmost modal layer instead of leaving the route. Runs the app in
 // Vite's dev server at 390x844, the viewport of the phone Back gesture the issue is about.
-
-const PKG = join(import.meta.dir, "..");
-const SRC = join(PKG, "src/lib");
-
-let root = "";
-let server: ViteDevServer;
-let browser: Browser;
-let url = "";
 
 const route = (name: string, body: string) => `<script>
 	import { Sheet, Dialog, MobilePane, Button } from "@codeatlasdev/ui";
@@ -35,12 +26,12 @@ const route = (name: string, body: string) => `<script>
 ${body}
 `;
 
-beforeAll(async () => {
-	root = mkdtempSync(join(PKG, ".kit-fixture-"));
-	for (const d of ["src/routes/other", "src"]) mkdirSync(join(root, d), { recursive: true });
-	writeFileSync(
-		join(root, "vite.config.js"),
-		`import { sveltekit } from "@sveltejs/kit/vite";
+const app = kitApp(".kit-fixture-", "kit-fixture");
+
+beforeAll(
+	() =>
+		app.start({
+			viteConfig: `import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 export default defineConfig({
 	plugins: [sveltekit({ adapter: { name: "fixture", adapt() {} } })],
@@ -50,19 +41,9 @@ export default defineConfig({
 	] },
 	server: { fs: { allow: [${JSON.stringify(join(PKG, "../.."))}] } },
 });
-`
-	);
-	writeFileSync(
-		join(root, "package.json"),
-		JSON.stringify({ name: "kit-fixture", type: "module" })
-	);
-	writeFileSync(
-		join(root, "src/app.html"),
-		`<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />%sveltekit.head%</head><body><div>%sveltekit.body%</div></body></html>`
-	);
-	writeFileSync(
-		join(root, "src/routes/+layout.svelte"),
-		`<script>
+`,
+			files: {
+				"src/routes/+layout.svelte": `<script>
 	import "${join(SRC, "styles/global.css")}";
 	import { OverlayHistory } from "@codeatlasdev/ui/kit";
 	let { children } = $props();
@@ -71,30 +52,20 @@ export default defineConfig({
 </script>
 <OverlayHistory />
 <main id="main">{@render children()}</main>
-`
-	);
-	writeFileSync(join(root, "src/routes/+page.svelte"), route("Home", ""));
-	writeFileSync(join(root, "src/routes/other/+page.svelte"), `<h1>Other</h1><a href="/">Home</a>`);
-	// Kit resolves its runtime files relative to the working directory.
-	process.chdir(root);
-	server = await createServer({ root, logLevel: "silent", server: { port: 0, host: "127.0.0.1" } });
-	await server.listen();
-	const addr = server.httpServer?.address();
-	url = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
-	browser = await chromium.launch();
-}, 120_000);
+`,
+				"src/routes/+page.svelte": route("Home", ""),
+				"src/routes/other/+page.svelte": `<h1>Other</h1><a href="/">Home</a>`,
+			},
+		}),
+	120_000
+);
 
-afterAll(async () => {
-	process.chdir(PKG);
-	await browser?.close();
-	await server?.close();
-	if (root) rmSync(root, { recursive: true, force: true });
-});
+afterAll(() => app.stop());
 
 async function open(): Promise<Page> {
-	const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+	const ctx = await app.browser.newContext({ viewport: { width: 390, height: 844 } });
 	const pg = await ctx.newPage();
-	await pg.goto(`${url}/`);
+	await pg.goto(`${app.url}/`);
 	// Hydrated, not just server-rendered: the <h1> is in the SSR HTML, and a click before the client starts lands on
 	// dead markup. The first page of a cold Vite dev server took longer than the 500 ms this used to sleep (#1562).
 	await pg.waitForFunction(() => document.documentElement.hasAttribute("data-hydrated"), null, {
@@ -140,7 +111,7 @@ describe("<OverlayHistory /> in a SvelteKit app (#725)", () => {
 		expect(after.path).toBe(before.path);
 		await pg.goBack();
 		await pg.waitForTimeout(400);
-		expect(await pg.evaluate(() => location.href)).not.toContain(url + "/");
+		expect(await pg.evaluate(() => location.href)).not.toContain(app.url + "/");
 		await pg.context().close();
 	}, 60_000);
 

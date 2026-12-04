@@ -2,33 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { input, open, palette } from "../../../../tests/command-palette";
+import { ringColors } from "../../../../tests/focus-ring";
 import { settled } from "../../../../tests/settled";
 import Harness from "./CommandPalette.test.svelte";
 import TwoPalettes from "./TwoPalettes.test.svelte";
-
-/** The keyboard highlight of an option (#1671): a fill in `--ca-focus-ring`, the label in `--ca-focus-ring-contrast`. */
-const ringColors = () => {
-	const probe = document.createElement("i");
-	document.body.append(probe);
-	probe.style.backgroundColor = "var(--ca-focus-ring)";
-	const fill = getComputedStyle(probe).backgroundColor;
-	probe.style.backgroundColor = "var(--ca-focus-ring-contrast)";
-	const text = getComputedStyle(probe).backgroundColor;
-	probe.remove();
-	return { fill, text };
-};
-
-const palette = () => page.getByRole("dialog", { name: "Command palette" });
-const input = () => page.getByPlaceholder("Search…");
-
-const open = async (props = {}) => {
-	const screen = await render(Harness, props);
-	const trigger = screen.getByRole("button", { name: "Open palette" });
-	await trigger.click();
-	await expect.element(palette()).toBeVisible();
-	await expect.element(input()).toHaveFocus();
-	return { screen, trigger };
-};
 
 describe("CommandPalette", () => {
 	it("opens, focuses the search input and lists every item grouped by module", async () => {

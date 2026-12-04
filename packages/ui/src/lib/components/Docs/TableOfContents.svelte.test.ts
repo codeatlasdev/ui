@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
 import { touchTarget } from "../../../../tests/touch-target";
-import { setLocale } from "../../i18n/index.js";
 import TableOfContents from "./TableOfContents.svelte";
 
 const headings = [
@@ -12,9 +12,7 @@ const headings = [
 	{ id: "npm", text: "With npm", depth: 3 as const },
 ];
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("TableOfContents", () => {
 	it("rail: labelled nav listing every heading as an anchor; passes axe", async () => {

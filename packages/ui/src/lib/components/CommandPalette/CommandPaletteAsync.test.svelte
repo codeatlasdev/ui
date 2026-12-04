@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FileText, Home } from "@lucide/svelte";
+	import { generalModule } from "../../../../tests/nav-fixtures";
 	import Button from "../Button/Button.svelte";
 	import type { NavModule } from "../AppShell/types.js";
 	import CommandPalette, { type CommandResult } from "./CommandPalette.svelte";
@@ -23,18 +23,7 @@
 	let open = $state(false);
 	let query = $state("");
 
-	const modules: NavModule[] = [
-		{
-			id: "general",
-			label: "General",
-			icon: Home,
-			basePath: "/",
-			items: [
-				{ id: "home", label: "Home", icon: Home, path: "/" },
-				{ id: "reports", label: "Reports", icon: FileText, path: "/reports" },
-			],
-		},
-	];
+	const modules: NavModule[] = [generalModule];
 </script>
 
 <Button onclick={() => (open = true)}>Open palette</Button>

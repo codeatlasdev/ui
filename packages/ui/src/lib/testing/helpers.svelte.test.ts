@@ -1,17 +1,13 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { useMounted } from "../../../tests/mounted";
 import { coarsePointer, measure, settled, withTheme } from "./index";
 
-const mounted: HTMLElement[] = [];
+const track = useMounted();
 function mount(html: string): HTMLElement {
 	const el = document.createElement("div");
 	el.innerHTML = html;
-	document.body.append(el);
-	mounted.push(el);
-	return el;
+	return track(el);
 }
-afterEach(() => {
-	for (const el of mounted.splice(0)) el.remove();
-});
 
 describe("measure", () => {
 	it("returns the box and the computed styles asked for", () => {
