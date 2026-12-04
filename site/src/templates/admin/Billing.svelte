@@ -4,9 +4,9 @@
   const currentPlan = {
     name:     'Pro',
     price:    '$79',
-    cycle:    'per month',
+    cycle:    'por mês',
     nextBill: '22 out. 2026',
-    features: ['Unlimited users', '100GB storage', 'Priority support', 'Advanced analytics'],
+    features: ['Usuários ilimitados', '100 GB de armazenamento', 'Suporte prioritário', 'Análises avançadas'],
   };
 
   const invoices = [
@@ -20,21 +20,21 @@
 
   const plans = [
     {
-      name: 'Free', price: '$0', cycle: '/month', current: false,
-      features: ['Up to 3 users', '5GB storage', 'Community support'],
+      name: 'Free', price: '$0', cycle: '/mês', current: false,
+      features: ['Até 3 usuários', '5 GB de armazenamento', 'Suporte da comunidade'],
     },
     {
-      name: 'Pro', price: '$79', cycle: '/month', current: true,
-      features: ['Unlimited users', '100GB storage', 'Priority support', 'Advanced analytics'],
+      name: 'Pro', price: '$79', cycle: '/mês', current: true,
+      features: ['Usuários ilimitados', '100 GB de armazenamento', 'Suporte prioritário', 'Análises avançadas'],
     },
     {
-      name: 'Team', price: '$199', cycle: '/month', current: false,
-      features: ['Everything in Pro', '1TB storage', 'Dedicated account manager', 'Custom integrations', '99.9% SLA'],
+      name: 'Team', price: '$199', cycle: '/mês', current: false,
+      features: ['Tudo do Pro', '1 TB de armazenamento', 'Gerente de conta dedicado', 'Integrações sob medida', 'SLA de 99,9%'],
     },
   ];
 
   const usage = [
-    { label: 'Users',      used: 12,    limit: 'Unlimited', pct: undefined },
+    { label: 'Usuários',      used: 12,    limit: 'Ilimitado', pct: undefined },
     { label: 'Armazenamento', used: 82,    limit: '100 GB',    pct: 82        },
     { label: 'Chamadas API',  used: 48500, limit: '100.000',   pct: 49        },
     { label: 'Deploys',       used: 23,    limit: '100',       pct: 23        },
@@ -43,12 +43,12 @@
 
 <BillingScreen {currentPlan} {invoices} {plans} {usage} locale="pt-BR"
   copy={{
-    description: 'Plan, usage and invoices.', upgradeCta: 'Fazer upgrade',
-    kpiSpend: 'Gasto mensal', kpiUsers: 'Active users', kpiStorage: 'Armazenamento', kpiApi: 'Chamadas API', kpiApiValue: '48,5k',
-    currentPlanDesc: 'Your active plan and next charge.', nextLabel: 'Next charge:', changePlan: 'Mudar plano',
-    paymentDesc: 'Card on file for charges.', cardholder: 'Titular', expires: 'Validade',
-    usageDesc: 'Consumption for the current period.', noLimit: 'Sem limite',
-    plansTitle: 'Choose your plan', currentChip: 'Atual',
+    description: 'Plano, uso e faturas.', upgradeCta: 'Fazer upgrade',
+    kpiSpend: 'Gasto mensal', kpiUsers: 'Usuários ativos', kpiStorage: 'Armazenamento', kpiApi: 'Chamadas API', kpiApiValue: '48,5k',
+    currentPlanDesc: 'Seu plano ativo e a próxima cobrança.', nextLabel: 'Próxima cobrança:', changePlan: 'Mudar plano',
+    paymentDesc: 'Cartão cadastrado para as cobranças.', cardholder: 'Titular', expires: 'Validade',
+    usageDesc: 'Consumo do período atual.', noLimit: 'Sem limite',
+    plansTitle: 'Escolha seu plano', currentChip: 'Atual',
     paid: 'Pago', failed: 'Falhou',
   }}
 />

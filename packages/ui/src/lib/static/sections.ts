@@ -3,23 +3,9 @@
 // floating link. Same contract as `@codeatlasdev/ui/static` (HTML strings styled by `styles/static.css`, text
 // escaped, markup only through `raw()`); its own entry so a landing page that needs none of them ships none.
 
-import { getGroup } from "../i18n/catalog.js";
-import { staticSite } from "../i18n/groups/staticSite.js";
 import { escapeHtml } from "../utils/html.js";
+import { type Common, cx, heading, level, words } from "./common.js";
 import { el, iconHtml, type Rich, rich, safeUrl, slug } from "./html.js";
-
-interface Common {
-	/** Language of the built-in words. Default `en`. */
-	locale?: string;
-	/** Extra class on the root. */
-	class?: string;
-}
-
-const t = (locale: string | undefined) => getGroup(staticSite, locale ?? "en");
-const cx = (...c: (string | undefined)[]) => c.filter(Boolean).join(" ");
-const heading = (level: number, cls: string, inner: string) =>
-	`<h${level} class="${cls}">${inner}</h${level}>`;
-const level = (n: number | undefined, d: number): number => Math.min(6, Math.max(1, n ?? d));
 
 // ─── Breadcrumbs ─────────────────────────────────────────────────────────────────────────────────────────
 
@@ -147,7 +133,7 @@ export function floatingLink(o: FloatingLinkOptions): string {
 			rel: o.external ? "noopener noreferrer" : undefined,
 		},
 		`${iconHtml(o)}<span class="ca-mk-fab__label">${escapeHtml(o.label)}</span>${
-			o.external ? ` <span class="ca-sr-only">${escapeHtml(t(o.locale).newTab)}</span>` : ""
+			o.external ? ` <span class="ca-sr-only">${escapeHtml(words(o.locale).newTab)}</span>` : ""
 		}`
 	);
 }

@@ -117,10 +117,29 @@ function tokensToCSS(tokens: PresetTokens, name: string | null, rootSel?: string
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `PresetTokens` | `interface PresetTokens { brandMain: string; brandLight: string; brandDark: string; brandContrast: string; brandText: string; brandFill: string; brandFillHover: string; surfaceSunken: string; surfaceBase: string; surfaceRaised: string; surfaceOverlay: string; textPrimary: string; textSecondary: string; textDisabled: string; textHint: string; outlineSubtle: string; outlineDefault: string; outlineStrong: string; outlineControl: string; focusRing: string; focusRingContrast: string; semanticErrorContrast: string; glassBg: string; glassTintUltraThin: string; glassTintThin: string; glassTint: string; glassTintThick: string; glassTintChrome: string; glassTintSolid: string; glassBorder: string; glassShadow: string; glowPrimary: string; glowPrimaryStrong: string; vibrancyLabel: string; vibrancySecondary: string; vibrancyTertiary: string; vibrancyFill: string; vibrancySeparator: string; scrimColor: string; tooltipFg: string; dark: { brandMain: string; brandLight: string; brandDark: string; brandContrast: string; brandText: string; brandFill: string; brandFillHover: string; surfaceSunken: string; surfaceBase: string; surfaceRaised: string; surfaceOverlay: string; textPrimary: string; textSecondary: string; textDisabled: string; textHint: string; outlineControl: string; focusRing: string; focusRingContrast: string; semanticErrorContrast: string; glassBg: string; glowPrimary: string; glowPrimaryStrong: string; vibrancyLabel: string; vibrancySecondary: string; vibrancyTertiary: string; vibrancyFill: string; vibrancySeparator: string; tooltipFg: string; }; }` |  |
+| `PresetTokens` | `interface PresetTokens extends SchemeTokens { outlineSubtle: string; outlineDefault: string; outlineStrong: string; glassTintUltraThin: string; glassTintThin: string; glassTint: string; glassTintThick: string; glassTintChrome: string; glassTintSolid: string; glassBorder: string; glassShadow: string; scrimColor: string; dark: SchemeTokens; }` | A generated preset: the light scheme, the roles only light sets, and the dark scheme. |
+| `SchemeTokens` | `interface SchemeTokens { brandMain: string; brandLight: string; brandDark: string; brandContrast: string; brandText: string; brandFill: string; brandFillHover: string; surfaceSunken: string; surfaceBase: string; surfaceRaised: string; surfaceOverlay: string; textPrimary: string; textSecondary: string; textDisabled: string; textHint: string; outlineControl: string; focusRing: string; focusRingContrast: string; semanticErrorContrast: string; glassBg: string; glowPrimary: string; glowPrimaryStrong: string; vibrancyLabel: string; vibrancySecondary: string; vibrancyTertiary: string; vibrancyFill: string; vibrancySeparator: string; tooltipFg: string; }` | The roles every scheme of a preset sets. |
 | `TokenMap` | `type TokenMap = Record<`--ca-${string}`, string>;` | CSS custom properties of one preset, per scheme. |
 
 ### PresetTokens
+
+| Field | Type | Notes |
+|---|---|---|
+| `outlineSubtle` | `string` |  |
+| `outlineDefault` | `string` |  |
+| `outlineStrong` | `string` |  |
+| `glassTintUltraThin` | `string` |  |
+| `glassTintThin` | `string` |  |
+| `glassTint` | `string` |  |
+| `glassTintThick` | `string` |  |
+| `glassTintChrome` | `string` |  |
+| `glassTintSolid` | `string` |  |
+| `glassBorder` | `string` |  |
+| `glassShadow` | `string` |  |
+| `scrimColor` | `string` |  |
+| `dark` | `SchemeTokens` |  |
+
+### SchemeTokens
 
 | Field | Type | Notes |
 |---|---|---|
@@ -139,22 +158,11 @@ function tokensToCSS(tokens: PresetTokens, name: string | null, rootSel?: string
 | `textSecondary` | `string` |  |
 | `textDisabled` | `string` |  |
 | `textHint` | `string` |  |
-| `outlineSubtle` | `string` |  |
-| `outlineDefault` | `string` |  |
-| `outlineStrong` | `string` |  |
 | `outlineControl` | `string` | Boundary of a field/control: >= 3:1 on every surface and on the 5% text tint of a field (WCAG 1.4.11). |
 | `focusRing` | `string` | Keyboard focus ring: >= 3:1 on every surface and on hover/selected fills (it floats 2px off a brand fill). |
 | `focusRingContrast` | `string` | Text on a fill in the ring colour (a list or menu item under the keyboard): >= 4.5:1. |
 | `semanticErrorContrast` | `string` | Text on `--ca-semantic-error-fill` (>= 4.5:1), the pair of `brandContrast`/`brandFill`. |
 | `glassBg` | `string` |  |
-| `glassTintUltraThin` | `string` |  |
-| `glassTintThin` | `string` |  |
-| `glassTint` | `string` |  |
-| `glassTintThick` | `string` |  |
-| `glassTintChrome` | `string` |  |
-| `glassTintSolid` | `string` |  |
-| `glassBorder` | `string` |  |
-| `glassShadow` | `string` |  |
 | `glowPrimary` | `string` |  |
 | `glowPrimaryStrong` | `string` |  |
 | `vibrancyLabel` | `string` |  |
@@ -162,6 +170,4 @@ function tokensToCSS(tokens: PresetTokens, name: string | null, rootSel?: string
 | `vibrancyTertiary` | `string` |  |
 | `vibrancyFill` | `string` |  |
 | `vibrancySeparator` | `string` |  |
-| `scrimColor` | `string` |  |
 | `tooltipFg` | `string` |  |
-| `dark` | `{ brandMain: string; brandLight: string; brandDark: string; brandContrast: string; brandText: string; brandFill: string; brandFillHover: string; surfaceSunken: string; surfaceBase: string; surfaceRaised: string; surfaceOverlay: string; textPrimary: string; textSecondary: string; textDisabled: string; textHint: string; outlineControl: string; focusRing: string; focusRingContrast: string; semanticErrorContrast: string; glassBg: string; glowPrimary: string; glowPrimaryStrong: string; vibrancyLabel: string; vibrancySecondary: string; vibrancyTertiary: string; vibrancyFill: string; vibrancySeparator: string; tooltipFg: string; }` |  |

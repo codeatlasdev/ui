@@ -46,7 +46,7 @@
   }
 </script>
 
-<section class="ts-roles" aria-labelledby="ts-type-roles">
+<section class="ts-section" aria-labelledby="ts-type-roles">
   <h4 id="ts-type-roles" class="ts-sub">Type roles</h4>
   {#each TYPE_ROLES as role (role)}
     {@const label = TYPE_ROLE_LABELS[role]}
@@ -95,20 +95,6 @@
 </section>
 
 <style>
-  .ts-roles {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-3);
-    min-width: 0;
-  }
-  .ts-sub {
-    margin: 0;
-    font-size: var(--ca-font-size-caption);
-    font-weight: var(--ca-font-weight-semibold);
-    color: var(--ca-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
   .ts-role {
     display: flex;
     flex-direction: column;

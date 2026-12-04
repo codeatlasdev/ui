@@ -13,7 +13,7 @@
   import Dashboard from './Dashboard.svelte';
   import NewUser from './NewUser.svelte';
   import Profile from './Profile.svelte';
-  import Reports from './Reports.svelte';
+  import Reports from '../_shared/ReportsScreen.svelte';
   import Settings from './Settings.svelte';
   import Users from './Users.svelte';
 

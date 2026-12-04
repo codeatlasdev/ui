@@ -6,10 +6,9 @@
 // a time. `enhanceSiteNav()` (`@codeatlasdev/ui/static`) adds what only script can: Escape and click-outside
 // close with focus returned, and the desktop sync for a browser without `::details-content`.
 
-import { getGroup } from "../i18n/catalog.js";
-import { staticSite } from "../i18n/groups/staticSite.js";
 import { escapeHtml } from "../utils/html.js";
 import { actions } from "./blocks.js";
+import { words } from "./common.js";
 import {
 	anchor,
 	attrs,
@@ -53,7 +52,7 @@ const isGroup = (e: StaticLink | NavGroup): e is NavGroup => "items" in e;
 const LABEL = { en: "Main", "pt-BR": "Principal" } as const;
 
 export function siteHeader(o: SiteHeaderOptions): string {
-	const m = getGroup(staticSite, o.locale ?? "en");
+	const m = words(o.locale);
 	const id = o.id ?? "ca-mk-nav";
 	const label = o.label ?? (o.locale === "pt-BR" ? LABEL["pt-BR"] : LABEL.en);
 	const brandHref = escapeHtml(safeUrl(o.brand.href ?? "/"));
