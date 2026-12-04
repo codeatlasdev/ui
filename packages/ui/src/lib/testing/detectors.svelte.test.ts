@@ -50,6 +50,14 @@ const CASES: Case[] = [
 		fixed: `<h1 style="padding:0 16px">Settings</h1><p style="padding:0 16px">This paragraph keeps its gutter on the phone.</p><main><p>Fine content.</p></main>`,
 	},
 	{
+		// #1736: a box wider than the window pushes the whole page sideways; one that scrolls inside itself does not.
+		detector: "sideways-scroll",
+		viewport: [1280, 800],
+		severity: "error",
+		fail: `<main><h1>Report</h1><div data-testid="wide" style="width:1600px;height:40px;background:#eee"></div></main>`,
+		fixed: `<main><h1>Report</h1><div style="overflow-x:auto"><div style="width:1600px;height:40px;background:#eee"></div></div></main>`,
+	},
+	{
 		detector: "sibling-overlap",
 		viewport: [390, 844],
 		severity: "error",
@@ -209,6 +217,12 @@ const CASES: Case[] = [
 		fixed: `<main><div style="display:flex;gap:8px;align-items:center"><button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:#06c;color:#fff">Run all</button><span class="badge" style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#fdd;font-size:12px">stopped</span></div><section><div style="display:flex;gap:8px"><span class="badge" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;background:#fdd">no button here</span></div></section></main>`,
 	},
 ];
+/** The failing page of a detector's case: by name, so a new case never shifts what another test mounts. */
+const failOf = (detector: Case["detector"]): string => {
+	const c = CASES.find((x) => x.detector === detector);
+	if (!c) throw new Error(`no case for ${detector}`);
+	return c.fail;
+};
 
 describe("detectors (#1290, #1003, #1085)", () => {
 	it("has a case for every detector but cls", () => {
@@ -307,7 +321,7 @@ describe("detectors (#1290, #1003, #1085)", () => {
 
 	it("empty-band: the 490px band fails and the limit is an option", async () => {
 		await page.viewport(390, 844);
-		mount(CASES[0].fail);
+		mount(failOf("empty-band"));
 		const [f] = await detect(window);
 		expect(f.rect?.height).toBeGreaterThanOrEqual(490);
 		expect(f.rect?.y).toBeGreaterThan(50);
@@ -341,7 +355,7 @@ describe("detectors (#1290, #1003, #1085)", () => {
 
 	it("an element is named by its selector and rect", async () => {
 		await page.viewport(390, 844);
-		mount(CASES[3].fail);
+		mount(failOf("raw-text"));
 		const f = await detect(window, { only: ["raw-text"] });
 		expect(f.map((x) => x.selector)).toContain(
 			"body:nth-of-type(1) > main:nth-of-type(1) > h1:nth-of-type(1)"
@@ -414,21 +428,21 @@ describe("detect()", () => {
 
 	it("takes a Playwright-like page: anything with evaluate and a keyboard", async () => {
 		await page.viewport(390, 844);
-		mount(CASES[0].fail);
+		mount(failOf("empty-band"));
 		const pressed: string[] = [];
 		const fake = {
 			evaluate: (fn: (a: never) => unknown, arg?: unknown) => Promise.resolve(fn(arg as never)),
 			keyboard: { press: async (k: string) => void pressed.push(k) },
 		};
 		expect(await detect(fake)).toEqual(await detect(window));
-		mount(CASES[5].fail);
+		mount(failOf("focus-after-tap"));
 		await detect(fake, { only: ["focus-after-tap"] });
 		expect(pressed).toEqual(["Enter"]);
 	});
 
 	it("leaves no marker behind", async () => {
 		await page.viewport(390, 844);
-		mount(CASES[5].fail);
+		mount(failOf("focus-after-tap"));
 		await detect(window);
 		expect(document.querySelector("[data-ca-tap]")).toBeNull();
 	});
@@ -484,7 +498,7 @@ describe("detect()", () => {
 
 	it("thresholds are options", async () => {
 		await page.viewport(390, 844);
-		mount(CASES[1].fail);
+		mount(failOf("gutter"));
 		expect(await detect(window, { gutterPx: 2 })).toEqual([]);
 		expect(DEFAULTS.gutterPx).toBe(12);
 	});
