@@ -171,7 +171,11 @@ export function observeShifts(): void {
 		if (!el || el.nodeType !== 1) return null;
 		if (el.id) return `#${CSS.escape(el.id)}`;
 		const parts: string[] = [];
-		for (let n: Element | null = el; n?.parentElement; n = n.parentElement) {
+		for (
+			let n: Element | null = el;
+			n && n.nodeType === 1 && n !== document.documentElement && parts.length < 4;
+			n = n.parentElement
+		) {
 			const t = n.getAttribute("data-testid");
 			if (t) {
 				parts.unshift(`[data-testid="${t}"]`);
@@ -181,7 +185,6 @@ export function observeShifts(): void {
 			for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
 				if (s.tagName === n.tagName) i++;
 			parts.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-			if (parts.length > 3 && document.querySelectorAll(parts.join(" > ")).length < 2) break;
 		}
 		return parts.join(" > ");
 	};
@@ -330,7 +333,11 @@ function inPage([only, o, rawText]: [
 		if (el.id && document.querySelectorAll(`#${CSS.escape(el.id)}`).length === 1)
 			return `#${CSS.escape(el.id)}`;
 		const parts: string[] = [];
-		for (let n: El | null = el; n?.parentElement; n = n.parentElement) {
+		for (
+			let n: El | null = el;
+			n && n.nodeType === 1 && n !== document.documentElement && parts.length < 4;
+			n = n.parentElement
+		) {
 			const t = n.getAttribute("data-testid");
 			if (t) {
 				parts.unshift(`[data-testid="${t}"]`);
@@ -340,8 +347,6 @@ function inPage([only, o, rawText]: [
 			for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
 				if (s.tagName === n.tagName) i++;
 			parts.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-			// Four levels, more until they name one element (#1748: a page of alike demos matched eight).
-			if (parts.length > 3 && document.querySelectorAll(parts.join(" > ")).length < 2) break;
 		}
 		return parts.join(" > ");
 	};
@@ -414,18 +419,17 @@ function inPage([only, o, rawText]: [
 	const vis = all.filter(visible);
 	const textLeaves = vis.filter((el) => ownText(el) !== "");
 	const leavesIn = (el: El) => textLeaves.filter((l) => el.contains(l));
-	const shown = new Set(vis);
-	// The text a person sees in `el`: a `ca-sr-only` label inside lays its text out past its clip (#1748).
+	// The text a person sees in `el`, top to bottom: a `ca-sr-only` label lays it out past its clip (#1748).
 	const seenRects = (el: El): DOMRect[] => {
 		const rects: DOMRect[] = [];
 		const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
 		for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-			if (!n.nodeValue?.trim() || !shown.has(n.parentElement as El)) continue;
+			if (!n.nodeValue?.trim() || !visible(n.parentElement as El)) continue;
 			const range = document.createRange();
 			range.selectNodeContents(n);
 			rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
 		}
-		return rects;
+		return rects.sort((a, b) => a.top - b.top);
 	};
 
 	// What counts as content: an element that draws something itself, a run of its own text, media,
@@ -901,7 +905,6 @@ function inPage([only, o, rawText]: [
 		const CTRL = "a[href],button,[role=tab],[role=menuitem],[role=radio],[role=button]";
 		const lineCount = (el: El) => {
 			const tops = seenRects(el).map((r) => r.top);
-			tops.sort((a, b) => a - b);
 			const fs = px(getComputedStyle(el).fontSize);
 			let n = tops.length ? 1 : 0;
 			for (let i = 1; i < tops.length; i++) if (tops[i] - tops[i - 1] > fs * 0.5) n++;

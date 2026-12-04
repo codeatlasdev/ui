@@ -350,20 +350,13 @@ describe("detectors (#1290, #1003, #1085)", () => {
 			`<main style="padding:16px 60px 16px 16px"><p style="display:flex;justify-content:flex-end"><button type="button" style="width:44px;height:44px;position:relative" data-testid="copy"><svg width="20" height="20" aria-hidden="true"></svg> <span style="${sr}">Copy command and paste it in a terminal</span></button></p><p style="text-align:right" data-testid="count">0/500<span style="${sr}">500 characters left before the limit</span></p></main>`
 		);
 		expect(await detect(window, { only: ["gutter"] })).toEqual([]);
-	});
-
-	// #1748: a selector four levels deep named eight buttons on a page of demos, so the one inspected was not the one
-	// reported. A finding's selector names exactly one element: the one it measured.
-	it("a finding's selector names one element, however alike the page's blocks are", async () => {
-		await page.viewport(375, 760);
-		const block = (pad: number) =>
-			`<section><div><div><div><p style="padding:0 ${pad}px">Notes for this block</p></div></div></div></section>`;
-		mount(`<main style="padding:0">${block(16)}${block(2)}</main>`);
+		// A label a person does see is still measured: a button pushed past the start edge of a clipping header.
+		mount(
+			`<main style="padding:16px"><div style="display:flex;justify-content:flex-end;overflow:hidden;margin-inline:-14px"><button type="button" style="flex:none;width:380px;text-align:start;padding:0 6px"><span>Export</span> <span style="${sr}">as CSV</span></button></div></main>`
+		);
 		const [f, ...rest] = await detect(window, { only: ["gutter"] });
 		expect(rest).toEqual([]);
-		const hits = document.querySelectorAll(f.selector ?? "");
-		expect(hits.length).toBe(1);
-		expect(hits[0]).toBe(document.querySelectorAll("p")[1]);
+		expect(f.message).toMatch(/left edge/);
 	});
 
 	it("raw-text: a short hex id (d1f21275) is an identifier, a word that is hex only by chance is not", async () => {

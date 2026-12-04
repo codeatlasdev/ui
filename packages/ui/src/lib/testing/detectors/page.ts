@@ -174,7 +174,11 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 		if (el.id && document.querySelectorAll(`#${CSS.escape(el.id)}`).length === 1)
 			return `#${CSS.escape(el.id)}`;
 		const parts: string[] = [];
-		for (let n: El | null = el; n?.parentElement; n = n.parentElement) {
+		for (
+			let n: El | null = el;
+			n && n.nodeType === 1 && n !== document.documentElement && parts.length < 4;
+			n = n.parentElement
+		) {
 			const t = n.getAttribute("data-testid");
 			if (t) {
 				parts.unshift(`[data-testid="${t}"]`);
@@ -184,8 +188,6 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 			for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
 				if (s.tagName === n.tagName) i++;
 			parts.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-			// Four levels, more until they name one element (#1748).
-			if (parts.length > 3 && document.querySelectorAll(parts.join(" > ")).length < 2) break;
 		}
 		return parts.join(" > ");
 	};

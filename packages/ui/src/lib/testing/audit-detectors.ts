@@ -200,13 +200,15 @@ function readFocus(): FocusStop | null {
 	const el = document.activeElement;
 	if (!el || el === document.body || el === document.documentElement) return null;
 	const path: string[] = [];
-	for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+	for (
+		let n: Element | null = el;
+		n && n !== document.body && path.length < 4;
+		n = n.parentElement
+	) {
 		let i = 1;
 		for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
 			if (s.tagName === n.tagName) i++;
 		path.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-		// Four levels, more until they name one element (#1748).
-		if (path.length > 3 && document.querySelectorAll(path.join(" > ")).length < 2) break;
 	}
 	const r = el.getBoundingClientRect();
 	const cs = getComputedStyle(el);
