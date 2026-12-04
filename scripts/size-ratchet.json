@@ -210,7 +210,7 @@
 	"packages/ui/src/lib/resource/resource.svelte.ts": 133,
 	"packages/ui/src/lib/room/StageGrid.svelte": 316,
 	"packages/ui/src/lib/room/StageTile.svelte": 266,
-	"packages/ui/src/lib/rules/layout.ts": 412,
+	"packages/ui/src/lib/rules/layout.ts": 340,
 	"packages/ui/src/lib/rules/motion.ts": 189,
 	"packages/ui/src/lib/rules/overlays.ts": 316,
 	"packages/ui/src/lib/rules/reading.ts": 281,

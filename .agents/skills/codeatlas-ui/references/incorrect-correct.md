@@ -217,6 +217,7 @@ const fullName = $derived(`${first} ${last}`);
 | `dead-area` | The first desktop screen has no large empty rectangle | Fill it with columns (`Grid`), an aside, or the content that belongs there (`MasterDetail`); do not stretch a single column across a wide window. |
 | `long-page` | A page is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
+| `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
 | `sibling-overlap` | In-flow siblings do not overlap | Let the layout flow with `Stack` or `Grid` and a `gap`, allow `flex-wrap`, set `min-width: 0` on a shrinking child and remove the absolute position. |
 | `double-gutter` | The page gutter is applied once | Pass `embedded` to the `App*` layout that sits inside a `PageShell`. |
 | `screen-floor` | A screen does not reserve height it may not fill | Use `min-height: var(--ca-vh)` for a full-frame screen only; otherwise let the content set the height. |

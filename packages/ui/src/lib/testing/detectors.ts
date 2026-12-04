@@ -1,5 +1,6 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runner.js";
+import { sidewaysInPage } from "./detectors/sideways.js";
 
 /**
  * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Eighteen checks that run on ANY page
@@ -40,8 +41,8 @@ export type Finding = {
 
 /** Every detector, in the order {@link detect} runs them. */
 export const DETECTORS = [
-	// #1290
-	"empty-band",
+	"sideways-scroll", // #1736: first, the cause of what the others measure on a page too wide
+	"empty-band", // #1290
 	"gutter",
 	"sibling-overlap",
 	"raw-text",
@@ -59,8 +60,7 @@ export const DETECTORS = [
 	"long-connector",
 	"row-alignment",
 	"proportional-digits",
-	// #1085: finish ("done with care")
-	"truncated-with-room",
+	"truncated-with-room", // #1085: finish ("done with care")
 	"edge-mismatch",
 	"tight-stack",
 	"status-as-action",
@@ -1407,7 +1407,7 @@ export async function detect(
 		DetectorThresholds,
 		readonly RegExp[],
 	]);
-	const out = [...findings];
+	const out = [...(want("sideways-scroll") ? await run(sidewaysInPage) : []), ...findings];
 
 	if (want("cls")) {
 		const s = await run(() => {
