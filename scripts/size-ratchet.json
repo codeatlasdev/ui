@@ -109,7 +109,7 @@
 	"packages/ui/src/lib/components/DisplayOptions/display-options.svelte.ts": 169,
 	"packages/ui/src/lib/components/DisplayOptions/DisplayOptions.svelte": 328,
 	"packages/ui/src/lib/components/Docs/CodeTabs.svelte": 285,
-	"packages/ui/src/lib/components/Docs/DocsHeader.svelte": 387,
+	"packages/ui/src/lib/components/Docs/DocsHeader.svelte": 385,
 	"packages/ui/src/lib/components/Docs/DocsSearch.svelte": 388,
 	"packages/ui/src/lib/components/Docs/DocsShell.svelte": 371,
 	"packages/ui/src/lib/components/Drawer/Drawer.svelte": 342,

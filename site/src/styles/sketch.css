@@ -3,10 +3,13 @@
 
 :root {
 	--sk-spiral: 1.25rem;
-	/* The frame of every marketing page is the header's content box (DocsHeader: 1440px wide, --ca-space-5 of
-	   padding), so the brand, the headline and each section start on one vertical line. */
-	--lp-max: var(--ca-docs-max-w, 1440px);
-	--lp-gutter: var(--ca-space-5);
+	/* The site's one frame (#1781): the library's DocsHeader and DocsShell read these two tokens, and every marketing
+	   band reads them through --lp-*, so the brand, the headline and each section start on one vertical line. The
+	   gutter grows with the screen (20px on a phone, 48px wide) and stays narrow enough at 1200px for the header's
+	   section links to fit on one line. */
+	--ca-docs-gutter: clamp(var(--ca-space-5), 3vw, var(--ca-space-12));
+	--lp-max: var(--ca-docs-max-w);
+	--lp-gutter: var(--ca-docs-gutter);
 }
 
 /* ── Page ────────────────────────────────────────────────────────────── */
