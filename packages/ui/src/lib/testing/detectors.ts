@@ -419,6 +419,18 @@ function inPage([only, o, rawText]: [
 	const vis = all.filter(visible);
 	const textLeaves = vis.filter((el) => ownText(el) !== "");
 	const leavesIn = (el: El) => textLeaves.filter((l) => el.contains(l));
+	// The text a person sees in `el`, top to bottom: a `ca-sr-only` label lays it out past its clip (#1748).
+	const seenRects = (el: El): DOMRect[] => {
+		const rects: DOMRect[] = [];
+		const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+		for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+			if (!n.nodeValue?.trim() || !visible(n.parentElement as El)) continue;
+			const range = document.createRange();
+			range.selectNodeContents(n);
+			rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
+		}
+		return rects.sort((a, b) => a.top - b.top);
+	};
 
 	// What counts as content: an element that draws something itself, a run of its own text, media,
 	// a form control, or a painted background/border. A bare wrapper (`<div>` around other things)
@@ -501,9 +513,7 @@ function inPage([only, o, rawText]: [
 			// A control with a label is measured by its text, whether the text is its own or sits in a label
 			// element inside it (`.ca-btn__label`): the markup of a component must not change the verdict.
 			if (ownText(el) || (tag === "BUTTON" && text(el) !== "")) {
-				const range = document.createRange();
-				range.selectNodeContents(el);
-				const rr = [...range.getClientRects()].filter((x) => x.width > 0);
+				const rr = seenRects(el);
 				if (rr.length) {
 					from = Math.min(...rr.map((x) => x.left));
 					to = Math.max(...rr.map((x) => x.right));
@@ -850,9 +860,7 @@ function inPage([only, o, rawText]: [
 				const body = el.closest("p,pre,blockquote");
 				if (body && body !== cand && cand.contains(body)) continue;
 				seen.add(el);
-				const range = document.createRange();
-				range.selectNodeContents(el);
-				const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+				const rects = seenRects(el);
 				if (!rects.length) continue;
 				const tops = rects.map((r) => r.top).sort((a, b) => a - b);
 				const fs = px(getComputedStyle(el).fontSize);
@@ -896,12 +904,7 @@ function inPage([only, o, rawText]: [
 		const ROW = "nav,[role=tablist],[role=toolbar],[role=menubar],[role=radiogroup],[role=group]";
 		const CTRL = "a[href],button,[role=tab],[role=menuitem],[role=radio],[role=button]";
 		const lineCount = (el: El) => {
-			const range = document.createRange();
-			range.selectNodeContents(el);
-			const tops = [...range.getClientRects()]
-				.filter((r) => r.width > 0)
-				.map((r) => r.top)
-				.sort((a, b) => a - b);
+			const tops = seenRects(el).map((r) => r.top);
 			const fs = px(getComputedStyle(el).fontSize);
 			let n = tops.length ? 1 : 0;
 			for (let i = 1; i < tops.length; i++) if (tops[i] - tops[i - 1] > fs * 0.5) n++;

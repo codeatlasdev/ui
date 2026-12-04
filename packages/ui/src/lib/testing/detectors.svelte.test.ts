@@ -341,6 +341,24 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect((await detect(window, { only: ["gutter"] })).length).toBe(1);
 	});
 
+	// #1748: an icon button's label for screen readers (`ca-sr-only`) is clipped to 1px, but its text runs past the
+	// clip in layout; measured through the button it put "Copy command" 3.5px from the right edge of the phone.
+	it("gutter: a visually hidden label inside a control or a counter is not on screen", async () => {
+		await page.viewport(375, 760);
+		const sr = `position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap`;
+		mount(
+			`<main style="padding:16px 60px 16px 16px"><p style="display:flex;justify-content:flex-end"><button type="button" style="width:44px;height:44px;position:relative" data-testid="copy"><svg width="20" height="20" aria-hidden="true"></svg> <span style="${sr}">Copy command and paste it in a terminal</span></button></p><p style="text-align:right" data-testid="count">0/500<span style="${sr}">500 characters left before the limit</span></p></main>`
+		);
+		expect(await detect(window, { only: ["gutter"] })).toEqual([]);
+		// A label a person does see is still measured: a button pushed past the start edge of a clipping header.
+		mount(
+			`<main style="padding:16px"><div style="display:flex;justify-content:flex-end;overflow:hidden;margin-inline:-14px"><button type="button" style="flex:none;width:380px;text-align:start;padding:0 6px"><span>Export</span> <span style="${sr}">as CSV</span></button></div></main>`
+		);
+		const [f, ...rest] = await detect(window, { only: ["gutter"] });
+		expect(rest).toEqual([]);
+		expect(f.message).toMatch(/left edge/);
+	});
+
 	it("raw-text: a short hex id (d1f21275) is an identifier, a word that is hex only by chance is not", async () => {
 		await page.viewport(390, 844);
 		mount(`<main><h1>d1f21275</h1><button>9f3a7c02b1</button></main>`);

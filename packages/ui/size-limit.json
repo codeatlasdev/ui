@@ -37,7 +37,7 @@
 	"./utils/money": 1244,
 	"./utils/format": 2663,
 	"./rules": 20867,
-	"./testing/detectors": 10606,
+	"./testing/detectors": 10652,
 	"./testing/detectors/page": 13191,
 	"./testing/audit": 5989,
 	"./testing/audit/node": 5090,
@@ -58,7 +58,7 @@
 	"./canvas/yjs": 32201,
 	"./canvas/yjs (own code only)": 2130,
 	"./resource (own code, Svelte external)": 617,
-	"dev audit client (dev server only)": 34037,
+	"dev audit client (dev server only)": 34080,
 	"./static/carousel": 1747,
 	"./static/sections": 1763,
 	"./shell/sidebar": 44218

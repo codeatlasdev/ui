@@ -42,7 +42,8 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#inbox
 </div>
 
 <style>
-  .frame { block-size: 34rem; display: flex; flex-direction: column; }
+  /* The screen is a size container: it adds no width of its own, so the frame takes the preview's (#1748). */
+  .frame { inline-size: 100%; block-size: 34rem; display: flex; flex-direction: column; }
   .rows { margin: 0; padding: 0; list-style: none; }
   .row { display: grid; gap: var(--ca-space-1); inline-size: 100%; min-block-size: var(--ca-touch-target); padding: var(--ca-space-3) var(--ca-page-px); text-align: start; background: none; border: 0; color: inherit; cursor: pointer; }
   .row span { color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
