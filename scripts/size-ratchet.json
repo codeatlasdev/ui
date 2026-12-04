@@ -272,7 +272,7 @@
 	"scripts/skill-eval/report.ts": 233,
 	"scripts/skill-eval/run.ts": 332,
 	"scripts/skill-eval/types.ts": 225,
-	"scripts/test-run.ts": 506,
+	"scripts/test-run.ts": 504,
 	"site/functions/_lib/changelog.ts": 273,
 	"site/src/components/atlas/AtlasBrowser.svelte": 263,
 	"site/src/components/changelog/IssueLedger.astro": 240,
