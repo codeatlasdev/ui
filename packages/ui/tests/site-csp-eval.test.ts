@@ -14,9 +14,10 @@ describe("site code and the CSP", () => {
 		/Content-Security-Policy: (.+)/
 	)?.[1];
 
+	// 'wasm-unsafe-eval' compiles WebAssembly only (Shiki's regex engine in CodeSnippet); it runs no string as JS.
 	it("the policy still forbids eval", () => {
 		expect(csp).toContain("script-src");
-		expect(csp).not.toMatch(/'unsafe-eval'|'wasm-unsafe-eval'|'trusted-types-eval'/);
+		expect(csp).not.toMatch(/'unsafe-eval'|'trusted-types-eval'/);
 	});
 
 	it("no site component or script builds code from a string", () => {

@@ -289,7 +289,7 @@
 	"site/src/components/theme/ThemeStudio.svelte": 344,
 	"site/src/data/atlas/atlas.ts": 333,
 	"site/src/data/styles/styles.ts": 858,
-	"site/src/demos-changelog/5.0.0/CheckRun.svelte": 329,
+	"site/src/demos-changelog/5.0.0/CheckRun.svelte": 325,
 	"site/src/demos-changelog/5.0.0/RuleExplorer.svelte": 240,
 	"site/src/demos/catalog.ts": 470,
 	"site/src/lib/changelog/model.ts": 331,
