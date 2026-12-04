@@ -2,9 +2,9 @@
 version: 5.0.0
 date: "2026-12-04"
 headline: "From a component kit to a pattern your AI can follow"
-lede: "5.0.0 is the release where the library starts checking the screens built with it. One command gives your coding agent the skill, the MCP server and a check after every edit; 119 interface rules, each with its check, its reason and its fix, are measured on the rendered page from 320 to 1280 px, in light and dark. Under that sit defaults that make a screen right without anyone asking: text that reads on any brand colour, labels that are never cut at 200% text, every control label centred on its capitals in any font, and pages that never get wider than the phone they are on. The library itself holds no written-out value, and three checks keep size, literals and copies from coming back. The kit grows from 26 entry points to 79 and the root from 157 components to 272: a canvas and a flow editor, rich text and email, AI chat blocks, offline apps, label printing. 587 issues closed in 475 pull requests; the 32 changes you can observe are listed below, each with what to do."
+lede: "5.0.0 is the release where the library starts checking the screens built with it. One command gives your coding agent the skill, the MCP server and a check after every edit; 119 interface rules, each with its check, its reason and its fix, are measured on the rendered page from 320 to 1280 px, in light and dark. Under that sit defaults that make a screen right without anyone asking: text that reads on any brand colour, labels that are never cut at 200% text, every control label centred on its capitals in any font, and pages that never get wider than the phone they are on. The library itself holds no written-out value, and three checks keep size, literals and copies from coming back. The kit grows from 26 entry points to 79 and the root from 157 components to 272: a canvas and a flow editor, rich text and email, AI chat blocks, offline apps, label printing. 597 issues closed in 485 pull requests; the 32 changes you can observe are listed below, each with what to do."
 hero: hero-5-0-0
-description: "@codeatlasdev/ui 5.0.0: the agent loop (init --agents, check, audit, MCP), a registry of 119 interface rules, Screen recipes and the data lifecycle, contrast solved on every brand, text that is never cut, labels on their optical centre, pages measured on a phone, DataTable and Kanban for real work, AI chat blocks, named springs, 53 new entry points, a library with no written-out values, 587 issues closed and the 32 changes to know when you upgrade from 4.x."
+description: "@codeatlasdev/ui 5.0.0: the agent loop (init --agents, check, audit, MCP), a registry of 119 interface rules, Screen recipes and the data lifecycle, contrast solved on every brand, text that is never cut, labels on their optical centre, pages measured on a phone, DataTable and Kanban for real work, AI chat blocks, named springs, 53 new entry points, a library with no written-out values, 597 issues closed and the 32 changes to know when you upgrade from 4.x."
 highlights:
   - id: agent-loop
     title: Your AI builds with it, and is checked by it
@@ -44,14 +44,14 @@ highlights:
     summary: "No written-out value in the library's components or the site's pages, four in ten copied blocks gone, and three checks that only let those counts go down."
   - id: built
     title: How it was built, and what it cost
-    summary: 587 issues in 40 days, four people and several agents, a test suite twice as large, and the sizes and limits this release did not meet.
+    summary: 597 issues in 40 days, four people and several agents, a test suite twice as large, and the sizes and limits this release did not meet.
 headlineNumbers:
-  - value: "587"
+  - value: "597"
     label: Issues closed as done
-    note: "On GitHub between the 4.6.0 tag (2026-10-25 19:30 -03) and 2026-12-04: 394 features, 169 bugs, 24 docs. Not planned and duplicates left out. The full list is at the end of this page."
-  - value: "475"
+    note: "On GitHub between the 4.6.0 tag (2026-10-25 19:30 -03) and 2026-12-04: 395 features, 177 bugs, 25 docs. Not planned and duplicates left out. The full list is at the end of this page."
+  - value: "485"
     label: Merged pull requests
-    note: "Between the 4.6.0 tag and commit bc53e87f, from git log: 232 features, 209 fixes, 34 docs, tests and chores."
+    note: "Between the 4.6.0 tag and commit 38277c0e, from git log: 233 features, 218 fixes, 34 docs, tests and chores."
   - value: "235 to 14"
     label: Findings in screens built by an AI
     note: "Sum over 140 runs (7 tasks, claude:sonnet and claude:haiku, 5 repetitions, without and with the agent layer), scored by codeatlas-ui check and audit after each run. docs/ax-eval/2026-12-02-baseline.md."
@@ -230,12 +230,16 @@ A page wider than the phone is the worst bug a phone can show, because the phone
 
 <Fig id="phone-reflow" />
 
-With the check on, we read the site the way a phone does: 293 routes at 375 px, every docs page included. Each screen it caught got its own fix, and four of them were in the library:
+With the check on, we read the site the way a phone does: 293 routes at 375 px, every docs page included. Each screen it caught got its own fix, and ten of them were in the library:
 
 - `DocsHeader` fits a 320 px screen: the brand name gives way with an ellipsis, the logo and every 44 px control stay.
-- `NavigationMenu variant="pill"` scrolls inside itself when its box is narrower than the bar, instead of widening the page.
+- `NavigationMenu variant="pill"` scrolls inside itself when its box is narrower than the bar, instead of widening the page, and fades the edge that still hides groups, as a wide table does.
 - A definition table stacked into cards no longer scrolls inside its card when the row's title is long code.
 - The development audit overlay is a round badge above the bottom bars on a phone, opens as a sheet, and moves to the other corner when an app's own button sits there.
+- `Screen` sends a header that fits the phone before any script runs: the primary action waits for the bottom bar instead of pushing the first action past the edge, and the header is as tall before hydration as after.
+- A `Screen` with scrolling panes gives a board the height of its frame (it was 0 px in a fixed-height frame), and says "empty" or "failed" in the middle of the pane.
+- `Kanban` on a phone leaves 8 px between its stage tabs and the column, and centres a one-line card label in its 44 px target.
+- The checks themselves got sharper: `gutter` ignores a label meant for screen readers, `sideways-scroll` measures the box a `display: contents` wrapper sits in, and every finding names exactly the one element it measured, even on a page of look-alike blocks.
 
 Markdown tables changed the most. On a phone a table of an identifier and a description used to keep its columns and give the description one word per line. The docs now emit every table as a named scroll region with each cell labelled by its column, and a table of two to four columns stacks into cards below 600 px of its own width:
 
@@ -339,16 +343,16 @@ What keeps it that way is three ratchets on one engine. `lint:size` caps every f
 
 <Section id="built" n={13} title="How it was built, and what it cost">
 
-587 issues closed between the 4.6.0 tag on October 25 and December 4, most of them in two weeks of work: 236 in the week of November 9 and 324 in the week of November 30. The full list, by week and by area, is at the end of this page.
+597 issues closed between the 4.6.0 tag on October 25 and December 4, most of them in two weeks of work: 236 in the week of November 9 and 334 in the week of November 30. The full list, by week and by area, is at the end of this page.
 
 Four people wrote the commits. Fábio Henrique Araújo landed 58 of them, among them the Windows support (his machine found 52 unit tests that assumed `/` in paths, a test runner that joined `PATH` with `:`, and 34 component tests that read the host's locale and transparency settings), the named springs, the pt-BR formatters, money in cents, the accent-blind search, and pt-BR typing in `MoneyInput` and `NumberField`. Luan Coleto fixed the Safari iOS 26 sheet that collapsed to zero height, the edge tokens that did not follow a themed island, and three tests that failed only on a loaded machine. Peter Z made the notification bell controllable, with lazy loading. Several coding agents wrote and reviewed code under the same checks as people; a commit they co-wrote says so.
 
-The suite doubled, from 456 test files to 967, and got faster to run: a change runs only the tests it reaches, a run takes one lock on the machine, CI jobs have a 30 s budget each, and a run over its time budget fails like any other regression. Some of the 587 issues are about the tests themselves: 97 are tooling, from flakes reproduced under load to a full run that took 18 minutes against a 5 minute budget.
+The suite doubled, from 456 test files to 967, and got faster to run: a change runs only the tests it reaches, a run takes one lock on the machine, CI jobs have a 30 s budget each, and a run over its time budget fails like any other regression. Some of the 597 issues are about the tests themselves: 100 are tooling, from flakes reproduced under load to a full run that took 18 minutes against a 5 minute budget.
 
 What it cost, stated plainly:
 
 - **Size.** The gzip ceiling for an app that imports only `Button` went from 25.7 kB to 30.2 kB, and `styles/global.css` from 17.3 kB to 19.2 kB (gzip, `size-limit.json` at the 4.6.0 tag and now; 1 kB is 1000 bytes). Defaults that fix contrast, text and focus for everyone are paid by everyone. The new entries cost nothing until imported.
 - **32 changes you can observe** after upgrading, listed below with what to do; `bunx @codeatlasdev/ui migrate --from 4 --to 5` and the MCP tool `get_migration` give an agent the same list.
-- **Not done.** One test flake (#1035) is still open because it has not been reproduced. One CI job sits at its 30 s budget and failed on it once (#1742). The gutter check still reports three elements that are on screen as past the edge (#1748).
+- **Not done.** One test flake (#1035) is still open because it has not been reproduced in a short run.
 
 </Section>
