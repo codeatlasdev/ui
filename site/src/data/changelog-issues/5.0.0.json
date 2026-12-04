@@ -2,7 +2,7 @@
 	"version": "5.0.0",
 	"from": "@codeatlasdev/ui@4.6.0",
 	"since": "2026-10-25T22:30:36.000Z",
-	"until": "2026-12-03",
+	"until": "2026-12-04",
 	"issues": [
 		{
 			"n": 380,
@@ -3811,6 +3811,307 @@
 			"kind": "docs",
 			"group": "docs",
 			"closed": "2026-12-02"
+		},
+		{
+			"n": 1661,
+			"title": "size: 5 orçamentos acima do limite em site/ax-dx (detectores e centro óptico)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1662,
+			"title": "site/ax-dx: site 5.0, changelog, detectores e paridade de app",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1664,
+			"title": "feat: mobile-first templates, gallery, sidebar mode and a clear site journey",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1666,
+			"title": "fix(focus): a list driven by aria-activedescendant lost its focus ring",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1668,
+			"title": "fix(focus): roving items with an unlisted role may lose the ring",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1670,
+			"title": "feat(focus): one edge on checkbox, radio and chip; a clear highlight in menus and lists; inset ring on scrollers",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1672,
+			"title": "test(focus): a focused option or menu item is checked for the exact ring fill",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1674,
+			"title": "test: three browser tests fail on main (focus-ring color-pick and codetabs-tab, MobilePane header)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1676,
+			"title": "fix(focus): CommandPalette, DocsSearch and editor variables keep the 7.5% tint under the keyboard",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1678,
+			"title": "fix(focus): a checked radio card or chip draws focus flush on an edge already in the ring colour",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1680,
+			"title": "fix(shell): a long mobile header title runs under the trailing actions",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1682,
+			"title": "chore: close known loose ends (InstallPrompt baselines, table card proofs, sidebar optical-center, shell demos)",
+			"kind": "feature",
+			"group": "other",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1684,
+			"title": "refactor(color): one home for sRGB, luminance, contrast, OKLab and parsing",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1685,
+			"title": "refactor: one escapeHtml, one focusable selector, one row-click attribute",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1686,
+			"title": "refactor(date): shared props and state for date and time fields",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1687,
+			"title": "refactor: breakpoints from one scale in CSS and the site",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1688,
+			"title": "docs: one answer per fact for contributors and agents",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1689,
+			"title": "site: one source for nav, theme page name, apply-to-site, URLs and panel CSS",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1690,
+			"title": "chore: file-size ratchet, no new god files",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1691,
+			"title": "refactor(testing): one runner for detect() and detectPage()",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1692,
+			"title": "refactor: one viewport set for audits, compare, init and docs",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1693,
+			"title": "refactor: one clamp, number writer, byte formatter, date formatter, file walker and slug",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1703,
+			"title": "refactor: move large component style blocks to sibling css files",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1706,
+			"title": "refactor(theme): contrast floors and semantic tones from one registry",
+			"kind": "feature",
+			"group": "theme",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1708,
+			"title": "test: one contrast probe for the browser tests",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1710,
+			"title": "docs(skill): every value comes from a token, with a generated token reference",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1712,
+			"title": "lint: a literal colour function is a literal colour",
+			"kind": "feature",
+			"group": "cli",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1715,
+			"title": "site: templates, pages and demos use tokens, not written-out values",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1716,
+			"title": "lib: component CSS uses tokens or named component variables, never written-out values",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1719,
+			"title": "test: ci budget case sits on the 30 s boundary and fails under load",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1721,
+			"title": "refactor(inputs): one source for the field shells, date pickers and menu items",
+			"kind": "feature",
+			"group": "forms",
+			"closed": "2026-12-03"
+		},
+		{
+			"n": 1722,
+			"title": "refactor(display): one source for repeated component CSS and chart/strip logic",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1723,
+			"title": "test: shared harnesses instead of copied test setup",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1724,
+			"title": "refactor: remaining duplicates in static, i18n, palette, testing and the site",
+			"kind": "feature",
+			"group": "docs",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1727,
+			"title": "chore: duplicate ratchet so copies do not come back",
+			"kind": "feature",
+			"group": "tooling",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1731,
+			"title": "dev audit pill covers the bottom nav and content on mobile",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1733,
+			"title": "site: pages scroll sideways on phones (styles index, journey strip)",
+			"kind": "bug",
+			"group": "docs",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1735,
+			"title": "DocsHeader pushes the theme button off a 320px screen",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1736,
+			"title": "dev audit misses a page that scrolls sideways",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1738,
+			"title": "docs: markdown tables are unreadable on phones",
+			"kind": "bug",
+			"group": "docs",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1740,
+			"title": "prose: a stacked table's title keeps long code on one line",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1744,
+			"title": "NavigationMenu pill bar pushes a narrow page sideways",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1745,
+			"title": "Screen record header cuts off its actions on a phone",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-12-04"
 		}
 	]
 }

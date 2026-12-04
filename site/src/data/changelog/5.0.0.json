@@ -1,9 +1,337 @@
 {
 	"version": "5.0.0",
 	"from": "@codeatlasdev/ui@4.6.0",
-	"to": "e5b6f9bb",
-	"date": "",
+	"to": "bc53e87f",
+	"date": "2026-12-04",
 	"changes": [
+		{
+			"title": "screen recipe demos hydrate",
+			"kind": "fix",
+			"area": "agents",
+			"pr": 1747,
+			"issue": 1745,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "pill nav bar scrolls inside a narrow box",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1746,
+			"issue": 1744,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "detect a page that scrolls sideways",
+			"kind": "feat",
+			"area": "components",
+			"pr": 1743,
+			"issue": 1736,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "stacked table titles wrap long code",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1741,
+			"issue": 1740,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "markdown tables stack on phones",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1739,
+			"issue": 1738,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "docs header fits a 320px screen",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1737,
+			"issue": 1735,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "journey strip never widens the page",
+			"kind": "fix",
+			"area": "components",
+			"pr": 1734,
+			"issue": 1733,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "dev audit badge and sheet on mobile",
+			"kind": "fix",
+			"area": "overlays",
+			"pr": 1732,
+			"issue": 1731,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "duplicate ratchet so copies do not come back",
+			"kind": "chore",
+			"area": "components",
+			"pr": 1728,
+			"issue": 1727,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "shared harnesses instead of copied test setup",
+			"kind": "test",
+			"area": "tests",
+			"pr": 1729,
+			"issue": 1723,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor: remaining duplicates in static, i18n, palette, testing and the site",
+			"kind": "feat",
+			"area": "components",
+			"pr": 1730,
+			"issue": 1724,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor(display): one source for repeated component CSS and chart/strip logic",
+			"kind": "feat",
+			"area": "map",
+			"pr": 1725,
+			"issue": 1722,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor(inputs): one source for the field shells, date pickers and menu items",
+			"kind": "feat",
+			"area": "shell",
+			"pr": 1726,
+			"issue": 1721,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "file-size ratchet, no new god files",
+			"kind": "chore",
+			"area": "components",
+			"pr": 1697,
+			"issue": 1690,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "lib: component CSS uses tokens or named component variables, never written-out values",
+			"kind": "feat",
+			"area": "theme",
+			"pr": 1717,
+			"issue": 1716,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "site: templates, pages and demos use tokens, not written-out values",
+			"kind": "feat",
+			"area": "theme",
+			"pr": 1718,
+			"issue": 1715,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "ci budget case sits on the 30 s boundary and fails under load",
+			"kind": "fix",
+			"area": "tests",
+			"pr": 1720,
+			"issue": 1719,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "lint: a literal colour function is a literal colour",
+			"kind": "feat",
+			"area": "cli",
+			"pr": 1714,
+			"issue": 1712,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "every value comes from a token, with a generated token reference",
+			"kind": "fix",
+			"area": "theme",
+			"pr": 1711,
+			"issue": 1710,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "one contrast probe for the browser tests",
+			"kind": "test",
+			"area": "a11y",
+			"pr": 1709,
+			"issue": 1708,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor: one clamp, number writer, byte formatter, date formatter, file walker and slug",
+			"kind": "feat",
+			"area": "forms",
+			"pr": 1704,
+			"issue": 1693,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor(theme): contrast floors and semantic tones from one registry",
+			"kind": "feat",
+			"area": "a11y",
+			"pr": 1707,
+			"issue": 1706,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor: one viewport set for audits, compare, init and docs",
+			"kind": "feat",
+			"area": "cli",
+			"pr": 1701,
+			"issue": 1692,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor: breakpoints from one scale in CSS and the site",
+			"kind": "feat",
+			"area": "cli",
+			"pr": 1702,
+			"issue": 1687,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor: one escapeHtml, one focusable selector, one row-click attribute",
+			"kind": "feat",
+			"area": "forms",
+			"pr": 1699,
+			"issue": 1685,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor(date): shared props and state for date and time fields",
+			"kind": "feat",
+			"area": "components",
+			"pr": 1700,
+			"issue": 1686,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor(testing): one runner for detect() and detectPage()",
+			"kind": "feat",
+			"area": "components",
+			"pr": 1698,
+			"issue": 1691,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "refactor(color): one home for sRGB, luminance, contrast, OKLab and parsing",
+			"kind": "feat",
+			"area": "a11y",
+			"pr": 1696,
+			"issue": 1684,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "site: one source for nav, theme page name, apply-to-site, URLs and panel CSS",
+			"kind": "feat",
+			"area": "shell",
+			"pr": 1695,
+			"issue": 1689,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "one answer per fact for contributors and agents",
+			"kind": "fix",
+			"area": "agents",
+			"pr": 1694,
+			"issue": 1688,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "close known loose ends (InstallPrompt baselines, table card proofs, sidebar optical-center, shell demos)",
+			"kind": "fix",
+			"area": "tests",
+			"pr": 1683,
+			"issue": 1682,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "a long mobile header title runs under the trailing actions",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1681,
+			"issue": 1680,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "a checked radio card or chip draws focus flush on an edge already in the ring colour",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1679,
+			"issue": 1678,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "CommandPalette, DocsSearch and editor variables keep the 7.5% tint under the keyboard",
+			"kind": "fix",
+			"area": "theme",
+			"pr": 1677,
+			"issue": 1676,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "three browser tests fail on main (focus-ring color-pick and codetabs-tab, MobilePane header)",
+			"kind": "fix",
+			"area": "tests",
+			"pr": 1675,
+			"issue": 1674,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "a focused option or menu item is checked for the exact ring fill",
+			"kind": "fix",
+			"area": "theme",
+			"pr": 1673,
+			"issue": 1672,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "one edge on checkbox, radio and chip; a clear highlight in menus and lists; inset ring on scrollers",
+			"kind": "fix",
+			"area": "forms",
+			"pr": 1671,
+			"issue": 1670,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "roving items with an unlisted role may lose the ring",
+			"kind": "fix",
+			"area": "theme",
+			"pr": 1669,
+			"issue": 1668,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "a list driven by aria-activedescendant lost its focus ring",
+			"kind": "fix",
+			"area": "theme",
+			"pr": 1667,
+			"issue": 1666,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "mobile-first templates, sheet snap points, focus engine and site journey",
+			"kind": "feat",
+			"area": "overlays",
+			"pr": 1665,
+			"issue": 5068,
+			"date": "2026-12-03"
+		},
+		{
+			"title": "site 5.0, changelog, detectores e paridade de app",
+			"kind": "feat",
+			"area": "theme",
+			"pr": 1663,
+			"issue": 1661,
+			"date": "2026-12-03"
+		},
 		{
 			"title": "a11y: KpiCard value, RankedBar/list labels and PropertyList terms clip under text-zoom and text-spacing",
 			"kind": "fix",
@@ -3467,7 +3795,7 @@
 	],
 	"changesets": {
 		"major": 29,
-		"minor": 215,
-		"patch": 77
+		"minor": 227,
+		"patch": 117
 	}
 }

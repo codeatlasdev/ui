@@ -1,0 +1,54 @@
+---
+// The phone fix of 5.0, in one picture. Left: a page wider than the phone (the 964 px /styles/ page on a 375 px
+// screen): the phone zooms out and the content runs past its edge (hatched). The check names the box that causes it.
+// Right: the same page with the one line it asks for; content inside the phone, the table stacked into cards.
+import Arrow from "../Arrow.astro";
+import Hatch from "../Hatch.astro";
+import Scene from "../Scene.astro";
+
+interface Props {
+	version?: string;
+	decorative?: boolean;
+}
+const { decorative = false } = Astro.props;
+---
+<Scene
+	{decorative}
+	height={330}
+	title="A page wider than the phone, found and fixed"
+	desc="Two phones. In the first, a page 964 pixels wide sits in a 375 pixel screen: its title and its cards run past the right edge of the phone. A check named sideways-scroll points at the header that is 499 pixels wide in a 375 pixel box. An arrow leads to the second phone, with the same page after grid-template-columns minmax 0 1fr: everything fits inside the screen, and a table shows each row as a card."
+>
+	<!-- Before: the phone and the page that does not fit it -->
+	<rect x="30" y="34" width="128" height="250" rx="16" class="cs-box" />
+	<rect x="44" y="64" width="210" height="22" rx="2" class="cs-paper" />
+	<Hatch x={158} y={64} w={96} h={22} />
+	<path d="M44 102 H140 M44 114 H124" class="cs-line" />
+	<rect x="44" y="132" width="150" height="40" rx="2" class="cs-sunk" />
+	<rect x="200" y="132" width="54" height="40" rx="2" class="cs-sunk" />
+	<Hatch x={158} y={132} w={96} h={40} />
+	<rect x="44" y="184" width="210" height="64" rx="2" class="cs-paper" />
+	<Hatch x={158} y={184} w={96} h={64} />
+	<path d="M158 40 V280" class="cs-dash" />
+	<text x="94" y="304" class="cs-cap cs-mid">964 px in a 375 px phone</text>
+
+	<!-- The finding -->
+	<rect x="270" y="118" width="130" height="64" rx="2" class="cs-paper" />
+	<text x="335" y="140" class="cs-mono cs-mid cs-strong">sideways-scroll</text>
+	<text x="335" y="158" class="cs-mono cs-mid">header is 499 px</text>
+	<text x="335" y="172" class="cs-mono cs-mid">in a 375 px box</text>
+	<Arrow x1={262} y1={150} x2={270} y2={150} />
+	<Arrow x1={400} y1={150} x2={460} y2={150} />
+	<text x="430" y="138" class="cs-cap cs-mid">minmax(0, 1fr)</text>
+
+	<!-- After: the same page inside the phone -->
+	<rect x="470" y="34" width="128" height="250" rx="16" class="cs-box" />
+	<rect x="484" y="64" width="100" height="22" rx="2" class="cs-paper" />
+	<path d="M484 102 H572 M484 114 H556" class="cs-line" />
+	<rect x="484" y="132" width="100" height="40" rx="2" class="cs-sunk" />
+	<rect x="484" y="184" width="100" height="30" rx="2" class="cs-paper" />
+	<rect x="484" y="220" width="100" height="30" rx="2" class="cs-paper" />
+	<path d="M492 194 H530 M492 204 H570 M492 230 H524 M492 240 H566" class="cs-line" />
+	<rect x="574" y="36" width="22" height="18" class="cs-brand" />
+	<text x="585" y="49" class="cs-mono cs-mid cs-onbrand">5.0</text>
+	<text x="534" y="304" class="cs-cap cs-mid">the table rows become cards</text>
+</Scene>

@@ -10,6 +10,8 @@ import Hero500 from "./Hero500.astro";
 import InlineOverlays from "./InlineOverlays.astro";
 import ItemViewer from "./ItemViewer.astro";
 import ModalHover from "./ModalHover.astro";
+import PhoneReflow from "./PhoneReflow.astro";
+import Ratchet from "./Ratchet.astro";
 import SoundEngine from "./SoundEngine.astro";
 import TestPipeline from "./TestPipeline.astro";
 import ThemeStudio from "./ThemeStudio.astro";
@@ -29,6 +31,8 @@ export const SCENES = {
 	"modal-hover": ModalHover,
 	"test-pipeline": TestPipeline,
 	"gate-before-after": GateBeforeAfter,
+	"phone-reflow": PhoneReflow,
+	ratchet: Ratchet,
 } as const;
 
 export type SceneId = keyof typeof SCENES;
