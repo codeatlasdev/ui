@@ -31,6 +31,7 @@
 		"lint:fix": "biome check --write .",
 		"lint:size": "bun scripts/size-ratchet.ts",
 		"lint:literals": "bun scripts/literal-ratchet.ts",
+		"lint:dupes": "bun scripts/dupe-ratchet.ts",
 		"validate": "CA_TEST_LOCK=0 bun scripts/test-run.ts --budget=validate bun scripts/validate.ts",
 		"postinstall": "bun scripts/fix-ts-symlink.js && bun scripts/install-hooks.js",
 		"test": "bun scripts/unit-tests.ts --parallel",
@@ -65,6 +66,9 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
 		"@changesets/cli": "3.1.0",
+		"@jscpd/core": "4.2.5",
+		"@jscpd/finder": "4.3.0",
+		"@jscpd/tokenizer": "4.2.6",
 		"@types/bun": "1.4.5",
 		"@types/node": "26.6.11",
 		"chrome-launcher": "1.2.3",
