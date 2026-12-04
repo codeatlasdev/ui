@@ -34,8 +34,14 @@ const { current } = Astro.props;
 </script>
 
 <style>
-	/* A grid or flex child: without this the phone row's min-content widens the page. */
-	.journey { min-inline-size: 0; }
+	/* Its width comes from the page, never from the phone row (four cards side by side): in any parent, grid,
+	   flex or a plain block, the row's min-content must not widen the page (#1733). The row bleeds to the
+	   screen edge by the gutter of the page it sits in: the landing gutter, or the docs shell's (gallery). */
+	.journey {
+		contain: inline-size;
+		--x-bleed: var(--lp-gutter, var(--ca-space-5));
+	}
+	:global(.ca-docs-main) .journey { --x-bleed: var(--ca-docs-main-px, var(--ca-gutter)); }
 	.journey__list {
 		position: relative;
 		list-style: none;
@@ -93,9 +99,9 @@ const { current } = Astro.props;
 			overflow-x: auto;
 			scroll-snap-type: x mandatory;
 			scrollbar-width: none;
-			margin-inline: calc(var(--lp-gutter, var(--ca-space-5)) * -1);
-			padding-inline: var(--lp-gutter, var(--ca-space-5));
-			scroll-padding-inline: var(--lp-gutter, var(--ca-space-5));
+			margin-inline: calc(var(--x-bleed) * -1);
+			padding-inline: var(--x-bleed);
+			scroll-padding-inline: var(--x-bleed);
 		}
 		.journey__step { scroll-snap-align: start; }
 	}
