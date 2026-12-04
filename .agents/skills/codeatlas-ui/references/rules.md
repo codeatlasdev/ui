@@ -146,7 +146,7 @@ Layout is decided by the width available, never by the device: panes and navigat
 
 ### `empty-band`: No empty stretch of page
 
-- Check: No stretch of page height of 490 px on a phone (60% of a screen on a wider viewport) holds no content.
+- Check: No stretch of page height of 490 px on a phone (60% of a screen on a wider viewport) holds no content; a pane-scrolled `Screen` owns its room.
 - Why: A hole reads as broken or unfinished and pushes the real content below the fold.
 - Fix: Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show.
 - Strength: heuristic · error · check by dom · detector `empty-band`

@@ -149,7 +149,7 @@ export const layout: RuleTopic = {
 			id: "empty-band",
 			title: "No empty stretch of page",
 			check:
-				"No stretch of page height of 490 px on a phone (60% of a screen on a wider viewport) holds no content.",
+				"No stretch of page height of 490 px on a phone (60% of a screen on a wider viewport) holds no content; a pane-scrolled `Screen` owns its room.",
 			why: "A hole reads as broken or unfinished and pushes the real content below the fold.",
 			fix: "Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show.",
 			strength: "heuristic",
