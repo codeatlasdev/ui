@@ -305,11 +305,11 @@
 	},
 	"own-lightbox/light": {
 		"lightbox-close": "borderTopColor=oklch(1 0 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(1 0 0) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
-		"lightbox-nav": "borderTopColor=oklch(1 0 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(1 0 0) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=oklch(1 0 0 / 0.6) 0px 0px 0px 1px inset"
+		"lightbox-nav": "borderTopColor=oklch(1 0 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(1 0 0) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=oklab(1 0 0 / 0.6) 0px 0px 0px 1px inset"
 	},
 	"own-lightbox/dark": {
 		"lightbox-close": "borderTopColor=oklch(1 0 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(1 0 0) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=none",
-		"lightbox-nav": "borderTopColor=oklch(1 0 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(1 0 0) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=oklch(1 0 0 / 0.6) 0px 0px 0px 1px inset"
+		"lightbox-nav": "borderTopColor=oklch(1 0 0) outlineStyle=solid outlineWidth=2px outlineColor=oklch(1 0 0) outlineOffset=2px borderTopLeftRadius=999px borderBottomRightRadius=999px boxShadow=oklab(1 0 0 / 0.6) 0px 0px 0px 1px inset"
 	},
 	"own-install/light": {
 		"install-close": "borderTopColor=oklch(0.2 0.004 55) outlineStyle=solid outlineWidth=2px outlineColor=oklch(0.2 0.004 55) outlineOffset=1px borderTopLeftRadius=4.8px borderBottomRightRadius=4.8px boxShadow=none",
