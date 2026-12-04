@@ -287,6 +287,18 @@ interface Placement {
 	stop(): void;
 }
 
+/** Calls `sync` when the anchor or the layer resizes, or the page scrolls or resizes; returns the undo. */
+function follow(anchor: HTMLElement, node: HTMLElement, sync: () => void): () => void {
+	const ro = new ResizeObserver(sync);
+	for (const el of [anchor, node]) ro.observe(el);
+	const on = (listen: typeof removeEventListener) => {
+		listen("scroll", sync, true);
+		listen("resize", sync);
+	};
+	on(addEventListener);
+	return () => (ro.disconnect(), on(removeEventListener));
+}
+
 /** Anchors with CSS (`anchor-name` / `position-area` / `position-try-fallbacks`) and mirrors the resolved side onto `data-side`. */
 function anchorWithCss(node: HTMLElement, anchor: HTMLElement, o: LayerOptions): Placement {
 	const { side = "bottom", align = "start", sideOffset = 0, flip = true, sameWidth = false } = o;
@@ -317,19 +329,13 @@ function anchorWithCss(node: HTMLElement, anchor: HTMLElement, o: LayerOptions):
 		});
 	};
 	sync();
-	const ro = new ResizeObserver(sync);
-	ro.observe(anchor);
-	ro.observe(node);
-	addEventListener("scroll", sync, true);
-	addEventListener("resize", sync);
+	const unfollow = follow(anchor, node, sync);
 
 	return {
 		update: sync,
 		stop() {
 			cancelAnimationFrame(frame);
-			ro.disconnect();
-			removeEventListener("scroll", sync, true);
-			removeEventListener("resize", sync);
+			unfollow();
 			if (prevAnchorName) anchor.style.setProperty("anchor-name", prevAnchorName);
 			else anchor.style.removeProperty("anchor-name");
 			for (const p of [
@@ -427,18 +433,12 @@ function anchorInline(node: HTMLElement, anchor: HTMLElement, o: LayerOptions): 
 		frame = requestAnimationFrame(place);
 	};
 	place();
-	const ro = new ResizeObserver(sync);
-	ro.observe(anchor);
-	ro.observe(node);
-	addEventListener("scroll", sync, true);
-	addEventListener("resize", sync);
+	const unfollow = follow(anchor, node, sync);
 	return {
 		update: sync,
 		stop() {
 			cancelAnimationFrame(frame);
-			ro.disconnect();
-			removeEventListener("scroll", sync, true);
-			removeEventListener("resize", sync);
+			unfollow();
 			for (const p of ["position", "inset", "margin", "translate", "width", "--ca-anchor-width"])
 				node.style.removeProperty(p);
 		},

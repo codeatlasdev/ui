@@ -5,9 +5,8 @@
 // focusable status line ready to be filled (spoken through `announce()` by `enhanceForm`). `enhanceForm()` (`@codeatlasdev/ui/forms`) then adds the
 // per-field messages, focus and the request on top of the same markup.
 
-import { getGroup } from "../i18n/catalog.js";
-import { staticSite } from "../i18n/groups/staticSite.js";
 import { escapeHtml } from "../utils/html.js";
+import { words } from "./common.js";
 import { attrs, el, type Rich, rich } from "./html.js";
 
 type FieldKind = "text" | "email" | "tel" | "number" | "url" | "date" | "textarea" | "select";
@@ -56,7 +55,7 @@ export function formField(o: FormFieldOptions): string {
 	const kind = o.kind ?? "text";
 	const id = `f-${o.name}`;
 	const descId = o.description ? `${id}-desc` : undefined;
-	const m = getGroup(staticSite, o.locale ?? "en");
+	const m = words(o.locale);
 	const common = {
 		id,
 		name: o.name,

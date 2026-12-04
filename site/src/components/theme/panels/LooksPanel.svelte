@@ -98,18 +98,6 @@
   .ts-stack {
     gap: var(--ca-space-5);
   }
-  .ts-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-3);
-    min-width: 0;
-  }
-  .ts-heading {
-    margin: 0;
-    font-size: var(--ca-font-size-body2);
-    font-weight: var(--ca-font-weight-semibold);
-    color: var(--ca-text-primary);
-  }
   .ts-grid,
   .ts-presets {
     list-style: none;

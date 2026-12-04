@@ -1,23 +1,9 @@
 <script lang="ts">
-  // Reports shared by the admin and app templates. The plan-distribution header and the top-pages
-  // table cells are markup the two templates style differently, so each passes them as snippets
-  // (their scoped CSS stays with the template that renders them).
-  import type { Snippet } from 'svelte';
+  // Reports, the same screen in the admin and the app templates.
   import { PageShell, Card, Grid, KpiCard, KpiGrid, Flex, Button, Tabs, TabsList, TabsTrigger, TabsContent, Select, Chip, SimpleTable } from '@codeatlasdev/ui';
   import { BarChart, LineChart } from '@codeatlasdev/ui/charts';
   import { DollarSign, TrendingUp, Users, ShoppingCart, Download } from '@lucide/svelte';
 
-  interface PlanRow { name: string; value: number }
-  interface TopPage { page: string; visits: number; conv: string; bounce: string }
-  interface Props {
-    /** Header of one plan row: name on the left, percentage on the right. */
-    planHeader: Snippet<[PlanRow]>;
-    /** Header cells of the top-pages table. */
-    topPagesHead: Snippet;
-    /** One body row of the top-pages table. */
-    topPagesRow: Snippet<[TopPage]>;
-  }
-  let { planHeader, topPagesHead, topPagesRow }: Props = $props();
 
   let period = $state('90d');
   const periodOpts = [
@@ -127,7 +113,10 @@
       <div class="plan-bars">
         {#each planData as p}
           <div class="plan-row">
-            {@render planHeader(p)}
+            <Flex justify="between">
+              <span class="plan-name">{p.name}</span>
+              <span class="plan-pct">{p.value}%</span>
+            </Flex>
             <div class="plan-track">
               <div class="ca-bar-fill" style="--bar-w:{p.value}%"></div>
             </div>
@@ -147,11 +136,16 @@
     {/snippet}
     <SimpleTable>
       <thead>
-        <tr>{@render topPagesHead()}</tr>
+        <tr><th>Page</th><th class="num">Visits</th><th class="num">Conv. rate</th><th class="num">Bounce</th></tr>
       </thead>
       <tbody>
         {#each topPages as row}
-          <tr>{@render topPagesRow(row)}</tr>
+          <tr>
+            <td><code class="page-code">{row.page}</code></td>
+            <td class="num">{row.visits.toLocaleString()}</td>
+            <td class="num conv">{row.conv}</td>
+            <td class="num">{row.bounce}</td>
+          </tr>
         {/each}
       </tbody>
     </SimpleTable>
@@ -168,4 +162,9 @@
   .plan-total { display: flex; justify-content: space-between; padding-top: var(--ca-space-4); border-top: 1px solid var(--ca-outline-subtle); }
   .plan-total__label { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .plan-total__value { font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-bold); color: var(--ca-text-primary); }
+  .plan-name  { font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
+  .plan-pct   { font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); }
+  .num { text-align: right; }
+  .page-code { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); background: var(--ca-action-hover); padding: var(--ca-space-0-5) var(--ca-space-1-5); border-radius: var(--ca-radius-xs); font-family: var(--ca-font-mono); }
+  .conv { color: var(--ca-semantic-success); font-weight: var(--ca-font-weight-semibold); }
 </style>

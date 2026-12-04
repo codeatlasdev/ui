@@ -1,5 +1,26 @@
 import { defineGroup } from "../catalog.js";
 
+// Names of systems and browsers: the same in every language.
+const systems = {
+	ios: "iPhone",
+	ipados: "iPad",
+	android: "Android",
+	macos: "macOS",
+	windows: "Windows",
+	linux: "Linux",
+	chromeos: "ChromeOS",
+	unknown: "",
+};
+const browsers = {
+	chrome: "Chrome",
+	edge: "Edge",
+	firefox: "Firefox",
+	safari: "Safari",
+	samsung: "Samsung Internet",
+	opera: "Opera",
+	unknown: "",
+};
+
 export const installPrompt = defineGroup("installPrompt", {
 	en: {
 		title: "Install this app",
@@ -23,25 +44,8 @@ export const installPrompt = defineGroup("installPrompt", {
 			"mac-share": "Click Share in the Safari toolbar.",
 			"add-dock": 'Choose "Add to Dock".',
 		},
-		systems: {
-			ios: "iPhone",
-			ipados: "iPad",
-			android: "Android",
-			macos: "macOS",
-			windows: "Windows",
-			linux: "Linux",
-			chromeos: "ChromeOS",
-			unknown: "",
-		},
-		browsers: {
-			chrome: "Chrome",
-			edge: "Edge",
-			firefox: "Firefox",
-			safari: "Safari",
-			samsung: "Samsung Internet",
-			opera: "Opera",
-			unknown: "",
-		},
+		systems,
+		browsers,
 		welcome: {
 			title: "App installed",
 			description:
@@ -71,25 +75,8 @@ export const installPrompt = defineGroup("installPrompt", {
 			"mac-share": "Clique em Compartilhar na barra de ferramentas do Safari.",
 			"add-dock": 'Escolha "Adicionar ao Dock".',
 		},
-		systems: {
-			ios: "iPhone",
-			ipados: "iPad",
-			android: "Android",
-			macos: "macOS",
-			windows: "Windows",
-			linux: "Linux",
-			chromeos: "ChromeOS",
-			unknown: "",
-		},
-		browsers: {
-			chrome: "Chrome",
-			edge: "Edge",
-			firefox: "Firefox",
-			safari: "Safari",
-			samsung: "Samsung Internet",
-			opera: "Opera",
-			unknown: "",
-		},
+		systems,
+		browsers,
 		welcome: {
 			title: "App instalado",
 			description:

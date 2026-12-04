@@ -7,7 +7,14 @@
 //   outage     if GitHub is down, slow or rate-limited, the last good copy is served (kept for a week) and flagged
 //              `stale`; with nothing cached the error surfaces, and the page serves its own build-time body.
 import { REPO } from "../../../packages/ui/src/cli/agent-guide";
-import { isRelease, type Post, parseGithubReleases, type Release } from "./changelog";
+import {
+	isRelease,
+	type Post,
+	parseGithubReleases,
+	type Release,
+	type RenderedRelease,
+	renderRelease,
+} from "./changelog";
 
 export const TTL = 60;
 const KEEP = 86400 * 7;
@@ -118,4 +125,23 @@ export async function loadPosts(
 	} catch {
 		return {};
 	}
+}
+
+/** The bindings the changelog functions read: a GitHub token (optional) and this deploy's static assets. */
+export interface ChangelogEnv {
+	GITHUB_TOKEN?: string;
+	ASSETS?: { fetch(input: Request | string): Promise<Response> };
+}
+
+/** Every release rendered with its post, as `/changelog.json` and the Atom feed serve them; `?fresh=1` skips the cache. */
+export async function renderedReleases(
+	request: Request,
+	env: ChangelogEnv
+): Promise<{ releases: RenderedRelease[]; stale: boolean }> {
+	const { releases, stale } = await loadReleases({
+		fresh: new URL(request.url).searchParams.get("fresh") === "1",
+		token: env.GITHUB_TOKEN,
+	});
+	const posts = await loadPosts(request, env.ASSETS);
+	return { releases: releases.map((r) => renderRelease(r, posts[r.version])), stale };
 }

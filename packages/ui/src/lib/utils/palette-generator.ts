@@ -9,9 +9,10 @@
 
 import { ERROR_FILL } from "../theme/semantic-tones.js";
 import { hexToRgb, oklchToRgb, rgbToHex, rgbToOklch, WCAG, wcagRatio } from "./color-space.js";
+import { clamp01 } from "./math.js";
 
-export interface PresetTokens {
-	// ── Light ──────────────────────────────────────────────────
+/** The roles every scheme of a preset sets. */
+export interface SchemeTokens {
 	brandMain: string;
 	brandLight: string;
 	brandDark: string;
@@ -33,9 +34,6 @@ export interface PresetTokens {
 	textDisabled: string;
 	textHint: string;
 
-	outlineSubtle: string;
-	outlineDefault: string;
-	outlineStrong: string;
 	/** Boundary of a field/control: >= 3:1 on every surface and on the 5% text tint of a field (WCAG 1.4.11). */
 	outlineControl: string;
 	/** Keyboard focus ring: >= 3:1 on every surface and on hover/selected fills (it floats 2px off a brand fill). */
@@ -46,14 +44,6 @@ export interface PresetTokens {
 	semanticErrorContrast: string;
 
 	glassBg: string;
-	glassTintUltraThin: string;
-	glassTintThin: string;
-	glassTint: string;
-	glassTintThick: string;
-	glassTintChrome: string;
-	glassTintSolid: string;
-	glassBorder: string;
-	glassShadow: string;
 
 	glowPrimary: string;
 	glowPrimaryStrong: string;
@@ -64,57 +54,32 @@ export interface PresetTokens {
 	vibrancyFill: string;
 	vibrancySeparator: string;
 
-	scrimColor: string;
 	tooltipFg: string;
+}
 
-	// ── Dark ───────────────────────────────────────────────────
-	dark: {
-		brandMain: string;
-		brandLight: string;
-		brandDark: string;
-		brandContrast: string;
-		brandText: string;
-		brandFill: string;
-		brandFillHover: string;
+/** A generated preset: the light scheme, the roles only light sets, and the dark scheme. */
+export interface PresetTokens extends SchemeTokens {
+	outlineSubtle: string;
+	outlineDefault: string;
+	outlineStrong: string;
 
-		surfaceSunken: string;
-		surfaceBase: string;
-		surfaceRaised: string;
-		surfaceOverlay: string;
+	glassTintUltraThin: string;
+	glassTintThin: string;
+	glassTint: string;
+	glassTintThick: string;
+	glassTintChrome: string;
+	glassTintSolid: string;
+	glassBorder: string;
+	glassShadow: string;
 
-		textPrimary: string;
-		textSecondary: string;
-		textDisabled: string;
-		textHint: string;
+	scrimColor: string;
 
-		outlineControl: string;
-		focusRing: string;
-		focusRingContrast: string;
-		semanticErrorContrast: string;
-
-		glassBg: string;
-
-		glowPrimary: string;
-		glowPrimaryStrong: string;
-
-		vibrancyLabel: string;
-		vibrancySecondary: string;
-		vibrancyTertiary: string;
-		vibrancyFill: string;
-		vibrancySeparator: string;
-
-		tooltipFg: string;
-	};
+	dark: SchemeTokens;
 }
 
 /** Round to 3 decimal places */
 function r(n: number) {
 	return Math.round(n * 1000) / 1000;
-}
-
-/** Clamp 0–1 */
-function cl(n: number) {
-	return Math.max(0, Math.min(1, n));
 }
 
 // ── WCAG contrast ────────────────────────────────────────────────────────────
@@ -219,7 +184,7 @@ function brandFillPair(
 	}
 	// Hover moves away from the text (darker under white, lighter under ink); back off if it stops reading.
 	const dir = text === "white" ? -1 : 1;
-	let hoverL = r(cl(fillL + dir * 0.06));
+	let hoverL = r(clamp01(fillL + dir * 0.06));
 	while (!ok(hoverL, text) && hoverL !== fillL) hoverL = r(hoverL - dir * 0.005);
 	return { fillL, hoverL, contrast: text === "white" ? WHITE : INK };
 }
@@ -230,7 +195,7 @@ function brandFillPair(
  */
 function lift(from: number, dir: 1 | -1, pass: (L: number) => boolean): number {
 	let L = from;
-	while (!pass(L) && L > 0 && L < 1) L = r(cl(L + dir * 0.005));
+	while (!pass(L) && L > 0 && L < 1) L = r(clamp01(L + dir * 0.005));
 	return L;
 }
 
@@ -250,13 +215,8 @@ function neighbours(scheme: "light" | "dark", surfaces: RGB[]): Neighbours {
 	return { surfaces, fills };
 }
 
-/**
- * Disabled label: >= 3:1 on every surface and on the disabled fill over it (so a disabled
- * control stays legible without opacity). Same hue/chroma family as the text ramp.
- */
-function solveTextDisabled(scheme: "light" | "dark", h: number, n: Neighbours): string {
-	const c = scheme === "light" ? 0.008 : 0.007;
-	const bgs = [...n.surfaces, ...n.fills];
+/** A near-neutral of hue `h` and chroma `c`, >= 3:1 on every background in `bgs`: from mid-grey toward the ink. */
+function neutralAt3(scheme: "light" | "dark", h: number, c: number, bgs: RGB[]): string {
 	const L = lift(scheme === "light" ? 0.62 : 0.5, scheme === "light" ? -1 : 1, (l) =>
 		bgs.every((b) => ratioOf(encoded(l, c, h), b) >= 3 + MARGIN)
 	);
@@ -264,17 +224,22 @@ function solveTextDisabled(scheme: "light" | "dark", h: number, n: Neighbours): 
 }
 
 /**
+ * Disabled label: >= 3:1 on every surface and on the disabled fill over it (so a disabled
+ * control stays legible without opacity). Same hue/chroma family as the text ramp.
+ */
+const solveTextDisabled = (scheme: "light" | "dark", h: number, n: Neighbours): string =>
+	neutralAt3(scheme, h, scheme === "light" ? 0.008 : 0.007, [...n.surfaces, ...n.fills]);
+
+/**
  * Field/control boundary: opaque ink >= 3:1 on every surface and on the 5% text tint a field
  * is filled with. Opaque (not alpha) so it does not depend on what is behind.
  */
 function solveOutlineControl(scheme: "light" | "dark", h: number, n: Neighbours): string {
-	const a = ACTION[scheme];
-	const bgs = [...n.surfaces, ...n.surfaces.map((s) => blend(a.ink, 0.05, s))];
-	const c = 0.008;
-	const L = lift(scheme === "light" ? 0.62 : 0.5, scheme === "light" ? -1 : 1, (l) =>
-		bgs.every((b) => ratioOf(encoded(l, c, h), b) >= 3 + MARGIN)
-	);
-	return `oklch(${L.toFixed(3)} ${c} ${h})`;
+	const ink = ACTION[scheme].ink;
+	return neutralAt3(scheme, h, 0.008, [
+		...n.surfaces,
+		...n.surfaces.map((s) => blend(ink, 0.05, s)),
+	]);
 }
 
 /**
@@ -381,14 +346,14 @@ export const DARK_BRAND_LIFT = 0.09;
  */
 export function generatePreset(hue: number, chroma = 0.21, lightL = 0.54): PresetTokens {
 	const h = r(hue % 360);
-	const c = r(cl(chroma));
-	const L = r(cl(lightL));
+	const c = r(clamp01(chroma));
+	const L = r(clamp01(lightL));
 
 	// ── Light-mode brand ────────────────────────────────────────
 	const lightFill = brandFillPair(L, c, h, "light");
 
 	// ── Dark-mode brand (brighter so it reads on dark bg) ───────
-	const darkL = r(cl(L + DARK_BRAND_LIFT));
+	const darkL = r(clamp01(L + DARK_BRAND_LIFT));
 	const darkC = r(c * 0.98);
 	// Fill chroma matches brand-main; text on the fill is chosen by real WCAG contrast.
 	const darkFill = brandFillPair(darkL, darkC, h, "dark");
@@ -418,15 +383,15 @@ export function generatePreset(hue: number, chroma = 0.21, lightL = 0.54): Prese
 	const errorContrast = onFill(ERROR_FILL.l, ERROR_FILL.c, ERROR_FILL.h);
 
 	// Glass bg uses hue for light, neutral for dark
-	const glassBg = `oklch(${r(cl(0.97))} 0.003 ${h} / 0.82)`;
+	const glassBg = `oklch(${r(clamp01(0.97))} 0.003 ${h} / 0.82)`;
 
 	return {
 		// ── Light brand ───────────────────────────────────────────
 		brandMain: `oklch(${L} ${c} ${h})`,
-		brandLight: `oklch(${r(cl(L + 0.09))} ${r(c * 0.9)} ${h})`,
-		brandDark: `oklch(${r(cl(L - 0.11))} ${r(c * 0.95)} ${h})`,
+		brandLight: `oklch(${r(clamp01(L + 0.09))} ${r(c * 0.9)} ${h})`,
+		brandDark: `oklch(${r(clamp01(L - 0.11))} ${r(c * 0.95)} ${h})`,
 		brandContrast: lightFill.contrast,
-		brandText: solveBrandText("light", r(cl(L - 0.11)), r(c * 0.95), h, nL),
+		brandText: solveBrandText("light", r(clamp01(L - 0.11)), r(c * 0.95), h, nL),
 		brandFill: `oklch(${lightFill.fillL} ${c} ${h})`,
 		brandFillHover: `oklch(${lightFill.hoverL} ${r(c * 0.95)} ${h})`,
 
@@ -479,10 +444,10 @@ export function generatePreset(hue: number, chroma = 0.21, lightL = 0.54): Prese
 		// ── Dark ──────────────────────────────────────────────────
 		dark: {
 			brandMain: `oklch(${darkL} ${r(c * 0.98)} ${h})`,
-			brandLight: `oklch(${r(cl(darkL + 0.09))} ${r(c * 0.87)} ${h})`,
-			brandDark: `oklch(${r(cl(darkL - 0.11))} ${r(c * 0.97)} ${h})`,
+			brandLight: `oklch(${r(clamp01(darkL + 0.09))} ${r(c * 0.87)} ${h})`,
+			brandDark: `oklch(${r(clamp01(darkL - 0.11))} ${r(c * 0.97)} ${h})`,
 			brandContrast: darkFill.contrast,
-			brandText: solveBrandText("dark", r(cl(darkL + 0.09)), r(c * 0.87), h, nD),
+			brandText: solveBrandText("dark", r(clamp01(darkL + 0.09)), r(c * 0.87), h, nD),
 			brandFill: `oklch(${darkFill.fillL} ${darkC} ${h})`,
 			brandFillHover: `oklch(${darkFill.hoverL} ${r(c * 0.97)} ${h})`,
 

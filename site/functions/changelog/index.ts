@@ -2,18 +2,14 @@
 // releases GitHub lists right now (edge-cached about a minute). If GitHub is down the last good copy is served; with none the
 // static build's own body is served untouched (the offline fallback), so the page is never empty.
 import { renderRelease } from "../_lib/changelog";
-import { edgeHeaders, loadReleases } from "../_lib/edge";
+import { type ChangelogEnv, edgeHeaders, loadReleases } from "../_lib/edge";
 import { changelogBody } from "../_lib/page";
 
 const OPEN = "<!--CHANGELOG-->";
 const CLOSE = "<!--/CHANGELOG-->";
 const HTML = { "content-type": "text/html; charset=utf-8" };
 
-interface Env {
-	GITHUB_TOKEN?: string;
-}
-
-export const onRequestGet: PagesFunction<Env> = async ({ request, next, env }) => {
+export const onRequestGet: PagesFunction<ChangelogEnv> = async ({ request, next, env }) => {
 	// `next()` serves the static asset for this path: the shell, and the offline fallback body between the markers.
 	// Always the GET body: a HEAD request would get an empty asset and look like a missing build.
 	const html = await (await next(new Request(request.url))).text();

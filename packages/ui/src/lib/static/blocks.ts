@@ -4,9 +4,8 @@
 // tokens). Nothing here emits a `<script>` or needs hydration: in Astro render it with
 // `<Fragment set:html={hero({ … })} />`. Text is escaped; markup passes only through `raw()`.
 
-import { getGroup } from "../i18n/catalog.js";
-import { staticSite } from "../i18n/groups/staticSite.js";
 import { escapeHtml } from "../utils/html.js";
+import { type Common, cx, heading, level, words } from "./common.js";
 import {
 	anchor,
 	attrs,
@@ -21,23 +20,10 @@ import {
 	safeUrl,
 } from "./html.js";
 
-interface Common {
-	/** Language of the built-in words. Default `en`. */
-	locale?: string;
-	/** Extra class on the root. */
-	class?: string;
-}
-
-const t = (locale: string | undefined) => getGroup(staticSite, locale ?? "en");
-const cx = (...c: (string | undefined)[]) => c.filter(Boolean).join(" ");
-const heading = (level: number, cls: string, inner: string) =>
-	`<h${level} class="${cls}">${inner}</h${level}>`;
-const level = (n: number | undefined, d: number): number => Math.min(6, Math.max(1, n ?? d));
-
 /** A row of call-to-action links: the first is primary, the others secondary, unless `variant` says. */
 export function actions(links: StaticLink[], locale?: string): string {
 	if (!links.length) return "";
-	const nt = t(locale).newTab;
+	const nt = words(locale).newTab;
 	return `<div class="ca-mk-actions">${links
 		.map((l, i) =>
 			anchor(l, `ca-mk-btn ca-mk-btn--${l.variant ?? (i === 0 ? "primary" : "secondary")}`, nt)
@@ -126,7 +112,7 @@ export interface CardGridOptions extends Common {
 }
 
 export function cardGrid(o: CardGridOptions): string {
-	const nt = t(o.locale).newTab;
+	const nt = words(o.locale).newTab;
 	const lvl = level(o.headingLevel, 3);
 	const card = (c: CardItem) => {
 		const title = c.href
@@ -169,7 +155,7 @@ export interface TeamGridOptions extends Common {
 }
 
 export function teamGrid(o: TeamGridOptions): string {
-	const nt = t(o.locale).newTab;
+	const nt = words(o.locale).newTab;
 	const lvl = level(o.headingLevel, 3);
 	const base = o.id ?? "ca-mk-team";
 	const member = (m: TeamMember, n: number) => {
@@ -212,7 +198,7 @@ export interface LogoGridOptions extends Common {
 }
 
 export function logoGrid(o: LogoGridOptions): string {
-	const nt = t(o.locale).newTab;
+	const nt = words(o.locale).newTab;
 	const item = (i: LogoItem) => {
 		const logo = img({ alt: i.name, ...i.logo }, "ca-mk-logo__img");
 		const body = i.href
@@ -314,7 +300,7 @@ export interface FooterOptions extends Common {
 }
 
 export function siteFooter(o: FooterOptions): string {
-	const m = t(o.locale);
+	const m = words(o.locale);
 	const brand = o.brand
 		? `<div class="ca-mk-footer__brand">${
 				o.brand.logo
@@ -379,7 +365,7 @@ export function videoFacade(o: VideoFacadeOptions): string {
 	if (!/^[\w-]+$/.test(o.id)) throw new Error(`videoFacade: invalid ${o.provider} id "${o.id}"`);
 	const p = VIDEO[o.provider];
 	const src = o.poster ?? { src: p.poster(o.id) };
-	const label = `${t(o.locale).playVideo}: ${o.title}`;
+	const label = `${words(o.locale).playVideo}: ${o.title}`;
 	const ratio = o.ratio;
 	if (ratio !== undefined && !/^\d+(?:\.\d+)?(?: ?\/ ?\d+(?:\.\d+)?)?$/.test(ratio))
 		throw new Error(`videoFacade: invalid ratio "${ratio}"`);

@@ -41,7 +41,7 @@
   <p class="ts-hint">Unset roles keep the generated value. Set only what you want to pin.</p>
 
   {#each ROLE_GROUPS as group (group.title)}
-    <section class="ts-group" aria-labelledby="ts-roles-{group.title}">
+    <section class="ts-section" aria-labelledby="ts-roles-{group.title}">
       <h4 id="ts-roles-{group.title}" class="ts-sub">{group.title}</h4>
       {#each group.roles as role (role)}
         {@const label = ROLE_LABELS[role]}
@@ -90,20 +90,6 @@
     margin: 0;
     font-size: var(--ca-font-size-caption);
     color: var(--ca-text-secondary);
-  }
-  .ts-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ca-space-3);
-    min-width: 0;
-  }
-  .ts-sub {
-    margin: 0;
-    font-size: var(--ca-font-size-caption);
-    font-weight: var(--ca-font-weight-semibold);
-    color: var(--ca-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
   .ts-unset,
   .ts-set {
