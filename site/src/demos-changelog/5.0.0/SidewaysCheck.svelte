@@ -73,10 +73,12 @@ h1{margin:0;font-size:var(--ca-sw-title);line-height:1.15}.lead{margin:0;color:v
 </div>
 
 <style>
-  /* The phone is 360 px wide, always: the detector measures the frame's own viewport. */
-  .sw { --ca-sw-phone-w: 360px; --ca-sw-phone-h: 300px; display: grid; gap: var(--ca-space-4); }
+  /* The phone is 360 px wide, always: the detector measures the frame's own viewport. The demo is a flex item of the
+     live stage; a size container has no content width, so it takes the stage's width itself. */
+  .sw { --ca-sw-phone-w: 360px; --ca-sw-phone-h: 300px; display: grid; gap: var(--ca-space-4); container-type: inline-size; inline-size: 100%; }
   .sw__row { display: grid; gap: var(--ca-space-4); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 720px) { .sw__row { grid-template-columns: var(--ca-sw-phone-w) minmax(0, 1fr); } }
+  /* Side by side only when the demo's own column holds the phone and a readable result. */
+  @container (min-width: 600px) { .sw__row { grid-template-columns: var(--ca-sw-phone-w) minmax(0, 1fr); } }
   .sw__phone { inline-size: 100%; max-inline-size: var(--ca-sw-phone-w); block-size: calc(var(--ca-sw-phone-h) * var(--sw-scale)); overflow: hidden; border: var(--ca-border-width) solid var(--ca-outline-default); border-radius: var(--ca-radius-lg); }
   .sw__phone iframe { inline-size: var(--ca-sw-phone-w); block-size: var(--ca-sw-phone-h); border: 0; transform: scale(var(--sw-scale)); transform-origin: 0 0; }
   .sw__out { display: grid; align-content: start; gap: var(--ca-space-2); min-inline-size: 0; }
