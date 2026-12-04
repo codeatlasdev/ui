@@ -1,9 +1,9 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
 import { settled } from "../../../../tests/settled";
-import { setLocale } from "../../i18n/index.js";
 import { withTheme } from "../../testing";
 import CodeSnippet from "./CodeSnippet.svelte";
 
@@ -15,9 +15,7 @@ afterEach(() => {
 	for (const region of document.querySelectorAll("[data-ca-announcer]")) region.textContent = "";
 });
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("CodeSnippet", () => {
 	it("shows the raw code first, then swaps in the shiki-highlighted block", async () => {

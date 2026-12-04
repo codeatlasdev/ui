@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
-import { setLocale } from "../i18n/index.js";
+import { usePortuguese } from "../../../tests/locale";
 import Harness from "./CepField.test.svelte";
 import type { CepAddress } from "./types";
 
@@ -22,9 +22,7 @@ function deferred<T>() {
 	return { promise, resolve, reject };
 }
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("CepField", () => {
 	it("masks the CEP and a11y is clean", async () => {

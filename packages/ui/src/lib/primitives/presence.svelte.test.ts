@@ -2,11 +2,11 @@ import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
+import { frame } from "../../../tests/dom";
 import { settled } from "../../../tests/settled";
 import PresenceBlock from "./PresenceBlock.test.svelte";
 import { createPresence } from "./presence.svelte.js";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const exiting = (el: Element) => el.getAnimations().filter((a) => a.playState === "running");
 // Holds the exit animation still, so "stays present while it plays" is a property of the animation
 // being unfinished, not of how long the machine takes to reach a timer. The primitive looks at the

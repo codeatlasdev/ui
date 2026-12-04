@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame, live } from "../../../../tests/dom";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./EditableList.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const grip = (name: string) => document.querySelector(`[aria-label="Move ${name}"]`) as HTMLElement;
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
 const visible = (el: Element) => {
 	const r = el.getBoundingClientRect();
 	return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;

@@ -2,13 +2,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { found, frame } from "../../../../tests/dom";
 import Harness from "./WorkspaceFrame.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-const found = <T extends Element>(el: T | null | undefined, what: string): T => {
-	expect(el, what).toBeTruthy();
-	return el as T;
-};
 const q = (c: Element, sel: string) => found(c.querySelector<HTMLElement>(sel), sel);
 
 afterEach(() => page.viewport(1280, 800));

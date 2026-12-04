@@ -1,18 +1,16 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
 import { entries } from "../../../../tests/docs-search";
 import { ringColors } from "../../../../tests/focus-ring";
-import { setLocale } from "../../i18n/index.js";
+import { usePortuguese } from "../../../../tests/locale";
 import DocsSearchHarness from "./DocsSearchHarness.test.svelte";
 import type { DocsSearchEntry } from "./types";
 
 const input = () => page.getByRole("combobox", { name: "Buscar" });
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("DocsSearch", () => {
 	it("opens focused on the input with the hint and passes axe", async () => {

@@ -1,15 +1,14 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { entries } from "../../../../tests/docs-search";
+import { usePortuguese } from "../../../../tests/locale";
 import { throttleBudget, useCpuThrottle } from "../../../../tests/throttle";
-import { setLocale } from "../../i18n/index.js";
 import DocsSearchHarness from "./DocsSearchHarness.test.svelte";
 
 const input = () => page.getByRole("combobox", { name: "Buscar" });
 
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 // #97: the same flow as DocsSearch.svelte.test.ts under CDP CPU throttling, so the slow-CI behaviour
 // (every Playwright step costing hundreds of ms) is reproduced on demand.

@@ -1,10 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
+import { bodySizedByContent } from "../../../../tests/panel-body";
 import { settled } from "../../../../tests/settled";
 import { VIEWPORTS } from "../../../../tests/viewports";
-import { setLocale } from "../../i18n/index.js";
 import Harness from "./Sheet.test.svelte";
 
 const open = async (props = {}) => {
@@ -16,9 +17,7 @@ const open = async (props = {}) => {
 	return { screen, trigger, dialog };
 };
 
-// The close button label comes from the pt-BR catalog, so these tests run in that locale.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("Sheet", () => {
 	it("opens with title, description, body and footer; no axe violations", async () => {
@@ -78,29 +77,10 @@ describe("Sheet", () => {
 	// #1535: Safari on iOS 26 sizes this content-height panel from its children's flex base, so a `flex: 1`
 	// body (base 0) collapsed to its padding and only the header and footer showed. Playwright's WebKit does
 	// not reproduce it: the content-sized base is the contract, the geometry is what it must keep.
-	describe("body is sized by its content (#1535)", () => {
-		const measure = async (rows: number) => {
-			await page.viewport(...VIEWPORTS.mobile);
-			await open({ rows });
-			await settled();
-			const panel = document.querySelector(".ca-sheet") as HTMLElement;
-			const body = document.querySelector(".ca-sheet__body") as HTMLElement;
-			expect(getComputedStyle(body).flexBasis).toBe("auto");
-			expect(body.clientHeight).toBeGreaterThan(0);
-			return { panel, body };
-		};
-
-		it("short content: the body shows all of it", async () => {
-			const { body } = await measure(0);
-			expect(body.scrollHeight).toBe(body.clientHeight);
-		});
-
-		it("tall content: the panel stops at max-height and the body scrolls", async () => {
-			const { panel, body } = await measure(80);
-			const max = Number.parseFloat(getComputedStyle(panel).maxHeight);
-			expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(max);
-			expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
-		});
+	bodySizedByContent("body is sized by its content (#1535)", "ca-sheet", async (rows) => {
+		await page.viewport(...VIEWPORTS.mobile);
+		await open({ rows });
+		await settled();
 	});
 
 	describe("swipe to dismiss (bottom sheet)", () => {

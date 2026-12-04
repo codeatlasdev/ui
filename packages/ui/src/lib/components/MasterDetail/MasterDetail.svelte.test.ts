@@ -1,13 +1,12 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
-import { setLocale } from "../../i18n/index.js";
+import { usePortuguese } from "../../../../tests/locale";
 import { bridgeOverlaysToHistory, type OverlayBridge } from "../../utils/overlay-history.js";
 import Harness from "./MasterDetail.test.svelte";
 
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 const text = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.textContent;
 const visible = (el: Element | null) =>

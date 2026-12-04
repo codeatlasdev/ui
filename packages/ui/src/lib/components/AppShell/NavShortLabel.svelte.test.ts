@@ -1,21 +1,13 @@
-import { Folder } from "@lucide/svelte";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { mod } from "../../../../tests/nav-fixtures";
 import BottomNav from "./BottomNav.svelte";
 import type { NavModule } from "./types.js";
 
 // #1339: the bottom bar needs its own short caption per tab ("Ajustes" for "Configurações") without
 // changing the label the rail and panel show, and captions must neither be cut nor run together.
-const mod = (id: string, label: string, extra: Partial<NavModule> = {}): NavModule => ({
-	id,
-	label,
-	icon: Folder,
-	basePath: `/${id}`,
-	items: [{ id: `${id}-i`, label: "Item", icon: Folder, path: `/${id}/a` }],
-	...extra,
-});
 const modules = [
 	mod("overview", "Visão geral", { shortLabel: "Início" }),
 	mod("chats", "Chats"),

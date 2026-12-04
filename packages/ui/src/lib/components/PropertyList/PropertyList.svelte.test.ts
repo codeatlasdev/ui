@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./PropertyList.test.svelte";
-
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
 describe("PropertyList (#1053)", () => {
 	it("is a definition list; an editable row is a button named label and value", async () => {

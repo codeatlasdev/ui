@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./SpreadsheetGrid.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const cell = (c: Element, r: number, col: number) =>
 	c.querySelector<HTMLElement>(`[data-cell="${r}:${col}"]`) as HTMLElement;
 const active = () => document.activeElement as HTMLElement;

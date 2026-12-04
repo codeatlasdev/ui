@@ -1,26 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
+import { found, frame, key, live } from "../../../tests/dom";
 import Harness from "./EventCalendar.test.svelte";
 import type { CalendarEvent } from "./types.js";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-const key = async (el: Element, k: string, init: KeyboardEventInit = {}) => {
-	el.dispatchEvent(
-		new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init })
-	);
-	await frame();
-};
-const live = () =>
-	Array.from(document.querySelectorAll("[data-ca-announcer]"))
-		.map((el) => el.textContent)
-		.join("|");
 const state = (c: Element) => c.querySelector("[data-testid=state]")?.textContent ?? "";
-// Lookups assert that the element exists, so a missing one is a failed expectation, not a TypeError.
-const found = <T extends Element>(el: T | null | undefined, what: string): T => {
-	expect(el, what).toBeTruthy();
-	return el as T;
-};
 const cell = (c: Element, day: string) =>
 	found(c.querySelector<HTMLElement>(`[data-day="${day}"]`), `cell ${day}`);
 const evt = (c: Element, text: string) =>

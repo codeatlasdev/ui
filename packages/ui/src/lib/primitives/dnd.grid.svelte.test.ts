@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../tests/a11y";
+import { frame, live } from "../../../tests/dom";
 import Harness from "./dnd.grid.test.svelte";
 import type { DndDropEvent } from "./dnd.js";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const key = (el: HTMLElement, k: string) => {
 	el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 	return frame();
 };
-const live = () =>
-	Array.from(document.querySelectorAll("[data-ca-announcer]"))
-		.map((el) => el.textContent)
-		.join("|");
 
 describe("dnd zones in a grid", () => {
 	it("a keyboard lift starts on startZone and arrows follow navigate", async () => {

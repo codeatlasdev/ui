@@ -1,18 +1,15 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
+import { TEXT_PROBES, useTextProbeReset } from "../../../../tests/page-probe";
 import { settled } from "../../../../tests/settled";
 import PageNav from "./PageNav.test.svelte";
 import { detectPage } from "./page.js";
 
 // #1643: the navigation components, with long realistic labels, must come out of the text-zoom and
 // text-spacing detectors with nothing owned by the library, on a phone and on a desktop.
-afterEach(async () => {
-	document.documentElement.removeAttribute("style");
-	await page.viewport(414, 896);
-});
+useTextProbeReset();
 
-const ONLY = { only: ["text-zoom", "text-spacing"] };
 const WHICH = [
 	"app-settings",
 	"shell",
@@ -39,7 +36,7 @@ describe("text probes on the navigation components (#1643)", () => {
 				await page.viewport(w, h);
 				const screen = await render(PageNav, { which });
 				await settled();
-				for (const f of await detectPage(window, ONLY))
+				for (const f of await detectPage(window, TEXT_PROBES))
 					if (f.owner === "library") cut.add(`${w}px ${f.rule} ${f.message}`);
 				screen.unmount();
 			}

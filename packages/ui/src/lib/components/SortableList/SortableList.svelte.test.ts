@@ -2,19 +2,17 @@ import { describe, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame, live } from "../../../../tests/dom";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import type { SortableListReorder } from "./SortableList.svelte";
 import Harness from "./SortableList.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const rows = () =>
 	[...document.querySelectorAll("[data-dnd-item]")].map((e) => e.getAttribute("data-dnd-item"));
 const grip = (id: string) =>
 	document.querySelector(`[data-dnd-item="${id}"] .ca-sortable__grip`) as HTMLElement;
 const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
-const live = () =>
-	[...document.querySelectorAll("[data-ca-announcer]")].map((e) => e.textContent).join("|");
 const key = (el: HTMLElement, k: string) => {
 	el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 	return frame();

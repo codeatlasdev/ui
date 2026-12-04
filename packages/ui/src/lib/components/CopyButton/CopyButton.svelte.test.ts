@@ -1,7 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
-import { setLocale } from "../../i18n/index.js";
+import { usePortuguese } from "../../../../tests/locale";
 import CopyButton from "./CopyButton.svelte";
 
 const iconName = (btn: Element) => btn.querySelector("svg")?.getAttribute("class") ?? "";
@@ -11,9 +11,7 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 /** Text currently spoken by the shared polite live region. */
 const announced = () => document.querySelector('[data-ca-announcer="polite"]')?.textContent;

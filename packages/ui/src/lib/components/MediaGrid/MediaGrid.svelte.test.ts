@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { settled } from "../../../../tests/settled";
 import { touchTarget } from "../../../../tests/touch-target";
 import type { MediaGridItem } from "./MediaGrid.svelte";
@@ -19,7 +20,6 @@ const img = (n: number, extra: Partial<MediaGridItem> = {}): MediaGridItem => ({
 const images = (n: number) => Array.from({ length: n }, (_, i) => img(i + 1));
 
 const tiles = (c: Element) => Array.from(c.querySelectorAll<HTMLElement>(".ca-media-grid__tile"));
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 async function loaded(c: Element) {
 	await expect
 		.poll(

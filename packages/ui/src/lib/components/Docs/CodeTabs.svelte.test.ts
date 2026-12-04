@@ -1,8 +1,8 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
-import { setLocale } from "../../i18n/index.js";
+import { usePortuguese } from "../../../../tests/locale";
 import DocsHarness from "./DocsHarness.test.svelte";
 
 afterEach(() => {
@@ -11,9 +11,7 @@ afterEach(() => {
 	localStorage.removeItem("ca-codetabs");
 });
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("CodeTabs", () => {
 	it("renders a tablist with the first tab selected and only its panel visible; passes axe", async () => {

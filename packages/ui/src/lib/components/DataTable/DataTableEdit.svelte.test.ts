@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./DataTableEdit.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const trigger = (c: Element, name: string) =>
 	Array.from(c.querySelectorAll<HTMLElement>("button.ca-datatable__edit")).find(
 		(b) => b.getAttribute("aria-label") === name

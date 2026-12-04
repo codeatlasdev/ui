@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { emojiData } from "../../emoji/emoji.js";
 import ButtonHarness from "./EmojiButton.test.svelte";
 import Harness from "./EmojiPicker.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const settle = async () => {
 	for (let i = 0; i < 3; i++) await frame();
 };

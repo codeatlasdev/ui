@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./DataTableBehaviour.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const scroller = (c: Element) =>
 	c.querySelector<HTMLElement>(".ca-datatable__scroll") as HTMLElement;
 const tableOf = (c: Element) => c.querySelector("table") as HTMLElement;

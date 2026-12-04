@@ -1,4 +1,4 @@
-import { FileText, Home, Settings, Users } from "@lucide/svelte";
+import { FileText, Folder, Home, Settings, Users } from "@lucide/svelte";
 import type { NavItem, NavModule } from "../src/lib/components/AppShell/types";
 
 /** Navigation data the shell and palette harnesses share (one place, so a harness only states what it varies). */
@@ -47,3 +47,13 @@ export const generalModule: NavModule = {
 		{ id: "reports", label: "Reports", icon: FileText, path: "/reports" },
 	],
 };
+
+/** A module `/${id}` with one item and a Folder icon: what a test varies is the label and `extra` (fullLabel, shortLabel...). */
+export const mod = (id: string, label: string, extra: Partial<NavModule> = {}): NavModule => ({
+	id,
+	label,
+	icon: Folder,
+	basePath: `/${id}`,
+	items: [{ id: `${id}-i`, label: "Item", icon: Folder, path: `/${id}/a` }],
+	...extra,
+});

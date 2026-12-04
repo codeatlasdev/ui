@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { usePortuguese } from "../../../../tests/locale";
 import { settled } from "../../../../tests/settled";
-import { setLocale } from "../../i18n/index.js";
 import Harness from "./Lightbox.test.svelte";
 import Gallery from "./LightboxGallery.test.svelte";
 
@@ -17,9 +17,7 @@ const open = async (props = {}) => {
 	return { screen, trigger, dialog };
 };
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("Lightbox", () => {
 	it("opens from the keyboard showing the image with its alt; no axe violations", async () => {

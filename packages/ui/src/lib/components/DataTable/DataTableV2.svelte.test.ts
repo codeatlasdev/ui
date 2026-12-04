@@ -2,17 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame, key, live } from "../../../../tests/dom";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import LocaleHarness from "./DataTableV2.locale.test.svelte";
 import Harness from "./DataTableV2.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-const key = async (el: Element, k: string, init: KeyboardEventInit = {}) => {
-	el.dispatchEvent(
-		new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init })
-	);
-	await frame();
-};
 const titles = (c: Element, group?: string) =>
 	Array.from(
 		c.querySelectorAll(group ? `tbody[data-group="${group}"] tr[data-row]` : "tbody tr[data-row]")
@@ -21,10 +15,6 @@ const grip = (c: Element, title: string) =>
 	Array.from(c.querySelectorAll<HTMLElement>("button.ca-datatable__grip")).find((b) =>
 		b.getAttribute("aria-label")?.includes(title)
 	) as HTMLElement;
-const live = () =>
-	Array.from(document.querySelectorAll("[data-ca-announcer]"))
-		.map((el) => el.textContent)
-		.join("|");
 
 describe("DataTable row groups", () => {
 	it("renders one tbody per group with a collapsible header", async () => {

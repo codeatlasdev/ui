@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { frame } from "../../../../tests/dom";
 import { touchTarget } from "../../../../tests/touch-target";
 import { VIEWPORTS } from "../../../../tests/viewports";
 import Harness from "./DisplayOptionsHarness.test.svelte";
 import type { DisplayStorage } from "./display-options.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 const waitFor = (fn: () => boolean) => expect.poll(fn, { timeout: 30_000 }).toBe(true);
 const trigger = () => document.querySelector(".ca-display-options__trigger") as HTMLButtonElement;
 const dialog = () => document.querySelector("[role=dialog]") as HTMLElement | null;

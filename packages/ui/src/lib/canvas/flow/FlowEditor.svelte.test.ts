@@ -2,21 +2,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
+import { key as domKey, found, frame, live } from "../../../../tests/dom";
 import type { CanvasDoc } from "../core/types.js";
 import Harness from "./FlowEditor.test.svelte";
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-const key = async (el: Element, k: string, init: KeyboardEventInit = {}) => {
-	el.dispatchEvent(
-		new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init })
-	);
-	await frame();
-	await frame();
-};
-const live = () =>
-	Array.from(document.querySelectorAll("[data-ca-announcer]"))
-		.map((el) => el.textContent)
-		.join("|");
+const key = (el: Element, k: string, init: KeyboardEventInit = {}) => domKey(el, k, init, 2);
 /** What a person does to a native select: pick an option, which fires `input` and `change`. */
 function choose(select: HTMLSelectElement, value: string) {
 	select.value = value;
@@ -24,10 +14,6 @@ function choose(select: HTMLSelectElement, value: string) {
 	select.dispatchEvent(new Event("change", { bubbles: true }));
 }
 const out = (c: Element) => c.querySelector("[data-testid=state]")?.textContent ?? "";
-const found = <T extends Element>(el: T | null | undefined, what: string): T => {
-	expect(el, what).toBeTruthy();
-	return el as T;
-};
 const q = <T extends HTMLElement = HTMLElement>(c: Element, sel: string) =>
 	found(c.querySelector<T>(sel), sel);
 const byLabel = (c: Element, label: string) =>

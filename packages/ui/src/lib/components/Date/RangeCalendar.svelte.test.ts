@@ -1,14 +1,12 @@
 import { CalendarDate } from "@internationalized/date";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { checkA11y } from "../../../../tests/a11y";
-import { setLocale } from "../../i18n/index.js";
+import { usePortuguese } from "../../../../tests/locale";
 import DateHarness from "./DateHarness.test.svelte";
 
-// These tests assert the Portuguese wording of the catalog.
-beforeAll(() => setLocale("pt-BR"));
-afterAll(() => setLocale("en"));
+usePortuguese();
 
 describe("RangeCalendar", () => {
 	it("renders pt-BR heading and passes axe", async () => {

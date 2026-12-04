@@ -1,31 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cdp, page, userEvent } from "vitest/browser";
+import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
+import { playwrightLike } from "../../../../tests/page-probe";
 import { settled } from "../../../../tests/settled";
-import { detectPage, PAGE_DETECTORS, type PageLike } from "../../testing/detectors/page.js";
+import { detectPage, PAGE_DETECTORS } from "../../testing/detectors/page.js";
 import { DETECTORS, detect } from "../../testing/detectors.js";
 import Harness from "./AppListCards.test.svelte";
 
 // #1632: the list recipe (AppList + SimpleTable responsive="cards") must come out of every detector the audit runs
 // with nothing, at the phone widths and the tablet, in both schemes.
-
-/** The slice of a Playwright `Page` the detectors drive, over Vitest browser mode (Chromium). */
-const pw = (): PageLike => ({
-	evaluate: (fn, arg) => Promise.resolve(fn(arg as never)),
-	keyboard: {
-		press: async (key) => {
-			await userEvent.keyboard(`{${key}}`);
-		},
-	},
-	setViewportSize: async ({ width, height }) => {
-		await page.viewport(width, height);
-	},
-	emulateMedia: async ({ reducedMotion }) => {
-		await cdp().send("Emulation.setEmulatedMedia", {
-			features: [{ name: "prefers-reduced-motion", value: reducedMotion ?? "" }],
-		});
-	},
-});
 
 afterEach(async () => {
 	document.documentElement.classList.remove("dark");
@@ -39,7 +22,7 @@ const PAGE_ONLY = PAGE_DETECTORS.filter((d) => d !== "reflow" && d !== "part-ove
 const audit = async () =>
 	[
 		...(await detect(window, { only: NO_TAP })),
-		...(await detectPage(pw(), { only: PAGE_ONLY })),
+		...(await detectPage(playwrightLike(), { only: PAGE_ONLY })),
 	].map((f) => `${f.rule ?? f.detector}: ${f.message} (${f.selector})`);
 
 describe("AppList cards recipe (#1632)", () => {
