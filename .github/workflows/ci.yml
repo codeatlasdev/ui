@@ -17,8 +17,10 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Lint + types
+  # The lints and the type check were one job of 19-33 s against the 30 s budget (#1742); svelte-check alone is 11-17 s,
+  # so it runs beside the lints instead of after them.
+  lint:
+    name: Lint
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -37,6 +39,24 @@ jobs:
       - run: bun run lint && bun run lint:size && bun run lint:literals
       - run: bun run lint:tokens && bun run themes:check
         working-directory: packages/ui
+      - uses: ./.github/actions/budget
+
+  types:
+    name: Types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !**/__screenshots__/
+      - run: echo "CI_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup
+        with:
+          bun-cache: "false"
       # svelte-check resolves the package to src (packages/ui/tsconfig.json paths): no build needed. `--tsgo` (the
       # native TypeScript) halves it and reports the same type errors and Svelte warnings (#1354).
       - run: bun run check

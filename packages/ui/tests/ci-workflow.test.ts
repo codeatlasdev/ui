@@ -67,6 +67,17 @@ describe("CI workflow stays the 30-second gate (#1354)", () => {
 			"e2e: last step is not ./.github/actions/budget",
 		]);
 	});
+
+	// svelte-check took 11-17 s of a job whose lints and install took the rest: the job sat at 19-33 s against 30 s and
+	// went red on the same code (#1742). The type check is the slowest step, so it runs in a job of its own.
+	it("runs the type check in a job of its own, beside the lints", () => {
+		const commands = (job: Job) =>
+			(job.steps ?? []).map((s) => s.run ?? "").filter((r) => r.startsWith("bun "));
+		const typed = Object.values(workflow.jobs).filter((j) =>
+			commands(j).some((r) => /^bun run check\b/.test(r))
+		);
+		expect(typed.map(commands)).toEqual([["bun run check"]]);
+	});
 });
 
 const ACTIONS = join(import.meta.dir, "../../../.github/actions");
