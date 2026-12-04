@@ -14,5 +14,6 @@
 </div>
 
 <style>
-  .frame { block-size: 34rem; overflow: auto; }
+  /* The screen is a size container: it adds no width of its own, so the frame takes the preview's (#1748). */
+  .frame { inline-size: 100%; block-size: 34rem; overflow: auto; }
 </style>

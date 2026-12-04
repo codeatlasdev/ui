@@ -28,7 +28,12 @@ export function sidewaysInPage(): Finding[] {
 			cause = el;
 	}
 	const parts: string[] = [];
-	for (let n = cause; n && n !== de && parts.length < 4; n = n.parentElement)
+	// Four levels, longer when they name more than one element (#1748).
+	for (
+		let n = cause;
+		n && n !== de && (parts.length < 4 || document.querySelectorAll(parts.join(" > ")).length > 1);
+		n = n.parentElement
+	)
 		parts.unshift(
 			`${n.tagName.toLowerCase()}:nth-of-type(${[...(n.parentElement?.children ?? [])].filter((c) => c.tagName === n?.tagName).indexOf(n) + 1})`
 		);
