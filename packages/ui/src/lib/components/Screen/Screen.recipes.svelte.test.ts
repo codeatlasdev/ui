@@ -138,6 +138,19 @@ describe("Recipes: scroll owner", () => {
 				expect(scrollers.filter((el) => !el.classList.contains("ca-page-shell"))).toEqual([]);
 			screen.unmount();
 		});
+
+	// #1760: in a frame of fixed height that is a flex column (a docs demo, a panel), the page's grid sized the body to
+	// its content (`align-items: start`), so a board that grows into the room (flex 1 1 0) was 0px tall.
+	it("board: the panes take the height a fixed flex frame gives them", async () => {
+		await page.viewport(390, 844);
+		const screen = await renderState("board", "full");
+		const frame = screen.container.querySelector<HTMLElement>("[data-testid=frame]");
+		frame?.setAttribute("style", "width:100%;display:flex;flex-direction:column;block-size:34rem");
+		await frames();
+		const board = screen.container.querySelector(".ca-kanban") as HTMLElement;
+		expect(board.getBoundingClientRect().height).toBeGreaterThan(200);
+		screen.unmount();
+	});
 });
 
 describe("Recipes: actions by width", () => {

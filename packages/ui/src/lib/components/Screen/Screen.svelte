@@ -522,14 +522,14 @@
     .ca-screen-frame--bleed > :global(.ca-page-shell) { padding-inline: 0; padding-bottom: 0; }
     .ca-screen-frame--bleed :global(.ca-page-shell__header),
     .ca-screen-frame--bleed :global(.ca-page-shell__filters) { padding-inline: var(--ca-page-px); }
-    .ca-screen-frame--panes :global(.ca-page-shell__header),
-    .ca-screen-frame--panes :global(.ca-page-shell__filters) { flex: none; }
+    .ca-screen-frame--panes :global(:is(.ca-page-shell__header, .ca-page-shell__filters)) { flex: none; }
     .ca-screen-frame--panes :global(.ca-page-shell__frame) { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column; }
     .ca-screen-frame--panes :global(.ca-page-shell__layout) { flex: 1 1 0; min-block-size: 0; grid-template-rows: minmax(0, 1fr); }
-    .ca-screen-frame--panes :global(.ca-page-shell__main) { min-block-size: 0; display: flex; flex-direction: column; }
+    .ca-screen-frame--panes :global(.ca-page-shell__main) { min-block-size: 0; display: flex; flex-direction: column; align-self: stretch; } /* the grid's row: a 0px board, #1760 */
     .ca-screen__stack { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column; }
     .ca-screen__fill { flex: 1 1 0; min-block-size: 0; }
     .ca-screen__fill > :global(.ca-boundary) { block-size: 100%; }
+    .ca-screen-frame--panes :global(:is(.ca-screen__fill, .ca-md__master) > .ca-boundary:is([data-state='empty'], [data-state='error'])) { display: grid; place-content: center; min-block-size: 100%; } /* said in the pane's middle, #1760 */
     @media (max-width: 599.98px) {
       .ca-screen-frame--bleed :global(.ca-page-shell__header),
       .ca-screen-frame--bleed :global(.ca-page-shell__filters) { padding-inline: var(--ca-page-px-sm); }

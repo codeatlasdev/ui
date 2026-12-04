@@ -328,6 +328,18 @@ describe("detectors (#1290, #1003, #1085)", () => {
 		expect(await detect(window, { emptyBandPx: 600 })).toEqual([]);
 	});
 
+	// #1760: a Screen whose panes scroll is one window tall; a short list at the top of it leaves the pane's own room.
+	it("empty-band: the room below short content in a pane-scrolled Screen is not a hole", async () => {
+		await page.viewport(390, 844);
+		const screen = (cls: string) =>
+			`<main><h1>Inbox</h1></main><div class="${cls}" style="height:780px"><ul><li>Two messages</li><li>Today</li></ul></div><footer><p>Help</p></footer>`;
+		mount(screen("ca-screen-frame--panes"));
+		expect(await detect(window, { only: ["empty-band"] })).toEqual([]);
+		// The same page outside such a frame still has its hole.
+		mount(screen("plain"));
+		expect((await detect(window, { only: ["empty-band"] })).length).toBe(1);
+	});
+
 	it("gutter: the 1x1 live region of announce() hugging the edge is not text", async () => {
 		await page.viewport(390, 844);
 		// What `announce()` appends (utils/announce.ts): fixed, 1px, -1px margin, clipped.

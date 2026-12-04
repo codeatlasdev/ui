@@ -429,12 +429,12 @@ function inPage([only, o, rawText]: [
 				: Math.max(o.emptyBandPx, Math.round(o.emptyBandScreens * vh));
 		const spans: [number, number][] = [];
 		for (const el of vis) {
-			if (!isContent(el)) continue;
-			if (getComputedStyle(el).position === "fixed") continue;
+			const pane = el.classList.contains("ca-screen-frame--panes"); // a pane-scrolled Screen's own room (#1760)
+			if ((!pane && !isContent(el)) || getComputedStyle(el).position === "fixed") continue;
 			const r = box(el) as { y: number; height: number };
 			if (r.height <= 0) continue;
 			// A leaf that only paints and spans over a third of the page is the hole's own background.
-			if (!isMedia(el) && ownText(el) === "" && r.height > pageH / 3) continue;
+			if (!pane && !isMedia(el) && ownText(el) === "" && r.height > pageH / 3) continue;
 			spans.push([r.y, r.y + r.height]);
 		}
 		spans.sort((a, b) => a[0] - b[0]);
