@@ -88,61 +88,61 @@ Pass a [`createResource`](/docs/feedback/boundary/) as `resource` and the screen
 
 ## record
 
-<Demo title="A deal" description="Resize the frame: properties come beside the summary from 840 px, the activity as a third pane from 1600 px." src={RecordSrc}><Record /></Demo>
+<Demo title="A deal" description="Resize the frame: properties come beside the summary from 840 px, the activity as a third pane from 1600 px." src={RecordSrc}><Record client:visible /></Demo>
 
 Header actions by width, the entity's facts in the main column. `aside` is the properties, `feed` the activity. Below 840 px they follow the summary in that order.
 
 ## list
 
-<Demo title="Deals" description="An empty state with the next step; filters in the supporting pane." src={ListSrc}><List /></Demo>
+<Demo title="Deals" description="An empty state with the next step; filters in the supporting pane." src={ListSrc}><List client:visible /></Demo>
 
 The wide page, anchored at the start. Put an `AppList` or a table with `embedded` in the body; `aside` holds saved views or filters.
 
 ## board
 
-<Demo title="Pipeline" description="The page does not scroll: each column does." src={BoardSrc}><Board /></Demo>
+<Demo title="Pipeline" description="The page does not scroll: each column does." src={BoardSrc}><Board client:visible /></Demo>
 
 One pane. The screen is one window tall and the board fills what the header leaves, so the columns scroll inside it. Give the screen a parent with a height (the shell's content area is one). On a phone the board becomes one stage per screen with its tab strip, from `Kanban` itself.
 
 ## dashboard
 
-<Demo title="This month" description="KPI tiles, next steps and activity; the skeleton uses the height of a tile." src={DashboardSrc}><Dashboard /></Demo>
+<Demo title="This month" description="KPI tiles, next steps and activity; the skeleton uses the height of a tile." src={DashboardSrc}><Dashboard client:visible /></Demo>
 
 The centred wide page. KPIs in the main column (`KpiGrid`), `aside` for what to do next, `feed` for activity. The skeleton cards are as tall as a KPI tile (`--ca-boundary-card`).
 
 ## settings
 
-<Demo title="Notifications" description="Grouped switches in a reading column; help beside it from 840 px." src={SettingsSrc}><Settings /></Demo>
+<Demo title="Notifications" description="Grouped switches in a reading column; help beside it from 840 px." src={SettingsSrc}><Settings client:visible /></Demo>
 
 A reading column, one primary to save. Use `AppSettings` with `embedded` for a settings editor with sections.
 
 ## form
 
-<Demo title="Edit deal" description="The reading column and a preview; Save and Cancel are the same at every width." src={FormSrc}><Form /></Demo>
+<Demo title="Edit deal" description="The reading column and a preview; Save and Cancel are the same at every width." src={FormSrc}><Form client:visible /></Demo>
 
 A reading column. Pass `backHref` for the way out. Below 900 px the primary moves to the bar at the bottom, where a thumb reaches it.
 
 ## wizard
 
-<Demo title="New deal" description="The steps are a progress bar on a phone and a list beside the step from 840 px." src={WizardSrc}><Wizard /></Demo>
+<Demo title="New deal" description="The steps are a progress bar on a phone and a list beside the step from 840 px." src={WizardSrc}><Wizard client:visible /></Demo>
 
 Pass `steps` and bind `step`. Back is a secondary and Continue the primary, the same two at every width. For one question per screen with a draft kept, see [StepWizard](/docs/inputs/step-wizard/); this recipe is the page around a form of several steps.
 
 ## master-detail
 
-<Demo title="Inbox" description="Pick a conversation. Below 840 px the thread opens as a full-screen pane." src={MasterDetailSrc}><MasterDetail /></Demo>
+<Demo title="Inbox" description="Pick a conversation. Below 840 px the thread opens as a full-screen pane." src={MasterDetailSrc}><MasterDetail client:visible /></Demo>
 
 Composes [`MasterDetail`](/docs/layout/master-detail/): the list and the detail side by side from 840 px, the detail as a full-screen pane with a back button below it, and `aside` as a third pane from 1600 px. The panes scroll inside the screen. `master` gets the data of `resource`; `unselected` shows in the detail's place until a row is picked.
 
 ## focus
 
-<Demo title="Review proposal" description="One column, a back link and one decision; no side panes at any width." src={FocusSrc}><Focus /></Demo>
+<Demo title="Review proposal" description="One column, a back link and one decision; no side panes at any width." src={FocusSrc}><Focus client:visible /></Demo>
 
 A centred reading column (44 rem) and no panes: nothing competes with the decision. Pass `backHref`; the primary is the decision and the secondary the other way out.
 
 ## auth
 
-<Demo title="Welcome back" description="The brand panel appears beside the form from 840 px." src={AuthSrc}><Auth /></Demo>
+<Demo title="Welcome back" description="The brand panel appears beside the form from 840 px." src={AuthSrc}><Auth client:visible /></Demo>
 
 Composes [`AuthLayout`](/docs/layout/auth-layout/) and `AuthCard`: the entity is the card's heading, `children` the form, `primary` and `secondary` are the buttons under it (the same set at every width) and `aside` the panel beside it. It sits outside the app shell: no rail, no bottom bar.
 

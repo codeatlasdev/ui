@@ -39276,7 +39276,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#a-deal",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -39367,7 +39367,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -39459,7 +39459,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#pipeline",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -39556,7 +39556,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#this-month",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -39650,7 +39650,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#notifications",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -39744,7 +39744,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#edit-deal",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -39838,7 +39838,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#new-deal",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -39929,7 +39929,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#inbox",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -40020,7 +40020,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#review-proposal",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
@@ -40111,7 +40111,7 @@
 					]
 				}
 			],
-			"interactive": false,
+			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#welcome-back",
 			"needs": "@codeatlasdev/ui@4.6.0"
 		},
