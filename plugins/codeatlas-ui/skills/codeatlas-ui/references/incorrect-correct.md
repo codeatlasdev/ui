@@ -198,6 +198,12 @@ const fullName = $derived(`${first} ${last}`);
 | `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
 | `focus-indicator-appearance` | The focus indicator is at least 2 px and 3:1 | Draw focus with `--ca-focus-ring` and `--ca-focus-offset` only; do not thin it or recolor it in the app. |
 
+### Controls
+
+| Rule | Correct | Fix |
+|---|---|---|
+| `label-overflow` | A control's label fits inside it | Let the control take its content's width (`min-inline-size: max-content`, not equal columns), shorten the label, or move the action into a menu. Never squeeze actions into a fixed grid on a phone. |
+
 ### Layout and navigation
 
 | Rule | Correct | Fix |

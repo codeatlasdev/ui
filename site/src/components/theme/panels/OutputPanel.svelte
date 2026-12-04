@@ -5,21 +5,20 @@
   } from "@codeatlasdev/ui";
   import { CodeSnippet } from "@codeatlasdev/ui/code";
   import { onMount } from "svelte";
-  import { applyToSite, readApplied, resetSite } from "~/lib/apply-site";
-  import { SITE_OFF_KEY } from "~/lib/theme-keys";
-  import { agentPrompt, cssSource, shareURL, siteTheme, themeSource, wiringSource } from "../studio-output";
+  import type { SiteApply } from "../site-apply.svelte";
+  import { agentPrompt, cssSource, shareURL, themeSource, wiringSource } from "../studio-output";
   import { decodeState, encodeState, type StudioState } from "../studio-state";
   import { extractCode } from "./output-model";
 
   interface Props {
     theme: StudioState;
-    /** The site's own default preset id: a custom brand rides on it when applied to the site. */
-    sitePreset: string;
+    /** "Apply to the whole site", owned by the studio so it runs with this panel closed (#1783). */
+    site: SiteApply;
     /** Called with the decoded theme when the visitor loads a share code. */
     onrestore: (next: StudioState) => void;
   }
 
-  let { theme, sitePreset, onrestore }: Props = $props();
+  let { theme, site, onrestore }: Props = $props();
 
   let tab = $state("theme");
 
@@ -56,95 +55,23 @@
   // ── For AI ─────────────────────────────────────────────────────────────────
   const prompt = $derived(agentPrompt(theme));
 
-  // ── Apply to site ──────────────────────────────────────────────────────────
-  // On by default: an edit in the studio shows on the whole site (this browser only). Opening the studio
-  // changes nothing; the first edit does. Turning it off is remembered, so the visitor's "no" sticks.
-  let applied = $state(true);
-  let appliedCode = $state<string | null>(null);
-  let frame = 0;
-  let start = "";
-
-  const differs = $derived(appliedCode !== null && appliedCode !== code);
-
-  function rememberOff(off: boolean) {
-    try {
-      if (off) localStorage.setItem(SITE_OFF_KEY, "1");
-      else localStorage.removeItem(SITE_OFF_KEY);
-    } catch {
-      /* private mode */
-    }
-  }
-
   onMount(() => {
     base = location.href;
-    const stored = readApplied();
-    let off = false;
-    try {
-      off = localStorage.getItem(SITE_OFF_KEY) === "1";
-    } catch {
-      /* private mode: on */
-    }
-    applied = stored !== null || !off;
-    // A record without a share code (a style page's) never equals the editor's.
-    appliedCode = stored ? (stored.share ?? "") : null;
-    start = code;
-    return () => cancelAnimationFrame(frame);
-  });
-
-  function apply() {
-    appliedCode = applyToSite(siteTheme(theme, sitePreset)).share ?? "";
-  }
-
-  function toggle(on: boolean) {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    rememberOff(!on);
-    if (on) {
-      apply();
-      announce("Theme applied to the site", "polite");
-    } else {
-      resetSite();
-      appliedCode = null;
-      announce("Site theme reset to sketchbook", "polite");
-    }
-  }
-
-  function reset() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    resetSite();
-    rememberOff(true);
-    applied = false;
-    appliedCode = null;
-    announce("Site theme reset to sketchbook", "polite");
-  }
-
-  // While on, every change of `theme` re-applies, at most once per frame. The theme the studio opened
-  // with is not an edit: it reaches the site only if it was already applied.
-  $effect(() => {
-    JSON.stringify($state.snapshot(theme));
-    if (!applied || !start) return;
-    if (code === start && appliedCode === null) return;
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      apply();
-    });
   });
 </script>
 
 <div class="ts-output">
   <Card title="Try it on the whole site" headingLevel={3}>
     <div class="ts-apply">
-      <Switch bind:checked={applied} label="Apply to the whole site" onchange={toggle} />
+      <Switch checked={site.on} label="Apply to the whole site" onchange={(on) => site.toggle(on)} />
       <p class="ts-caption">
         Only changes this browser. Reload or browse docs and gallery in your theme. Reset any time.
       </p>
-      {#if differs}
+      {#if site.differs}
         <p class="ts-note">Applied theme differs from the editor</p>
       {/if}
       <div>
-        <Button variant="outlined" size="sm" onclick={reset}>Reset to sketchbook</Button>
+        <Button variant="outlined" size="sm" onclick={() => site.toggle(false)}>Reset to sketchbook</Button>
       </div>
     </div>
   </Card>

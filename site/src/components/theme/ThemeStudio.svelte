@@ -1,9 +1,7 @@
 <script lang="ts">
   import {
-    Button, IconButton, SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster,
-    mediaUp, toast,
+    SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster, mediaUp, toast,
   } from '@codeatlasdev/ui';
-  import { Dices, Redo2, RotateCcw, SlidersHorizontal, Undo2 } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
   import { ISLAND_CACHE_PREFIX as ISLAND_CACHE } from '~/lib/theme-keys';
   import './panels.css';
@@ -20,6 +18,8 @@
     type History, type StudioState, undo,
   } from './studio-state';
   import { islandCSS } from './studio-output';
+  import { createSiteApply } from './site-apply.svelte';
+  import StudioToolbar from './StudioToolbar.svelte';
 
   interface Props {
     /** The site's own default preset id: a custom brand rides on it for "apply to site". */
@@ -47,6 +47,8 @@
   // shared theme, never the default one followed by a swap in `onMount`.
   let hist = $state<History>(createHistory(startState() ?? clone(DEFAULT_STATE)));
   const theme = $derived(hist.present);
+  // Lives here, not in the Code panel: a phone mounts that panel only while its sheet is open (#1783).
+  const site = createSiteApply(() => theme, () => sitePreset);
   let ready = $state(false);
 
   // Content of the side columns, which only exists at the wide layout: false until measured (the grid itself is CSS).
@@ -203,28 +205,6 @@
 
 <Toaster />
 
-{#snippet toolbar()}
-  <div class="ts-toolbar" role="toolbar" aria-label="Theme Studio actions">
-    <span class="ts-narrow">
-      <Button variant="outlined" size="sm" onclick={() => (controlsOpen = true)}>
-        {#snippet leading()}<SlidersHorizontal size={16} />{/snippet}
-        Controls
-      </Button>
-    </span>
-    <IconButton aria-label="Undo" variant="ghost" size="sm" disabled={!canUndo} onclick={doUndo}><Undo2 size={16} /></IconButton>
-    <IconButton aria-label="Redo" variant="ghost" size="sm" disabled={!canRedo} onclick={doRedo}><Redo2 size={16} /></IconButton>
-    <IconButton aria-label="Reset the theme" variant="ghost" size="sm" onclick={reset}><RotateCcw size={16} /></IconButton>
-    <Button variant="outlined" size="sm" onclick={surprise}>
-      {#snippet leading()}<Dices size={16} />{/snippet}
-      Surprise me
-    </Button>
-    <span class="ts-spacer"></span>
-    <span class="ts-narrow">
-      <Button variant="filled" size="sm" onclick={() => (codeOpen = true)}>Code</Button>
-    </span>
-  </div>
-{/snippet}
-
 {#snippet stageBar()}
   <div class="ts-stagebar">
     <!-- Eight labels never fit the middle column (about 390px at 1440 wide), so the screens are a
@@ -232,7 +212,10 @@
     <div class="ts-screen-select">
       <Select aria-label="Preview screen" options={SCREENS.map((s) => ({ value: s.id, label: s.label }))} bind:value={screen} />
     </div>
-    <SegmentedControl aria-label="Preview width in pixels" size="sm" items={widthItems} bind:value={width} />
+    <!-- A phone shows the preview at its own width: 390/768/1280 only make sense with room to compare. -->
+    <span class="ts-wide-only">
+      <SegmentedControl aria-label="Preview width in pixels" size="sm" items={widthItems} bind:value={width} />
+    </span>
     <!-- Light or dark is the site's one toggle, in the header: the preview follows it. -->
     <Switch bind:checked={compare} label="Light and dark side by side" />
   </div>
@@ -254,14 +237,14 @@
 {/snippet}
 
 {#snippet code()}
-  <OutputPanel {theme} {sitePreset} onrestore={(s) => replace(s)} />
+  <OutputPanel {theme} {site} onrestore={(s) => replace(s)} />
 {/snippet}
 
 {#snippet stage()}
   <div class="ts-stage">
     {@render stageBar()}
     <div class="ts-preview">
-      <PreviewStage {theme} {screen} width={width === 'fit' ? 'fit' : (Number(width) as 390 | 768 | 1280)} {compare} />
+      <PreviewStage {theme} {screen} width={!wide || width === 'fit' ? 'fit' : (Number(width) as 390 | 768 | 1280)} {compare} />
     </div>
   </div>
 {/snippet}
@@ -271,7 +254,10 @@
      paints them from the first frame; once the browser has measured a narrow screen they are removed and
      the sheets (a modal with focus trap and swipe) hold the same panels, never both at once. -->
 <div class="ts-studio" data-testid="theme-studio" bind:this={studioEl} style={top === null ? undefined : `--ts-top:${top}px`}>
-  {@render toolbar()}
+  <StudioToolbar
+    {site} {canUndo} {canRedo} onundo={doUndo} onredo={doRedo} onreset={reset} onsurprise={surprise}
+    oncontrols={() => (controlsOpen = true)} oncode={() => (codeOpen = true)}
+  />
   <div class="ts-wide">
     <section class="ts-col ts-col--left" aria-label="Controls">
       <div class="ts-scroll">{#if showColumns}{@render left()}{/if}</div>
@@ -304,16 +290,7 @@
       );
     }
   }
-  .ts-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ca-space-2);
-    padding: var(--ca-space-2) var(--ca-space-4);
-    border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle);
-  }
-  .ts-spacer { flex: 1; }
-  .ts-narrow { display: contents; }
+  .ts-wide-only { display: none; }
   .ts-wide {
     display: grid;
     flex: 1;
@@ -326,7 +303,7 @@
     .ts-wide { grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr) minmax(20rem, 26rem); }
     .ts-col--left, .ts-col--right { display: flex; }
     .ts-col--stage { border-inline-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
-    .ts-narrow { display: none; }
+    .ts-wide-only { display: contents; }
   }
   .ts-col {
     display: flex;
