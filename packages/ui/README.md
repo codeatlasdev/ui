@@ -1,30 +1,43 @@
 <div align="center">
 
-# @codeatlasdev/ui
+# CodeAtlas UI
 
-### ship the whole screen, not the button.
+### The Svelte 5 UI library that ships whole screens, not buttons.
 
-svelte 5 · one theme object · your agent already knows it
+380+ components · full page templates · one theme object · built for you and your coding agent
 
 [![npm](https://img.shields.io/npm/v/@codeatlasdev/ui?style=flat-square&label=npm&color=111)](https://www.npmjs.com/package/@codeatlasdev/ui)
+[![downloads](https://img.shields.io/npm/dm/@codeatlasdev/ui?style=flat-square&color=111)](https://www.npmjs.com/package/@codeatlasdev/ui)
 [![svelte 5](https://img.shields.io/badge/svelte-5_runes-111?style=flat-square)](https://svelte.dev)
 [![license](https://img.shields.io/npm/l/@codeatlasdev/ui?style=flat-square&color=111)](https://github.com/codeatlasdev/ui/blob/main/LICENSE)
 
-**[live demo](https://ui.codeatlas.com.br)** · [docs](https://ui.codeatlas.com.br/docs/) · [theme editor](https://ui.codeatlas.com.br/theme/) · [changelog](https://ui.codeatlas.com.br/changelog/)
+**[Docs](https://ui.codeatlas.com.br/docs/)** · [Gallery](https://ui.codeatlas.com.br/gallery/) · [Theme Studio](https://ui.codeatlas.com.br/theme/) · [Templates](https://ui.codeatlas.com.br/templates/) · [Changelog](https://ui.codeatlas.com.br/changelog/) · [llms.txt](https://ui.codeatlas.com.br/llms.txt)
 
 </div>
 
-<br>
+## What is CodeAtlas UI?
+
+`@codeatlasdev/ui` is a Svelte 5 component library and design system for SvelteKit and Astro. You get finished page layouts (list, form, settings, dashboard, auth, docs) on top of 380+ accessible components, themed from a single brand color. It runs on its own headless primitives, with no other component library underneath, and every component is written in Svelte 5 runes.
+
+It is also built to be read by coding agents: the package ships an MCP server, agent skills and a generated API manifest, so Claude Code, Codex, Cursor and others use the real props instead of guessing.
+
+## How do I install it?
 
 ```sh
 bunx @codeatlasdev/ui init --write
 ```
 
-that's the setup. theme, dark mode, error pages, no white flash. sveltekit or astro.
+`init` detects SvelteKit 2, SvelteKit 3 or Astro and wires everything: the stylesheet, the theme, dark mode with no white flash on first paint, error pages and the server hook. Prefer to do it by hand? `bun add @codeatlasdev/ui`, then follow [installation](https://ui.codeatlas.com.br/docs/getting-started/installation/).
 
-<br>
+Using a coding agent? `init --agents` also sets up its MCP server, skills and AGENTS.md block. In Claude Code:
 
-## a whole page in 12 lines
+```
+/plugin install codeatlas-ui --marketplace codeatlasdev/ui
+```
+
+## How do I build a full page?
+
+Pick the page component that matches the screen. This is a complete users list:
 
 ```svelte
 <AppList title="Users" data={users} searchKeys={['name', 'email']}>
@@ -41,65 +54,96 @@ that's the setup. theme, dark mode, error pages, no white flash. sveltekit or as
 </AppList>
 ```
 
-search ✓ pagination ✓ empty state ✓ cards on mobile ✓ css you wrote: **0**
+Search, pagination, the empty state and the card layout on phones come with it. CSS you wrote: none.
 
-<br>
+| Screen | Component |
+|---|---|
+| App frame with rail, panel and mobile nav | `AppShellLayout` |
+| List or CRUD table | `AppList` |
+| Create or edit form | `AppForm` |
+| Settings with side tabs | `AppSettings` |
+| Dashboard or report | `PageShell` + `KpiGrid` + charts |
+| Sign in, sign up, reset | `AuthLayout` |
+| Documentation site | `DocsShell` |
+| Full-screen view on mobile | `MobilePane` |
 
-## your brand in one hex
+Every one of them has a copy-paste recipe in the [docs](https://ui.codeatlas.com.br/docs/getting-started/recipes/) and in [llms.txt](https://ui.codeatlas.com.br/llms.txt).
+
+## How do I make it look like my brand?
+
+Give it one hex color:
 
 ```ts
-export const theme = defineTheme({
-  presets: [{ id: 'acme', color: '#2563eb' }],
-  defaultPreset: 'acme',
-});
+// src/lib/theme.ts
+import type { ThemeOptions } from "@codeatlasdev/ui/vite";
+
+export const theme: ThemeOptions = {
+  presets: [{ id: "acme", color: "#2563eb" }],
+  defaultPreset: "acme",
+};
 ```
 
-every token derives from it, light and dark, on the first frame.
-want a vibe? `designStyle('swiss')`, `'brutalism'`, `'sketchbook'`, `'liquid'` (the glass one)… same components, new language.
+The whole palette is derived from it in OKLCH, light and dark, with contrast checked at build time. From there you choose how far to go:
 
-<br>
+- 8 built-in color presets, radius, density and fonts in the same object.
+- 9 surface styles through `defaultStyle`: solid (the default), flat, outlined, tonal, clay, neumorphic, frosted, glass and chrome.
+- 14 design styles (`designStyle('swiss')`, `'brutalism'`, `'editorial'`, `'terminal'`, `'sketchbook'`, `'liquid'`…): same components, a different visual language.
+- The [Theme Studio](https://ui.codeatlas.com.br/theme/) to tune it all live and copy the result.
 
-## why it hits different
+## Does it work with AI coding agents?
 
-|  |  |
+Yes. The agent tools are generated from the same source as the components, so they cannot drift from the code you install.
+
+| What | What it gives the agent |
 |---|---|
-| 🧱 **pages, not bricks** | `AppList` `AppForm` `AppSettings` `AppShellLayout` `AuthLayout` `DocsShell` |
-| 🎨 **tokens all the way down** | no raw px in components, a lint fails the build if one sneaks in |
-| 🪟 **style is a theme knob** | `defaultStyle` picks solid (default), flat, outlined, tonal, clay, frosted, glass…; `<Surface material="auto">` follows it |
-| 🧭 **real layers** | native `<dialog>` + popover top layer, no z-index wars |
-| ♿ **boring stuff, guaranteed** | aa/aaa contrast, 44px touch targets, no sideways scroll. tested |
-| 🤖 **agent-native** | skills, `llms.txt` and an MCP server (`ca-ui-mcp`) generated from the code |
+| `ca-ui-mcp` (MCP server, 27 tools) | `get_component` for real props, `search_ui` across the gallery, `get_recipe` for whole pages, `check_svelte` to validate a file, `audit_screen` to inspect a rendered page |
+| Agent skills | The rules of the library and a reference per component, generated from the source |
+| `codeatlas-ui check` | Static check of `.svelte` files: unknown components and props (with the nearest real name), deep imports, unstable selectors. No browser |
+| `codeatlas-ui audit` | Renders your routes from 320 to 1280 px in light and dark and reports layout and accessibility findings |
+| [llms.txt](https://ui.codeatlas.com.br/llms.txt) and markdown twins | Every docs page and all 450+ numbered demos as plain markdown |
 
-<br>
+## Is it accessible?
 
-## what's inside
+Accessibility is checked in the build, not left to each app:
 
-**layout** `Box` `Flex` `Stack` `Grid` `Container` `Section` `Surface` `Card`
-**shells** `AppShellLayout` `PageShell` `MobilePane` `StickyActions` `DocsShell`
-**inputs** `Button` `TextField` `Select` `Combobox` `DatePicker` `PinInput` `MoneyInput` …
-**overlays** `Dialog` `AlertDialog` `Sheet` `Drawer` `Popover` `Tooltip` `CommandPalette`
-**data** `DataTable` `SimpleTable` `KpiGrid` `LiveList` + 8 charts (`/charts`)
-**seo** `Seo`, json-ld, sitemap, generated favicons + og images (`/seo`, `/vite`)
+- Text contrast is measured at 7:1 and outlines at 3:1 in every preset when `prefers-contrast: more` is on, and the theme build fails a pair under WCAG AA.
+- Touch targets grow to 44 px on coarse pointers, with no override in your app.
+- Overlays use the native `<dialog>` and popover top layer, so focus, Escape and stacking behave like the platform.
+- Forced colors (Windows high contrast) has its own rules for every blurred or borderless surface.
+- Component tests run axe on every state they render.
 
-heavy stuff is opt-in: `/charts` needs `echarts`, `/table` needs `@tanstack/svelte-table`, `/code` needs `shiki`.
+## What else is in the box?
 
-<br>
+| Area | Highlights | Import |
+|---|---|---|
+| Layout | `Box` `Flex` `Stack` `Grid` `Container` `Section` `Surface` `Card` | `@codeatlasdev/ui` |
+| Inputs | `TextField` `Select` `Combobox` `DatePicker` `ColorPicker` `PinInput` `FileUpload` | `@codeatlasdev/ui` |
+| Brazilian forms | CPF, CNPJ, CEP and phone masks, `MoneyInput` in minor units | `/forms` |
+| Overlays | `Dialog` `AlertDialog` `Sheet` `Drawer` `Popover` `CommandPalette` | `@codeatlasdev/ui` |
+| Data | `DataTable` (TanStack Table), `SimpleTable`, `LiveList`, CSV and JSON export | `/table` |
+| Charts | Line, bar, pie, scatter, heatmap, gauge, radar, sparkline (ECharts) | `/charts` |
+| Canvas | Infinite canvas, flow editor, whiteboard, auto layout, Yjs collaboration | `/canvas` |
+| Content | Markdown, code highlighting, block editor, PDF, maps, motion, sound | `/markdown` `/code` `/map` … |
+| SEO | `<Seo>`, JSON-LD, sitemap, generated favicons and Open Graph images | `/seo` `/vite` |
 
-## hack on it
+Heavy pieces are opt-in subpaths with optional peers: install `echarts`, `@tanstack/svelte-table` or `shiki` only when you import them.
 
-```sh
-git clone https://github.com/codeatlasdev/ui && cd ui
-bun install && bun dev     # lib watcher + docs site, one command
-```
+## Coming from React?
 
-[contributing](https://github.com/codeatlasdev/ui/blob/main/CONTRIBUTING.md) · [code of conduct](https://github.com/codeatlasdev/ui/blob/main/CODE_OF_CONDUCT.md) · [security](https://github.com/codeatlasdev/ui/blob/main/SECURITY.md) · MIT
+`codeatlas-ui migrate-react` lists the shadcn, Radix, Base UI and MUI imports of a React app with their replacement here, and fixes React props in ported `.svelte` files ([guide](https://ui.codeatlas.com.br/docs/getting-started/migrate-react/)). Upgrading between majors is `codeatlas-ui migrate`; see [upgrading](https://ui.codeatlas.com.br/docs/getting-started/upgrading/).
 
-<br>
+## Where is the source?
+
+[github.com/codeatlasdev/ui](https://github.com/codeatlasdev/ui). Issues and pull requests are welcome: read [CONTRIBUTING.md](https://github.com/codeatlasdev/ui/blob/main/CONTRIBUTING.md) first.
+
+[Code of conduct](https://github.com/codeatlasdev/ui/blob/main/CODE_OF_CONDUCT.md) · [Security](https://github.com/codeatlasdev/ui/blob/main/SECURITY.md) · MIT license
 
 <div align="center">
 
-thanks to our main supporters **Fábio Henrique Araújo** ([@FabioHAraujo](https://github.com/FabioHAraujo)) and **Richardson Douglas** ([@Richards0nd](https://github.com/Richards0nd)) 💛
+<br>
 
-<sub>made by <a href="https://codeatlas.com.br">codeatlas</a></sub>
+Thanks to our main supporters **Fábio Henrique Araújo** ([@FabioHAraujo](https://github.com/FabioHAraujo)) and **Richardson Douglas** ([@Richards0nd](https://github.com/Richards0nd)) 💛
+
+<sub>Made by <a href="https://codeatlas.com.br">CodeAtlas</a></sub>
 
 </div>
