@@ -166,23 +166,23 @@
 /* Scroll affordance (#1344): the edge that still hides columns fades out. A mask, not a shadow colour: it reads
  * the same on a light and a dark surface and covers the opaque header cells too. The fade widths follow the
  * scroll position through a scroll timeline; with no overflow the timeline is inactive and nothing fades. */
-@property --ca-table-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --ca-table-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ca-scroll-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ca-scroll-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
 @supports (animation-timeline: scroll()) {
   .ca-table-wrap,
   .ca-prose > table {
-    mask-image: linear-gradient(to right, transparent, Canvas var(--ca-table-fade-start), Canvas calc(100% - var(--ca-table-fade-end)), transparent);
-    animation: ca-table-scroll-cue linear both;
+    mask-image: linear-gradient(to right, transparent, Canvas var(--ca-scroll-fade-start), Canvas calc(100% - var(--ca-scroll-fade-end)), transparent);
+    animation: ca-scroll-cue linear both;
     animation-timeline: scroll(self inline);
   }
 }
 
-@keyframes ca-table-scroll-cue {
-  0% { --ca-table-fade-start: 0px; --ca-table-fade-end: 2rem; }
-  8% { --ca-table-fade-start: 2rem; }
-  92% { --ca-table-fade-end: 2rem; }
-  100% { --ca-table-fade-start: 2rem; --ca-table-fade-end: 0px; }
+@keyframes ca-scroll-cue {
+  0% { --ca-scroll-fade-start: 0px; --ca-scroll-fade-end: 2rem; }
+  8% { --ca-scroll-fade-start: 2rem; }
+  92% { --ca-scroll-fade-end: 2rem; }
+  100% { --ca-scroll-fade-start: 2rem; --ca-scroll-fade-end: 0px; }
 }
 
 /* No scroll timeline (older engines): edge shadows from the text colour, so they show on a dark surface too. */
