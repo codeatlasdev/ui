@@ -248,6 +248,7 @@
         previous: untrack(() => moved),
       });
       if (next) moved = next;
+      bar.setAttribute('data-ca-measured', '');
     };
     layout();
     // The row is as wide as its items, so it does not resize when the header gains room: watch the header too.
@@ -535,22 +536,20 @@
     }
 
     /* The header's actions: one line. Each item keeps its size; what does not fit is hidden here (`data-overflowed`)
-       and listed in the More menu. The row shrinks to the header (min-width: 0), which is what decides what fits. */
+       and listed in the More menu. The row shrinks to the header (min-width: 0), which is what decides what fits.
+       Unmeasured (server markup) it wraps, and `safe` keeps a too-wide line off the clipped start edge (#1749). */
     .ca-screen__actions {
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: safe flex-end;
       gap: var(--ca-space-2);
       flex: 0 1 auto;
       min-width: 0;
     }
-    .ca-screen__actions > :global(*) {
-      flex: none;
-    }
-    .ca-screen__actions > :global([data-overflowed]) {
-      display: none;
-    }
+    .ca-screen__actions:not([data-ca-measured]) { flex-wrap: wrap; }
+    .ca-screen__actions > :global(*) { flex: none; }
+    .ca-screen__actions > :global([data-overflowed]),
     .ca-screen__more {
       display: none;
     }
