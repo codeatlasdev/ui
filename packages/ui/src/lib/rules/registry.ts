@@ -1,6 +1,5 @@
 import { code } from "./code.js";
 import { components } from "./components.js";
-import { controls } from "./controls.js";
 import { finish } from "./finish.js";
 import { layout } from "./layout.js";
 import { motion, states } from "./motion.js";
@@ -13,7 +12,6 @@ import { viewport } from "./viewport.js";
 /** The rules, grouped by topic in the order the docs page and `rules.md` show them. */
 export const TOPICS: readonly RuleTopic[] = [
 	targets,
-	controls,
 	layout,
 	viewport,
 	text,

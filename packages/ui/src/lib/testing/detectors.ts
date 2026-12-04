@@ -1,12 +1,11 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
-import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
 
 /**
- * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Checks that run on ANY page (nothing here
- * knows the kit's DOM), in Chromium and WebKit, from Playwright or from a DOM test:
+ * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Eighteen checks that run on ANY page
+ * (nothing here knows the kit's DOM), in Chromium and WebKit, from Playwright or from a DOM test:
  *
  * ```ts
  * await page.addInitScript(observeShifts); // before navigation: the `cls` detector reads it
@@ -57,7 +56,6 @@ export const DETECTORS = [
 	"repeated-empty",
 	"label-measure",
 	"control-wrap",
-	"label-overflow",
 	"glued-panel",
 	"optical-center",
 	"long-connector",
@@ -1370,10 +1368,12 @@ export async function detect(
 
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);
-	type InPageArgs = [readonly string[] | null, DetectorThresholds, readonly RegExp[]];
-	const { findings, taps } = await run(inPage, [only, o, RAW_TEXT] as InPageArgs);
-	const late = want("label-overflow") ? await run(labelOverflowInPage) : [];
-	const out = [...(want("sideways-scroll") ? await run(sidewaysInPage) : []), ...findings, ...late];
+	const { findings, taps } = await run(inPage, [only, o, RAW_TEXT] as [
+		readonly string[] | null,
+		DetectorThresholds,
+		readonly RegExp[],
+	]);
+	const out = [...(want("sideways-scroll") ? await run(sidewaysInPage) : []), ...findings];
 
 	if (want("cls")) {
 		const s = await run(() => {
