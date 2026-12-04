@@ -98,23 +98,16 @@ if (sh(["git", "rev-parse", "HEAD"]) !== sh(["git", "rev-parse", "origin/main"])
 	fail("HEAD differs from origin/main: pull first");
 }
 
-// The whole suite runs before anything is versioned or tagged, as four commands in order so each stays under its own
-// budget (5 minutes): `test:full` (package and site build, unit, every component test, fixtures), `test:e2e` (the site's
-// behaviour specs and the HTML checks of every page), `test:routes` (layout and axe on every page, the gallery items
-// and atlas terms through representatives) and `test:vrt` (every component and site screenshot). The two site
-// commands reuse the `site/dist` that `test:full` built (`E2E_PREBUILT`). A red command stops here with the tree
-// untouched. `--dry-run` only reports.
-if (!dry)
-	for (const script of ["test:full", "test:e2e", "test:routes", "test:vrt"]) {
-		console.log(`▶ bun run ${script}`);
-		if (
-			Bun.spawnSync(["bun", "run", script], {
-				stdio: ["inherit", "inherit", "inherit"],
-				env: { ...process.env, E2E_PREBUILT: "1" },
-			}).exitCode !== 0
-		)
-			fail(`bun run ${script} failed: nothing was versioned or tagged`);
-	}
+// `test:full` (cold package build, site build, unit, DOM, SSR and fixture tests; no browser, #1769) runs before anything
+// is versioned or tagged. A red run stops here with the tree untouched. `--dry-run` only reports.
+if (!dry) {
+	console.log("▶ bun run test:full");
+	if (
+		Bun.spawnSync(["bun", "run", "test:full"], { stdio: ["inherit", "inherit", "inherit"] })
+			.exitCode !== 0
+	)
+		fail("bun run test:full failed: nothing was versioned or tagged");
+}
 
 const pending = readdirSync(".changeset").filter((f) => f.endsWith(".md") && f !== "README.md");
 const current = `${PREFIX}${version()}`;

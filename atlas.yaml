@@ -34,8 +34,8 @@ actions:
     command: bun run test:unit
     heavy: true
   - key: a
-    label: Affected tests
-    command: bun run test:changed
+    label: DOM tests
+    command: bun run test:dom
     heavy: true
   - key: b
     label: Build package

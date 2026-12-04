@@ -3,7 +3,7 @@ import { createRawSnippet } from "svelte";
 import { checkA11y, click, render, until } from "../../../../tests/dom-layer/render.svelte.ts";
 import Button from "./Button.svelte";
 
-// The DOM-layer half of Button.svelte.test.ts (#1354 pilot): classes, attributes, handlers, the live region. Computed
+// The DOM-layer half of Button.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot): classes, attributes, handlers, the live region. Computed
 // colours, hover, the token-driven disabled look, gaps and alignment (layout) stay in the browser file.
 const label = (text: string) => createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
 

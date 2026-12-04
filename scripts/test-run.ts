@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Runs a browser test command so it can never leave browsers behind, and cleans up after runs
+ * Runs a test command (and Lighthouse's Chrome) so it can never leave browsers behind, and cleans up after runs
  * that were killed hard (SIGKILL, closed terminal, killed agent job).
  *
  *   bun scripts/test-run.ts [--budget=<name>] <command> [args...]   run a test command under a tracked run
@@ -14,14 +14,14 @@
  *
  * Time budgets: `--budget=<name>` gives the command a wall-time budget (BUDGETS below, the one place
  * they live). When it ends, the 10 slowest tests are printed (runners append `{name, ms}` lines to
- * `CA_TEST_TIMINGS`: tests/timing-reporter.ts for Playwright, packages/ui/tests/timing-reporter.ts for
+ * `CA_TEST_TIMINGS`: packages/ui/tests/timing-reporter.ts for
  * Vitest), and a run over its budget FAILS, so slowness is caught like any other regression. The
  * clock starts after the lock is taken: time spent waiting for another suite is not this suite's.
  * A budget is raised only in its own commit, with the measured reason.
  *
  * Ownership is explicit, never guessed: every run gets an id, written to
- * `.cache/test-runs/<id>.json` with the runner's pid, and exported as CA_TEST_RUN. The Vitest and
- * Playwright configs pass it to every browser as `--ca-test-run=<id>`. The reaper only kills
+ * `.cache/test-runs/<id>.json` with the runner's pid, and exported as CA_TEST_RUN. Lighthouse
+ * passes it to its Chrome as `--ca-test-run=<id>`. The reaper only kills
  * processes carrying the id of a run whose runner is gone. Other projects (and other runs of this
  * repo that are still alive) are never touched, even though they share ~/Library/Caches/ms-playwright.
  */
@@ -41,8 +41,6 @@ import { availableParallelism, loadavg, tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { evictAll } from "./caches.ts";
-import { cpuCap, lowPriority } from "./cpu-cap.ts";
-import { ensureBrowsers } from "./ensure-browsers.ts";
 import { gitCommonDir } from "./gated.ts";
 
 /** One JSON line per top-level run (`bun run test:history`), shared by every worktree; capped in scripts/caches.ts.
@@ -279,33 +277,10 @@ export function releaseLock(pid: number) {
 
 /** Wall-time budget in seconds of each command. Raise one only in its own commit, with the measured reason. */
 export const BUDGETS = {
-	/** `bun run test` / `test:changed` with a NARROW selection (one that widens to every component test runs under `landShared`, scripts/test-graph.ts `resolveBudget`) */
-	changed: 60,
 	/** `bun run validate`: build, types, lint, unit tests, size */
 	validate: 90,
-	/** `issue-land.ts`: `test:changed --land` (affected tests, changed screenshots, the route canaries) */
-	land: 180,
-	/**
-	 * `issue-land.ts` when a SHARED file changed: every component test, and the route sweep thinned to representatives
-	 * (gallery items, atlas terms, the docs pages that still render every component folder; the pages the diff changed
-	 * stay), no screenshots. It was 420 s (#596): unit 8 s + components 80 s + package 12 s + site 134 s + routes 148 s =
-	 * 382.5 s, which broke the rule that no test command takes 5 minutes. Now the social cards are cached and rendered
-	 * four at a time, the site build runs beside the unit and component tests, and the sweep is 649 tests instead of
-	 * 1044 (#598). Measured at load 7 on 12 cores, a shared change (components ALL 210 files): 224.8 s with a cold card
-	 * cache (package 11 s, then site build 125 s beside the tests, then routes 88 s) and 193.5 s with a warm one (site
-	 * build 94 s). The full sweep stays at release (`test:full`). Do not raise it again: make the run faster.
-	 * A dev run (`bun run test`) widened to every component test gets it too: the full component set alone is ~80 s
-	 * (95 s at load 10.5 on the happy-dom bump #588), over the 60 s `changed` budget that assumed a narrow selection.
-	 */
-	landShared: 240,
-	/** `bun run test:full`: package and site build, unit, every component test, fixtures (release gate, part 1 of 4) */
+	/** `bun run test:full`: cold package build, site build, unit, DOM, SSR and fixture tests (the release gate) */
 	full: 300,
-	/** `bun run test:e2e`: the site's behaviour specs at both viewports, WebKit, a11y, the zero-browser HTML checks of every page (part 2 of 4) */
-	e2e: 300,
-	/** `bun run test:routes`: layout and axe on every page, the gallery items and atlas terms through representatives (part 3 of 4) */
-	routes: 300,
-	/** `bun run test:vrt`: every component and site screenshot (release gate, part 4 of 4) */
-	vrt: 180,
 } as const;
 type BudgetName = keyof typeof BUDGETS;
 
@@ -397,7 +372,6 @@ async function run(cmd: string[], budget?: BudgetName): Promise<number> {
 	// run. Only the run that took the lock: a nested run keeps its parent's, and a run without the lock (`validate`,
 	// CA_TEST_LOCK=0) would delete the files of the browser run that holds it (#873).
 	if (locked && machineLock) evictAll(false, true);
-	if (/vitest|playwright|test-changed|test-full/.test(cmd.join(" "))) ensureBrowsers();
 
 	const startLoad = loadavg()[0];
 	const t0 = performance.now();
@@ -427,10 +401,9 @@ async function run(cmd: string[], budget?: BudgetName): Promise<number> {
 	const PATH = [...bins, process.env.PATH ?? ""].join(delimiter);
 
 	// Own process group, so a signal or exit tears down the whole test tree (workers, servers).
-	// The whole tree runs at low priority (scripts/cpu-cap.ts, #632): `taskpolicy`/`nice` exec the command, so the
-	// pid, the process group and the signals below are the command's own.
-	const launch = lowPriority(cmd);
-	const child = spawn(launch[0], launch.slice(1), {
+	// Normal priority: the `taskpolicy -c utility` clamp (#632) was for Chromium's threads, and with no browser in 5.x it
+	// only starved the gate: `validate` timed out under load with it and passed without it (#1769).
+	const child = spawn(cmd[0], cmd.slice(1), {
 		stdio: "inherit",
 		detached: true,
 		env: {

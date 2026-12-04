@@ -3,7 +3,7 @@ import { createRawSnippet } from "svelte";
 import { checkA11y, click, render } from "../../../../tests/dom-layer/render.svelte.ts";
 import Alert from "./Alert.svelte";
 
-// The DOM-layer half of Alert.svelte.test.ts and status-cue.svelte.test.ts (#1354 pilot). Banner geometry and the
+// The DOM-layer half of Alert.svelte.test.ts and status-cue.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot). Banner geometry and the
 // touch target of the close button (layout, pointer emulation) stay in the browser file.
 const body = (text: string) => createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
 

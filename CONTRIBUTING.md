@@ -51,7 +51,7 @@ bun dev
 | `w` | Opens the site in the browser. |
 | `c` | `bun run check`: package build check, `bun --check`, `svelte-check`, `astro check`. |
 | `u` | `bun run test:unit`. |
-| `a` | `bun run test:changed`: what your diff affects (unit and component tests, component screenshots; docs routes only with `--site`). |
+| `a` | `bun run test:dom`: component tests on happy-dom (`*.dom.test.ts`). |
 | `b` / `B` | Build the package / the site. |
 | `l` | `bun run validate`: themes, token lint, Biome, unit tests, types, build and size (part of the land gate). |
 | `x` | `codeatlas-ui audit` on the running site: the library's own detectors at 320 to 1280 px, light and dark. |
@@ -94,8 +94,8 @@ cd ../ui-worktrees/47-...   # work there; your main checkout stays untouched
 Then, in the worktree (use paths inside it; your editor or agent must not edit the main checkout):
 
 1. **Understand and reproduce.** Write the regression test first and run it: it must fail on the current code. Paste that output in the PR.
-2. **Fix** the root cause until the test passes. No workarounds for a symptom. Run every test you added or changed, browser tests included.
-3. **Before review:** `bun run test` (every unit test, ~6 s), a changeset if the package changes, docs if behavior changed. A component test that needs no browser (props, state, roles, names, keyboard handlers, axe) goes in `<Name>.dom.test.ts` and runs with `bun run test:dom` (~1 s); a change to an overlay, layout or pointer behavior also runs its own browser file (`bun run test:browser -- src/lib/components/<Name>`). A test that touches a browser API (top layer, popover, layout and measurement, scroll lock, pointer capture, `:focus-visible`, contrast, computed `@layer`/`oklch`) stays in browser mode. You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
+2. **Fix** the root cause until the test passes. No workarounds for a symptom. Run every test you added or changed.
+3. **Before review:** `bun run test` (every unit test, ~6 s), a changeset if the package changes, docs if behavior changed. A component test (props, state, roles, names, keyboard handlers, axe) goes in `<Name>.dom.test.ts` and runs with `bun run test:dom` (~1 s). There are no browser tests in 5.x (#1769): a layout, overlay, pointer or visual change is checked by hand in a real browser on the running site, with a screenshot in the PR. You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
 4. **Landing (maintainers):** `bun run issue:land 47` rebases on `main`, rebuilds generated files (lockfile, the skill's references, components.json), runs `bun run validate`, pushes and squash-merges. GitHub closes the issue through `Closes #47`; the script then runs `issue:done` (worktree, branch and `in progress` label cleanup). Every workflow command runs on Bun: the same on Windows, macOS and Linux (the release smoke test alone runs under Node, as a consumer would).
 
 ### Why the workflow is shaped this way
@@ -132,24 +132,22 @@ If you find the issue is already fixed or obsolete, prove it with a test that pa
 
 **Test first.** A bug fix starts with a regression test that reproduces the problem: run it, watch it fail on the current code, then fix until it passes, and put that fail-before/pass-after evidence in the PR. Tests prove behavior; tests that only pad coverage (wiring, copies, mock echoes, incidental defaults) are rejected.
 
-> **No browser gate until 6.0.0 (#1354).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: Biome, token lint, themes, svelte-check, every unit test (6 shards), gitleaks. Each job's work has a 30 s budget that fails the job when exceeded; no job starts Playwright or builds the package. A PR is merged after `bun run validate` (build, size budget, `bun --check`, astro check, the unit tests that read `dist/`) passes on a tree rebased onto the latest `main` (`bun run issue:land`). Browser, screenshot and route suites are local and opt-in; `bun run test:full`, `test:e2e`, `test:routes` and `test:vrt` run everything and are what a release runs. PR titles are checked (`pr-title.yml`).
+> **No browser tests in 5.x (#1354, #1769).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: Biome, token lint, themes, svelte-check, every unit test (6 shards), the DOM tests, gitleaks. Each job's work has a 30 s budget that fails the job when exceeded; no job starts a browser or builds the package. A PR is merged after `bun run validate` (build, size budget, `bun --check`, astro check, the unit tests that read `dist/`) passes on a tree rebased onto the latest `main` (`bun run issue:land`). A release runs `bun run test:full` (cold builds, unit, DOM, SSR and fixture tests). The old Playwright and browser tests sit unrun in `old_e2e/`. PR titles are checked (`pr-title.yml`).
 
 While you work:
 
 ```bash
 bun run test          # every unit test, in parallel (~6 s)
 bun run test:dom      # component tests on happy-dom, no browser (`*.dom.test.ts`, ~1 s)
-bun run test:changed  # opt-in: unit + component tests + component screenshots the diff reaches (--site: docs routes)
+bun run test:full     # what a release runs: cold package and site builds, unit, DOM, SSR and fixture tests
 bun run validate      # generated themes, bun --check + svelte-check + astro check, Biome, unit tests, build, size budget
 ```
 
-Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component and visual tests need a real browser and stay on Vitest. Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts, unit tests and Playwright specs, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.4.3 and Node >= 22.17 are required.
+Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component tests run on happy-dom (`bun run test:dom`) and server-render tests on Vitest in Node (`bun run --cwd packages/ui test:ssr`). Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts and unit tests, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.4.3 and Node >= 22.17 are required.
 
-Browser tests always run through the package scripts (`bun run test:changed`, `test:browser`, `test:e2e`, …), never a bare `vitest` or `playwright test`. The scripts go through `scripts/test-run.ts`, which tags this repo's browsers, tears them down on exit or Ctrl+C, cleans up after runs that were killed hard, holds a machine-wide lock so a second suite waits (and says who holds the lock) instead of starting more browsers, and enforces a time budget per command: `bun run test:changed` 60 s (240 s when a shared file changed: every component test), `validate` 90 s, `test:full` 300 s and `test:vrt` 180 s (a release runs both). A run over budget fails and prints its 10 slowest tests (on an oversubscribed machine the verdict is advisory, see AGENTS.md). `bun run test:status` shows runs and the lock holder, `bun run test:reap` cleans dead ones. It never touches other projects' Playwright browsers.
+`validate` and `test:full` run through `scripts/test-run.ts`, which holds a machine-wide lock so a second suite waits (and says who holds it) and enforces a time budget per command: `validate` 90 s, `test:full` 300 s. A run over budget fails and prints its 10 slowest tests (on an oversubscribed machine the verdict is advisory, see AGENTS.md). `bun run test:status` shows runs and the lock holder.
 
-Git hooks (lefthook, installed by `bun install`): pre-commit formats staged files with Biome, commit-msg checks the message, pre-push runs Biome on the files changed since `origin/main` plus the unit tests they reach (under a second; `CA_PREPUSH=full git push` runs the full `validate`). `bun run test:changed` selects the unit tests, component tests and component screenshots your diff reaches and prints what it chose and why; `--site` adds the docs routes (Playwright, off while the no-e2e rule in AGENTS.md holds). A change to a shared file (styles, tokens, theme, primitives, a test setup file) runs every component test, and with `--site` a change it cannot map to a route runs every route.
-
-Visual regression baselines are rendered natively on your machine, never in Docker, and the platform is part of every baseline's file name (`-chromium-darwin.png`, `-darwin.webp`), so macOS and Linux baselines sit side by side and a platform is only compared with its own. `bun run test:vrt` compares both suites (components, and the landing, templates and theme at the viewport) against the committed baselines; `bun run test:vrt:update` rewrites those of your platform in your worktree. Review the changed images before committing them, and run `test:vrt` twice to confirm they are stable. On a platform with no baselines yet, update first. CI starts no browser, so these local commands are the only visual check.
+Git hooks (lefthook, installed by `bun install`): pre-commit formats staged files with Biome, commit-msg checks the message, pre-push runs Biome on the files changed since `origin/main` plus the unit tests they reach (under a second; `CA_PREPUSH=full git push` runs the full `validate`).
 
 Fix any errors before opening a pull request. PRs with failing checks will not be merged.
 

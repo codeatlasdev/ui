@@ -1,20 +1,14 @@
 #!/usr/bin/env bun
 /**
  * `atlas_affected` for this repo (atlas.yaml `affected.command`): the changed files on stdin, one per line, and on
- * stdout `{ tasks, tests, routes, builds }`, from the same selection the gate runs (`scripts/test-changed.ts`): the
- * component test files whose imports reach a change (scripts/test-graph.ts), the docs routes it renders
- * (scripts/route-impact.ts), and which builds it needs. An agent runs these instead of the whole suite.
+ * stdout `{ tasks, tests, routes, builds }`. `tests` are the DOM and SSR tests in the folder of each changed file
+ * (a component's tests sit next to it); `routes` stays empty, since 5.x runs no browser sweep (#1769).
  */
-import { spawnSync } from "node:child_process";
-import { ROOT, select } from "./route-impact.ts";
-import {
-	affected,
-	buildGraph,
-	gitRevisions,
-	isSharedComponent,
-	type Revisions,
-	withoutInert,
-} from "./test-graph.ts";
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export interface Affected {
 	tasks: string[];
@@ -24,33 +18,28 @@ export interface Affected {
 }
 
 /** Action labels of atlas.yaml: `tasks` must name one, or atlas rejects the answer. */
-export const TASKS = { check: "Check", unit: "Unit tests", affected: "Affected tests" } as const;
+export const TASKS = { check: "Check", unit: "Unit tests", dom: "DOM tests" } as const;
 
-/** Base of the comparison: the gate's (`CA_TEST_BASE`, else the merge base with origin/main). */
-function gateBase(): string | undefined {
-	const ref = process.env.CA_TEST_BASE ?? "origin/main";
-	const args = process.env.CA_TEST_BASE ? ["rev-parse", ref] : ["merge-base", "HEAD", ref];
-	const r = spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
-	return r.status === 0 ? r.stdout.trim() : undefined;
+const COMPONENT_TEST = /\.(dom|ssr)\.test\.ts$/;
+
+/** The DOM and SSR test files in `dir` (repo-relative), none when it does not exist. */
+function testsIn(dir: string): string[] {
+	try {
+		return readdirSync(join(ROOT, dir))
+			.filter((f) => COMPONENT_TEST.test(f))
+			.map((f) => `${dir}/${f}`);
+	} catch {
+		return [];
+	}
 }
 
-/** `rev` reads a file at the base and now; without it nothing is filtered (a full answer, never a hole). */
-export function plan(changed: string[], rev?: Revisions): Affected {
-	const trimmed = changed.map((f) => f.trim()).filter(Boolean);
-	const files = rev ? withoutInert(trimmed, rev) : trimmed;
+export function plan(changed: string[]): Affected {
+	const files = changed.map((f) => f.trim()).filter(Boolean);
 	if (!files.length) return { tasks: [], tests: [], routes: [], builds: [] };
-	const graph = buildGraph();
-	const shared = files.some(isSharedComponent);
-	const candidates = [...graph.tests.browser, ...graph.tests.ssr, ...graph.tests.vrt];
-	const tests = shared
-		? ["every component test (a shared file changed)"]
-		: [...affected(graph, candidates, files).keys()].sort();
-	const sel = select(files);
-	const routes = sel.all ? [`every route (${sel.reason})`] : sel.routes;
-	const pkg = files.some(
-		(f) => f.startsWith("packages/ui/src/") || f === "packages/ui/package.json"
-	);
-	const site = sel.all || sel.routes.length > 0 || files.some((f) => f.startsWith("site/"));
+	const src = files.filter((f) => f.startsWith("packages/ui/src/"));
+	const tests = [...new Set(src.flatMap((f) => testsIn(dirname(f))))].sort();
+	const pkg = src.length > 0 || files.includes("packages/ui/package.json");
+	const site = files.some((f) => f.startsWith("site/"));
 	const builds = [
 		...(pkg ? ["packages/ui (bun run build:pkg)"] : []),
 		...(site ? ["site (bun run --cwd site build)"] : []),
@@ -61,14 +50,12 @@ export function plan(changed: string[], rev?: Revisions): Affected {
 		...(files.some((f) => f.startsWith("packages/ui/") || f.startsWith("scripts/"))
 			? [TASKS.unit]
 			: []),
-		...(tests.length || routes.length ? [TASKS.affected] : []),
+		...(tests.length ? [TASKS.dom] : []),
 	];
-	return { tasks, tests, routes, builds };
+	return { tasks, tests, routes: [], builds };
 }
 
 if (import.meta.main) {
 	const stdin = await new Response(Bun.stdin.stream()).text();
-	const base = gateBase();
-	const changed = stdin.split("\n");
-	process.stdout.write(`${JSON.stringify(plan(changed, base ? gitRevisions(base) : undefined))}\n`);
+	process.stdout.write(`${JSON.stringify(plan(stdin.split("\n")))}\n`);
 }

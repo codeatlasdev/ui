@@ -27,23 +27,15 @@ describe("test-run budgets", () => {
 		};
 		const seconds = (c: string) => [...c.matchAll(/(\d+) s/g)].map((m) => Number(m[1]));
 		// every budget name, and the row whose budget cell carries it
-		const rows: Record<keyof typeof BUDGETS, [string, number]> = {
-			changed: ["bun run test:changed", 0],
-			landShared: ["bun run test:changed", 1],
-			land: ["bun scripts/test-changed.ts --land", 0],
-			validate: ["bun run validate", 0],
-			full: ["bun run test:full", 0],
-			e2e: ["bun run test:e2e", 0],
-			routes: ["bun run test:routes", 0],
-			vrt: ["bun run test:vrt", 0],
+		const rows: Record<keyof typeof BUDGETS, string> = {
+			validate: "bun run validate",
+			full: "bun run test:full",
 		};
 		expect(Object.keys(rows).sort()).toEqual(Object.keys(BUDGETS).sort());
-		for (const [name, [command, at]] of Object.entries(rows))
-			expect(seconds(cell(command))[at], `${name} in the \`${command}\` row`).toBe(
+		for (const [name, command] of Object.entries(rows))
+			expect(seconds(cell(command))[0], `${name} in the \`${command}\` row`).toBe(
 				BUDGETS[name as keyof typeof BUDGETS]
 			);
-		// the land row's second number is the shared-file budget
-		expect(seconds(cell("bun scripts/test-changed.ts --land"))[1]).toBe(BUDGETS.landShared);
 	});
 
 	it("slowest returns the n slowest, ignores unreadable lines", () => {
@@ -63,13 +55,13 @@ describe("test-run budgets", () => {
 				{ name: "slow one", ms: 9000 },
 				{ name: "fast one", ms: 5 },
 			]);
-			expect(report("changed", 12, file, 3, 12, 3, "linux")).toBe(0);
-			expect(err.mock.calls.flat().join("\n")).toContain("within budget: changed 12.0s of 60s");
+			expect(report("validate", 12, file, 3, 12, 3, "linux")).toBe(0);
+			expect(err.mock.calls.flat().join("\n")).toContain("within budget: validate 12.0s of 90s");
 			err.mockClear();
 
-			expect(report("changed", 61, file, 3, 12, 3, "linux")).toBe(1);
+			expect(report("validate", 91, file, 3, 12, 3, "linux")).toBe(1);
 			const out = err.mock.calls.flat().join("\n");
-			expect(out).toContain("OVER BUDGET: changed 61.0s of 60s");
+			expect(out).toContain("OVER BUDGET: validate 91.0s of 90s");
 			expect(out).toContain("slow one");
 			// the boundary: exactly on budget is within it
 			expect(report("validate", 90, file, 3, 12, 3, "linux")).toBe(0);
@@ -79,10 +71,10 @@ describe("test-run budgets", () => {
 
 			// a loaded machine (above 3/4 of the cores at the start or the end of the run): reported, not failed (#793)
 			err.mockClear();
-			expect(report("changed", 61, file, 9.1, 12, 9.1, "linux")).toBe(0);
+			expect(report("validate", 91, file, 9.1, 12, 9.1, "linux")).toBe(0);
 			expect(err.mock.calls.flat().join("\n")).toContain("OVER BUDGET, NOT ENFORCED");
-			expect(report("changed", 61, file, 3, 12, 9.5, "linux")).toBe(0);
-			expect(report("changed", 61, file, 9, 12, 2, "linux")).toBe(1);
+			expect(report("validate", 91, file, 3, 12, 9.5, "linux")).toBe(0);
+			expect(report("validate", 91, file, 9, 12, 2, "linux")).toBe(1);
 		} finally {
 			err.mockRestore();
 		}
@@ -93,14 +85,14 @@ describe("test-run budgets", () => {
 		const err = spyOn(console, "error").mockImplementation(() => {});
 		try {
 			const file = timings([{ name: "slow one", ms: 9000 }]);
-			expect(report("changed", 61, file, 0, 12, 0, "win32")).toBe(0);
+			expect(report("validate", 91, file, 0, 12, 0, "win32")).toBe(0);
 			const out = err.mock.calls.flat().join("\n");
-			expect(out).toContain("OVER BUDGET, NOT ENFORCED: changed 61.0s of 60s");
+			expect(out).toContain("OVER BUDGET, NOT ENFORCED: validate 91.0s of 90s");
 			expect(out).toContain("load average unavailable on this platform");
 			expect(out).toContain("slow one");
 			// within budget is still within budget, and other platforms keep enforcing it
-			expect(report("changed", 12, file, 0, 12, 0, "win32")).toBe(0);
-			expect(report("changed", 61, file, 0, 12, 0, "linux")).toBe(1);
+			expect(report("validate", 12, file, 0, 12, 0, "win32")).toBe(0);
+			expect(report("validate", 91, file, 0, 12, 0, "linux")).toBe(1);
 		} finally {
 			err.mockRestore();
 		}

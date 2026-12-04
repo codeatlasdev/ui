@@ -2,8 +2,8 @@ name: CI
 # Every PR and every push to main (#1354): parallel jobs, no browser, no package build. Each job's work after checkout
 # has a 30 s budget, enforced by its last step (.github/actions/budget); packages/ui/tests/ci-workflow.test.ts fails a
 # job that starts a browser, builds the package or skips the budget. What needs the built package (build, size budget,
-# `bun --check`, astro check, the unit tests that read dist/) runs in `bun run validate`, the land gate. Until 6.0.0 the
-# browser, screenshot and route suites are local and opt-in (`bun run test:changed`, `test:browser`, `test:full`, …).
+# `bun --check`, astro check, the unit tests that read dist/) runs in `bun run validate`, the land gate. 5.x runs no
+# browser test anywhere (#1769).
 on:
   pull_request:
   push:
