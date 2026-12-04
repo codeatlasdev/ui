@@ -246,6 +246,8 @@
   .ca-table-wrap[data-reflow] tr + tr { border-top: 1px solid var(--ca-outline-subtle); }
   .ca-table-wrap[data-reflow] td { border-top: none; padding: var(--ca-space-1) var(--ca-space-4); }
   .ca-table-wrap[data-reflow] td:first-child { padding-top: var(--ca-space-3); font-weight: 600; }
+  /* Stacked, the title is as wide as the card: its code breaks inside its chip like any inline code (#1740). */
+  .ca-table-wrap[data-reflow] td:first-child code { white-space: normal; }
   .ca-table-wrap[data-reflow] td:last-child { padding-bottom: var(--ca-space-3); }
   .ca-table-wrap[data-reflow] td:not(:first-child)[data-label]::before {
     content: attr(data-label);
