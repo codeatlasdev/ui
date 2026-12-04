@@ -9,14 +9,16 @@
 		variant?: "default" | "pill";
 		/** Push the bar to the right edge of the window. */
 		edge?: boolean;
+		/** A box narrower than the bar, like a docs demo frame on a phone (#1744). */
+		narrow?: boolean;
 		columns?: 1 | 2;
 		labels?: "all" | "current";
 		currentTone?: "error";
 	}
-	let { variant = "pill", edge = false, columns, labels, currentTone }: Props = $props();
+	let { variant = "pill", edge = false, narrow = false, columns, labels, currentTone }: Props = $props();
 </script>
 
-<div class="bar" class:edge>
+<div class="bar" class:edge class:narrow>
 	<NavigationMenu aria-label="Main" {variant} openDelay={0} closeDelay={0} {labels}>
 		<NavigationMenuItem label="Sales" icon={Store} current badge={4} badgeTone={currentTone} badgeLabel={currentTone ? "4 overdue" : undefined} {columns}>
 			<NavigationMenuSection title="Funnel">
@@ -41,4 +43,5 @@
 <style>
 	.bar { margin-block: 20px; }
 	.bar.edge { display: flex; justify-content: flex-end; }
+	.bar.narrow { display: flex; width: 240px; }
 </style>

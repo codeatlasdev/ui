@@ -165,4 +165,18 @@ describe("NavigationMenu bar items", () => {
 		await settled();
 		expect(await checkA11y(panel())).toHaveNoViolations();
 	});
+
+	it("pill: in a box narrower than the bar it scrolls inside itself, never widening the page (#1744)", async () => {
+		await page.viewport(375, 760);
+		await render(Harness, { narrow: true });
+		const box = (document.querySelector(".bar") as HTMLElement).getBoundingClientRect();
+		const bar = list().getBoundingClientRect();
+		expect(bar.right).toBeLessThanOrEqual(box.right + 0.5);
+		expect(bar.left).toBeGreaterThanOrEqual(box.left - 0.5);
+		expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
+		// Every group stays reachable: the bar scrolls to its last item.
+		expect(list().scrollWidth).toBeGreaterThan(list().clientWidth);
+		await trigger("Support").click();
+		await expect.element(link("Tickets")).toBeVisible();
+	});
 });
