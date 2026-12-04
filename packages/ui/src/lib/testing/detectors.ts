@@ -1,5 +1,6 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runner.js";
+import { installSelector } from "./detectors/selector.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
 
 /**
@@ -141,7 +142,8 @@ export interface PlaywrightPageLike {
 
 interface ShiftLog {
 	total: number;
-	entries: { value: number; selector: string | null; rect?: DOMRectInit }[];
+	/** `el` is the moved element; `detect` names it with the page's one selector when it reads the log (#1757). */
+	entries: { value: number; el?: Element | null; selector?: string | null; rect?: DOMRectInit }[];
 	native: boolean;
 }
 
@@ -167,27 +169,6 @@ export function observeShifts(): void {
 	if (w.__caShifts) return;
 	const rec: ShiftLog = { total: 0, entries: [], native: false };
 	w.__caShifts = rec;
-	const sel = (el: Element | null): string | null => {
-		if (!el || el.nodeType !== 1) return null;
-		if (el.id) return `#${CSS.escape(el.id)}`;
-		const parts: string[] = [];
-		for (
-			let n: Element | null = el;
-			n && n.nodeType === 1 && n !== document.documentElement && parts.length < 4;
-			n = n.parentElement
-		) {
-			const t = n.getAttribute("data-testid");
-			if (t) {
-				parts.unshift(`[data-testid="${t}"]`);
-				break;
-			}
-			let i = 1;
-			for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
-				if (s.tagName === n.tagName) i++;
-			parts.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-		}
-		return parts.join(" > ");
-	};
 	if (PerformanceObserver.supportedEntryTypes?.includes("layout-shift")) {
 		rec.native = true;
 		new PerformanceObserver((list) => {
@@ -202,7 +183,7 @@ export function observeShifts(): void {
 				const r = s?.currentRect;
 				rec.entries.push({
 					value: e.value,
-					selector: s ? sel(s.node as Element | null) : null,
+					el: s?.node?.nodeType === 1 ? (s.node as Element) : null,
 					rect: r ? { x: r.x, y: r.y, width: r.width, height: r.height } : undefined,
 				});
 			}
@@ -282,7 +263,7 @@ export function observeShifts(): void {
 				rec.total += value;
 				rec.entries.push({
 					value,
-					selector: sel(worst.el),
+					el: worst.el,
 					rect: {
 						x: worst.r.left,
 						y: worst.r.top,
@@ -329,27 +310,8 @@ function inPage([only, o, rawText]: [
 	const sy = window.scrollY;
 	type El = Element;
 
-	const sel = (el: El): string => {
-		if (el.id && document.querySelectorAll(`#${CSS.escape(el.id)}`).length === 1)
-			return `#${CSS.escape(el.id)}`;
-		const parts: string[] = [];
-		for (
-			let n: El | null = el;
-			n && n.nodeType === 1 && n !== document.documentElement && parts.length < 4;
-			n = n.parentElement
-		) {
-			const t = n.getAttribute("data-testid");
-			if (t) {
-				parts.unshift(`[data-testid="${t}"]`);
-				break;
-			}
-			let i = 1;
-			for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
-				if (s.tagName === n.tagName) i++;
-			parts.unshift(`${n.tagName.toLowerCase()}:nth-of-type(${i})`);
-		}
-		return parts.join(" > ");
-	};
+	// One selector for every finding, installed by `detect` first (detectors/selector.ts, #1757).
+	const sel = (el: El): string => (window as unknown as { __caSel: (e: El) => string }).__caSel(el);
 	const box = (el: El): DOMRectInit => {
 		const r = el.getBoundingClientRect();
 		return { x: r.left + sx, y: r.top + sy, width: r.width, height: r.height };
@@ -1405,6 +1367,7 @@ export async function detect(
 	const run = runnerFor(page);
 
 	await run(() => window.scrollTo(0, 0));
+	await run(installSelector);
 	const { findings, taps } = await run(inPage, [only, o, RAW_TEXT] as [
 		readonly string[] | null,
 		DetectorThresholds,
@@ -1414,9 +1377,16 @@ export async function detect(
 
 	if (want("cls")) {
 		const s = await run(() => {
-			// Set by `observeShifts`, which runs in the page: the log is not a typed global.
-			const w = window as unknown as { __caShifts?: ShiftLog };
-			return w.__caShifts ?? null;
+			// Set by `observeShifts`, which runs in the page: the log is not a typed global. Elements do not leave the
+			// page, so each is named here, with the selector `detect` installed.
+			const w = window as unknown as { __caShifts?: ShiftLog; __caSel: (e: Element) => string };
+			const log = w.__caShifts;
+			if (!log) return null;
+			const entries = log.entries.map(({ el, ...e }) => ({
+				...e,
+				selector: el ? w.__caSel(el) : null,
+			}));
+			return { ...log, entries };
 		});
 		if (s && s.total >= o.clsWarn) {
 			const worst = [...s.entries].sort((a, b) => b.value - a.value)[0];

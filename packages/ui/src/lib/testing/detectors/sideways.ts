@@ -27,12 +27,10 @@ export function sidewaysInPage(): Finding[] {
 		if (!held && (!cause || el.getBoundingClientRect().right > cause.getBoundingClientRect().right))
 			cause = el;
 	}
-	const parts: string[] = [];
-	for (let n = cause; n && n !== de && parts.length < 4; n = n.parentElement)
-		parts.unshift(
-			`${n.tagName.toLowerCase()}:nth-of-type(${[...(n.parentElement?.children ?? [])].filter((c) => c.tagName === n?.tagName).indexOf(n) + 1})`
-		);
-	const selector = parts.join(" > ");
+	// The page's one selector, installed by `detect` first (selector.ts, #1757).
+	const selector = cause
+		? (window as unknown as { __caSel: (e: Element) => string }).__caSel(cause)
+		: "";
 	const r = cause?.getBoundingClientRect();
 	// The box it sits in: a `display: contents` wrapper (a hydration island) has none (#1751).
 	let box = cause?.parentElement;
