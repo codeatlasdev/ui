@@ -163,13 +163,18 @@
       margin: 0;
       padding: 0;
     }
-    /* The pill: one rounded bar, centered in the space it is given. */
+    /* The pill: one rounded bar, centered in the space it is given. Narrower than its items, it scrolls inside
+       itself instead of widening the page (#1744); the panels live in the top layer, so nothing is clipped. */
     :global(.ca-navmenu[data-variant='pill']) {
       display: flex;
-      justify-content: center;
+      justify-content: safe center;
+      min-width: 0;
     }
     :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list) {
       flex-wrap: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
       padding: var(--ca-space-1);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-surface-overlay);
