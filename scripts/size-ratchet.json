@@ -142,7 +142,7 @@
 	"packages/ui/src/lib/components/PropertyList/PropertyRow.svelte": 211,
 	"packages/ui/src/lib/components/RadioGroup/RadioGroup.svelte": 294,
 	"packages/ui/src/lib/components/ResizablePanels/ResizablePanels.svelte": 201,
-	"packages/ui/src/lib/components/Screen/Screen.svelte": 571,
+	"packages/ui/src/lib/components/Screen/Screen.svelte": 570,
 	"packages/ui/src/lib/components/ScrollArea/ScrollArea.svelte": 313,
 	"packages/ui/src/lib/components/Select/Select.svelte": 482,
 	"packages/ui/src/lib/components/Sheet/Sheet.svelte": 466,

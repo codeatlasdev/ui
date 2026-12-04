@@ -156,6 +156,37 @@ describe("Recipes: actions by width", () => {
 			expect(ids[768]).toEqual(ids[360]);
 			expect(ids[1280]).toEqual(ids[360]);
 		});
+
+	// #1749: the server's markup (before the overflow is measured) holds every action in the header, the primary too
+	// (`responsive` reads as desktop on the server). In a narrow frame the row ran past its START edge, where the page's
+	// clip cut the first action. Before measuring, nothing leaves the frame, and the header is as tall as it will be
+	// once measured: a wrap was tried and moved the page 44px at hydration.
+	it("record: before the overflow is measured, the header actions stay inside a 277px frame, at the same height", async () => {
+		await page.viewport(375, 760);
+		const screen = await renderState("record", "full", { width: "277px" });
+		const row = screen.container.querySelector(".ca-screen__actions") as HTMLElement;
+		const primary = screen.container.querySelector("[data-ca-primary]") as HTMLElement;
+		const header = row.closest(".ca-page-shell__header") as HTMLElement;
+		const measured = header.getBoundingClientRect().height;
+		// What the server sends: no measurement, nothing moved, the primary still in the row.
+		row.removeAttribute("data-ca-measured");
+		for (const el of row.querySelectorAll("[data-overflowed]"))
+			el.removeAttribute("data-overflowed");
+		if (!row.contains(primary)) row.append(primary.cloneNode(true));
+		const frame = (
+			screen.container.querySelector("[data-testid=frame]") as HTMLElement
+		).getBoundingClientRect();
+		const outside = [...row.children]
+			.map((el) => ({ el, r: el.getBoundingClientRect() }))
+			.filter(({ r }) => r.width > 0 && (r.left < frame.left - 0.5 || r.right > frame.right + 0.5))
+			.map(
+				({ el, r }) =>
+					`${el.textContent?.trim() || el.className} ${Math.round(r.left)}..${Math.round(r.right)}`
+			);
+		expect(outside).toEqual([]);
+		expect(header.getBoundingClientRect().height).toBeCloseTo(measured, 0);
+		screen.unmount();
+	});
 });
 
 describe("Recipes: mobile order", () => {
