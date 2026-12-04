@@ -2,4 +2,4 @@
 "@codeatlasdev/ui": patch
 ---
 
-`Screen`: before the header has measured what fits (the server markup, before hydration), its actions wrap and never run past the start edge of a narrow frame, where a clipping page cut the first one.
+`Screen`: the server markup of the header no longer cuts an action off the start edge of a narrow frame, and its height matches the hydrated header. Below 900px the primary is left out of the unmeasured row, since hydration moves it to the bottom bar.

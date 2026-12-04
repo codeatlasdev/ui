@@ -159,12 +159,15 @@ describe("Recipes: actions by width", () => {
 
 	// #1749: the server's markup (before the overflow is measured) holds every action in the header, the primary too
 	// (`responsive` reads as desktop on the server). In a narrow frame the row ran past its START edge, where the page's
-	// clip cut the first action. Before measuring, nothing may leave the frame on either side.
-	it("record: before the overflow is measured, every header action stays inside a 277px frame", async () => {
+	// clip cut the first action. Before measuring, nothing leaves the frame, and the header is as tall as it will be
+	// once measured: a wrap was tried and moved the page 44px at hydration.
+	it("record: before the overflow is measured, the header actions stay inside a 277px frame, at the same height", async () => {
 		await page.viewport(375, 760);
 		const screen = await renderState("record", "full", { width: "277px" });
 		const row = screen.container.querySelector(".ca-screen__actions") as HTMLElement;
 		const primary = screen.container.querySelector("[data-ca-primary]") as HTMLElement;
+		const header = row.closest(".ca-page-shell__header") as HTMLElement;
+		const measured = header.getBoundingClientRect().height;
 		// What the server sends: no measurement, nothing moved, the primary still in the row.
 		row.removeAttribute("data-ca-measured");
 		for (const el of row.querySelectorAll("[data-overflowed]"))
@@ -181,6 +184,7 @@ describe("Recipes: actions by width", () => {
 					`${el.textContent?.trim() || el.className} ${Math.round(r.left)}..${Math.round(r.right)}`
 			);
 		expect(outside).toEqual([]);
+		expect(header.getBoundingClientRect().height).toBeCloseTo(measured, 0);
 		screen.unmount();
 	});
 });

@@ -535,9 +535,9 @@
       .ca-screen-frame--bleed :global(.ca-page-shell__filters) { padding-inline: var(--ca-page-px-sm); }
     }
 
-    /* The header's actions: one line. Each item keeps its size; what does not fit is hidden here (`data-overflowed`)
-       and listed in the More menu. The row shrinks to the header (min-width: 0), which is what decides what fits.
-       Unmeasured (server markup) it wraps, and `safe` keeps a too-wide line off the clipped start edge (#1749). */
+    /* The header's actions: one line. Each item keeps its size; what does not fit is hidden (`data-overflowed`) and
+       listed in the More menu. Unmeasured (server markup), a phone's row leaves the primary out as hydration will
+       (bottom bar below `md`), and `safe` keeps a too-wide line off the clipped start edge (#1749). */
     .ca-screen__actions {
       display: flex;
       flex-wrap: nowrap;
@@ -547,7 +547,7 @@
       flex: 0 1 auto;
       min-width: 0;
     }
-    .ca-screen__actions:not([data-ca-measured]) { flex-wrap: wrap; }
+    @media (max-width: 899.98px) { .ca-screen__actions:not([data-ca-measured]) > :global([data-ca-primary]) { display: none; } }
     .ca-screen__actions > :global(*) { flex: none; }
     .ca-screen__actions > :global([data-overflowed]),
     .ca-screen__more {
