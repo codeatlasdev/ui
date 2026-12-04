@@ -46,6 +46,28 @@ export function changelogSection(changelog: string, version: string): string {
 export const THANKS =
 	"## Special thanks\n\nTo our main supporters and special contributors, Fábio Henrique Araújo (@FabioHAraujo) and Richardson Douglas (@Richards0nd). 💛";
 
+/** GitHub rejects a Release body over this many characters with HTTP 422 (#1773). */
+export const GITHUB_BODY_MAX = 125_000;
+
+/**
+ * The GitHub Release body: the CHANGELOG section, the install line and the thanks. A section too long for GitHub is
+ * cut at a whole line and says where the full list is (the 5.0.0 section was 190,094 characters).
+ */
+export function releaseNotes(section: string, version: string): string {
+	const tail = `\n\n## Install\n\n\`\`\`bash\nbun add @codeatlasdev/ui@${version}\n\`\`\`\n\n${THANKS}`;
+	if (section.length + tail.length <= GITHUB_BODY_MAX) return `${section}${tail}`;
+	const lines = section.split("\n");
+	const notice = (left: number) =>
+		`\n\n… ${left} more lines. The full list: https://ui.codeatlas.com.br/changelog/${version}/ and https://github.com/codeatlasdev/ui/blob/main/packages/ui/CHANGELOG.md`;
+	let kept = 0;
+	let size = 0;
+	// the notice's number only shrinks as more lines are kept, so its length at `lines.length` bounds it
+	const budget = GITHUB_BODY_MAX - tail.length - notice(lines.length).length;
+	while (kept < lines.length && size + lines[kept].length + 1 <= budget)
+		size += lines[kept++].length + 1;
+	return `${lines.slice(0, kept).join("\n")}${notice(lines.length - kept)}${tail}`;
+}
+
 if (import.meta.main) {
 	const [cmd, arg = ""] = process.argv.slice(2);
 	try {
@@ -55,9 +77,7 @@ if (import.meta.main) {
 			console.log(`version=${version}\nchannel=${channel}`);
 		} else if (cmd === "notes") {
 			const section = changelogSection(readFileSync("packages/ui/CHANGELOG.md", "utf8"), arg);
-			console.log(
-				`${section}\n\n## Install\n\n\`\`\`bash\nbun add @codeatlasdev/ui@${arg}\n\`\`\`\n\n${THANKS}`
-			);
+			console.log(releaseNotes(section, arg));
 		} else {
 			throw new Error("usage: release-meta.ts check <tag> | notes <version>");
 		}

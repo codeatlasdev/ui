@@ -1,6 +1,12 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { changelogSection, checkTag, versionSteps } from "../../../scripts/release-meta.ts";
+import {
+	changelogSection,
+	checkTag,
+	GITHUB_BODY_MAX,
+	releaseNotes,
+	versionSteps,
+} from "../../../scripts/release-meta.ts";
 
 describe("release tag", () => {
 	it("stable goes to latest, prerelease to its id", () => {
@@ -33,6 +39,27 @@ describe("changelog section", () => {
 	});
 	it("points to the file when the version is missing", () => {
 		expect(changelogSection(log, "9.9.9")).toBe("See packages/ui/CHANGELOG.md.");
+	});
+});
+
+// #1773: the 5.0.0 Release failed with HTTP 422 (body over 125,000 characters): its section of the CHANGELOG alone
+// was 190,094. The body is cut at a whole line, says so, and keeps the links, the install line and the thanks.
+describe("release notes", () => {
+	const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+	it("the 5.0.0 notes fit the GitHub limit and point to the full list", () => {
+		const body = releaseNotes(changelogSection(changelog, "5.0.0"), "5.0.0");
+		expect(body.length).toBeLessThanOrEqual(GITHUB_BODY_MAX);
+		expect(body).toContain("https://ui.codeatlas.com.br/changelog/5.0.0/");
+		expect(body).toContain("bun add @codeatlasdev/ui@5.0.0");
+		expect(body).toContain("## Special thanks");
+		// cut at a line: no half bullet before the notice
+		const cut = body.split("\n\n…")[0];
+		expect(changelogSection(changelog, "5.0.0").startsWith(cut)).toBe(true);
+	});
+	it("a section that fits is kept whole", () => {
+		const body = releaseNotes("### Minor Changes\n\n- new", "2.4.0");
+		expect(body).toStartWith("### Minor Changes\n\n- new\n\n## Install");
+		expect(body).not.toContain("…");
 	});
 });
 
