@@ -34,7 +34,10 @@ export function sidewaysInPage(): Finding[] {
 		);
 	const selector = parts.join(" > ");
 	const r = cause?.getBoundingClientRect();
-	const p = cause?.parentElement?.getBoundingClientRect();
+	// The box it sits in: a `display: contents` wrapper (a hydration island) has none (#1751).
+	let box = cause?.parentElement;
+	while (box && getComputedStyle(box).display === "contents") box = box.parentElement;
+	const p = box?.getBoundingClientRect();
 	return [
 		{
 			detector: "sideways-scroll",
