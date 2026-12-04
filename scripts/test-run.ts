@@ -41,7 +41,7 @@ import { availableParallelism, loadavg, tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { evictAll } from "./caches.ts";
-import { cpuCap, lowPriority } from "./cpu-cap.ts";
+import { lowPriority } from "./cpu-cap.ts";
 import { gitCommonDir } from "./gated.ts";
 
 /** One JSON line per top-level run (`bun run test:history`), shared by every worktree; capped in scripts/caches.ts.
