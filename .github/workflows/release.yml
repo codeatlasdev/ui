@@ -115,11 +115,12 @@ jobs:
           V: ${{ needs.verify.outputs.version }}
           CHANNEL: ${{ needs.verify.outputs.channel }}
         run: |
-          bun scripts/release-meta.ts notes "$V" > notes.md
+          # A release that already exists keeps its notes: a re-run checks out the tag, whose notes generator may
+          # predate a fix (#1777: the 5.0.0 tag's notes were over GitHub's limit, #1773). Only the tarball is refreshed.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --notes-file notes.md
             gh release upload "$TAG" pack/*.tgz --clobber
           else
+            bun scripts/release-meta.ts notes "$V" > notes.md
             flags=$([ "$CHANNEL" = latest ] && echo --latest || echo --prerelease)
             gh release create "$TAG" pack/*.tgz --verify-tag --title "$TAG" --notes-file notes.md $flags
           fi
@@ -128,7 +129,8 @@ jobs:
     name: Deploy docs
     needs: [verify, publish]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The site build with OG cards took 7 min for 4.6.0 and passed 15 for 5.0.0 (451 demos, run 47425746845, #1777).
+    timeout-minutes: 30
     environment:
       name: ${{ needs.verify.outputs.channel == 'latest' && 'production' || needs.verify.outputs.channel }}
       url: ${{ needs.verify.outputs.channel == 'latest' && 'https://ui.codeatlas.com.br' || format('https://{0}.codeatlas-ui.pages.dev', needs.verify.outputs.channel) }}
