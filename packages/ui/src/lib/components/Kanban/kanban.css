@@ -489,15 +489,20 @@
     border-radius: var(--ca-radius-md);
     background: var(--ca-surface-raised);
   }
+  /* A card shorter than the 44px target centers its content in it (one line sat 3px high, #1756); a taller card is
+     its content plus the padding, as before. */
   .ca-kanban__body {
     flex: 1;
     min-width: 0;
     min-height: var(--ca-touch-target);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     padding: var(--ca-space-2) var(--ca-space-3);
     border-radius: var(--ca-radius-md);
     cursor: grab;
   }
-  a.ca-kanban__body { display: block; color: inherit; text-decoration: none; }
+  a.ca-kanban__body { color: inherit; text-decoration: none; }
   /* Grip: starts a drag at once on touch; it can never scroll or swipe, hence touch-action: none. */
   .ca-kanban__grip {
     all: unset;
@@ -595,6 +600,9 @@
   }
   /* The strip with a "+N" for hidden stages beside the tablist (the button is not a tab). */
   .ca-kanban__strip { display: flex; flex: none; align-items: center; gap: var(--ca-space-1); padding-inline-end: var(--ca-space-1); }
+  /* The stage below the tabs is a panel of its own: 8px apart, never glued to them (#1756). */
+  .ca-kanban--mobile > .ca-kanban__tabs,
+  .ca-kanban--mobile > .ca-kanban__strip { margin-block-end: var(--ca-space-2); }
   .ca-kanban__strip > .ca-kanban__tabs { flex: 1; min-width: 0; }
   .ca-kanban__stages-more { justify-content: center; min-width: var(--ca-touch-target); }
   .ca-kanban__stages-more:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
