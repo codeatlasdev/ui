@@ -2,7 +2,7 @@
 	"version": "5.0.0",
 	"from": "@codeatlasdev/ui@4.6.0",
 	"since": "2026-10-25T22:30:36.000Z",
-	"until": "2026-12-04",
+	"until": "2026-12-05",
 	"issues": [
 		{
 			"n": 380,
@@ -4100,6 +4100,13 @@
 			"closed": "2026-12-04"
 		},
 		{
+			"n": 1742,
+			"title": "ci: Lint + types sits on its 30 s budget",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-04"
+		},
+		{
 			"n": 1744,
 			"title": "NavigationMenu pill bar pushes a narrow page sideways",
 			"kind": "bug",
@@ -4111,6 +4118,69 @@
 			"title": "Screen record header cuts off its actions on a phone",
 			"kind": "bug",
 			"group": "components",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1748,
+			"title": "gutter reports a negative distance for a button that is on screen",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1749,
+			"title": "Screen header overflows its start edge before hydration",
+			"kind": "bug",
+			"group": "components",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1750,
+			"title": "NavigationMenu pill: no cue that the bar scrolls",
+			"kind": "feature",
+			"group": "components",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1751,
+			"title": "sideways-scroll names a 0px box for a display: contents parent",
+			"kind": "bug",
+			"group": "tooling",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1752,
+			"title": "changelog: make the 5.0.0 post striking and complete",
+			"kind": "docs",
+			"group": "docs",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1756,
+			"title": "Kanban on a phone: panel glued to its tabs, card labels off center",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1757,
+			"title": "Detector findings name more than one element on pages of alike blocks",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1759,
+			"title": "Lightbox nav focus ring differs from the focus-ring baseline",
+			"kind": "bug",
+			"group": "other",
+			"closed": "2026-12-04"
+		},
+		{
+			"n": 1760,
+			"title": "Screen panes: the board pane is 0px tall (page body sized to content)",
+			"kind": "bug",
+			"group": "other",
 			"closed": "2026-12-04"
 		}
 	]

@@ -1,9 +1,89 @@
 {
 	"version": "5.0.0",
 	"from": "@codeatlasdev/ui@4.6.0",
-	"to": "bc53e87f",
+	"to": "38277c0e",
 	"date": "2026-12-04",
 	"changes": [
+		{
+			"title": "screen panes: the board pane is 0px tall (page body sized to content)",
+			"kind": "fix",
+			"area": "components",
+			"pr": 1766,
+			"issue": 1760,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "lightbox nav focus ring differs from the focus-ring baseline",
+			"kind": "fix",
+			"area": "tests",
+			"pr": 1765,
+			"issue": 1759,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "detector findings name more than one element on pages of alike blocks",
+			"kind": "fix",
+			"area": "components",
+			"pr": 1764,
+			"issue": 1757,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "screen header overflows its start edge before hydration",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1763,
+			"issue": 1749,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "navigationMenu pill: no cue that the bar scrolls",
+			"kind": "feat",
+			"area": "overlays",
+			"pr": 1762,
+			"issue": 1750,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "sideways-scroll names a 0px box for a display: contents parent",
+			"kind": "fix",
+			"area": "components",
+			"pr": 1761,
+			"issue": 1751,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "kanban on a phone: panel glued to its tabs, card labels off center",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 1758,
+			"issue": 1756,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "gutter reports a negative distance for a button that is on screen",
+			"kind": "fix",
+			"area": "forms",
+			"pr": 1755,
+			"issue": 1748,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "ci: Lint + types sits on its 30 s budget",
+			"kind": "fix",
+			"area": "tests",
+			"pr": 1754,
+			"issue": 1742,
+			"date": "2026-12-04"
+		},
+		{
+			"title": "changelog: make the 5.0.0 post striking and complete",
+			"kind": "fix",
+			"area": "components",
+			"pr": 1753,
+			"issue": 1752,
+			"date": "2026-12-04"
+		},
 		{
 			"title": "screen recipe demos hydrate",
 			"kind": "fix",
@@ -3796,6 +3876,6 @@
 	"changesets": {
 		"major": 29,
 		"minor": 227,
-		"patch": 117
+		"patch": 124
 	}
 }
