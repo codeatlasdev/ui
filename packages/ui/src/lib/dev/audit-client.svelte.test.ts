@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { cdp, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import { contrast, rgba } from "../../../tests/contrast-probe";
+import { touchTarget } from "../../../tests/touch-target";
 import { expectNoA11yViolations } from "../testing/index.js";
-import { type AuditFinding, type CaAudit, formatAudit, installAudit } from "./audit-client.js";
+import {
+	type AuditFinding,
+	type CaAudit,
+	DEFAULT_DETECTORS,
+	formatAudit,
+	installAudit,
+} from "./audit-client.js";
 
 // #1584: the dev audit client in a real browser. One install per file (it is once per window, like in an app),
 // so the tests below run in order on the same page.
@@ -178,6 +185,71 @@ describe("dev audit client (#1584)", () => {
 		});
 		expect(open()).toBe("none");
 		await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+	});
+
+	it("on a phone: a badge above the bottom bars, a full-width sheet, and it moves to the other corner (#1731)", async () => {
+		const root = document.documentElement;
+		await page.viewport(375, 667);
+		root.style.setProperty("--ca-float-bottom", "64px");
+		try {
+			const pill = q<HTMLButtonElement>(".pill");
+			// The motion test above shows the panel by hand; start closed.
+			if (!q<HTMLElement>(".panel").hidden) pill.click();
+			const r = pill.getBoundingClientRect();
+			// Above the 64px bar, a round target of the touch-target token, not a 200px phrase over the content.
+			expect(r.bottom).toBeLessThanOrEqual(window.innerHeight - 64);
+			expect(r.width).toBeCloseTo(touchTarget(), 0);
+			expect(r.right).toBeGreaterThan(window.innerWidth - 24);
+			// The full count stays the button's name; the label only leaves the screen.
+			expect(pill.textContent).toMatch(/^UI audit: \d+ errors?, \d+ warnings?$/);
+			// The row beside the badge stays the page's: only the badge takes taps.
+			expect(document.elementFromPoint(24, r.top + r.height / 2)).not.toBe(host());
+			pill.click();
+			const p = q<HTMLElement>(".panel").getBoundingClientRect();
+			expect(p.width).toBeGreaterThanOrEqual(window.innerWidth - 32);
+			expect(p.bottom).toBeLessThanOrEqual(window.innerHeight - 64);
+			const side = q<HTMLButtonElement>(".side");
+			expect(side.textContent).toBe("Move to the left");
+			side.click();
+			expect(pill.getBoundingClientRect().left).toBeLessThan(24);
+			expect(localStorage.getItem("ca-audit-side")).toBe("left");
+			expect(side.textContent).toBe("Move to the right");
+			side.click();
+			expect(pill.getBoundingClientRect().right).toBeGreaterThan(window.innerWidth - 24);
+			expect(localStorage.getItem("ca-audit-side")).toBeNull();
+			pill.click();
+		} finally {
+			root.style.removeProperty("--ca-float-bottom");
+			await page.viewport(1280, 720);
+		}
+	});
+
+	it("a clean page says what passed, where and when, not an empty box (#1731)", async () => {
+		const bad = document.getElementById("bad") as HTMLElement;
+		bad.textContent = "User profile";
+		try {
+			await audit.run();
+			expect(audit.findings()).toEqual([]);
+			const pill = q<HTMLButtonElement>(".pill");
+			expect(pill.dataset.state).toBe("ok");
+			pill.click();
+			const empty = q<HTMLElement>(".empty");
+			expect(empty.hidden).toBe(false);
+			expect(empty.textContent).toContain("No findings");
+			expect(empty.textContent).toContain(`${DEFAULT_DETECTORS.length} checks passed`);
+			expect(q<HTMLElement>(".meta").textContent).toContain(
+				`${window.innerWidth} × ${window.innerHeight}`
+			);
+			expect(q<HTMLElement>("h2").textContent).toBe("UI audit: no findings");
+			pill.click();
+		} finally {
+			bad.textContent = "user-profile-card";
+			await audit.run();
+		}
+		q<HTMLButtonElement>(".pill").click();
+		expect(q<HTMLElement>(".empty").hidden).toBe(true);
+		expect(q<HTMLElement>("h2").textContent).toBe("UI audit: 1 error, 0 warnings");
+		q<HTMLButtonElement>(".pill").click();
 	});
 
 	it("a frame inside a page that already shows the audit draws no pill of its own", async () => {

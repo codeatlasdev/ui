@@ -163,7 +163,7 @@
 	"packages/ui/src/lib/content/BlockEditor.svelte": 353,
 	"packages/ui/src/lib/content/blocks.ts": 357,
 	"packages/ui/src/lib/content/pdf.ts": 325,
-	"packages/ui/src/lib/dev/audit-client.ts": 464,
+	"packages/ui/src/lib/dev/audit-client.ts": 277,
 	"packages/ui/src/lib/editor/email.ts": 270,
 	"packages/ui/src/lib/editor/RichTextEditor.svelte": 440,
 	"packages/ui/src/lib/feedback/AnnotationEditor.svelte": 307,
