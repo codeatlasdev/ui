@@ -5,6 +5,7 @@
   import type { Snippet } from 'svelte';
   import { Search, Download, Loader, Rows3 } from '@lucide/svelte';
   import type { CaTable } from './table-hook.svelte.js';
+  import './data-table-controls.css';
   import type { DataTableDensity } from './table-persist.js';
   import type { RowData } from '@tanstack/svelte-table';
   import DataTableColumnToggle from './DataTableColumnToggle.svelte';
@@ -185,22 +186,6 @@
       color: var(--ca-text-secondary);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-    }
-
-    .ca-dt-toolbar__export {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--ca-space-1-5);
-      height: var(--ca-control-height-sm);
-      padding: 0 var(--ca-space-2-5);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-control);
-      background: transparent;
-      cursor: pointer;
-      font-size: var(--ca-font-size-body2);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-secondary);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     .ca-dt-toolbar__export:hover:not(:disabled) {

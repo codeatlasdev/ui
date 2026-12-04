@@ -6,6 +6,7 @@
   import { createTriggerProps, tabIntoPopup } from '../Popover/trigger.js';
   import { PlusCircle, Check } from '@lucide/svelte';
   import Badge from '../Badge/Badge.svelte';
+  import './data-table-controls.css';
   const t = useMessages(dataTable);
 
   interface Props {
@@ -177,35 +178,9 @@
       overflow-y: auto;
     }
 
-    :global(.ca-facet__item) {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      width: 100%;
-      padding: var(--ca-space-1-5) var(--ca-space-2-5);
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-      border-radius: var(--ca-radius-sm);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
-      text-align: left;
-    }
-
     :global(.ca-facet__item:hover),
     :global(.ca-facet__item--active) {
       background: var(--ca-action-hover);
-    }
-
-    :global(.ca-facet__check) {
-      width: var(--ca-space-3-5);
-      height: var(--ca-space-3-5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ca-brand-text);
-      flex-shrink: 0;
     }
 
     :global(.ca-facet__item-label) {

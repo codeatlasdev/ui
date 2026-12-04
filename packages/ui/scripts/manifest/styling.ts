@@ -1,7 +1,8 @@
 /** The override surface of a component, read from its CSS: parts, scoped variables, data attributes, tokens. */
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { walkFiles } from "../../src/cli/paths.ts";
+import { type AppliedIndex, appliedIndex, isApplied, reachableSources } from "./applied.ts";
 import { LIB } from "./paths.ts";
 
 export interface ManifestPart {
@@ -25,14 +26,33 @@ export interface ManifestStyling {
 	data: ManifestDataAttribute[];
 }
 
-/** CSS text of a component: its `<style>` blocks plus every local `.css` it imports. */
-export function componentCss(src: string, dir: string): string {
-	const css = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
+/** The `<style>` blocks of a component source. */
+function ownCss(src: string): string {
+	return [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+}
+
+/** The local `.css` sheets a component imports. */
+export function importedCss(src: string, dir: string): string {
+	const css: string[] = [];
 	for (const m of src.matchAll(/import\s+['"](\.[^'"]+\.css)['"]/g)) {
 		const file = join(dir, m[1]);
 		if (existsSync(file)) css.push(readFileSync(file, "utf8"));
 	}
 	return css.join("\n");
+}
+
+/** CSS text of a component: its `<style>` blocks plus every local `.css` it imports. */
+export function componentCss(src: string, dir: string): string {
+	return [ownCss(src), importedCss(src, dir)].filter(Boolean).join("\n");
+}
+
+/** The CSS of the component file `abs` (source `src`) and its override surface. */
+export function componentStyling(src: string, abs: string, tokens: Set<string>) {
+	const dir = dirname(abs);
+	const sheets = importedCss(src, dir);
+	const css = componentCss(src, dir);
+	const applied = sheets ? appliedIndex(reachableSources(abs)) : undefined;
+	return { css, styling: extractStyling(css, src, tokens, sheets, applied) };
 }
 
 /** Public `ca-*` class names a component's own CSS defines (descendant `:global()` targets owned elsewhere are skipped). */
@@ -84,12 +104,23 @@ export function extractDataAttributes(css: string): ManifestDataAttribute[] {
  */
 export function extractStyling(
 	css: string,
-	_source: string,
-	tokens = new Set<string>()
+	source: string,
+	tokens = new Set<string>(),
+	imported = "",
+	applied: AppliedIndex = appliedIndex([source])
 ): ManifestStyling {
 	const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
 	const keyframes = [...bare.matchAll(/@keyframes\s+(ca-[A-Za-z0-9_-]+)/g)].map((m) => m[1]);
-	const names = new Set([...extractClasses(css), ...keyframes]);
+	const classes = new Set(extractClasses(css));
+	if (imported) {
+		// A sheet several components import styles each one's own class: a class that only an imported sheet
+		// defines is this component's part when the component or a file it imports applies it (`applied`), not
+		// when an unrelated component does.
+		const own = new Set(extractClasses(ownCss(source)));
+		for (const c of extractClasses(imported))
+			if (!own.has(c) && !isApplied(c, applied)) classes.delete(c);
+	}
+	const names = new Set([...classes, ...keyframes]);
 	// Plain code-unit order, like `extractClasses`: `classes` (the stable subset) keeps its historical order.
 	const parts = [...names]
 		.sort()

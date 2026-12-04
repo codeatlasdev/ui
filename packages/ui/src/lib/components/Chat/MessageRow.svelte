@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { Clock, TriangleAlert } from '@lucide/svelte';
+  import '../retry-link.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chat } from '../../i18n/groups/chat.js';
   import { revealActions } from './message-actions.js';
@@ -243,19 +244,6 @@
       font-size: var(--ca-font-size-caption);
     }
     .ca-msg-row[data-state='failed'] .ca-msg-row__state { color: var(--ca-semantic-error); }
-    .ca-msg-row__retry {
-      appearance: none;
-      border: 0;
-      margin: 0;
-      padding: 0 var(--ca-space-1);
-      background: none;
-      color: inherit;
-      font: inherit;
-      font-weight: 600;
-      text-decoration: underline;
-      cursor: pointer;
-      border-radius: var(--ca-radius-xs);
-    }
     .ca-msg-row__reactions { margin-block-start: var(--ca-space-1); }
 
     /* The toolbar lives inside the row, at its corner, so it never floats away from the message it acts on. */

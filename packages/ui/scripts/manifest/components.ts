@@ -10,9 +10,8 @@ import { extractExports } from "./exports.ts";
 import { API_ENTRIES, LIB, ROOT } from "./paths.ts";
 import { restTargets } from "./rest.ts";
 import {
-	componentCss,
+	componentStyling,
 	extractComponentTokens,
-	extractStyling,
 	globalTokens,
 	type ManifestStyling,
 } from "./styling.ts";
@@ -403,8 +402,8 @@ function extractComponent(name: string, file: string, entry: string): ManifestCo
 		styling: { parts: [], variables: [], data: [] },
 		tokens: [],
 	};
-	const css = componentCss(src, dirname(abs));
-	out.styling = extractStyling(css, src, globalTokens());
+	const { css, styling } = componentStyling(src, abs, globalTokens());
+	out.styling = styling;
 	out.classes = out.styling.parts.filter((p) => p.stable).map((p) => p.name);
 	out.tokens = extractComponentTokens(css, out.classes);
 

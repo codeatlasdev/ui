@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import '../page-title.css';
   import { asideColumn, type AsideKind } from '../../utils/aside.js';
   import { scrollFocusable as asideScroll } from '../../actions/scroll-focusable.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -196,27 +197,8 @@
       box-sizing: border-box;
     }
 
-    .ca-app-form__meta    { flex: 1; min-width: 0; }
     .ca-app-form__leading  { flex-shrink: 0; }
     .ca-app-form__trailing { flex-shrink: 0; }
-
-    .ca-app-form__title {
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-shell-title-size, var(--ca-font-size-h5));
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      margin: 0 0 var(--ca-space-0-5);
-      line-height: var(--ca-line-height-tight);
-    }
-
-    .ca-app-form__desc {
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-      margin: 0;
-      line-height: var(--ca-line-height-snug);
-    }
 
     /* ── Scrollable body ─────────────────────────────────────────── */
     .ca-app-form__body {

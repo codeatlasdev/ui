@@ -1,6 +1,5 @@
 <script lang="ts">
-  import type { HTMLAttributes } from 'svelte/elements';
-  import type { Snippet } from 'svelte';
+  import type { MarkProps } from './types.js';
 
   /**
    * Highlight: a marker-pen `<mark>`. With `animated` the marker sweeps in on mount
@@ -9,11 +8,9 @@
    *
    *   Ship <Highlight animated>faster</Highlight>.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> {
+  interface Props extends MarkProps {
     /** Sweep the marker in on mount. */
     animated?: boolean;
-    class?:    string;
-    children?: Snippet;
   }
 
   let { animated = false, class: className = '', children, ...rest }: Props = $props();

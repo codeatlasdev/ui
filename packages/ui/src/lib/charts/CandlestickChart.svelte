@@ -7,6 +7,7 @@
 	import { charts } from "../i18n/groups/charts.js";
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
 	import ChartFrame from "./ChartFrame.svelte";
+	import { chartStatus } from "./option.js";
 	import { canvasColor } from "./palette.js";
 	import { candleRows } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
@@ -35,7 +36,7 @@
 	const msg = useMessages(charts);
 	const locale = useLocale();
 	const write = $derived(valueFormatter ?? numberWriter(locale));
-	const status = $derived(loading ? "loading" : empty || !data.length ? "empty" : "ready");
+	const status = $derived(chartStatus(loading, empty, data.length > 0));
 	const scope = useChartScope();
 	const signed = (change: number) => (change > 0 ? "+" : change < 0 ? "-" : "") + write(Math.abs(change));
 

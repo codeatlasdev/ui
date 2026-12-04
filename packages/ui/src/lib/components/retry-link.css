@@ -1,0 +1,18 @@
+/* The "Retry" text button after a failed message: MessageRow and MessageBubble. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-msg-row__retry,
+  .ca-bubble__retry {
+    appearance: none;
+    border: 0;
+    margin: 0;
+    padding: 0 var(--ca-space-1);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    border-radius: var(--ca-radius-xs);
+  }
+}

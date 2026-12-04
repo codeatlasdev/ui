@@ -5,6 +5,7 @@
 	import { charts } from "../i18n/groups/charts.js";
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
 	import ChartFrame from "./ChartFrame.svelte";
+	import { chartStatus } from "./option.js";
 	import { assignChartColors } from "./palette.js";
 	import { sankeyNodes } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
@@ -33,7 +34,7 @@
 	const msg = useMessages(charts);
 	const locale = useLocale();
 	const write = $derived(valueFormatter ?? numberWriter(locale));
-	const status = $derived(loading ? "loading" : empty || !links.length ? "empty" : "ready");
+	const status = $derived(chartStatus(loading, empty, links.length > 0));
 	const scope = useChartScope();
 
 	const option = $derived.by<EChartsOption>(() => {

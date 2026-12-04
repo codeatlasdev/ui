@@ -28,6 +28,7 @@
   import { trapFocus } from '../primitives/focus.js';
   import { reducedMotion } from '../stores/reduced-motion.svelte.js';
   import { devWarn } from '../utils/dev-warn.js';
+  import { scrubTime, setMediaTime } from '../utils/media-seek.js';
   import { chapterAt, cueAt, formatTime, parseVtt, sortChapters, type Cue } from './vtt.js';
   import { mediaBelow } from '../components/Layout/breakpoints.js';
   const t = useMessages(videoPlayer);
@@ -322,9 +323,7 @@
       started = true;
       await Promise.resolve();
     }
-    // Before metadata arrives the element ignores the assignment: apply it when it does.
-    if (video.readyState >= 1) video.currentTime = next;
-    else video.addEventListener('loadedmetadata', () => video && (video.currentTime = next), { once: true });
+    setMediaTime(video, next);
     sync();
   }
 
@@ -408,11 +407,8 @@
 
   function seekFromPointer(e: PointerEvent) {
     if (!scrubber || total <= 0) return;
-    const r = scrubber.getBoundingClientRect();
-    if (r.width <= 0) return;
-    let f = (e.clientX - r.left) / r.width;
-    if (getComputedStyle(scrubber).direction === 'rtl') f = 1 - f;
-    void seekTo(Math.min(1, Math.max(0, f)) * total);
+    const at = scrubTime(scrubber, e.clientX, total);
+    if (at !== undefined) void seekTo(at);
   }
   let scrubbing = false;
   function onScrubDown(e: PointerEvent) {

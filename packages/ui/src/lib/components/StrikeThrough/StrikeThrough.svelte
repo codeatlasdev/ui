@@ -1,6 +1,5 @@
 <script lang="ts">
-  import type { HTMLAttributes } from 'svelte/elements';
-  import type { Snippet } from 'svelte';
+  import type { MarkProps } from '../Highlight/types.js';
 
   /**
    * StrikeThrough: a hand-drawn strike on a `<del>` (the text is "removed", which assistive tech
@@ -10,11 +9,9 @@
    *
    *   <StrikeThrough animated>slow</StrikeThrough> fast
    */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> {
+  interface Props extends MarkProps {
     /** Draw the line in on mount. */
     animated?: boolean;
-    class?:    string;
-    children?: Snippet;
   }
 
   let { animated = false, class: className = '', children, ...rest }: Props = $props();

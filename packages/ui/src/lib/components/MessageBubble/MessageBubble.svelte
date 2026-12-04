@@ -6,6 +6,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chat } from '../../i18n/groups/chat.js';
   import { revealActions } from '../Chat/message-actions.js';
+  import '../retry-link.css';
   const t = useMessages(chat);
 
   type Direction = 'in' | 'out';
@@ -300,20 +301,7 @@
       background: var(--ca-semantic-error-fill);
       color: var(--ca-semantic-error-contrast);
     }
-    .ca-bubble__retry {
-      appearance: none;
-      border: 0;
-      margin: 0;
-      padding: 0 var(--ca-space-1);
-      background: none;
-      color: inherit;
-      font: inherit;
-      font-weight: 600;
-      text-decoration: underline;
-      cursor: pointer;
-      border-radius: var(--ca-radius-xs);
-      --ca-edge-focus: currentColor;
-    }
+    .ca-bubble__retry { --ca-edge-focus: currentColor; }
 
     .ca-bubble__reactions {
       position: absolute;
