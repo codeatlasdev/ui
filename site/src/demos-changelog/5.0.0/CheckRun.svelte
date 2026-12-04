@@ -7,6 +7,7 @@
   import { explain } from '@codeatlasdev/ui/rules';
   import { detect } from '@codeatlasdev/ui/testing/detectors';
   import { onMount } from 'svelte';
+  import { framePage } from './frame-page';
 
   const BASE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
 *{box-sizing:border-box}html{color-scheme:light}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c1b19;background:#f5f4f0}
@@ -76,6 +77,7 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
   let version = $state<'before' | 'after'>('before');
   let frame = $state<HTMLIFrameElement>();
   let findings = $state<Shown[] | null>(null);
+  let failed = $state<string | null>(null);
   let running = $state(false);
   let ms = $state(0);
   let hovered = $state<number | null>(null);
@@ -87,26 +89,18 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
   const errors = $derived(findings?.filter((f) => f.severity === 'error').length ?? 0);
   const warns = $derived(findings?.filter((f) => f.severity === 'warn').length ?? 0);
 
-  // `detect` accepts any page-like object with `evaluate`: here it evaluates inside the frame's own window, the
-  // way Playwright evaluates in a page. The detector functions are self-contained for exactly that reason.
-  function framePage(win: Window) {
-    const run = (win as unknown as { Function: FunctionConstructor }).Function;
-    return {
-      evaluate: (fn: (a: never) => unknown, arg?: unknown) =>
-        Promise.resolve(run('a', `return (${fn.toString()})(a)`)(arg)),
-      keyboard: { press: async () => {} },
-    };
-  }
-
   async function check() {
     const win = frame?.contentWindow;
     if (!win || running) return;
     running = true;
     hovered = null;
+    failed = null;
     const t = performance.now();
     try {
       const raw = await detect(framePage(win), { only: ONLY });
       findings = raw.map((f) => ({ ...explain(f), severity: f.severity, selector: f.selector }));
+    } catch (e) {
+      failed = e instanceof Error ? e.message : String(e);
     } finally {
       ms = Math.round(performance.now() - t);
       running = false;
@@ -168,7 +162,9 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
   <div class="cr__out" aria-live="polite" aria-busy={running}>
     <div class="cr__head">
       <p class="cr__count">
-        {#if findings === null}
+        {#if failed}
+          The check could not run: {failed}.
+        {:else if findings === null}
           Checking…
         {:else if findings.length === 0}
           <strong class="cr__clean">0 findings.</strong> The screen is clean.

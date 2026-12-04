@@ -32,5 +32,8 @@ export default defineConfig({
 		resolve: { alias: { "~": new URL("./src", import.meta.url).pathname } },
 		// Dependencies linked from a package store outside the repo (scripts/fs-allow.ts).
 		server: { fs: { allow: fsAllow(new URL(".", import.meta.url).pathname) } },
+		// A font under 4 kB would be inlined as `data:`, which the CSP (`font-src 'self'`, public/_headers) refuses:
+		// the JetBrains Mono latin-ext subset was blocked on every page (#1779). Fonts always ship as files.
+		build: { assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined) },
 	},
 });
