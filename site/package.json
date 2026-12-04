@@ -19,6 +19,7 @@
 		"test:vrt:update": "bun ../scripts/test-run.ts playwright test --project=visual-desktop --project=visual-mobile --update-snapshots"
 	},
 	"dependencies": {
+		"@astrojs/markdown-satteri": "0.4.10",
 		"@astrojs/mdx": "8.1.6",
 		"@astrojs/sitemap": "3.7.6",
 		"@astrojs/svelte": "9.1.2",

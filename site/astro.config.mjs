@@ -1,3 +1,4 @@
+import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
@@ -8,6 +9,7 @@ import { fsAllow } from "./scripts/fs-allow.ts";
 import { distScope } from "./scripts/scope-integration.ts";
 import { ogCards } from "./scripts/og-integration.ts";
 import { THEME_BOOT_HEAD } from "./scripts/theme-boot.ts";
+import { caTables } from "./src/lib/rehype-tables.ts";
 import { theme } from "./src/theme.ts";
 
 export default defineConfig({
@@ -16,6 +18,9 @@ export default defineConfig({
 	trailingSlash: "always",
 	integrations: [svelte(), mdx(), caUI(theme, { head: THEME_BOOT_HEAD }), sitemap(), ogCards(), changelogPosts(), distScope()],
 	markdown: {
+		// Astro's default processor, with one HAST plugin: tables get the package's phone layout and a named scroll
+		// region (#1738). MDX renders through the same processor.
+		processor: satteri({ hastPlugins: [caTables] }),
 		shikiConfig: {
 			themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
 			// Emit both palettes as vars; site.css picks one with light-dark() per context.
