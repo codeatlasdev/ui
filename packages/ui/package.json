@@ -407,7 +407,7 @@
 		"@happy-dom/global-registrator": "21.0.4",
 		"@lexical/history": "0.53.0",
 		"@lexical/rich-text": "0.53.0",
-		"@luma.gl/core": "9.4.2",
+		"@luma.gl/core": "10.0.0",
 		"@math.gl/web-mercator": "4.1.1",
 		"@modelcontextprotocol/sdk": "1.32.2",
 		"@resvg/resvg-js": "2.6.2",
