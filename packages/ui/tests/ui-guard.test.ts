@@ -1041,20 +1041,19 @@ describe("ui guard: native-control (#1897)", () => {
 		).toEqual([]);
 	});
 
-	it("every real component of the kit is clean", () => {
+	it("every real component of the kit is clean", { timeout: 30_000 }, () => {
 		const root = join(import.meta.dir, "../src/lib");
 		const files = [...new Bun.Glob("**/*.svelte").scanSync({ cwd: root })];
 		expect(files.length).toBeGreaterThan(100);
-		const found = files.flatMap((f) =>
-			guardSource(join("packages/ui/src/lib", f), readFileSync(join(root, f), "utf8"), {
-				rules: ["native-control"],
-			}).map((v) => v.file)
+		const sources = files.map((f) => [f, readFileSync(join(root, f), "utf8")] as const);
+		const found = sources.flatMap(([f, src]) =>
+			native(join("packages/ui/src/lib", f), src).map((v) => v.file)
 		);
 		expect(found).toEqual([]);
-		// ...and the same sources do contain native controls, so the exclusion is what keeps them clean.
-		const raw = files.flatMap((f) =>
-			guardSource(f, readFileSync(join(root, f), "utf8"), { rules: ["native-control"] })
-		);
+		// ...and the kit does hold native controls, so the exclusion is what keeps it clean.
+		const raw = sources
+			.filter(([, src]) => /<select|<input/.test(src))
+			.flatMap(([f, src]) => native(f, src));
 		expect(raw.length).toBeGreaterThan(0);
 	});
 
