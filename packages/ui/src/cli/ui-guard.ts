@@ -46,6 +46,9 @@
  *   outline-none   `outline: none|0` (or `outline-style: none`) outside `:not(:focus-visible)` and `[tabindex="-1"]`: the
  *                  core draws one ring; move it with `--ca-focus-offset`, do not remove it (#1464)
  *   edge-state     `:hover` or `:active` changing a `border*` or `outline*`: a state is a tonal layer, not a line (#1464)
+ *   native-control a native `<select>` or `<input type=time|date|datetime-local|month|week|number|range|checkbox|radio|color>`
+ *                  in a `.svelte` template: the kit has a component for each, and a native one ignores the theme, the
+ *                  field variants, the focus ring and the sizes. The kit's own sources are not read (#1897)
  *
  * The layout rules follow /docs/getting-started/layout-principles/.
  * A `ca-ui-workaround(#n)` (or `ca-ui-workaround(pending: reason)`) marker on the line or the one above excuses it.
@@ -91,6 +94,7 @@ export const GUARD_RULES = [
 	"own-edge",
 	"outline-none",
 	"edge-state",
+	"native-control",
 ] as const;
 export type GuardRule = (typeof GUARD_RULES)[number];
 
@@ -127,6 +131,11 @@ export interface GuardOptions {
 	reloadRoutes?: readonly string[];
 	/** Only these rules (default: all). */
 	rules?: readonly GuardRule[];
+	/**
+	 * The file is a source of the kit itself, not an app's (`native-control` does not read it). Default: the path
+	 * says so (`packages/ui/src/lib/…`); `runGuard` and `runCheck` set it when run from the kit's own package.
+	 */
+	kit?: boolean;
 }
 
 export interface GuardConfig {
@@ -381,6 +390,75 @@ function templateText(src: string): TemplateText[] {
 	return out;
 }
 
+/** A source of the kit in this repository, from the repository root. */
+const KIT_SOURCE = /(?:^|\/)packages\/ui\/src\/lib\//;
+
+/** Whether `cwd` is the kit's own package (`@codeatlasdev/ui`), whose sources may use native controls. */
+export function isKitPackage(cwd: string): boolean {
+	try {
+		return (
+			(JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")) as { name?: unknown }).name ===
+			"@codeatlasdev/ui"
+		);
+	} catch {
+		return false;
+	}
+}
+
+/** What to use instead of a native control, by `<input type>` (a `<select>` is the key `select`). */
+const NATIVE_CONTROLS: Record<string, string> = {
+	select: "Select (or Combobox for a searchable list)",
+	time: "TimeField (or TimePicker)",
+	date: "DateField (or DatePicker)",
+	"datetime-local": "DateField with TimeField (or DatePicker)",
+	month: "MonthPicker",
+	week: "DatePicker",
+	number: "NumberField",
+	range: "SliderField",
+	checkbox: "Checkbox (or Switch for an on/off setting)",
+	radio: "RadioGroup",
+	color: "ColorField",
+};
+
+/** The native controls of a template: where each starts and what the kit offers instead. */
+function nativeControls(src: string): { index: number; control: string; use: string }[] {
+	const out: { index: number; control: string; use: string }[] = [];
+	const walk = (node: unknown) => {
+		if (!node || typeof node !== "object") return;
+		if (Array.isArray(node)) {
+			for (const c of node) walk(c);
+			return;
+		}
+		const n = node as TemplateNode;
+		if (n.type === "RegularElement" && (n.name === "select" || n.name === "input")) {
+			// A plain `type="number"` is `[Text]`; `type={kind}` is an ExpressionTag and cannot be read.
+			const attr = n.attributes?.find(
+				(a) => a.type === "Attribute" && a.name?.toLowerCase() === "type"
+			);
+			const value = Array.isArray(attr?.value) ? (attr.value as TemplateNode[]) : [];
+			const type =
+				value.length === 1 && value[0]?.type === "Text"
+					? value[0].data?.trim().toLowerCase()
+					: undefined;
+			const key = n.name === "select" ? "select" : type;
+			const use = key === undefined ? undefined : NATIVE_CONTROLS[key];
+			if (use)
+				out.push({
+					index: n.start,
+					control: n.name === "select" ? "<select>" : `<input type="${type}">`,
+					use,
+				});
+		}
+		for (const key of Object.keys(n)) {
+			if (key === "parent" || key === "expression" || key === "attributes") continue;
+			const v = n[key];
+			if (v && typeof v === "object") walk(v);
+		}
+	};
+	walk(svelteParser.parse(src).fragment);
+	return out;
+}
+
 const SURFACES = new Set(["Card", "Surface"]);
 
 /** Page layouts: a Card holding one is a page shown in a frame (a demo, a preview), not nesting. */
@@ -500,7 +578,7 @@ const isLiteralLength = (v: string) =>
 export function guardSource(
 	file: string,
 	src: string,
-	{ allow = [], forbiddenTerms = [], reloadRoutes = [], rules }: GuardOptions = {}
+	{ allow = [], forbiddenTerms = [], reloadRoutes = [], rules, kit }: GuardOptions = {}
 ): GuardViolation[] {
 	const out: GuardViolation[] = [];
 	const lines = src.split("\n");
@@ -853,6 +931,22 @@ export function guardSource(
 			// A file svelte cannot parse is the compiler's error to report, not the guard's.
 		}
 	}
+	if (
+		file.endsWith(".svelte") &&
+		!(kit ?? KIT_SOURCE.test(file)) &&
+		(!rules || rules.includes("native-control"))
+	) {
+		try {
+			for (const { index, control, use } of nativeControls(src))
+				add(
+					index,
+					"native-control",
+					`native ${control} ignores the theme, the field variants, the focus ring and the sizes: use ${use} (#1897)`
+				);
+		} catch {
+			// A file svelte cannot parse is the compiler's error to report, not the guard's.
+		}
+	}
 	// Script blocks, event handlers in the markup and modules: a SvelteKit app navigates with goto().
 	const component = /\.(svelte|astro)$/.test(file);
 	if (component || SCRIPT.test(file)) {
@@ -894,6 +988,7 @@ export function runGuard(
 		rules,
 	}: RunGuardOptions = {}
 ): number {
+	const kit = isKitPackage(cwd) || undefined;
 	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))];
 	let count = 0;
 	for (const file of files) {
@@ -903,6 +998,7 @@ export function runGuard(
 			forbiddenTerms,
 			reloadRoutes,
 			rules,
+			kit,
 		})) {
 			if (v.allowed) {
 				log(`allowed: ${v.file}:${v.line} ${v.rule} (allow in ui-guard.config.json)`);

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { isHiddenOrVendor, relPosix, walkFiles } from "../paths.ts";
+import { isKitPackage } from "../ui-guard.ts";
 import type { Catalog } from "./catalog.ts";
 import { type CheckOptions, checkSource, ParseError } from "./source.ts";
 import type { CheckResult } from "./types.ts";
@@ -67,6 +68,7 @@ export function runCheck(
 	{ cwd = process.cwd(), ...options }: RunOptions = {}
 ): CheckResult {
 	const result: CheckResult = { files: [], findings: [], errors: [] };
+	options = { kit: isKitPackage(cwd) || undefined, ...options };
 	for (const t of targets) {
 		const path = resolve(cwd, t);
 		if (!existsSync(path))
