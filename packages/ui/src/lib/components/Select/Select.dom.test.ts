@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+import { autosaveState, expectNoStatus } from "../../../../tests/dom-layer/autosave.ts";
 import {
 	byRole,
 	checkA11y,
@@ -44,11 +45,7 @@ describe("Select onsave", () => {
 		await until(() => asked === 1);
 		await until(() => trigger(screen).textContent?.includes("Ask"));
 		expect(trigger(screen).textContent).not.toContain("Full bypass");
-		expect(screen.container.querySelector("[data-autosave]")?.getAttribute("data-autosave")).toBe(
-			"idle"
-		);
-		expect(screen.queryByRole("alert")).toBeNull();
-		expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+		expectNoStatus(screen);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
@@ -63,9 +60,7 @@ describe("Select onsave", () => {
 		await until(() => screen.container.querySelector('[data-autosave="saved"]'));
 		await choose(screen, "Plan");
 		await until(() => trigger(screen).textContent?.includes("Full bypass"));
-		expect(screen.container.querySelector("[data-autosave]")?.getAttribute("data-autosave")).toBe(
-			"idle"
-		);
+		expect(autosaveState(screen)).toBe("idle");
 	});
 
 	it("a refusal still keeps the choice and offers Try again", async () => {

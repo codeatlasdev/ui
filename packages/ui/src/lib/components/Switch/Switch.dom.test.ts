@@ -1,5 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import { q } from "../../../../tests/dom";
+import { expectNoStatus } from "../../../../tests/dom-layer/autosave.ts";
 import {
 	checkA11y,
 	click,
@@ -68,11 +69,7 @@ describe("Switch", () => {
 		await until(() => asked === 1);
 		await until(() => sw.getAttribute("aria-checked") === "false");
 		expect(sw.checked).toBe(false);
-		expect(screen.container.querySelector("[data-autosave]")?.getAttribute("data-autosave")).toBe(
-			"idle"
-		);
-		expect(screen.queryByRole("alert")).toBeNull();
-		expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+		expectNoStatus(screen);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
