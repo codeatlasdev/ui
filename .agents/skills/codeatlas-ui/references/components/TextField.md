@@ -29,7 +29,7 @@ The installed package outranks this file: `get_component("TextField")` (MCP) ans
 | `width?` | `FieldWidth` |  | `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded field, disabled, announced as busy. |
-| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves the value on blur or Enter, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the typed text when the save fails. Resolve `false` (or throw) to refuse the value. Esc on a changed field puts the last saved value back without calling it. A newer save aborts the previous one through `signal`, so answers never land out of order. |
+| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves the value on blur or Enter, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the typed text when the save fails. Resolve `false` (or throw) to refuse the value, or `"cancel"` when the person declined (a confirmation answered No): the saved text comes back, with no error. Esc on a changed field puts the last saved value back without calling it. A newer save aborts the previous one through `signal`, so answers never land out of order. |
 | `autosaveDelay?` | `number` | `0` | With `onsave`: also save this many milliseconds after the last keystroke. Default: only on blur and Enter. |
 | `class?` | `string` | `''` |  |
 | `name?` | `string` |  |  |

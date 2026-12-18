@@ -58,7 +58,7 @@
     'aria-labelledby'?: string;
     class?:        string;
     onchange?:     (value: string) => void;
-    /** Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it. */
+    /** Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it, or `"cancel"` when the person declined: the saved choice comes back, with no error. */
     onsave?:       OnSave<string>;
   }
 
@@ -89,7 +89,7 @@
 
   const generatedId = uid('sel');
   const id = $derived(idProp ?? generatedId);
-  const auto = new Autosave<string | undefined>(untrack(() => value), () => onsave as OnSave<string | undefined> | undefined);
+  const auto = new Autosave<string | undefined>(untrack(() => value), () => onsave as OnSave<string | undefined> | undefined, (v) => (value = v));
   onDestroy(() => auto.destroy());
   // A value set from outside while no save is pending (data that loaded, a reset) is the new saved value.
   $effect(() => {

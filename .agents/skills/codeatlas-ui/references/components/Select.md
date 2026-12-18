@@ -25,7 +25,7 @@ The installed package outranks this file: `get_component("Select")` (MCP) answer
 | `aria-labelledby?` | `string` |  | Id(s) of the element(s) naming the select when there is no visible `label` (followed by the current value, like `aria-label`). |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(value: string) => void` |  |  |
-| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it. |
+| `onsave?` | `OnSave<string>` |  | Autosave (#1211): saves each choice, shows "Saving…", "Saved" or an error with "Try again" under the field, and keeps the choice when the save fails. Resolve `false` (or throw) to refuse it, or `"cancel"` when the person declined: the saved choice comes back, with no error. |
 
 Also accepts: `Omit<HTMLButtonAttributes, 'value' \| 'class' \| 'children' \| 'type' \| 'name' \| 'disabled' \| 'onchange' \| 'onclick' \| 'onkeydown' \| 'aria-label' \| 'aria-labelledby' \| 'aria-haspopup' \| 'aria-expanded' \| 'aria-controls' \| 'aria-invalid'>`
 

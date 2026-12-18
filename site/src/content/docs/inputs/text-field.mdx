@@ -61,11 +61,12 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
 ```
 
 - **Resolve `false`, or throw, to refuse the value.** The typed text stays, the field is `aria-invalid`, and an alert says it could not be saved, with a "Try again" button that saves the kept text again.
+- **Resolve `"cancel"` when the person declined.** For a confirmation answered No inside `onsave`: the field goes back to the last saved value, the status is idle, and there is no error and no "Try again". Only the resolved string `"cancel"` does this; `false` and a throw stay refusals.
 - **Esc undoes.** On a field that changed (or whose save is pending or refused) it puts the last saved value back without calling `onsave`, and the key goes no further, so a dialog behind it stays open. On an unchanged field Esc passes through.
 - **Answers never land out of order.** A newer save aborts the previous one (`signal`) and its late answer is ignored. A value that equals the last saved one is not sent.
 - A value set from outside while nobody is editing (data that finished loading, a reset) becomes the saved value.
 
-`Select` and `Switch` take the same `onsave` and save each change at once; a refused choice stays chosen and shows the same error and retry.
+`Select` and `Switch` take the same `onsave` and save each change at once; a refused choice stays chosen and shows the same error and retry, and `"cancel"` puts the saved choice or position back.
 
 ## Character counter
 
@@ -113,7 +114,7 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
   { name: "counter", type: "boolean | { max?: number; from?: number; warnAt?: number }", description: "Character counter `n/max` beside the hint, against `maxlength` or `max` (soft limit). `from` hides it below that count; `warnAt` (default 0.9) starts the warning tone and one polite announcement. See Character counter." },
   { name: "below", type: "Snippet", description: "Content under the field and its hint or error: a link such as Forgot password, or a strength meter." },
   { name: "skeleton", type: "boolean", default: "false", description: "Loading placeholder with the exact size of the loaded field (disabled, `aria-busy`). See Skeleton." },
-  { name: "onsave", type: "(value: string, signal: AbortSignal) => Promise<boolean | void>", description: "Autosave: saves on blur and Enter and shows Saving, Saved or an error with Try again. See Autosave below." },
+  { name: "onsave", type: "(value: string, signal: AbortSignal) => Promise<boolean | \"cancel\" | void>", description: "Autosave: saves on blur and Enter and shows Saving, Saved or an error with Try again; `\"cancel\"` restores the saved text with no status. See Autosave below." },
   { name: "autosaveDelay", type: "number", default: "0", description: "With `onsave`: also save this many ms after the last keystroke." },
   { name: "class", type: "string", description: "Extra classes on the root." },
   { name: "ref", type: "HTMLInputElement | null", description: "Bindable native input element." },

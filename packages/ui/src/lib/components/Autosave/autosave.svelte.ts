@@ -1,10 +1,15 @@
 export type AutosaveState = "idle" | "saving" | "saved" | "error";
 
 /**
- * Persists a field's value. Resolve `true` (or nothing) when it is stored, `false` to refuse it; a throw
- * counts as a refusal. `signal` aborts when a newer save or an Esc supersedes this one.
+ * Persists a field's value. Resolve `true` (or nothing) when it is stored, `false` to refuse it (the new value
+ * stays on screen, with an error and Try again); a throw counts as a refusal. Resolve `"cancel"` when the person
+ * declined (a confirmation answered No): the field goes back to the last saved value, with no status and no
+ * error. `signal` aborts when a newer save or an Esc supersedes this one.
  */
-export type OnSave<T> = (value: T, signal: AbortSignal) => Promise<boolean | void> | boolean | void;
+export type OnSave<T> = (
+	value: T,
+	signal: AbortSignal
+) => Promise<boolean | "cancel" | void> | boolean | "cancel" | void;
 
 /** How long "Saved" stays before the status goes back to idle. */
 const SAVED_MS = 2000;
@@ -23,10 +28,13 @@ export class Autosave<T> {
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#hide: ReturnType<typeof setTimeout> | undefined;
 	#onsave: () => OnSave<T> | undefined;
+	#restore: (value: T) => void;
 
-	constructor(initial: T, onsave: () => OnSave<T> | undefined) {
+	/** `restore` puts a value back into the field; called with the saved value when `onsave` resolves `"cancel"`. */
+	constructor(initial: T, onsave: () => OnSave<T> | undefined, restore: (value: T) => void) {
 		this.saved = initial;
 		this.#onsave = onsave;
+		this.#restore = restore;
 	}
 
 	get enabled() {
@@ -44,13 +52,20 @@ export class Autosave<T> {
 		const mine = ++this.#seq;
 		this.state = "saving";
 		let ok = false;
+		let cancelled = false;
 		try {
-			ok = (await onsave(value, ctl.signal)) !== false;
+			const result = await onsave(value, ctl.signal);
+			cancelled = result === "cancel";
+			ok = result !== false;
 		} catch {
 			ok = false;
 		}
 		if (mine !== this.#seq) return;
-		if (ok) {
+		if (cancelled) {
+			// The field first, then the status: the owner's "value set from outside" effect must see the saved value.
+			this.#restore(this.saved);
+			this.state = "idle";
+		} else if (ok) {
 			this.saved = value;
 			this.state = "saved";
 			this.#hide = setTimeout(() => {

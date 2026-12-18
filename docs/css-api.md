@@ -971,7 +971,7 @@ Tokens: `--ca-email-width` (width of the preview frame, default `600px`, the wid
 
 ## Autosave (shared by TextField, Select and Switch)
 
-`.ca-autosave` `.ca-autosave--error` `.ca-autosave__retry`. The root of the field carries `data-autosave="idle | saving | saved | error"` while `onsave` is set.
+`.ca-autosave` `.ca-autosave--error` `.ca-autosave__retry`. The root of the field carries `data-autosave="idle | saving | saved | error"` while `onsave` is set. `onsave` resolving `"cancel"` restores the saved value and leaves `idle`.
 
 ## Select
 

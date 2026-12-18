@@ -1,6 +1,13 @@
 import { describe, expect, it, mock } from "bun:test";
 import { q } from "../../../../tests/dom";
-import { checkA11y, click, press, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import {
+	checkA11y,
+	click,
+	press,
+	render,
+	until,
+} from "../../../../tests/dom-layer/render.svelte.ts";
+import Switch from "./Switch.svelte";
 import SwitchHarness from "./SwitchHarness.test.svelte";
 
 // The DOM-layer half of Switch.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot). Space is the browser's native activation of the checkbox
@@ -44,5 +51,40 @@ describe("Switch", () => {
 		expect(sw.disabled).toBe(true);
 		await click(sw);
 		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it("onsave cancel puts the switch back with no status and no retry", async () => {
+		let asked = 0;
+		const screen = render(Switch, {
+			label: "Full bypass",
+			checked: false,
+			onsave: async () => {
+				asked++;
+				return "cancel";
+			},
+		});
+		const sw = screen.getByRole("switch", { name: "Full bypass" }) as HTMLInputElement;
+		await click(sw);
+		await until(() => asked === 1);
+		await until(() => sw.getAttribute("aria-checked") === "false");
+		expect(sw.checked).toBe(false);
+		expect(screen.container.querySelector("[data-autosave]")?.getAttribute("data-autosave")).toBe(
+			"idle"
+		);
+		expect(screen.queryByRole("alert")).toBeNull();
+		expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("onsave refusal keeps the position and offers Try again", async () => {
+		const screen = render(Switch, {
+			label: "Full bypass",
+			checked: false,
+			onsave: async () => false,
+		});
+		const sw = screen.getByRole("switch", { name: "Full bypass" }) as HTMLInputElement;
+		await click(sw);
+		await until(() => screen.queryByRole("button", { name: "Try again" }));
+		expect(sw.getAttribute("aria-checked")).toBe("true");
 	});
 });
