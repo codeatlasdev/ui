@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "bun:test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { GUARD_RULES, guardSource, runGuard } from "../src/cli/ui-guard.ts";
 import { cleanTmp, tmpDir } from "./tmp";
@@ -945,6 +945,140 @@ describe("ui guard: edges by intent (#1464)", () => {
 			expect(GUARD_RULES).toContain(rule);
 		expect(guardSource("app.css", ".a:hover { border-color: red; }").map((v) => v.rule)).toContain(
 			"edge-state"
+		);
+	});
+});
+
+// #1897: a raw form control in an app's template keeps the theme, the field variants, the focus ring and the
+// sizes out. One finding per element, naming the kit component that replaces it.
+describe("ui guard: native-control (#1897)", () => {
+	const native = (file: string, src: string) =>
+		guardSource(file, src, { rules: ["native-control"] });
+
+	const CASES: [markup: string, names: string[]][] = [
+		["<select><option>a</option></select>", ["Select", "Combobox"]],
+		['<input type="time" />', ["TimeField", "TimePicker"]],
+		['<input type="date" />', ["DateField", "DatePicker"]],
+		['<input type="datetime-local" />', ["DateField", "TimeField"]],
+		['<input type="month" />', ["MonthPicker"]],
+		['<input type="week" />', ["DatePicker"]],
+		['<input type="number" min="0" />', ["NumberField"]],
+		['<input type="range" />', ["SliderField"]],
+		['<input type="checkbox" />', ["Checkbox", "Switch"]],
+		['<input type="radio" name="a" />', ["RadioGroup"]],
+		['<input type="color" />', ["ColorField"]],
+	];
+
+	for (const [markup, names] of CASES)
+		it(`${markup} is one finding that names ${names.join(" and ")}`, () => {
+			const v = native("A.svelte", `<div>\n\t${markup}\n</div>`);
+			expect(v.map((x) => `${x.rule}:${x.line}`)).toEqual(["native-control:2"]);
+			for (const name of names) expect(v[0]?.message).toContain(name);
+			expect(v[0]?.column).toBe(2);
+		});
+
+	it("reports every element, in nested blocks and with a case-insensitive type", () => {
+		const src = [
+			"{#each rows as r}",
+			'\t<input TYPE="Checkbox" bind:checked={r.on} />',
+			"{/each}",
+			"{#if open}",
+			"\t<select bind:value={v}></select>",
+			"{/if}",
+			'<input type="number" />',
+		].join("\n");
+		expect(native("A.svelte", src).map((v) => v.line)).toEqual([2, 5, 7]);
+	});
+
+	it("leaves a text input, a kit component, a dynamic type and an input with no type", () => {
+		const src = [
+			'<input type="text" />',
+			"<input />",
+			'<input type="email" bind:value={e} />',
+			"<input type={kind} />",
+			'<input type="file" />',
+			'<input type="search" />',
+			"<Select options={o} />",
+			'<NumberField label="n" />',
+			"<Checkbox />",
+		].join("\n");
+		expect(native("A.svelte", src)).toEqual([]);
+	});
+
+	it("a ca-ui-workaround marker on the line or the line above excuses the element", () => {
+		const src = [
+			'<input type="time" /> <!-- ca-ui-workaround(#12) -->',
+			"<!-- ca-ui-workaround(pending: no kit time zone picker) -->",
+			"<select></select>",
+			'<input type="range" />',
+		].join("\n");
+		expect(native("A.svelte", src).map((v) => v.line)).toEqual([4]);
+	});
+
+	it("reads only a .svelte template: not a script string, a comment, a style block or other files", () => {
+		const src = [
+			"<script>",
+			"  const html = `<select></select>`;",
+			"</script>",
+			"<!-- <select></select> -->",
+			"<style>select { color: var(--ca-text-primary); }</style>",
+		].join("\n");
+		expect(native("A.svelte", src)).toEqual([]);
+		expect(native("a.astro", "<select></select>")).toEqual([]);
+		expect(native("a.ts", "<select></select>")).toEqual([]);
+	});
+
+	it("a file that does not parse is the compiler's to report, not a crash", () => {
+		expect(native("A.svelte", "<select")).toEqual([]);
+	});
+
+	it("the kit's own sources report none, wherever the command runs", () => {
+		const src = '<input type="checkbox" />\n<select></select>';
+		expect(native("packages/ui/src/lib/components/Checkbox/Checkbox.svelte", src)).toEqual([]);
+		expect(native("src/lib/components/Checkbox/Checkbox.svelte", src)).toHaveLength(2);
+		expect(
+			guardSource("src/lib/x/X.svelte", src, { kit: true, rules: ["native-control"] })
+		).toEqual([]);
+	});
+
+	it("every real component of the kit is clean", { timeout: 30_000 }, () => {
+		const root = join(import.meta.dir, "../src/lib");
+		const files = [...new Bun.Glob("**/*.svelte").scanSync({ cwd: root })];
+		expect(files.length).toBeGreaterThan(100);
+		const sources = files.map((f) => [f, readFileSync(join(root, f), "utf8")] as const);
+		const found = sources.flatMap(([f, src]) =>
+			native(join("packages/ui/src/lib", f), src).map((v) => v.file)
+		);
+		expect(found).toEqual([]);
+		// ...and the kit does hold native controls, so the exclusion is what keeps it clean.
+		const raw = sources
+			.filter(([, src]) => /<select|<input/.test(src))
+			.flatMap(([f, src]) => native(f, src));
+		expect(raw.length).toBeGreaterThan(0);
+	});
+
+	it("runGuard run from the kit's package skips its sources, and counts an app's", () => {
+		const kit = tmpDir("ca-guard-kit-");
+		writeFileSync(join(kit, "package.json"), '{"name":"@codeatlasdev/ui"}');
+		mkdirSync(join(kit, "src/lib"), { recursive: true });
+		writeFileSync(join(kit, "src/lib/A.svelte"), "<select></select>");
+		expect(runGuard(["src"], { cwd: kit, log: () => {}, rules: ["native-control"] })).toBe(0);
+
+		const app = tmpDir("ca-guard-app-");
+		writeFileSync(join(app, "package.json"), '{"name":"shop"}');
+		mkdirSync(join(app, "src"), { recursive: true });
+		writeFileSync(join(app, "src/A.svelte"), "<select></select>");
+		const lines: string[] = [];
+		expect(
+			runGuard(["src"], { cwd: app, log: (l) => lines.push(l), rules: ["native-control"] })
+		).toBe(1);
+		expect(lines[0]).toMatch(/^src\/A\.svelte:1 native-control .*Select/);
+	});
+
+	it("is in the default set and in `lint --rules`", () => {
+		expect(GUARD_RULES).toContain("native-control");
+		expect(guardSource("A.svelte", "<select></select>").map((v) => v.rule)).toContain(
+			"native-control"
 		);
 	});
 });

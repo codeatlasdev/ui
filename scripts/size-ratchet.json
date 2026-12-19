@@ -37,7 +37,7 @@
 	"packages/ui/src/cli/report.ts": 159,
 	"packages/ui/src/cli/tokens-export.ts": 316,
 	"packages/ui/src/cli/tokens-import.ts": 327,
-	"packages/ui/src/cli/ui-guard.ts": 917,
+	"packages/ui/src/cli/ui-guard.ts": 830,
 	"packages/ui/src/cli/workarounds.ts": 244,
 	"packages/ui/src/lib/actions/spatial-nav.ts": 171,
 	"packages/ui/src/lib/astro.ts": 199,

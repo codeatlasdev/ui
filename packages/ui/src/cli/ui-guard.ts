@@ -46,6 +46,9 @@
  *   outline-none   `outline: none|0` (or `outline-style: none`) outside `:not(:focus-visible)` and `[tabindex="-1"]`: the
  *                  core draws one ring; move it with `--ca-focus-offset`, do not remove it (#1464)
  *   edge-state     `:hover` or `:active` changing a `border*` or `outline*`: a state is a tonal layer, not a line (#1464)
+ *   native-control a native `<select>` or `<input type=time|date|datetime-local|month|week|number|range|checkbox|radio|color>`
+ *                  in a `.svelte` template: the kit has a component for each, and a native one ignores the theme, the
+ *                  field variants, the focus ring and the sizes. The kit's own sources are not read (#1897)
  *
  * The layout rules follow /docs/getting-started/layout-principles/.
  * A `ca-ui-workaround(#n)` (or `ca-ui-workaround(pending: reason)`) marker on the line or the one above excuses it.
@@ -60,9 +63,10 @@ import {
 	SURFACES as ON_SURFACES,
 	SURFACE_TOKENS,
 } from "../lib/theme/contrast-pairs.ts";
+import { templateLayout, templateText } from "./guard-template.ts";
 import { WORKAROUND_MARKER } from "./markers.ts";
+import { isKitPackage, KIT_SOURCE, nativeControls } from "./native-control.ts";
 import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";
-import { svelteParser } from "./svelte-parse.ts";
 
 export const GUARD_RULES = [
 	"hex",
@@ -91,6 +95,7 @@ export const GUARD_RULES = [
 	"own-edge",
 	"outline-none",
 	"edge-state",
+	"native-control",
 ] as const;
 export type GuardRule = (typeof GUARD_RULES)[number];
 
@@ -127,6 +132,11 @@ export interface GuardOptions {
 	reloadRoutes?: readonly string[];
 	/** Only these rules (default: all). */
 	rules?: readonly GuardRule[];
+	/**
+	 * The file is a source of the kit itself, not an app's (`native-control` does not read it). Default: the path
+	 * says so (`packages/ui/src/lib/…`); `runGuard` and `runCheck` set it when run from the kit's own package.
+	 */
+	kit?: boolean;
 }
 
 export interface GuardConfig {
@@ -313,121 +323,6 @@ function cssRegions(file: string, src: string): { text: string; offset: number }
 
 /** Text a template renders: words, not code, numbers or symbols. */
 const HAS_WORDS = /\p{L}{2,}/u;
-/** Attributes whose string value is shown to people. */
-const TEXT_ATTRS: Record<string, true> = {
-	label: true,
-	title: true,
-	placeholder: true,
-	description: true,
-	alt: true,
-	"aria-label": true,
-	helperText: true,
-	emptyText: true,
-	confirmLabel: true,
-	cancelLabel: true,
-};
-
-interface TemplateNode {
-	type: string;
-	start: number;
-	end: number;
-	data?: string;
-	name?: string;
-	attributes?: { type: string; name?: string; start: number; value?: unknown }[];
-	[key: string]: unknown;
-}
-
-interface TemplateText {
-	/** Where i18n-literal reports it: the text node, or the attribute it is the value of. */
-	index: number;
-	/** Offset of `data` in the file, for a line inside a multi-line text. */
-	start: number;
-	data: string;
-	/** A whole text node, or the one plain string of an attribute (what i18n-literal reads). */
-	whole: boolean;
-}
-
-/** Text a template shows: text nodes and the literal parts of text attributes; never `{…}` or script. */
-function templateText(src: string): TemplateText[] {
-	const out: TemplateText[] = [];
-	const ast = svelteParser.parse(src);
-	const walk = (node: unknown) => {
-		if (!node || typeof node !== "object") return;
-		if (Array.isArray(node)) {
-			for (const n of node) walk(n);
-			return;
-		}
-		const n = node as TemplateNode;
-		if (n.type === "Text" && n.data)
-			out.push({ index: n.start, start: n.start, data: n.data, whole: true });
-		if (n.type === "RegularElement" || n.type === "Component")
-			for (const a of n.attributes ?? []) {
-				if (a.type !== "Attribute" || !a.name || !(a.name in TEXT_ATTRS)) continue;
-				const v = a.value;
-				// A plain string attribute is `[Text]`; `label={t.save}` is an ExpressionTag;
-				// `title="Novo {x}"` is `[Text, ExpressionTag]`, whose Text part is still shown.
-				const nodes = (Array.isArray(v) ? v : []) as TemplateNode[];
-				for (const t of nodes)
-					if (t.type === "Text" && t.data)
-						out.push({ index: a.start, start: t.start, data: t.data, whole: nodes.length === 1 });
-			}
-		for (const key of Object.keys(n)) {
-			if (key === "parent" || key === "expression" || key === "attributes") continue;
-			const v = n[key];
-			if (v && typeof v === "object") walk(v);
-		}
-	};
-	walk(ast.fragment);
-	return out;
-}
-
-const SURFACES = new Set(["Card", "Surface"]);
-
-/** Page layouts: a Card holding one is a page shown in a frame (a demo, a preview), not nesting. */
-const PAGE_LAYOUTS = new Set(["PageShell", "PageFrame", "AppList", "AppForm", "AppSettings"]);
-/** Page layouts that pad the page themselves, so inside a PageShell they need `embedded`. */
-const PADDED_PAGES = new Set(["AppList", "AppForm", "AppSettings"]);
-
-/**
- * Template findings that need the tree: a surface directly inside another, a Card anywhere inside a
- * Card with no page layout between them, and a padded page layout inside a PageShell without
- * `embedded`. Positions are the offending component's start.
- */
-function templateLayout(src: string): { nested: number[]; gutter: number[] } {
-	const nested = new Set<number>();
-	const gutter: number[] = [];
-	const walk = (node: unknown, inCard: boolean, inShell: boolean) => {
-		if (!node || typeof node !== "object") return;
-		if (Array.isArray(node)) {
-			for (const c of node) walk(c, inCard, inShell);
-			return;
-		}
-		const n = node as TemplateNode;
-		let card = inCard;
-		let shell = inShell;
-		if (n.type === "Component") {
-			const name = n.name ?? "";
-			if (SURFACES.has(name)) {
-				const first = (n.fragment as { nodes: TemplateNode[] }).nodes.find(
-					(c) => c.type !== "Text" || c.data?.trim()
-				);
-				if (first?.type === "Component" && SURFACES.has(first.name ?? "")) nested.add(first.start);
-			}
-			if (name === "Card" && inCard) nested.add(n.start);
-			if (PADDED_PAGES.has(name) && inShell && !n.attributes?.some((a) => a.name === "embedded"))
-				gutter.push(n.start);
-			card = name === "Card" ? true : PAGE_LAYOUTS.has(name) ? false : inCard;
-			shell = name === "PageShell" ? true : PADDED_PAGES.has(name) ? false : inShell;
-		}
-		for (const key of Object.keys(n)) {
-			if (key === "parent" || key === "expression" || key === "attributes") continue;
-			const v = n[key];
-			if (v && typeof v === "object") walk(v, card, shell);
-		}
-	};
-	walk(svelteParser.parse(src).fragment, false, false);
-	return { nested: [...nested].sort((a, b) => a - b), gutter };
-}
 
 const scale: number[] = Object.values(BREAKPOINTS);
 
@@ -500,7 +395,7 @@ const isLiteralLength = (v: string) =>
 export function guardSource(
 	file: string,
 	src: string,
-	{ allow = [], forbiddenTerms = [], reloadRoutes = [], rules }: GuardOptions = {}
+	{ allow = [], forbiddenTerms = [], reloadRoutes = [], rules, kit }: GuardOptions = {}
 ): GuardViolation[] {
 	const out: GuardViolation[] = [];
 	const lines = src.split("\n");
@@ -853,6 +748,22 @@ export function guardSource(
 			// A file svelte cannot parse is the compiler's error to report, not the guard's.
 		}
 	}
+	if (
+		file.endsWith(".svelte") &&
+		!(kit ?? KIT_SOURCE.test(file)) &&
+		(!rules || rules.includes("native-control"))
+	) {
+		try {
+			for (const { index, control, use } of nativeControls(src))
+				add(
+					index,
+					"native-control",
+					`native ${control} ignores the theme, the field variants, the focus ring and the sizes: use ${use} (#1897)`
+				);
+		} catch {
+			// A file svelte cannot parse is the compiler's error to report, not the guard's.
+		}
+	}
 	// Script blocks, event handlers in the markup and modules: a SvelteKit app navigates with goto().
 	const component = /\.(svelte|astro)$/.test(file);
 	if (component || SCRIPT.test(file)) {
@@ -894,6 +805,7 @@ export function runGuard(
 		rules,
 	}: RunGuardOptions = {}
 ): number {
+	const kit = isKitPackage(cwd) || undefined;
 	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))];
 	let count = 0;
 	for (const file of files) {
@@ -903,6 +815,7 @@ export function runGuard(
 			forbiddenTerms,
 			reloadRoutes,
 			rules,
+			kit,
 		})) {
 			if (v.allowed) {
 				log(`allowed: ${v.file}:${v.line} ${v.rule} (allow in ui-guard.config.json)`);

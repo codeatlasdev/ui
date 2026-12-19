@@ -353,6 +353,7 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `reimplemented-component` | Markup that copies a component is replaced by the component | Use the component named in the finding: `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list or segmented choice, `AlertDialog` for a native confirm, `ExternalLink` for a link out. |
 | `contract` | A component is used within its contract | Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`. |
+| `native-control` | A form control is the kit's, not the browser's | `Select` (or `Combobox` for a searchable list), `TimeField` or `TimePicker`, `DateField` or `DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`; excuse a control the kit cannot replace with `ca-ui-workaround(#n)` after opening the issue. |
 | `part-override` | App CSS restyles a part only through the public API | Use the component's variables and data attributes (`get_component`, `list_parts`), a prop such as `variant` or `size`, or a `--ca-*` token; mark a missing hook with `ca-ui-workaround(#n)` after opening the issue. |
 
 ### Code and tokens

@@ -74,6 +74,7 @@ These are working rules, not findings about users: they keep screens built by di
 | `own-edge` | a `border*`, `outline*` or `box-shadow` that reads `--ca-outline-subtle`, `-default`, `-strong` or `-control` directly (#1464) | the intent: `--ca-edge-boundary` (a control nothing else marks), `--ca-edge-separator` (a divider) or `--ca-edge-surface` (a card or layer outline) |
 | `outline-none` | `outline: none`, `outline: 0` or `outline-style: none`, except in a rule with `:not(:focus-visible)` or `[tabindex="-1"]` (#1464) | keep the core ring: move it with `--ca-focus-offset`, colour it with `--ca-focus-ring`, or limit the reset to `:focus:not(:focus-visible)` |
 | `edge-state` | `:hover` or `:active` that changes a `border*` or `outline*` (#1464) | a tonal layer (`--ca-action-hover`, `--ca-action-selected`), not a line |
+| `native-control` | in a `.svelte` template, a native `<select>` or an `<input>` of type `time`, `date`, `datetime-local`, `month`, `week`, `number`, `range`, `checkbox`, `radio` or `color`; one finding per element, with the component to use. The kit's own sources, other files and a dynamic `type={…}` are not read (#1897) | `Select` (or `Combobox` for a searchable list), `TimeField` / `TimePicker`, `DateField` / `DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` / `Switch`, `RadioGroup`, `ColorField`; a control the kit cannot replace takes `ca-ui-workaround(#n)` after the issue is open |
 
 ## Page width by recipe, line length by text
 
