@@ -1,18 +1,12 @@
+import { type OnSave, SAVED_MS } from "./onsave.js";
+
+export type { OnSave };
 export type AutosaveState = "idle" | "saving" | "saved" | "error";
-
-/**
- * Persists a field's value. Resolve `true` (or nothing) when it is stored, `false` to refuse it; a throw
- * counts as a refusal. `signal` aborts when a newer save or an Esc supersedes this one.
- */
-export type OnSave<T> = (value: T, signal: AbortSignal) => Promise<boolean | void> | boolean | void;
-
-/** How long "Saved" stays before the status goes back to idle. */
-const SAVED_MS = 2000;
 
 /**
  * The state machine behind `onsave` on `TextField`, `Select` and `Switch` (#1211): the last saved value,
  * the status, and one save in flight at a time (a newer save aborts the previous one, whose result is
- * then ignored, so answers never apply out of order).
+ * then ignored, so answers never apply out of order). `restore` writes a value back into the field.
  */
 export class Autosave<T> {
 	state = $state<AutosaveState>("idle");
@@ -23,10 +17,12 @@ export class Autosave<T> {
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#hide: ReturnType<typeof setTimeout> | undefined;
 	#onsave: () => OnSave<T> | undefined;
+	#restore: (value: T) => void;
 
-	constructor(initial: T, onsave: () => OnSave<T> | undefined) {
+	constructor(initial: T, onsave: () => OnSave<T> | undefined, restore: (value: T) => void) {
 		this.saved = initial;
 		this.#onsave = onsave;
+		this.#restore = restore;
 	}
 
 	get enabled() {
@@ -43,14 +39,16 @@ export class Autosave<T> {
 		this.#ctl = ctl;
 		const mine = ++this.#seq;
 		this.state = "saving";
-		let ok = false;
+		let result: Awaited<ReturnType<OnSave<T>>>;
 		try {
-			ok = (await onsave(value, ctl.signal)) !== false;
+			result = await onsave(value, ctl.signal);
 		} catch {
-			ok = false;
+			result = false;
 		}
 		if (mine !== this.#seq) return;
-		if (ok) {
+		// A declined confirmation is an Esc: back to the saved value, idle, no error.
+		if (result === "cancel") this.#restore(this.revert());
+		else if (result !== false) {
 			this.saved = value;
 			this.state = "saved";
 			this.#hide = setTimeout(() => {

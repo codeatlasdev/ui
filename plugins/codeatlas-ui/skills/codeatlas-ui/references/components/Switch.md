@@ -17,7 +17,7 @@ The installed package outranks this file: `get_component("Switch")` (MCP) answer
 | `aria-labelledby?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 | `onchange?` | `(checked: boolean) => void` |  |  |
-| `onsave?` | `OnSave<boolean>` |  | Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it. |
+| `onsave?` | `OnSave<boolean>` |  | Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it, or `"cancel"` when the person declined: the saved position comes back, with no error. |
 | `sound?` | `SoundProp` |  | Plays `toggle-on` / `toggle-off` on a user change (a cue name plays that cue both ways) when `@codeatlasdev/ui/sound` is on. |
 
 Also accepts: `Omit<HTMLInputAttributes, 'checked' \| 'class' \| 'children' \| 'onchange' \| 'type' \| 'value' \| 'group' \| 'size' \| 'role' \| 'aria-checked' \| 'aria-label' \| 'aria-labelledby'>`

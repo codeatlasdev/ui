@@ -69,8 +69,8 @@
     /**
      * Autosave (#1211): saves the value on blur or Enter, shows "Saving…", "Saved" or an error with "Try again"
      * under the field, and keeps the typed text when the save fails. Resolve `false` (or throw) to refuse the
-     * value. Esc on a changed field puts the last saved value back without calling it. A newer save aborts
-     * the previous one through `signal`, so answers never land out of order.
+     * value, or `"cancel"` when the person declined: the saved text comes back, with no error. Esc on a changed
+     * field puts the last saved value back without calling it. A newer save aborts the previous one (`signal`).
      */
     onsave?:       OnSave<string>;
     /** With `onsave`: also save this many milliseconds after the last keystroke. Default: only on blur and Enter. */
@@ -152,7 +152,7 @@
     ].filter(Boolean).join(' ') || undefined
   );
 
-  const auto = new Autosave<string>(untrack(() => value), () => onsave);
+  const auto = new Autosave<string>(untrack(() => value), () => onsave, (v) => (value = v));
   onDestroy(() => auto.destroy());
   // A value set from outside while nobody is editing (data that loaded, a reset) is the new saved value.
   $effect(() => {

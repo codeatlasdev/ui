@@ -26,7 +26,7 @@
     'aria-labelledby'?: string;
     class?: string;
     onchange?: (checked: boolean) => void;
-    /** Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it. */
+    /** Autosave (#1211): saves each change, shows "Saving…", "Saved" or an error with "Try again" beside the switch, and keeps the position when the save fails. Resolve `false` (or throw) to refuse it, or `"cancel"` when the person declined: the saved position comes back, with no error. */
     onsave?: OnSave<boolean>;
     /** Plays `toggle-on` / `toggle-off` on a user change (a cue name plays that cue both ways) when `@codeatlasdev/ui/sound` is on. */
     sound?: SoundProp;
@@ -51,7 +51,7 @@
 
   const generatedId = $props.id();
   const switchId = $derived(id ?? generatedId);
-  const auto = new Autosave<boolean>(untrack(() => checked), () => onsave);
+  const auto = new Autosave<boolean>(untrack(() => checked), () => onsave, (v) => (checked = v));
   onDestroy(() => auto.destroy());
   // A value set from outside while no save is pending (data that loaded, a reset) is the new saved value.
   $effect(() => {
