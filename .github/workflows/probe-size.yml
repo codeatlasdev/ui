@@ -14,5 +14,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: bun --version && uname -sm
       - run: bun run build:pkg
+      - run: bun probe.ts "$PWD/dist"
+        working-directory: packages/ui
       - run: bun run size || true
         working-directory: packages/ui
