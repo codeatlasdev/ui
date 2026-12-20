@@ -32,8 +32,8 @@ One folder per concern; read only the one your task touches.
 
 ```
 packages/ui/                 publishable library (@codeatlasdev/ui)
-  bin/                       CLIs: codeatlas-ui (init, migrate, lint, audit, doctor …) and ca-ui-mcp (MCP server)
-  src/cli/                   the CLI commands' logic (init, migrate, ui-guard lint, audit, agents, doctor)
+  bin/                       shims: the CLI (codeatlas-ui) and the MCP server (ca-ui-mcp)
+  src/cli/                   the CLIs: main/ (argv, HELP, one module per command group), mcp/ (server, tools), and each command's logic
   src/lib/                   the library: one folder per subpath export (canvas, charts, forms, map, seo, …)
     components/              Svelte 5 components (one folder each; *.dom.test.ts next to the component)
     primitives/ actions/     headless building blocks (layers, focus, dnd) and Svelte actions
