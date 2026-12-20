@@ -370,7 +370,7 @@
 	],
 	"scripts": {
 		"build": "bun scripts/build-package.ts",
-		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --tsgo",
+		"check": "bun scripts/svelte-check.ts",
 		"build:watch": "svelte-package -i src/lib --watch --preserve-output",
 		"test": "bun run test:unit && bun run test:dom && bun run test:ssr",
 		"test:watch": "bun ../../scripts/test/unit-tests.ts --watch --cwd ../..",
