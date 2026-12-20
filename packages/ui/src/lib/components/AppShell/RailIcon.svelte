@@ -5,6 +5,7 @@
   import { rail } from '../../i18n/groups/rail.js';
   import Tooltip from '../Tooltip/Tooltip.svelte';
   import { getRailListContext } from './rail-icon-context.js';
+  import { capCount } from './count.js';
   const t = useMessages(rail);
 
   type Rest = Omit<HTMLAnchorAttributes & HTMLButtonAttributes, 'class' | 'children' | 'href' | 'onclick' | 'aria-label' | 'aria-current'>;
@@ -39,7 +40,6 @@
     children?: Snippet;
     class?: string;
   }
-
   let {
     label,
     href,
@@ -83,7 +83,7 @@
     {#snippet triggerChild(props)}
       {#snippet body()}
         {@render children?.()}
-        {#if mentions}<span class="ca-rail-icon__badge" aria-hidden="true">{mentions > 99 ? '99+' : mentions}</span>{/if}
+        {#if mentions}<span class="ca-rail-icon__badge" aria-hidden="true">{capCount(mentions)}</span>{/if}
       {/snippet}
       {#if href}
         <a

@@ -4,6 +4,7 @@ import type { Component, Snippet } from "svelte";
 import type { IconComponent } from "../../types.js";
 import { devWarn } from "../../utils/dev-warn.js";
 import { clamp } from "../../utils/math.js";
+import { capCount } from "./count.js";
 
 export const PANEL_WIDTH = 200; // px, side panel (default)
 export const PANEL_MIN_WIDTH = 160; // px, narrowest panel `panelWidth` or the resize handle can reach
@@ -408,9 +409,6 @@ export function firstModulePath(mod: NavModule): string {
 	return mod.basePath;
 }
 
-/** Largest count a module badge shows; above it the badge reads `99+`. */
-export const MODULE_BADGE_MAX = 99;
-
 /** True when the module has a marker to draw: `'dot'`, or a count above zero. */
 export function hasModuleBadge(mod: NavModule): boolean {
 	return mod.badge === "dot" || (typeof mod.badge === "number" && mod.badge > 0);
@@ -418,8 +416,7 @@ export function hasModuleBadge(mod: NavModule): boolean {
 
 /** Text drawn in a count badge (`'99+'` past the cap), empty for a dot or no badge. */
 export function moduleBadgeText(mod: NavModule): string {
-	if (typeof mod.badge !== "number" || mod.badge <= 0) return "";
-	return mod.badge > MODULE_BADGE_MAX ? `${MODULE_BADGE_MAX}+` : String(mod.badge);
+	return typeof mod.badge === "number" && mod.badge > 0 ? capCount(mod.badge) : "";
 }
 
 /**

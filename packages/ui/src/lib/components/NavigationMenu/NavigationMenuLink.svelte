@@ -62,7 +62,8 @@
       nav?.set(null);
     }}
   >
-    {#if icon}<span class="ca-navmenu__block" aria-hidden="true"><IconSlot {icon} size={16} /></span>{/if}
+    <!-- In a panel the icon sits in a tinted block; in the bar it is the plain icon of a group's button (#1819). -->
+    {#if icon}<span class={inPanel ? 'ca-navmenu__block' : 'ca-navmenu__icon'} aria-hidden="true"><IconSlot {icon} size={16} /></span>{/if}
     <span class="ca-navmenu__text">
       <span class="ca-navmenu__title ca-navmenu__label" class:ca-sr-only={icon && !current && !inPanel && nav?.labels === 'current'}>{@render children?.()}</span>
       {#if description}<span class="ca-navmenu__desc">{description}</span>{/if}
@@ -89,6 +90,16 @@
       color: var(--ca-text-primary);
       text-decoration: none;
       font-size: var(--ca-font-size-body2);
+    }
+    /* In the bar a link is the peer of a group's button: the same height, padding and icon gap (#1819). */
+    :global(.ca-navmenu__list > .ca-navmenu__entry > .ca-navmenu__link) {
+      block-size: var(--ca-control-height);
+      padding-block: 0;
+      gap: var(--ca-space-1);
+    }
+    /* An item of the pill is a pill: the bar's rounded clip would cut a square fill's corners. */
+    :global(.ca-navmenu[data-variant='pill'] .ca-navmenu__list > .ca-navmenu__entry > :is(.ca-navmenu__link, .ca-navmenu__trigger)) {
+      border-radius: var(--ca-radius-pill);
     }
     :global(.ca-navmenu__link:hover) {
       background: var(--ca-action-hover);

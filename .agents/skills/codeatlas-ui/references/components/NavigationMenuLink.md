@@ -22,6 +22,6 @@ Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children'>`
 
 Forwards other attributes to `<a>`.
 
-Parts: `ca-navmenu__block` `ca-navmenu__desc` `ca-navmenu__link` `ca-navmenu__text` `ca-navmenu__title`
+Parts: `ca-navmenu` `ca-navmenu__block` `ca-navmenu__desc` `ca-navmenu__entry` `ca-navmenu__link` `ca-navmenu__list` `ca-navmenu__text` `ca-navmenu__title` `ca-navmenu__trigger`
 
-Data attributes: `data-current`
+Data attributes: `data-current`, `data-variant` (`pill`)
