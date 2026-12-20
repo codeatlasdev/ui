@@ -9,6 +9,7 @@ import {
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Stepper from "./Stepper.svelte";
+import Explainer from "./StepperExplainer.test.svelte";
 
 stubPopoverApi();
 
@@ -25,6 +26,23 @@ describe("Stepper readonly (#1824)", () => {
 			"Step 3: Review",
 		]);
 		expect(items.map((li) => li.getAttribute("aria-current"))).toEqual([null, "step", null]);
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+});
+
+describe("Stepper explainer (#1839)", () => {
+	it("current null: numbered steps, none done or current", async () => {
+		const { container } = render(Explainer, {});
+		const items = [...container.querySelectorAll<HTMLElement>(".ca-stepper__step")];
+		expect(items.map((li) => li.querySelector(".ca-stepper__bubble")?.textContent)).toEqual([
+			"1",
+			"2",
+			"3",
+		]);
+		expect(
+			container.querySelector(".ca-stepper__step--done, .ca-stepper__step--active")
+		).toBeNull();
+		expect(container.querySelector("[aria-current]")).toBeNull();
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 });
