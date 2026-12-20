@@ -1,58 +1,14 @@
 /** Decisions and git helpers of scripts/workflow/issue.ts (tests: packages/ui/tests/tooling/issue-workflow.test.ts). */
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, realpathSync, rmSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { $ } from "bun";
+import { gitCommonDir } from "./gated.ts";
 
 export const REPO_OWNER = "codeatlasdev";
-
-/** The `.git` directory every worktree of the repository `dir` belongs to shares. */
-function gitCommonDir(dir: string): string {
-	const common = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
-		cwd: dir,
-		encoding: "utf8",
-	}).stdout.trim();
-	if (!common) throw new Error(`${dir} is not inside a git repository`);
-	return common;
-}
 
 /** The main checkout of the repository `dir` belongs to, also when `dir` is one of its worktrees (#1326). */
 export function mainCheckout(dir: string): string {
 	return realpathSync(dirname(gitCommonDir(dir)));
-}
-
-const alive = (pid: number) => {
-	try {
-		process.kill(pid, 0);
-		return true;
-	} catch (e) {
-		return (e as NodeJS.ErrnoException).code === "EPERM";
-	}
-};
-
-/**
- * Hold the lock `name` until this process exits (or the returned release runs). It lives in the git common dir, so
- * every worktree sees it: a second `issue:start` of one issue stops at once instead of racing the first to a PR (#1879).
- * A lock whose process is gone (killed, crashed) is taken over; a live one throws, naming its pid.
- */
-export function holdLock(dir: string, name: string): () => void {
-	const lock = join(gitCommonDir(dir), `ca-${name}.lock`);
-	for (;;) {
-		try {
-			mkdirSync(lock);
-			break;
-		} catch (e) {
-			if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
-		}
-		// No pid yet: the holder is between its mkdir and its write, so it is alive.
-		const pid = Number(existsSync(join(lock, "pid")) ? readFileSync(join(lock, "pid"), "utf8") : 0);
-		if (pid && !alive(pid)) rmSync(lock, { recursive: true, force: true });
-		else throw new Error(`${name} is already running (pid ${pid || "starting"}); lock: ${lock}`);
-	}
-	writeFileSync(join(lock, "pid"), String(process.pid));
-	const release = () => rmSync(lock, { recursive: true, force: true });
-	process.once("exit", release);
-	return release;
 }
 
 export interface PrRef {

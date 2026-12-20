@@ -1,11 +1,13 @@
 #!/usr/bin/env bun
-// Land an issue PR: rebase its worktree on origin/main, regenerate generated files, run the local gate (validate +
-// the tests the diff affects), push and squash-merge at once (#859), then clean up. TypeScript, not `sh`, so a
-// maintainer lands the same way on Windows, macOS and Linux (#1324).
+// Land an issue PR: rebase its worktree on origin/main, regenerate generated files, run the local gate (validate),
+// push and squash-merge exactly the validated head (#859, #1878), then clean up. One land at a time. TypeScript, not
+// `sh`, so a maintainer lands the same way on Windows, macOS and Linux (#1324).
 //   bun run issue:land <issue-number>
 import { isGenerated } from "../lib/generated-paths.ts";
 import { die, run } from "../lib/proc.ts";
 import { mainCheckout } from "./issue-lib.ts";
+import { manualConflicts, mergeGated } from "./land-flow.ts";
+import { holdLock } from "./lock.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
 // worktree it removes (#1326).
@@ -14,6 +16,12 @@ const N = process.argv[2];
 if (!N || !/^\d+$/.test(N)) {
 	console.error("usage: bun run issue:land <issue>");
 	process.exit(1);
+}
+// Two lands at once rebase onto a main the other is about to move, and race each other's validate (#1878).
+try {
+	holdLock(ROOT, "issue-land");
+} catch (e) {
+	die(`issue:land: ${(e as Error).message}`);
 }
 // The worktree of this issue: the one whose branch is fix/<n>-… or feat/<n>-….
 let WT = "";
@@ -38,63 +46,72 @@ const PR = run("gh", ["pr", "list", "--head", BRANCH, "--json", "number", "-q", 
 if (!PR) die(`no PR for ${BRANCH}`);
 console.log(`== #${N}  PR #${PR}  ${BRANCH}`);
 
-git("fetch", "-q", "origin", "main");
-// Leftovers from an earlier attempt: generated files are rebuilt below, anything else stops here.
-for (const f of statusPaths("--untracked-files=no")) if (isGenerated(f)) git("checkout", "--", f);
-if (statusPaths("--untracked-files=no").length)
-	die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
+/** Rebase on the latest main, rebuild generated files, run `validate` and push: HEAD is then a validated tree. */
+function gate() {
+	git("fetch", "-q", "origin", "main");
+	// Leftovers from an earlier attempt: generated files are rebuilt below, anything else stops here.
+	for (const f of statusPaths("--untracked-files=no")) if (isGenerated(f)) git("checkout", "--", f);
+	if (statusPaths("--untracked-files=no").length)
+		die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
 
-if (!run("git", ["rebase", "-q", "origin/main"], { cwd: WT, check: false }).ok) {
-	// Generated files conflict by construction: take main's and regenerate below.
-	for (const f of lines(git("diff", "--name-only", "--diff-filter=U").out)) {
-		if (!isGenerated(f)) {
-			console.error(`manual conflict: ${f}`);
-			continue;
+	if (!run("git", ["rebase", "-q", "origin/main"], { cwd: WT, check: false }).ok) {
+		const conflicted = lines(git("diff", "--name-only", "--diff-filter=U").out);
+		const manual = manualConflicts(conflicted);
+		if (manual.length) {
+			git("rebase", "--abort");
+			die(
+				`manual conflicts with main, rebase aborted in ${WT}:\n  ${manual.join("\n  ")}\nresolve them there (git rebase origin/main), then rerun`
+			);
 		}
-		if (!run("git", ["checkout", "--theirs", "--", f], { cwd: WT, check: false }).ok)
-			git("checkout", "--ours", "--", f);
-		git("add", "--", f);
+		// Generated files only: keep any side (in a rebase --theirs is the PR's commit, --ours is main; --ours when the
+		// PR deleted the file), the manifest step below rebuilds them from the merged sources.
+		for (const f of conflicted) {
+			if (!run("git", ["checkout", "--theirs", "--", f], { cwd: WT, check: false }).ok)
+				git("checkout", "--ours", "--", f);
+			git("add", "--", f);
+		}
+		run("git", ["rebase", "--continue"], { cwd: WT, env: { GIT_EDITOR: "true" } });
 	}
-	if (lines(git("diff", "--name-only", "--diff-filter=U").out).length)
-		die(`resolve the conflicts above in ${WT}, then rerun`);
-	run("git", ["rebase", "--continue"], { cwd: WT, env: { GIT_EDITOR: "true" } });
+
+	// A rebase can change bun.lock: plain install (not frozen).
+	run("bun", ["install"], { cwd: WT });
+	// Only generated files: never sweep stray worktree files into the commit. Untracked ones count: a new demo makes
+	// the manifest create its site/public/api/v1 files for the first time (#589).
+	run("bun", ["run", "--cwd", "packages/ui", "manifest", "--", "--skill"], { cwd: WT });
+	for (const f of statusPaths("--untracked-files=all")) if (isGenerated(f)) git("add", "--", f);
+	if (!run("git", ["diff", "--cached", "--quiet"], { cwd: WT, check: false }).ok)
+		git("commit", "-qm", "chore: regenerate lockfile and manifest after rebase");
+	if (statusPaths("--untracked-files=no").length)
+		die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
+
+	// `validate` only (it marks the tree, so the pre-push hook skips it). 5.x runs no browser test (#1769).
+	run("bun", ["run", "validate"], { cwd: WT, inherit: true });
+	git("push", "-q", "--force-with-lease");
 }
 
-// A rebase can change bun.lock: plain install (not frozen).
-run("bun", ["install"], { cwd: WT });
-// Only generated files: never sweep stray worktree files into the commit. Untracked ones count: a new demo makes
-// the manifest create its site/public/api/v1 files for the first time (#589).
-run("bun", ["run", "--cwd", "packages/ui", "manifest", "--", "--skill"], { cwd: WT });
-for (const f of statusPaths("--untracked-files=all")) if (isGenerated(f)) git("add", "--", f);
-if (!run("git", ["diff", "--cached", "--quiet"], { cwd: WT, check: false }).ok)
-	git("commit", "-qm", "chore: regenerate lockfile and manifest after rebase");
-if (statusPaths("--untracked-files=no").length)
-	die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
-
-// The gate: `validate` only (it marks the tree, so the pre-push hook skips it). 5.x runs no browser test (#1769).
-run("bun", ["run", "validate"], { cwd: WT, inherit: true });
-
-git("push", "-q", "--force-with-lease");
+gate();
 run("gh", ["pr", "ready", PR], { cwd: WT, check: false });
 // No --delete-branch: gh would switch this worktree to main (checked out in ROOT) and delete the local branch
 // (checked out here), failing after the merge (#103). `issue.ts done` removes both.
-// GitHub can answer "Base branch was modified" for a few seconds after the push, and main can really have moved:
-// retry, re-rebasing if main changed (#881). A real conflict still stops the rebase.
-for (let attempt = 1; ; attempt++) {
-	const merge = run("gh", ["pr", "merge", PR, "--squash"], { cwd: WT, check: false });
-	if (merge.ok) break;
-	process.stderr.write(merge.err);
-	if (attempt === 4) process.exit(1);
-	await Bun.sleep(10_000);
-	git("fetch", "-q", "origin", "main");
-	if (
-		!run("git", ["merge-base", "--is-ancestor", "origin/main", "HEAD"], { cwd: WT, check: false })
-			.ok
-	) {
-		git("rebase", "-q", "origin/main");
-		git("push", "-q", "--force-with-lease");
-	}
-}
+// GitHub can answer "Base branch was modified" for a few seconds after the push, and main can really have moved
+// (#881): `mergeGated` retries, gating again first when main moved, and stops on any other refusal.
+await mergeGated({
+	merge: () =>
+		run(
+			"gh",
+			["pr", "merge", PR, "--squash", "--match-head-commit", git("rev-parse", "HEAD").out],
+			{ cwd: WT, check: false }
+		),
+	mainMoved: () => {
+		git("fetch", "-q", "origin", "main");
+		return !run("git", ["merge-base", "--is-ancestor", "origin/main", "HEAD"], {
+			cwd: WT,
+			check: false,
+		}).ok;
+	},
+	regate: gate,
+	wait: () => Bun.sleep(10_000),
+}).catch((e: Error) => die(`#${N}: ${e.message}`));
 run("gh", ["api", "-X", "DELETE", `repos/{owner}/{repo}/git/refs/heads/${BRANCH}`], {
 	cwd: WT,
 	check: false,

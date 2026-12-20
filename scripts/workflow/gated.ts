@@ -4,13 +4,14 @@
  * the content, so a rebase that changes nothing keeps it and any edit changes it.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join } from "node:path";
+import { dirname, join } from "node:path";
 import { git } from "../lib/proc.ts";
 
 /** The `.git` directory every worktree of this clone shares. */
 export function gitCommonDir(cwd = process.cwd()): string {
-	const dir = git(["rev-parse", "--git-common-dir"], cwd);
-	return isAbsolute(dir) ? dir : join(cwd, dir);
+	const dir = git(["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd);
+	if (!dir) throw new Error(`${cwd} is not inside a git repository`);
+	return dir;
 }
 
 const store = (cwd?: string) => join(gitCommonDir(cwd), "ca-gated-trees");

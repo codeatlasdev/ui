@@ -262,7 +262,7 @@
 	"scripts/lib/caches.ts": 152,
 	"scripts/test/lighthouse.ts": 176,
 	"scripts/test/test-run.ts": 161,
-	"scripts/workflow/issue.ts": 171,
+	"scripts/workflow/issue.ts": 165,
 	"site/functions/_lib/changelog.ts": 273,
 	"site/scripts/changelog-data.ts": 154,
 	"site/src/components/atlas/AtlasBrowser.svelte": 263,
