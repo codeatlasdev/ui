@@ -237,7 +237,7 @@ function website(i: WebsiteInput): JsonLdNode
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `AppleMetaOptions` | `interface AppleMetaOptions { touchIcon: string; title?: string; statusBarStyle?: "default" \| "black" \| "black-translucent"; }` |  |
+| `AppleMetaOptions` | `interface AppleMetaOptions { touchIcon: string; title?: string; statusBarStyle?: "default" \| "black" \| "black-translucent"; standalone?: boolean; }` |  |
 | `ArticleInput` | `interface ArticleInput { headline: string; description?: string; url?: string; image?: string \| string[]; datePublished: string; dateModified?: string; author: { name: string; url?: string } \| { name: string; url?: string }[]; publisher?: JsonLdRef; inLanguage?: string; type?: "Article" \| "BlogPosting" \| "NewsArticle" \| "TechArticle"; extra?: Extra; }` |  |
 | `BrowserLike` | `interface BrowserLike { newContext: (options: { deviceScaleFactor: number; viewport: { width: number; height: number }; }) => Promise<{ newPage: () => Promise<PageLike>; close: () => Promise<void> }>; }` | The subset of Playwright's `Browser` this module uses. |
 | `IconLinksInput` | `interface IconLinksInput { favicon: string; ico?: string; appleTouch?: string; manifest?: string; startup?: readonly { href: string; media: string }[]; }` | Asset URLs `iconLinks` links to. A subset of what `generateBrand` returns (`BrandAssets`). |
@@ -272,6 +272,7 @@ function website(i: WebsiteInput): JsonLdNode
 | `touchIcon` | `string` | Absolute path to a 180x180 PNG without transparency (iOS fills it with black). |
 | `title?` | `string` | Title under the icon. |
 | `statusBarStyle?` | `"default" \| "black" \| "black-translucent"` | `black-translucent` draws the page under the status bar (needs `viewport-fit=cover` and `--ca-safe-top` padding). @default "black-translucent" |
+| `standalone?` | `boolean` | `false` for a site that is not an installable app: no `*-web-app-capable` and no status bar style, so a link saved to the home screen opens in the browser; the icon and title stay. @default true |
 
 ### ArticleInput
 

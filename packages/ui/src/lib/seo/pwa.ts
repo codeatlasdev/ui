@@ -92,6 +92,11 @@ export interface AppleMetaOptions {
 	 * and `--ca-safe-top` padding). @default "black-translucent"
 	 */
 	statusBarStyle?: "default" | "black" | "black-translucent";
+	/**
+	 * `false` for a site that is not an installable app: no `*-web-app-capable` and no status bar style, so a link
+	 * saved to the home screen opens in the browser; the icon and title stay. @default true
+	 */
+	standalone?: boolean;
 }
 
 /**
@@ -99,10 +104,13 @@ export interface AppleMetaOptions {
  * or `{@html}` inside `<svelte:head>`. Android and desktop read the manifest instead.
  */
 export function appleMeta(o: AppleMetaOptions): string {
+	const app = o.standalone !== false;
 	return [
-		'<meta name="mobile-web-app-capable" content="yes" />',
-		'<meta name="apple-mobile-web-app-capable" content="yes" />',
-		`<meta name="apple-mobile-web-app-status-bar-style" content="${o.statusBarStyle ?? "black-translucent"}" />`,
+		app ? '<meta name="mobile-web-app-capable" content="yes" />' : "",
+		app ? '<meta name="apple-mobile-web-app-capable" content="yes" />' : "",
+		app
+			? `<meta name="apple-mobile-web-app-status-bar-style" content="${o.statusBarStyle ?? "black-translucent"}" />`
+			: "",
 		o.title ? `<meta name="apple-mobile-web-app-title" content="${escapeHtml(o.title)}" />` : "",
 		`<link rel="apple-touch-icon" href="${escapeHtml(o.touchIcon)}" />`,
 	]

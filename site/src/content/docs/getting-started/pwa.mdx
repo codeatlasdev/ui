@@ -72,6 +72,8 @@ Safari ignores most manifest fields. `appleMeta()` returns the tags it does read
 | `apple-mobile-web-app-title` | The label under the icon, emitted when you pass `title`. |
 | `apple-touch-icon` | 180x180 PNG, from `touchIcon`. Use an opaque image: iOS fills transparency with black. |
 
+A site that is not an installable app (a marketing site, docs) passes `standalone: false`: the icon and title stay, and without the two `*-capable` tags and the status bar style a link saved to the home screen opens in the browser.
+
 ## Service worker
 
 SvelteKit builds the worker when `src/service-worker.ts` (Kit 2) or `src/service-worker/index.ts` (Kit 3) exists and registers it for you. `bunx @codeatlasdev/ui init --write --with pwa` creates the right one for your Kit major, plus the manifest route, `robots.txt`, `sitemap.xml` and the prerendered `/offline` page; a plain `init` writes none of them (see [Installation](/docs/getting-started/installation/#pwa-and-seo---with-pwa)). The build lists give the hashed build files, static files and the app version, so the cache never serves stale assets after a deploy.
