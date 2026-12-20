@@ -28,6 +28,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { virtualList } from '../../i18n/groups/virtualList.js';
   import { announce } from '../../utils/announce.js';
+  import { observedBlockSize } from '../../utils/observed-size.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
 
@@ -306,7 +307,7 @@
       for (const e of entries) {
         const key = observed.get(e.target);
         if (key === undefined) continue;
-        const h = Math.round((e.borderBoxSize?.[0]?.blockSize ?? e.target.getBoundingClientRect().height) * 100) / 100;
+        const h = Math.round(observedBlockSize(e) * 100) / 100;
         if (h > 0 && sizes.get(key) !== h) {
           sizes.set(key, h);
           changed = true;
@@ -318,10 +319,8 @@
 
   /** Tracks the header's height so it shifts every row offset (it is content, not an overlay). */
   function measureHead(el: HTMLElement) {
-    headH = el.getBoundingClientRect().height;
-    const ho = new ResizeObserver(() => {
-      headH = el.getBoundingClientRect().height;
-    });
+    // As laid out (the observer reports before the first paint): a list in a popover that scales in keeps its real offsets.
+    const ho = new ResizeObserver(([e]) => (headH = observedBlockSize(e)));
     ho.observe(el);
     return () => {
       ho.disconnect();
