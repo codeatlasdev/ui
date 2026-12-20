@@ -47,7 +47,7 @@
 	"packages/ui/src/lib/canvas/core/layout.ts": 261,
 	"packages/ui/src/lib/canvas/flow/FlowEditor.svelte": 333,
 	"packages/ui/src/lib/canvas/input.ts": 299,
-	"packages/ui/src/lib/canvas/keys.ts": 159,
+	"packages/ui/src/lib/canvas/keys.ts": 151,
 	"packages/ui/src/lib/canvas/state.svelte.ts": 572,
 	"packages/ui/src/lib/canvas/yjs/index.ts": 195,
 	"packages/ui/src/lib/charts/ChartCanvas.svelte": 208,

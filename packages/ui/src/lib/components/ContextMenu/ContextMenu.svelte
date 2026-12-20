@@ -3,6 +3,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { longpress, type LongpressDetail } from '../../actions/longpress.js';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
+  import { isTypingTarget } from '../../primitives/typing.js';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'oncontextmenu' | 'onkeydown'> {
     class?: string;
@@ -41,8 +42,7 @@
   let region = $state<HTMLElement | null>(null);
 
   /** Text fields keep the browser's menu (copy, paste, spellcheck): a custom one would take it away. */
-  const native = (target: EventTarget | null) =>
-    target instanceof Element && !!target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+  const native = isTypingTarget;
 
   function show(x: number, y: number) {
     point = { x, y };

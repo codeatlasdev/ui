@@ -1,5 +1,7 @@
 // A shortcut string such as "Mod+B" or "Shift+V": Mod is Command on a Mac and Control elsewhere.
 
+import { isTypingTarget } from "../../primitives/typing.js";
+
 const isMac = () =>
 	typeof navigator !== "undefined" &&
 	/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -7,12 +9,7 @@ const isMac = () =>
 /** True when the event is the shortcut and the person is not typing in a field. */
 export function matchesShortcut(e: KeyboardEvent, shortcut: string): boolean {
 	if (e.defaultPrevented || e.repeat) return false;
-	const t = e.target;
-	if (
-		t instanceof Element &&
-		t.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")
-	)
-		return false;
+	if (isTypingTarget(e.target)) return false;
 	const parts = shortcut.split("+").map((p) => p.trim().toLowerCase());
 	const key = parts.pop();
 	const want = new Set(parts);

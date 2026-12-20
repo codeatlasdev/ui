@@ -48,6 +48,7 @@
   import { tick } from 'svelte';
   import { propertyVisible, type DisplayProperties, type PropertyVisible } from '../DisplayOptions/properties.js';
   import IconButton from '../Button/IconButton.svelte';
+  import { isTypingTarget } from '../../primitives/typing.js';
   const t = useMessages(appList);
 
   type ListCtx<T> = UseListStateReturn<T>;
@@ -159,8 +160,7 @@
   }
   function onWindowKey(e: KeyboardEvent) {
     if (e.key !== '/' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || searchMode !== 'expand' || !list) return;
-    const el = e.target as HTMLElement | null;
-    if (el?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    if (isTypingTarget(e.target)) return;
     e.preventDefault();
     openSearch();
   }

@@ -1,3 +1,4 @@
+import { controlOwnsKey } from "../primitives/typing.js";
 import { ZOOM_STEP } from "./core/camera.js";
 import { type Direction, nearestInDirection, readingOrder } from "./core/select.js";
 import type { Rect } from "./core/types.js";
@@ -10,22 +11,13 @@ const ARROWS: Record<string, Direction> = {
 	ArrowRight: "right",
 };
 
-/** A key meant for a form control or an editable inside a node is never a canvas shortcut. */
-export function isTyping(target: EventTarget | null): boolean {
-	return (
-		target instanceof Element &&
-		target.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']") !==
-			null
-	);
-}
-
 /**
  * The keyboard model of the canvas. Returns true when the key was used (the caller prevents the default).
  * One tab stop (the focused node); arrows move spatially, Alt+arrows move the node, Space selects,
  * Enter opens, Delete removes, C connects, +/-/F zoom, Control Z undoes.
  */
 export function handleKey(s: CanvasState, e: KeyboardEvent): boolean {
-	if (isTyping(e.target)) return false;
+	if (controlOwnsKey(e.target)) return false;
 	const mod = e.ctrlKey || e.metaKey;
 	const key = e.key;
 	const nodes = s.o.doc().nodes;
