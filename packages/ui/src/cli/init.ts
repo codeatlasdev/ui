@@ -4,6 +4,7 @@ import { VIEWPORT_SETS, VIEWPORTS } from "../lib/testing/viewports.ts";
 import { withGuide } from "./agent-guide.ts";
 import { initAgents } from "./agents/index.ts";
 import { unifiedDiff } from "./diff.ts";
+import { ASTRO_RUNTIME_NOTE, KIT_HISTORY_NOTE, usesHistoryLayers } from "./init-runtime.ts";
 import { relPosix } from "./paths.ts";
 
 export type Framework = "sveltekit" | "astro";
@@ -24,6 +25,8 @@ interface Step {
 	manual?: string;
 	/** The step is intentionally skipped: why. Nothing is created or patched. */
 	note?: string;
+	/** Printed with the closing notes when this run creates or patches the file (so a re-run stays quiet). */
+	changeNote?: string;
 }
 
 const THEME_BODY = `/**
@@ -439,13 +442,14 @@ ${SW_BODY}`;
 interface LayoutOpts {
 	messagesSpec: string;
 	pwa: boolean;
+	/** Mount `<OverlayHistory />`: the app opens a history layer (`usesHistoryLayers`, #1855). */
+	history: boolean;
 }
 
-const layoutNew = ({ messagesSpec, pwa }: LayoutOpts) => `<script lang="ts">
+const layoutNew = ({ messagesSpec, pwa, history }: LayoutOpts) => `<script lang="ts">
 	import "@codeatlasdev/ui/styles/global.css";
 	import { colorScheme } from "@codeatlasdev/ui";
-	import { OverlayHistory } from "@codeatlasdev/ui/kit";
-	import { Seo } from "@codeatlasdev/ui/seo";
+${history ? '\timport { OverlayHistory } from "@codeatlasdev/ui/kit";\n' : ""}	import { Seo } from "@codeatlasdev/ui/seo";
 	import { page } from "$app/state";
 	import { onMount } from "svelte";
 	import { m } from "${messagesSpec}";
@@ -456,9 +460,7 @@ const layoutNew = ({ messagesSpec, pwa }: LayoutOpts) => `<script lang="ts">
 </script>
 
 ${seoTag(pwa)}
-
-<OverlayHistory />
-
+${history ? "\n<OverlayHistory />\n" : ""}
 {@render children()}
 `;
 
@@ -477,7 +479,7 @@ function seoImports(src: string, messagesSpec: string): string[] {
 	return lines;
 }
 
-function layoutPatch({ messagesSpec, pwa }: LayoutOpts) {
+function layoutPatch({ messagesSpec, pwa, history }: LayoutOpts) {
 	return (src: string): string | null => {
 		let out = src;
 		// `--with pwa` after a plain init: init's own `<Seo>` (its title is the app copy) gets the manifest link.
@@ -489,11 +491,13 @@ function layoutPatch({ messagesSpec, pwa }: LayoutOpts) {
 		const needCss = !out.includes("@codeatlasdev/ui/styles/global.css");
 		const needScheme = !/colorScheme\s*\.\s*init\s*\(/.test(out);
 		const needSeo = !/<Seo\b/.test(out);
-		const needHistory = !/<OverlayHistory\b/.test(out);
+		const needHistory = history && !/<OverlayHistory\b/.test(out);
 		if (!needCss && !needScheme && !needSeo && !needHistory) return out;
 		const script = out.match(/<script\b[^>]*>/);
 		if (!script || script.index === undefined) {
-			return `<script lang="ts">\n\timport "@codeatlasdev/ui/styles/global.css";\n\timport { colorScheme } from "@codeatlasdev/ui";\n\timport { OverlayHistory } from "@codeatlasdev/ui/kit";\n${seoImports(out, messagesSpec).join("\n")}\n\timport { onMount } from "svelte";\n\n\tonMount(() => colorScheme.init());\n</script>\n\n${seoTag(pwa)}\n\n<OverlayHistory />\n\n${out}`;
+			const tag = needHistory ? "<OverlayHistory />\n\n" : "";
+			const imp = needHistory ? '\timport { OverlayHistory } from "@codeatlasdev/ui/kit";\n' : "";
+			return `<script lang="ts">\n\timport "@codeatlasdev/ui/styles/global.css";\n\timport { colorScheme } from "@codeatlasdev/ui";\n${imp}${seoImports(out, messagesSpec).join("\n")}\n\timport { onMount } from "svelte";\n\n\tonMount(() => colorScheme.init());\n</script>\n\n${seoTag(pwa)}\n\n${tag}${out}`;
 		}
 		const insertAt = script.index + script[0].length;
 		const lines: string[] = [];
@@ -721,7 +725,7 @@ export function agentsStep(): Step {
 	return { path: "AGENTS.md", create: withGuide(null), patch: withGuide };
 }
 
-function sveltekitSteps(root: string, pwa: boolean): Step[] {
+function sveltekitSteps(root: string, pwa: boolean, history: boolean): Step[] {
 	const existing = existingThemeSpec(
 		root,
 		["vite.config.ts", "src/hooks.server.ts"],
@@ -759,8 +763,9 @@ function sveltekitSteps(root: string, pwa: boolean): Step[] {
 		},
 		{
 			path: "src/routes/+layout.svelte",
-			create: layoutNew({ messagesSpec, pwa }),
-			patch: layoutPatch({ messagesSpec, pwa }),
+			create: layoutNew({ messagesSpec, pwa, history }),
+			patch: layoutPatch({ messagesSpec, pwa, history }),
+			changeNote: history ? undefined : KIT_HISTORY_NOTE,
 		},
 		{
 			path: "tsconfig.json",
@@ -957,13 +962,6 @@ import "@codeatlasdev/ui/styles/global.css";
 	</head>
 	<body>
 		<slot />
-		<script>
-			// One store instance for the page: theme switches and OS scheme changes stay in sync.
-			import { bridgeOverlaysToHistory, colorScheme } from "@codeatlasdev/ui";
-			colorScheme.init();
-			// Back closes the topmost Dialog, Sheet or Drawer instead of leaving the page.
-			bridgeOverlaysToHistory();
-		</script>
 	</body>
 </html>
 `;
@@ -979,17 +977,6 @@ function astroLayoutPatch(src: string): string | null {
 	if (!out.includes("viewport-fit=cover")) {
 		const m = out.match(/<meta\s+name="viewport"\s+content="[^"]*"\s*\/?>/);
 		if (m) out = out.replace(m[0], `<meta name="viewport" content="${VIEWPORT}" />`);
-	}
-	if (!/colorScheme\s*\.\s*init\s*\(/.test(out)) {
-		const script = `\t\t<script>\n\t\t\timport { bridgeOverlaysToHistory, colorScheme } from "@codeatlasdev/ui";\n\t\t\tcolorScheme.init();\n\t\t\tbridgeOverlaysToHistory();\n\t\t</script>\n`;
-		if (!out.includes("</body>")) return null;
-		out = out.replace("</body>", `${script}\t</body>`);
-	} else if (!/bridgeOverlaysToHistory/.test(out)) {
-		// An existing client script that already calls colorScheme.init(): add the bridge beside it.
-		out = out.replace(
-			/(import\s*\{)([^}]*\bcolorScheme\b[^}]*)(\}\s*from\s*["']@codeatlasdev\/ui["'];?)([\s\S]*?colorScheme\s*\.\s*init\s*\(\s*\);?)/,
-			"$1 bridgeOverlaysToHistory,$2$3$4\n\t\t\tbridgeOverlaysToHistory();"
-		);
 	}
 	return out;
 }
@@ -1024,9 +1011,10 @@ function astroSteps(root: string): Step[] {
 			? {
 					path: layout,
 					patch: astroLayoutPatch,
-					manual: `Import "@codeatlasdev/ui/styles/global.css", set the viewport to "${VIEWPORT}" and call colorScheme.init() in a client <script>.`,
+					manual: `Import "@codeatlasdev/ui/styles/global.css" and set the viewport to "${VIEWPORT}".`,
+					changeNote: ASTRO_RUNTIME_NOTE,
 				}
-			: { path: "src/layouts/Base.astro", create: ASTRO_LAYOUT },
+			: { path: "src/layouts/Base.astro", create: ASTRO_LAYOUT, changeNote: ASTRO_RUNTIME_NOTE },
 		agentsStep(),
 	];
 }
@@ -1069,7 +1057,9 @@ export function init(
 	let ok = true;
 	let pending = 0;
 	let createdManifest = false;
-	const base = fw === "sveltekit" ? sveltekitSteps(root, pwa) : astroSteps(root);
+	const history = fw === "sveltekit" && usesHistoryLayers(root);
+	const base = fw === "sveltekit" ? sveltekitSteps(root, pwa, history) : astroSteps(root);
+	const changeNotes: string[] = [];
 	for (const step of other.length ? [...base, ...withSteps(other)] : base) {
 		if (step.note) {
 			log(`  skip    ${step.path}: ${step.note}`);
@@ -1082,6 +1072,7 @@ export function init(
 				if (step.manual) log(`          ${step.manual}`);
 				continue;
 			}
+			if (step.changeNote) changeNotes.push(step.changeNote);
 			if (write) {
 				mkdirSync(dirname(abs), { recursive: true });
 				writeFileSync(abs, step.create);
@@ -1097,10 +1088,15 @@ export function init(
 		const next = step.patch?.(current);
 		if (next === undefined || next === current) {
 			log(`  ok      ${step.path} (already set up)`);
-		} else if (next === null) {
+			continue;
+		}
+		if (next === null) {
 			ok = false;
 			log(`  manual  ${step.path}: could not patch safely. ${step.manual ?? ""}`);
-		} else if (write) {
+			continue;
+		}
+		if (step.changeNote) changeNotes.push(step.changeNote);
+		if (write) {
 			writeFileSync(abs, next);
 			log(`  patch   ${step.path}`);
 		} else {
@@ -1118,6 +1114,7 @@ export function init(
 		...(fw === "sveltekit" && kitMajor(root) >= 3 ? kit3Notes(root) : []),
 		...(fw === "sveltekit" ? [...adapterNotes(root), ...pwaNotes(root, createdManifest)] : []),
 		...(fw === "astro" ? astroNotes(root) : []),
+		...changeNotes,
 	];
 	for (const n of notes) log(`\n  note    ${n}`);
 	if (agents?.length) {

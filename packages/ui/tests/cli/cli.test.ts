@@ -35,8 +35,18 @@ describe("init on SvelteKit", () => {
 		expect(read(root, "src/routes/+layout.svelte")).toContain("colorScheme.init()");
 	});
 
-	it("mounts <OverlayHistory /> in a new root layout and adds it to an existing one (#725)", () => {
-		const fresh = project({ "package.json": KIT_PKG });
+	// The bridge is runtime behaviour: only for an app that already opens a history layer (#725, #1855).
+	it("mounts <OverlayHistory /> only once the app opens a Dialog, Sheet or Drawer (#1855)", () => {
+		const lines: string[] = [];
+		const plain = project({ "package.json": KIT_PKG });
+		init(plain, { log: (l) => lines.push(l), write: true });
+		expect(read(plain, "src/routes/+layout.svelte")).not.toContain("OverlayHistory");
+		expect(lines.join("\n")).toContain("mount `<OverlayHistory />`");
+
+		const fresh = project({
+			"package.json": KIT_PKG,
+			"src/routes/+page.svelte": `<script>\n\timport { Button, Sheet as Panel } from "@codeatlasdev/ui";\n</script>\n`,
+		});
 		init(fresh, { ...quiet, write: true });
 		const layout = read(fresh, "src/routes/+layout.svelte");
 		expect(layout).toContain('import { OverlayHistory } from "@codeatlasdev/ui/kit"');
@@ -45,6 +55,7 @@ describe("init on SvelteKit", () => {
 		const existing = project({
 			"package.json": KIT_PKG,
 			"src/routes/+layout.svelte": `<script>\n\tlet { children } = $props();\n</script>\n\n{@render children()}\n`,
+			"src/lib/Confirm.svelte": `<script>\n\timport { AlertDialog } from "@codeatlasdev/ui";\n</script>\n`,
 		});
 		init(existing, { ...quiet, write: true });
 		const patched = read(existing, "src/routes/+layout.svelte");
@@ -425,41 +436,23 @@ describe("init on Astro", () => {
 		const layout = read(root, "src/layouts/Base.astro");
 		expect(layout).toContain('import "@codeatlasdev/ui/styles/global.css"');
 		expect(layout).toContain("viewport-fit=cover");
-		expect(layout).toContain("colorScheme.init()");
 	});
 
-	it("creates a base layout when the project has none", () => {
-		const root = project({ "package.json": ASTRO_PKG });
-		init(root, { ...quiet, write: true });
-		expect(read(root, "src/layouts/Base.astro")).toContain("colorScheme.init()");
-		expect(read(root, "src/layouts/Base.astro")).toContain("bridgeOverlaysToHistory();");
-	});
+	// A static Astro site ships no JavaScript of its own: init writes no client <script>, it prints one (#1855).
+	it("writes no client script into a new or existing layout, and prints the one to add (#1855)", () => {
+		const lines: string[] = [];
+		const fresh = project({ "package.json": ASTRO_PKG });
+		init(fresh, { log: (l) => lines.push(l), write: true });
+		expect(read(fresh, "src/layouts/Base.astro")).not.toContain("<script");
+		expect(lines.join("\n")).toContain("bridgeOverlaysToHistory();");
 
-	it("adds the overlay-history bridge to an existing layout script (#725)", () => {
-		const root = project({
+		const existing = project({
 			"package.json": ASTRO_PKG,
 			"astro.config.mjs": CONFIG,
 			"src/layouts/Base.astro": LAYOUT,
 		});
-		init(root, { ...quiet, write: true });
-		const once = read(root, "src/layouts/Base.astro");
-		expect(once).toContain(
-			'import { bridgeOverlaysToHistory, colorScheme } from "@codeatlasdev/ui"'
-		);
-		expect(once.match(/bridgeOverlaysToHistory\(\);/g)).toHaveLength(1);
-		// A layout that already calls colorScheme.init() gets the bridge beside it, once.
-		const own = project({
-			"package.json": ASTRO_PKG,
-			"astro.config.mjs": CONFIG,
-			"src/layouts/Base.astro": `---\n---\n<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><slot /><script>\n\timport { colorScheme } from "@codeatlasdev/ui";\n\tcolorScheme.init();\n</script></body></html>\n`,
-		});
-		init(own, { ...quiet, write: true });
-		init(own, { ...quiet, write: true });
-		const patched = read(own, "src/layouts/Base.astro");
-		expect(patched.match(/bridgeOverlaysToHistory\(\);/g)).toHaveLength(1);
-		expect(patched).toMatch(
-			/import \{ bridgeOverlaysToHistory,\s*colorScheme\s*\} from "@codeatlasdev\/ui"/
-		);
+		init(existing, { ...quiet, write: true });
+		expect(read(existing, "src/layouts/Base.astro")).not.toContain("<script");
 	});
 
 	// #273: components do not render in Astro without the Svelte integration.
