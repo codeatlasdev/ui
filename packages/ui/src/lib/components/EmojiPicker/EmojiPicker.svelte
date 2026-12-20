@@ -4,6 +4,8 @@
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { emoji as emojiMessages } from '../../i18n/groups/emoji.js';
   import { announce } from '../../utils/announce.js';
+  import { observedBlockSize } from '../../utils/observed-size.js';
+  import './emoji-picker.css';
   import { emojiData, pushRecent, readRecents, readTone, searchEmoji, withTone, writeTone } from '../../emoji/emoji.js';
   import type { CustomEmoji, EmojiDataset, EmojiPick, EmojiRow, SkinTone } from '../../emoji/types.js';
   const t = useMessages(emojiMessages);
@@ -206,20 +208,25 @@
     return { title: head.title, push };
   });
 
-  // Measure the CSS tokens and the viewport.
+  // Measure the CSS tokens and the viewport, as laid out: the observer's first report comes before the first paint, and
+  // it ignores the scale-in of a popover around the picker (#1931).
   $effect(() => {
     const g = grid;
-    if (!g || !probeCell || !probeHead) return;
-    const read = () => {
+    const cell = probeCell;
+    const head = probeHead;
+    if (!g || !cell || !head) return;
+    const ro = new ResizeObserver((entries) => {
       viewH = g.clientHeight;
-      cellH = probeCell?.getBoundingClientRect().height || cellH;
-      headH = probeHead?.getBoundingClientRect().height || headH;
-    };
-    read();
-    const ro = new ResizeObserver(read);
+      for (const e of entries) {
+        const size = observedBlockSize(e);
+        if (size <= 0) continue;
+        if (e.target === cell) cellH = size;
+        else if (e.target === head) headH = size;
+      }
+    });
     ro.observe(g);
-    ro.observe(probeCell);
-    ro.observe(probeHead);
+    ro.observe(cell);
+    ro.observe(head);
     return () => ro.disconnect();
   });
 
@@ -459,159 +466,3 @@
   <span bind:this={probeCell} class="ca-emoji__probe ca-emoji__probe--cell" aria-hidden="true"></span>
   <span bind:this={probeHead} class="ca-emoji__probe ca-emoji__probe--head" aria-hidden="true"></span>
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-emoji {
-      --ca-emoji-cell: 2.25rem;
-      --ca-emoji-head: 1.75rem;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      inline-size: calc(var(--ca-emoji-cell) * 8 + var(--ca-space-4) + 0.75rem);
-      max-inline-size: 100%;
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body2);
-    }
-    @media (pointer: coarse) {
-      .ca-emoji { --ca-emoji-cell: var(--ca-touch-target); --ca-emoji-head: 2rem; }
-    }
-
-    .ca-emoji__search { padding: var(--ca-space-2) var(--ca-space-2) var(--ca-space-1); }
-    .ca-emoji__input {
-      box-sizing: border-box;
-      inline-size: 100%;
-      min-block-size: 2.25rem;
-      padding: 0 var(--ca-space-3);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-md);
-      background: var(--ca-surface-base);
-      color: var(--ca-text-primary);
-      font: inherit;
-    }
-    .ca-emoji__input::placeholder { color: var(--ca-text-secondary); }
-
-    .ca-emoji__cats {
-      display: flex;
-      justify-content: space-between;
-      padding: 0 var(--ca-space-2);
-    }
-    /* The three icon buttons share one bare look; the reset already gives them the page font and the pointer. */
-    .ca-emoji__cat,
-    .ca-emoji__btn,
-    .ca-emoji__tone {
-      appearance: none;
-      display: grid;
-      place-items: center;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: var(--ca-radius-md);
-      background: none;
-    }
-    .ca-emoji__cat { inline-size: var(--ca-emoji-cell); block-size: 2rem; }
-    .ca-emoji__cat:hover { background: var(--ca-action-hover); }
-
-    .ca-emoji__grid {
-      position: relative;
-      block-size: calc(var(--ca-emoji-cell) * 7);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding-inline: var(--ca-space-2);
-      /* Rows are placed by hand; the browser's anchoring would fight them. */
-      overflow-anchor: none;
-    }
-    /* Runtime geometry from the layout, per element: --_emoji-h (height) and --_emoji-y (offset). */
-    .ca-emoji__space { position: relative; block-size: var(--_emoji-h); }
-    .ca-emoji__row {
-      position: absolute;
-      inset-block-start: 0;
-      inset-inline: 0;
-      display: flex;
-      block-size: var(--_emoji-h);
-      transform: translateY(var(--_emoji-y));
-    }
-    .ca-emoji__cell { flex: none; inline-size: var(--ca-emoji-cell); }
-    .ca-emoji__btn { inline-size: 100%; block-size: var(--ca-emoji-cell); }
-    .ca-emoji__btn:hover { background: var(--ca-action-hover); }
-    .ca-emoji__glyph { font-size: 1.4rem; line-height: 1; }
-    .ca-emoji__img { inline-size: 1.5rem; block-size: 1.5rem; object-fit: contain; }
-
-    .ca-emoji__head {
-      display: flex;
-      align-items: center;
-      block-size: var(--ca-emoji-head);
-      padding-inline: var(--ca-space-1);
-      color: var(--ca-text-secondary);
-      font-size: var(--ca-font-size-caption);
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    /* A zero-height sticky anchor; the pinned header hangs from it and takes no room. */
-    .ca-emoji__pin {
-      position: sticky;
-      inset-block-start: 0;
-      block-size: 0;
-      z-index: 1;
-    }
-    .ca-emoji__head--pinned {
-      position: absolute;
-      inset-block-start: 0;
-      transform: translateY(var(--_emoji-y));
-      inset-inline: calc(var(--ca-space-2) * -1);
-      padding-inline: calc(var(--ca-space-2) + var(--ca-space-1));
-      background: var(--ca-surface-raised);
-    }
-    .ca-emoji__row--head { z-index: 0; }
-
-    .ca-emoji__note {
-      margin: 0;
-      padding: var(--ca-space-6) var(--ca-space-3);
-      color: var(--ca-text-secondary);
-      text-align: center;
-    }
-
-    .ca-emoji__foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ca-space-2);
-      min-block-size: 2.5rem;
-      padding: var(--ca-space-1) var(--ca-space-2);
-      border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
-    }
-    .ca-emoji__hint {
-      min-inline-size: 0;
-      color: var(--ca-text-secondary);
-      font-size: var(--ca-font-size-caption);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .ca-emoji__tones { display: flex; gap: var(--ca-space-0-5); flex: none; }
-    .ca-emoji__tone { inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--ca-radius-pill); }
-    .ca-emoji__tone[aria-checked='true'] { box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main); }
-    .ca-emoji__tone:hover { background: var(--ca-action-hover); }
-    @media (pointer: coarse) {
-      .ca-emoji__tone { inline-size: var(--ca-touch-target); block-size: var(--ca-touch-target); }
-      .ca-emoji__foot { flex-wrap: wrap; }
-    }
-
-    .ca-emoji__probe {
-      position: absolute;
-      visibility: hidden;
-      pointer-events: none;
-      inline-size: 0;
-    }
-    .ca-emoji__probe--cell { block-size: var(--ca-emoji-cell); }
-    .ca-emoji__probe--head { block-size: var(--ca-emoji-head); }
-
-    @media (forced-colors: active) {
-      .ca-emoji__input { border: 1px solid CanvasText; }
-      .ca-emoji__tone[aria-checked='true'] { outline: var(--ca-border-width-strong) solid Highlight; }
-    }
-}
-</style>
