@@ -1,31 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { describe, expect, it } from "bun:test";
+import { mcpBuilt, useMcpServer } from "./mcp-server";
 
 // list_surfaces over the real stdio server: needs `bun run build` (dist/bin + dist/surfaces.json).
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/surfaces.json"));
-
-describe.skipIf(!built)("ca-ui-mcp list_surfaces", () => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-	});
-	afterAll(() => client.close());
-
-	const call = async (args: Record<string, unknown> = {}) => {
-		const res = (await client.callTool({ name: "list_surfaces", arguments: args })) as {
-			isError?: boolean;
-			content: { text: string }[];
-		};
-		return { error: res.isError === true, text: res.content[0]?.text ?? "" };
-	};
+describe.skipIf(!mcpBuilt("surfaces.json"))("ca-ui-mcp list_surfaces", () => {
+	const server = useMcpServer();
+	const call = (args: Record<string, unknown> = {}) => server.call("list_surfaces", args);
 
 	it("is registered", async () => {
-		const tools = (await client.listTools()).tools.map((t) => t.name);
-		expect(tools).toContain("list_surfaces");
+		expect(await server.toolNames()).toContain("list_surfaces");
 	});
 
 	it("lists all nine styles with their blur, from materials.css", async () => {
@@ -70,33 +52,19 @@ describe.skipIf(!built)("ca-ui-mcp list_surfaces", () => {
 	});
 });
 
-describe.skipIf(!built || !existsSync(join(import.meta.dir, "../dist/demos.json")))(
-	"ca-ui-mcp search_demos names",
-	() => {
-		const client = new Client({ name: "test", version: "0.0.0" });
-		beforeAll(async () => {
-			await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-		});
-		afterAll(() => client.close());
+describe.skipIf(!mcpBuilt("surfaces.json", "demos.json"))("ca-ui-mcp search_demos names", () => {
+	const server = useMcpServer();
+	const search = async (query: string) => (await server.call("search_demos", { query })).text;
 
-		const search = async (query: string) => {
-			const res = (await client.callTool({ name: "search_demos", arguments: { query } })) as {
-				isError?: boolean;
-				content: { text: string }[];
-			};
-			return res.content[0]?.text ?? "";
-		};
+	it("finds a motion by canonical name, alias and partial name, case-insensitively", async () => {
+		for (const q of ["Fade rise", "SUBIR COM FADE", "fade up", "rise"])
+			expect((await search(q)).split("\n")[0]).toMatch(/^#256 Fade rise /);
+	});
 
-		it("finds a motion by canonical name, alias and partial name, case-insensitively", async () => {
-			for (const q of ["Fade rise", "SUBIR COM FADE", "fade up", "rise"])
-				expect((await search(q)).split("\n")[0]).toMatch(/^#256 Fade rise /);
-		});
-
-		it("ranks a name match before demos that only mention the words", async () => {
-			// "card" is in the summary, tags and components of many demos; the alias "Fade up" must still win.
-			const lines = (await search("fade up card")).split("\n");
-			expect(lines[0]).toMatch(/^#256 /);
-			expect(lines.length).toBeGreaterThan(1);
-		});
-	}
-);
+	it("ranks a name match before demos that only mention the words", async () => {
+		// "card" is in the summary, tags and components of many demos; the alias "Fade up" must still win.
+		const lines = (await search("fade up card")).split("\n");
+		expect(lines[0]).toMatch(/^#256 /);
+		expect(lines.length).toBeGreaterThan(1);
+	});
+});

@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BARREL, iconFiles, rewriteIconImports } from "../scripts/deep-icon-imports.ts";
+import { built, DIST as dist } from "./_helpers/dist.ts";
 
 // The published package imports each icon by its own path (#1881): `@lucide/svelte`'s barrel also exports every icon
 // as a namespace, so one barrel import made a consumer's dependency pre-bundle compile all ~2000 icons.
@@ -27,14 +28,10 @@ describe("deep icon imports (#1881)", () => {
 		);
 	});
 
-	const dist = join(import.meta.dir, "../dist");
-	it.skipIf(!existsSync(join(dist, "index.js")))(
-		"the built package never imports the barrel",
-		() => {
-			const offenders = readdirSync(dist, { recursive: true, encoding: "utf8" }).filter(
-				(f) => /\.(js|svelte)$/.test(f) && BARREL.test(readFileSync(join(dist, f), "utf8"))
-			);
-			expect(offenders).toEqual([]);
-		}
-	);
+	it.skipIf(!built("index.js"))("the built package never imports the barrel", () => {
+		const offenders = readdirSync(dist, { recursive: true, encoding: "utf8" }).filter(
+			(f) => /\.(js|svelte)$/.test(f) && BARREL.test(readFileSync(join(dist, f), "utf8"))
+		);
+		expect(offenders).toEqual([]);
+	});
 });

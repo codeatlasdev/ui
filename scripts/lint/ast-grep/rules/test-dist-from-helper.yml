@@ -1,0 +1,10 @@
+id: test-dist-from-helper
+language: TypeScript
+severity: error
+message: "A test resolves the built package by hand: from a subfolder of tests/, \"../dist\" is tests/dist, so the test skips forever"
+note: "#1990: fourteen tests under tests/cli and tests/mcp never ran. Import DIST and built(...files) from tests/_helpers/dist.ts."
+files: ["packages/ui/tests/**/*.ts"]
+ignores: ["packages/ui/tests/_helpers/dist.ts"]
+rule:
+  kind: string
+  regex: "^[\"'`](\\.\\./)+dist(/|[\"'`])"

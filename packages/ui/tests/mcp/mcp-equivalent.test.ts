@@ -1,27 +1,15 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { DIST } from "../_helpers/dist.ts";
+import { mcpBuilt, useMcpServer } from "./mcp-server";
 
 // get_equivalent over the real stdio server: needs `bun run build` (dist/bin + dist/equivalents.json).
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/equivalents.json"));
+const built = mcpBuilt("equivalents.json");
 
 describe.skipIf(!built)("ca-ui-mcp get_equivalent (#383)", () => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-	});
-	afterAll(() => client.close());
-
-	const call = async (args: Record<string, unknown> = {}) => {
-		const res = (await client.callTool({ name: "get_equivalent", arguments: args })) as {
-			isError?: boolean;
-			content: { text: string }[];
-		};
-		return { error: res.isError === true, text: res.content[0]?.text ?? "" };
-	};
+	const server = useMcpServer();
+	const call = (args: Record<string, unknown> = {}) => server.call("get_equivalent", args);
 
 	it("answers a shadcn name with the target, its import path and the prop mapping", async () => {
 		const { error, text } = await call({ name: "Button" });
@@ -38,7 +26,7 @@ describe.skipIf(!built)("ca-ui-mcp get_equivalent (#383)", () => {
 	// The real table loses its gap rows as the gaps close; the answer for one is only checked while one exists.
 	const gap = built
 		? (
-				JSON.parse(readFileSync(join(import.meta.dir, "../dist/equivalents.json"), "utf8")) as {
+				JSON.parse(readFileSync(join(DIST, "equivalents.json"), "utf8")) as {
 					rows: { shadcn: string; gap?: number }[];
 				}
 			).rows.find((r) => r.gap !== undefined)
