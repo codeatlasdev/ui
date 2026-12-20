@@ -1,0 +1,52 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* Compact (#1050): a summary line and a 4px progress bar, ~40px in all. */
+    .ca-stepper__summary {
+      display: flex;
+      align-items: baseline;
+      gap: var(--ca-space-2);
+      min-width: 0;
+      margin: 0;
+      font-size: var(--ca-font-size-body2);
+    }
+    .ca-stepper__count { flex: none; color: var(--ca-text-secondary); }
+    /* The current label opens the step menu (#1824): text that looks like text, with a chevron. */
+    .ca-stepper__jump {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ca-space-1);
+      min-width: 0;
+      min-height: var(--ca-space-6);
+      border-radius: var(--ca-radius-sm);
+      color: var(--ca-text-primary);
+    }
+    .ca-stepper__jump:hover { color: var(--ca-brand-text); }
+    @media (pointer: coarse) {
+      .ca-stepper__jump { min-height: var(--ca-touch-target); }
+    }
+    .ca-stepper--compact .ca-stepper__label {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .ca-stepper__bar {
+      height: var(--ca-space-1);
+      margin-top: var(--ca-space-2);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-surface-sunken);
+      overflow: hidden;
+    }
+    .ca-stepper__bar-fill {
+      display: block;
+      height: 100%;
+      width: calc(var(--ca-stepper-progress, 0) * 100%);
+      border-radius: inherit;
+      background: var(--ca-brand-main);
+      transition: width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
+    }
+    @media (forced-colors: active) {
+      .ca-stepper__bar { border: 1px solid CanvasText; }
+      .ca-stepper__bar-fill { background: Highlight; }
+    }
+}
