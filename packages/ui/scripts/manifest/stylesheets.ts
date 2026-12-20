@@ -8,7 +8,7 @@ import type { ManifestPart } from "./styling.ts";
 export interface ManifestStylesheet {
 	/** `styles/prose.css`. */
 	name: string;
-	/** What an app imports to get it: the sheet's own export, or `global.css`, which bundles the core sheets. */
+	/** What an app imports to get it: `global.css` when it bundles the sheet (through `core.css`), else its own export. */
 	import: string;
 	parts: ManifestPart[];
 }
@@ -36,10 +36,10 @@ export function stylesheetParts(owned: ReadonlySet<string>): ManifestStylesheet[
 			.map((name) => ({ name, stable: !INTERNAL_CLASS.test(name) }));
 		if (!parts.length) continue;
 		for (const p of parts) seen.add(p.name);
-		const own = exported.has(`./${sheet}`);
-		if (!own && !core.includes(`'./${file}'`))
+		const bundled = core.includes(`'./${file}'`);
+		if (!bundled && !exported.has(`./${sheet}`))
 			throw new Error(`${sheet} defines classes but no export or core.css import ships it`);
-		out.push({ name: sheet, import: `${PKG}/${own ? sheet : "styles/global.css"}`, parts });
+		out.push({ name: sheet, import: `${PKG}/${bundled ? "styles/global.css" : sheet}`, parts });
 	}
 	return out;
 }

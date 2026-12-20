@@ -6,10 +6,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
-import { OPTIONAL_PEERS } from "../lib/integrations/optional-peers.ts";
+import { optionalPeerFindings, sheetFindings } from "./doctor-imports.ts";
 import { detectFramework } from "./init.ts";
-import { peerChecker } from "./optional-peers.ts";
-import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";
+import { isHiddenOrVendor, lineOf, relPosix, walkFiles } from "./paths.ts";
 
 export interface Finding {
 	id: string;
@@ -29,10 +28,11 @@ interface Pkg {
 export interface DoctorOptions {
 	fix?: boolean;
 	log?: (line: string) => void;
+	/** A class of an opt-in style sheet to the import that ships it (`optInSheets` of `parts.json`). */
+	sheetOf?: ReadonlyMap<string, string>;
 }
 
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css|html)$/;
-const lineOf = (src: string, index: number) => src.slice(0, index).split("\n").length;
 
 const walk = (dir: string): string[] =>
 	walkFiles(dir, { skip: isHiddenOrVendor, test: (name) => SOURCE.test(name) });
@@ -62,30 +62,6 @@ function peerFindings(deps: Record<string, string>, installed: (n: string) => st
 			message: `@sveltejs/kit ${k.join(".")} is outside ^2.12 || ^3`,
 			fix: "bun add @sveltejs/kit@^2.12 (or ^3)",
 		});
-	return out;
-}
-
-/** An optional peer the app's own imports need but package.json does not list. */
-function optionalPeerFindings(files: string[], root: string) {
-	const out: Finding[] = [];
-	const has = peerChecker(root);
-	for (const file of files.filter((f) => /\.(svelte|ts|js|astro)$/.test(f))) {
-		const src = readFileSync(file, "utf8");
-		for (const need of OPTIONAL_PEERS) {
-			const lacks = has(need.peer);
-			if (!lacks) continue;
-			const m = src.match(new RegExp(`from\\s+["']${need.entry}["']`));
-			if (m?.index !== undefined)
-				out.push({
-					id: "optional-peer",
-					level: "error",
-					message: `${need.feature} needs the optional peer ${need.peer}${lacks.listed ? ", which is listed in package.json but not installed" : ""}`,
-					fix: lacks.fix,
-					file: relPosix(root, file),
-					line: lineOf(src, m.index),
-				});
-		}
-	}
 	return out;
 }
 
@@ -316,7 +292,7 @@ function lintGuardFinding(scripts: string): Finding[] {
 
 export function runDoctor(
 	root: string,
-	{ fix = false, log = console.log }: DoctorOptions = {}
+	{ fix = false, log = console.log, sheetOf = new Map() }: DoctorOptions = {}
 ): { findings: Finding[]; code: number } {
 	const pkgPath = join(root, "package.json");
 	const pkg: Pkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, "utf8")) : {};
@@ -352,6 +328,7 @@ export function runDoctor(
 		...(framework === "sveltekit" ? wiringFindings(root, files) : []),
 		...viewportFinding(root),
 		...rootFontFindings(files, root),
+		...sheetFindings(files, root, sheetOf),
 		...markerFindings(files, root, fix),
 		...selectorFinding(files, root, scripts),
 		...localeFindings(files, root),

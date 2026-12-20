@@ -8,6 +8,10 @@ import { join, relative, sep } from "node:path";
 export const relPosix = (from: string, to: string): string =>
 	relative(from, to).split(sep).join("/");
 
+/** The 1-based line of `offset` in `src`: the `file:line` every report prints. */
+export const lineOf = (src: string, offset: number): number =>
+	src.slice(0, offset).split("\n").length;
+
 /** Skips `node_modules` and anything starting with `.` (`.git`, `.svelte-kit`, `.DS_Store`). */
 export const isHiddenOrVendor = (name: string): boolean =>
 	name === "node_modules" || name.startsWith(".");

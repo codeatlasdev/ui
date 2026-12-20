@@ -368,6 +368,12 @@ const fullName = $derived(`${first} ${last}`);
 | `unknown-component` | Imports name only what the package exports | Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one. |
 | `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them all with their types). |
 | `unknown-token` | Every `var(--ca-*)` exists | Use the token the finding names (`search_tokens`), or declare the variable first. |
+| `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |
+
+### Imports
+
+| Rule | Correct | Fix |
+|---|---|---|
 | `internal-import` | The package is imported through its entry points | Import the name from its entry point (`get_export` gives it), e.g. `import { Button } from "@codeatlasdev/ui"`. |
 | `optional-peer` | An entry point's optional peer is installed | Install the peer the finding names (`bun add echarts`); when it is already listed, run the project's install (`bun install`). |
-| `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |
+| `sheet-import` | A class from an opt-in style sheet comes with its import | Import the sheet the finding names once, next to `global.css`. |

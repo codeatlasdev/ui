@@ -8,19 +8,22 @@
  *   optional-peer      an entry point imported while the peer it needs is not installed
  *   part-override      app CSS on a `.ca-*` class that is not a stable part
  *   unknown-token      a `var(--ca-*)` that neither the library nor the app defines
+ *   sheet-import       a class of an opt-in style sheet (`.ca-clamp`) the app never imports
  *
  * plus every `ui-guard` rule (`hex`, `px`, `inline-style`, `global-ca`, `i18n-literal`, ...), run by the
  * guard itself and reported under the registry id of its rule. Every finding carries `source` and a `fix`
  * that names the real API.
  */
 import type { AST } from "svelte/compiler";
-import { findingFrom, getRule, rules as registry } from "../../lib/rules/index.ts";
+import { findingFrom, getRule } from "../../lib/rules/index.ts";
 import { missingPeerMessage, type PeerProblem, peerOf } from "../optional-peers.ts";
 import { svelteParser } from "../svelte-parse.ts";
-import { type GuardOptions, guardSource } from "../ui-guard.ts";
+import type { GuardOptions } from "../ui-guard.ts";
 import { isAttributeOf } from "./attributes.ts";
 import { type Catalog, componentAt, isEntryPoint, PACKAGE } from "./catalog.ts";
+import { guardFindings } from "./guard.ts";
 import { nearest } from "./nearest.ts";
+import { checkSheets } from "./sheets.ts";
 import { checkStyling, type Report } from "./styling.ts";
 import type { CheckFinding } from "./types.ts";
 
@@ -52,11 +55,6 @@ interface ImportNode {
 
 const REACT_NAMES: Record<string, string> = { className: "class", htmlFor: "for" };
 
-/** The registry rule behind a guard rule (`guard/hex` is `literal-color`). */
-const GUARD_RULE = new Map(
-	registry.flatMap((r) => (r.lint?.startsWith("guard/") ? [[r.lint, r] as const] : []))
-);
-
 /** An import path that reaches into the package's files from a relative `node_modules` path. */
 const DEEP_PATH = /node_modules\/@codeatlasdev\/ui\//;
 
@@ -67,6 +65,8 @@ export interface CheckOptions extends GuardOptions {
 	guard?: boolean;
 	/** `--ca-*` names the other files of the app declare (`unknown-token` passes them). */
 	declared?: () => ReadonlySet<string>;
+	/** The package style sheets the app imports; without it `sheet-import` does not run. */
+	sheets?: () => ReadonlySet<string>;
 }
 
 /** Thrown for a file the Svelte parser rejects: it cannot be checked, and the compiler says why. */
@@ -86,7 +86,7 @@ export function checkSource(
 	file: string,
 	src: string,
 	catalog: Catalog,
-	{ guard = true, peerProblem, declared, ...guardOptions }: CheckOptions = {}
+	{ guard = true, peerProblem, declared, sheets, ...guardOptions }: CheckOptions = {}
 ): CheckFinding[] {
 	const out: CheckFinding[] = [];
 	const starts = lineStarts(src);
@@ -107,6 +107,7 @@ export function checkSource(
 
 	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report, peerProblem);
 	checkStyling(src, file, catalog, report, (line) => starts[line - 1], declared);
+	if (sheets && !file.endsWith(".css")) checkSheets(src, catalog.sheetOf, sheets, report);
 	if (guard) out.push(...guardFindings(file, src, guardOptions, out));
 	return out.sort((a, b) => a.source.line - b.source.line || a.source.column - b.source.column);
 }
@@ -279,27 +280,4 @@ function checkUse(
 			const name = (child.expression as { name?: string } | undefined)?.name;
 			if (name) flag(name, child.start);
 		}
-}
-
-/** The `ui-guard` findings of the file as registry findings; a `global-ca` on the line of a part override is dropped (same selector). */
-function guardFindings(
-	file: string,
-	src: string,
-	options: GuardOptions,
-	own: CheckFinding[]
-): CheckFinding[] {
-	const overridden = new Set(
-		own.filter((f) => f.rule === "part-override").map((f) => f.source.line)
-	);
-	const out: CheckFinding[] = [];
-	for (const v of guardSource(file, src, options)) {
-		if (v.allowed) continue;
-		if (v.rule === "global-ca" && overridden.has(v.line)) continue;
-		const rule = GUARD_RULE.get(`guard/${v.rule}`);
-		if (!rule) continue;
-		const line = src.split("\n")[v.line - 1] ?? "";
-		const column = v.column ?? line.length - line.trimStart().length + 1;
-		out.push({ ...findingFrom(rule, v.message), source: { file, line: v.line, column } });
-	}
-	return out;
 }

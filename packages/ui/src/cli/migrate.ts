@@ -8,7 +8,7 @@ import { unifiedDiff } from "./diff.ts";
 import { buttonTextToGhost, renameSelectable } from "./markup-rewrites.ts";
 import { type Leftover, scanLeftovers } from "./migrate-scan.ts";
 import { loadMigrations, type MigrationFile, migrationsBetween } from "./migrations.ts";
-import { relPosix } from "./paths.ts";
+import { lineOf, relPosix } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT, type TypeScript } from "./typescript.ts";
 
 let ts: TypeScript;
@@ -570,7 +570,7 @@ function migrateComponents(path: string, src: string, skipped: Skipped[]): strin
 			if (why)
 				skipped.push({
 					file: path,
-					line: src.slice(0, node.start).split("\n").length,
+					line: lineOf(src, node.start),
 					component: node.name,
 					...why,
 				});

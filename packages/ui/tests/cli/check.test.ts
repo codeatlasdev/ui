@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { buildCatalog, CatalogError } from "../../src/cli/check/catalog.ts";
 import { check } from "../../src/cli/check/command.ts";
 import { agentReport, jsonReport, textReport } from "../../src/cli/check/format.ts";
-import { loadCatalog } from "../../src/cli/check/load-catalog.ts";
+import { loadCatalog, loadSheetOf } from "../../src/cli/check/load-catalog.ts";
 import { distance, nearest } from "../../src/cli/check/nearest.ts";
 import { changedFiles, runCheck } from "../../src/cli/check/run.ts";
 import { checkSource, ParseError } from "../../src/cli/check/source.ts";
@@ -198,6 +198,59 @@ describe("unknown-token: a var(--ca-*) the library and the app never define (#18
 				guard: false,
 			}).filter((f) => f.rule === "unknown-token")
 		).toEqual([]);
+	});
+});
+
+describe("sheet-import: a class of an opt-in sheet the app never imports (#1856)", () => {
+	const TEXT = "@codeatlasdev/ui/styles/text.css";
+	const withSheets = buildCatalog({
+		manifest: { components: [], exports: [] },
+		parts: {
+			components: [],
+			stylesheets: [
+				{ name: "styles/text.css", import: TEXT, parts: [{ name: "ca-clamp", stable: true }] },
+				{
+					name: "styles/prose.css",
+					import: "@codeatlasdev/ui/styles/global.css",
+					parts: [{ name: "ca-prose", stable: true }],
+				},
+			],
+		},
+		packageExports: ["."],
+	});
+	const findings = (files: Record<string, string>, targets = ["src"]) =>
+		runCheck(targets, withSheets, { cwd: project(files), guard: false }).findings.filter(
+			(f) => f.rule === "sheet-import"
+		);
+	const PAGE = '<p class="ca-clamp">long text</p>\n<p class="ca-clamp">more</p>\n';
+
+	it("reports one finding per file, with the import as the fix", () => {
+		const [hit, ...rest] = findings({ "src/a.svelte": PAGE });
+		expect(rest).toEqual([]);
+		expect(at(hit)).toBe("1:11 sheet-import");
+		expect(hit.fix).toContain(`import "${TEXT}";`);
+	});
+
+	it("passes when any file imports the sheet, also when only one file is checked", () => {
+		const layout = { "src/a.svelte": PAGE, "src/routes/+layout.ts": `import "${TEXT}";\n` };
+		expect(findings(layout)).toEqual([]);
+		expect(findings(layout, ["src/a.svelte"])).toEqual([]);
+		expect(findings({ "src/a.svelte": PAGE, "src/app.css": `@import "${TEXT}";\n` })).toEqual([]);
+	});
+
+	it("ignores a selector in <style>, CSS files and a class global.css ships", () => {
+		const styled =
+			'<p class="ca-prose">x</p>\n<style>\n  :global(.ca-clamp) { color: red; }\n</style>\n';
+		expect(findings({ "src/a.svelte": styled, "src/b.css": ".ca-clamp { gap: 0; }\n" })).toEqual(
+			[]
+		);
+	});
+
+	it.skipIf(!distBuilt("parts.json"))("reads the opt-in sheets from the built parts.json", () => {
+		const sheetOf = loadSheetOf(DIST);
+		expect(sheetOf.get("ca-truncate")).toBe(TEXT);
+		// materials.css has its own export but global.css bundles it: its classes need no import.
+		expect(sheetOf.has("ca-surface")).toBe(false);
 	});
 });
 

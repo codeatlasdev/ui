@@ -174,6 +174,14 @@ describe("findingFrom", () => {
 });
 
 describe("explain", () => {
+	it("explains every rule that has a detector (none sits in a source-only topic)", () => {
+		const detected = rules.filter((r) => r.detector);
+		const explained = detected.map(
+			(r) =>
+				explain({ detector: r.detector as string, rule: r.id, severity: "warn", message: "x" }).rule
+		);
+		expect(explained).toEqual(detected.map((r) => r.id));
+	});
 	it("gives a detector's finding the check, why and fix of its rule, and keeps where it is", () => {
 		const rect = { x: 0, y: 8, width: 100, height: 20 };
 		const f = explain({
