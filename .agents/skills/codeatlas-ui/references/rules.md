@@ -138,7 +138,7 @@ Layout is decided by the width available, never by the device: panes and navigat
 
 - Check: With the root font size doubled, nothing is clipped or overlaps and every function still works.
 - Why: Many people enlarge text; a layout that truncates or overlaps at that size hides content from them.
-- Fix: Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `.ca-clamp` or `ClampedText` instead of a fixed height.
+- Fix: Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText` or `.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`) instead of a fixed height.
 - Strength: standard (W02, H07) · error · check by dom · detector `text-zoom`
 
 ### `text-spacing`: Text spacing can be raised without loss
@@ -222,7 +222,7 @@ Layout is decided by the width available, never by the device: panes and navigat
 
 - Check: A `flex: 1` item that does not wrap sets `min-width: 0`.
 - Why: Without it the item cannot shrink below its content, and the row overflows the page.
-- Fix: Add `min-width: 0` to the growing item, or use `.ca-truncate`.
+- Fix: Add `min-width: 0` to the growing item, or use `.ca-truncate` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`).
 - Strength: heuristic · error · check by static · lint `guard/fixed-width-row`
 
 ### `vh-offset`: No magic offset from the viewport height
@@ -363,7 +363,7 @@ Line length, size, weight and how a number or a label reads. Line length is the 
 
 - Check: A text cut with an ellipsis (or a field value that does not fit) has less than 24 px free beside it.
 - Why: Cutting a name while the space next to it is empty hides information for no reason.
-- Fix: Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` for a box that really is tight.
+- Fix: Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` (`@codeatlasdev/ui/styles/text.css`, imported once) for a box that really is tight.
 - Strength: heuristic · error · check by dom · detector `truncated-with-room`
 
 ### `label-measure`: A wrapping label has room

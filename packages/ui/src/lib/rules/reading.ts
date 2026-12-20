@@ -100,7 +100,7 @@ export const text: RuleTopic = {
 			check:
 				"A text cut with an ellipsis (or a field value that does not fit) has less than 24 px free beside it.",
 			why: "Cutting a name while the space next to it is empty hides information for no reason.",
-			fix: "Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` for a box that really is tight.",
+			fix: "Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` (`@codeatlasdev/ui/styles/text.css`, imported once) for a box that really is tight.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

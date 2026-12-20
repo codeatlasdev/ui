@@ -113,7 +113,7 @@ export const layout: RuleTopic = {
 			check:
 				"With the root font size doubled, nothing is clipped or overlaps and every function still works.",
 			why: "Many people enlarge text; a layout that truncates or overlaps at that size hides content from them.",
-			fix: "Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `.ca-clamp` or `ClampedText` instead of a fixed height.",
+			fix: "Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText` or `.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`) instead of a fixed height.",
 			strength: "standard",
 			sources: ["W02", "H07"],
 			severity: "error",
@@ -266,7 +266,7 @@ export const layout: RuleTopic = {
 			title: "A growing nowrap item can shrink",
 			check: "A `flex: 1` item that does not wrap sets `min-width: 0`.",
 			why: "Without it the item cannot shrink below its content, and the row overflows the page.",
-			fix: "Add `min-width: 0` to the growing item, or use `.ca-truncate`.",
+			fix: "Add `min-width: 0` to the growing item, or use `.ca-truncate` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`).",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
