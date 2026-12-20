@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "bun:test";
 import type { ThemeOptions } from "../theme-script.js";
 
 const theme: ThemeOptions = {

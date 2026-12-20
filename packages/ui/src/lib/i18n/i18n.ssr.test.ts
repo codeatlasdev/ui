@@ -1,5 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
 import { registerLocale, setLocale } from "./index.js";
 import ProviderHarness from "./provider-harness.svelte";
 

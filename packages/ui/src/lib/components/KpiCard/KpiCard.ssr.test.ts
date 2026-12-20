@@ -1,5 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
 import Stat from "../Stat/Stat.svelte";
 import KpiCard from "./KpiCard.svelte";
 

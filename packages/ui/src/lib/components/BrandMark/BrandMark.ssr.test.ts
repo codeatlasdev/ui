@@ -1,5 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
 import { brand } from "../../../../tests/brand-fixture";
 import { SPLASH_SERVER_HTML } from "../../../../tests/splash-fixture";
 import PrintMark from "../PrintMark/PrintMark.svelte";

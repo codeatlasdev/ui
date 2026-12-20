@@ -1,5 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
 import EnvBanner from "./EnvBanner.svelte";
 import TestAccountBanner from "./TestAccountBanner.svelte";
 

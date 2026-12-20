@@ -1,6 +1,6 @@
 /**
  * The one worker policy of the repo's tooling (#632): `cpuCap()` is how many worker processes each tool starts
- * (Vitest, the card renderers of the site build), so nothing else decides it.
+ * (the card renderers of the site build), so nothing else decides it.
  *
  *   CA_CPU_CAP   workers each tool starts (default: a quarter of the cores, at least 2)
  */

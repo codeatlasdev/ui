@@ -11,33 +11,9 @@
  */
 import { afterAll, afterEach, expect } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { plugin } from "bun";
-import { compile, compileModule } from "svelte/compiler";
+import { registerSvelteLoader } from "../svelte-loader.ts";
 
-const ts = new Bun.Transpiler({ loader: "ts" });
-plugin({
-	name: "svelte-dom-layer",
-	setup(build) {
-		build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => {
-			const { js } = compile(await Bun.file(path).text(), {
-				filename: path,
-				generate: "client",
-				css: "injected",
-				dev: true,
-			});
-			return { contents: js.code, loader: "js" };
-		});
-		build.onLoad({ filter: /\.svelte\.[jt]s$/ }, async ({ path }) => {
-			const source = await Bun.file(path).text();
-			const { js } = compileModule(path.endsWith(".ts") ? ts.transformSync(source) : source, {
-				filename: path,
-				generate: "client",
-				dev: true,
-			});
-			return { contents: js.code, loader: "js" };
-		});
-	},
-});
+registerSvelteLoader("client");
 
 GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 720 });
 
