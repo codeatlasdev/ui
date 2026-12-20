@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import {
 	clsFindings,
-	focusFindings,
 	fromDetect,
 	fromMessages,
 	themeFlashFindings,
 } from "../../src/lib/testing/audit-detectors.ts";
+import { focusFindings } from "../../src/lib/testing/audit-focus.ts";
 
 // #1071 item 6: the detectors that had to be calibrated, as pure functions over measured data.
 
@@ -165,6 +165,20 @@ describe("focusFindings", () => {
 				],
 			})
 		).toEqual([]);
+	});
+
+	// #1860: a field draws focus on its wrapper (`data-ca-field-ring` halo, `data-ca-ring` outline), not on the input.
+	const bare = { outlineStyle: "none", outlineWidth: 0, boxShadow: "none" };
+	it("takes the ring a field's wrapper draws as the input's indicator", () => {
+		const halo = { ...bare, boxShadow: "rgb(0, 0, 255) 0px 0px 0px 2px" };
+		const outline = { ...bare, outlineStyle: "solid", outlineWidth: 2 };
+		for (const wrap of [halo, outline])
+			expect(focusFindings({ viewport, stops: [stop({ ...bare, ring: wrap })] })).toEqual([]);
+	});
+
+	it("a wrapper that draws nothing does not count", () => {
+		const f = focusFindings({ viewport, stops: [stop({ ...bare, ring: bare })] });
+		expect(f.map((x) => x.rule)).toEqual(["focus-indicator"]);
 	});
 });
 

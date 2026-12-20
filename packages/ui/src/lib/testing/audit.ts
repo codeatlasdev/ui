@@ -4,5 +4,6 @@
  * import it. `defineAudit`, which reads and writes result files, is `@codeatlasdev/ui/testing/audit/node`.
  */
 export * from "./audit-detectors.js";
+export * from "./audit-focus.js";
 export * from "./release-audit.js";
 export * from "./reload-stability.js";
