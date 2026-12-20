@@ -42,7 +42,7 @@
 	"packages/ui/src/lib/actions/spatial-nav.ts": 171,
 	"packages/ui/src/lib/astro.ts": 199,
 	"packages/ui/src/lib/brand-model.ts": 228,
-	"packages/ui/src/lib/brand.ts": 700,
+	"packages/ui/src/lib/brand.ts": 698,
 	"packages/ui/src/lib/calendar/model.ts": 203,
 	"packages/ui/src/lib/calendar/state.svelte.ts": 160,
 	"packages/ui/src/lib/canvas/board/shapes.ts": 307,
