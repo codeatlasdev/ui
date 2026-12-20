@@ -81,7 +81,7 @@
 	"packages/ui/src/lib/components/Chat/composer.ts": 161,
 	"packages/ui/src/lib/components/Chat/MessageComposer.svelte": 697,
 	"packages/ui/src/lib/components/Chat/MessageRow.svelte": 285,
-	"packages/ui/src/lib/components/Chip/Chip.svelte": 231,
+	"packages/ui/src/lib/components/Chip/Chip.svelte": 209,
 	"packages/ui/src/lib/components/ChipGroup/ChipGroup.svelte": 300,
 	"packages/ui/src/lib/components/Collapsible/Collapsible.svelte": 203,
 	"packages/ui/src/lib/components/ColorField/ColorField.svelte": 350,
