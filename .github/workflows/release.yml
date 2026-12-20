@@ -56,7 +56,8 @@ jobs:
       - run: node scripts/release.js --smoke
       - name: Pack
         working-directory: packages/ui
-        run: mkdir -p ../../pack && npm pack --pack-destination ../../pack
+        # bun pm pack, not npm pack: it writes the root catalog's versions over `catalog:` (npm would publish the literal).
+        run: mkdir -p ../../pack && bun pm pack --destination ../../pack
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package

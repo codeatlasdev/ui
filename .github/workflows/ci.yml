@@ -84,7 +84,9 @@ jobs:
         with:
           bun-cache: "false"
       # Six shards: the whole suite took 41 s on one 4-core runner. Tests that read dist/ skip here (`skipIf(!built)`).
-      - run: bun test --parallel --shard=${{ matrix.shard }}/6
+      # Shards balanced by time, not file count (#1654): .bun-test-timings.json holds each file's duration. A file it does not
+      # list still runs; refresh it with `bun test --parallel --timings=.bun-test-timings.json --update-timings`.
+      - run: bun test --parallel --shard=${{ matrix.shard }}/6 --timings=.bun-test-timings.json
       - if: matrix.shard == 1
         run: bun run test:unit
         working-directory: site

@@ -26,19 +26,12 @@ const REPO = join(import.meta.dir, "../..");
 export const PKG = join(REPO, "packages/ui");
 
 const VERSIONS = (() => {
-	const dev = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8")).devDependencies as Record<
-		string,
-		string
-	>;
-	const pick = (...names: string[]) => Object.fromEntries(names.map((n) => [n, dev[n]]));
-	return pick(
-		"@sveltejs/kit",
-		"@sveltejs/vite-plugin-svelte",
-		"svelte",
-		"svelte-check",
-		"typescript",
-		"vite",
-		"playwright"
+	const read = (dir: string) => JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+	const dev: Record<string, string> = read(PKG).devDependencies;
+	const catalog: Record<string, string> = read(REPO).workspaces.catalog;
+	const names = "@sveltejs/kit @sveltejs/vite-plugin-svelte svelte svelte-check typescript vite";
+	return Object.fromEntries(
+		[...names.split(" "), "playwright"].map((n) => [n, dev[n] === "catalog:" ? catalog[n] : dev[n]])
 	);
 })();
 
