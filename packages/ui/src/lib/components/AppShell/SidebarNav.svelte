@@ -14,31 +14,18 @@
   import SectionGroup from './SectionGroup.svelte';
   import { readSectionOpen, writeSectionOpen } from './shell-state.js';
   import { registerHotkey } from '../../stores/hotkeys.svelte.js';
-  import type { NavItem, NavModule, NavSection, SidebarNavProps } from './types.js';
-  import { findActiveItem, firstModulePath, isNavSection, moduleName } from './types.js';
+  import type { NavItem, NavModule, SidebarNavProps } from './types.js';
+  import { firstModulePath, moduleName } from './types.js';
+  import { findActiveItem, leafCount, navRuns } from './nav-tree.js';
   const t = useMessages(appShell);
 
-  let { modules, activeIndex, pathname, open, extra, onToggle, onNavigate, brand, top, bottom, persist, sectionsDefaultOpen = true, tooltip, overflow }: SidebarNavProps = $props();
+  let { modules, activeIndex, pathname, open, extra, onToggle, onNavigate, brand, context, top, bottom, persist, sectionsDefaultOpen = true, tooltip, overflow }: SidebarNavProps = $props();
 
   setContext('appshell-sections', new Map<string, boolean>());
 
   // `[` opens and closes the sidebar, as in most desktop apps with one; the rail's panel keeps its own controls.
   $effect(() => registerHotkey({ keys: '[', description: t().appShell.toggleSidebar, handler: () => onToggle() }));
 
-  type Run = { section: NavSection; items?: undefined } | { section?: undefined; items: NavItem[] };
-  function runsOf(mod: NavModule): Run[] {
-    const out: Run[] = [];
-    for (const entry of mod.items) {
-      if (isNavSection(entry)) out.push({ section: entry });
-      else {
-        const last = out[out.length - 1];
-        if (last?.items) last.items.push(entry);
-        else out.push({ items: [entry] });
-      }
-    }
-    return out;
-  }
-  const leaves = (mod: NavModule) => mod.items.reduce((n, e) => n + (isNavSection(e) ? e.items.length : 1), 0);
   /** A module with one destination is a link of its own, not a group of one. */
   const direct = (mod: NavModule): NavItem => ({
     id: mod.id,
@@ -84,7 +71,7 @@
       <span class="ca-sidenav__chevron" class:ca-sidenav__chevron--open={isOpenNow} aria-hidden="true"><ChevronRight size={14} /></span>
     </button>
     <div class="ca-sidenav__group-body" id={ids.part(`g-${mod.id}`)} hidden={!isOpenNow}>
-      {#each runsOf(mod) as run, r (`${mod.id}/${r}`)}
+      {#each navRuns(mod.items) as run, r (`${mod.id}/${r}`)}
         {#if run.section}
           <SectionGroup section={run.section} {pathname} active={(it) => it === activeItem} moduleId={mod.id} defaultOpen={sectionsDefaultOpen} />
         {:else}
@@ -108,10 +95,11 @@
         <PanelLeftClose size={16} aria-hidden="true" />
       </button>
     </div>
+    {#if context}<div class="ca-sidenav__top">{@render context()}</div>{/if}
     {#if top}<div class="ca-sidenav__top">{@render top()}</div>{/if}
     <nav class="ca-sidenav__nav" aria-label={t().appShell.sectionNavigation}>
       {#each modules as mod, i (mod.id)}
-        {#if leaves(mod) <= 1}
+        {#if leafCount(mod) <= 1}
           <div class="ca-sidenav__direct">
             <PanelNavItem item={direct(mod)} isActive={i === activeIndex} href={firstModulePath(mod)} />
           </div>
@@ -128,6 +116,7 @@
   <button type="button" class="ca-sidenav__toggle ca-sidenav__toggle--rail" aria-label={t().appShell.openNavigation} aria-keyshortcuts="[" title={`${t().appShell.openNavigation} ([)`} onclick={onToggle}>
     <PanelLeftOpen size={16} aria-hidden="true" />
   </button>
+  {@render context?.()}
   {@render top?.()}
 {/snippet}
 

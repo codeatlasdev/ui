@@ -3,10 +3,10 @@
   import { getContext, setContext } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
-  import type { NavItem, NavModule, NavSection, PanelOverride, PanelSlotContext } from './types.js';
+  import type { NavItem, NavModule, PanelOverride, PanelSlotContext } from './types.js';
   import type { Snippet } from 'svelte';
   import { X } from '@lucide/svelte';
-  import { findActiveItem, isNavSection } from './types.js';
+  import { findActiveItem, navRuns } from './nav-tree.js';
   import NavList from './NavList.svelte';
   import SectionGroup from './SectionGroup.svelte';
   import PanelResizeHandle from './PanelResizeHandle.svelte';
@@ -50,20 +50,7 @@
 
   let activeModule = $derived(modules[activeModuleIndex]);
 
-  /** Consecutive loose items form one list (so they can be reordered together); a section is its own run. */
-  type Run = { section: NavSection; items?: undefined } | { section?: undefined; items: NavItem[] };
-  let runs = $derived.by(() => {
-    const out: Run[] = [];
-    for (const entry of activeModule?.items ?? []) {
-      if (isNavSection(entry)) out.push({ section: entry });
-      else {
-        const last = out[out.length - 1];
-        if (last?.items) last.items.push(entry);
-        else out.push({ items: [entry] });
-      }
-    }
-    return out;
-  });
+  let runs = $derived(navRuns(activeModule?.items ?? []));
   // One winner for the whole module (sections included): an overview item and a deeper sibling are never both current.
   let activeItem = $derived(findActiveItem(activeModule?.items ?? [], pathname));
   const isActiveHere = (item: NavItem) => item === activeItem;

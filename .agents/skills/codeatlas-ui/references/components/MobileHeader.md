@@ -10,7 +10,7 @@ The installed package outranks this file: `get_component("MobileHeader")` (MCP) 
 | `title?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
 
-Snippets: `leading`: Brand mark before the title.; `titleSlot`: Replaces the plain title text (e.g. a tappable session title).; `trailing`
+Snippets: `leading`: Brand mark before the title.; `titleSlot`: Replaces the plain title text (e.g. a tappable session title).; `context`: The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title.; `trailing`
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
 

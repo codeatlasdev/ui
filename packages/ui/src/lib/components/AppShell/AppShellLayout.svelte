@@ -5,7 +5,8 @@
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   import type { Navigate, NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
-  import { clampPanelWidth, findActiveItem, firstModulePath, isNavSection, matchModuleIndex, PANEL_WIDTH } from './types.js';
+  import { clampPanelWidth, firstModulePath, matchModuleIndex, PANEL_WIDTH } from './types.js';
+  import { findActiveItem, leafCount } from './nav-tree.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
   import ShellBrand from './ShellBrand.svelte';
   import { warnSmallBrand } from '../../utils/warn-small-brand.js';
@@ -234,9 +235,9 @@
     mobileTitle?: Snippet;
     /**
      * The current context of the app (the workspace, the tenant an admin acts as): the exported `ShellContext`.
-     * It sits at the top of the panel and is the title of the mobile header (a `mobileTitle` wins there), so
-     * one tappable control stands in both. For the rail put it in `railTop`; it shows its mark only.
-     * `ShellContext`'s `elevated` draws the administrative band while the context is elevated.
+     * It sits at the top of the panel or the sidebar (only its mark in a collapsed one) and, on phones, at the end
+     * of the mobile header as a compact control: the page stays the header's title. For the rail put it in
+     * `railTop`; it shows its mark only. `ShellContext`'s `elevated` draws the administrative band while elevated.
      */
     context?: Snippet;
     /**
@@ -393,9 +394,7 @@
   // page title, so it is skipped for modules with fewer than two leaves
   // (fewer than three with `collapseShortPanel`).
   function hasChoices(mod: NavModule | undefined): boolean {
-    if (!mod) return false;
-    let leaves = 0;
-    for (const entry of mod.items) leaves += isNavSection(entry) ? entry.items.length : 1;
+    const leaves = mod ? leafCount(mod) : 0;
     return leaves > (collapseShortPanel ? 2 : 1) || (panelForSingleItem && leaves === 1);
   }
   let panelVisible = $derived(
@@ -490,7 +489,7 @@
 </script>
 
 {#snippet defaultMobileHeader()}
-  <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle ?? context} trailing={mobileHeaderActions} />
+  <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle} {context} trailing={mobileHeaderActions} />
 {/snippet}
 
 {#snippet linkedBrandView()}
@@ -529,6 +528,7 @@
       onToggle={() => setPanelOpen(!panelOpen)}
       {onNavigate}
       brand={linkedBrand}
+      {context}
       top={railTop}
       bottom={railBottom}
       persist={persistPanel}

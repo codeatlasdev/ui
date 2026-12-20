@@ -7,7 +7,7 @@ Functions, stores, constants and types this import path exports besides componen
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `SidebarNavProps` | `interface SidebarNavProps { modules: NavModule[]; activeIndex: number; pathname: string; open: boolean; extra: number; onToggle: () => void; onNavigate?: Navigate; brand?: Snippet; top?: Snippet; bottom?: Snippet; persist: boolean; sectionsDefaultOpen?: boolean; tooltip?: Component<RailTooltipProps>; overflow?: Component<RailMoreProps>; }` | Props the shell passes to the component given as `AppShellLayout navigation` (`SidebarNav` from `@codeatlasdev/ui/shell/sidebar`, or your own with the same contract). |
+| `SidebarNavProps` | `interface SidebarNavProps { modules: NavModule[]; activeIndex: number; pathname: string; open: boolean; extra: number; onToggle: () => void; onNavigate?: Navigate; brand?: Snippet; context?: Snippet; top?: Snippet; bottom?: Snippet; persist: boolean; sectionsDefaultOpen?: boolean; tooltip?: Component<RailTooltipProps>; overflow?: Component<RailMoreProps>; }` | Props the shell passes to the component given as `AppShellLayout navigation` (`SidebarNav` from `@codeatlasdev/ui/shell/sidebar`, or your own with the same contract). |
 
 ### SidebarNavProps
 
@@ -21,6 +21,7 @@ Functions, stores, constants and types this import path exports besides componen
 | `onToggle` | `() => void` |  |
 | `onNavigate?` | `Navigate` |  |
 | `brand?` | `Snippet` |  |
+| `context?` | `Snippet` | The shell's `context` (a `ShellContext`): first under the brand, its mark only while collapsed. |
 | `top?` | `Snippet` | Under the brand: a search or ⌘K trigger (the shell's `railTop`). |
 | `bottom?` | `Snippet` | Pinned at the end: account, notifications (the shell's `railBottom`). |
 | `persist` | `boolean` |  |
