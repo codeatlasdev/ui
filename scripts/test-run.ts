@@ -13,9 +13,8 @@
  * (CI runners are single-tenant).
  *
  * Time budgets: `--budget=<name>` gives the command a wall-time budget (BUDGETS below, the one place
- * they live). When it ends, the 10 slowest tests are printed (runners append `{name, ms}` lines to
- * `CA_TEST_TIMINGS`: packages/ui/tests/timing-reporter.ts for
- * Vitest), and a run over its budget FAILS, so slowness is caught like any other regression. The
+ * they live). When it ends, the 10 slowest tests are printed (a runner may append `{name, ms}` lines to
+ * `CA_TEST_TIMINGS`), and a run over its budget FAILS, so slowness is caught like any other regression. The
  * clock starts after the lock is taken: time spent waiting for another suite is not this suite's.
  * A budget is raised only in its own commit, with the measured reason.
  *

@@ -1,4 +1,4 @@
-import { expect } from "vitest";
+import { expect } from "bun:test";
 
 /** `container.querySelector` that fails the test with the selector instead of returning null. */
 export function q<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {

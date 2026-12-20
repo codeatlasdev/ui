@@ -1,5 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
 import OnboardingChecklist from "../OnboardingChecklist/OnboardingChecklist.svelte";
 import Tip from "./Tip.svelte";
 

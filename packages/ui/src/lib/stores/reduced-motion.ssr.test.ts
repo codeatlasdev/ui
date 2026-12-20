@@ -1,5 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
 import SegmentedControl from "../components/ToggleGroup/SegmentedControl.svelte";
 import { reducedMotion } from "./reduced-motion.svelte.js";
 

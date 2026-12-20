@@ -19,9 +19,8 @@ describe("cpuCap", () => {
 // Nothing keeps its own worker count: every tool reads cpuCap().
 describe("no tool keeps its own worker count", () => {
 	const read = (p: string) => readFileSync(join(import.meta.dir, "../../..", p), "utf8");
-	it("vitest and the card renderer derive from scripts/cpu-cap", () => {
-		for (const f of ["packages/ui/vite.config.ts", "site/scripts/og-integration.ts"])
-			expect(read(f), f).toContain("cpu-cap");
+	it("the card renderer derives from scripts/cpu-cap", () => {
+		for (const f of ["site/scripts/og-integration.ts"]) expect(read(f), f).toContain("cpu-cap");
 		expect(read("site/scripts/og-integration.ts")).not.toMatch(/CARD_WORKERS\s*=\s*4/);
 	});
 });

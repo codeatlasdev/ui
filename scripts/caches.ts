@@ -80,13 +80,6 @@ export const STORES: Store[] = [
 	{ name: "run timings", dir: tmp, prefix: "ca-timings-", maxAgeHours: 24, maxBytes: 8 * MB },
 	// Test artifacts of the LAST run only: reports, traces and attachments of an older run explain nothing.
 	{
-		name: "vitest report",
-		lastRunOnly: true,
-		dir: join(root, "packages/ui/.vitest"),
-		maxAgeHours: 24,
-		maxBytes: 64 * MB,
-	},
-	{
 		name: "playwright report",
 		lastRunOnly: true,
 		dir: join(root, "site/playwright-report"),

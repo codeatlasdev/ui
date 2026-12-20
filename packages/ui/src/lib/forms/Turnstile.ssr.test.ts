@@ -1,5 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
 import PasswordStrength from "../components/PasswordStrength/PasswordStrength.svelte";
 import SplashScreen from "../components/SplashScreen/SplashScreen.svelte";
 import Turnstile from "./Turnstile.svelte";
