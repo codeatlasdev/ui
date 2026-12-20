@@ -4,9 +4,11 @@ import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.s
 import Kanban from "./Kanban.svelte";
 
 // DOM layer. The vertical name is painted from `data-label` by kanban.css; its look is checked by hand in a browser.
+// `render` types the props of the generic component with `T = unknown`, so the callbacks narrow the card.
 type Lead = { id: string; name: string; row: string };
-const card = createRawSnippet((lead: () => Lead) => ({
-	render: () => `<span>${lead().name}</span>`,
+const lead = (l: unknown) => l as Lead;
+const card = createRawSnippet((l: () => unknown) => ({
+	render: () => `<span>${lead(l()).name}</span>`,
 }));
 const columns = [
 	{
@@ -26,11 +28,11 @@ const rows = [
 
 describe("Kanban rows, folded stage (#1820)", () => {
 	it("names the stage in every folded cell, not only in the header strip", async () => {
-		const screen = render(Kanban<Lead>, {
+		const screen = render(Kanban, {
 			columns,
 			rows,
-			getId: (l: Lead) => l.id,
-			getRow: (l: Lead) => l.row,
+			getId: (l: unknown) => lead(l).id,
+			getRow: (l: unknown) => lead(l).row,
 			emptyColumns: "collapse",
 			compact: false,
 			label: "Leads",
