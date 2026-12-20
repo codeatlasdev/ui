@@ -1,4 +1,13 @@
 import { dismissTopLayer, onLayerChange } from "../primitives/layer.js";
+import {
+	historyAdapter,
+	isOverlayEntry,
+	markEntry,
+	type OverlayHistoryAdapter,
+} from "./overlay-history-entry.js";
+
+/** The bridge's parameter type, part of its public API. */
+export type { OverlayHistoryAdapter };
 
 /**
  * Overlay history: the browser's Back (Android hardware Back, the iOS edge swipe, an installed
@@ -18,22 +27,6 @@ export function overlayStep(open: number, entries: number): "push" | "pop" | "id
 	return open > entries ? "push" : open < entries ? "pop" : "idle";
 }
 
-export interface OverlayHistoryAdapter {
-	/** Adds one entry; `n` is how many overlay entries exist afterwards. */
-	push(n: number): void | Promise<void>;
-	/** True when the current entry is an overlay entry left over from before a reload, with no layer open. */
-	isStaleEntry(): boolean;
-}
-
-interface OverlayState {
-	caOverlays?: number;
-}
-
-const defaultAdapter: OverlayHistoryAdapter = {
-	push: (n) => history.pushState({ ...history.state, caOverlays: n } satisfies OverlayState, ""),
-	isStaleEntry: () => ((history.state as OverlayState | null)?.caOverlays ?? 0) > 0,
-};
-
 /** Returned by `bridgeOverlaysToHistory`: call it to stop the bridge. */
 export interface OverlayBridge {
 	(): void;
@@ -52,7 +45,7 @@ export interface OverlayBridge {
  * Pass an `adapter` to push through a router (SvelteKit's shallow routing) instead of `pushState`.
  */
 export function bridgeOverlaysToHistory(
-	adapter: OverlayHistoryAdapter = defaultAdapter
+	adapter: OverlayHistoryAdapter = historyAdapter
 ): OverlayBridge {
 	if (typeof window === "undefined")
 		return Object.assign(() => {}, { entries: () => 0, unwind: async () => {} });
@@ -78,7 +71,7 @@ export function bridgeOverlaysToHistory(
 
 	// A reload (or a restored tab) can leave an overlay entry under the current page with no layer
 	// open: it must not reopen anything, and Back must not need two presses. Step out of it once.
-	if (adapter.isStaleEntry()) {
+	if (adapter.isStaleEntry?.() || isOverlayEntry()) {
 		ownPops++;
 		history.back();
 	}
@@ -109,6 +102,7 @@ export function bridgeOverlaysToHistory(
 					if (nav && entries === 0) keys[0] = currentKey();
 					entries++;
 					await adapter.push(entries);
+					markEntry(entries);
 					if (nav) keys[entries] = currentKey();
 				} else if (nav && keys[open] !== undefined) {
 					await traverseTo(keys[open]);

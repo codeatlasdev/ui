@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, spyOn } from "bun:test";
 import { type LayerHandle, openLayer } from "../primitives/layer.js";
 import { type OverlayBridge, bridgeOverlaysToHistory } from "./overlay-history.js";
 
 /**
  * The Navigation API as Chromium runs it: `traverseTo` moves to the entry in a later task, fires
- * `popstate` there and then settles `finished`; Back is a `popstate` on the previous entry.
+ * `popstate` there and then settles `finished`; Back is a `popstate` on the previous entry. An entry's
+ * key survives a reload.
  */
 function fakeNavigation() {
 	const keys = ["page"];
@@ -48,6 +49,7 @@ afterEach(() => {
 	bridge?.();
 	for (const h of handles.splice(0)) h.close();
 	Reflect.deleteProperty(window, "navigation");
+	sessionStorage.clear();
 	document.body.replaceChildren();
 });
 
@@ -66,10 +68,37 @@ function modal(name: string, dismissed: string[]) {
 	return handle;
 }
 
+describe("bridgeOverlaysToHistory after a reload", () => {
+	it("steps out of an overlay entry whose router state the reload emptied (#1792)", async () => {
+		// SvelteKit keeps the count in `page.state` and, on start after a reload, gives back `{}` and
+		// rewrites the entry's `history.state` with its own keys only (which also drops its navigation state).
+		const nav = fakeNavigation();
+		let routerState = 0;
+		const adapter = {
+			push(n: number) {
+				routerState = n;
+				history.pushState({ router: n }, "");
+				nav.push();
+			},
+			isStaleEntry: () => routerState > 0,
+		};
+		bridge = bridgeOverlaysToHistory(adapter);
+		modal("sheet", []);
+		await settle();
+		bridge();
+		routerState = 0;
+		history.replaceState({ router: 0 }, "");
+		const back = spyOn(history, "back").mockImplementation(() => {});
+		bridge = bridgeOverlaysToHistory(adapter);
+		expect(back).toHaveBeenCalledTimes(1);
+		back.mockRestore();
+	});
+});
+
 describe("bridgeOverlaysToHistory with the Navigation API", () => {
 	it("keeps a layer opened in the frame another closes (#1843)", async () => {
 		const nav = fakeNavigation();
-		bridge = bridgeOverlaysToHistory({ push: nav.push, isStaleEntry: () => false });
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
 		const dismissed: string[] = [];
 		const sheet = modal("sheet", dismissed);
 		await settle();
@@ -86,7 +115,7 @@ describe("bridgeOverlaysToHistory with the Navigation API", () => {
 
 	it("closing the top layer by button keeps the one below (#1792)", async () => {
 		const nav = fakeNavigation();
-		bridge = bridgeOverlaysToHistory({ push: nav.push, isStaleEntry: () => false });
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
 		const dismissed: string[] = [];
 		modal("below", dismissed);
 		await settle();

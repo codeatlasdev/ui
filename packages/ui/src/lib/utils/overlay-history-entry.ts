@@ -1,0 +1,55 @@
+/** How a router adds the overlay-history bridge's entries (`bridgeOverlaysToHistory`). */
+export interface OverlayHistoryAdapter {
+	/** Adds one entry; `n` is how many overlay entries exist afterwards. */
+	push(n: number): void | Promise<void>;
+	/**
+	 * True when the current entry is an overlay entry left over from before a reload, with no layer open.
+	 * Optional: the bridge also marks every entry it adds (`markEntry`) and reads that mark.
+	 */
+	isStaleEntry?(): boolean;
+}
+
+interface OverlayState {
+	caOverlays?: number;
+}
+
+/** Overlay entries by Navigation API key, in this tab's session storage (newest last, capped). */
+const STORE = "ca-overlay-entries";
+const MAX_KEYS = 50;
+function storedKeys(): string[] {
+	try {
+		return JSON.parse(sessionStorage.getItem(STORE) ?? "[]") as string[];
+	} catch {
+		return []; // storage blocked or unreadable: no entry is known
+	}
+}
+
+/**
+ * Marks the current entry as the `n`-th overlay entry. With the Navigation API the mark is the entry's
+ * key, the one thing a reload keeps: SvelteKit rewrites `history.state` on start, which also drops the
+ * entry's navigation state, and empties `page.state` (#1792). Without it, `history.state`.
+ */
+export function markEntry(n: number): void {
+	const key = window.navigation?.currentEntry?.key;
+	if (!key) {
+		history.replaceState({ ...history.state, caOverlays: n } satisfies OverlayState, "");
+		return;
+	}
+	try {
+		sessionStorage.setItem(STORE, JSON.stringify([...storedKeys(), key].slice(-MAX_KEYS)));
+	} catch {
+		// Storage full or blocked: a reload on this entry then needs one more Back, nothing else.
+	}
+}
+
+/** The current entry was marked by `markEntry`, whichever router pushed it. */
+export function isOverlayEntry(): boolean {
+	const key = window.navigation?.currentEntry?.key;
+	if (key) return storedKeys().includes(key);
+	return ((history.state as OverlayState | null)?.caOverlays ?? 0) > 0;
+}
+
+/** The History API: one more entry with the current state; the bridge marks it. */
+export const historyAdapter: OverlayHistoryAdapter = {
+	push: () => history.pushState(history.state, ""),
+};
