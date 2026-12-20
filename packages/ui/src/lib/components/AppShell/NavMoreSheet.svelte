@@ -10,7 +10,8 @@
   import { appShell } from '../../i18n/groups/appShell.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
   import type { NavMoreGroup, NavMoreRow, NavMoreSheetProps } from './types.js';
-  import { MODULE_BADGE_MAX, findActiveHrefIndex, isPlainClick, moduleName, startsGroup, warnToneLabel } from './types.js';
+  import { isPlainClick, routeLink } from './links.js';
+  import { MODULE_BADGE_MAX, findActiveHrefIndex, moduleName, startsGroup, warnToneLabel } from './types.js';
   const t = useMessages(appShell);
   const uid = $props.id();
 
@@ -49,12 +50,8 @@
 
   /** A plain click on an internal row goes to the app's router and closes the sheet; a new-tab or modified click is the browser's. */
   function go(e: MouseEvent, row: NavMoreRow) {
-    if (row.external) return;
-    if (!isPlainClick(e)) return;
-    if (onNavigate) {
-      e.preventDefault();
-      onNavigate(row.href);
-    }
+    if (row.external || !isPlainClick(e)) return;
+    routeLink(e, onNavigate, 'link');
     close();
   }
 </script>

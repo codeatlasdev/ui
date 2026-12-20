@@ -33,17 +33,9 @@
 
   let pathname = $state('/inbox/all');
 
-  function intercept(e: MouseEvent) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as Element).closest('a[href^="/"]');
-    if (!a) return;
-    e.preventDefault();
-    pathname = a.getAttribute('href')!;
-  }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-<div class="stage" onclick={intercept}>
+<div class="stage">
   <AppShellLayout {modules} filterModules={(m) => admin || m.id !== 'settings'} {pathname} onNavigate={(path) => (pathname = path)} railLabels persistPanel={false} mainId={null} skipLink={false}>
     {#snippet railTop()}
       <Button variant="ghost" size="sm" aria-label="Search, command K">

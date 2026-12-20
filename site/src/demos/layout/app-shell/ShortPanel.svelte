@@ -17,18 +17,10 @@
 
   let pathname = $state('/settings/profile');
 
-  function intercept(e: MouseEvent) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as Element).closest('a[href^="/"]');
-    if (!a) return;
-    e.preventDefault();
-    pathname = a.getAttribute('href')!;
-  }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-<div class="stage" onclick={intercept}>
-  <AppShellLayout {modules} {pathname} collapseShortPanel persistPanel={false} mainId={null} skipLink={false}>
+<div class="stage">
+  <AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} collapseShortPanel persistPanel={false} mainId={null} skipLink={false}>
     <PageShell title="Profile" description="A two-item module needs no panel: the rail is enough.">
       <Card full>
         <p class="hint">With collapseShortPanel the content takes the width a two-link panel would waste.</p>

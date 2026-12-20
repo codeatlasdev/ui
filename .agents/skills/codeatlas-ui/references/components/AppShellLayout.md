@@ -10,7 +10,7 @@ The installed package outranks this file: `get_component("AppShellLayout")` (MCP
 | `modules` | `NavModule[]` |  |  |
 | `filterModules?` | `(module: NavModule) => boolean` |  | Hides modules the current user may not see (role, plan, feature flag). Rail, panel, bottom navigation and the active-module logic all work on the filtered list, so indexes never point at a hidden module. Return `true` to keep a module. |
 | `pathname` | `string` |  |  |
-| `onNavigate?` | `(path: string) => void` |  |  |
+| `onNavigate?` | `Navigate` |  | The router, `(path, via: "tab" \| "link")`: every internal link of the shell on a plain click; unset, links are native. |
 | `onPreload?` | `(path: string) => void` |  | Called on `pointerdown` on a bottom-bar tab with the route it opens, to preload it before the click (`preloadData` in SvelteKit). |
 | `defaultModule?` | `number` | `0` |  |
 | `persistPanel?` | `boolean` | `true` | Keeps the shell across page loads: panel open/closed, selected module, expanded sections (localStorage) and the panel scroll (sessionStorage), restored before first paint. Turn it off for demos and embeds that must always start from the defaults. |

@@ -4,7 +4,7 @@
   import { setContext } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import type { NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
+  import type { Navigate, NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
   import { clampPanelWidth, findActiveItem, firstModulePath, isNavSection, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
   import ShellBrand from './ShellBrand.svelte';
@@ -24,7 +24,8 @@
      */
     filterModules?: (module: NavModule) => boolean;
     pathname:       string;
-    onNavigate?:    (path: string) => void;
+    /** The router, `(path, via: "tab" | "link")`: every internal link of the shell on a plain click; unset, links are native. */
+    onNavigate?:    Navigate;
     /** Called on `pointerdown` on a bottom-bar tab with the route it opens, to preload it before the click (`preloadData` in SvelteKit). */
     onPreload?:     (path: string) => void;
     defaultModule?: number;
@@ -412,9 +413,6 @@
     panelW.set(panelVisible ? width : 0, { instant: reducedMotion.value || resizing });
   });
 
-  function resizeTo(next: number) {
-    dragged = next;
-  }
   function commitWidth(next: number) {
     dragged = next;
     if (persistPanel) writeShellState({ panelWidth: next });
@@ -481,7 +479,7 @@
     get pathname()   { return pathname; },
     setPanelOpen,
     togglePanel: () => setPanelOpen(!panelOpen),
-    navigate: (path: string) => onNavigate?.(path),
+    get navigate()   { return onNavigate; },
   });
   // Dev only: an interactive `brand` under the touch target on a coarse pointer (set `brandHref` instead).
   $effect(() => {
@@ -554,7 +552,7 @@
         if (i !== selectedIndex) {
           selectedIndex = i;
           if (persistPanel) writeShellState({ module: modules[i].id });
-          if (navigateOnSelect || !hasChoices(modules[i])) onNavigate?.(firstModulePath(modules[i]));
+          if (navigateOnSelect || !hasChoices(modules[i])) onNavigate?.(firstModulePath(modules[i]), 'tab');
         }
         if (!panelOpen) setPanelOpen(true);
       }}
@@ -567,7 +565,7 @@
       panelW={panelW.current}
       resizable={resizablePanel}
       width={width}
-      onResize={resizeTo}
+      onResize={(next) => (dragged = next)}
       onCommit={commitWidth}
       onResizing={(v) => (resizing = v)}
       {sectionsDefaultOpen}
@@ -642,7 +640,7 @@
     activeIndex={selectedIndex}
     onSelect={(i) => {
       selectedIndex = i;
-      onNavigate?.(firstModulePath(modules[i]));
+      onNavigate?.(firstModulePath(modules[i]), 'tab');
     }}
   />
   {/if}

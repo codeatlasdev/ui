@@ -16,7 +16,8 @@
   import { common } from '../../i18n/groups/common.js';
   import type { Routes } from '../../utils/routes.js';
   import MobileHeader from './MobileHeader.svelte';
-  import { isPlainClick } from './types.js';
+  import { routeLink } from './links.js';
+  import type { Navigate, SidebarState } from './types.js';
 
   /** Other attributes go to the root `<MobileHeader>`, which forwards them to its element. */
   interface Props extends Omit<ComponentProps<typeof MobileHeader>, 'routes' | 'pathname' | 'onBack' | 'backLabel' | 'onNavigate' | 'leading' | 'title' | 'titleSlot' | 'trailing' | 'children' | 'class'> {
@@ -28,7 +29,7 @@
     /** Name of the Back button; default is the translated "Back". */
     backLabel?: string;
     /** A plain click on the "+" goes here; defaults to the `onNavigate` of the enclosing `AppShellLayout`. */
-    onNavigate?: (path: string) => void;
+    onNavigate?: Navigate;
     /** Brand mark, shown where there is no Back button (give the one you give the shell's `brand`). */
     leading?: Snippet;
     /** Drawn between Back and the title (a photo, an avatar, an icon). Unlike `leading` it stays when Back shows. */
@@ -40,7 +41,7 @@
   }
 
   let { routes, pathname, onBack, backLabel, onNavigate, leading, media, title, titleSlot, trailing, ...rest }: Props = $props();
-  const shell = getContext<{ pathname: string; navigate: (path: string) => void } | undefined>('appshell');
+  const shell = getContext<SidebarState | undefined>('appshell');
   const path = $derived(pathname ?? shell?.pathname ?? '');
   const go = $derived(onNavigate ?? shell?.navigate);
   const t = useMessages(common);
@@ -63,7 +64,7 @@
       class="ca-route-header__create"
       href={to.href}
       aria-label={to.label}
-      onclick={(e) => { if (go && isPlainClick(e)) { e.preventDefault(); go(to.href); } }}
+      onclick={(e) => routeLink(e, go, 'link')}
     ><Plus size={22} aria-hidden="true" /></a>
   {/if}
   {@render trailing?.()}

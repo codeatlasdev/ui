@@ -13,7 +13,7 @@ The mobile header driven by a route registry (`defineRoutes`): the route's `titl
 | `pathname?` | `string` |  | Current path; defaults to the one of the enclosing `AppShellLayout`. |
 | `onBack?` | `() => void` |  | What Back does: `useAppBack(routes).back` from `@codeatlasdev/ui/kit`. Without it the button is not shown. |
 | `backLabel?` | `string` |  | Name of the Back button; default is the translated "Back". |
-| `onNavigate?` | `(path: string) => void` |  | A plain click on the "+" goes here; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
+| `onNavigate?` | `Navigate` |  | A plain click on the "+" goes here; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
 | `title?` | `string` |  | Shown when the path has no entry in `routes`. |
 
 Snippets: `leading`: Brand mark, shown where there is no Back button (give the one you give the shell's `brand`).; `media`: Drawn between Back and the title (a photo, an avatar, an icon). Unlike `leading` it stays when Back shows.; `titleSlot`; `trailing`

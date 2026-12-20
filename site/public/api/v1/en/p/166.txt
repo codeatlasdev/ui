@@ -4,7 +4,7 @@ Spec:
 - `<AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} persistPanel={false} mainId={null} skipLink={false}>`
 - `const modules: NavModule[]` has two modules, `id: 'app'` and `id: 'account'`, with 3 items each
 - `let pathname = $state('/app/dashboard')` is the only navigation state
-- `function intercept(e: MouseEvent)` turns in-stage `a[href^="/"]` clicks into `pathname` updates
+- Every link of the shell (rail, panel items) reaches `onNavigate` on a plain click: no page reload, no click interception in the demo
 - Page is `<PageShell title={titles[pathname] ?? 'Page'} description={pathname}>` with a `KpiGrid` of 2 `KpiCard` items: Revenue and Users
 - Stage height is `height: 440px`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

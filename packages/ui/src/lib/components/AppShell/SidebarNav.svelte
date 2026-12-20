@@ -140,7 +140,7 @@
     {bottom}
     {tooltip}
     {overflow}
-    onSelect={(i) => onNavigate?.(firstModulePath(modules[i]))}
+    onSelect={(i) => onNavigate?.(firstModulePath(modules[i]), 'tab')}
   />
 {/if}
 

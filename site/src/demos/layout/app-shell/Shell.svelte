@@ -30,16 +30,6 @@
   // The shell is router-agnostic: the app owns the URL and feeds it back in.
   let pathname = $state('/app/dashboard');
 
-  // Panel items are plain <a href> links, exactly what a client router intercepts. With no router
-  // in this demo, do the same: take over in-stage link clicks and feed the path back in.
-  function intercept(e: MouseEvent) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as Element).closest('a[href^="/"]');
-    if (!a) return;
-    e.preventDefault();
-    pathname = a.getAttribute('href')!;
-  }
-
   const titles: Record<string, string> = {
     '/app/dashboard': 'Dashboard',
     '/app/users': 'Users',
@@ -50,8 +40,7 @@
   };
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-<div class="stage" onclick={intercept}>
+<div class="stage">
   <AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} persistPanel={false} mainId={null} skipLink={false}>
     <PageShell title={titles[pathname] ?? 'Page'} description={pathname}>
       <KpiGrid>

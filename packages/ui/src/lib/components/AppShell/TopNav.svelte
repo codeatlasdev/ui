@@ -12,8 +12,9 @@
   import { roving } from './rail-keys.js';
   import { readRuler, splitTopNav } from './top-split.js';
   import type { Snippet } from 'svelte';
-  import type { NavModule } from './types.js';
-  import { firstModulePath, hasModuleBadge, isPlainClick, matchModuleIndex, MODULE_BADGE_MAX, moduleName } from './types.js';
+  import { isPlainClick, routeLink } from './links.js';
+  import type { Navigate, NavModule, SidebarState } from './types.js';
+  import { firstModulePath, hasModuleBadge, matchModuleIndex, MODULE_BADGE_MAX, moduleName } from './types.js';
   const t = useMessages(appShell);
   const tb = useMessages(shellBar);
 
@@ -23,7 +24,7 @@
     /** Current path; defaults to the one of the enclosing `AppShellLayout`. */
     pathname?: string;
     /** A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. */
-    onNavigate?: (path: string) => void;
+    onNavigate?: Navigate;
     /** Brand mark at the start of the bar (give the one you give the shell's `brand`). */
     brand?: Snippet;
     /** Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them. */
@@ -32,10 +33,9 @@
   }
 
   let { modules, pathname, onNavigate, brand, actions, class: className = '' }: Props = $props();
-  const shell = getContext<{ pathname: string; navigate: (path: string) => void } | undefined>('appshell');
+  const shell = getContext<SidebarState | undefined>('appshell');
   // No module matches: none is current (the rail's fallback to the first module would light a wrong link here).
   const activeIndex = $derived(matchModuleIndex(modules, pathname ?? shell?.pathname ?? ''));
-  const onSelect = (i: number) => (onNavigate ?? shell?.navigate)?.(firstModulePath(modules[i]));
 
   const uid = $props.id();
   const menuId = `${uid}-more`;
@@ -84,11 +84,10 @@
     menu.style.setProperty('--ca-top-menu-y', `${r.bottom + 4}px`);
   }
 
-  function go(e: MouseEvent, i: number) {
+  function go(e: MouseEvent) {
     if (!isPlainClick(e)) return;
-    e.preventDefault();
     menu?.hidePopover();
-    onSelect(i);
+    routeLink(e, onNavigate ?? shell?.navigate, 'tab');
   }
 </script>
 
@@ -112,7 +111,7 @@
             aria-label={name(mod)}
             aria-current={i === activeIndex ? 'page' : undefined}
             aria-keyshortcuts={mod.shortcut}
-            onclick={(e) => go(e, i)}
+            onclick={go}
           >{@render body(mod, i === activeIndex)}</a>
         </li>
       {/each}
@@ -181,7 +180,7 @@
           aria-label={name(mod)}
           aria-keyshortcuts={mod.shortcut}
           data-shortcut={mod.shortcut}
-          onclick={(e) => go(e, i)}
+          onclick={go}
         >
           <mod.icon size={16} />
           <span class="ca-top-nav__menu-label">{mod.label}</span>

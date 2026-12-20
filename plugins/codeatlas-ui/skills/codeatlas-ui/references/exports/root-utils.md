@@ -812,7 +812,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `SearchKey` | `type SearchKey<T> = keyof T \| ((item: T) => unknown);` | A field `searchItems` reads: a property name or a getter. |
 | `ShortcutNames` | `type ShortcutNames = Record< \| "command" \| "control" \| "shift" \| "option" \| "alt" \| "enter" \| "escape" \| "backspace" \| "delete" \| "tab" \| "space" \| "up" \| "down" \| "left" \| "right" \| "sequence", string >;` | Words for the spoken form of a shortcut, from the `shortcut` message group. |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
-| `TabMemory` | `interface TabMemory { visit(from: string, to: string, go: (path: string) => void \| Promise<void>): Promise<void>; navigate( go: (path: string) => void \| Promise<void>, current: () => string ): (path: string) => Promise<void>; }` |  |
+| `TabMemory` | `interface TabMemory { visit(from: string, to: string, go: (path: string) => void \| Promise<void>): Promise<void>; navigate( go: (path: string) => void \| Promise<void>, current: () => string ): (path: string, via?: "tab" \| "link") => Promise<void>; }` |  |
 | `TabMemoryOptions` | `interface TabMemoryOptions { roots: readonly string[] \| Routes; storage?: Pick<Storage, "getItem" \| "setItem"> \| null; key?: string; scroll?: { get(): number; set(y: number): void }; after?: (fn: () => void) => void; }` |  |
 | `TabMove` | `type TabMove = { to: string; scroll: number } \| { top: true };` | What a tap on a tab does: go to `to` (and put the scroll back to `scroll`), or scroll the page to the top. |
 | `TabStacks` | `type TabStacks = Record<string, { path: string; scroll: number }>;` | Where each tab was left: its last route and the scroll there. Keyed by tab root. |
@@ -1045,7 +1045,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | Field | Type | Notes |
 |---|---|---|
 | `visit` | `(from: string, to: string, go: (path: string) => void \| Promise<void>) => Promise<void>` | A navigation to `to` made while on `from`: what a tap on a bottom-nav tab does (see `decideTab`). `go` is the router's navigate (`goto`); it is not called when the tap only scrolls to the top. |
-| `navigate` | `(go: (path: string) => void \| Promise<void>, current: () => string) => (path: string) => Promise<void>` | `visit` bound to the router: the `onNavigate` of the shell or of a `BottomNav`. `current` returns the route the user is on now (`() => page.url.pathname`). |
+| `navigate` | `(go: (path: string) => void \| Promise<void>, current: () => string) => (path: string, via?: "tab" \| "link") => Promise<void>` | `visit` bound to the router: the `onNavigate` of the shell or of a `BottomNav`. `current` returns the route the user is on now (`() => page.url.pathname`). A tab switch (`via` `"tab"`, or none) is a `visit`; a link inside a tab (`"link"`: a sidebar item, a More row) goes where it points (#1884). |
 
 ### TabMemoryOptions
 
