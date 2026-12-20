@@ -56,12 +56,10 @@ describe("preset button and field roles (#354)", () => {
 		expect(roles).toBe(selectorOf(css, "--ca-brand-main:", 1));
 	});
 
-	it("emits inputFontSize for both schemes and keeps the 16px floor on coarse pointers", () => {
-		expect(css.split("\n}")[0]).toContain("--ca-input-font-size: 0.875rem;");
-		expect(css.split("\n}")[1]).toContain("--ca-input-font-size: 0.875rem;");
-		const coarse = css.slice(css.indexOf("@media (pointer: coarse), (max-width: 899.98px)"));
-		expect(coarse).toContain("--ca-input-font-size: max(16px, 0.875rem);");
-		expect(coarse).toContain('[data-preset="night"]');
+	it("emits inputFontSize for both schemes, floored on touch by --ca-input-font-floor", () => {
+		const floored = "--ca-input-font-size: max(var(--ca-input-font-floor), 0.875rem);";
+		expect(css.split("\n}")[0]).toContain(floored);
+		expect(css.split("\n}")[1]).toContain(floored);
 	});
 
 	it("rejects values that are not CSS declarations", () => {

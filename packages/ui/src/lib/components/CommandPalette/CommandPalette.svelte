@@ -496,7 +496,7 @@
       background: none;
       border: none;
       outline: none;
-      font-size: max(var(--ca-input-font-size), var(--ca-font-size-body1));
+      font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1));
       color: var(--ca-text-primary);
       font-family: inherit;
     }

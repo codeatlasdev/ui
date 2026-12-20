@@ -7,8 +7,8 @@
 //
 //   will-change      a file that blurs (backdrop-filter, data-ca-blur, .ca-surface) must not declare
 //                    will-change: it promotes the layer and the blur captures transparent content.
-//   input-font-size  a literal font-size under 16px on an input/textarea/select rule
-//                    makes iOS Safari zoom on focus.
+//   input-font-size  a font-size under 16px on an input/textarea/select rule (a literal, or a type-scale
+//                    token, which is under 16px with a smaller root) makes iOS Safari zoom on focus.
 //   svelte-ignore    `svelte-ignore` takes warning codes only; any prose after them is read
 //                    as more codes and the real warning comes back (fails a11y builds).
 //   breakpoint       width media queries and matchMedia strings use the one scale (600/900/1200/1536,
@@ -24,6 +24,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { walkFiles } from "../src/cli/paths.ts";
 import { BREAKPOINTS } from "../src/lib/components/Layout/breakpoints.ts";
+import { inputFontFindings } from "./lint-input-font.ts";
 
 /** Every rule `lintSource` can report: each has an entry in the rules registry (`lint: "tokens/<rule>"`). */
 export const TOKEN_RULES = [
@@ -56,9 +57,6 @@ function cssRegions(file: string, src: string): { text: string; offset: number }
 		out.push({ text: m[1] ?? "", offset: (m.index ?? 0) + m[0].indexOf(">") + 1 });
 	return out;
 }
-
-const INPUT_SELECTOR =
-	/(^|[\s,>+~(])(input|textarea|select)\b|\[contenteditable|-input\b|__input\b/;
 
 /** Allowed width breakpoints (px) for min-width; max-width uses the same minus 0.02. The scale is owned by layout.ts. */
 export const BREAKPOINT_WIDTHS: number[] = Object.values(BREAKPOINTS);
@@ -166,16 +164,13 @@ export function lintSource(file: string, source: string): Violation[] {
 					});
 			}
 
-			if (INPUT_SELECTOR.test(rule[1] ?? "")) {
-				const fs = /(^|[^-\w])font-size\s*:\s*([\d.]+)px/.exec(body);
-				if (fs && Number(fs[2]) < 16 && !/max\(/.test(body.slice(fs.index, fs.index + 40)))
-					v.push({
-						file,
-						line: lineOf(src, bodyAt + fs.index + fs[1].length),
-						rule: "input-font-size",
-						message: `font-size ${fs[2]}px on an input rule: iOS zooms on focus below 16px (use max(16px, ...) under coarse pointers)`,
-					});
-			}
+			for (const f of inputFontFindings(sel, body))
+				v.push({
+					file,
+					line: lineOf(src, bodyAt + f.at),
+					rule: "input-font-size",
+					message: f.message,
+				});
 		}
 	}
 	return v;

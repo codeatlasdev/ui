@@ -420,7 +420,7 @@
       background: var(--ca-field-bg);
       color: var(--ca-text-primary);
       font: inherit;
-      font-size: var(--ca-font-size-h5);
+      font-size: max(var(--ca-input-font-floor), var(--ca-font-size-h5));
     }
     .ca-step-wizard__input[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
     .ca-step-wizard__error {

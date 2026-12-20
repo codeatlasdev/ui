@@ -228,7 +228,7 @@
       min-width: 0;
     }
     .ca-step-search__input {
-      font-size: var(--ca-font-size-h5);
+      font-size: max(var(--ca-input-font-floor), var(--ca-font-size-h5));
     }
     .ca-step-search__input[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
     .ca-step-search__status {
