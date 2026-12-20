@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { walkFiles } from "../src/cli/paths.ts";
+import { importedCssPaths } from "./css-imports.ts";
 
 const LIB = join(import.meta.dir, "../src/lib/components");
 const MOBILE = join(import.meta.dir, "../../../site/src/content/docs/getting-started/mobile.mdx");
@@ -51,11 +52,7 @@ const isShipped = (file: string) =>
 	(file.endsWith(".css") && !file.includes("__"));
 
 /** The relative stylesheets a component imports (`import './kanban.css'`), as absolute paths. */
-const cssImports = (file: string, src: string): string[] =>
-	[...src.matchAll(/^\s*import\s+'(\.{1,2}\/[^']+\.css)'/gm)].map((m) =>
-		join(dirname(file), m[1] ?? "")
-	);
-
+const cssImports = (file: string, src: string): string[] => importedCssPaths(src, dirname(file));
 /**
  * One row per shipped component (or shared component stylesheet) that switches at a width. A stylesheet
  * imported by exactly one component counts as that component's own CSS; one imported by several (the

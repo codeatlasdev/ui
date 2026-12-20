@@ -1,0 +1,214 @@
+/*
+ * Sheet: bottom sheet below 900px, centred dialog above. Imported by Sheet.svelte. Public `ca-sheet*` class contract.
+ */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* Mobile: bottom sheet, resting on the visual viewport's bottom edge (a floating browser bar or
+     the keyboard covers the layout viewport's) */
+  dialog.ca-sheet {
+    inset: auto 0 var(--ca-viewport-gap, 0px) 0;
+    margin: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    --ca-sheet-max-height: 720px;
+    max-height: min(calc(var(--ca-app-h) * 0.88), var(--ca-sheet-max-height), calc(var(--ca-app-h) - var(--ca-inset-top, 0px)));
+    /* The `sheet` role, like Dialog and Drawer (#1299): the four --ca-sheet-* tokens reach it too. */
+    background: var(--ca-sheet-bg);
+    border: var(--ca-border-width) solid var(--ca-sheet-border);
+    border-bottom: none;
+    border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
+    box-shadow: var(--ca-sheet-shadow);
+    overflow: hidden;
+  }
+
+  /* Snap points: the panel is the height of its point (the body scrolls, the footer stays on screen). */
+  @media (max-width: 899.98px) {
+    dialog.ca-sheet[data-snap] {
+      height: var(--ca-sheet-h);
+    }
+  }
+  /* While a drag or its spring moves the panel the scrim's colour follows it (its opacity stays the open animation's). */
+  dialog.ca-sheet[data-moving]::backdrop {
+    background: color-mix(in oklab, var(--ca-scrim-color) calc(var(--ca-sheet-scrim, 1) * 100%), transparent);
+  }
+
+  dialog.ca-sheet:not([open]) {
+    display: none;
+  }
+
+  .ca-sheet[data-state="open"] {
+    animation: ca-sheet-in var(--ca-enter-slow) var(--ca-ease-decelerate) both;
+  }
+  .ca-sheet[data-state="closed"] {
+    animation: ca-sheet-out var(--ca-enter-base) var(--ca-ease-standard) both;
+  }
+
+  /* Handle + header: the swipe-to-dismiss grab region. */
+  .ca-sheet__grab {
+    flex-shrink: 0;
+  }
+  .ca-sheet__grab--active {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* Swiping only exists in the bottom-sheet layout (the handle is hidden on desktop). */
+  @media (min-width: 900px) {
+    .ca-sheet__grab--active {
+      touch-action: auto;
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+  }
+
+  .ca-sheet__handle {
+    flex-shrink: 0;
+    --ca-sheet-handle-width: 36px;
+    width: var(--ca-sheet-handle-width);
+    height: var(--ca-space-1);
+    margin: var(--ca-space-2) auto var(--ca-space-1);
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-outline-default);
+  }
+
+  /* Top-aligned, so a wrapping title keeps the close button on its first line; the button is then centred on
+     that line (#1816): the title's line box is one value, read by both. */
+  .ca-sheet__header {
+    --ca-sheet-title-line: calc(var(--ca-font-size-h6) * var(--ca-line-height-tight));
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ca-space-3);
+    padding: var(--ca-space-2) var(--ca-space-5) var(--ca-space-3);
+    flex-shrink: 0;
+  }
+
+  .ca-sheet__meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ca-sheet__title {
+    margin: 0;
+    font-size: var(--ca-font-size-h6);
+    font-family: var(--ca-font-display);
+    font-weight: var(--ca-font-weight-heading);
+    line-height: var(--ca-sheet-title-line);
+    letter-spacing: var(--ca-heading-tracking);
+    text-transform: var(--ca-heading-case);
+    color: var(--ca-text-primary);
+  }
+
+  .ca-sheet__description {
+    margin: var(--ca-space-0-5) 0 0;
+    font-size: var(--ca-font-size-body2);
+    line-height: var(--ca-line-height-body);
+    color: var(--ca-text-secondary);
+  }
+
+  .ca-sheet__close {
+    margin-block-start: calc((var(--ca-sheet-title-line) - var(--ca-space-7)) / 2);
+  }
+
+  .ca-sheet__body {
+    /* Content-sized base, not `flex: 1` (base 0): the panel has no height of its own, and Safari on
+       iOS 26 sized it from that 0 base, collapsing the body (#1535). min-height: 0 still scrolls it. */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--ca-space-1) var(--ca-space-5) var(--ca-space-4);
+  }
+
+  .ca-sheet__footer {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-2);
+    padding: var(--ca-space-3) var(--ca-space-5) calc(var(--ca-space-3) + var(--ca-safe-bottom));
+    border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
+  }
+
+  /* Without a footer the body itself pads for the home indicator. */
+  .ca-sheet__body:last-child {
+    padding-bottom: calc(var(--ca-space-5) + var(--ca-safe-bottom));
+  }
+
+  /* Desktop: centered dialog */
+  @media (min-width: 900px) {
+    dialog.ca-sheet {
+      inset: 0;
+      margin: auto;
+      --ca-sheet-width: 480px;
+      width: min(var(--ca-sheet-width), calc(100vw - 2 * var(--ca-space-4)));
+      height: fit-content;
+      max-height: calc(var(--ca-vh) * 0.85);
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+      border-radius: var(--ca-radius-xl);
+    }
+    .ca-sheet[data-state="open"] {
+      animation: ca-sheet-fade-in var(--ca-enter-fast) var(--ca-ease-decelerate) both;
+    }
+    .ca-sheet[data-state="closed"] {
+      animation: ca-sheet-fade-out var(--ca-enter-fast) var(--ca-ease-standard) both;
+    }
+    .ca-sheet__handle {
+      display: none;
+    }
+    .ca-sheet__header {
+      padding-top: var(--ca-space-4);
+    }
+    .ca-sheet__footer {
+      flex-direction: row;
+      justify-content: flex-end;
+      padding-bottom: var(--ca-space-3);
+    }
+    .ca-sheet__body:last-child {
+      padding-bottom: var(--ca-space-5);
+    }
+  }
+
+  @keyframes ca-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes ca-sheet-out {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes ca-sheet-fade-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes ca-sheet-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-sheet[data-state="open"],
+    .ca-sheet[data-state="closed"] {
+      animation: none;
+    }
+  }
+}

@@ -141,7 +141,7 @@
 	"packages/ui/src/lib/components/Screen/Screen.svelte": 570,
 	"packages/ui/src/lib/components/ScrollArea/ScrollArea.svelte": 310,
 	"packages/ui/src/lib/components/Select/Select.svelte": 482,
-	"packages/ui/src/lib/components/Sheet/Sheet.svelte": 466,
+	"packages/ui/src/lib/components/Sheet/Sheet.svelte": 257,
 	"packages/ui/src/lib/components/SiteHeader/SiteHeader.svelte": 232,
 	"packages/ui/src/lib/components/Slider/Slider.svelte": 328,
 	"packages/ui/src/lib/components/SortableList/SortableList.svelte": 312,
