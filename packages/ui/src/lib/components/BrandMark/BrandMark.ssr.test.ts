@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { render } from "svelte/server";
-import { brand } from "../../../../tests/brand-fixture";
-import { SPLASH_SERVER_HTML } from "../../../../tests/splash-fixture";
+import { brand } from "../../../../tests/seo/brand-fixture";
+import { SPLASH_SERVER_HTML } from "../../../../tests/seo/splash-fixture";
 import PrintMark from "../PrintMark/PrintMark.svelte";
 import SplashScreen from "../SplashScreen/SplashScreen.svelte";
 import BrandMark from "./BrandMark.svelte";

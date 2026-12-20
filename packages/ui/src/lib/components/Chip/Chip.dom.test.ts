@@ -1,6 +1,11 @@
 import { describe, expect, it, mock } from "bun:test";
 import { Star } from "@lucide/svelte";
-import { checkA11y, click, press, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import {
+	checkA11y,
+	click,
+	press,
+	render,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Chip from "./Chip.svelte";
 
 // DOM layer (#1354; the browser half went with Playwright, #1769); sizes, one-line ellipsis and Tab focus are checked by hand in a browser.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { createRawSnippet } from "svelte";
-import { q } from "../../../../tests/dom";
-import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { q } from "../../../../tests/_helpers/dom";
+import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Kbd from "./Kbd.svelte";
 
 const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));

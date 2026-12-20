@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Divider from "./Divider.svelte";
 
 describe("Divider", () => {

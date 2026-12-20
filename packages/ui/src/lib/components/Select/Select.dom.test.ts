@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from "bun:test";
-import { autosaveState, expectNoStatus } from "../../../../tests/dom-layer/autosave.ts";
+import { autosaveState, expectNoStatus } from "../../../../tests/_helpers/dom-layer/autosave.ts";
 import {
 	byRole,
 	checkA11y,
 	click,
 	render,
 	until,
-} from "../../../../tests/dom-layer/render.svelte.ts";
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Select from "./Select.svelte";
 
 // happy-dom has no popover API; the list only needs the calls to exist (placement and top layer are browser-layer facts).

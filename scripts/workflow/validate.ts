@@ -14,7 +14,7 @@ import { isClean, markGated, treeOf } from "./gated.ts";
 type Step = { name: string; cmd: string[]; cwd?: string };
 
 const slowUnitFiles = () =>
-	[...new Bun.Glob("*.slow.ts").scanSync("packages/ui/tests")]
+	[...new Bun.Glob("**/*.slow.ts").scanSync("packages/ui/tests")]
 		.sort()
 		.map((f) => `./packages/ui/tests/${f}`);
 

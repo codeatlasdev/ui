@@ -4,7 +4,7 @@ severity: error
 message: "real-timer sleep of $MS ms in a test: drive time with a fake clock (setSystemTime / jest fake timers); a 0 ms tick is fine"
 note: "Real sleeps are the flakes of #603 and #1428 under load. unit-timeout.test.ts sleeps on purpose; a test that must wait on the platform clock says why in an `ast-grep-ignore: test-no-real-sleep` comment."
 files: ["packages/ui/tests/**", "packages/ui/src/**/*.test.ts", "site/tests/**", "site/src/**/*.test.ts"]
-ignores: ["packages/ui/tests/unit-timeout.test.ts", "**/*.slow.ts"]
+ignores: ["packages/ui/tests/tooling/unit-timeout.test.ts", "**/*.slow.ts"]
 rule:
   any:
     - pattern: Bun.sleep($MS)

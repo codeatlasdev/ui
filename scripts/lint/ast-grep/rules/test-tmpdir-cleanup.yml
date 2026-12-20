@@ -3,8 +3,8 @@ language: TypeScript
 severity: error
 message: "this test file makes a temp directory and never removes it: use tmpDir() + afterAll(cleanTmp) from ./tmp, or rmSync it"
 note: "#529 left 51k directories in $TMPDIR. Was a regex in tests/unit-suite.test.ts."
-files: ["packages/ui/tests/*.test.ts", "packages/ui/tests/*.slow.ts", "packages/ui/tests/*.e2e.ts"]
-ignores: ["packages/ui/tests/tmp.ts"]
+files: ["packages/ui/tests/**/*.test.ts", "packages/ui/tests/**/*.slow.ts", "packages/ui/tests/**/*.e2e.ts"]
+ignores: ["packages/ui/tests/_helpers/tmp.ts"]
 rule:
   kind: program
   any:

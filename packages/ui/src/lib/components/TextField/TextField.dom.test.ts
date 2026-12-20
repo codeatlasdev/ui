@@ -1,12 +1,12 @@
 import { describe, expect, it } from "bun:test";
-import { autosaveState, expectNoStatus } from "../../../../tests/dom-layer/autosave.ts";
+import { autosaveState, expectNoStatus } from "../../../../tests/_helpers/dom-layer/autosave.ts";
 import {
 	checkA11y,
 	fill,
 	press,
 	render,
 	until,
-} from "../../../../tests/dom-layer/render.svelte.ts";
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import TextField from "./TextField.svelte";
 
 const input = (screen: ReturnType<typeof render>) =>

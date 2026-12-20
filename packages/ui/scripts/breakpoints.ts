@@ -6,7 +6,7 @@
  *
  *   bun packages/ui/scripts/breakpoints.ts --write   regenerate the table in the mobile guide
  *
- * `packages/ui/tests/breakpoints.test.ts` fails when the guide's table is stale.
+ * `packages/ui/tests/theme/breakpoints.test.ts` fails when the guide's table is stale.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";

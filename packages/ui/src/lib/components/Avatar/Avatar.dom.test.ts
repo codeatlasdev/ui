@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { q } from "../../../../tests/dom";
-import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { q } from "../../../../tests/_helpers/dom";
+import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Avatar from "./Avatar.svelte";
 import AvatarIcon from "./AvatarIcon.test.svelte";
 import AvatarWithName from "./AvatarWithName.test.svelte";
