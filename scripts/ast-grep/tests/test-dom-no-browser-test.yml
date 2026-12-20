@@ -1,0 +1,10 @@
+id: test-dom-no-browser
+valid:
+  - import { describe, expect, it } from "bun:test";
+  - import { render } from "../../../../tests/dom-layer/render.svelte.ts";
+  - screen.getByRole("button");
+invalid:
+  - import { page } from "vitest/browser";
+  - import { expect } from "@playwright/test";
+  - await page.viewport(390, 844);
+  - await cdp();

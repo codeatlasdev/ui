@@ -1,0 +1,13 @@
+id: test-tmpdir-cleanup
+valid:
+  - |
+    const d = mkdtempSync(join(tmpdir(), "x-"));
+    afterAll(() => rmSync(d, { recursive: true }));
+  - |
+    const d = tmpDir("x");
+    afterAll(cleanTmp);
+invalid:
+  - const d = mkdtempSync(join(tmpdir(), "x-"));
+  - |
+    const d = tmpDir("x");
+    afterAll(() => {});

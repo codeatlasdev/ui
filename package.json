@@ -44,7 +44,8 @@
 		"check:native": "bun --check",
 		"check:svelte": "bun run --cwd packages/ui check",
 		"check:astro": "bun run --cwd site check",
-		"lint": "oxlint --quiet && oxfmt --check",
+		"lint": "oxlint --quiet && oxfmt --check && bun run lint:ast",
+		"lint:ast": "ast-grep scan && ast-grep test",
 		"format": "oxfmt",
 		"changeset": "changeset",
 		"version": "changeset version && bun install --lockfile-only",
@@ -79,6 +80,7 @@
 		"svelte": "catalog:"
 	},
 	"devDependencies": {
+		"@ast-grep/cli": "0.51.4",
 		"@changesets/cli": "3.2.0",
 		"@jscpd/core": "4.2.5",
 		"@jscpd/finder": "4.3.0",
@@ -94,5 +96,8 @@
 	},
 	"overrides": {
 		"@emnapi/runtime": "1.11.3"
-	}
+	},
+	"trustedDependencies": [
+		"@ast-grep/cli"
+	]
 }

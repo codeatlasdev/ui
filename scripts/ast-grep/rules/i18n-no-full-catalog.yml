@@ -1,0 +1,23 @@
+id: i18n-no-full-catalog
+language: TypeScript
+severity: error
+message: "Inside the package import only the groups a component reads (useMessages(group)): this names every group and ships the whole catalog"
+note: "AGENTS.md, Language (i18n): a component pays only for its own strings. Before this rule only `bun run size` (after a build) caught it."
+files: ["packages/ui/src/lib/**"]
+ignores:
+  - "packages/ui/src/lib/i18n/**"
+  - "packages/ui/src/lib/index.ts"
+  - "packages/ui/src/lib/kit/templates/**"
+  - "**/*.test.ts"
+rule:
+  any:
+    # import … from "…/i18n/all.js"
+    - kind: import_statement
+      has: { field: source, regex: "/i18n/all(\\.[jt]s)?['\"]$" }
+    # import { getMessages | useT } from any i18n module
+    - kind: import_specifier
+      has: { field: name, regex: "^(getMessages|useT)$" }
+      inside:
+        kind: import_statement
+        has: { field: source, regex: "i18n|^['\"]@codeatlasdev/ui['\"]$" }
+        stopBy: end

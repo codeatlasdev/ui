@@ -1,0 +1,14 @@
+id: no-svelte-store
+language: TypeScript
+severity: error
+message: "Legacy store `$NAME` from svelte/store: use runes ($state, $derived) instead"
+note: "AGENTS.md critical rule 2. The `toStore`/`fromStore` adapters stay allowed."
+url: https://github.com/codeatlasdev/ui/blob/main/AGENTS.md
+files: ["packages/ui/src/**", "site/src/**"]
+rule:
+  kind: import_specifier
+  has: { field: name, regex: "^(writable|readable|derived|get)$", pattern: $NAME }
+  inside:
+    kind: import_statement
+    has: { field: source, regex: "^['\"]svelte/store['\"]$" }
+    stopBy: end

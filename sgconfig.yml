@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/project.json
+# ast-grep: the repo's own conventions as structural rules (#1909). One YAML per rule in scripts/ast-grep/rules,
+# one test per rule in scripts/ast-grep/tests. `bun run lint:ast` scans and runs the rule tests; `ast-grep new rule`
+# scaffolds a rule. oxlint owns generic code quality; a rule that encodes an AGENTS.md convention lives here.
+ruleDirs: [scripts/ast-grep/rules]
+testConfigs:
+  - testDir: scripts/ast-grep/tests
+# Svelte and Astro have no built-in grammar: parse them as HTML, so <script lang="ts"> is read as TypeScript and
+# <style> as CSS. Template markup parses only at HTML level: no rule may depend on Svelte blocks.
+languageGlobs:
+  html: ["*.svelte", "*.astro"]

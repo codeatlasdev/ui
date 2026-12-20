@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "bun:test";
+import { afterAll, beforeEach, describe, expect, it, jest } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register();
@@ -338,12 +338,14 @@ describe("persisted: other tabs", () => {
 
 	it("broadcast: a write is announced to the other tabs", async () => {
 		const other = new BroadcastChannel("ca:persisted");
-		const got: unknown[] = [];
-		other.onmessage = (e) => got.push(e.data);
+		const announced = Promise.withResolvers<unknown>();
+		other.onmessage = (e) => announced.resolve(e.data);
 		const p = make(persisted("ca:ptr", "a", { sync: "broadcast" }));
 		p.current = "b";
-		await new Promise((r) => setTimeout(r, 20));
-		expect(got).toEqual([{ k: "ca:ptr", raw: JSON.stringify({ v: 1, data: "b" }) }]);
+		expect(await announced.promise).toEqual({
+			k: "ca:ptr",
+			raw: JSON.stringify({ v: 1, data: "b" }),
+		});
 		other.close();
 	});
 
@@ -359,16 +361,23 @@ describe("persisted: other tabs", () => {
 
 describe("persisted: throttle and defer", () => {
 	it("throttle writes the first change at once and the last one after the wait", async () => {
-		const p = make(persisted("ca:t:a", { n: 0 }, { throttle: 40 }));
-		p.current.n = 1;
-		await tick();
-		expect(stored("ca:t:a").data.n).toBe(1);
-		p.current.n = 2;
-		p.current.n = 3;
-		await tick();
-		expect(stored("ca:t:a").data.n).toBe(1);
-		await new Promise((r) => setTimeout(r, 80));
-		expect(stored("ca:t:a").data.n).toBe(3);
+		jest.useFakeTimers();
+		try {
+			const p = make(persisted("ca:t:a", { n: 0 }, { throttle: 40 }));
+			p.current.n = 1;
+			await tick();
+			expect(stored("ca:t:a").data.n).toBe(1);
+			p.current.n = 2;
+			p.current.n = 3;
+			await tick();
+			expect(stored("ca:t:a").data.n).toBe(1);
+			jest.advanceTimersByTime(39);
+			expect(stored("ca:t:a").data.n).toBe(1);
+			jest.advanceTimersByTime(1);
+			expect(stored("ca:t:a").data.n).toBe(3);
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 
 	it("flush writes a waiting change now", async () => {

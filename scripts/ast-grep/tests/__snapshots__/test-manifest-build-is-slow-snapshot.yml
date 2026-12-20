@@ -1,0 +1,8 @@
+id: test-manifest-build-is-slow
+snapshots:
+  "const m = await buildManifest({ root });":
+    labels:
+    - source: buildManifest({ root })
+      style: primary
+      start: 16
+      end: 39

@@ -1,0 +1,13 @@
+id: test-no-browser-launch
+language: TypeScript
+severity: error
+message: "a unit test starts a browser: 5.x runs no browser test (#1769); test the logic in the unit suite or the DOM layer"
+note: "#331: the 4.4.0 release failed in Verify on a chromium.launch() in a unit file. Was a regex in tests/unit-suite.test.ts."
+files: ["packages/ui/tests/*.test.ts", "packages/ui/tests/*.slow.ts"]
+rule:
+  any:
+    - kind: import_statement
+      has: { field: source, regex: "^['\"](playwright|@playwright/test)['\"]$" }
+    - pattern: $BROWSER.launch($$$)
+constraints:
+  BROWSER: { regex: "^(chromium|webkit|firefox)$" }

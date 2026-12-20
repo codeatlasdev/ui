@@ -1,0 +1,28 @@
+id: test-no-browser-launch
+snapshots:
+  const browser = await chromium.launch();:
+    labels:
+    - source: chromium.launch()
+      style: primary
+      start: 22
+      end: 39
+  "import { chromium } from \"playwright\";":
+    labels:
+    - source: import { chromium } from "playwright";
+      style: primary
+      start: 0
+      end: 38
+    - source: "\"playwright\""
+      style: secondary
+      start: 25
+      end: 37
+  "import { test } from \"@playwright/test\";":
+    labels:
+    - source: import { test } from "@playwright/test";
+      style: primary
+      start: 0
+      end: 40
+    - source: "\"@playwright/test\""
+      style: secondary
+      start: 21
+      end: 39

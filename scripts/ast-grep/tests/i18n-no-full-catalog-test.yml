@@ -1,0 +1,10 @@
+id: i18n-no-full-catalog
+valid:
+  - import { button } from "../../i18n/groups/button.js";
+  - import { useMessages } from "../../i18n/state.svelte.js";
+  - import { useLocale } from "../i18n/index.js";
+invalid:
+  - import { getMessages } from "../../i18n/all.js";
+  - import * as all from "../i18n/all";
+  - import { useT } from "../../i18n/index.js";
+  - import { getMessages } from "@codeatlasdev/ui";

@@ -1,3 +1,8 @@
 {
-	"recommendations": ["oxc.oxc-vscode", "svelte.svelte-vscode", "editorconfig.editorconfig"]
+	"recommendations": [
+		"oxc.oxc-vscode",
+		"ast-grep.ast-grep-vscode",
+		"svelte.svelte-vscode",
+		"editorconfig.editorconfig"
+	]
 }

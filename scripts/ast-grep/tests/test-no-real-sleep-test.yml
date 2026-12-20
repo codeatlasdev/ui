@@ -1,0 +1,9 @@
+id: test-no-real-sleep
+valid:
+  - await Bun.sleep(0);
+  - "const tick = () => new Promise<void>((r) => setTimeout(r, 0));"
+  - setTimeout(() => (saving = false), 900);
+invalid:
+  - await Bun.sleep(25);
+  - "await new Promise((r) => setTimeout(r, 80));"
+  - "const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));"

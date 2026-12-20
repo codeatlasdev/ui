@@ -1,0 +1,24 @@
+id: test-tmpdir-cleanup
+snapshots:
+  "const d = mkdtempSync(join(tmpdir(), \"x-\"));":
+    labels:
+    - source: const d = mkdtempSync(join(tmpdir(), "x-"));
+      style: primary
+      start: 0
+      end: 44
+    - source: mkdtempSync(join(tmpdir(), "x-"))
+      style: secondary
+      start: 10
+      end: 43
+  "const d = tmpDir(\"x\");\nafterAll(() => {});\n":
+    labels:
+    - source: |
+        const d = tmpDir("x");
+        afterAll(() => {});
+      style: primary
+      start: 0
+      end: 43
+    - source: tmpDir("x")
+      style: secondary
+      start: 10
+      end: 21
