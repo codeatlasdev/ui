@@ -17,7 +17,7 @@ Setup is in [Installation](/docs/getting-started/installation/) (`caUI(theme)` w
 | Any component (`Button`, `Card`, `Dialog`…) | as a Svelte component | renders to HTML at build; add `client:visible` (or `client:load`) only when it must react to input |
 | `<Seo>` | **no** | Astro drops `<svelte:head>`; in dev `caUI` prints a `[ca-ui] <Seo>` warning. Use `seoHead` |
 | `Image` | no | use `astro:assets` (below) |
-| `RouteAnnouncer`, `colorScheme.init()` from a component | no | a static site reloads per page; `init` writes `colorScheme.init()` into the layout's client `<script>` |
+| `RouteAnnouncer`, `colorScheme.init()` from a component | no | a static site reloads per page; call `colorScheme.init()` from the layout's client `<script>` when a page needs it (`init` prints that script, it does not write it) |
 
 The page landmark rule is the same: exactly one `<main id="main" tabindex="-1">` in the layout, and a skip link to it before the header.
 

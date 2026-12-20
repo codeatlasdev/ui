@@ -90,7 +90,7 @@ For each file below, `init` creates it when it is missing, or patches it when it
 | `src/lib/messages.ts` | the app copy the scaffold shows (`export const m = { appTitle }`): templates read `{m.appTitle}`, so `codeatlas-ui lint` stays clean. `--with pwa` adds the `offline` keys the offline page reads. See [app copy](/docs/getting-started/app-copy/) | left alone; `--with pwa` adds `offline` only to the file `init` wrote itself |
 | `vite.config.ts` | `caThemePlugin(theme)` and `caErrorPlugin({ scaffold: true, theme })`, appended to `plugins`, in one `@codeatlasdev/ui/vite` import (plus `import { theme } from "./src/lib/theme.ts"`) | adds only the plugin that is missing |
 | `src/hooks.server.ts` | `handle = sequence(caThemeHandle(theme))` and `handleError = createErrorHandler()` | adds only what is missing; reports `manual` if you already define a `handle` of your own; never touches your `handleError` |
-| `src/routes/+layout.svelte` | the stylesheet import, `colorScheme.init()` in `onMount` and a default `<Seo>` (title from `m.appTitle`, canonical from `page.url`) | adds only what is missing; an existing `<Seo>` is kept |
+| `src/routes/+layout.svelte` | the stylesheet import, `colorScheme.init()` in `onMount`, a default `<Seo>` (title from `m.appTitle`, canonical from `page.url`), and `<OverlayHistory />` only when the app already imports a `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `MobilePane`, `CommandPalette`, `Lightbox` or `MasterDetail` (otherwise a note says how to add it later) | adds only what is missing; an existing `<Seo>` is kept |
 
 That layout `<Seo>` is a placeholder, not a default a page overrides. Each `<Seo>` writes its own tags into `<head>`; only the `<title>` is replaced by the page's (the last one rendered wins). The `description`, `canonical`, `og:*` and `twitter:*` tags of the layout and of a page that has its own `<Seo>` would both be in the document. Delete the layout `<Seo>` as soon as the pages carry theirs, or keep it and give the pages no `<Seo>` of their own (see [SEO](/docs/getting-started/seo/#the-seo-component)).
 | `src/app.html` | the viewport meta with `viewport-fit=cover, interactive-widget=resizes-content` | rewrites only the viewport meta; reports `manual` when there is none |
@@ -275,7 +275,7 @@ Use the integration together with `@astrojs/svelte`. `caUI` puts the theme (font
 |---|---|---|
 | `src/theme.ts` | the shared `theme` object (`defaultPreset: "amber"`, `defaultScheme: "system"`) | left alone |
 | `astro.config.mjs` (or `.ts`, `.js`, `.mts`) | `caUI(theme)` and `svelte()` first in `integrations`, with their imports | adds each one unless `caUI(` / `svelte(` is already there; reports `manual` when there is no `integrations: [` array. `init` cannot install `@astrojs/svelte`: when it is not in `package.json` it prints a `note` to run `npx astro add svelte` |
-| the first `.astro` file in `src/layouts` that renders `<html>` | the stylesheet import, the viewport meta and a client `<script>` that calls `colorScheme.init()` | adds only what is missing; reports `manual` when there is no `</body>` for the script |
+| the first `.astro` file in `src/layouts` that renders `<html>` | the stylesheet import and the viewport meta. No client `<script>`: a static page ships no JavaScript of its own, and the note at the end prints the script to add when a page needs it (below) | adds only what is missing |
 | `src/layouts/Base.astro` | created only when `src/layouts` has no layout that renders `<html>` | not applicable |
 
 ```sh
@@ -299,7 +299,7 @@ import type { ThemeOptions } from "@codeatlasdev/ui/astro";
 export const theme: ThemeOptions = { defaultPreset: "amber", defaultScheme: "system" };
 ```
 
-Import the stylesheet once in your base layout, add the viewport meta and start the store from a client script, so theme switches and OS scheme changes stay in sync on the page:
+Import the stylesheet once in your base layout and add the viewport meta. The theme paints right with no JavaScript (`caUI` puts its script in the head). When a page switches the theme, should follow the OS scheme while it is open, or opens a `Dialog` or `Sheet` that Back should close, start the store and the overlay-history bridge from a client script:
 
 ```astro
 ---
@@ -316,8 +316,9 @@ import "@codeatlasdev/ui/styles/global.css";
   <body>
     <slot />
     <script>
-      import { colorScheme } from "@codeatlasdev/ui";
+      import { bridgeOverlaysToHistory, colorScheme } from "@codeatlasdev/ui";
       colorScheme.init();
+      bridgeOverlaysToHistory();
     </script>
   </body>
 </html>
