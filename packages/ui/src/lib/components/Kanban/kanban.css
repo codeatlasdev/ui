@@ -428,14 +428,19 @@
   }
   /* Bare cards: the card snippet draws its own box. */
   .ca-kanban--bare .ca-kanban__card { border-width: 0; background: transparent; border-radius: 0; }
+  /* A name, count and summary that do not fit on one line (a long stage name, the text spacing of WCAG 1.4.12) wrap:
+     the summary goes below instead of cutting the name (#1820). With `rows` the heads share a sticky row of fixed
+     height, so they keep one line. */
   .ca-kanban__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--ca-space-2);
+    gap: 0 var(--ca-space-2);
     flex: none;
     min-height: var(--ca-space-10);
     padding: 0 var(--ca-space-3);
   }
+  .ca-kanban__colhead .ca-kanban__head { flex-wrap: nowrap; column-gap: var(--ca-space-2); }
   .ca-kanban__rail {
     align-self: stretch;
     width: var(--ca-space-1);
@@ -445,7 +450,7 @@
   }
   .ca-kanban__title {
     margin: 0;
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
