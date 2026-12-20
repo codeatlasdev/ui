@@ -10,9 +10,12 @@
     /** Required for icon-only items (no `label`). */
     'aria-label'?: string;
   }
+
+  /** The value of a group in mode `M`: one `T` (`''` once cleared) for `single`, `T[]` for `multiple`, either when `M` is only known at run time. */
+  export type ToggleGroupValue<T extends string, M extends 'single' | 'multiple'> = M extends 'multiple' ? T[] : T | '';
 </script>
 
-<script lang="ts" generics="T extends string = string">
+<script lang="ts" generics="T extends string = string, M extends 'single' | 'multiple' = 'single'">
   import { untrack } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { rovingFocus } from '../../primitives/index.js';
@@ -34,26 +37,22 @@
     'aria-label'?: string;
   }
   /**
-   * `T` is inferred from `items`, so a literal union (`'list' | 'grid'`) stays narrow (#1235).
+   * `T` is inferred from `items`, so a literal union (`'list' | 'grid'`) stays narrow (#1235); `M` from
+   * `type` (`single` when omitted, both shapes for a `type` only known at run time), so `onchange` is typed
+   * by the mode written, with no annotation (#1806).
    * `single`: `value` is one `T`, or `''` once the pressed item is pressed again (not with `required`).
    * `multiple`: `value` is the pressed `T[]`, in the order of `items`.
-   * The first branch (both shapes) is what a `type` only known at run time gets.
    */
-  type Props = Common &
-    (
-      | {
-          /** `single` (radios, one tab stop) or `multiple` (independent toggle buttons). */
-          type?: 'single' | 'multiple';
-          /** Bindable. `T` for single (`''` once cleared), `T[]` for multiple. */
-          value?: T | '' | T[];
-          onchange?: (value: T | '' | T[]) => void;
-        }
-      | { type?: 'single'; value?: T | ''; onchange?: (value: T | '') => void }
-      | { type: 'multiple'; value?: T[]; onchange?: (value: T[]) => void }
-    );
+  interface Props extends Common {
+    /** `single` (radios, one tab stop) or `multiple` (independent toggle buttons). */
+    type?: M;
+    /** Bindable. `T` for single (`''` once cleared), `T[]` for multiple. */
+    value?: ToggleGroupValue<T, M>;
+    onchange?: (value: ToggleGroupValue<T, M>) => void;
+  }
 
   let {
-    type = 'single',
+    type = 'single' as M,
     value = $bindable(),
     items,
     size = 'md',
@@ -66,14 +65,21 @@
     onchange,
     ...rest
   }: Props = $props();
-  // The union is for callers; inside, one callback shape for both modes.
-  const emit = (next: T | '' | T[]) => (onchange as ((v: T | '' | T[]) => void) | undefined)?.(next);
+  // The mode-typed props are for callers; inside, one shape for both modes, written in one place.
+  type Value = T | '' | T[];
+  const write = (next: Value, notify = true) => {
+    value = next as ToggleGroupValue<T, M>;
+    if (notify) (onchange as ((v: Value) => void) | undefined)?.(next);
+  };
 
   // Normalise bindable value so it always has the shape matching `type`.
-  if (value === undefined) value = untrack(() => (type === 'multiple' ? [] : ''));
+  if (value === undefined) untrack(() => write(type === 'multiple' ? [] : '', false));
 
   const multiple = $derived(type === 'multiple');
-  const selected = $derived(Array.isArray(value) ? value : value ? [value] : []);
+  const selected = $derived.by((): T[] => {
+    const v = value as Value | undefined;
+    return Array.isArray(v) ? v : v ? [v] : [];
+  });
 
   function toggle(item: ToggleGroupItem<T>) {
     if (disabled || item.disabled) return;
@@ -83,13 +89,10 @@
         ? selected.filter((v) => v !== item.value)
         : // keep the order of `items`, not click order
           items.map((i) => i.value).filter((v) => v === item.value || selected.includes(v));
-      value = next;
-      emit(next);
+      write(next);
     } else {
       // Pressing the active item again clears a single group (unless `required`, returned above).
-      const next: T | '' = selected[0] === item.value ? '' : item.value;
-      value = next;
-      emit(next);
+      write(selected[0] === item.value ? '' : item.value);
     }
   }
 

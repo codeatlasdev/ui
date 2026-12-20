@@ -39,5 +39,5 @@ In `single` mode the user can press the active item again to clear the selection
   { name: "required", type: "boolean", default: "false", description: "Keep a selection. Pressing the active item (the last pressed one for multiple) does not clear it." },
   { name: "aria-label", type: "string", description: "Accessible name of the group." },
   { name: "class", type: "string", description: "Extra classes on the root." },
-  { name: "onchange", type: "(value: T | '') => void | (value: T[]) => void", description: "Called on every change; typed by type: T | '' for single, T[] for multiple." },
+  { name: "onchange", type: "(value: ToggleGroupValue<T, M>) => void", description: "Called on every change. The mode is inferred from `type`, so the parameter needs no annotation: T | '' for single (or no `type`), T[] for multiple, either for a `type` only known at run time." },
 ]} />
