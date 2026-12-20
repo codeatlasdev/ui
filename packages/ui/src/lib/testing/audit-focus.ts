@@ -5,14 +5,10 @@
  */
 
 import { installSelector } from "./detectors/selector.js";
+import { type FocusIndicator, showsFocus } from "./focus-paint.js";
 import type { DetectorFinding } from "./release-audit.js";
 
-/** What an element paints that can show focus: its outline and its box-shadow. */
-export interface FocusIndicator {
-	outlineWidth: number;
-	outlineStyle: string;
-	boxShadow: string;
-}
+export type { FocusIndicator };
 
 /** One stop of the Tab order, as measured by {@link collectFocusStops}. */
 export interface FocusStop extends FocusIndicator {
@@ -27,8 +23,8 @@ export interface FocusStop extends FocusIndicator {
 	ring?: FocusIndicator;
 }
 
-const shows = (i: FocusIndicator) =>
-	(i.outlineStyle !== "none" && i.outlineWidth > 0) || (!!i.boxShadow && i.boxShadow !== "none");
+/** The wrappers that draw a control's focus for it: a field's box and a `data-ca-ring` group. */
+const RING_HOSTS = "[data-ca-field-ring], [data-ca-ring]";
 
 const SKIP_LABEL = /skip|pular|saltar|ir para|ver al contenido|aller au contenu/i;
 
@@ -61,7 +57,7 @@ export function focusFindings(input: {
 				});
 			return;
 		}
-		if (!shows(s) && !(s.ring && shows(s.ring)))
+		if (!showsFocus(s) && !(s.ring && showsFocus(s.ring)))
 			out.push({
 				rule: "focus-indicator",
 				severity: "serious",
@@ -79,8 +75,23 @@ export interface FocusPageLike {
 	keyboard: { press: (key: string) => Promise<void> };
 }
 
+/**
+ * Waits (up to `max` ms) for the transitions of the focused control and of its ring host to end: a field's ring
+ * fades in, and read at once it is still transparent. Self-contained (Playwright serialises it).
+ */
+async function settleFocus({ hosts, max }: { hosts: string; max: number }): Promise<void> {
+	const el = document.activeElement;
+	const finite = [el, el?.parentElement?.closest(hosts)]
+		.flatMap((e) => e?.getAnimations() ?? [])
+		.filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+	await Promise.race([
+		Promise.allSettled(finite.map((a) => a.finished)),
+		new Promise((resolve) => setTimeout(resolve, max)),
+	]);
+}
+
 /** Reads the focused element. Self-contained (Playwright serialises it). `null` when focus is on the page itself. */
-function readFocus(): FocusStop | null {
+function readFocus(hosts: string): FocusStop | null {
 	const el = document.activeElement;
 	if (!el || el === document.body || el === document.documentElement) return null;
 	// The page's one selector, installed by `collectFocusStops` first (detectors/selector.ts, #1757).
@@ -94,7 +105,7 @@ function readFocus(): FocusStop | null {
 			boxShadow: cs.boxShadow,
 		};
 	};
-	const wrap = el.parentElement?.closest("[data-ca-field-ring], [data-ca-ring]");
+	const wrap = el.parentElement?.closest(hosts);
 	return {
 		selector: sel(el),
 		label: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 60),
@@ -112,7 +123,8 @@ export async function collectFocusStops(page: FocusPageLike, max = 40): Promise<
 	const stops: FocusStop[] = [];
 	for (let i = 0; i < max; i++) {
 		await page.keyboard.press("Tab");
-		const s: FocusStop | null = await page.evaluate(readFocus);
+		await page.evaluate(settleFocus, { hosts: RING_HOSTS, max: 1000 });
+		const s: FocusStop | null = await page.evaluate(readFocus, RING_HOSTS);
 		if (!s || (stops.length && s.selector === stops[0].selector)) break;
 		stops.push(s);
 	}

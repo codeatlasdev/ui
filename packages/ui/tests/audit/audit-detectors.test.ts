@@ -180,6 +180,26 @@ describe("focusFindings", () => {
 		const f = focusFindings({ viewport, stops: [stop({ ...bare, ring: bare })] });
 		expect(f.map((x) => x.rule)).toEqual(["focus-indicator"]);
 	});
+
+	// The start of a ring transition, read as computed style: a shadow is there but paints nothing.
+	it("a transparent or zero-size shadow is not a ring", () => {
+		for (const boxShadow of [
+			"oklab(0 0 0 / 0) 0px 0px 0px 0px",
+			"rgba(0, 0, 0, 0) 0px 0px 0px 2px",
+			"rgb(0, 0, 255) 0px 0px 0px 0px",
+			"transparent 0px 0px 0px 3px",
+		])
+			expect(
+				focusFindings({ viewport, stops: [stop({ ...bare, ring: { ...bare, boxShadow } })] }).map(
+					(x) => x.rule
+				)
+			).toEqual(["focus-indicator"]);
+	});
+
+	it("any visible layer of a stacked shadow is a ring", () => {
+		const boxShadow = "oklab(0 0 0 / 0) 0px 0px 0px 0px, oklch(0.81 0.13 264.2) 0px 0px 0px 2px";
+		expect(focusFindings({ viewport, stops: [stop({ ...bare, boxShadow })] })).toEqual([]);
+	});
 });
 
 describe("clsFindings", () => {
