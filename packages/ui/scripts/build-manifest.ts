@@ -66,12 +66,12 @@ export {
 	exportGroups,
 	exportsMarkdown,
 	incorrectCorrectMarkdown,
-	NEEDS,
 	needTable,
 	skillReferences,
 	tokensMarkdown,
 	withNeedTable,
 } from "./manifest/skill.ts";
+export { NEEDS } from "./manifest/skill-needs.ts";
 export type { ManifestDataAttribute, ManifestPart, ManifestStyling } from "./manifest/styling.ts";
 export { extractClasses } from "./manifest/classes.ts";
 export {

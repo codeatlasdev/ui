@@ -12,7 +12,7 @@
 	"packages/ui/scripts/manifest/demos.ts": 359,
 	"packages/ui/scripts/manifest/exports.ts": 240,
 	"packages/ui/scripts/manifest/rules.ts": 189,
-	"packages/ui/scripts/manifest/skill.ts": 377,
+	"packages/ui/scripts/manifest/skill.ts": 328,
 	"packages/ui/scripts/manifest/tokens.ts": 314,
 	"packages/ui/scripts/mdx-to-markdown.ts": 188,
 	"packages/ui/scripts/size-limit.ts": 369,
