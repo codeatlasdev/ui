@@ -1,25 +1,11 @@
-import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { afterEach, describe, expect, it, mock } from "bun:test";
+import { frame, type HeldExit, holdExit } from "../../../../tests/_helpers/dom-layer/exit.ts";
 import { press, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { layers } from "../../stores/layers.svelte.ts";
 import Dialog from "./Dialog.svelte";
 
-/** An exit animation that plays until `finish()`: the presence keeps the closing node until it settles. */
-function holdExit() {
-	let finish = () => {};
-	const finished = new Promise<void>((resolve) => (finish = resolve));
-	const exit = {
-		playState: "running",
-		effect: { getComputedTiming: () => ({ endTime: 250 }) },
-		finished,
-	} as unknown as Animation;
-	const spy = spyOn(HTMLElement.prototype, "getAnimations").mockImplementation(() => [exit]);
-	return { finish, restore: () => spy.mockRestore() };
-}
-
-const frame = () => new Promise((r) => requestAnimationFrame(r));
-
 describe("Dialog reopened during its exit (#1789)", () => {
-	let exit: { finish(): void; restore(): void } | undefined;
+	let exit: HeldExit | undefined;
 	afterEach(() => exit?.restore());
 
 	/** Open, close, and open again while the exit animation still plays. */

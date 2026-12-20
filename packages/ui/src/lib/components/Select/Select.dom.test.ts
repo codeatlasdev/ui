@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { autosaveState, expectNoStatus } from "../../../../tests/_helpers/dom-layer/autosave.ts";
+import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
 import {
 	byRole,
 	checkA11y,
@@ -9,12 +10,7 @@ import {
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Select from "./Select.svelte";
 
-// happy-dom has no popover API; the list only needs the calls to exist (placement and top layer are browser-layer facts).
-beforeAll(() => {
-	const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-	proto.showPopover ??= () => {};
-	proto.hidePopover ??= () => {};
-});
+stubPopoverApi();
 
 const options = [
 	{ value: "ask", label: "Ask" },
