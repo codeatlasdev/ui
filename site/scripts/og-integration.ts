@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 import { brandHash, ogCard, renderMark, renderOgImage, resolveBrand } from "@codeatlasdev/ui/vite";
 import { chromium } from "@playwright/test";
 import type { AstroIntegration } from "astro";
-import { evict, STORES, type Store } from "../../scripts/caches.ts";
-import { cpuCap } from "../../scripts/cpu-cap.ts";
+import { evict, STORES, type Store } from "../../scripts/lib/caches.ts";
+import { cpuCap } from "../../scripts/lib/cpu-cap.ts";
 import { theme } from "../src/theme.ts";
 import { placeCard } from "./og-cache.ts";
 
@@ -106,7 +106,7 @@ export function ogCards(): AstroIntegration {
 				} finally {
 					await browser.close();
 				}
-				// age and size cap come from the one table of caches (scripts/caches.ts)
+				// age and size cap come from the one table of caches (scripts/lib/caches.ts)
 				const pruned = evict(STORES.find((s) => s.name === "og cards") as Store).removed;
 				logger.info(
 					`${todo.length} social cards in ${relative(process.cwd(), outDir)} (${hits} from the cache, ${pruned} stale ones pruned)`

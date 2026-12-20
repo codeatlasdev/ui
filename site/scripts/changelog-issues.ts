@@ -4,7 +4,7 @@
  * release tag and `--until` (default now), with its kind and group, read from GitHub with `gh`. It is the "every
  * issue closed" list and the weekly chart of a release page, so none of it is typed by hand.
  *
- *   bun scripts/changelog-issues.ts <version> [--until YYYY-MM-DD]
+ *   bun site/scripts/changelog-issues.ts <version> [--until YYYY-MM-DD]
  *
  * The range starts at the commit time of the previous tag (`@codeatlasdev/ui@<prev>`). Issues closed as not planned
  * or as duplicates are left out: they are not work the release carries. Re-running it overwrites the file.
@@ -12,15 +12,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-	groupOfIssue,
-	type IssueKind,
-	type ReleaseIssues,
-} from "../site/src/lib/changelog/issues.ts";
+import { run } from "../../scripts/lib/proc.ts";
+import { groupOfIssue, type IssueKind, type ReleaseIssues } from "../src/lib/changelog/issues.ts";
 import { previousTag } from "./changelog-data.ts";
-import { run } from "./lib/proc.ts";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = join(ROOT, "site/src/data/changelog-issues");
 
 const sh = (cmd: string, ...args: string[]) => run(cmd, args, { cwd: ROOT }).out;

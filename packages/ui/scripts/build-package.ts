@@ -7,15 +7,15 @@
  *   CA_BUILD_COLD=1   always build (the release gate sets it: a release is never built from a cache)
  *
  * The stamp is `dist/.ca-input-hash`, written after the last step succeeded, so a build that failed halfway
- * leaves no stamp and the next one runs. The key is `scripts/content-hash.ts`: the bytes on disk, uncommitted edits
+ * leaves no stamp and the next one runs. The key is `packages/ui/scripts/content-hash.ts`: the bytes on disk, uncommitted edits
  * included, plus the versions of the tools that transform them. `dist/` missing means no stamp, so it builds.
  * The generated files the manifest step writes into the tree (`site/public/api/v1`, the skill's API.md) are inputs
  * of nothing here and unchanged when the inputs are, so skipping them leaves the tree as a build would.
  */
 import { existsSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
-import { contentKey, upToDate } from "../../../scripts/content-hash.ts";
 import { INPUTS, PKG, ROOT, toolVersions } from "./build-inputs.ts";
+import { contentKey, upToDate } from "./content-hash.ts";
 
 const stamp = join(PKG, "dist/.ca-input-hash");
 
@@ -29,7 +29,7 @@ if (!process.env.CA_BUILD_COLD && existsSync(join(PKG, "dist/index.js")) && upTo
 
 const steps = [
 	["svelte-package", "-i", "src/lib"],
-	["bun", "../../scripts/prune-dist.js", "dist"],
+	["bun", "scripts/prune-dist.ts", "dist"],
 	["bun", "scripts/build-manifest.ts"],
 	["bun", "scripts/build-equivalents.ts"],
 	["bun", "scripts/build-skills.ts"],

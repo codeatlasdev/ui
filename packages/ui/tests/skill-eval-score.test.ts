@@ -8,8 +8,8 @@ import {
 	scoreReview,
 	statesFound,
 	unmatchedDefects,
-} from "../../../scripts/skill-eval/score.ts";
-import type { Defect } from "../../../scripts/skill-eval/types.ts";
+} from "../../../tools/skill-eval/score.ts";
+import type { Defect } from "../../../tools/skill-eval/types.ts";
 import { finding, review } from "./skill-eval-fixtures.ts";
 
 // #1587: the harness scores a run from detector output, never from a model's opinion. These are the rules

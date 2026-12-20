@@ -4,18 +4,18 @@ import {
 	parseClaude,
 	parseCodexRollout,
 	parseModel,
-} from "../../../scripts/skill-eval/agents.ts";
-import { aggregate, pairedDifferences } from "../../../scripts/skill-eval/aggregate.ts";
-import { compareReports } from "../../../scripts/skill-eval/compare.ts";
+} from "../../../tools/skill-eval/agents.ts";
+import { aggregate, pairedDifferences } from "../../../tools/skill-eval/aggregate.ts";
+import { compareReports } from "../../../tools/skill-eval/compare.ts";
 import {
 	armLabel,
 	codexConfig,
 	layerCommand,
 	pointMcpAtLocalBuild,
 	variantsOf,
-} from "../../../scripts/skill-eval/layer.ts";
-import { renderReport } from "../../../scripts/skill-eval/report.ts";
-import { runId } from "../../../scripts/skill-eval/run.ts";
+} from "../../../tools/skill-eval/layer.ts";
+import { renderReport } from "../../../tools/skill-eval/report.ts";
+import { runId } from "../../../tools/skill-eval/run.ts";
 import { reportOf, run } from "./skill-eval-fixtures.ts";
 
 // #1587 with #1586: the `with` arm is what `codeatlas-ui init --agents <agent> --write` writes, and what the

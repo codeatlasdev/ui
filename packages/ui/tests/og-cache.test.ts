@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { evict, STORES, type Store } from "../../../scripts/caches";
+import { evict, STORES, type Store } from "../../../scripts/lib/caches.ts";
 import { cardKey, placeCard } from "../../../site/scripts/og-cache";
 import { cleanTmp, tmpDir } from "./tmp";
 
@@ -69,7 +69,7 @@ describe("og card cache pruning", () => {
 		const t = new Date(Date.now() - days * DAY);
 		utimesSync(path, t, t);
 	};
-	// the store the build prunes with (scripts/caches.ts), pointed at a scratch directory
+	// the store the build prunes with (scripts/lib/caches.ts), pointed at a scratch directory
 	const store = (dir: string): Store => ({
 		...(STORES.find((s) => s.name === "og cards") as Store),
 		dir,

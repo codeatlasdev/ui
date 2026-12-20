@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { aggregate, pairedDifferences } from "../../../scripts/skill-eval/aggregate.ts";
-import { renderReport } from "../../../scripts/skill-eval/report.ts";
+import { aggregate, pairedDifferences } from "../../../tools/skill-eval/aggregate.ts";
+import { renderReport } from "../../../tools/skill-eval/report.ts";
 import { finding, reportOf, run } from "./skill-eval-fixtures.ts";
 
 const build = () => {

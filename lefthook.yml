@@ -14,8 +14,8 @@ pre-commit:
 commit-msg:
   jobs:
     - name: conventional commit
-      run: bun scripts/commit-msg.ts {1}
+      run: bun scripts/workflow/commit-msg.ts {1}
 pre-push:
   jobs:
     - name: quick check (oxlint + oxfmt + affected unit tests)
-      run: bun scripts/pre-push.ts
+      run: bun scripts/workflow/pre-push.ts

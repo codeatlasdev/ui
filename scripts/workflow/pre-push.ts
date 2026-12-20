@@ -2,15 +2,15 @@
 // pre-push (lefthook.yml): a seconds-long check of what the branch changed, not the full `validate` (#1324).
 //
 // `validate` (~30 s on the owner's machine, ~10 min on Windows with Defender) already runs where it decides
-// something: in the land gate (scripts/issue-land.ts, on the tree rebased onto main), and CI (.github/workflows/ci.yml)
+// something: in the land gate (scripts/workflow/issue-land.ts, on the tree rebased onto main), and CI (.github/workflows/ci.yml)
 // runs its fast part on every PR. Running it on each contributor push paid that cost N times for nothing.
 // Here: oxlint + oxfmt --check on the files changed since origin/main, and the unit tests whose module graph reaches them.
 //
 //   CA_PREPUSH=full git push     run the full `validate` instead (it skips a tree that already passed it)
 import { existsSync } from "node:fs";
+import { git, lines, run } from "../lib/proc.ts";
+import { unitTestArgs, unitTestEnv } from "../test/unit-tests.ts";
 import { isClean, isGated, treeOf } from "./gated.ts";
-import { git, lines, run } from "./lib/proc.ts";
-import { unitTestArgs, unitTestEnv } from "./unit-tests.ts";
 
 const sh = (cmd: string, args: string[], env: Record<string, string> = {}) =>
 	run(cmd, args, { inherit: true, check: false, env }).code;
@@ -37,6 +37,8 @@ const lint =
 	sh("bunx", ["oxlint", "--quiet", unmatched, ...files]) ||
 	sh("bunx", ["oxfmt", "--check", unmatched, ...files]) ||
 	sh("bunx", ["ast-grep", "scan", ...files]) ||
-	(files.some((f) => f.startsWith("scripts/ast-grep/")) ? sh("bunx", ["ast-grep", "test"]) : 0);
+	(files.some((f) => f.startsWith("scripts/lint/ast-grep/"))
+		? sh("bunx", ["ast-grep", "test"])
+		: 0);
 const unit = sh("bun", ["test", ...unitTestArgs(), `--changed=${base}`], unitTestEnv());
 process.exit(lint || unit);

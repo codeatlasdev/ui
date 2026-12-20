@@ -5,7 +5,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
-import { git } from "./lib/proc.ts";
+import { git } from "../lib/proc.ts";
 
 /** The `.git` directory every worktree of this clone shares. */
 export function gitCommonDir(cwd = process.cwd()): string {

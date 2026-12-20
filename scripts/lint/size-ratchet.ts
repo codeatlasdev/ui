@@ -1,18 +1,18 @@
 #!/usr/bin/env bun
 /**
- * `bun run lint:size` (#1690): no new god files, and the ones we have only shrink (engine: scripts/ratchet.ts).
+ * `bun run lint:size` (#1690): no new god files, and the ones we have only shrink (engine: scripts/lint/ratchet.ts).
  *
  * A source file is held to the limits of the codeatlas-dx skill (`limitOf`): a component 200 lines, a module 150, a
- * store or composable (`*.svelte.ts`) 80. A file that was already longer has a ceiling in `scripts/size-ratchet.json`.
+ * store or composable (`*.svelte.ts`) 80. A file that was already longer has a ceiling in `scripts/lint/size-ratchet.json`.
  * Counted: `.svelte`, `.astro`, `.ts`, `.js` under the package's sources, CLIs and scripts, the repo scripts and the
  * site's sources. Not counted: tests and their harnesses, generated files, type declarations.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isGenerated } from "./generated-paths.ts";
+import { isGenerated } from "../lib/generated-paths.ts";
 import { type Measure, runRatchet } from "./ratchet.ts";
 
-const ROOT = join(import.meta.dir, "..");
+const ROOT = join(import.meta.dir, "../..");
 const ROOTS = [
 	"packages/ui/src",
 	"packages/ui/bin",
@@ -21,6 +21,7 @@ const ROOTS = [
 	"site/src",
 	"site/scripts",
 	"site/functions",
+	"tools",
 ];
 const SKIP_DIR = /(^|\/)(node_modules|dist|tests|__screenshots__|__traces__|\.svelte-kit)\//;
 const TEST = /\.(test|spec|slow|e2e)\.|\.test\.svelte$|\.d\.ts$/;

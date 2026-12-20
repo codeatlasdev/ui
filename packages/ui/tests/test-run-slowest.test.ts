@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { cleanTmp, tmpDir } from "./tmp";
 
 // A budgeted run that goes over prints the slowest test files. The only writer of those timings was Vitest's
-// reporter, so after #1921 the list was always empty (#1925): scripts/unit-tests.ts now records what `bun test`
+// reporter, so after #1921 the list was always empty (#1925): scripts/test/unit-tests.ts now records what `bun test`
 // measured, and only the files this run touched, not the repo's balancing file.
 const ROOT = join(import.meta.dir, "../../..");
 afterAll(cleanTmp);
@@ -24,9 +24,9 @@ describe("test-run slowest files", () => {
 		const r = Bun.spawnSync(
 			[
 				process.execPath,
-				"scripts/test-run.ts",
+				"scripts/test/test-run.ts",
 				"bun",
-				"scripts/unit-tests.ts",
+				"scripts/test/unit-tests.ts",
 				"--timings=.bun-test-timings.json",
 				file,
 			],

@@ -7,9 +7,9 @@
 // `setDefaultTimeout` in the preload only reaches the first file of a run, and bunfig.toml has no timeout key.
 // `CA_UNIT_TIMEOUT` tells `tests/unit-timeout.test.ts` that the run came through here.
 //
-//   bun scripts/unit-tests.ts [bun test args…]     (`bun run test`, test:dom, test:ssr, validate)
+//   bun scripts/test/unit-tests.ts [bun test args…]     (`bun run test`, test:dom, test:ssr, validate)
 //
-// Under scripts/test-run.ts (`CA_TEST_TIMINGS` set) the run also records each file's duration, so a run over its
+// Under scripts/test/test-run.ts (`CA_TEST_TIMINGS` set) the run also records each file's duration, so a run over its
 // budget prints the slowest files (#1925; the only writer used to be Vitest's reporter, gone with #1921).
 
 import { appendFileSync, existsSync, readFileSync, rmSync } from "node:fs";

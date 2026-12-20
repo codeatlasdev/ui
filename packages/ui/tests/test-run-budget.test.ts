@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it, spyOn } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BUDGETS, report, slowest } from "../../../scripts/test-run";
+import { BUDGETS, report, slowest } from "../../../scripts/test/test-run.ts";
 import { cleanTmp, tmpDir } from "./tmp";
 
-// scripts/test-run.ts gives each command a wall-time budget: over it the run FAILS and prints the
+// scripts/test/test-run.ts gives each command a wall-time budget: over it the run FAILS and prints the
 // slowest tests, so slowness is a regression like any other. A budget is raised only in its own commit.
 afterAll(cleanTmp);
 

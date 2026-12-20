@@ -17,7 +17,7 @@ import { basename, join, resolve } from "node:path";
 import { $ } from "bun";
 import { blockingPrs, ownPr, type PrRef, prTitle } from "./issue-lib.ts";
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dir, "../..");
 const WORKTREES = resolve(ROOT, "..", `${basename(ROOT)}-worktrees`);
 const LABEL = "in progress";
 

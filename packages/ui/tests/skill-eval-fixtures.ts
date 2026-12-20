@@ -5,7 +5,7 @@ import type {
 	Report,
 	ReviewScore,
 	RunResult,
-} from "../../../scripts/skill-eval/types.ts";
+} from "../../../tools/skill-eval/types.ts";
 
 export const finding = (over: Partial<Finding> = {}): Finding => ({
 	rule: "literal-color",

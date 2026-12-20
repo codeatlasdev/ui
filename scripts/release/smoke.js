@@ -5,7 +5,7 @@
  *
  *   bun run release:check    lint + type check + build + tarball smoke test + pending changesets
  *   bun run release:check --keep  keep the smoke-test temp dir
- *   node scripts/release.js --smoke   tarball smoke test only (CI, right before publishing)
+ *   node scripts/release/smoke.js --smoke   tarball smoke test only (CI, right before publishing)
  *
  * The smoke test packs the library, installs the tarball into a fresh SvelteKit app with npm
  * and builds it: it catches broken `exports`, missing files and SSR import errors before CI.
@@ -16,7 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const pkgDir = path.join(root, "packages/ui");
 const args = new Set(process.argv.slice(2));
 

@@ -97,7 +97,7 @@ export function buildLlmsIndex(i: {
 	href?: (slug: string) => string;
 	version?: string;
 	counts?: { demos: number };
-	/** Open feature requests (`site/src/data/not-provided.json`, from `scripts/not-provided.ts`), #941. */
+	/** Open feature requests (`site/src/data/not-provided.json`, from `scripts/release/not-provided.ts`), #941. */
 	notProvided?: { number: number; title: string }[];
 }): string {
 	const html = i.href ?? ((slug: string) => `${SITE}/docs/${slug}/`);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { issueOf, previousTag } from "../../../scripts/changelog-data.ts";
+import { issueOf, previousTag } from "../../../site/scripts/changelog-data.ts";
 import { fallbackHighlights, mergeReleases } from "../../../site/src/lib/changelog/merge.ts";
 import {
 	AREA_OVERRIDES,
@@ -40,7 +40,7 @@ describe("parseSubject", () => {
 describe("areaOf", () => {
 	test("the subject decides before the files, a feature PR touches tests and docs too", () => {
 		expect(
-			areaOf("feat", "theme studio: presets", ["scripts/test-run.ts", "site/tests/x.spec.ts"])
+			areaOf("feat", "theme studio: presets", ["scripts/test/test-run.ts", "site/tests/x.spec.ts"])
 		).toBe("theme");
 	});
 	test("an override beats every rule", () => {

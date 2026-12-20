@@ -1,7 +1,7 @@
 // Guards the CSS rules that broke glass or layout in production before.
 // Run: bun scripts/lint-tokens.ts   (exit 1 on any violation; wired into `validate`)
 //
-// Declaration-level rules a CSS parser reads natively live in ast-grep (`scripts/ast-grep/rules`, #1918):
+// Declaration-level rules a CSS parser reads natively live in ast-grep (`scripts/lint/ast-grep/rules`, #1918):
 // css-backdrop-owner, css-backdrop-order, css-viewport-unit and media-literal (with an autofix). What stays here
 // needs a whole-file view, a selector test or syntax tree-sitter-css cannot parse (range media, layer lists):
 //

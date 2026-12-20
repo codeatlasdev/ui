@@ -1,6 +1,6 @@
 // Run by the Release workflow (.github/workflows/release.yml) on the pushed tag:
-//   bun scripts/release-meta.ts check <tag>    validates the tag, prints version=/channel= for $GITHUB_OUTPUT
-//   bun scripts/release-meta.ts notes <version> prints the GitHub Release body (CHANGELOG section + install)
+//   bun scripts/release/release-meta.ts check <tag>    validates the tag, prints version=/channel= for $GITHUB_OUTPUT
+//   bun scripts/release/release-meta.ts notes <version> prints the GitHub Release body (CHANGELOG section + install)
 import { readFileSync } from "node:fs";
 
 export const PREFIX = "@codeatlasdev/ui@";
@@ -10,7 +10,7 @@ export const PREFIX = "@codeatlasdev/ui@";
  * stamps the new version into the generated catalog ("Needs: @codeatlasdev/ui@<version>"), so the
  * manifest is rebuilt before `git add -A`; otherwise main keeps the previous stamp until an unrelated PR
  * rebuilds it. Which files that covers is `TREE_OUTPUTS` (packages/ui/scripts/build-manifest.ts), checked
- * against `scripts/generated-paths.ts`, the one list of generated files.
+ * against `scripts/lib/generated-paths.ts`, the one list of generated files.
  */
 export function versionSteps(): string[][] {
 	return [

@@ -1,5 +1,5 @@
+import { unitTestEnv } from "../test/unit-tests.ts";
 import { isClean, markGated, treeOf } from "./gated.ts";
-import { unitTestEnv } from "./unit-tests.ts";
 
 // `bun run validate`: every gate CI's validate job runs, in parallel where they don't depend
 // on each other. Output of each step is buffered and printed only if it fails.
@@ -9,7 +9,7 @@ import { unitTestEnv } from "./unit-tests.ts";
 //     test/config type check, package type check, site type check, size budget
 // The slowest step (unit tests, ~30 s) is queued first so it starts at once; nothing else waits for it.
 // Locally at most 4 steps run at once; CI runs the whole phase in parallel. `bun run validate` has a 90 s
-// budget (scripts/test-run.ts).
+// budget (scripts/test/test-run.ts).
 
 type Step = { name: string; cmd: string[]; cwd?: string };
 
@@ -31,7 +31,7 @@ const phase1: Step[] = [
 	// the 30 s budget of the shard they land in. One `bun test` runs them in parallel.
 	{
 		name: "slow unit tests",
-		cmd: ["bun", "scripts/unit-tests.ts", "--parallel", ...slowUnitFiles()],
+		cmd: ["bun", "scripts/test/unit-tests.ts", "--parallel", ...slowUnitFiles()],
 	},
 	{ name: "types (package)", cmd: ["bun", "run", "check"], cwd: "packages/ui" },
 	{ name: "types (site)", cmd: ["bun", "run", "check"], cwd: "site" },
@@ -84,5 +84,5 @@ for (const phase of [phase0, phase1]) {
 	if (!(await runPhase(phase))) process.exit(1);
 }
 console.log(`validate ok in ${((performance.now() - start) / 1000).toFixed(1)}s`);
-// A clean tree that passed is not validated again by the pre-push hook (scripts/pre-push.ts).
+// A clean tree that passed is not validated again by the pre-push hook (scripts/workflow/pre-push.ts).
 if (isClean()) markGated(treeOf());

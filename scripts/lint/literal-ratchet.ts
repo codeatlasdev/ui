@@ -2,18 +2,18 @@
 /**
  * `bun run lint:literals` (#1690): the library and the site hold themselves to the rule they give apps. Every value
  * is a token: a written-out colour, a raw px size or a rem/em spacing (the `hex`, `px` and `layout-css` rules of
- * `codeatlas-ui lint`, packages/ui/src/cli/ui-guard.ts) is counted per file on the ratchet engine (scripts/ratchet.ts).
- * A new file has none; a file that still has some has a ceiling in `scripts/literal-ratchet.json` and only goes down.
+ * `codeatlas-ui lint`, packages/ui/src/cli/ui-guard.ts) is counted per file on the ratchet engine (scripts/lint/ratchet.ts).
+ * A new file has none; a file that still has some has a ceiling in `scripts/lint/literal-ratchet.json` and only goes down.
  * A geometry the token scale lacks becomes a named component variable (`--ca-<component>-<property>: 3px` declared
  * once on the root): a custom property definition is the token, not a literal.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type GuardRule, guardSource } from "../packages/ui/src/cli/ui-guard.ts";
-import { isGenerated } from "./generated-paths.ts";
+import { type GuardRule, guardSource } from "../../packages/ui/src/cli/ui-guard.ts";
+import { isGenerated } from "../lib/generated-paths.ts";
 import { type Measure, runRatchet } from "./ratchet.ts";
 
-const ROOT = join(import.meta.dir, "..");
+const ROOT = join(import.meta.dir, "../..");
 const ROOTS = ["packages/ui/src/lib", "site/src"];
 /** The rules of `codeatlas-ui lint` that find a written-out value. */
 export const LITERAL_RULES: readonly GuardRule[] = ["hex", "px", "layout-css"];

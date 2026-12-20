@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cpuCap } from "../../../scripts/cpu-cap";
+import { cpuCap } from "../../../scripts/lib/cpu-cap.ts";
 
 /** #632: the tooling's workers are one number. */
 describe("cpuCap", () => {
@@ -19,7 +19,7 @@ describe("cpuCap", () => {
 // Nothing keeps its own worker count: every tool reads cpuCap().
 describe("no tool keeps its own worker count", () => {
 	const read = (p: string) => readFileSync(join(import.meta.dir, "../../..", p), "utf8");
-	it("the card renderer derives from scripts/cpu-cap", () => {
+	it("the card renderer derives from scripts/lib/cpu-cap.ts", () => {
 		for (const f of ["site/scripts/og-integration.ts"]) expect(read(f), f).toContain("cpu-cap");
 		expect(read("site/scripts/og-integration.ts")).not.toMatch(/CARD_WORKERS\s*=\s*4/);
 	});

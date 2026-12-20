@@ -1,5 +1,5 @@
 /**
- * `bun run test:full`: the release gate (`scripts/release.ts` runs it before versioning). Run under `--budget=full`.
+ * `bun run test:full`: the release gate (`scripts/release/release.ts` runs it before versioning). Run under `--budget=full`.
  * No browser: 5.x runs no Playwright (#1769).
  *
  *   1. package build        the unit tests that read `packages/ui/dist` and the site build both need it. A gate that
@@ -14,8 +14,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const testRun = (cmd: string[]) => [join(ROOT, "scripts/test-run.ts"), ...cmd];
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const testRun = (cmd: string[]) => [join(ROOT, "scripts/test/test-run.ts"), ...cmd];
 // the release gate builds the package from scratch, never from the input-hash skip (packages/ui/scripts/build-package.ts)
 const env = { ...process.env, E2E_PREBUILT: "1", CA_BUILD_COLD: "1" };
 const run = (cmd: string[], cwd = ROOT) =>

@@ -5,8 +5,8 @@ import {
 	parseClaude,
 	parseCodex,
 	unavailableReason,
-} from "../../../scripts/skill-eval/agents.ts";
-import { ModelGate } from "../../../scripts/skill-eval/run.ts";
+} from "../../../tools/skill-eval/agents.ts";
+import { ModelGate } from "../../../tools/skill-eval/run.ts";
 
 // #1634: a run whose agent never worked (account usage limit, auth, rate limit) measures the account, not the
 // model: in the first 5.0 baseline 100 of 105 codex rows were an exhausted quota scored as screens that did not

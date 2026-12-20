@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // What a test file may contain (no browser launch, no real sleeps, temp dirs removed, no manifest build in a unit
-// file, no browser runner in a DOM-layer test) is checked by the ast-grep rules in scripts/ast-grep/rules
+// file, no browser runner in a DOM-layer test) is checked by the ast-grep rules in scripts/lint/ast-grep/rules
 // (`bun run lint:ast`). This suite keeps what is about files existing, which a code rule cannot see.
 describe("unit suite", () => {
 	// #1769: 5.x runs no Playwright. A browser component test (`*.svelte.test.ts`, `*.vrt.test.ts`, Vitest browser mode)

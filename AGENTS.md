@@ -14,7 +14,7 @@ Instructions, not an overview: an evaluation of context files found that agents 
 4. Push; the hook takes under a second and CI (`ci.yml`, ≤ 30 s, no browser) runs on the PR. Keep the PR small (one issue, hours not days) and leave it as draft.
 5. Pick the next issue at once: never wait on CI, and never take an issue that shares a file with one in progress (same file = same queue; `bun run issue:status`).
 
-Every command is TypeScript or JavaScript run by Bun, so it behaves the same on Windows, macOS and Linux; never add a `sh` script, a `:`-joined `PATH` (use `path.delimiter`), or a `/`-only path split to the tooling. The one exception is the release smoke test (`node scripts/release.js --smoke`): it installs the tarball with npm and builds it under Node, the way a consumer does.
+Every command is TypeScript or JavaScript run by Bun, so it behaves the same on Windows, macOS and Linux; never add a `sh` script, a `:`-joined `PATH` (use `path.delimiter`), or a `/`-only path split to the tooling. The one exception is the release smoke test (`node scripts/release/smoke.js --smoke`): it installs the tarball with npm and builds it under Node, the way a consumer does.
 
 ---
 
@@ -43,8 +43,13 @@ packages/ui/                 publishable library (@codeatlasdev/ui)
   scripts/                   package build: themes, manifest + skill references, size budget, token lint
   tests/                     unit tests (`bun run test`); *.slow.ts run in validate only
 site/                        Astro docs site (ui.codeatlas.com.br); site/functions: Cloudflare Pages Functions
-scripts/                     repo tooling: dev, validate, issue workflow, release, ratchets, test runner
-scripts/ast-grep/            structural rules for the repo's conventions (`bun run lint:ast`)
+scripts/                     repo tooling, one folder per concern:
+  workflow/                  issue start/land/done, validate (the land gate), pre-push, commit-msg, dev, affected
+  lint/                      the ratchet engine and its size/literal/dupe ratchets; ast-grep/ (`bun run lint:ast`)
+  test/                      test-run (budgets), unit-tests (the one entry to `bun test`), test-full, lighthouse
+  release/                   release, release-meta, smoke.js (the Node tarball smoke test), not-provided
+  lib/                       shared: proc (run a command), caches (the store table), generated-paths, cpu-cap
+tools/skill-eval/            the skill A/B harness (ADR 0004 §5); its tests are packages/ui/tests/skill-eval-*
 docs/                        library-guide.md (the API for demos and pages), css-api.md (public ca-* classes), ADRs
 .agents/skills/              the agent skills shipped with the package (the plugin copy is generated)
 ```
@@ -76,7 +81,7 @@ Feedback time is the budget. Run the narrowest check that can fail for your chan
 |PR opened or updated|CI on GitHub (`ci.yml`, no browser)|≤ 30 s|
 |Land (maintainer)|`bun run issue:land <n>`: validate on the rebased tree|~1 min|
 |Release only|`test:full` (`bun run release` runs it)|never while iterating|
-|Skill change (ADR 0004 §5), not a gate|`bun scripts/skill-eval/cli.ts --label <name> --reps 5` (the same tasks with and without the skill, on 2 models, scored by `check` and `audit`; `--compare old.json new.json` is the verdict; see `docs/ax-eval/README.md`)|hours, tokens|
+|Skill change (ADR 0004 §5), not a gate|`bun tools/skill-eval/cli.ts --label <name> --reps 5` (the same tasks with and without the skill, on 2 models, scored by `check` and `audit`; `--compare old.json new.json` is the verdict; see `docs/ax-eval/README.md`)|hours, tokens|
 
 Never run `validate` after each edit, and never wait for post-merge CI before starting the next issue.
 
@@ -93,19 +98,19 @@ Never run `validate` after each edit, and never wait for post-merge CI before st
 | `bun run --cwd packages/ui test:ssr` | `*.ssr.test.ts`: components rendered through `svelte/server` on `bun test` (`tests/ssr-layer/preload.ts`, no window): nothing leaks between requests | | |
 | `bun run test:fixtures` | `packages/ui/tests/*.e2e.ts`: builds real fixture apps (Astro, Kit) and checks their output, no browser. Never name these `*.test.ts` | | 7 s |
 | `bun run validate` | themes, token lint, oxlint + oxfmt, unit, DOM and slow tests, both type checks (svelte-check `--tsgo`), build, size; the land gate | 90 s | 32 s at load 5 |
-| `bun run test:full` | `scripts/test-full.ts`: cold package build, then the site build beside the unit, DOM and SSR tests, then the fixtures. The build is part of the gate: a gate run on a `dist` older than `src` tested the previous release (#610). The release gate | 300 s | |
+| `bun run test:full` | `scripts/test/test-full.ts`: cold package build, then the site build beside the unit, DOM and SSR tests, then the fixtures. The build is part of the gate: a gate run on a `dist` older than `src` tested the previous release (#610). The release gate | 300 s | |
 | `bun run lighthouse` | Lighthouse (SEO and accessibility must be 100, performance floor) plus the installability contract on the built site, offline, with chrome-launcher. Not a gate: its performance score moves with machine load. Run it when you touch SEO, the manifest, `<Seo>` or `init` output; `E2E_PREBUILT=1` skips the build | | |
-| `bun run clean:caches` | the size of every store the tooling writes outside the source tree (`STORES` in `scripts/caches.ts`) against its cap; `-- --clean` frees it | | |
+| `bun run clean:caches` | the size of every store the tooling writes outside the source tree (`STORES` in `scripts/lib/caches.ts`) against its cap; `-- --clean` frees it | | |
 
-"Measured" is wall time on the owner's M4 Pro (12 cores) with the load average noted. Budgets live in one table, `BUDGETS` in `scripts/test-run.ts`, and are raised only in their own commit with the measured reason.
+"Measured" is wall time on the owner's M4 Pro (12 cores) with the load average noted. Budgets live in one table, `BUDGETS` in `scripts/test/test-run.ts`, and are raised only in their own commit with the measured reason.
 
-**Budgets are enforced.** `scripts/test-run.ts --budget=<name>` times the command, **fails** a run over its budget and then prints its 10 slowest test files (recorded by `scripts/unit-tests.ts`, the one entry to `bun test`; `CA_TEST_SLOWEST=1` prints them on every run). On an oversubscribed machine (load average above the core count) the verdict is printed as `OVER BUDGET, NOT ENFORCED`; Windows has no load average, so there it is never enforced (#1243).
+**Budgets are enforced.** `scripts/test/test-run.ts --budget=<name>` times the command, **fails** a run over its budget and then prints its 10 slowest test files (recorded by `scripts/test/unit-tests.ts`, the one entry to `bun test`; `CA_TEST_SLOWEST=1` prints them on every run). On an oversubscribed machine (load average above the core count) the verdict is printed as `OVER BUDGET, NOT ENFORCED`; Windows has no load average, so there it is never enforced (#1243).
 
-**The Release workflow's Verify is unbudgeted, on purpose (#643).** It runs `bun scripts/validate.ts` (every check, no wall time): the 4-core GitHub runner is slower than the owner's machine. The budgets stay enforced locally.
+**The Release workflow's Verify is unbudgeted, on purpose (#643).** It runs `bun scripts/workflow/validate.ts` (every check, no wall time): the 4-core GitHub runner is slower than the owner's machine. The budgets stay enforced locally.
 
 **The package build skips itself when nothing it reads changed.** `bun run build` in `packages/ui` is `packages/ui/scripts/build-package.ts`: it hashes every input (`INPUTS` in `packages/ui/scripts/build-inputs.ts`) and stops with `build: dist is current` when the hash is the one `dist/.ca-input-hash` holds. `tests/build-cache.slow.ts` fails when a file the build scripts import is not under an input. A release never builds from the skip: `test:full` sets `CA_BUILD_COLD=1`.
 
-**Nothing the tooling writes grows without bound.** Every store has an age limit and a size cap in `STORES` (`scripts/caches.ts`); `tests/caches.test.ts` asserts the footprint does not grow. A cache directory a script adds goes into `STORES` in the same commit.
+**Nothing the tooling writes grows without bound.** Every store has an age limit and a size cap in `STORES` (`scripts/lib/caches.ts`); `tests/caches.test.ts` asserts the footprint does not grow. A cache directory a script adds goes into `STORES` in the same commit.
 
 Naming conventions:
 - `*.test.ts` in `packages/ui/tests/`: unit test on `bun:test` (`mock`/`spyOn`/`jest.useFakeTimers`; DOM only through happy-dom's `GlobalRegistrator` inside that file; fresh module via `import("…?fresh=n")`). Types checked by `bun --check`.
@@ -247,7 +252,7 @@ Strings a component shows come from the i18n catalog:
 ## Code conventions
 
 - Formatting and lint: oxfmt and oxlint (`bun run lint`, `bun run lint:fix`; configs `.oxfmtrc.json`, `.oxlintrc.json`). Suppress one finding with `// oxlint-disable-next-line <rule> -- reason`; skip formatting one statement with a bare `// oxfmt-ignore` line (a reason on the same line is not recognized: put it on the line above)
-- A repo convention that a code pattern can show (no `svelte/store`, no full i18n catalog in the package, no real-timer sleep or browser in a test, temp dirs removed) is an ast-grep rule: one YAML in `scripts/ast-grep/rules/` with a `note` naming the rule it enforces and a test in `scripts/ast-grep/tests/` (`ast-grep new rule` scaffolds both; `bun run lint:ast` scans and runs the tests, `ast-grep test -U` writes snapshots). Silence one hit with `// ast-grep-ignore: <rule-id>` and a reason. oxlint owns generic code quality; never write the same rule in both
+- A repo convention that a code pattern can show (no `svelte/store`, no full i18n catalog in the package, no real-timer sleep or browser in a test, temp dirs removed) is an ast-grep rule: one YAML in `scripts/lint/ast-grep/rules/` with a `note` naming the rule it enforces and a test in `scripts/lint/ast-grep/tests/` (`ast-grep new rule` scaffolds both; `bun run lint:ast` scans and runs the tests, `ast-grep test -U` writes snapshots). Silence one hit with `// ast-grep-ignore: <rule-id>` and a reason. oxlint owns generic code quality; never write the same rule in both
 - Repo tooling (`scripts/`) starts a command through `scripts/lib/proc.ts` (`run`, `git`, `die`, `lines`): no shell, the same on every OS. Do not add another spawn wrapper to a script.
 - Indentation: tabs
 - Quotes: double
@@ -263,6 +268,6 @@ Strings a component shows come from the i18n catalog:
 - `bun run --cwd packages/ui size` (part of `validate`) bundles each entry with esbuild and compares the gzip size with `packages/ui/size-limit.json`. The limit only goes down: `size:update` lowers limits with some headroom; raising a limit is a manual decision, explained in the PR. To add an entry, edit `ENTRIES` in `packages/ui/scripts/size-limit.ts`.
 - `bun run --cwd packages/ui lint:tokens` (part of `validate`) rejects `will-change` in a file that declares `backdrop-filter`, uses `data-ca-blur` or `.ca-surface`; `font-size` < 16px in an input rule (iOS focus zoom); an off-scale width breakpoint. `bun run lint:ast` (ast-grep, in `bun run lint`) rejects `backdrop-filter` (either spelling) outside `styles/surface.css` and `styles/materials.css` (`css-backdrop-owner`), `backdrop-filter` declared before `-webkit-backdrop-filter` (`css-backdrop-order`: Lightning CSS drops the standard one), a literal `100vh|100dvh|100svh|100lvh` (`css-viewport-unit`: use `var(--ca-vh)`) and a typed on-scale `matchMedia` width (`media-literal`; `bun run lint:ast:fix` rewrites it). It also holds the focus ratchet (#1229): a package rule that draws its own focus edge (`:focus*` with `outline`, `box-shadow` or `border-color`) or an `outline: none` is counted per file against `packages/ui/scripts/focus-ratchet.json`; a new one fails, and a removed one fails until `bun scripts/lint-tokens.ts --update-focus` lowers the ceiling (it never raises it). The ring belongs to `base.css`.
 - Focus ratchet (#1464): a ring with a colour of its own is the one ring with a scoped `--ca-edge-focus` (`currentColor`), geometry is `--ca-focus-offset`, a radius or fill that changes on focus goes on the element at rest, and a field takes `data-ca-field-ring` (`components/field-ring.css`). A file that still needs its own focus rule or `outline: none` has an entry in `packages/ui/scripts/focus-ratchet.json` with a `why` (a missing `why` fails `lint:tokens`); `--update-focus` keeps it.
-- Ratchets (#1690), one engine (`scripts/ratchet.ts`), in `validate` and CI's lint job: a count per file that only goes down. `bun run lint:size` holds every new source file to the `codeatlas-dx` limits (component 200 lines, module 150, `*.svelte.ts` store 80; tests, harnesses and generated files are not counted). `bun run lint:literals` holds the library and the site to the rule they give apps: no written-out colour, raw px size or rem/em spacing (the `hex`, `px` and `layout-css` rules of `codeatlas-ui lint`); a geometry the token scale lacks is a named `--ca-<component>-<property>` declared once on the component root. A file already over has a ceiling in `scripts/size-ratchet.json` / `scripts/literal-ratchet.json`; a change that lowers a count runs `-- --update` in the same commit (it never raises one). `bun run lint:dupes` (`validate` only: jscpd takes ~23 s) counts blocks of 9+ lines copied between files or within one (`@jscpd/core`); the docs demos are self-contained copies by design and are not counted. Never raise a ceiling to fit a change: split the file, name the value, or move the copy to one module.
+- Ratchets (#1690), one engine (`scripts/lint/ratchet.ts`), in `validate` and CI's lint job: a count per file that only goes down. `bun run lint:size` holds every new source file to the `codeatlas-dx` limits (component 200 lines, module 150, `*.svelte.ts` store 80; tests, harnesses and generated files are not counted). `bun run lint:literals` holds the library and the site to the rule they give apps: no written-out colour, raw px size or rem/em spacing (the `hex`, `px` and `layout-css` rules of `codeatlas-ui lint`); a geometry the token scale lacks is a named `--ca-<component>-<property>` declared once on the component root. A file already over has a ceiling in `scripts/lint/size-ratchet.json` / `scripts/lint/literal-ratchet.json`; a change that lowers a count runs `-- --update` in the same commit (it never raises one). `bun run lint:dupes` (`validate` only: jscpd takes ~23 s) counts blocks of 9+ lines copied between files or within one (`@jscpd/core`); the docs demos are self-contained copies by design and are not counted. Never raise a ceiling to fit a change: split the file, name the value, or move the copy to one module.
 - Content images: `Image` (requires `width`/`height`; `alt=""` requires `decorative`; `priority` only on the LCP image).
 - Fonts: `defineTheme({ fonts: { body: { family, src, weight, preload, fallback, fallbackMetrics } } })` generates `@font-face`, the fallback with `size-adjust` and the `<link rel="preload">`. A plain string still works.

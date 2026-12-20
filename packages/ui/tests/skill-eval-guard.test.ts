@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { assertCanWrite } from "../../../scripts/skill-eval/guard.ts";
+import { assertCanWrite } from "../../../tools/skill-eval/guard.ts";
 
 // A smoke or a trial must never overwrite a recorded evaluation: the baseline in docs/ax-eval is the number the
 // next skill change is compared with.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { wrapPrompt } from "../../../scripts/skill-eval/agents.ts";
-import { onFreePort, why } from "../../../scripts/skill-eval/measure.ts";
+import { wrapPrompt } from "../../../tools/skill-eval/agents.ts";
+import { onFreePort, why } from "../../../tools/skill-eval/measure.ts";
 
 // #1649: the harness runs the dev server the agent works against (an agent's own backgrounded server is denied in
 // headless mode, and the skill lost its audit), and a server that does not start is the harness's failure,

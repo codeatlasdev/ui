@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { countByFile, DUPES, counted as dupeCounted } from "../../../scripts/dupe-ratchet.ts";
-import { LITERALS, counted as literalCounted } from "../../../scripts/literal-ratchet.ts";
-import { checkCeilings, lowerCeilings } from "../../../scripts/ratchet.ts";
-import { counted, SIZE } from "../../../scripts/size-ratchet.ts";
+import { countByFile, DUPES, counted as dupeCounted } from "../../../scripts/lint/dupe-ratchet.ts";
+import { LITERALS, counted as literalCounted } from "../../../scripts/lint/literal-ratchet.ts";
+import { checkCeilings, lowerCeilings } from "../../../scripts/lint/ratchet.ts";
+import { counted, SIZE } from "../../../scripts/lint/size-ratchet.ts";
 
 // #1690: a new file is held to the limit, an old one over it may only shrink.
 const C = "packages/ui/src/lib/components/X/X.svelte";

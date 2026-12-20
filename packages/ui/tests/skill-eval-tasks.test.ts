@@ -8,10 +8,10 @@ import {
 	parseCodex,
 	parseModel,
 	scrub,
-} from "../../../scripts/skill-eval/agents.ts";
-import { briefOf, loadTasks } from "../../../scripts/skill-eval/run.ts";
+} from "../../../tools/skill-eval/agents.ts";
+import { briefOf, loadTasks } from "../../../tools/skill-eval/run.ts";
 
-const SEEDS = join(import.meta.dir, "../../../scripts/skill-eval/tasks/seeds");
+const SEEDS = join(import.meta.dir, "../../../tools/skill-eval/tasks/seeds");
 
 describe("tasks", () => {
 	const tasks = loadTasks();

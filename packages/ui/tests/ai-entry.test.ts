@@ -339,7 +339,7 @@ describe("llms.txt lists what the library does not provide yet (#941)", () => {
 
 describe("not-provided.json (#941)", () => {
 	it("drops a commit-style prefix and keeps the oldest request first", async () => {
-		const { toRequests } = await import("../../../scripts/not-provided.ts");
+		const { toRequests } = await import("../../../scripts/release/not-provided.ts");
 		expect(
 			toRequests([
 				{ number: 820, title: "feat: AppShellLayout Rail overflow" },

@@ -3,16 +3,16 @@
  * Open feature requests, for the "Not provided yet" section of llms.txt (#941): an agent looking for a piece the
  * library does not ship finds the issue to comment on instead of searching the whole catalog and rebuilding it.
  *
- *   bun scripts/not-provided.ts --write   refresh site/src/data/not-provided.json from GitHub (`gh`)
+ *   bun scripts/release/not-provided.ts --write   refresh site/src/data/not-provided.json from GitHub (`gh`)
  *
  * The site build reads the committed file and never calls GitHub, so it stays offline and reproducible; the release
- * (`scripts/release.ts`) refreshes it, so each published llms.txt matches the issues open at that release.
+ * (`scripts/release/release.ts`) refreshes it, so each published llms.txt matches the issues open at that release.
  */
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const NOT_PROVIDED_FILE = join(import.meta.dir, "../site/src/data/not-provided.json");
+export const NOT_PROVIDED_FILE = join(import.meta.dir, "../../site/src/data/not-provided.json");
 
 export interface Request {
 	number: number;
