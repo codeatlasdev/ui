@@ -90,7 +90,7 @@ Pass an `aside` snippet for a companion column (in-page index, summary, help, pr
 | `table` | `--ca-page-max-table` (120rem) | anchored to the start |
 | `fluid` (board, inbox, master-detail) | no cap | n/a |
 
-Without `layout` the page keeps `--ca-page-max`. Override the three tokens on `:root` to change a recipe for the whole app; `maxWidth` and `contentMaxWidth` still win on one page. A wide tab strip in a `record` page scrolls inside its list instead of being cut. The page width says nothing about line length: cap running text (help, notes, descriptions) with `.ca-measure` from `@codeatlasdev/ui/styles/text.css`.
+Without `layout` the page keeps `--ca-page-max`. Override the three tokens on `:root` to change a recipe for the whole app; `maxWidth` and `contentMaxWidth` still win on one page. A wide tab strip in a `record` page scrolls inside its list instead of being cut. The page width says nothing about line length: cap running text (help, notes, descriptions) with `.ca-measure` from `@codeatlasdev/ui/styles/text.css` (import it once: `global.css` does not include it).
 
 Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and centres the whole column, title included, so pages with different values put their titles at different places and the title moves between routes. A notice above every page goes in `AppShellLayout`'s `banner` snippet, which sits in the same column.
 

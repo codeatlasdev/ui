@@ -96,7 +96,7 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **Before** (behavior): --ca-measure
 - **After**: set typography.measure (or --ca-measure on :root) to "68ch" to keep the old length; with a font other than the default sans, check the longest line and set the value that gives at most ~75 characters
 - **migrate**: no
-- **Why / notes**: `--ca-measure` goes from 68ch to 52ch. A ch is the width of the font's "0", and about 1.4 letters of running text fit in one: 68ch gave lines of up to ~95 characters in the default sans, 52ch gives at most ~75. `.ca-measure` (`styles/text.css`) is its first reader in the library (#1080).
+- **Why / notes**: `--ca-measure` goes from 68ch to 52ch. A ch is the width of the font's "0", and about 1.4 letters of running text fit in one: 68ch gave lines of up to ~95 characters in the default sans, 52ch gives at most ~75. `.ca-measure` is its first reader in the library (#1080). It lives in the opt-in `@codeatlasdev/ui/styles/text.css`, which `global.css` does not include: if you replace an app class with `.ca-measure` (or `.ca-clamp`, `.ca-truncate`), import that sheet once, or the text loses its cap (#1856).
 
 ### `v5-lint-clip-to-screen`
 

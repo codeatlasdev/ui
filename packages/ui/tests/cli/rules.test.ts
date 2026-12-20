@@ -51,6 +51,15 @@ describe("rules registry", () => {
 		expect(checkRules(rules, REFERENCES, checks)).toEqual([]);
 	});
 
+	// `.ca-truncate`, `.ca-clamp` and `.ca-measure` live in the opt-in `styles/text.css`, not in `global.css`: a fix that
+	// sends an app to one without the import changes nothing on its page (#1856).
+	it("a fix that names a text.css class names its import", () => {
+		const bare = rules.filter(
+			(r) => /\.ca-(truncate|clamp|measure)\b/.test(r.fix) && !r.fix.includes("styles/text.css")
+		);
+		expect(bare.map((r) => r.id)).toEqual([]);
+	});
+
 	it("has an entry for every detector and every lint rule", () => {
 		const detectorsWithRule = new Set(rules.flatMap((r) => (r.detector ? [r.detector] : [])));
 		expect(detectors.filter((d) => !detectorsWithRule.has(d as never))).toEqual([]);

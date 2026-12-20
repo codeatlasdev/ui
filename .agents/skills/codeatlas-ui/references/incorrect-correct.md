@@ -216,7 +216,7 @@ const fullName = $derived(`${first} ${last}`);
 | `window-margins` | Page margins are 16 px at compact and 24 px from medium | Let `PageShell` own the page gutter (`--ca-space-4` then `--ca-space-6`) and never add padding to a page inside it. |
 | `top-leading-importance` | The most important item is top and leading | Put the title and the one primary action in the `PageShell` header, first in the source order and aligned to the leading edge. |
 | `reflow-320` | No two-dimensional scrolling at 320 px | Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container. |
-| `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `.ca-clamp` or `ClampedText` instead of a fixed height. |
+| `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText` or `.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`) instead of a fixed height. |
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
@@ -228,7 +228,7 @@ const fullName = $derived(`${first} ${last}`);
 | `double-gutter` | The page gutter is applied once | Pass `embedded` to the `App*` layout that sits inside a `PageShell`. |
 | `screen-floor` | A screen does not reserve height it may not fill | Use `min-height: var(--ca-vh)` for a full-frame screen only; otherwise let the content set the height. |
 | `clip-to-screen` | A box of a screen's height does not hide its overflow | Give a composed screen a `min-height` and let it grow, or make the region scroll. |
-| `fixed-width-row` | A growing nowrap item can shrink | Add `min-width: 0` to the growing item, or use `.ca-truncate`. |
+| `fixed-width-row` | A growing nowrap item can shrink | Add `min-width: 0` to the growing item, or use `.ca-truncate` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`). |
 | `vh-offset` | No magic offset from the viewport height | Use the shell's inset tokens (`--ca-shell-inset-top`, `--ca-shell-inset-bottom`) or let `AppShellLayout` size the content. |
 | `layout-css` | Spacing comes from the scale | Write `var(--ca-space-3)` (or another step of the scale) instead of a literal length. |
 | `breakpoint-scale` | Width media queries use the breakpoint scale | Use `min-width: 900px` and the like, or a container query when the box and not the window decides. |
@@ -257,7 +257,7 @@ const fullName = $derived(`${first} ${last}`);
 | `no-light-small-text` | Small text is not set in a light weight | Use the regular, medium or semibold weights of the type roles; never `font-weight: 300` on body or caption text. |
 | `break-walls-of-text` | A long run of text has headings, lists or emphasis | Break it with headings, short lists and `Callout`; in prose use `.ca-prose` so headings and lists are styled. |
 | `proportional-digits` | Changing numbers use tabular digits | Use `.ca-text-num`, or `Stat`, `KpiCard` and `AnimatedNumber`, which already use tabular digits. |
-| `truncated-with-room` | Text is not cut when there is room beside it | Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` for a box that really is tight. |
+| `truncated-with-room` | Text is not cut when there is room beside it | Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` (`@codeatlasdev/ui/styles/text.css`, imported once) for a box that really is tight. |
 | `label-measure` | A wrapping label has room | Stack the label above its field (`Field`) or give its column `min-width: 20ch`. |
 | `control-wrap` | A control in a row keeps its label on one line | Let the row collapse instead of squeezing the label: `DocsHeader` moves its sections into the menu, `Tabs` scroll, a toolbar sends the rest to an overflow menu. Give the labels `white-space: nowrap` and the row a way out. |
 | `raw-text` | Visible text is words, not an identifier | Map the value to a label from your messages (`useMessages`, i18n groups) and show it with `StatusChip` or `Badge`. |
