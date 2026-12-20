@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { frame } from "../../../../tests/_helpers/dom-layer/exit.ts";
-import { checkA11y, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import {
+	checkA11y,
+	type Rendered,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Harness from "./VirtualList.test.svelte";
 
 /** A row as a browser lays it out at a 15 px root: a height a ResizeObserver rounds to 0.01 px (#1833). */
@@ -64,6 +69,90 @@ describe("VirtualList row measuring (#1833)", () => {
 		expect(onsizes).not.toHaveBeenCalled();
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
+});
+
+describe("VirtualList opening at the end (#1833)", () => {
+	/**
+	 * A 600 px scroller over `content.px` that clamps `scrollTop` to the content as a browser's layout does, on write
+	 * and on read (happy-dom does neither). Traced in WebKit: the scroll event of the pin (or of the clamp of a shorter
+	 * list) lands after the rows at the end were measured taller than their estimates.
+	 */
+	async function scroller(
+		run: (el: HTMLElement, content: { px: number }, screen: Rendered) => Promise<void>
+	) {
+		const content = { px: 3000 };
+		const top = new WeakMap<Element, number>();
+		const own = (el: Element) => el.classList.contains("ca-virtual-list__scroller");
+		const clamp = (v: number) => Math.max(0, Math.min(v, content.px - 600));
+		const props = ["scrollHeight", "clientHeight", "scrollTop"] as const;
+		const saved = props.map(
+			(p) => [p, Object.getOwnPropertyDescriptor(Element.prototype, p)] as const
+		);
+		Object.defineProperties(HTMLElement.prototype, {
+			scrollHeight: {
+				configurable: true,
+				get(this: Element) {
+					return own(this) ? content.px : 0;
+				},
+			},
+			clientHeight: {
+				configurable: true,
+				get(this: Element) {
+					return own(this) ? 600 : 0;
+				},
+			},
+			scrollTop: {
+				configurable: true,
+				get(this: Element) {
+					return clamp(top.get(this) ?? 0);
+				},
+				set(this: Element, v: number) {
+					top.set(this, clamp(v));
+				},
+			},
+		});
+		try {
+			const screen = render(Harness, {});
+			const el = await until(() =>
+				screen.container.querySelector<HTMLElement>(".ca-virtual-list__scroller")
+			);
+			await frame();
+			await frame();
+			await run(el, content, screen);
+		} finally {
+			for (const p of props) Reflect.deleteProperty(HTMLElement.prototype, p);
+			for (const [p, d] of saved) if (d) Object.defineProperty(Element.prototype, p, d);
+		}
+	}
+	/** The rows at the end are measured taller, then the late scroll event lands. */
+	async function grow(el: HTMLElement, content: { px: number }, px: number) {
+		content.px = px;
+		el.dispatchEvent(new Event("scroll"));
+		deliver();
+		await frame();
+		await frame();
+	}
+
+	it("stays pinned when its own scroll event arrives after the last rows grew", () =>
+		scroller(async (el, content) => {
+			expect(el.scrollTop).toBe(2400);
+			await grow(el, content, 3400);
+			expect(el.scrollTop).toBe(2800);
+		}));
+
+	it("opens a shorter list swapped in at its newest row", () =>
+		scroller(async (el, content, screen) => {
+			// Layout clamps the old offset to the shorter list before the pin runs: the pin writes no change.
+			content.px = 2000;
+			await screen.rerender({
+				items: Array.from({ length: 12 }, (_, i) => ({ id: 100 + i, text: `B ${i}` })),
+			});
+			await frame();
+			await frame();
+			expect(el.scrollTop).toBe(1400);
+			await grow(el, content, 2400);
+			expect(el.scrollTop).toBe(1800);
+		}));
 });
 
 describe("VirtualList prepend with separators (#1833)", () => {

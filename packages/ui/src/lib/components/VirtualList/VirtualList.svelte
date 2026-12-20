@@ -381,11 +381,11 @@
   function onscroll() {
     if (!scroller) return;
     scrollTop = scroller.scrollTop;
-    // `pin()`'s own write echoes one scroll event: ignore it while it still lands at the end. Any
-    // other event is the user, wherever it lands (even back on the offset `pin()` wrote, #1033).
-    const echo = selfScroll;
+    // `pin()`'s own write echoes one scroll event: ignore it while it lands where the pin put it, even when the last
+    // rows grew in between (#1833). Any other event is the user, wherever it lands (even on that offset, #1033).
+    const echo = selfScroll && (nearBottom() || Math.abs(scroller.scrollTop - pinnedAt) <= 1);
     selfScroll = false;
-    if (!(echo && nearBottom())) atBottom = nearBottom();
+    if (!echo) atBottom = nearBottom();
     // At the end by the user's own scroll: that is the pinned position now, so a later resize of the viewport
     // re-pins instead of reading the gap it opened as the user scrolling away (#1833).
     if (atBottom) pinnedAt = scroller.scrollTop;
@@ -415,10 +415,10 @@
       atBottom = false;
       return;
     }
-    const before = scroller.scrollTop;
     scroller.scrollTop = scroller.scrollHeight;
-    // No offset change, no scroll event: a flag set now would swallow the user's next scroll.
-    if (scroller.scrollTop !== before) selfScroll = true;
+    // Its event, or that of a clamp that put it there already (a shorter list swapped in), is told from the user's by
+    // where it lands (`onscroll`): a flag no event consumed is spent by the user's next one, which lands elsewhere.
+    selfScroll = true;
     pinnedAt = scroller.scrollTop;
     scrollTop = pinnedAt;
   }
