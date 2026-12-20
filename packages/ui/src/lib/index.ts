@@ -491,10 +491,7 @@ export { default as Tip } from "./components/Tip/Tip.svelte";
 export { default as Toaster } from "./components/Toast/Toaster.svelte";
 export { default as Toggle } from "./components/Toggle/Toggle.svelte";
 export { default as SegmentedControl } from "./components/ToggleGroup/SegmentedControl.svelte";
-export type {
-	ToggleGroupItem,
-	ToggleGroupValue,
-} from "./components/ToggleGroup/ToggleGroup.svelte";
+export type { ToggleGroupItem } from "./components/ToggleGroup/ToggleGroup.svelte";
 export { default as ToggleGroup } from "./components/ToggleGroup/ToggleGroup.svelte";
 export { default as Toolbar } from "./components/Toolbar/Toolbar.svelte";
 export { default as Tooltip } from "./components/Tooltip/Tooltip.svelte";
