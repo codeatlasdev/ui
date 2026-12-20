@@ -145,7 +145,7 @@
 	"packages/ui/src/lib/components/SiteHeader/SiteHeader.svelte": 232,
 	"packages/ui/src/lib/components/Slider/Slider.svelte": 328,
 	"packages/ui/src/lib/components/SortableList/SortableList.svelte": 312,
-	"packages/ui/src/lib/components/Stat/Stat.svelte": 257,
+	"packages/ui/src/lib/components/Stat/Stat.svelte": 253,
 	"packages/ui/src/lib/components/Stepper/Stepper.svelte": 292,
 	"packages/ui/src/lib/components/Table/Table.svelte": 530,
 	"packages/ui/src/lib/components/Tabs/TabsTrigger.svelte": 212,
