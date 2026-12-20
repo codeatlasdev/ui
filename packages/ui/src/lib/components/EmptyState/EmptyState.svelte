@@ -69,7 +69,7 @@
   const row = $derived(size === 'row');
   const modifier = $derived(row ? 'row' : variant);
   // A row is one line: it keeps its icon. Otherwise a scene or art takes the place of the icon.
-  const picture = $derived(!row && (art || scene) ? true : false);
+  const picture = $derived(!row && Boolean(art || scene));
   const iconSize = $derived(row ? 16 : variant === 'hero' ? 32 : 24);
 </script>
 

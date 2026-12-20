@@ -23,7 +23,7 @@ export function dataLayerTransport(
 		// gtag.js only accepts the `arguments` object, not an array.
 		consent: (signals) =>
 			void (function (..._: unknown[]) {
-				// biome-ignore lint/complexity/noArguments: the dataLayer protocol needs the Arguments object
+				// oxlint-disable-next-line eslint/prefer-rest-params -- the dataLayer protocol needs the Arguments object
 				layer().push(arguments);
 			})("consent", "update", signals),
 	};

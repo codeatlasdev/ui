@@ -42,9 +42,9 @@ import type { Plugin } from "vite";
 import { auditHooks } from "./dev/audit-plugin.js";
 import { type ErrorHtmlOptions, errorHtml } from "./kit/error-html.js";
 import { optionalPeerResolver } from "./optional-peer-resolver.js";
+import { CA_THEME_MARKER, THEME_SCRIPT, type ThemeOptions, themeHead } from "./theme-script.js";
 import { warnPresetContrast } from "./theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
-import { CA_THEME_MARKER, THEME_SCRIPT, type ThemeOptions, themeHead } from "./theme-script.js";
 
 export type {
 	BrandAssets,

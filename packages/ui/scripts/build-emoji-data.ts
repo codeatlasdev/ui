@@ -1,6 +1,6 @@
 /**
  * Writes src/lib/emoji/data/<locale>.ts from `emojibase-data` (Unicode CLDR names and keywords, MIT).
- * Run `bun scripts/build-emoji-data.ts && bunx biome format --write src/lib/emoji/data` after bumping the
+ * Run `bun scripts/build-emoji-data.ts && bunx oxfmt src/lib/emoji/data` after bumping the
  * devDependency; the output is committed, so
  * nothing at install or build time needs the package.
  *

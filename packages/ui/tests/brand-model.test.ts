@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { brandMarkSvg, checkBrandParity, defineBrand, rankGlyphs } from "../src/lib/brand-model.js";
 import {
 	brandUrls,
 	generateBrand,
@@ -9,10 +10,9 @@ import {
 	startupImagePlan,
 	startupImageSvg,
 } from "../src/lib/brand.js";
-import { brandMarkSvg, checkBrandParity, defineBrand, rankGlyphs } from "../src/lib/brand-model.js";
 import { iconLinks } from "../src/lib/seo/index.js";
-import { defineTheme, themeCSS } from "../src/lib/theme/define.js";
 import { themeScript } from "../src/lib/theme-script.js";
+import { defineTheme, themeCSS } from "../src/lib/theme/define.js";
 import { brand, brandInput } from "./brand-fixture";
 import { cleanTmp, tmpDir } from "./tmp";
 

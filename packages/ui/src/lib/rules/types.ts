@@ -1,7 +1,7 @@
 import type { ALIVE_MEASURES } from "../testing/alive.js";
 import type { AUDIT_DETECTORS } from "../testing/audit-detectors.js";
-import type { PageDetectorName } from "../testing/detectors/page.js";
 import type { DetectorName } from "../testing/detectors.js";
+import type { PageDetectorName } from "../testing/detectors/page.js";
 
 /**
  * How well a rule is backed. A source's kind caps it: a standard backs `standard`, a platform guide

@@ -15,8 +15,8 @@ import { explain, findingFrom, getRule, rules, TOPICS } from "../src/lib/rules/i
 import type { Rule } from "../src/lib/rules/types.ts";
 import { ALIVE_MEASURES } from "../src/lib/testing/alive.ts";
 import { AUDIT_DETECTORS } from "../src/lib/testing/audit-detectors.ts";
-import { PAGE_DETECTORS } from "../src/lib/testing/detectors/page.ts";
 import { DETECTORS } from "../src/lib/testing/detectors.ts";
+import { PAGE_DETECTORS } from "../src/lib/testing/detectors/page.ts";
 
 // The registry is the one place a rule's check, reason and fix are written (ADR 0004). These tests keep
 // it complete (a detector or a lint rule cannot land without its entry) and honest (a rule cites only

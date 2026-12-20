@@ -4,8 +4,8 @@
 // out of the bundles that only need `defineTheme` for its defaults.
 
 import { WCAG, wcagRatio } from "../utils/color-space.js";
-import type { ParsedColor } from "../utils/css-color.js";
 import { compositeOver, evalColor } from "../utils/css-color-mix.js";
+import type { ParsedColor } from "../utils/css-color.js";
 import { contrastRatio } from "../utils/palette-generator.js";
 import { BUILTIN_PRESETS } from "./builtins.js";
 import { CONTRAST_PAIRS, SURFACE_TOKENS as REGISTRY_SURFACES, SURFACES } from "./contrast-pairs.js";

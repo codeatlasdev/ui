@@ -5,7 +5,7 @@ import { unitTestArgs, unitTestEnv } from "./unit-tests.ts";
 // on each other. Output of each step is buffered and printed only if it fails.
 //
 //   phase 0: package build (svelte-check self-imports resolve to dist/)
-//   phase 1 (parallel, needs dist/ for the last two): generated themes, token lint, Biome, unit tests,
+//   phase 1 (parallel, needs dist/ for the last two): generated themes, token lint, oxlint + oxfmt, unit tests,
 //     test/config type check, package type check, site type check, size budget
 // The slowest step (unit tests, ~30 s) is queued first so it starts at once; nothing else waits for it.
 // Locally at most 4 steps run at once; CI runs the whole phase in parallel. `bun run validate` has a 90 s
@@ -37,7 +37,7 @@ const phase1: Step[] = [
 	{ name: "types (site)", cmd: ["bun", "run", "check"], cwd: "site" },
 	{ name: "themes up to date", cmd: ["bun", "run", "themes:check"], cwd: "packages/ui" },
 	{ name: "token lint", cmd: ["bun", "run", "lint:tokens"], cwd: "packages/ui" },
-	{ name: "biome", cmd: ["bun", "run", "lint"] },
+	{ name: "lint (oxlint + oxfmt)", cmd: ["bun", "run", "lint"] },
 	{ name: "file size ratchet", cmd: ["bun", "run", "lint:size"] },
 	{ name: "literal value ratchet", cmd: ["bun", "run", "lint:literals"] },
 	// ~23 s of jscpd: over CI's 30 s job budget, so the land gate holds it (#1727).

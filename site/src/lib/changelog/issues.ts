@@ -81,7 +81,7 @@ export function perWeek(
 	const dates = issues.map((i) => i.closed).sort();
 	const out: { week: string; bug: number; feature: number; docs: number }[] = [];
 	const last = weekOf(dates[dates.length - 1] as string);
-	for (let w = weekOf(dates[0] as string); w <= last; ) {
+	for (let w = weekOf(dates[0] as string); w <= last;) {
 		out.push({ week: w, bug: 0, feature: 0, docs: 0 });
 		const d = new Date(`${w}T00:00:00Z`);
 		d.setUTCDate(d.getUTCDate() + 7);

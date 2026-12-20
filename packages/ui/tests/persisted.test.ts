@@ -4,9 +4,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 GlobalRegistrator.register();
 afterAll(() => GlobalRegistrator.unregister());
 
-const { persisted, clearScope, setPersistedUser } = await import(
-	"../src/lib/state/persisted.svelte.js"
-);
+const { persisted, clearScope, setPersistedUser } =
+	await import("../src/lib/state/persisted.svelte.js");
 
 /** #1190: one primitive for state that survives a reload: versioned, migrated, scoped to a user, cleared on logout. */
 

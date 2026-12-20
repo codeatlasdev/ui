@@ -142,7 +142,7 @@ export function defineRoutes<Mode extends string = string>(map: RouteMap<Mode>):
 	function chain(path: string): ResolvedRoute<Mode>[] {
 		const out: ResolvedRoute<Mode>[] = [];
 		const seen = new Set<string>();
-		for (let p: string | undefined = clean(path); p !== undefined && !seen.has(p); ) {
+		for (let p: string | undefined = clean(path); p !== undefined && !seen.has(p);) {
 			seen.add(p);
 			const r: ResolvedRoute<Mode> | undefined = out.length === 0 ? at(p) : match(p);
 			if (!r) break;

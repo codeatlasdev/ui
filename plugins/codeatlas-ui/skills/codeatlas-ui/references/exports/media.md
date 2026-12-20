@@ -83,7 +83,7 @@ function sortChapters(chapters: readonly Chapter[]): Chapter[]
 | `Chapter` | `interface Chapter { start: number; title: string; }` | A named point of the media. |
 | `Cue` | `interface Cue { start: number; end: number; text: string; }` | One caption: seconds from the start of the media. |
 | `FocusBehavior` | `type FocusBehavior = \| "no-focus-change" \| "focus-capturing-application" \| "focus-captured-surface";` |  |
-| `ScreenCaptureOptions` | `interface ScreenCaptureOptions { hint?: "motion" \| "detail"; cursor?: boolean; maxSize?: { w: number; h: number }; audio?: boolean; getDisplayMedia?: ((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null; RTCPeerConnection?: new ( config?: RTCConfiguration ) => RTCPeerConnection; controller?: CaptureControllerLike \| null; focus?: FocusBehavior; preferH264?: boolean; debug?: (message: string, detail?: unknown) => void; }` |  |
+| `ScreenCaptureOptions` | `interface ScreenCaptureOptions { hint?: "motion" \| "detail"; cursor?: boolean; maxSize?: { w: number; h: number }; audio?: boolean; getDisplayMedia?: ((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null; RTCPeerConnection?: new (config?: RTCConfiguration) => RTCPeerConnection; controller?: CaptureControllerLike \| null; focus?: FocusBehavior; preferH264?: boolean; debug?: (message: string, detail?: unknown) => void; }` |  |
 
 ### CaptureControllerLike
 
@@ -125,7 +125,7 @@ function sortChapters(chapters: readonly Chapter[]): Chapter[]
 | `maxSize?` | `{ w: number; h: number }` | Largest picture to ask for. @default { w: 1920, h: 1080 } |
 | `audio?` | `boolean` | Ask for the tab or system audio too. @default false |
 | `getDisplayMedia?` | `((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null` | Injected for tests or a wrapper. `null` means the API is missing. @default navigator.mediaDevices.getDisplayMedia |
-| `RTCPeerConnection?` | `new ( config?: RTCConfiguration ) => RTCPeerConnection` | Injected for tests. @default the global RTCPeerConnection |
+| `RTCPeerConnection?` | `new (config?: RTCConfiguration) => RTCPeerConnection` | Injected for tests. @default the global RTCPeerConnection |
 | `controller?` | `CaptureControllerLike \| null` | Chromium `CaptureController` (or a stand-in). `setFocusBehavior` runs only after `getDisplayMedia` returned, because the browser refuses it before. `null` uses none. @default a new CaptureController where it exists |
 | `focus?` | `FocusBehavior` | Focus behaviour to ask for after the capture starts. @default 'no-focus-change' |
 | `preferH264?` | `boolean` | Prefer H.264 when the peer connection is made (hardware decoders on TVs and boxes). @default false |

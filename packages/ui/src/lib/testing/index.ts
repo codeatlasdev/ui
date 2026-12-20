@@ -10,7 +10,6 @@
 import type { AxeResults, ElementContext, Result, RunOptions } from "axe-core";
 import type { SurfaceStyle } from "../stores/color-scheme.svelte.js";
 import type { PresetId } from "../tokens/presets.js";
-
 import { describeElement, OPAQUE_SURFACE_MIN, surfaceAlpha } from "./opaque.js";
 
 export { ALIVE_DETECTORS, type AliveOptions, auditAlive } from "./alive.js";

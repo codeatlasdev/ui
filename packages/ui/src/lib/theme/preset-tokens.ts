@@ -27,7 +27,7 @@ export type TokenValue = string | { light?: string; dark?: string };
  * }
  * ```
  */
-// biome-ignore lint/suspicious/noEmptyInterface: extended by module augmentation
+// oxlint-disable-next-line typescript/no-empty-interface -- extended by module augmentation
 export interface CaTokenRegistry {}
 
 /** Names declared through `CaTokenRegistry`, else any `group.name` string. */

@@ -134,7 +134,7 @@
       return;
     }
     const v = parseFloat(el.value);
-    if (!isNaN(v)) set(v);
+    if (!Number.isNaN(v)) set(v);
   }
 
   /** Leaving the field: typed values are clamped to min/max and the text shows the committed value. */

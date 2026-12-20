@@ -73,15 +73,13 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
 		min: 4.5,
 		use: "Label on a hovered brand fill",
 	},
-	...TONES.map(
-		(tone): ContrastPair => ({
-			fg: `--ca-semantic-${tone}-contrast`,
-			on: `--ca-semantic-${tone}-fill`,
-			onOr: `var(--ca-semantic-${tone})`,
-			min: 4.5,
-			use: `Label on a solid ${tone} fill`,
-		})
-	),
+	...TONES.map((tone): ContrastPair => ({
+		fg: `--ca-semantic-${tone}-contrast`,
+		on: `--ca-semantic-${tone}-fill`,
+		onOr: `var(--ca-semantic-${tone})`,
+		min: 4.5,
+		use: `Label on a solid ${tone} fill`,
+	})),
 	{
 		fg: "--ca-on-semantic",
 		on: "--ca-semantic-error-fill",

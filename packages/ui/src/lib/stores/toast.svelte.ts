@@ -81,8 +81,10 @@ export interface ToastOptions {
 }
 
 /** What `toast.promise` shows: `success` and `error` are text or a function of the result. */
-export interface ToastPromiseOptions<T>
-	extends Omit<ToastOptions, "variant" | "duration" | "sticky"> {
+export interface ToastPromiseOptions<T> extends Omit<
+	ToastOptions,
+	"variant" | "duration" | "sticky"
+> {
 	loading: string;
 	success: string | ((value: T) => string);
 	error: string | ((reason: unknown) => string);
@@ -273,16 +275,11 @@ function createToastStore() {
 		const { loading, success, error, duration, ...rest } = o;
 		const id = o.id ?? uid("toast");
 		add(loading, "default", { ...rest, id, duration: 0, loading: true });
+		const settled = { ...rest, id, duration };
 		// Two branches on the same promise: the caller keeps its own `await`, and a rejection reaches it too.
 		p.then(
-			(value) =>
-				add(typeof success === "function" ? success(value) : success, "success", {
-					...rest,
-					id,
-					duration,
-				}),
-			(reason) =>
-				add(typeof error === "function" ? error(reason) : error, "error", { ...rest, id, duration })
+			(value) => add(typeof success === "function" ? success(value) : success, "success", settled),
+			(reason) => add(typeof error === "function" ? error(reason) : error, "error", settled)
 		);
 		return p;
 	}

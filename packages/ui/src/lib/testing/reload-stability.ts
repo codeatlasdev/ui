@@ -26,7 +26,7 @@ export interface CdpSessionLike {
 /** What {@link reloadStability} needs of a Playwright `Page`. */
 export interface ReloadPageLike {
 	// Playwright's `evaluate` is generic over the function and its argument: `any` is what lets a real Page fit.
-	// biome-ignore lint/suspicious/noExplicitAny: structural match for Playwright's generic evaluate
+	// oxlint-disable-next-line typescript/no-explicit-any -- structural match for Playwright's generic evaluate
 	evaluate: (fn: any, arg?: any) => Promise<any>;
 	addInitScript: (fn: () => void) => Promise<unknown>;
 	reload: (options?: {
@@ -35,7 +35,7 @@ export interface ReloadPageLike {
 	context: () => {
 		newCDPSession: (page: never) => Promise<CdpSessionLike>;
 		newPage: () => Promise<{
-			// biome-ignore lint/suspicious/noExplicitAny: structural match for Playwright's generic evaluate
+			// oxlint-disable-next-line typescript/no-explicit-any -- structural match for Playwright's generic evaluate
 			evaluate: (fn: any, arg?: any) => Promise<any>;
 			close: () => Promise<void>;
 		}>;

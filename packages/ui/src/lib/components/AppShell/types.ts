@@ -1,5 +1,10 @@
 // ─── AppShell navigation types ────────────────────────────────────────────────
 
+import type { Component, Snippet } from "svelte";
+import type { IconComponent } from "../../types.js";
+import { devWarn } from "../../utils/dev-warn.js";
+import { clamp } from "../../utils/math.js";
+
 export const PANEL_WIDTH = 200; // px, side panel (default)
 export const PANEL_MIN_WIDTH = 160; // px, narrowest panel `panelWidth` or the resize handle can reach
 export const PANEL_MAX_WIDTH = 480; // px, widest
@@ -9,11 +14,6 @@ export function clampPanelWidth(width: number): number {
 	if (!Number.isFinite(width)) return PANEL_WIDTH;
 	return clamp(Math.round(width), PANEL_MIN_WIDTH, PANEL_MAX_WIDTH);
 }
-
-import type { Component, Snippet } from "svelte";
-import type { IconComponent } from "../../types.js";
-import { devWarn } from "../../utils/dev-warn.js";
-import { clamp } from "../../utils/math.js";
 
 /**
  * Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for

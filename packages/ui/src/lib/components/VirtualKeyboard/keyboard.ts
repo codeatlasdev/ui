@@ -28,9 +28,11 @@ export const ACCENTS: Record<string, string> = {
 
 const chars = (s: string, span = 2): KeySpec[] =>
 	[...s].map((char) => ({ kind: "char", char, span }));
-const accents = [...Object.keys(ACCENTS)].map(
-	(char): KeySpec => ({ kind: "accent", char, span: 2 })
-);
+const accents = [...Object.keys(ACCENTS)].map((char): KeySpec => ({
+	kind: "accent",
+	char,
+	span: 2,
+}));
 
 export const LAYOUTS: Record<KeyboardLayout, { columns: number; rows: KeySpec[][] }> = {
 	// 20 columns so the half-width keys of the lower rows line up under the ten letters of the upper ones.

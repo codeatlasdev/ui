@@ -29,9 +29,7 @@ export interface ScreenCaptureOptions {
 	/** Injected for tests or a wrapper. `null` means the API is missing. @default navigator.mediaDevices.getDisplayMedia */
 	getDisplayMedia?: ((options: DisplayMediaStreamOptions) => Promise<MediaStream>) | null;
 	/** Injected for tests. @default the global RTCPeerConnection */
-	RTCPeerConnection?: new (
-		config?: RTCConfiguration
-	) => RTCPeerConnection;
+	RTCPeerConnection?: new (config?: RTCConfiguration) => RTCPeerConnection;
 	/**
 	 * Chromium `CaptureController` (or a stand-in). `setFocusBehavior` runs only after `getDisplayMedia` returned,
 	 * because the browser refuses it before. `null` uses none. @default a new CaptureController where it exists

@@ -14,9 +14,7 @@ export type EngineLoader = () => Promise<readonly unknown[]>;
 export const ENGINE_PEERS = ["lexical", "@lexical/rich-text", "@lexical/history"] as const;
 
 /** The variable token: a text node in `token` mode (it is typed, moved over and deleted as one piece) that carries its key. */
-export interface VariableToken {
-	new (label: string, key: string): Lexical.TextNode;
-}
+export type VariableToken = new (label: string, key: string) => Lexical.TextNode;
 
 export interface Engine {
 	lexical: typeof Lexical;

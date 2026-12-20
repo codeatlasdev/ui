@@ -25,7 +25,7 @@ describe("test-run PATH", () => {
 		env.CA_TEST_LOCK = "0";
 		env.CA_TEST_LOCK_DIR = join(dir, "lock");
 		env.CA_TEST_HISTORY = join(dir, "history.jsonl");
-		const r = Bun.spawnSync([process.execPath, SCRIPT, "biome", "--version"], { cwd: ROOT, env });
+		const r = Bun.spawnSync([process.execPath, SCRIPT, "oxlint", "--version"], { cwd: ROOT, env });
 		expect(r.stderr.toString()).not.toContain("could not start");
 		expect(r.stdout.toString()).toContain("Version");
 		expect(r.exitCode).toBe(0);

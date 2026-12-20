@@ -26,7 +26,7 @@ By participating you agree to abide by our [Code of Conduct](./CODE_OF_CONDUCT.m
 | [Bun](https://bun.sh) | Package manager + monorepo runner |
 | [Svelte 5](https://svelte.dev) | Component authoring (runes mode only) |
 | `src/lib/primitives` | Own headless layer (WAI-ARIA APG, native elements first); `@floating-ui/dom` and `@internationalized/date` are the only behavior deps |
-| [Biome](https://biomejs.dev) | Linting + formatting |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter) + [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | Linting + formatting |
 | [Changesets](https://github.com/changesets/changesets) | Versioning + changelog |
 
 ## Setup
@@ -53,7 +53,7 @@ bun dev
 | `u` | `bun run test:unit`. |
 | `a` | `bun run test:dom`: component tests on happy-dom (`*.dom.test.ts`). |
 | `b` / `B` | Build the package / the site. |
-| `l` | `bun run validate`: themes, token lint, Biome, unit tests, types, build and size (part of the land gate). |
+| `l` | `bun run validate`: themes, token lint, oxlint + oxfmt, unit tests, types, build and size (part of the land gate). |
 | `x` | `codeatlas-ui audit` on the running site: the library's own detectors at 320 to 1280 px, light and dark. |
 | `d` | `codeatlas-ui doctor --agents`: which coding agents are wired, and what is stale. |
 
@@ -122,7 +122,7 @@ If you find the issue is already fixed or obsolete, prove it with a test that pa
 
 ## Code style
 
-- **Formatter / linter:** Biome handles both. Run `bun run lint` to check and `bun run lint:fix` to auto-fix.
+- **Formatter / linter:** oxfmt formats `*.{ts,js,json}` and oxlint lints `*.{ts,js}` plus the `<script>` of `.svelte` and `.astro` files (svelte-check owns templates). Run `bun run lint` to check and `bun run lint:fix` to auto-fix.
 - **Svelte 5 runes only:** Use `$state`, `$derived`, `$effect`, `$props`. Do not use legacy `export let`, stores-as-props, or the Options API.
 - **CSS custom properties:** All design values come from `--ca-*` tokens. Do not hardcode colors, radii, or spacing.
 - **No Tailwind:** Utility classes are not used anywhere in this project.
@@ -132,7 +132,7 @@ If you find the issue is already fixed or obsolete, prove it with a test that pa
 
 **Test first.** A bug fix starts with a regression test that reproduces the problem: run it, watch it fail on the current code, then fix until it passes, and put that fail-before/pass-after evidence in the PR. Tests prove behavior; tests that only pad coverage (wiring, copies, mock echoes, incidental defaults) are rejected.
 
-> **No browser tests in 5.x (#1354, #1769).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: Biome, token lint, themes, svelte-check, every unit test (6 shards), the DOM tests, gitleaks. Each job's work has a 30 s budget that fails the job when exceeded; no job starts a browser or builds the package. A PR is merged after `bun run validate` (build, size budget, `bun --check`, astro check, the unit tests that read `dist/`) passes on a tree rebased onto the latest `main` (`bun run issue:land`). A release runs `bun run test:full` (cold builds, unit, DOM, SSR and fixture tests). PR titles are checked (`pr-title.yml`).
+> **No browser tests in 5.x (#1354, #1769).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: oxlint + oxfmt, token lint, themes, svelte-check, every unit test (6 shards), the DOM tests, gitleaks. Each job's work has a 30 s budget that fails the job when exceeded; no job starts a browser or builds the package. A PR is merged after `bun run validate` (build, size budget, `bun --check`, astro check, the unit tests that read `dist/`) passes on a tree rebased onto the latest `main` (`bun run issue:land`). A release runs `bun run test:full` (cold builds, unit, DOM, SSR and fixture tests). PR titles are checked (`pr-title.yml`).
 
 While you work:
 
@@ -140,14 +140,14 @@ While you work:
 bun run test          # every unit test, in parallel (~6 s)
 bun run test:dom      # component tests on happy-dom, no browser (`*.dom.test.ts`, ~1 s)
 bun run test:full     # what a release runs: cold package and site builds, unit, DOM, SSR and fixture tests
-bun run validate      # generated themes, bun --check + svelte-check + astro check, Biome, unit tests, build, size budget
+bun run validate      # generated themes, bun --check + svelte-check + astro check, oxlint + oxfmt, unit tests, build, size budget
 ```
 
 Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component tests run on happy-dom (`bun run test:dom`) and server-render tests on Vitest in Node (`bun run --cwd packages/ui test:ssr`). Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts and unit tests, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.5.0 and Node >= 22.17 are required.
 
 `validate` and `test:full` run through `scripts/test-run.ts`, which holds a machine-wide lock so a second suite waits (and says who holds it) and enforces a time budget per command: `validate` 90 s, `test:full` 300 s. A run over budget fails and prints its 10 slowest tests (on an oversubscribed machine the verdict is advisory, see AGENTS.md). `bun run test:status` shows runs and the lock holder.
 
-Git hooks (lefthook, installed by `bun install`): pre-commit formats staged files with Biome, commit-msg checks the message, pre-push runs Biome on the files changed since `origin/main` plus the unit tests they reach (under a second; `CA_PREPUSH=full git push` runs the full `validate`).
+Git hooks (lefthook, installed by `bun install`): pre-commit lints and formats staged files (oxlint --fix, oxfmt), commit-msg checks the message, pre-push runs oxlint + oxfmt --check on the files changed since `origin/main` plus the unit tests they reach (under a second; `CA_PREPUSH=full git push` runs the full `validate`).
 
 Fix any errors before opening a pull request. PRs with failing checks will not be merged.
 

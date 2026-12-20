@@ -347,7 +347,7 @@
   }
 
   let rootClass = $derived(
-    ['ca-combobox', multiple ? 'ca-combobox--multiple' : '', size === 'sm' ? 'ca-combobox--sm' : '', !!error ? 'ca-combobox--error' : '', className]
+    ['ca-combobox', multiple ? 'ca-combobox--multiple' : '', size === 'sm' ? 'ca-combobox--sm' : '', error ? 'ca-combobox--error' : '', className]
       .filter(Boolean).join(' ')
   );
 

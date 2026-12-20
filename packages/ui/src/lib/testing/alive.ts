@@ -11,7 +11,6 @@
  * ```
  */
 
-import { pageOf, runnerFor } from "./detectors/runner.js";
 import {
 	type DetectOptions,
 	type DetectorName,
@@ -19,6 +18,7 @@ import {
 	type Finding,
 	type PlaywrightPageLike,
 } from "./detectors.js";
+import { pageOf, runnerFor } from "./detectors/runner.js";
 
 /** The detectors {@link auditAlive} runs. */
 export const ALIVE_DETECTORS: readonly DetectorName[] = [

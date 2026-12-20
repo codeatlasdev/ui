@@ -154,7 +154,7 @@ export function setHooks(hooks: Json, agent: HookAgent, launch: Launch): string 
 				next.push(item);
 				continue;
 			}
-			if (!placed) next.push(group), (placed = true);
+			if (!placed) (next.push(group), (placed = true));
 			// A group that held ours and the user's keeps the user's.
 			const rest = inner?.filter((h) => !isOurHook(h));
 			if (rest?.length) next.push({ ...item, hooks: rest });

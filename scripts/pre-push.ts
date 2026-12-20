@@ -4,7 +4,7 @@
 // `validate` (~30 s on the owner's machine, ~10 min on Windows with Defender) already runs where it decides
 // something: in the land gate (scripts/issue-land.ts, on the tree rebased onto main), and CI (.github/workflows/ci.yml)
 // runs its fast part on every PR. Running it on each contributor push paid that cost N times for nothing.
-// Here: Biome on the files changed since origin/main, and the unit tests whose module graph reaches them.
+// Here: oxlint + oxfmt --check on the files changed since origin/main, and the unit tests whose module graph reaches them.
 //
 //   CA_PREPUSH=full git push     run the full `validate` instead (it skips a tree that already passed it)
 import { spawnSync } from "node:child_process";
@@ -34,6 +34,9 @@ console.log(
 );
 if (files.length === 0) process.exit(0);
 
-const lint = sh("bunx", ["biome", "check", "--no-errors-on-unmatched", ...files]);
+const unmatched = "--no-error-on-unmatched-pattern";
+const lint =
+	sh("bunx", ["oxlint", "--quiet", unmatched, ...files]) ||
+	sh("bunx", ["oxfmt", "--check", unmatched, ...files]);
 const unit = sh("bun", ["test", ...unitTestArgs(), `--changed=${base}`], unitTestEnv());
 process.exit(lint || unit);
