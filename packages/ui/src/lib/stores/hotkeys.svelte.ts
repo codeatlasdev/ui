@@ -5,6 +5,7 @@
 // (`g i`): the first key arms it, the next one within `SEQUENCE_MS` completes it.
 
 import { modalBlocks } from "../primitives/layer.js";
+import { isTypingTarget } from "../primitives/typing.js";
 import { devWarn } from "../utils/dev-warn.js";
 import { isApplePlatform } from "../utils/shortcut.js";
 import { command } from "./command.js";
@@ -107,16 +108,6 @@ function matches(c: Chord, e: KeyboardEvent, apple: boolean): boolean {
 	return e.altKey && (e.code === `Key${c.key.toUpperCase()}` || e.code === `Digit${c.key}`);
 }
 
-const TEXT_INPUT =
-	/^(text|search|email|url|tel|password|number|date|datetime-local|month|time|week)$/;
-
-function typing(target: EventTarget | null): boolean {
-	if (!(target instanceof HTMLElement)) return false;
-	if (target.isContentEditable || target.getAttribute("contenteditable") === "true") return true;
-	if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
-	return target instanceof HTMLInputElement && TEXT_INPUT.test(target.type);
-}
-
 function createHotkeys() {
 	let entries = $state.raw<Entry[]>([]);
 	let scopes = $state.raw<{ id: number; name: string }[]>([]);
@@ -128,7 +119,7 @@ function createHotkeys() {
 	function onKeydown(e: KeyboardEvent) {
 		if (e.defaultPrevented || e.isComposing) return;
 		const apple = isApplePlatform();
-		const inField = typing(e.target);
+		const inField = isTypingTarget(e.target);
 		const modal = modalBlocks();
 		const active = [GLOBAL, ...scopes.map((s) => s.name)];
 		// -1 when the entry cannot answer here: scope off, typing in a field, or a global one under a modal.

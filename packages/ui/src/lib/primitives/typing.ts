@@ -1,0 +1,14 @@
+const TEXT_INPUT =
+	/^(text|search|email|url|tel|password|number|date|datetime-local|month|time|week)$/;
+
+/**
+ * The key goes to a field the user is typing in: a text-like input, a textarea, a select or editable content.
+ * A shortcut, a scan or Escape-to-leave must let it through (a search clears itself on Escape). A checkbox,
+ * a radio or a button is not typing: its keys stay free.
+ */
+export function isTypingTarget(target: EventTarget | null): boolean {
+	if (!(target instanceof HTMLElement)) return false;
+	if (target.isContentEditable || target.getAttribute("contenteditable") === "true") return true;
+	if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+	return target instanceof HTMLInputElement && TEXT_INPUT.test(target.type);
+}

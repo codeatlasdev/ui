@@ -28,6 +28,6 @@ Parts: `ca-wsf` `ca-wsf__bar` `ca-wsf__chip` `ca-wsf__overlay` `ca-wsf__rail` `c
 
 Variables: `--ca-bg-default` `--ca-chip-tone` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-wsf-bar-h` `--ca-wsf-min-h` `--ca-wsf-rail-w` `--ca-wsf-side-w` `--ca-wsf-top`
 
-Data attributes: `data-corner` (`bottom-center` `bottom-end` `bottom-start` `top-center` `top-end` `top-start`), `data-side` (`overlay`), `data-tone` (`error` `info` `success` `warning`)
+Data attributes: `data-corner` (`bottom-center` `bottom-end` `bottom-start` `top-center` `top-end` `top-start`), `data-side` (`overlay` `push`), `data-tone` (`error` `info` `success` `warning`)
 
 Tokens: `--ca-wsf-top`
