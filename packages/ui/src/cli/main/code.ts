@@ -3,18 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { loadCatalog } from "../check/catalog.ts";
-import { check as runCheck, spillTo } from "../check/command.ts";
+import { check as runCheck } from "../check/command.ts";
+import { spillTo } from "../check/spill.ts";
 import { migrateReact } from "../migrate-react.ts";
 import { migrateSources } from "../migrate-scan.ts";
 import { migrate as runMigrate } from "../migrate.ts";
 import { isHiddenOrVendor, walkFiles } from "../paths.ts";
-import {
-	GUARD_RULES,
-	type GuardConfig,
-	type GuardRule,
-	loadGuardConfig,
-	runGuard,
-} from "../ui-guard.ts";
+import { type GuardConfig, loadGuardConfig } from "../ui-guard-config.ts";
+import { GUARD_RULES, type GuardRule, runGuard } from "../ui-guard.ts";
 import { runWorkarounds } from "../workarounds.ts";
 import type { Command } from "./argv.ts";
 

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadGuardConfig } from "../ui-guard.ts";
+import { loadGuardConfig } from "../ui-guard-config.ts";
 import type { Catalog } from "./catalog.ts";
 import { agentReport } from "./format.ts";
 import { CHECKED, runCheck } from "./run.ts";

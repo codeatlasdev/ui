@@ -27,7 +27,9 @@ Every finding has a rule id, a position (`file:line:column`) and a fix that name
 
 A component that forwards its remaining props to an element accepts that element's attributes: `Badge` renders a `span`, so `title`, `id` and `role` pass, and `href` does not. The manifest records the target (`rest` in `components.json`), and the check only flags a name that is neither a prop nor an attribute of that element.
 
-The lint rules of [`codeatlas-ui lint`](/docs/getting-started/pitfalls/) run too, under their registry ids: `literal-color`, `literal-size`, `inline-style`, `global-ca`, `i18n-literal`, the layout and mobile rules and the others. `ui-guard.config.json` in the working directory applies (`allow`, `forbiddenTerms`, `reloadRoutes`), and a `ca-ui-workaround(#n)` marker excuses a line as it does for `lint`. A `.css` or `.astro` file is read for the selector and lint rules only; the component checks need a `.svelte` file.
+The lint rules of [`codeatlas-ui lint`](/docs/getting-started/pitfalls/) run too, under their registry ids: `literal-color`, `literal-size`, `inline-style`, `global-ca`, `i18n-literal`, the layout and mobile rules and the others. `ui-guard.config.json` in the working directory applies (`allow`, `forbiddenTerms`, `reloadRoutes`, `rules`), and a `ca-ui-workaround(#n)` marker excuses a line as it does for `lint`. A `.css` or `.astro` file is read for the selector and lint rules only; the component checks need a `.svelte` file.
+
+A rule that does not fit the app is turned off once, for `lint`, `check` and the MCP `check_svelte`: a single-language app with no message catalog writes `"rules": { "i18n-literal": "off" }`. The ids are the lint rule names (`codeatlas-ui lint --rules` lists them), `"off"` is the only value, and a typo stops the run with the key it could not read. Both commands print `off: i18n-literal (rules in ui-guard.config.json)`, so a gate never hides a rule silently. Unlike a list of rules passed with `--rules`, a rule added by a later release runs by default.
 
 ## Use
 

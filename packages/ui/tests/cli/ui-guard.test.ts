@@ -656,6 +656,38 @@ describe("codeatlas-ui lint: ui-guard.config.json", () => {
 		expect(lintIn({ ...files, ...config }, "--rules", "hard-navigation").code).toBe(0);
 	});
 
+	it("turns a rule off for the whole app and says so (#1888)", () => {
+		const files = {
+			"src/a.svelte": "<h1>Clientes</h1>\n<style>\n  h1 { color: #ff0000; }\n</style>\n",
+		};
+		const bare = lintIn(files);
+		expect(bare.out).toContain("src/a.svelte:1 i18n-literal");
+		const off = lintIn({
+			...files,
+			"ui-guard.config.json": JSON.stringify({ rules: { "i18n-literal": "off" } }),
+		});
+		expect(off.out).not.toContain("src/a.svelte:1 i18n-literal");
+		expect(off.out).toContain("src/a.svelte:3 hex");
+		expect(off.out).toContain("off: i18n-literal (rules in ui-guard.config.json)");
+		expect(off.code).toBe(1);
+	});
+
+	it("a rules entry with an unknown rule or level exits 2 and names it (#1888)", () => {
+		const src = { "src/a.svelte": "<p>{m.x}</p>\n" };
+		const typo = lintIn({
+			...src,
+			"ui-guard.config.json": JSON.stringify({ rules: { i18n: "off" } }),
+		});
+		expect(typo.code).toBe(2);
+		expect(typo.err).toContain('rules["i18n"]');
+		const level = lintIn({
+			...src,
+			"ui-guard.config.json": JSON.stringify({ rules: { hex: "warn" } }),
+		});
+		expect(level.code).toBe(2);
+		expect(level.err).toContain('rules["hex"] must be "off"');
+	});
+
 	it("a reloadRoutes entry that is not a path exits 2 (#1155)", () => {
 		const r = lintIn({
 			"ui-guard.config.json": JSON.stringify({ reloadRoutes: ["/logout", "logout"] }),
