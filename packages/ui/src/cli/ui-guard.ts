@@ -55,7 +55,7 @@
  * A file in `allow` (ui-guard.config.json) may define the app's own glass: its glass findings are reported as
  * `allowed:` and not counted. Exit 1 on any counted finding.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { BREAKPOINTS } from "../lib/components/Layout/breakpoints.ts";
 import {
@@ -132,62 +132,13 @@ export interface GuardOptions {
 	reloadRoutes?: readonly string[];
 	/** Only these rules (default: all). */
 	rules?: readonly GuardRule[];
+	/** Rules the app turned off (`rules` in ui-guard.config.json): never reported, whatever `rules` picks. */
+	off?: readonly GuardRule[];
 	/**
 	 * The file is a source of the kit itself, not an app's (`native-control` does not read it). Default: the path
 	 * says so (`packages/ui/src/lib/…`); `runGuard` and `runCheck` set it when run from the kit's own package.
 	 */
 	kit?: boolean;
-}
-
-export interface GuardConfig {
-	allow: string[];
-	forbiddenTerms: ForbiddenTerm[];
-	reloadRoutes: string[];
-}
-
-const TERM_KEYS = new Set(["term", "use", "caseSensitive"]);
-
-/**
- * Reads `ui-guard.config.json` (an absent file is an empty config). Throws naming the file and the
- * index of a `forbiddenTerms` entry that is not a word or `{ term, use?, caseSensitive? }`, or of a
- * `reloadRoutes` entry that is not a path, so a typo such as `{ "replace": … }` or `"logout"` stops
- * the run instead of silently checking nothing.
- */
-export function loadGuardConfig(file: string): GuardConfig {
-	if (!existsSync(file)) return { allow: [], forbiddenTerms: [], reloadRoutes: [] };
-	const raw = JSON.parse(readFileSync(file, "utf8")) as {
-		allow?: string[];
-		forbiddenTerms?: unknown;
-		reloadRoutes?: unknown;
-	};
-	const terms = raw.forbiddenTerms ?? [];
-	const name = "ui-guard.config.json";
-	if (!Array.isArray(terms)) throw new Error(`${name}: forbiddenTerms must be an array`);
-	terms.forEach((t, i) => {
-		const ok =
-			typeof t === "string"
-				? t.trim() !== ""
-				: t !== null &&
-					typeof t === "object" &&
-					typeof t.term === "string" &&
-					t.term.trim() !== "" &&
-					(t.use === undefined || typeof t.use === "string") &&
-					(t.caseSensitive === undefined || typeof t.caseSensitive === "boolean") &&
-					Object.keys(t).every((k) => TERM_KEYS.has(k));
-		if (!ok)
-			throw new Error(
-				`${name}: forbiddenTerms[${i}] must be a word or { "term": "word", "use"?: "replacement", "caseSensitive"?: true }`
-			);
-	});
-	const routes = raw.reloadRoutes ?? [];
-	if (!Array.isArray(routes)) throw new Error(`${name}: reloadRoutes must be an array`);
-	routes.forEach((r, i) => {
-		if (typeof r !== "string" || !/^\/(?!\/)/.test(r))
-			throw new Error(
-				`${name}: reloadRoutes[${i}] must be a path of the app, such as "/logout" or "/auth/*"`
-			);
-	});
-	return { allow: raw.allow ?? [], forbiddenTerms: terms, reloadRoutes: routes };
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -395,20 +346,21 @@ const isLiteralLength = (v: string) =>
 export function guardSource(
 	file: string,
 	src: string,
-	{ allow = [], forbiddenTerms = [], reloadRoutes = [], rules, kit }: GuardOptions = {}
+	{ allow = [], forbiddenTerms = [], reloadRoutes = [], rules, off = [], kit }: GuardOptions = {}
 ): GuardViolation[] {
 	const out: GuardViolation[] = [];
 	const lines = src.split("\n");
 	const excused = (line: number) =>
 		[lines[line - 1], lines[line - 2]].some((l) => l !== undefined && MARKER.test(l));
+	const skip = (rule: GuardRule) => (rules && !rules.includes(rule)) || off.includes(rule);
 	const report = (line: number, rule: GuardRule, message: string, column?: number) => {
-		if (rules && !rules.includes(rule)) return;
+		if (skip(rule)) return;
 		if (!excused(line)) out.push({ file, line, rule, message, ...(column ? { column } : {}) });
 	};
 	// Glass findings in an `allow`-listed file are kept, marked allowed: reported, not counted (#1227).
 	const glass = (index: number, rule: GuardRule, message: string) => {
 		const line = lineOf(src, index);
-		if ((rules && !rules.includes(rule)) || excused(line)) return;
+		if (skip(rule) || excused(line)) return;
 		const column = columnOf(src, index);
 		out.push({
 			file,
@@ -803,10 +755,12 @@ export function runGuard(
 		forbiddenTerms,
 		reloadRoutes,
 		rules,
+		off = [],
 	}: RunGuardOptions = {}
 ): number {
 	const kit = isKitPackage(cwd) || undefined;
 	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))];
+	if (off.length) log(`off: ${off.join(", ")} (rules in ui-guard.config.json)`);
 	let count = 0;
 	for (const file of files) {
 		const rel = relPosix(cwd, file);
@@ -815,6 +769,7 @@ export function runGuard(
 			forbiddenTerms,
 			reloadRoutes,
 			rules,
+			off,
 			kit,
 		})) {
 			if (v.allowed) {

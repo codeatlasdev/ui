@@ -686,6 +686,25 @@ describe("codeatlas-ui check --emit", () => {
 	});
 });
 
+describe("check: a rule turned off in ui-guard.config.json (#1888)", () => {
+	it("drops that rule's findings and keeps the others", () => {
+		const src = "<h1>Clientes</h1>\n<style>\n  h1 { color: #ff0000; }\n</style>\n";
+		const rulesOf = (config?: object) => {
+			const root = project({
+				"src/a.svelte": src,
+				...(config ? { "ui-guard.config.json": JSON.stringify(config) } : {}),
+			});
+			return (
+				checkSvelte({ path: "src/a.svelte" }, catalog, root).result?.findings.map((f) => f.rule) ??
+				[]
+			);
+		};
+		// Registry ids: the guard's `hex` is the `literal-color` finding of check.
+		expect(rulesOf()).toEqual(["i18n-literal", "literal-color"]);
+		expect(rulesOf({ rules: { "i18n-literal": "off" } })).toEqual(["literal-color"]);
+	});
+});
+
 describe("check_svelte engine", () => {
 	it("fails a source with a nonexistent prop and passes it once corrected", () => {
 		const bad = checkSvelte({ source: BAD, file: "Screen.svelte" }, catalog, tmpDir("ca-cs-"));

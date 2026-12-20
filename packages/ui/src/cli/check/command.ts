@@ -1,9 +1,6 @@
-import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { peerChecker } from "../optional-peers.ts";
-import { loadGuardConfig } from "../ui-guard.ts";
+import { loadGuardConfig } from "../ui-guard-config.ts";
 import {
 	BASELINE_FILE,
 	makeBaseline,
@@ -15,6 +12,7 @@ import { type Catalog, CatalogError } from "./catalog.ts";
 import { EMIT_TARGETS, emit } from "./emit.ts";
 import { agentReport, CHECK_FORMATS, type CheckFormat, jsonReport, textReport } from "./format.ts";
 import { changedFiles, type Git, projectFiles, runCheck } from "./run.ts";
+import { spillTo } from "./spill.ts";
 import { clearStop, nextRound, readStop, type StopInput, writeStop } from "./stop.ts";
 import type { CheckResult } from "./types.ts";
 
@@ -42,20 +40,6 @@ export interface CheckEnv {
 	spill?: (text: string) => string;
 	/** The clock, in epoch milliseconds. */
 	now?: () => number;
-}
-
-/** Where the full list goes: one file per project in the temp directory, overwritten by each run. */
-export function spillTo(cwd: string): (text: string) => string {
-	return (text) => {
-		const dir = join(tmpdir(), "codeatlas-ui-check");
-		mkdirSync(dir, { recursive: true });
-		const file = join(
-			dir,
-			`${createHash("sha1").update(resolve(cwd)).digest("hex").slice(0, 12)}.txt`
-		);
-		writeFileSync(file, `${text}\n`);
-		return file;
-	};
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -111,6 +95,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	let result: CheckResult;
 	try {
 		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"));
+		if (config.off.length) err(`off: ${config.off.join(", ")} (rules in ui-guard.config.json)`);
 		result = targets.length
 			? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
 			: { files: [], findings: [], errors: [] };
