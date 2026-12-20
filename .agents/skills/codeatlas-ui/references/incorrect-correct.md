@@ -189,7 +189,7 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `target-size` | A pointer target is at least 24 by 24 CSS px | Use `Button` or `IconButton` at their own size and never shrink one with app CSS; in a dense row keep `--ca-space-2` or more between controls. |
+| `target-size` | A pointer target is at least 24 by 24 CSS px | Never shrink `Button` or `IconButton` with app CSS; put `.ca-hit` on your own small links and buttons; keep `--ca-space-2` between controls in a dense row. |
 | `target-size-coarse` | A target is at least 44 px on a coarse pointer | Leave the global 44 px target of `(pointer: coarse)` alone, grow the hit area with padding rather than the glyph, and never write an override in the app. |
 | `target-spacing` | Targets are separated by at least 8 px | Put `gap: var(--ca-space-2)` or more between adjacent controls, or use `ButtonGroup` and `Stack` which already space them. |
 | `focus-indicator` | A tab stop on screen has an outline or a ring | Keep the core's focus system (`--ca-focus-ring`, `--ca-focus-offset`) and never write `outline: none` on a control; a custom control uses `:focus-visible` with the ring token. |

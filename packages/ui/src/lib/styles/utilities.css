@@ -35,6 +35,33 @@
   white-space: normal;
 }
 
+/* ─── Hit area ───────────────────────────────────────────────────── */
+
+/* An invisible hit area centred on a small link or button, its box unchanged (#1817): at least
+   `--ca-target-min` (24px, WCAG 2.5.8) on a fine pointer and `--ca-touch-target` (44px) under a
+   coarse one, the floors the `target-size` audit measures. It uses `::after`, so the element must
+   not draw its own `::after`. A component's `position` wins over the `relative` here. */
+.ca-hit {
+  position: relative;
+}
+
+.ca-hit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--ca-target-min));
+  height: max(100%, var(--ca-target-min));
+  translate: -50% -50%;
+}
+
+@media (pointer: coarse) {
+  .ca-hit::after {
+    width: max(100%, var(--ca-touch-target));
+    height: max(100%, var(--ca-touch-target));
+  }
+}
+
 /* Conditional variants (a class cannot switch on a media or container query, so each carries
    its own copy of the box; the components add the class and declare nothing themselves).
    `.ca-sr-only--shell`: the page <h1> of PageShell/AppForm/AppList/AppSettings inside

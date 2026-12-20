@@ -119,6 +119,8 @@
 
   /* ── Touch target (applied under @media (pointer: coarse)) ───────────── */
   --ca-touch-target: 44px;
+  /* The smallest hit area on a fine pointer (WCAG 2.5.8). Not a spacing step: those shrink with density. */
+  --ca-target-min: 24px;
   /* ── Viewport (safe areas, dynamic height, on-screen keyboard) ───────── */
   --ca-safe-top:    env(safe-area-inset-top, 0px);
   --ca-safe-right:  env(safe-area-inset-right, 0px);

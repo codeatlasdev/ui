@@ -85,8 +85,8 @@
   		position: absolute;
   		top: 50%;
   		left: 50%;
-  		width: max(100%, var(--ca-space-6));
-  		height: max(100%, var(--ca-space-6));
+  		width: max(100%, var(--ca-target-min));
+  		height: max(100%, var(--ca-target-min));
   		translate: -50% -50%;
   	}
   	@media (pointer: coarse) {

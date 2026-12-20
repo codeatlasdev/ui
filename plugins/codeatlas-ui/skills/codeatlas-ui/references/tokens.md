@@ -329,6 +329,7 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 
 | Token | Value | For |
 |---|---|---|
+| `--ca-target-min` | `24px` | The smallest hit area on a fine pointer (WCAG 2.5.8). |
 | `--ca-touch-target` | `44px` |  |
 
 ## Component roles

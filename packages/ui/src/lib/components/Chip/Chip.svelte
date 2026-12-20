@@ -47,6 +47,7 @@
   data-ca-blur="thin"
   class:ca-chip--selected={selected}
   class:ca-chip--interactive={!!onclick}
+  class:ca-hit={!!onclick}
   class:ca-chip--success={variant === 'success'}
   class:ca-chip--error={variant === 'error'}
   class:ca-chip--warning={variant === 'warning'}
@@ -69,7 +70,7 @@
   <span class="ca-chip__label">{label}</span>
   {#if deletable}
     <button
-      class="ca-chip__delete"
+      class="ca-chip__delete ca-hit"
       type="button"
       aria-label={t().chip.remove(label)}
       onclick={(e) => { e.stopPropagation(); ondelete?.(); }}
@@ -110,23 +111,8 @@
       cursor: pointer;
     }
 
-    /* Invisible hit area without growing the box, for the chip and its X: `--_hit` is 24px on a fine pointer
-       (WCAG 2.5.8; a sm chip is drawn 20px, #1056; the X 16px, #1086) and the touch target under a coarse one.
-       The size rules share one specificity (0,1,0) and the touch rule comes last, so it wins for every size (#1842). */
-    .ca-chip--interactive { position: relative; --_hit: 0px; }
-    .ca-chip--interactive:where(.ca-chip--sm), .ca-chip__delete { --_hit: var(--ca-space-6); }
-    @media (pointer: coarse) {
-      .ca-chip--interactive, .ca-chip__delete { --_hit: var(--ca-touch-target); }
-    }
-    .ca-chip--interactive::after, .ca-chip__delete::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, var(--_hit));
-      height: max(100%, var(--_hit));
-      translate: -50% -50%;
-    }
+    /* The chip and its X take `.ca-hit` (utilities.css): an invisible 24px hit area on a fine pointer (a sm
+       chip is drawn 20px, #1056; the X 16px, #1086) and the touch target under a coarse one (#1842, #1817). */
 
     .ca-chip--interactive:hover {
       background: var(--ca-action-hover);

@@ -42,7 +42,7 @@ spring-bouncy spring-bouncy-duration spring-glide spring-glide-duration spring-h
 spring-heavy-duration spring-pop spring-pop-duration spring-rebound spring-rebound-duration
 spring-snappy spring-snappy-duration spring-soft spring-soft-duration spring-wobble
 spring-wobble-duration state-indicator surface-base surface-floating surface-overlay
-surface-raised surface-sunken text-body-leading text-body-tracking text-body-weight
+surface-raised surface-sunken target-min text-body-leading text-body-tracking text-body-weight
 text-caption-leading text-caption-tracking text-caption-weight text-disabled
 text-heading-leading text-heading-size text-heading-tracking text-heading-weight text-hint
 text-label-leading text-label-weight text-num-leading text-num-size text-num-tracking

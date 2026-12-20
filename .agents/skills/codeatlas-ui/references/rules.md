@@ -11,7 +11,7 @@ How big and how far apart a control is, and where keyboard focus goes. Fail unde
 
 - Check: Every pointer target measures at least 24 by 24 CSS px, or a 24 px circle centred on it meets no other target or circle.
 - Why: A target under 24 px is missed by people with a tremor, large fingers or a moving hand, and a miss presses the neighbour.
-- Fix: Use `Button` or `IconButton` at their own size and never shrink one with app CSS; in a dense row keep `--ca-space-2` or more between controls.
+- Fix: Never shrink `Button` or `IconButton` with app CSS; put `.ca-hit` on your own small links and buttons; keep `--ca-space-2` between controls in a dense row.
 - Strength: standard (W06, E07) · error · check by dom · detector `target-size` · applies: Pointer inputs; inline links, user-agent controls, an equivalent control and essential sizes are exempt.
 
 ### `target-size-coarse`: A target is at least 44 px on a coarse pointer

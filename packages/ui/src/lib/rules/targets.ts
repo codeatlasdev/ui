@@ -12,7 +12,7 @@ export const targets: RuleTopic = {
 			check:
 				"Every pointer target measures at least 24 by 24 CSS px, or a 24 px circle centred on it meets no other target or circle.",
 			why: "A target under 24 px is missed by people with a tremor, large fingers or a moving hand, and a miss presses the neighbour.",
-			fix: "Use `Button` or `IconButton` at their own size and never shrink one with app CSS; in a dense row keep `--ca-space-2` or more between controls.",
+			fix: "Never shrink `Button` or `IconButton` with app CSS; put `.ca-hit` on your own small links and buttons; keep `--ca-space-2` between controls in a dense row.",
 			strength: "standard",
 			sources: ["W06", "E07"],
 			severity: "error",
