@@ -1,0 +1,28 @@
+id: test-no-real-sleep
+snapshots:
+  await Bun.sleep(25);:
+    labels:
+    - source: Bun.sleep(25)
+      style: primary
+      start: 6
+      end: 19
+  "await new Promise((r) => setTimeout(r, 80));":
+    labels:
+    - source: setTimeout(r, 80)
+      style: primary
+      start: 25
+      end: 42
+    - source: new Promise((r) => setTimeout(r, 80))
+      style: secondary
+      start: 6
+      end: 43
+  "const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));":
+    labels:
+    - source: setTimeout(r, ms)
+      style: primary
+      start: 48
+      end: 65
+    - source: new Promise((r) => setTimeout(r, ms))
+      style: secondary
+      start: 29
+      end: 66

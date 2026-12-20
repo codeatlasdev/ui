@@ -1,0 +1,14 @@
+id: test-dom-no-browser
+language: TypeScript
+severity: error
+message: "a *.dom.test.ts runs on happy-dom: no browser runner (vitest browser, Playwright, page.*, cdp())"
+note: "#1354 / #1769. Was a regex in tests/unit-suite.test.ts."
+files: ["packages/ui/src/**/*.dom.test.ts"]
+rule:
+  any:
+    - kind: import_statement
+      has: { field: source, regex: "^['\"](vitest|vitest/browser|vitest-browser-svelte|@vitest/[^'\"]+|playwright|@playwright/test)['\"]$" }
+    - pattern: page.$M($$$)
+    - pattern: cdp()
+constraints:
+  M: { regex: "^(viewport|getBy\\w+|screenshot)$" }

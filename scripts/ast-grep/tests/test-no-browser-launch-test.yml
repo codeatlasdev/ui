@@ -1,0 +1,8 @@
+id: test-no-browser-launch
+valid:
+  - import { describe, it } from "bun:test";
+  - const app = launch(config);
+invalid:
+  - import { chromium } from "playwright";
+  - const browser = await chromium.launch();
+  - import { test } from "@playwright/test";

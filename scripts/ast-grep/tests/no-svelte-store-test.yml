@@ -1,0 +1,9 @@
+id: no-svelte-store
+valid:
+  - import { toStore } from "svelte/store";
+  - import { writable } from "./my-writable.js";
+  - let count = $state(0);
+invalid:
+  - import { writable } from "svelte/store";
+  - import { toStore, readable } from 'svelte/store';
+  - import { derived as d } from "svelte/store";

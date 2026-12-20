@@ -37,6 +37,8 @@ if (files.length === 0) process.exit(0);
 const unmatched = "--no-error-on-unmatched-pattern";
 const lint =
 	sh("bunx", ["oxlint", "--quiet", unmatched, ...files]) ||
-	sh("bunx", ["oxfmt", "--check", unmatched, ...files]);
+	sh("bunx", ["oxfmt", "--check", unmatched, ...files]) ||
+	sh("bunx", ["ast-grep", "scan", ...files]) ||
+	(files.some((f) => f.startsWith("scripts/ast-grep/")) ? sh("bunx", ["ast-grep", "test"]) : 0);
 const unit = sh("bun", ["test", ...unitTestArgs(), `--changed=${base}`], unitTestEnv());
 process.exit(lint || unit);

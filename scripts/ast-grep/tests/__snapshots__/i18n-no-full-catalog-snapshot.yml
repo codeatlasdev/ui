@@ -1,0 +1,58 @@
+id: i18n-no-full-catalog
+snapshots:
+  import * as all from "../i18n/all";:
+    labels:
+    - source: import * as all from "../i18n/all";
+      style: primary
+      start: 0
+      end: 35
+    - source: "\"../i18n/all\""
+      style: secondary
+      start: 21
+      end: 34
+  "import { getMessages } from \"../../i18n/all.js\";":
+    labels:
+    - source: import { getMessages } from "../../i18n/all.js";
+      style: primary
+      start: 0
+      end: 48
+    - source: "\"../../i18n/all.js\""
+      style: secondary
+      start: 28
+      end: 47
+  "import { getMessages } from \"@codeatlasdev/ui\";":
+    labels:
+    - source: getMessages
+      style: primary
+      start: 9
+      end: 20
+    - source: "\"@codeatlasdev/ui\""
+      style: secondary
+      start: 28
+      end: 46
+    - source: import { getMessages } from "@codeatlasdev/ui";
+      style: secondary
+      start: 0
+      end: 47
+    - source: getMessages
+      style: secondary
+      start: 9
+      end: 20
+  "import { useT } from \"../../i18n/index.js\";":
+    labels:
+    - source: useT
+      style: primary
+      start: 9
+      end: 13
+    - source: "\"../../i18n/index.js\""
+      style: secondary
+      start: 21
+      end: 42
+    - source: import { useT } from "../../i18n/index.js";
+      style: secondary
+      start: 0
+      end: 43
+    - source: useT
+      style: secondary
+      start: 9
+      end: 13

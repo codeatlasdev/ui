@@ -913,6 +913,7 @@ Every app that consumes the package must:
 ## Code conventions
 
 - Formatting and lint: oxfmt and oxlint (`bun run lint`, `bun run lint:fix`; configs `.oxfmtrc.json`, `.oxlintrc.json`). Suppress one finding with `// oxlint-disable-next-line <rule> -- reason`; skip formatting one statement with a bare `// oxfmt-ignore` line (a reason on the same line is not recognized: put it on the line above)
+- A repo convention that a code pattern can show (no `svelte/store`, no full i18n catalog in the package, no real-timer sleep or browser in a test, temp dirs removed) is an ast-grep rule: one YAML in `scripts/ast-grep/rules/` with a `note` naming the rule it enforces and a test in `scripts/ast-grep/tests/` (`ast-grep new rule` scaffolds both; `bun run lint:ast` scans and runs the tests, `ast-grep test -U` writes snapshots). Silence one hit with `// ast-grep-ignore: <rule-id>` and a reason. oxlint owns generic code quality; never write the same rule in both
 - Indentation: tabs
 - Quotes: double
 - Semicolons: always

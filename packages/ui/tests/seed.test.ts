@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "bun:test";
+import { afterAll, beforeEach, describe, expect, it, jest } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register();
@@ -78,17 +78,25 @@ describe("createSeed", () => {
 	});
 
 	it("saves at most once per throttle window, the last value lands", async () => {
-		startSession("u1");
-		const seed = createSeed<number>("ca:count", { throttle: 40 });
-		for (const n of [1, 2, 3, 4]) seed.save(n);
-		await tick();
-		expect(JSON.parse(localStorage.getItem("ca:count@u:u1") as string).data.data).toBe(4);
-		seed.save(5);
-		seed.save(6);
-		await tick();
-		expect(JSON.parse(localStorage.getItem("ca:count@u:u1") as string).data.data).toBe(4);
-		await new Promise((r) => setTimeout(r, 80));
-		expect(JSON.parse(localStorage.getItem("ca:count@u:u1") as string).data.data).toBe(6);
+		jest.useFakeTimers();
+		try {
+			startSession("u1");
+			const seed = createSeed<number>("ca:count", { throttle: 40 });
+			const saved = () => JSON.parse(localStorage.getItem("ca:count@u:u1") as string).data.data;
+			for (const n of [1, 2, 3, 4]) seed.save(n);
+			await tick();
+			expect(saved()).toBe(4);
+			seed.save(5);
+			seed.save(6);
+			await tick();
+			expect(saved()).toBe(4);
+			jest.advanceTimersByTime(39);
+			expect(saved()).toBe(4);
+			jest.advanceTimersByTime(1);
+			expect(saved()).toBe(6);
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 
 	it("without a session nothing is read from or written to the device", async () => {

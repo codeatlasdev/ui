@@ -1,0 +1,5 @@
+id: test-manifest-build-is-slow
+valid:
+  - const m = readManifest();
+invalid:
+  - const m = await buildManifest({ root });
