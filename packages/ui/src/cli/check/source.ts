@@ -7,6 +7,7 @@
  *   internal-import    an import that reaches into the package's files
  *   optional-peer      an entry point imported while the peer it needs is not installed
  *   part-override      app CSS on a `.ca-*` class that is not a stable part
+ *   unknown-token      a `var(--ca-*)` that neither the library nor the app defines
  *
  * plus every `ui-guard` rule (`hex`, `px`, `inline-style`, `global-ca`, `i18n-literal`, ...), run by the
  * guard itself and reported under the registry id of its rule. Every finding carries `source` and a `fix`
@@ -17,10 +18,10 @@ import { findingFrom, getRule, rules as registry } from "../../lib/rules/index.t
 import { missingPeerMessage, type PeerProblem, peerOf } from "../optional-peers.ts";
 import { svelteParser } from "../svelte-parse.ts";
 import { type GuardOptions, guardSource } from "../ui-guard.ts";
-import { unstableSelectors } from "../workarounds.ts";
 import { isAttributeOf } from "./attributes.ts";
 import { type Catalog, componentAt, isEntryPoint, PACKAGE } from "./catalog.ts";
 import { nearest } from "./nearest.ts";
+import { checkStyling, type Report } from "./styling.ts";
 import type { CheckFinding } from "./types.ts";
 
 /** A Svelte AST node, read loosely: only the fields the check needs are typed. */
@@ -64,6 +65,8 @@ export interface CheckOptions extends GuardOptions {
 	peerProblem?: (peer: string) => PeerProblem | undefined;
 	/** Skip the `ui-guard` rules: only the checks that need the manifest. */
 	guard?: boolean;
+	/** `--ca-*` names the other files of the app declare (`unknown-token` passes them). */
+	declared?: ReadonlySet<string>;
 }
 
 /** Thrown for a file the Svelte parser rejects: it cannot be checked, and the compiler says why. */
@@ -83,7 +86,7 @@ export function checkSource(
 	file: string,
 	src: string,
 	catalog: Catalog,
-	{ guard = true, peerProblem, ...guardOptions }: CheckOptions = {}
+	{ guard = true, peerProblem, declared, ...guardOptions }: CheckOptions = {}
 ): CheckFinding[] {
 	const out: CheckFinding[] = [];
 	const starts = lineStarts(src);
@@ -103,20 +106,10 @@ export function checkSource(
 	};
 
 	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report, peerProblem);
-	for (const s of unstableSelectors(src, file, catalog.stableParts)) {
-		const offset = starts[s.line - 1] + s.column - 1;
-		report(
-			"part-override",
-			offset,
-			`\`.${s.name}\` is not a stable part`,
-			partFix(s.name, catalog)
-		);
-	}
+	checkStyling(src, file, catalog, report, (line) => starts[line - 1], declared);
 	if (guard) out.push(...guardFindings(file, src, guardOptions, out));
 	return out.sort((a, b) => a.source.line - b.source.line || a.source.column - b.source.column);
 }
-
-type Report = (rule: string, offset: number, measured: string, fix: string) => void;
 
 function lineStarts(src: string): number[] {
 	const starts = [0];
@@ -286,20 +279,6 @@ function checkUse(
 			const name = (child.expression as { name?: string } | undefined)?.name;
 			if (name) flag(name, child.start);
 		}
-}
-
-/** Where the manifest says to look when a selector names a part that is not stable. */
-function partFix(name: string, catalog: Catalog) {
-	const near = nearest(name, catalog.stableParts);
-	if (near.length)
-		return `Did you mean ${near.map((n) => `\`.${n}\``).join(" or ")}? \`list_parts\` lists the stable parts.`;
-	const owner = [...catalog.stableParts]
-		.filter((p) => name.startsWith(p) && /^(?:--|__|$)/.test(name.slice(p.length)))
-		.sort((a, b) => b.length - a.length)[0];
-	const component = owner && catalog.partOwner.get(owner);
-	return component
-		? `\`${component}\` documents its stable parts, variables and data attributes: read \`list_parts ${component}\` and use one, or set one of its \`--ca-*\` variables.`
-		: "Select a stable part from `list_parts`, set a component `--ca-*` variable or use a `data-*` hook.";
 }
 
 /** The `ui-guard` findings of the file as registry findings; a `global-ca` on the line of a part override is dropped (same selector). */

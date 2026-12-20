@@ -63,3 +63,13 @@ describe("parts from an imported sheet (#1722)", () => {
 		);
 	});
 });
+
+describe("component variables (#1891)", () => {
+	it("lists a knob the markup reads, not one a comment mentions", () => {
+		const src = `<!-- var(--ca-f-old) --><Skeleton height="var(--ca-f-row, 3rem)" /><style>.ca-f { gap: var(--ca-f-gap, 0) }</style>`;
+		expect(extractStyling(componentCss(src, dir), src).variables).toEqual([
+			"--ca-f-gap",
+			"--ca-f-row",
+		]);
+	});
+});

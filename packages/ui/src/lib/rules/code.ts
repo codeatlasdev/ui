@@ -93,6 +93,17 @@ export const code: RuleTopic = {
 			checkable: "static",
 		},
 		{
+			id: "unknown-token",
+			title: "Every `var(--ca-*)` exists",
+			check: "Every `var(--ca-*)` is a token, a component variable or a name the app declares.",
+			why: "An undefined property passes every check and the browser silently uses the fallback, or nothing.",
+			fix: "Use the token the finding names (`search_tokens`), or declare the variable first.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+		},
+		{
 			id: "internal-import",
 			title: "The package is imported through its entry points",
 			check:

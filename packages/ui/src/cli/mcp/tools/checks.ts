@@ -28,7 +28,7 @@ export function registerChecksTools(server: McpServer): void {
 			try {
 				// Loaded on first use: the check reads the Svelte compiler, which a lookup-only session does not need.
 				const [{ loadCatalog }, { checkSvelte }] = await Promise.all([
-					import("../../check/catalog.ts"),
+					import("../../check/load-catalog.ts"),
 					import("../../check/tool.ts"),
 				]);
 				checkCatalog ??= loadCatalog(DIST);

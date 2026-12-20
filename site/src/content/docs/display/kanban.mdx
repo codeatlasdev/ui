@@ -19,7 +19,7 @@ import DealsPageSrc from "~/demos/display/kanban/DealsPage.svelte?raw";
 
   let columns = $state([
     { id: "new", label: "New", color: "var(--ca-semantic-info)", total: 42, hasMore: true, items },
-    { id: "won", label: "Won", color: "var(--ca-success-main)", items: [] },
+    { id: "won", label: "Won", color: "var(--ca-semantic-success)", items: [] },
   ]);
 </script>
 
@@ -201,7 +201,7 @@ export const m = {
   let columns = $state<KanbanColumn<Deal>[]>([
     { id: "new", label: m.deals.stages.new, color: "var(--ca-semantic-info)", items: [] },
     { id: "talking", label: m.deals.stages.talking, color: "var(--ca-semantic-warning)", items: [] },
-    { id: "won", label: m.deals.stages.won, color: "var(--ca-success-main)", items: [] },
+    { id: "won", label: m.deals.stages.won, color: "var(--ca-semantic-success)", items: [] },
   ]);
 
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });

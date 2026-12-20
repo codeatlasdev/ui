@@ -23,9 +23,9 @@ Live demo: https://ui.codeatlas.com.br/docs/display/kanban#money-total-per-colum
     values.map((value, i) => ({ id: `${prefix}${i}`, name: `${prefix.toUpperCase()} deal ${i + 1}`, value }));
 
   let columns = $state<KanbanColumn<Deal>[]>([
-    { id: 'new', label: 'New', color: 'var(--ca-info-main)', items: deals('n', [1200, 3400, 800]) },
-    { id: 'talking', label: 'Talking', color: 'var(--ca-warning-main)', items: deals('t', [9800, 15000]) },
-    { id: 'won', label: 'Won', color: 'var(--ca-success-main)', items: deals('w', [22000]) },
+    { id: 'new', label: 'New', color: 'var(--ca-semantic-info)', items: deals('n', [1200, 3400, 800]) },
+    { id: 'talking', label: 'Talking', color: 'var(--ca-semantic-warning)', items: deals('t', [9800, 15000]) },
+    { id: 'won', label: 'Won', color: 'var(--ca-semantic-success)', items: deals('w', [22000]) },
   ]);
 
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });

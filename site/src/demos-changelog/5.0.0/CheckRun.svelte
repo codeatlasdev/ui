@@ -254,7 +254,7 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
     font-variant-numeric: tabular-nums;
   }
   .cr__clean {
-    color: var(--ca-semantic-success-text, var(--ca-text-primary));
+    color: var(--ca-text-primary);
   }
   .cr__meta {
     margin: 0;

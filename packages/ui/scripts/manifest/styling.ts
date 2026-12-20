@@ -109,11 +109,14 @@ export function extractStyling(
 	const parts = [...names]
 		.sort()
 		.map((name) => ({ name, stable: !INTERNAL_CLASS.test(name) && !keyframes.includes(name) }));
+	// The markup reads knobs too (`height="var(--ca-boundary-row, 3rem)"` on a child component, #1891).
+	const markup = source.replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, "");
 	const variables = [
 		...new Set(
-			[...bare.matchAll(/(--ca-[\w-]+)\s*:|var\(\s*(--ca-[\w-]+)/g)]
-				.map((m) => m[1] ?? m[2])
-				.filter((v) => !tokens.has(v))
+			[
+				...[...bare.matchAll(/(--ca-[\w-]+)\s*:|var\(\s*(--ca-[\w-]+)/g)].map((m) => m[1] ?? m[2]),
+				...[...markup.matchAll(/var\(\s*(--ca-[\w-]+)/g)].map((m) => m[1]),
+			].filter((v) => !tokens.has(v))
 		),
 	].sort();
 	return { parts, variables, data: extractDataAttributes(css) };

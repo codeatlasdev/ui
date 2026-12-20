@@ -5,7 +5,7 @@
   export interface KanbanColumn<T> {
     id: string;
     label: string;
-    /** Status colour of the header rail and the tab dot: any CSS colour or token (`var(--ca-info-main)`). */
+    /** Status colour of the header rail and the tab dot: any CSS colour or token (`var(--ca-semantic-info)`). */
     color?: string;
     /** Loaded cards, in display order. With `rows`, all of the column's cards; `getRow` says which row each sits in. */
     items: T[];

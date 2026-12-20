@@ -4,7 +4,7 @@
 	"spec": [
 		"`<Kanban {columns} getId={(l) => l.id} {onmove} {onloadmore} label=\"Leads pipeline\">` inside `<div class=\"kb-demo\">` with `{#snippet card(lead)}` for the card content",
 		"`.kb-demo { display: flex; height: 28rem; }` is the board-height parent",
-		"Each column is `{ id: 'new', label: 'New', color: 'var(--ca-info-main)', total: 24, hasMore: true, items`; the New column has 24 loaded-on-demand leads",
+		"Each column is `{ id: 'new', label: 'New', color: 'var(--ca-semantic-info)', total: 24, hasMore: true, items`; the New column has 24 loaded-on-demand leads",
 		"`onmove` receives `{ card, from, to }`; the default whole-column drop makes the target index 0, so the handler prepends the card with `dst.items = [card, ...dst.items]`",
 		"`onloadmore` sets `col.loadingMore` to show skeleton cards, then appends the next page",
 		"`{#snippet empty(column, { canMove })}` fills the empty Won column"

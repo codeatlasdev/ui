@@ -22,7 +22,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-boundary` `ca-boundary__cards` `ca-boundary__list` `ca-boundary__loading` `ca-boundary__record-row`
 
-Variables: `--ca-boundary-gap`
+Variables: `--ca-boundary-card` `--ca-boundary-gap` `--ca-boundary-row`
 
 Data attributes: `data-shown` (`false`)
 
