@@ -2,10 +2,11 @@
 # pre-push checks the diff (oxlint + oxfmt + affected unit tests); CI (ci.yml) runs on the PR and `validate` in the land gate.
 pre-commit:
   jobs:
+    # Lint only: `oxlint --fix` also rewrites warning-level findings (prefer-template once mangled a demo whose
+    # source text its meta.json quotes). Fixes are `bun run lint:fix`, on purpose.
     - name: oxlint (staged)
       glob: "*.{ts,js,svelte,astro}"
-      run: bunx oxlint --fix --quiet --no-error-on-unmatched-pattern {staged_files}
-      stage_fixed: true
+      run: bunx oxlint --quiet --no-error-on-unmatched-pattern {staged_files}
     - name: oxfmt (staged)
       glob: "*.{ts,js,json}"
       run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}

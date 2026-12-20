@@ -2,7 +2,7 @@
   import { Card } from '@codeatlasdev/ui';
   import { HeatmapChart, type MatrixHeatmapPoint } from '@codeatlasdev/ui/charts';
 
-  const hours = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')  }:00`);
+  const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   // [ xIndex, yIndex, value ]
