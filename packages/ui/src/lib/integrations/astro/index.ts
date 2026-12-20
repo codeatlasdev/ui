@@ -19,12 +19,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
-import { AUDIT_MODULE, auditHooks } from "./dev/audit-plugin.js";
-import { optionalPeerResolver } from "./optional-peer-resolver.js";
-import { type AeoOptions, aeoAssets, llmsFiles } from "./seo/aeo.js";
-import { type ThemeOptions, themeHead } from "./theme-script.js";
-import { warnPresetContrast } from "./theme/contrast.js";
-import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
+import { AUDIT_MODULE, auditHooks } from "../../dev/audit-plugin.js";
+import { type AeoOptions, aeoAssets, llmsFiles } from "../../seo/aeo.js";
+import { warnPresetContrast } from "../../theme/contrast.js";
+import { defineTheme, SSR_NO_EXTERNAL } from "../../theme/define.js";
+import { type ThemeOptions, themeHead } from "../head/theme-script.js";
+import { optionalPeerResolver } from "../optional-peer-resolver.js";
 
 /**
  * `<ClientRouter />` (View Transitions) replaces `<head>` and the `<html>` attributes with the next
@@ -112,7 +112,7 @@ function headFirstHooks(markup: string, themeOptions: ThemeOptions, audit: boole
 		});
 		addMiddleware({
 			order: "pre",
-			entrypoint: fileURLToPath(new URL("./astro-middleware.js", import.meta.url)),
+			entrypoint: fileURLToPath(new URL("./middleware.js", import.meta.url)),
 		});
 	};
 }
@@ -190,10 +190,10 @@ export function caAeo(options: AeoOptions = {}): AstroIntegration {
 	};
 }
 
-export type { ScrollRestoreOptions } from "./first-paint.js";
-export { firstPaintGuardHead, scrollRestoreHead } from "./first-paint.js";
-export type { Paper, PresetDefinition, PresetSizes, SchemeColors } from "./theme/define.js";
-export type { DesignStyleId } from "./theme/styles.js";
+export type { ScrollRestoreOptions } from "../head/first-paint.js";
+export { firstPaintGuardHead, scrollRestoreHead } from "../head/first-paint.js";
+export type { Paper, PresetDefinition, PresetSizes, SchemeColors } from "../../theme/define.js";
+export type { DesignStyleId } from "../../theme/styles.js";
 // Recipes are plain data: safe to import from astro.config (no Svelte runes on this path).
-export { DESIGN_STYLES, designStyle, mergeTheme } from "./theme/styles.js";
+export { DESIGN_STYLES, designStyle, mergeTheme } from "../../theme/styles.js";
 export type { ThemeOptions };

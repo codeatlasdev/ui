@@ -295,12 +295,12 @@
 			"default": "./dist/brand-model.js"
 		},
 		"./vite": {
-			"types": "./dist/vite-plugin.d.ts",
-			"default": "./dist/vite-plugin.js"
+			"types": "./dist/integrations/vite.d.ts",
+			"default": "./dist/integrations/vite.js"
 		},
 		"./astro": {
-			"types": "./dist/astro.d.ts",
-			"default": "./dist/astro.js"
+			"types": "./dist/integrations/astro/index.d.ts",
+			"default": "./dist/integrations/astro/index.js"
 		},
 		"./actions": {
 			"types": "./dist/actions/index.d.ts",

@@ -71,7 +71,7 @@ packages/ui/src/lib/
 ├── utils/        # Pure utility functions
 ├── actions/      # Svelte actions
 ├── kit/          # SvelteKit helpers (theme handle, error handler, page title, breadcrumbs)
-└── vite-plugin.ts  # Vite plugin exposed as @codeatlasdev/ui/vite
+└── integrations/ # build-time code: vite.ts (@codeatlasdev/ui/vite), astro/ (@codeatlasdev/ui/astro), head/ (theme and first-paint <head> helpers), brand.ts, optional peers
 
 site/             # Astro site: landing, docs (MDX + Svelte demo islands), templates
 ├── src/content/docs/<group>/<slug>.mdx   # one page per component or guide

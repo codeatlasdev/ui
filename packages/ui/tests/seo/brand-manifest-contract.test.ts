@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { generateBrand } from "../../src/lib/brand.js";
+import { generateBrand } from "../../src/lib/integrations/brand.js";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 import consumer from "../fixtures/consumer-manifest.json";
 

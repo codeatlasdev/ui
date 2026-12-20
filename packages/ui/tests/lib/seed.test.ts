@@ -6,7 +6,7 @@ afterAll(() => GlobalRegistrator.unregister());
 
 const { createSeed, endSession, restoreUser, startSession, setPersistedUser, persisted } =
 	await import("../../src/lib/state/index.js");
-const { seededHead } = await import("../../src/lib/first-paint.js");
+const { seededHead } = await import("../../src/lib/integrations/head/first-paint.js");
 
 /** #1114: reopening the app shows the cached data of the same person at once, never another person's. */
 

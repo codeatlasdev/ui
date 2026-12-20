@@ -41,7 +41,10 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 		join(cli, "src/lib/theme/semantic-tones.ts")
 	);
 	// `doctor` and `check` read the table of entry points and their optional peers (plain data).
-	cpSync(join(pkgRoot, "src/lib/optional-peers.ts"), join(cli, "src/lib/optional-peers.ts"));
+	cpSync(
+		join(pkgRoot, "src/lib/integrations/optional-peers.ts"),
+		join(cli, "src/lib/integrations/optional-peers.ts")
+	);
 	// `check` reports under the ids of the rules registry (plain data; its type imports are erased).
 	cpSync(join(pkgRoot, "src/lib/rules"), join(cli, "src/lib/rules"), { recursive: true });
 	cpSync(join(pkgRoot, "bin/codeatlas-ui.ts"), join(cli, "bin/codeatlas-ui.ts"));

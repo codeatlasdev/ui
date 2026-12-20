@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import type { PeerProblem } from "../lib/optional-peers.ts";
+import type { PeerProblem } from "../lib/integrations/optional-peers.ts";
+
+// The CLI's one module for optional peers: the table lives in the library (the Vite plugin reads it too).
+export {
+	missingPeerMessage,
+	type PeerProblem,
+	peerOf,
+} from "../lib/integrations/optional-peers.ts";
 
 /** The lockfiles and what each package manager runs to install everything and to add one package. */
 const MANAGERS = [

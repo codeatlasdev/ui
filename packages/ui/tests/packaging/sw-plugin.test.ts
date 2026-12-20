@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { caServiceWorkerPlugin } from "../../src/lib/vite-plugin.js";
+import { caServiceWorkerPlugin } from "../../src/lib/integrations/vite.js";
 
 /** #1110: a worker that skips waiting on every install swaps code under an open session. */
 let root = "";

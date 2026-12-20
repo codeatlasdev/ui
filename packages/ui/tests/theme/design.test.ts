@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { themeScript } from "../../src/lib/theme-script.js";
+import { themeScript } from "../../src/lib/integrations/head/theme-script.js";
 import { defineTheme, STYLES, themeCSS } from "../../src/lib/theme/define.js";
 import { DESIGN_STYLES, designStyle, mergeTheme } from "../../src/lib/theme/styles.js";
 

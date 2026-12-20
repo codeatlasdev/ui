@@ -6,8 +6,8 @@ import {
 	STYLES,
 	type ThemeDefinition,
 	themeCSS,
-} from "./theme/define.js";
-import { lowPerformance, PERF_PREFERENCES } from "./utils/perf.js";
+} from "../../theme/define.js";
+import { lowPerformance, PERF_PREFERENCES } from "../../utils/perf.js";
 
 declare global {
 	interface Window {

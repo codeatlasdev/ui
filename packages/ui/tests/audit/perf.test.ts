@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { themeScript } from "../../src/lib/theme-script.js";
+import { themeScript } from "../../src/lib/integrations/head/theme-script.js";
 import { lowPerformance, type PerfSignals } from "../../src/lib/utils/perf.js";
 
 GlobalRegistrator.register();

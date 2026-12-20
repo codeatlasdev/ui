@@ -16,8 +16,12 @@
 
 import type { sequence } from "@sveltejs/kit/hooks";
 import { DEV } from "esm-env";
+import {
+	CA_THEME_MARKER,
+	type ThemeOptions,
+	themeHead,
+} from "../integrations/head/theme-script.js";
 import { setThemeDefaults } from "../stores/theme-defaults.js";
-import { CA_THEME_MARKER, type ThemeOptions, themeHead } from "../theme-script.js";
 import { defineTheme } from "../theme/define.js";
 import { applyRouteTheme, resolveRouteTheme, type ThemeHandleOptions } from "./theme-route.js";
 

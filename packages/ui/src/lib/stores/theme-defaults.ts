@@ -4,7 +4,7 @@
 // `colorScheme` starts from it: markup bound to `colorScheme.preset` then ships the app's brand, not
 // the library built-in. Module-level on purpose: a theme is an app constant, never per-request data.
 
-import type { ThemeOptions } from "../theme-script.js";
+import type { ThemeOptions } from "../integrations/head/theme-script.js";
 import { BUILTIN_IDS, type ColorScheme, defineTheme, type SurfaceStyle } from "../theme/define.js";
 
 export interface ThemeDefaults {

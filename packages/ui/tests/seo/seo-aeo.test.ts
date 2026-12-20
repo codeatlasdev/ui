@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { caAeo } from "../../src/lib/astro.js";
+import { caAeo } from "../../src/lib/integrations/astro/index.js";
 import {
 	type AeoLlmsInput,
 	aeoHandle,

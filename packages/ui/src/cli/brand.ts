@@ -1,7 +1,7 @@
 import { isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type CaBrandPluginOptions, runBrand } from "../lib/brand.js";
-import type { ThemeOptions } from "../lib/theme-script.js";
+import { type CaBrandPluginOptions, runBrand } from "../lib/integrations/brand.js";
+import type { ThemeOptions } from "../lib/integrations/head/theme-script.js";
 
 export interface BrandCommandOptions extends Omit<CaBrandPluginOptions, "theme"> {
 	/** Module exporting `theme` (or a default export) with the `ThemeOptions` given to the plugin. Plain `.js`/`.mjs`, or `.ts` when the runtime strips types (Bun, Node 22.18+). */

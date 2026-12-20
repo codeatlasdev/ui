@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
-import { OPTIONAL_PEERS } from "../lib/optional-peers.ts";
+import { OPTIONAL_PEERS } from "../lib/integrations/optional-peers.ts";
 import { detectFramework } from "./init.ts";
 import { peerChecker } from "./optional-peers.ts";
 import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";

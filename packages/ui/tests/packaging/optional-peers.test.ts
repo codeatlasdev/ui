@@ -2,8 +2,12 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { peerChecker } from "../../src/cli/optional-peers.ts";
-import { optionalPeerResolver } from "../../src/lib/optional-peer-resolver.ts";
-import { installCommand, OPTIONAL_PEERS, peerOf } from "../../src/lib/optional-peers.ts";
+import { optionalPeerResolver } from "../../src/lib/integrations/optional-peer-resolver.ts";
+import {
+	installCommand,
+	OPTIONAL_PEERS,
+	peerOf,
+} from "../../src/lib/integrations/optional-peers.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 // #1621: an entry point that imports an optional peer is one table, read by the Vite plugin, `doctor` and `check`.

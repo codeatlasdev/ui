@@ -1,6 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { type ThemeOptions, themeHead, themeScript } from "../../src/lib/theme-script.js";
+import {
+	type ThemeOptions,
+	themeHead,
+	themeScript,
+} from "../../src/lib/integrations/head/theme-script.js";
 import { defineTheme, fontPreloads, themeCSS } from "../../src/lib/theme/define.js";
 
 // DOM only for this file; `afterAll` removes it so other unit files keep seeing a bare Bun global.

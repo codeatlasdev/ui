@@ -1,11 +1,15 @@
-export type { ScrollRestoreOptions } from "../first-paint.js";
-export { firstPaintGuardHead, scrollRestoreHead, seededHead } from "../first-paint.js";
+export type { ScrollRestoreOptions } from "../integrations/head/first-paint.js";
+export {
+	firstPaintGuardHead,
+	scrollRestoreHead,
+	seededHead,
+} from "../integrations/head/first-paint.js";
 export { setThemeDefaults } from "../stores/theme-defaults.js";
 export type { PresetDefinition, ResolvedTheme, ThemeDefinition } from "../theme/define.js";
 export { defineTheme, designTokens, themeCSS } from "../theme/define.js";
 export type { DesignStyle, DesignStyleId } from "../theme/styles.js";
 export { DESIGN_STYLES, designStyle, mergeTheme } from "../theme/styles.js";
-export type { ThemeOptions } from "../theme-script.js";
+export type { ThemeOptions } from "../integrations/head/theme-script.js";
 export { useAppBack } from "./app-back.svelte.js";
 export type { CaError, CreateErrorHandlerOptions } from "./create-error-handler.js";
 export { createErrorHandler } from "./create-error-handler.js";

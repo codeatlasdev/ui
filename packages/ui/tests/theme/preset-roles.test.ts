@@ -1,6 +1,7 @@
 import { describe, expect, it, spyOn } from "bun:test";
 import { readFileSync } from "node:fs";
-import { caUI } from "../../src/lib/astro.js";
+import { caUI } from "../../src/lib/integrations/astro/index.js";
+import { caThemePlugin } from "../../src/lib/integrations/vite.js";
 import { presetContrastIssues } from "../../src/lib/theme/contrast.js";
 import {
 	defineTheme,
@@ -9,7 +10,6 @@ import {
 	themeCSS,
 } from "../../src/lib/theme/define.js";
 import { contrastRatio, hexToOklch } from "../../src/lib/utils/palette-generator.js";
-import { caThemePlugin } from "../../src/lib/vite-plugin.js";
 
 // #354: a preset owns the primary-button roles and the field font size, emitted with the same
 // selectors as every other role (no app CSS has to repeat the generated selector list).

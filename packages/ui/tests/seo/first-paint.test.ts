@@ -1,6 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { firstPaintGuardHead, scrollRestoreHead } from "../../src/lib/first-paint.js";
+import {
+	firstPaintGuardHead,
+	scrollRestoreHead,
+} from "../../src/lib/integrations/head/first-paint.js";
 
 // DOM only for this file; `afterAll` removes it so other unit files keep seeing a bare Bun global.
 GlobalRegistrator.register({ url: "http://localhost/" });

@@ -2,23 +2,23 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { caBrandPlugin } from "../../src/lib/vite-plugin.js";
+import { caBrandPlugin } from "../../src/lib/integrations/vite.js";
 
 const DIST = join(import.meta.dir, "../dist");
-const VITE_ENTRY = join(DIST, "vite-plugin.js");
+const VITE_ENTRY = join(DIST, "integrations/vite.js");
 // The checks of the published file need `bun run build:pkg`: `validate` (the land gate) builds first and runs them (#1354).
 const built = existsSync(VITE_ENTRY);
 
 describe("@codeatlasdev/ui/vite public surface (#185)", () => {
 	it("exports runBrand and brandUrls next to caBrandPlugin", async () => {
-		const mod = await import("../../src/lib/vite-plugin.js");
+		const mod = await import("../../src/lib/integrations/vite.js");
 		expect(typeof mod.runBrand).toBe("function");
 		expect(typeof mod.brandUrls).toBe("function");
 		expect(typeof mod.caBrandPlugin).toBe("function");
 	});
 
 	it.skipIf(!built)("dist entry exports the same names the source entry does", async () => {
-		const src = Object.keys(await import("../../src/lib/vite-plugin.js")).sort();
+		const src = Object.keys(await import("../../src/lib/integrations/vite.js")).sort();
 		const dist = Object.keys(await import(VITE_ENTRY)).sort();
 		expect(dist).toEqual(src);
 	});

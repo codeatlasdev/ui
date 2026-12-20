@@ -351,8 +351,8 @@ describe("codeatlas-ui references/setup.md and references/actions.md", () => {
 		expect(themeFile).toContain("ThemeOptions");
 		const lib = posix(join(resolve(import.meta.dir, "../.."), "src/lib"));
 		// The snippet imports from the package root and from /vite: resolve both to the source, never to dist/.
-		const source = `${themeFile.replaceAll(/'@codeatlasdev\/ui(?:\/vite)?'/g, `'${lib}/theme-script.ts'`)}
-import { caThemePlugin } from '${lib}/vite-plugin.ts';
+		const source = `${themeFile.replaceAll(/'@codeatlasdev\/ui(?:\/vite)?'/g, `'${lib}/integrations/head/theme-script.ts'`)}
+import { caThemePlugin } from '${lib}/integrations/vite.ts';
 import { caThemeHandle } from '${lib}/kit/theme-handle.ts';
 caThemePlugin(theme);
 caThemeHandle(theme);

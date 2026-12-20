@@ -13,8 +13,8 @@
  * that names the real API.
  */
 import type { AST } from "svelte/compiler";
-import { missingPeerMessage, type PeerProblem, peerOf } from "../../lib/optional-peers.ts";
 import { findingFrom, getRule, rules as registry } from "../../lib/rules/index.ts";
+import { missingPeerMessage, type PeerProblem, peerOf } from "../optional-peers.ts";
 import { svelteParser } from "../svelte-parse.ts";
 import { type GuardOptions, guardSource } from "../ui-guard.ts";
 import { unstableSelectors } from "../workarounds.ts";
