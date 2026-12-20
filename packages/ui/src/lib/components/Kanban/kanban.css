@@ -594,6 +594,8 @@
     padding: var(--ca-space-1);
     overflow-x: auto;
     scrollbar-width: none;
+    /* The edge that still hides stages fades (`ca-x-scroll-cue`, #1820); a tab revealed by selection clears it. */
+    scroll-padding-inline: var(--ca-space-8);
   }
   .ca-kanban__tab {
     all: unset;

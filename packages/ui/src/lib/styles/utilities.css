@@ -296,3 +296,30 @@ tr:focus-within .ca-row-actions {
   [data-skeleton]::before { background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
   [data-skeleton]::after { display: none; }
 }
+
+/* ─── Scroll cue ─────────────────────────────────────────────────── */
+
+/* A strip that scrolls sideways with no scrollbar fades the edge that still hides content (#1344, #1750, #1820).
+ * A mask, not a shadow colour: it reads the same on a light and a dark surface and covers opaque cells too. The
+ * fade widths follow the scroll position through a scroll timeline; with no overflow the timeline is inactive
+ * and nothing fades. Components take `ca-x-scroll-cue`; rendered markdown tables cannot, so they are listed. Give
+ * the strip `scroll-padding-inline: var(--ca-space-8)` (the 2rem fade) so an item scrolled into view clears it. */
+@property --ca-scroll-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ca-scroll-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+@supports (animation-timeline: scroll()) {
+  .ca-x-scroll-cue,
+  .ca-table-wrap,
+  .ca-prose > table {
+    mask-image: linear-gradient(to right, transparent, Canvas var(--ca-scroll-fade-start), Canvas calc(100% - var(--ca-scroll-fade-end)), transparent);
+    animation: ca-scroll-cue linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes ca-scroll-cue {
+  0% { --ca-scroll-fade-start: 0px; --ca-scroll-fade-end: 2rem; }
+  8% { --ca-scroll-fade-start: 2rem; }
+  92% { --ca-scroll-fade-end: 2rem; }
+  100% { --ca-scroll-fade-start: 2rem; --ca-scroll-fade-end: 0px; }
+}

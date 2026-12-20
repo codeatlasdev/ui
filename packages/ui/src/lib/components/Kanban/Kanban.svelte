@@ -834,7 +834,7 @@
   {/if}
 
   {#snippet tablist()}
-    <div class="ca-kanban__tabs" role="tablist" aria-label={t().kanban.stages} {@attach tabsRoving}>
+    <div class="ca-kanban__tabs ca-x-scroll-cue" role="tablist" aria-label={t().kanban.stages} {@attach tabsRoving}>
       {#each shown as c (c.id)}
         <button
           type="button"
