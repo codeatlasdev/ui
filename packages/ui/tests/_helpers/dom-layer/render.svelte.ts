@@ -4,11 +4,12 @@
  * so a ported assertion changes only its query and its action. No layout: `color-contrast` is off here and is checked
  * in browser mode.
  */
-import { afterEach, expect } from "bun:test";
+import { expect } from "bun:test";
 import type { AxeResults, RunOptions } from "axe-core";
 import axe from "axe-core";
 import { type Component, type ComponentProps, flushSync, mount, tick, unmount } from "svelte";
 import { A11Y_EXCEPTIONS, formatViolations } from "../../../src/lib/testing";
+import { track } from "./mounted.ts";
 
 declare module "bun:test" {
 	interface Matchers<T> {
@@ -102,12 +103,6 @@ export function byText(root: ParentNode, text: string | RegExp, exact = false): 
 	return found[0];
 }
 
-const mounted = new Set<() => void>();
-afterEach(() => {
-	for (const stop of mounted) stop();
-	mounted.clear();
-});
-
 export type Rendered = {
 	/** The element the component is mounted in (a fresh `<div>` in `<body>`). */
 	container: HTMLElement;
@@ -136,7 +131,7 @@ export function render<C extends Component<any>>(
 		unmount(instance);
 		container.remove();
 	};
-	mounted.add(stop);
+	track(stop);
 	return {
 		container,
 		unmount: stop,
