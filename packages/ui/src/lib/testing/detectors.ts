@@ -1026,15 +1026,49 @@ function inPage([only, o, rawText]: [
 		}
 	}
 
+	// ── the fields of a form (edge-mismatch, tight-stack) ─────────────────────────────────────────
+	// The fields (text inputs, selects, textareas, custom select buttons) of each form, fieldset, group or dialog. A
+	// `role=group` whose fields all share one row is one compound field, as an amount and its unit (#1902): a field of
+	// the group around it, not a group of its own. `fieldsOf` lists the controls of a field.
+	const FIELD =
+		"input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=submit]):not([type=button]):not([type=image]):not([type=file]),select,textarea,button[aria-haspopup=listbox],[role=combobox]";
+	const FORM = "form,fieldset,[role=group],[role=search],dialog,[role=dialog]";
+	const sharesRow = (a: DOMRect, b: DOMRect) =>
+		Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+	const fieldsOf = (unit: El) =>
+		unit.matches(FIELD) ? [unit] : [...unit.querySelectorAll(FIELD)].filter(visible);
+	const formFields = () => {
+		const groups = new Map<El, Set<El>>();
+		for (const f of document.body.querySelectorAll(FIELD)) {
+			if (!visible(f)) continue;
+			let unit: El = f;
+			let g = f.closest(FORM);
+			while (g?.matches("[role=group]")) {
+				const rs = fieldsOf(g).map((e) => e.getBoundingClientRect());
+				if (!rs.every((r) => sharesRow(r, rs[0]))) break;
+				unit = g;
+				g = g.parentElement?.closest(FORM) ?? null;
+			}
+			if (g) groups.set(g, (groups.get(g) ?? new Set()).add(unit));
+		}
+		return [...groups].map(([g, units]) => [g, [...units]] as const);
+	};
+	/** The box around some rects. */
+	const around = (rs: DOMRect[]) =>
+		new DOMRect(
+			Math.min(...rs.map((r) => r.left)),
+			Math.min(...rs.map((r) => r.top)),
+			Math.max(...rs.map((r) => r.right)) - Math.min(...rs.map((r) => r.left)),
+			Math.max(...rs.map((r) => r.bottom)) - Math.min(...rs.map((r) => r.top))
+		);
+
 	// ── edge-mismatch (#1085) ─────────────────────────────────────────────────────────────────────
-	// Heuristic: the fields (text inputs, selects, textareas, custom select buttons) of one form, fieldset, group or dialog,
-	// when there are at least `edgeMinFields` and they are all stacked (none shares a row with
-	// another) must share left and right edge within `alignTolerancePx`: one column, one width.
-	// A field drawn inside a painted shell (a wrapper with the border and background, as in a
-	// text field with an icon or an addon) is measured by the shell: that is the edge people see.
+	// Heuristic: the fields of one form, fieldset, group or dialog, when there are at least `edgeMinFields` and they
+	// are all stacked (none shares a row with another) must share left and right edge within `alignTolerancePx`: one
+	// column, one width. A field drawn inside a painted shell (a wrapper with the border and background, as in a text
+	// field with an icon or an addon) is measured by the shell: that is the edge people see. The finding names the
+	// field that shares its edges with the fewest others: the one that leaves the column (#1902).
 	if (want("edge-mismatch")) {
-		const FIELD =
-			"input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=submit]):not([type=button]):not([type=image]):not([type=file]),select,textarea,button[aria-haspopup=listbox],[role=combobox]";
 		const shell = (f: El): El => {
 			let best = f;
 			for (let n = f.parentElement, d = 0; n && d < 3; n = n.parentElement, d++) {
@@ -1043,69 +1077,52 @@ function inPage([only, o, rawText]: [
 			}
 			return best;
 		};
-		const groups = new Map<El, El[]>();
-		for (const f of document.body.querySelectorAll(FIELD)) {
-			const g = f.closest("form,fieldset,[role=group],[role=search],dialog,[role=dialog]");
-			if (g && visible(f)) groups.set(g, [...(groups.get(g) ?? []), f]);
-		}
-		for (const [g, fields] of groups) {
+		for (const [g, fields] of formFields()) {
 			if (fields.length < o.edgeMinFields) continue;
-			const rects = fields.map((f) => shell(f).getBoundingClientRect());
-			const rows = rects.some((a, i) =>
-				rects.some((b, j) => j > i && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2)
+			const rects = fields.map((u) =>
+				around(fieldsOf(u).map((f) => shell(f).getBoundingClientRect()))
 			);
-			if (rows) continue;
+			if (rects.some((a, i) => rects.some((b, j) => j > i && sharesRow(a, b)))) continue;
 			const lefts = rects.map((r) => r.left);
 			const rights = rects.map((r) => r.right);
 			const dl = Math.max(...lefts) - Math.min(...lefts);
 			const dr = Math.max(...rights) - Math.min(...rights);
 			if (dl > o.alignTolerancePx || dr > o.alignTolerancePx) {
-				const odd = rects.findIndex(
-					(r) => r.left === Math.max(...lefts) || r.right === Math.min(...rights)
+				const t = o.alignTolerancePx;
+				const shared = rects.map(
+					(a) =>
+						rects.filter((b) => Math.abs(a.left - b.left) <= t && Math.abs(a.right - b.right) <= t)
+							.length
 				);
 				add(
 					"edge-mismatch",
 					"error",
 					`the ${fields.length} fields of ${sel(g)} do not share an edge: lefts differ by ${num(dl)}px, rights by ${num(dr)}px`,
-					fields[odd]
+					fields[shared.indexOf(Math.min(...shared))]
 				);
 			}
 		}
 	}
 
 	// ── tight-stack (#1085) ───────────────────────────────────────────────────────────────────────
-	// Heuristic: the fields (text inputs, selects, textareas, custom select buttons) of one form, fieldset, group or dialog,
-	// each taken with its label (the `label` around it or the `label[for]` of it), and two of them
-	// stacked (one over the other, sharing some width) with less than `stackMinPx` between: the
-	// fields are glued. Fields side by side share a row and are not stacked.
+	// Heuristic: the fields of one form, fieldset, group or dialog, each taken with its label (the `label` around it
+	// or the `label[for]` of it), and two of them stacked (one over the other, sharing some width) with less than
+	// `stackMinPx` between: the fields are glued. Fields side by side share a row and are not stacked.
 	if (want("tight-stack")) {
-		const FIELD =
-			"input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=submit]):not([type=button]):not([type=image]):not([type=file]),select,textarea,button[aria-haspopup=listbox],[role=combobox]";
-		type Block = { el: El; top: number; bottom: number; left: number; right: number };
-		const groups = new Map<El, Block[]>();
-		for (const f of document.body.querySelectorAll(FIELD)) {
-			const g = f.closest("form,fieldset,[role=group],[role=search],dialog,[role=dialog]");
-			if (!g || !visible(f)) continue;
+		const withLabel = (f: El) => {
 			const rs = [f.getBoundingClientRect()];
 			const wrap = f.closest("label");
 			if (wrap && visible(wrap)) rs.push(wrap.getBoundingClientRect());
 			const id = (f as HTMLInputElement).id;
-			if (id) {
-				const lab = document.querySelector(`label[for="${CSS.escape(id)}"]`);
-				if (lab && visible(lab)) rs.push(lab.getBoundingClientRect());
-			}
-			groups.set(g, [
-				...(groups.get(g) ?? []),
-				{
-					el: f,
-					top: Math.min(...rs.map((r) => r.top)),
-					bottom: Math.max(...rs.map((r) => r.bottom)),
-					left: Math.min(...rs.map((r) => r.left)),
-					right: Math.max(...rs.map((r) => r.right)),
-				},
-			]);
-		}
-		for (const [g, blocks] of groups) {
+			const lab = id && document.querySelector(`label[for="${CSS.escape(id)}"]`);
+			if (lab && visible(lab)) rs.push(lab.getBoundingClientRect());
+			return rs;
+		};
+		type Block = { el: El } & DOMRect;
+		for (const [g, fields] of formFields()) {
+			const blocks: Block[] = fields.map((u) =>
+				Object.assign(around(fieldsOf(u).flatMap(withLabel)), { el: u })
+			);
 			let tight: { gap: number; below: Block } | null = null;
 			for (const a of blocks)
 				for (const b of blocks) {
