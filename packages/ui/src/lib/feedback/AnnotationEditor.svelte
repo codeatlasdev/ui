@@ -194,7 +194,7 @@
     tabindex="0"
     aria-label={t().feedbackPanel.editorTitle}
     aria-describedby={hintId}
-    style:aspect-ratio="{size.w} / {size.h}"
+    style="--_annot-ratio:{size.w} / {size.h}"
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
@@ -227,7 +227,7 @@
         {/if}
       {/each}
     </svg>
-    <span class="ca-annot__cursor" aria-hidden="true" style:left="{cursor.x * 100}%" style:top="{cursor.y * 100}%"></span>
+    <span class="ca-annot__cursor" aria-hidden="true" style="--_annot-x:{cursor.x * 100}%;--_annot-y:{cursor.y * 100}%"></span>
     {#if typing}
       <input
         bind:this={field}
@@ -235,8 +235,7 @@
         type="text"
         aria-label={t().feedbackPanel.textInput}
         placeholder={t().feedbackPanel.textHint}
-        style:left="{typing.x * 100}%"
-        style:top="{typing.y * 100}%"
+        style="--_annot-x:{typing.x * 100}%;--_annot-y:{typing.y * 100}%"
         onkeydown={commitText}
         onpointerdown={(e) => e.stopPropagation()}
       />
@@ -263,7 +262,7 @@
   :global(.ca-annot__hint) { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   :global(.ca-annot__surface) {
     position: relative;
-    inline-size: 100%;
+    inline-size: 100%; aspect-ratio: var(--_annot-ratio);
     max-block-size: 55vh;
     margin-inline: auto;
     border: var(--ca-border-width) solid var(--ca-outline-default);
@@ -289,6 +288,7 @@
     pointer-events: none;
   }
   :global(.ca-annot__surface:not(:focus-visible)) > :global(.ca-annot__cursor) { opacity: 0; }
+  :global(.ca-annot__cursor), :global(.ca-annot__text) { left: var(--_annot-x); top: var(--_annot-y); }
   :global(.ca-annot__text) {
     position: absolute;
     min-inline-size: 10rem;

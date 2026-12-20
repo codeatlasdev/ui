@@ -124,15 +124,21 @@
       border-radius: var(--ca-radius-pill);
       background: color-mix(in oklab, var(--ca-video-fg) 40%, transparent);
     }
+    /* While the frame is dragged down (swipe to dismiss): no transform at rest, so a fixed descendant keeps the viewport as its box. */
+    .ca-video__frame[data-dragging] {
+      transform: translateY(var(--_video-drag));
+    }
     .ca-video__fill {
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
+      inline-size: var(--_video-fill);
       border-radius: inherit;
       background: var(--ca-brand-fill);
     }
     .ca-video__chapter {
       position: absolute;
+      inset-inline-start: var(--_video-chapter-at);
       inset-block: calc(50% - var(--ca-space-2));
       inline-size: var(--ca-border-width-strong);
       block-size: var(--ca-space-4);

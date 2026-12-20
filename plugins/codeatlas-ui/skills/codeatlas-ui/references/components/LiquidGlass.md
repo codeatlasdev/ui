@@ -13,3 +13,5 @@ The installed package outranks this file: `get_component("LiquidGlass")` (MCP) a
 Also accepts: `Omit<SVGAttributes<SVGSVGElement>, 'style' \| 'aria-hidden'>`
 
 Forwards other attributes to `<svg>`.
+
+Internal (may change in any release): `ca-x-liquid-glass`

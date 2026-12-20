@@ -133,10 +133,7 @@
         aria-valuemax={100}
         aria-valuenow={now}
         aria-valuetext={t().screenCapture.area(region.width, region.height, region.x, region.y)}
-        style:left={pct(region.x, dims.w)}
-        style:top={pct(region.y, dims.h)}
-        style:width={pct(region.width, dims.w)}
-        style:height={pct(region.height, dims.h)}
+        style="--_track-left:{pct(region.x, dims.w)};--_track-top:{pct(region.y, dims.h)};--_track-width:{pct(region.width, dims.w)};--_track-height:{pct(region.height, dims.h)}"
         onkeydown={onKeydown}
         onpointerdown={onPointerdown}
       ></div>
@@ -175,6 +172,7 @@
     }
     .ca-trackpreview__region {
       position: absolute;
+      left: var(--_track-left); top: var(--_track-top); width: var(--_track-width); height: var(--_track-height);
       box-sizing: border-box;
       border: var(--ca-border-width-strong) solid var(--ca-brand-contrast);
       outline: 1px solid var(--ca-brand-fill);

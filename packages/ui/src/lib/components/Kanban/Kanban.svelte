@@ -1243,8 +1243,7 @@
         role="dialog"
         aria-modal="false"
         aria-label={t().kanban.peek(cardName(peekId))}
-        style:left="{peekAt.left}px"
-        style:top="{peekAt.top}px"
+        style="--_kanban-peek-left:{peekAt.left}px;--_kanban-peek-top:{peekAt.top}px"
       >
         {@render peek(open.card)}
       </div>
