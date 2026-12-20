@@ -1,5 +1,5 @@
 /**
- * `bun run build` of the package: `svelte-package`, prune, manifest, equivalents, skills, bin. When the bytes of every input
+ * `bun run build` of the package: `svelte-package`, prune, deep icon imports, manifest, equivalents, skills, bin. When the bytes of every input
  * are the same as the last build that finished, `dist/` is already what the build would write, and the build says
  * so and stops: the land gate builds the package, then `validate` on the push builds it again, and every fresh
  * worktree starts without one (9.6 of its 12.7 s is `svelte-package`).
@@ -30,6 +30,7 @@ if (!process.env.CA_BUILD_COLD && existsSync(join(PKG, "dist/index.js")) && upTo
 const steps = [
 	["svelte-package", "-i", "src/lib"],
 	["bun", "scripts/prune-dist.ts", "dist"],
+	["bun", "scripts/deep-icon-imports.ts", "dist"],
 	["bun", "scripts/build-manifest.ts"],
 	["bun", "scripts/build-equivalents.ts"],
 	["bun", "scripts/build-skills.ts"],
