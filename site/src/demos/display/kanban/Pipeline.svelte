@@ -6,9 +6,9 @@
     Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}`, name: `${prefix.toUpperCase()} lead ${i + 1}`, company: 'Atlas Co' }));
 
   let columns = $state<KanbanColumn<Lead>[]>([
-    { id: 'new', label: 'New', color: 'var(--ca-info-main)', total: 24, hasMore: true, items: mk('n', 8) },
-    { id: 'talking', label: 'Talking', color: 'var(--ca-warning-main)', items: mk('t', 3) },
-    { id: 'won', label: 'Won', color: 'var(--ca-success-main)', items: [] },
+    { id: 'new', label: 'New', color: 'var(--ca-semantic-info)', total: 24, hasMore: true, items: mk('n', 8) },
+    { id: 'talking', label: 'Talking', color: 'var(--ca-semantic-warning)', items: mk('t', 3) },
+    { id: 'won', label: 'Won', color: 'var(--ca-semantic-success)', items: [] },
   ]);
 
   function onmove({ card, from, to }: KanbanMove<Lead>) {

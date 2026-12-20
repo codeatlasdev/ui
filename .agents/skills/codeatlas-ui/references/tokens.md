@@ -8,6 +8,7 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | Token | Value | For |
 |---|---|---|
 | `--ca-density` | `1` |  |
+| `--ca-space-0` | `0px` | Step 0: layout props read it (`gap="0"`, layout.css); without it they fell back to the property's initial val… |
 | `--ca-space-0-5` | `calc(var(--ca-space-unit) * 0.5 * var(--ca-density))` |  |
 | `--ca-space-1` | `calc(var(--ca-space-unit) * 1 * var(--ca-density))` |  |
 | `--ca-space-1-5` | `calc(var(--ca-space-unit) * 1.5 * var(--ca-density))` |  |

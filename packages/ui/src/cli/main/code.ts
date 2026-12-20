@@ -2,8 +2,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
-import { loadCatalog } from "../check/catalog.ts";
 import { check as runCheck } from "../check/command.ts";
+import { loadCatalog } from "../check/load-catalog.ts";
 import { spillTo } from "../check/spill.ts";
 import { migrateReact } from "../migrate-react.ts";
 import { migrateSources } from "../migrate-scan.ts";

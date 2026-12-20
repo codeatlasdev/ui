@@ -259,6 +259,8 @@
   --ca-enter-base:      calc(var(--ca-duration-base) * var(--ca-enter-scale));
   --ca-enter-slow:      calc(var(--ca-duration-slow) * var(--ca-enter-scale));
   /* ── Spacing (derived) ───────────────────────────────────────────────── */
+  /* Step 0: layout props read it (`gap="0"`, layout.css); without it they fell back to the property's initial value. */
+  --ca-space-0:   0px;
   --ca-space-0-5: calc(var(--ca-space-unit) * 0.5 * var(--ca-density));
   --ca-space-1:   calc(var(--ca-space-unit) * 1 * var(--ca-density));
   --ca-space-1-5: calc(var(--ca-space-unit) * 1.5 * var(--ca-density));

@@ -166,6 +166,6 @@
     color: #86efac;
   }
   .bc__verdict {
-    font-family: var(--ca-font-body, inherit);
+    font-family: inherit;
   }
 </style>

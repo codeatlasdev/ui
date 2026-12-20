@@ -1,9 +1,10 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { buildCatalog, CatalogError, loadCatalog } from "../../src/cli/check/catalog.ts";
+import { buildCatalog, CatalogError } from "../../src/cli/check/catalog.ts";
 import { check } from "../../src/cli/check/command.ts";
 import { agentReport, jsonReport, textReport } from "../../src/cli/check/format.ts";
+import { loadCatalog } from "../../src/cli/check/load-catalog.ts";
 import { distance, nearest } from "../../src/cli/check/nearest.ts";
 import { changedFiles, runCheck } from "../../src/cli/check/run.ts";
 import { checkSource, ParseError } from "../../src/cli/check/source.ts";
@@ -102,6 +103,94 @@ const at = (f: { source: { line: number; column: number }; rule: string }) =>
 	`${f.source.line}:${f.source.column} ${f.rule}`;
 const run = (src: string, options = {}) =>
 	checkSource("a.svelte", src, catalog, { guard: false, ...options });
+
+describe("unknown-token: a var(--ca-*) the library and the app never define (#1891)", () => {
+	const withTokens = buildCatalog({
+		manifest: { components: [], exports: [] },
+		parts: { components: [{ name: "Card", parts: [], variables: ["--ca-card-padding"] }] },
+		packageExports: ["."],
+		// A global sheet's knob read with a default is public; a read with no default declares nothing.
+		stylesCss:
+			":root { scroll-padding-top: var(--ca-sticky-top, 0px); }\n.a { gap: var(--ca-space-0); }",
+		tokens: {
+			tokens: [
+				"--ca-font-size-body1",
+				"--ca-font-size-body2",
+				"--ca-font-size-caption",
+				"--ca-font-size-h1",
+				"--ca-border-width-strong",
+			].map((name) => ({ name })),
+		},
+	});
+	const found = (src: string, file = "a.css", declared?: Set<string>) =>
+		checkSource(file, src, withTokens, { guard: false, declared })
+			.filter((f) => f.rule === "unknown-token")
+			.map((f) => `${f.source.line}:${f.source.column} ${f.fix}`);
+
+	it("flags a guessed name, with the token it meant", () => {
+		const [hit, ...rest] = found(".a {\n  font-size: var(--ca-font-size-sm);\n}");
+		expect(rest).toEqual([]);
+		expect(hit).toStartWith("2:14 ");
+		expect(hit).toContain("`--ca-font-size-body2`");
+		expect(found(".a { border: var(--ca-border-strong) solid; }")[0]).toContain(
+			"`--ca-border-width-strong`"
+		);
+	});
+
+	it("still flags a guessed name that has a fallback", () => {
+		expect(found(".a { font-size: var(--ca-font-size-md, 14px); }")[0]).toContain(
+			"`--ca-font-size-body1`"
+		);
+	});
+
+	it("passes a token, a component variable and a name the app declares", () => {
+		expect(
+			found(".a { font-size: var(--ca-font-size-body2); padding: var(--ca-card-padding); }")
+		).toEqual([]);
+		expect(found(":root { --ca-app-gutter: 12px; }\n.a { margin: var(--ca-app-gutter); }")).toEqual(
+			[]
+		);
+		expect(
+			found(".a { margin: var(--ca-app-gutter); }", "a.css", new Set(["--ca-app-gutter"]))
+		).toEqual([]);
+	});
+
+	it("passes a name another file of the app declares, also when only one file is checked", () => {
+		const root = project({
+			"src/app.css": ":root { --ca-app-gutter: 12px; }\n",
+			"src/a.svelte": "<p>x</p>\n<style>\n  p { margin: var(--ca-app-gutter); }\n</style>\n",
+		});
+		const rulesOf = (targets: string[]) =>
+			runCheck(targets, withTokens, { cwd: root, guard: false }).findings.map((f) => f.rule);
+		expect(rulesOf(["src/a.svelte"])).toEqual([]);
+		expect(rulesOf(["src"])).toEqual([]);
+	});
+
+	it("skips a name built at run time in markup, and the app's theme domain tokens", () => {
+		expect(found('<div style="color: var(--ca-semantic-{tone})"></div>', "a.svelte")).toEqual([]);
+		expect(found('<script>const c = "var(--ca-text-" + role + ")";</script>', "a.svelte")).toEqual(
+			[]
+		);
+		expect(found(".won { color: var(--ca-token-status-won); }")).toEqual([]);
+	});
+
+	it("passes a style:--ca-x directive and a knob of the library's sheets, and ignores comments", () => {
+		const svelte =
+			"<div style:--ca-grid-cols={n}></div>\n<style>\n  div { grid-template-columns: repeat(var(--ca-grid-cols), 1fr); }\n</style>\n";
+		expect(found(svelte, "a.svelte")).toEqual([]);
+		expect(found(".a { top: var(--ca-sticky-top); }")).toEqual([]);
+		expect(found("/* was var(--ca-font-size-sm) */\n.a { color: red; }")).toEqual([]);
+		expect(found(".a { gap: var(--ca-space-0); }")).toHaveLength(1);
+	});
+
+	it("does not run without the token manifest", () => {
+		expect(
+			checkSource("a.css", ".a { font-size: var(--ca-font-size-sm); }", catalog, {
+				guard: false,
+			}).filter((f) => f.rule === "unknown-token")
+		).toEqual([]);
+	});
+});
 
 describe("nearest name", () => {
 	it("counts a swap of neighbours as one edit", () => {

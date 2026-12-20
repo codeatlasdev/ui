@@ -710,7 +710,7 @@
 		flex: none;
 		font-size: var(--ca-font-size-caption);
 		font-weight: var(--ca-font-weight-semibold);
-		color: var(--ca-semantic-warning-text, var(--ca-text-secondary));
+		color: var(--ca-text-secondary);
 	}
 	.gx-card__group {
 		flex: none;

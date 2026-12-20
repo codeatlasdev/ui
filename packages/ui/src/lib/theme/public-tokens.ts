@@ -36,8 +36,8 @@ semantic-info-contrast semantic-info-fg semantic-info-muted semantic-neutral-fg
 semantic-neutral-muted semantic-secondary semantic-success semantic-success-contrast
 semantic-success-fg semantic-success-muted semantic-warning semantic-warning-contrast
 semantic-warning-fg semantic-warning-muted shadow-lg shadow-md shadow-sm shadow-xl shadow-xs
-space-0-5 space-1 space-1-5 space-10 space-11 space-12 space-16 space-2 space-2-5 space-20
-space-24 space-3 space-3-5 space-4 space-4-5 space-5 space-6 space-7 space-8 space-unit
+space-0 space-0-5 space-1 space-1-5 space-10 space-11 space-12 space-16 space-2 space-2-5
+space-20 space-24 space-3 space-3-5 space-4 space-4-5 space-5 space-6 space-7 space-8 space-unit
 spring-bouncy spring-bouncy-duration spring-glide spring-glide-duration spring-heavy
 spring-heavy-duration spring-pop spring-pop-duration spring-rebound spring-rebound-duration
 spring-snappy spring-snappy-duration spring-soft spring-soft-duration spring-wobble

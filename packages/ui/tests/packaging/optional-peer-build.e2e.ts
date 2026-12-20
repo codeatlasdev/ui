@@ -13,8 +13,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadCatalog } from "../../src/cli/check/catalog.ts";
 import { check } from "../../src/cli/check/command.ts";
+import { loadCatalog } from "../../src/cli/check/load-catalog.ts";
 import { runDoctor } from "../../src/cli/doctor.ts";
 
 // #1621: a SvelteKit app set up by `codeatlas-ui init --write`, with the BUILT package installed as a copy (as npm

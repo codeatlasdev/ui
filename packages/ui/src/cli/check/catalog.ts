@@ -1,6 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { stablePartNames } from "../../lib/testing/parts.ts";
+import { libraryTokens } from "./styling.ts";
 
 /** The package name every check looks for in an import. */
 export const PACKAGE = "@codeatlasdev/ui";
@@ -32,6 +31,8 @@ export interface Catalog {
 	stableParts: Set<string>;
 	/** A stable part to the component that owns it. */
 	partOwner: Map<string, string>;
+	/** Every `--ca-*` the library defines: its tokens and the components' variables. Absent: not known, not checked. */
+	tokens?: Set<string>;
 }
 
 export interface CatalogInput {
@@ -42,7 +43,18 @@ export interface CatalogInput {
 		entryNames?: Record<string, string[]>;
 	};
 	/** `parts.json`. */
-	parts: { components: { name: string; parts: { name: string; stable: boolean }[] }[] };
+	parts: {
+		components: {
+			name: string;
+			parts: { name: string; stable: boolean }[];
+			/** The component's `--ca-*` variables. */
+			variables?: string[];
+		}[];
+	};
+	/** `tokens.json`: the theme tokens. */
+	tokens?: { tokens: { name: string }[] };
+	/** The text of the package's style sheets: the knobs they declare or read with a default are public too. */
+	stylesCss?: string;
 	/** Keys of `package.json` `exports`: `.`, `./charts`, `./styles/presets/*.css`. */
 	packageExports: readonly string[];
 	/** The text of `styles/utilities.css`: its `.ca-*` classes are public ("available to every app"), not parts. */
@@ -57,6 +69,8 @@ export function buildCatalog({
 	parts,
 	packageExports,
 	utilitiesCss = "",
+	tokens,
+	stylesCss = "",
 }: CatalogInput): Catalog {
 	const components = new Map<string, CatalogComponent>();
 	const exportsAt = new Map<string, Set<string>>();
@@ -91,7 +105,15 @@ export function buildCatalog({
 		for (const p of c.parts) if (p.stable && !partOwner.has(p.name)) partOwner.set(p.name, c.name);
 	const stableParts = stablePartNames(parts);
 	for (const m of utilitiesCss.matchAll(/\.(ca-[A-Za-z0-9_-]+)/g)) stableParts.add(m[1]);
-	return { components, exportsAt, homes, entries, stableParts, partOwner };
+	const variables = parts.components.flatMap((c) => c.variables ?? []);
+	const known =
+		tokens &&
+		libraryTokens(
+			tokens.tokens.map((t) => t.name),
+			variables,
+			stylesCss
+		);
+	return { components, exportsAt, homes, entries, stableParts, partOwner, tokens: known };
 }
 
 /** The component `name` imported from `spec`, when the manifest has it. */
@@ -107,27 +129,3 @@ export const isEntryPoint = ({ entries }: Catalog, spec: string) =>
 
 /** Thrown when the generated files the check reads are not there (the package was not built). */
 export class CatalogError extends Error {}
-
-/**
- * Reads `components.json` and `parts.json` from `dist` and the `exports` of the `package.json` above it: in a
- * published package `dist/` sits next to `package.json`, and so it does in this repository.
- */
-export function loadCatalog(dist: string): Catalog {
-	const read = (file: string) => {
-		const path = join(dist, file);
-		if (!existsSync(path))
-			throw new CatalogError(
-				`${path} is missing: build the package (bun run build) or reinstall it`
-			);
-		return JSON.parse(readFileSync(path, "utf8"));
-	};
-	const pkg = read("../package.json") as { exports: Record<string, unknown> };
-	return buildCatalog({
-		manifest: read("components.json"),
-		parts: read("parts.json"),
-		packageExports: Object.keys(pkg.exports),
-		utilitiesCss: existsSync(join(dist, "styles/utilities.css"))
-			? readFileSync(join(dist, "styles/utilities.css"), "utf8")
-			: undefined,
-	});
-}

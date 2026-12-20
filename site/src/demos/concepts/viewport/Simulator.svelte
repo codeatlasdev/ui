@@ -109,7 +109,7 @@
     background: var(--ca-surface-base); display: grid; place-items: center;
   }
   .sim__label { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
-  .sim__safe { position: absolute; inset-inline: 0; block-size: var(--s); background: var(--ca-warning-container, var(--ca-outline-subtle)); }
+  .sim__safe { position: absolute; inset-inline: 0; block-size: var(--s); background: var(--ca-outline-subtle); }
   .sim__safe--top { inset-block-start: 0; }
   .sim__safe--bottom { inset-block-end: 0; }
   .sim__keyboard {
