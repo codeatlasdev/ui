@@ -70,7 +70,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: var(--ca-tabs-trigger-height, var(--ca-control-height-sm));
+      /* A floor, not a height: at 200% text the label line outgrows it and the strip grows with it (#1862). */
+      min-height: var(--ca-tabs-trigger-height, var(--ca-control-height-sm));
       padding: 0 var(--ca-tabs-trigger-padding-x, var(--ca-space-3-5));
       border-radius: var(--ca-tabs-trigger-radius, var(--ca-radius-pill));
       border: none;
@@ -203,7 +204,6 @@
 
     @media (pointer: coarse) {
       :global(.ca-tabs-trigger) {
-        height: auto;
         min-height: var(--ca-touch-target);
         padding-inline: var(--ca-tabs-trigger-padding-x, var(--ca-space-4));
       }
