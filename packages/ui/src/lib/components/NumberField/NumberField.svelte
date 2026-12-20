@@ -14,8 +14,12 @@
   import '../field-ring.css';
   const t = useMessages(numberField, common);
 
-  /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange' | 'role' | 'aria-labelledby'> {
+  /** Other attributes go to the root `<div>`; `id` and `autofocus` go to the input. */
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange' | 'role' | 'aria-labelledby' | 'id' | 'autofocus'> {
+    /** The input's `id` (`label for`, `FormErrorSummary` links); the label, hint and error ids follow it. Generated when absent. */
+    id?:          string;
+    /** Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel. */
+    autofocus?:   boolean;
     /** Bindable. `null` when the field is empty (the user cleared it). */
     value?:       number | null;
     min?:         number;
@@ -73,10 +77,11 @@
     suffix,
     locale,
     onchange,
+    id: inputId = uid('nf'),
+    autofocus,
     ...rest
   }: Props = $props();
 
-  let inputId = $state(uid('nf'));
   let focused = $state(false);
 
   /** Text mode (`locale` set): the user's text while typing; `null` shows the formatted value. */
@@ -87,6 +92,12 @@
       : '.'
   );
   const shown = $derived(draft ?? (value == null ? '' : String(value).replace('.', decimal)));
+  // Text mode: a native number input cannot take a decimal comma in an English browser (#1209), so the
+  // field is a text input that is a spinbutton of its own (`onkeydown` steps it).
+  const mode = $derived(locale
+    ? { type: 'text', inputmode: 'decimal', autocomplete: 'off', role: 'spinbutton', value: shown,
+        'aria-valuenow': value ?? undefined, 'aria-valuemin': min, 'aria-valuemax': max } as const
+    : { type: 'number', value: value ?? '', min, max, step } as const);
 
   const bound = (n: number) => clamp(n, min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
 
@@ -194,48 +205,23 @@
         <Minus size={14} />
       </button>
     {/if}
-    {#if locale}
-      <!-- Text mode: a native number input cannot take a decimal comma in an English browser (#1209). -->
-      <input
-        id={inputId}
-        {name}
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        role="spinbutton"
-        value={shown}
-        aria-valuenow={value ?? undefined}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        {disabled}
-        {required}
-        class="ca-nf__input"
-        aria-describedby={error ? `${inputId}-err` : description ? `${inputId}-hint` : undefined}
-        aria-invalid={error ? 'true' : undefined}
-        onfocus={() => (focused = true)}
-        onblur={commit}
-        oninput={handleInput}
-        {onkeydown}
-      />
-    {:else}
-      <input
-        id={inputId}
-        {name}
-        type="number"
-        value={value ?? ''}
-        {min}
-        {max}
-        {step}
-        {disabled}
-        {required}
-        class="ca-nf__input"
-        aria-describedby={error ? `${inputId}-err` : description ? `${inputId}-hint` : undefined}
-        aria-invalid={error ? 'true' : undefined}
-        onfocus={() => (focused = true)}
-        onblur={commit}
-        oninput={handleInput}
-      />
-    {/if}
+    <!-- The app asked for it (a dialog's first field, #1826). -->
+    <!-- svelte-ignore a11y_autofocus -->
+    <input
+      {...mode}
+      {autofocus}
+      id={inputId}
+      {name}
+      {disabled}
+      {required}
+      class="ca-nf__input"
+      aria-describedby={error ? `${inputId}-err` : description ? `${inputId}-hint` : undefined}
+      aria-invalid={error ? 'true' : undefined}
+      onfocus={() => (focused = true)}
+      onblur={commit}
+      oninput={handleInput}
+      {onkeydown}
+    />
     {#if steppers}
       <button
         type="button"

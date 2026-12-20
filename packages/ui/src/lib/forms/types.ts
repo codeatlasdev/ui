@@ -24,6 +24,8 @@ export interface FormFieldProps {
 	name?: string;
 	/** The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. */
 	id?: string;
+	/** Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel (passed to `TextField`). */
+	autofocus?: boolean;
 	/** Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). */
 	"aria-describedby"?: string;
 	onblur?: (e: FocusEvent) => void;
