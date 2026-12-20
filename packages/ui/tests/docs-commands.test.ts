@@ -1,20 +1,19 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { HELP } from "../src/cli/main/help.ts";
+import { COMMAND_NAMES } from "../src/cli/main/run.ts";
 import { registeredTools } from "./mcp-source.ts";
 
 // Every `codeatlas-ui <command>` and every MCP tool name the docs, the landing, AGENTS.md and the skill show in code
 // must exist: an agent runs what it reads, and a command or tool that is not there sends it into a retry loop. The
-// two lists come from the sources (the CLI's HELP and the MCP server's registerTool calls), not from dist.
+// two lists come from the sources (the CLI's commands and the MCP server's registerTool calls), not from dist.
 const ROOT = join(import.meta.dir, "../../..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 
-const help = read("packages/ui/bin/codeatlas-ui.ts").match(
-	/const HELP = `codeatlas-ui <command>\n([\s\S]*?)\nOptions:/
-);
-const COMMANDS = new Set(
-	[...(help?.[1] ?? "").matchAll(/^ {2}([a-z][a-z-]*)\s/gm)].map((m) => m[1])
-);
+const COMMANDS = new Set(COMMAND_NAMES);
+// HELP lists each command in its first block, two spaces in: the list a person reads must be the one that runs.
+const helped = (HELP.split("\nOptions:")[0] ?? "").match(/^ {2}[a-z][a-z-]*(?=\s)/gm) ?? [];
 const TOOLS = new Set(registeredTools());
 const TOOL = /^(?:get|search|list|check|audit|render|explain|report)_[a-z]+(?:_[a-z]+)*/;
 
@@ -57,6 +56,10 @@ const SOURCES = [
 ];
 
 describe("commands and MCP tools named in the docs exist", () => {
+	it("HELP lists exactly the commands the binary runs", () => {
+		expect(helped.map((c) => c.trim()).sort()).toEqual([...COMMANDS].sort());
+	});
+
 	it("reads both lists from the sources", () => {
 		expect(COMMANDS.has("check")).toBe(true);
 		expect(COMMANDS.has("audit")).toBe(true);
