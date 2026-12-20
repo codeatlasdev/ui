@@ -4,7 +4,7 @@
   import { focusTextField, primeKeyboard } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { combobox } from '../../i18n/groups/combobox.js';
-  import { uid } from '../../utils/index.js';
+  import { uid, valueTriggerName } from '../../utils/index.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
   import type { FieldVariant } from '../../theme/components.js';
   import '../field-variant.css';
@@ -159,7 +159,7 @@
   let popup       = $state<HTMLElement | null>(null);
 
   const triggerId = uid('cbx');
-  const listboxId = `${triggerId}-list`;
+  const named = $derived(valueTriggerName(triggerId, { label, ariaLabel }));
 
   $effect(() => { focusTextField(searchInput); });
 
@@ -472,7 +472,7 @@
 
 <div {...rest} class={[rootClass, className]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant}>
   {#if label}
-    <label for={triggerId} class="ca-combobox__label" class:ca-sr-only={hideLabel}>
+    <label for={triggerId} id="{triggerId}-label" class="ca-combobox__label" class:ca-sr-only={hideLabel}>
       {label}{#if required}<span class="ca-combobox__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().combobox.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
     </label>
   {/if}
@@ -497,7 +497,7 @@
     aria-haspopup="listbox"
     aria-expanded={open}
     aria-controls={open ? `${triggerId}-popup` : undefined}
-    aria-labelledby={!label && ariaLabel ? `${triggerId}-name ${triggerId}-value` : undefined}
+    aria-labelledby={named.labelledby}
     aria-describedby={error ? `${triggerId}-err` : description ? `${triggerId}-hint` : undefined}
     aria-invalid={error ? 'true' : undefined}
     data-state={open ? 'open' : 'closed'}
@@ -512,7 +512,7 @@
       }
     }}
   >
-    {#if !label && ariaLabel}<span id="{triggerId}-name" hidden>{ariaLabel}</span>{/if}
+    {#if named.nameText}<span id="{triggerId}-name" hidden>{named.nameText}</span>{/if}
     <span id="{triggerId}-value" class="ca-combobox__trigger-label">
       {#if multiple && showCount && selectedValues.length > 0}
         <span class="ca-combobox__trigger-count" aria-hidden="true">{t().combobox.selectedCount(selectedValues.length)}</span>
@@ -583,7 +583,7 @@
           autocomplete="off"
           placeholder={searchPlaceholder ?? t().combobox.searchPlaceholder}
           aria-label={searchPlaceholder ?? t().combobox.searchPlaceholder}
-          aria-controls={listboxId}
+          aria-controls="{triggerId}-list"
           aria-expanded="true"
           aria-autocomplete="list"
           aria-activedescendant={listbox.activeDescendant}
@@ -592,7 +592,7 @@
       </div>
       {#if refusal}<p class="ca-combobox__refusal" role="alert">{refusal}</p>{/if}
       <div
-        id={listboxId}
+        id="{triggerId}-list"
         role="listbox"
         aria-label={label ?? ariaLabel ?? placeholder ?? t().combobox.placeholder}
         aria-multiselectable={multiple ? 'true' : undefined}

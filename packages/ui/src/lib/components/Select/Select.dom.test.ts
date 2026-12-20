@@ -90,3 +90,32 @@ describe("Select onsave", () => {
 		expect(trigger(screen).textContent).toContain("Full bypass");
 	});
 });
+
+// #1904: a visible label and aria-label name the trigger the same way, the label then the value it shows.
+describe("Select accessible name", () => {
+	const expiry = [
+		{ value: "24h", label: "24 hours" },
+		{ value: "7d", label: "7 days" },
+	];
+	it("a visible label is followed by the value, like aria-label", async () => {
+		const shown = render(Select, { label: "Expires in", value: "24h", options: expiry });
+		expect(shown.getByRole("button", { name: "Expires in 24 hours" })).toBeTruthy();
+		expect(await checkA11y(shown.container)).toHaveNoViolations();
+		shown.unmount();
+		const named = render(Select, { "aria-label": "Expires in", value: "24h", options: expiry });
+		expect(named.getByRole("button", { name: "Expires in 24 hours" })).toBeTruthy();
+	});
+
+	it("a hidden label and an empty selection name it the same way", async () => {
+		const hidden = render(Select, {
+			label: "Expires in",
+			hideLabel: true,
+			value: "7d",
+			options: expiry,
+		});
+		expect(hidden.getByRole("button", { name: "Expires in 7 days" })).toBeTruthy();
+		hidden.unmount();
+		const empty = render(Select, { label: "Expires in", placeholder: "Pick one", options: expiry });
+		expect(empty.getByRole("button", { name: "Expires in Pick one" })).toBeTruthy();
+	});
+});
