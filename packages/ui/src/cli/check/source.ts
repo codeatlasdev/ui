@@ -66,7 +66,7 @@ export interface CheckOptions extends GuardOptions {
 	/** Skip the `ui-guard` rules: only the checks that need the manifest. */
 	guard?: boolean;
 	/** `--ca-*` names the other files of the app declare (`unknown-token` passes them). */
-	declared?: ReadonlySet<string>;
+	declared?: () => ReadonlySet<string>;
 }
 
 /** Thrown for a file the Svelte parser rejects: it cannot be checked, and the compiler says why. */

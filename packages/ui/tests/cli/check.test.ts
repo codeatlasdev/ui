@@ -122,7 +122,7 @@ describe("unknown-token: a var(--ca-*) the library and the app never define (#18
 			].map((name) => ({ name })),
 		},
 	});
-	const found = (src: string, file = "a.css", declared?: Set<string>) =>
+	const found = (src: string, file = "a.css", declared?: () => ReadonlySet<string>) =>
 		checkSource(file, src, withTokens, { guard: false, declared })
 			.filter((f) => f.rule === "unknown-token")
 			.map((f) => `${f.source.line}:${f.source.column} ${f.fix}`);
@@ -151,8 +151,17 @@ describe("unknown-token: a var(--ca-*) the library and the app never define (#18
 			[]
 		);
 		expect(
-			found(".a { margin: var(--ca-app-gutter); }", "a.css", new Set(["--ca-app-gutter"]))
+			found(".a { margin: var(--ca-app-gutter); }", "a.css", () => new Set(["--ca-app-gutter"]))
 		).toEqual([]);
+	});
+
+	it("reads the app's declarations only for a name it does not know (#2013)", () => {
+		let asked = 0;
+		const declared = () => (asked++, new Set<string>());
+		found(".a { font-size: var(--ca-font-size-body2); }", "a.css", declared);
+		expect(asked).toBe(0);
+		found(".a { margin: var(--ca-app-gutter); }", "a.css", declared);
+		expect(asked).toBe(1);
 	});
 
 	it("passes a name another file of the app declares, also when only one file is checked", () => {
