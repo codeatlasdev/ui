@@ -200,7 +200,10 @@
       align-items: baseline;
       gap: var(--ca-space-1);
       margin: var(--ca-space-0-5) 0 0;
-      white-space: nowrap;
+      /* One line while it fits; a value wider than its tile (a range, 200% text, WCAG 1.4.12 spacing) wraps
+         instead of running into the next tile (#1865). */
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
       font-size: var(--ca-stat-value-size);
       font-family: var(--ca-stat-value-font, var(--ca-font-display));
       font-weight: var(--ca-stat-value-weight, var(--ca-font-weight-heading));
@@ -211,24 +214,17 @@
     }
     .ca-stat[data-value-font='sans'] .ca-stat__value { font-family: var(--ca-stat-value-font, var(--ca-font-sans)); }
     .ca-stat[data-align='center'] .ca-stat__value { justify-content: center; }
-    /* No data: a quiet word in the box a number would fill, so the card does not change height. */
-    .ca-stat__value[data-empty] {
-      align-items: center;
-      min-height: var(--ca-stat-value-size);
-      font-family: var(--ca-font-sans);
-      font-size: var(--ca-font-size-body2);
-      font-weight: var(--ca-font-weight-regular);
-      letter-spacing: normal;
-      color: var(--ca-text-secondary);
-    }
-
+    /* Quiet text beside or instead of the number: the unit, and the word shown when there is no data. */
+    .ca-stat__value[data-empty],
     .ca-stat__unit {
-      font-size: var(--ca-font-size-body2);
       font-family: var(--ca-font-sans);
+      font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-regular);
       letter-spacing: normal;
       color: var(--ca-text-secondary);
     }
+    /* No data: the word fills the box a number would, so the card does not change height. */
+    .ca-stat__value[data-empty] { align-items: center; min-height: var(--ca-stat-value-size); }
 
     .ca-stat__trend {
       display: inline-flex;
