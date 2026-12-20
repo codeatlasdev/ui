@@ -87,10 +87,13 @@
   };
 </script>
 
-{#snippet face()}
-  <span id="{uid}-value" class={value ? 'ca-property-row__text' : 'ca-property-row__text ca-property-row__text--empty'}>
-    {#if value}{@render value()}{:else}{empty ?? t().propertyList.add}{/if}
-  </span>
+<!-- The value as a button: opens the inline editor (`onclick`) or the popover (its trigger attributes). -->
+{#snippet editButton(props: Record<string, unknown>)}
+  <button type="button" class="ca-property-row__button" {...props} aria-labelledby="{uid}-label {uid}-value" bind:this={trigger}>
+    <span id="{uid}-value" class={value ? 'ca-property-row__text' : 'ca-property-row__text ca-property-row__text--empty'}>
+      {#if value}{@render value()}{:else}{empty ?? t().propertyList.add}{/if}
+    </span>
+  </button>
 {/snippet}
 
 <div {...rest} class="ca-property-row {className}" data-pending={pending ? '' : undefined} aria-busy={pending || undefined}>
@@ -109,29 +112,11 @@
           {@render editor({ close: closeInline, save: (v) => run(v, closeInline) })}
         </div>
       {:else}
-        <button
-          type="button"
-          class="ca-property-row__button"
-          aria-labelledby="{uid}-label {uid}-value"
-          bind:this={trigger}
-          onclick={() => (open = true)}
-        >
-          {@render face()}
-        </button>
+        {@render editButton({ onclick: () => (open = true) })}
       {/if}
     {:else}
       <Popover bind:open side="bottom" align="start" {label}>
-        {#snippet triggerChild(props)}
-          <button
-            type="button"
-            class="ca-property-row__button"
-            {...props}
-            aria-labelledby="{uid}-label {uid}-value"
-            bind:this={trigger}
-          >
-            {@render face()}
-          </button>
-        {/snippet}
+        {#snippet triggerChild(props)}{@render editButton(props)}{/snippet}
         {#snippet children({ close })}
           {@render editor({ close, save: (v) => run(v, close) })}
         {/snippet}
@@ -145,12 +130,13 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
   .ca-property-row {
+    --_pad: var(--ca-space-1);
     display: grid;
     grid-template-columns: minmax(0, 35%) minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--ca-space-2);
     min-height: var(--ca-property-row-height, calc(var(--ca-space-8) + var(--ca-space-1)));
-    padding: var(--ca-space-1) var(--ca-space-3);
+    padding: var(--_pad) var(--ca-space-3);
   }
   /* A long term wraps and the row grows (#1657): a larger text size or the spacing of WCAG 1.4.12 never cuts it. */
   .ca-property-row__label {
@@ -169,13 +155,15 @@
   .ca-property-row__text { display: inline-block; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; }
   .ca-property-row__text--empty { color: var(--ca-text-hint); }
 
-  /* The value is text at rest; only hover and focus say it can be edited. */
+  /* The value is text at rest; only hover and focus say it can be edited. The button spans the row's padding:
+     an editable row is as tall as a read-only one, and the whole height is its hit area (#1839). */
   .ca-property-row__button {
     all: unset;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     width: 100%;
+    margin-block: calc(-1 * var(--_pad));
     min-height: var(--ca-property-row-height, calc(var(--ca-space-8) + var(--ca-space-1)));
     border-radius: var(--ca-radius-sm);
     --ca-focus-offset: 2px;
