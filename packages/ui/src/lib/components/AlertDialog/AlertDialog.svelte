@@ -8,6 +8,7 @@
   import { fitActions } from '../Dialog/fit-actions.js';
   import Button from '../Button/Button.svelte';
   import '../Dialog/dialog.css';
+  import '../Dialog/actions.css';
   const t = useMessages(alertDialog);
 
   /**
@@ -157,7 +158,7 @@
       <div class="ca-dialog__body">{@render children()}</div>
     {/if}
 
-    <div class="ca-dialog__actions ca-alert-dialog__actions" {@attach fitActions}>
+    <div class="ca-dialog__actions ca-alert-dialog__actions" data-ca-actions {@attach fitActions}>
       <Button {...cancelProps} variant={cancelVariant} disabled={isPending} onclick={cancel}>{cancelLabel ?? t().alertDialog.cancel}</Button>
       <Button
         {...confirmProps}

@@ -30,6 +30,6 @@ Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay
 
 Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-sheet-h` `--ca-sheet-handle-width` `--ca-sheet-max-height` `--ca-sheet-scrim` `--ca-sheet-title-line` `--ca-sheet-width` `--ca-viewport-gap`
 
-Data attributes: `data-fullscreen-below` (`md` `sm`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-stacked`, `data-state` (`closed` `open`)
+Data attributes: `data-fullscreen-below` (`md` `sm`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-state` (`closed` `open`)
 
 Tokens: `--ca-sheet-scrim`

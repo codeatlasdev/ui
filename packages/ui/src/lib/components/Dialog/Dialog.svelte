@@ -5,6 +5,7 @@
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { X } from '@lucide/svelte';
   import './dialog.css';
+  import './actions.css';
   import { devWarn } from '../../utils/dev-warn.js';
   import { createPresence } from '../../primitives/index.js';
   import { createIds } from '../../primitives/index.js';
@@ -180,7 +181,7 @@
       {/if}
 
       {#if actions}
-        <div class="ca-dialog__actions" {@attach fitActions}>{@render actions()}</div>
+        <div class="ca-dialog__actions" data-ca-actions {@attach fitActions}>{@render actions()}</div>
       {/if}
     {/if}
   </dialog>

@@ -283,6 +283,8 @@ An editable cell (`meta.editable`) is `button.ca-datatable__edit`, which an inpu
 
 Dialog panel: `--ca-dialog-width` (overrides the size's max width), `--ca-dialog-radius`, `--ca-dialog-top-offset` (with `placement="top"`, which adds `data-placement="top"` to `dialog.ca-dialog`).
 
+The action footer of Dialog, AlertDialog and Drawer (`.ca-dialog__actions`, `.ca-drawer__actions`) carries `data-ca-actions`: one line at the end, or `data-stacked` (set when the actions do not fit) for a full-width stack with the last action on top. A button with `data-ca-action="destructive"` leads the line on its own and ends the stack, a step further from the rest.
+
 `.ca-overlay` is the modal `<dialog>` itself (`dialog.ca-overlay`), shared by Dialog, AlertDialog, Drawer, Sheet, CommandPalette and DocsSearch. The scrim is `dialog.ca-overlay::backdrop`, driven by `--ca-scrim-color` and `--ca-scrim-blur`. A `background` or `backdrop-filter` on `.ca-overlay` paints the panel, not the scrim.
 
 `.ca-overlay--inline` (with `data-inline` on the `<dialog>`) is the `inline` prop of Dialog, Sheet and Drawer: the panel is `position: absolute` inside the nearest positioned ancestor instead of in the top layer, with no scrim, scroll lock or focus trap, and resolves the tokens of its container (a `data-preset` / `data-theme-scope` island).

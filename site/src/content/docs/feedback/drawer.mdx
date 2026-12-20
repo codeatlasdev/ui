@@ -38,6 +38,16 @@ Same architecture as [Dialog](/docs/feedback/dialog/): the overlay blurs the pag
 <Demo title="Own header" description="No title: aria-labelledby points at your heading, so the panel keeps its accessible name while you build the header and its close button. Attributes such as data-testid reach the dialog." src={CustomHeaderSrc}><CustomHeader client:visible /></Demo>
 <Demo title="Chromeless, full bleed on phones" description="chromeless drops the header and the body padding; fullBleedBelow=&quot;sm&quot; makes the panel exactly the viewport on phones. The view owns its header, close button and scroll area." src={ChromelessSrc}><Chromeless client:visible /></Demo>
 
+A footer with a destructive action next to the others (Delete beside Revoke and Grant) marks it with `data-ca-action="destructive"`, and puts it first in `actions`: on one line it sits alone at the start, apart from the rest at the end; when the footer is too narrow and the actions stack, it goes last, a step further from the others. The same holds in [Dialog](/docs/feedback/dialog/) and AlertDialog.
+
+```svelte
+{#snippet actions()}
+  <Button variant="ghost" data-ca-action="destructive" onclick={remove}>Delete</Button>
+  <Button variant="outlined" onclick={revoke}>Revoke</Button>
+  <Button onclick={grant}>Grant</Button>
+{/snippet}
+```
+
 `chromeless` mirrors [Dialog](/docs/feedback/dialog/)'s: no header row, no close button, no footer `actions`, and `.ca-drawer__body` has zero padding. It is a flex column with `min-height: 0`, so one child can be the scroll area. Name the panel with `title` (screen readers only), `aria-label` or `aria-labelledby`. `fullBleedBelow` (`sm` 600px, `md` 900px, `lg` 1200px) makes a left or right panel the full viewport width and `--ca-vh` height below that breakpoint, with no radius or border and the safe-area insets kept as padding; from the breakpoint up it docks at `width` again. Focus trap, Escape, scroll lock and focus restore are unchanged.
 
 The panel needs a name. Pass `title` (add `hideTitle` to keep it for screen readers only), or `aria-label`, or `aria-labelledby` with the id of your own heading. Any other attribute (`id`, `data-*`, `style`) reaches the `<dialog>` element.
@@ -55,7 +65,7 @@ The panel needs a name. Pass `title` (add `hideTitle` to keep it for screen read
   { name: "fullBleedBelow", type: "'sm' | 'md' | 'lg'", description: "Below this breakpoint (600/900/1200px) a left or right panel is exactly the viewport width and --ca-vh height, no radius or border, safe-area padding kept." },
   { name: "width", type: "string", default: "'360px'", description: "Panel width for left and right." },
   { name: "children", type: "Snippet", description: "Panel body." },
-  { name: "actions", type: "Snippet", description: "Footer buttons, separated by a top rule." },
+  { name: "actions", type: "Snippet", description: "Footer buttons, separated by a top rule. `data-ca-action=\"destructive\"` on one puts it alone at the start (last when stacked)." },
   { name: "onOpenChange", type: "(open: boolean) => void", description: "Called whenever the open state changes." },
   { name: "class", type: "string", default: "''", description: "Extra classes on the panel." },
 ]} />

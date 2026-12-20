@@ -169,19 +169,10 @@
   }
 
   /* ── Actions footer ─────────────────────────────────────────── */
+  /* The line, the stack and a destructive action: actions.css (#1350, #1788). */
   .ca-dialog__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--ca-space-2);
     padding: var(--ca-space-3) var(--ca-space-5) var(--ca-space-5);
-    flex-shrink: 0;
     border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
-  }
-  /* One line or a stack, never an orphan or a button off the panel: fitActions sets data-stacked when
-     the actions do not fit one line; the primary (last) action goes on top (#1350). */
-  .ca-dialog__actions[data-stacked] {
-    flex-direction: column-reverse;
-    align-items: stretch;
   }
   /* No body (a confirm: title + description + actions): the text above keeps the room the body's padding gives
      it, instead of touching the footer rule (#1329). */
