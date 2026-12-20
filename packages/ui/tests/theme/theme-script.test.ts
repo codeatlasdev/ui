@@ -127,6 +127,16 @@ describe("a page's own theme-color (#1838)", () => {
 		expect(out).toBe(`<html><head><meta charset="utf-8">${meta}<script><title>t</title></head>`);
 	});
 
+	it("headFirst moves only a meta of <head>, never one in <body>", async () => {
+		const { headFirst } = await import("../../src/lib/integrations/head/head-first.js");
+		const meta =
+			'<meta name="theme-color" content="#fff" data-ca-light="#fff" data-ca-dark="#000">';
+		const html = `<html><head><title>t</title></head><body>${meta}</body></html>`;
+		expect(headFirst(html, "<script>")).toBe(
+			`<html><head><script><title>t</title></head><body>${meta}</body></html>`
+		);
+	});
+
 	it("writeThemeColor keeps the page's value and drops a sampled or preset meta", async () => {
 		const { writeThemeColor } = await import("../../src/lib/theme/page-theme-color.js");
 		writeThemeColor("#123456", false);

@@ -8,7 +8,9 @@ import { PAGE_META_TAG } from "../../theme/page-theme-color.js";
  */
 export function headFirst(html: string, markup: string): string {
 	if (!markup || html.includes(markup)) return html;
-	const page = html.match(PAGE_META_TAG)?.[0] ?? "";
+	// Only `<head>`: the first match there is also the first in the page, so `replace` removes that one.
+	const end = html.search(/<\/head>/i);
+	const page = (end < 0 ? html : html.slice(0, end)).match(PAGE_META_TAG)?.[0] ?? "";
 	return html
 		.replace(page, "")
 		.replace(
