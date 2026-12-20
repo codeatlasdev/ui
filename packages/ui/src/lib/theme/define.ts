@@ -31,15 +31,13 @@ export type {
 	CardTokens,
 	ComponentTokens,
 	EmptyStateTokens,
-	FieldTokens,
-	FieldVariant,
 	IconButtonTokens,
 	KbdTokens,
 	SegmentedTokens,
 	SwitchSizeTokens,
 	SwitchTokens,
-	TextAreaTokens,
 } from "./components.js";
+export type { FieldTokens, FieldVariant, TextAreaTokens } from "./field-tokens.js";
 
 export type ColorScheme = "light" | "dark" | "system";
 /** Surface material, the `defaultStyle` knob of the theme (default `solid`). glass/frosted blur the backdrop and are opt-in; the rest are opaque. */
@@ -212,7 +210,7 @@ export interface PresetDefinition {
 }
 
 export interface PresetSizes {
-	/** Text-entry font size (--ca-input-font-size), e.g. `"0.875rem"`. Touch and narrow screens still get `max(16px, …)` so iOS Safari does not zoom into focused fields. */
+	/** Text-entry font size (--ca-input-font-size), e.g. `"0.875rem"`. A coarse pointer still gets `max(16px, …)` so iOS Safari does not zoom into focused fields. */
 	inputFontSize?: string;
 }
 

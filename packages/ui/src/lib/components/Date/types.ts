@@ -7,7 +7,7 @@ import type {
 } from "@internationalized/date";
 import type { ComponentProps } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import type { FieldVariant } from "../../theme/components.js";
+import type { FieldVariant } from "../../theme/field-tokens.js";
 import type { FieldWidth } from "../../utils/field-width.js";
 import type CalendarFrame from "./CalendarFrame.svelte";
 import type { WeekStart } from "./date-utils.js";

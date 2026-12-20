@@ -6,7 +6,7 @@
   import { combobox } from '../../i18n/groups/combobox.js';
   import { uid, valueTriggerName } from '../../utils/index.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
-  import type { FieldVariant } from '../../theme/components.js';
+  import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
   import { createListbox } from '../../primitives/index.js';
   import FloatingLayer from '../Popover/FloatingLayer.svelte';

@@ -343,6 +343,31 @@ describe("design knobs → tokens", () => {
 			expect(css).toContain(decl);
 	});
 
+	it("components.field.fontSize/fontSizeSm set the field text, keeping the touch floor (#1903)", () => {
+		const css = themeCSS(
+			defineTheme({ components: { field: { fontSize: "13px", fontSizeSm: "12px" } } })
+		);
+		expect(css).toContain("--ca-input-font-size: max(var(--ca-input-font-floor), 13px);");
+		expect(css).toContain("--ca-input-font-size-sm: max(var(--ca-input-font-floor), 12px);");
+	});
+
+	it("the iOS zoom floor applies to a coarse pointer only, never to a narrow window (#1903)", () => {
+		// Every `@media` block that sets the floor, with its query: a narrow desktop window is not iOS.
+		const guards: string[] = [];
+		for (const f of ["tokens.css", "base.css"]) {
+			const css = readFileSync(new URL(`../../src/lib/styles/${f}`, import.meta.url), "utf8");
+			for (const m of css.matchAll(/@media ([^{]+)\{/g)) {
+				let depth = 1;
+				let i = (m.index ?? 0) + m[0].length;
+				while (depth && i < css.length)
+					((depth += css[i] === "{" ? 1 : css[i] === "}" ? -1 : 0), i++);
+				const body = css.slice((m.index ?? 0) + m[0].length, i);
+				if (/--ca-(input-font|zoom)-floor:\s*16px/.test(body)) guards.push(`${f}: ${m[1].trim()}`);
+			}
+		}
+		expect(guards).toEqual(["tokens.css: (pointer: coarse)", "base.css: (pointer: coarse)"]);
+	});
+
 	it("components.passwordStrength emits the --ca-pwstrength-* tokens (#703)", () => {
 		const css = themeCSS(
 			defineTheme({

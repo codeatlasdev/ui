@@ -6,7 +6,7 @@
   import ColorPicker from '../ColorPicker/ColorPicker.svelte';
   import { uid } from '../../utils/index.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
-  import type { FieldVariant } from '../../theme/components.js';
+  import type { FieldVariant } from '../../theme/field-tokens.js';
   import { contrast, formatOklch, parseColorInput, wcagLevel } from '../../utils/color.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { colorField } from '../../i18n/groups/colorField.js';

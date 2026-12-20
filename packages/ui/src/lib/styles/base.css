@@ -252,9 +252,10 @@ html[data-ca-focus="pointer"] :is(:focus-visible:not(:is(input:not([type="button
 /* ── iOS Safari input zoom ───────────────────────────────────────────────── */
 /* Safari zooms the page when a focused field computes under 16px. Never disable zoom
    (maximum-scale / user-scalable). Every text-entry control, package or app, stays at
-   16px+ on touch / small screens; :where() keeps specificity at zero so an app can
-   still opt a field out explicitly. Package controls use --ca-input-font-size. */
-@media (pointer: coarse), (max-width: 899.98px) {
+   16px+ under a coarse pointer (a narrow desktop window does not zoom, #1903); :where() keeps
+   specificity at zero so an app can still opt a field out explicitly. Package controls use
+   --ca-input-font-size. */
+@media (pointer: coarse) {
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"])) {
     --ca-zoom-floor: 16px;
     font-size: max(var(--ca-zoom-floor), 1em);

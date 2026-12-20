@@ -74,7 +74,7 @@ Editorial and marketing headlines use the display role: `--ca-font-display` (the
 
 `fonts.body`, `fonts.mono` and `fonts.display` set `--ca-font-sans`, `--ca-font-mono` and `--ca-font-display`. See [Theming](/docs/getting-started/theming/).
 
-Text-entry controls use `--ca-input-font-size`, which is raised to at least 16px on touch devices and below 900px so iOS Safari does not zoom into focused fields. See [Mobile](/docs/getting-started/mobile/).
+Text-entry controls use `--ca-input-font-size`, which is raised to at least 16px under a coarse pointer so iOS Safari does not zoom into focused fields; a theme sets it with `components.field.fontSize` and `fontSizeSm`. See [Mobile](/docs/getting-started/mobile/).
 
 <Demo title="Font families" src={FamiliesSrc}><Families /></Demo>
 <Demo title="Heading scale" description="--ca-font-size-h1 to h6." src={HeadingsSrc}><Headings /></Demo>
