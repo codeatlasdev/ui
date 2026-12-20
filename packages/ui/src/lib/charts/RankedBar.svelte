@@ -47,7 +47,7 @@
 </script>
 
 <ol {...rest} class="ca-ranked-bar {className}" aria-label={label} role="list">
-  {#each items as item (item.label)}
+  {#each items as item}
     {@const value = Math.max(0, item.value)}
     {@const color = paint(item)}
     <li class="ca-ranked-bar__row" data-empty={value === 0 ? '' : undefined} style={color ? `--ca-progress-bar:${color}` : undefined}>

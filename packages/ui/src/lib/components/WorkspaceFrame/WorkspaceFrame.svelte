@@ -133,7 +133,7 @@
     </div>
     <div class="ca-wsf__zone ca-wsf__zone--center">{@render barCenter?.()}</div>
     <div class="ca-wsf__zone ca-wsf__zone--end">
-      {#each statusChips as chip (chip.label)}
+      {#each statusChips as chip}
         {#snippet face()}{chip.label}{/snippet}
         {#if chip.description}
           <Tooltip content={chip.description}>

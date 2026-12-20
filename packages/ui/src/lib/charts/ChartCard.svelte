@@ -79,7 +79,7 @@
 <Card {...rest} {title} {headingLevel} headerActions={actions} class="ca-chart-card {className}" style="--ca-chart-card-h:{height}">
 	{#if showLegend}
 		<ul class="ca-chart-card__legend" aria-label={msg().charts.legend}>
-			{#each series as s, i (s.name)}
+			{#each series as s, i}
 				{@const color = s.color ?? palette[i % (palette.length || 1)]}
 				<li class="ca-chart-card__legend-item">
 					<span class="ca-chart-card__dot" style={color ? `--ca-chart-card-dot:${color}` : undefined} aria-hidden="true"></span>

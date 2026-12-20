@@ -56,14 +56,14 @@
 
 <div {...rest} class="ca-segmented-bar {className}">
   <div class="ca-segmented-bar__bar" aria-hidden="true">
-    {#each items as item, i (item.label)}
+    {#each items as item, i}
       {#if values[i] > 0}
         <span class="ca-segmented-bar__seg" style="--ca-seg-grow:{values[i]};{paint(item) ? `--ca-seg-color:${paint(item)}` : ''}"></span>
       {/if}
     {/each}
   </div>
   <ul class="ca-segmented-bar__list" role="list" aria-label={label}>
-    {#each items as item, i (item.label)}
+    {#each items as item, i}
       <li class="ca-segmented-bar__item">
         <span class="ca-segmented-bar__swatch" style={paint(item) ? `--ca-seg-color:${paint(item)}` : undefined} aria-hidden="true"></span>
         <span class="ca-segmented-bar__name">{item.label}</span>
