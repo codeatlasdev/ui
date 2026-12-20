@@ -4,22 +4,31 @@
 // with a `version`, and checked field by field against the defaults when read, so a stale or corrupted
 // entry falls back to the default instead of breaking the screen.
 
-export type DisplayScalar = string | boolean;
-export type DisplayValue = Record<string, DisplayScalar | Record<string, boolean>>;
+import {
+	type DisplayScalar,
+	type DisplayStorage,
+	type DisplayValue,
+	localStorageAdapter,
+	readStored,
+	sameDisplayValue,
+} from "./display-value.js";
 
-/** Where a preference lives. The default is `localStorage`; give a server adapter for a per-account preference. */
-export interface DisplayStorage {
-	get(key: string): string | null | Promise<string | null>;
-	set(key: string, raw: string): void | Promise<void>;
-	remove(key: string): void | Promise<void>;
-}
+/** The value types are part of the hook's API: the package root exports them from here. */
+export type { DisplayScalar, DisplayStorage, DisplayValue };
 
 export interface UseDisplayOptionsConfig<V extends DisplayValue> {
 	/** Scopes the stored value to a person: `<key>:<userId>`. */
 	userId?: string;
 	storage?: DisplayStorage;
-	/** Bump it when the shape of the value changes: an older stored value is dropped. Default 1. */
+	/** Bump it when the shape of the value changes: an older value is dropped unless `migrate` reads it. Default 1. */
 	version?: number;
+	/**
+	 * Turns what an older version stored into the current shape; the result then goes through `parse` (or the
+	 * field-by-field check) and is written back once as the current version. `from` is the stored `version`, or 0
+	 * for a value in another format under the same key (your app's own JSON, or plain text), so a preference the
+	 * app kept before adopting the hook survives. Throwing gives the defaults.
+	 */
+	migrate?: (stored: unknown, from: number) => unknown;
 	/** Replaces the field-by-field check: return the value to use, or `undefined` for the defaults. */
 	parse?: (raw: unknown) => V | undefined;
 }
@@ -35,65 +44,6 @@ export interface DisplayOptionsState<V extends DisplayValue> {
 	reset(): void;
 	/** The defaults in use now (they follow a getter, see `useDisplayOptions`). */
 	readonly defaults: V;
-}
-
-const memory = new Map<string, string>();
-const localStorageAdapter: DisplayStorage = {
-	get: (k) => {
-		try {
-			return typeof localStorage === "undefined"
-				? (memory.get(k) ?? null)
-				: localStorage.getItem(k);
-		} catch {
-			return null;
-		}
-	},
-	set: (k, raw) => {
-		try {
-			localStorage.setItem(k, raw);
-		} catch {
-			memory.set(k, raw);
-		}
-	},
-	remove: (k) => {
-		try {
-			localStorage.removeItem(k);
-		} catch {
-			memory.delete(k);
-		}
-	},
-};
-
-/** The field-by-field check: keeps only keys of `defaults` whose type matches; chips keep only known keys. */
-export function sanitizeDisplayValue<V extends DisplayValue>(raw: unknown, defaults: V): V {
-	const out: DisplayValue = {};
-	const from =
-		raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-	for (const [k, d] of Object.entries(defaults)) {
-		const v = from[k];
-		if (typeof d === "object") {
-			const next: Record<string, boolean> = { ...d };
-			if (v && typeof v === "object" && !Array.isArray(v))
-				for (const ck of Object.keys(d))
-					if (typeof (v as Record<string, unknown>)[ck] === "boolean")
-						next[ck] = (v as Record<string, boolean>)[ck];
-			out[k] = next;
-		} else out[k] = typeof v === typeof d ? (v as DisplayScalar) : d;
-	}
-	return out as V;
-}
-
-export function sameDisplayValue(a: DisplayValue, b: DisplayValue): boolean {
-	const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-	for (const k of keys) {
-		const x = a[k];
-		const y = b[k];
-		if (typeof x === "object" && typeof y === "object") {
-			for (const ck of new Set([...Object.keys(x), ...Object.keys(y)]))
-				if (x[ck] !== y[ck]) return false;
-		} else if (x !== y) return false;
-	}
-	return true;
 }
 
 /**
@@ -113,18 +63,6 @@ export function useDisplayOptions<V extends DisplayValue>(
 	const slot = config.userId ? `${key}:${config.userId}` : key;
 	let value = $state<V>(structuredClone($state.snapshot(getDefaults()) as V));
 
-	function read(text: string | null): V | undefined {
-		if (text === null) return undefined;
-		try {
-			const env = JSON.parse(text) as { v?: unknown; value?: unknown };
-			if (!env || env.v !== version) return undefined;
-			return config.parse
-				? config.parse(env.value)
-				: sanitizeDisplayValue(env.value, getDefaults());
-		} catch {
-			return undefined;
-		}
-	}
 	const save = () =>
 		void storage.set(slot, JSON.stringify({ v: version, value: $state.snapshot(value) }));
 
@@ -133,8 +71,10 @@ export function useDisplayOptions<V extends DisplayValue>(
 		if (loaded) return;
 		loaded = true;
 		const apply = (text: string | null) => {
-			const stored = read(text);
-			if (stored) value = stored;
+			const stored = readStored(text, getDefaults(), { ...config, version });
+			if (!stored) return;
+			value = stored.value;
+			if (stored.migrated) save();
 		};
 		const got = storage.get(slot);
 		if (got instanceof Promise) got.then(apply, () => {});

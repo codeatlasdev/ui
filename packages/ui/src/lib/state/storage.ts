@@ -28,21 +28,35 @@ export interface Envelope {
 	data: unknown;
 }
 
-const isEnvelope = (x: unknown): x is Envelope =>
+const isEnvelope = (x: unknown, field: string): x is Record<string, unknown> & { v: number } =>
 	!!x &&
 	typeof x === "object" &&
 	typeof (x as Envelope).v === "number" &&
-	"data" in (x as object) &&
+	field in (x as object) &&
 	Object.keys(x).length === 2;
 
+export interface UnwrapOptions {
+	/** The property that holds the data in the envelope. @default "data" */
+	field?: string;
+	/**
+	 * Text that is not JSON is version 0 holding the text (an app's own `setItem("view", "grid")`), for a reader
+	 * whose `migrate` output is always checked. Off, it is `undefined`. @default false
+	 */
+	text?: boolean;
+}
+
 /** What `raw` says: the version it was written at and its data. A value without the envelope is version 0. */
-export function unwrap(raw: string): Envelope | undefined {
+export function unwrap(
+	raw: string,
+	{ field = "data", text = false }: UnwrapOptions = {}
+): Envelope | undefined {
+	let parsed: unknown;
 	try {
-		const parsed: unknown = JSON.parse(raw);
-		return isEnvelope(parsed) ? parsed : { v: 0, data: parsed };
+		parsed = JSON.parse(raw);
 	} catch {
-		return undefined;
+		return text ? { v: 0, data: raw } : undefined;
 	}
+	return isEnvelope(parsed, field) ? { v: parsed.v, data: parsed[field] } : { v: 0, data: parsed };
 }
 
 export const wrap = (version: number, data: unknown): string =>

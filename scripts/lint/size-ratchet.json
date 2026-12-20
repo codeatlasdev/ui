@@ -100,7 +100,7 @@
 	"packages/ui/src/lib/components/Date/field-state.svelte.ts": 565,
 	"packages/ui/src/lib/components/Date/MonthPicker.svelte": 267,
 	"packages/ui/src/lib/components/Date/TimePicker.svelte": 224,
-	"packages/ui/src/lib/components/DisplayOptions/display-options.svelte.ts": 169,
+	"packages/ui/src/lib/components/DisplayOptions/display-options.svelte.ts": 109,
 	"packages/ui/src/lib/components/DisplayOptions/DisplayOptions.svelte": 328,
 	"packages/ui/src/lib/components/Docs/CodeTabs.svelte": 285,
 	"packages/ui/src/lib/components/Docs/DocsHeader.svelte": 385,
