@@ -170,11 +170,10 @@
     class="ca-scroll-area__viewport"
     data-scroll-area-viewport=""
     tabindex="0"
-    style:overflow-x={showH ? 'scroll' : 'hidden'}
-    style:overflow-y={showV ? 'scroll' : 'hidden'}
+    style="--_sa-overflow-x:{showH ? 'scroll' : 'hidden'};--_sa-overflow-y:{showV ? 'scroll' : 'hidden'}"
     {onscroll}
   >
-    <div bind:this={content} data-scroll-area-content="" style:min-width={showH ? 'fit-content' : undefined}>
+    <div bind:this={content} data-scroll-area-content="" style="--_sa-content-min:{showH ? 'fit-content' : 'auto'}">
       {@render children?.()}
     </div>
   </div>
@@ -188,7 +187,7 @@
       data-scroll-area-scrollbar=""
       data-orientation="vertical"
       data-state={visible(overflowV) ? 'visible' : 'hidden'}
-      style:bottom="{cornerH}px"
+      style="--_sa-corner:{cornerH}px"
       aria-hidden="true"
       onpointerdown={(e) => trackClick(e, 'v')}
     >
@@ -196,8 +195,7 @@
         class="ca-scroll-area__thumb"
         data-scroll-area-thumb=""
         data-state={overflowV ? 'visible' : 'hidden'}
-        style:height="{thumbV.size}px"
-        style:transform="translate3d(0, {thumbV.offset}px, 0)"
+        style="--_sa-thumb-size:{thumbV.size}px;--_sa-thumb-offset:{thumbV.offset}px"
         onpointerdown={(e) => startDrag(e, 'v')}
       ></div>
     </div>
@@ -211,7 +209,7 @@
       data-scroll-area-scrollbar=""
       data-orientation="horizontal"
       data-state={visible(overflowH) ? 'visible' : 'hidden'}
-      style:right="{cornerW}px"
+      style="--_sa-corner:{cornerW}px"
       aria-hidden="true"
       onpointerdown={(e) => trackClick(e, 'h')}
     >
@@ -219,8 +217,7 @@
         class="ca-scroll-area__thumb"
         data-scroll-area-thumb=""
         data-state={overflowH ? 'visible' : 'hidden'}
-        style:width="{thumbH.size}px"
-        style:transform="translate3d({thumbH.offset}px, 0, 0)"
+        style="--_sa-thumb-size:{thumbH.size}px;--_sa-thumb-offset:{thumbH.offset}px"
         onpointerdown={(e) => startDrag(e, 'h')}
       ></div>
     </div>
@@ -242,7 +239,7 @@
       height: 100%;
       max-height: inherit;
       max-width: inherit;
-      overflow: scroll;
+      overflow: var(--_sa-overflow-x) var(--_sa-overflow-y);
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -251,7 +248,7 @@
     }
 
     :global(.ca-scroll-area__viewport > [data-scroll-area-content]) {
-      flex-grow: 1;
+      flex-grow: 1; min-width: var(--_sa-content-min);
     }
 
     :global(.ca-scroll-area__viewport::-webkit-scrollbar) {
@@ -273,7 +270,7 @@
     }
 
     :global(.ca-scroll-area__scrollbar--v) {
-      top: 0;
+      top: 0; bottom: var(--_sa-corner);
       right: 0;
       width: var(--ca-space-2);
       flex-direction: column;
@@ -281,7 +278,7 @@
 
     :global(.ca-scroll-area__scrollbar--h) {
       bottom: 0;
-      left: 0;
+      left: 0; right: var(--_sa-corner);
       height: var(--ca-space-2);
       flex-direction: row;
     }
@@ -299,11 +296,11 @@
     }
 
     :global(.ca-scroll-area__scrollbar--v .ca-scroll-area__thumb) {
-      width: 100%;
+      width: 100%; height: var(--_sa-thumb-size); transform: translate3d(0, var(--_sa-thumb-offset), 0);
     }
 
     :global(.ca-scroll-area__scrollbar--h .ca-scroll-area__thumb) {
-      height: 100%;
+      height: 100%; width: var(--_sa-thumb-size); transform: translate3d(var(--_sa-thumb-offset), 0, 0);
     }
 
     :global(.ca-scroll-area__thumb:hover) {

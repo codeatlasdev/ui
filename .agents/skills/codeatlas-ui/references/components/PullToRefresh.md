@@ -21,4 +21,4 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-ptr` `ca-ptr__action` `ca-ptr__indicator` `ca-ptr__pane`
 
-Data attributes: `data-ready`
+Data attributes: `data-pulled`, `data-ready`

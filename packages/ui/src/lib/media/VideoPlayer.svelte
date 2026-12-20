@@ -483,7 +483,7 @@
   <div
     bind:this={frame}
     class="ca-video__frame"
-    style:transform={dragY > 0 ? `translateY(${dragY}px)` : undefined}
+    data-dragging={dragY > 0 ? '' : undefined} style="--_video-drag:{dragY}px"
     onpointerdown={onFrameDown}
     onpointermove={onFrameMove}
     onpointerup={onFrameUp}
@@ -566,11 +566,11 @@
           onpointerup={onScrubUp}
           onpointercancel={onScrubUp}
         >
-          <span class="ca-video__track"><span class="ca-video__fill" style:inline-size="{fraction * 100}%"></span></span>
+          <span class="ca-video__track"><span class="ca-video__fill" style="--_video-fill:{fraction * 100}%"></span></span>
           {#if total > 0}
             {#each sorted as c (c.start)}
               {#if c.start > 0 && c.start < total}
-                <span class="ca-video__chapter" style:inset-inline-start="{(c.start / total) * 100}%"></span>
+                <span class="ca-video__chapter" style="--_video-chapter-at:{(c.start / total) * 100}%"></span>
               {/if}
             {/each}
           {/if}

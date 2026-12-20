@@ -131,7 +131,7 @@
 	data-state={refreshing ? "refreshing" : pulling ? (ready ? "ready" : "pulling") : "idle"}
 	aria-busy={refreshing || undefined}
 >
-	<div class="ca-ptr__pane" style:translate={shown > 0 ? `0 ${shown}px` : undefined}>
+	<div class="ca-ptr__pane" data-pulled={shown > 0 ? '' : undefined} style="--_ptr-shown:{shown}px">
 		<div class="ca-ptr__indicator" aria-hidden="true" data-ready={ready || undefined}>
 			{#if refreshing}
 				<Spinner size={20} label="" />
@@ -167,6 +167,10 @@
 	}
 	.ca-ptr__pane {
 		position: relative;
+	}
+	/* Only while pulled: a translate at rest would make the pane the box of its fixed descendants. */
+	.ca-ptr__pane[data-pulled] {
+		translate: 0 var(--_ptr-shown);
 	}
 	/* Above the pane: it comes into view as the pane is pulled down. */
 	.ca-ptr__indicator {

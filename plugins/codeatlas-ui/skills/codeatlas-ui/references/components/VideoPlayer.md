@@ -36,6 +36,6 @@ Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video_
 
 Variables: `--ca-video-aspect` `--ca-video-bg` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-fg` `--ca-video-max-h`
 
-Data attributes: `data-immersive`
+Data attributes: `data-dragging`, `data-immersive`
 
 Tokens: `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`

@@ -195,10 +195,7 @@
         aria-valuemax={100}
         aria-valuenow={Math.round(focal.x * 100)}
         aria-valuetext={valuetext}
-        style:left={pct(plan.crop.left, size.width)}
-        style:top={pct(plan.crop.top, size.height)}
-        style:width={pct(plan.crop.width, size.width)}
-        style:height={pct(plan.crop.height, size.height)}
+        style="--_crop-left:{pct(plan.crop.left, size.width)};--_crop-top:{pct(plan.crop.top, size.height)};--_crop-width:{pct(plan.crop.width, size.width)};--_crop-height:{pct(plan.crop.height, size.height)}"
         onkeydown={onKeydown}
         onpointerdown={onPointerdown}
       ></div>
@@ -259,6 +256,7 @@
     }
     .ca-crop__frame {
       position: absolute;
+      left: var(--_crop-left); top: var(--_crop-top); width: var(--_crop-width); height: var(--_crop-height);
       box-sizing: border-box;
       border: var(--ca-border-width-strong) solid var(--ca-brand-contrast);
       outline: 1px solid var(--ca-brand-fill);

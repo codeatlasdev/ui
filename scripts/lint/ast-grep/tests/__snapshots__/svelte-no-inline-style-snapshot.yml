@@ -1,5 +1,17 @@
 id: svelte-no-inline-style
 snapshots:
+  "<div style:left=\"{x}px\"></div>":
+    labels:
+    - source: style:left
+      style: primary
+      start: 5
+      end: 15
+  "<div style:translate={shown ? `0 ${shown}px` : undefined}></div>":
+    labels:
+    - source: style:translate
+      style: primary
+      start: 5
+      end: 20
   "<div style=\"--y:{y}px;transform:translateY({y}px)\"></div>":
     labels:
     - source: --y:{y}px;transform:translateY({y}px)

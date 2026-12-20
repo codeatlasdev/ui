@@ -210,6 +210,8 @@
   }
   .ca-kanban__peek {
     position: fixed;
+    left: var(--_kanban-peek-left);
+    top: var(--_kanban-peek-top);
     z-index: var(--ca-z-dropdown);
     width: min(20rem, calc(100vw - var(--ca-space-4)));
     max-height: 50vh;
