@@ -171,7 +171,10 @@
     .ca-conversation { --ca-focus-offset: calc(var(--ca-focus-ring-offset) * -1); }
 
     .ca-conversation__avatar { flex: none; display: inline-flex; }
+    /* A size container: its text never widens the row past its column, and its width (in rem, so it follows the
+       text size) decides when the title and preview wrap to two lines instead of one cut line (#1845). */
     .ca-conversation__main {
+      container: ca-conversation / inline-size;
       flex: 1;
       min-inline-size: 0;
       display: flex;
@@ -185,15 +188,21 @@
       gap: var(--ca-space-2);
       min-inline-size: 0;
     }
-    .ca-conversation__title {
-      flex: 1;
+    /* One line with an ellipsis while the column is wide, two once it is narrower than 13rem. */
+    .ca-conversation__title,
+    .ca-conversation__preview {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--x-conversation-lines, 1);
+      line-clamp: var(--x-conversation-lines, 1);
       min-inline-size: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: var(--ca-font-size-body1);
-      font-weight: 500;
+      overflow-wrap: anywhere;
     }
+    @container ca-conversation (max-width: 13rem) {
+      .ca-conversation__line { --x-conversation-lines: 2; }
+    }
+    .ca-conversation__title { flex: 1; font-size: var(--ca-font-size-body1); font-weight: 500; }
     .ca-conversation__time {
       flex: none;
       font-size: var(--ca-font-size-caption);
@@ -215,12 +224,6 @@
       font-size: var(--ca-font-size-body2);
     }
     .ca-conversation__previewicon { flex: none; display: inline-flex; }
-    .ca-conversation__preview {
-      min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
     .ca-conversation__preview--typing { color: var(--ca-brand-text); }
 
     .ca-conversation__flags {
@@ -247,11 +250,7 @@
     }
 
     @media (forced-colors: active) {
-      .ca-conversation--active { border: 1px solid CanvasText; }
-      .ca-conversation__unread { border: 1px solid CanvasText; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ca-conversation { transition: none; }
+      .ca-conversation--active, .ca-conversation__unread { border: 1px solid CanvasText; }
     }
 }
 </style>
