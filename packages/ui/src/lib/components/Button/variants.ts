@@ -7,4 +7,4 @@ export type ButtonVariant = "filled" | "glass" | "outlined" | "ghost";
 
 /** The dev warning for the deprecated `text` alias. */
 export const textVariantWarning = (component: string) =>
-	`<${component} variant="text"> is deprecated: use variant="ghost" (same look). "text" is removed in the next major.`;
+	`<${component} variant="text"> is deprecated: use variant="ghost" (same look). "text" is removed in the next major; \`codeatlas-ui migrate\` rewrites it (migration v5-button-variant-text).`;
