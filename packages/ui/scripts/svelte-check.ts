@@ -1,0 +1,22 @@
+/**
+ * `bun run check`: svelte-check (`--tsgo`) on the package. Its shadows of the .svelte files live in
+ * .svelte-kit/.svelte-check, and it never deletes the shadow of a removed file, which it then keeps type-checking: a
+ * long-lived checkout failed on files that no longer exist (#1978). The directory goes first; a run is 4.5 s with or
+ * without it.
+ */
+import { rmSync } from "node:fs";
+import { delimiter, join } from "node:path";
+
+const PKG = join(import.meta.dir, "..");
+rmSync(join(PKG, ".svelte-kit/.svelte-check"), { recursive: true, force: true });
+// The package binary, resolved as `bun run` does, so the script also works run directly.
+const bins = [join(PKG, "node_modules/.bin"), join(PKG, "../../node_modules/.bin")].join(delimiter);
+const r = Bun.spawnSync(
+	["svelte-check", "--tsconfig", "./tsconfig.json", "--fail-on-warnings", "--tsgo"],
+	{
+		cwd: PKG,
+		stdio: ["inherit", "inherit", "inherit"],
+		env: { ...process.env, PATH: [bins, process.env.PATH].join(delimiter) },
+	}
+);
+process.exit(r.exitCode ?? 1);
