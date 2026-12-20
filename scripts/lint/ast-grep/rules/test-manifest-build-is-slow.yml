@@ -3,6 +3,6 @@ language: TypeScript
 severity: error
 message: "buildManifest() takes 1.5 to 2.5 s a call: a test that builds the manifest is a *.slow.ts (run by validate, not by the CI shards)"
 note: "#1654: the files that take seconds landed in one CI shard at 24 s of its 30 s budget. Was a regex in tests/unit-suite.test.ts."
-files: ["packages/ui/tests/*.test.ts"]
+files: ["packages/ui/tests/**/*.test.ts"]
 rule:
   pattern: buildManifest($$$)

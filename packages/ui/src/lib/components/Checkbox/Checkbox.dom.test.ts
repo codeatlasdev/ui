@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
-import { q } from "../../../../tests/dom";
-import { checkA11y, click, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { q } from "../../../../tests/_helpers/dom";
+import { checkA11y, click, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import CheckboxHarness from "./CheckboxHarness.test.svelte";
 
 // DOM layer (#1354; the browser half went with Playwright, #1769); Space activation is native browser behaviour and is checked by hand in a browser.

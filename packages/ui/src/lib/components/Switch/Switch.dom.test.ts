@@ -1,13 +1,13 @@
 import { describe, expect, it, mock } from "bun:test";
-import { q } from "../../../../tests/dom";
-import { expectNoStatus } from "../../../../tests/dom-layer/autosave.ts";
+import { q } from "../../../../tests/_helpers/dom";
+import { expectNoStatus } from "../../../../tests/_helpers/dom-layer/autosave.ts";
 import {
 	checkA11y,
 	click,
 	press,
 	render,
 	until,
-} from "../../../../tests/dom-layer/render.svelte.ts";
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Switch from "./Switch.svelte";
 import SwitchHarness from "./SwitchHarness.test.svelte";
 

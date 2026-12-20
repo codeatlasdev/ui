@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { q } from "../../../../tests/dom";
-import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { q } from "../../../../tests/_helpers/dom";
+import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Progress from "./Progress.svelte";
 
 // DOM layer (#1354; the browser half went with Playwright, #1769); the pixel heights of the sizes are checked by hand in a browser.

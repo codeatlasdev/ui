@@ -17,4 +17,4 @@ noOrphans = true
 # on its own (`bun run test:dom`); these roots do not match it. 5.x runs no browser test (#1769).
 [test]
 root = "packages/ui/tests"
-preload = ["./packages/ui/tests/setup.unit.ts"]
+preload = ["./packages/ui/tests/_helpers/setup.unit.ts"]

@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import { createRawSnippet } from "svelte";
-import { checkA11y, click, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { checkA11y, click, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Alert from "./Alert.svelte";
 
 // DOM layer (#1354; the browser half went with Playwright, #1769). Banner geometry and the

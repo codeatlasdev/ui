@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { Inbox } from "@lucide/svelte";
 import { createRawSnippet } from "svelte";
-import { q } from "../../../../tests/dom";
-import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { q } from "../../../../tests/_helpers/dom";
+import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import EmptyState from "./EmptyState.svelte";
 import InShell from "./EmptyStateInShell.test.svelte";
 

@@ -1,6 +1,11 @@
 import { describe, expect, it, mock } from "bun:test";
 import { createRawSnippet } from "svelte";
-import { checkA11y, click, render, until } from "../../../../tests/dom-layer/render.svelte.ts";
+import {
+	checkA11y,
+	click,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Button from "./Button.svelte";
 
 // DOM layer (#1354; the browser half went with Playwright, #1769): classes, attributes, handlers, the live region. Computed

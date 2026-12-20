@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { createRawSnippet } from "svelte";
-import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts";
+import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Badge from "./Badge.svelte";
 
 // DOM layer (#1354; the browser half went with Playwright, #1769); sizes, computed colours and contrast are checked by hand in a browser.
