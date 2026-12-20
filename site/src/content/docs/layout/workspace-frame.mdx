@@ -39,9 +39,9 @@ The height is `--ca-vh` less the shell's top and bottom inset, so it sits under 
 
 ## Leaving and focus
 
-Entering moves focus to the surface (a `tabindex="-1"` container) and leaving puts it back where it was. With `onexit`, a back button and the Escape key leave, unless a dialog, menu or list inside is open and takes the Escape first.
+Entering moves focus to the surface (a `tabindex="-1"` container) and leaving puts it back where it was. With `onexit`, a back button and the Escape key leave, unless a dialog, menu or list inside is open and takes the Escape first. Escape in a text field or editable text never leaves: the field keeps it to cancel an edit (a search clears itself).
 
-Tokens: `--ca-wsf-bar-h`, `--ca-wsf-rail-w`, `--ca-wsf-side-w`, `--ca-wsf-min-h`, `--ca-wsf-top`.
+Tokens: `--ca-wsf-bar-h`, `--ca-wsf-rail-w`, `--ca-wsf-side-w`, `--ca-wsf-min-h`, `--ca-wsf-top`. The side panel is `--ca-wsf-side-w` wide, at most 45% of the frame (`push`) or of the surface (`overlay`).
 
 <Props for="WorkspaceFrame" rows={[
   { name: "label", type: "string", description: "Accessible name of the region." },

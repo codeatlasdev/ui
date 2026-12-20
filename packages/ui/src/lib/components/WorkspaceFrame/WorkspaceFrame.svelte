@@ -25,6 +25,7 @@
   import Sheet from '../Sheet/Sheet.svelte';
   import Tooltip from '../Tooltip/Tooltip.svelte';
   import { mediaBelow } from '../Layout/breakpoints.js';
+  import { isTypingTarget } from '../../primitives/typing.js';
   import './workspace-frame.css';
 
   /** Other attributes go to the root `<section>`. */
@@ -106,7 +107,8 @@
 
   function keydown(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented || !onexit) return;
-    // A dialog, menu or list that is open takes Escape first.
+    // A field keeps Escape to cancel its edit (#1836); a dialog, menu or list that is open takes it first.
+    if (isTypingTarget(e.target)) return;
     if ((e.target as Element).closest('dialog, [role=dialog], [role=menu], [role=listbox], [aria-expanded=true]')) return;
     e.preventDefault();
     onexit();

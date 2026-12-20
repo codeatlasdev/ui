@@ -32,7 +32,8 @@
     align-items: center;
     gap: var(--ca-space-2);
     min-block-size: var(--ca-wsf-bar-h);
-    padding: 0 var(--ca-space-2);
+    /* 12px: the way back keeps the phone gutter from the screen edge (#1866). */
+    padding: 0 var(--ca-space-3);
     background: var(--ca-surface-base);
     box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle);
   }
@@ -97,19 +98,27 @@
   .ca-wsf__overlay > [data-corner='bottom-center'] { grid-area: bc; align-self: end; justify-self: center; }
   .ca-wsf__overlay > [data-corner='bottom-end'] { grid-area: be; align-self: end; justify-self: end; }
 
+  /* Push: the panel fills its own track, sized against the frame (#1836): a percentage inside an `auto` track
+     resolved against the track itself and left a blank column. Inside a min-width query so a narrow first
+     paint, before the panel becomes a Sheet, keeps the one-column grid. */
+  @media (min-width: 900px) {
+    .ca-wsf[data-side='push'] { grid-template-columns: auto minmax(0, 1fr) min(var(--ca-wsf-side-w), 45%); }
+  }
   .ca-wsf__side {
     grid-area: side;
     display: flex;
     flex-direction: column;
-    inline-size: var(--ca-wsf-side-w);
-    max-inline-size: 45%;
+    min-inline-size: 0;
     min-block-size: 0;
     background: var(--ca-surface-base);
     box-shadow: inset var(--ca-border-width) 0 0 var(--ca-outline-subtle);
   }
+  /* Overlay: over the surface's `1fr` area, so 45% is 45% of the surface. */
   .ca-wsf[data-side='overlay'] .ca-wsf__side {
     grid-area: surface;
     justify-self: end;
+    inline-size: var(--ca-wsf-side-w);
+    max-inline-size: 45%;
     z-index: calc(var(--ca-z-sticky) + 1);
     block-size: 100%;
     box-shadow: var(--ca-shadow-lg);

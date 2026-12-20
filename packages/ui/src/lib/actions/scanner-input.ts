@@ -1,4 +1,5 @@
 import type { Action } from "svelte/action";
+import { isTypingTarget } from "../primitives/typing.js";
 
 export interface ScannerInputOptions {
 	/** Called once per scan with the characters typed before the terminator. */
@@ -9,19 +10,6 @@ export interface ScannerInputOptions {
 	maxGap?: number;
 	/** Shortest code that counts. Default 3. */
 	minLength?: number;
-}
-
-/** A focused field keeps its keys: text-like inputs, textareas, selects and editable content. */
-function isTyping(el: EventTarget | null): boolean {
-	if (!(el instanceof HTMLElement)) return false;
-	if (el.isContentEditable || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)
-		return true;
-	return (
-		el instanceof HTMLInputElement &&
-		!["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"].includes(
-			el.type
-		)
-	);
 }
 
 /**
@@ -38,7 +26,7 @@ export const scannerInput: Action<HTMLElement, ScannerInputOptions> = (_node, pa
 	let last = Number.NEGATIVE_INFINITY;
 
 	function onKey(e: KeyboardEvent) {
-		if (e.isComposing || isTyping(e.target)) {
+		if (e.isComposing || isTypingTarget(e.target)) {
 			buffer = "";
 			return;
 		}

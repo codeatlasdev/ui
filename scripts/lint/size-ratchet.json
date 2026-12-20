@@ -227,7 +227,7 @@
 	"packages/ui/src/lib/static/carousel.ts": 197,
 	"packages/ui/src/lib/stores/bar-insets.svelte.ts": 135,
 	"packages/ui/src/lib/stores/color-scheme.svelte.ts": 137,
-	"packages/ui/src/lib/stores/hotkeys.svelte.ts": 231,
+	"packages/ui/src/lib/stores/hotkeys.svelte.ts": 222,
 	"packages/ui/src/lib/stores/perf.svelte.ts": 185,
 	"packages/ui/src/lib/stores/responsive.svelte.ts": 84,
 	"packages/ui/src/lib/stores/toast.svelte.ts": 315,
