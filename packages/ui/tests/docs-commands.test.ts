@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { registeredTools } from "./mcp-source.ts";
 
 // Every `codeatlas-ui <command>` and every MCP tool name the docs, the landing, AGENTS.md and the skill show in code
 // must exist: an agent runs what it reads, and a command or tool that is not there sends it into a retry loop. The
@@ -14,11 +15,7 @@ const help = read("packages/ui/bin/codeatlas-ui.ts").match(
 const COMMANDS = new Set(
 	[...(help?.[1] ?? "").matchAll(/^ {2}([a-z][a-z-]*)\s/gm)].map((m) => m[1])
 );
-const TOOLS = new Set(
-	[...read("packages/ui/bin/ca-ui-mcp.ts").matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map(
-		(m) => m[1]
-	)
-);
+const TOOLS = new Set(registeredTools());
 const TOOL = /^(?:get|search|list|check|audit|render|explain|report)_[a-z]+(?:_[a-z]+)*/;
 
 function files(dir: string, ext: RegExp): string[] {
