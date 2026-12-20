@@ -9,7 +9,10 @@ The installed package outranks this file: `get_component("MessageComposer")` (MC
 |---|---|---|---|
 | `value?` | `string` | `''` | `bind:` Bindable. The text. Cleared after a send. |
 | `files?` | `File[]` | `[]` | `bind:` Bindable. The files waiting to be sent (pasted, dropped, attached). Cleared after a send. |
-| `maxLength?` | `number` |  | Characters allowed. Shows an `n/max` counter and stops typing at the limit. |
+| `maxLength?` | `number` |  | Characters allowed. Stops typing at the limit; `showCount` says when the `n/max` counter shows. |
+| `showCount?` | `boolean \| 'near'` | `'near'` | The `n/max` counter of `maxLength`: `'near'` once 10% (at least 10 characters) are left, `true` always. |
+| `tone?` | `'reply' \| 'note'` | `'reply'` | `'note'`: an internal note, not a reply. The composer is tinted (`--ca-composer-note-bg`) and send reads "Save note". |
+| `sendLabel?` | `string` |  | The accessible name of the send button while there is something to send. Default: "Send", or "Save note". |
 | `maxRows?` | `number` | `8` | Rows the field grows to before it scrolls. |
 | `sendOn?` | `'enter' \| 'mod-enter' \| 'auto'` | `'auto'` | `enter`, `mod-enter` or `auto` (see above). |
 | `onsend?` | `(text: string, files: File[]) => void` |  | Send pressed or the shortcut used. Receives the trimmed text and the files. Not called for an empty message. |
@@ -43,8 +46,8 @@ Parts: `ca-composer` `ca-composer__btn` `ca-composer__btn--send` `ca-composer__c
 
 Internal (may change in any release): `ca-composer-open`
 
-Variables: `--ca-caret-h` `--ca-caret-x` `--ca-caret-y` `--ca-composer-h` `--ca-composer-line` `--ca-composer-max-h` `--ca-composer-rows`
+Variables: `--ca-caret-h` `--ca-caret-x` `--ca-caret-y` `--ca-composer-h` `--ca-composer-line` `--ca-composer-max-h` `--ca-composer-note-bg` `--ca-composer-rows` `--ca-semantic-warning-muted`
 
-Data attributes: `data-dragging`, `data-highlighted`
+Data attributes: `data-dragging`, `data-highlighted`, `data-tone` (`note`)
 
 Tokens: `--ca-composer-h`

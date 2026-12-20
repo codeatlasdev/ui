@@ -28,7 +28,9 @@ One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `max
 
 **Files.** Pasted, dropped and attached files land in the bindable `files`, checked against `accept`, `maxSize` and `maxFiles`; refused ones go to `onfilesrejected` and are announced ("report.exe: file type not allowed"), accepted ones announce "2 attachments added". Image files get a thumbnail from an object URL that is revoked when the file leaves. `attach` adds the paperclip button. The `attachments` slot takes your own `ComposerAttachment` chips for uploads you track on a server (`progress`, `error`).
 
-**Around the field.** `banner` is a `ComposerReply` (or anything) above the row; Escape in the field calls `onescape` to clear it. The banner and the attachment strip open over 160 ms and the row below does not move. `disabled` makes the field read-only and shows `disabledReason` as text linked to it with `aria-describedby`; the empty send button is `aria-disabled` with "Write a message to send" as its title. While `streaming` with `onstop`, the send button becomes a 44 px stop button named "Stop response". With `maxLength` the field stops at the limit and a counter `n/max` is linked to it. The composer keeps itself above the on-screen keyboard (`keyboardAware`). `oneditlast` is called for ArrowUp in an empty field.
+**Around the field.** `banner` is a `ComposerReply` (or anything) above the row; Escape in the field calls `onescape` to clear it. The banner and the attachment strip open over 160 ms and the row below does not move. `disabled` makes the field read-only and shows `disabledReason` as text linked to it with `aria-describedby`; the empty send button is `aria-disabled` with "Write a message to send" as its title. While `streaming` with `onstop`, the send button becomes a 44 px stop button named "Stop response". With `maxLength` the field stops at the limit; the `n/max` counter shows, linked to the field, once 10% of the limit (at least 10 characters) is left, so a 4000-character limit does not count every short message (`showCount` `true` shows it always, `false` never). The composer keeps itself above the on-screen keyboard (`keyboardAware`). `oneditlast` is called for ArrowUp in an empty field.
+
+**Reply or internal note.** A team inbox writes both. `tone="note"` tints the composer and its banner (`--ca-composer-note-bg`, the warning tint by default) and names the send button "Save note", so a note does not look like a reply to the customer; `sendLabel` names it for any other case. Give the field its own `label` and `placeholder` per mode.
 
 `TypingIndicator` is three dots and a polite live sentence: `names=["Ana", "Bruno"]` reads "Ana and Bruno are typing…" (one, two, three, or two names and a count); with `active` and no names it shows `label` ("Typing…", "Thinking…"). The live region is in the page before it has text. Under `prefers-reduced-motion` the dots disappear and the sentence carries the state. It keeps one line of height while empty so the list above does not jump.
 
@@ -42,7 +44,10 @@ One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `max
   { name: "ontyping", type: "() => void", description: "The person is typing: at once, then at most every typingEvery ms." },
   { name: "typingEvery", type: "number", default: "8000", description: "Minimum gap between ontyping calls." },
   { name: "draftKey", type: "string", description: "Keep the text per key in local storage." },
-  { name: "maxLength", type: "number", description: "Characters allowed; shows an n/max counter." },
+  { name: "maxLength", type: "number", description: "Characters allowed; the field stops at the limit." },
+  { name: "showCount", type: "boolean | 'near'", default: "'near'", description: "The n/max counter of maxLength: near the limit (10% left, at least 10 characters), always, or never." },
+  { name: "tone", type: "'reply' | 'note'", default: "'reply'", description: "note: an internal note; tinted (--ca-composer-note-bg) and send is named Save note." },
+  { name: "sendLabel", type: "string", description: "Accessible name of the send button. Default: a localized Send, or Save note." },
   { name: "maxRows", type: "number", default: "8", description: "Rows the field grows to before it scrolls." },
   { name: "triggers", type: "ComposerTrigger[]", default: "[]", description: "Autocomplete lists: { char, items(query), insert?, onselect?, label?, minQuery? }." },
   { name: "option", type: "Snippet<[ComposerSuggestion]>", description: "A suggestion row. Default: label and hint." },
