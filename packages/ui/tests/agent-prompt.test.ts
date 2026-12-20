@@ -2,10 +2,10 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { AGENT_PROMPT } from "../../../site/src/data/agent-prompt.ts";
+import { registeredTools } from "./mcp-source.ts";
 
 // The landing prompt is pasted into users' AIs: every MCP tool and guide it names must be real.
-const mcp = readFileSync(resolve(import.meta.dir, "../bin/ca-ui-mcp.ts"), "utf8");
-const tools = new Set([...mcp.matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1]));
+const tools = new Set(registeredTools());
 const named = [...AGENT_PROMPT.matchAll(/\b((?:get|search|list|report)_[a-z_]+)\b/g)].map(
 	(m) => m[1]
 );

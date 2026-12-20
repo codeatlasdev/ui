@@ -29,7 +29,7 @@ describe("viewport sets in the docs (#1692)", () => {
 		["site/src/content/docs/getting-started/coverage.mdx", "A clean `audit`"],
 		[".agents/skills/codeatlas-ui/playbooks/build-screen.md", "Run `audit_screen`"],
 		[".agents/skills/codeatlas-ui/playbooks/critique.md", "pass: 0 findings at"],
-		["packages/ui/bin/ca-ui-mcp.ts", "Render a running page and judge it"],
+		["packages/ui/src/cli/mcp/tools/checks.ts", "Render a running page and judge it"],
 	])
 		it(`${file} names the audit widths`, () => {
 			expect(widthsIn(lineWith(file, marker))).toEqual(AUDIT);
