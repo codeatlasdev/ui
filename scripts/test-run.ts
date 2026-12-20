@@ -355,7 +355,7 @@ async function run(cmd: string[], budget?: BudgetName): Promise<number> {
 	if (reaped)
 		console.error(`test-run: cleaned ${reaped} browser process(es) left by an interrupted run`);
 
-	// A nested run (`test:changed` runs vitest and playwright through test-run too) reuses the lock its
+	// A nested run (a test-run started by a command that itself runs under test-run) reuses the lock its
 	// parent holds instead of waiting for it forever.
 	const parent = Number(process.env.CA_TEST_LOCK_HELD);
 	const topLevel = !(parent && alive(parent));

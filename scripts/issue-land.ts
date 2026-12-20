@@ -89,9 +89,8 @@ if (!run("git", ["rebase", "-q", "origin/main"], { cwd: WT, check: false }).ok) 
 	run("git", ["rebase", "--continue"], { cwd: WT, env: { GIT_EDITOR: "true" } });
 }
 
-// A rebase can change bun.lock: plain install (not frozen), then restore the TypeScript link svelte-package needs.
+// A rebase can change bun.lock: plain install (not frozen).
 run("bun", ["install"], { cwd: WT });
-run("node", ["scripts/fix-ts-symlink.js"], { cwd: WT });
 // Only generated files: never sweep stray worktree files into the commit. Untracked ones count: a new demo makes
 // the manifest create its site/public/api/v1 files for the first time (#589).
 run("bun", ["run", "--cwd", "packages/ui", "manifest", "--", "--skill"], { cwd: WT });
@@ -101,8 +100,7 @@ if (!run("git", ["diff", "--cached", "--quiet"], { cwd: WT, check: false }).ok)
 if (statusPaths("--untracked-files=no").length)
 	die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
 
-// The gate: `validate` only (it marks the tree, so the pre-push hook skips it). No browser suite until 6.0.0 (#1354):
-// component, screenshot and route tests are opt-in locally (`bun run test:changed`) and run at release.
+// The gate: `validate` only (it marks the tree, so the pre-push hook skips it). 5.x runs no browser test (#1769).
 run("bun", ["run", "validate"], { cwd: WT, quiet: false });
 
 git("push", "-q", "--force-with-lease");

@@ -3,7 +3,7 @@ import { delimiter, join } from "node:path";
 import { cleanTmp, tmpDir } from "./tmp";
 
 // scripts/test-run.ts puts every node_modules/.bin from the cwd up to the repo root on PATH, so `vitest` and
-// `playwright` start like under `bun run` (test:changed and the land gate call it from `sh`). Joined with ":" on
+// `playwright` start like under `bun run` (the land gate calls it from `sh`). Joined with ":" on
 // Windows, whose delimiter is ";", the whole PATH became one entry and no binary started (#1248).
 const ROOT = join(import.meta.dir, "../../..");
 const SCRIPT = join(ROOT, "scripts/test-run.ts");

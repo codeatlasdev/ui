@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 // `bun run validate` runs this suite everywhere, including the release job that installs no
 // Playwright browsers (#331: the 4.4.0 release failed in Verify on a chromium.launch() here).
-// 5.x runs no browser test at all (#1769): the old ones sit unrun in old_e2e/.
+// 5.x runs no browser test at all (#1769).
 describe("unit suite", () => {
 	it("no test file launches a browser", () => {
 		const self = import.meta.file;

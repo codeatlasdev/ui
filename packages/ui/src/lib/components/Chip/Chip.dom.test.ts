@@ -3,7 +3,7 @@ import { Star } from "@lucide/svelte";
 import { checkA11y, click, press, render } from "../../../../tests/dom-layer/render.svelte.ts";
 import Chip from "./Chip.svelte";
 
-// The DOM-layer half of Chip.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot); sizes, one-line ellipsis and Tab focus stay there.
+// DOM layer (#1354; the browser half went with Playwright, #1769); sizes, one-line ellipsis and Tab focus are checked by hand in a browser.
 describe("Chip", () => {
 	it("static chip renders its label with no button role", async () => {
 		const screen = render(Chip, { label: "Design" });

@@ -6,8 +6,8 @@ import { checkA11y, render } from "../../../../tests/dom-layer/render.svelte.ts"
 import EmptyState from "./EmptyState.svelte";
 import InShell from "./EmptyStateInShell.test.svelte";
 
-// The DOM-layer half of EmptyState.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot): roles, names, structure, heading levels, the guide
-// link. Row and hero geometry, the title's computed look and the guide's position below the actions (layout) stay there.
+// DOM layer (#1354; the browser half went with Playwright, #1769): roles, names, structure, heading levels, the guide
+// link. Row and hero geometry, the title's computed look and the guide's position below the actions (layout) are checked by hand in a browser.
 const snip = (html: string) => createRawSnippet(() => ({ render: () => html }));
 
 describe("EmptyState", () => {

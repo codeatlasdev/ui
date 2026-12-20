@@ -3,7 +3,7 @@ import { q } from "../../../../tests/dom";
 import { checkA11y, click, render } from "../../../../tests/dom-layer/render.svelte.ts";
 import CheckboxHarness from "./CheckboxHarness.test.svelte";
 
-// The DOM-layer half of Checkbox.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot); Space activation is native browser behaviour and stays there.
+// DOM layer (#1354; the browser half went with Playwright, #1769); Space activation is native browser behaviour and is checked by hand in a browser.
 const bound = (c: HTMLElement) => q(c, '[data-testid="bound"]').textContent;
 
 describe("Checkbox", () => {
