@@ -6,7 +6,7 @@
   import { masterDetail } from '../../i18n/groups/masterDetail.js';
   import { keyboardAware } from '../../actions/keyboard-aware.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
-  import { openLayer, type LayerHandle } from '../../primitives/index.js';
+  import { openLayer, type LayerOptions } from '../../primitives/index.js';
   import IconButton from '../Button/IconButton.svelte';
   import { storageGet, storageSet } from '../../utils/local-storage.js';
   const t = useMessages(masterDetail);
@@ -181,52 +181,33 @@
     onback?.();
   }
 
-  // Narrow and a row selected: the pane is a modal layer on the shared stack. Otherwise it is a plain
-  // (non-modal) dialog in the grid: wide shows it in place, narrow keeps it closed. Same node both ways.
-  $effect(() => {
-    const el = pane;
+  /**
+   * A pane (detail or aside) as a modal layer on the shared stack, a plain non-modal dialog in the grid, or
+   * closed: the same node every way, so its content keeps its state. In place it opens with the `open`
+   * attribute: `show()` moves focus into the dialog, which would take it from the page on mount (#1839).
+   */
+  function syncPane(el: HTMLDialogElement | undefined, as: 'layer' | 'inline' | 'closed', layer: Partial<LayerOptions>) {
     if (!el) return;
-    let layer: LayerHandle | undefined;
-    if (modal) {
-      if (el.open) el.close();
-      layer = openLayer(el, {
-        kind: 'modal',
-        // The node is the grid's own: it must stay where it is declared (one mount, no move to <body>).
-        inPlace: true,
-        outside: false,
-        initialFocus: 'container',
-        history,
-        onDismiss: close,
-      });
-    } else if (wide) {
-      if (!el.open) el.show();
-    } else if (el.open) el.close();
-    return () => layer?.close();
-  });
+    if (as !== 'layer') {
+      if (as === 'inline' && !el.open) el.setAttribute('open', '');
+      else if (as === 'closed' && el.open) el.close();
+      return;
+    }
+    if (el.open) el.close();
+    // The node is the grid's own: it must stay where it is declared (one mount, no move to <body>).
+    const handle = openLayer(el, { kind: 'modal', inPlace: true, initialFocus: 'container', history, ...layer });
+    return () => handle.close();
+  }
+
+  // Narrow and a row selected: a modal layer. Wide: in place. Narrow with no row: closed.
+  $effect(() => syncPane(pane, modal ? 'layer' : wide ? 'inline' : 'closed', { outside: false, onDismiss: close }));
 
   // After the detail's effect on purpose: both can open on mount (narrow, row selected, `asideOpen`), and the later layer is the top one.
   function closeAside() {
     asideOpen = false;
   }
 
-  $effect(() => {
-    const el = asideEl;
-    if (!el) return;
-    let layer: LayerHandle | undefined;
-    if (asideState === 'drawer') {
-      if (el.open) el.close();
-      layer = openLayer(el, {
-        kind: 'modal',
-        inPlace: true,
-        initialFocus: 'container',
-        history,
-        onDismiss: closeAside,
-      });
-    } else if (asideState === 'inline') {
-      if (!el.open) el.show();
-    } else if (el.open) el.close();
-    return () => layer?.close();
-  });
+  $effect(() => syncPane(asideEl, asideState === 'drawer' ? 'layer' : asideState, { onDismiss: closeAside }));
 
   function onSplitKey(e: KeyboardEvent) {
     const step = e.shiftKey ? 48 : 16;
@@ -298,12 +279,13 @@
     use:keyboardAware
   >
     {#if modal}
-      <header class="ca-md__header">
+      <!-- A div, as in Dialog: a <header> outside sectioning content is a banner landmark, one per open pane. -->
+      <div class="ca-md__header">
         <IconButton variant="ghost" aria-label={t().masterDetail.back} onclick={close}>
           <ArrowLeft size={22} aria-hidden="true" />
         </IconButton>
         <span class="ca-md__title">{detailTitle}</span>
-      </header>
+      </div>
     {/if}
     <div class="ca-md__body">
       {#if hasDetail}{@render detail()}{:else if empty}{@render empty()}{/if}
@@ -323,12 +305,12 @@
       data-state={asideState}
     >
       {#if asideState === 'drawer'}
-        <header class="ca-md__header">
+        <div class="ca-md__header">
           <span class="ca-md__title">{asideTitle}</span>
           <IconButton variant="ghost" aria-label={t().masterDetail.closeAside} onclick={closeAside}>
             <X size={20} aria-hidden="true" />
           </IconButton>
-        </header>
+        </div>
       {/if}
       <div class="ca-md__body">{#if hasDetail}{@render aside()}{/if}</div>
     </dialog>
@@ -347,9 +329,11 @@
       min-height: 0;
     }
 
+    /* One row as tall as the component: each column scrolls inside it instead of growing the page (#1812). */
     .ca-md__grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
       height: 100%;
       min-height: 0;
       position: relative;
@@ -364,25 +348,12 @@
 
     .ca-md__split { display: none; }
 
-    /* The detail is a <dialog> so it can be promoted to a modal layer without remounting. Reset the UA box. */
-    .ca-md__detail {
-      position: static;
-      inset: auto;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      width: auto;
-      max-width: none;
-      max-height: none;
-      color: inherit;
-      background: transparent;
-      min-width: 0;
-      min-height: 0;
-      /* Narrow and not a modal layer: nothing to show beside the list. */
-      display: none;
-    }
-
-    /* The aside is a <dialog> for the same reason: column, drawer or hidden without a remount. */
+    /*
+     * The detail and the aside are <dialog>s so they can become a modal layer or a drawer without remounting.
+     * Reset the UA box; `height: auto` drops its `fit-content`, so in the grid the pane stretches to the row (#1812).
+     * Hidden until a state below shows it (narrow and not a layer: nothing to show beside the list).
+     */
+    .ca-md__detail,
     .ca-md__aside {
       position: static;
       inset: auto;
@@ -390,6 +361,7 @@
       padding: 0;
       border: 0;
       width: auto;
+      height: auto;
       max-width: none;
       max-height: none;
       color: inherit;

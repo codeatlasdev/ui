@@ -51,7 +51,7 @@ With `resizable`, `persist="key"` saves the list width in px (not a percentage) 
 
 ## Recipe: an inbox page
 
-Conversations on the left, the selected thread on the right, an empty state until a row is picked. Wide, the two sit side by side; on a phone the list fills the screen and the thread opens as a full-screen pane with a Back button, from the same mount (no `MobilePane` of your own: `MasterDetail` already is one below its breakpoint). Give it a parent with a height, and make the detail a column with the messages growing and the reply field last.
+Conversations on the left, the selected thread on the right, an empty state until a row is picked. Wide, the two sit side by side; on a phone the list fills the screen and the thread opens as a full-screen pane with a Back button, from the same mount (no `MobilePane` of your own: `MasterDetail` already is one below its breakpoint). Give it a parent with a height: the list, the detail and the aside each fill that height and scroll inside it, so a long list or thread never makes the page scroll. Make the detail a column with the messages growing and the reply field last.
 
 ```ts
 // src/lib/messages.ts (the keys the inbox reads)
