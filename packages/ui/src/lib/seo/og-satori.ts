@@ -3,7 +3,7 @@
 // browser. `satori` and `@resvg/resvg-js` are optional peers, imported only when `renderOgCard` runs.
 // Fonts are embedded as glyph outlines in the SVG satori produces and resvg never loads system fonts,
 // so the same card renders byte for byte on any machine. (`./seo` has the browser-based `ogImageRoute`.)
-import type { SeoOpenGraph } from "./tags.js";
+import type { SeoOpenGraph } from "./props.js";
 
 /** A node of the template: `{ type: "div", props: { style, children } }`, the shape JSX produces. */
 export interface OgNode {

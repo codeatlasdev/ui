@@ -58,6 +58,27 @@ describe("seoTags", () => {
 	});
 });
 
+describe("seoTags themeColor (#1838)", () => {
+	it("pins one theme-color meta with a value per scheme", () => {
+		const r = seoTags({ ...base, themeColor: { light: "#ffffff", dark: "#0b0b0f" } });
+		const metas = r.tags.filter((t) => t.attrs.name === "theme-color");
+		expect(metas).toHaveLength(1);
+		expect(metas[0]?.attrs).toEqual({
+			name: "theme-color",
+			content: "#ffffff",
+			"data-ca-light": "#ffffff",
+			"data-ca-dark": "#0b0b0f",
+		});
+	});
+
+	it("a single color serves both schemes; no prop, no meta", () => {
+		const one = find(seoTags({ ...base, themeColor: "#111111" }).tags, "theme-color");
+		expect(one?.attrs["data-ca-light"]).toBe("#111111");
+		expect(one?.attrs["data-ca-dark"]).toBe("#111111");
+		expect(find(seoTags(base).tags, "theme-color")).toBeUndefined();
+	});
+});
+
 describe("seoHead", () => {
 	it("renders what <Seo> renders, as a string an Astro layout can inject (#752)", () => {
 		const html = seoHead({

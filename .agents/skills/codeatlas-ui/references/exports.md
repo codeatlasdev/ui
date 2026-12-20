@@ -48,7 +48,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [pwa](./exports/pwa.md) | `@codeatlasdev/ui/pwa` | `androidChromeIntent` `browser` `copyLink` `detectEnv` `inAppBrowser` `installGuide` `installRules` `isStandalone` `openInBrowser` `platform` | 11 |
 | [qr](./exports/qr.md) | `@codeatlasdev/ui/qr` | `drawQr` `encodeQr` `qrDataUrl` `QrError` `qrPath` `qrSvg` | 3 |
 | [room](./exports/room.md) | `@codeatlasdev/ui/room` | `bestFit` `parseAspect` `spotlightLayout` `stableOrder` `stageCapabilities` `toggleFullscreen` `togglePictureInPicture` `visibleCount` | 6 |
-| [seo](./exports/seo.md) | `@codeatlasdev/ui/seo` | `AI_BOT_USER_AGENT` `appleMeta` `article` `breadcrumbList` `faqPage` `graph` `iconLinks` `llmsTxt` `manifest` `markdownNegotiation` `OG_SIZE` `ogCard` `ogImageRoute` `organization` `product` `renderOgImage` `robotsTxt` `seoHead` `seoTags` `serializeJsonLd` `sitemapXml` `softwareApplication` `website` | 27 |
+| [seo](./exports/seo.md) | `@codeatlasdev/ui/seo` | `AI_BOT_USER_AGENT` `appleMeta` `article` `breadcrumbList` `faqPage` `graph` `iconLinks` `llmsTxt` `manifest` `markdownNegotiation` `OG_SIZE` `ogCard` `ogImageRoute` `organization` `product` `renderOgImage` `robotsTxt` `seoHead` `seoTags` `serializeJsonLd` `sitemapXml` `softwareApplication` `website` | 28 |
 | [seo-aeo](./exports/seo-aeo.md) | `@codeatlasdev/ui/seo/aeo` | `aeoAssets` `aeoHandle` `llmsFiles` `markdownTwinHref` `withMarkdownAlternate` | 3 |
 | [seo-feeds](./exports/seo-feeds.md) | `@codeatlasdev/ui/seo/feeds` | `indexNow` `merchantFeed` `sitemap` `sitemapIndex` | 7 |
 | [seo-og](./exports/seo-og.md) | `@codeatlasdev/ui/seo/og` | `h` `ogCardTemplate` `ogTags` `renderOgCard` | 5 |

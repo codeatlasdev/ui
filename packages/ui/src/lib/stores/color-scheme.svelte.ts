@@ -4,6 +4,7 @@
 
 import type { ThemeRuntime } from "../integrations/head/theme-script.js";
 import { type ColorScheme, SCHEMES, STYLES, type SurfaceStyle } from "../theme/define.js";
+import { writeThemeColor } from "../theme/page-theme-color.js";
 import type { PresetId } from "../tokens/presets.js";
 import { scheduleChromeSync, startChromeSync } from "./chrome-sync.js";
 import { command } from "./command.js";
@@ -29,9 +30,7 @@ function applyToDOM(resolved: "light" | "dark", preset: PresetId, style: Surface
 	html.classList.toggle("dark", resolved === "dark");
 	html.setAttribute("data-preset", preset);
 	html.setAttribute("data-style", style);
-	const color = runtime()?.colors[preset]?.[resolved === "dark" ? 1 : 0];
-	const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-	if (color && meta) meta.content = color;
+	writeThemeColor(runtime()?.colors[preset]?.[resolved === "dark" ? 1 : 0], resolved === "dark");
 	// Refine from what is actually painted at the top edge (no-op until init()).
 	scheduleChromeSync();
 }

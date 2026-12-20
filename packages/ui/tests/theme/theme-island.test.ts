@@ -314,4 +314,26 @@ describe("caUI view-transition swap with islands (#352)", () => {
 		expect(next.classList.contains("dark")).toBe(true);
 		localStorage.clear();
 	});
+
+	it("keeps the incoming page's own theme-color and gives it the live scheme (#1838)", async () => {
+		localStorage.setItem("ca-scheme", '"dark"');
+		const next = await swapTo(
+			'<html><head><meta name="theme-color" content="#fff" data-ca-light="#fff" data-ca-dark="#000"></head><body></body></html>'
+		);
+		const metas = next.ownerDocument.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+		expect(metas).toHaveLength(1);
+		expect(metas[0]?.content).toBe("#000");
+		localStorage.clear();
+	});
+
+	it("a page without its own theme-color gets the live one, never the previous page's (#1838)", async () => {
+		document.head.innerHTML =
+			'<meta name="theme-color" content="#fff" data-ca-light="#fff" data-ca-dark="#000">';
+		const next = await swapTo("<html><head></head><body></body></html>");
+		const metas = next.ownerDocument.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+		expect(metas).toHaveLength(1);
+		expect(metas[0]?.hasAttribute("data-ca-dark")).toBe(false);
+		expect(metas[0]?.content).toMatch(/^#[0-9a-f]{6}$/);
+		document.head.innerHTML = "";
+	});
 });

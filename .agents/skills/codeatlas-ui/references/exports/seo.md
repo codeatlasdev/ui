@@ -252,12 +252,13 @@ function website(i: WebsiteInput): JsonLdNode
 | `OgCardOptions` | `interface OgCardOptions { title: string; description?: string; eyebrow?: string; siteName: string; mark: string; colors: { ink: string; spark: string; surface: string }; css?: string; fontFamily?: string; lang?: string; }` |  |
 | `OgImageRouteOptions` | `interface OgImageRouteOptions<E> extends RenderOgOptions { browser: () => BrowserLike \| Promise<BrowserLike>; render: (event: E) => string \| undefined \| Promise<string \| undefined>; cacheKey?: (event: E) => string; cacheSize?: number; concurrency?: number; cacheControl?: string; }` |  |
 | `OrganizationInput` | `interface OrganizationInput { name: string; url: string; logo?: string; sameAs?: string[]; description?: string; id?: string; extra?: Extra; }` |  |
+| `PageThemeColor` | `type PageThemeColor = string \| { light: string; dark: string };` | One color for both schemes, or one per scheme. |
 | `ProductInput` | `interface ProductInput { name: string; description?: string; image?: string \| string[]; sku?: string; brand?: string; offers: ProductOffer \| ProductOffer[]; rating?: { value: number; count: number }; id?: string; extra?: Extra; }` |  |
 | `ProductOffer` | `interface ProductOffer { price: number \| string; priceCurrency: string; availability?: \| "InStock" \| "OutOfStock" \| "PreOrder" \| "BackOrder" \| "SoldOut" \| "Discontinued" \| "LimitedAvailability"; url?: string; priceValidUntil?: string; itemCondition?: "NewCondition" \| "UsedCondition" \| "RefurbishedCondition"; }` |  |
 | `RenderOgOptions` | `interface RenderOgOptions { format?: "jpeg" \| "png"; quality?: number; }` |  |
 | `RobotsOptions` | `interface RobotsOptions { sitemap?: string \| string[]; disallow?: string[]; allow?: string[]; }` |  |
 | `SeoOpenGraph` | `interface SeoOpenGraph { type?: string; image?: string; defaultImage?: string; imageAlt?: string; imageType?: string; imageWidth?: number; imageHeight?: number; locale?: string; localeAlternates?: string[]; siteName?: string; }` |  |
-| `SeoProps` | `interface SeoProps { title: string; titleTemplate?: string; description?: string; canonical?: string; robots?: string; noindex?: boolean; alternates?: { hreflang: string; href: string }[]; og?: SeoOpenGraph; twitter?: SeoTwitter; jsonLd?: object \| object[]; manifest?: string; markdown?: string; lang?: string; }` |  |
+| `SeoProps` | `interface SeoProps { title: string; titleTemplate?: string; description?: string; canonical?: string; robots?: string; noindex?: boolean; alternates?: { hreflang: string; href: string }[]; og?: SeoOpenGraph; twitter?: SeoTwitter; jsonLd?: object \| object[]; manifest?: string; markdown?: string; lang?: string; themeColor?: PageThemeColor; }` |  |
 | `SeoTag` | `interface SeoTag { tag: "meta" \| "link"; attrs: Record<string, string>; }` | A `<meta>` or `<link>` of the head, as data. |
 | `SeoTags` | `interface SeoTags { title: string; tags: SeoTag[]; jsonLd?: string; indexable: boolean; }` |  |
 | `SeoTwitter` | `interface SeoTwitter { card?: "summary" \| "summary_large_image"; site?: string; }` |  |
@@ -482,6 +483,7 @@ function website(i: WebsiteInput): JsonLdNode
 | `manifest?` | `string` | Link to the web app manifest, e.g. `"/manifest.webmanifest"`. |
 | `markdown?` | `string` | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `string` | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` (`pt_BR`) when `og.locale` is not given and keeps `<html lang>` in sync on the client. The server-rendered `<html lang>` belongs in `app.html` (SvelteKit) or the layout's `<html lang>` (Astro). |
+| `themeColor?` | `PageThemeColor` | This page's browser-chrome color (`<meta name="theme-color">`), e.g. a dark hero's status bar on a light site: one color, or `{ light, dark }` for the resolved scheme. It wins over the preset and over the color `chromeSync` samples at the top edge. @default the preset surface |
 
 ### SeoTag
 

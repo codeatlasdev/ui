@@ -20,37 +20,15 @@ import type { AstroIntegration } from "astro";
 import { AUDIT_MODULE, auditHooks } from "../../dev/audit-plugin.js";
 import { warnPresetContrast } from "../../theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "../../theme/define.js";
+import {
+	OTHER_META,
+	PAGE_DARK_ATTR,
+	PAGE_LIGHT_ATTR,
+	PAGE_META,
+} from "../../theme/page-theme-color.js";
 import { type ThemeOptions, themeHead } from "../head/theme-script.js";
 import { optionalPeerResolver } from "../optional-peer-resolver.js";
-
-/**
- * `<ClientRouter />` (View Transitions) replaces `<head>` and the `<html>` attributes with the next
- * document's, which only holds the head scripts, not what they created. Before each swap, copy the
- * live theme (style tags, theme-color meta, `<html>` theme attributes) onto the incoming document so
- * the swap keeps them. Registered once per page load.
- */
-const THEME_PERSIST_SCRIPT = /* js */ `(function(){
-if(window.__caThemePersist)return;window.__caThemePersist=1;
-document.addEventListener('astro:before-swap',function(e){
-var n=e.newDocument,h=document.documentElement,r=n.documentElement;
-['ca-theme','ca-runtime-tokens'].forEach(function(id){
-  var c=document.getElementById(id),o=n.getElementById(id);
-  if(o)o.remove();
-  if(c)n.head.appendChild(c.cloneNode(true))});
-var m=document.querySelector('meta[name="theme-color"]'),p=n.querySelector('meta[name="theme-color"]');
-if(p)p.remove();
-if(m)n.head.appendChild(m.cloneNode(true));
-var isl=h.hasAttribute('data-ca-island'),nextIsl=r.hasAttribute('data-ca-island');
-var d=h.classList.contains('dark'),p=h.getAttribute('data-preset');
-if(isl){var ad=h.getAttribute('data-ca-app-dark'),ap=h.getAttribute('data-ca-app-preset');
-  if(ad!==null)d=ad==='1';if(ap!==null)p=ap}
-if(nextIsl){r.setAttribute('data-ca-app-dark',d?'1':'0');if(p!==null)r.setAttribute('data-ca-app-preset',p)}
-else{r.classList.toggle('dark',d);if(p===null)r.removeAttribute('data-preset');else r.setAttribute('data-preset',p)}
-r.classList.toggle('ca-init',h.classList.contains('ca-init'));
-['data-style','data-ca-scheme','data-ca-style','data-ca-live','data-ca-perf','data-ca-perf-auto','data-ca-focus'].forEach(function(a){
-  var v=h.getAttribute(a);
-  if(v===null)r.removeAttribute(a);else r.setAttribute(a,v)})
-})})();`;
+import { THEME_PERSIST_SCRIPT } from "./persist-script.js";
 
 /** Virtual module the middleware imports: the markup to put first in `<head>`. */
 const HEAD_MODULE = "virtual:codeatlas-ui/head";

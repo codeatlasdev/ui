@@ -20,3 +20,4 @@ The installed package outranks this file: `get_component("Seo")` (MCP) answers f
 | `manifest?` | `SeoProps['manifest']` |  | Link to the web app manifest, e.g. `"/manifest.webmanifest"`. |
 | `markdown?` | `SeoProps['markdown']` |  | URL of this page's Markdown twin, e.g. `"/produtos.md"`: emits `<link rel="alternate" type="text/markdown">` for agents. |
 | `lang?` | `SeoProps['lang']` |  | BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` and keeps `<html lang>` in sync on the client. |
+| `themeColor?` | `SeoProps['themeColor']` |  | This page's browser-chrome color: one color, or `{ light, dark }`. Wins over the preset and the sampled top edge. |
