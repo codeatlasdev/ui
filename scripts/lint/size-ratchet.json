@@ -79,7 +79,7 @@
 	"packages/ui/src/lib/components/Carousel/Carousel.svelte": 348,
 	"packages/ui/src/lib/components/Chat/ChatThreadList.svelte": 254,
 	"packages/ui/src/lib/components/Chat/composer.ts": 161,
-	"packages/ui/src/lib/components/Chat/MessageComposer.svelte": 697,
+	"packages/ui/src/lib/components/Chat/MessageComposer.svelte": 667,
 	"packages/ui/src/lib/components/Chat/MessageRow.svelte": 285,
 	"packages/ui/src/lib/components/Chip/Chip.svelte": 209,
 	"packages/ui/src/lib/components/ChipGroup/ChipGroup.svelte": 300,

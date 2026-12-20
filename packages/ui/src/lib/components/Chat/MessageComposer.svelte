@@ -14,19 +14,17 @@
   import ComposerAttachment from './ComposerAttachment.svelte';
   import { caretRect } from './caret.js';
   import { formatBytes } from '../../utils/format.js';
+  import { ComposerSuggestions } from './composer-suggestions.svelte.js';
   import {
-    applyTrigger,
     clearDraft,
     createTypingThrottle,
     filterFiles,
-    findTrigger,
     readDraft,
     sendsOn,
     writeDraft,
     type ComposerSuggestion,
     type ComposerTrigger,
     type FileRejection,
-    type FoundTrigger,
   } from './composer.js';
   const t = useMessages(composerMessages);
   const locale = useLocale();
@@ -225,7 +223,7 @@
     clearTimeout(saveTimer);
     if (draftKey !== undefined) clearDraft(draftKey);
     typing.reset();
-    closeList();
+    list.close();
     field?.focus();
   }
 
@@ -302,61 +300,29 @@
     addFiles(Array.from(e.dataTransfer?.files ?? []));
   }
 
-  // ── Suggestions ─────────────────────────────────────────────────────────────
-  let found = $state<FoundTrigger | null>(null);
-  let active = $state<ComposerTrigger | null>(null);
-  let options = $state.raw<readonly ComposerSuggestion[]>([]);
-  let hi = $state(0);
-  /** The `start` of a trigger the person dismissed: it stays closed until they type another. */
-  let dismissed = -1;
-  let ask = 0;
+  // ── Suggestions: the list model is ComposerSuggestions; here, the caret marker, announcements and the text ──
+  const list = new ComposerSuggestions(() => field, () => value);
   const listId = `${id}-list`;
   const optId = (i: number) => `${id}-opt-${i}`;
-  const open = $derived(found !== null && options.length > 0);
-
-  function closeList(remember = false) {
-    if (remember && found) dismissed = found.start;
-    ask++;
-    found = null;
-    active = null;
-    options = [];
-    hi = 0;
-  }
 
   async function refresh() {
-    if (!field || triggers.length === 0) return;
-    const caret = field.selectionStart ?? 0;
-    const hit = field.selectionEnd === caret ? findTrigger(value, caret, triggers.map((x) => x.char)) : null;
-    const trig = hit ? triggers.find((x) => x.char === hit.char) : undefined;
-    if (!hit || !trig || hit.query.length < (trig.minQuery ?? 0) || hit.start === dismissed) {
-      if (!hit || hit.start !== dismissed) dismissed = -1;
-      if (found) closeList();
-      return;
-    }
-    const mine = ++ask;
-    const got = await trig.items(hit.query);
-    if (mine !== ask) return; // a newer keystroke asked again
-    found = hit;
-    active = trig;
-    options = got;
-    hi = 0;
-    if (got.length > 0 && caretEl && field) {
+    const hit = await list.refresh(triggers);
+    if (!hit || !field) return;
+    if (list.options.length > 0 && caretEl) {
       const r = caretRect(field, hit.start);
       caretEl.style.setProperty('--ca-caret-x', `${r.left}px`);
       caretEl.style.setProperty('--ca-caret-y', `${r.top}px`);
       caretEl.style.setProperty('--ca-caret-h', `${r.height}px`);
-      announce(t().composer.suggestionsFound(got.length));
-    } else if (got.length === 0 && hit.query.length > 0) {
+      announce(t().composer.suggestionsFound(list.options.length));
+    } else if (list.options.length === 0 && hit.query.length > 0) {
       announce(t().composer.noSuggestions);
     }
   }
 
   async function choose(item: ComposerSuggestion) {
-    if (!field || !found || !active) return;
-    const trig = active;
-    const text = trig.insert ? trig.insert(item) : `${trig.char}${item.label} `;
-    const next = applyTrigger(value, field.selectionStart ?? value.length, found.start, text);
-    closeList();
+    const next = list.pick(item);
+    if (!next || !field) return;
+    const { trig } = next;
     value = next.text;
     await tick();
     field.focus();
@@ -366,22 +332,22 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (open) {
+    if (list.open) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
-        document.getElementById(optId(hi))?.scrollIntoView({ block: 'nearest' });
+        list.hi = (list.hi + (e.key === 'ArrowDown' ? 1 : -1) + list.options.length) % list.options.length;
+        document.getElementById(optId(list.hi))?.scrollIntoView({ block: 'nearest' });
         return;
       }
       if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault();
-        void choose(options[hi]);
+        void choose(list.options[list.hi]);
         return;
       }
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        closeList(true);
+        list.close(true);
         return;
       }
     }
@@ -482,21 +448,24 @@
         aria-keyshortcuts={shown === 'enter' ? 'Enter' : 'Control+Enter Meta+Enter'}
         aria-describedby={describedBy}
         aria-autocomplete={triggers.length > 0 ? 'list' : undefined}
-        aria-controls={open ? listId : undefined}
-        aria-activedescendant={open ? optId(hi) : undefined}
+        aria-controls={list.open ? listId : undefined}
+        aria-activedescendant={list.open ? optId(list.hi) : undefined}
         readonly={disabled}
         aria-disabled={disabled ? 'true' : undefined}
         autocomplete="off"
         {oninput}
         {onkeydown}
         {onpaste}
-        onfocus={syncMode}
+        onfocus={() => {
+          list.focused();
+          syncMode();
+        }}
         onclick={refresh}
         onkeyup={(e) => {
           // The caret moved without typing: the word it is in may be a trigger now, or no longer.
-          if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || (!open && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) void refresh();
+          if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || (!list.open && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) void refresh();
         }}
-        onblur={() => closeList()}
+        onblur={list.blurred}
       ></textarea>
       <span bind:this={caretEl} class="ca-composer__caret" aria-hidden="true"></span>
     </div>
@@ -530,29 +499,30 @@
 
   <FloatingLayer
     anchor={caretEl}
-    {open}
+    open={list.open}
     side="top"
     align="start"
     sideOffset={6}
     class="ca-composer__list glass-overlay"
     role="listbox"
     id={listId}
-    aria-label={active?.label ?? t().composer.suggestions}
+    aria-label={list.active?.label ?? t().composer.suggestions}
     exclude={() => (field ? [field] : [])}
     onDismiss={(reason) => {
-      if (reason !== 'focus-outside') closeList(true);
+      if (reason !== 'focus-outside') list.close(true);
     }}
   >
-    {#each options as item, i (item.id)}
+    {#each list.options as item, i (item.id)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
       <div
         id={optId(i)}
         class="ca-composer__opt"
         role="option"
-        aria-selected={i === hi}
-        data-highlighted={i === hi ? '' : undefined}
+        aria-selected={i === list.hi}
+        data-highlighted={i === list.hi ? '' : undefined}
+        onpointerdown={list.press}
         onmousedown={(e) => e.preventDefault()}
-        onmouseenter={() => (hi = i)}
+        onmouseenter={() => (list.hi = i)}
         onclick={() => void choose(item)}
       >
         {#if option}{@render option(item)}{:else}
