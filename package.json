@@ -56,7 +56,7 @@
 		"test:watch": "bun scripts/unit-tests.ts --watch",
 		"test:fixtures": "bun run --cwd packages/ui test:e2e:bun",
 		"test:full": "bun scripts/test-run.ts --budget=full bun scripts/test-full.ts",
-		"validate": "CA_TEST_LOCK=0 bun scripts/test-run.ts --budget=validate bun scripts/validate.ts",
+		"validate": "bun scripts/test-run.ts --budget=validate bun scripts/validate.ts",
 		"issue:start": "bun scripts/issue.ts start",
 		"issue:status": "bun scripts/issue.ts status",
 		"issue:triage": "bun scripts/issue.ts triage",

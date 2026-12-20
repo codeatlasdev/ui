@@ -5,7 +5,7 @@
  *   bun scripts/caches.ts            show the size of every store and what an eviction would free (`clean:caches`)
  *   bun scripts/caches.ts --clean    evict now
  *
- * `evict` also runs at the start of every `scripts/test-run.ts` run, so a store never outgrows its cap between two
+ * `evict` also runs at the start of every top-level `scripts/test-run.ts` run, so a store never outgrows its cap between two
  * manual cleanups. Eviction is by age first, then least-recently-used until the cap holds; a store with a `prefix`
  * only ever touches entries of that name, so another tool's files in the same directory are safe.
  *
@@ -17,7 +17,6 @@ import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gitCommonDir } from "./gated.ts";
 
 export interface Store {
 	name: string;
@@ -28,8 +27,6 @@ export interface Store {
 	match?: RegExp;
 	maxAgeHours: number;
 	maxBytes: number;
-	/** Artifacts of the last run only: a top-level run empties the store before it starts (`evictAll(false, true)`). */
-	lastRunOnly?: boolean;
 }
 
 const MB = 1024 * 1024;
@@ -78,36 +75,12 @@ export const STORES: Store[] = [
 	},
 	// One timings file per top-level run (scripts/test-run.ts removes its own; a killed run leaves it).
 	{ name: "run timings", dir: tmp, prefix: "ca-timings-", maxAgeHours: 24, maxBytes: 8 * MB },
-	// Test artifacts of the LAST run only: reports, traces and attachments of an older run explain nothing.
-	{
-		name: "playwright report",
-		lastRunOnly: true,
-		dir: join(root, "site/playwright-report"),
-		maxAgeHours: 24,
-		maxBytes: 64 * MB,
-	},
-	{
-		name: "playwright results",
-		lastRunOnly: true,
-		dir: join(root, "site/test-results"),
-		maxAgeHours: 24,
-		maxBytes: 128 * MB,
-	},
-	{ name: "run records", dir: join(root, ".cache/test-runs"), maxAgeHours: 24, maxBytes: 1 * MB },
 	// Extracted docs samples (packages/ui/scripts/check-docs-samples.ts), one directory per process.
 	{
 		name: "docs samples",
 		dir: join(root, "site/.cache/docs-samples"),
 		maxAgeHours: 1,
 		maxBytes: 16 * MB,
-	},
-	// `bun scripts/test-run.ts --history`: one line per top-level run, shared by every worktree.
-	{
-		name: "run history",
-		dir: gitCommonDir(root),
-		prefix: "ca-test-history.jsonl",
-		maxAgeHours: 90 * 24,
-		maxBytes: 2 * MB,
 	},
 ];
 
@@ -153,17 +126,15 @@ export function evict(store: Store, dryRun = false): { removed: number; freed: n
 	return { removed, freed };
 }
 
-/**
- * Evicts every store; returns the totals. `newRun` (a top-level test run, not one nested in it) also empties the
- * stores that keep the last run's artifacts only.
- */
-export function evictAll(dryRun = false, newRun = false): { removed: number; freed: number } {
-	return STORES.map((s) =>
-		evict(newRun && s.lastRunOnly ? { ...s, maxAgeHours: 0 } : s, dryRun)
-	).reduce((a, b) => ({ removed: a.removed + b.removed, freed: a.freed + b.freed }), {
-		removed: 0,
-		freed: 0,
-	});
+/** Evicts every store; returns the totals. */
+export function evictAll(dryRun = false): { removed: number; freed: number } {
+	return STORES.map((s) => evict(s, dryRun)).reduce(
+		(a, b) => ({ removed: a.removed + b.removed, freed: a.freed + b.freed }),
+		{
+			removed: 0,
+			freed: 0,
+		}
+	);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -22,7 +22,7 @@ const markFile = new URL("../src/brand/mark.svg", import.meta.url);
 /** Cards rendered at once (a Chromium page each). */
 const CARD_WORKERS = cpuCap();
 /**
- * Rendered cards live outside the checkout, like the test lock: every issue is its own worktree, so a cache inside
+ * Rendered cards live outside the checkout (in $TMPDIR): every issue is its own worktree, so a cache inside
  * the checkout would be cold at every land. The key is the card's full HTML plus the browser version, so sharing
  * it across worktrees and branches is safe (see og-cache.ts). `CA_OG_CACHE_DIR` overrides it.
  */

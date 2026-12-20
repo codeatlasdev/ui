@@ -115,11 +115,7 @@ async function manifestContract(href: string | undefined) {
 async function audit(path: string) {
 	const chrome = await launch({
 		chromePath: chromePath(),
-		chromeFlags: [
-			"--headless=new",
-			"--no-sandbox",
-			...(process.env.CA_TEST_RUN ? [`--ca-test-run=${process.env.CA_TEST_RUN}`] : []),
-		],
+		chromeFlags: ["--headless=new", "--no-sandbox"],
 	});
 	try {
 		const result = await lighthouse(ORIGIN + path, {

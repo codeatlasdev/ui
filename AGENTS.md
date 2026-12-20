@@ -96,11 +96,10 @@ Never run `validate` after each edit, and never wait for post-merge CI before st
 | `bun run test:full` | `scripts/test-full.ts`: cold package build, then the site build beside the unit, DOM and SSR tests, then the fixtures. The build is part of the gate: a gate run on a `dist` older than `src` tested the previous release (#610). The release gate | 300 s | |
 | `bun run lighthouse` | Lighthouse (SEO and accessibility must be 100, performance floor) plus the installability contract on the built site, offline, with chrome-launcher. Not a gate: its performance score moves with machine load. Run it when you touch SEO, the manifest, `<Seo>` or `init` output; `E2E_PREBUILT=1` skips the build | | |
 | `bun run clean:caches` | the size of every store the tooling writes outside the source tree (`STORES` in `scripts/caches.ts`) against its cap; `-- --clean` frees it | | |
-| `bun scripts/test-run.ts --status` / `--reap` / `--history` | live and dead runs, the test lock; kill the Chrome of a Lighthouse run whose runner died (this repo only) | | |
 
 "Measured" is wall time on the owner's M4 Pro (12 cores) with the load average noted. Budgets live in one table, `BUDGETS` in `scripts/test-run.ts`, and are raised only in their own commit with the measured reason.
 
-**Budgets are enforced.** `scripts/test-run.ts --budget=<name>` starts the clock once it holds the lock, prints the 10 slowest tests when the run ends and **fails** a run over its budget. On an oversubscribed machine (load average above the core count) the verdict is printed as `OVER BUDGET, NOT ENFORCED`; Windows has no load average, so there it is never enforced (#1243).
+**Budgets are enforced.** `scripts/test-run.ts --budget=<name>` times the command, **fails** a run over its budget and then prints its 10 slowest test files (recorded by `scripts/unit-tests.ts`, the one entry to `bun test`; `CA_TEST_SLOWEST=1` prints them on every run). On an oversubscribed machine (load average above the core count) the verdict is printed as `OVER BUDGET, NOT ENFORCED`; Windows has no load average, so there it is never enforced (#1243).
 
 **The Release workflow's Verify is unbudgeted, on purpose (#643).** It runs `bun scripts/validate.ts` (every check, no wall time): the 4-core GitHub runner is slower than the owner's machine. The budgets stay enforced locally.
 

@@ -11,7 +11,7 @@ afterAll(cleanTmp);
 
 describe("test-run PATH", () => {
 	it("starts a binary that only node_modules/.bin has", () => {
-		// A child of this suite must not reuse the lock, timings or run id of the run that started it.
+		// A child of this suite must not append to the timings of the run that started it.
 		const env: Record<string, string> = {};
 		for (const [k, v] of Object.entries(process.env)) {
 			if (v === undefined || /^path$/i.test(k) || k.startsWith("CA_TEST_")) continue;
@@ -21,10 +21,6 @@ describe("test-run PATH", () => {
 			.split(delimiter)
 			.filter((p) => !p.includes("node_modules"))
 			.join(delimiter);
-		const dir = tmpDir("ca-path-");
-		env.CA_TEST_LOCK = "0";
-		env.CA_TEST_LOCK_DIR = join(dir, "lock");
-		env.CA_TEST_HISTORY = join(dir, "history.jsonl");
 		const r = Bun.spawnSync([process.execPath, SCRIPT, "oxlint", "--version"], { cwd: ROOT, env });
 		expect(r.stderr.toString()).not.toContain("could not start");
 		expect(r.stdout.toString()).toContain("Version");

@@ -40,7 +40,6 @@
     "packages/ui/tests/theme-script.test.ts": 385,
     "packages/ui/tests/mcp-index.test.ts": 361,
     "packages/ui/tests/sound-profile.test.ts": 344,
-    "packages/ui/tests/test-run-evict.test.ts": 331,
     "packages/ui/tests/print-zpl.test.ts": 323,
     "packages/ui/tests/glass-recipe.test.ts": 297,
     "packages/ui/tests/sound-size.test.ts": 297,
