@@ -1,0 +1,56 @@
+import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import {
+	byRole,
+	checkA11y,
+	click,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { focusFirst } from "../../primitives/focus.js";
+import { layers } from "../../stores/layers.svelte.ts";
+import Harness from "./MasterDetailAside.test.svelte";
+
+afterEach(() => mock.restore());
+
+const pane = (name: "detail" | "aside") =>
+	document.querySelector<HTMLDialogElement>(`dialog.ca-md__${name}`) as HTMLDialogElement;
+
+describe("MasterDetail wide", () => {
+	it("shows the detail and the aside column without taking focus (#1839)", async () => {
+		// happy-dom lays nothing out: every box measures 1440 px, so list, detail and aside all fit.
+		spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+			new DOMRect(0, 0, 1440, 500)
+		);
+		// `show()` runs the dialog focusing steps in Chromium and WebKit (focus moves into the dialog); happy-dom
+		// only sets `open`.
+		const show = HTMLDialogElement.prototype.show;
+		spyOn(HTMLDialogElement.prototype, "show").mockImplementation(function (
+			this: HTMLDialogElement
+		) {
+			show.call(this);
+			if (!focusFirst(this)) this.focus();
+		});
+		const { container } = render(Harness, { selected: "maria", asideOpen: false });
+		await until(() => pane("detail").open || null);
+		const opener = byRole(container, "button", { name: "Open context" });
+		opener.focus();
+		await click(opener);
+		await until(() => pane("aside").open || null);
+		expect(document.activeElement).toBe(opener);
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+});
+
+describe("MasterDetail narrow", () => {
+	it("the detail pane and the aside drawer open together cleanly", async () => {
+		const { container } = render(Harness, { width: "390px" });
+		await click(byRole(container, "button", { name: "Open maria" }));
+		await until(() => layers.modalOpen || null);
+		expect(document.activeElement).toBe(pane("detail"));
+		await click(byRole(container, "button", { name: "Open context" }));
+		await until(() => (pane("aside").dataset.state === "drawer" && pane("aside").open) || null);
+		expect(document.activeElement).toBe(pane("aside"));
+		// One open pane header is not a page banner: two would be duplicate landmarks.
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+});
