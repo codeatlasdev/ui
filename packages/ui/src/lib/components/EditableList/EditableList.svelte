@@ -17,6 +17,7 @@
   import { toast } from '../../stores/toast.svelte.js';
   import { foldText } from '../../utils/search.js';
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
+  import '../bare-button.css';
   import Button from '../Button/Button.svelte';
   import Drawer from '../Drawer/Drawer.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
@@ -241,7 +242,7 @@
             {#if detail}
               <button
                 type="button"
-                class="ca-editable-list__name"
+                class="ca-x-bare-button ca-editable-list__name"
                 title={nameOf(it)}
                 onclick={() => openDetail(id)}
               >{nameOf(it)}</button>
@@ -331,20 +332,19 @@
   /* leading · name (the one elastic column) · tag · meta. Nothing overlaps at any width: the name truncates. */
   .ca-editable-list__row { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
   .ca-editable-list__leading { flex: none; display: inline-flex; align-items: center; }
+  /* Wraps when it does not fit (200% text, WCAG 1.4.12 spacing: #1859); a one-line name keeps the touch-target row.
+     The ring is drawn inside: the list's scroller clips anything outside the first and last rows. */
   .ca-editable-list__name {
-    all: unset;
-    box-sizing: border-box;
     flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     font-size: var(--ca-font-size-body2);
+    line-height: var(--ca-line-height-snug);
     color: var(--ca-text-primary);
     border-radius: var(--ca-radius-sm);
-    --ca-focus-offset: 2px;
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
   }
-  button.ca-editable-list__name { min-height: var(--ca-touch-target); display: block; line-height: var(--ca-touch-target); }
+  button.ca-editable-list__name { display: flex; align-items: center; min-height: var(--ca-touch-target); }
   button.ca-editable-list__name:hover { text-decoration: underline; }
   .ca-editable-list__tag { flex: none; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .ca-editable-list__meta { flex: none; font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; color: var(--ca-text-secondary); text-align: end; }

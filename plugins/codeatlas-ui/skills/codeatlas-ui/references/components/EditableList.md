@@ -29,6 +29,8 @@ Snippets: `leading` (`Snippet<[T]>`): Before the name: a colour dot or an icon.;
 
 Parts: `ca-editable-list` `ca-editable-list__count` `ca-editable-list__empty` `ca-editable-list__error` `ca-editable-list__header` `ca-editable-list__leading` `ca-editable-list__meta` `ca-editable-list__name` `ca-editable-list__panel` `ca-editable-list__reason` `ca-editable-list__row` `ca-editable-list__scroll` `ca-editable-list__search` `ca-editable-list__tag` `ca-editable-list__title`
 
+Internal (may change in any release): `ca-x-bare-button`
+
 Variables: `--ca-editable-list-max-height`
 
 Tokens: `--ca-editable-list-max-height`
