@@ -3,6 +3,7 @@ import {
 	loadTurnstile,
 	resetTurnstileLoader,
 	TURNSTILE_SRC,
+	type TurnstileApi,
 } from "../src/lib/forms/turnstile-loader.js";
 
 // A minimal document: happy-dom refuses to load a remote script and fires `error` the moment the tag is
@@ -56,7 +57,7 @@ describe("loadTurnstile", () => {
 	});
 
 	it("resolves immediately when the vendor API is already on the page", async () => {
-		const api = { render() {} };
+		const api: TurnstileApi = { render: () => "w", reset() {}, remove() {} };
 		g.turnstile = api;
 		expect(await loadTurnstile()).toBe(api);
 		expect(scripts()).toHaveLength(0);
