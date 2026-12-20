@@ -85,9 +85,15 @@ export function mountOverlay(
 	});
 	// Each promise settles to the sentence the status line says.
 	const say = (said: Promise<string>) => {
-		said.then((t) => {
-			status.textContent = t;
-		});
+		// A failed run says why instead of leaving the last sentence (and an unhandled rejection).
+		said.then(
+			(t) => {
+				status.textContent = t;
+			},
+			(e: unknown) => {
+				status.textContent = e instanceof Error ? e.message : String(e);
+			}
+		);
 	};
 	runBtn.addEventListener("click", () => {
 		status.textContent = "Running…";

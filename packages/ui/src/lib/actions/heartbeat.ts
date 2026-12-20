@@ -49,7 +49,7 @@ export const heartbeat: Action<Element, HeartbeatOptions> = (_node, options) => 
 		timer = undefined;
 		if (paused()) return;
 		void beat();
-		timer = setInterval(beat, opts.intervalMs ?? 30_000);
+		timer = setInterval(() => void beat(), opts.intervalMs ?? 30_000);
 	}
 
 	document.addEventListener("visibilitychange", restart);

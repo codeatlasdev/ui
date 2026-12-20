@@ -88,7 +88,11 @@ export function auditHooks(): AuditHooks {
 		},
 		configureServer(server) {
 			serving = true;
-			server.middlewares.use(AUDIT_PATH, async (req, res, next) => {
+			const serve = async (
+				req: IncomingMessage,
+				res: ServerResponse,
+				next: (error?: unknown) => void
+			) => {
 				if (req.method === "GET") {
 					const route = new URL(req.url ?? "/", "http://x").searchParams.get("route");
 					if (route === null) return send(res, 200, { routes: Object.fromEntries(reports) });
@@ -118,7 +122,12 @@ export function auditHooks(): AuditHooks {
 					findings,
 				});
 				send(res, 204);
-			});
+			};
+			// A throw answers 500 through connect instead of leaving the request open.
+			server.middlewares.use(
+				AUDIT_PATH,
+				(req, res, next) => void serve(req, res, next).catch(next)
+			);
 		},
 	};
 	return {

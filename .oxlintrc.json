@@ -186,6 +186,8 @@
 		"eslint/no-new-native-nonconstructor": "error",
 		"typescript/no-unsafe-function-type": "error",
 		"typescript/no-wrapper-object-types": "error",
+		"typescript/no-floating-promises": "error",
+		"typescript/no-misused-promises": "error",
 		"vitest/no-identical-title": "error"
 	},
 	"ignorePatterns": [
@@ -209,6 +211,7 @@
 		".bun-test-timings.json"
 	],
 	"options": {
-		"reportUnusedDisableDirectives": "error"
+		"reportUnusedDisableDirectives": "error",
+		"typeAware": true
 	}
 }

@@ -290,7 +290,7 @@ if (typeof document !== "undefined") {
 	unsubscribeBus = soundBus.listen((cue) => sound.play(cue));
 	if (state.enabled) arm();
 	// Cut off on unload, and quiet while the tab is hidden.
-	addEventListener("pagehide", () => ctx?.close().catch(() => {}));
+	addEventListener("pagehide", () => void ctx?.close().catch(() => {}));
 	document.addEventListener("visibilitychange", () => {
 		if (!ctx) return;
 		(document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});

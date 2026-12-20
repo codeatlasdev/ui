@@ -128,7 +128,7 @@ export function render<C extends Component<any>>(
 	const stop = () => {
 		if (!live) return;
 		live = false;
-		unmount(instance);
+		void unmount(instance);
 		container.remove();
 	};
 	track(stop);
