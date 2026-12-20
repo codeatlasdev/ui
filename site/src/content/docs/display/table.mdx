@@ -43,7 +43,7 @@ A card has three kinds of field. A short scalar sits beside its caption. Mark a 
 For a CRM-style list (thousands of rows, ~10 columns) set `density="compact"` (rows up to 40px), `frame={false}` when the table sits in a framed panel, and `scroll="none"` when the page or panel is the scroller so the sticky header keeps working. `stickyColumns={n}` pins the first `n` columns (checkbox, primary column); their background follows hover, selected and focus states and is never transparent. `headerCase="sentence"` drops the uppercase micro labels.
 
 - `TableRow`: `selected` sets `aria-selected`; `onactivate` makes the row reachable by Tab and activates it on click, Enter and Space with an inset focus ring. Events from a checkbox, button, link, menu or input inside the row never activate it (add `data-no-row-click` to any other element that must not, the same mark `DataTable` reads; the older `data-row-ignore` still works).
-- `TableGroupRow`: a section row that spans `colspan` columns. With `collapsible` its label is a button with `aria-expanded` bound to `open`; render the group's rows under `{#if open}`. The label stays pinned to the left while the table scrolls.
+- `TableGroupRow`: a section row that spans `colspan` columns. With `collapsible` its label is a button with `aria-expanded` bound to `open`; render the group's rows under `{#if open}`. `count` shows the group's size after the label and is part of the button's name ("Maria 12"). The head sticks to the top while its rows scroll, right under the table's sticky header. In `responsive="cards"` it is a full-width section head above its cards, not a card, and it sticks under `--ca-sticky-top`, the height of your fixed top chrome. Use `scroll="none"` there so the page is the scroller. To remember the collapse state, persist the value you bind to `open`.
 - `TableSortHeader`: a sentence-case sortable `th` with a direction icon. Pass the column's `sort` (`'none' | 'asc' | 'desc'`, which sets `aria-sort`) and an `onsort` handler; you own the sort state.
 
 <Props for="TableRow" rows={[
@@ -56,7 +56,8 @@ For a CRM-style list (thousands of rows, ~10 columns) set `density="compact"` (r
   { name: "colspan", type: "number", default: "required", description: "Number of columns to span." },
   { name: "collapsible", type: "boolean", default: "false", description: "Renders the label as a button with `aria-expanded`." },
   { name: "open", type: "boolean", default: "true", description: "Expanded state, bindable. Render the group's rows under `{#if open}`." },
-  { name: "label", type: "Snippet", default: "undefined", description: "Group title and count." },
+  { name: "label", type: "Snippet", default: "undefined", description: "Group title." },
+  { name: "count", type: "number", default: "undefined", description: "Rows in the group, after the label (tabular); part of the toggle's accessible name." },
 ]} />
 
 <Props for="TableSortHeader" rows={[
