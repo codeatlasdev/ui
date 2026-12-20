@@ -267,7 +267,7 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 	{ need: "A list or table page with search and filters", use: ["AppList", "FilterBar"] },
 	{ need: "A create or edit form page", use: ["AppForm", "FormSection"] },
 	{ need: "A settings page", use: ["AppSettings", "SettingGroup"] },
-	{ need: "A page of your own (record, dashboard)", use: ["PageShell", "Section"] },
+	{ need: "A page of your own; a record in a pane", use: ["PageShell", "Section", "RecordHeader"] },
 	{ need: "App navigation (rail, panel, bottom bar)", use: ["AppShellLayout"] },
 	{ need: "Data that loads: loading, empty, error", use: ["Boundary", "Skeleton"] },
 	{ need: "Spacing and alignment", use: ["Flex", "Stack", "Grid", "Box"] },

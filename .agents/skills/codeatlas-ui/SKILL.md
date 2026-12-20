@@ -41,7 +41,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | A list or table page with search and filters | [`AppList`](./references/components/AppList.md) [`FilterBar`](./references/components/FilterBar.md) | `@codeatlasdev/ui` |
 | A create or edit form page | [`AppForm`](./references/components/AppForm.md) [`FormSection`](./references/components/FormSection.md) | `@codeatlasdev/ui` |
 | A settings page | [`AppSettings`](./references/components/AppSettings.md) [`SettingGroup`](./references/components/SettingGroup.md) | `@codeatlasdev/ui` |
-| A page of your own (record, dashboard) | [`PageShell`](./references/components/PageShell.md) [`Section`](./references/components/Section.md) | `@codeatlasdev/ui` |
+| A page of your own; a record in a pane | [`PageShell`](./references/components/PageShell.md) [`Section`](./references/components/Section.md) [`RecordHeader`](./references/components/RecordHeader.md) | `@codeatlasdev/ui` |
 | App navigation (rail, panel, bottom bar) | [`AppShellLayout`](./references/components/AppShellLayout.md) | `@codeatlasdev/ui` |
 | Data that loads: loading, empty, error | [`Boundary`](./references/components/Boundary.md) [`Skeleton`](./references/components/Skeleton.md) | `@codeatlasdev/ui` |
 | Spacing and alignment | [`Flex`](./references/components/Flex.md) [`Stack`](./references/components/Stack.md) [`Grid`](./references/components/Grid.md) [`Box`](./references/components/Box.md) | `@codeatlasdev/ui` |

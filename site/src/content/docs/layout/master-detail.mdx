@@ -146,3 +146,28 @@ Put this page in a layout whose `<main>` has no padding of its own, or inside th
   { name: "detail", type: "Snippet", description: "Required. The selected row's detail." },
   { name: "empty", type: "Snippet", description: "Wide only: shown while nothing is selected." },
 ]} />
+
+## The record's header
+
+The top of a detail pane is `RecordHeader`: the record's human title (a heading, `level` 2 by default), one line of facts under it (`meta`: status, version, date), its id in monospace with a copy button, one `primary` action and the `more` menu ("More actions"). On a narrow pane the actions go under the title. `Screen`, `PageShell` and `RouteHeader` head a page; this one heads a region of it.
+
+```svelte
+<RecordHeader title={run.name} id={run.id}>
+  {#snippet meta()}<StatusChip status="success" label="Succeeded" /> · v{run.version} · {ago}{/snippet}
+  {#snippet primary()}<Button variant="filled" size="sm" onclick={rerun}>Re-run</Button>{/snippet}
+  {#snippet more()}
+    <DropdownMenuItem onclick={download}>Download log</DropdownMenuItem>
+    <DropdownMenuItem variant="destructive" onclick={remove}>Delete run</DropdownMenuItem>
+  {/snippet}
+</RecordHeader>
+```
+
+<Props for="RecordHeader" rows={[
+  { name: "title", type: "string", default: "-", description: "Required. The human title of the record, never its id." },
+  { name: "level", type: "2 | 3 | 4 | 5 | 6", default: "2", description: "Heading level of the title." },
+  { name: "id", type: "string", default: "-", description: "The record's id, in monospace beside a copy button (named \"Copy <id>\")." },
+  { name: "meta", type: "Snippet", default: "-", description: "One line of facts under the title: status, version, date." },
+  { name: "primary", type: "Snippet", default: "-", description: "The one prominent action, at the end of the header." },
+  { name: "more", type: "Snippet", default: "-", description: "`DropdownMenuItem`s of the \"More actions\" menu, after the primary action." },
+  { name: "moreLabel", type: "string", default: "-", description: "Accessible name of the menu button. Defaults to the localized \"More actions\"." },
+]} />
