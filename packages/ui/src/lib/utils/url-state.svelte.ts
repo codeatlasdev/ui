@@ -1,39 +1,12 @@
 import { untrack } from "svelte";
+import { historyUrl, type UrlAdapter } from "./url-adapter.svelte.js";
 import { readUrlState, type UrlSchema, type UrlValues, writeUrlState } from "./url-state-codec.js";
 
-/** Where the URL lives and how it changes. `historyUrl` (default) or `kitUrl` from `@codeatlasdev/ui/kit`. */
-export interface UrlAdapter {
-	/** The current URL; reactive (a read inside `$derived` follows navigation). */
-	url(): URL;
-	/** Go to `url`, adding a history entry or replacing the current one. */
-	navigate(url: URL, opts: { replace: boolean }): void | Promise<unknown>;
-}
-
-/** Bumped on every navigation this module sees, so a read inside `$derived` re-runs. */
-let version = $state(0);
-let listening = false;
-/**
- * The browser's History API: `pushState`/`replaceState`, back and forward through `popstate`. The
- * URL is always read from `location`, so a `replaceState` by someone else is never shadowed by a copy.
- */
-export const historyUrl: UrlAdapter = {
-	url() {
-		if (typeof location === "undefined") return new URL("http://localhost/");
-		if (!listening) {
-			listening = true;
-			addEventListener("popstate", () => version++);
-		}
-		void version;
-		return new URL(location.href);
-	},
-	navigate(url, { replace }) {
-		history[replace ? "replaceState" : "pushState"](history.state, "", url);
-		version++;
-	},
-};
-
 export interface UrlState<S extends UrlSchema> {
-	/** The values as the URL says, reactive. Back, forward, a reload and a shared link restore them. */
+	/**
+	 * The values as the URL says, reactive. Back, forward, a reload and a shared link restore them. The
+	 * object changes only when one of the schema's params does, so an effect reading it skips other navigations.
+	 */
 	readonly values: UrlValues<S>;
 	/** Change some values. Calls in the same tick become one navigation; a default leaves the URL. */
 	set(patch: Partial<UrlValues<S>>): void;
@@ -54,7 +27,13 @@ export function useUrlState<S extends UrlSchema>(
 	opts: { adapter?: UrlAdapter } = {}
 ): UrlState<S> {
 	const adapter = opts.adapter ?? historyUrl;
-	const values = $derived(readUrlState(schema, adapter.url().searchParams));
+	// Only the schema's params, as a query: a navigation that leaves them alone (an overlay's history
+	// entry, another owner's param) keeps the same string, so `values` is not rebuilt (#1822).
+	const keys = new Set(Object.values(schema).map((p) => p.key));
+	const own = $derived(
+		new URLSearchParams([...adapter.url().searchParams].filter(([k]) => keys.has(k))).toString()
+	);
+	const values = $derived(readUrlState(schema, new URLSearchParams(own)));
 	let pending: Partial<UrlValues<S>> = {};
 	let queued = false;
 	/** Local text of `field()` and the value last written for it, to spot a change from outside. */
