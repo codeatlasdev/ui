@@ -23,7 +23,7 @@ import SizesSrc from "~/demos/inputs/segmented-control/Sizes.svelte?raw";
 />
 ```
 
-Unlike [ToggleGroup](/docs/inputs/toggle-group/), exactly one item is always selected: when `value` is unset it starts on the first enabled item. Give the control an `aria-label` since it has no visible heading, and an `aria-label` on every icon-only item. Arrow keys move between items.
+Unlike [ToggleGroup](/docs/inputs/toggle-group/), exactly one item is always selected: when `value` is unset it starts on the first enabled item. Give the control an `aria-label` since it has no visible heading, and an `aria-label` on every icon-only item. Every arrow key moves between items (Right and Down to the next, Left and Up to the previous), as in a native radio group.
 
 <Demo title="Default" description="Text items, and text items with icons." src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Small, full width, disabled item" src={SizesSrc}><Sizes client:visible /></Demo>
@@ -34,12 +34,15 @@ Unlike [ToggleGroup](/docs/inputs/toggle-group/), exactly one item is always sel
 
 By default (`sizing="auto"`) the segments share the track equally while every label fits in one share; a longer label widens only its own column, and when even that does not fit the strip scrolls sideways, so no label is ever cut. `sizing="content"` makes each segment as wide as its label plus the item padding, so a control with short labels stays compact. In both the thumb follows the measured active segment (re-measured on resize, font load and label change). On a coarse pointer each segment keeps a 44px target. When the control is wider than its container it scrolls on the x axis (hidden scrollbar): a horizontal wheel or trackpad gesture, or shift + wheel, scrolls it, and a plain vertical wheel keeps scrolling the page. The selected segment is scrolled into the track when it is out of view (selected at mount, or set from outside).
 
+`overflow="stack"` trades the sideways scroll for rows: when the strip is wider than its container, the same options are laid out one per row (the selected one filled, `[data-stacked]` on the root), and they go back to a strip once the container has room for it. Same radios, same value and the same keys: every arrow moves the selection's focus, as in a native radio group, so Up and Down read naturally in rows. Use it where a label of a few words must never be half hidden, such as a phone-width form.
+
 `sizing="equal"` keeps one shared column width whatever the labels: a label that does not fit is cut with an ellipsis and carries its full text as `title`; one that fits has none. When the options need a sentence each, a `RadioGroup` (one choice per row) reads better than any segmented strip.
 
 <Props rows={[
   { name: "value", type: "T", default: "first enabled item", description: "Bindable selected value. T is inferred from items: a literal union ('list' | 'grid') stays narrow." },
   { name: "items", type: "ToggleGroupItem<T>[]", description: "{ value, label?, icon?, disabled?, 'aria-label'? }." },
   { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Item height." },
+  { name: "overflow", type: "'scroll' | 'stack'", default: "'scroll'", description: "When the segments do not fit: `scroll` scrolls the strip sideways; `stack` lays them out as rows until they fit again." },
   { name: "sizing", type: "'auto' | 'equal' | 'content'", default: "'auto'", description: "`auto`: equal columns while labels fit, a long label widens its own, never cut (the strip scrolls). `equal`: one shared column width, long labels end in an ellipsis. `content`: each segment is as wide as its content." },
   { name: "fullWidth", type: "boolean", default: "false", description: "Stretches the control to the container width." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the whole control." },

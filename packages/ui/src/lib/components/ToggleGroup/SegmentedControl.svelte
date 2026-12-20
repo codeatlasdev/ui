@@ -4,6 +4,7 @@
   import { rovingFocus } from '../../primitives/index.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   import type { ToggleGroupItem } from './ToggleGroup.svelte';
+  import { cutValues, onLayoutChange, revealSegment, roomOf, thumbBox, wheelScroll } from './segmented.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role'> {
@@ -19,6 +20,11 @@
      * long labels end in an ellipsis (with `title`). `content`: each segment is as wide as its label.
      */
     sizing?: 'auto' | 'equal' | 'content';
+    /**
+     * When the segments do not fit their container: `scroll` (default) scrolls the strip sideways; `stack` lays
+     * the same options out as rows, one per line, and back to a strip once it fits (#1825).
+     */
+    overflow?: 'scroll' | 'stack';
     class?: string;
     'aria-label'?: string;
     onchange?: (value: T) => void;
@@ -31,6 +37,7 @@
     disabled = false,
     fullWidth = false,
     sizing = 'auto',
+    overflow = 'scroll',
     class: className = '',
     'aria-label': ariaLabel,
     onchange,
@@ -52,42 +59,39 @@
     onchange?.(item.value);
   }
 
+  // The segments are radios: every arrow moves, as in a native radio group, so a stacked track reads Up and Down.
   function roving(node: HTMLElement) {
-    return rovingFocus(node, { selector: '.ca-seg__item', orientation: 'horizontal' });
+    return rovingFocus(node, { selector: '.ca-seg__item', orientation: 'both' });
   }
 
-  // Content sizing: segments have different widths, so the thumb is placed from the active
-  // segment's measured offset and width (layout coordinates: unaffected by the scroll position).
+  // Measured sizing: segments have different widths, so the thumb is placed on the active segment's box.
   let root = $state<HTMLElement>();
   let thumbLeft = $state(0);
   let thumbWidth = $state(0);
+  const measure = () => {
+    const box = root && thumbBox(root, index);
+    if (box) ({ left: thumbLeft, width: thumbWidth } = box);
+  };
+  // A long option selected at mount or from outside is scrolled into the track.
+  const reveal = () => root && revealSegment(root, index);
 
-  function measure() {
-    const el = root?.querySelectorAll<HTMLElement>('.ca-seg__item')[index];
-    if (!el) return;
-    // Fractional, not offsetLeft/offsetWidth: those round, and a 47.5px segment got a 48px thumb (#1013).
-    const box = el.getBoundingClientRect();
-    const track = root!.getBoundingClientRect();
-    thumbLeft = box.left - track.left - root!.clientLeft + root!.scrollLeft;
-    thumbWidth = box.width;
-  }
-
-  /**
-   * Content sizing: bring the selected segment into the track when it is scrolled out (a long last
-   * option selected at mount, or picked from outside), without moving the page (#1051).
-   */
-  function reveal() {
+  // overflow="stack": rows once the strip is wider than its box, a strip again once the parent has room for the
+  // width the strip needed. New items measure as a strip first.
+  let stacked = $state(false);
+  $effect(() => {
+    if (overflow !== 'stack' || !root) return;
+    void items;
     const node = root;
-    const el = node?.querySelectorAll<HTMLElement>('.ca-seg__item')[index];
-    if (!node || !el || node.scrollWidth <= node.clientWidth) return;
-    const box = el.getBoundingClientRect();
-    const track = node.getBoundingClientRect();
-    const pad = Number.parseFloat(getComputedStyle(node).paddingInlineStart) || 0;
-    const left = track.left + node.clientLeft + pad;
-    const right = track.left + node.clientLeft + node.clientWidth - pad;
-    if (box.left < left) node.scrollLeft -= left - box.left;
-    else if (box.right > right) node.scrollLeft += box.right - right;
-  }
+    let needed = 0;
+    untrack(() => (stacked = false));
+    const check = () => {
+      if (!stacked) {
+        needed = node.scrollWidth;
+        if (needed > node.clientWidth + 1) stacked = true;
+      } else if (node.parentElement && needed <= roomOf(node.parentElement)) stacked = false;
+    };
+    return onLayoutChange(node.parentElement ? [node, node.parentElement] : [node], check);
+  });
 
   // Re-measure on selection, label/item changes, any size change of the track or a segment
   // (container resize, locale change that lengthens labels) and once web fonts have loaded.
@@ -96,24 +100,13 @@
     void index;
     void items;
     const node = root;
-    measure();
-    tick().then(() => {
+    const settle = () => {
       measure();
       reveal();
-    });
-    const ro = new ResizeObserver(measure);
-    ro.observe(node);
-    for (const item of node.querySelectorAll('.ca-seg__item')) ro.observe(item);
-    let live = true;
-    document.fonts?.ready.then(() => {
-      if (!live) return;
-      measure();
-      reveal();
-    });
-    return () => {
-      live = false;
-      ro.disconnect();
     };
+    measure();
+    void tick().then(settle);
+    return onLayoutChange([node, ...node.querySelectorAll('.ca-seg__item')], measure, settle);
   });
 
   // Equal columns shrink and cut a long label with an ellipsis: that label carries its full text
@@ -124,42 +117,16 @@
     void items;
     const node = root;
     const check = () => {
-      const next = new Set<string>();
-      node.querySelectorAll<HTMLElement>('.ca-seg__item').forEach((el, i) => {
-        if (el.scrollWidth > el.clientWidth && items[i]) next.add(items[i].value);
-      });
+      const next = cutValues(node, items.map((i) => i.value));
       // Untracked: the effect re-runs on items and size, not on its own result.
       const prev = untrack(() => cut);
       if (next.size !== prev.size || [...next].some((v) => !prev.has(v))) cut = next;
     };
     check();
-    const ro = new ResizeObserver(check);
-    ro.observe(node);
-    let live = true;
-    document.fonts?.ready.then(() => live && check());
-    return () => {
-      live = false;
-      ro.disconnect();
-    };
+    return onLayoutChange([node], check);
   });
 
-  // Overflowing content track: shift + wheel scrolls it sideways; a plain vertical wheel is left
-  // alone so the page keeps scrolling. A horizontal wheel/trackpad delta scrolls natively.
-  function wheel(node: HTMLElement) {
-    if (!measured) return;
-    const onwheel = (e: WheelEvent) => {
-      if (node.scrollWidth <= node.clientWidth) return;
-      if (e.shiftKey && e.deltaX === 0 && e.deltaY !== 0) {
-        e.preventDefault();
-        node.scrollLeft += e.deltaY;
-      } else if (e.deltaX !== 0 && !e.defaultPrevented && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-        // Synthetic and some pointer-device events do not scroll by themselves.
-        node.scrollLeft += e.deltaX;
-      }
-    };
-    node.addEventListener('wheel', onwheel, { passive: false });
-    return () => node.removeEventListener('wheel', onwheel);
-  }
+  const wheel = (node: HTMLElement) => (measured ? wheelScroll(node) : undefined);
 </script>
 
 <div {...rest}
@@ -174,6 +141,7 @@
     : ''};{style ?? ''}"
   data-fullwidth={fullWidth ? '' : undefined}
   data-sizing={measured ? sizing : undefined}
+  data-stacked={stacked ? '' : undefined}
   bind:this={root}
   {@attach roving}
   {@attach wheel}
@@ -292,6 +260,20 @@
       :global(.ca-seg[data-sizing] .ca-seg__thumb) {
         transition: none;
       }
+    }
+
+    /* Stacked (overflow="stack"): one option per row, each as wide as the track; the selected row is filled in place
+       of the sliding thumb, whose measured box is a row's. */
+    :global(.ca-seg[data-stacked]) {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      overflow-x: visible;
+    }
+    :global(.ca-seg[data-stacked] .ca-seg__item) { justify-content: flex-start; white-space: normal; text-align: start; }
+    :global(.ca-seg[data-stacked] .ca-seg__thumb) { display: none; }
+    :global(.ca-seg[data-stacked] .ca-seg__item[data-state='on']) {
+      background: var(--ca-surface-overlay);
+      box-shadow: var(--ca-shadow-sm), 0 0 0 var(--ca-border-width) var(--ca-state-indicator);
     }
 
     :global(.ca-seg__item) {

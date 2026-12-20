@@ -13,6 +13,7 @@ The installed package outranks this file: `get_component("SegmentedControl")` (M
 | `disabled?` | `boolean` | `false` |  |
 | `fullWidth?` | `boolean` | `false` |  |
 | `sizing?` | `'auto' \| 'equal' \| 'content'` | `'auto'` | `auto` (default): equal columns while every label fits; a longer label widens its own column and the strip scrolls sideways when even that does not fit, so no label is cut (#1293). `equal`: one shared column width, long labels end in an ellipsis (with `title`). `content`: each segment is as wide as its label. |
+| `overflow?` | `'scroll' \| 'stack'` | `'scroll'` | When the segments do not fit their container: `scroll` (default) scrolls the strip sideways; `stack` lays the same options out as rows, one per line, and back to a strip once it fits (#1825). |
 | `class?` | `string` | `''` |  |
 | `aria-label?` | `string` |  |  |
 | `onchange?` | `(value: T) => void` |  |  |
@@ -25,6 +26,6 @@ Parts: `ca-seg` `ca-seg--md` `ca-seg--sm` `ca-seg__item` `ca-seg__thumb`
 
 Variables: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--ca-seg-item-padding-x` `--ca-seg-md-item-font-size` `--ca-seg-md-item-line-height` `--ca-seg-md-item-padding-x` `--ca-seg-sm-item-font-size` `--ca-seg-sm-item-line-height` `--ca-seg-sm-item-padding-x`
 
-Data attributes: `data-fullwidth`, `data-no-motion`, `data-sizing` (`auto`), `data-state` (`on`)
+Data attributes: `data-fullwidth`, `data-no-motion`, `data-sizing` (`auto`), `data-stacked`, `data-state` (`on`)
 
 Tokens: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--ca-seg-item-padding-x` `--ca-seg-md-item-font-size` `--ca-seg-md-item-line-height` `--ca-seg-md-item-padding-x` `--ca-seg-sm-item-font-size` `--ca-seg-sm-item-line-height` `--ca-seg-sm-item-padding-x`
