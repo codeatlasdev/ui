@@ -1,7 +1,7 @@
 /**
  * The generated references of the `codeatlas-ui` agent skill (`.agents/skills/codeatlas-ui`): one file per
  * component, one per import path for everything else, the component index, the Incorrect/Correct pairs and the
- * Need -> Component table the router (`SKILL.md`) embeds. Hand-written parts: `NEEDS` below and
+ * Need -> Component table the router (`SKILL.md`) embeds. Hand-written parts: `NEEDS` (`skill-needs.ts`) and
  * `antipatterns.md` next to this file. Everything is deterministic, so a test can compare it to the tree.
  */
 import { readFileSync } from "node:fs";
@@ -11,6 +11,7 @@ import { rules, TOPICS } from "../../src/lib/rules/index.ts";
 import type { Manifest, ManifestComponent } from "./components.ts";
 import type { ManifestExport } from "./exports.ts";
 import { restLine } from "./rest.ts";
+import { NEEDS } from "./skill-needs.ts";
 import { buildTokens, type ManifestToken } from "./tokens.ts";
 import { cell, stylingLines } from "./writers.ts";
 
@@ -261,56 +262,6 @@ export function tokensMarkdown(tokens: readonly ManifestToken[]): string {
 
 // ---- Need -> Component ------------------------------------------------------------------------------------
 
-/** The hand map: what a person asks for, and the components that answer it (the first is the usual one). */
-export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
-	{ need: "A whole screen: title, one primary action, a destructive action", use: ["Screen"] },
-	{ need: "A list or table page with search and filters", use: ["AppList", "FilterBar"] },
-	{ need: "A create or edit form page", use: ["AppForm", "FormSection"] },
-	{ need: "A settings page", use: ["AppSettings", "SettingGroup"] },
-	{ need: "A page of your own; a record in a pane", use: ["PageShell", "Section", "RecordHeader"] },
-	{ need: "App navigation (rail, panel, bottom bar)", use: ["AppShellLayout"] },
-	{ need: "Data that loads: loading, empty, error", use: ["Boundary", "Skeleton"] },
-	{ need: "Spacing and alignment", use: ["Flex", "Stack", "Grid", "Box"] },
-	{ need: "A surface that groups content", use: ["Card", "Surface"] },
-	{ need: "A button, a button with only an icon", use: ["Button", "IconButton"] },
-	{
-		need: "Text, number, password, money, date fields",
-		use: ["TextField", "NumberField", "MoneyInput", "DatePicker"],
-	},
-	{
-		need: "Choose one or several from a list",
-		use: ["Select", "Combobox", "ChipGroup", "RadioGroup"],
-	},
-	{ need: "Ask before something destructive", use: ["AlertDialog"] },
-	{ need: "A modal task or a form in a dialog", use: ["Dialog"] },
-	{ need: "A side panel, a bottom sheet on a phone", use: ["Drawer", "Sheet"] },
-	{ need: "A menu of actions", use: ["DropdownMenu", "ContextMenu"] },
-	{ need: "Tabs, steps, a wizard", use: ["Tabs", "Stepper", "StepWizard"] },
-	{ need: "A small table, a table with sorting and paging", use: ["SimpleTable", "DataTable"] },
-	{ need: "A board with drag between columns", use: ["Kanban"] },
-	{ need: "Nothing here yet, nothing found", use: ["EmptyState", "EmptyResults"] },
-	{ need: "A status, a count, a label on a record", use: ["StatusChip", "Badge", "Chip"] },
-	{ need: "KPIs: number, trend line, a row", use: ["Stat", "KpiCard", "KpiGrid", "TrendLine"] },
-	{ need: "A chart", use: ["LineChart", "BarChart", "Sparkline"] },
-	{ need: "A message after an action", use: ["Toaster"] },
-	{ need: "An error that stays on screen", use: ["Alert", "ErrorPage", "QueryError"] },
-	{
-		need: "An external link, a download, a copy button",
-		use: ["ExternalLink", "ExportMenu", "CopyButton"],
-	},
-	{ need: "Rows that arrive over time", use: ["LiveList", "VirtualList"] },
-	{ need: "A file upload", use: ["FileUpload"] },
-	{
-		need: "A full-screen view on a phone, a sticky save bar",
-		use: ["MobilePane", "StickyActions"],
-	},
-	{ need: "Sign in, sign up, reset", use: ["AuthLayout", "AuthCard"] },
-	{ need: "Leave with unsaved changes", use: ["DirtyGuardDialog"] },
-	{ need: "A command palette, a search field", use: ["CommandPalette", "SearchField"] },
-	{ need: "Light and dark, one brand", use: ["ThemeToggle", "ThemeIsland"] },
-	{ need: "Public page metadata", use: ["Seo"] },
-];
-
 /** The Need -> Component table the router embeds between its `generated:need-to-component` markers. */
 export function needTable(m: Manifest): string {
 	const byName = new Map(m.components.map((c) => [c.name, c]));
@@ -319,7 +270,7 @@ export function needTable(m: Manifest): string {
 			const c = byName.get(name);
 			if (!c)
 				throw new Error(
-					`NEEDS names "${name}", which is not a component (packages/ui/scripts/manifest/skill.ts)`
+					`NEEDS names "${name}", which is not a component (packages/ui/scripts/manifest/skill-needs.ts)`
 				);
 			return `[\`${name}\`](./references/components/${name}.md)`;
 		});
