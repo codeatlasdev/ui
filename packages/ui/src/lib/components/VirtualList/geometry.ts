@@ -27,6 +27,29 @@ export function indexAt(y: number, offsets: readonly number[]): number {
 	return Math.max(lo, 0);
 }
 
+/** How far `VirtualList` measures while idle: viewport heights (a number), or a count of rows or pixels (#1833). */
+export type MeasureAhead = number | { rows: number } | { px: number };
+
+/** Whether `m` measures anything: every unit is off at 0. */
+export const measuresAhead = (m: MeasureAhead): boolean =>
+	(typeof m === "number" ? m : "rows" in m ? m.rows : m.px) > 0;
+
+/** The first and last row `m` covers above and below the viewport `[top, top + vh)`, clamped to the list. */
+export function aheadBand(
+	m: MeasureAhead,
+	top: number,
+	vh: number,
+	offsets: readonly number[]
+): [number, number] {
+	if (typeof m === "object" && "rows" in m)
+		return [
+			Math.max(0, indexAt(top, offsets) - m.rows),
+			Math.min(offsets.length - 2, indexAt(top + vh, offsets) + m.rows),
+		];
+	const px = typeof m === "number" ? m * vh : m.px;
+	return [indexAt(Math.max(0, top - px), offsets), indexAt(top + vh + px, offsets)];
+}
+
 /** Where `scrollToKey` puts the row: the top edge, the middle, the bottom edge, or the least movement that shows it. */
 export type VirtualListAlign = "start" | "center" | "end" | "nearest";
 

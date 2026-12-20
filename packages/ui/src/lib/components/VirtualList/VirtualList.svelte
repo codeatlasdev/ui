@@ -29,7 +29,7 @@
   import { virtualList } from '../../i18n/groups/virtualList.js';
   import { announce } from '../../utils/announce.js';
   import { observedBlockSize } from '../../utils/observed-size.js';
-  import { alignTop, indexAt, layoutOffsets } from './geometry.js';
+  import { aheadBand, alignTop, indexAt, layoutOffsets, measuresAhead } from './geometry.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
 
@@ -72,13 +72,12 @@
     /** Rows rendered beyond the viewport on each side. */
     overscan?: number;
     /**
-     * While the list is idle (no scroll for 150 ms, and after mount), measure every row within this
-     * many viewport heights above and below, a slice of rows per frame, then let them unmount: their
-     * heights stay known, so the next gesture never re-measures into lost distance, even with one
-     * `estimateSize` for mixed content (#1046). Any scroll pauses it. Default 0 (off): mounting rows
-     * ahead loads their images and embeds, so the app opts in.
+     * While idle (no scroll for 150 ms, and after mount), measure every row this far above and below, a slice per
+     * frame, then let them unmount: their heights stay known, so the next gesture never re-measures into lost
+     * distance (#1046). A number is viewport heights; `{ rows: n }` or `{ px: n }` is the same at any scroller
+     * height (#1833). Any scroll pauses it. Default 0 (off): rows mounted ahead load their images, so the app opts in.
      */
-    measureAhead?: number;
+    measureAhead?: number | { rows: number } | { px: number };
     /** Height of the scrolling area (any CSS length). */
     height?: string;
     /** Draw a border and radius around the scroller. Off by default: the surrounding screen frames the list. */
@@ -244,8 +243,7 @@
     if (run !== warming || !scroller || keys.length === 0) return;
     const vh = viewport || 600;
     const top = scroller.scrollTop;
-    const a = indexAt(Math.max(0, top - measureAhead * vh), offsets);
-    const b = indexAt(top + vh + measureAhead * vh, offsets);
+    const [a, b] = aheadBand(measureAhead, top, vh, offsets);
     const first = indexAt(top, offsets);
     const last = indexAt(top + vh, offsets);
     const need = Math.max(0, first - overscan - a, b - last - overscan);
@@ -261,7 +259,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => warm(run)));
   }
   function scheduleWarm() {
-    if (measureAhead <= 0) return;
+    if (!measuresAhead(measureAhead)) return;
     clearTimeout(idleTimer);
     warming++;
     idleTimer = setTimeout(() => warm(warming), 150);
