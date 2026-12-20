@@ -5,6 +5,7 @@ import type { PartsData } from "../../lib/testing/parts.ts";
 import { loadCatalog } from "../check/catalog.ts";
 import { check as runCheck, spillTo } from "../check/command.ts";
 import { migrateReact } from "../migrate-react.ts";
+import { migrateSources } from "../migrate-scan.ts";
 import { migrate as runMigrate } from "../migrate.ts";
 import { isHiddenOrVendor, walkFiles } from "../paths.ts";
 import {
@@ -88,7 +89,7 @@ const check: Command = (a, { dist }) => {
 };
 
 const migrate: Command = (a) => {
-	const files = (a.args.length ? a.args : ["src"]).flatMap((t) => collect(resolve(t)));
+	const files = (a.args.length ? a.args : ["src"]).flatMap((t) => migrateSources(resolve(t)));
 	const majors: Record<"from" | "to", number | undefined> = { from: undefined, to: undefined };
 	for (const name of ["from", "to"] as const) {
 		const v = a.flag(name);

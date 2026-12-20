@@ -30,7 +30,7 @@
 	"packages/ui/src/cli/doctor.ts": 370,
 	"packages/ui/src/cli/init.ts": 1128,
 	"packages/ui/src/cli/migrate-react.ts": 230,
-	"packages/ui/src/cli/migrate.ts": 898,
+	"packages/ui/src/cli/migrate.ts": 865,
 	"packages/ui/src/cli/migrations.ts": 168,
 	"packages/ui/src/cli/report.ts": 159,
 	"packages/ui/src/cli/tokens-export.ts": 316,

@@ -95,10 +95,10 @@
 			"kind": "behavior",
 			"changesets": [],
 			"selector": "html[data-kbd] / nativeFeel()",
-			"replacement": "target html[data-ca-focus=\"keyboard\"] (or \"pointer\") instead of html[data-kbd]; a test that pressed the pointer and then expected a ring on a button focused by script now finds none, and a text field keeps its ring after a pointer press",
+			"replacement": "target html[data-ca-focus=\"keyboard\"] (or \"pointer\") instead of html[data-kbd]. With your own pre-paint script instead of the kit's theme script (caThemeHandle, themeScript, CA_THEME_SCRIPT_TAG), nothing writes data-ca-focus: add the two listeners to that script, addEventListener('pointerdown', () => html.setAttribute('data-ca-focus', 'pointer'), true) and addEventListener('keydown', (e) => e.metaKey || e.ctrlKey || e.altKey || html.setAttribute('data-ca-focus', 'keyboard'), true). A test that pressed the pointer and then expected a ring on a button focused by script now finds none, and a text field keeps its ring after a pointer press",
 			"detect": "data-kbd",
 			"codemod": "no",
-			"note": "The theme init script tracks the input modality on `<html data-ca-focus>` (`pointer` after a press, `keyboard` after a key without Ctrl, Alt or Meta) in every app, and after a pointer press a focus moved by script draws no ring, also where WebKit reports `:focus-visible`. A key brings the ring back; text fields always show it. `nativeFeel()` no longer sets `data-kbd` and no longer hides the ring of a text field (#1229)."
+			"note": "The kit's theme init script (`caThemeHandle`, `themeScript()`, `CA_THEME_SCRIPT_TAG`, `caUI`) tracks the input modality on `<html data-ca-focus>` (`pointer` after a press, `keyboard` after a key without Ctrl, Alt or Meta), and after a pointer press a focus moved by script draws no ring, also where WebKit reports `:focus-visible`. A key brings the ring back; text fields always show it. `nativeFeel()` no longer sets `data-kbd` and no longer hides the ring of a text field (#1229). That script is the only writer of `data-ca-focus`: an app with its own pre-paint script (a desktop shell that sets platform classes in `app.html`) must add the two listeners of the replacement, or the `pointer` rules never match and WebKit draws a ring where focus returns after a click (#1794)."
 		},
 		{
 			"id": "v5-sparkline-empty",
