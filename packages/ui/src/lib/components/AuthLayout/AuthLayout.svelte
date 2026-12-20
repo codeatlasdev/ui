@@ -176,6 +176,7 @@
       display: flex;
       min-height: var(--ca-vh);
       background: var(--ca-surface-base);
+      --_edge: -1; /* the panel's inner edge: its right side (-1), its left side with panelSide="right" (1) */
     }
 
     /* ── Left column, always dark ──────────────────────── */
@@ -207,7 +208,7 @@
     :global([data-style='outlined']) .ca-auth[data-panel-tone='auto'] .ca-auth__panel {
       background: var(--ca-auth-panel-bg, var(--ca-surface-raised));
       --ca-auth-panel-fg: var(--ca-text-primary);
-      box-shadow: inset calc(var(--ca-border-width) * -1) 0 0 var(--ca-outline-subtle);
+      box-shadow: inset calc(var(--ca-border-width) * var(--_edge)) 0 0 var(--ca-outline-subtle);
     }
     /* None: the page shows through; text follows the theme like a flat panel. */
     .ca-auth[data-panel-tone='none'] .ca-auth__panel {
@@ -217,11 +218,6 @@
     .ca-auth[data-panel-tone='none'] .ca-auth__slot {
       --panel-text-secondary: var(--ca-text-secondary);
       --panel-text-tertiary:  var(--ca-text-hint);
-    }
-    .ca-auth--right[data-panel-tone='flat'] .ca-auth__panel,
-    :global([data-style='flat']) .ca-auth--right[data-panel-tone='auto'] .ca-auth__panel,
-    :global([data-style='outlined']) .ca-auth--right[data-panel-tone='auto'] .ca-auth__panel {
-      box-shadow: inset var(--ca-border-width) 0 0 var(--ca-outline-subtle);
     }
     :global([data-style='flat']) .ca-auth[data-panel-tone='auto'] .ca-auth__blobs,
     :global([data-style='outlined']) .ca-auth[data-panel-tone='auto'] .ca-auth__blobs {
@@ -239,18 +235,22 @@
     }
 
     /* Same selector as the rule above: a :global() override loses to the scoped class. The `.ca-auth`
-       prefix keeps the hide rule above `.ca-auth__panel--bleed { display: block }` below (#730). */
+       prefix keeps the hide rule above `.ca-auth__panel--bleed { display: block }` below (#730). A hidden panel
+       takes the hairline on its neighbour with it (#1815). */
     @media (max-width: 899.98px) {
       .ca-auth:not([data-panel-hidden='expanded']) .ca-auth__panel { display: none; }
+      .ca-auth:not([data-panel-hidden='expanded']) .ca-auth__panel + .ca-auth__col { box-shadow: none; }
     }
     /* `expanded` (840px) answers the width of the page's own box: a container query, so the scale of the viewport
        (600/900/1200/1536) is not extended. */
     .ca-auth[data-panel-hidden='expanded'] { container: ca-auth / inline-size; }
     @container ca-auth (max-width: 839.98px) {
       .ca-auth[data-panel-hidden='expanded'] .ca-auth__panel { display: none; }
+      .ca-auth[data-panel-hidden='expanded'] .ca-auth__panel + .ca-auth__col { box-shadow: none; }
     }
     @media (max-width: 1199.98px) {
       .ca-auth[data-panel-hidden='lg'] .ca-auth__panel { display: none; }
+      .ca-auth[data-panel-hidden='lg'] .ca-auth__panel + .ca-auth__col { box-shadow: none; }
     }
 
     /* Full-bleed panel: the slot fills it edge to edge and stays in view while the form scrolls. */
@@ -266,6 +266,7 @@
       height: 100%;
     }
 
+    .ca-auth--right { --_edge: 1; }
     .ca-auth--right .ca-auth__panel { order: 2; }
 
     .ca-auth__panel-inner {
@@ -381,8 +382,7 @@
     .ca-auth__col--start { align-items: flex-start; }
 
     /* Hairline between the columns (low contrast, not the strong outline). */
-    .ca-auth__panel--bleed + .ca-auth__col { box-shadow: inset var(--ca-border-width) 0 0 var(--ca-outline-subtle); }
-    .ca-auth--right .ca-auth__panel--bleed + .ca-auth__col { box-shadow: inset calc(var(--ca-border-width) * -1) 0 0 var(--ca-outline-subtle); }
+    .ca-auth__panel--bleed + .ca-auth__col { box-shadow: inset calc(var(--ca-border-width) * var(--_edge) * -1) 0 0 var(--ca-outline-subtle); }
 
     /* With a header the column frames a sticky bar above the centered form. */
     .ca-auth__col--framed {
