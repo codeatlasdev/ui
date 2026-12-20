@@ -1,8 +1,8 @@
 // Astro-side loader: reads the post collection, the generated data files and packages/ui/CHANGELOG.md, and hands them
 // to the pure merge. Build time only (the pages are prerendered); the edge functions never import this file.
 
-import { type CollectionEntry, getCollection } from "astro:content";
 import { readFileSync } from "node:fs";
+import { type CollectionEntry, getCollection } from "astro:content";
 import { mdxToProse } from "../../../../packages/ui/scripts/changelog-markdown.ts";
 import { parseChangelogMd } from "../../../functions/_lib/changelog";
 import { mergeReleases } from "./merge.ts";

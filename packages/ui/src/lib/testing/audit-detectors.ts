@@ -5,8 +5,8 @@
  * calibrated in one place. Each carries the false positive a real audit of 456 visits taught.
  */
 
-import { installSelector } from "./detectors/selector.js";
 import type { Finding } from "./detectors.js";
+import { installSelector } from "./detectors/selector.js";
 import type { AuditSeverity, DetectorFinding } from "./release-audit.js";
 
 /** The ids the audit's measured detectors report under (`cls` is also a {@link DETECTORS} name). */
@@ -192,7 +192,7 @@ export function focusFindings(input: {
 
 /** What {@link collectFocusStops} needs of a Playwright `Page`. */
 export interface FocusPageLike {
-	// biome-ignore lint/suspicious/noExplicitAny: structural match for Playwright's generic evaluate
+	// oxlint-disable-next-line typescript/no-explicit-any -- structural match for Playwright's generic evaluate
 	evaluate: (fn: any, arg?: any) => Promise<any>;
 	keyboard: { press: (key: string) => Promise<void> };
 }

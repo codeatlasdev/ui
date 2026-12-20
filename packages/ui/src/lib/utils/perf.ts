@@ -27,11 +27,11 @@ export function lowPerformance(n: PerfSignals, mq: (query: string) => boolean): 
 	const ua = n.userAgent || "";
 	return Boolean(
 		mq("(prefers-reduced-transparency: reduce)") ||
-			mq("(prefers-reduced-data: reduce)") ||
-			c.saveData ||
-			/2g/.test(c.effectiveType || "") ||
-			(n.hardwareConcurrency || 8) <= 2 ||
-			(n.deviceMemory || 8) <= 2 ||
-			(/Linux/.test(ua) && /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua))
+		mq("(prefers-reduced-data: reduce)") ||
+		c.saveData ||
+		/2g/.test(c.effectiveType || "") ||
+		(n.hardwareConcurrency || 8) <= 2 ||
+		(n.deviceMemory || 8) <= 2 ||
+		(/Linux/.test(ua) && /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua))
 	);
 }

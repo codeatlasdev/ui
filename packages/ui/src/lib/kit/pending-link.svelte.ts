@@ -1,7 +1,7 @@
 // ─── pendingLink: `data-pending` on the link being navigated to ────────────────
 
-import type { Attachment } from "svelte/attachments";
 import { navigating } from "$app/state";
+import type { Attachment } from "svelte/attachments";
 
 /**
  * Attachment for `<a>`: while SvelteKit navigates to this link's `href`, it carries

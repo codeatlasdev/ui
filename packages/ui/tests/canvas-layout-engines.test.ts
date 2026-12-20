@@ -150,9 +150,9 @@ function inProcessWorker() {
 describe("workerLayout", () => {
 	for (const engine of ["dagre", "elk"] as const) {
 		it(`gives the same positions as ${engine} on the page, through the message protocol`, async () => {
-			const inline = await (engine === "dagre"
-				? dagreLayout({ load: load.dagre })
-				: elkLayout({ load: load.elk }))(diamond, sizesOf(diamond));
+			const inline = await (
+				engine === "dagre" ? dagreLayout({ load: load.dagre }) : elkLayout({ load: load.elk })
+			)(diamond, sizesOf(diamond));
 			const w = inProcessWorker();
 			const viaWorker = await workerLayout(() => w.worker, engine)(diamond, sizesOf(diamond));
 			expect(viaWorker).toEqual(inline);

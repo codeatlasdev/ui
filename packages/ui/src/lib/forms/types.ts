@@ -9,7 +9,8 @@ export interface CepAddress {
 }
 
 /** What MaskedField, CepField, PhoneField and MoneyInput hand to the `TextField` underneath, as they got it. */
-// biome-ignore format: single quotes keep the manifest's `size` text as it was
+// single quotes keep the manifest's `size` text as it was (formatter off for the next statement)
+// oxfmt-ignore
 export interface FormFieldProps {
 	label?: string;
 	placeholder?: string;

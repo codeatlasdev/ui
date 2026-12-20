@@ -101,7 +101,7 @@ function render(segs: RichSeg[], level: 0 | 1 | 2): string {
 	if (level === 2) {
 		// Code is the innermost mark; its text is literal.
 		let out = "";
-		for (let i = 0; i < segs.length; ) {
+		for (let i = 0; i < segs.length;) {
 			let j = i;
 			while (j < segs.length && !!segs[j].code === !!segs[i].code) j++;
 			const run = segs.slice(i, j);
@@ -115,7 +115,7 @@ function render(segs: RichSeg[], level: 0 | 1 | 2): string {
 	}
 	const key = level === 0 ? "bold" : "italic";
 	let out = "";
-	for (let i = 0; i < segs.length; ) {
+	for (let i = 0; i < segs.length;) {
 		let j = i;
 		while (j < segs.length && !!segs[j][key] === !!segs[i][key]) j++;
 		const inner = render(segs.slice(i, j), (level + 1) as 1 | 2);

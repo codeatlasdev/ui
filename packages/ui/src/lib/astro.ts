@@ -22,9 +22,9 @@ import type { AstroIntegration } from "astro";
 import { AUDIT_MODULE, auditHooks } from "./dev/audit-plugin.js";
 import { optionalPeerResolver } from "./optional-peer-resolver.js";
 import { type AeoOptions, aeoAssets, llmsFiles } from "./seo/aeo.js";
+import { type ThemeOptions, themeHead } from "./theme-script.js";
 import { warnPresetContrast } from "./theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
-import { type ThemeOptions, themeHead } from "./theme-script.js";
 
 /**
  * `<ClientRouter />` (View Transitions) replaces `<head>` and the `<html>` attributes with the next

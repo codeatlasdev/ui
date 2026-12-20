@@ -136,7 +136,7 @@ export interface MerchantFeedOptions {
 	description: string;
 }
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: strips what XML 1.0 cannot carry
+// oxlint-disable-next-line eslint/no-control-regex -- strips what XML 1.0 cannot carry
 const XML_INVALID = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
 const text = (s: string) => escapeHtml(s.replace(XML_INVALID, ""));
 const isUrl = (s: string) => {

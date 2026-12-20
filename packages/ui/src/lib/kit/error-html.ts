@@ -3,8 +3,8 @@
 
 import { getGroup, type Locale } from "../i18n/catalog.js";
 import { errorPage } from "../i18n/groups/errorPage.js";
-import { defaultPresetTokens, defineTheme } from "../theme/define.js";
 import { type ThemeOptions, themeHead } from "../theme-script.js";
+import { defaultPresetTokens, defineTheme } from "../theme/define.js";
 import { escapeHtml } from "../utils/html.js";
 import { cssBlock } from "../utils/palette-generator.js";
 

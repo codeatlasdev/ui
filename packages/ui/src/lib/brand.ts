@@ -20,8 +20,8 @@ import type * as ResvgModule from "@resvg/resvg-js";
 import type * as PngToIcoModule from "png-to-ico";
 import type { Plugin } from "vite";
 import { type BrandDefinition, brandMarkSvg } from "./brand-model.js";
-import { defaultPresetTokens, defineTheme } from "./theme/define.js";
 import type { ThemeOptions } from "./theme-script.js";
+import { defaultPresetTokens, defineTheme } from "./theme/define.js";
 import { oklchToHex } from "./utils/palette-generator.js";
 
 /** Literal sRGB colors of one scheme. */
@@ -453,11 +453,9 @@ function placed(rendered: string, x: number, y: number, side: number) {
  */
 export function tileSvg(rendered: string, size: number, inset: number, surface?: string): string {
 	const side = size * (1 - inset * 2);
-	return (
-		`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
-		(surface ? `<rect width="${size}" height="${size}" fill="${surface}"/>` : "") +
-		`${placed(rendered, size * inset, size * inset, side)}</svg>`
-	);
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${
+		surface ? `<rect width="${size}" height="${size}" fill="${surface}"/>` : ""
+	}${placed(rendered, size * inset, size * inset, side)}</svg>`;
 }
 
 /** Share of the shorter side a startup image gives the mark. */

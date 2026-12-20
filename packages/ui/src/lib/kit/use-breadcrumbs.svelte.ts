@@ -1,8 +1,8 @@
 // ─── useBreadcrumbs — SvelteKit-aware breadcrumb state ─────────────────────────
 
-import { toStore } from "svelte/store";
 // $app/state works on Kit >=2.12 and Kit 3 ($app/stores was removed in Kit 3).
 import { page } from "$app/state";
+import { toStore } from "svelte/store";
 import type { BreadcrumbItem } from "../components/Breadcrumb/Breadcrumb.svelte";
 import { breadcrumb } from "../i18n/groups/breadcrumb.js";
 import { useMessages } from "../i18n/state.svelte.js";

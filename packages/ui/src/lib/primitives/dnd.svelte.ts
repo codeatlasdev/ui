@@ -15,6 +15,7 @@
 // `<DndLayer {dnd} />` renders the keyboard instructions and the drag styles once next to the lists.
 
 import { useLocale } from "../i18n/state.svelte.js";
+import { dndMessages } from "./dnd-messages.js";
 import {
 	createDnd,
 	type DndController,
@@ -25,7 +26,6 @@ import {
 	type ScrollerOptions,
 	type SortableOptions,
 } from "./dnd.js";
-import { dndMessages } from "./dnd-messages.js";
 import { createIds } from "./ids.js";
 
 export interface UseDndOptions {

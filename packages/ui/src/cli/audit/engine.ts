@@ -1,13 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { explain } from "../../lib/rules/index.ts";
+import { DETECTORS, detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
 import {
 	detectPage,
 	PAGE_DETECTORS,
 	type PageLike,
 	type PartsData,
 } from "../../lib/testing/detectors/page.ts";
-import { DETECTORS, detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
@@ -212,7 +212,7 @@ function isBlank(): boolean {
 	const b = document.body;
 	if (!b) return true;
 	return (
-		// biome-ignore lint/performance/useDomNodeTextContent: the RENDERED text is the question: textContent would count a script or a hidden node
+		// oxlint-disable-next-line unicorn/prefer-dom-node-text-content -- the RENDERED text is the question: textContent would count a script or a hidden node
 		(b.innerText ?? "").trim() === "" &&
 		!b.querySelector("img,svg,canvas,video,iframe,input,select,textarea,button,[role=img]")
 	);

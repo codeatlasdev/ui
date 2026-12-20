@@ -44,14 +44,14 @@
 		"check:native": "bun --check",
 		"check:svelte": "bun run --cwd packages/ui check",
 		"check:astro": "bun run --cwd site check",
-		"lint": "biome check --diagnostic-level=error .",
-		"format": "biome format --write .",
+		"lint": "oxlint --quiet && oxfmt --check",
+		"format": "oxfmt",
 		"changeset": "changeset",
 		"version": "changeset version && bun install --lockfile-only",
 		"release": "bun scripts/release.ts",
 		"release:check": "node scripts/release.js",
 		"clean": "rm -rf packages/ui/dist site/dist site/.astro",
-		"lint:fix": "biome check --write .",
+		"lint:fix": "oxlint --fix --quiet && oxfmt",
 		"lint:size": "bun scripts/size-ratchet.ts",
 		"lint:literals": "bun scripts/literal-ratchet.ts",
 		"lint:dupes": "bun scripts/dupe-ratchet.ts",
@@ -79,7 +79,6 @@
 		"svelte": "catalog:"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
 		"@changesets/cli": "3.2.0",
 		"@jscpd/core": "4.2.5",
 		"@jscpd/finder": "4.3.0",
@@ -89,6 +88,8 @@
 		"chrome-launcher": "1.2.3",
 		"lefthook": "2.3.3",
 		"lighthouse": "13.9.1",
+		"oxfmt": "0.83.0",
+		"oxlint": "1.98.0",
 		"typescript": "catalog:"
 	},
 	"overrides": {

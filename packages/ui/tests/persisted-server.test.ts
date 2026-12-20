@@ -4,9 +4,8 @@ import { describe, expect, it } from "bun:test";
 describe("persisted on the server", () => {
 	it("reads the default without a window, and a write never leaks to the next read", async () => {
 		expect(typeof window).toBe("undefined");
-		const { persisted, clearScope, setPersistedUser } = await import(
-			"../src/lib/state/persisted.svelte.js"
-		);
+		const { persisted, clearScope, setPersistedUser } =
+			await import("../src/lib/state/persisted.svelte.js");
 		const p = persisted("ca:t:a", { density: "comfortable", cols: [] as string[] });
 		expect(p.current).toEqual({ density: "comfortable", cols: [] });
 		expect(p.hydrated).toBe(false);

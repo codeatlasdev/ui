@@ -137,6 +137,6 @@ if (import.meta.main) {
 		written++;
 	}
 	// Same formatter as the rest of the repo, so the diff of a sidecar is only its `index` key.
-	execFileSync("bunx", ["biome", "format", "--write", DEMOS], { cwd: ROOT, stdio: "ignore" });
+	execFileSync("bunx", ["oxfmt", DEMOS], { cwd: ROOT, stdio: "ignore" });
 	console.log(`index facets written to ${written} sidecars`);
 }

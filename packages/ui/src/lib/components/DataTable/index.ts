@@ -24,9 +24,5 @@ export type {
 	DataTableReorderEvent,
 	DataTableRowAction,
 } from "./table-hook.svelte.js";
-export {
-	caTableFeatures,
-	createCaColumnHelper,
-	createCaTable,
-} from "./table-hook.svelte.js";
+export { caTableFeatures, createCaColumnHelper, createCaTable } from "./table-hook.svelte.js";
 export type { DataTableDensity } from "./table-persist.js";

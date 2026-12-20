@@ -15,9 +15,8 @@ plugin({
 		build.module("@codeatlasdev/ui", () => ({ exports: styles, loader: "object" }));
 	},
 });
-const { randomLook, themeFromPrompt } = await import(
-	"../../../site/src/components/theme/generate.js"
-);
+const { randomLook, themeFromPrompt } =
+	await import("../../../site/src/components/theme/generate.js");
 
 import { FONTS, familyOf, stackOf } from "../../../site/src/components/theme/fonts.js";
 import { LOOKS } from "../../../site/src/components/theme/looks.js";
@@ -37,9 +36,9 @@ import {
 	toThemeOptions,
 	undo,
 } from "../../../site/src/components/theme/studio-state.js";
+import { themeScript } from "../src/lib/theme-script.js";
 import { defineTheme, themeCSS } from "../src/lib/theme/define.js";
 import { DESIGN_STYLES, designStyle } from "../src/lib/theme/styles.js";
-import { themeScript } from "../src/lib/theme-script.js";
 
 const edit = (p: Partial<StudioState>): StudioState => ({
 	...structuredClone(DEFAULT_STATE),

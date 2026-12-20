@@ -106,7 +106,7 @@ export function useForm<K extends string, A extends Record<string, unknown> = Re
 	}
 
 	function makeArray(initial: unknown[]): FieldArrayState<unknown> {
-		let items = $state<unknown[]>([...initial]);
+		const items = $state<unknown[]>([...initial]);
 		return {
 			get items() {
 				return items;

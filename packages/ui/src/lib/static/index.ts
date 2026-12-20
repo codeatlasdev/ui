@@ -42,10 +42,5 @@ export {
 	type StaticFormOptions,
 	staticForm,
 } from "./form.js";
-export {
-	type Rich,
-	raw,
-	type StaticImage,
-	type StaticLink,
-} from "./html.js";
+export { type Rich, raw, type StaticImage, type StaticLink } from "./html.js";
 export { type NavGroup, type NavLink, type SiteHeaderOptions, siteHeader } from "./site-nav.js";

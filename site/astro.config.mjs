@@ -15,7 +15,14 @@ export default defineConfig({
 	site: "https://ui.codeatlas.com.br",
 	output: "static",
 	trailingSlash: "always",
-	integrations: [svelte(), mdx(), caUI(theme, { head: THEME_BOOT_HEAD }), sitemap(), ogCards(), changelogPosts()],
+	integrations: [
+		svelte(),
+		mdx(),
+		caUI(theme, { head: THEME_BOOT_HEAD }),
+		sitemap(),
+		ogCards(),
+		changelogPosts(),
+	],
 	markdown: {
 		// Astro's default processor, with one HAST plugin: tables get the package's phone layout and a named scroll
 		// region (#1738). MDX renders through the same processor.

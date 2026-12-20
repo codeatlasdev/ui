@@ -48,7 +48,8 @@ export type TimeValue = Time | CalendarDateTime | ZonedDateTime;
  * DateRangePicker). Other attributes go to the field's control: the segment group (the `<input>` of a native
  * `DateField`); `class` goes to the wrapper.
  */
-// biome-ignore format: single quotes and one line keep the manifest's `extends` and `size` text as it was
+// single quotes and one line keep the manifest's `extends` and `size` text as it was (formatter off for the next statement)
+// oxfmt-ignore
 export interface DateFieldBaseProps extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id' | 'onchange' | 'placeholder'> {
 	label?: string;
 	/** Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. */
@@ -95,7 +96,8 @@ export interface CalendarPickerBaseProps extends DateFieldBaseProps, CalendarOpt
 }
 
 /** Calendar and RangeCalendar. Other attributes go to the root `<CalendarFrame>`, which forwards them to its element. */
-// biome-ignore format: single quotes and one line keep the manifest's `extends` text as it was
+// single quotes and one line keep the manifest's `extends` text as it was (formatter off for the next statement)
+// oxfmt-ignore
 export interface CalendarBaseProps extends Omit<ComponentProps<typeof CalendarFrame>, 'value' | 'placeholder' | 'minValue' | 'maxValue' | 'disabled' | 'readonly' | 'locale' | 'weekStartsOn' | 'numberOfMonths' | 'fixedWeeks' | 'fill' | 'isDateDisabled' | 'isDateUnavailable' | 'label' | 'onchange' | 'class' | 'state' | 'range' | 'standalone' | 'children'>, CalendarOptionProps {
 	disabled?: boolean;
 	readonly?: boolean;

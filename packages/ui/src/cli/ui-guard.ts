@@ -1,5 +1,5 @@
 /**
- * `codeatlas-ui lint` (#383): the UI guard an app runs next to its linter. Biome and ESLint do not
+ * `codeatlas-ui lint` (#383): the UI guard an app runs next to its linter. oxlint and ESLint do not
  * read what a Svelte template renders, so these rules read the markup and the style blocks:
  *
  *   hex            a literal color (`#rrggbb`, `oklch(0 0 0)`, `white`): use a `--ca-*` token
@@ -512,9 +512,9 @@ export function guardSource(
 			const v = decl[2] ?? "";
 			const screen = /\d*\.?\d+(?:vh|dvh|svh|lvh)\b|var\(\s*--ca-(?:vh|vh-min|app-h)\b/;
 			const minus = /calc\([^;]*-\s/.test(v) && screen.test(v);
-			const fraction = (v
-				.replace(/var\([^)]*\)/g, "")
-				.match(/(?<![\w.-])(\d*\.?\d+)(?:vh|dvh|svh|lvh)\b/) ?? [])[1];
+			const fraction = (
+				v.replace(/var\([^)]*\)/g, "").match(/(?<![\w.-])(\d*\.?\d+)(?:vh|dvh|svh|lvh)\b/) ?? []
+			)[1];
 			// A literal offset from --ca-vh is vh-offset's finding; do not report it twice.
 			const vhOffset = /calc\(\s*var\(--ca-vh\)\s*-\s*[\d.]+(?:rem|px|em)/.test(v);
 			if ((minus && !vhOffset) || (fraction !== undefined && Number(fraction) < 100))

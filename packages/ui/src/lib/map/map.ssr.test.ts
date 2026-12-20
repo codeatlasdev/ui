@@ -1,7 +1,7 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
-import { mapColors, tokenColor } from "./index.js";
 import Harness from "./MapStage.test.svelte";
+import { mapColors, tokenColor } from "./index.js";
 
 describe("map SSR", () => {
 	it("renders the stage and controls on the server without loading an engine", () => {

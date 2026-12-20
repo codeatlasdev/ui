@@ -104,7 +104,7 @@
 
   function scaleFor(i: number): number {
     const el = iconEls[i];
-    if (!el || !isFinite(mouseY)) return 1;
+    if (!el || !Number.isFinite(mouseY)) return 1;
     const rect   = el.getBoundingClientRect();
     const center = rect.top + rect.height / 2;
     const dist   = Math.abs(mouseY - center);

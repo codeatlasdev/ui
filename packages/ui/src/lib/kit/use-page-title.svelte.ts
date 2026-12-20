@@ -1,8 +1,8 @@
 // ─── usePageTitle — SvelteKit-aware page title from NavModule config ──────────────
 
-import { toStore } from "svelte/store";
 // $app/state works on Kit >=2.12 and Kit 3 ($app/stores was removed in Kit 3).
 import { page } from "$app/state";
+import { toStore } from "svelte/store";
 import type { NavItem, NavModule } from "../components/AppShell/types.js";
 import { isNavSection } from "../components/AppShell/types.js";
 

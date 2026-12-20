@@ -71,8 +71,9 @@ export function findingFrom(
 }
 
 /** What a detector reports: `detect()` of `@codeatlasdev/ui/testing/detectors` and `auditAlive` return it. */
-export interface DetectedFinding
-	extends Partial<Pick<RuleFinding, "selector" | "rect" | "source" | "owner" | "viewport">> {
+export interface DetectedFinding extends Partial<
+	Pick<RuleFinding, "selector" | "rect" | "source" | "owner" | "viewport">
+> {
 	detector: string;
 	severity: RuleSeverity;
 	/** What was measured; the registry adds the rest. */

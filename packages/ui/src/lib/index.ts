@@ -517,13 +517,7 @@ export {
 	searchEmoji,
 	withTone,
 } from "./emoji/emoji.js";
-export type {
-	CustomEmoji,
-	EmojiDataset,
-	EmojiPick,
-	EmojiRow,
-	SkinTone,
-} from "./emoji/types.js";
+export type { CustomEmoji, EmojiDataset, EmojiPick, EmojiRow, SkinTone } from "./emoji/types.js";
 // ── STORES ────────────────────────────────────────────────────────────────────
 export type { DeepPartial, Locale, Messages, MessagesOverride } from "./i18n/index.js";
 export {

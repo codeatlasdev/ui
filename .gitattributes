@@ -1,4 +1,4 @@
-# LF everywhere, whatever core.autocrlf says: Biome and the frontmatter/regex tests expect it,
+# LF everywhere, whatever core.autocrlf says: the formatter and the frontmatter/regex tests expect it,
 # so a Windows checkout behaves like CI.
 * text=auto eol=lf
 

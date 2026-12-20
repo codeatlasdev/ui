@@ -55,7 +55,7 @@ type Apply = typeof import("../../../site/src/lib/apply-site.ts");
 type Output = typeof import("../../../site/src/components/theme/studio-output.ts");
 let site: Apply;
 let output: Output;
-let DEFAULT_STATE: typeof import("../../../site/src/components/theme/studio-state.ts")["DEFAULT_STATE"];
+let DEFAULT_STATE: (typeof import("../../../site/src/components/theme/studio-state.ts"))["DEFAULT_STATE"];
 beforeAll(async () => {
 	site = await import("../../../site/src/lib/apply-site.ts");
 	output = await import("../../../site/src/components/theme/studio-output.ts");

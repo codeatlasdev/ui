@@ -120,7 +120,7 @@ const MARGIN = 0.15;
 /** APCA-W3 0.0.98G constants. */
 const APCA = {
 	blkThrs: 0.022,
-	// biome-ignore lint/suspicious/noApproximativeNumericConstant: APCA's published constant is 1.414, not √2.
+	// oxlint-disable-next-line oxc/approx-constant -- APCA's published constant is 1.414, not √2.
 	blkClmp: 1.414,
 	normBG: 0.56,
 	normTXT: 0.57,
