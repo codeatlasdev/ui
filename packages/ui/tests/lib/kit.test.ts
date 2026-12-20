@@ -2,16 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, jest, mock, spyOn } from "
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createErrorHandler } from "../../src/lib/kit/create-error-handler.js";
-import type { caThemeHandle } from "../../src/lib/kit/theme-handle.js";
 import {
 	brandPresetCSS,
 	CA_THEME_MARKER,
 	THEME_SCRIPT,
 	themeHead,
 	themeScript,
-} from "../../src/lib/theme-script.js";
-import { CA_THEME_SCRIPT_TAG, caErrorPlugin, caThemePlugin } from "../../src/lib/vite-plugin.js";
+} from "../../src/lib/integrations/head/theme-script.js";
+import {
+	CA_THEME_SCRIPT_TAG,
+	caErrorPlugin,
+	caThemePlugin,
+} from "../../src/lib/integrations/vite.js";
+import { createErrorHandler } from "../../src/lib/kit/create-error-handler.js";
+import type { caThemeHandle } from "../../src/lib/kit/theme-handle.js";
 import { transformPage } from "../theme/theme-handle";
 
 /** A new instance of theme-handle.ts (its own once-per-process `warned` set); Bun keys modules by URL. */

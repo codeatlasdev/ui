@@ -9,7 +9,7 @@ import { build } from "astro";
 
 const PKG = join(import.meta.dir, "../..");
 const ROOT = join(PKG, "../..");
-const ASTRO_ENTRY = join(PKG, "src/lib/astro.ts");
+const ASTRO_ENTRY = join(PKG, "src/lib/integrations/astro/index.ts");
 const SEO_ENTRY = join(PKG, "src/lib/seo/index.ts");
 
 let root = "";

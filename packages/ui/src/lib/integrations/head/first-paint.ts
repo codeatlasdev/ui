@@ -1,4 +1,4 @@
-import { SEED_MAX_AGE, SEEDED_ATTRIBUTE, SESSION_KEY } from "./state/seed-keys.js";
+import { SEED_MAX_AGE, SEEDED_ATTRIBUTE, SESSION_KEY } from "../../state/seed-keys.js";
 
 // ─── Head helpers for the first paint (#973) ─────────────────────────────────
 // String helpers like `themeHead`/`seoHead`: put them in `<head>` (SvelteKit `transformPageChunk`,

@@ -10,7 +10,7 @@ import {
 	renderMark,
 	resolveBrand,
 	resvgOptions,
-} from "../../src/lib/brand.js";
+} from "../../src/lib/integrations/brand.js";
 import { iconLinks, ogCard } from "../../src/lib/seo/index.js";
 import { oklchToHex } from "../../src/lib/utils/palette-generator.js";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
@@ -307,7 +307,7 @@ describe("resvgOptions", () => {
 
 describe("recipes from the Node-safe vite entry (#148)", () => {
 	it("exports designStyle, DESIGN_STYLES and mergeTheme", async () => {
-		const vite = await import("../../src/lib/vite-plugin.js");
+		const vite = await import("../../src/lib/integrations/vite.js");
 		expect(typeof vite.designStyle).toBe("function");
 		expect(Object.keys(vite.DESIGN_STYLES)).toContain("liquid");
 		expect(vite.designStyle("liquid", { defaultPreset: "x" }).defaultPreset).toBe("x");

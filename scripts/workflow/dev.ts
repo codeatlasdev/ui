@@ -4,7 +4,7 @@
 // The full package build runs first, every time: it is content-hashed (0.1 s when nothing changed) and
 // it is the only step that writes the manifest, `components.json` and `bin`, which the site reads. The
 // watcher then runs with `--preserve-output`: without it, its first pass deletes dist/ and copies it
-// back file by file while the site's `predev` (brand.ts) imports dist/astro.js, which then fails on a
+// back file by file while the site's `predev` (brand.ts) imports dist/integrations/astro/index.js, which then fails on a
 // half-copied tree ("Cannot find module './seo/aeo.js'").
 // `bun install` first: a checkout that changed branch keeps the old node_modules, and the build then fails
 // on a dependency the new lockfile added (`Could not resolve "smol-toml"`). Under a second when current.

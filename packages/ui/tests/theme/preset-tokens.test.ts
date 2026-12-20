@@ -1,8 +1,8 @@
 import { describe, expect, it, spyOn } from "bun:test";
+import { caThemePlugin } from "../../src/lib/integrations/vite.js";
 import { presetContrastIssues } from "../../src/lib/theme/contrast.js";
 import { defineTheme, presetCSS, themeCSS } from "../../src/lib/theme/define.js";
 import { evalColor as parseCssColor } from "../../src/lib/utils/css-color-mix.js";
-import { caThemePlugin } from "../../src/lib/vite-plugin.js";
 
 // #374: preset role colors accept alpha / oklch / color-mix, and a preset carries domain tokens
 // (status, tier, channel...) that follow the scheme and the preset.

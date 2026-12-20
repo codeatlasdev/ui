@@ -14,9 +14,9 @@ import {
 	renderMark,
 	startupImagePlan,
 	startupImageSvg,
-} from "../../src/lib/brand.js";
+} from "../../src/lib/integrations/brand.js";
+import { themeScript } from "../../src/lib/integrations/head/theme-script.js";
 import { iconLinks } from "../../src/lib/seo/index.js";
-import { themeScript } from "../../src/lib/theme-script.js";
 import { defineTheme, themeCSS } from "../../src/lib/theme/define.js";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 import { brand, brandInput } from "./brand-fixture";

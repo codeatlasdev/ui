@@ -294,8 +294,8 @@ let failed = 0;
 const INLINE = [
 	{
 		name: "inline: theme init script (default theme)",
-		requires: "theme-script.js",
-		script: async () => (await import(join(dist, "theme-script.js"))).themeScript() as string,
+		requires: "integrations/head/theme-script.js",
+		script: (mod: { themeScript(): string }) => mod.themeScript(),
 	},
 ];
 
@@ -304,7 +304,7 @@ for (const e of INLINE) {
 		console.log(`skip   $e.name(not built)`);
 		continue;
 	}
-	const size = gzipSync(await e.script(), { level: 9 }).length;
+	const size = gzipSync(e.script(await import(join(dist, e.requires))), { level: 9 }).length;
 	const limit = limits[e.name];
 	if (limit === undefined && mode === "check") {
 		console.error(`FAIL   ${e.name}: no limit recorded; run \`bun run size:update\``);

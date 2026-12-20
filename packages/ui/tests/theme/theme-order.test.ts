@@ -12,9 +12,9 @@ import {
 import { join } from "node:path";
 import { build } from "astro";
 import { THEME_BOOT_HEAD } from "../../../../site/scripts/theme-boot.ts";
-import { headFirst } from "../../src/lib/head-first.ts";
+import { headFirst } from "../../src/lib/integrations/head/head-first.ts";
+import { type ThemeOptions, themeHead } from "../../src/lib/integrations/head/theme-script.ts";
 import { caThemeHandle } from "../../src/lib/kit/theme-handle.ts";
-import { type ThemeOptions, themeHead } from "../../src/lib/theme-script.ts";
 
 // The first paint wears the right theme only if every theme script has RUN before the browser parses
 // any CSS: a script after a stylesheet waits for it, and a slow link paints the wrong theme in between.
@@ -135,7 +135,7 @@ describe("Astro: caUI puts the theme before every stylesheet, bundled or inline"
 		writeFileSync(
 			join(root, "astro.config.mjs"),
 			`import { defineConfig } from "astro/config";
-import { caUI } from ${JSON.stringify(join(PKG, "src/lib/astro.ts"))};
+import { caUI } from ${JSON.stringify(join(PKG, "src/lib/integrations/astro/index.ts"))};
 export default defineConfig({ integrations: [caUI(${JSON.stringify(THEME)}, { head: ${JSON.stringify(THEME_BOOT_HEAD)} })], devToolbar: { enabled: false }, build: { inlineStylesheets: "always" } });
 `
 		);

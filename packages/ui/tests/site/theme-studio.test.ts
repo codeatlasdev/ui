@@ -36,7 +36,7 @@ import {
 	toThemeOptions,
 	undo,
 } from "../../../../site/src/components/theme/studio-state.js";
-import { themeScript } from "../../src/lib/theme-script.js";
+import { themeScript } from "../../src/lib/integrations/head/theme-script.js";
 import { defineTheme, themeCSS } from "../../src/lib/theme/define.js";
 import { DESIGN_STYLES, designStyle } from "../../src/lib/theme/styles.js";
 

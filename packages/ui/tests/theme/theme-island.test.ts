@@ -247,7 +247,7 @@ describe("caUI view-transition swap with islands (#352)", () => {
 	});
 
 	async function swapTo(next: string) {
-		const { caUI } = await import("../../src/lib/astro.js");
+		const { caUI } = await import("../../src/lib/integrations/astro/index.js");
 		let markup = "";
 		const hooks = caUI().hooks as unknown as {
 			"astro:config:setup": (o: {

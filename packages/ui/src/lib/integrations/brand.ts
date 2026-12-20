@@ -19,10 +19,10 @@ import { dirname, join, resolve } from "node:path";
 import type * as ResvgModule from "@resvg/resvg-js";
 import type * as PngToIcoModule from "png-to-ico";
 import type { Plugin } from "vite";
-import { type BrandDefinition, brandMarkSvg } from "./brand-model.js";
-import type { ThemeOptions } from "./theme-script.js";
-import { defaultPresetTokens, defineTheme } from "./theme/define.js";
-import { oklchToHex } from "./utils/palette-generator.js";
+import { type BrandDefinition, brandMarkSvg } from "../brand-model.js";
+import { defaultPresetTokens, defineTheme } from "../theme/define.js";
+import { oklchToHex } from "../utils/palette-generator.js";
+import type { ThemeOptions } from "./head/theme-script.js";
 
 /** Literal sRGB colors of one scheme. */
 export interface BrandColors {

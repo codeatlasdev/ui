@@ -35,16 +35,21 @@
  *   import { caThemeHandle } from '@codeatlasdev/ui/kit';
  *   export const handle = sequence(caThemeHandle());
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
-import { auditHooks } from "./dev/audit-plugin.js";
-import { type ErrorHtmlOptions, errorHtml } from "./kit/error-html.js";
+import { auditHooks } from "../dev/audit-plugin.js";
+import { type ErrorHtmlOptions, errorHtml } from "../kit/error-html.js";
+import { warnPresetContrast } from "../theme/contrast.js";
+import { defineTheme, SSR_NO_EXTERNAL } from "../theme/define.js";
+import {
+	CA_THEME_MARKER,
+	THEME_SCRIPT,
+	type ThemeOptions,
+	themeHead,
+} from "./head/theme-script.js";
 import { optionalPeerResolver } from "./optional-peer-resolver.js";
-import { CA_THEME_MARKER, THEME_SCRIPT, type ThemeOptions, themeHead } from "./theme-script.js";
-import { warnPresetContrast } from "./theme/contrast.js";
-import { defineTheme, SSR_NO_EXTERNAL } from "./theme/define.js";
 
 export type {
 	BrandAssets,
@@ -71,8 +76,8 @@ export {
 } from "./brand.js";
 // Node-side build tooling (astro.config, prebuild scripts) cannot import the `seo` barrel: it re-exports
 // `Seo.svelte`, which Node does not load. The social-card renderers are plain TypeScript, so re-export them here.
-export type { BrowserLike, OgCardOptions } from "./seo/og.js";
-export { OG_SIZE, ogCard, renderOgImage } from "./seo/og.js";
+export type { BrowserLike, OgCardOptions } from "../seo/og.js";
+export { OG_SIZE, ogCard, renderOgImage } from "../seo/og.js";
 export type {
 	FontDescriptor,
 	FontSpec,
@@ -80,12 +85,12 @@ export type {
 	PresetSizes,
 	ResolvedTheme,
 	ThemeDefinition,
-} from "./theme/define.js";
-export type { DesignStyleId } from "./theme/styles.js";
+} from "../theme/define.js";
+export type { DesignStyleId } from "../theme/styles.js";
 // Recipes are plain data: a shared theme.ts can use them from vite.config, which Node loads without
 // Svelte (the package root and `/kit` cannot be evaluated there).
-export { DESIGN_STYLES, designStyle, mergeTheme } from "./theme/styles.js";
-export type { ThemeOptions } from "./theme-script.js";
+export { DESIGN_STYLES, designStyle, mergeTheme } from "../theme/styles.js";
+export type { ThemeOptions } from "./head/theme-script.js";
 export { CA_THEME_MARKER };
 /** Ready-to-paste script tag for src/app.html (default amber/dark theme). */
 export const CA_THEME_SCRIPT_TAG = `<script id="${CA_THEME_MARKER}">${THEME_SCRIPT}</script>`;
@@ -238,8 +243,6 @@ export function caServiceWorkerPlugin(options: CaServiceWorkerPluginOptions = {}
 
 // ── caErrorPlugin ─────────────────────────────────────────────────────────────
 
-import { mkdirSync, writeFileSync } from "node:fs";
-
 export interface CaErrorPluginOptions extends ErrorHtmlOptions {
 	root?: string;
 	/** @default 'src/routes' */
@@ -263,7 +266,7 @@ export function caErrorPlugin(options: CaErrorPluginOptions = {}): Plugin {
 	const { routesDir = "src/routes", scaffold = false, scaffoldErrorHtml = true } = options;
 	const html = { theme: options.theme, locale: options.locale };
 
-	const templateDir = resolve(dirname(fileURLToPath(import.meta.url)), "kit/templates");
+	const templateDir = resolve(dirname(fileURLToPath(import.meta.url)), "../kit/templates");
 
 	let root = options.root ?? "";
 
@@ -301,7 +304,7 @@ function checkOrScaffold(
 		if (scaffold) {
 			const src = join(templateDir, "+error.svelte");
 			if (existsSync(src)) {
-				ensureDir(dirname(errorPageDest));
+				mkdirSync(dirname(errorPageDest), { recursive: true });
 				writeFileSync(errorPageDest, readFileSync(src, "utf-8"), "utf-8");
 				console.info(
 					`\n[codeatlasdev/ui] Scaffolded ${routesDir}/+error.svelte\n  Create your own to customise.\n`
@@ -322,7 +325,7 @@ function checkOrScaffold(
 	}
 
 	if (scaffoldErrorHtml && scaffold && !existsSync(errorHtmlDest)) {
-		ensureDir(dirname(errorHtmlDest));
+		mkdirSync(dirname(errorHtmlDest), { recursive: true });
 		writeFileSync(errorHtmlDest, errorHtml(html), "utf-8");
 		console.info(
 			`\n[codeatlasdev/ui] Scaffolded src/error.html (lang="${html.locale ?? "en"}")\n  Edit freely — won't be overwritten.\n`
@@ -332,8 +335,4 @@ function checkOrScaffold(
 				'[codeatlasdev/ui] src/error.html copy is English. Pass `locale` (e.g. caErrorPlugin({ scaffold: true, locale: "pt-BR" })) or translate it by hand.\n'
 			);
 	}
-}
-
-function ensureDir(dir: string): void {
-	if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
 }

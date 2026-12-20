@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "bun:test";
-import type { ThemeOptions } from "../theme-script.js";
+import type { ThemeOptions } from "../integrations/head/theme-script.js";
 
 const theme: ThemeOptions = {
 	presets: [{ id: "brand", color: "#00afea" }],
@@ -54,7 +54,7 @@ describe("colorScheme on the server (#729)", () => {
 		vi.resetModules();
 		vi.doMock("virtual:codeatlas-ui/head", () => ({ default: "<head-markup>", defaults: theme }));
 		// @ts-expect-error plain .js module without a declaration file
-		await import("../astro-middleware.js");
+		await import("../integrations/astro/middleware.js");
 		const { colorScheme } = await import("./color-scheme.svelte.js");
 		expect(colorScheme.preset).toBe("brand");
 		expect(colorScheme.style).toBe("flat");

@@ -2,7 +2,7 @@
 // Persists to localStorage. Applies .dark class + data-preset + data-style to <html>.
 // Storage keys and validation must stay in sync with theme-script.ts.
 
-import type { ThemeRuntime } from "../theme-script.js";
+import type { ThemeRuntime } from "../integrations/head/theme-script.js";
 import { type ColorScheme, SCHEMES, STYLES, type SurfaceStyle } from "../theme/define.js";
 import type { PresetId } from "../tokens/presets.js";
 import { scheduleChromeSync, startChromeSync } from "./chrome-sync.js";
