@@ -8,6 +8,10 @@ export const charts = defineGroup("charts", {
 		empty: "No data yet",
 		/** Accessible name of a chart whose data is loading (#1079). */
 		loading: "Loading chart",
+		/** TrendLine (#1889): the default name, and the image's name with the range and the last value. */
+		trend: "Trend",
+		trendSummary: (label: string, low: string, high: string, last: string) =>
+			`${label}: from ${low} to ${high}, last ${last}`,
 		/** ChartCard: accessible name of the series legend, the message of a chart that failed to load, and its retry button. */
 		legend: "Legend",
 		error: "Could not load the chart",
@@ -35,6 +39,8 @@ export const charts = defineGroup("charts", {
 		low: "Baixo",
 		empty: "Ainda sem dados",
 		loading: "Carregando gráfico",
+		trend: "Tendência",
+		trendSummary: (label, low, high, last) => `${label}: de ${low} a ${high}, último ${last}`,
 		legend: "Legenda",
 		error: "Não foi possível carregar o gráfico",
 		retry: "Tentar de novo",

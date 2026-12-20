@@ -375,6 +375,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.0.
 | [TreemapChart](./components/TreemapChart.md) | `@codeatlasdev/ui/charts` |  |
 | [TreeView](./components/TreeView.md) | `@codeatlasdev/ui` |  |
 | [TrendBadge](./components/TrendBadge.md) | `@codeatlasdev/ui` | TrendBadge: a signed percentage change as a Badge pill. |
+| [TrendLine](./components/TrendLine.md) | `@codeatlasdev/ui` | TrendLine: a sparkline as one inline SVG, for a KPI's trend (#1889). |
 | [Turnstile](./components/Turnstile.md) | `@codeatlasdev/ui/forms` |  |
 | [TypingIndicator](./components/TypingIndicator.md) | `@codeatlasdev/ui` |  |
 | [UnverifiedAppAlert](./components/UnverifiedAppAlert.md) | `@codeatlasdev/ui/consent` |  |

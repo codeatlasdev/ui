@@ -1244,6 +1244,12 @@ Tokens: `--ca-info-tip-max-width` (default `240px`).
 
 `.ca-trend-badge` is a `Badge` pill (`.ca-badge--inline`, tone `success`, `danger` or `neutral`, `--subtle`) with tabular numerals.
 
+## TrendLine
+
+`.ca-trend-line` `.ca-trend-line__svg` `.ca-trend-line__line` `.ca-trend-line__area` `.ca-trend-line__bar` `.ca-trend-line__dot` `.ca-trend-line__state` `.ca-trend-line__ghost` `.ca-trend-line__empty-label`
+
+One SVG stretched to the box (`--ca-trend-line-h`, the `height` prop). The colour is `--ca-trend-line-color` (set from `trend` or `color`, default `--ca-text-secondary`); the line keeps a 2px stroke at any size. `__dot` is a value with no neighbour, positioned over the SVG; `__state` holds the skeleton or the dashed "no data yet" placeholder.
+
 ## ActivityStrip
 
 `.ca-activity-strip` `.ca-activity-strip__caption` `.ca-activity-strip__plot` `.ca-activity-strip__col` `.ca-activity-strip__bar` `.ca-activity-strip__bar--a` `.ca-activity-strip__bar--b` `.ca-activity-strip__ticks` `.ca-activity-strip__tick` `.ca-activity-strip__mark` `.ca-activity-strip__empty` `.ca-activity-strip__ghost` `.ca-activity-strip__empty-label` `.ca-activity-strip__loading` `@keyframes ca-strip-grow`

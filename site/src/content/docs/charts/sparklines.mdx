@@ -49,3 +49,33 @@ A `null` (or `NaN`) in `data` is an hour, a day or a sample nobody measured. The
   { name: "loading", type: "boolean", default: "false", description: "Data is on its way: a skeleton in the same box, `aria-busy` on the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />
+
+## TrendLine: a sparkline with no chart library
+
+A KPI row is the first thing a dashboard paints, and the `Sparkline` above renders through ECharts: one trend line costs the `echarts` peer and a chunk of several hundred kilobytes. `TrendLine`, from the root entry, draws the same series as one inline SVG, with no chart library. The rules are the same as `Sparkline`'s: a `null` breaks the line, a lone value is a dot, zeros are a flat line, fewer than `minPoints` values is "no data yet". So are the `trend` colours. It has no tooltip; its accessible name gives the range and the last value ("Revenue: from 3 to 9, last 7"). Use the charts `Sparkline` when the line needs a tooltip.
+
+```svelte
+<script>
+  import { KpiCard, TrendLine } from "@codeatlasdev/ui";
+</script>
+
+<KpiCard title="Revenue" value={112000} format="currency" trend={18.4}>
+  {#snippet chart()}<TrendLine data={days} trend="up" label="Revenue, last 30 days" />{/snippet}
+</KpiCard>
+```
+
+<Props for="TrendLine" rows={[
+  { name: "data", type: "(number | null)[]", description: "Values, left to right. A null or NaN is a gap: the line breaks there." },
+  { name: "variant", type: "'line' | 'bar'", default: "'line'", description: "A line with a soft fill under it, or bars standing on zero." },
+  { name: "trend", type: "'up' | 'down' | 'neutral'", description: "Colours the series: success, error or the secondary text colour." },
+  { name: "color", type: "string", description: "Any CSS colour (a token too). Overrides trend." },
+  { name: "min", type: "number", description: "Bottom of the scale. Default: the lowest value, or 0 when it is lower." },
+  { name: "max", type: "number", description: "Top of the scale. Default: the highest value, or 0 when it is higher." },
+  { name: "label", type: "string", default: "'Trend'", description: "Accessible name, followed by the range and the last value." },
+  { name: "format", type: "(value: number) => string", description: "How a value is written in the accessible name. Default: the locale's number format." },
+  { name: "minPoints", type: "number", default: "4", description: "Fewer values than this is \"no data yet\": a dashed placeholder. Gaps do not count; zeros do." },
+  { name: "emptyLabel", type: "string", description: "Caption of the placeholder, also its accessible name." },
+  { name: "loading", type: "boolean", default: "false", description: "A skeleton in the same box." },
+  { name: "height", type: "string", default: "'48px'", description: "Any CSS length." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

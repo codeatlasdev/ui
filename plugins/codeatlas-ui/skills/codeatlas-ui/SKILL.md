@@ -58,7 +58,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | A board with drag between columns | [`Kanban`](./references/components/Kanban.md) | `@codeatlasdev/ui` |
 | Nothing here yet, nothing found | [`EmptyState`](./references/components/EmptyState.md) [`EmptyResults`](./references/components/EmptyResults.md) | `@codeatlasdev/ui` |
 | A status, a count, a label on a record | [`StatusChip`](./references/components/StatusChip.md) [`Badge`](./references/components/Badge.md) [`Chip`](./references/components/Chip.md) | `@codeatlasdev/ui` |
-| A number with its trend, a row of metrics | [`Stat`](./references/components/Stat.md) [`KpiCard`](./references/components/KpiCard.md) [`KpiGrid`](./references/components/KpiGrid.md) | `@codeatlasdev/ui` |
+| KPIs: number, trend line, a row | [`Stat`](./references/components/Stat.md) [`KpiCard`](./references/components/KpiCard.md) [`KpiGrid`](./references/components/KpiGrid.md) [`TrendLine`](./references/components/TrendLine.md) | `@codeatlasdev/ui` |
 | A chart | [`LineChart`](./references/components/LineChart.md) [`BarChart`](./references/components/BarChart.md) [`Sparkline`](./references/components/Sparkline.md) | `@codeatlasdev/ui/charts` |
 | A message after an action | [`Toaster`](./references/components/Toaster.md) | `@codeatlasdev/ui` |
 | An error that stays on screen | [`Alert`](./references/components/Alert.md) [`ErrorPage`](./references/components/ErrorPage.md) [`QueryError`](./references/components/QueryError.md) | `@codeatlasdev/ui` |
