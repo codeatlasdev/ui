@@ -4,7 +4,7 @@
   import { Eye, EyeOff } from '@lucide/svelte';
   import { uid } from '../../utils/index.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
-  import type { FieldVariant } from '../../theme/components.js';
+  import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { textField } from '../../i18n/groups/textField.js';

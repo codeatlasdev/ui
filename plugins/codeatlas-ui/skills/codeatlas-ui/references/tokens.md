@@ -82,7 +82,7 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-font-weight-semibold` | `600` |  |
 | `--ca-heading-case` | `none` |  |
 | `--ca-heading-tracking` | `-0.02em` |  |
-| `--ca-input-font-size` | `max(var(--ca-input-font-floor), var(--ca-font-size-body2))` | Text-entry controls: body2 and caption, floored on touch and narrow screens (--ca-input-font-floor). |
+| `--ca-input-font-size` | `max(var(--ca-input-font-floor), var(--ca-font-size-body2))` | Text-entry controls: body2 and caption, floored on touch (--ca-input-font-floor); `components.field.fontSize`… |
 | `--ca-input-font-size-sm` | `max(var(--ca-input-font-floor), var(--ca-font-size-caption))` |  |
 | `--ca-label-case` | `none` |  |
 | `--ca-label-tracking` | `0.01em` |  |

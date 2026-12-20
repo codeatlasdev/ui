@@ -10,8 +10,14 @@
  * existed, so a theme that sets none emits no CSS.
  */
 
-/** A CSS value: a length, number or `var(--ca-*)` reference. Numbers are unitless (weights, line-heights). */
-export type CssValue = string | number;
+import { type CssValue, put } from "./css-value.js";
+import {
+	type FieldThemeTokens,
+	type FieldTokens,
+	fieldThemeTokens,
+	type TextAreaTokens,
+	type TextFieldTokens,
+} from "./field-tokens.js";
 
 /** Typography and box tokens of one Button size. */
 export interface ButtonSizeTokens {
@@ -90,59 +96,11 @@ export interface AvatarTokens extends AvatarFallbackTokens {
 	>;
 }
 
-/** How a field is drawn, independent of the surface style. `outlined` is the style's own field. */
-export type FieldVariant = "outlined" | "filled" | "underline";
-
-export interface FieldTokens {
-	/** `--ca-<prefix>-gap`: space between label, box and hint. @default `--ca-space-1` */
-	gap?: CssValue;
-	/** `--ca-<prefix>-label-line-height` (`--ca-field-label-leading` on `components.field`). @default `--ca-line-height-snug` */
-	labelLeading?: CssValue;
-	/** `--ca-<prefix>-label-tracking`. @default inherited */
-	labelTracking?: CssValue;
-	/** `--ca-<prefix>-hint-leading`: line-height of the hint and error text. @default `--ca-line-height-snug` */
-	hintLeading?: CssValue;
-	/** `--ca-<prefix>-hint-tracking`. @default inherited */
-	hintTracking?: CssValue;
-	/** `--ca-<prefix>-letter-spacing` (`--ca-input-letter-spacing` on `components.field`): the text typed in the control. @default `normal` */
-	letterSpacing?: CssValue;
-	/** `--ca-<prefix>-line-height` (`--ca-input-line-height` on `components.field`): the text typed in the control. @default 1 */
-	lineHeight?: CssValue;
-}
-
-/** `components.field`: the shared field tokens plus the shape of every field. */
-export interface FieldThemeTokens extends FieldTokens {
-	/** `--ca-control-height`: height of every field and button. @default 36px */
-	height?: CssValue;
-	/** `--ca-radius-control`: corner of every field and button. @default `--ca-radius-md` (a field's `underline` variant squares only the field) */
-	radius?: CssValue;
-	/** `--ca-field-border-width`: border of every field. @default `--ca-border-width` */
-	borderWidth?: CssValue;
-	/** Look of every field (`data-ca-field` on `<html>`); a field's own `variant` prop wins. `outlined` writes nothing. @default "outlined" */
-	variant?: FieldVariant;
-}
-
-export interface TextFieldTokens extends FieldTokens {
-	/** `--ca-tf-reveal-size`: the password reveal button, square. @default `--ca-space-7` */
-	revealSize?: CssValue;
-	/** `--ca-tf-reveal-radius`. @default `--ca-radius-sm` */
-	revealRadius?: CssValue;
-	/** `--ca-tf-reveal-icon-size`: the eye icon. @default 16px (14px for `size="sm"`) */
-	revealIconSize?: CssValue;
-	/** `--ca-tf-error-ring`: `none` leaves the error state to the border colour. @default a 2px ring in the error colour at 18% */
-	errorRing?: CssValue;
-}
-
 export interface ProgressTokens {
 	/** `--ca-progress-track`. @default `--ca-outline-default` */
 	track?: CssValue;
 	/** `--ca-progress-bar`. @default `--ca-brand-main` */
 	bar?: CssValue;
-}
-
-export interface TextAreaTokens extends FieldTokens {
-	/** `--ca-ta-min-height`: the height of the visible box, border included. @default rows-based */
-	minHeight?: CssValue;
 }
 
 export interface CardTokens {
@@ -294,25 +252,6 @@ export interface ComponentTokens {
 
 const SIZES = ["sm", "md", "lg"] as const;
 
-function put(out: Record<string, string>, name: string, v: CssValue | undefined): void {
-	if (v !== undefined) out[name] = String(v);
-}
-
-/**
- * One field family. `--ca-field-*` is the shared layer; the text typed in the control keeps its
- * historical `--ca-input-*` names there, and `--ca-<prefix>-*` everywhere else.
- */
-function fieldTokens(out: Record<string, string>, prefix: string, f: FieldTokens): void {
-	const shared = prefix === "--ca-field";
-	put(out, `${prefix}-gap`, f.gap);
-	put(out, `${prefix}-${shared ? "label-leading" : "label-line-height"}`, f.labelLeading);
-	put(out, `${prefix}-label-tracking`, f.labelTracking);
-	put(out, `${prefix}-hint-leading`, f.hintLeading);
-	put(out, `${prefix}-hint-tracking`, f.hintTracking);
-	put(out, shared ? "--ca-input-letter-spacing" : `${prefix}-letter-spacing`, f.letterSpacing);
-	put(out, shared ? "--ca-input-line-height" : `${prefix}-line-height`, f.lineHeight);
-}
-
 function buttonSize(out: Record<string, string>, prefix: string, t: ButtonSizeTokens): void {
 	put(out, `${prefix}-height`, t.height);
 	put(out, `${prefix}-padding-x`, t.paddingX);
@@ -361,31 +300,9 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
-	for (const [prefix, f] of [
-		["--ca-field", c.field],
-		["--ca-tf", c.textField],
-		["--ca-ta", c.textArea],
-		["--ca-sel", c.select],
-		["--ca-cb", c.combobox],
-		["--ca-nf", c.numberField],
-	] as const)
-		if (f) fieldTokens(out, prefix, f);
-	const fd = c.field;
-	if (fd) {
-		put(out, "--ca-control-height", fd.height);
-		put(out, "--ca-radius-control", fd.radius);
-		put(out, "--ca-field-border-width", fd.borderWidth);
-	}
-	const tf = c.textField;
-	if (tf) {
-		put(out, "--ca-tf-reveal-size", tf.revealSize);
-		put(out, "--ca-tf-reveal-radius", tf.revealRadius);
-		put(out, "--ca-tf-reveal-icon-size", tf.revealIconSize);
-		put(out, "--ca-tf-error-ring", tf.errorRing);
-	}
+	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);
-	put(out, "--ca-ta-min-height", c.textArea?.minHeight);
 	const card = c.card;
 	if (card) {
 		put(out, "--ca-card-bg", card.bg);

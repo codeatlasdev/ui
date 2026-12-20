@@ -9,7 +9,7 @@
   import type { Component, Snippet } from 'svelte';
   import { X } from '@lucide/svelte';
   import DateSegments from './DateSegments.svelte';
-  import type { FieldVariant } from '../../theme/components.js';
+  import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
   import '../field-ring.css';
   import type { FieldState } from './field-state.svelte.js';

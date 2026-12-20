@@ -136,9 +136,10 @@
   --ca-app-h: var(--ca-vh);
   --ca-kb-inset: 0px;
   --ca-bottom-nav-h: 56px;
-  /* Text-entry controls. iOS Safari zooms into a focused field under 16px, so touch and narrow screens floor
-     every field's font size here (media query below). A field with a size of its own reads
-     `max(var(--ca-input-font-floor), var(--ca-font-size-…))`; the others read --ca-input-font-size (#1840). */
+  /* Text-entry controls. iOS Safari zooms into a focused field under 16px, so a coarse pointer floors every
+     field's font size here (media query below); a narrow desktop window has no such zoom and keeps the theme's
+     size (#1903). A field with a size of its own reads `max(var(--ca-input-font-floor), var(--ca-font-size-…))`;
+     the others read --ca-input-font-size (#1840). */
   --ca-input-font-floor: 0px;
 
   /* ── Shell layout ────────────────────────────────────────────────────── */
@@ -236,7 +237,8 @@
   --ca-font-size-dialog:  calc(1rem * var(--ca-font-scale));       /* 16px: dialog/drawer titles */
   --ca-font-size-lg:      calc(1.125rem * var(--ca-font-scale));   /* 18px: logo names, large UI labels */
   --ca-font-size-xl:      calc(1.375rem * var(--ca-font-scale));   /* 22px: auth headings, quote text */
-  /* Text-entry controls: body2 and caption, floored on touch and narrow screens (--ca-input-font-floor). */
+  /* Text-entry controls: body2 and caption, floored on touch (--ca-input-font-floor); `components.field.fontSize`
+     and `fontSizeSm` replace the sizes and keep the floor. */
   --ca-input-font-size:    max(var(--ca-input-font-floor), var(--ca-font-size-body2));
   --ca-input-font-size-sm: max(var(--ca-input-font-floor), var(--ca-font-size-caption));
   /* ── Radius ──────────────────────────────────────────────────────────── */
@@ -303,7 +305,7 @@
 /* The home indicator is behind an open keyboard. */
 [data-ca-keyboard] { --ca-safe-bottom: 0px; }
 
-@media (pointer: coarse), (max-width: 899.98px) {
+@media (pointer: coarse) {
   :root { --ca-input-font-floor: 16px; }
 }
 

@@ -6,7 +6,7 @@
   import type { Snippet } from 'svelte';
   import { uid } from '../../utils/index.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
-  import type { FieldVariant } from '../../theme/components.js';
+  import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
   import { common } from '../../i18n/groups/common.js';
   import { clamp } from '../../utils/math.js';
