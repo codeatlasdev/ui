@@ -39,7 +39,7 @@ export interface ThemeRuntime {
  * focus ring after a pointer, #1229) and replays runtime tokens. Those are written as
  * `:root:root:root{…}` (specificity 0,3,0): a brand preset's dark block is `.dark[data-preset]`
  * (0,2,0), so a plain `:root{…}` lost to it whatever the source order, and the tokens silently did
- * nothing in dark mode. Keep this in step with `RUNTIME_TOKENS_SELECTOR` in color-scheme.svelte.ts.
+ * nothing in dark mode. Keep this in step with `RUNTIME_TOKENS_SELECTOR` in stores/runtime-tokens.ts.
  *
  * Storage keys must stay in sync with color-scheme.svelte.ts.
  */

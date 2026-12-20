@@ -6,48 +6,21 @@ import type { ThemeRuntime } from "../integrations/head/theme-script.js";
 import { type ColorScheme, SCHEMES, STYLES, type SurfaceStyle } from "../theme/define.js";
 import type { PresetId } from "../tokens/presets.js";
 import { scheduleChromeSync, startChromeSync } from "./chrome-sync.js";
+import { command } from "./command.js";
+import { setRuntimeTokens } from "./runtime-tokens.js";
 import { themeDefaults } from "./theme-defaults.js";
+import { readStorage, writeStorage } from "./theme-storage.js";
 
 export type { ColorScheme, SurfaceStyle };
 
 const hasDOM = typeof document !== "undefined";
 
-/**
- * Selector of the runtime-tokens rule. `:root` repeated raises the specificity to 0,3,0, above a brand
- * preset's dark block (`.dark[data-preset]`, 0,2,0), so the tokens win in both schemes without
- * `!important`. Keep this in step with the replay in `theme-script.ts`.
- */
-const RUNTIME_TOKENS_SELECTOR = ":root:root:root";
 const runtime = (): ThemeRuntime | undefined => (hasDOM ? window.__caTheme : undefined);
 
 function resolveScheme(pref: ColorScheme): "light" | "dark" {
 	if (pref !== "system") return pref;
 	if (!hasDOM) return themeDefaults().scheme === "light" ? "light" : "dark";
 	return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-/**
- * Stored value if it is one of `ok`, else `fallback`. Invalid entries are removed. The server never reads it: Node 25+
- * defines `localStorage` and warns on the first access without `--localstorage-file`.
- */
-function readStorage<T>(key: string, ok: readonly T[], fallback: T): T {
-	if (!hasDOM) return fallback;
-	try {
-		const raw = localStorage.getItem(key);
-		if (raw === null) return fallback;
-		const v = JSON.parse(raw) as T;
-		if (ok.includes(v)) return v;
-		localStorage.removeItem(key);
-	} catch {}
-	return fallback;
-}
-
-// Private mode / quota errors must never break a theme switch.
-function writeStorage(key: string, value: unknown): void {
-	if (!hasDOM) return;
-	try {
-		localStorage.setItem(key, JSON.stringify(value));
-	} catch {}
 }
 
 function applyToDOM(resolved: "light" | "dark", preset: PresetId, style: SurfaceStyle): void {
@@ -107,28 +80,6 @@ function createColorSchemeStore() {
 		applyToDOM(resolved, preset, s);
 	}
 
-	/**
-	 * Runtime token overrides (e.g. a user-imported editor theme). Written to a single
-	 * `<style id="ca-runtime-tokens">`, persisted, and replayed by the init script before
-	 * first paint. Pass `{}` to clear.
-	 */
-	function setTokens(vars: Record<string, string>) {
-		const clean = Object.fromEntries(
-			Object.entries(vars).filter(([k, v]) => /^--ca-[\w-]+$/.test(k) && !/[{}<;]/.test(v))
-		);
-		writeStorage("ca-runtime-tokens", clean);
-		if (!hasDOM) return;
-		let el = document.getElementById("ca-runtime-tokens");
-		if (!el) {
-			el = document.createElement("style");
-			el.id = "ca-runtime-tokens";
-			document.head.appendChild(el);
-		}
-		el.textContent = `${RUNTIME_TOKENS_SELECTOR}{${Object.entries(clean)
-			.map(([k, v]) => `${k}:${v};`)
-			.join("")}}`;
-	}
-
 	let teardown: (() => void) | undefined;
 
 	/** Call in root +layout.svelte. Re-applies state to <html>; listeners attach once. Returns cleanup. */
@@ -173,12 +124,12 @@ function createColorSchemeStore() {
 		get presets() {
 			return known;
 		},
-		setPreference,
-		toggle: () => setPreference(resolved === "dark" ? "light" : "dark"),
-		setPreset,
-		setStyle,
-		setTokens,
-		init,
+		setPreference: command(setPreference),
+		toggle: command(() => setPreference(resolved === "dark" ? "light" : "dark")),
+		setPreset: command(setPreset),
+		setStyle: command(setStyle),
+		setTokens: command(setRuntimeTokens),
+		init: command(init),
 	};
 }
 
