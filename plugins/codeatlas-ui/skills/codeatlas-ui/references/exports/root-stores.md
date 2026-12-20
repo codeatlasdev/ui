@@ -69,7 +69,7 @@ The hotkeys registry. `hotkeys.register({ keys: "mod+k", handler })` binds a key
 
 ```ts
 const hotkeys: {
-  register: (options: HotkeyOptions) => (() => void);
+  register: (options: HotkeyOptions) => () => void;
   pushScope: (name: string) => () => void;
   readonly list: readonly HotkeyInfo[];
   readonly scopes: readonly string[];
@@ -141,7 +141,7 @@ const reducedTransparency: { readonly value: boolean; init: () => () => void; }
 Same as `hotkeys.register`.
 
 ```ts
-const registerHotkey: (options: HotkeyOptions) => (() => void)
+const registerHotkey: (options: HotkeyOptions) => () => void
 ```
 
 ## responsive
