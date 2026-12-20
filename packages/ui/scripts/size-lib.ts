@@ -65,6 +65,8 @@ export async function measure(
 	e: Entry
 ): Promise<{ gzip: number; modules: string[]; code: string }> {
 	const res = await build({
+		// The metafile's input paths are relative to this: `dist/...` from any caller's working directory.
+		absWorkingDir: join(dist, ".."),
 		metafile: true,
 		stdin: e.css
 			? { contents: `@import "./${e.css}";`, resolveDir: dist, loader: "css" }
