@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  /** Where `scrollToKey` puts the row: the top edge, the middle, the bottom edge, or the least movement that shows it. */
-  export type VirtualListAlign = 'start' | 'center' | 'end' | 'nearest';
+  import type { VirtualListAlign } from './geometry.js';
+  export type { VirtualListAlign };
   export interface VirtualListHandle {
     /**
      * Scrolls to the row with this key, even when it is far outside the rendered window or above rows
@@ -29,6 +29,7 @@
   import { virtualList } from '../../i18n/groups/virtualList.js';
   import { announce } from '../../utils/announce.js';
   import { observedBlockSize } from '../../utils/observed-size.js';
+  import { alignTop, indexAt, layoutOffsets } from './geometry.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
 
@@ -170,28 +171,9 @@
    */
   const offsets = $derived.by(() => {
     sizeVersion;
-    const out = new Array<number>(keys.length + 1);
-    let y = headH;
-    for (let i = 0; i < keys.length; i++) {
-      out[i] = y;
-      y += sizes.get(keys[i]) ?? estimate(i);
-    }
-    out[keys.length] = y;
-    return out;
+    return layoutOffsets(keys.length, (i) => sizes.get(keys[i]) ?? estimate(i), headH);
   });
   const total = $derived(offsets[offsets.length - 1] ?? 0);
-
-  /** Index of the row containing `y` (last row whose top is <= y). */
-  function indexAt(y: number, o: number[]) {
-    let lo = 0;
-    let hi = o.length - 2;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (o[mid] <= y) lo = mid;
-      else hi = mid - 1;
-    }
-    return Math.max(lo, 0);
-  }
 
   const range = $derived.by(() => {
     const n = keys.length;
@@ -317,27 +299,34 @@
     }));
   }
 
-  /** Tracks the header's height so it shifts every row offset (it is content, not an overlay). */
+  /**
+   * The header's height shifts every row offset (it is content, not an overlay). When it appears, resizes or
+   * leaves (the last page arrived), the row under the reader stays where it was (#1833).
+   */
+  function setHead(h: number) {
+    if (h === headH) return;
+    anchorBefore(true);
+    headH = h;
+    void restoreAnchor();
+  }
   function measureHead(el: HTMLElement) {
     // As laid out (the observer reports before the first paint): a list in a popover that scales in keeps its real offsets.
-    const ho = new ResizeObserver(([e]) => (headH = observedBlockSize(e)));
+    const ho = new ResizeObserver(([e]) => setHead(observedBlockSize(e)));
     ho.observe(el);
     return () => {
       ho.disconnect();
-      headH = 0;
+      setHead(0);
     };
   }
 
+  /**
+   * A mounted row is measured by the observer alone: its first report comes after this frame's layout, at the same
+   * rounding as every later one, and flushes once when the height is new (#1046). Reading the box here forced a
+   * layout per row and stored an unrounded height that never matched, so every remount re-laid out the list (#1833).
+   */
   function measure(el: HTMLElement, key: string | number) {
     observed.set(el, key);
     observer().observe(el);
-    const h = el.getBoundingClientRect().height;
-    if (h > 0 && sizes.get(key) !== h) {
-      sizes.set(key, h);
-      // Rows of the overscan are measured here and the observer then sees no change: without a
-      // flush the offsets learnt them only when they crossed the viewport edge, mid-gesture (#1046).
-      flush();
-    }
     return () => {
       observer().unobserve(el);
       observed.delete(el);
@@ -398,6 +387,9 @@
     const echo = selfScroll;
     selfScroll = false;
     if (!(echo && nearBottom())) atBottom = nearBottom();
+    // At the end by the user's own scroll: that is the pinned position now, so a later resize of the viewport
+    // re-pins instead of reading the gap it opened as the user scrolling away (#1833).
+    if (atBottom) pinnedAt = scroller.scrollTop;
     maybeLoad();
     scheduleWarm();
     scheduleReport();
@@ -503,18 +495,7 @@
   const pinRoom = (i: number) => (stickySeparators && heads.length > 0 && !heads.includes(i) ? sepH : 0);
   function wantTop(i: number, align: VirtualListAlign) {
     const el = scroller as HTMLElement;
-    const vh = el.clientHeight;
-    const rowTop = offsets[i];
-    const h = sizes.get(keys[i]) ?? estimate(i);
-    const start = rowTop - pinRoom(i);
-    if (align === 'center') return rowTop + h / 2 - vh / 2;
-    if (align === 'end') return rowTop + h - vh;
-    if (align === 'nearest') {
-      if (start < el.scrollTop) return start;
-      if (rowTop + h > el.scrollTop + vh) return rowTop + h - vh;
-      return el.scrollTop;
-    }
-    return start;
+    return alignTop(offsets[i], sizes.get(keys[i]) ?? estimate(i), el.clientHeight, el.scrollTop, pinRoom(i), align);
   }
   const settled = () => !flushing && !restoring;
 
@@ -681,10 +662,11 @@
     });
   });
 
-  // Keep the pinned tail pinned when a measured size changes at the bottom.
+  // Keep the pinned tail pinned when a measured size changes at the bottom, or the viewport resizes.
   $effect(() => {
     sizeVersion;
     total;
+    viewport;
     untrack(() => {
       if (started) queueMicrotask(pin);
     });
