@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts" generics="T">
-  import { onMount, tick } from 'svelte';
+  import { tick } from 'svelte';
   import { Plus } from '@lucide/svelte';
   import { editableList } from '../../i18n/groups/editableList.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -19,13 +19,12 @@
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
   import '../bare-button.css';
   import Button from '../Button/Button.svelte';
-  import Drawer from '../Drawer/Drawer.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   import DropdownMenuSeparator from '../DropdownMenu/DropdownMenuSeparator.svelte';
   import SearchField from '../SearchField/SearchField.svelte';
-  import Sheet from '../Sheet/Sheet.svelte';
   import SortableList, { type SortableListReorder } from '../SortableList/SortableList.svelte';
-  import { mediaBelow } from '../Layout/breakpoints.js';
+  import EditableListPanel from './EditableListPanel.svelte';
+  import './editable-list.css';
 
   interface Props {
     items: T[];
@@ -44,6 +43,20 @@
      * item in your data and return its id: the list opens it in the panel with its first field focused.
      */
     onadd?: (afterId?: string) => string | void | Promise<string | void>;
+    /**
+     * Add without creating first: return a new item (a draft) for `afterId` as `onadd` gets it. The panel edits it
+     * with `detail`; Save calls `oncreate`, Cancel drops it. For items whose required fields the server checks.
+     */
+    draft?: (afterId?: string) => T;
+    /** Awaited Save of a `draft`: put it in your data. Reject (or resolve `false`) and the panel stays open with an error. */
+    oncreate?: (item: T, afterId?: string) => Promise<boolean | void> | boolean | void;
+    /** Edit a row your own way (a dialog with a bigger form): the name and the menu's Edit call it instead of the panel. */
+    onedit?: (item: T) => void;
+    /**
+     * `list` (default): the rows scroll inside the list (`--ca-editable-list-max-height`). `page`: no inner scroller,
+     * the page scrolls and the header sticks under `--ca-sticky-top` (the app's fixed top chrome; default 0).
+     */
+    scroll?: 'list' | 'page';
     /** The whole new order, as ids. Leave it out for a list that does not reorder. */
     onreorder?: (ids: string[]) => void;
     /** Search shows above this many items. Default 15. */
@@ -82,6 +95,10 @@
     searchText,
     addLabel,
     onadd,
+    draft,
+    oncreate,
+    onedit,
+    scroll = 'list',
     onreorder,
     searchFrom = 15,
     canRemove,
@@ -117,29 +134,53 @@
   });
   const position = (it: T) => items.indexOf(it) + 1;
   const editing = $derived(editingId === undefined ? undefined : items.find((it) => getId(it) === editingId));
-
-  // Below 900px the panel is a bottom sheet. Server and first render are the side panel (closed: nothing to mismatch).
-  let narrow = $state(false);
-  onMount(() => {
-    const mq = matchMedia(mediaBelow('md'));
-    const sync = () => (narrow = mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  });
+  // A draft lives only here until `oncreate` accepts it; `$state` makes the fields `detail` binds reactive.
+  let drafting = $state<{ item: T; afterId?: string } | undefined>();
+  let saving = $state(false);
+  let saveFailed = $state(false);
+  const drafts = $derived(!!(draft && oncreate && detail));
+  const canAdd = $derived(!!onadd || drafts);
+  const canEdit = $derived(!!onedit || !!detail);
 
   const nameButton = (id: string) =>
     root?.querySelector<HTMLElement>(`[data-dnd-item="${CSS.escape(id)}"] .ca-editable-list__name`);
 
-  function openDetail(id: string) {
+  function openDetail(it: T) {
+    if (onedit) return onedit(it);
+    const id = getId(it);
     nameButton(id)?.focus({ preventScroll: true });
     editingId = id;
   }
-  function closeDetail() {
+  function closePanel() {
     editingId = undefined;
+    drafting = undefined;
+  }
+
+  /** An app callback succeeded: it neither threw nor resolved `false`. */
+  async function accepted(run: () => unknown) {
+    try {
+      return (await run()) !== false;
+    } catch {
+      return false;
+    }
+  }
+
+  async function save() {
+    if (!drafting) return;
+    const { item, afterId } = drafting;
+    saving = true;
+    const ok = await accepted(() => oncreate?.(item, afterId));
+    saving = false;
+    saveFailed = !ok;
+    if (ok) drafting = undefined;
   }
 
   async function add(afterId?: string) {
+    if (draft && drafts) {
+      saveFailed = false;
+      drafting = { item: draft(afterId), afterId };
+      return;
+    }
     const id = await onadd?.(afterId);
     if (typeof id === 'string' && detail) {
       await tick();
@@ -155,13 +196,7 @@
     onreorder(ids);
   }
 
-  async function runRemove(it: T) {
-    try {
-      return (await onremove?.(it)) !== false;
-    } catch {
-      return false;
-    }
-  }
+  const runRemove = (it: T) => accepted(() => onremove?.(it));
   function ask(it: T) {
     removeFailed = false;
     if (needsConfirm && !needsConfirm(it)) {
@@ -183,19 +218,9 @@
     removeFailed = !ok;
     return ok;
   }
-
-  // The first field of the panel takes focus once it is open (a dialog would pick its close button).
-  const focusFirst = (node: HTMLElement) => {
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() =>
-        node.querySelector<HTMLElement>('input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [role=combobox]')?.focus()
-      );
-    });
-    return () => cancelAnimationFrame(frame);
-  };
 </script>
 
-<div bind:this={root} class="ca-editable-list {className}">
+<div bind:this={root} class="ca-editable-list {className}" data-scroll={scroll}>
   <div class="ca-editable-list__header">
     <h3 class="ca-editable-list__title" id="{uid}-title">{label}</h3>
     {#if total > searchFrom}
@@ -206,7 +231,7 @@
         {/if}
       </div>
     {/if}
-    {#if onadd}
+    {#if canAdd}
       <Button size="sm" onclick={() => add()}>
         {#snippet leading()}<Plus size={16} aria-hidden="true" />{/snippet}
         {addLabel ?? t().editableList.add}
@@ -236,15 +261,14 @@
         onreorder={reorder}
       >
         {#snippet item(it)}
-          {@const id = getId(it)}
           <div class="ca-editable-list__row">
             {#if leading}<span class="ca-editable-list__leading">{@render leading(it)}</span>{/if}
-            {#if detail}
+            {#if canEdit}
               <button
                 type="button"
                 class="ca-x-bare-button ca-editable-list__name"
                 title={nameOf(it)}
-                onclick={() => openDetail(id)}
+                onclick={() => openDetail(it)}
               >{nameOf(it)}</button>
             {:else}
               <span class="ca-editable-list__name" title={nameOf(it)}>{nameOf(it)}</span>
@@ -255,10 +279,10 @@
         {/snippet}
         {#snippet menuItems(it)}
           {@const id = getId(it)}
-          {#if detail}
-            <DropdownMenuItem onclick={() => openDetail(id)}>{t().editableList.edit}</DropdownMenuItem>
+          {#if canEdit}
+            <DropdownMenuItem onclick={() => openDetail(it)}>{t().editableList.edit}</DropdownMenuItem>
           {/if}
-          {#if onadd}
+          {#if canAdd}
             <DropdownMenuItem onclick={() => add(id)}>{t().editableList.addBelow}</DropdownMenuItem>
           {/if}
           {#if onremove}
@@ -276,18 +300,18 @@
 </div>
 
 {#if detail}
-  {#snippet panel(it: T)}
-    <div class="ca-editable-list__panel" {@attach focusFirst}>{@render detail(it)}</div>
+  {@const it = drafting?.item ?? (onedit ? undefined : editing)}
+  {#snippet draftActions()}
+    {#if saveFailed}<p class="ca-editable-list__error" role="alert">{t().editableList.saveFailed}</p>{/if}
+    <Button variant="ghost" disabled={saving} onclick={closePanel}>{t().editableList.cancel}</Button>
+    <Button variant="filled" loading={saving} onclick={save}>{t().editableList.save}</Button>
   {/snippet}
-  {#if narrow}
-    <Sheet open={!!editing} title={editing ? t().editableList.editTitle(nameOf(editing)) : ''} onclose={closeDetail}>
-      {#if editing}{@render panel(editing)}{/if}
-    </Sheet>
-  {:else}
-    <Drawer open={!!editing} title={editing ? t().editableList.editTitle(nameOf(editing)) : ''} onOpenChange={(o) => !o && closeDetail()}>
-      {#if editing}{@render panel(editing)}{/if}
-    </Drawer>
-  {/if}
+  <EditableListPanel
+    open={!!it}
+    title={drafting ? (addLabel ?? t().editableList.add) : editing ? t().editableList.editTitle(nameOf(editing)) : ''}
+    onclose={closePanel}
+    footer={drafting ? draftActions : undefined}
+  >{#if it}{@render detail(it)}{/if}</EditableListPanel>
 {/if}
 
 {#if onremove}
@@ -306,54 +330,3 @@
     {#if removeFailed}<p class="ca-editable-list__error" role="alert">{t().editableList.failed}</p>{/if}
   </AlertDialog>
 {/if}
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-  .ca-editable-list { container-type: inline-size; container-name: ca-editable-list; min-width: 0; }
-
-  .ca-editable-list__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ca-space-2);
-    padding-block-end: var(--ca-space-2);
-  }
-  .ca-editable-list__title { margin: 0; margin-inline-end: auto; font-size: var(--ca-font-size-body1); font-weight: 600; color: var(--ca-text-primary); }
-  .ca-editable-list__search { display: flex; align-items: center; gap: var(--ca-space-2); flex: 1 1 12rem; max-width: 20rem; }
-  .ca-editable-list__count { flex: none; font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; color: var(--ca-text-secondary); }
-
-  /* The list is its own scroll region: the header stays where it is, so Add is always in the window. */
-  .ca-editable-list__scroll { max-height: var(--ca-editable-list-max-height, min(70dvh, 40rem)); overflow-y: auto; overscroll-behavior: contain; }
-
-  .ca-editable-list__empty { margin: 0; padding-block: var(--ca-space-4); font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); display: grid; justify-items: start; gap: var(--ca-space-2); }
-  .ca-editable-list__empty p { margin: 0; }
-
-  /* leading · name (the one elastic column) · tag · meta. Nothing overlaps at any width: the name truncates. */
-  .ca-editable-list__row { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
-  .ca-editable-list__leading { flex: none; display: inline-flex; align-items: center; }
-  /* Wraps when it does not fit (200% text, WCAG 1.4.12 spacing: #1859); a one-line name keeps the touch-target row.
-     The ring is drawn inside: the list's scroller clips anything outside the first and last rows. */
-  .ca-editable-list__name {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    font-size: var(--ca-font-size-body2);
-    line-height: var(--ca-line-height-snug);
-    color: var(--ca-text-primary);
-    border-radius: var(--ca-radius-sm);
-    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-  }
-  button.ca-editable-list__name { display: flex; align-items: center; min-height: var(--ca-touch-target); }
-  button.ca-editable-list__name:hover { text-decoration: underline; }
-  .ca-editable-list__tag { flex: none; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
-  .ca-editable-list__meta { flex: none; font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; color: var(--ca-text-secondary); text-align: end; }
-  @container ca-editable-list (max-width: 480px) {
-    .ca-editable-list__tag { display: none; }
-  }
-
-  .ca-editable-list__reason { display: block; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
-  .ca-editable-list__panel { display: grid; gap: var(--ca-space-3); }
-  .ca-editable-list__error { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-semantic-error); }
-}
-</style>

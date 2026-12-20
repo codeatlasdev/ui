@@ -1,0 +1,57 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-editable-list { container-type: inline-size; container-name: ca-editable-list; min-width: 0; }
+
+  .ca-editable-list__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ca-space-2);
+    padding-block-end: var(--ca-space-2);
+  }
+  .ca-editable-list__title { margin: 0; margin-inline-end: auto; font-size: var(--ca-font-size-body1); font-weight: 600; color: var(--ca-text-primary); }
+  .ca-editable-list__search { display: flex; align-items: center; gap: var(--ca-space-2); flex: 1 1 12rem; max-width: 20rem; }
+  .ca-editable-list__count { flex: none; font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; color: var(--ca-text-secondary); }
+
+  /* `list`: the rows are their own scroll region, so the header (and Add) stays in the window. `page`: the page
+     scrolls (no wheel trapped at the list's end) and the header sticks under the app's fixed top chrome. */
+  .ca-editable-list[data-scroll='list'] .ca-editable-list__scroll { max-height: var(--ca-editable-list-max-height, min(70dvh, 40rem)); overflow-y: auto; overscroll-behavior: contain; }
+  .ca-editable-list[data-scroll='page'] .ca-editable-list__header {
+    position: sticky;
+    top: var(--ca-sticky-top, 0px);
+    z-index: var(--ca-z-sticky);
+    padding-block-start: var(--ca-space-2);
+    background: var(--ca-editable-list-header-bg, var(--ca-surface-base));
+  }
+
+  .ca-editable-list__empty { margin: 0; padding-block: var(--ca-space-4); font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); display: grid; justify-items: start; gap: var(--ca-space-2); }
+  .ca-editable-list__empty p { margin: 0; }
+
+  /* leading · name (the one elastic column) · tag · meta. Nothing overlaps at any width: the name truncates. */
+  .ca-editable-list__row { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
+  .ca-editable-list__leading { flex: none; display: inline-flex; align-items: center; }
+  /* Wraps when it does not fit (200% text, WCAG 1.4.12 spacing: #1859); a one-line name keeps the touch-target row.
+     The ring is drawn inside: the list's scroller clips anything outside the first and last rows. */
+  /* Under the root (0,2,0): beats `.ca-x-bare-button`'s `color: inherit` whatever the bundle order. */
+  .ca-editable-list .ca-editable-list__name {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--ca-font-size-body2);
+    line-height: var(--ca-line-height-snug);
+    color: var(--ca-text-primary);
+    border-radius: var(--ca-radius-sm);
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+  }
+  .ca-editable-list button.ca-editable-list__name { display: flex; align-items: center; min-height: var(--ca-touch-target); }
+  .ca-editable-list button.ca-editable-list__name:hover { text-decoration: underline; }
+  .ca-editable-list__tag { flex: none; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .ca-editable-list__meta { flex: none; font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; color: var(--ca-text-secondary); text-align: end; }
+  @container ca-editable-list (max-width: 480px) {
+    .ca-editable-list__tag { display: none; }
+  }
+
+  .ca-editable-list__panel { display: grid; gap: var(--ca-space-3); }
+  .ca-editable-list__reason { display: block; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .ca-editable-list__error { margin: 0; margin-inline-end: auto; font-size: var(--ca-font-size-caption); color: var(--ca-semantic-error); }
+}

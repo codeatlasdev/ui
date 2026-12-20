@@ -658,7 +658,7 @@ State attribute on the root: `data-editing`.
 
 `.ca-editable-list` `.ca-editable-list__empty` `.ca-editable-list__count` `.ca-editable-list__header` `.ca-editable-list__leading` `.ca-editable-list__meta` `.ca-editable-list__name` `.ca-editable-list__panel` `.ca-editable-list__reason` `.ca-editable-list__row` `.ca-editable-list__scroll` `.ca-editable-list__search` `.ca-editable-list__tag` `.ca-editable-list__title` `.ca-editable-list__error`
 
-The list is a container (`ca-editable-list`): the tag hides under 480px of its own width. Token: `--ca-editable-list-max-height` (the scroll region, default `min(70dvh, 40rem)`). `SortableList` takes `data-variant="rows"` (flat 44px rows).
+The list is a container (`ca-editable-list`): the tag hides under 480px of its own width. `data-scroll="list|page"` (the `scroll` prop) on the root. Tokens: `--ca-editable-list-max-height` (the scroll region with `scroll="list"`, default `min(70dvh, 40rem)`), `--ca-editable-list-header-bg` (the sticky header with `scroll="page"`, default `--ca-surface-base`; it sticks under `--ca-sticky-top`). `SortableList` takes `data-variant="rows"` (flat 44px rows).
 
 ## FeedList
 
