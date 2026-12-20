@@ -290,7 +290,7 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 	{ need: "A board with drag between columns", use: ["Kanban"] },
 	{ need: "Nothing here yet, nothing found", use: ["EmptyState", "EmptyResults"] },
 	{ need: "A status, a count, a label on a record", use: ["StatusChip", "Badge", "Chip"] },
-	{ need: "A number with its trend, a row of metrics", use: ["Stat", "KpiCard", "KpiGrid"] },
+	{ need: "KPIs: number, trend line, a row", use: ["Stat", "KpiCard", "KpiGrid", "TrendLine"] },
 	{ need: "A chart", use: ["LineChart", "BarChart", "Sparkline"] },
 	{ need: "A message after an action", use: ["Toaster"] },
 	{ need: "An error that stays on screen", use: ["Alert", "ErrorPage", "QueryError"] },

@@ -20,16 +20,14 @@ export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelt
 export { default as AccountMenu } from "./components/AccountMenu/AccountMenu.svelte";
 export type { ActivityStripItem } from "./components/ActivityStrip/ActivityStrip.svelte";
 export { default as ActivityStrip } from "./components/ActivityStrip/ActivityStrip.svelte";
-export type { DiffBarsItem } from "./components/ActivityStrip/DiffBars.svelte";
-export { default as DiffBars } from "./components/ActivityStrip/DiffBars.svelte";
+export { default as DiffBars, type DiffBarsItem } from "./components/ActivityStrip/DiffBars.svelte";
 export { default as Alert } from "./components/Alert/Alert.svelte";
 export { default as AlertDialog } from "./components/AlertDialog/AlertDialog.svelte";
 export { default as AppForm } from "./components/AppForm/AppForm.svelte";
 // ── PAGE LAYOUTS (use these to compose screens) ───────────────────────────────
 export { default as AppList } from "./components/AppList/AppList.svelte";
 export { default as AppSettings } from "./components/AppSettings/AppSettings.svelte";
-export type { ActionBarItem } from "./components/AppShell/ActionBar.svelte";
-export { default as ActionBar } from "./components/AppShell/ActionBar.svelte";
+export { default as ActionBar, type ActionBarItem } from "./components/AppShell/ActionBar.svelte";
 // ── APP SHELL (authenticated root layout) ────────────────────────────────────
 export { default as AppShellLayout } from "./components/AppShell/AppShellLayout.svelte";
 export { default as BottomNav } from "./components/AppShell/BottomNav.svelte";
@@ -92,8 +90,7 @@ export { default as Avatar } from "./components/Avatar/Avatar.svelte";
 export { default as AvatarGroup } from "./components/Avatar/AvatarGroup.svelte";
 export { default as Badge } from "./components/Badge/Badge.svelte";
 export { default as BetaBadge } from "./components/BetaBadge/BetaBadge.svelte";
-export type { BoundaryShape } from "./components/Boundary/Boundary.svelte";
-export { default as Boundary } from "./components/Boundary/Boundary.svelte";
+export { default as Boundary, type BoundaryShape } from "./components/Boundary/Boundary.svelte";
 // ── GLASS SURFACES ────────────────────────────────────────────────────────────
 export { default as Box } from "./components/Box/Box.svelte";
 export { default as BrandMark } from "./components/BrandMark/BrandMark.svelte";
@@ -169,15 +166,13 @@ export type { CheckoutStepItem } from "./components/CheckoutSteps/CheckoutSteps.
 export { default as CheckoutSteps } from "./components/CheckoutSteps/CheckoutSteps.svelte";
 export { default as Chip } from "./components/Chip/Chip.svelte";
 export { default as ChipRow } from "./components/Chip/ChipRow.svelte";
-export type { ChipGroupItem } from "./components/ChipGroup/ChipGroup.svelte";
-export { default as ChipGroup } from "./components/ChipGroup/ChipGroup.svelte";
+export { default as ChipGroup, type ChipGroupItem } from "./components/ChipGroup/ChipGroup.svelte";
 export { default as ClampedText } from "./components/ClampedText/ClampedText.svelte";
 export { default as Collapsible } from "./components/Collapsible/Collapsible.svelte";
 export { default as CollectionGroup } from "./components/CollectionGroup/CollectionGroup.svelte";
 export { default as ColorField } from "./components/ColorField/ColorField.svelte";
 export { default as ColorPicker } from "./components/ColorPicker/ColorPicker.svelte";
-export type { ComboboxOption } from "./components/Combobox/Combobox.svelte";
-export { default as Combobox } from "./components/Combobox/Combobox.svelte";
+export { default as Combobox, type ComboboxOption } from "./components/Combobox/Combobox.svelte";
 export type {
 	CommandResult,
 	PaletteCommand,
@@ -229,8 +224,7 @@ export {
 	today,
 	ZonedDateTime,
 } from "./components/Date/index.js";
-export type { Device } from "./components/DeviceList/DeviceList.svelte";
-export { default as DeviceList } from "./components/DeviceList/DeviceList.svelte";
+export { default as DeviceList, type Device } from "./components/DeviceList/DeviceList.svelte";
 // ── OVERLAYS & NAVIGATION ─────────────────────────────────────────────────────
 export { default as Dialog } from "./components/Dialog/Dialog.svelte";
 export type { DisplaySection } from "./components/DisplayOptions/DisplayOptions.svelte";
@@ -352,15 +346,13 @@ export type {
 	Responsive,
 	Space,
 } from "./components/Layout/layout.js";
-export type { LightboxItem } from "./components/Lightbox/Lightbox.svelte";
-export { default as Lightbox } from "./components/Lightbox/Lightbox.svelte";
+export { default as Lightbox, type LightboxItem } from "./components/Lightbox/Lightbox.svelte";
 export { default as LiquidGlass } from "./components/LiquidGlass/LiquidGlass.svelte";
 export { default as LiveList } from "./components/LiveList/LiveList.svelte";
 export { default as LoadingBoundary } from "./components/LoadingBoundary/LoadingBoundary.svelte";
 export { default as LocaleSwitcher } from "./components/LocaleSwitcher/LocaleSwitcher.svelte";
 export { default as MasterDetail } from "./components/MasterDetail/MasterDetail.svelte";
-export type { MediaGridItem } from "./components/MediaGrid/MediaGrid.svelte";
-export { default as MediaGrid } from "./components/MediaGrid/MediaGrid.svelte";
+export { default as MediaGrid, type MediaGridItem } from "./components/MediaGrid/MediaGrid.svelte";
 export { default as Menubar } from "./components/Menubar/Menubar.svelte";
 export { default as MenubarMenu } from "./components/Menubar/MenubarMenu.svelte";
 export { default as MessageBubble } from "./components/MessageBubble/MessageBubble.svelte";
@@ -405,8 +397,7 @@ export { default as PropertyRow } from "./components/PropertyList/PropertyRow.sv
 export { default as PullToRefresh } from "./components/PullToRefresh/PullToRefresh.svelte";
 export { default as PulseDot } from "./components/PulseDot/PulseDot.svelte";
 export { default as QuietHoursField } from "./components/QuietHoursField/QuietHoursField.svelte";
-export type { RadioItem } from "./components/RadioGroup/RadioGroup.svelte";
-export { default as RadioGroup } from "./components/RadioGroup/RadioGroup.svelte";
+export { default as RadioGroup, type RadioItem } from "./components/RadioGroup/RadioGroup.svelte";
 export { default as RangeHistogram } from "./components/RangeHistogram/RangeHistogram.svelte";
 export { default as Rating } from "./components/Rating/Rating.svelte";
 export { default as RecordCell } from "./components/RecordList/RecordCell.svelte";
@@ -457,8 +448,7 @@ export { default as SplashScreen } from "./components/SplashScreen/SplashScreen.
 export { default as Stack } from "./components/Stack/Stack.svelte";
 export { default as Stat } from "./components/Stat/Stat.svelte";
 export { default as StatusChip } from "./components/StatusChip/StatusChip.svelte";
-export type { StepItem } from "./components/Stepper/Stepper.svelte";
-export { default as Stepper } from "./components/Stepper/Stepper.svelte";
+export { default as Stepper, type StepItem } from "./components/Stepper/Stepper.svelte";
 export { default as StickyActions } from "./components/StickyActions/StickyActions.svelte";
 export { default as StrikeThrough } from "./components/StrikeThrough/StrikeThrough.svelte";
 export { default as Surface } from "./components/Surface/Surface.svelte";
@@ -483,8 +473,8 @@ export { default as TextArea } from "./components/TextArea/TextArea.svelte";
 export { default as TextField } from "./components/TextField/TextField.svelte";
 export { default as ThemeIsland } from "./components/ThemeIsland/ThemeIsland.svelte";
 export { default as ThemeToggle } from "./components/ThemeToggle/ThemeToggle.svelte";
-export type { TimelineItem } from "./components/Timeline/Timeline.svelte";
-export { default as Timeline } from "./components/Timeline/Timeline.svelte";
+export { default as Timeline, type TimelineItem } from "./components/Timeline/Timeline.svelte";
+export { default as TrendLine } from "./components/TrendLine/TrendLine.svelte";
 export { default as Tip } from "./components/Tip/Tip.svelte";
 // ── FEEDBACK ──────────────────────────────────────────────────────────────────
 export { default as Toaster } from "./components/Toast/Toaster.svelte";

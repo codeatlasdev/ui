@@ -39,9 +39,9 @@
     /** Tint of the icon tile (`iconStyle="tile"` only). Default `brand`. */
     tone?: 'brand' | 'success' | 'warning' | 'error';
     /**
-     * A chart under the number, usually `<Sparkline data={...} />` from `@codeatlasdev/ui/charts`.
-     * A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core
-     * entry. Give the chart its own accessible name when it carries information.
+     * A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts
+     * `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts`
+     * peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
      */
     chart?: Snippet;
     /** Loading placeholder: same size as the loaded card, announced as busy. */

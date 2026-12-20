@@ -1,12 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import {
-	candleRows,
-	funnelRows,
-	sankeyNodes,
-	sparkGaps,
-	sparkStatus,
-	treemapLeaves,
-} from "../../src/lib/charts/shapes.js";
+import { candleRows, funnelRows, sankeyNodes, treemapLeaves } from "../../src/lib/charts/shapes.js";
+import { sparkGaps, sparkStatus } from "../../src/lib/utils/spark.js";
 
 // #776: the text alternative of each canvas chart is derived from the same data as the picture, so
 // these shapes are what a screen reader gets. They must not drift from what the chart draws.

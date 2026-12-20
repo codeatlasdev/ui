@@ -43,7 +43,7 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
 
 `trend` is a relative percent change (`12.4` renders `+12.4%`), computed by you: a metric that went from 80 to 90 passes `12.5`, not `10`. By default a rise is green and a fall red. `trendTone="positive-down"` flips the colour for metrics where down is good (churn, cost, latency); the arrow still follows the sign and the accessible label says "better" or "worse". `trendTone="neutral"` judges neither way. Do not omit `trend` to avoid a wrong colour.
 
-`chart` is a snippet, usually `<Sparkline data={...} />` from `@codeatlasdev/ui/charts` (it needs the `echarts` peer). It is not a data prop because the charts subpath stays out of the core entry. The sparkline colour comes from its own `trend` (`"up"` is green), independent of `trendTone`: for a falling churn give the `Sparkline` `trend="up"`. Do not compose `Card` + `Stat` + `Sparkline` for this tile.
+`chart` is a snippet, usually `<TrendLine data={...} />` from the root entry: one SVG, no chart library, so a KPI row ships no ECharts. Use `<Sparkline>` from `@codeatlasdev/ui/charts` (it needs the `echarts` peer) when the line needs a tooltip. It is not a data prop because the charts subpath stays out of the core entry. The sparkline colour comes from its own `trend` (`"up"` is green), independent of `trendTone`: for a falling churn give the `Sparkline` `trend="up"`. Do not compose `Card` + `Stat` + `Sparkline` for this tile.
 
 **Context by default.** A number alone does not say whether it is good: give every card a `hint` or a `trend`. Dev builds warn once per title when a card has neither (silence it with `hint=""`). **Counting.** When `value` changes the number counts from the old one to the new in 350 ms with tabular numerals, so the width does not jump; the first render, `animate={false}` and `prefers-reduced-motion` skip it, and a screen reader hears the final value at once. **No data.** `value={null}` shows "No data" (`Sem dados` in pt-BR) in a card exactly as tall as one with a number. For a placeholder while loading see `KpiSkeleton` in [KpiGrid](/docs/layout/kpi-grid/).
 
@@ -60,7 +60,7 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
   { name: "icon", type: "IconSource", description: "Lucide icon. Size and color are managed by the card. A snippet (`{#snippet icon()}…{/snippet}`) is drawn as written, color still managed." },
   { name: "iconStyle", type: "'corner' | 'tile'", default: "'corner'", description: "`corner`: the bare 16px icon in the top corner. `tile`: a tinted rounded square above the label, with the large number size." },
   { name: "tone", type: "'brand' | 'success' | 'warning' | 'error'", default: "'brand'", description: "Tint of the icon tile (`iconStyle=\"tile\"` only)." },
-  { name: "chart", type: "Snippet", description: "A chart under the number, usually a `Sparkline` from `@codeatlasdev/ui/charts`. Give it an accessible name when it carries information." },
+  { name: "chart", type: "Snippet", description: "A chart under the number, usually a `TrendLine` (no chart library), or the charts `Sparkline` for a tooltip. Give it an accessible name when it carries information." },
   { name: "skeleton", type: "boolean", default: "false", description: "Loading placeholder with the exact size of the loaded card. See Skeleton." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

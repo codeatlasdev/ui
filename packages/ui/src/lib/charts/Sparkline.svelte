@@ -5,7 +5,7 @@
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { lineSeries } from "./series/line.js";
 	import { barSeries } from "./series/bar.js";
-	import { sparkGaps, sparkStatus } from "./shapes.js";
+	import { sparkGaps, sparkStatus } from "../utils/spark.js";
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
 	import { chartTokens } from "./tokens.js";

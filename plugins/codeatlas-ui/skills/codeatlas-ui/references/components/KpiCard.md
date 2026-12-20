@@ -22,7 +22,7 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded card, announced as busy. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `chart`: A chart under the number, usually `<Sparkline data={...} />` from `@codeatlasdev/ui/charts`. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
+Snippets: `chart`: A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
 
 Also accepts: `Omit<ComponentProps<typeof Card>, 'title' \| 'value' \| 'format' \| 'currency' \| 'animate' \| 'unit' \| 'hint' \| 'trend' \| 'trendTone' \| 'icon' \| 'iconStyle' \| 'tone' \| 'chart' \| 'skeleton' \| 'class' \| 'elevation' \| 'gap' \| 'children'>`
 
