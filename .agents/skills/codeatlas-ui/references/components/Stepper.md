@@ -8,7 +8,7 @@ The installed package outranks this file: `get_component("Stepper")` (MCP) answe
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `steps` | `StepItem[]` |  |  |
-| `current?` | `number` | `0` | `bind:` |
+| `current?` | `number \| null` | `0` | `bind:` Bindable. The step the user is on, 0-indexed: earlier steps are done (✓). `null`: no step reached, for an explainer ("4 steps from zero to live") with `readonly`: every step numbered, none done or current. The `compact` orientation reads `null` as the first step. |
 | `orientation?` | `'horizontal' \| 'vertical' \| 'auto' \| 'compact'` | `'auto'` | `horizontal`: steps in a row, text under each number. `vertical`: a list, number then text. `auto` (default): vertical when the stepper is narrower than 40rem (container query), horizontal above. `compact`: one line, "Step 2 of 6" and the current label, over a thin progress bar (`role="progressbar"`): for many steps on a phone, where the vertical list would push the form down (#1050). |
 | `showDescriptions?` | `boolean` | `true` | `false` keeps only the labels (the descriptions take a line each under them). |
 | `readonly?` | `boolean` | `false` | Display only (where a journey stands, an explainer): a list with no buttons, the same look. A screen reader reads each step with its number and whether it is done. |

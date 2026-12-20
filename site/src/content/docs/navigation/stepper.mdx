@@ -23,13 +23,17 @@ The Stepper shows progress and each step bubble is a button that sets `current` 
 
 In `compact` orientation the current label opens a menu of the steps: the done ones and the current one can be chosen, the later ones are disabled, so a keyboard user on a phone can go back to an earlier step. `onselect(index)` runs after `current` changes, from the menu or from a step in the list.
 
-For a display that is not a control (where a journey stands, a "4 steps to go live" explainer), pass `readonly`: the steps are a plain list with the same look and no buttons, and a screen reader reads each step with its number and whether it is done.
+For a display that is not a control (where a journey stands, a "4 steps to go live" explainer), pass `readonly`: the steps are a plain list with the same look and no buttons, and a screen reader reads each step with its number and whether it is done. An explainer has no position: add `current={null}` and every step shows its number, none done or current.
+
+```svelte
+<Stepper steps={goLive} current={null} readonly orientation="horizontal" />
+```
 
 <Demo title="Horizontal stepper" description="Four steps with Back and Next controls." src={HorizontalSrc}><Horizontal client:visible /></Demo>
 
 <Props for="Stepper" rows={[
   { name: "steps", type: "StepItem[]", description: "Array of { label, description? }." },
-  { name: "current", type: "number", default: "0", description: "Bindable, zero-indexed active step. Earlier steps render as completed." },
+  { name: "current", type: "number | null", default: "0", description: "Bindable, zero-indexed active step. Earlier steps render as completed. `null`: no step reached (an explainer with `readonly`); `compact` reads it as the first step." },
   { name: "orientation", type: "'horizontal' | 'vertical' | 'auto' | 'compact'", default: "'auto'", description: "`auto` stacks the steps as a list when the stepper is narrower than 40rem (container query) and lays them in a row above. `horizontal` and `vertical` force one layout. `compact` is one line, \"Step 2 of 6\" and the current label, over a thin progress bar (`role=\"progressbar\"`): for many steps on a phone, where the list would push the form below the fold; Back and Next in the form move between steps." },
   { name: "showDescriptions", type: "boolean", default: "true", description: "`false` keeps only the labels." },
   { name: "readonly", type: "boolean", default: "false", description: "Display only: a list with no buttons (and no step menu in `compact`), the same look." },

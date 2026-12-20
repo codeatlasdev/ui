@@ -2,9 +2,8 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { stepper } from '../../i18n/groups/stepper.js';
-  import { Check, ChevronDown } from '@lucide/svelte';
-  import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
-  import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
+  import { Check } from '@lucide/svelte';
+  import StepperCompact from './StepperCompact.svelte';
   import './stepper-compact.css';
   const t = useMessages(stepper);
 
@@ -16,7 +15,12 @@
   /** Other attributes go to the root `<nav>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label' | 'onselect'> {
     steps: StepItem[];
-    current?: number; // 0-indexed, bindable
+    /**
+     * Bindable. The step the user is on, 0-indexed: earlier steps are done (✓). `null`: no step reached, for an
+     * explainer ("4 steps from zero to live") with `readonly`: every step numbered, none done or current. The
+     * `compact` orientation reads `null` as the first step. @default 0
+     */
+    current?: number | null;
     /**
      * `horizontal`: steps in a row, text under each number. `vertical`: a list, number then text.
      * `auto` (default): vertical when the stepper is narrower than 40rem (container query), horizontal above.
@@ -46,43 +50,18 @@
     onselect?.(i);
   }
 
-  const count = $derived(t().stepper.progress(Math.min(current + 1, steps.length), steps.length));
+  // `null` (no step reached): the list marks no step; the compact summary, a position in a flow, starts at the first.
+  const at = $derived(current ?? -1);
 </script>
 
 {#if orientation === 'compact'}
-  {@const step = steps[current]}
-  <svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class="ca-stepper ca-stepper--compact {className}">
-    <p class="ca-stepper__summary">
-      <span class="ca-stepper__count">{count}</span>
-      {#if step && !readonly}
-        <DropdownMenu side="bottom" align="start">
-          {#snippet triggerChild(props)}
-            <button type="button" class="ca-stepper__jump" {...props}>
-              <span class="ca-stepper__label">{step.label}</span><ChevronDown size={14} aria-hidden="true" />
-            </button>
-          {/snippet}
-          {#each steps as s, i (i)}
-            <DropdownMenuItem disabled={i > current} onclick={() => select(i)}>{t().stepper.step(i + 1, s.label, i < current)}</DropdownMenuItem>
-          {/each}
-        </DropdownMenu>
-      {:else if step}<span class="ca-stepper__label">{step.label}</span>{/if}
-    </p>
-    <div
-      class="ca-stepper__bar"
-      role="progressbar"
-      aria-label={step ? `${count}: ${step.label}` : count}
-      aria-valuemin={1}
-      aria-valuemax={steps.length}
-      aria-valuenow={Math.min(current + 1, steps.length)}
-      style="--ca-stepper-progress:{steps.length ? Math.min(current + 1, steps.length) / steps.length : 0}"
-    ><span class="ca-stepper__bar-fill"></span></div>
-  </svelte:element>
+  <StepperCompact {...rest} {steps} at={current ?? 0} {readonly} {select} class={className} />
 {:else}
 <svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class="ca-stepper {className}">
   <ol class="ca-stepper__list" data-orientation={orientation} aria-label={readonly ? t().stepper.label : undefined}>
   {#each steps as step, i}
-    {@const done = i < current}
-    {@const active = i === current}
+    {@const done = i < at}
+    {@const active = i === at}
     <li class="ca-stepper__step" class:ca-stepper__step--done={done} class:ca-stepper__step--active={active} aria-current={readonly && active ? 'step' : undefined}>
       {#snippet mark()}
         {#if done}<Check size={14} stroke-width={2.5} />{:else}<span>{i + 1}</span>{/if}
