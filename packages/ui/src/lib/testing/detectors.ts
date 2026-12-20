@@ -198,6 +198,9 @@ function inPage([only, o, rawText]: [
 			return false;
 		return r.width > 0 && r.height > 0;
 	};
+	/** A control the person cannot use: native `disabled` or `aria-disabled="true"`. */
+	const disabled = (el: El): boolean =>
+		(el as HTMLButtonElement).disabled || el.getAttribute("aria-disabled") === "true";
 	const ownText = (el: El): string => {
 		let t = "";
 		for (const n of el.childNodes) if (n.nodeType === 3) t += n.nodeValue;
@@ -233,8 +236,8 @@ function inPage([only, o, rawText]: [
 			const cs = getComputedStyle(p);
 			if (!/auto|scroll/.test(cs.overflowX)) continue;
 			const box = p.getBoundingClientRect().left + p.clientLeft;
-			const pl = box + Number.parseFloat(cs.paddingLeft);
-			const pr = box + p.clientWidth - Number.parseFloat(cs.paddingRight);
+			const pl = box + px(cs.paddingLeft);
+			const pr = box + p.clientWidth - px(cs.paddingRight);
 			if (l < pl - 0.5) l = Math.abs(box) <= 0.5 ? 1e9 : pl;
 			if (r > pr + 0.5) r = Math.abs(box + p.clientWidth - vw) <= 0.5 ? -1e9 : pr;
 		}
@@ -247,15 +250,19 @@ function inPage([only, o, rawText]: [
 	const vis = all.filter(visible);
 	const textLeaves = vis.filter((el) => ownText(el) !== "");
 	const leavesIn = (el: El) => textLeaves.filter((l) => el.contains(l));
+	/** A range over the contents of `n`: the boxes its text lays out in, not the element's. */
+	const rangeOf = (n: Node): Range => {
+		const range = document.createRange();
+		range.selectNodeContents(n);
+		return range;
+	};
 	// The text a person sees in `el`, top to bottom: a `ca-sr-only` label lays it out past its clip (#1748).
 	const seenRects = (el: El): DOMRect[] => {
 		const rects: DOMRect[] = [];
 		const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
 		for (let n = walk.nextNode(); n; n = walk.nextNode()) {
 			if (!n.nodeValue?.trim() || !visible(n.parentElement as El)) continue;
-			const range = document.createRange();
-			range.selectNodeContents(n);
-			rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
+			rects.push(...[...rangeOf(n).getClientRects()].filter((r) => r.width > 0));
 		}
 		return rects.sort((a, b) => a.top - b.top);
 	};
@@ -485,13 +492,7 @@ function inPage([only, o, rawText]: [
 				!el.hasAttribute("data-kind"));
 		const groups = new Map<El, El[]>();
 		for (const el of document.body.querySelectorAll(CTRL)) {
-			if (
-				!visible(el) ||
-				(el as HTMLButtonElement).disabled ||
-				el.getAttribute("aria-disabled") === "true"
-			)
-				continue;
-			if (!isPrimary(el)) continue;
+			if (!visible(el) || disabled(el) || !isPrimary(el)) continue;
 			const g = el.parentElement
 				? (el.parentElement.closest(GROUP) ?? el.parentElement)
 				: document.body;
@@ -835,9 +836,7 @@ function inPage([only, o, rawText]: [
 			if (leaves.length !== 1) continue;
 			const node = [...leaves[0].childNodes].find((n) => n.nodeType === 3 && n.nodeValue?.trim());
 			if (!node) continue;
-			const range = document.createRange();
-			range.selectNodeContents(node);
-			const lines = [...range.getClientRects()].filter((x) => x.width > 0);
+			const lines = [...rangeOf(node).getClientRects()].filter((x) => x.width > 0);
 			if (lines.length !== 1) continue;
 			// An icon or image above or below the label (a bottom-bar tab, a tile) makes the pair the unit to centre:
 			// the box from the top of the upper part to the bottom of the lower one, within `opticalMaxPx` of the middle.
@@ -845,30 +844,25 @@ function inPage([only, o, rawText]: [
 			const stack = [...c.querySelectorAll("svg,img,canvas,picture")]
 				.map((m) => m.getBoundingClientRect())
 				.filter((b) => b.height > 0 && (b.bottom <= line.top + 0.5 || b.top >= line.bottom - 0.5));
+			let mid: number;
 			if (stack.length) {
-				const top = Math.min(line.top, ...stack.map((b) => b.top));
-				const bottom = Math.max(line.bottom, ...stack.map((b) => b.bottom));
-				const off = (top + bottom) / 2 - (r.top + r.height / 2);
-				if (Math.abs(off) > o.opticalMaxPx)
-					add(
-						"optical-center",
-						"error",
-						`"${ownText(leaves[0]).slice(0, 30)}" and its icon sit ${Math.abs(off).toFixed(1)}px ${off < 0 ? "above" : "below"} the middle of their control (at most ${o.opticalMaxPx}px)`,
-						c
-					);
-				continue;
+				mid =
+					(Math.min(line.top, ...stack.map((b) => b.top)) +
+						Math.max(line.bottom, ...stack.map((b) => b.bottom))) /
+					2;
+			} else {
+				const cs = getComputedStyle(leaves[0]);
+				ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+				const m = ctx.measureText("H");
+				if (!m.actualBoundingBoxAscent) continue;
+				mid = line.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent / 2;
 			}
-			const cs = getComputedStyle(leaves[0]);
-			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-			const m = ctx.measureText("H");
-			if (!m.actualBoundingBoxAscent) continue;
-			const baseline = lines[0].top + m.fontBoundingBoxAscent;
-			const off = baseline - m.actualBoundingBoxAscent / 2 - (r.top + r.height / 2);
+			const off = mid - (r.top + r.height / 2);
 			if (Math.abs(off) > o.opticalMaxPx)
 				add(
 					"optical-center",
 					"error",
-					`"${ownText(leaves[0]).slice(0, 30)}" sits ${Math.abs(off).toFixed(1)}px ${off < 0 ? "above" : "below"} the middle of its control (at most ${o.opticalMaxPx}px)`,
+					`"${ownText(leaves[0]).slice(0, 30)}"${stack.length ? " and its icon sit" : " sits"} ${Math.abs(off).toFixed(1)}px ${off < 0 ? "above" : "below"} the middle of ${stack.length ? "their" : "its"} control (at most ${o.opticalMaxPx}px)`,
 					c
 				);
 		}
@@ -891,11 +885,7 @@ function inPage([only, o, rawText]: [
 			if (!row) continue;
 			const widths = leavesIn(row)
 				.filter((l) => !c.contains(l))
-				.map((l) => {
-					const range = document.createRange();
-					range.selectNodeContents(l);
-					return range.getBoundingClientRect().width;
-				});
+				.map((l) => rangeOf(l).getBoundingClientRect().width);
 			if (!widths.length) continue;
 			const avg = widths.reduce((a, b) => a + b, 0) / widths.length;
 			const share = r.width / row.getBoundingClientRect().width;
@@ -1148,13 +1138,7 @@ function inPage([only, o, rawText]: [
 		const CTRL = "button,[role=button],input[type=submit],input[type=button]";
 		const STATUS = /(^|[-_])(badge|chip|pill|tag|status)($|[-_])/i;
 		const buttons = (root: El) =>
-			[...root.querySelectorAll(CTRL)].filter(
-				(b) =>
-					vis.includes(b) &&
-					!(b as HTMLButtonElement).disabled &&
-					b.getAttribute("aria-disabled") !== "true" &&
-					paints(b)
-			);
+			[...root.querySelectorAll(CTRL)].filter((b) => vis.includes(b) && !disabled(b) && paints(b));
 		const ACT = `${CTRL},a,input,select,textarea,summary`;
 		for (const el of vis) {
 			if (el.matches(ACT) || el.closest("button,a")) continue;
@@ -1198,12 +1182,7 @@ function inPage([only, o, rawText]: [
 			"button,a[href],summary,[tabindex]:not([tabindex='-1']):not(input):not(select):not(textarea),[role=button],[role=tab],[role=menuitem]";
 		for (const el of document.body.querySelectorAll(FOCUSABLE)) {
 			if (taps.length >= o.tapMax) break;
-			if (
-				!visible(el) ||
-				(el as HTMLButtonElement).disabled ||
-				el.getAttribute("aria-disabled") === "true"
-			)
-				continue;
+			if (!visible(el) || disabled(el)) continue;
 			if (el.matches("a[href]") && !/^(#|javascript:)/.test(el.getAttribute("href") || ""))
 				continue; // would navigate away
 			if (el.matches("input[type=submit],button[type=submit]")) continue; // would submit
