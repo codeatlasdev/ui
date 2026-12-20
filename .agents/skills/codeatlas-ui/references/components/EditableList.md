@@ -14,6 +14,10 @@ The installed package outranks this file: `get_component("EditableList")` (MCP) 
 | `searchText?` | `(item: T) => string` |  | Text the search matches (accents and case ignored). Default: `getLabel`. |
 | `addLabel?` | `string` |  | Text of the header's add button. Default: Add. |
 | `onadd?` | `(afterId?: string) => string \| void \| Promise<string \| void>` |  | The header button (`afterId` undefined, at the end) or a row's "Add below" (the id of that row). Create the item in your data and return its id: the list opens it in the panel with its first field focused. |
+| `draft?` | `(afterId?: string) => T` |  | Add without creating first: return a new item (a draft) for `afterId` as `onadd` gets it. The panel edits it with `detail`; Save calls `oncreate`, Cancel drops it. For items whose required fields the server checks. |
+| `oncreate?` | `(item: T, afterId?: string) => Promise<boolean \| void> \| boolean \| void` |  | Awaited Save of a `draft`: put it in your data. Reject (or resolve `false`) and the panel stays open with an error. |
+| `onedit?` | `(item: T) => void` |  | Edit a row your own way (a dialog with a bigger form): the name and the menu's Edit call it instead of the panel. |
+| `scroll?` | `'list' \| 'page'` | `'list'` | `list` (default): the rows scroll inside the list (`--ca-editable-list-max-height`). `page`: no inner scroller, the page scrolls and the header sticks under `--ca-sticky-top` (the app's fixed top chrome; default 0). |
 | `onreorder?` | `(ids: string[]) => void` |  | The whole new order, as ids. Leave it out for a list that does not reorder. |
 | `searchFrom?` | `number` | `15` | Search shows above this many items. Default 15. |
 | `canRemove?` | `(item: T) => boolean` |  | Can this row be deleted? When not, "Delete" is disabled and shows `removeBlockedReason`. |
@@ -31,6 +35,8 @@ Parts: `ca-editable-list` `ca-editable-list__count` `ca-editable-list__empty` `c
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-editable-list-max-height`
+Variables: `--ca-editable-list-header-bg` `--ca-editable-list-max-height` `--ca-sticky-top`
 
-Tokens: `--ca-editable-list-max-height`
+Data attributes: `data-scroll` (`list` `page`)
+
+Tokens: `--ca-editable-list-header-bg` `--ca-editable-list-max-height`

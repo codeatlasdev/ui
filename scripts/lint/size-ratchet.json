@@ -107,7 +107,7 @@
 	"packages/ui/src/lib/components/Docs/DocsShell.svelte": 371,
 	"packages/ui/src/lib/components/Drawer/Drawer.svelte": 335,
 	"packages/ui/src/lib/components/DropdownMenu/DropdownMenu.svelte": 314,
-	"packages/ui/src/lib/components/EditableList/EditableList.svelte": 359,
+	"packages/ui/src/lib/components/EditableList/EditableList.svelte": 332,
 	"packages/ui/src/lib/components/EditableSection/EditableSection.svelte": 251,
 	"packages/ui/src/lib/components/EmojiPicker/EmojiPicker.svelte": 468,
 	"packages/ui/src/lib/components/EmptyState/EmptyState.svelte": 327,

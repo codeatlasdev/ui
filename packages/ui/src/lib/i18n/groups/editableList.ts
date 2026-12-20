@@ -28,6 +28,10 @@ export const editableList = defineGroup("editableList", {
 		deleted: (name: string) => `${name} deleted`,
 		undo: "Undo",
 		cancel: "Cancel",
+		/** Saves a draft (`draft` + `oncreate`). */
+		save: "Save",
+		/** Shown in the draft panel when `oncreate` rejects; the panel stays open. */
+		saveFailed: "Could not save. Try again.",
 	},
 	"pt-BR": {
 		add: "Adicionar",
@@ -48,5 +52,7 @@ export const editableList = defineGroup("editableList", {
 		deleted: (name) => `${name} excluído`,
 		undo: "Desfazer",
 		cancel: "Cancelar",
+		save: "Salvar",
+		saveFailed: "Não foi possível salvar. Tente de novo.",
 	},
 });

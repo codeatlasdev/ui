@@ -25,12 +25,14 @@ import StagesSrc from "~/demos/layout/editable-list/Stages.svelte?raw";
 <Demo title="Pipeline stages, 24 rows" description="Search shows from 16 rows. Open the menu of a row for Edit, Add below, Move to position and Delete. Deleting a row with deals asks where they go." src={StagesSrc}><Stages client:visible /></Demo>
 
 - **Add is always reachable.** The primary button is in the header, outside the scrolling list, so it is on screen with 100 rows. A row's menu has "Add below". `onadd(afterId?)` creates the item and returns its id; the list opens it in the panel with the first field focused.
+- **Add as a draft.** When the server requires fields (a name and a code, a colour, price tiers), the item cannot exist before they are filled. Pass `draft(afterId?)`, which returns a new item that is not in `items`, and `oncreate(item, afterId?)`. Add opens the draft in the panel with Cancel and Save. Save awaits `oncreate`: put the item in your data, or reject (or resolve `false`) and the panel stays open with an error. Cancel drops the draft.
+- **Your own editor.** A form too big for the side panel (two columns, a live preview) goes in your own dialog: `onedit(item)` replaces the panel for the name and the menu's Edit.
 - **Reorder.** A grip (touch-action none only there), Space to lift, arrows to move, Space to drop, Esc to cancel; the focus stays on the grip. The row menu has "Move to position…": a number from 1 to N (validated), announced as "X moved to position P of N". `onreorder(ids)` gets the whole new order. Leave it out for a list that does not reorder. Searching turns dragging off, because a drop index in a filtered view is not the real one; "Move to position…" still works. Rows carry `aria-posinset` and `aria-setsize` with the real position.
 - **Density.** A 44px row: leading, the name (the only elastic column, ellipsis, full text in `title`), a discreet tag (hidden under 480px of list width), a tabular meta on the right, the menu. Nothing overlaps at any width.
 - **Panel.** `detail` opens in a side drawer from 900px and in a bottom sheet below it. Closing returns focus to the row's name.
 - **Delete** lives only in the menu. `needsConfirm(item)` false deletes at once with an Undo toast (`onundo`); otherwise a specific confirmation with `deleteBody` (a destination to move dependents to). `onremove` is awaited: reject and the dialog stays open with an error. `canRemove` false disables Delete and shows `removeBlockedReason`.
 - **Search** appears above `searchFrom` items (15), ignores accents and case, shows "N of M" and an empty state with Clear search.
-- **At scale.** The list is its own scroll region (`--ca-editable-list-max-height`) with `content-visibility: auto` rows.
+- **At scale.** The list is its own scroll region (`--ca-editable-list-max-height`) with `content-visibility: auto` rows. On a page that already scrolls, `scroll="page"` removes the inner scroller, so the wheel never gets trapped at the list's end. The header sticks to the top instead, under `--ca-sticky-top` (set it to the height of your fixed top chrome; its background is `--ca-editable-list-header-bg`).
 - Empty: one sentence and the add button.
 
 <Props for="EditableList" rows={[
@@ -42,6 +44,10 @@ import StagesSrc from "~/demos/layout/editable-list/Stages.svelte?raw";
   { name: "searchFrom", type: "number", default: "15", description: "Search shows above this many items." },
   { name: "addLabel", type: "string", description: "Header add button text." },
   { name: "onadd", type: "(afterId?) => string | void", description: "Create the item, return its id." },
+  { name: "draft", type: "(afterId?) => T", description: "Add without creating: a new item the panel edits until Save. Needs `oncreate` and `detail`; wins over `onadd`." },
+  { name: "oncreate", type: "(item, afterId?) => Promise<boolean | void>", description: "Awaited Save of a draft. Reject or `false` keeps the panel open with an error." },
+  { name: "onedit", type: "(item) => void", description: "Edit a row your own way: the name and Edit call it instead of the panel." },
+  { name: "scroll", type: "'list' | 'page'", default: "'list'", description: "`page`: no inner scroller, the header sticks under `--ca-sticky-top`." },
   { name: "onreorder", type: "(ids: string[]) => void", description: "The whole new order." },
   { name: "onremove", type: "(item) => Promise<boolean | void>", description: "Awaited. Reject keeps the dialog open." },
   { name: "needsConfirm", type: "(item) => boolean", description: "False deletes at once with Undo." },
