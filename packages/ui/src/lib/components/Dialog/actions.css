@@ -1,0 +1,25 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* The action footer of an overlay (Dialog, AlertDialog, Drawer), marked `data-ca-actions`; each keeps its own
+     padding and rule. One line at the end, or, when `fitActions` sets `data-stacked`, a full-width stack with the
+     primary (last) action on top (#1350). A destructive action (`data-ca-action="destructive"`) leads the line
+     on its own and ends the stack, a step further from the rest (#1788). */
+  [data-ca-actions] {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ca-space-2);
+    flex-shrink: 0;
+  }
+  [data-ca-actions][data-stacked] {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  [data-ca-actions] > [data-ca-action='destructive'] {
+    order: -1;
+    margin-inline-end: auto;
+  }
+  [data-ca-actions][data-stacked] > [data-ca-action='destructive'] {
+    margin-inline-end: 0;
+    margin-block-start: var(--ca-space-2);
+  }
+}
