@@ -35,7 +35,7 @@ site/.astro/
 !/docs/adr/
 !/docs/ax-eval/
 
-# Test run records (scripts/test-run.ts)
+# Tool output (issue triage, skill-eval runs)
 /.cache/
 
 # Generated brand assets (site/scripts/brand.ts, caBrandPlugin): hashed icons, social cards, URL module

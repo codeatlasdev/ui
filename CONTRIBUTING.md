@@ -145,7 +145,7 @@ bun run validate      # generated themes, bun --check + svelte-check + astro che
 
 Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component tests run on happy-dom (`bun run test:dom`) and server-render tests on `bun test` with a server-side Svelte loader (`bun run --cwd packages/ui test:ssr`). Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts and unit tests, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.5.0 and Node >= 22.17 are required.
 
-`validate` and `test:full` run through `scripts/test-run.ts`, which holds a machine-wide lock so a second suite waits (and says who holds it) and enforces a time budget per command: `validate` 90 s, `test:full` 300 s. A run over budget fails and prints its 10 slowest tests (on an oversubscribed machine the verdict is advisory, see AGENTS.md). `bun scripts/test-run.ts --status` shows runs and the lock holder.
+`validate` and `test:full` run through `scripts/test-run.ts`, which enforces a time budget per command: `validate` 90 s, `test:full` 300 s. A run over budget fails and prints its 10 slowest test files (on an oversubscribed machine the verdict is advisory, see AGENTS.md).
 
 Git hooks (lefthook, installed by `bun install`): pre-commit lints (oxlint) and formats (oxfmt) staged files, commit-msg checks the message, pre-push runs oxlint + oxfmt --check on the files changed since `origin/main` plus the unit tests they reach (under a second; `CA_PREPUSH=full git push` runs the full `validate`).
 

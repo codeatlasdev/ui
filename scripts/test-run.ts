@@ -1,278 +1,25 @@
 #!/usr/bin/env bun
 /**
- * Runs a test command (and Lighthouse's Chrome) so it can never leave browsers behind, and cleans up after runs
- * that were killed hard (SIGKILL, closed terminal, killed agent job).
+ * Runs a test command under a wall-time budget, so slowness fails like any other regression.
  *
- *   bun scripts/test-run.ts [--budget=<name>] <command> [args...]   run a test command under a tracked run
- *   bun scripts/test-run.ts --reap                 only clean up dead runs of THIS repo
- *   bun scripts/test-run.ts --status               list live/dead runs and their browsers
+ *   bun scripts/test-run.ts [--budget=<name>] <command> [args...]
  *
- * One suite at a time per machine: a run takes the lock in `$TMPDIR/ca-test-lock` (`CA_TEST_LOCK_DIR` overrides; shared by every
- * worktree and checkout) and a second run waits, printing who holds it, instead of starting more
- * browsers on top of the first. A lock whose holder died is taken over. Set CA_TEST_LOCK=0 to skip
- * (CI runners are single-tenant).
- *
- * Time budgets: `--budget=<name>` gives the command a wall-time budget (BUDGETS below, the one place
- * they live). When it ends, the 10 slowest tests are printed (a runner may append `{name, ms}` lines to
- * `CA_TEST_TIMINGS`), and a run over its budget FAILS, so slowness is caught like any other regression. The
- * clock starts after the lock is taken: time spent waiting for another suite is not this suite's.
+ * `--budget=<name>` (BUDGETS below, the one place they live): a run over its budget FAILS and prints the 10 slowest
+ * test files (`scripts/unit-tests.ts`, the one entry to `bun test`, appends `{name, ms}` lines to `CA_TEST_TIMINGS`).
  * A budget is raised only in its own commit, with the measured reason.
  *
- * Ownership is explicit, never guessed: every run gets an id, written to
- * `.cache/test-runs/<id>.json` with the runner's pid, and exported as CA_TEST_RUN. Lighthouse
- * passes it to its Chrome as `--ca-test-run=<id>`. The reaper only kills
- * processes carrying the id of a run whose runner is gone. Other projects (and other runs of this
- * repo that are still alive) are never touched, even though they share ~/Library/Caches/ms-playwright.
+ * The command runs in its own process group, so Ctrl-C or a killed parent tears down the whole tree. A top-level run
+ * first enforces every cache's age limit and size cap (scripts/caches.ts). Suites of several worktrees are serialized
+ * by Atlas's heavy queue, not here (the machine-wide lock and browser reaper went with Playwright, #1925).
  */
-import { spawn, spawnSync } from "node:child_process";
-import {
-	appendFileSync,
-	existsSync,
-	mkdirSync,
-	readdirSync,
-	readFileSync,
-	renameSync,
-	rmSync,
-	statSync,
-	writeFileSync,
-} from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, loadavg, tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { evictAll } from "./caches.ts";
-import { gitCommonDir } from "./gated.ts";
-
-/** One JSON line per top-level run (`bun scripts/test-run.ts --history`), shared by every worktree; capped in scripts/caches.ts.
- * `CA_TEST_HISTORY` moves it (the lock tests drive the real CLI and must not write here). */
-export const historyFile = () =>
-	process.env.CA_TEST_HISTORY ?? join(gitCommonDir(root), "ca-test-history.jsonl");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const runsDir = join(root, ".cache/test-runs");
-const TAG = "--ca-test-run=";
-
-interface RunRecord {
-	id: string;
-	runner: number;
-	started: string;
-	cwd: string;
-	cmd: string[];
-}
-
-const alive = (pid: number) => {
-	try {
-		process.kill(pid, 0);
-		return true;
-	} catch (e) {
-		return (e as NodeJS.ErrnoException).code === "EPERM";
-	}
-};
-
-/** pid, ppid and full command of every process (one `ps` call). */
-function processes(): { pid: number; ppid: number; cmd: string }[] {
-	const out = spawnSync("ps", ["-axo", "pid=,ppid=,command="], { encoding: "utf8" }).stdout ?? "";
-	return out
-		.split("\n")
-		.map((l) => l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/))
-		.filter((m): m is RegExpMatchArray => m !== null)
-		.map((m) => ({ pid: Number(m[1]), ppid: Number(m[2]), cmd: m[3] }));
-}
-
-/** Browser main processes tagged with this run id, plus all their descendants. */
-function taggedTree(id: string): number[] {
-	const all = processes();
-	const roots = all.filter((p) => p.cmd.includes(`${TAG}${id}`)).map((p) => p.pid);
-	const out = new Set(roots);
-	let grew = true;
-	while (grew) {
-		grew = false;
-		for (const p of all)
-			if (out.has(p.ppid) && !out.has(p.pid)) {
-				out.add(p.pid);
-				grew = true;
-			}
-	}
-	return [...out];
-}
-
-function killAll(pids: number[]) {
-	for (const pid of pids) {
-		try {
-			process.kill(pid, "SIGTERM");
-		} catch {}
-	}
-	if (!pids.length) return;
-	spawnSync("sleep", ["1"]);
-	for (const pid of pids)
-		if (alive(pid))
-			try {
-				process.kill(pid, "SIGKILL");
-			} catch {}
-}
-
-function records(): RunRecord[] {
-	if (!existsSync(runsDir)) return [];
-	return readdirSync(runsDir)
-		.filter((f) => f.endsWith(".json"))
-		.flatMap((f) => {
-			try {
-				return [JSON.parse(readFileSync(join(runsDir, f), "utf8")) as RunRecord];
-			} catch {
-				rmSync(join(runsDir, f), { force: true });
-				return [];
-			}
-		});
-}
-
-/** Kills the browsers of runs whose runner died, then forgets those runs. Returns killed pids. */
-export function reap(): number {
-	let killed = 0;
-	for (const r of records()) {
-		if (alive(r.runner)) continue;
-		const pids = taggedTree(r.id);
-		killAll(pids);
-		killed += pids.length;
-		rmSync(join(runsDir, `${r.id}.json`), { force: true });
-	}
-	return killed;
-}
-
-function status() {
-	const h = holder();
-	console.log(h && alive(h.pid) ? `test lock: ${describeHolder(h)}` : "test lock: free");
-	const rs = records();
-	if (!rs.length) return console.log("no recorded test runs");
-	for (const r of rs) {
-		const state = alive(r.runner) ? "running" : "dead (will be reaped)";
-		console.log(
-			`${r.id}  ${state}  browsers=${taggedTree(r.id).length}  ${r.cmd.join(" ")}  (${r.cwd})`
-		);
-	}
-}
-
-const lockDir = process.env.CA_TEST_LOCK_DIR ?? join(tmpdir(), "ca-test-lock");
-/** The machine-wide lock: only its holder may evict the machine's caches (#946). A run with a lock of its own
- * (the runner's tests) is not the one browser run on this machine, so it must not touch $TMPDIR's stores. */
-const machineLock = process.env.CA_TEST_LOCK_DIR === undefined;
-const holderFile = join(lockDir, "holder.json");
-
-interface Holder {
-	pid: number;
-	started: string;
-	cwd: string;
-	cmd: string[];
-}
-
-const holder = (): Holder | undefined => {
-	try {
-		return JSON.parse(readFileSync(holderFile, "utf8")) as Holder;
-	} catch {
-		return undefined;
-	}
-};
-
-const describeHolder = (h: Holder) =>
-	`pid ${h.pid}, since ${h.started.slice(11, 19)}Z, ${h.cmd.join(" ")} (${h.cwd})`;
-
-/**
- * Takes the machine-wide lock, waiting while a live run holds it. The lock is a directory holding `holder.json`, and
- * it is published whole: the directory is built beside the lock and `rename`d into place, which is atomic and fails
- * while the lock exists. (`mkdir` then writing the holder left a window where a live run's lock had no holder, and a
- * waiter that saw it took it for a dead run's and deleted it: two runs inside at once, #952.) A lock whose holder is
- * dead, or that has no readable holder, is taken over.
- */
-export async function acquireLock(me: Holder, poll = 2_000): Promise<void> {
-	let announced = 0;
-	const staging = `${lockDir}.${process.pid}.new`;
-	for (;;) {
-		rmSync(staging, { recursive: true, force: true });
-		mkdirSync(staging);
-		writeFileSync(join(staging, "holder.json"), JSON.stringify(me));
-		try {
-			renameSync(staging, lockDir);
-			return;
-		} catch (e) {
-			rmSync(staging, { recursive: true, force: true });
-			// The lock is there (ENOTEMPTY/EEXIST on POSIX, EPERM/EACCES on Windows): anything else is a real error.
-			if (
-				!["ENOTEMPTY", "EEXIST", "EPERM", "EACCES"].includes(
-					(e as NodeJS.ErrnoException).code ?? ""
-				)
-			)
-				throw e;
-		}
-		const h = holder();
-		if (h && alive(h.pid)) {
-			if (announced !== h.pid) {
-				console.error(`test-run: waiting for the test lock held by ${describeHolder(h)}`);
-				announced = h.pid;
-			}
-		} else if (h ? takeOver(h.pid) : holderless() && takeOver(undefined)) {
-			continue;
-		}
-		await new Promise((r) => setTimeout(r, poll));
-	}
-}
-
-/** A lock whose holder file is missing, empty or cut short is stale only once it is old: a fresh one may be a lock
- * being written (the file is created empty, then filled: a waiter that read it in between deleted a LIVE lock and ran
- * at once, #952) or one released a moment ago, which a waiter would otherwise delete under the next holder. */
-function holderless(): boolean {
-	try {
-		return Date.now() - statSync(lockDir).mtimeMs > 10_000;
-	} catch {
-		return false;
-	}
-}
-
-/**
- * Removes a lock whose holder `dead` (a pid, or undefined for one with no holder) is gone. Takeovers are serialized by
- * a mutex directory and the lock is judged again inside it: a dead lock cannot be replaced or released by anyone else
- * (a publisher's `rename` fails while it exists, and its holder is dead), so what was judged is what gets moved. Moving
- * a lock first and judging it after would take a LIVE lock out of place for a moment: its holder's release finds
- * nothing to release, and another run publishes beside it (two runs inside at once, #952). Returns false when another
- * waiter is doing it (wait and look again), true when the lock is gone or was not stale (look again now).
- */
-function takeOver(dead: number | undefined): boolean {
-	const mutex = `${lockDir}.takeover`;
-	try {
-		mkdirSync(mutex);
-	} catch {
-		// A taker that crashed inside would block everyone: the mutex is held for microseconds, so an old one is leftover.
-		try {
-			if (Date.now() - statSync(mutex).mtimeMs > 10_000)
-				rmSync(mutex, { recursive: true, force: true });
-		} catch {}
-		return false;
-	}
-	try {
-		const h = holder();
-		const stale =
-			dead === undefined ? h === undefined && holderless() : h?.pid === dead && !alive(dead);
-		if (!stale) return true;
-		const moved = `${lockDir}.${process.pid}.stale`;
-		try {
-			renameSync(lockDir, moved);
-		} catch {
-			return true;
-		}
-		rmSync(moved, { recursive: true, force: true });
-		return true;
-	} finally {
-		rmSync(mutex, { recursive: true, force: true });
-	}
-}
-
-/** Gives the lock up atomically: moved away whole, then deleted, so a waiter never sees a lock with its holder file
- * half removed (it would take that for a dead run's and delete a lock the next run has just published). */
-export function releaseLock(pid: number) {
-	if (holder()?.pid !== pid) return;
-	const gone = `${lockDir}.${pid}.released`;
-	try {
-		renameSync(lockDir, gone);
-	} catch {}
-	rmSync(gone, { recursive: true, force: true });
-}
 
 /** Wall-time budget in seconds of each command. Raise one only in its own commit, with the measured reason. */
 export const BUDGETS = {
@@ -320,7 +67,7 @@ export function report(
 	const top = timings ? slowest(timings) : [];
 	const over = budget !== undefined && seconds > BUDGETS[budget];
 	if (top.length && (over || process.env.CA_TEST_SLOWEST === "1")) {
-		console.error("test-run: slowest tests");
+		console.error("test-run: slowest test files");
 		for (const t of top) console.error(`  ${(t.ms / 1000).toFixed(1).padStart(6)}s  ${t.name}`);
 	}
 	if (budget === undefined) return 0;
@@ -350,47 +97,15 @@ export function report(
 }
 
 async function run(cmd: string[], budget?: BudgetName): Promise<number> {
-	const reaped = reap();
-	if (reaped)
-		console.error(`test-run: cleaned ${reaped} browser process(es) left by an interrupted run`);
-
-	// A nested run (a test-run started by a command that itself runs under test-run) reuses the lock its
-	// parent holds instead of waiting for it forever.
-	const parent = Number(process.env.CA_TEST_LOCK_HELD);
-	const topLevel = !(parent && alive(parent));
-	const locked = process.env.CA_TEST_LOCK !== "0" && topLevel;
-	if (locked)
-		await acquireLock({
-			pid: process.pid,
-			started: new Date().toISOString(),
-			cwd: process.cwd(),
-			cmd,
-		});
-	// Holding the lock, nothing else is running: enforce every cache's age limit and size cap (scripts/caches.ts), so a
-	// store never outgrows its cap between two cleanups, and drop the reports, traces and attachments of the previous
-	// run. Only the run that took the lock: a nested run keeps its parent's, and a run without the lock (`validate`,
-	// CA_TEST_LOCK=0) would delete the files of the browser run that holds it (#873).
-	if (locked && machineLock) evictAll(false, true);
-
+	// A nested run (test:full runs validate-like steps under its own test-run) appends to its parent's timings.
+	const nested = process.env.CA_TEST_TIMINGS !== undefined;
+	if (!nested) evictAll();
+	const timings = process.env.CA_TEST_TIMINGS ?? join(tmpdir(), `ca-timings-${process.pid}.jsonl`);
+	if (!nested) rmSync(timings, { force: true });
 	const startLoad = loadavg()[0];
 	const t0 = performance.now();
-	// One timings file per top-level run; a nested run appends to its parent's.
-	const timings = process.env.CA_TEST_TIMINGS ?? join(tmpdir(), `ca-timings-${process.pid}.jsonl`);
-	rmSync(process.env.CA_TEST_TIMINGS ? "/nonexistent" : timings, { force: true });
 
-	mkdirSync(runsDir, { recursive: true });
-	const id = `${Date.now().toString(36)}-${process.pid}`;
-	const record: RunRecord = {
-		id,
-		runner: process.pid,
-		started: new Date().toISOString(),
-		cwd: process.cwd(),
-		cmd,
-	};
-	const file = join(runsDir, `${id}.json`);
-	writeFileSync(file, JSON.stringify(record));
-
-	// Package binaries (vitest, playwright) resolve like `bun run` does, from the cwd up to the repo root.
+	// Package binaries resolve like `bun run` does, from the cwd up to the repo root.
 	const bins: string[] = [];
 	for (let d = process.cwd(); d.startsWith(root); d = dirname(d)) {
 		bins.push(join(d, "node_modules/.bin"));
@@ -399,105 +114,48 @@ async function run(cmd: string[], budget?: BudgetName): Promise<number> {
 	// `delimiter`: ":" on macOS/Linux, ";" on Windows, where ":" made one bogus entry of the whole PATH (#1248).
 	const PATH = [...bins, process.env.PATH ?? ""].join(delimiter);
 
-	// Own process group, so a signal or exit tears down the whole test tree (workers, servers).
-	// Normal priority: the `taskpolicy -c utility` clamp (#632) was for Chromium's threads, and with no browser in 5.x it
-	// only starved the gate: `validate` timed out under load with it and passed without it (#1769).
 	const child = spawn(cmd[0], cmd.slice(1), {
 		stdio: "inherit",
 		detached: true,
-		env: {
-			...process.env,
-			PATH,
-			CA_TEST_RUN: id,
-			CA_TEST_TIMINGS: timings,
-			CA_TEST_LOCK_HELD: String(topLevel ? process.pid : parent),
-		},
+		env: { ...process.env, PATH, CA_TEST_TIMINGS: timings },
 	});
-
-	let finished = false;
-	const cleanup = () => {
-		if (finished) return;
-		finished = true;
+	const stop = () => {
 		try {
 			if (child.pid) process.kill(-child.pid, "SIGTERM");
 		} catch {}
-		killAll(taggedTree(id));
-		rmSync(file, { force: true });
-		if (locked) releaseLock(process.pid);
 	};
 	for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
 		process.on(sig, () => {
-			cleanup();
+			stop();
 			process.exit(130);
 		});
 
 	const code = await new Promise<number>((resolve) => {
 		child.on("exit", (c, s) => resolve(c ?? (s ? 1 : 0)));
-		// e.g. command not found: report and exit instead of hanging with a stale record.
+		// e.g. command not found: report and exit instead of hanging.
 		child.on("error", (e) => {
 			console.error(`test-run: could not start "${cmd[0]}": ${e.message}`);
 			resolve(127);
 		});
 	});
-	cleanup();
+	stop();
 	const seconds = (performance.now() - t0) / 1000;
 	const verdict = report(budget, seconds, timings, loadavg()[0], availableParallelism(), startLoad);
-	if (!process.env.CA_TEST_TIMINGS_KEEP && timings.includes(`ca-timings-${process.pid}`))
-		rmSync(timings, { force: true });
-	// Top-level runs only: a nested run is part of its parent's line.
-	if (topLevel) {
-		const load = Math.round(Math.max(startLoad, loadavg()[0]) * 10) / 10;
-		const entry = {
-			date: new Date().toISOString(),
-			cmd: cmd.join(" "),
-			budget,
-			seconds: Math.round(seconds * 10) / 10,
-			load,
-			code: code || verdict,
-			cwd: process.cwd(),
-		};
-		appendFileSync(historyFile(), `${JSON.stringify(entry)}\n`);
-	}
+	if (!nested) rmSync(timings, { force: true });
 	return code || verdict;
 }
 
 const args = process.argv.slice(2);
-if (!import.meta.main) {
-	// imported by tests: no CLI
-} else if (args[0] === "--reap") {
-	const n = reap();
-	console.log(
-		n ? `test-run: cleaned ${n} browser process(es) from dead runs` : "test-run: nothing to clean"
-	);
-} else if (args[0] === "--status") {
-	status();
-} else if (args[0] === "--history") {
-	const file = historyFile();
-	const lines = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
-	for (const l of lines.slice(-30)) {
-		const r = JSON.parse(l) as {
-			date: string;
-			seconds: number;
-			load: number;
-			code: number;
-			cmd: string;
-		};
-		const verdict = r.code ? "FAIL" : "ok  ";
-		console.log(
-			`${r.date.slice(0, 16)}  ${String(r.seconds).padStart(6)}s  ${String(r.load).padStart(5)}  ${verdict}  ${r.cmd}`
-		);
-	}
-} else if (args.length) {
-	const flag = args[0].startsWith("--budget=") ? args.shift() : undefined;
+if (import.meta.main) {
+	const flag = args[0]?.startsWith("--budget=") ? args.shift() : undefined;
 	const name = flag?.slice("--budget=".length) as BudgetName | undefined;
+	if (!args.length) {
+		console.error("usage: bun scripts/test-run.ts [--budget=<name>] <command...>");
+		process.exit(2);
+	}
 	if (name !== undefined && !(name in BUDGETS)) {
 		console.error(`test-run: unknown budget "${name}" (${Object.keys(BUDGETS).join(", ")})`);
 		process.exit(2);
 	}
 	process.exit(await run(args, name));
-} else {
-	console.error(
-		"usage: bun scripts/test-run.ts [--budget=<name>] <command...> | --reap | --status | --history"
-	);
-	process.exit(2);
 }

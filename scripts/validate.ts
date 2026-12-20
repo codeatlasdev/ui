@@ -1,5 +1,5 @@
 import { isClean, markGated, treeOf } from "./gated.ts";
-import { unitTestArgs, unitTestEnv } from "./unit-tests.ts";
+import { unitTestEnv } from "./unit-tests.ts";
 
 // `bun run validate`: every gate CI's validate job runs, in parallel where they don't depend
 // on each other. Output of each step is buffered and printed only if it fails.
@@ -31,7 +31,7 @@ const phase1: Step[] = [
 	// the 30 s budget of the shard they land in. One `bun test` runs them in parallel.
 	{
 		name: "slow unit tests",
-		cmd: ["bun", "test", ...unitTestArgs(), "--parallel", ...slowUnitFiles()],
+		cmd: ["bun", "scripts/unit-tests.ts", "--parallel", ...slowUnitFiles()],
 	},
 	{ name: "types (package)", cmd: ["bun", "run", "check"], cwd: "packages/ui" },
 	{ name: "types (site)", cmd: ["bun", "run", "check"], cwd: "site" },
