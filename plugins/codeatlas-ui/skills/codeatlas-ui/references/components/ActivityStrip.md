@@ -14,6 +14,9 @@ ActivityStrip: a row of columns mirrored on an axis (received above, sent below)
 | `aLabel?` | `string` |  | What the values above the axis are, in the value text and the summary. Default: "Above the axis". |
 | `bLabel?` | `string` |  | What the values below the axis are. Default: "Below the axis". |
 | `ticks?` | `number[]` | `[]` | Columns (by index) that get their label under the axis, e.g. `[0, 6, 12, 18]`. |
+| `scale?` | `"shared" \| "side"` | `'shared'` | `side` scales each side to its own peak: a quiet side (sent, against received) still uses its height. |
+| `axis?` | `"center" \| "proportional"` | `'center'` | `proportional` gives each side the share of its peak (20% to 80%) instead of half. |
+| `marks?` | `ActivityStripMark[]` | `[]` | Instants on the strip: a line on a column, its label shown there and spoken with the column. |
 | `format?` | `(value: number) => string` |  | How a value is written. Default: the locale's number format. |
 | `height?` | `string` |  | A fixed CSS height. Default: the parent's height. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
@@ -25,10 +28,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-activity-strip` `ca-activity-strip__bar` `ca-activity-strip__bar--a` `ca-activity-strip__bar--b` `ca-activity-strip__caption` `ca-activity-strip__col` `ca-activity-strip__empty` `ca-activity-strip__empty-label` `ca-activity-strip__ghost` `ca-activity-strip__loading` `ca-activity-strip__plot` `ca-activity-strip__tick` `ca-activity-strip__ticks`
+Parts: `ca-activity-strip` `ca-activity-strip__bar` `ca-activity-strip__bar--a` `ca-activity-strip__bar--b` `ca-activity-strip__caption` `ca-activity-strip__col` `ca-activity-strip__empty` `ca-activity-strip__empty-label` `ca-activity-strip__ghost` `ca-activity-strip__loading` `ca-activity-strip__mark` `ca-activity-strip__plot` `ca-activity-strip__tick` `ca-activity-strip__ticks`
 
 Internal (may change in any release): `ca-strip-grow`
 
-Variables: `--ca-strip-a` `--ca-strip-at` `--ca-strip-b` `--ca-strip-b-opacity` `--ca-strip-cols` `--ca-strip-h`
+Variables: `--ca-strip-a` `--ca-strip-at` `--ca-strip-axis` `--ca-strip-b` `--ca-strip-b-opacity` `--ca-strip-cols` `--ca-strip-h`
 
 Data attributes: `data-active`

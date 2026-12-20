@@ -1246,9 +1246,9 @@ Tokens: `--ca-info-tip-max-width` (default `240px`).
 
 ## ActivityStrip
 
-`.ca-activity-strip` `.ca-activity-strip__caption` `.ca-activity-strip__plot` `.ca-activity-strip__col` `.ca-activity-strip__bar` `.ca-activity-strip__bar--a` `.ca-activity-strip__bar--b` `.ca-activity-strip__ticks` `.ca-activity-strip__tick` `.ca-activity-strip__empty` `.ca-activity-strip__ghost` `.ca-activity-strip__empty-label` `.ca-activity-strip__loading` `@keyframes ca-strip-grow`
+`.ca-activity-strip` `.ca-activity-strip__caption` `.ca-activity-strip__plot` `.ca-activity-strip__col` `.ca-activity-strip__bar` `.ca-activity-strip__bar--a` `.ca-activity-strip__bar--b` `.ca-activity-strip__ticks` `.ca-activity-strip__tick` `.ca-activity-strip__mark` `.ca-activity-strip__empty` `.ca-activity-strip__ghost` `.ca-activity-strip__empty-label` `.ca-activity-strip__loading` `@keyframes ca-strip-grow`
 
-Columns mirrored on an axis, on plain CSS. Colours come from `--ca-strip-a`, `--ca-strip-b` (default `--ca-brand-text`) and `--ca-strip-b-opacity` (default `0.5`); `data-active` marks the column in focus. The entry animation lasts `400ms * --ca-motion-scale`, so it is off under reduced motion.
+Columns mirrored on an axis, on plain CSS. Colours come from `--ca-strip-a`, `--ca-strip-b` (default `--ca-brand-text`) and `--ca-strip-b-opacity` (default `0.5`); `data-active` marks the column in focus. `--ca-strip-axis` on `.ca-activity-strip__plot` is where the axis sits, in percent from the top (50, or the peaks' share with `axis="proportional"`). The entry animation lasts `400ms * --ca-motion-scale`, so it is off under reduced motion.
 
 ## DiffBars
 

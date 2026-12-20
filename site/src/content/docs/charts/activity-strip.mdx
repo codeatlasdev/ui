@@ -18,6 +18,8 @@ import Props from "~/components/docs/Props.astro";
 
 Both are HTML and CSS from the root entry, so they cost nothing next to `echarts` and render on the server. Each column has an `a` above the axis and an optional `b` below it, on one scale shared by both sides, so the largest value of either fills its half. `b` is drawn at half strength, in the same colour, so the reading order is clear in light and dark.
 
+When one side dwarfs the other (a chat receives far more than it sends), the quiet half stays almost empty. `scale="side"` scales each side to its own peak, and `axis="proportional"` gives each side the share of its peak (from 20% to 80% of the height) instead of half, so both sides use their room; the value text still reads the real counts. `marks` draws instants on the strip (`{ at: 17, label: "Session dropped" }`, a "now"): a dashed line on that column with its label, and the label is spoken with the column.
+
 The strip is one `slider`: arrow keys, Home and End walk the columns, a pointer or a finger focuses the column under it, and the counts of that column are written above the strip and spoken as the slider's value text ("03h: Received 10, Sent 5"). A summary with the totals and the highest column is read for the strip. Columns grow from the axis once on entry in 400 ms, and not at all under reduced motion. The strip fills the height of its parent (`height` fixes it), and `loading` and `empty` draw a skeleton and a dashed placeholder in the same box.
 
 **DiffBars** is the same strip with the sign as the side: a gain goes above the axis in the success colour and a loss below it in the error colour, both solid.
@@ -28,6 +30,9 @@ The strip is one `slider`: arrow keys, Home and End walk the columns, a pointer 
   { name: "aLabel", type: "string", description: "What the values above the axis are, in the value text and the summary." },
   { name: "bLabel", type: "string", description: "What the values below the axis are." },
   { name: "ticks", type: "number[]", description: "Columns (by index) that get their label under the axis." },
+  { name: "scale", type: "'shared' | 'side'", description: "`side` scales each side to its own peak. Default: `shared`, one scale for both." },
+  { name: "axis", type: "'center' | 'proportional'", description: "`proportional` sets the axis at the share of the above peak, from 20% to 80%. Default: `center`." },
+  { name: "marks", type: "{ at: number; label: string }[]", description: "Instants: a dashed line on column `at` with its label, also spoken with that column." },
   { name: "format", type: "(value: number) => string", description: "How a value is written. Default: the locale's number format." },
   { name: "height", type: "string", description: "A fixed CSS height. Default: the parent's height, at least 5rem." },
   { name: "loading", type: "boolean", default: "false", description: "A skeleton in the same box." },

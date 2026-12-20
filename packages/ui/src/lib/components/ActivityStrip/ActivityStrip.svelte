@@ -4,8 +4,14 @@
     label: string;
     /** The value above the axis. */
     a: number;
-    /** The value below the axis, on the same scale. Omit for a strip that only goes up. */
+    /** The value below the axis. Omit for a strip that only goes up. */
     b?: number;
+  }
+
+  /** An instant on the strip (the session dropped, "now"): a line on column `at`, spoken with that column. */
+  export interface ActivityStripMark {
+    at: number;
+    label: string;
   }
 </script>
 
@@ -25,6 +31,8 @@
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import Skeleton from '../Skeleton/Skeleton.svelte';
   import { numberWriter } from '../../utils/format.js';
+  import './activity-strip.css';
+  import { type StripAxis, type StripScale, stripGeometry } from './strip-scale.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
@@ -37,6 +45,12 @@
     bLabel?: string;
     /** Columns (by index) that get their label under the axis, e.g. `[0, 6, 12, 18]`. */
     ticks?: number[];
+    /** `side` scales each side to its own peak: a quiet side (sent, against received) still uses its height. @default 'shared' */
+    scale?: StripScale;
+    /** `proportional` gives each side the share of its peak (20% to 80%) instead of half. @default 'center' */
+    axis?: StripAxis;
+    /** Instants on the strip: a line on a column, its label shown there and spoken with the column. */
+    marks?: ActivityStripMark[];
     /** How a value is written. Default: the locale's number format. */
     format?: (value: number) => string;
     /** A fixed CSS height. Default: the parent's height. */
@@ -56,6 +70,9 @@
     aLabel,
     bLabel,
     ticks = [],
+    scale = 'shared',
+    axis = 'center',
+    marks = [],
     format,
     height,
     loading = false,
@@ -73,8 +90,7 @@
   const uid = $props.id();
 
   const n = $derived(data.length);
-  const scale = $derived(Math.max(...data.map((d) => Math.max(d.a, d.b ?? 0)), 0) || 1);
-  const pct = (v: number | undefined) => (v && v > 0 ? (Math.min(v, scale) / scale) * 100 : 0);
+  const geo = $derived(stripGeometry(data, { scale, axis }));
   const hasB = $derived(data.some((d) => d.b !== undefined));
   const nameA = $derived(aLabel ?? msg().activityStrip.above);
   const nameB = $derived(bLabel ?? msg().activityStrip.below);
@@ -87,7 +103,8 @@
     if (d.a > 0) parts.push(`${nameA} ${write(d.a)}`);
     if (d.b && d.b > 0) parts.push(`${nameB} ${write(d.b)}`);
     if (!parts.length) parts.push(`${nameA} ${write(0)}`);
-    return `${d.label}: ${parts.join(', ')}`;
+    const here = marks.filter((m) => m.at === i).map((m) => m.label);
+    return `${d.label}: ${parts.join(', ')}${here.length ? ` (${here.join(', ')})` : ''}`;
   }
 
   const summary = $derived.by(() => {
@@ -155,6 +172,7 @@
     <div
       bind:this={plot}
       class="ca-activity-strip__plot"
+      style="--ca-strip-axis:{geo.axis}"
       role="slider"
       tabindex="0"
       aria-label={label ?? msg().activityStrip.name}
@@ -173,9 +191,12 @@
     >
       {#each data as d, i (i)}
         <div class="ca-activity-strip__col" data-active={active === i ? '' : undefined}>
-          {#if d.a > 0}<span class="ca-activity-strip__bar ca-activity-strip__bar--a" style="--ca-strip-h:{pct(d.a)}"></span>{/if}
-          {#if d.b && d.b > 0}<span class="ca-activity-strip__bar ca-activity-strip__bar--b" style="--ca-strip-h:{pct(d.b)}"></span>{/if}
+          {#if d.a > 0}<span class="ca-activity-strip__bar ca-activity-strip__bar--a" style="--ca-strip-h:{geo.a(d.a)}"></span>{/if}
+          {#if d.b && d.b > 0}<span class="ca-activity-strip__bar ca-activity-strip__bar--b" style="--ca-strip-h:{geo.b(d.b)}"></span>{/if}
         </div>
+      {/each}
+      {#each marks as m (m.at)}
+        {#if data[m.at]}<span class="ca-activity-strip__mark" style="--ca-strip-at:{m.at}" aria-hidden="true">{m.label}</span>{/if}
       {/each}
     </div>
     {#if ticks.length}
@@ -188,110 +209,3 @@
     <p id="{uid}-summary" class="ca-sr-only">{summary}</p>
   {/if}
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-activity-strip {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-1);
-      height: var(--_strip-height, 100%);
-      min-height: var(--ca-space-20);
-      min-width: 0;
-    }
-    .ca-activity-strip__caption {
-      min-height: 1lh;
-      font-size: var(--ca-font-size-caption);
-      font-variant-numeric: tabular-nums;
-      color: var(--ca-text-secondary);
-    }
-    .ca-activity-strip__plot {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: repeat(var(--ca-strip-cols), minmax(0, 1fr));
-      gap: var(--ca-space-0-5);
-      /* A finger scrubs across columns without scrolling the page sideways; it still scrolls up and down. */
-      touch-action: pan-y;
-      user-select: none;
-      border-radius: var(--ca-radius-xs);
-    }
-    /* The axis the two sides mirror on. */
-    .ca-activity-strip__plot::before {
-      content: "";
-      position: absolute;
-      inset: 50% 0 auto;
-      height: var(--ca-border-width);
-      background: var(--ca-outline-default);
-    }
-    .ca-activity-strip__col {
-      position: relative;
-      min-width: 0;
-      border-radius: var(--ca-radius-xs);
-    }
-    .ca-activity-strip__col[data-active] {
-      background: var(--ca-action-hover);
-    }
-    .ca-activity-strip__bar {
-      position: absolute;
-      inset-inline: 0;
-      /* Half the plot is one side, and a value above zero is never thinner than a hairline. */
-      height: calc(var(--ca-strip-h) * 0.5%);
-      min-height: var(--ca-space-0-5);
-      animation: ca-strip-grow calc(400ms * var(--ca-motion-scale, 1)) var(--ca-ease-decelerate) both;
-    }
-    .ca-activity-strip__bar--a {
-      bottom: 50%;
-      background: var(--ca-strip-a, var(--ca-brand-text));
-      border-radius: var(--ca-radius-xs) var(--ca-radius-xs) 0 0;
-      transform-origin: bottom;
-    }
-    .ca-activity-strip__bar--b {
-      top: 50%;
-      background: var(--ca-strip-b, var(--ca-brand-text));
-      opacity: var(--ca-strip-b-opacity, 0.5);
-      border-radius: 0 0 var(--ca-radius-xs) var(--ca-radius-xs);
-      transform-origin: top;
-    }
-    @keyframes ca-strip-grow {
-      from { transform: scaleY(0); }
-      to { transform: scaleY(1); }
-    }
-    .ca-activity-strip__ticks {
-      position: relative;
-      height: 1lh;
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    /* A tick is centred under its column: columns are equal, so its middle is (index + 0.5) / count of the width. */
-    .ca-activity-strip__tick {
-      position: absolute;
-      inset-inline-start: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100%);
-      translate: -50% 0;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .ca-activity-strip__empty {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--ca-space-1);
-      min-height: 0;
-    }
-    /* Outline only, dashed: it cannot pass for a series of zeros. */
-    .ca-activity-strip__ghost {
-      width: 100%;
-      border-block-start: var(--ca-border-width-strong) dashed var(--ca-text-secondary);
-    }
-    .ca-activity-strip__empty-label {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-      text-align: center;
-    }
-    .ca-activity-strip__loading { flex: 1; min-height: 0; }
-}
-</style>
