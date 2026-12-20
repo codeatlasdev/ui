@@ -76,10 +76,11 @@
     }
 
     .ca-docs-nav__link {
+      --x-nav-row: var(--ca-space-8);
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
-      min-height: var(--ca-space-8);
+      min-height: var(--x-nav-row);
       padding: var(--ca-space-1-5) var(--ca-space-2-5);
       border-radius: var(--ca-radius-sm);
       font-size: var(--ca-font-size-body2);
@@ -89,6 +90,12 @@
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
         color var(--ca-paint-fast) var(--ca-ease-standard);
+    }
+
+    /* An unlabeled first group starts with a link, whose text sits below the row's top: pull it up so the
+       nav's first line is at its top edge, as a label's is, and lines up with the columns beside it (#1790). */
+    .ca-docs-nav__group:first-child > ul:first-child > li:first-child > .ca-docs-nav__link {
+      margin-block-start: calc(max(var(--ca-space-1-5), (var(--x-nav-row) - 1lh) / 2) * -1);
     }
 
     .ca-docs-nav__link:hover {
@@ -111,7 +118,7 @@
 
     /* Touch: 44px rows (inside the Sheet, where the nav is the main control). */
     @media (pointer: coarse) {
-      .ca-docs-nav__link { min-height: var(--ca-touch-target); }
+      .ca-docs-nav__link { --x-nav-row: var(--ca-touch-target); }
     }
 
     @media (prefers-reduced-motion: reduce) {

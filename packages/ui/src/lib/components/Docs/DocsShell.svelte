@@ -255,10 +255,8 @@
       border-right: var(--ca-border-width) solid var(--ca-outline-subtle);
     }
 
-    /* The gutter is three tokens, so a page can change it or cancel it (`[data-ca-bleed]`) without a
-       negative margin that copies the shell's spacing. `-px` follows the notch on each side. */
-    /* The app sets --ca-docs-main-pt / -pb / -px (on :root or any ancestor); the shell resolves them into
-       private --x-docs-* values that the flush modifiers and [data-ca-bleed] read. */
+    /* The gutter is the app's --ca-docs-main-pt / -pb / -px (on any ancestor), resolved into private --x-docs-*
+       values that the flush modifiers and [data-ca-bleed] read: no negative margin copies the shell's spacing. */
     .ca-docs-main {
       --x-docs-pt: var(--ca-docs-main-pt, var(--ca-space-8));
       --x-docs-pb: var(--ca-docs-main-pb, var(--ca-space-16));
@@ -302,6 +300,8 @@
       padding-right: max(var(--ca-space-6), var(--ca-safe-right));
       padding-left: var(--ca-space-2);
     }
+    /* The column's padding is the one gap above the index (#1790): the rail's own top padding would add 24px. */
+    .ca-docs-toc :global(.ca-toc--rail) { padding-top: 0; }
 
     :global(.ca-docs-toc-inline) { display: none; }
 

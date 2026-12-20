@@ -17,4 +17,4 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<nav>`.
 
-Parts: `ca-docs-nav` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__title`
+Parts: `ca-docs-nav` `ca-docs-nav__group` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__title`
