@@ -15,7 +15,6 @@ import { $ } from "bun";
 import { isGenerated } from "../../../../scripts/lib/generated-paths.ts";
 import {
 	blockingPrs,
-	holdLock,
 	mainCheckout,
 	ownPr,
 	type PrRef,
@@ -23,6 +22,8 @@ import {
 	removeWorktree,
 	worktrees,
 } from "../../../../scripts/workflow/issue-lib.ts";
+import { manualConflicts, mergeGated } from "../../../../scripts/workflow/land-flow.ts";
+import { holdLock } from "../../../../scripts/workflow/lock.ts";
 import { API_PATHS } from "../../src/cli/agent-guide.ts";
 
 // Real data from #87/#88: a first-time contributor opened PRs from a fork before `issue:start` ran.
@@ -214,6 +215,58 @@ describe("holdLock", () => {
 		writeFileSync(join(lock, "pid"), String(gone.pid));
 		holdLock(root, "issue-start-1")();
 		expect(existsSync(lock)).toBe(false);
+	});
+});
+
+/** A land's merge against a scripted GitHub: `answers` are the merge results in order, `moved` when main moves. */
+function landing(answers: string[], moved: boolean[] = []) {
+	const log: string[] = [];
+	return {
+		log,
+		steps: {
+			merge: () => {
+				const err = answers[log.filter((l) => l === "merge").length] ?? "";
+				log.push("merge");
+				return { ok: err === "", err };
+			},
+			mainMoved: () => moved[log.filter((l) => l === "merge").length - 1] ?? false,
+			regate: () => log.push("regate"),
+			wait: async () => {},
+		},
+	};
+}
+
+describe("issue-land merge (#1878)", () => {
+	const moved = "Base branch was modified. Review and try the merge again.";
+
+	it("re-runs the gate before merging again when main moved", async () => {
+		const { log, steps } = landing([moved, ""], [true]);
+		await mergeGated(steps);
+		expect(log).toEqual(["merge", "regate", "merge"]);
+	});
+
+	it("retries without a new gate when main did not move", async () => {
+		const { log, steps } = landing([moved, ""], [false]);
+		await mergeGated(steps);
+		expect(log).toEqual(["merge", "merge"]);
+	});
+
+	it("stops at once on a refusal a retry cannot clear, naming it", async () => {
+		const red = 'Required status check "unit (3/6)" is failing.';
+		const { log, steps } = landing([red]);
+		await expect(mergeGated(steps)).rejects.toThrow('"unit (3/6)" is failing');
+		expect(log).toEqual(["merge"]);
+	});
+
+	it("gives up after the last attempt", async () => {
+		const { steps } = landing([moved, moved, moved, moved]);
+		await expect(mergeGated(steps)).rejects.toThrow("refused 4 times");
+	});
+
+	it("a conflict in a hand-written file stops the land, a generated one does not", () => {
+		expect(
+			manualConflicts(["site/public/api/v1/catalog.json", "packages/ui/src/lib/index.ts"])
+		).toEqual(["packages/ui/src/lib/index.ts"]);
 	});
 });
 

@@ -15,14 +15,8 @@ import { existsSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { $ } from "bun";
 import { type Issue, issue, linkedPrs, prFor } from "./issue-gh.ts";
-import {
-	blockingPrs,
-	holdLock,
-	mainCheckout,
-	prTitle,
-	removeWorktree,
-	worktrees,
-} from "./issue-lib.ts";
+import { blockingPrs, mainCheckout, prTitle, removeWorktree, worktrees } from "./issue-lib.ts";
+import { holdLock } from "./lock.ts";
 
 // The repository the command runs in, from its main checkout: run from a worktree, worktrees still go beside main.
 const ROOT = mainCheckout(process.cwd());
