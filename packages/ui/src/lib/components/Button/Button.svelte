@@ -168,13 +168,22 @@
     if (pressCue && !isDisabled) soundBus.emit('release');
   };
   const spinnerSize = $derived(size === 'lg' ? 18 : size === 'md' ? 16 : 14);
+  // One class list and one content for both elements (<a> and <button>).
+  const classes = $derived(['ca-btn', `ca-btn--${look}`, `ca-btn--${size}`, className, {
+    'ca-btn--neutral': neutral, 'ca-btn--danger': danger, 'ca-btn--between': align === 'between',
+    'ca-btn--start': align === 'start', 'ca-btn--full-width': fullWidth, 'ca-btn--loading': loading,
+  }]);
 </script>
 
-{#snippet leadingSlot()}
+{#snippet content()}
   {#if loading}
     <span class="ca-btn__leading" aria-hidden="true"><Spinner size={spinnerSize} /></span>
   {:else if leading}
     <span class="ca-btn__leading" aria-hidden="true">{@render leading()}</span>
+  {/if}
+  {#if children}<span class="ca-btn__label">{@render children()}</span>{/if}
+  {#if trailing}
+    <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
   {/if}
 {/snippet}
 
@@ -185,14 +194,8 @@
     {target}
     {type}
     {rel}
-    class="ca-btn ca-btn--{look} ca-btn--{size} {className}"
+    class={classes}
     data-ca-edge={look === 'outlined' || undefined}
-    class:ca-btn--neutral={neutral}
-    class:ca-btn--danger={danger}
-    class:ca-btn--between={align === 'between'}
-    class:ca-btn--start={align === 'start'}
-    class:ca-btn--full-width={fullWidth}
-    class:ca-btn--loading={loading}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}
     tabindex={isDisabled && !reasoned ? -1 : undefined}
@@ -202,27 +205,14 @@
     onclick={reasoned ? refuse : isDisabled ? (e) => e.preventDefault() : onclick}
     onpointerdown={down}
     onpointerup={up}
-  >
-    {@render leadingSlot()}
-    {#if children}<span class="ca-btn__label">{@render children()}</span>{/if}
-    {#if trailing}
-      <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
-    {/if}
-  </a>
-  {#if reasoned}<span id={reasonId} hidden>{disabledReason}</span>{/if}
+  >{@render content()}</a>
 {:else}
   <button
     {...rest}
     type={(type as 'button' | 'submit' | 'reset' | undefined) ?? 'button'}
     disabled={isDisabled && !reasoned}
-    class="ca-btn ca-btn--{look} ca-btn--{size} {className}"
+    class={classes}
     data-ca-edge={look === 'outlined' || undefined}
-    class:ca-btn--neutral={neutral}
-    class:ca-btn--danger={danger}
-    class:ca-btn--between={align === 'between'}
-    class:ca-btn--start={align === 'start'}
-    class:ca-btn--full-width={fullWidth}
-    class:ca-btn--loading={loading}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}
     onclick={reasoned ? refuse : onclick}
@@ -231,15 +221,9 @@
     data-ca-reason={reasoned || undefined}
     onpointerdown={down}
     onpointerup={up}
-  >
-    {@render leadingSlot()}
-    {#if children}<span class="ca-btn__label">{@render children()}</span>{/if}
-    {#if trailing}
-      <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
-    {/if}
-  </button>
-  {#if reasoned}<span id={reasonId} hidden>{disabledReason}</span>{/if}
+  >{@render content()}</button>
 {/if}
+{#if reasoned}<span id={reasonId} hidden>{disabledReason}</span>{/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
@@ -258,7 +242,14 @@
       letter-spacing: var(--ca-btn-letter-spacing, var(--ca-label-tracking));
       line-height: var(--ca-btn-line-height, inherit);
       text-decoration: none;
-      white-space: nowrap;
+      /* Never wider than its container: a label that does not fit (200% text, a narrow card) wraps inside the
+         button, which grows from its size's height as a floor (#1861). One-line labels look the same. A definite
+         `fit-content` height (not `auto`) keeps a flex or grid row from stretching it to a taller neighbour, as the
+         fixed height did, while a column still stretches its width. */
+      block-size: fit-content;
+      max-inline-size: 100%;
+      text-align: center;
+      overflow-wrap: break-word;
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
         color var(--ca-paint-fast) var(--ca-ease-standard),
@@ -286,7 +277,7 @@
        component token first (--ca-btn-<size>-*, then --ca-btn-*): unset, it is the 4.5.0 look. */
     .ca-btn--sm {
       gap: var(--ca-btn-sm-gap, var(--ca-btn-gap, var(--ca-space-1-5)));
-      height: var(--ca-btn-sm-height, var(--ca-control-height-sm));
+      min-height: var(--ca-btn-sm-height, var(--ca-control-height-sm));
       padding: 0 var(--ca-btn-sm-padding-x, var(--ca-space-2-5));
       font-size: var(--ca-btn-sm-font-size, var(--ca-font-size-body2));
       font-weight: var(--ca-btn-sm-font-weight, var(--ca-btn-font-weight, var(--ca-font-weight-medium)));
@@ -294,7 +285,7 @@
     }
     .ca-btn--md {
       gap: var(--ca-btn-md-gap, var(--ca-btn-gap, var(--ca-space-1-5)));
-      height: var(--ca-btn-md-height, var(--ca-control-height));
+      min-height: var(--ca-btn-md-height, var(--ca-control-height));
       padding: 0 var(--ca-btn-md-padding-x, var(--ca-control-px));
       font-size: var(--ca-btn-md-font-size, var(--ca-font-size-button));
       font-weight: var(--ca-btn-md-font-weight, var(--ca-btn-font-weight, var(--ca-font-weight-medium)));
@@ -302,18 +293,19 @@
     }
     .ca-btn--lg {
       gap: var(--ca-btn-lg-gap, var(--ca-btn-gap, var(--ca-space-1-5)));
-      height: var(--ca-btn-lg-height, var(--ca-control-height-lg));
+      min-height: var(--ca-btn-lg-height, var(--ca-control-height-lg));
       padding: 0 var(--ca-btn-lg-padding-x, var(--ca-space-5));
       font-size: var(--ca-btn-lg-font-size, var(--ca-font-size-dialog));
       font-weight: var(--ca-btn-lg-font-weight, var(--ca-btn-font-weight, var(--ca-font-weight-medium)));
       letter-spacing: var(--ca-btn-lg-letter-spacing, var(--ca-btn-letter-spacing, var(--ca-label-tracking)));
     }
 
-    /* Touch: every size reaches the 44px target (min-height wins over height). --ca-btn-touch-height
-       is the explicit opt-out (e.g. 36px in a dense focus mode). */
+    /* Touch: every size reaches the 44px target; --ca-btn-touch-height is the explicit opt-out (e.g. 36px in a
+       dense focus mode). sm and md keep their own height when it is larger; lg takes the touch floor. */
     @media (pointer: coarse) {
-      .ca-btn { min-height: var(--ca-btn-touch-height, var(--ca-touch-target)); }
-      .ca-btn--lg { height: auto; }
+      .ca-btn--sm { min-height: max(var(--ca-btn-sm-height, var(--ca-control-height-sm)), var(--ca-btn-touch-height, var(--ca-touch-target))); }
+      .ca-btn--md { min-height: max(var(--ca-btn-md-height, var(--ca-control-height)), var(--ca-btn-touch-height, var(--ca-touch-target))); }
+      .ca-btn--lg { min-height: var(--ca-btn-touch-height, var(--ca-touch-target)); }
     }
 
     /* Native-feeling press on touch devices. */
@@ -411,9 +403,11 @@
       background: color-mix(in oklab, var(--ca-semantic-error-fill) 85%, var(--ca-btn-shade));
     }
 
+    /* A wrapping label never squeezes the icon or the shortcut hint. */
     .ca-btn__leading,
     .ca-btn__trailing {
       display: flex;
+      flex: none;
       align-items: center;
     }
 
