@@ -197,23 +197,12 @@ function fakeGh(dir: string, answer: string) {
 
 describe("holdLock", () => {
 	it("a second holder stops at once and names the first (two issue:start of one issue)", async () => {
-		const { root } = await repoWithWorktree();
-		const lib = join(import.meta.dir, "../../../../scripts/workflow/issue-lib.ts");
-		const first = Bun.spawn(
-			[
-				"bun",
-				"-e",
-				`require(${JSON.stringify(lib)}).holdLock(".", "issue-start-1"); console.log("held"); await Bun.stdin.text();`,
-			],
-			{ cwd: root, stdin: "pipe", stdout: "pipe" }
-		);
-		const reader = first.stdout.getReader();
-		await reader.read(); // "held"
-		expect(() => holdLock(root, "issue-start-1")).toThrow(String(first.pid));
-		first.stdin.end();
-		await first.exited;
+		const { root, wt } = await repoWithWorktree();
+		// The holder is this (live) process; the second claim comes from a worktree, as a second `start` would.
 		const release = holdLock(root, "issue-start-1");
+		expect(() => holdLock(wt, "issue-start-1")).toThrow(`pid ${process.pid}`);
 		release();
+		holdLock(wt, "issue-start-1")();
 	});
 
 	it("takes over a lock whose process is gone", async () => {
