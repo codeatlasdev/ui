@@ -85,7 +85,7 @@
   </div>
   {#if details.length > 0}
     <dl class="ca-approval__details">
-      {#each details as d (d.label)}
+      {#each details as d}
         <div><dt>{d.label}</dt><dd>{d.value}</dd></div>
       {/each}
     </dl>

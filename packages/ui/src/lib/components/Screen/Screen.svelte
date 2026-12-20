@@ -339,7 +339,7 @@
 {/snippet}
 
 {#snippet statusRow()}
-  {#each status as s (s.label)}<StatusChip status={s.tone} label={s.label} />{/each}
+  {#each status as s}<StatusChip status={s.tone} label={s.label} />{/each}
 {/snippet}
 
 {#snippet idMark()}<span class="ca-screen__id">{entity?.id}</span>{/snippet}

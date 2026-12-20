@@ -6,6 +6,8 @@ import { useChartScope } from "./tokens.js";
  * Hex colours for `keys` from the active chart palette, re-read when the theme changes. Empty until the
  * component has mounted: the palette needs the real theme, so the server and the first client render
  * agree (the bars use their CSS fallback) and nothing mismatches while hydrating. Call during init.
+ * Colours follow the key, so two rows with one label share a colour (the rows still render apart, #1811);
+ * give a row its own `color` to tell them apart.
  */
 export function chartColors(keys: () => string[], series: () => boolean) {
 	const scope = useChartScope();
