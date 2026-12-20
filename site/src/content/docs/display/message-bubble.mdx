@@ -27,6 +27,12 @@ import QuoteReactionsSrc from "~/demos/display/message-bubble/QuoteReactions.sve
 
 `actions` is a toolbar slot inside the bubble's top corner (react, reply, more…): it appears on hover, on keyboard focus anywhere in the bubble and, on touch, by holding the bubble (a long press that a scroll or drag cancels; a tap elsewhere or Escape closes it). It is a named group (`Message actions`) in the bubble itself, not a floating button beside it, so it stays attached to the message it acts on.
 
+The bubble's width cap is `--ca-bubble-max`, `min(78%, 36rem)` by default. The percentage is of the bubble's row, so a layout that wraps each bubble in a `fit-content` box (a short message as a short bubble, a footer under it) makes it circular: there, set a length on any ancestor, and the long message wraps at it while a short one stays short (#1834).
+
+```css
+.thread { --ca-bubble-max: 28rem; }
+```
+
 <Demo title="A grouped conversation" description="The first bubble shows the sender, the last one the avatar and the tail." src={ConversationSrc}><Conversation client:visible /></Demo>
 <Demo title="Delivery status" description="pending, sent, delivered and read; read ticks use the info color." src={StatusSrc}><Status /></Demo>
 <Demo title="Quote and reactions" description="The quote slot renders a reply preview; reactions overlap the bottom edge." src={QuoteReactionsSrc}><QuoteReactions /></Demo>
