@@ -9,15 +9,14 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type PartsData, stablePartNames } from "../lib/testing/parts.ts";
-import { WORKAROUND_MARKER } from "./markers.ts";
+import {
+	findMarkers,
+	type MalformedMarker,
+	type Marker,
+	malformedMarkers,
+	WORKAROUND_MARKER,
+} from "./markers.ts";
 import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";
-
-export interface Marker {
-	line: number;
-	/** `null` for a pending marker: the issue is not open yet. */
-	issue: number | null;
-	reason: string;
-}
 
 export interface Found extends Marker {
 	file: string;
@@ -32,7 +31,7 @@ export interface WorkaroundsOptions {
 	log?: (line: string) => void;
 	/** Stable/internal parts of the installed library; without it the selector scan is skipped. */
 	parts?: PartsData;
-	/** Exit 1 when a selector targets a part that is not documented as stable, or a marker is pending. */
+	/** Exit 1 when a selector targets a part that is not documented as stable, or a marker is pending or malformed. */
 	strict?: boolean;
 	/** Only list the pending markers (`--pending`), without asking the API anything. */
 	pendingOnly?: boolean;
@@ -45,28 +44,8 @@ export interface Selector {
 	name: string;
 }
 
-const MARKER = /ca-ui-workaround\(#(\d+)\):[ \t]*(.*?)[ \t]*(?:-->)?[ \t]*$/;
-/** `ca-ui-workaround(pending: reason)`: the reason runs to the last `)` of the line. */
-const PENDING_IN = /ca-ui-workaround\((?:pending|pendente):[ \t]*(.*)\)/;
-/** `ca-ui-workaround(pending): reason`, the shape of the numbered marker. */
-const PENDING_AFTER =
-	/ca-ui-workaround\((?:pending|pendente)\):[ \t]*(.*?)[ \t]*(?:\*\/|-->)?[ \t]*$/;
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css)$/;
 const API = "https://api.github.com/repos/codeatlasdev/ui/issues";
-
-export function findMarkers(src: string): Marker[] {
-	const out: Marker[] = [];
-	src.split("\n").forEach((text, i) => {
-		const m = text.match(MARKER);
-		if (m) {
-			out.push({ line: i + 1, issue: Number(m[1]), reason: m[2] });
-			return;
-		}
-		const p = text.match(PENDING_AFTER) ?? text.match(PENDING_IN);
-		if (p) out.push({ line: i + 1, issue: null, reason: p[1].trim() });
-	});
-	return out;
-}
 
 const STYLE_FILE = /\.(css|svelte|astro)$/;
 
@@ -119,8 +98,8 @@ async function state(issue: number, f: typeof fetch): Promise<IssueState> {
 }
 
 /**
- * Resolves to 0 (a report), or 1 when `strict` and a selector targets a part that is not stable or a marker is
- * still pending (a change does not ship with a workaround nobody filed).
+ * Resolves to 0 (a report), or 1 when `strict` and a selector targets a part that is not stable, or a marker is
+ * still pending or malformed (a change does not ship with a workaround nobody filed, or nobody can see).
  */
 export async function runWorkarounds(
 	targets: string[],
@@ -128,9 +107,14 @@ export async function runWorkarounds(
 ): Promise<number> {
 	const { cwd = process.cwd(), fetch: f = fetch, log = console.log } = opts;
 	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))];
-	const found: Found[] = files.flatMap((file) =>
-		findMarkers(readFileSync(file, "utf8")).map((m) => ({ ...m, file: relPosix(cwd, file) }))
-	);
+	const found: Found[] = [];
+	const malformed: (MalformedMarker & { file: string })[] = [];
+	for (const path of files) {
+		const src = readFileSync(path, "utf8");
+		const file = relPosix(cwd, path);
+		for (const m of findMarkers(src)) found.push({ ...m, file });
+		for (const m of malformedMarkers(src)) malformed.push({ ...m, file });
+	}
 	const numbered = found.filter((m) => m.issue !== null);
 	const pending = found.filter((m) => m.issue === null);
 
@@ -140,11 +124,18 @@ export async function runWorkarounds(
 		return opts.strict && pending.length ? 1 : 0;
 	}
 
-	if (!found.length) log("No ca-ui-workaround markers found.");
+	if (!found.length && !malformed.length) log("No ca-ui-workaround markers found.");
 	if (numbered.length) await reportMarkers(numbered, f, log);
 	if (pending.length) {
 		if (numbered.length) log("");
 		reportPending(pending, log);
+	}
+	if (malformed.length) {
+		if (found.length) log("");
+		for (const m of malformed) log(`${m.file}:${m.line}  marker-format  write: ${m.fix}`);
+		log(
+			`${malformed.length} marker${malformed.length === 1 ? "" : "s"} in a shape nothing reads: they excuse no line and are not tracked.`
+		);
 	}
 
 	const offenders = opts.parts ? scanSelectors(files, opts.parts, cwd) : [];
@@ -156,7 +147,7 @@ export async function runWorkarounds(
 			`${offenders.length} selector${offenders.length === 1 ? "" : "s"} target a part the library may rename in any release. Use a documented part, variable or data attribute (get_component / list_parts), or mark the line with ca-ui-workaround(#n) after opening the issue (ca-ui-workaround(pending: reason) until it exists).`
 		);
 	}
-	return opts.strict && (offenders.length || pending.length) ? 1 : 0;
+	return opts.strict && (offenders.length || pending.length || malformed.length) ? 1 : 0;
 }
 
 /** Pending markers: a warning, listed apart, with what to do next. */

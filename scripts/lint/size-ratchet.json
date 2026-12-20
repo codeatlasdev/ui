@@ -36,7 +36,7 @@
 	"packages/ui/src/cli/tokens-export.ts": 316,
 	"packages/ui/src/cli/tokens-import.ts": 327,
 	"packages/ui/src/cli/ui-guard.ts": 830,
-	"packages/ui/src/cli/workarounds.ts": 236,
+	"packages/ui/src/cli/workarounds.ts": 227,
 	"packages/ui/src/lib/actions/spatial-nav.ts": 171,
 	"packages/ui/src/lib/brand-model.ts": 228,
 	"packages/ui/src/lib/calendar/model.ts": 203,

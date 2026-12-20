@@ -1,6 +1,62 @@
 /**
- * Any `ca-ui-workaround` marker that excuses the line it is on or the line below: a numbered one
- * (`ca-ui-workaround(#123): reason`) or one written before the issue exists
- * (`ca-ui-workaround(pending: reason)`, `pendente:` too, #1081). Shared by `lint` and `workarounds`.
+ * `ca-ui-workaround` markers, the one parser `lint` and `workarounds` share. A numbered marker names the issue
+ * behind a workaround (`ca-ui-workaround(#123): reason`; any separator after `(#123)`, or none); a pending one is
+ * written before the issue exists (`ca-ui-workaround(pending: reason)` or `(pending): reason`, `pendente` too,
+ * #1081). Anything else after `ca-ui-workaround(` is a near miss: it excuses nothing and is reported with its
+ * rewrite (#1854).
  */
+
+/** A marker that excuses the line it is on or the line below. */
 export const WORKAROUND_MARKER = /ca-ui-workaround\((?:#\d+\)|(?:pending|pendente)[:)])/;
+
+export interface Marker {
+	line: number;
+	/** `null` for a pending marker: the issue is not open yet. */
+	issue: number | null;
+	reason: string;
+}
+
+/** A near-miss marker and the exact text to write instead. */
+export interface MalformedMarker {
+	line: number;
+	fix: string;
+}
+
+const NUMBERED = /ca-ui-workaround\(#(\d+)\)[ \t]*(?:[:—–-][ \t]*)?(.*)$/;
+/** `ca-ui-workaround(pending): reason`, the shape of the numbered marker. */
+const PENDING_AFTER = /ca-ui-workaround\((?:pending|pendente)\)[ \t]*:?[ \t]*(.*)$/;
+/** `ca-ui-workaround(pending: reason)`: the reason runs to the last `)` of the line. */
+const PENDING_IN = /ca-ui-workaround\((?:pending|pendente):[ \t]*(.*)\)/;
+const ANY = /ca-ui-workaround\((.*)$/;
+/** What a near miss holds: an optional `#n` (or bare `n`), a separator, the reason, then the closers. */
+const NEAR = /^[ \t]*#?(\d+)?[ \t]*[,;:)—–-]?[ \t]*(.*?)[ \t]*\)?[ \t]*$/;
+
+/** A reason without the comment closer (`*\/`, `-->`) of the line it ends. */
+const reason = (s: string) => s.replace(/[ \t]*(?:\*\/|-->)[ \t]*$/, "").trim();
+
+function parse(text: string, line: number): Marker | MalformedMarker | undefined {
+	const n = text.match(NUMBERED);
+	if (n) return { line, issue: Number(n[1]), reason: reason(n[2]) };
+	const p = text.match(PENDING_AFTER) ?? text.match(PENDING_IN);
+	if (p) return { line, issue: null, reason: reason(p[1]) };
+	const any = text.match(ANY);
+	if (!any) return undefined;
+	const [, issue, why] = reason(any[1]).match(NEAR) ?? [];
+	const fix = issue ? `ca-ui-workaround(#${issue}): ${why}` : `ca-ui-workaround(pending: ${why})`;
+	return { line, fix };
+}
+
+function scan(src: string) {
+	return src.split("\n").flatMap((text, i) => {
+		const m = parse(text, i + 1);
+		return m ? [m] : [];
+	});
+}
+
+/** The numbered and pending markers of a source, in line order. */
+export const findMarkers = (src: string): Marker[] =>
+	scan(src).filter((m): m is Marker => "issue" in m);
+
+/** The near-miss markers of a source: written as a marker, read as none. */
+export const malformedMarkers = (src: string): MalformedMarker[] =>
+	scan(src).filter((m): m is MalformedMarker => "fix" in m);

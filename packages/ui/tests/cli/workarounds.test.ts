@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { findMarkers, runWorkarounds } from "../../src/cli/workarounds.ts";
+import { findMarkers, malformedMarkers } from "../../src/cli/markers.ts";
+import { runWorkarounds } from "../../src/cli/workarounds.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 afterAll(cleanTmp);
@@ -36,6 +37,30 @@ describe("findMarkers", () => {
 
 	it("ignores a marker without an issue number", () => {
 		expect(findMarkers("// ca-ui-workaround: nope")).toEqual([]);
+	});
+
+	// #1894: any separator after `(#n)`, and a reason that never keeps a comment's closer.
+	it("reads a numbered marker with any separator, in any comment (#1854)", () => {
+		expect(
+			findMarkers(
+				"// ca-ui-workaround(#1) x\n/* ca-ui-workaround(#2): y */\n * ca-ui-workaround(#3) — z\n<!-- ca-ui-workaround(#4): w -->"
+			)
+		).toEqual([
+			{ line: 1, issue: 1, reason: "x" },
+			{ line: 2, issue: 2, reason: "y" },
+			{ line: 3, issue: 3, reason: "z" },
+			{ line: 4, issue: 4, reason: "w" },
+		]);
+	});
+
+	it("names a near-miss marker with its exact rewrite, and never counts it (#1854)", () => {
+		const src =
+			"// ca-ui-workaround(#123, Select closes on scroll)\n/* ca-ui-workaround(label is not a part) */\n// ca-ui-workaround(#5): fine";
+		expect(malformedMarkers(src)).toEqual([
+			{ line: 1, fix: "ca-ui-workaround(#123): Select closes on scroll" },
+			{ line: 2, fix: "ca-ui-workaround(pending: label is not a part)" },
+		]);
+		expect(findMarkers(src)).toEqual([{ line: 3, issue: 5, reason: "fine" }]);
 	});
 
 	it("reads a pending marker, written before the issue exists, with its reason (#1081)", () => {
@@ -172,6 +197,19 @@ describe("runWorkarounds", () => {
 		expect(text).toContain("src/e.ts:1");
 		expect(text).toContain("tabs lose focus");
 		expect(text).not.toContain("#12");
+	});
+
+	it("lists a near-miss marker as marker-format with its fix; --strict exits 1 (#1854)", async () => {
+		lines.length = 0;
+		const root = project({ "src/x.ts": "// ca-ui-workaround(#123, Select closes on scroll)\n" });
+		const fetch = (async () =>
+			new Response("{}", { status: 404 })) as unknown as typeof globalThis.fetch;
+		const opts = { ...out, fetch, cwd: root };
+		expect(await runWorkarounds(["src"], opts)).toBe(0);
+		expect(lines).toContain(
+			"src/x.ts:1  marker-format  write: ca-ui-workaround(#123): Select closes on scroll"
+		);
+		expect(await runWorkarounds(["src"], { ...opts, strict: true })).toBe(1);
 	});
 
 	it("prints a clear line and exits 0 when there are no markers", async () => {
