@@ -11,7 +11,7 @@ export interface LayoutAuditOptions {
 	/**
 	 * Whole-page composition (#1084), off by default: no empty band in the content of `main` scrolled to the
 	 * end (over 160px with `mobile`, 240px otherwise), no control left under a fixed bar or the unsafe area at
-	 * either end of the scroll, and no text or control within 12px of the viewport edge (plus the safe area).
+	 * every scroll position that shows it, and no text or control within 12px of the viewport edge (plus the safe area).
 	 * Scrolls the page and puts it back.
 	 */
 	composition?: boolean;
@@ -236,40 +236,36 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 				reach = Math.max(reach, bottom);
 			}
 
-			// 2. Covered: at each end of the scroll, a control whose centre the hit test does not reach,
-			//    or that sits in the unsafe area at the bottom.
+			// 2. Covered: a control whose centre the hit test never reaches (or that stays in the unsafe area at the
+			//    bottom) at any scroll position that shows it. The scroll is walked in half-viewport steps: a control
+			//    under a fixed bar at the top of the page and above the viewport at the end is free in between (#1828).
 			const controls = [
 				...main.querySelectorAll(
 					"a[href], button, input:not([type=hidden]), select, textarea, [role='button']"
 				),
 			].filter((e) => shown(e) && !pinned(e));
 			const covered = new Set<Element>();
-			const end = document.documentElement.scrollHeight - window.innerHeight;
-			for (const y of [0, end]) {
+			const free = new Set<Element>();
+			const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+			const step = Math.max(1, window.innerHeight / 2);
+			for (let y = 0; ; y = Math.min(end, y + step)) {
 				window.scrollTo(0, y);
 				for (const e of controls) {
+					if (free.has(e)) continue;
 					const r = e.getBoundingClientRect();
 					const cx = r.left + r.width / 2;
 					const cy = r.top + r.height / 2;
 					if (cy < 0 || cy > window.innerHeight) continue;
 					const top = document.elementFromPoint(cx, cy);
-					if (
+					const hidden =
 						cy > window.innerHeight - safe.b ||
-						(top && top !== e && !e.contains(top) && !top.contains(e))
-					)
-						covered.add(e);
+						(top && top !== e && !e.contains(top) && !top.contains(e));
+					if (hidden) covered.add(e);
+					else free.add(e);
 				}
+				if (y >= end) break;
 			}
-			// Covered at one end but reachable at the other is fine only if it is visible somewhere.
-			for (const e of covered) {
-				const r = e.getBoundingClientRect();
-				const cy = r.top + r.height / 2;
-				const top =
-					cy >= 0 && cy <= window.innerHeight
-						? document.elementFromPoint(r.left + r.width / 2, cy)
-						: null;
-				if (top && (top === e || e.contains(top))) covered.delete(e);
-			}
+			for (const e of free) covered.delete(e);
 			window.scrollTo(0, startY);
 			for (const e of [...covered].slice(0, 8))
 				issues.push(`covered ${label(e)}: under a fixed bar or the unsafe area`);
