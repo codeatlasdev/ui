@@ -57,7 +57,7 @@ bun dev
 | `x` | `codeatlas-ui audit` on the running site: the library's own detectors at 320 to 1280 px, light and dark. |
 | `d` | `codeatlas-ui doctor --agents`: which coding agents are wired, and what is stale. |
 
-Every action that builds or tests goes through Atlas's machine-wide heavy queue, so two worktrees never run two suites at once. A worktree that Atlas creates installs and builds on its own (`worktree.setup`) and gets its own port (4421, 4521, ...): `scripts/dev.ts` adds `ATLAS_PORT_OFFSET` to 4321, the same port Atlas probes. The `atlas_affected` MCP tool answers "what does this change affect?" with `scripts/affected.ts`, the same selection `bun run test:changed` uses, so an agent runs those tests and routes instead of the whole suite. Changes to `atlas.yaml` need a restart of `atlas dev` (`q`, then `atlas dev`).
+Every action that builds or tests goes through Atlas's machine-wide heavy queue, so two worktrees never run two suites at once. A worktree that Atlas creates installs and builds on its own (`worktree.setup`) and gets its own port (4421, 4521, ...): `scripts/dev.ts` adds `ATLAS_PORT_OFFSET` to 4321, the same port Atlas probes. The `atlas_affected` MCP tool answers "what does this change affect?" with `scripts/affected.ts`, so an agent runs those tests and routes instead of the whole suite. Changes to `atlas.yaml` need a restart of `atlas dev` (`q`, then `atlas dev`).
 
 ## Project structure
 
@@ -132,7 +132,7 @@ If you find the issue is already fixed or obsolete, prove it with a test that pa
 
 **Test first.** A bug fix starts with a regression test that reproduces the problem: run it, watch it fail on the current code, then fix until it passes, and put that fail-before/pass-after evidence in the PR. Tests prove behavior; tests that only pad coverage (wiring, copies, mock echoes, incidental defaults) are rejected.
 
-> **No browser tests in 5.x (#1354, #1769).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: Biome, token lint, themes, svelte-check, every unit test (6 shards), the DOM tests, gitleaks. Each job's work has a 30 s budget that fails the job when exceeded; no job starts a browser or builds the package. A PR is merged after `bun run validate` (build, size budget, `bun --check`, astro check, the unit tests that read `dist/`) passes on a tree rebased onto the latest `main` (`bun run issue:land`). A release runs `bun run test:full` (cold builds, unit, DOM, SSR and fixture tests). The old Playwright and browser tests sit unrun in `old_e2e/`. PR titles are checked (`pr-title.yml`).
+> **No browser tests in 5.x (#1354, #1769).** CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: Biome, token lint, themes, svelte-check, every unit test (6 shards), the DOM tests, gitleaks. Each job's work has a 30 s budget that fails the job when exceeded; no job starts a browser or builds the package. A PR is merged after `bun run validate` (build, size budget, `bun --check`, astro check, the unit tests that read `dist/`) passes on a tree rebased onto the latest `main` (`bun run issue:land`). A release runs `bun run test:full` (cold builds, unit, DOM, SSR and fixture tests). PR titles are checked (`pr-title.yml`).
 
 While you work:
 

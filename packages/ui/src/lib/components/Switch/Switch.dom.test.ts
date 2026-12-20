@@ -11,8 +11,8 @@ import {
 import Switch from "./Switch.svelte";
 import SwitchHarness from "./SwitchHarness.test.svelte";
 
-// The DOM-layer half of Switch.svelte.test.ts (unrun in old_e2e/ since #1769) (#1354 pilot). Space is the browser's native activation of the checkbox
-// (happy-dom does not fire the click), and the geometry tokens are layout: both stay in the browser file.
+// DOM layer (#1354; the browser half went with Playwright, #1769). Space is the browser's native activation of the checkbox
+// (happy-dom does not fire the click), and the geometry tokens are layout: both are checked by hand in a browser.
 describe("Switch", () => {
 	it("label names the switch; Enter toggles aria-checked and the bound value", async () => {
 		const screen = render(SwitchHarness, { label: "Notifications" });
