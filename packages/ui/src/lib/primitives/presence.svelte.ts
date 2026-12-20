@@ -58,7 +58,7 @@ export function createPresence(getOpen: () => boolean): Presence {
 				exiting = false;
 				return;
 			}
-			Promise.allSettled(anims.map((a) => a.finished)).then(() => {
+			void Promise.allSettled(anims.map((a) => a.finished)).then(() => {
 				if (mine === token) exiting = false;
 			});
 		});

@@ -20,14 +20,15 @@ export const clipboard: Action<
 		}
 	}
 
-	node.addEventListener("click", handleClick);
+	const onclick = () => void handleClick();
+	node.addEventListener("click", onclick);
 
 	return {
 		update(newText: string) {
 			currentText = newText;
 		},
 		destroy() {
-			node.removeEventListener("click", handleClick);
+			node.removeEventListener("click", onclick);
 		},
 	};
 };

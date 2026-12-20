@@ -79,12 +79,12 @@ describe("loadTurnstile", () => {
 		const first = loadTurnstile();
 		scripts()[0].dispatchEvent(new Event("load"));
 		await expect(first).rejects.toThrow(/without window.turnstile/);
-		loadTurnstile();
+		void loadTurnstile();
 		expect(scripts()).toHaveLength(2);
 	});
 
 	it("passes a CSP nonce to the tag", () => {
-		loadTurnstile({ nonce: "abc123" });
+		void loadTurnstile({ nonce: "abc123" });
 		expect(scripts()[0].nonce).toBe("abc123");
 	});
 });

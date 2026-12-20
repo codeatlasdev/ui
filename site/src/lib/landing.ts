@@ -12,7 +12,7 @@ export function boot(): void {
 	heroIntro();
 
 	// Fonts and islands change layout after first paint.
-	document.fonts?.ready.then(() => ScrollTrigger.refresh());
+	void document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
 
 /** The strike-and-rewrite headline: old phrase is struck, the new one is written over it. */

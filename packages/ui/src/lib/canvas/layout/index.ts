@@ -114,8 +114,8 @@ export function serveLayout(
 	loaders: Loaders,
 	scope: WorkerScope = globalThis as unknown as WorkerScope
 ): void {
-	scope.addEventListener("message", async (e) => {
-		const { id, ...req } = e.data as { id: number } & LayoutRequest;
+	const reply = async (data: unknown) => {
+		const { id, ...req } = data as { id: number } & LayoutRequest;
 		try {
 			scope.postMessage({ id, positions: await runLayout(req, loaders) } satisfies Reply);
 		} catch (error) {
@@ -124,5 +124,6 @@ export function serveLayout(
 				error: error instanceof Error ? error.message : String(error),
 			} satisfies Reply);
 		}
-	});
+	};
+	scope.addEventListener("message", (e) => void reply(e.data));
 }

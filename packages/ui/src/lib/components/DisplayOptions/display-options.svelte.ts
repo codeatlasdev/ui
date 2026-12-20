@@ -126,7 +126,7 @@ export function useDisplayOptions<V extends DisplayValue>(
 		}
 	}
 	const save = () =>
-		storage.set(slot, JSON.stringify({ v: version, value: $state.snapshot(value) }));
+		void storage.set(slot, JSON.stringify({ v: version, value: $state.snapshot(value) }));
 
 	let loaded = false;
 	$effect(() => {
@@ -163,7 +163,7 @@ export function useDisplayOptions<V extends DisplayValue>(
 		},
 		reset() {
 			value = structuredClone($state.snapshot(getDefaults()) as V);
-			storage.remove(slot);
+			void storage.remove(slot);
 		},
 	};
 }

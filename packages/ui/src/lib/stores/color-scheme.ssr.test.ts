@@ -52,7 +52,10 @@ describe("colorScheme on the server (#729)", () => {
 
 	it("the Astro middleware module registers the theme of the head module", async () => {
 		vi.resetModules();
-		vi.doMock("virtual:codeatlas-ui/head", () => ({ default: "<head-markup>", defaults: theme }));
+		await vi.doMock("virtual:codeatlas-ui/head", () => ({
+			default: "<head-markup>",
+			defaults: theme,
+		}));
 		// @ts-expect-error plain .js module without a declaration file
 		await import("../integrations/astro/middleware.js");
 		const { colorScheme } = await import("./color-scheme.svelte.js");

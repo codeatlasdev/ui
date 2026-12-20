@@ -133,7 +133,7 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 		clearTimeout(retryTimer);
 		clearTimeout(idleTimer);
 		setState(next);
-		retryTimer = setTimeout(connect, delay);
+		retryTimer = setTimeout(() => void connect(), delay);
 	}
 
 	function backoff(): number {
