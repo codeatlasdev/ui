@@ -53,7 +53,7 @@
 	"packages/ui/src/lib/charts/ChartCanvas.svelte": 208,
 	"packages/ui/src/lib/charts/theme.ts": 190,
 	"packages/ui/src/lib/components/AccountMenu/AccountMenu.svelte": 322,
-	"packages/ui/src/lib/components/ActivityStrip/ActivityStrip.svelte": 297,
+	"packages/ui/src/lib/components/ActivityStrip/ActivityStrip.svelte": 211,
 	"packages/ui/src/lib/components/AppForm/AppForm.svelte": 298,
 	"packages/ui/src/lib/components/AppList/AppList.svelte": 419,
 	"packages/ui/src/lib/components/AppSettings/AppSettings.svelte": 464,

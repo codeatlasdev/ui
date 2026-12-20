@@ -1,0 +1,118 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-activity-strip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-1);
+      height: var(--_strip-height, 100%);
+      min-height: var(--ca-space-20);
+      min-width: 0;
+    }
+    .ca-activity-strip__caption {
+      min-height: 1lh;
+      font-size: var(--ca-font-size-caption);
+      font-variant-numeric: tabular-nums;
+      color: var(--ca-text-secondary);
+    }
+    .ca-activity-strip__plot {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--ca-strip-cols), minmax(0, 1fr));
+      gap: var(--ca-space-0-5);
+      /* A finger scrubs across columns without scrolling the page sideways; it still scrolls up and down. */
+      touch-action: pan-y;
+      user-select: none;
+      border-radius: var(--ca-radius-xs);
+    }
+    /* The axis the two sides mirror on, at --ca-strip-axis percent from the top (50, or the peaks' share). */
+    .ca-activity-strip__plot::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--ca-strip-axis, 50) * 1%) 0 auto;
+      height: var(--ca-border-width);
+      background: var(--ca-outline-default);
+    }
+    .ca-activity-strip__col {
+      position: relative;
+      min-width: 0;
+      border-radius: var(--ca-radius-xs);
+    }
+    .ca-activity-strip__col[data-active] {
+      background: var(--ca-action-hover);
+    }
+    .ca-activity-strip__bar {
+      position: absolute;
+      inset-inline: 0;
+      /* --ca-strip-h is a percent of the bar's side; a value above zero is never thinner than a hairline. */
+      min-height: var(--ca-space-0-5);
+      animation: ca-strip-grow calc(400ms * var(--ca-motion-scale, 1)) var(--ca-ease-decelerate) both;
+    }
+    .ca-activity-strip__bar--a {
+      bottom: calc((100 - var(--ca-strip-axis, 50)) * 1%);
+      height: calc(var(--ca-strip-h) * var(--ca-strip-axis, 50) / 100 * 1%);
+      background: var(--ca-strip-a, var(--ca-brand-text));
+      border-radius: var(--ca-radius-xs) var(--ca-radius-xs) 0 0;
+      transform-origin: bottom;
+    }
+    .ca-activity-strip__bar--b {
+      top: calc(var(--ca-strip-axis, 50) * 1%);
+      height: calc(var(--ca-strip-h) * (100 - var(--ca-strip-axis, 50)) / 100 * 1%);
+      background: var(--ca-strip-b, var(--ca-brand-text));
+      opacity: var(--ca-strip-b-opacity, 0.5);
+      border-radius: 0 0 var(--ca-radius-xs) var(--ca-radius-xs);
+      transform-origin: top;
+    }
+    /* An instant: a line down its column's middle, the label at its top. Columns are equal, as for a tick. */
+    .ca-activity-strip__mark {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100%);
+      border-inline-start: var(--ca-border-width) dashed var(--ca-text-secondary);
+      padding-inline-start: var(--ca-space-1);
+      font-size: var(--ca-font-size-caption);
+      line-height: 1;
+      color: var(--ca-text-secondary);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    @keyframes ca-strip-grow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    .ca-activity-strip__ticks {
+      position: relative;
+      height: 1lh;
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+    }
+    /* A tick is centred under its column: columns are equal, so its middle is (index + 0.5) / count of the width. */
+    .ca-activity-strip__tick {
+      position: absolute;
+      inset-inline-start: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100%);
+      translate: -50% 0;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ca-activity-strip__empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ca-space-1);
+      min-height: 0;
+    }
+    /* Outline only, dashed: it cannot pass for a series of zeros. */
+    .ca-activity-strip__ghost {
+      width: 100%;
+      border-block-start: var(--ca-border-width-strong) dashed var(--ca-text-secondary);
+    }
+    .ca-activity-strip__empty-label {
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+      text-align: center;
+    }
+    .ca-activity-strip__loading { flex: 1; min-height: 0; }
+}
