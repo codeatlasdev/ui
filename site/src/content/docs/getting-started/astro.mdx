@@ -86,17 +86,31 @@ const icon = icons[name];
 
 Importing a `@fontsource` package's default entry pulls every subset, and with inlined stylesheets each page carries hundreds of `@font-face` rules. Load one file per face through the theme instead: `fonts` takes a descriptor that emits a single `@font-face`, an optional preload and a metric-matched fallback.
 
+Copy the woff2 into `public/` and pass its public path:
+
+```sh
+mkdir -p public/fonts
+cp node_modules/@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2 public/fonts/
+```
+
 ```ts
 // src/theme.ts
-import openSans from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
 import type { ThemeOptions } from "@codeatlasdev/ui/astro";
 
 export const theme: ThemeOptions = {
   fonts: {
-    body: { family: "Open Sans Variable", src: openSans, weight: "300 800", preload: true, fallback: "Arial" },
+    body: {
+      family: "Open Sans Variable",
+      src: "/fonts/open-sans-latin-wght-normal.woff2",
+      weight: "300 800",
+      preload: true,
+      fallback: "Arial",
+    },
   },
 };
 ```
+
+Never `import font from "…woff2?url"` in this file. `astro.config` loads it, outside Vite's asset pipeline, so the import gives a dev-server path (`/@fs/…`) and the build copies no font. `caUI` stops the build on such a `src` and names the font.
 
 Pick the subset your content uses (`latin` above) and preload only the faces visible above the fold.
 
