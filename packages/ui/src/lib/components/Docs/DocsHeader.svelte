@@ -10,6 +10,7 @@
   import ThemeToggle from '../ThemeToggle/ThemeToggle.svelte';
   import DocsNav from './DocsNav.svelte';
   import DocsSearch from './DocsSearch.svelte';
+  import { isTypingTarget } from '../../primitives/typing.js';
   import type { DocsNavGroup, DocsSearchEntry, DocsSection } from './types.js';
   const t = useMessages(docs);
 
@@ -77,8 +78,7 @@
   const activeSection = $derived(sections.find((s) => s.id === active));
 
   function onkeydown(e: KeyboardEvent) {
-    const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]');
-    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isTypingTarget(e.target))) {
       e.preventDefault();
       searchOpen = true;
     }

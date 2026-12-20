@@ -18,7 +18,7 @@
   import Controls from '../Controls.svelte';
   import { addNode, uniqueId, updateNode } from '../core/doc.js';
   import type { Camera, CanvasDoc, CanvasNode } from '../core/types.js';
-  import { isTyping } from '../keys.js';
+  import { isTypingTarget } from '../../primitives/typing.js';
   import { BOARD_TYPES, boardOps, opsToSvg, penNode, simplifyStroke, STICKY_SIZE } from './shapes.js';
   import { pageThemeState } from '../theme.svelte.js';
   import ShapeLayer from './ShapeLayer.svelte';
@@ -147,7 +147,7 @@
 
   // Tool keys, when focus is on the board and not in a field.
   function keydown(e: KeyboardEvent) {
-    if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     const map: Record<string, Tool> = { v: 'select', h: 'hand', s: 'sticky', r: 'rect', e: 'ellipse', t: 'text', p: 'pen' };
     const next = map[e.key.toLowerCase()];
     if (!next) return;

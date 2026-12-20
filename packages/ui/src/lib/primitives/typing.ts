@@ -12,3 +12,16 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 	if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
 	return target instanceof HTMLInputElement && TEXT_INPUT.test(target.type);
 }
+
+/**
+ * The key belongs to a form control or editable content, whatever its kind: a radio and a slider use the arrows,
+ * a checkbox uses Space. Wider than `isTypingTarget`, for keys a control navigates with (the canvas, #1988);
+ * a character shortcut uses `isTypingTarget`.
+ */
+export function controlOwnsKey(target: EventTarget | null): boolean {
+	return (
+		target instanceof Element &&
+		target.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']") !==
+			null
+	);
+}
