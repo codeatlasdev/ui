@@ -41,6 +41,7 @@ packages/ui/                 publishable library (@codeatlasdev/ui)
     i18n/                    string catalog, one module per group
     testing/                 the audit engine apps run (`codeatlas-ui audit`, `@codeatlasdev/ui/testing`)
     integrations/            build-time code: vite.ts, astro/, head/ (theme script, first paint), brand.ts, optional peers
+    stores/ state/           the library's own singletons (colorScheme, layers, toast) / app-state tools (`@codeatlasdev/ui/state`)
   scripts/                   package build: themes, manifest + skill references, size budget, token lint
   tests/                     unit tests (`bun run test`), one folder per domain: agents ai audit canvas cli content lib
                              mcp offline packaging seo site theme tooling (the repo scripts), _helpers, fixtures;
