@@ -11,6 +11,8 @@
 		resizable?: boolean;
 		persist?: string;
 		withAside?: boolean;
+		withHeader?: boolean;
+		withAsideEmpty?: boolean;
 	}
 	let {
 		selected = $bindable(null),
@@ -20,6 +22,8 @@
 		resizable = false,
 		persist,
 		withAside = true,
+		withHeader = false,
+		withAsideEmpty = false,
 	}: Props = $props();
 	let mode = $state<"one" | "two" | "three">("two");
 	let resized = $state(0);
@@ -34,7 +38,14 @@
 	{#snippet side()}
 		<div data-testid="contact" {@attach counted}><button type="button">Call</button></div>
 	{/snippet}
+	{#snippet head()}
+		<span data-testid="identity">Maria · online</span>
+		<button type="button">Call Maria</button>
+	{/snippet}
+	{#snippet today()}<p data-testid="today">Today: 3 tasks</p>{/snippet}
 	<MasterDetail
+		detailHeader={withHeader ? head : undefined}
+		asideEmpty={withAsideEmpty ? today : undefined}
 		aside={withAside ? side : undefined}
 		bind:selected
 		bind:asideOpen
