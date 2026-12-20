@@ -694,15 +694,12 @@ export function presetCSS(
 	const more = `@media (prefers-contrast: more) {\n${cssBlock(lightSel.join(",\n"), contrastTokens(src, "light"))}\n${cssBlock(darkSel.join(",\n"), contrastTokens(src, "dark"))}\n}`;
 	const input = !("hue" in src) ? src.sizes?.inputFontSize : undefined;
 	if (input) {
-		light["--ca-input-font-size"] = input;
-		dark["--ca-input-font-size"] = input;
+		// A preset value keeps the touch floor of tokens.css (iOS zooms into fields under 16px, #1840).
+		const floored = `max(var(--ca-input-font-floor), ${input})`;
+		light["--ca-input-font-size"] = floored;
+		dark["--ca-input-font-size"] = floored;
 	}
-	// tokens.css raises the field font to >= 16px on touch and below 900px (iOS zoom); a preset value
-	// must keep that floor, so the same selectors restate it in the same media query, after the base.
-	const coarse = input
-		? `\n@media (pointer: coarse), (max-width: 899.98px) {\n${cssBlock([...lightSel, ...darkSel].join(",\n"), { "--ca-input-font-size": `max(16px, ${input})` })}\n}`
-		: "";
-	return `${cssBlock(lightSel.join(",\n"), light, docs)}\n${cssBlock(darkSel.join(",\n"), dark)}\n${more}${coarse}`;
+	return `${cssBlock(lightSel.join(",\n"), light, docs)}\n${cssBlock(darkSel.join(",\n"), dark)}\n${more}`;
 }
 
 /** Resolve a partial definition: fills defaults, validates ids, precomputes theme-color hexes. */

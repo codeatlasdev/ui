@@ -54,6 +54,24 @@ describe("lint-tokens", () => {
 		expect(rules("a.css", ".label { font-size: 12px; }")).toEqual([]);
 	});
 
+	// #1840: a type-scale token is under 16px with a smaller root (body2 is 12.2px at a 15px root), so a field that
+	// reads one zooms iOS just like a literal. Fields read --ca-input-font-size (max(16px, body2) on touch).
+	it("flags a field font-size read from a type-scale token", () => {
+		expect(rules("a.css", ".ca-composer__input { font-size: var(--ca-font-size-body2); }")).toEqual(
+			["input-font-size"]
+		);
+		expect(
+			rules("a.css", "textarea { font: 400 var(--ca-font-size-caption) / 1.4 sans-serif; }")
+		).toEqual(["input-font-size"]);
+		expect(rules("a.css", ".ca-tf__input { font-size: var(--ca-input-font-size); }")).toEqual([]);
+		const floored =
+			".ca-qty__input { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }";
+		expect(rules("a.css", floored)).toEqual([]);
+		expect(rules("a.css", ".ca-chip__label { font-size: var(--ca-font-size-caption); }")).toEqual(
+			[]
+		);
+	});
+
 	it("flags prose inside svelte-ignore (Svelte reads it as codes and the warning returns)", () => {
 		const bad = lintSource(
 			"x.svelte",

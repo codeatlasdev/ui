@@ -173,7 +173,7 @@
 		background: transparent;
 		color: var(--ca-text-primary);
 		font: inherit;
-		font-size: max(1rem, var(--ca-font-size-body1));
+		font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1));
 		font-variant-numeric: tabular-nums;
 		text-align: center;
 	}

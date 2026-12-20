@@ -390,7 +390,7 @@
     /* The page's one focus ring, drawn inside the box so the box's border stays whole. */
     --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     color: var(--ca-text-primary);
-    font-size: var(--ca-font-size-body1);
+    font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1));
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

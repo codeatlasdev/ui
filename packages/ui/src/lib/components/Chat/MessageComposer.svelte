@@ -607,7 +607,7 @@
       box-shadow: inset 0 0 0 1px var(--ca-outline-default);
       color: var(--ca-text-primary);
       font: inherit;
-      font-size: var(--ca-font-size-body2);
+      font-size: var(--ca-input-font-size);
       line-height: var(--ca-composer-line);
       resize: none;
       field-sizing: content;

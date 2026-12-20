@@ -81,6 +81,8 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-font-weight-semibold` | `600` |  |
 | `--ca-heading-case` | `none` |  |
 | `--ca-heading-tracking` | `-0.02em` |  |
+| `--ca-input-font-size` | `max(var(--ca-input-font-floor), var(--ca-font-size-body2))` | Text-entry controls: body2 and caption, floored on touch and narrow screens (--ca-input-font-floor). |
+| `--ca-input-font-size-sm` | `max(var(--ca-input-font-floor), var(--ca-font-size-caption))` |  |
 | `--ca-label-case` | `none` |  |
 | `--ca-label-tracking` | `0.01em` |  |
 | `--ca-line-height-body` | `1.55` |  |
@@ -383,8 +385,7 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 |---|---|---|
 | `--ca-app-h` | `var(--ca-vh)` | Visual viewport height, written by the viewport store; this default is its value with no keyboard, so the fir… |
 | `--ca-bottom-nav-h` | `56px` |  |
-| `--ca-input-font-size` | `var(--ca-font-size-body2)` | Text-entry controls. |
-| `--ca-input-font-size-sm` | `var(--ca-font-size-caption)` |  |
+| `--ca-input-font-floor` | `0px` | Text-entry controls. |
 | `--ca-kb-inset` | `0px` |  |
 | `--ca-safe-bottom` | `env(safe-area-inset-bottom, 0px)` |  |
 | `--ca-safe-left` | `env(safe-area-inset-left, 0px)` |  |
