@@ -10,7 +10,6 @@
  * overwrites the file, so a release that gets one more merge before it is cut is a re-run, not an edit.
  * `--check` exits 1 when the file on disk differs from what git says now.
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,13 +20,13 @@ import {
 	parseSubject,
 	type ReleaseData,
 } from "../site/src/lib/changelog/model.ts";
+import { run } from "./lib/proc.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "site/src/data/changelog");
 const TAG = (v: string) => `@codeatlasdev/ui@${v}`;
 
-const git = (...args: string[]) =>
-	execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const git = (...args: string[]) => run("git", args, { cwd: ROOT }).out;
 
 /** The newest tag below `version`, by SemVer precedence. */
 export function previousTag(version: string, tags: string[]): string | null {

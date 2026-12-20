@@ -108,7 +108,7 @@ export const STORES: Store[] = [
 		maxAgeHours: 1,
 		maxBytes: 16 * MB,
 	},
-	// `bun run test:history` (scripts/test-run.ts): one line per top-level run, shared by every worktree.
+	// `bun scripts/test-run.ts --history`: one line per top-level run, shared by every worktree.
 	{
 		name: "run history",
 		dir: gitCommonDir(root),

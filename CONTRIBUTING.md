@@ -50,7 +50,7 @@ bun dev
 |---|---|
 | `w` | Opens the site in the browser. |
 | `c` | `bun run check`: package build check, `bun --check`, `svelte-check`, `astro check`. |
-| `u` | `bun run test:unit`. |
+| `u` | `bun run test`. |
 | `a` | `bun run test:dom`: component tests on happy-dom (`*.dom.test.ts`). |
 | `b` / `B` | Build the package / the site. |
 | `l` | `bun run validate`: themes, token lint, oxlint + oxfmt, unit tests, types, build and size (part of the land gate). |
@@ -145,9 +145,9 @@ bun run validate      # generated themes, bun --check + svelte-check + astro che
 
 Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component tests run on happy-dom (`bun run test:dom`) and server-render tests on Vitest in Node (`bun run --cwd packages/ui test:ssr`). Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts and unit tests, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.5.0 and Node >= 22.17 are required.
 
-`validate` and `test:full` run through `scripts/test-run.ts`, which holds a machine-wide lock so a second suite waits (and says who holds it) and enforces a time budget per command: `validate` 90 s, `test:full` 300 s. A run over budget fails and prints its 10 slowest tests (on an oversubscribed machine the verdict is advisory, see AGENTS.md). `bun run test:status` shows runs and the lock holder.
+`validate` and `test:full` run through `scripts/test-run.ts`, which holds a machine-wide lock so a second suite waits (and says who holds it) and enforces a time budget per command: `validate` 90 s, `test:full` 300 s. A run over budget fails and prints its 10 slowest tests (on an oversubscribed machine the verdict is advisory, see AGENTS.md). `bun scripts/test-run.ts --status` shows runs and the lock holder.
 
-Git hooks (lefthook, installed by `bun install`): pre-commit lints and formats staged files (oxlint --fix, oxfmt), commit-msg checks the message, pre-push runs oxlint + oxfmt --check on the files changed since `origin/main` plus the unit tests they reach (under a second; `CA_PREPUSH=full git push` runs the full `validate`).
+Git hooks (lefthook, installed by `bun install`): pre-commit lints (oxlint) and formats (oxfmt) staged files, commit-msg checks the message, pre-push runs oxlint + oxfmt --check on the files changed since `origin/main` plus the unit tests they reach (under a second; `CA_PREPUSH=full git push` runs the full `validate`).
 
 Fix any errors before opening a pull request. PRs with failing checks will not be merged.
 

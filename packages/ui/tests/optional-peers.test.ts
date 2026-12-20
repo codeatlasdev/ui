@@ -15,11 +15,11 @@ const pkg = JSON.parse(readFileSync(join(import.meta.dir, "../package.json"), "u
 	peerDependencies: Record<string, string>;
 	exports: Record<string, unknown>;
 };
-const agents = readFileSync(join(import.meta.dir, "../../../AGENTS.md"), "utf8");
+const guide = readFileSync(join(import.meta.dir, "../../../docs/library-guide.md"), "utf8");
 
 describe("the table of entry points and their peers", () => {
-	it("says what the AGENTS.md table says, row for row", () => {
-		const section = agents.slice(agents.indexOf("### Subpaths with an optional peer"));
+	it("says what the library guide's table says, row for row", () => {
+		const section = guide.slice(guide.indexOf("### Subpaths with an optional peer"));
 		const rows = [...section.matchAll(/^\| `(@codeatlasdev\/ui\/[a-z/]+)` \| `([^`]+)`/gm)].map(
 			(m) => [m[1], m[2]]
 		);

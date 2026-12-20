@@ -3,9 +3,9 @@
 // the tests the diff affects), push and squash-merge at once (#859), then clean up. TypeScript, not `sh`, so a
 // maintainer lands the same way on Windows, macOS and Linux (#1324).
 //   bun run issue:land <issue-number>
-import { spawnSync } from "node:child_process";
 import { isGenerated } from "./generated-paths.ts";
 import { mainCheckout } from "./issue-lib.ts";
+import { die, run } from "./lib/proc.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
 // worktree it removes (#1326).
@@ -15,35 +15,6 @@ if (!N || !/^\d+$/.test(N)) {
 	console.error("usage: bun run issue:land <issue>");
 	process.exit(1);
 }
-const die = (msg: string): never => {
-	console.error(msg);
-	process.exit(1);
-};
-
-/** Runs a command in `cwd`; returns trimmed stdout, or throws with its output when `check` and it fails. */
-function run(
-	cmd: string,
-	args: string[],
-	opts: { cwd: string; check?: boolean; quiet?: boolean; env?: object }
-) {
-	const r = spawnSync(cmd, args, {
-		cwd: opts.cwd,
-		encoding: "utf8",
-		stdio: opts.quiet === false ? "inherit" : "pipe",
-		env: { ...process.env, ...opts.env },
-	});
-	if ((opts.check ?? true) && r.status !== 0)
-		die(`${cmd} ${args.join(" ")} failed (${r.status})\n${r.stdout ?? ""}${r.stderr ?? ""}`);
-	return {
-		ok: r.status === 0,
-		code: r.status ?? 1,
-		// trimEnd, not trim: the first `git status --porcelain` line starts with a space (" M path"), and trimming it
-		// shifted `slice(3)` one character into the path (".agents/…" became "agents/…").
-		out: (r.stdout ?? "").trimEnd(),
-		err: r.stderr ?? "",
-	};
-}
-
 // The worktree of this issue: the one whose branch is fix/<n>-… or feat/<n>-….
 let WT = "";
 let path = "";
@@ -101,7 +72,7 @@ if (statusPaths("--untracked-files=no").length)
 	die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
 
 // The gate: `validate` only (it marks the tree, so the pre-push hook skips it). 5.x runs no browser test (#1769).
-run("bun", ["run", "validate"], { cwd: WT, quiet: false });
+run("bun", ["run", "validate"], { cwd: WT, inherit: true });
 
 git("push", "-q", "--force-with-lease");
 run("gh", ["pr", "ready", PR], { cwd: WT, check: false });
@@ -129,5 +100,5 @@ run("gh", ["api", "-X", "DELETE", `repos/{owner}/{repo}/git/refs/heads/${BRANCH}
 	check: false,
 });
 run("git", ["fetch", "-q", "origin", "main"], { cwd: ROOT });
-run("bun", ["scripts/issue.ts", "done", N], { cwd: ROOT, quiet: false });
+run("bun", ["scripts/issue.ts", "done", N], { cwd: ROOT, inherit: true });
 console.log(`#${N} landed`);

@@ -43,8 +43,14 @@ export function blockingPrs(linked: PrRef[], branch: string): PrRef[] {
 	);
 }
 
-/** Draft PR title: the subject starts lowercase (pr-title.yml subjectPattern), at most 120 chars. */
+const CONVENTIONAL = /^[a-z]+(\([^)]+\))?!?: /;
+
+/**
+ * Draft PR title: the subject starts lowercase (pr-title.yml subjectPattern), at most 120 chars. An issue title
+ * already in Conventional Commits form ("chore(deps): …") is the PR title as it is.
+ */
 export function prTitle(type: string, issueTitle: string): string {
+	if (CONVENTIONAL.test(issueTitle)) return issueTitle.slice(0, 120);
 	return `${type}: ${issueTitle.charAt(0).toLowerCase()}${issueTitle.slice(1)}`.slice(0, 120);
 }
 

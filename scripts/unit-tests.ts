@@ -7,7 +7,7 @@
 // `setDefaultTimeout` in the preload only reaches the first file of a run, and bunfig.toml has no timeout key.
 // `CA_UNIT_TIMEOUT` tells `tests/unit-timeout.test.ts` that the run came through here.
 //
-//   bun scripts/unit-tests.ts [bun test args…]     (`test`, `test:unit`, the pre-push hook, validate)
+//   bun scripts/unit-tests.ts [bun test args…]     (`bun run test`, the pre-push hook, validate)
 
 const WIN_TIMEOUT_MS = 30_000;
 

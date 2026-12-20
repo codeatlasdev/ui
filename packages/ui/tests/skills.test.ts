@@ -314,7 +314,7 @@ describe("codeatlas-ui references/appshell.md", () => {
 	const block = doc.match(/```ts\n([\s\S]*?)```/)?.[1] ?? "";
 
 	it("keeps the type-checked fixture of its NavModule example equal to the doc", () => {
-		// `bun --check` (check:native) type-checks the fixture against the AppShell source types; a unit
+		// `bun --check` (check:types) type-checks the fixture against the AppShell source types; a unit
 		// test building a TypeScript program for one snippet cost 2.5 s (#1648). Regenerate: bun packages/ui/scripts/appshell-doc-fixture.ts
 		expect(readFileSync(FIXTURE, "utf8")).toBe(appshellFixture(doc));
 	});
