@@ -67,6 +67,8 @@ export function bridgeOverlaysToHistory(
 	// traverses to an absolute key, so a user Back racing it can never make it overshoot (#858).
 	const nav = window.navigation;
 	const keys: string[] = [];
+	/** The entry a close of ours is traversing to: the `popstate` that lands there is ours, not the user's Back. */
+	let traversing: string | undefined;
 	const currentKey = () => nav?.currentEntry?.key ?? "";
 	/** Overlay entries between the page's own entry and where the browser is now; undefined when off our stack. */
 	const depthNow = () => {
@@ -84,10 +86,13 @@ export function bridgeOverlaysToHistory(
 	/** Brings the browser to `target` and `entries` in line with where it ended up; a no-op when the user's Back already got there. */
 	async function traverseTo(target: string) {
 		if (currentKey() !== target) {
+			traversing = target;
 			try {
 				await nav.traverseTo(target).finished;
 			} catch {
 				// Superseded (the user's Back, a link): where the browser is now is read below.
+			} finally {
+				traversing = undefined;
 			}
 		}
 		entries = Math.min(depthNow() ?? open, entries);
@@ -107,39 +112,39 @@ export function bridgeOverlaysToHistory(
 					if (nav) keys[entries] = currentKey();
 				} else if (nav && keys[open] !== undefined) {
 					await traverseTo(keys[open]);
-				} else {
-					const back = entries - open;
-					entries = open;
-					ownPops++;
-					const { promise, resolve } = Promise.withResolvers<void>();
-					waitPop = resolve;
-					history.go(-back);
-					// `popstate` is async; if it never comes (nothing to go back to) do not hang the loop.
-					const timer = setTimeout(onPopTimeout, 1000);
-					await promise;
-					clearTimeout(timer);
-				}
+				} else await goBackTo(open);
 			}
 		} finally {
 			running = false;
 		}
 	}
 
-	const onPopTimeout = () => {
+	/** Gives back the entries above `to` with `history.go`; settles on its `popstate`, or after 1 s without one. */
+	async function goBackTo(to: number) {
+		const back = entries - to;
+		entries = to;
+		ownPops++;
+		const { promise, resolve } = Promise.withResolvers<void>();
+		waitPop = resolve;
+		history.go(-back);
+		const timer = setTimeout(ownPopDone, 1000);
+		await promise;
+		clearTimeout(timer);
+	}
+
+	function ownPopDone() {
 		if (ownPops > 0) ownPops--;
 		const resolve = waitPop;
 		waitPop = undefined;
 		resolve?.();
-	};
+	}
 
 	const onPop = () => {
-		if (ownPops > 0) {
-			ownPops--;
-			const resolve = waitPop;
-			waitPop = undefined;
-			resolve?.();
-			return;
-		}
+		if (ownPops > 0) return ownPopDone();
+		// Our own close arriving. A layer may have opened while it travelled (a Sheet's button that opens a
+		// Dialog): the counts then agree and would read this as Back on the new layer (#1843). `traverseTo`
+		// syncs `entries` once it settles, and the loop pushes the new layer's entry.
+		if (traversing !== undefined && currentKey() === traversing) return;
 		// Navigation API: where the browser is now says how many entries remain, whoever moved it, so our
 		// own traversal and a racing user Back both land on the same count.
 		const depth = depthNow();
@@ -168,16 +173,7 @@ export function bridgeOverlaysToHistory(
 	return Object.assign(stop, {
 		entries: () => entries,
 		async unwind() {
-			if (entries === 0) return;
-			const { promise, resolve } = Promise.withResolvers<void>();
-			const back = entries;
-			entries = 0;
-			ownPops++;
-			waitPop = resolve;
-			history.go(-back);
-			const timer = setTimeout(onPopTimeout, 1000);
-			await promise;
-			clearTimeout(timer);
+			if (entries > 0) await goBackTo(0);
 		},
 	});
 }

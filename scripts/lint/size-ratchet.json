@@ -252,7 +252,7 @@
 	"packages/ui/src/lib/utils/format.ts": 504,
 	"packages/ui/src/lib/utils/money.ts": 223,
 	"packages/ui/src/lib/utils/overflow.ts": 196,
-	"packages/ui/src/lib/utils/overlay-history.ts": 183,
+	"packages/ui/src/lib/utils/overlay-history.ts": 179,
 	"packages/ui/src/lib/utils/palette-generator.ts": 564,
 	"packages/ui/src/lib/utils/routes.ts": 205,
 	"packages/ui/src/lib/utils/url-state-codec.ts": 164,
