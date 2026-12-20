@@ -57,7 +57,7 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
   { name: "hint", type: "string", description: "One line of context under the number (\"4 deals · 0 new in 14 days\"). A card with neither `hint` nor `trend` warns in dev builds (`[ca-ui]`): pass `hint=\"\"` when the number really stands alone." },
   { name: "trend", type: "number", description: "Percentage change. The arrow follows the sign; by default a rise is green, a fall red, zero neutral." },
   { name: "trendTone", type: "'positive-up' | 'positive-down' | 'neutral'", description: "Which direction of `trend` is good news. `'positive-down'` makes a fall green (churn, cost, latency); `'neutral'` judges neither. Adds \"better\" or \"worse\" to the accessible label." },
-  { name: "icon", type: "IconComponent", description: "Lucide icon. Size and color are managed by the card." },
+  { name: "icon", type: "IconSource", description: "Lucide icon. Size and color are managed by the card. A snippet (`{#snippet icon()}…{/snippet}`) is drawn as written, color still managed." },
   { name: "iconStyle", type: "'corner' | 'tile'", default: "'corner'", description: "`corner`: the bare 16px icon in the top corner. `tile`: a tinted rounded square above the label, with the large number size." },
   { name: "tone", type: "'brand' | 'success' | 'warning' | 'error'", default: "'brand'", description: "Tint of the icon tile (`iconStyle=\"tile\"` only)." },
   { name: "chart", type: "Snippet", description: "A chart under the number, usually a `Sparkline` from `@codeatlasdev/ui/charts`. Give it an accessible name when it carries information." },

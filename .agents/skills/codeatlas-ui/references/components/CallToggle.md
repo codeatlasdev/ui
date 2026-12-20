@@ -7,7 +7,7 @@ The installed package outranks this file: `get_component("CallToggle")` (MCP) an
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `icon` | `IconComponent` |  |  |
+| `icon` | `IconSource` |  |  |
 | `label` | `string` |  |  |
 | `pressed?` | `boolean` |  | Makes it a toggle. `true` means the thing is on (microphone on, camera on). |
 | `danger?` | `boolean` | `false` | The destructive action (leave, hang up). |

@@ -3,7 +3,8 @@
   import type { ComponentProps } from 'svelte';
   import { devWarn } from '../../utils/dev-warn.js';
   import { KPI_CONTEXT } from '../Stat/context.js';
-  import type { IconComponent } from '../../types.js';
+  import type { IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import Card from '../Card/Card.svelte';
   import Stat from '../Stat/Stat.svelte';
 
@@ -28,7 +29,7 @@
     /** Which direction of `trend` is good news: `'positive-up'` (default colouring), `'positive-down'` (churn, cost, latency) or `'neutral'`. See Stat. */
     trendTone?: 'positive-up' | 'positive-down' | 'neutral';
     /** Lucide icon component; size and color are managed by KpiCard */
-    icon?:   IconComponent;
+    icon?:   IconSource;
     /**
      * How the icon shows: `'corner'` (default) is the bare 16px icon in the top corner; `'tile'` puts it
      * in a tinted rounded square above the label and sets the number in the large size. Size and tint:
@@ -48,7 +49,7 @@
     class?:  string;
   }
 
-  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon: Icon, iconStyle = 'corner', tone = 'brand', chart, skeleton = false, class: className = '', ...rest }: Props = $props();
+  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone = 'brand', chart, skeleton = false, class: className = '', ...rest }: Props = $props();
 
   // Stat renders the `.ca-kpi__*` classes apps target while it sits inside a KpiCard.
   setContext(KPI_CONTEXT, true);
@@ -66,16 +67,16 @@
 
 <!-- A KpiCard is a Stat inside a Card: the label, number and trend typography come from Stat. -->
 <Card {...rest} elevation={3} class="ca-kpi {className}" {skeleton} gap={chart ? 'md' : undefined}>
-  <div class="ca-kpi__inner" data-icon-style={Icon && iconStyle === 'tile' ? 'tile' : undefined} data-tone={Icon && iconStyle === 'tile' ? tone : undefined}>
-    {#if Icon && tile}
+  <div class="ca-kpi__inner" data-icon-style={icon && iconStyle === 'tile' ? 'tile' : undefined} data-tone={icon && iconStyle === 'tile' ? tone : undefined}>
+    {#if icon && tile}
       <span class="ca-kpi__icon" aria-hidden="true">
-        <Icon size={20} stroke-width={1.75} />
+        <IconSlot {icon} size={20} stroke-width={1.75} />
       </span>
     {/if}
     <Stat label={title} {value} {format} {currency} {animate} {unit} {hint} {trend} {trendTone} size={tile ? 'lg' : undefined} />
-    {#if Icon && !tile}
+    {#if icon && !tile}
       <span class="ca-kpi__icon" aria-hidden="true">
-        <Icon size={16} stroke-width={1.75} />
+        <IconSlot {icon} size={16} stroke-width={1.75} />
       </span>
     {/if}
   </div>

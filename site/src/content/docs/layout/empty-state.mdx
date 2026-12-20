@@ -105,7 +105,7 @@ A drawing in place of the icon. `scene` takes a subject: `list`, `search`, `inbo
 <Props rows={[
   { name: "bare", type: "boolean", default: "false", description: "No padding: an empty state inside a Card, a table or a pane that already insets its content." },
   { name: "actionsFill", type: "boolean", default: "false", description: "Stacks `actions` full-width at every width (one wide button, an invite form). `variant=\"hero\"` already does it in a phone-wide slot (content under 400px)." },
-  { name: "icon", type: "IconComponent", description: "Lucide icon. Size and color are managed by the component." },
+  { name: "icon", type: "IconSource", description: "Lucide icon. Size and color are managed by the component. A snippet (`{#snippet icon()}…{/snippet}`) is drawn as written, color still managed." },
   { name: "scene", type: "'list' | 'search' | 'inbox' | 'calendar' | 'chat' | 'chart' | 'file' | 'error' | 'offline' | 'permission' | Snippet", description: "A drawing in place of the icon: a scene by subject, or a snippet of your own." },
   { name: "art", type: "Snippet", description: "Your own drawing in the scene slot; wins over `scene`." },
   { name: "sceneSize", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "64, 120 or 180 px; one step smaller in a slot under 600 px." },

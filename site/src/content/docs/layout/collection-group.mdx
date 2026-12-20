@@ -50,6 +50,6 @@ The label comes from the i18n catalog (`collectionGroup.emptyIn`: "Nothing pendi
   { name: "onselect", type: "(item: T) => void", description: "Called when a name is chosen. Without `href` the name is a button." },
   { name: "getKey", type: "(item: T) => string | number", description: "Stable key per collection. Defaults to the item itself." },
   { name: "emptyLabel", type: "string", default: "'Nothing pending in'", description: "Text before the names, without the colon." },
-  { name: "icon", type: "IconComponent", default: "CircleCheck", description: "Icon of the line." },
+  { name: "icon", type: "IconSource", default: "CircleCheck", description: "Icon of the line. A snippet is drawn as written." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the line." },
 ]} />

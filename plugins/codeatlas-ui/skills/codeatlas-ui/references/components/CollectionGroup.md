@@ -14,7 +14,7 @@ The installed package outranks this file: `get_component("CollectionGroup")` (MC
 | `onselect?` | `(item: T) => void` |  | Called when a name in the line is chosen: without `href` it becomes a button; with `href` it runs on the click. |
 | `getKey?` | `(item: T) => string \| number` |  | Stable key per collection. Defaults to the item itself. |
 | `emptyLabel?` | `string` |  | Text before the names, without the colon. Defaults to the catalog's "Nothing pending in". |
-| `icon?` | `IconComponent` | `CircleCheck` | Icon of the line. |
+| `icon?` | `IconSource` | `CircleCheck` | Icon of the line. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `card` (`Snippet<[T]>`): One collection that has items. It lands in the parent's grid like any sibling.

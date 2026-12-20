@@ -71,6 +71,6 @@ To put it in a header, use the `trailing` slot of [`SiteHeader`](/docs/layout/ap
   { name: "label", type: "string", default: "'Language'", description: "Accessible name prefix. Localized by default." },
   { name: "align", type: "'start' | 'center' | 'end'", default: "'end'", description: "Menu alignment to the trigger." },
   { name: "size", type: "'sm' | 'md'", default: "'md'", description: "`sm` is the compact trigger (`--ca-control-height-sm`, caption size). Every `--ca-locale-*` token still wins." },
-  { name: "icon", type: "Component", default: "Globe", description: "Leading icon, any component that renders an `svg` (a Lucide icon). Sized by `--ca-locale-icon-size`." },
+  { name: "icon", type: "IconSource", default: "Globe", description: "Leading icon, any component that renders an `svg` (a Lucide icon). Sized by `--ca-locale-icon-size`. A snippet is drawn as written." },
   { name: "class", type: "string", default: "''", description: "Extra classes on the trigger." },
 ]} />

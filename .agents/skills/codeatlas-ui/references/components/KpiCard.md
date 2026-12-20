@@ -16,7 +16,7 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 | `hint?` | `string` |  | One line of context under the number ("4 deals · 0 new in 14 days"). A number alone tells little: give a `hint` or a `trend`, or `hint=""` when it really stands alone (otherwise dev builds warn). |
 | `trend?` | `number` |  |  |
 | `trendTone?` | `'positive-up' \| 'positive-down' \| 'neutral'` |  | Which direction of `trend` is good news: `'positive-up'` (default colouring), `'positive-down'` (churn, cost, latency) or `'neutral'`. See Stat. |
-| `icon?` | `IconComponent` |  | Lucide icon component; size and color are managed by KpiCard |
+| `icon?` | `IconSource` |  | Lucide icon component; size and color are managed by KpiCard |
 | `iconStyle?` | `'corner' \| 'tile'` | `'corner'` | How the icon shows: `'corner'` (default) is the bare 16px icon in the top corner; `'tile'` puts it in a tinted rounded square above the label and sets the number in the large size. Size and tint: `--ca-kpi-tile-size`, `--ca-kpi-tile-bg`. |
 | `tone?` | `'brand' \| 'success' \| 'warning' \| 'error'` | `'brand'` | Tint of the icon tile (`iconStyle="tile"` only). Default `brand`. |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded card, announced as busy. |

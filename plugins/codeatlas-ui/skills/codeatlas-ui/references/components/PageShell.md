@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 |---|---|---|---|
 | `scroll?` | `boolean` | `true` | `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. |
 | `title?` | `string` |  |  |
-| `icon?` | `IconComponent` |  | Icon in a decorative tile before the title. Size and tint: `--ca-page-icon-size` and `--ca-page-icon-bg`. |
+| `icon?` | `IconSource` |  | Icon in a decorative tile before the title. Size and tint: `--ca-page-icon-size` and `--ca-page-icon-bg`. |
 | `count?` | `number \| string` |  | A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice. |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
 | `description?` | `string` |  |  |

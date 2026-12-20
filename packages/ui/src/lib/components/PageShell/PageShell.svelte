@@ -8,7 +8,8 @@
   import { pageShell } from '../../i18n/groups/pageShell.js';
   import { provideSectionHeadingLevel } from './heading-context.js';
   import { warnNoMain } from '../../utils/warn-no-main.js';
-  import type { IconComponent } from '../../types.js';
+  import type { IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import Badge from '../Badge/Badge.svelte';
   import { Ellipsis, ListFilter } from '@lucide/svelte';
   import '../page-title.css';
@@ -31,7 +32,7 @@
      * Icon in a decorative tile before the title. Size and tint: `--ca-page-icon-size` and
      * `--ca-page-icon-bg`.
      */
-    icon?: IconComponent;
+    icon?: IconSource;
     /**
      * A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and
      * so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice.
@@ -125,7 +126,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon: Icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, asideWidth, asideKind, stickyOffset, class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, asideWidth, asideKind, stickyOffset, class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   let filtersOpen = $state(false);
@@ -160,9 +161,7 @@
   $effect(() => {
     const row = actionsEl;
     if (!row) return;
-    const sync = () => {
-      collapses = overflowItems(row).some(isPrimary);
-    };
+    const sync = () => (collapses = overflowItems(row).some(isPrimary));
     sync();
     const mo = new MutationObserver(sync);
     mo.observe(row, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-priority'] });
@@ -212,11 +211,11 @@
   class:ca-page-shell--fit={fit}
   use:scrollFocusable
 >
-  {#if title || description || actions || backHref || Icon || count !== undefined || status || statusSkeleton || filters || view}
+  {#if title || description || actions || backHref || icon || count !== undefined || status || statusSkeleton || filters || view}
     <div class="ca-page-shell__header">
       {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
-      {#if Icon}
-        <span class="ca-page-shell__icon" aria-hidden="true"><Icon size={compact ? 16 : 22} stroke-width={1.75} /></span>
+      {#if icon}
+        <span class="ca-page-shell__icon" aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
         {#if title}

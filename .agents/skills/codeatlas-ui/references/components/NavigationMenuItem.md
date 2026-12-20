@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("NavigationMenuItem")` 
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 | `label` | `string` |  | Text of the disclosure button. |
-| `icon?` | `IconComponent` |  | Icon before the label (decorative: the label stays the name). |
+| `icon?` | `IconSource` |  | Icon before the label (decorative: the label stays the name). |
 | `current?` | `boolean` | `false` | This group holds the current page: the button is marked (`aria-current`, `data-current`) and, in the `pill`, filled with the brand color. |
 | `badge?` | `number \| string` |  | A count after the label (unread items). It is part of the button's name as a bare number. |
 | `badgeTone?` | `"brand" \| "error" \| "warning" \| "neutral"` |  | Colour of `badge`. Default `'brand'`; another tone needs a `badgeLabel`. |

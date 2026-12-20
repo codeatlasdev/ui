@@ -7,7 +7,7 @@ The installed package outranks this file: `get_component("EmptyState")` (MCP) an
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `icon?` | `IconComponent` |  | Lucide icon component |
+| `icon?` | `IconSource` |  | Lucide icon component |
 | `title` | `string` |  |  |
 | `scene?` | `EmptySceneName \| Snippet` |  | A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`, `chat`, `chart`, `file`, `error`, `offline`, `permission`) or a snippet of your own. It is decorative (the title and description carry the message) unless `sceneLabel` is set. A `size="row"` has no room for it and keeps the icon. Without `scene` or `art` nothing changes. |
 | `sceneSize?` | `'sm' \| 'md' \| 'lg'` | `'md'` | `sm` 64px (inside a card or a table, with `bare`), `md` 120px (a page), `lg` 180px (a whole screen). One step smaller below 600px. Override with `--ca-empty-scene-size`. |

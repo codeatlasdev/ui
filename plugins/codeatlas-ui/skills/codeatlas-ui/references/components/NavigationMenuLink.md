@@ -11,7 +11,7 @@ The installed package outranks this file: `get_component("NavigationMenuLink")` 
 | `href?` | `string` |  | Link target. |
 | `current?` | `boolean` | `false` | The link is the current page: sets `aria-current="page"`. |
 | `description?` | `string` |  | A second line under the title, part of the link's accessible name. Panel links only. |
-| `icon?` | `IconComponent` |  | Icon in a block before the title (decorative). The block is filled with the brand color on the current link. |
+| `icon?` | `IconSource` |  | Icon in a block before the title (decorative). The block is filled with the brand color on the current link. |
 | `badge?` | `number \| string` |  | A count after the title (unread items), part of the link's name as a bare number. |
 | `badgeTone?` | `"brand" \| "error" \| "warning" \| "neutral"` |  | Colour of `badge`. Default `'brand'`; another tone needs a `badgeLabel`. |
 | `badgeLabel?` | `string` |  | Accessible text for `badge` ("3 waiting"), read in place of the bare number. |

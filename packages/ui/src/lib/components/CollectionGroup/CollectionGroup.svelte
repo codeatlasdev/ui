@@ -3,7 +3,7 @@
   import { CircleCheck } from '@lucide/svelte';
   import { collectionGroup } from '../../i18n/groups/collectionGroup.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
-  import type { IconComponent } from '../../types.js';
+  import type { IconSource } from '../../types.js';
   import EmptyState from '../EmptyState/EmptyState.svelte';
 
   /**
@@ -36,7 +36,7 @@
     /** Text before the names, without the colon. Defaults to the catalog's "Nothing pending in". */
     emptyLabel?: string;
     /** Icon of the line. @default CircleCheck */
-    icon?: IconComponent;
+    icon?: IconSource;
     class?: string;
   }
 

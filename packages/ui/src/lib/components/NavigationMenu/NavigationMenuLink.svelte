@@ -2,7 +2,8 @@
   import type { Snippet } from 'svelte';
   import { getContext } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
-  import type { IconComponent } from '../../types.js';
+  import type { IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import { DEV } from 'esm-env';
   import { type NavBadgeTone, warnToneLabel } from '../AppShell/types.js';
   import { NAVMENU_CONTEXT, NAVMENU_PANEL_CONTEXT, type NavMenuContext } from './navmenu-context.js';
@@ -16,7 +17,7 @@
     /** A second line under the title, part of the link's accessible name. Panel links only. */
     description?: string;
     /** Icon in a block before the title (decorative). The block is filled with the brand color on the current link. */
-    icon?: IconComponent;
+    icon?: IconSource;
     /** A count after the title (unread items), part of the link's name as a bare number. */
     badge?: number | string;
     /** Colour of `badge`. Default `'brand'`; another tone needs a `badgeLabel`. */
@@ -31,7 +32,7 @@
     href,
     current = false,
     description,
-    icon: Icon,
+    icon,
     badge,
     badgeTone,
     badgeLabel,
@@ -61,9 +62,9 @@
       nav?.set(null);
     }}
   >
-    {#if Icon}<span class="ca-navmenu__block" aria-hidden="true"><Icon size={16} /></span>{/if}
+    {#if icon}<span class="ca-navmenu__block" aria-hidden="true"><IconSlot {icon} size={16} /></span>{/if}
     <span class="ca-navmenu__text">
-      <span class="ca-navmenu__title ca-navmenu__label" class:ca-sr-only={Icon && !current && !inPanel && nav?.labels === 'current'}>{@render children?.()}</span>
+      <span class="ca-navmenu__title ca-navmenu__label" class:ca-sr-only={icon && !current && !inPanel && nav?.labels === 'current'}>{@render children?.()}</span>
       {#if description}<span class="ca-navmenu__desc">{description}</span>{/if}
     </span>
     {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge" data-tone={badgeTone} aria-hidden={badgeLabel ? 'true' : undefined}>{badge}</span>{#if badgeLabel}<span class="ca-sr-only">, {badgeLabel}</span>{/if}{/if}

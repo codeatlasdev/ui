@@ -13,7 +13,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [root-stores](./exports/root-stores.md) | `@codeatlasdev/ui` | `barInsets` `colorScheme` `fabSlots` `fixedBar` `hotkeys` `layers` `pageVisibility` `perf` `reducedMotion` `reducedTransparency` `registerHotkey` `responsive` `stageInsets` `toast` `TOAST_MAX` `useFabSlot` `viewport` | 14 |
 | [root-emoji](./exports/root-emoji.md) | `@codeatlasdev/ui` | `emojiData` `emojiLocale` `pushRecent` `readRecents` `searchEmoji` `withTone` | 5 |
 | [root-i18n](./exports/root-i18n.md) | `@codeatlasdev/ui` | `getLocales` `getMessages` `locale` `registerLocale` `setLocale` `useLocale` `useT` | 4 |
-| [root-types](./exports/root-types.md) | `@codeatlasdev/ui` |  | 3 |
+| [root-types](./exports/root-types.md) | `@codeatlasdev/ui` |  | 4 |
 | [root-integrations](./exports/root-integrations.md) | `@codeatlasdev/ui` |  | 1 |
 | [actions](./exports/actions.md) | `@codeatlasdev/ui/actions` | `autofocus` `clickOutside` `clipboard` `createWarmOnIdle` `dropfiles` `edgeSwipeBack` `focusTextField` `focusTrap` `heartbeat` `keyboardAware` `longpress` `pressable` `primeKeyboard` `scannerInput` `scrollFocusable` `spatialNav` `swipeAction` `undoable` | 10 |
 | [agent](./exports/agent.md) | `@codeatlasdev/ui/agent` | `defineAgentTool` `getModelContext` `registerAgentTools` | 5 |
