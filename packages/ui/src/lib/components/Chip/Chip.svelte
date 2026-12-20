@@ -110,29 +110,22 @@
       cursor: pointer;
     }
 
-    /* Invisible hit area without growing the chip: 24px on a fine pointer (WCAG 2.5.8; a sm chip is
-       drawn 20px, #1056), 44px on touch. */
-    .ca-chip--interactive.ca-chip--sm { position: relative; }
-    .ca-chip--interactive.ca-chip--sm::after {
+    /* Invisible hit area without growing the box, for the chip and its X: `--_hit` is 24px on a fine pointer
+       (WCAG 2.5.8; a sm chip is drawn 20px, #1056; the X 16px, #1086) and the touch target under a coarse one.
+       The size rules share one specificity (0,1,0) and the touch rule comes last, so it wins for every size (#1842). */
+    .ca-chip--interactive { position: relative; --_hit: 0px; }
+    .ca-chip--interactive:where(.ca-chip--sm), .ca-chip__delete { --_hit: var(--ca-space-6); }
+    @media (pointer: coarse) {
+      .ca-chip--interactive, .ca-chip__delete { --_hit: var(--ca-touch-target); }
+    }
+    .ca-chip--interactive::after, .ca-chip__delete::after {
       content: "";
       position: absolute;
       top: 50%;
       left: 50%;
-      width: max(100%, var(--ca-space-6));
-      height: max(100%, var(--ca-space-6));
+      width: max(100%, var(--_hit));
+      height: max(100%, var(--_hit));
       translate: -50% -50%;
-    }
-    @media (pointer: coarse) {
-      .ca-chip--interactive { position: relative; }
-      .ca-chip--interactive::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: max(100%, var(--ca-touch-target));
-        height: max(100%, var(--ca-touch-target));
-        translate: -50% -50%;
-      }
     }
 
     .ca-chip--interactive:hover {
@@ -176,24 +169,9 @@
                   background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
-    /* The circle stays 16px; its hit area is 24px (WCAG 2.5.8) and the touch target under a coarse pointer (#1086). */
-    /* Above the chip's own hit area (`::after`), so a press on the X removes instead of selecting. */
+    /* The circle stays 16px (hit area above). It sits over the chip's own hit area (`::after`), so a press on the
+       X removes instead of selecting. */
     .ca-chip__delete { position: relative; z-index: 1; }
-    .ca-chip__delete::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, var(--ca-space-6));
-      height: max(100%, var(--ca-space-6));
-      translate: -50% -50%;
-    }
-    @media (pointer: coarse) {
-      .ca-chip__delete::after {
-        width: max(100%, var(--ca-touch-target));
-        height: max(100%, var(--ca-touch-target));
-      }
-    }
 
     .ca-chip__delete:hover {
       opacity: 1;
