@@ -285,7 +285,7 @@ export const surfaces: RuleTopic = {
 			sources: [],
 			severity: "error",
 			checkable: "static",
-			lint: "tokens/backdrop-owner",
+			lint: "ast/css-backdrop-owner",
 		},
 		{
 			id: "backdrop-order",
@@ -297,7 +297,7 @@ export const surfaces: RuleTopic = {
 			sources: [],
 			severity: "error",
 			checkable: "static",
-			lint: "tokens/backdrop-order",
+			lint: "ast/css-backdrop-order",
 		},
 		{
 			id: "will-change",

@@ -1,0 +1,8 @@
+id: css-backdrop-owner
+valid:
+  - ".a { --ca-blur: blur(1px); }"
+  - ".a { filter: blur(1px); }"
+invalid:
+  - ".a { backdrop-filter: blur(1px); }"
+  - ".a::backdrop { -webkit-backdrop-filter: blur(4px); }"
+  - ".a { backdrop-filter: none; }"

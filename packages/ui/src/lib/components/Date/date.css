@@ -4,6 +4,9 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
 
+  /* The hidden form input that carries the value: off to the side of the field, as the headless primitives had it. */
+  .ca-x-date-form-input { transform: translateX(-100%); }
+
   /* ── Field chrome (matches ca-tf) ─────────────────────────────── */
   .ca-date {
     display: flex;

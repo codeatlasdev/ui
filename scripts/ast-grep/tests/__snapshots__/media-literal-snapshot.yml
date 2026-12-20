@@ -1,0 +1,47 @@
+id: media-literal
+snapshots:
+  "matchMedia(\"(min-width: 900px)\");":
+    fixed: matchMedia(mediaUp("md"));
+    labels:
+    - source: "\"(min-width: 900px)\""
+      style: primary
+      start: 11
+      end: 31
+    - source: matchMedia
+      style: secondary
+      start: 0
+      end: 10
+    - source: "matchMedia(\"(min-width: 900px)\")"
+      style: secondary
+      start: 0
+      end: 32
+  "matchMedia(`(min-width: 1536px)`).matches;":
+    fixed: matchMedia(mediaUp("xl")).matches;
+    labels:
+    - source: "`(min-width: 1536px)`"
+      style: primary
+      start: 11
+      end: 32
+    - source: matchMedia
+      style: secondary
+      start: 0
+      end: 10
+    - source: "matchMedia(`(min-width: 1536px)`)"
+      style: secondary
+      start: 0
+      end: 33
+  "window.matchMedia('(max-width: 599.98px)');":
+    fixed: window.matchMedia(mediaBelow("sm"));
+    labels:
+    - source: "'(max-width: 599.98px)'"
+      style: primary
+      start: 18
+      end: 41
+    - source: window.matchMedia
+      style: secondary
+      start: 0
+      end: 17
+    - source: "window.matchMedia('(max-width: 599.98px)')"
+      style: secondary
+      start: 0
+      end: 42

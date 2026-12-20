@@ -1,0 +1,7 @@
+id: css-backdrop-order
+valid:
+  - ".a { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }"
+  - ".a { backdrop-filter: blur(1px); } .b { -webkit-backdrop-filter: blur(1px); }"
+invalid:
+  - ".a { backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px); }"
+  - ".a { backdrop-filter: none; color: red; -webkit-backdrop-filter: none; }"

@@ -1,0 +1,11 @@
+id: media-literal
+valid:
+  - 'matchMedia(mediaUp("md"));'
+  - 'matchMedia("(min-width: 700px)");'
+  - 'matchMedia(`(max-width: ${bp - 0.02}px)`);'
+  - 'matchMedia("(prefers-reduced-motion: reduce)");'
+  - 'const DESKTOP = "(min-width: 900px)";'
+invalid:
+  - 'matchMedia("(min-width: 900px)");'
+  - "window.matchMedia('(max-width: 599.98px)');"
+  - 'matchMedia(`(min-width: 1536px)`).matches;'

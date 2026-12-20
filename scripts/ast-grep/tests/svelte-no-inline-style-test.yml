@@ -1,0 +1,11 @@
+id: svelte-no-inline-style
+valid:
+  - '<div style="--ca-rh-h:{h}px"></div>'
+  - '<div style="--_vl-y:{row.top}px;--_vl-h:{h}px"></div>'
+  - '<div style="{height ? `--_strip-height:${height};` : ""}--ca-strip-cols:{n};{extra ?? ""}"></div>'
+  - '<div class="row" data-style="flat"></div>'
+invalid:
+  - '<span style="inline-size:{pct}%"></span>'
+  - '<div style="--y:{y}px;transform:translateY({y}px)"></div>'
+  - '<div style="{height ? `height:${height};` : ""}--n:{n}"></div>'
+  - '<rect class="cs-box" style="stroke-width:3" />'

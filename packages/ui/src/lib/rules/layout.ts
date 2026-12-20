@@ -334,7 +334,7 @@ export const layout: RuleTopic = {
 			sources: [],
 			severity: "error",
 			checkable: "static",
-			lint: "tokens/media-literal",
+			lint: "ast/media-literal",
 		},
 	],
 };

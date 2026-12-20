@@ -29,7 +29,7 @@ export const viewport: RuleTopic = {
 			sources: ["M01"],
 			severity: "error",
 			checkable: "static",
-			lint: "tokens/viewport-unit",
+			lint: "ast/css-viewport-unit",
 		},
 		{
 			id: "safe-area-bottom",

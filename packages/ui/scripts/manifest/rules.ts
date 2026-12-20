@@ -25,7 +25,7 @@ export function strengthsBackedBy(kind: Reference["kind"]): readonly RuleStrengt
 export interface RuleChecks {
 	/** Every id a detector reports under. */
 	detectors: readonly string[];
-	/** Every lint rule, namespaced `tokens/<rule>` or `guard/<rule>`. */
+	/** Every lint rule, namespaced `tokens/<rule>`, `ast/<id>` or `guard/<rule>`. */
 	lints: readonly string[];
 }
 

@@ -1,0 +1,9 @@
+id: css-viewport-unit
+valid:
+  - ".a { height: var(--ca-vh); }"
+  - ".a { width: 100vw; top: 1100vh; }"
+invalid:
+  - ".a { height: 100vh; }"
+  - ".a { min-height: calc(100dvh - 4px); }"
+  - ".a { --x: max(100svh, 10px); }"
+  - "@media (min-width: 900px) { .a { height: 100lvh; } }"

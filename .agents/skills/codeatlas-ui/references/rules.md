@@ -258,7 +258,7 @@ Layout is decided by the width available, never by the device: panes and navigat
 - Check: A `matchMedia` width query in the package or site script is `mediaUp(step)` or `mediaBelow(step)`, not a typed width (an Astro inline script, which cannot import, is exempt).
 - Why: A typed width is a second copy of the scale: it drifts when the scale changes and an agent copies it.
 - Fix: `matchMedia(mediaBelow('md'))` with `mediaBelow` / `mediaUp` from `@codeatlasdev/ui`.
-- Strength: heuristic · error · check by static · lint `tokens/media-literal`
+- Strength: heuristic · error · check by static · lint `ast/media-literal`
 
 ## Viewport and safe areas
 
@@ -276,7 +276,7 @@ What the phone does to a layout: the dynamic viewport, the notch, the home indic
 - Check: No package or site CSS writes `100vh`, `100dvh`, `100svh` or `100lvh` (tokens.css defines the token; harnesses are exempt).
 - Why: `vh` is the large viewport: on a phone it is taller than what is visible while the browser bar is out.
 - Fix: Use `var(--ca-vh)`, the dynamic viewport with a `100vh` fallback, defined in tokens.css.
-- Strength: guideline (M01) · error · check by static · lint `tokens/viewport-unit`
+- Strength: guideline (M01) · error · check by static · lint `ast/css-viewport-unit`
 
 ### `safe-area-bottom`: A fixed bottom bar clears the home indicator
 
@@ -727,14 +727,14 @@ Radii and elevation come from the scale, separation comes from tone before shado
 - Check: `backdrop-filter` appears only in `styles/surface.css` and `styles/materials.css`.
 - Why: One owner lets the order and `will-change` rules have one file to guard.
 - Fix: Set `data-ca-blur="<role>"` on the element, or use `.ca-surface`.
-- Strength: heuristic · error · check by static · lint `tokens/backdrop-owner`
+- Strength: heuristic · error · check by static · lint `ast/css-backdrop-owner`
 
 ### `backdrop-order`: The prefixed backdrop filter comes first
 
 - Check: `-webkit-backdrop-filter` is declared before `backdrop-filter` in a rule.
 - Why: Lightning CSS keeps only the prefixed declaration otherwise, and the blur is lost.
 - Fix: Put `-webkit-backdrop-filter` above `backdrop-filter`.
-- Strength: heuristic · error · check by static · lint `tokens/backdrop-order`
+- Strength: heuristic · error · check by static · lint `ast/css-backdrop-order`
 
 ### `will-change`: A file that blurs does not declare `will-change`
 

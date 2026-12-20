@@ -1,21 +1,18 @@
 // Guards the CSS rules that broke glass or layout in production before.
 // Run: bun scripts/lint-tokens.ts   (exit 1 on any violation; wired into `validate`)
 //
+// Declaration-level rules a CSS parser reads natively live in ast-grep (`scripts/ast-grep/rules`, #1918):
+// css-backdrop-owner, css-backdrop-order, css-viewport-unit and media-literal (with an autofix). What stays here
+// needs a whole-file view, a selector test or syntax tree-sitter-css cannot parse (range media, layer lists):
+//
 //   will-change      a file that blurs (backdrop-filter, data-ca-blur, .ca-surface) must not declare
 //                    will-change: it promotes the layer and the blur captures transparent content.
-//   viewport-unit    a literal 100vh/100dvh/100svh/100lvh must go through var(--ca-vh)
-//                    (tokens.css defines the token; test harnesses are exempt).
-//   backdrop-owner   `backdrop-filter` is declared in styles/surface.css and styles/materials.css only.
-//                    A component sets `data-ca-blur="<role>"` (or uses .ca-surface), so `html[data-style]`
-//                    drives every blur from one place and the order/will-change rules have one file to guard.
-//   backdrop-order   -webkit-backdrop-filter must come BEFORE backdrop-filter in a rule:
-//                    Lightning CSS keeps only the prefixed one otherwise.
 //   input-font-size  a literal font-size under 16px on an input/textarea/select rule
 //                    makes iOS Safari zoom on focus.
 //   svelte-ignore    `svelte-ignore` takes warning codes only; any prose after them is read
 //                    as more codes and the real warning comes back (fails a11y builds).
-//   breakpoint       width media queries use the one scale (600/900/1200/1536, max = N-0.02);
-//                    container queries are exempt (they size against a box, not the viewport).
+//   breakpoint       width media queries and matchMedia strings use the one scale (600/900/1200/1536,
+//                    max = N-0.02); container queries are exempt (they size against a box, not the viewport).
 //   text-disabled    `color: var(--ca-text-disabled)` belongs to disabled controls only; de-emphasised
 //                    information uses --ca-text-hint (prose.css list markers are decorative and allowed).
 //   focus-ring       a focus rule must read var(--ca-focus-ring), not a literal --ca-brand-main.
@@ -31,13 +28,9 @@ import { BREAKPOINTS } from "../src/lib/components/Layout/breakpoints.ts";
 /** Every rule `lintSource` can report: each has an entry in the rules registry (`lint: "tokens/<rule>"`). */
 export const TOKEN_RULES = [
 	"will-change",
-	"viewport-unit",
-	"backdrop-order",
-	"backdrop-owner",
 	"input-font-size",
 	"svelte-ignore",
 	"breakpoint",
-	"media-literal",
 	"text-disabled",
 	"focus-ring",
 ] as const;
@@ -63,9 +56,6 @@ function cssRegions(file: string, src: string): { text: string; offset: number }
 		out.push({ text: m[1] ?? "", offset: (m.index ?? 0) + m[0].indexOf(">") + 1 });
 	return out;
 }
-
-/** The only files that may declare `backdrop-filter` (see the backdrop-owner rule). */
-const BACKDROP_OWNERS = /(^|[\\/])styles[\\/](surface|materials)\.css$/;
 
 const INPUT_SELECTOR =
 	/(^|[\s,>+~(])(input|textarea|select)\b|\[contenteditable|-input\b|__input\b/;
@@ -120,45 +110,18 @@ export function lintSource(file: string, source: string): Violation[] {
 				});
 	}
 
-	if (!BACKDROP_OWNERS.test(file))
-		for (const r of regions)
-			for (const m of r.text.matchAll(/(^|[^-\w])(?:-webkit-)?backdrop-filter\s*:/g))
-				v.push({
-					file,
-					line: lineOf(src, r.offset + (m.index ?? 0) + m[1].length),
-					rule: "backdrop-owner",
-					message:
-						'backdrop-filter belongs to styles/surface.css: set data-ca-blur="<role>" on the element (tiers: ultra-thin, thin, regular, thick, chrome, mat-thin, mat-regular, overlay, chrome-layer, tooltip, sheet) or use .ca-surface',
-				});
-
-	// A width in a `matchMedia("(max-width: …)")` string is the same viewport scale as one in a stylesheet. A script
-	// that can import reads it from the scale (`mediaUp` / `mediaBelow`); an Astro inline script, which ships as
-	// written, keeps a literal on the scale.
+	// A width in a `matchMedia("(max-width: …)")` string is the same viewport scale as one in a stylesheet. An
+	// on-scale literal is ast-grep's media-literal (read it through `mediaUp` / `mediaBelow`); an Astro inline
+	// script, which ships as written, keeps a literal on the scale.
 	if (!isHarness && /\.(ts|js|astro|svelte)$/.test(file))
 		for (const m of src.matchAll(
 			/matchMedia\(\s*["'`][^"'`]*?\((min|max)-width:\s*([\d.]+)(px|rem|em)\)/g
 		)) {
-			const line = lineOf(src, m.index ?? 0);
 			const bad = offScale(m[1], m[2], m[3]);
-			if (bad) v.push({ file, line, rule: "breakpoint", message: bad });
-			else if (!file.endsWith(".astro"))
-				v.push({
-					file,
-					line,
-					rule: "media-literal",
-					message: `matchMedia with a typed width: use mediaUp("md") / mediaBelow("md") from @codeatlasdev/ui (Layout/breakpoints.ts in the package)`,
-				});
+			if (bad) v.push({ file, line: lineOf(src, m.index ?? 0), rule: "breakpoint", message: bad });
 		}
 
 	for (const r of regions) {
-		if (!isHarness && !/styles[\\/]tokens\.css$/.test(file))
-			for (const m of r.text.matchAll(/(?<![\w.-])100(?:vh|dvh|svh|lvh)\b/g))
-				v.push({
-					file,
-					line: lineOf(src, r.offset + (m.index ?? 0)),
-					rule: "viewport-unit",
-					message: `literal ${m[0]}: use var(--ca-vh) (dynamic viewport with a 100vh fallback)`,
-				});
 		if (!isHarness)
 			// Only `@media` preludes: `@container` measures a box (its width is content-derived), not the viewport scale.
 			for (const m of r.text.matchAll(
@@ -177,17 +140,6 @@ export function lintSource(file: string, source: string): Violation[] {
 		for (const rule of r.text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 			const body = rule[2] ?? "";
 			const bodyAt = r.offset + (rule.index ?? 0) + (rule[1]?.length ?? 0) + 1;
-			const std = /(^|[^-\w])backdrop-filter\s*:/.exec(body);
-			const pre = /-webkit-backdrop-filter\s*:/.exec(body);
-			if (std && pre && std.index + std[1].length < pre.index)
-				v.push({
-					file,
-					line: lineOf(src, bodyAt + std.index + std[1].length),
-					rule: "backdrop-order",
-					message:
-						"backdrop-filter is declared before -webkit-backdrop-filter: Lightning CSS drops the standard one",
-				});
-
 			const sel = rule[1] ?? "";
 			const disabledSel =
 				/:disabled|\[disabled|\[aria-disabled|\[data-disabled|--disabled|__disabled|:global\([^)]*disabled/.test(

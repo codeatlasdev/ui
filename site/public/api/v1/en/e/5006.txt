@@ -20,10 +20,14 @@ Live demo: https://ui.codeatlas.com.br/docs/inputs/toggle#icon-only-ghost-small-
   let pinned = $state(false);
 </script>
 
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--ca-space-3)">
+<div class="row">
   <Toggle icon={Bold} aria-label="Bold" bind:pressed={bold} />
   <Toggle icon={Italic} aria-label="Italic" bind:pressed={italic} />
   <Toggle icon={Pin} label="Pin" variant="ghost" bind:pressed={pinned} />
   <Toggle label="Small" size="sm" />
   <Toggle label="Disabled" disabled />
 </div>
+
+<style>
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-3); }
+</style>

@@ -13,7 +13,7 @@
   <div class="preview" style="--ca-radius-scale:{scale}">
     <Button>Start free trial</Button>
     <Button variant="outlined">Learn more</Button>
-    <span class="swatch" style="background:{brand}" role="img" aria-label="Brand colour {brand}"></span>
+    <span class="swatch" style="--brand:{brand}" role="img" aria-label="Brand colour {brand}"></span>
   </div>
   <p class="hint">Brand {brand}, radius {radius}px.</p>
 </div>
@@ -21,6 +21,6 @@
 <style>
   .col { display: grid; gap: var(--ca-space-4); max-inline-size: 24rem; }
   .preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-3); }
-  .swatch { inline-size: var(--ca-space-8); block-size: var(--ca-space-8); border-radius: var(--ca-radius-md); }
+  .swatch { background: var(--brand); inline-size: var(--ca-space-8); block-size: var(--ca-space-8); border-radius: var(--ca-radius-md); }
   .hint { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); font-family: var(--ca-font-mono); }
 </style>

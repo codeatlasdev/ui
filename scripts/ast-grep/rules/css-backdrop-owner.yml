@@ -1,0 +1,12 @@
+id: css-backdrop-owner
+language: Css
+severity: error
+metadata: { registry: true }
+message: "backdrop-filter is declared in styles/surface.css and styles/materials.css only"
+note: 'Set data-ca-blur="<role>" on the element (ultra-thin, thin, regular, thick, chrome, mat-thin, mat-regular, overlay, chrome-layer, tooltip, sheet) or use .ca-surface, so html[data-style] drives every blur from one place (#203).'
+url: https://github.com/codeatlasdev/ui/blob/main/AGENTS.md#glass-and-frosted-styles
+files: ["packages/ui/src/lib/**", "site/src/**"]
+ignores: ["packages/ui/src/lib/styles/surface.css", "packages/ui/src/lib/styles/materials.css"]
+rule:
+  kind: declaration
+  has: { kind: property_name, regex: "^(-webkit-)?backdrop-filter$" }

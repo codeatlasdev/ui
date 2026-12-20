@@ -1,0 +1,26 @@
+id: media-literal
+language: TypeScript
+severity: error
+metadata: { registry: true }
+message: 'matchMedia with a typed width: use $FN3("$BP4") from @codeatlasdev/ui (Layout/breakpoints.ts in the package)'
+note: "#1687. The width is the same viewport scale as a stylesheet's; `bun run lint:ast:fix` rewrites it (add the import). An Astro inline script ships as written and keeps the literal; an off-scale width is `tokens/breakpoint`."
+files: ["packages/ui/src/**", "site/src/**"]
+ignores: ["**/*.astro", "**/*.test.*", "**/test/**", "**/tests/**"]
+rule:
+  any: [{ kind: string }, { kind: template_string, not: { has: { kind: template_substitution } } }]
+  regex: "^[\"'`]\\((min-width: (600|900|1200|1536)|max-width: (599|899|1199|1535)\\.98)px\\)[\"'`]$"
+  pattern: $Q
+  inside:
+    kind: call_expression
+    has: { field: function, regex: "(^|\\.)matchMedia$" }
+    stopBy: { kind: call_expression }
+transform:
+  FN: { replace: { source: $Q, replace: "^.*\\((min|max).*$", by: "$1" } }
+  FN2: { replace: { source: $FN, replace: "^min$", by: "mediaUp" } }
+  FN3: { replace: { source: $FN2, replace: "^max$", by: "mediaBelow" } }
+  W: { replace: { source: $Q, replace: "^[^:]*:\\s*(\\d+).*$", by: "$1" } }
+  BP: { replace: { source: $W, replace: "^(600|599)$", by: "sm" } }
+  BP2: { replace: { source: $BP, replace: "^(900|899)$", by: "md" } }
+  BP3: { replace: { source: $BP2, replace: "^(1200|1199)$", by: "lg" } }
+  BP4: { replace: { source: $BP3, replace: "^(1536|1535)$", by: "xl" } }
+fix: '$FN3("$BP4")'

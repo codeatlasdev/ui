@@ -144,6 +144,22 @@ const uid = nextId(Astro.url.pathname, "cs");
 	.cs-bar--b {
 		fill: var(--ca-brand-fill);
 	}
+	/* Modifiers, after the shapes they adjust. */
+	.cs-bold {
+		stroke-width: 3;
+	}
+	.cs-heavy {
+		stroke-width: 4;
+	}
+	.cs-faded {
+		fill-opacity: 0.55;
+	}
+	.cs-veiled {
+		fill-opacity: 0.65;
+	}
+	.cs-on-brand {
+		stroke: var(--ca-brand-contrast);
+	}
 
 	@media (forced-colors: active) {
 		.cs text,

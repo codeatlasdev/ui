@@ -1,0 +1,74 @@
+id: svelte-no-inline-style
+snapshots:
+  "<div style=\"--y:{y}px;transform:translateY({y}px)\"></div>":
+    labels:
+    - source: --y:{y}px;transform:translateY({y}px)
+      style: primary
+      start: 12
+      end: 49
+    - source: style
+      style: secondary
+      start: 5
+      end: 10
+    - source: style="--y:{y}px;transform:translateY({y}px)"
+      style: secondary
+      start: 5
+      end: 50
+    - source: "\"--y:{y}px;transform:translateY({y}px)\""
+      style: secondary
+      start: 11
+      end: 50
+  "<div style=\"{height ? `height:${height};` : \"\"}--n:{n}\"></div>":
+    labels:
+    - source: "{height ? `height:${height};` : "
+      style: primary
+      start: 12
+      end: 44
+    - source: style
+      style: secondary
+      start: 5
+      end: 10
+    - source: "style=\"{height ? `height:${height};` : \""
+      style: secondary
+      start: 5
+      end: 45
+    - source: "\"{height ? `height:${height};` : \""
+      style: secondary
+      start: 11
+      end: 45
+  "<rect class=\"cs-box\" style=\"stroke-width:3\" />":
+    labels:
+    - source: stroke-width:3
+      style: primary
+      start: 28
+      end: 42
+    - source: style
+      style: secondary
+      start: 21
+      end: 26
+    - source: style="stroke-width:3"
+      style: secondary
+      start: 21
+      end: 43
+    - source: "\"stroke-width:3\""
+      style: secondary
+      start: 27
+      end: 43
+  "<span style=\"inline-size:{pct}%\"></span>":
+    labels:
+    - source: inline-size:{pct}%
+      style: primary
+      start: 13
+      end: 31
+    - source: style
+      style: secondary
+      start: 6
+      end: 11
+    - source: style="inline-size:{pct}%"
+      style: secondary
+      start: 6
+      end: 32
+    - source: "\"inline-size:{pct}%\""
+      style: secondary
+      start: 12
+      end: 32

@@ -1,0 +1,26 @@
+id: css-viewport-unit
+snapshots:
+  ".a { --x: max(100svh, 10px); }":
+    labels:
+    - source: 100svh
+      style: primary
+      start: 14
+      end: 20
+  ".a { height: 100vh; }":
+    labels:
+    - source: 100vh
+      style: primary
+      start: 13
+      end: 18
+  ".a { min-height: calc(100dvh - 4px); }":
+    labels:
+    - source: 100dvh
+      style: primary
+      start: 22
+      end: 28
+  "@media (min-width: 900px) { .a { height: 100lvh; } }":
+    labels:
+    - source: 100lvh
+      style: primary
+      start: 41
+      end: 47

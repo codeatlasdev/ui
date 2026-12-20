@@ -213,7 +213,7 @@
       class="ca-slider__range"
       data-orientation="horizontal"
       data-disabled={disabled ? '' : undefined}
-      style="left:{rangeStart}%;right:{rangeEnd}%"
+      style="--_slider-start:{rangeStart}%;--_slider-end:{rangeEnd}%"
     ></span>
   </div>
   {#each internal as v, i (i)}
@@ -232,7 +232,7 @@
       data-orientation="horizontal"
       data-active={active === i ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
-      style="position:absolute;left:{pos(v)}%;translate:-50% 0"
+      style="--_slider-pos:{pos(v)}%"
       onkeydown={(e) => onkeydown(e, i)}
     ></span>
   {/each}
@@ -271,19 +271,19 @@
       height: var(--ca-slider-track-height, var(--ca-space-1));
       background: var(--ca-outline-default);
       border-radius: var(--ca-radius-pill);
-      overflow: visible;
     }
 
     :global(.ca-slider__range) {
       position: absolute;
-      height: 100%;
+      inset: 0 var(--_slider-end) 0 var(--_slider-start);
       background: var(--ca-state-indicator);
       border-radius: var(--ca-radius-pill);
     }
 
     :global(.ca-slider__thumb) {
-      display: block;
-      position: relative;
+      position: absolute;
+      left: var(--_slider-pos);
+      translate: -50% 0;
       width: var(--ca-slider-thumb-size, var(--ca-space-5));
       height: var(--ca-slider-thumb-size, var(--ca-space-5));
       border-radius: 50%;
