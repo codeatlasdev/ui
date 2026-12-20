@@ -106,6 +106,8 @@ export function byText(root: ParentNode, text: string | RegExp, exact = false): 
 export type Rendered = {
 	/** The element the component is mounted in (a fresh `<div>` in `<body>`). */
 	container: HTMLElement;
+	/** What the component's `<script>` exports (`export function open()`). */
+	exports: Record<string, unknown>;
 	unmount(): void;
 	/** Sets props on the mounted component and flushes, like a parent re-rendering with new values. */
 	rerender(props: Partial<ComponentProps<Component<any>>>): Promise<void>;
@@ -134,6 +136,7 @@ export function render<C extends Component<any>>(
 	track(stop);
 	return {
 		container,
+		exports: instance as Record<string, unknown>,
 		unmount: stop,
 		async rerender(next) {
 			Object.assign(reactive, next);

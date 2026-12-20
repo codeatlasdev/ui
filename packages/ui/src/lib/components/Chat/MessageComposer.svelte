@@ -16,10 +16,10 @@
   import { formatBytes } from '../../utils/format.js';
   import { filePreviews } from '../../utils/file-previews.svelte.js';
   import { ComposerSuggestions } from './composer-suggestions.svelte.js';
+  import { admitFiles } from '../FileUpload/files.js';
   import {
     clearDraft,
     createTypingThrottle,
-    filterFiles,
     readDraft,
     sendsOn,
     writeDraft,
@@ -240,11 +240,8 @@
   // ── Files ───────────────────────────────────────────────────────────────────
   function addFiles(list: readonly File[]) {
     if (disabled || list.length === 0) return;
-    const { ok, rejected } = filterFiles(list, {
-      accept,
-      maxSize,
-      room: maxFiles === undefined ? undefined : Math.max(0, maxFiles - files.length),
-    });
+    const limits = maxFiles === undefined ? undefined : { count: maxFiles };
+    const { accepted: ok, rejected } = admitFiles(list, { accept, maxSize, limits, taken: files.length });
     if (ok.length > 0) {
       files = [...files, ...ok];
       announce(t().composer.attachmentsAdded(ok.length));

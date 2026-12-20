@@ -1,37 +1,6 @@
 <script lang="ts" module>
-  import type { RejectReason } from './files.js';
-
-  /** A file that was refused, with the reason and a message in the active language. */
-  export interface FileRejection {
-    file: File;
-    reason: RejectReason;
-    message: string;
-  }
-
-  /** How one attachment is doing: your app owns it (`status` prop), the tray only shows it. */
-  export interface FileStatus {
-    /** `queued`, `uploading`, `done` or `error`. Default: none, the file is just attached. */
-    state?: 'queued' | 'uploading' | 'done' | 'error';
-    /** 0 to 1 while `uploading`: a progress bar. Without it the bar is indeterminate. */
-    progress?: number;
-    /** The message for `error`. */
-    error?: string;
-  }
-
-  /** One row of the tray, as the `tray` snippet receives it. */
-  export interface TrayItem {
-    key: string;
-    file: File;
-    /** An object URL for an image (revoked when it leaves the tray), else `null`. */
-    preview: string | null;
-    status: FileStatus;
-    /** The description of an image (`altRequired`). */
-    alt: string;
-    /** An image still without the description `altRequired` asks for. */
-    missingAlt: boolean;
-    setAlt: (text: string) => void;
-    remove: () => void;
-  }
+  import type { FileRejection, FileStatus, RejectReason, TrayItem } from './files.js';
+  export type { FileRejection, FileStatus, TrayItem };
 </script>
 
 <script lang="ts">
@@ -45,11 +14,17 @@
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { admitFiles, type FileLimits } from './files.js';
   import { formatBytes } from '../../utils/format.js';
+  import { announce } from '../../utils/announce.js';
   const t = useMessages(fileUpload);
   const locale = useLocale();
 
   interface Props
     extends Omit<HTMLInputAttributes, 'type' | 'value' | 'files' | 'class' | 'children' | 'onchange' | 'list'> {
+    /**
+     * `zone` (default): the labelled drop zone. `trigger`: no zone and no drop; your own button calls `open()` (a
+     * "Change photo" beside an avatar), with the same `accept`, `maxSize`, `limits` and refusal messages.
+     */
+    variant?: 'zone' | 'trigger';
     accept?: string;
     multiple?: boolean;
     maxSize?: number; // bytes
@@ -89,6 +64,7 @@
   }
 
   let {
+    variant = 'zone',
     accept,
     multiple = false,
     maxSize,
@@ -165,7 +141,11 @@
       taken: !multiple && list ? inFlight : taken,
     });
     rejections = rejected.map((r) => ({ file: r.file, reason: r.reason, message: message(r) }));
-    if (rejections.length > 0) onreject?.($state.snapshot(rejections));
+    if (rejections.length === 0) return accepted;
+    onreject?.($state.snapshot(rejections));
+    // The tray's rows are alerts of their own; the plain list is not, and with `variant="trigger"` focus is on the
+    // app's button, away from it.
+    if (!showTray) announce(rejections.map((r) => r.message).join('. '), 'assertive');
     return accepted;
   }
 
@@ -197,8 +177,9 @@
 <div
   class="ca-file-upload {className}"
   class:ca-file-upload--disabled={disabled}
-  use:dropfiles={{ onfiles: (picked) => pick(picked), onover: (over) => { dragging = over; }, disabled }}
+  use:dropfiles={{ onfiles: (picked) => pick(picked), onover: (over) => { dragging = over; }, disabled: disabled || variant === 'trigger' }}
 >
+  {#if variant === 'zone'}
   <div
     class="ca-file-upload__zone glass-upload-zone"
     class:ca-file-upload__zone--dragging={dragging}
@@ -219,6 +200,7 @@
       {/if}
     {/if}
   </div>
+  {/if}
 
   <input
     {...rest}

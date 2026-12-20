@@ -387,7 +387,7 @@ function writeDraft(key: string, text: string): void
 | `DocsSection` | `interface DocsSection { id: string; label: string; href: string; }` | A top-level docs section shown in the header (e.g. Guide, API, Compat). |
 | `ElementTag` | `type ElementTag = keyof SvelteHTMLElements;` | Tags `as` can render: the HTML and SVG elements Svelte knows (`svelte:element`). |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
-| `FileRejection` | `type FileRejection = { file: File; reason: "type" \| "size" \| "count" };` |  |
+| `FileRejection` | `interface Rejected { file: File; reason: RejectReason; limit?: number; }` |  |
 | `FilterSpec` | `interface FilterSpec { id: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; }` | One facet of a list: a labelled single choice with an implicit "all". |
 | `FilterValues` | `type FilterValues = Record<string, string>;` | Filter id to chosen value. A filter at its `defaultValue` is not in force. |
 | `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
@@ -613,7 +613,8 @@ function writeDraft(key: string, text: string): void
 | Field | Type | Notes |
 |---|---|---|
 | `file` | `File` |  |
-| `reason` | `"type" \| "size" \| "count"` |  |
+| `reason` | `RejectReason` |  |
+| `limit?` | `number` | The limit that was passed: bytes for `size`, files for `count`. |
 
 ### FilterSpec
 

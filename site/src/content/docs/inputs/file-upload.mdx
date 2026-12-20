@@ -25,10 +25,17 @@ The drop zone is a keyboard-operable control: Enter or Space opens the file pick
 
 Native input attributes (`name`, `capture`, `data-*`...) are spread on the `<input type="file">`, and `bind:ref` gives you that input. To open the picker from a button elsewhere, keep the component instance with `bind:this` and call `open()` (a no-op while `disabled`). For apps that upload on pick and draw their own progress, set `list={false}`: `onchange` receives only the files just picked, nothing is kept in `files`, and the built-in list is not rendered.
 
+When your own button is the only way in (a "Change photo" beside an avatar), add `variant="trigger"`: no drop zone and no label are drawn, and drops are ignored. `accept`, `maxSize` and `limits` still apply, a refused file still shows its message below and is announced, and `onreject` still receives it. Name your button for what it does; the hidden input is not in the tab order.
+
+```svelte
+<Button onclick={() => photo?.open()}>Change photo</Button>
+<FileUpload bind:this={photo} variant="trigger" list={false} accept="image/*" maxSize={5 * 1024 * 1024} onchange={upload} />
+```
+
 <Demo title="Basic" description="Multiple files with a size limit and the selected count." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="Images only and disabled" src={VariantsSrc}><Variants client:visible /></Demo>
 
-<Demo title="External trigger, no list" description="list={false} plus an Add files button that calls open()." src={ExternalTriggerSrc}><ExternalTrigger client:visible /></Demo>
+<Demo title="External trigger, no list" description="variant=&quot;trigger&quot; and list={false}: no drop zone, an Add files button calls open()." src={ExternalTriggerSrc}><ExternalTrigger client:visible /></Demo>
 
 ## Limits, paste and a tray
 
@@ -67,6 +74,7 @@ A file pasted while focus is in the component (a screenshot, a copied image) is 
   { name: "maxSize", type: "number", description: "Maximum file size in bytes. Larger files are rejected with an error." },
   { name: "label", type: "string", default: "'Drop files here or click to browse' (localized)", description: "Drop zone text and accessible name." },
   { name: "hint", type: "string", description: "Helper text below the label." },
+  { name: "variant", type: "'zone' | 'trigger'", default: "'zone'", description: "`trigger`: no drop zone and no label; your own button calls `open()`, with the same rules and refusal messages." },
   { name: "list", type: "boolean", default: "true", description: "Shows the built-in file list. `false` makes a plain picker: `onchange` gets only the newly picked files and `files` is not kept." },
   { name: "ref", type: "HTMLInputElement | null", description: "Bindable native file input." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the upload." },
