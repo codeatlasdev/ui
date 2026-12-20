@@ -39,7 +39,21 @@ Every field below is optional on `TimelineItem` and nothing changes for an item 
 <Timeline {items} />
 ```
 
+A timeline built from data (a run log: one step per tool call, its output, its error) gives every item its detail from one `detail` snippet instead of a snippet per item. It receives the item, with your own fields, and its index, and renders in the same disclosure; an item's own `children` wins over it.
+
+```svelte
+<script lang="ts">
+  import { Timeline } from "@codeatlasdev/ui";
+  let { steps }: { steps: { label: string; meta: string; variant: "success" | "error"; output: string }[] } = $props();
+</script>
+
+<Timeline items={steps}>
+  {#snippet detail(step)}<pre>{step.output}</pre>{/snippet}
+</Timeline>
+```
+
 <Props rows={[
-  { name: "items", type: "TimelineItem[]", description: "Events: `{ label, description?, date?, variant?, icon?, meta?, children?, open? }`. `variant` is `'default' | 'success' | 'error' | 'warning' | 'info'`. Required." },
+  { name: "items", type: "T[] (T extends TimelineItem)", description: "Events: `{ label, description?, date?, variant?, icon?, meta?, children?, open? }` plus any field of your own. `variant` is `'default' | 'success' | 'error' | 'warning' | 'info'`. Required." },
+  { name: "detail", type: "Snippet<[T, number]>", default: "undefined", description: "The collapsible detail of every item, from the item and its index. An item's own `children` wins." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

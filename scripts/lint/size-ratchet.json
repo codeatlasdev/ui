@@ -147,7 +147,6 @@
 	"packages/ui/src/lib/components/Tabs/TabsTrigger.svelte": 212,
 	"packages/ui/src/lib/components/TextArea/TextArea.svelte": 234,
 	"packages/ui/src/lib/components/TextField/TextField.svelte": 475,
-	"packages/ui/src/lib/components/Timeline/Timeline.svelte": 237,
 	"packages/ui/src/lib/components/Toast/ToastItem.svelte": 257,
 	"packages/ui/src/lib/components/ToggleGroup/SegmentedControl.svelte": 339,
 	"packages/ui/src/lib/components/VirtualKeyboard/VirtualKeyboard.svelte": 230,
