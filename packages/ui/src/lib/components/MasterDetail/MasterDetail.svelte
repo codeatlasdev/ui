@@ -8,7 +8,7 @@
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { openLayer, type LayerOptions } from '../../primitives/index.js';
   import IconButton from '../Button/IconButton.svelte';
-  import { storageGet, storageSet } from '../../utils/local-storage.js';
+  import { ListWidth } from './list-width.svelte.js';
   const t = useMessages(masterDetail);
 
   /**
@@ -45,6 +45,11 @@
     listWidth?: string;
     /** Header title and accessible name of the narrow pane. */
     detailTitle?: string;
+    /**
+     * The detail's own header (avatar, name, status, actions): one row at the top of the detail in every layout,
+     * replacing `detailTitle` in the narrow pane, where the back button stays first. `detailTitle` still names the pane.
+     */
+    detailHeader?: Snippet;
     /** Called after the back button or Escape closes the narrow pane. */
     onback?: () => void;
     /** Wide only: a splitter between the columns (drag, or Left/Right arrow keys). */
@@ -57,8 +62,10 @@
     persist?: string;
     /** Called with the list width in px when a drag or key press settles. */
     onresize?: (px: number) => void;
-    /** A context panel to the right of the detail, rendered only while a row is selected. */
+    /** A context panel to the right of the detail, rendered while a row is selected. */
     aside?: Snippet;
+    /** With `aside`: what its column (or drawer) shows while no row is selected (a "Today" panel). Without it the aside is closed then. */
+    asideEmpty?: Snippet;
     /** Width of the aside column when `three`, and of the drawer. Any CSS length. @default '20rem' */
     asideWidth?: string;
     /** Smallest the detail may get before the aside leaves its column for a drawer. Any CSS length. @default '24rem' */
@@ -88,6 +95,7 @@
     breakpoint = 'md',
     listWidth = '22rem',
     detailTitle = '',
+    detailHeader,
     onback,
     resizable = false,
     history = true,
@@ -95,6 +103,7 @@
     persist,
     onresize,
     aside,
+    asideEmpty,
     asideWidth = '20rem',
     detailMin = '24rem',
     asideOpen = $bindable(),
@@ -114,19 +123,9 @@
   let root = $state<HTMLElement>();
   let pane = $state<HTMLDialogElement>();
   let width = $state(0);
-  // A persisted width (px) wins over `listWidth` once restored; a number below the floor is a stale or hand-edited value.
-  let dragWidth = $state<number | undefined>(
-    untrack(() => {
-      const saved = persist ? storageGet<unknown>(persist, null) : null;
-      return typeof saved === 'number' && Number.isFinite(saved) && saved >= 160 ? saved : undefined;
-    })
-  );
-  function settle() {
-    if (dragWidth === undefined) return;
-    const px = Math.round(dragWidth);
-    if (persist) storageSet(persist, px);
-    onresize?.(px);
-  }
+  // A persisted width (px) wins over `listWidth` once restored.
+  const list = untrack(() => new ListWidth(persist, onresize, () => width, () =>
+    root?.querySelector<HTMLElement>('.ca-md__master')?.getBoundingClientRect().width ?? 0));
   let probe = $state<HTMLElement>();
   let asideEl = $state<HTMLDialogElement>();
   // list + detailMin + aside in px, measured on a hidden element so rem, px and clamp() all resolve.
@@ -139,8 +138,9 @@
   const asideId = `${splitId}-aside`;
 
   // The aside is a column, a drawer or hidden; the DOM node is the same in all three.
+  const asideShows = $derived(!!aside && (hasDetail || !!asideEmpty));
   const asideState = $derived(
-    !aside || !hasDetail
+    !asideShows
       ? 'closed'
       : measured === 'three'
         ? asideOpen === false
@@ -208,34 +208,6 @@
   }
 
   $effect(() => syncPane(asideEl, asideState === 'drawer' ? 'layer' : asideState, { onDismiss: closeAside }));
-
-  function onSplitKey(e: KeyboardEvent) {
-    const step = e.shiftKey ? 48 : 16;
-    const current = dragWidth ?? (root?.querySelector<HTMLElement>('.ca-md__master')?.getBoundingClientRect().width ?? 0);
-    if (e.key === 'ArrowLeft') dragWidth = Math.max(160, current - step);
-    else if (e.key === 'ArrowRight') dragWidth = Math.min(width - 240, current + step);
-    else return;
-    e.preventDefault();
-    settle();
-  }
-
-  function onSplitPointer(e: PointerEvent) {
-    const handle = e.currentTarget as HTMLElement;
-    handle.setPointerCapture(e.pointerId);
-    const left = root?.getBoundingClientRect().left ?? 0;
-    const move = (ev: PointerEvent) => {
-      dragWidth = Math.min(Math.max(ev.clientX - left, 160), width - 240);
-    };
-    const up = () => {
-      settle();
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', up);
-      handle.removeEventListener('pointercancel', up);
-    };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', up);
-    handle.addEventListener('pointercancel', up);
-  }
 </script>
 
 <div {...rest} bind:this={root} class="ca-md {className}">
@@ -243,7 +215,7 @@
   class="ca-md__grid ca-md--{breakpoint}"
   class:ca-md--resizable={resizable}
   data-aside={asideColumn ? 'column' : undefined}
-  style="--ca-md-list:{dragWidth !== undefined ? `${dragWidth}px` : listWidth};--ca-md-aside:{asideWidth};--ca-md-detail-min:{detailMin}"
+  style="--ca-md-list:{list.px !== undefined ? `${list.px}px` : listWidth};--ca-md-aside:{asideWidth};--ca-md-detail-min:{detailMin}"
  >
   {#if aside}
     <!-- Zero-size and clipped: only its resolved width is read, to know when the aside fits beside the detail. -->
@@ -261,8 +233,8 @@
       aria-label={t().masterDetail.resize}
       aria-controls={splitId}
       tabindex="0"
-      onkeydown={onSplitKey}
-      onpointerdown={onSplitPointer}
+      onkeydown={list.key}
+      onpointerdown={(e) => list.pointer(e, root?.getBoundingClientRect().left ?? 0)}
     ></div>
   {/if}
 
@@ -274,17 +246,19 @@
     class="ca-md__detail"
     role="dialog"
     aria-modal={modal ? 'true' : 'false'}
-    aria-label={detailTitle || undefined}
+    aria-label={detailTitle || t().masterDetail.detail}
     data-state={modal ? 'modal' : 'inline'}
     use:keyboardAware
   >
-    {#if modal}
+    {#if modal || (detailHeader && hasDetail)}
       <!-- A div, as in Dialog: a <header> outside sectioning content is a banner landmark, one per open pane. -->
       <div class="ca-md__header">
-        <IconButton variant="ghost" aria-label={t().masterDetail.back} onclick={close}>
-          <ArrowLeft size={22} aria-hidden="true" />
-        </IconButton>
-        <span class="ca-md__title">{detailTitle}</span>
+        {#if modal}
+          <IconButton variant="ghost" aria-label={t().masterDetail.back} onclick={close}>
+            <ArrowLeft size={22} aria-hidden="true" />
+          </IconButton>
+        {/if}
+        {#if detailHeader}<div class="ca-md__head">{@render detailHeader()}</div>{:else}<span class="ca-md__title">{detailTitle}</span>{/if}
       </div>
     {/if}
     <div class="ca-md__body">
@@ -301,7 +275,7 @@
       class="ca-md__aside"
       role="dialog"
       aria-modal={asideState === 'drawer' ? 'true' : 'false'}
-      aria-label={asideTitle || undefined}
+      aria-label={asideTitle || t().masterDetail.aside}
       data-state={asideState}
     >
       {#if asideState === 'drawer'}
@@ -312,7 +286,7 @@
           </IconButton>
         </div>
       {/if}
-      <div class="ca-md__body">{#if hasDetail}{@render aside()}{/if}</div>
+      <div class="ca-md__body">{#if hasDetail}{@render aside()}{:else if asideEmpty}{@render asideEmpty()}{/if}</div>
     </dialog>
   {/if}
  </div>
@@ -442,6 +416,8 @@
       box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle);
     }
 
+    /* `detailHeader`: the app's identity and actions fill the rest of the row, after the back button. */
+    .ca-md__head { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--ca-space-2); }
     .ca-md__title {
       min-width: 0;
       overflow: hidden;

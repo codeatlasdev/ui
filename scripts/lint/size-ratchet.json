@@ -119,7 +119,7 @@
 	"packages/ui/src/lib/components/KpiGrid/KpiGrid.svelte": 241,
 	"packages/ui/src/lib/components/Lightbox/Lightbox.svelte": 412,
 	"packages/ui/src/lib/components/LiveList/LiveList.svelte": 269,
-	"packages/ui/src/lib/components/MasterDetail/MasterDetail.svelte": 525,
+	"packages/ui/src/lib/components/MasterDetail/MasterDetail.svelte": 501,
 	"packages/ui/src/lib/components/MediaGrid/MediaGrid.svelte": 367,
 	"packages/ui/src/lib/components/MessageBubble/MessageBubble.svelte": 373,
 	"packages/ui/src/lib/components/MotionStage/stage.svelte.ts": 81,

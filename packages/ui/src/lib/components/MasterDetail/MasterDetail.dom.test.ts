@@ -54,3 +54,39 @@ describe("MasterDetail narrow", () => {
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 });
+
+describe("MasterDetail detailHeader and asideEmpty (#1813)", () => {
+	it("narrow: one header row holds back, the identity and the actions", async () => {
+		const { container } = render(Harness, { width: "390px", withHeader: true });
+		await click(byRole(container, "button", { name: "Open maria" }));
+		await until(() => layers.modalOpen || null);
+		const headers = pane("detail").querySelectorAll(".ca-md__header");
+		expect(headers).toHaveLength(1);
+		expect(byRole(headers[0], "button", { name: "Back" })).toBeTruthy();
+		expect(headers[0].querySelector("[data-testid='identity']")).not.toBeNull();
+		expect(byRole(headers[0], "button", { name: "Call Maria" })).toBeTruthy();
+		expect(pane("detail").querySelector(".ca-md__title")).toBeNull();
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("wide: the same header tops the detail, without a back button", async () => {
+		spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+			new DOMRect(0, 0, 1440, 500)
+		);
+		render(Harness, { selected: "maria", withHeader: true });
+		const header = await until(() => pane("detail").querySelector(".ca-md__header"));
+		expect(header.querySelector("[data-testid='identity']")).not.toBeNull();
+		expect(header.querySelector("button[aria-label='Back']")).toBeNull();
+	});
+
+	it("wide with no row: the aside column shows asideEmpty", async () => {
+		spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+			new DOMRect(0, 0, 1440, 500)
+		);
+		const { container } = render(Harness, { withAsideEmpty: true });
+		await until(() => pane("aside").open || null);
+		expect(pane("aside").querySelector("[data-testid='today']")).not.toBeNull();
+		expect(container.querySelector(".ca-md__grid")?.getAttribute("data-aside")).toBe("column");
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+});

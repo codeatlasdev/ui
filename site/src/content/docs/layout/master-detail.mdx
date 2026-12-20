@@ -45,6 +45,18 @@ The step is chosen by the container, not the window, from the lengths you set: `
 {#if mode !== "three"}<Button onclick={() => (asideOpen = true)}>Contact</Button>{/if}
 ```
 
+`asideEmpty` fills the aside while no row is selected (a "Today" panel with the agenda and tasks): the column shows it in the same reserved width, so selecting a row swaps its content without moving anything.
+
+A detail with a header of its own (avatar, name, status line, actions) passes it as `detailHeader`. That header is one row at the top of the detail in every layout. In the narrow full-screen pane it replaces the title next to the back button, so a phone shows one header row (back, identity, actions) instead of two stacked bars. `detailTitle` still gives the pane its accessible name.
+
+```svelte
+<MasterDetail bind:selected={id} detailTitle={contact.name} aside={contactCard} asideEmpty={today}>
+  {#snippet detailHeader()}<Avatar alt={contact.name} size="sm" /> <ChatTitle {contact} /> <CallButton />{/snippet}
+  {#snippet master()}<ConversationList />{/snippet}
+  {#snippet detail()}<Thread />{/snippet}
+</MasterDetail>
+```
+
 With `resizable`, `persist="key"` saves the list width in px (not a percentage) to `localStorage` when a drag or key press settles, and restores it on mount; `onresize` reports the same px. The mode is measured in the browser, so the server HTML and the first paint show the two-column layout with the aside closed, and the aside column appears once the width is known.
 
 <Demo title="Inbox" description="Narrow the window below 900px to see the detail become a full-screen pane." src={InboxSrc}><Inbox client:visible /></Demo>
@@ -128,12 +140,14 @@ Put this page in a layout whose `<main>` has no padding of its own, or inside th
   { name: "breakpoint", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Container width for two columns: 600, 900 or 1200px." },
   { name: "listWidth", type: "string", default: "'22rem'", description: "Master column width when wide." },
   { name: "detailTitle", type: "string", description: "Header title and name of the narrow pane." },
+  { name: "detailHeader", type: "Snippet", description: "The detail's own header row in every layout; in the narrow pane it replaces the title after the back button." },
   { name: "onback", type: "() => void", description: "Called after Back or Escape closes the pane." },
   { name: "resizable", type: "boolean", default: "false", description: "Wide only: a splitter (drag or arrow keys)." },
   { name: "history", type: "boolean", default: "true", description: "Give the pane a history entry under the overlay-history bridge." },
   { name: "persist", type: "string", description: "`localStorage` key for the list width in px (with `resizable`)." },
   { name: "onresize", type: "(px: number) => void", description: "The list width in px when a drag or key press settles." },
-  { name: "aside", type: "Snippet", description: "A context panel beside the detail (`three`) or a drawer (`two`, `one`). Rendered only while a row is selected." },
+  { name: "aside", type: "Snippet", description: "A context panel beside the detail (`three`) or a drawer (`two`, `one`). Rendered while a row is selected." },
+  { name: "asideEmpty", type: "Snippet", description: "With `aside`: what the aside shows while no row is selected. Without it the aside is closed then." },
   { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside column and of the drawer." },
   { name: "detailMin", type: "string", default: "'24rem'", description: "Smallest the detail may get before the aside becomes a drawer." },
   { name: "asideOpen", type: "boolean", description: "Bindable. `three`: shown unless `false`. `two`/`one`: the drawer is open while `true`." },
