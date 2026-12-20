@@ -66,6 +66,16 @@ Do not use `display: none`, `visibility: hidden`, `hidden` or `aria-hidden` for 
 
 Both live in the `ca.utilities` layer, so they are available wherever `global.css` or `core.css` is imported. The kit itself uses the class for the dialog and search titles, the required cue on `Select` and the month heading of the date pickers.
 
+## Hit area for your own links and buttons
+
+The kit's controls already meet the target sizes. For a small link or button of your own (an inline "Edit", a count that opens a list, a link in a table cell), add `.ca-hit`: an invisible hit area centred on the element, at least 24 by 24 px on a mouse (`--ca-target-min`, WCAG 2.5.8) and 44 by 44 px on touch (`--ca-touch-target`). The element keeps its size and the layout does not move, and the `target-size` audit counts the larger area.
+
+```svelte
+<a class="ca-hit" href="/orders/42">Edit</a>
+```
+
+The class draws on `::after` and sets `position: relative`, so do not use it on an element that already draws its own `::after`. Keep 8 px or more between two such targets, so the areas do not overlap.
+
 ## Skip link and landmarks
 
 `SkipLink` is the first tab stop of every page shell. It is hidden until focused, then jumps to `#main` and moves focus there (`tabindex="-1"`, no focus ring on the container).
