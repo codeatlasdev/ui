@@ -16,6 +16,7 @@
 
 import type { sequence } from "@sveltejs/kit/hooks";
 import { DEV } from "esm-env";
+import { headFirst } from "../integrations/head/head-first.js";
 import {
 	CA_THEME_MARKER,
 	type ThemeOptions,
@@ -86,7 +87,7 @@ export function caThemeHandle(
 				const route = resolveRouteTheme(event, routes);
 				const page = route ? applyRouteTheme(html, route, known) : html;
 				if (page.includes(CA_THEME_MARKER)) return page;
-				return page.replace("<head>", `<head>${head}`);
+				return headFirst(page, head);
 			},
 		});
 }

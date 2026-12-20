@@ -66,6 +66,7 @@ Place one `Seo` per page, in the route or layout that knows the page's data.
   { name: "jsonLd", type: "object | object[]", default: "-", description: "Structured data. Serialized with '<' escaped, so values cannot close the script tag." },
   { name: "manifest", type: "string", default: "-", description: "URL of the web app manifest." },
   { name: "lang", type: "string", default: "-", description: "BCP 47 language of the page (`'pt-BR'`). Sets `og:locale` (`pt_BR`) unless `og.locale` is given and keeps `<html lang>` in sync on the client. The server-rendered `<html lang>` belongs in `app.html`." },
+  { name: "themeColor", type: "string | { light: string; dark: string }", default: "-", description: "This page's browser-chrome color (`<meta name=\"theme-color\">`), e.g. a dark status bar over a dark hero on a light site. One color, or one per scheme: the client writes the value of the resolved scheme. It wins over the preset color and over the color sampled at the top edge. Without it, the theme sets the color." },
 ]} />
 
 <Callout type="info" title="Where the dev warnings come from">

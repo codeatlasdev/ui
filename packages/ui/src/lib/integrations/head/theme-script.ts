@@ -7,6 +7,7 @@ import {
 	type ThemeDefinition,
 	themeCSS,
 } from "../../theme/define.js";
+import { PAGE_DARK_ATTR, PAGE_LIGHT_ATTR } from "../../theme/page-theme-color.js";
 import { lowPerformance, PERF_PREFERENCES } from "../../utils/perf.js";
 
 declare global {
@@ -27,6 +28,18 @@ export interface ThemeRuntime {
 	known: string[];
 	/** preset id → [light, dark] theme-color hex */
 	colors: Record<string, [string, string]>;
+}
+
+/**
+ * The script as written minus the line breaks and indentation of its literal parts: it ships inline in every
+ * page, so its gzip size is budgeted. Every statement ends in `;` or `}`; interpolated values stay verbatim.
+ */
+function oneLine(parts: TemplateStringsArray, ...values: unknown[]): string {
+	return parts.reduce(
+		(out, part, i) =>
+			out + part.replace(/\n\s*/g, "") + (i < values.length ? String(values[i]) : ""),
+		""
+	);
 }
 
 /**
@@ -64,7 +77,7 @@ else h.removeAttribute('data-ca-perf-auto');
 h.setAttribute('data-ca-perf',pf);
 `
 		: "";
-	return /* js */ `(function(){try{
+	return oneLine`(function(){try{
 var w=window,h=document.documentElement,ls=null,R=${JSON.stringify(rt)};
 try{ls=w.localStorage}catch(e){}
 w.__caTheme=R;
@@ -87,7 +100,7 @@ function a(){var d=scheme==='system'?m.matches:scheme==='dark';
   else h.classList.toggle('dark',d);
   var e=document.querySelector('meta[name="theme-color"]');
   if(!e){e=document.createElement('meta');e.name='theme-color';document.head.appendChild(e)}
-  e.content=R.colors[preset][d?1:0]}
+  e.content=e.getAttribute(d?'${PAGE_DARK_ATTR}':'${PAGE_LIGHT_ATTR}')||R.colors[preset][d?1:0]}
 a();
 if(scheme==='system')m.addEventListener('change',function(){if(!h.hasAttribute('data-ca-live'))a()});
 try{var x=JSON.parse(rd('ca-runtime-tokens')),c='';

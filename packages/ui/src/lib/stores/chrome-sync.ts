@@ -4,7 +4,10 @@
 // first paint; once the app runs this keeps it equal to the opaque color under
 // the top edge: an opaque MobileHeader, a theme island ([data-theme-scope]),
 // or the page itself. Safari 26 ignores theme-color and samples the same edge
-// elements directly, so both paths end up showing the same color.
+// elements directly, so both paths end up showing the same color. A page that set its own
+// theme-color (`<Seo themeColor>`) keeps it: `writeThemeColor` decides.
+
+import { writeThemeColor } from "../theme/page-theme-color.js";
 
 let canvas: CanvasRenderingContext2D | null = null;
 const hexCache = new Map<string, string>();
@@ -50,14 +53,8 @@ function sync() {
 	frame = 0;
 	fallback = undefined;
 	const top = document.elementFromPoint(window.innerWidth / 2, 1);
-	const color = toHex(opaqueBackground(top));
-	let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-	if (!meta) {
-		meta = document.createElement("meta");
-		meta.name = "theme-color";
-		document.head.appendChild(meta);
-	}
-	if (meta.content !== color) meta.content = color;
+	const html = document.documentElement;
+	writeThemeColor(toHex(opaqueBackground(top)), html.classList.contains("dark"));
 }
 
 /**
@@ -88,6 +85,8 @@ export function startChromeSync(): () => void {
 		attributes: true,
 		attributeFilter: ["class", "data-theme-scope"],
 	});
+	// A client navigation swaps the page's own theme-color meta in <head>.
+	observer.observe(document.head, { childList: true });
 	// transitionend: a theme switch animates backgrounds; a sample taken mid-transition must be
 	// redone once the color settles, or the bar keeps an in-between color.
 	// visibilitychange: a tab coming back to the foreground re-samples (rAF was paused).

@@ -44,7 +44,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 `caUI` puts the theme markup (font preloads, `<style id="ca-theme">`, the init script) at the start of every page's `<head>`, right after `<meta charset>` when the head starts with one, so the charset stays within the first 1024 bytes. Keep `<meta charset>` as the first tag of your head.
 
-Do not hand-write `<meta name="theme-color">`: the init script sets it from the active preset and scheme, and updates the tag you wrote instead of adding a second one, so a hard-coded value is overwritten on the first paint.
+Do not hand-write `<meta name="theme-color">`: the init script sets it from the active preset and scheme, and updates the tag you wrote instead of adding a second one, so a hard-coded value is overwritten on the first paint. A page that needs its own color (a dark status bar over a dark hero) passes `themeColor` to `seoHead` (`"#0b0b0f"`, or `{ light, dark }`): that value wins over the preset, survives a `<ClientRouter />` navigation, and the next page without one gets the theme's color back.
 
 ## Images
 
@@ -127,7 +127,7 @@ Next to `seoHead` and the theme markup `caUI` injects, a public site usually wan
 <meta name="format-detection" content="telephone=no" />
 ```
 
-- Leave `theme-color` to the theme (see above): the init script rewrites it from the active preset, so a per-surface value (a dark one over a dark hero) is not possible today.
+- Leave `theme-color` to the theme (see above); a page with its own color passes `seoHead({ themeColor })`.
 - The home-screen title comes from `pwaHead({ title })` (see [PWA](/docs/getting-started/pwa/)); do not write `apple-mobile-web-app-title` by hand as well.
 - Pad fixed bars with the `--ca-safe-*` tokens.
 - Size a hero with `svh`, not `dvh`: `dvh` changes as the browser bar shows and hides, so the hero jumps while scrolling.

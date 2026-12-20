@@ -2,10 +2,11 @@
   import { BROWSER, DEV } from 'esm-env';
   import { untrack } from 'svelte';
   import { noteSeoRendered } from './ssr-note.js';
-  import { type SeoProps, seoMeta, seoTags } from './tags.js';
+  import type { SeoProps } from './props.js';
+  import { seoMeta, seoTags } from './tags.js';
 
   // Own members (not `extends SeoProps`) so the manifest and the docs tables list each prop;
-  // the types come from `SeoProps`, so the tag logic and its inputs stay in `tags.ts`.
+  // the types come from `SeoProps` (`props.ts`), so the tag logic stays in `tags.ts`.
   interface Props {
     title: SeoProps['title'];
     /** `%s` is replaced by `title`. Skipped when the title already equals the site name. @default "%s" */
@@ -29,6 +30,8 @@
     markdown?: SeoProps['markdown'];
     /** BCP 47 language of the page, e.g. `"pt-BR"`. Sets `og:locale` and keeps `<html lang>` in sync on the client. */
     lang?: SeoProps['lang'];
+    /** This page's browser-chrome color: one color, or `{ light, dark }`. Wins over the preset and the sampled top edge. */
+    themeColor?: SeoProps['themeColor'];
   }
 
   let props: Props = $props();

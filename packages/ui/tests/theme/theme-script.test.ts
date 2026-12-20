@@ -97,6 +97,50 @@ describe("theme init script", () => {
 	});
 });
 
+describe("a page's own theme-color (#1838)", () => {
+	const pin = (light: string, dark: string) => {
+		const m = document.createElement("meta");
+		m.name = "theme-color";
+		m.content = light;
+		m.setAttribute("data-ca-light", light);
+		m.setAttribute("data-ca-dark", dark);
+		document.head.appendChild(m);
+		return m;
+	};
+	const metas = () => document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+
+	it("the init script writes the page's value for the scheme, not the preset's", () => {
+		const page = pin("#fafafa", "#050505");
+		run({ ...acme, defaultScheme: "dark" });
+		expect([...metas()]).toEqual([page]);
+		expect(page.content).toBe("#050505");
+	});
+
+	it("headFirst moves the page's meta ahead of the init script", async () => {
+		const { headFirst } = await import("../../src/lib/integrations/head/head-first.js");
+		const meta =
+			'<meta name="theme-color" content="#fff" data-ca-light="#fff" data-ca-dark="#000">';
+		const out = headFirst(
+			`<html><head><meta charset="utf-8"><title>t</title>${meta}</head>`,
+			"<script>"
+		);
+		expect(out).toBe(`<html><head><meta charset="utf-8">${meta}<script><title>t</title></head>`);
+	});
+
+	it("writeThemeColor keeps the page's value and drops a sampled or preset meta", async () => {
+		const { writeThemeColor } = await import("../../src/lib/theme/page-theme-color.js");
+		writeThemeColor("#123456", false);
+		expect(metas()[0]?.content).toBe("#123456");
+		const page = pin("#fafafa", "#050505");
+		writeThemeColor("#123456", true);
+		expect([...metas()]).toEqual([page]);
+		expect(page.content).toBe("#050505");
+		page.remove();
+		writeThemeColor("#654321", true);
+		expect(metas()[0]?.content).toBe("#654321");
+	});
+});
+
 describe("theme init script robustness", () => {
 	const blockStorage = () => {
 		const real = Object.getOwnPropertyDescriptor(window, "localStorage");
