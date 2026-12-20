@@ -192,7 +192,7 @@
     Array.from({ length: range.end - range.start }, (_, j) => {
       const i = range.start + j;
       const prev = i > 0 ? items[i - 1] : undefined;
-      return { i, key: keys[i], it: items[i], prev, sep: !!separated && !!separator && separated(prev, items[i]), top: offsets[i] - headH };
+      return { i, key: keys[i], it: items[i], prev, sep: sepOf(prev, items[i]), top: offsets[i] - headH };
     })
   );
 
@@ -200,15 +200,14 @@
   /** Index of the first row of every group (where `separated` says so). Only while pinning. */
   const heads = $derived.by(() => {
     const out: number[] = [];
-    if (!stickySeparators || !separated || !separator) return out;
-    for (let i = 0; i < items.length; i++) if (separated(i > 0 ? items[i - 1] : undefined, items[i])) out.push(i);
+    if (stickySeparators) for (let i = 0; i < items.length; i++) if (sepOf(items[i - 1], items[i])) out.push(i);
     return out;
   });
   /** Height of the last separator seen, to push the pinned one away and to leave room for it when jumping. */
   let sepH = 0;
-  function measureSep(el: HTMLElement) {
-    sepH = el.getBoundingClientRect().height;
-  }
+  const measureSep = (el: HTMLElement) => void (sepH = el.getBoundingClientRect().height);
+  /** A separator is drawn before `it`. */
+  const sepOf = (prev: T | undefined, it: T) => !!separated && !!separator && separated(prev, it);
   /** The group head whose separator is pinned, and how far the next one has pushed it up. Null while its own is in view. */
   const pinned = $derived.by(() => {
     if (heads.length === 0 || keys.length === 0) return null;
@@ -618,16 +617,17 @@
       const appended = Math.max(0, next.length - prepended - before.length);
 
       if (prepended > 0 && scroller) {
-        // The row that was first is now at `k`: shift by how far it moved down.
-        const shift = nextOffsets[k] - beforeOffsets[0];
-        if (shift !== 0) {
-          const target = scroller.scrollTop + shift;
-          scroller.scrollTop = target;
-          scrollTop = target;
-        }
-        // Rows above are estimates until measured: re-anchor once they are.
-        anchorBefore(true);
-        requestAnimationFrame(() => void restoreAnchor());
+        // The measured old first row (now at `k`) losing or gaining its separator changes its height now (#1833).
+        const top = scroller.scrollTop, read = indexAt(top, beforeOffsets);
+        const h = sizes.get(before[0]);
+        const sep = h === undefined ? 0 : (Number(sepOf(items[k - 1], items[k])) - Number(sepOf(undefined, items[k]))) * sepH;
+        if (sep) sizes.set(before[0], (h ?? 0) + sep), sizeVersion++;
+        const target = top + nextOffsets[k] - beforeOffsets[0] + sep;
+        if (target !== top) scroller.scrollTop = scrollTop = target;
+        // The flush of the new rows' heights restores the row being read; none pending (heights known): restore here.
+        const held = (anchor = { key: before[read], delta: beforeOffsets[read] - top - (read ? 0 : sep), at: target });
+        restoring = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => anchor === held && !flushing && ((restoring = false), void restoreAnchor())));
       }
 
       if (appended > 0) {
