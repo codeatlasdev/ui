@@ -40,6 +40,10 @@ describe("migration registry (#382)", () => {
 		expect(by("v4-selectable-class")?.codemod).toBe("yes");
 		expect(by("v2-setlocale-i18nprovider")?.codemod).toBe("partial");
 		expect(by("v1-brandpreset-presetdefinition")?.codemod).toBe("yes");
+		// #1857: 4 -> 5 API changes an app meets as a type error or lost data.
+		expect(by("v5-numberfield-null")?.codemod).toBe("no");
+		expect(by("v5-button-variant-text")?.codemod).toBe("yes");
+		expect(by("v5-display-options-storage")?.codemod).toBe("no");
 	});
 
 	it("never claims a codemod that migrate does not implement", () => {
@@ -255,6 +259,25 @@ export const route = { path: "/x", sections: ["a"] };
 		const r = run({ from: 2, to: 4, write: false });
 		expect(r.read("src/routes/+page.svelte")).toBe(APP["src/routes/+page.svelte"]);
 		expect(r.out).toContain("would change");
+	});
+
+	it('4 -> 5 rewrites variant="text" to ghost and locates NumberField onchange (#1857)', () => {
+		const r = run(
+			{ from: 4, to: 5, report: "json" },
+			{
+				"src/a.svelte": `<script lang="ts">\n\timport { Button, IconButton, NumberField } from "@codeatlasdev/ui";\n\timport { Button as Other } from "elsewhere";\n</script>\n<IconButton variant="text" aria-label="Close" onclick={() => n > 1 && close()}><X /></IconButton>\n<Button variant='text' size="sm">More</Button>\n<Button variant="textual">Keep</Button>\n<NumberField label="Limit" onchange={(v) => (limit = v ?? 0)} />\n`,
+				"src/b.svelte": `<script>\n\timport { Button } from "some-other-kit";\n</script>\n<Button variant="text">Not ours</Button>\n`,
+			}
+		);
+		const a = r.read("src/a.svelte");
+		expect(a).toContain('<IconButton variant="ghost" aria-label="Close"');
+		expect(a).toContain("<Button variant='ghost' size=\"sm\">");
+		expect(a).toContain('<Button variant="textual">');
+		expect(r.read("src/b.svelte")).toContain('<Button variant="text">');
+		const left = JSON.parse(r.out).left.map(
+			(l: { id: string; line: number }) => `${l.id}:${l.line}`
+		);
+		expect(left).toContain("v5-numberfield-null:8");
 	});
 
 	it("a .selectable rename leaves ca-selectable and other tokens alone", () => {

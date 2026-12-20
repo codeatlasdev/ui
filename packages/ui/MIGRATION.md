@@ -231,6 +231,27 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: A label, term or title too long for its box wraps and the box grows (`min-height`) instead of ending with an ellipsis or being cut, so a larger text size or the spacing of WCAG 1.4.12 never cuts it: the RankedBar label, the PropertyRow term, the PropertyList and Card titles (the Card header actions wrap under the title), the inline Badge. A KpiCard is at least as wide as its number and may outgrow a narrow column. Cards in an AppSettings pane or a Drawer body no longer shrink below their content. A text that fits looks the same (#1657).
 
+### `v5-numberfield-null`
+
+- **Before** (behavior): <NumberField onchange={(v: number) => …}> / bind:value typed number
+- **After**: type the handler and the bound state as number | null, and decide what a cleared field means for each one
+- **migrate**: no
+- **Why / notes**: Clearing a `NumberField` sets `value` to `null` and calls `onchange(null)`; `value` and `onchange` are typed `number | null` (it kept the old number in the model while the field showed nothing). The first sign is a type error at each call site. Do not silence it with `?? 0` where 0 means something (a limit of 0, a price of 0): keep `null` as "no value" or validate it (#1857).
+
+### `v5-button-variant-text`
+
+- **Before** (renamed): <IconButton variant="text">, <Button variant="text">
+- **After**: variant="ghost"
+- **migrate**: yes (`button-variant-text-to-ghost`)
+- **Why / notes**: `ghost` is the one name of the background-less variant on Button and IconButton. `text` still renders as `ghost` and warns in dev, and is removed in the next major. `migrate` rewrites it in files that import the component from @codeatlasdev/ui (#1857).
+
+### `v5-display-options-storage`
+
+- **Before** (behavior): an app's own persisted view preferences replaced by useDisplayOptions({ key })
+- **After**: keep reading the old value once and write it through the hook's setter, or accept that users start from the defaults
+- **migrate**: no
+- **Why / notes**: `useDisplayOptions` stores each key as `{ v, value }` (with your `version`) and ignores any other shape, so a value your app saved under the same key in its own format is not read: users start from the defaults. It has no `migrate` step yet (#1857).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

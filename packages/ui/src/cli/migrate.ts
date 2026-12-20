@@ -5,6 +5,7 @@ import { parse } from "svelte/compiler";
 // loaded by `migrate()` (from the project first), so loading this file never needs it.
 import type * as TS from "typescript";
 import { unifiedDiff } from "./diff.ts";
+import { buttonTextToGhost, renameSelectable } from "./markup-rewrites.ts";
 import { loadMigrations, type MigrationFile, migrationsBetween } from "./migrations.ts";
 import { relPosix } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT, type TypeScript } from "./typescript.ts";
@@ -109,34 +110,12 @@ export const RULES: Rule[] = [
 	},
 ];
 
-/** `class="selectable"`, `class="a selectable b"` and `class:selectable` in markup, `.selectable` in a style block. */
-function renameSelectable(path: string, src: string): string {
-	if (!/\.(svelte|astro|mdx|css)$/.test(path) || !/\bselectable\b/.test(src)) return src;
-	const out = new MagicString(src);
-	for (const m of src.matchAll(/\bclass(=|:)(?:"([^"]*)"|'([^']*)'|selectable\b)/g)) {
-		if (m[1] === ":") {
-			out.overwrite(m.index, m.index + "class:selectable".length, "class:ca-selectable");
-			continue;
-		}
-		const value = m[2] ?? m[3];
-		if (value === undefined || !/(^|\s)selectable(\s|$)/.test(value)) continue;
-		const at = m.index + m[0].indexOf(value);
-		out.overwrite(
-			at,
-			at + value.length,
-			value.replace(/(^|\s)selectable(?=\s|$)/g, "$1ca-selectable")
-		);
-	}
-	for (const m of src.matchAll(/(^|[\s,>}])\.selectable(?![\w-])/gm))
-		out.overwrite(m.index + m[1].length, m.index + m[0].length, ".ca-selectable");
-	return out.toString();
-}
-
 /** Ids `migrations/*.json` may name. `layout-primitives` is the markup rewrite below (not a script `Rule`). */
 export const CODEMOD_IDS: readonly string[] = [
 	...RULES.map((r) => r.id),
 	"layout-primitives",
 	"selectable-to-ca-selectable",
+	"button-variant-text-to-ghost",
 	"setlocale-to-i18nprovider",
 ];
 
@@ -793,6 +772,7 @@ export function migrate(
 			}
 		}
 		if (active.has("selectable-to-ca-selectable")) current = renameSelectable(file, current);
+		if (active.has("button-variant-text-to-ghost")) current = buttonTextToGhost(file, current);
 		const out = new MagicString(current);
 		if (src.includes("@codeatlasdev/ui"))
 			try {
