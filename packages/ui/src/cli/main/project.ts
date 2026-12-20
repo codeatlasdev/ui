@@ -2,6 +2,7 @@
 // with a native binary, tokens export and theme check load the theme) are imported only when they run.
 import { resolve } from "node:path";
 import { runAgentsDoctor } from "../agents/doctor.ts";
+import { loadSheetOf } from "../check/load-catalog.ts";
 import { runDoctor } from "../doctor.ts";
 import { init as runInit } from "../init.ts";
 import { runTokensImport } from "../tokens-import.ts";
@@ -27,10 +28,10 @@ const init: Command = (a) => {
 		: 1;
 };
 
-const doctor: Command = (a) =>
+const doctor: Command = (a, { dist }) =>
 	a.has("agents")
 		? runAgentsDoctor(dirOf(a)).code
-		: runDoctor(dirOf(a), { fix: a.has("fix") }).code;
+		: runDoctor(dirOf(a), { fix: a.has("fix"), sheetOf: loadSheetOf(dist) }).code;
 
 const theme: Command = async (a) => {
 	if (a.args[0] !== "check")

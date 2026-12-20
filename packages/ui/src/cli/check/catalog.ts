@@ -1,4 +1,5 @@
 import { stablePartNames } from "../../lib/testing/parts.ts";
+import { optInSheets, type Stylesheet } from "./sheets.ts";
 import { libraryTokens } from "./styling.ts";
 
 /** The package name every check looks for in an import. */
@@ -27,6 +28,8 @@ export interface Catalog {
 	homes: Map<string, string[]>;
 	/** Entry points of `package.json` `exports` as import specifiers, with `*` patterns as regular expressions. */
 	entries: { exact: Set<string>; patterns: RegExp[] };
+	/** A class of a style sheet `global.css` does not bundle, to the import that ships it (`sheet-import`). */
+	sheetOf: ReadonlyMap<string, string>;
 	/** `.ca-*` names an app may select: the stable parts and the utility classes. */
 	stableParts: Set<string>;
 	/** A stable part to the component that owns it. */
@@ -50,6 +53,8 @@ export interface CatalogInput {
 			/** The component's `--ca-*` variables. */
 			variables?: string[];
 		}[];
+		/** The shipped style sheets and what an app imports to get each one. */
+		stylesheets?: Stylesheet[];
 	};
 	/** `tokens.json`: the theme tokens. */
 	tokens?: { tokens: { name: string }[] };
@@ -113,7 +118,8 @@ export function buildCatalog({
 			variables,
 			stylesCss
 		);
-	return { components, exportsAt, homes, entries, stableParts, partOwner, tokens: known };
+	const sheetOf = optInSheets(parts.stylesheets);
+	return { components, exportsAt, homes, entries, sheetOf, stableParts, partOwner, tokens: known };
 }
 
 /** The component `name` imported from `spec`, when the manifest has it. */

@@ -16,7 +16,7 @@
  * `focus-after-tap` is off by default (it activates controls: on a page you are working on that would press
  * "Delete") and so is `cls` (it needs a recorder registered before the load; `detect(page)` in a test has it).
  */
-import { explain, type RuleFinding } from "../rules/index.js";
+import { explain, type RuleFinding } from "../rules/explain.js";
 import { DETECTORS, type DetectOptions, detect, type Finding } from "../testing/detectors.js";
 import { mountOverlay } from "./audit-overlay.js";
 import { locate, verdict } from "./audit-parts.js";

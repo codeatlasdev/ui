@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { isKitPackage } from "../native-control.ts";
 import { isHiddenOrVendor, relPosix, walkFiles } from "../paths.ts";
 import type { Catalog } from "./catalog.ts";
+import { sheetImports } from "./sheets.ts";
 import { type CheckOptions, checkSource, ParseError } from "./source.ts";
 import { declaredTokens } from "./styling.ts";
 import type { CheckResult } from "./types.ts";
@@ -11,8 +12,11 @@ import type { CheckResult } from "./types.ts";
 /** The files the static check reads: components, Astro pages and style sheets. */
 export const CHECKED = /\.(?:svelte|astro|css)$/;
 
-const collect = (path: string): string[] =>
-	walkFiles(path, { skip: isHiddenOrVendor, test: (name) => CHECKED.test(name) });
+/** The files that can import a style sheet: the checked ones plus scripts and HTML (`main.ts`, `app.html`). */
+const IMPORTING = /\.(?:svelte|astro|css|[cm]?[jt]s|html)$/;
+
+const collect = (path: string, test = CHECKED): string[] =>
+	walkFiles(path, { skip: isHiddenOrVendor, test: (name) => test.test(name) });
 
 /** Runs `git` in `cwd` and returns its lines; a directory that is not a repository throws. */
 export type Git = (args: string[], cwd: string) => string[];
@@ -43,13 +47,13 @@ export function changedFiles(cwd: string, run: Git = git): string[] {
  * `changedFiles` sees them, and only those that exist. The baseline is taken over this set so that `--changed`
  * compares like with like. Outside a repository: nothing is guessed, the caller gets an empty list.
  */
-export function projectFiles(cwd: string, run: Git = git): string[] {
+export function projectFiles(cwd: string, run: Git = git, test = CHECKED): string[] {
 	try {
 		const all = [
 			...run(["ls-files", "--cached"], cwd),
 			...run(["ls-files", "--others", "--exclude-standard"], cwd),
 		];
-		return [...new Set(all)].filter((f) => CHECKED.test(f) && existsSync(resolve(cwd, f))).sort();
+		return [...new Set(all)].filter((f) => test.test(f) && existsSync(resolve(cwd, f))).sort();
 	} catch {
 		return [];
 	}
@@ -89,6 +93,21 @@ export function runCheck(
 			return declared;
 		};
 		options = { ...options, declared: read };
+	}
+	// `sheet-import`: the sheets any file of the app imports, read once and only when a checked file uses a class
+	// of an opt-in sheet.
+	if (!options.sheets) {
+		let imported: Set<string> | undefined;
+		options = {
+			...options,
+			sheets: () => {
+				if (imported) return imported;
+				const app = projectFiles(cwd, git, IMPORTING).map((f) => resolve(cwd, f));
+				const all = app.length ? app : collect(cwd, IMPORTING);
+				imported = new Set(all.flatMap((f) => sheetImports(readFileSync(f, "utf8"))));
+				return imported;
+			},
+		};
 	}
 	for (const abs of files) {
 		const file = relPosix(cwd, abs);

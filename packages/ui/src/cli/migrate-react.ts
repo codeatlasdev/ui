@@ -14,7 +14,7 @@ import { parse } from "svelte/compiler";
 import type * as TS from "typescript";
 import { unifiedDiff } from "./diff.ts";
 import { type Equivalent, findEquivalent, loadEquivalents } from "./equivalents.ts";
-import { relPosix } from "./paths.ts";
+import { lineOf, relPosix } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT } from "./typescript.ts";
 
 export interface ReactImport {
@@ -124,8 +124,6 @@ function elements(node: unknown, out: Node[] = []): Node[] {
 	return out;
 }
 
-const line = (src: string, at: number) => src.slice(0, at).split("\n").length;
-
 export interface MigrateReactOptions {
 	write?: boolean;
 	cwd?: string;
@@ -202,12 +200,12 @@ function rewriteSvelte(src: string, rel: string, manual: string[]): string {
 			const to = ATTRS[a.name];
 			if (to) out.overwrite(a.start, a.start + a.name.length, to);
 			else if (isOurs && a.name in MANUAL)
-				manual.push(`${rel}:${line(src, a.start)} ${el.name} ${a.name}: ${MANUAL[a.name]}`);
+				manual.push(`${rel}:${lineOf(src, a.start)} ${el.name} ${a.name}: ${MANUAL[a.name]}`);
 			else if (isOurs && el.name === "Button" && a.name === "variant") rewriteVariant(src, a, out);
 		}
 		for (const a of el.attributes ?? [])
 			if (isOurs && a.type === "SpreadAttribute")
-				manual.push(`${rel}:${line(src, a.start)} ${el.name} spread props: map them by hand`);
+				manual.push(`${rel}:${lineOf(src, a.start)} ${el.name} spread props: map them by hand`);
 	}
 	return out.toString();
 }

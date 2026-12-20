@@ -15,7 +15,10 @@ const project = (files: Record<string, string>) => {
 	return dir;
 };
 const pkg = (deps: Record<string, string>) => JSON.stringify({ dependencies: deps });
-const run = (files: Record<string, string>, opts: { fix?: boolean } = {}) => {
+const run = (
+	files: Record<string, string>,
+	opts: { fix?: boolean; sheetOf?: ReadonlyMap<string, string> } = {}
+) => {
 	const dir = project(files);
 	const lines: string[] = [];
 	const result = runDoctor(dir, { ...opts, log: (l) => lines.push(l) });
@@ -38,6 +41,21 @@ const HEALTHY = {
 };
 
 describe("doctor", () => {
+	it("flags a class of an opt-in sheet the app never imports (#1856)", () => {
+		const sheetOf = new Map([["ca-clamp", "@codeatlasdev/ui/styles/text.css"]]);
+		const page = { "src/routes/+page.svelte": '<h1>Hi</h1>\n<p class="ca-clamp">x</p>\n' };
+		const f = run({ ...HEALTHY, ...page }, { sheetOf }).findings.find(
+			(x) => x.id === "sheet-import"
+		);
+		expect(f).toMatchObject({ file: "src/routes/+page.svelte", line: 2, level: "error" });
+		const imported = {
+			...HEALTHY,
+			...page,
+			"src/app.css": '@import "@codeatlasdev/ui/styles/text.css";\n',
+		};
+		expect(run(imported, { sheetOf }).ids).not.toContain("sheet-import");
+	});
+
 	it("a wired project has no findings and exits 0", () => {
 		const r = run(HEALTHY);
 		expect(r.findings).toEqual([]);
@@ -285,13 +303,16 @@ describe("doctor", () => {
 					.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g),
 			].map((m) => m[1])
 		);
-		const source = readFileSync(join(import.meta.dir, "../../src/cli/doctor.ts"), "utf8");
+		const source = ["doctor.ts", "doctor-imports.ts"]
+			.map((f) => readFileSync(join(import.meta.dir, "../../src/cli", f), "utf8"))
+			.join("\n");
 		const emitted = new Set([...source.matchAll(/id: "([a-z-]+)"/g)].map((m) => m[1]));
 		emitted.delete("no-framework");
 		expect([...emitted].filter((id) => !documented.has(id))).toEqual([]);
 		expect(
 			[...documented].filter(
-				(id) => !emitted.has(id) && /^(peer|wiring|optional|marker|ca-|root|viewport)/.test(id)
+				(id) =>
+					!emitted.has(id) && /^(peer|wiring|optional|marker|ca-|root|viewport|sheet)/.test(id)
 			)
 		).toEqual([]);
 	});

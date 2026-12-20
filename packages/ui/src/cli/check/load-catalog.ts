@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildCatalog, type Catalog, CatalogError } from "./catalog.ts";
+import { optInSheets } from "./sheets.ts";
 import { readSheets } from "./styling.ts";
 
 /**
@@ -28,4 +29,12 @@ export function loadCatalog(dist: string): Catalog {
 		tokens: existsSync(join(dist, "tokens.json")) ? read("tokens.json") : undefined,
 		stylesCss: readSheets(join(dist, "styles")),
 	});
+}
+
+/** The classes of the opt-in style sheets (`Catalog.sheetOf`) alone, for `doctor`; empty when `dist` is not built. */
+export function loadSheetOf(dist: string): Map<string, string> {
+	const path = join(dist, "parts.json");
+	return existsSync(path)
+		? optInSheets(JSON.parse(readFileSync(path, "utf8")).stylesheets)
+		: new Map();
 }
