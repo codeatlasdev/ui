@@ -4,6 +4,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { table } from '../../i18n/groups/table.js';
   import type { Snippet } from 'svelte';
+  import { headerLabels, headHeight, pinOffsets } from './table-dom.js';
   const t = useMessages(table);
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'role' | 'aria-label' | 'tabindex'> {
@@ -52,61 +53,6 @@
     ...rest
   }: Props = $props();
 
-  /** Cards mode: caption every cell with its column header unless the author set one. Re-runs
-      when rows change (sorting, paging, filtering), so new rows are captioned too. */
-  /** Pinned columns: column N sits at the summed width of the N-1 before it. Widths change with
-      content, so they are measured and written as `--ca-pin-N` (a dynamic custom property). */
-  function pinOffsets(table: HTMLTableElement) {
-    const n = Math.max(0, Math.floor(stickyColumns));
-    if (n === 0 || responsive === 'cards') return;
-    const measure = () => {
-      const cells = table.querySelector('thead tr:last-child, tbody tr')?.children;
-      if (!cells) return;
-      let left = 0;
-      for (let i = 0; i < n && i < cells.length; i++) {
-        table.style.setProperty(`--ca-pin-${i + 1}`, `${left}px`);
-        left += cells[i].getBoundingClientRect().width;
-      }
-    };
-    const ro = new ResizeObserver(measure);
-    const watch = () => {
-      ro.disconnect();
-      for (const c of table.querySelector('thead tr:last-child, tbody tr')?.children ?? []) ro.observe(c);
-    };
-    const mo = new MutationObserver(() => { watch(); measure(); });
-    mo.observe(table, { childList: true, subtree: true });
-    watch();
-    measure();
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-      for (let i = 1; i <= n; i++) table.style.removeProperty(`--ca-pin-${i}`);
-    };
-  }
-
-  function headerLabels(table: HTMLTableElement) {
-    if (responsive !== 'cards') return;
-    const label = () => {
-      const ths = [...table.querySelectorAll('thead tr:last-child th')];
-      const heads = ths.map((th) => th.textContent?.trim() ?? '');
-      // A header nobody sees (only `.ca-sr-only` text) names an actions column: no visible caption.
-      const hidden = ths.map(
-        (th, i) => !!heads[i] && (th.classList.contains('ca-sr-only') || th.querySelector('.ca-sr-only')?.textContent?.trim() === heads[i])
-      );
-      for (const row of table.querySelectorAll('tbody tr')) {
-        [...row.children].forEach((cell, i) => {
-          if (!(cell instanceof HTMLTableCellElement)) return;
-          if (hidden[i]) {
-            if (i > 0 && !cell.hasAttribute('data-cell')) cell.dataset.cell = 'actions';
-          } else if (!cell.hasAttribute('data-label') && heads[i]) cell.dataset.label = heads[i];
-        });
-      }
-    };
-    label();
-    const mo = new MutationObserver(label);
-    mo.observe(table, { childList: true, subtree: true });
-    return () => mo.disconnect();
-  }
 </script>
 
 <!-- Focusable scroll region in the server HTML too (keyboard scrolling works without JS);
@@ -149,8 +95,8 @@
     class:ca-table--no-hover={!hover}
     data-pin={stickyColumns > 0 ? Math.floor(stickyColumns) : undefined}
     data-skeleton={skeleton ? '' : undefined}
-    {@attach headerLabels}
-    {@attach pinOffsets}
+    {@attach headHeight}
+    {@attach (el) => (responsive === 'cards' ? headerLabels(el) : pinOffsets(el, stickyColumns))}
   >
     {@render children?.()}
   </table>
@@ -170,6 +116,8 @@
 
     /* scroll="none": the caller owns scrolling; sticky thead/columns stick to that scroller. */
     .ca-table-root--static { overflow: visible; container-type: normal; }
+    /* Cards measure the root's width, so it stays a container; still no scroller, so heads stick to the page. */
+    .ca-table-root--static.ca-table-root--cards { container-type: inline-size; }
 
     /* The table draws its own frame (separate borders so the radius clips); cards mode drops it
        because each card is framed instead. */
@@ -391,7 +339,7 @@
 
       /* One label track shared by every row of the card (subgrid): labels take the width of the
          longest one, values start on the same line, and nothing leaves a 40% hole. */
-      .ca-table--cards :global(tbody tr) {
+      .ca-table--cards :global(tbody tr:not(.ca-table-group)) {
         display: grid;
         grid-template-columns: max-content minmax(0, 1fr);
         gap: var(--ca-space-1) var(--ca-space-6);
@@ -437,7 +385,7 @@
       }
       /* One divider under the whole header row (identity, selection, actions), drawn by the row: a border per cell
          breaks at every column gap. */
-      .ca-table--cards :global(tbody tr)::before {
+      .ca-table--cards :global(tbody tr:not(.ca-table-group))::before {
         content: '';
         grid-column: 1 / -1;
         grid-row: 1;
@@ -516,7 +464,7 @@
       .ca-table--cards :global(tbody td[data-cell='actions'])::before { display: none; }
 
       .ca-table--cards :global(tbody tr:hover td) { background: transparent; }
-      .ca-table--cards:not(.ca-table--no-hover) :global(tbody tr:hover) {
+      .ca-table--cards:not(.ca-table--no-hover) :global(tbody tr:not(.ca-table-group):hover) {
         background: color-mix(in oklab, var(--ca-brand-main) 4%, transparent);
         cursor: pointer;
       }

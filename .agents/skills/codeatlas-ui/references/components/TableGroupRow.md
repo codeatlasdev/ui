@@ -9,12 +9,19 @@ The installed package outranks this file: `get_component("TableGroupRow")` (MCP)
 |---|---|---|---|
 | `colspan` | `number` |  | Number of columns to span (the table's column count). |
 | `collapsible?` | `boolean` | `false` | Renders the label as a toggle button with `aria-expanded`. Without it the row is a static section label. |
-| `open?` | `boolean` | `true` | `bind:` Expanded state, bindable. The rows below the group row are the caller's `{#if open}`. |
+| `open?` | `boolean` | `true` | `bind:` Expanded state, bindable. The rows below the group row are the caller's `{#if open}`. Persist it yourself (`bind:open`). |
+| `count?` | `number` |  | Number of rows in the group, after the label (tabular): part of the toggle's name ("Maria 12"). |
 | `accent?` | `string` |  | Colour of a rail at the start of the row (a stage or status colour, e.g. `var(--ca-semantic-success)`). |
 | `class?` | `string` | `''` |  |
 
-Snippets: `label`: Group title and count.
+Snippets: `label`: Group title.
 
 Also accepts: `Omit<HTMLAttributes<HTMLTableRowElement>, 'class'>`
 
 Forwards other attributes to `<tr>`.
+
+Parts: `ca-table--cards` `ca-table-group` `ca-table-group__count`
+
+Variables: `--ca-sticky-top` `--ca-table-head-block`
+
+Tokens: `--ca-table-head-block`
