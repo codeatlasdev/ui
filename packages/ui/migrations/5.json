@@ -336,10 +336,10 @@
 			"kind": "behavior",
 			"changesets": ["4e6b2a5"],
 			"selector": "an app's own persisted view preferences replaced by useDisplayOptions({ key })",
-			"replacement": "keep reading the old value once and write it through the hook's setter, or accept that users start from the defaults",
+			"replacement": "useDisplayOptions(key, defaults, { migrate: (old, from) => ... }): from is 0 for the app's own format under the same key",
 			"detect": "useDisplayOptions\\(",
 			"codemod": "no",
-			"note": "`useDisplayOptions` stores each key as `{ v, value }` (with your `version`) and ignores any other shape, so a value your app saved under the same key in its own format is not read: users start from the defaults. It has no `migrate` step yet (#1857)."
+			"note": "`useDisplayOptions` stores each key as `{ v, value }` (with your `version`) and ignores any other shape, so a value your app saved under the same key in its own format is not read and users start from the defaults. Pass `migrate(old, from)`: it receives that value (parsed JSON, or the text) with `from` 0, its result is checked like any stored value and written back once in the hook's format (#1857)."
 		}
 	]
 }

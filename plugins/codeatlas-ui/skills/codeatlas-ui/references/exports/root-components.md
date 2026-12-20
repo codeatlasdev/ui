@@ -440,7 +440,7 @@ function writeDraft(key: string, text: string): void
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
 | `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
 | `ToolState` | `type ToolState = "pending" \| "running" \| "awaiting_approval" \| "done" \| "error";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
-| `UseDisplayOptionsConfig` | `interface UseDisplayOptionsConfig<V extends DisplayValue> { userId?: string; storage?: DisplayStorage; version?: number; parse?: (raw: unknown) => V \| undefined; }` |  |
+| `UseDisplayOptionsConfig` | `interface UseDisplayOptionsConfig<V extends DisplayValue> { userId?: string; storage?: DisplayStorage; version?: number; migrate?: (stored: unknown, from: number) => unknown; parse?: (raw: unknown) => V \| undefined; }` |  |
 
 ### ActiveFilter
 
@@ -935,5 +935,6 @@ function writeDraft(key: string, text: string): void
 |---|---|---|
 | `userId?` | `string` | Scopes the stored value to a person: `<key>:<userId>`. |
 | `storage?` | `DisplayStorage` |  |
-| `version?` | `number` | Bump it when the shape of the value changes: an older stored value is dropped. Default 1. |
+| `version?` | `number` | Bump it when the shape of the value changes: an older value is dropped unless `migrate` reads it. Default 1. |
+| `migrate?` | `(stored: unknown, from: number) => unknown` | Turns what an older version stored into the current shape; the result then goes through `parse` (or the field-by-field check) and is written back once as the current version. `from` is the stored `version`, or 0 for a value in another format under the same key (your app's own JSON, or plain text), so a preference the app kept before adopting the hook survives. Throwing gives the defaults. |
 | `parse?` | `(raw: unknown) => V \| undefined` | Replaces the field-by-field check: return the value to use, or `undefined` for the defaults. |

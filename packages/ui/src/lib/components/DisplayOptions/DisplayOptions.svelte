@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { IconComponent } from '../../types.js';
-  import type { DisplayValue } from './display-options.svelte.js';
+  import type { DisplayValue } from './display-value.js';
 
   export type DisplaySection =
     | { kind: 'layout'; id: string; label?: string; options: { id: string; label: string; icon?: IconComponent }[] }
@@ -20,7 +20,7 @@
   import Switch from '../Switch/Switch.svelte';
   import ToggleGroup from '../ToggleGroup/ToggleGroup.svelte';
   import { ariaShortcut, matchesShortcut, shortcutLabel } from './shortcut.js';
-  import { sameDisplayValue } from './display-options.svelte.js';
+  import { sameDisplayValue } from './display-value.js';
 
   interface Props {
     sections: DisplaySection[];
