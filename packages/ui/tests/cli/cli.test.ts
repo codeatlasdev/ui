@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { init } from "../../src/cli/init.ts";
+import { migrateSources } from "../../src/cli/migrate-scan.ts";
 import { migrate } from "../../src/cli/migrate.ts";
 import { guardSource } from "../../src/cli/ui-guard.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
@@ -655,6 +656,34 @@ describe("migrate: GlassCard, GlassSurface and Row to Card, Surface and Flex", (
 		})("f.ts");
 		expect(out).toContain('import { Card } from "@codeatlasdev/ui";');
 		expect(out).toContain("export const C = Card;");
+	});
+});
+
+describe("migrate --from 4 --to 5: an app's own pre-paint script (#1794)", () => {
+	it("lists html[data-kbd] in app.html and in a stylesheet, with the note on writing data-ca-focus", () => {
+		const root = project({
+			"src/app.html": `<html>\n<head>\n<style>html[data-kbd] :focus-visible { outline: 2px solid }</style>\n</head>\n</html>\n`,
+			"src/app.css": `.x {}\nhtml[data-kbd] .ring { outline: 0 }\n`,
+		});
+		const lines: string[] = [];
+		// The file list `codeatlas-ui migrate` collects, so a file it skips cannot be reported.
+		migrate(migrateSources(join(root, "src")), {
+			cwd: root,
+			from: 4,
+			to: 5,
+			report: "json",
+			log: (l) => lines.push(l),
+		});
+		const left = JSON.parse(lines.join("\n")).left as {
+			id: string;
+			file: string;
+			line: number;
+			note: string;
+		}[];
+		const kbd = left.filter((l) => l.id === "v5-focus-modality").map((l) => `${l.file}:${l.line}`);
+		expect(kbd.sort()).toEqual(["src/app.css:2", "src/app.html:3"]);
+		expect(left.find((l) => l.id === "v5-focus-modality")?.note).toContain("data-ca-focus");
+		expect(left.find((l) => l.id === "v5-focus-modality")?.note).toContain("own pre-paint script");
 	});
 });
 

@@ -6,6 +6,7 @@ import { parse } from "svelte/compiler";
 import type * as TS from "typescript";
 import { unifiedDiff } from "./diff.ts";
 import { buttonTextToGhost, renameSelectable } from "./markup-rewrites.ts";
+import { type Leftover, scanLeftovers } from "./migrate-scan.ts";
 import { loadMigrations, type MigrationFile, migrationsBetween } from "./migrations.ts";
 import { relPosix } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT, type TypeScript } from "./typescript.ts";
@@ -676,16 +677,6 @@ export interface MigrateOptions {
 	migrations?: MigrationFile[];
 }
 
-/** A known breaking change the codemod cannot rewrite, located in the project (or the whole-project note). */
-export interface Leftover {
-	id: string;
-	file?: string;
-	line?: number;
-	/** `Component: reason (recipe)` for a usage a codemod left, else the replacement from the registry. */
-	note: string;
-	component?: string;
-}
-
 /** The registry entry a left component usage belongs to. */
 const COMPONENT_MIGRATION: Record<string, string> = {
 	Grid: "v3-grid-columns",
@@ -694,30 +685,6 @@ const COMPONENT_MIGRATION: Record<string, string> = {
 	GlassCard: "v3-glasscard-to-card",
 	GlassSurface: "v3-glasssurface-to-surface",
 };
-
-const SCANNED = /\.(svelte|ts|js|mts|mjs|astro|css|mdx)$/;
-
-/** File:line of every greppable old usage the registry names, for the entries a codemod cannot finish. */
-function scanLeftovers(
-	files: string[],
-	files_: MigrationFile[],
-	cwd: string,
-	rewritten: Set<string>
-): Leftover[] {
-	const out: Leftover[] = [];
-	for (const e of files_.flatMap((m) => m.entries)) {
-		if (!e.detect || (e.codemod === "yes" && rewritten.has(e.codemodId ?? ""))) continue;
-		const re = new RegExp(e.detect);
-		for (const file of files.filter((f) => SCANNED.test(f))) {
-			const lines = readFileSync(file, "utf8").split("\n");
-			lines.forEach((text, i) => {
-				if (re.test(text) && !/ca-ui-migrated\(/.test(text))
-					out.push({ id: e.id, file: relPosix(cwd, file), line: i + 1, note: e.replacement });
-			});
-		}
-	}
-	return out;
-}
 
 /** The codemods of the majors in range; without a range, all of them (the historical behavior). */
 function activeIds(range: MigrationFile[] | undefined): Set<string> {
