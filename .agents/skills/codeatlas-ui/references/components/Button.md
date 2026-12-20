@@ -22,8 +22,8 @@ The installed package outranks this file: `get_component("Button")` (MCP) answer
 | `onclick?` | `(e: MouseEvent) => void` |  |  |
 | `aria-label?` | `string` |  |  |
 | `sound?` | `SoundProp` |  | Plays `press` on pointer down and `release` on pointer up (a cue name replaces `press`) when the optional `@codeatlasdev/ui/sound` entry is imported and the user turned sound on. Never the only signal. |
-| `type?` | `string` |  | MIME type hint of the linked resource. |
-| `form?` | `never` |  |  |
+| `type?` | `string \| 'button' \| 'submit' \| 'reset' \| (string & {})` |  | With `href`: MIME type hint of the linked resource. Without `href`: Button type, default `'button'`. A submit button outside its `<form>` (a Dialog `actions` footer) names it with `form="<form id>"`. The `string & {}` keeps the three values as suggestions and still accepts the widened `string` that svelte-check emits for a static `type="submit"` when the app has no `strict`; without it that call fails with `form: never`. |
+| `form?` | `string` |  | `id` of the `<form>` this button submits, for a button outside it (a Dialog `actions` footer, a sticky action bar). A link rejects it. |
 
 Snippets: `children`; `leading`; `trailing`
 

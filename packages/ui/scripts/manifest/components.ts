@@ -15,6 +15,7 @@ import {
 	globalTokens,
 	type ManifestStyling,
 } from "./styling.ts";
+import { mergeUnion, type MergedProp, type PropsMembers } from "./union.ts";
 
 // CJS require keeps svelte2tsx out of Vite's transform pipeline (its sourceMappingURL points at a file it does not ship).
 const { svelte2tsx }: typeof import("svelte2tsx") = createRequire(import.meta.url)("svelte2tsx");
@@ -110,12 +111,6 @@ function findPropsDecl(sf: ts.SourceFile) {
 	return found;
 }
 
-/** Members of a component's props, and the native attribute type they extend. */
-interface PropsMembers {
-	members: readonly ts.TypeElement[];
-	ext: string | undefined;
-}
-
 /** Members of `LayoutProps` (components/Layout/layout.ts), the source of every layout primitive's token props. */
 let layoutMembers: Map<string, ts.TypeElement> | undefined;
 function layoutPropMembers(): Map<string, ts.TypeElement> {
@@ -191,6 +186,7 @@ function interfaceMembers(sf: ts.SourceFile, inner: ts.InterfaceDeclaration): Pr
 function resolvePropsType(sf: ts.SourceFile, type: ts.TypeNode | undefined): PropsMembers {
 	let members: readonly ts.TypeElement[] = [];
 	let ext: string | undefined;
+	let merged: ReadonlyMap<string, MergedProp> | undefined;
 	if (!type) return { members, ext };
 	if (ts.isTypeLiteralNode(type)) return { members: type.members, ext };
 	if (ts.isTypeReferenceNode(type)) {
@@ -221,6 +217,7 @@ function resolvePropsType(sf: ts.SourceFile, type: ts.TypeNode | undefined): Pro
 						// `Common & (A | B)`: props typed by a discriminant (ToggleGroup's `type`, #1235).
 						const u = resolveUnion(sf, part.type);
 						own.push(...u.members);
+						merged = u.merged;
 						if (u.ext) rest.push(u.ext);
 					} else rest.push(part.getText(sf));
 				}
@@ -229,26 +226,12 @@ function resolvePropsType(sf: ts.SourceFile, type: ts.TypeNode | undefined): Pro
 			} else ext = t.getText(sf);
 		}
 	}
-	return { members, ext };
+	return { members, ext, merged };
 }
 
-/**
- * `type Props = A | B` (a component whose element changes with a prop, e.g. Button on `href`):
- * the documented props are those declared by the FIRST branch (the default rendering, with its
- * JSDoc), made optional when a later branch leaves them out or optional, and the attribute sets of
- * every branch are reported as `extends` so a reader sees all the native attributes that pass through.
- */
+/** `type Props = A | B` (Button on `href`): see `mergeUnion`. */
 function resolveUnion(sf: ts.SourceFile, union: ts.UnionTypeNode): PropsMembers {
-	const branches = union.types.map((t) => resolvePropsType(sf, t));
-	const named = (m: ts.TypeElement) =>
-		ts.isPropertySignature(m) && m.name ? propName(m.name) : "";
-	// One entry per prop: the first declaration wins (the shared base, with its docs); a later
-	// branch only narrows it (`href?: undefined`, `type?: 'button' | ...`).
-	const byName = new Map<string, ts.TypeElement>();
-	for (const b of branches)
-		for (const m of b.members) if (named(m) && !byName.has(named(m))) byName.set(named(m), m);
-	const ext = [...new Set(branches.map((b) => b.ext).filter(Boolean))].join(" | ");
-	return { members: [...byName.values()], ext: ext || undefined };
+	return mergeUnion(union.types.map((t) => resolvePropsType(sf, t)));
 }
 
 /** A reference to an interface declared in the same component script (its members are the component's own props). */
@@ -389,7 +372,8 @@ export function componentDeprecated(src: string): string | undefined {
 	return undefined;
 }
 
-function extractComponent(name: string, file: string, entry: string): ManifestComponent {
+/** One component's manifest entry. `file` is relative to `src/lib`. */
+export function extractComponent(name: string, file: string, entry: string): ManifestComponent {
 	const abs = join(LIB, file);
 	const src = readFileSync(abs, "utf8");
 	const out: ManifestComponent = {
@@ -430,22 +414,23 @@ function extractComponent(name: string, file: string, entry: string): ManifestCo
 	if (!decl) return out;
 
 	const defaults = readDefaults(decl, sf);
-	const { members, ext } = resolvePropsType(sf, decl.type);
+	const { members, ext, merged } = resolvePropsType(sf, decl.type);
 	if (ext) out.extends = ext;
 
 	for (const m of members) {
 		if (!ts.isPropertySignature(m) || !m.name) continue;
+		const over = merged?.get(propName(m.name));
 		const written = m.type?.getText(m.getSourceFile()).replace(/\s+/g, " ") ?? "unknown";
-		const type = expandLiteralAlias(m.getSourceFile(), written);
+		const type = over?.type ?? expandLiteralAlias(m.getSourceFile(), written);
 		const d = defaults.get(propName(m.name));
 		const prop: ManifestProp = {
 			name: propName(m.name),
 			type,
-			optional: !!m.questionToken,
+			optional: over?.optional ?? !!m.questionToken,
 		};
 		if (d?.text !== undefined && d.text !== "undefined") prop.default = d.text;
 		if (d?.bindable) prop.bindable = true;
-		const doc = jsDoc(m);
+		const doc = over?.description ?? jsDoc(m);
 		if (doc) prop.description = doc;
 		(/^\(?\s*Snippet\b/.test(type) ? out.snippets : out.props).push(prop);
 	}
