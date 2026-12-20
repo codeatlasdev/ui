@@ -1,0 +1,17 @@
+/*
+ * A button that paints nothing of its own (`ca-x-bare-button`): a row name, a count, a link-like toggle. No margin,
+ * padding, border or fill; the colour and alignment of its context. Use it instead of `all: unset`, which also
+ * erases the page's focus ring (ca.base) and the reset's `font: inherit`, so every such button had to take them
+ * back by hand (#1859).
+ */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-x-bare-button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: inherit;
+  }
+}
