@@ -10,11 +10,13 @@
     title?:    string;
     /** Replaces the plain title text (e.g. a tappable session title). */
     titleSlot?: Snippet;
+    /** The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title. */
+    context?:  Snippet;
     trailing?: Snippet;
     class?:    string;
   }
 
-  let { leading, title, titleSlot, trailing, class: className = '', ...rest }: Props = $props();
+  let { leading, title, titleSlot, context, trailing, class: className = '', ...rest }: Props = $props();
 </script>
 
 <header {...rest} class="ca-mobile-header {className}" {@attach fixedBar('top', { reserve: false })}>
@@ -27,8 +29,8 @@
     {:else}
       <span class="ca-mobile-header__title">{title ?? ''}</span>
     {/if}
-    {#if trailing}
-      <div class="ca-mobile-header__trailing">{@render trailing()}</div>
+    {#if context || trailing}
+      <div class="ca-mobile-header__trailing">{@render context?.()}{@render trailing?.()}</div>
     {/if}
   </div>
 </header>

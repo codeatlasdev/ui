@@ -8,7 +8,7 @@ The installed package outranks this file: `get_component("ShellContext")` (MCP) 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  | Name of the context ("Acme Corp"). It is the button's name. |
-| `caption?` | `string` |  | A second line (the role, the plan). Hidden in the mobile header and the rail. |
+| `caption?` | `string` |  | A second line (the role, the plan): the button's description. Hidden in the mobile header and the rail. |
 | `elevated?` | `boolean` | `false` | The context is elevated (acting as an administrator, as another tenant). |
 | `elevatedLabel?` | `string` |  | The words of the band while `elevated` ("Admin mode"). Translate it yourself: the shell cannot. |
 | `class?` | `string` | `''` |  |
@@ -19,7 +19,7 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children'>`
 
 Forwards other attributes to `<button>`.
 
-Parts: `ca-mobile-header__title` `ca-rail__top` `ca-shell-context` `ca-shell-context__band` `ca-shell-context__button` `ca-shell-context__caption` `ca-shell-context__chevron` `ca-shell-context__label` `ca-shell-context__mark` `ca-shell-context__text`
+Parts: `ca-mobile-header__title` `ca-mobile-header__trailing` `ca-rail__top` `ca-shell-context` `ca-shell-context__band` `ca-shell-context__button` `ca-shell-context__caption` `ca-shell-context__chevron` `ca-shell-context__label` `ca-shell-context__mark` `ca-shell-context__text`
 
 Variables: `--ca-semantic-warning-fill`
 

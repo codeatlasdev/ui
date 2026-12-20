@@ -70,13 +70,12 @@ export type {
 } from "./components/AppShell/types.js";
 export {
 	collectPaths,
-	findActiveItem,
-	findActiveItemPath,
 	findActiveModuleIndex,
 	firstModulePath,
 	isItemActive,
 	isNavSection,
 } from "./components/AppShell/types.js";
+export { findActiveItem, findActiveItemPath } from "./components/AppShell/nav-tree.js";
 export { default as AspectRatio } from "./components/AspectRatio/AspectRatio.svelte";
 export { default as AudioPlayer } from "./components/AudioPlayer/AudioPlayer.svelte";
 export { default as AuthCard } from "./components/AuthLayout/AuthCard.svelte";

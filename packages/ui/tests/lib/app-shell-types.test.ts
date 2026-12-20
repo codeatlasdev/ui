@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import { findActiveItemPath } from "../../src/lib/components/AppShell/nav-tree.ts";
 import {
 	collectPaths,
-	findActiveItemPath,
 	findActiveModuleIndex,
 	firstModulePath,
 	isItemActive,
