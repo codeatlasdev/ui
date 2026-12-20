@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url";
 import { evictAll } from "./caches.ts";
 import { gitCommonDir } from "./gated.ts";
 
-/** One JSON line per top-level run (`bun run test:history`), shared by every worktree; capped in scripts/caches.ts.
+/** One JSON line per top-level run (`bun scripts/test-run.ts --history`), shared by every worktree; capped in scripts/caches.ts.
  * `CA_TEST_HISTORY` moves it (the lock tests drive the real CLI and must not write here). */
 export const historyFile = () =>
 	process.env.CA_TEST_HISTORY ?? join(gitCommonDir(root), "ca-test-history.jsonl");

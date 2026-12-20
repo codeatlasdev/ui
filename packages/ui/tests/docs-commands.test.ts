@@ -55,6 +55,7 @@ const SOURCES = [
 	...files("site/src/pages", /\.astro$/),
 	...files(".agents/skills", /\.md$/),
 	"AGENTS.md",
+	"docs/library-guide.md",
 	"README.md",
 ];
 

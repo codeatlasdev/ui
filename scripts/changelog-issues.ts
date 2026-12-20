@@ -9,7 +9,6 @@
  * The range starts at the commit time of the previous tag (`@codeatlasdev/ui@<prev>`). Issues closed as not planned
  * or as duplicates are left out: they are not work the release carries. Re-running it overwrites the file.
  */
-import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,12 +18,12 @@ import {
 	type ReleaseIssues,
 } from "../site/src/lib/changelog/issues.ts";
 import { previousTag } from "./changelog-data.ts";
+import { run } from "./lib/proc.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "site/src/data/changelog-issues");
 
-const run = (cmd: string, ...args: string[]) =>
-	execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const sh = (cmd: string, ...args: string[]) => run(cmd, args, { cwd: ROOT }).out;
 
 interface GhIssue {
 	number: number;
@@ -50,15 +49,15 @@ if (import.meta.main) {
 	}
 	const i = args.indexOf("--until");
 	const until = i >= 0 ? (args[i + 1] as string) : new Date().toISOString().slice(0, 10);
-	const tags = run("git", "tag", "--list", "@codeatlasdev/ui@*").split("\n").filter(Boolean);
+	const tags = sh("git", "tag", "--list", "@codeatlasdev/ui@*").split("\n").filter(Boolean);
 	const from = previousTag(version, tags);
 	if (!from) {
 		console.error(`changelog-issues: no earlier tag than ${version}`);
 		process.exit(2);
 	}
-	const since = new Date(run("git", "log", "-1", "--format=%cI", from).trim());
+	const since = new Date(sh("git", "log", "-1", "--format=%cI", from).trim());
 	const raw = JSON.parse(
-		run(
+		sh(
 			"gh",
 			"issue",
 			"list",

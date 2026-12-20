@@ -31,7 +31,7 @@ actions:
     heavy: true
   - key: u
     label: Unit tests
-    command: bun run test:unit
+    command: bun run test
     heavy: true
   - key: a
     label: DOM tests

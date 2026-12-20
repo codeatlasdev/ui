@@ -47,6 +47,16 @@ describe("prTitle", () => {
 	it("caps the title at 120 characters", () => {
 		expect(prTitle("fix", `a${"b".repeat(200)}`)).toHaveLength(120);
 	});
+	// #1912, #1913: "chore(deps): update…" became "fix: chore(deps): update…", a title with two types.
+	it("keeps an issue title that is already a conventional commit", () => {
+		expect(prTitle("fix", "chore(deps): update every dependency")).toBe(
+			"chore(deps): update every dependency"
+		);
+		expect(prTitle("feat", "feat!: drop the v4 shims")).toBe("feat!: drop the v4 shims");
+		expect(prTitle("fix", "Sheet: close button sits 2 px low")).toBe(
+			"fix: sheet: close button sits 2 px low"
+		);
+	});
 });
 
 describe("issue:start", () => {

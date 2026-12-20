@@ -23,7 +23,7 @@ const phase0: Step[] = [
 ];
 
 const phase1: Step[] = [
-	{ name: "unit tests", cmd: ["bun", "run", "test:unit"] },
+	{ name: "unit tests", cmd: ["bun", "run", "test"] },
 	// The DOM layer (#1354): component tests on happy-dom, a run of its own because its preload registers a global window.
 	{ name: "DOM tests", cmd: ["bun", "run", "test:dom"], cwd: "packages/ui" },
 	// The slow unit files (`*.slow.ts`: the build cache guard 16 s, the docs samples 14 s (#821), and every file that
@@ -42,7 +42,7 @@ const phase1: Step[] = [
 	{ name: "literal value ratchet", cmd: ["bun", "run", "lint:literals"] },
 	// ~23 s of jscpd: over CI's 30 s job budget, so the land gate holds it (#1727).
 	{ name: "duplicate ratchet", cmd: ["bun", "run", "lint:dupes"] },
-	{ name: "types (tests, configs)", cmd: ["bun", "run", "check:native"] },
+	{ name: "types (tests, configs)", cmd: ["bun", "run", "check:types"] },
 	{ name: "size budget", cmd: ["bun", "run", "size"], cwd: "packages/ui" },
 ];
 

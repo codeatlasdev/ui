@@ -1,5 +1,5 @@
 // The first ```ts block of .agents/skills/codeatlas-ui/references/appshell.md as a real source file, so the
-// root `bun --check` (check:native, ~0.3 s) type-checks it against the AppShell types instead of a unit test
+// root `bun --check` (check:types, ~0.3 s) type-checks it against the AppShell types instead of a unit test
 // building a TypeScript program (2.5 s idle, over the 5 s default under load, #1648).
 // tests/skills.test.ts fails when the file differs from the doc; regenerate it with
 //   bun packages/ui/scripts/appshell-doc-fixture.ts

@@ -26,6 +26,7 @@ describe("MCP tool lists (#1688)", () => {
 
 	for (const file of [
 		"AGENTS.md",
+		"docs/library-guide.md",
 		"packages/ui/src/cli/agent-guide.ts",
 		"site/src/data/agent-prompt.ts",
 	]) {

@@ -3,12 +3,9 @@
  * so a land does not run `validate` twice on the same bytes. Keyed by `git rev-parse HEAD^{tree}`: the tree hash is
  * the content, so a rebase that changes nothing keeps it and any edit changes it.
  */
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
-
-const git = (args: string[], cwd = process.cwd()) =>
-	spawnSync("git", args, { cwd, encoding: "utf8" }).stdout.trim();
+import { git } from "./lib/proc.ts";
 
 /** The `.git` directory every worktree of this clone shares. */
 export function gitCommonDir(cwd = process.cwd()): string {
