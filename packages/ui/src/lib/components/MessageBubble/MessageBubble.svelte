@@ -26,8 +26,7 @@
    * With `onquoteclick` the quote becomes a real button (jump to the quoted message). The `actions` slot is a
    * toolbar inside the bubble's corner (the "···" of a message): shown on hover, on keyboard focus anywhere in
    * the bubble and, on touch, by holding the bubble (a scroll cancels the hold).
-   * The bubble's width cap is `--ca-bubble-max` (default `min(78%, 36rem)` of the row); a layout that wraps the
-   * bubble in a `fit-content` box sets it to a length on any ancestor.
+   * Width cap: `--ca-bubble-max` (default `min(78%, 36rem)` of the row); set a length on an ancestor inside a `fit-content` box.
    *
    * Usage:
    *   <MessageBubble direction="out" time="14:32" status="read">Hello</MessageBubble>
@@ -193,7 +192,6 @@
     .ca-bubble-row__avatar {
       flex: none;
       inline-size: var(--ca-bubble-avatar);
-      min-inline-size: var(--ca-bubble-avatar);
       display: flex;
       align-items: flex-end;
     }
@@ -203,8 +201,6 @@
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-1);
-      /* Not declared on the row, so a cap set on any ancestor reaches it. The default's percentage is of the
-         row: inside a fit-content wrapper it is circular, so such a layout sets a length here (#1834). */
       max-inline-size: var(--ca-bubble-max, min(78%, 36rem));
       min-inline-size: 0;
       padding: var(--ca-space-2) var(--ca-space-3);
