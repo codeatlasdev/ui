@@ -116,7 +116,7 @@
 	"packages/ui/src/lib/components/FileUpload/FileUpload.svelte": 544,
 	"packages/ui/src/lib/components/HoverCard/HoverCard.svelte": 207,
 	"packages/ui/src/lib/components/InstallPrompt/InstallPrompt.svelte": 274,
-	"packages/ui/src/lib/components/Kanban/Kanban.svelte": 1277,
+	"packages/ui/src/lib/components/Kanban/Kanban.svelte": 1273,
 	"packages/ui/src/lib/components/KpiGrid/KpiGrid.svelte": 241,
 	"packages/ui/src/lib/components/Lightbox/Lightbox.svelte": 412,
 	"packages/ui/src/lib/components/LiveList/LiveList.svelte": 269,

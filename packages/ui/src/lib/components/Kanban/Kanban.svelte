@@ -91,7 +91,7 @@
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   import DropdownMenuLabel from '../DropdownMenu/DropdownMenuLabel.svelte';
-  import Sheet from '../Sheet/Sheet.svelte';
+  import KanbanPicker from './KanbanPicker.svelte';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
   import { propertyVisible, type DisplayProperties } from '../DisplayOptions/properties.js';
 
@@ -242,6 +242,11 @@
      * above the active column's cards. Ignored when `header` replaces the title row.
      */
     summary?: Snippet<[KanbanColumn<T>]>;
+    /**
+     * The compact layout's row above each stage's cards, in place of `summary`: the full stage name (a tab label
+     * is cut to fit), its count, a total. Only the compact layout renders it.
+     */
+    compactHeader?: Snippet<[KanbanColumn<T>]>;
   }
 
   let {
@@ -276,6 +281,7 @@
     empty,
     header,
     summary,
+    compactHeader,
     emptyColumns = 'collapse',
     oncollapsechange,
     onadd,
@@ -1160,6 +1166,8 @@
       >
         {#if !mobile}
           {@render head(c, folded)}
+        {:else if compactHeader}
+          {@render compactHeader(c)}
         {:else if summary}
           <div class="ca-kanban__summary ca-kanban__summary--row">{@render summary(c)}</div>
         {/if}
@@ -1251,20 +1259,8 @@
   {/if}
 
   {#if mobile}
-    <Sheet bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages}>
-      <ul class="ca-kanban__picker">
-        {#each sheetCard !== undefined ? columns : tucked as o (o.id)}
-          {@const here = sheetCard !== undefined && byId(sheetCard)?.column.id === o.id}
-          <li>
-            <button type="button" class="ca-kanban__pick" disabled={here} aria-current={here ? 'true' : undefined} onclick={() => pick(o)}>
-              <span class="ca-kanban__dot" style:--ca-kanban-color={o.color} aria-hidden="true"></span>
-              <span class="ca-kanban__tab-label">{o.label}</span>
-              <span class="ca-kanban__count">{total(o)}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    </Sheet>
+    {@const moving = sheetCard !== undefined ? byId(sheetCard) : undefined}
+    <KanbanPicker bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages} stages={sheetCard !== undefined ? columns : tucked} current={moving?.column.id} count={total} onpick={pick} />
   {/if}
 </div>
 
