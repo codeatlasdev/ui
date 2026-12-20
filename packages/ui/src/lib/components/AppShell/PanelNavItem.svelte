@@ -5,7 +5,7 @@
   import { DEV } from 'esm-env';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
-  import { compactCount } from './count.js';
+  import { capCount, compactCount } from './count.js';
   import { routeLink } from './links.js';
   import type { NavExtras, NavItem, SidebarState } from './types.js';
   import { warnToneLabel } from './types.js';
@@ -80,7 +80,7 @@
     <!-- A plain span cannot be named (ARIA prohibits aria-label on it), so the unread count and the new-dot
          reach the link name as visually hidden text: "Messages 120 unread" (#1181). -->
     {#if item.badge && item.badge > 0}
-      <span class="ca-nav-item__badge" data-tone={item.badgeTone} aria-hidden="true">{item.badge > 99 ? '99+' : item.badge}</span>
+      <span class="ca-nav-item__badge" data-tone={item.badgeTone} aria-hidden="true">{capCount(item.badge)}</span>
       <span class="ca-sr-only">{item.badgeLabel ?? t().appShell.unread(item.badge)}</span>
     {/if}
     {#if item.isNew}

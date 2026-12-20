@@ -9,9 +9,9 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
-  import type { NavMoreGroup, NavMoreRow, NavMoreSheetProps } from './types.js';
   import { isPlainClick, routeLink } from './links.js';
-  import { MODULE_BADGE_MAX, findActiveHrefIndex, moduleName, startsGroup, warnToneLabel } from './types.js';
+  import { capCount } from './count.js';
+  import { findActiveHrefIndex, moduleName, startsGroup, warnToneLabel, type NavMoreGroup, type NavMoreRow, type NavMoreSheetProps } from './types.js';
   const t = useMessages(appShell);
   const uid = $props.id();
 
@@ -33,14 +33,12 @@
   // A bar of destinations: the entries are links (`href`), like the rows.
   const hrefOf = (mod: NavMoreSheetProps['rest'][number]) => (mod as { href?: string }).href;
 
-  // Every row of every group and section, in reading order.
+  /** Every row of every group and section, in reading order. */
   let allRows = $derived((groups ?? []).flatMap((g) => [...g.rows, ...(g.sections ?? []).flatMap((s) => s.rows)]));
-  // The row that is current: the longest route among every row.
-  let activeRow = $derived.by(() => {
-    const at = findActiveHrefIndex(allRows.map((r) => (r.external ? '' : r.href)), activeHref ?? '');
-    return at < 0 ? undefined : allRows[at];
-  });
-  const badgeText = (b: number | string) => (typeof b === 'number' && b > MODULE_BADGE_MAX ? `${MODULE_BADGE_MAX}+` : String(b));
+  /** The row that is current: the longest route among every row. */
+  let activeRow = $derived(allRows[findActiveHrefIndex(allRows.map((r) => (r.external ? '' : r.href)), activeHref ?? '')]);
+  /** A group that is one destination of the same name: its title stays the list's name, but shown it only repeats the row (#1819). */
+  const titleRepeats = (g: NavMoreGroup) => !g.sections?.length && g.rows.length === 1 && g.rows[0].label === g.title;
   const hasBadge = (row: NavMoreRow) => row.badge !== undefined && row.badge !== 0 && row.badge !== '';
   const badgeName = (row: NavMoreRow) => row.badgeLabel ?? (typeof row.badge === 'number' ? t().appShell.unread(row.badge) : undefined);
 
@@ -85,7 +83,7 @@
           </span>
           {#if hasBadge(row)}
             <span class="ca-nav-more__badge" data-tone={row.badgeTone}>
-              <span aria-hidden={badgeName(row) ? 'true' : undefined}>{badgeText(row.badge!)}</span>
+              <span aria-hidden={badgeName(row) ? 'true' : undefined}>{capCount(row.badge!)}</span>
             </span>
           {/if}
           {#if row.external}<ExternalLink class="ca-nav-more__end" size={18} />{:else}<ChevronRight class="ca-nav-more__end ca-nav-more__chevron" size={18} />{/if}
@@ -101,7 +99,7 @@
       {#each groups as group, g}
         {@const headingId = group.title ? `${uid}-${g}` : undefined}
         <section class="ca-nav-more__group" aria-labelledby={headingId}>
-          {#if group.title}<h3 id={headingId} class="ca-nav-more__title">{group.title}</h3>{/if}
+          {#if group.title}<h3 id={headingId} class="ca-nav-more__title" class:ca-sr-only={titleRepeats(group)}>{group.title}</h3>{/if}
           {#if group.rows.length > 0}{@render rowList(group.rows, `${g}`)}{/if}
           {#each group.sections ?? [] as section, s}
             <div class="ca-nav-more__section">

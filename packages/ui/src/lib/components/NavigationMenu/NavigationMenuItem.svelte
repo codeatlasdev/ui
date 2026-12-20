@@ -175,8 +175,7 @@
     {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge" data-tone={badgeTone} aria-hidden={badgeLabel ? 'true' : undefined}>{badge}</span>{#if badgeLabel}<span class="ca-sr-only">, {badgeLabel}</span>{/if}{/if}
     <ChevronDown class="ca-navmenu__chevron" size={14} aria-hidden="true" />
   </button>
-</li>
-
+<!-- The panel stays in its item: a popover renders where it is declared, and a list holds only list items. -->
 <FloatingLayer
   anchor={nav.panelAnchor ?? button}
   {open}
@@ -202,6 +201,7 @@
 >
   {@render children?.()}
 </FloatingLayer>
+</li>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

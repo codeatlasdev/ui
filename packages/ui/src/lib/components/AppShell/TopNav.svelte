@@ -13,8 +13,8 @@
   import { readRuler, splitTopNav } from './top-split.js';
   import type { Snippet } from 'svelte';
   import { isPlainClick, routeLink } from './links.js';
-  import type { Navigate, NavModule, SidebarState } from './types.js';
-  import { firstModulePath, hasModuleBadge, matchModuleIndex, MODULE_BADGE_MAX, moduleName } from './types.js';
+  import { capCount } from './count.js';
+  import { firstModulePath, hasModuleBadge, matchModuleIndex, moduleName, type Navigate, type NavModule, type SidebarState } from './types.js';
   const t = useMessages(appShell);
   const tb = useMessages(shellBar);
 
@@ -75,7 +75,7 @@
   // Markers of the modules in the menu: a dot on the button, the sum in its name ("More, 99+ unread").
   const pending = $derived(rest.reduce((n, m) => n + (m.badge === 'dot' ? 1 : typeof m.badge === 'number' ? Math.max(0, m.badge) : 0), 0));
   const marked = $derived(rest.some(hasModuleBadge));
-  const moreName = $derived(marked ? tb().shellBar.moreUnread(pending > MODULE_BADGE_MAX ? `${MODULE_BADGE_MAX}+` : String(pending), pending) : t().appShell.more);
+  const moreName = $derived(marked ? tb().shellBar.moreUnread(capCount(pending), pending) : t().appShell.more);
 
   function place() {
     if (!moreBtn || !menu) return;
