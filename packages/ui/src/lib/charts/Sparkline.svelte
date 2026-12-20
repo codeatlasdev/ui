@@ -5,7 +5,7 @@
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { lineSeries } from "./series/line.js";
 	import { barSeries } from "./series/bar.js";
-	import { sparkGaps } from "./shapes.js";
+	import { sparkGaps, sparkStatus } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
 	import { chartTokens } from "./tokens.js";
@@ -21,8 +21,8 @@
 		height?: string;
 		class?: string;
 		/**
-		 * Fewer points than this, or a series that is all zero, is "no data yet" (#1079): a dashed
-		 * placeholder in the same box instead of a flat line that reads as a value. Default 4.
+		 * Fewer values than this is "no data yet" (#1079): a dashed placeholder in the same box instead of a
+		 * line too short to read. Gaps (`null`) do not count; zeros do, and draw a flat line (#1796). Default 4.
 		 */
 		minPoints?: number;
 		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
@@ -44,9 +44,7 @@
 		...rest
 	}: Props = $props();
 	const gaps = $derived(sparkGaps(data));
-	const status = $derived(
-		loading ? "loading" : gaps.count < minPoints || gaps.allZero ? "empty" : "ready"
-	);
+	const status = $derived(sparkStatus(gaps, minPoints, loading));
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
 

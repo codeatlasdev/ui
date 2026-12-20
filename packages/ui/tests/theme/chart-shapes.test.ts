@@ -4,6 +4,7 @@ import {
 	funnelRows,
 	sankeyNodes,
 	sparkGaps,
+	sparkStatus,
 	treemapLeaves,
 } from "../../src/lib/charts/shapes.js";
 
@@ -123,7 +124,30 @@ describe("sparkGaps (#1462)", () => {
 	it("counts only the values that are there, so a mostly empty series is 'no data yet'", () => {
 		expect(sparkGaps([1, null, null, null, 2]).count).toBe(2);
 		expect(sparkGaps([]).count).toBe(0);
-		expect(sparkGaps([0, null, 0]).allZero).toBe(true);
-		expect(sparkGaps([0, null, 1]).allZero).toBe(false);
+	});
+});
+
+// #1796: "no data yet" is a property of the data (how many values are there), never of the values. An idle
+// service's CPU is 0% at every sample: that flat line is the measurement, and the placeholder said the opposite.
+describe("sparkStatus (#1796)", () => {
+	const status = (data: (number | null)[], minPoints: number, loading?: boolean) =>
+		sparkStatus(sparkGaps(data), minPoints, loading);
+
+	it("a series of zeros is data: it draws", () => {
+		expect(status(Array(40).fill(0), 4)).toBe("ready");
+	});
+
+	it("no values, or only gaps, is 'no data yet'", () => {
+		expect(status([], 4)).toBe("empty");
+		expect(status([null, null, null, null], 4)).toBe("empty");
+	});
+
+	it("fewer values than minPoints is 'no data yet'; minPoints={0} draws whatever is there", () => {
+		expect(status([3, null, 5, 8], 4)).toBe("empty");
+		expect(status([3, 5], 0)).toBe("ready");
+	});
+
+	it("loading wins over both", () => {
+		expect(status([1, 2, 3, 4], 4, true)).toBe("loading");
 	});
 });

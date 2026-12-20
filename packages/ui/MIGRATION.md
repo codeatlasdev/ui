@@ -80,9 +80,9 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 ### `v5-sparkline-empty`
 
 - **Before** (behavior): <Sparkline>
-- **After**: pass minPoints={2} to draw a series of two or three points; a series that is all zero shows the placeholder whatever minPoints is
+- **After**: pass minPoints={2} to draw a series of two or three points; pad history you do not have with null, not 0 (data={[null, null, 0, 0]})
 - **migrate**: no
-- **Why / notes**: A `Sparkline` with fewer than `minPoints` (default 4) points, or a series that is all zero, draws a dashed "no data yet" placeholder in the same box instead of a flat or partial line that reads as a value (#1079).
+- **Why / notes**: A `Sparkline` with fewer than `minPoints` (default 4) values draws a dashed "no data yet" placeholder in the same box instead of a partial line that reads as a value (#1079). Only missing values count as no data: `null` is a sample nobody took, `0` is a measurement, so `data={[0, 0, 0, 0]}` draws a flat line and `data={[null, null, null, null]}` the placeholder (#1796). A ring buffer that pads its history with `0` used to say "no data" that way; pad with `null` instead.
 
 ### `v5-lint-screen-floor`
 
