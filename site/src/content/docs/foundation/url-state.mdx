@@ -55,7 +55,7 @@ What it guarantees:
 ]} />
 
 <Props for="none" title="useUrlState(schema, { adapter? })" rows={[
-  { name: "values", type: "{ [name]: value }", description: "The values as the URL says, reactive." },
+  { name: "values", type: "{ [name]: value }", description: "The values as the URL says, reactive. The object changes only when one of its params does, so an effect that reads it skips other navigations." },
   { name: "set(patch)", type: "(patch) => void", description: "Changes some values; calls in the same tick become one navigation." },
   { name: "field(name)", type: "{ value }", description: "A value for `bind:value` on a text field: local while typing, back in step with the URL on back and forward." },
   { name: "adapter", type: "UrlAdapter", default: "historyUrl", description: "`historyUrl` uses the History API; `kitUrl` (`@codeatlasdev/ui/kit`) reads `page.url` and navigates with `goto`, so `load` sees the params, keeping focus and scroll." },

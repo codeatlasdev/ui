@@ -1078,7 +1078,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 
 | Field | Type | Notes |
 |---|---|---|
-| `values` | `UrlValues<S>` | The values as the URL says, reactive. Back, forward, a reload and a shared link restore them. |
+| `values` | `UrlValues<S>` | The values as the URL says, reactive. Back, forward, a reload and a shared link restore them. The object changes only when one of the schema's params does, so an effect reading it skips other navigations. |
 | `set` | `(patch: Partial<UrlValues<S>>) => void` | Change some values. Calls in the same tick become one navigation; a default leaves the URL. |
 | `field` | `(key: K) => { value: UrlValues<S>[K] }` | A text field's value (`<TextField bind:value={state.field("q").value}>`): kept locally, so no keystroke is lost while the URL follows; it takes the URL's value again on back or forward. |
 

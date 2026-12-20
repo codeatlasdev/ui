@@ -1,6 +1,6 @@
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
-import type { UrlAdapter } from "../utils/url-state.svelte.js";
+import type { UrlAdapter } from "../utils/url-adapter.svelte.js";
 
 /**
  * `useUrlState` inside SvelteKit (#1020): reads `page.url` (reactive, also on the server render) and

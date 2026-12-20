@@ -6,7 +6,9 @@ import { compile, compileModule } from "svelte/compiler";
  * (`generate: "client"`, CSS injected, no virtual CSS modules) and of the SSR layer (`generate: "server"`).
  */
 export function registerSvelteLoader(generate: "client" | "server"): void {
-	const ts = new Bun.Transpiler({ loader: "ts" });
+	// No dead-code elimination: it drops `void version;`, the statement a rune module reads `$state` with to
+	// subscribe, and the module stops reacting under test while the published build keeps it (#1822).
+	const ts = new Bun.Transpiler({ loader: "ts", deadCodeElimination: false });
 	plugin({
 		name: `svelte-${generate}-layer`,
 		setup(build) {

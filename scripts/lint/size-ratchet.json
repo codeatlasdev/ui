@@ -256,7 +256,7 @@
 	"packages/ui/src/lib/utils/palette-generator.ts": 564,
 	"packages/ui/src/lib/utils/routes.ts": 205,
 	"packages/ui/src/lib/utils/url-state-codec.ts": 164,
-	"packages/ui/src/lib/utils/url-state.svelte.ts": 108,
+	"packages/ui/src/lib/utils/url-state.svelte.ts": 87,
 	"packages/ui/src/lib/utils/use-form.svelte.ts": 197,
 	"packages/ui/src/lib/utils/use-list-state.svelte.ts": 234,
 	"scripts/lib/caches.ts": 152,
