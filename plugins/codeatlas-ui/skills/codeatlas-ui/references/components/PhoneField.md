@@ -18,6 +18,7 @@ The installed package outranks this file: `get_component("PhoneField")` (MCP) an
 | `class?` | `string` |  |  |
 | `name?` | `string` |  |  |
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
+| `autofocus?` | `boolean` |  | Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel (passed to `TextField`). |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
 | `value?` | `string` | `''` | `bind:` E.164 value, e.g. `+5511987654321`. Empty string when incomplete or empty. |

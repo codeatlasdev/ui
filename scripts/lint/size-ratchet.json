@@ -129,7 +129,7 @@
 	"packages/ui/src/lib/components/NavigationMenu/NavigationMenuItem.svelte": 301,
 	"packages/ui/src/lib/components/NotificationBell/NotificationBell.svelte": 486,
 	"packages/ui/src/lib/components/NotificationCenter/NotificationCenter.svelte": 320,
-	"packages/ui/src/lib/components/NumberField/NumberField.svelte": 424,
+	"packages/ui/src/lib/components/NumberField/NumberField.svelte": 410,
 	"packages/ui/src/lib/components/PageFrame/PageFrame.svelte": 458,
 	"packages/ui/src/lib/components/PageShell/PageShell.svelte": 577,
 	"packages/ui/src/lib/components/Pagination/Pagination.svelte": 201,

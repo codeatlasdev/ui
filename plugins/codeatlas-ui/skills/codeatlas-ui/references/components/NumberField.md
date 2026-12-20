@@ -7,6 +7,8 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `id?` | `string` | `uid('nf')` | The input's `id` (`label for`, `FormErrorSummary` links); the label, hint and error ids follow it. Generated when absent. |
+| `autofocus?` | `boolean` |  | Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel. |
 | `value?` | `number \| null` | `0` | `bind:` Bindable. `null` when the field is empty (the user cleared it). |
 | `min?` | `number` |  |  |
 | `max?` | `number` |  |  |
@@ -29,7 +31,7 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 
 Snippets: `suffix`: A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`).
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'role' \| 'aria-labelledby'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'role' \| 'aria-labelledby' \| 'id' \| 'autofocus'>`
 
 Forwards other attributes to `<div>`.
 
