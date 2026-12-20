@@ -4,7 +4,7 @@
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { select } from '../../i18n/groups/select.js';
-  import { uid } from '../../utils/index.js';
+  import { uid, valueTriggerName } from '../../utils/index.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
   import type { FieldVariant } from '../../theme/components.js';
   import '../field-variant.css';
@@ -114,10 +114,10 @@
   // `''` is a legitimate option value ("All"); only an unmatched/undefined value means "no selection".
   const selected = $derived(options.find(o => o.value === value));
 
-  // No visible label: the name is the caller's text followed by the value shown in the trigger (WCAG 2.5.3,
-  // label in name). Without either prop the placeholder (or the localized "Select") names it, as before.
-  const namedBy = $derived(!label && (ariaLabelledby || ariaLabel));
-  const fallbackName = $derived(namedBy ? undefined : (placeholder ?? t().select.placeholder));
+  // The label (visible, hidden, aria-labelledby or aria-label) followed by the value shown (#1904). With no name at all
+  // the placeholder (or the localized "Select") names it, as before.
+  const named = $derived(valueTriggerName(id, { label, ariaLabelledby, ariaLabel }));
+  const fallbackName = $derived(named.labelledby ? undefined : (placeholder ?? t().select.placeholder));
 
   let open = $state(false);
   let trigger = $state<HTMLElement | null>(null);
@@ -176,12 +176,12 @@
 
 <div class="ca-sel {className}" class:ca-sel--sm={size === 'sm'} class:ca-sel--error={!!error} class:ca-sel--disabled={disabled} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
-    <label for={id} class="ca-sel__label" class:ca-sr-only={hideLabel}>
+    <label for={id} id="{id}-label" class="ca-sel__label" class:ca-sr-only={hideLabel}>
       {label}{#if required}<span class="ca-sel__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().select.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
     </label>
   {/if}
 
-  {#if namedBy && !ariaLabelledby}<span id="{id}-name" hidden>{ariaLabel}</span>{/if}
+  {#if named.nameText}<span id="{id}-name" hidden>{named.nameText}</span>{/if}
 
   <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
   <button
@@ -195,8 +195,8 @@
     aria-haspopup="listbox"
     aria-expanded={open}
     aria-controls={open ? `${id}-list` : undefined}
-    aria-label={label ? undefined : fallbackName}
-    aria-labelledby={namedBy ? `${ariaLabelledby || `${id}-name`} ${id}-value` : undefined}
+    aria-label={fallbackName}
+    aria-labelledby={named.labelledby}
     aria-describedby={describedBy}
     aria-invalid={error ? 'true' : undefined}
     data-state={open ? 'open' : 'closed'}
