@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("TopNav")` (MCP) answer
 |---|---|---|---|
 | `modules` | `NavModule[]` |  | The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). |
 | `pathname?` | `string` |  | Current path; defaults to the one of the enclosing `AppShellLayout`. |
-| `onNavigate?` | `(path: string) => void` |  | A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
+| `onNavigate?` | `Navigate` |  | A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `brand`: Brand mark at the start of the bar (give the one you give the shell's `brand`).; `actions`: Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them.

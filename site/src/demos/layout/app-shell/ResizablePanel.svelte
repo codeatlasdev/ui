@@ -19,18 +19,10 @@
 
   let pathname = $state('/projects/revenue');
 
-  function intercept(e: MouseEvent) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as Element).closest('a[href^="/"]');
-    if (!a) return;
-    e.preventDefault();
-    pathname = a.getAttribute('href')!;
-  }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-<div class="stage" onclick={intercept}>
-  <AppShellLayout {modules} {pathname} panelWidth={280} resizablePanel persistPanel={false} mainId={null} skipLink={false}>
+<div class="stage">
+  <AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} panelWidth={280} resizablePanel persistPanel={false} mainId={null} skipLink={false}>
     <PageShell title="Wider panel" description="Drag the panel edge, or focus it and use the arrow keys.">
       <Card full>
         <p class="hint">The panel starts at 280px and holds between 160px and 480px.</p>

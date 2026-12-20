@@ -411,7 +411,7 @@ function writeDraft(key: string, text: string): void
 | `NavMoreGroup` | `interface NavMoreGroup { title?: string; rows: NavMoreRow[]; sections?: { title: string; rows: NavMoreRow[] }[]; }` | A titled list of rows in the "More" sheet (`BottomNav.groups`). |
 | `NavMoreRow` | `interface NavMoreRow { label: string; href: string; icon?: IconComponent; description?: string; external?: boolean; tone?: NavMoreRowTone; badge?: number \| string; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. |
 | `NavMoreRowTone` | `type NavMoreRowTone = "brand" \| "success" \| "warning" \| "error" \| "info";` | Tint of a `NavMoreRow` icon. |
-| `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; modules: NavModule[]; rest: NavModule[]; visibleCount: number; activeIndex: number; close: () => void; overflow?: Snippet; groups?: NavMoreGroup[]; activeHref?: string; onNavigate?: (href: string) => void; onPick: (index: number, event?: MouseEvent) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
+| `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; modules: NavModule[]; rest: NavModule[]; visibleCount: number; activeIndex: number; close: () => void; overflow?: Snippet; groups?: NavMoreGroup[]; activeHref?: string; onNavigate?: Navigate; onPick: (index: number, event?: MouseEvent) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
 | `NavSection` | `interface NavSection { label?: string; collapsible?: boolean; defaultOpen?: boolean; items: NavItem[]; onReorder?: (e: NavReorderEvent) => void; }` |  |
@@ -801,7 +801,7 @@ function writeDraft(key: string, text: string): void
 | `overflow?` | `Snippet` | Content under the list (account, sign out). |
 | `groups?` | `NavMoreGroup[]` | Grouped rows instead of the grid of `rest`: the sheet lists exactly these. |
 | `activeHref?` | `string` | Route that is current, for the row (or destination) that gets `aria-current="page"`. |
-| `onNavigate?` | `(href: string) => void` | Called with a row's `href` on a plain click; without it the link navigates natively. |
+| `onNavigate?` | `Navigate` | Called with a row's `href` (`"link"`) on a plain click; without it the link navigates natively. |
 | `onPick` | `(index: number, event?: MouseEvent) => void` | `event` is set for a destination link: the shell lets a modified click open its tab. |
 
 ### NavReorderEvent

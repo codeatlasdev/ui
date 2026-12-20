@@ -1,7 +1,7 @@
 Use @codeatlasdev/ui demo #601 "Short panel" (layout/app-shell).
 What it shows: An app shell with one module of two items and collapseShortPanel: only the rail shows, the page uses the full width. When to use: Small modules (settings, profile) where a 200px panel would hold two links and leave the rest empty.
 Spec:
-- `<AppShellLayout {modules} {pathname} collapseShortPanel persistPanel={false} mainId={null} skipLink={false}>` in a 320px tall frame
+- `<AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} collapseShortPanel persistPanel={false} mainId={null} skipLink={false}>` in a 320px tall frame
 - One module `id: 'settings'` (Settings icon) with two items: Profile and Billing
 - Page is `<PageShell title="Profile" description="A two-item module needs no panel: the rail is enough.">` with a `Card` hint
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

@@ -293,17 +293,10 @@ export interface NavMoreSheetProps {
 	groups?: NavMoreGroup[];
 	/** Route that is current, for the row (or destination) that gets `aria-current="page"`. */
 	activeHref?: string;
-	/** Called with a row's `href` on a plain click; without it the link navigates natively. */
-	onNavigate?: (href: string) => void;
+	/** Called with a row's `href` (`"link"`) on a plain click; without it the link navigates natively. */
+	onNavigate?: Navigate;
 	/** `event` is set for a destination link: the shell lets a modified click open its tab. */
 	onPick: (index: number, event?: MouseEvent) => void;
-}
-
-/** True for a click the app should route itself: primary button, no modifier key. */
-export function isPlainClick(e: MouseEvent): boolean {
-	return (
-		!e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-	);
 }
 
 /**
@@ -332,12 +325,19 @@ export interface NavExtras {
 	itemMenu?: Component<{ label: string; actions: Snippet }>;
 }
 
+/**
+ * The app's router, as the shell calls it (`onNavigate`): `"tab"` for a switch of module or tab (rail, top bar,
+ * bottom bar), `"link"` for a link inside one (panel or sidebar item, brand, a More row, a "+"). `createTabMemory`
+ * restores a tab's last screen on a `"tab"` only; a link goes where it points (#1884).
+ */
+export type Navigate = (path: string, via: "tab" | "link") => void;
+
 export interface SidebarState {
 	panelOpen: boolean;
 	pathname: string;
 	setPanelOpen: (v: boolean) => void;
 	togglePanel: () => void;
-	navigate: (path: string) => void;
+	navigate?: Navigate;
 }
 
 /** Type guard: true for a `NavSection` (a titled group of items), false for a plain `NavItem`. */
@@ -483,7 +483,7 @@ export interface SidebarNavProps {
 	/** Animated extra width over the rail, in px: the list fades in as it grows. */
 	extra: number;
 	onToggle: () => void;
-	onNavigate?: (path: string) => void;
+	onNavigate?: Navigate;
 	brand?: Snippet;
 	/** Under the brand: a search or ⌘K trigger (the shell's `railTop`). */
 	top?: Snippet;

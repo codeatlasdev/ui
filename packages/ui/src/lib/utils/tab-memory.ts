@@ -58,12 +58,13 @@ export interface TabMemory {
 	visit(from: string, to: string, go: (path: string) => void | Promise<void>): Promise<void>;
 	/**
 	 * `visit` bound to the router: the `onNavigate` of the shell or of a `BottomNav`. `current` returns the
-	 * route the user is on now (`() => page.url.pathname`).
+	 * route the user is on now (`() => page.url.pathname`). A tab switch (`via` `"tab"`, or none) is a `visit`;
+	 * a link inside a tab (`"link"`: a sidebar item, a More row) goes where it points (#1884).
 	 */
 	navigate(
 		go: (path: string) => void | Promise<void>,
 		current: () => string
-	): (path: string) => Promise<void>;
+	): (path: string, via?: "tab" | "link") => Promise<void>;
 }
 
 function shellScroll(): { get(): number; set(y: number): void } {
@@ -101,7 +102,10 @@ export function createTabMemory(options: TabMemoryOptions): TabMemory {
 			await go(move.to);
 			if (move.scroll > 0) after(() => view.set(move.scroll));
 		},
-		navigate: (go, current) => (path) => memory.visit(current(), path, go),
+		navigate: (go, current) => async (path, via) => {
+			if (via === "link") await go(path);
+			else await memory.visit(current(), path, go);
+		},
 	};
 	return memory;
 }

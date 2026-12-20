@@ -115,6 +115,28 @@ describe("createTabMemory (#1104)", () => {
 		await go("/b");
 		expect(went).toEqual(["/a", "/b"]);
 	});
+	it("a link (sidebar, panel, More row) goes exactly where it points (#1884)", async () => {
+		const set: number[] = [];
+		const mem = createTabMemory({
+			roots,
+			storage: null,
+			scroll: { get: () => 9, set: (y) => void set.push(y) },
+			after: (fn) => fn(),
+		});
+		let at = "/b/deep";
+		const went: string[] = [];
+		const go = mem.navigate(
+			(p) => void went.push(p),
+			() => at
+		);
+		await go("/a", "tab"); // a tap on tab A: tab B remembers /b/deep
+		at = "/a";
+		await go("/b", "link"); // tab B's root: the link's href, not the remembered /b/deep
+		at = "/b";
+		await go("/b", "link"); // the root you are on: navigates, does not only scroll to the top
+		expect(went).toEqual(["/a", "/b", "/b"]);
+		expect(set).toEqual([]);
+	});
 	it("takes tab roots from a route registry", async () => {
 		const routes = defineRoutes({
 			"/a": { title: "A", tab: true },

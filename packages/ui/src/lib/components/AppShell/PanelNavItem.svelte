@@ -5,8 +5,11 @@
   import { DEV } from 'esm-env';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
-  import type { NavExtras, NavItem } from './types.js';
+  import { compactCount } from './count.js';
+  import { routeLink } from './links.js';
+  import type { NavExtras, NavItem, SidebarState } from './types.js';
   import { warnToneLabel } from './types.js';
+  const shell = getContext<SidebarState | undefined>('appshell');
   const t = useMessages(appShell);
   const extras = getContext<NavExtras | undefined>('appshell-nav-extras');
 
@@ -23,13 +26,6 @@
   }
 
   let { item, isActive, href, grip = false, describedby, class: className = '', ...rest }: Props = $props();
-
-  /** 1200 -> `1.2k`; below 1000 as is. The full number stays in the accessible name. */
-  function compact(n: number): string {
-    if (n < 1000) return String(n);
-    const k = n / 1000;
-    return `${k >= 100 ? Math.round(k) : Math.round(k * 10) / 10}k`;
-  }
 
   // A toned badge needs its meaning as text (#1176). DEV comes from esm-env, like Image's checks.
   if (DEV) $effect(() => { if (item.badge && item.badge > 0) warnToneLabel('NavItem', item); });
@@ -62,6 +58,7 @@
     {href}
     class="ca-nav-item__link"
     aria-current={isActive ? 'page' : undefined}
+    onclick={(e) => routeLink(e, shell?.navigate, 'link')}
   >
     {#if item.leading}
       <span class="ca-nav-item__leading" aria-hidden="true">{@render item.leading()}</span>
@@ -77,7 +74,7 @@
     {/if}
     <span class="ca-nav-item__label">{item.label}</span>
     {#if item.count !== undefined && item.count >= 0}
-      <span class="ca-nav-item__count" aria-hidden="true">{compact(item.count)}</span>
+      <span class="ca-nav-item__count" aria-hidden="true">{compactCount(item.count)}</span>
       <span class="ca-sr-only">{item.count}</span>
     {/if}
     <!-- A plain span cannot be named (ARIA prohibits aria-label on it), so the unread count and the new-dot

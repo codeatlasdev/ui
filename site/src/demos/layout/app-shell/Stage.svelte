@@ -27,13 +27,6 @@
   // Counted in the stage itself: it must stay at 1 while the pages change.
   let mounts = $state(0);
 
-  function intercept(e: MouseEvent) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as Element).closest('a[href^="/"]');
-    if (!a) return;
-    e.preventDefault();
-    pathname = a.getAttribute('href')!;
-  }
 </script>
 
 {#snippet stage(s: { hidden: boolean })}
@@ -51,8 +44,7 @@
   </div>
 {/snippet}
 
-<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-<div class="frame" onclick={intercept}>
+<div class="frame">
   <AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} {stage} {stageVisible} persistPanel={false} mainId={null} skipLink={false}>
     <PageShell title="Floating over the stage" description={pathname}>
       <div class="ca-stage-panel panel">

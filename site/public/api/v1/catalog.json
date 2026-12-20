@@ -14018,7 +14018,7 @@
 				"`<AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} persistPanel={false} mainId={null} skipLink={false}>`",
 				"`const modules: NavModule[]` has two modules, `id: 'app'` and `id: 'account'`, with 3 items each",
 				"`let pathname = $state('/app/dashboard')` is the only navigation state",
-				"`function intercept(e: MouseEvent)` turns in-stage `a[href^=\"/\"]` clicks into `pathname` updates",
+				"Every link of the shell (rail, panel items) reaches `onNavigate` on a plain click: no page reload, no click interception in the demo",
 				"Page is `<PageShell title={titles[pathname] ?? 'Page'} description={pathname}>` with a `KpiGrid` of 2 `KpiCard` items: Revenue and Users",
 				"Stage height is `height: 440px`"
 			],
@@ -27709,7 +27709,7 @@
 			"summary": "An app shell whose panel starts at 280px for long item names and has a drag handle on its edge.",
 			"use": "Navigation lists with long labels, or when users want to choose how wide the panel is.",
 			"spec": [
-				"`<AppShellLayout {modules} {pathname} panelWidth={280} resizablePanel persistPanel={false} mainId={null} skipLink={false}>`",
+				"`<AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} panelWidth={280} resizablePanel persistPanel={false} mainId={null} skipLink={false}>`",
 				"One module `id: 'projects'` with 3 items whose labels are long (Quarterly revenue forecast and planning, Customer onboarding experience redesign, Infrastructure cost review)",
 				"A second module `id: 'other'` with `items: []`",
 				"Page is `<PageShell title=\"Wider panel\" description=\"Drag the panel edge, or focus it and use the arrow keys.\">` with one `Card` hint about the 160px to 480px range",
@@ -27801,7 +27801,7 @@
 			"summary": "App shell panel rows with a color dot, a neutral count, a per-row actions menu and drag-to-reorder.",
 			"use": "Lists of user-owned things (workspaces, folders, saved views) that need a marker, a total, quick actions and a custom order.",
 			"spec": [
-				"`<AppShellLayout {modules} {pathname} reorder={NavReorder} itemMenu={NavItemMenu} persistPanel={false} mainId={null} skipLink={false}>`: reorder and the item menu are opt-in imports",
+				"`<AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} reorder={NavReorder} itemMenu={NavItemMenu} persistPanel={false} mainId={null} skipLink={false}>`: reorder and the item menu are opt-in imports",
 				"One module `id: 'projects'` with a non-collapsible section `label: 'Workspaces'` and `onReorder: reorder`",
 				"3 items: Design system (#e11d48, count 42), Marketing site (#2563eb, count 1280, shown as 1.2k), Mobile app (#16a34a, count 0)",
 				"Every item has `color`, `count` and `actions`; `actions` is a snippet with 2 `DropdownMenuItem`s: Favorite and Archive (destructive)",
@@ -29151,7 +29151,7 @@
 			"summary": "An app shell with one module of two items and collapseShortPanel: only the rail shows, the page uses the full width.",
 			"use": "Small modules (settings, profile) where a 200px panel would hold two links and leave the rest empty.",
 			"spec": [
-				"`<AppShellLayout {modules} {pathname} collapseShortPanel persistPanel={false} mainId={null} skipLink={false}>` in a 320px tall frame",
+				"`<AppShellLayout {modules} {pathname} onNavigate={(path) => (pathname = path)} collapseShortPanel persistPanel={false} mainId={null} skipLink={false}>` in a 320px tall frame",
 				"One module `id: 'settings'` (Settings icon) with two items: Profile and Billing",
 				"Page is `<PageShell title=\"Profile\" description=\"A two-item module needs no panel: the rail is enough.\">` with a `Card` hint"
 			],

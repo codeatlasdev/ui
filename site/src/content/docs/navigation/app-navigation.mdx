@@ -43,7 +43,7 @@ Override per link or per region. The nearest ancestor wins, so the AppShell rail
   Preloading runs the destination's `load` before the user commits to the click. Keep `load` functions free of side effects (writes, counters, one-time tokens) and mark the exceptions `data-sveltekit-preload-data="off"`.
 </Callout>
 
-[`AppShellLayout`](/docs/layout/app-shell/) renders its panel items as plain `<a href>` links, so they inherit the `<body>` defaults with no extra wiring. Switching module from the rail or the bottom navigation calls your `onNavigate(path)`: use `goto` there, which runs the same load pipeline.
+[`AppShellLayout`](/docs/layout/app-shell/) renders its panel items as `<a href>` links, so they inherit the `<body>` defaults with no extra wiring. With `onNavigate` set, a plain click on any of its internal links (module switches and panel items alike) calls your `onNavigate(path, via)`: use `goto` there, which runs the same load pipeline.
 
 ```svelte
 <AppShellLayout {modules} pathname={page.url.pathname} onNavigate={(path) => goto(path)}>

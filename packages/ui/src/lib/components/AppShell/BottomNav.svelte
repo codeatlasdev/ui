@@ -7,8 +7,9 @@
   import NavModuleBadge from './NavModuleBadge.svelte';
   import type { Component } from 'svelte';
   import { X } from '@lucide/svelte';
-  import type { NavDestination, NavModule, NavMoreGroup, NavMoreSheetProps } from './types.js';
-  import { findActiveHrefIndex, firstModulePath, hasModuleBadge, isPlainClick, moduleName, startsGroup } from './types.js';
+  import type { Navigate, NavDestination, NavModule, NavMoreGroup, NavMoreSheetProps } from './types.js';
+  import { isPlainClick, routeLink } from './links.js';
+  import { findActiveHrefIndex, firstModulePath, hasModuleBadge, moduleName, startsGroup } from './types.js';
   const t = useMessages(appShell);
 
   interface Props {
@@ -24,8 +25,8 @@
     destinations?: NavDestination[];
     /** Current route, for the active destination and the `aria-current` row of the "More" groups. */
     activeHref?: string;
-    /** Routes a plain click on a destination or a row of `groups`. */
-    onNavigate?: (href: string) => void;
+    /** Routes a plain click on a destination (`"tab"`) or a row of `groups` (`"link"`). */
+    onNavigate?: Navigate;
     /**
      * Called on `pointerdown` on a tab, so the app can preload its route before the click lands: the `href`
      * of a destination, or the first route of a module (`firstModulePath`). SvelteKit: `onPreload={preloadData}`.
@@ -127,10 +128,8 @@
     if (closing) moreOpen = false;
     const href = hrefOf(i);
     if (href === undefined) onSelect?.(i);
-    else if (onNavigate && (!e || isPlainClick(e))) {
-      e?.preventDefault();
-      onNavigate(href);
-    } else if (e && !isPlainClick(e)) pressed = null; // a new tab: this page stays where it is
+    else if (!e) onNavigate?.(href, 'tab');
+    else if (!routeLink(e, onNavigate, 'tab') && !isPlainClick(e)) pressed = null; // a new tab: this page stays where it is
   }
 </script>
 
