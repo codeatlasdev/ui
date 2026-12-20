@@ -4,10 +4,10 @@
 // global ones, so a shortcut of the page never fires under a dialog. A space separates the keys of a sequence
 // (`g i`): the first key arms it, the next one within `SEQUENCE_MS` completes it.
 
-import { untrack } from "svelte";
 import { modalBlocks } from "../primitives/layer.js";
 import { devWarn } from "../utils/dev-warn.js";
 import { isApplePlatform } from "../utils/shortcut.js";
+import { command } from "./command.js";
 
 export interface HotkeyOptions {
 	/**
@@ -173,9 +173,7 @@ function createHotkeys() {
 		if (entries.length === 0) document.addEventListener("keydown", onKeydown);
 	}
 
-	// Commands, not reads: called from an `$effect`, reading the lists they rewrite would loop it (#1478).
-	const register = (options: HotkeyOptions): (() => void) => untrack(() => add(options));
-
+	// `register`, `pushScope` and the functions they return are commands (#1478): called from an `$effect`.
 	function add(options: HotkeyOptions): () => void {
 		const scope = options.scope ?? GLOBAL;
 		const chords = steps(options.keys).map(parse);
@@ -190,29 +188,25 @@ function createHotkeys() {
 		attach();
 		const entry: Entry = { ...options, scope, chords, id: next++ };
 		entries = [...entries, entry];
-		return () =>
-			untrack(() => {
-				if (!entries.includes(entry)) return;
-				entries = entries.filter((x) => x !== entry);
-				if (entries.length === 0 && typeof document !== "undefined")
-					document.removeEventListener("keydown", onKeydown);
-			});
+		return command(() => {
+			if (!entries.includes(entry)) return;
+			entries = entries.filter((x) => x !== entry);
+			if (entries.length === 0 && typeof document !== "undefined")
+				document.removeEventListener("keydown", onKeydown);
+		});
 	}
 
 	function pushScope(name: string): () => void {
-		return untrack(() => {
-			const token = { id: next++, name };
-			scopes = [...scopes, token];
-			return () =>
-				untrack(() => {
-					scopes = scopes.filter((s) => s !== token);
-				});
+		const token = { id: next++, name };
+		scopes = [...scopes, token];
+		return command(() => {
+			scopes = scopes.filter((s) => s !== token);
 		});
 	}
 
 	return {
-		register,
-		pushScope,
+		register: command(add),
+		pushScope: command(pushScope),
 		/** What is registered, in registration order. Reactive. */
 		get list(): readonly HotkeyInfo[] {
 			return entries.map(({ keys, scope, description }) => ({ keys, scope, description }));

@@ -1,7 +1,8 @@
 // ─── Toast store ──────────────────────────────────────────────────────────────
-import { type Component, type Snippet, untrack } from "svelte";
+import type { Component, Snippet } from "svelte";
 import { uid } from "../utils/index.js";
 import type { SoundProp } from "../utils/sound-bus.js";
+import { command } from "./command.js";
 export type ToastVariant = "default" | "success" | "error" | "warning" | "info";
 
 /** Where a stack sits on the screen. */
@@ -284,12 +285,6 @@ function createToastStore() {
 		return p;
 	}
 
-	// Commands, not reads (#1478): called inside an `$effect` (a toast on mount, removed by the cleanup),
-	// reading the list they rewrite would make the effect depend on it and loop.
-	const command =
-		<A extends unknown[], R>(fn: (...args: A) => R) =>
-		(...args: A): R =>
-			untrack(() => fn(...args));
 	const shortcut = (variant: ToastVariant) =>
 		command((message: string, o?: number | ToastOptions) =>
 			add(message, variant, typeof o === "number" ? { duration: o } : o)
