@@ -1,5 +1,38 @@
 import { describe, expect, it } from "bun:test";
-import { alignTop, indexAt, layoutOffsets } from "../../src/lib/components/VirtualList/geometry.ts";
+import {
+	aheadBand,
+	alignTop,
+	indexAt,
+	layoutOffsets,
+	measuresAhead,
+} from "../../src/lib/components/VirtualList/geometry.ts";
+
+describe("VirtualList measureAhead band (#1833)", () => {
+	// 100 rows of 50 px, no header; a 300 px viewport scrolled to 1000 shows rows 20 to 26.
+	const rows = layoutOffsets(100, () => 50, 0);
+
+	it("counts viewport heights for a number, as before", () => {
+		expect(aheadBand(2, 1000, 300, rows)).toEqual([8, 38]);
+	});
+
+	it("counts rows or pixels when asked, clamped to the list", () => {
+		expect(aheadBand({ rows: 5 }, 1000, 300, rows)).toEqual([15, 31]);
+		expect(aheadBand({ px: 500 }, 1000, 300, rows)).toEqual([10, 36]);
+		expect(aheadBand({ rows: 500 }, 1000, 300, rows)).toEqual([0, 99]);
+		expect(aheadBand({ px: 9000 }, 0, 300, rows)).toEqual([0, 99]);
+	});
+
+	it("is off at zero in every unit", () => {
+		expect([0, { rows: 0 }, { px: 0 }, 3, { rows: 1 }, { px: 1 }].map(measuresAhead)).toEqual([
+			false,
+			false,
+			false,
+			true,
+			true,
+			true,
+		]);
+	});
+});
 
 describe("VirtualList geometry", () => {
 	const offsets = layoutOffsets(3, (i) => [10, 20, 30][i], 60);

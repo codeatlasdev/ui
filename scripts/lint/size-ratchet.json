@@ -152,7 +152,7 @@
 	"packages/ui/src/lib/components/Toast/ToastItem.svelte": 257,
 	"packages/ui/src/lib/components/ToggleGroup/SegmentedControl.svelte": 339,
 	"packages/ui/src/lib/components/VirtualKeyboard/VirtualKeyboard.svelte": 230,
-	"packages/ui/src/lib/components/VirtualList/VirtualList.svelte": 762,
+	"packages/ui/src/lib/components/VirtualList/VirtualList.svelte": 760,
 	"packages/ui/src/lib/content/BlockEditor.svelte": 353,
 	"packages/ui/src/lib/content/blocks.ts": 357,
 	"packages/ui/src/lib/content/pdf.ts": 325,
