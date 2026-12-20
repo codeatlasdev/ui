@@ -32,6 +32,14 @@ const run = (cmd, argv, cwd = root) => execFileSync(cmd, argv, { cwd, stdio: "in
 const out = (cmd, argv, cwd = root) =>
 	execFileSync(cmd, argv, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+/** The package's devDependencies with `catalog:` read from the root catalog (the versions the repo develops against). */
+function devVersions() {
+	const catalog = readJson(path.join(root, "package.json")).workspaces.catalog;
+	const dev = readJson(path.join(pkgDir, "package.json")).devDependencies;
+	return Object.fromEntries(
+		Object.entries(dev).map(([name, v]) => [name, v === "catalog:" ? catalog[name] : v])
+	);
+}
 function tryRun(label, cmd, argv, cwd) {
 	try {
 		run(cmd, argv, cwd);
@@ -63,11 +71,13 @@ if (args.has("--smoke")) {
 function smokeTest() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ca-ui-smoke-"));
 	try {
-		const tgz = out("npm", ["pack", "--pack-destination", dir], pkgDir).split("\n").pop();
+		// `bun pm pack` writes the catalog's versions into the packed package.json; `npm pack` would ship `catalog:`.
+		out("bun", ["pm", "pack", "--destination", dir, "--quiet"], pkgDir);
+		const tgz = fs.readdirSync(dir).find((f) => f.endsWith(".tgz"));
 		// A plain SvelteKit consumer: the most common way the package is used.
 		// Versions follow what the repo develops against, so the smoke app is always the latest
 		// Kit/Svelte/Vite combination. adapter-static 4 is the line that supports Kit 3.
-		const dev = readJson(path.join(pkgDir, "package.json")).devDependencies;
+		const dev = devVersions();
 		const devDependencies = {
 			"@sveltejs/kit": dev["@sveltejs/kit"],
 			"@sveltejs/adapter-static": "4.0.0",
@@ -98,13 +108,7 @@ function smokeTest() {
 			"npm install (smoke app)",
 			"npm",
 			// Only echarts: proves the root import builds without the other optional peers (@tanstack, shiki).
-			[
-				"install",
-				"--no-audit",
-				"--no-fund",
-				path.join(dir, tgz),
-				`echarts@${readJson(path.join(pkgDir, "package.json")).devDependencies.echarts}`,
-			],
+			["install", "--no-audit", "--no-fund", path.join(dir, tgz), `echarts@${dev.echarts}`],
 			dir
 		);
 		tryRun("vite build (smoke app)", "npx", ["vite", "build"], dir);

@@ -268,7 +268,7 @@
 	"scripts/skill-eval/agents.ts": 439,
 	"scripts/skill-eval/cli.ts": 319,
 	"scripts/skill-eval/measure.ts": 262,
-	"scripts/skill-eval/project.ts": 254,
+	"scripts/skill-eval/project.ts": 247,
 	"scripts/skill-eval/report.ts": 233,
 	"scripts/skill-eval/run.ts": 332,
 	"scripts/skill-eval/types.ts": 225,

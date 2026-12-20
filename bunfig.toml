@@ -1,5 +1,17 @@
+# The install every machine gets, not only the owner's (~/.bunfig.toml used to decide it): isolated node_modules
+# with one global store, so a new worktree installs in about 0.3 s and an undeclared import fails everywhere alike.
+# A version must be 3 days old before `bun add` / `bun update` pick it (supply-chain guard); what bun.lock already
+# pins is never re-checked, so `--frozen-lockfile` is unaffected.
 [install]
 exact = true
+linker = "isolated"
+globalStore = true
+minimumReleaseAge = "3d"
+
+# A script started by `bun run` exits when its parent dies and takes its children with it (no orphaned
+# test runners or dev servers after an interrupted run).
+[run]
+noOrphans = true
 
 # Unit tests run on `bun test` (no browser). The DOM layer (`*.dom.test.ts`, happy-dom) lives under src/ and runs
 # on its own (`bun run test:dom`); these roots do not match it. 5.x runs no browser test (#1769).
