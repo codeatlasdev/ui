@@ -340,4 +340,11 @@ describe("appleMeta", () => {
 		expect(out).toContain('rel="apple-touch-icon" href="/a.png?x=1&amp;y=&quot;2&quot;"');
 		expect(out).toContain('content="A &lt;b&gt;"');
 	});
+
+	it("standalone: false keeps the icon and title, never the standalone tags (#1838)", () => {
+		const out = appleMeta({ touchIcon: "/a.png", title: "Site", standalone: false });
+		expect(out).not.toMatch(/web-app-capable|status-bar-style/);
+		expect(out).toContain('rel="apple-touch-icon" href="/a.png"');
+		expect(out).toContain('name="apple-mobile-web-app-title" content="Site"');
+	});
 });
