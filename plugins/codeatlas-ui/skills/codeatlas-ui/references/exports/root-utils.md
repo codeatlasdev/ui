@@ -793,7 +793,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `NameOptions` | `interface NameOptions extends FormatOptions { particles?: readonly string[]; }` | Options of `formatName` and `getInitials`. |
 | `Oklch` | `interface Oklch { l: number; c: number; h: number; }` |  |
 | `OverlayBridge` | `interface OverlayBridge { (): void; entries(): number; unwind(): Promise<void>; }` | Returned by `bridgeOverlaysToHistory`: call it to stop the bridge. |
-| `OverlayHistoryAdapter` | `interface OverlayHistoryAdapter { push(n: number): void \| Promise<void>; isStaleEntry(): boolean; }` |  |
+| `OverlayHistoryAdapter` | `interface OverlayHistoryAdapter { push(n: number): void \| Promise<void>; isStaleEntry?(): boolean; }` | How a router adds the overlay-history bridge's entries (`bridgeOverlaysToHistory`). |
 | `PaletteColor` | `interface PaletteColor { hex: string; oklch: Oklch; share: number; }` |  |
 | `PercentOptions` | `interface PercentOptions extends FormatOptions { maximumFractionDigits?: number; signDisplay?: Intl.NumberFormatOptions["signDisplay"]; }` | Options of `formatPercent`. |
 | `PerfMode` | `type PerfMode = "high" \| "low";` | Resolved performance mode, reflected to `<html data-ca-perf>`. |
@@ -938,7 +938,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | Field | Type | Notes |
 |---|---|---|
 | `push` | `(n: number) => void \| Promise<void>` | Adds one entry; `n` is how many overlay entries exist afterwards. |
-| `isStaleEntry` | `() => boolean` | True when the current entry is an overlay entry left over from before a reload, with no layer open. |
+| `isStaleEntry?` | `() => boolean` | True when the current entry is an overlay entry left over from before a reload, with no layer open. Optional: the bridge also marks every entry it adds (`markEntry`) and reads that mark. |
 
 ### PaletteColor
 

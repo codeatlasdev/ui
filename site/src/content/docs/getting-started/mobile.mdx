@@ -167,7 +167,7 @@ bridgeOverlaysToHistory();
 - A link inside a layer navigates once: the entries are unwound first, so the new page is not stacked on top of them.
 - A layer opts out with `history={false}`.
 
-In SvelteKit the entries go through shallow routing (`pushState`, `page.state.caOverlays`): opening or closing a layer is not a navigation, so `beforeNavigate`, `onNavigate`, `afterNavigate` and `navigating` stay quiet, `load` does not re-run and focus stays where the layer put it, on Kit 2 and Kit 3. Kit 3 marks `pushState` deprecated in favour of `goto(url, { shallow: true })`, which runs those hooks, so a Kit 3 app sees `push_state_deprecated` once in dev. With another router pass an adapter to `bridgeOverlaysToHistory({ push, isStaleEntry })`.
+In SvelteKit the entries go through shallow routing (`pushState`, `page.state.caOverlays`): opening or closing a layer is not a navigation, so `beforeNavigate`, `onNavigate`, `afterNavigate` and `navigating` stay quiet, `load` does not re-run and focus stays where the layer put it, on Kit 2 and Kit 3. Kit 3 marks `pushState` deprecated in favour of `goto(url, { shallow: true })`, which runs those hooks, so a Kit 3 app sees `push_state_deprecated` once in dev. With another router pass an adapter to `bridgeOverlaysToHistory({ push })`: the bridge marks each entry it adds in the raw history entry, so a reload is recognised even when the router's own state is lost.
 
 ## Where components switch
 

@@ -33,9 +33,10 @@
   });
 
   onMount(() => {
+    // A reload empties `page.state`: the bridge finds a stale entry by the mark it writes into the
+    // raw history entry, which Kit keeps (#1792).
     bridge = bridgeOverlaysToHistory({
       push: (n) => pushState('', { caOverlays: n } as App.PageState),
-      isStaleEntry: () => overlays() > 0,
     });
     return () => {
       bridge?.();
