@@ -1,3 +1,8 @@
+// stores/: the library's own runtime singletons, one instance per page: color scheme, layers, hotkeys, toasts,
+// viewport, reduced motion, perf. Components read them; the package root re-exports them for the app.
+// Not to be confused with state/ (`@codeatlasdev/ui/state`): the primitives an app builds its own state with
+// (persisted, defineStore, seed). A new singleton the library needs goes here; a new tool for app state, there.
+
 export type { BarEdge, BarOptions } from "./bar-insets.svelte.js";
 export { barInsets, fixedBar } from "./bar-insets.svelte.js";
 export type { ColorScheme } from "./color-scheme.svelte.js";
