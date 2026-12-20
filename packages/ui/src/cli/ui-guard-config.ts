@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { rules as registry } from "../lib/rules/index.ts";
 import { type ForbiddenTerm, GUARD_RULES, type GuardRule } from "./ui-guard.ts";
 
 /** `ui-guard.config.json`, read by `lint`, `check` and the MCP `check_svelte`. */
@@ -14,6 +15,10 @@ const NAME = "ui-guard.config.json";
 const TERM_KEYS = new Set(["term", "use", "caseSensitive"]);
 // Widening to string[] is safe: it only lets `includes` take any string.
 const RULE_NAMES: readonly string[] = GUARD_RULES;
+/** The id `check` prints for a guard rule (`literal-color` is `hex`), so either name turns it off (#2013). */
+const BY_CHECK_ID = new Map(
+	registry.flatMap((r) => (r.lint?.startsWith("guard/") ? [[r.id, r.lint.slice(6)] as const] : []))
+);
 
 function termsOf(raw: unknown): ForbiddenTerm[] {
 	const terms = raw ?? [];
@@ -54,10 +59,11 @@ function offOf(raw: unknown): GuardRule[] {
 	if (raw === undefined) return [];
 	if (raw === null || typeof raw !== "object" || Array.isArray(raw))
 		throw new Error(`${NAME}: rules must be an object, such as { "i18n-literal": "off" }`);
-	return Object.entries(raw).map(([rule, level]) => {
-		if (!RULE_NAMES.includes(rule))
-			throw new Error(`${NAME}: rules["${rule}"] is not a rule (rules: ${GUARD_RULES.join(", ")})`);
-		if (level !== "off") throw new Error(`${NAME}: rules["${rule}"] must be "off"`);
+	return Object.entries(raw).map(([key, level]) => {
+		const rule = RULE_NAMES.includes(key) ? key : BY_CHECK_ID.get(key);
+		if (!rule)
+			throw new Error(`${NAME}: rules["${key}"] is not a rule (rules: ${GUARD_RULES.join(", ")})`);
+		if (level !== "off") throw new Error(`${NAME}: rules["${key}"] must be "off"`);
 		return rule as GuardRule;
 	});
 }

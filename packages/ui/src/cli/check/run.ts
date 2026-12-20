@@ -76,13 +76,19 @@ export function runCheck(
 			result.errors.push({ file: relPosix(cwd, path), message: "no such file" });
 	}
 	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))].sort();
-	// `unknown-token`: what the whole app declares, not only the files checked (`--changed` reads a few).
+	// `unknown-token`: what the whole app declares, not only the files checked (`--changed` reads a few). Read
+	// once, and only when a name is not the library's: the per-edit hook stays cheap (#2013).
 	if (catalog.tokens && !options.declared) {
-		const app = projectFiles(cwd).map((f) => resolve(cwd, f));
-		const declared = new Set<string>();
-		for (const f of new Set([...(app.length ? app : collect(cwd)), ...files]))
-			for (const name of declaredTokens(readFileSync(f, "utf8"))) declared.add(name);
-		options = { ...options, declared };
+		let declared: Set<string> | undefined;
+		const read = () => {
+			if (declared) return declared;
+			declared = new Set();
+			const app = projectFiles(cwd).map((f) => resolve(cwd, f));
+			for (const f of new Set([...(app.length ? app : collect(cwd)), ...files]))
+				for (const name of declaredTokens(readFileSync(f, "utf8"))) declared.add(name);
+			return declared;
+		};
+		options = { ...options, declared: read };
 	}
 	for (const abs of files) {
 		const file = relPosix(cwd, abs);

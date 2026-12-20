@@ -61,7 +61,7 @@ export function checkStyling(
 	catalog: Catalog,
 	report: Report,
 	lineStart: (line: number) => number,
-	declared: ReadonlySet<string> = new Set()
+	declared: () => ReadonlySet<string> = () => new Set()
 ) {
 	for (const s of unstableSelectors(src, file, catalog.stableParts))
 		report(
@@ -81,7 +81,7 @@ export function checkStyling(
 		// app's domain tokens, which its theme generates (`tokens.status.won` is `--ca-token-status-won`).
 		if (next === "{" || next === "$" || name.endsWith("-") || name.startsWith("--ca-token-"))
 			continue;
-		if (tokens.has(name) || own.has(name) || declared.has(name)) continue;
+		if (tokens.has(name) || own.has(name) || declared().has(name)) continue;
 		const near = GUESSES[name] ? [GUESSES[name]] : nearest(name, tokens);
 		report(
 			"unknown-token",

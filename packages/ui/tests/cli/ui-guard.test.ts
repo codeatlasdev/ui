@@ -656,6 +656,15 @@ describe("codeatlas-ui lint: ui-guard.config.json", () => {
 		expect(lintIn({ ...files, ...config }, "--rules", "hard-navigation").code).toBe(0);
 	});
 
+	it("takes the id check prints for a rule, and reports it by its guard name (#2013)", () => {
+		const r = lintIn({
+			"src/a.svelte": "<h1>{m.x}</h1>\n<style>\n  h1 { color: #ff0000; }\n</style>\n",
+			"ui-guard.config.json": JSON.stringify({ rules: { "literal-color": "off" } }),
+		});
+		expect(r.code).toBe(0);
+		expect(r.out).toContain("off: hex (rules in ui-guard.config.json)");
+	});
+
 	it("turns a rule off for the whole app and says so (#1888)", () => {
 		const files = {
 			"src/a.svelte": "<h1>Clientes</h1>\n<style>\n  h1 { color: #ff0000; }\n</style>\n",
