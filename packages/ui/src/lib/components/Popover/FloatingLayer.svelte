@@ -131,6 +131,8 @@
 </script>
 
 {#if presence.present}
+  <!-- Inert while it closes (#1801): it paints its exit but takes no press (hit-tested as `pointer-events: none`),
+       no focus and leaves the accessibility tree, as a released modal does. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     {...attrs}
@@ -139,6 +141,7 @@
     class="ca-floating {inline ? 'ca-floating--inline' : ''} {className}"
     data-ca-blur={blur}
     data-state={open ? 'open' : 'closed'}
+    inert={!open}
     data-side={side}
     data-align={align}
     id={rest.id}

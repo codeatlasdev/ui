@@ -1,17 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
+import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
 import { fill, press, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import MessageComposer from "./MessageComposer.svelte";
 
-// happy-dom has no Popover API: no-op stubs let the suggestion list open, removed after this file so no other
-// file's popovers start entering the layer stack.
-const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-const stubbed = ["showPopover", "hidePopover"].filter((name) => !(name in proto));
-beforeAll(() => {
-	for (const name of stubbed) proto[name] = () => {};
-});
-afterAll(() => {
-	for (const name of stubbed) delete proto[name];
-});
+stubPopoverApi();
 
 const people = [
 	{ id: 1, label: "maria" },
