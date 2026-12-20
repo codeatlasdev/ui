@@ -319,6 +319,16 @@ html[data-ca-native] .ca-selectable * {
   }
 }
 
+/* ── Fields read as a unit ──────────────────────────────────────────────────
+ * A field's label, hint, error and counter align to the field's start (the
+ * inline start, so RTL follows), not to the `text-align: center` of a hero or
+ * a card around the form (#1893). It sits in ca.base, so a component's own
+ * alignment (centered dropzone text, calendar cells) and the app's CSS win. */
+.ca-tf, .ca-ta, .ca-nf, .ca-sel, .ca-combobox, .ca-date, .ca-color-field, .ca-file-upload,
+.ca-pin, .ca-chip-group, .ca-radio-group, .ca-slider-field, .ca-quiet-hours, .ca-field, .ca-fieldset {
+  text-align: start;
+}
+
 /* ── Touch hit area ─────────────────────────────────────────────────────────
  * Controls that are visually smaller than 44px (switch, checkbox, radio, icon
  * buttons, pagers, chip delete…) keep their look but get an invisible 44×44 hit
