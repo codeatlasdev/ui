@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { evict, footprint, type Store } from "../../../scripts/caches";
+import { evict, footprint, type Store } from "../../../scripts/lib/caches.ts";
 
 // Every cache the tooling writes has a hard size cap and an age limit, and the leftovers of other tools
 // (Playwright leaves one empty directory per browser launch in $TMPDIR, ~14 per run) are reaped, so running the

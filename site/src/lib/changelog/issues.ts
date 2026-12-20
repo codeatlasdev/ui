@@ -1,4 +1,4 @@
-// The issues a release closed (`site/src/data/changelog-issues/<version>.json`, written by scripts/changelog-issues.ts
+// The issues a release closed (`site/src/data/changelog-issues/<version>.json`, written by site/scripts/changelog-issues.ts
 // from GitHub). Pure TypeScript: the script, the page and the unit tests load it.
 
 export type IssueKind = "bug" | "feature" | "docs";

@@ -4,7 +4,7 @@
 //
 // Two sources meet here:
 //   post  site/src/content/changelog/<version>.mdx   hand-written: headline, highlights, TL;DR, the long form.
-//   data  site/src/data/changelog/<version>.json     generated (scripts/changelog-data.ts) from the commits between two
+//   data  site/src/data/changelog/<version>.json     generated (site/scripts/changelog-data.ts) from the commits between two
 //                                                    tags: every change with its PR and issue, grouped by area.
 // A version with no post still renders: the page falls back to the data file, then to packages/ui/CHANGELOG.md.
 
@@ -173,7 +173,7 @@ export const prUrl = (n: number) => `${REPO_URL}/pull/${n}`;
 export const issueUrl = (n: number) => `${REPO_URL}/issues/${n}`;
 
 // ── Classification of a commit ──────────────────────────────────────────────────────────────────────
-// scripts/changelog-data.ts calls these over `git log --name-only`; they live here so the rules are tested once and
+// site/scripts/changelog-data.ts calls these over `git log --name-only`; they live here so the rules are tested once and
 // the generator holds no logic of its own. The files a change touched say where it belongs; the subject only breaks
 // a tie.
 

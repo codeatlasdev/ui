@@ -4,7 +4,7 @@
  * issue and date, plus the changeset counts. It is the "full list of changes" of a release page and the numbers on
  * the index card, derived from git so none of it is typed by hand.
  *
- *   bun scripts/changelog-data.ts <version> [--from <ref>] [--to <ref>] [--date YYYY-MM-DD]
+ *   bun site/scripts/changelog-data.ts <version> [--from <ref>] [--to <ref>] [--date YYYY-MM-DD]
  *
  * `--from` defaults to the tag of the previous version (`@codeatlasdev/ui@<prev>`), `--to` to `HEAD`. Re-running it
  * overwrites the file, so a release that gets one more merge before it is cut is a re-run, not an edit.
@@ -13,16 +13,16 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { run } from "../../scripts/lib/proc.ts";
 import {
 	areaOf,
 	type Change,
 	cmpVersionDesc,
 	parseSubject,
 	type ReleaseData,
-} from "../site/src/lib/changelog/model.ts";
-import { run } from "./lib/proc.ts";
+} from "../src/lib/changelog/model.ts";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = join(ROOT, "site/src/data/changelog");
 const TAG = (v: string) => `@codeatlasdev/ui@${v}`;
 
@@ -141,7 +141,7 @@ if (import.meta.main) {
 		const same = existsSync(file) && readFileSync(file, "utf8") === text;
 		if (!same) {
 			console.error(
-				`changelog-data: ${file} is out of date; run bun scripts/changelog-data.ts ${version}`
+				`changelog-data: ${file} is out of date; run bun site/scripts/changelog-data.ts ${version}`
 			);
 			process.exit(1);
 		}

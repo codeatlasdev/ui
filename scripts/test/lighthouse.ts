@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
 
-const site = join(dirname(fileURLToPath(import.meta.url)), "../site");
+const site = join(dirname(fileURLToPath(import.meta.url)), "../../site");
 const PORT = process.env.LH_PORT ?? "4399";
 const ORIGIN = `http://localhost:${PORT}`;
 const PATHS = process.argv.slice(2).filter((a) => a.startsWith("/"));

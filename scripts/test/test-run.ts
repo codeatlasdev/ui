@@ -2,14 +2,14 @@
 /**
  * Runs a test command under a wall-time budget, so slowness fails like any other regression.
  *
- *   bun scripts/test-run.ts [--budget=<name>] <command> [args...]
+ *   bun scripts/test/test-run.ts [--budget=<name>] <command> [args...]
  *
  * `--budget=<name>` (BUDGETS below, the one place they live): a run over its budget FAILS and prints the 10 slowest
- * test files (`scripts/unit-tests.ts`, the one entry to `bun test`, appends `{name, ms}` lines to `CA_TEST_TIMINGS`).
+ * test files (`scripts/test/unit-tests.ts`, the one entry to `bun test`, appends `{name, ms}` lines to `CA_TEST_TIMINGS`).
  * A budget is raised only in its own commit, with the measured reason.
  *
  * The command runs in its own process group, so Ctrl-C or a killed parent tears down the whole tree. A top-level run
- * first enforces every cache's age limit and size cap (scripts/caches.ts). Suites of several worktrees are serialized
+ * first enforces every cache's age limit and size cap (scripts/lib/caches.ts). Suites of several worktrees are serialized
  * by Atlas's heavy queue, not here (the machine-wide lock and browser reaper went with Playwright, #1925).
  */
 import { spawn } from "node:child_process";
@@ -17,9 +17,9 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, loadavg, tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { evictAll } from "./caches.ts";
+import { evictAll } from "../lib/caches.ts";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** Wall-time budget in seconds of each command. Raise one only in its own commit, with the measured reason. */
 export const BUDGETS = {
@@ -150,7 +150,7 @@ if (import.meta.main) {
 	const flag = args[0]?.startsWith("--budget=") ? args.shift() : undefined;
 	const name = flag?.slice("--budget=".length) as BudgetName | undefined;
 	if (!args.length) {
-		console.error("usage: bun scripts/test-run.ts [--budget=<name>] <command...>");
+		console.error("usage: bun scripts/test/test-run.ts [--budget=<name>] <command...>");
 		process.exit(2);
 	}
 	if (name !== undefined && !(name in BUDGETS)) {

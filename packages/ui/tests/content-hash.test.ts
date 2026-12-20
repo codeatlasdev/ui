@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { contentKey, upToDate } from "../../../scripts/content-hash";
+import { contentKey, upToDate } from "../scripts/content-hash.ts";
 import { cleanTmp, tmpDir } from "./tmp";
 
 // A cached result is trusted only when the BYTES of every input are the same: not a git object id (an uncommitted

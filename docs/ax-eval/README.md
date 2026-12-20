@@ -1,19 +1,19 @@
 # Skill evaluation (RED/GREEN)
 
-ADR 0004 §5: every change to the `codeatlas-ui` skill, its playbooks or the MCP tools runs the same tasks **with and without** them, on at least 2 models and 5 repetitions, and is scored by what the detectors find, not by what the agent says. The harness lives in `scripts/skill-eval/` (repo tooling, not shipped). It is not part of `validate` or CI: a run spends agent time and tokens.
+ADR 0004 §5: every change to the `codeatlas-ui` skill, its playbooks or the MCP tools runs the same tasks **with and without** them, on at least 2 models and 5 repetitions, and is scored by what the detectors find, not by what the agent says. The harness lives in `tools/skill-eval/` (repo tooling, not shipped). It is not part of `validate` or CI: a run spends agent time and tokens.
 
 ## Run it
 
 ```sh
 cd packages/ui && bun run build          # the arms install the package from this build
-bun scripts/skill-eval/cli.ts --label my-change --models claude:sonnet,codex --reps 5
-bun scripts/skill-eval/cli.ts --compare docs/ax-eval/<old>.json docs/ax-eval/<new>.json
+bun tools/skill-eval/cli.ts --label my-change --models claude:sonnet,codex --reps 5
+bun tools/skill-eval/cli.ts --compare docs/ax-eval/<old>.json docs/ax-eval/<new>.json
 ```
 
 | Flag | Default | |
 |---|---|---|
 | `--label` | `run` | names `docs/ax-eval/<date>-<label>.{md,json}`; raw runs go to `.cache/skill-eval/<label>/` (git-ignored) |
-| `--tasks` | all | ids from `scripts/skill-eval/tasks/*.json` |
+| `--tasks` | all | ids from `tools/skill-eval/tasks/*.json` |
 | `--models` | `claude:sonnet,codex` | `claude:<model>`; `codex` is the model of your `~/.codex/config.toml`, `codex:<model>` picks one |
 | `--arms` | `without,with` | |
 | `--reps` | 2 | the gate needs 5 |
@@ -52,7 +52,7 @@ The harness starts the app's dev server on a free port before the agent and stop
 
 The **score** (0 to 100) exists only to take a paired difference: a build is `100 / (1 + (5 × errors + warnings) / 20)` (an error weighs five warnings, and there is no floor that would hide 23 errors from 69); a review is recall × 100 discounted the same way by what it introduced; 0 when the screen did not render. Read the findings first.
 
-Tasks are data (`scripts/skill-eval/tasks/*.json`): the brief as a user writes it in both languages, the realistic data (including a long name and a failed payment), the states that must exist (reported as found or not in the source, not scored), the routes to audit. A review task points at a `seeds/<name>/` tree and carries the answer key: for each planted defect, the rule that must report it and the file or route. The harness refuses to start when a key lists a defect that no detector reports on the untouched seed.
+Tasks are data (`tools/skill-eval/tasks/*.json`): the brief as a user writes it in both languages, the realistic data (including a long name and a failed payment), the states that must exist (reported as found or not in the source, not scored), the routes to audit. A review task points at a `seeds/<name>/` tree and carries the answer key: for each planted defect, the rule that must report it and the file or route. The harness refuses to start when a key lists a defect that no detector reports on the untouched seed.
 
 The audit runs with its tap check, so `focus-after-tap` is measured like every other rule. The v0 baseline ran with `--no-tap`, because before #1620 a button that navigates destroyed the page context and the audit reported a page that renders as not rendered; compare its tap findings with that in mind.
 

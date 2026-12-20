@@ -4,7 +4,7 @@
  * (`.claude-plugin/marketplace.json`, #1615: a relative source would install main, ahead of the published package).
  * Claude Code keeps a plugin on the version string in its manifest until it changes, and a source of `npm` derives
  * none, so the number has to be written down. Run by `bun run release` right after the version bump
- * (`scripts/release-meta.ts`); `tests/agent-plugin.test.ts` fails when it is stale.
+ * (`scripts/release/release-meta.ts`); `tests/agent-plugin.test.ts` fails when it is stale.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -3,9 +3,9 @@
 // the tests the diff affects), push and squash-merge at once (#859), then clean up. TypeScript, not `sh`, so a
 // maintainer lands the same way on Windows, macOS and Linux (#1324).
 //   bun run issue:land <issue-number>
-import { isGenerated } from "./generated-paths.ts";
+import { isGenerated } from "../lib/generated-paths.ts";
+import { die, run } from "../lib/proc.ts";
 import { mainCheckout } from "./issue-lib.ts";
-import { die, run } from "./lib/proc.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
 // worktree it removes (#1326).
@@ -100,5 +100,5 @@ run("gh", ["api", "-X", "DELETE", `repos/{owner}/{repo}/git/refs/heads/${BRANCH}
 	check: false,
 });
 run("git", ["fetch", "-q", "origin", "main"], { cwd: ROOT });
-run("bun", ["scripts/issue.ts", "done", N], { cwd: ROOT, inherit: true });
+run("bun", ["scripts/workflow/issue.ts", "done", N], { cwd: ROOT, inherit: true });
 console.log(`#${N} landed`);

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { plan, TASKS } from "../../../scripts/affected";
+import { plan, TASKS } from "../../../scripts/workflow/affected.ts";
 
-// scripts/affected.ts answers atlas_affected (atlas.yaml `affected.command`). Atlas rejects an answer whose `tasks`
+// scripts/workflow/affected.ts answers atlas_affected (atlas.yaml `affected.command`). Atlas rejects an answer whose `tasks`
 // names no action label, so an agent asking "what does this change affect?" would get an error instead of a plan.
 const yaml = readFileSync(join(import.meta.dir, "../../../atlas.yaml"), "utf8");
 const labels = new Set([...yaml.matchAll(/^\s+label: (.+)$/gm)].map((m) => m[1].trim()));

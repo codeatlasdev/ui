@@ -1,4 +1,4 @@
-/** Decisions and git helpers of scripts/issue.ts (tests: packages/ui/tests/issue-workflow.test.ts). */
+/** Decisions and git helpers of scripts/workflow/issue.ts (tests: packages/ui/tests/issue-workflow.test.ts). */
 import { spawnSync } from "node:child_process";
 import { existsSync, realpathSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";

@@ -11,8 +11,8 @@ const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 
 describe("release builds cold", () => {
 	it("the release script and the release gate both set CA_BUILD_COLD", () => {
-		expect(read("scripts/release.js")).toContain('CA_BUILD_COLD = "1"');
-		expect(read("scripts/test-full.ts")).toContain('CA_BUILD_COLD: "1"');
+		expect(read("scripts/release/smoke.js")).toContain('CA_BUILD_COLD = "1"');
+		expect(read("scripts/test/test-full.ts")).toContain('CA_BUILD_COLD: "1"');
 	});
 });
 

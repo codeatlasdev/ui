@@ -13,7 +13,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { walkFiles } from "../packages/ui/src/cli/paths.ts";
+import { walkFiles } from "../src/cli/paths.ts";
 
 const SKIP: Record<string, true> = {
 	node_modules: true,

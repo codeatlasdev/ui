@@ -34,7 +34,7 @@ const Body = rendered?.Content;
 const majorOf = /^(\d+)\.0\.0$/.exec(page.version);
 const major = majorOf && existsSync(`../packages/ui/migrations/${majorOf[1]}.json`) ? Number(majorOf[1]) : null;
 
-// The issues the release closed (scripts/changelog-issues.ts), when that file exists for this version.
+// The issues the release closed (site/scripts/changelog-issues.ts), when that file exists for this version.
 const issueFiles = import.meta.glob<ReleaseIssues>("../../data/changelog-issues/*.json", { eager: true, import: "default" });
 const issues = Object.values(issueFiles).find((d) => d.version === page.version) ?? null;
 
@@ -155,7 +155,7 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 					<h2 id="issues">{issues.issues.length} issues closed</h2>
 					<p class="sk-caption">
 						Every issue closed as done since <code>{issues.from.replace("@codeatlasdev/ui@", "")}</code>, by the week it closed and by area.
-						Open a group for the titles, kept as they were filed (some in Portuguese); each number links to the issue. Generated from GitHub: <code>bun scripts/changelog-issues.ts {page.version}</code>.
+						Open a group for the titles, kept as they were filed (some in Portuguese); each number links to the issue. Generated from GitHub: <code>bun site/scripts/changelog-issues.ts {page.version}</code>.
 					</p>
 					<IssueLedger data={issues} />
 				</section>
@@ -166,7 +166,7 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 					<h2 id="all-changes">All changes</h2>
 					<p class="sk-caption">
 						{page.counts.changes} merged pull requests between <code>{page.data.from.replace("@codeatlasdev/ui@", "")}</code> and <code>{page.data.to}</code>,
-						grouped by area. Generated from git: <code>bun scripts/changelog-data.ts {page.version}</code>.
+						grouped by area. Generated from git: <code>bun site/scripts/changelog-data.ts {page.version}</code>.
 					</p>
 					<ChangeList changes={page.data.changes} open={!page.hasPost} />
 				</section>

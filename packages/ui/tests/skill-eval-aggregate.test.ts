@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { aggregate, pairedDifferences, stat } from "../../../scripts/skill-eval/aggregate.ts";
-import { compareReports, renderComparison } from "../../../scripts/skill-eval/compare.ts";
+import { aggregate, pairedDifferences, stat } from "../../../tools/skill-eval/aggregate.ts";
+import { compareReports, renderComparison } from "../../../tools/skill-eval/compare.ts";
 import { finding, reportOf, review, run } from "./skill-eval-fixtures.ts";
 
 describe("stat", () => {

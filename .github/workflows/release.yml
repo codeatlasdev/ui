@@ -1,8 +1,8 @@
 name: Release
 run-name: Release ${{ inputs.tag || github.ref_name }}
-# CD only. A tag @codeatlasdev/ui@X.Y.Z (pushed by `bun run release`, scripts/release.ts) publishes that exact
+# CD only. A tag @codeatlasdev/ui@X.Y.Z (pushed by `bun run release`, scripts/release/release.ts) publishes that exact
 # version, or dispatch for an existing tag (re-run after a failure): bun run release --publish <tag>.
-# scripts/release-meta.ts validates the tag and writes the release notes.
+# scripts/release/release-meta.ts validates the tag and writes the release notes.
 # verify → publish (npm, provenance via Trusted Publishing/OIDC) → GitHub Release + docs deploy.
 # Stable → dist-tag latest + ui.codeatlas.com.br (tag must be on main); X.Y.Z-beta.N → dist-tag beta
 # + beta.codeatlas-ui.pages.dev (any prerelease id). Every step is idempotent: re-running a
@@ -46,14 +46,14 @@ jobs:
       - id: meta
         name: Version and channel
         run: |
-          bun scripts/release-meta.ts check "$TAG" | tee -a "$GITHUB_OUTPUT"
+          bun scripts/release/release-meta.ts check "$TAG" | tee -a "$GITHUB_OUTPUT"
       - if: steps.meta.outputs.channel == 'latest'
         name: Stable tags must be on main
         run: git merge-base --is-ancestor HEAD origin/main || { echo "::error::stable tag must point to a commit on main"; exit 1; }
-      # The checks, not the wall-time budget: budgets are calibrated on the dev machine (scripts/test-run.ts)
+      # The checks, not the wall-time budget: budgets are calibrated on the dev machine (scripts/test/test-run.ts)
       # and a 4-core runner overruns them while every check passes (#643).
-      - run: bun scripts/validate.ts
-      - run: node scripts/release.js --smoke
+      - run: bun scripts/workflow/validate.ts
+      - run: node scripts/release/smoke.js --smoke
       - name: Pack
         working-directory: packages/ui
         # bun pm pack, not npm pack: it writes the root catalog's versions over `catalog:` (npm would publish the literal).
@@ -121,7 +121,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" pack/*.tgz --clobber
           else
-            bun scripts/release-meta.ts notes "$V" > notes.md
+            bun scripts/release/release-meta.ts notes "$V" > notes.md
             flags=$([ "$CHANNEL" = latest ] && echo --latest || echo --prerelease)
             gh release create "$TAG" pack/*.tgz --verify-tag --title "$TAG" --notes-file notes.md $flags
           fi

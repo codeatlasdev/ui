@@ -19,8 +19,8 @@
 	},
 	"include": [
 		"scripts/**/*.js",
-		"scripts/test-run.ts",
-		"scripts/skill-eval/*.ts",
+		"scripts/test/test-run.ts",
+		"tools/skill-eval/*.ts",
 		"packages/ui/scripts/**/*.ts",
 		"packages/ui/tests/setup.unit.ts",
 		"packages/ui/tests/lib-bundle.ts",

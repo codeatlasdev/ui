@@ -6,7 +6,7 @@ import {
 	GITHUB_BODY_MAX,
 	releaseNotes,
 	versionSteps,
-} from "../../../scripts/release-meta.ts";
+} from "../../../scripts/release/release-meta.ts";
 
 describe("release tag", () => {
 	it("stable goes to latest, prerelease to its id", () => {

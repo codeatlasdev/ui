@@ -26,7 +26,7 @@ const detectors = [
 	...new Set([...DETECTORS, ...PAGE_DETECTORS, ...ALIVE_MEASURES, ...AUDIT_DETECTORS]),
 ];
 // ast-grep rules that encode a design rule carry `metadata: { registry: true }`; the repo's own test conventions do not.
-const AST_DIR = join(ROOT, "scripts/ast-grep/rules");
+const AST_DIR = join(ROOT, "scripts/lint/ast-grep/rules");
 const registryAstRule = (yaml: unknown): string[] => {
 	if (!yaml || typeof yaml !== "object" || !("id" in yaml) || typeof yaml.id !== "string")
 		return [];

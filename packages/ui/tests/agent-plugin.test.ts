@@ -10,7 +10,7 @@ import {
 	statSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-import { versionSteps } from "../../../scripts/release-meta.ts";
+import { versionSteps } from "../../../scripts/release/release-meta.ts";
 import { syncPlugin } from "../scripts/sync-plugin.ts";
 import { filesUnder } from "../src/cli/agents/skills.ts";
 import { agentProject, read, write } from "./agents-helpers";

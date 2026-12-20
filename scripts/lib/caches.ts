@@ -2,10 +2,10 @@
 /**
  * Everything our tooling writes outside the source tree, with a hard size cap and an age limit each, in ONE table.
  *
- *   bun scripts/caches.ts            show the size of every store and what an eviction would free (`clean:caches`)
- *   bun scripts/caches.ts --clean    evict now
+ *   bun scripts/lib/caches.ts            show the size of every store and what an eviction would free (`clean:caches`)
+ *   bun scripts/lib/caches.ts --clean    evict now
  *
- * `evict` also runs at the start of every top-level `scripts/test-run.ts` run, so a store never outgrows its cap between two
+ * `evict` also runs at the start of every top-level `scripts/test/test-run.ts` run, so a store never outgrows its cap between two
  * manual cleanups. Eviction is by age first, then least-recently-used until the cap holds; a store with a `prefix`
  * only ever touches entries of that name, so another tool's files in the same directory are safe.
  *
@@ -31,7 +31,7 @@ export interface Store {
 
 const MB = 1024 * 1024;
 // `import.meta.url`, not Bun's `import.meta.dir`: the site build loads this file through Vite on Node
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const tmp = process.env.TMPDIR ? process.env.TMPDIR : tmpdir();
 
 /** The one table. Raise a cap only with the measured reason. */
@@ -73,7 +73,7 @@ export const STORES: Store[] = [
 		maxAgeHours: 1,
 		maxBytes: 64 * MB,
 	},
-	// One timings file per top-level run (scripts/test-run.ts removes its own; a killed run leaves it).
+	// One timings file per top-level run (scripts/test/test-run.ts removes its own; a killed run leaves it).
 	{ name: "run timings", dir: tmp, prefix: "ca-timings-", maxAgeHours: 24, maxBytes: 8 * MB },
 	// Extracted docs samples (packages/ui/scripts/check-docs-samples.ts), one directory per process.
 	{

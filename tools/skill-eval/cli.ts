@@ -1,8 +1,8 @@
 // Skill evaluation harness (#1587, ADR 0004 §5). The same tasks with and without the `codeatlas-ui` skill and
 // MCP, on 2 or more models and several repetitions, scored by `codeatlas-ui check` and `audit` after the run.
 //
-//   bun scripts/skill-eval/cli.ts --label baseline --models claude:sonnet,codex --reps 2
-//   bun scripts/skill-eval/cli.ts --compare docs/ax-eval/old.json docs/ax-eval/new.json
+//   bun tools/skill-eval/cli.ts --label baseline --models claude:sonnet,codex --reps 2
+//   bun tools/skill-eval/cli.ts --compare docs/ax-eval/old.json docs/ax-eval/new.json
 //
 // Not a gate of `validate` or CI: a run costs agent time and tokens. Docs: docs/ax-eval/README.md.
 
@@ -45,9 +45,9 @@ function parseArgs(argv: string[]) {
 	return { flags, rest };
 }
 
-const USAGE = `usage: bun scripts/skill-eval/cli.ts [options]
+const USAGE = `usage: bun tools/skill-eval/cli.ts [options]
   --label <name>        name of the run (default: run); raw artifacts in .cache/skill-eval/<label>/
-  --tasks <ids>         comma separated (default: all in scripts/skill-eval/tasks)
+  --tasks <ids>         comma separated (default: all in tools/skill-eval/tasks)
   --models <list>       claude:<model>, codex[:<model>] (default: claude:sonnet,codex)
   --arms <list>         without,with (default: both)
   --reps <n>            repetitions per cell (default: 2; the ADR gate needs 5)

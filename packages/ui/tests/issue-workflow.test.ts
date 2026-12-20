@@ -12,7 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
-import { isGenerated } from "../../../scripts/generated-paths.ts";
+import { isGenerated } from "../../../scripts/lib/generated-paths.ts";
 import {
 	blockingPrs,
 	mainCheckout,
@@ -21,7 +21,7 @@ import {
 	prTitle,
 	removeWorktree,
 	worktrees,
-} from "../../../scripts/issue-lib.ts";
+} from "../../../scripts/workflow/issue-lib.ts";
 import { API_PATHS } from "../src/cli/agent-guide.ts";
 
 // Real data from #87/#88: a first-time contributor opened PRs from a fork before `issue:start` ran.
@@ -176,7 +176,10 @@ describe("issue-land.ts", () => {
 	// checkout) and deletes the local branch (checked out in the worktree): it fails after the merge,
 	// and `issue.ts done` never runs (#103).
 	it("merges without gh's local branch cleanup (#103)", () => {
-		const src = readFileSync(join(import.meta.dir, "../../../scripts/issue-land.ts"), "utf8");
+		const src = readFileSync(
+			join(import.meta.dir, "../../../scripts/workflow/issue-land.ts"),
+			"utf8"
+		);
 		const merges = src.split("\n").filter((l) => l.includes('"pr", "merge"'));
 		expect(merges).toHaveLength(1);
 		expect(merges[0]).not.toContain("--delete-branch");
