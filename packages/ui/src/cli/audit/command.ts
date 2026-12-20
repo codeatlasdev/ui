@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PartsData } from "../../lib/testing/detectors/page.ts";
+import type { PartsData } from "../../lib/testing/parts.ts";
 import {
 	type AuditOptions,
 	AuditSetupError,

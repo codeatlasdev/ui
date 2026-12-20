@@ -48,6 +48,8 @@ The sidebar keeps its place between pages, also on a static site where every lin
 
 Tables in `.ca-prose` (a bare `<table>`, or one inside `.ca-table-wrap`) size their cells to their content, so a column of `string` or `true` stays narrow and the description column gets the rest. Mark a cell that holds a long run of text with `data-prose` to give it a readable measure of `--ca-prose-cell-min` (default `12rem`).
 
+Markdown output is plain HTML, so your own rules for it start from three stable classes: `.ca-prose` and an element (`.ca-prose h2`, `.ca-prose :where(:not(pre) > code)`), `.ca-code` for a code block and `.ca-table-wrap` for a table. They are parts of `styles/prose.css` in `parts.json`, so `codeatlas-ui workarounds` accepts them; `list_parts prose` lists the rest.
+
 A table wider than its column scrolls sideways, and the edge that still hides columns fades out (a mask, so it reads the same in light and dark and over the header row). A `.ca-table-wrap` with `tabindex="0"` (so a keyboard can scroll it) also needs `role="region"` and an `aria-label` naming the table, unique on the page. Inline `code` is a token: it moves whole to the next line and only breaks, inside its own chip, when it is wider than the column.
 
 A definition table (an identifier in the first column, two to four columns, a few rows) reads better stacked on a phone: add `data-reflow` to its `.ca-table-wrap` and `data-label="Column name"` to every cell. Below `600px` of the wrapper's width each row becomes a block, the first cell its title and every other cell with its column name above it; wider, it is a normal table.

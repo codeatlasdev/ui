@@ -36,7 +36,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'child
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-boundary` `ca-md__master` `ca-page-shell` `ca-page-shell__filters` `ca-page-shell__header` `ca-page-shell__layout--reading` `ca-screen` `ca-screen-frame` `ca-screen-frame--bleed` `ca-screen-frame--panes` `ca-screen-frame--wide` `ca-screen__actions` `ca-screen__fill` `ca-screen__id` `ca-screen__more` `ca-screen__pane` `ca-screen__panes` `ca-screen__stack`
+Parts: `ca-boundary` `ca-page-shell` `ca-page-shell__layout--reading` `ca-screen` `ca-screen-frame` `ca-screen-frame--bleed` `ca-screen-frame--panes` `ca-screen-frame--wide` `ca-screen__actions` `ca-screen__fill` `ca-screen__id` `ca-screen__more` `ca-screen__pane` `ca-screen__panes` `ca-screen__stack`
 
 Variables: `--ca-page-max-wide` `--ca-pane-order` `--ca-reading-width` `--ca-screen-main` `--ca-screen-side` `--ca-screen-steps` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
 

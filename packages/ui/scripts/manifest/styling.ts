@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { walkFiles } from "../../src/cli/paths.ts";
 import { importedCssPaths } from "../css-imports.ts";
 import { type AppliedIndex, appliedIndex, isApplied, reachableSources } from "./applied.ts";
+import { extractClasses, INTERNAL_CLASS } from "./classes.ts";
 import { LIB } from "./paths.ts";
 
 export interface ManifestPart {
@@ -53,22 +54,6 @@ export function componentStyling(src: string, abs: string, tokens: Set<string>) 
 	const applied = sheets ? appliedIndex(reachableSources(abs)) : undefined;
 	return { css, styling: extractStyling(css, src, tokens, sheets, applied) };
 }
-
-/** Public `ca-*` class names a component's own CSS defines (descendant `:global()` targets owned elsewhere are skipped). */
-export function extractClasses(css: string): string[] {
-	const classes = new Set<string>();
-	for (const rule of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g))
-		for (const part of rule[1].split(",")) {
-			// A selector that starts with `:global(` (or `:global .x`) is the component's own global class.
-			const sel = part.trim();
-			const owned = sel.startsWith(":global") ? sel : sel.replace(/:global\([^)]*\)/g, "");
-			for (const c of owned.matchAll(/\.(ca-[A-Za-z0-9_-]+)/g)) classes.add(c[1]);
-		}
-	return [...classes].sort();
-}
-
-/** A private class: `ca-x-` prefix, so a reader sees it is not a hook (naming rule, #381). */
-const INTERNAL_CLASS = /^ca-x-/;
 
 /** Every `--ca-*` the global stylesheets declare: these are tokens, documented in tokens.json. */
 let tokenNames: Set<string> | undefined;

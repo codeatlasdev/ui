@@ -30,6 +30,7 @@
  */
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
+import { indexParts, type PartsData, type PartsIndex } from "../parts.js";
 import { REFLOW_WIDTH } from "../viewports.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
@@ -85,16 +86,6 @@ export const PAGE_DEFAULTS = {
 /** The thresholds of {@link PAGE_DEFAULTS}. */
 export type PageThresholds = typeof PAGE_DEFAULTS;
 
-/** The slice of `dist/parts.json` `part-override` reads. */
-export interface PartsData {
-	components: {
-		name: string;
-		parts: { name: string; stable: boolean }[];
-		variables?: string[];
-		data?: { name: string; values: string[] }[];
-	}[];
-}
-
 /** Options of {@link detectPage}. */
 export type PageDetectOptions = Partial<PageThresholds> & {
 	/** Run only these detectors (names of {@link PAGE_DETECTORS}); an unknown name, or one the target cannot drive, throws. */
@@ -109,25 +100,6 @@ export type PageDetectOptions = Partial<PageThresholds> & {
 export interface PageLike extends PlaywrightPageLike {
 	setViewportSize?: (size: { width: number; height: number }) => Promise<void>;
 	emulateMedia?: (options: { reducedMotion?: "reduce" | "no-preference" | null }) => Promise<void>;
-}
-
-/** What `part-override` needs of {@link PartsData}, shaped for the page: the stable names, and for the others the component and its hooks. */
-interface PartsIndex {
-	stable: string[];
-	internal: Record<string, { component: string; hooks: string[] }>;
-}
-
-function indexParts(parts: PartsData): PartsIndex {
-	const stable = new Set<string>();
-	const internal: PartsIndex["internal"] = {};
-	for (const c of parts.components) {
-		const hooks = [...(c.variables ?? []), ...(c.data ?? []).map((d) => d.name)];
-		for (const p of c.parts) {
-			if (p.stable) stable.add(p.name);
-			else internal[p.name] ??= { component: c.name, hooks };
-		}
-	}
-	return { stable: [...stable], internal };
 }
 
 /** A phase of {@link inPage}: what it reads or changes. */

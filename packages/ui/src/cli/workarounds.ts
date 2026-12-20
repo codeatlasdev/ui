@@ -8,6 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { type PartsData, stablePartNames } from "../lib/testing/parts.ts";
 import { WORKAROUND_MARKER } from "./markers.ts";
 import { isHiddenOrVendor, relPosix, walkFiles } from "./paths.ts";
 
@@ -24,11 +25,6 @@ export interface Found extends Marker {
 
 /** `not found`: the API answered 404. `unknown`: offline or rate limited. `invalid`: `#0`, never asked. */
 type IssueState = "open" | "closed" | "not found" | "unknown" | "invalid";
-
-/** The slice of `dist/parts.json` the scan needs. */
-export interface PartsData {
-	components: { parts: { name: string; stable: boolean }[] }[];
-}
 
 export interface WorkaroundsOptions {
 	cwd?: string;
@@ -172,10 +168,6 @@ function reportPending(pending: Found[], log: (line: string) => void) {
 		`${pending.length} pending marker${pending.length === 1 ? "" : "s"}. Never borrow another issue's number: a closed one tells you to remove a workaround that still holds.`
 	);
 }
-
-/** The `.ca-*` names the library documents as stable parts (`dist/parts.json`). */
-export const stablePartNames = (data: PartsData): Set<string> =>
-	new Set(data.components.flatMap((c) => c.parts.filter((p) => p.stable).map((p) => p.name)));
 
 /** Selectors of `src` on `.ca-*` names that are not in `stable`, minus the ones a marker excuses. */
 export function unstableSelectors(
