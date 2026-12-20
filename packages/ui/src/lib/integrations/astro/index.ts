@@ -15,12 +15,9 @@
  *
  * Import `@codeatlasdev/ui/styles/global.css` once in your base layout.
  */
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { AUDIT_MODULE, auditHooks } from "../../dev/audit-plugin.js";
-import { type AeoOptions, aeoAssets, llmsFiles } from "../../seo/aeo.js";
 import { warnPresetContrast } from "../../theme/contrast.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "../../theme/define.js";
 import { type ThemeOptions, themeHead } from "../head/theme-script.js";
@@ -117,11 +114,26 @@ function headFirstHooks(markup: string, themeOptions: ThemeOptions, audit: boole
 	};
 }
 
+/**
+ * The theme reaches `caUI` through `astro.config`, outside Vite's asset pipeline: there a `?url` import of a font
+ * gives a dev-server path, which the build writes into every page while it copies no file (#1838).
+ */
+function assertFontSources({ fonts = {} }: ThemeOptions) {
+	for (const [role, f] of Object.entries(fonts))
+		if (typeof f === "object" && /^\/(@fs|@id|node_modules)\//.test(f.src))
+			throw new Error(
+				`[codeatlasdev/ui] caUI: fonts.${role}.src "${f.src}" is a Vite dev-server path: the build copies no ` +
+					`font and every page requests a missing file. A \`?url\` import in a theme that astro.config ` +
+					`loads gives it. Put the woff2 in public/ (public/fonts/x.woff2) and pass src: "/fonts/x.woff2".`
+			);
+}
+
 /** Astro integration: puts the theme (preset CSS, fonts, init script) FIRST in every page `<head>`, ahead of every stylesheet, so the first paint wears the right theme, and bundles the ESM-only dependencies for SSR. Pass the same `ThemeOptions` as `defineTheme`. */
 export function caUI(
 	options: ThemeOptions = {},
 	{ head = "", audit = true }: CaUIAstroOptions = {}
 ): AstroIntegration {
+	assertFontSources(options);
 	warnPresetContrast(defineTheme(options), "caUI");
 	return {
 		name: "@codeatlasdev/ui",
@@ -129,67 +141,7 @@ export function caUI(
 	};
 }
 
-const AEO_MODULE = "virtual:codeatlas-ui/aeo";
-
-/**
- * Answer-engine discovery for an Astro site (`@codeatlasdev/ui/seo/aeo`):
- *
- * - `llms.txt` for the site and one per section (`llms.sections[].slug`), written to the build output
- *   and served in dev;
- * - a Markdown twin per page in `twins` (`/produtos` -> `/produtos.md`), written to the build output;
- * - `Accept: text/markdown` (and AI crawlers) get the twin where a server runs the middleware (SSR, dev);
- * - every HTML page that has a twin carries `<link rel="alternate" type="text/markdown">`, in the
- *   prerendered HTML too.
- *
- *   integrations: [svelte(), caUI(theme), caAeo({ llms, twins })]
- */
-export function caAeo(options: AeoOptions = {}): AstroIntegration {
-	// Fails the build on a bad slug before any page renders.
-	if (options.llms) llmsFiles(options.llms);
-	const assets = aeoAssets(options);
-	return {
-		name: "@codeatlasdev/ui:aeo",
-		hooks: {
-			"astro:config:setup": ({ addMiddleware, updateConfig }) => {
-				updateConfig({
-					vite: {
-						plugins: [
-							{
-								name: "@codeatlasdev/ui:aeo",
-								resolveId: (id) => (id === AEO_MODULE ? `\0${AEO_MODULE}` : null),
-								load: (id) =>
-									id === `\0${AEO_MODULE}`
-										? `export const llms = ${JSON.stringify(options.llms)};\nexport const twins = ${JSON.stringify(options.twins ?? {})};`
-										: null,
-							},
-						],
-					},
-				});
-				addMiddleware({
-					order: "pre",
-					entrypoint: fileURLToPath(new URL("./aeo-middleware.js", import.meta.url)),
-				});
-			},
-			"astro:server:setup": ({ server }) => {
-				server.middlewares.use((req, res, next) => {
-					const asset = assets[new URL(req.url ?? "/", "http://localhost").pathname];
-					if (!asset) return next();
-					res.setHeader("content-type", asset.type);
-					res.end(asset.body);
-				});
-			},
-			"astro:build:done": async ({ dir }) => {
-				const root = fileURLToPath(dir);
-				for (const [path, { body }] of Object.entries(assets)) {
-					const file = join(root, path);
-					await mkdir(dirname(file), { recursive: true });
-					await writeFile(file, body);
-				}
-			},
-		},
-	};
-}
-
+export { caAeo } from "./aeo.js";
 export type { ScrollRestoreOptions } from "../head/first-paint.js";
 export { firstPaintGuardHead, scrollRestoreHead } from "../head/first-paint.js";
 export type { Paper, PresetDefinition, PresetSizes, SchemeColors } from "../../theme/define.js";
