@@ -17,6 +17,7 @@ import { ALIVE_MEASURES } from "../../src/lib/testing/alive.ts";
 import { AUDIT_DETECTORS } from "../../src/lib/testing/audit-detectors.ts";
 import { DETECTORS } from "../../src/lib/testing/detectors.ts";
 import { PAGE_DETECTORS } from "../../src/lib/testing/detectors/page.ts";
+import { built, DIST } from "../_helpers/dist.ts";
 
 // The registry is the one place a rule's check, reason and fix are written (ADR 0004). These tests keep
 // it complete (a detector or a lint rule cannot land without its entry) and honest (a rule cites only
@@ -264,11 +265,8 @@ describe("generated outputs", () => {
 		);
 	});
 
-	it.skipIf(!existsSync(join(import.meta.dir, "../dist/rules.json")))(
-		"dist/rules.json is up to date with the registry",
-		() => {
-			const built = JSON.parse(readFileSync(join(import.meta.dir, "../dist/rules.json"), "utf8"));
-			expect(built.rules).toEqual(JSON.parse(JSON.stringify(rules)));
-		}
-	);
+	it.skipIf(!built("rules.json"))("dist/rules.json is up to date with the registry", () => {
+		const shipped = JSON.parse(readFileSync(join(DIST, "rules.json"), "utf8"));
+		expect(shipped.rules).toEqual(JSON.parse(JSON.stringify(rules)));
+	});
 });

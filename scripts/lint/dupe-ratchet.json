@@ -55,8 +55,6 @@
 	"packages/ui/tests/cli/cli.test.ts": 2,
 	"packages/ui/tests/lib/sound-action.test.ts": 1,
 	"packages/ui/tests/lib/sound-profile.test.ts": 1,
-	"packages/ui/tests/mcp/mcp-check.test.ts": 1,
-	"packages/ui/tests/mcp/mcp-server.ts": 1,
 	"packages/ui/tests/theme/contrast.test.ts": 2,
 	"site/src/components/theme/preview/screens/Dashboard.svelte": 1,
 	"site/src/templates/_shared/DashboardScreen.svelte": 1,

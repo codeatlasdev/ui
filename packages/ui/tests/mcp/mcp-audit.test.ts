@@ -1,19 +1,10 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { describe, expect, it } from "bun:test";
+import { mcpBuilt, useMcpServer } from "./mcp-server";
 
 // audit_screen over the real stdio server, the part that needs no browser (#1582): needs `bun run build`.
 // The rendered part is `mcp-audit.e2e.ts`.
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-
-describe.skipIf(!existsSync(bin))("ca-ui-mcp audit_screen, schema", () => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-	}, 30_000);
-	afterAll(() => client.close());
+describe.skipIf(!mcpBuilt())("ca-ui-mcp audit_screen, schema", () => {
+	const { client } = useMcpServer();
 
 	it("is registered with url, routes, viewports and schemes", async () => {
 		const tool = (await client.listTools()).tools.find((t) => t.name === "audit_screen");

@@ -1,15 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { afterAll, describe, expect, it } from "bun:test";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
+import { mcpBuilt, useMcpServer } from "./mcp-server";
 
 // check_svelte and get_rules over the real stdio server: needs `bun run build` (dist/bin + the manifests).
 afterAll(cleanTmp);
 
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/components.json"));
+const built = mcpBuilt("components.json");
 
 const BAD = `<script lang="ts">
   import { Button, Buton } from "@codeatlasdev/ui";
@@ -23,22 +21,10 @@ describe.skipIf(!built)("ca-ui-mcp check_svelte and get_rules (#1583)", () => {
 	mkdirSync(join(cwd, "src"));
 	writeFileSync(join(cwd, "src/Bad.svelte"), BAD);
 	writeFileSync(join(cwd, "src/Good.svelte"), FIXED);
-	const client = new Client({ name: "test", version: "0.0.0" });
-	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin], cwd }));
-	}, 20_000);
-	afterAll(() => client.close());
-
-	const call = async (name: string, args: Record<string, unknown> = {}) => {
-		const res = (await client.callTool({ name, arguments: args })) as {
-			isError?: boolean;
-			content: { text: string }[];
-		};
-		return { error: res.isError === true, text: res.content[0]?.text ?? "" };
-	};
+	const { call, toolNames } = useMcpServer({ cwd });
 
 	it("lists both tools", async () => {
-		const names = (await client.listTools()).tools.map((t) => t.name);
+		const names = await toolNames();
 		expect(names).toContain("check_svelte");
 		expect(names).toContain("get_rules");
 	});

@@ -1,0 +1,14 @@
+id: test-dist-from-helper
+snapshots:
+  "const bin = join(import.meta.dir, \"../dist/bin/ca-ui-mcp.js\");":
+    labels:
+    - source: "\"../dist/bin/ca-ui-mcp.js\""
+      style: primary
+      start: 34
+      end: 60
+  "const dist = join(import.meta.dir, \"../../dist\");":
+    labels:
+    - source: "\"../../dist\""
+      style: primary
+      start: 35
+      end: 47

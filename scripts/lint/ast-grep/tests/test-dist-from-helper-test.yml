@@ -1,0 +1,7 @@
+id: test-dist-from-helper
+valid:
+  - const bin = join(DIST, "bin/ca-ui-mcp.js");
+  - const x = "../src/lib/dist-util.ts";
+invalid:
+  - const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
+  - const dist = join(import.meta.dir, "../../dist");

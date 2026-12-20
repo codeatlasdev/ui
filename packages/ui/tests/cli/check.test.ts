@@ -9,6 +9,7 @@ import { changedFiles, runCheck } from "../../src/cli/check/run.ts";
 import { checkSource, ParseError } from "../../src/cli/check/source.ts";
 import { checkSvelte } from "../../src/cli/check/tool.ts";
 import { svelteParser } from "../../src/cli/svelte-parse.ts";
+import { built as distBuilt, DIST } from "../_helpers/dist.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 /**
@@ -346,12 +347,12 @@ describe("check: work", () => {
 	});
 });
 
-const built = existsSync(join(import.meta.dir, "../dist/components.json"));
+const built = distBuilt("components.json");
 const ROOT = join(import.meta.dir, "../../../..");
 
 describe.skipIf(!built)("check: the real manifest and the docs demos", () => {
 	// The body of a skipped `describe` still runs to collect its tests: read the manifest only when it exists (#1609).
-	const real = built ? loadCatalog(join(import.meta.dir, "../dist")) : (undefined as never);
+	const real = built ? loadCatalog(DIST) : (undefined as never);
 	const demos = [...new Bun.Glob("site/src/demos/**/*.svelte").scanSync(ROOT)].sort();
 
 	it("reads every entry point, component and stable part of the built package", () => {

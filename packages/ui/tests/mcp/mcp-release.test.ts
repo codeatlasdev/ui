@@ -1,30 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { describe, expect, it } from "bun:test";
+import { mcpBuilt, useMcpServer } from "./mcp-server";
 
 // get_release over the real stdio server: needs `bun run build` (dist/bin + dist/releases.json).
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/releases.json"));
-
-describe.skipIf(!built)("ca-ui-mcp get_release (#620)", () => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-	});
-	afterAll(() => client.close());
-
-	const call = async (args: Record<string, unknown> = {}) => {
-		const res = (await client.callTool({ name: "get_release", arguments: args })) as {
-			isError?: boolean;
-			content: { text: string }[];
-		};
-		return { error: res.isError === true, text: res.content[0]?.text ?? "" };
-	};
+describe.skipIf(!mcpBuilt("releases.json"))("ca-ui-mcp get_release (#620)", () => {
+	const server = useMcpServer();
+	const call = (args: Record<string, unknown> = {}) => server.call("get_release", args);
 
 	it("is registered", async () => {
-		expect((await client.listTools()).tools.map((t) => t.name)).toContain("get_release");
+		expect(await server.toolNames()).toContain("get_release");
 	});
 
 	it("without a version returns the digest, newest first, each release linking its file", async () => {

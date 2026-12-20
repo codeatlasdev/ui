@@ -3,11 +3,11 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { caBrandPlugin } from "../../src/lib/integrations/vite.js";
+import { built as distBuilt, DIST } from "../_helpers/dist.ts";
 
-const DIST = join(import.meta.dir, "../dist");
 const VITE_ENTRY = join(DIST, "integrations/vite.js");
 // The checks of the published file need `bun run build:pkg`: `validate` (the land gate) builds first and runs them (#1354).
-const built = existsSync(VITE_ENTRY);
+const built = distBuilt("integrations/vite.js");
 
 describe("@codeatlasdev/ui/vite public surface (#185)", () => {
 	it("exports runBrand and brandUrls next to caBrandPlugin", async () => {

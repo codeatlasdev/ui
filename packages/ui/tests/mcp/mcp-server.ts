@@ -1,25 +1,23 @@
 import { afterAll, beforeAll } from "bun:test";
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { built, DIST } from "../_helpers/dist.ts";
 
-const dist = join(import.meta.dir, "../dist");
-const bin = join(dist, "bin/ca-ui-mcp.js");
+const bin = join(DIST, "bin/ca-ui-mcp.js");
 
 /** True when `bun run build` has produced the stdio server and every named `dist/` data file. */
-export const mcpBuilt = (...dataFiles: string[]) =>
-	existsSync(bin) && dataFiles.every((f) => existsSync(join(dist, f)));
+export const mcpBuilt = (...dataFiles: string[]) => built("bin/ca-ui-mcp.js", ...dataFiles);
 
 /**
- * Starts the real stdio server for the enclosing `describe` (closed after it) and returns its client plus
- * `call` (a tool's text and error flag) and `toolNames`.
+ * Starts the real stdio server for the enclosing `describe` (closed after it), in `cwd` when given, and returns
+ * its client plus `call` (a tool's text and error flag) and `toolNames`.
  */
-export function useMcpServer() {
+export function useMcpServer({ cwd }: { cwd?: string } = {}) {
 	const client = new Client({ name: "test", version: "0.0.0" });
 	beforeAll(async () => {
-		await client.connect(new StdioClientTransport({ command: "node", args: [bin] }));
-	});
+		await client.connect(new StdioClientTransport({ command: "node", args: [bin], cwd }));
+	}, 30_000);
 	afterAll(() => client.close());
 
 	const call = async (name: string, args: Record<string, unknown> = {}) => {

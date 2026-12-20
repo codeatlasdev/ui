@@ -1,13 +1,14 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { built as distBuilt, DIST } from "../_helpers/dist.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 afterAll(cleanTmp);
 
 // The built bin, not the function: the file walk (`collect`) lives in the CLI entry. Needs `bun run build`.
-const bin = join(import.meta.dir, "../dist/bin/codeatlas-ui.js");
-const built = existsSync(bin);
+const bin = join(DIST, "bin/codeatlas-ui.js");
+const built = distBuilt("bin/codeatlas-ui.js");
 
 function app(files: Record<string, string>) {
 	const dir = tmpDir("ca-mig-cli-");
