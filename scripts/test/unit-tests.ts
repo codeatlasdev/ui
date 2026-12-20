@@ -42,9 +42,19 @@ export function appendTimings(bunTimings: string, jsonl: string): void {
 export const unitTestArgs = (): string[] =>
 	process.platform === "win32" ? ["--timeout", String(WIN_TIMEOUT_MS)] : [];
 
-/** Environment for a `bun test` child started with `unitTestArgs()`. */
-export const unitTestEnv = (): Record<string, string> =>
-	process.platform === "win32" ? { CA_UNIT_TIMEOUT: String(WIN_TIMEOUT_MS) } : {};
+/**
+ * Environment for a `bun test` child started with `unitTestArgs()`, spread over `process.env`. Git hands a hook the
+ * repository it runs for (a push from a worktree sets GIT_DIR): unset, so a test's temporary repository is the one
+ * git reaches, in the hook as in `bun run test` (#1976). `undefined` drops the variable from the child.
+ */
+export const unitTestEnv = (): Record<string, string | undefined> => ({
+	GIT_DIR: undefined,
+	GIT_WORK_TREE: undefined,
+	GIT_INDEX_FILE: undefined,
+	GIT_OBJECT_DIRECTORY: undefined,
+	GIT_COMMON_DIR: undefined,
+	...(process.platform === "win32" ? { CA_UNIT_TIMEOUT: String(WIN_TIMEOUT_MS) } : {}),
+});
 
 if (import.meta.main) {
 	const record = process.env.CA_TEST_TIMINGS;

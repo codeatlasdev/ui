@@ -12,7 +12,7 @@ import { git, lines, run } from "../lib/proc.ts";
 import { unitTestArgs, unitTestEnv } from "../test/unit-tests.ts";
 import { isClean, isGated, treeOf } from "./gated.ts";
 
-const sh = (cmd: string, args: string[], env: Record<string, string> = {}) =>
+const sh = (cmd: string, args: string[], env: Record<string, string | undefined> = {}) =>
 	run(cmd, args, { inherit: true, check: false, env }).code;
 
 if (isClean() && isGated(treeOf())) {
