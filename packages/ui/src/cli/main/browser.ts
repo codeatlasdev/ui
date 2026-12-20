@@ -1,7 +1,7 @@
 // Commands that drive a browser: compare, audit (Playwright, the app's own) and pick (opens the gallery).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { PartsData } from "../../lib/testing/detectors/page.ts";
+import type { PartsData } from "../../lib/testing/parts.ts";
 import { runCompare } from "../compare.ts";
 import { parseIds, runPick } from "../pick.ts";
 import type { Command } from "./argv.ts";

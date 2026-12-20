@@ -73,8 +73,8 @@ export {
 	withNeedTable,
 } from "./manifest/skill.ts";
 export type { ManifestDataAttribute, ManifestPart, ManifestStyling } from "./manifest/styling.ts";
+export { extractClasses } from "./manifest/classes.ts";
 export {
-	extractClasses,
 	extractComponentTokens,
 	extractDataAttributes,
 	extractStyling,

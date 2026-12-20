@@ -10,11 +10,16 @@ export function registerPartsTools(server: McpServer): void {
 		"list_parts",
 		{
 			description:
-				"The official override surface of a component: stable ca-* parts (classes you may target in app CSS), component-scoped CSS variables and data-* attributes, plus the internal parts that may change in any release. Use it before writing a `.ca-*` selector: a part not listed as stable is not safe across releases (open an issue and mark the workaround). `component` is case-insensitive; without it, lists every component with its counts.",
+				"The official override surface of a component or a shipped style sheet: stable ca-* parts (classes you may target in app CSS), component-scoped CSS variables and data-* attributes, plus the internal parts that may change in any release. Use it before writing a `.ca-*` selector: a part not listed as stable is not safe across releases (open an issue and mark the workaround). `component` is case-insensitive and also takes a sheet (`prose`, `utilities`, `styles/text.css`); without it, lists every component and sheet with its counts.",
 			inputSchema: { component: z.string().optional() },
 		},
 		({ component }) => {
-			const all = partsFile.components;
+			const all = [
+				...partsFile.components,
+				...partsFile.stylesheets.map((s) => ({ ...s, variables: [] as string[], data: [] })),
+			];
+			/** `styles/prose.css` also answers to `prose`. */
+			const names = (name: string) => [name, name.replace(/^styles\/|\.css$/g, "")].map(squash);
 			if (!component)
 				return text(
 					[
@@ -26,7 +31,7 @@ export function registerPartsTools(server: McpServer): void {
 						),
 					].join("\n")
 				);
-			const hits = all.filter((c) => squash(c.name) === squash(component));
+			const hits = all.filter((c) => names(c.name).includes(squash(component)));
 			if (!hits.length) {
 				const near = all
 					.filter((c) => squash(c.name).includes(squash(component)))

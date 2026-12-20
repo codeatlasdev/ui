@@ -1426,4 +1426,16 @@ A ring with a colour of its own (a close button on a coloured alert, a control o
 
 ## Style sheets (materials, surface, marks, base, utilities)
 
+Classes the sheets add, listed with their sheet in `parts.json` (`stylesheets`) and accepted by `codeatlas-ui workarounds`:
+
+- `base.css`: `.ca-selectable` (text selection and the context menu back inside `nativeFeel()` chrome), `.ca-init` (the theme script sets it on `<html>` while the theme loads: no transition or animation).
+- `prose.css`: `.ca-prose-anchor` (the `#` link before a heading inside `.ca-prose`).
+- `marks.css`: `.ca-mark-underline` (a hand-drawn underline), `.ca-mark-note` (a hand-written note with an arrow).
+- `utilities.css`, table rows: `.ca-row-actions` (row actions shown on hover and focus), `.ca-row--selected`, `.ca-col-check` (the selection column), `.ca-col-actions` (the actions column).
+- `utilities.css`, buttons: `.ca-btn-danger`, `.ca-btn-danger-ghost`, `.ca-pricing-cta`.
+- `utilities.css`, rail: `.ca-rail-avatar`, `.ca-rail-btn--danger`.
+- `utilities.css`, avatar block of a profile form: `.ca-avatar-row`, `.ca-avatar-meta`, `.ca-avatar-hint`.
+- `utilities.css`, a dynamic bar: `.ca-bar-fill` (width from `--bar-w`), `.ca-bar-fill--warn`; and a compact header bar: `.ca-bar`, `.ca-bar__lead`, `.ca-bar__title`, `.ca-bar__sub` (hidden below a 600px container).
+- `utilities.css`: `.ca-sr-only--shell` (the page `<h1>` of `PageShell`, `AppForm`, `AppList` and `AppSettings` inside the app shell, visually hidden below 900px where the mobile header shows the title).
+
 Variables the global sheets read, each declared once on its rule and overridable from an app rule: `--ca-glow-blur` (`.glass-glow` halo blur, `16px`), `--ca-surface-flood` (how far the hover and press tint of an interactive surface paints, `999px`), `--ca-grain-jitter` (the step of the animated grain, `5px`), `--ca-mark-underline-gap` (gap above a hand-drawn underline, `0.06em`), `--ca-search-field-min` and `--ca-search-field-max` (width range of `.ca-search-field`, `180px` to `320px`), `--ca-zoom-floor` (`16px`, the font size below which iOS Safari zooms into a focused field; set on text inputs, `DocsSearch`, `PinInput`, the flow select, the pagination select and the static form control).

@@ -1,6 +1,7 @@
 // Commands that read or rewrite the app's source: lint, check, migrate, migrate-react, workarounds.
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import type { PartsData } from "../../lib/testing/parts.ts";
 import { loadCatalog } from "../check/catalog.ts";
 import { check as runCheck, spillTo } from "../check/command.ts";
 import { migrateReact } from "../migrate-react.ts";
@@ -13,7 +14,7 @@ import {
 	loadGuardConfig,
 	runGuard,
 } from "../ui-guard.ts";
-import { type PartsData, runWorkarounds } from "../workarounds.ts";
+import { runWorkarounds } from "../workarounds.ts";
 import type { Command } from "./argv.ts";
 
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css)$/;

@@ -2,12 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { explain } from "../../lib/rules/index.ts";
 import { DETECTORS, detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
-import {
-	detectPage,
-	PAGE_DETECTORS,
-	type PageLike,
-	type PartsData,
-} from "../../lib/testing/detectors/page.ts";
+import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
+import type { PartsData } from "../../lib/testing/parts.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";

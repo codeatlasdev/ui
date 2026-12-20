@@ -289,6 +289,13 @@ describe("extractClasses", () => {
 		const css = `/* .ca-comment */ .ca-a { } .ca-a:hover .ca-b { } :global(.ca-own) { } .ca-parent :global(.ca-foreign) { }`;
 		expect(extractClasses(css)).toEqual(["ca-a", "ca-b", "ca-own", "ca-parent"]);
 	});
+
+	// A comma inside :where() is not a selector-list comma: it cut a :global() apart and credited the
+	// component with another sheet's class (`.ca-table-wrap` under Markdown, #1808).
+	it("keeps a :global(:where(a, .b)) list whole", () => {
+		const css = `.ca-md[data-x] :global(:where(p, ul, .ca-table-wrap)) { } .ca-a, .ca-b:is(.ca-c, .ca-d) { }`;
+		expect(extractClasses(css)).toEqual(["ca-a", "ca-b", "ca-c", "ca-d", "ca-md"]);
+	});
 });
 
 describe("component tokens (#373)", () => {

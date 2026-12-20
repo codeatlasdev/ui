@@ -5,8 +5,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 // list_parts over the real stdio server: needs `bun run build` (dist/bin + dist/parts.json).
-const bin = join(import.meta.dir, "../dist/bin/ca-ui-mcp.js");
-const built = existsSync(bin) && existsSync(join(import.meta.dir, "../dist/parts.json"));
+const dist = join(import.meta.dir, "../../dist");
+const bin = join(dist, "bin/ca-ui-mcp.js");
+const built = existsSync(bin) && existsSync(join(dist, "parts.json"));
 
 describe.skipIf(!built)("ca-ui-mcp list_parts (#381)", () => {
 	const client = new Client({ name: "test", version: "0.0.0" });
@@ -37,6 +38,14 @@ describe.skipIf(!built)("ca-ui-mcp list_parts (#381)", () => {
 		expect(text).toMatch(/Internal \(may change in any release\): `ca-spin`/);
 		expect(text).toMatch(/Stable parts:[^\n]*`ca-spinner`/);
 		expect(text).toContain("breaking change");
+	});
+
+	it("answers for a shipped style sheet by its short name (#1808)", async () => {
+		const { error, text } = await call({ component: "prose" });
+		expect(error).toBe(false);
+		expect(text).toMatch(/## styles\/prose\.css \(@codeatlasdev\/ui\/styles\/global\.css\)/);
+		expect(text).toMatch(/Stable parts:[^\n]*`ca-code`[^\n]*`ca-prose`[^\n]*`ca-table-wrap`/);
+		expect((await call({ component: "styles/text.css" })).text).toContain("`ca-clamp`");
 	});
 
 	it("without a component lists every component with its part count", async () => {

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { buildManifest } from "../../scripts/build-manifest.ts";
+import { buildManifest, buildParts } from "../../scripts/build-manifest.ts";
 import { LIB } from "../../scripts/manifest/paths.ts";
 import { componentCss, extractStyling } from "../../scripts/manifest/styling.ts";
+import { unstableSelectors } from "../../src/cli/workarounds.ts";
+import { stablePartNames } from "../../src/lib/testing/parts.ts";
 
 // #1308: docs/css-api.md is the hand-written list of the public `ca-*` classes (AGENTS.md rule 9),
 // and it drifted: classes shipped in a component's CSS without a line there. Both directions are
@@ -129,5 +131,35 @@ describe("css-api.md drift (#1308)", () => {
 			if (declared.has(cls) || written(cls))
 				stale.push(`.${cls}: exists again, drop the exception`);
 		expect(stale).toEqual([]);
+	});
+
+	it("lists every class a style sheet adds", () => {
+		const listed = classesIn(doc);
+		const missing = buildParts(manifest).stylesheets.flatMap((s) =>
+			s.parts.filter((p) => p.stable && !listed.has(p.name)).map((p) => `${s.name}: .${p.name}`)
+		);
+		expect(missing).toEqual([]);
+	});
+});
+
+// The classes a shipped style sheet defines (Markdown output, utilities, `nativeFeel`'s opt-in) are as stable
+// as a component's: an app rule on them is not a workaround (#1800, #1808).
+describe("parts.json style sheets", () => {
+	const stable = stablePartNames(buildParts(manifest));
+
+	it("accepts app rules on the documented sheet classes", () => {
+		const css = [
+			".ca-prose :where(.ca-code, .ca-table-wrap) + :where(.ca-table-wrap, .ca-code) { margin-top: 0; }",
+			".ca-selectable { cursor: text; }",
+			".card .ca-clamp, .ca-truncate, .ca-measure { color: red; }",
+			".ca-sr-only, .ca-row-actions, .ca-btn-danger { color: red; }",
+		].join("\n");
+		expect(unstableSelectors(css, "app.css", stable).map((s) => s.name)).toEqual([]);
+	});
+
+	it("still flags an internal class", () => {
+		expect(unstableSelectors(".ca-x-bare-button { color: red; }", "app.css", stable)).toHaveLength(
+			1
+		);
 	});
 });

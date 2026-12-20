@@ -2,6 +2,7 @@
 import type { Manifest } from "./components.ts";
 import type { ManifestDemo } from "./demos.ts";
 import { API_PATHS, apiUrl } from "./paths.ts";
+import { type ManifestStylesheet, stylesheetParts } from "./stylesheets.ts";
 import type { ManifestDataAttribute, ManifestPart, ManifestStyling } from "./styling.ts";
 
 export function demosMarkdown(demos: ManifestDemo[]): string {
@@ -50,13 +51,16 @@ export interface PartsFile {
 		variables: string[];
 		data: ManifestDataAttribute[];
 	}[];
+	/** Classes a shipped style sheet adds (`.ca-prose`, `.ca-sr-only`, `.ca-selectable`): stable like a component's. */
+	stylesheets: ManifestStylesheet[];
 }
 
 const PARTS_RULE =
-	"A `ca-*` class owned by a component is a stable part: renaming or removing it is a breaking change. A `ca-x-*` class and every @keyframes name is internal and may change in any release. Variables and data attributes listed here are stable.";
+	"A `ca-*` class owned by a component or a shipped style sheet is a stable part: renaming or removing it is a breaking change. A `ca-x-*` class and every @keyframes name is internal and may change in any release. Variables and data attributes listed here are stable.";
 
 /** The stable override surface of every component that has one, for `parts.json`, `list_parts` and `workarounds`. */
 export function buildParts(m: Manifest): PartsFile {
+	const owned = new Set(m.components.flatMap((c) => c.styling.parts.map((p) => p.name)));
 	return {
 		name: m.name,
 		version: m.version,
@@ -64,13 +68,21 @@ export function buildParts(m: Manifest): PartsFile {
 		components: m.components
 			.filter((c) => c.styling.parts.length || c.styling.variables.length || c.styling.data.length)
 			.map((c) => ({ name: c.name, import: c.import, ...c.styling })),
+		stylesheets: stylesheetParts(owned),
 	};
 }
 
-/** Markdown of the override surface, one section per component. Deterministic. */
+/** Markdown of the override surface, one section per component, then one per style sheet. Deterministic. */
 export function partsMarkdown(m: Manifest): string {
 	const out = [PARTS_RULE, ""];
-	for (const c of buildParts(m).components) out.push(`## ${c.name}`, "", ...stylingLines(c));
+	const parts = buildParts(m);
+	for (const c of parts.components) out.push(`## ${c.name}`, "", ...stylingLines(c));
+	for (const s of parts.stylesheets)
+		out.push(
+			`## ${s.name} (\`${s.import}\`)`,
+			"",
+			...stylingLines({ ...s, variables: [], data: [] })
+		);
 	return `${out
 		.join("\n")
 		.replace(/\n{3,}/g, "\n\n")

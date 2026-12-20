@@ -19,6 +19,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-markdown` `ca-table-wrap`
+Parts: `ca-markdown`
 
 Data attributes: `data-align` (`center` `left` `right`), `data-size` (`compact`)

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { stablePartNames } from "../workarounds.ts";
+import { stablePartNames } from "../../lib/testing/parts.ts";
 
 /** The package name every check looks for in an import. */
 export const PACKAGE = "@codeatlasdev/ui";
