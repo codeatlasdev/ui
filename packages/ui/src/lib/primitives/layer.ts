@@ -1,5 +1,7 @@
-import { type Align, float, type Side } from "./floating.js";
+import type { Align, Side } from "./floating.js";
 import { opener, trapFocus } from "./focus.js";
+import { anchorInline } from "./layer-anchor-inline.js";
+import { anchorWithCss, anchorWithJs, type Placement, supportsAnchor } from "./layer-anchor.js";
 import { lockScroll } from "./scroll-lock.js";
 
 /**
@@ -86,6 +88,11 @@ export interface LayerHandle {
 	 * and inert until `close()` removes it. Idempotent; `close()` still has to be called.
 	 */
 	release?(): void;
+	/**
+	 * Modal only: the owner reopened it during its exit (a fast second press). Undoes `release()` on the same
+	 * node: modal, in the stack, scroll locked, focus trapped and placed again (#1789). No-op unless released.
+	 */
+	resume?(): void;
 	/** Remove the layer from the stack and the top layer. Idempotent. */
 	close(): void;
 }
@@ -252,199 +259,7 @@ export function onLayerChange(listener: (change: LayerChange) => void): () => vo
 	return () => document.removeEventListener("layerchange", handler);
 }
 
-/** CSS anchor positioning in the engine that is running (`position-area` is the part we rely on). */
-function supportsAnchor() {
-	return (
-		typeof CSS !== "undefined" &&
-		CSS.supports("position-area: bottom") &&
-		CSS.supports("anchor-name: --a")
-	);
-}
-
-let anchorSeq = 0;
-
-/** `position-area` for a side + alignment, matching floating-ui's `side-align` placement. */
-function areaFor(side: Side, align: Align) {
-	const span =
-		side === "top" || side === "bottom" ? ["span-right", "span-left"] : ["span-bottom", "span-top"];
-	return align === "center" ? side : `${side} ${align === "start" ? span[0] : span[1]}`;
-}
-
-const OPPOSITE: Record<Side, Side> = { top: "bottom", bottom: "top", left: "right", right: "left" };
-
-/** Which side of the anchor the layer ended up on, read from geometry (CSS fallbacks flip silently). */
-function resolvedSide(anchor: DOMRect, layer: DOMRect, wanted: Side): Side {
-	const above = layer.bottom <= anchor.top + 1;
-	const below = layer.top >= anchor.bottom - 1;
-	const left = layer.right <= anchor.left + 1;
-	const right = layer.left >= anchor.right - 1;
-	if (wanted === "top" || wanted === "bottom") return above ? "top" : below ? "bottom" : wanted;
-	return left ? "left" : right ? "right" : wanted;
-}
-
-interface Placement {
-	update(): void;
-	stop(): void;
-}
-
-/** Calls `sync` when the anchor or the layer resizes, or the page scrolls or resizes; returns the undo. */
-function follow(anchor: HTMLElement, node: HTMLElement, sync: () => void): () => void {
-	const ro = new ResizeObserver(sync);
-	for (const el of [anchor, node]) ro.observe(el);
-	const on = (listen: typeof removeEventListener) => {
-		listen("scroll", sync, true);
-		listen("resize", sync);
-	};
-	on(addEventListener);
-	return () => (ro.disconnect(), on(removeEventListener));
-}
-
-/** Anchors with CSS (`anchor-name` / `position-area` / `position-try-fallbacks`) and mirrors the resolved side onto `data-side`. */
-function anchorWithCss(node: HTMLElement, anchor: HTMLElement, o: LayerOptions): Placement {
-	const { side = "bottom", align = "start", sideOffset = 0, flip = true, sameWidth = false } = o;
-	const name = `--ca-anchor-${++anchorSeq}`;
-	const prevAnchorName = anchor.style.getPropertyValue("anchor-name");
-	anchor.style.setProperty("anchor-name", name);
-
-	node.style.setProperty("position-anchor", name);
-	node.style.setProperty("position-area", areaFor(side, align));
-	node.style.setProperty("inset", "auto");
-	node.style.setProperty("margin", "0");
-	node.style.setProperty(`margin-${OPPOSITE[side]}`, `${sideOffset}px`);
-	node.style.setProperty(
-		"position-try-fallbacks",
-		flip ? (side === "top" || side === "bottom" ? "flip-block" : "flip-inline") : "none"
-	);
-	node.style.setProperty("--ca-anchor-width", `${anchor.getBoundingClientRect().width}px`);
-	if (sameWidth) node.style.setProperty("width", "var(--ca-anchor-width)");
-
-	let frame = 0;
-	const sync = () => {
-		cancelAnimationFrame(frame);
-		frame = requestAnimationFrame(() => {
-			const a = anchor.getBoundingClientRect();
-			node.style.setProperty("--ca-anchor-width", `${a.width}px`);
-			node.dataset.side = resolvedSide(a, node.getBoundingClientRect(), side);
-			node.dataset.align = align;
-		});
-	};
-	sync();
-	const unfollow = follow(anchor, node, sync);
-
-	return {
-		update: sync,
-		stop() {
-			cancelAnimationFrame(frame);
-			unfollow();
-			if (prevAnchorName) anchor.style.setProperty("anchor-name", prevAnchorName);
-			else anchor.style.removeProperty("anchor-name");
-			for (const p of [
-				"position-anchor",
-				"position-area",
-				"inset",
-				"margin",
-				`margin-${OPPOSITE[side]}`,
-				"position-try-fallbacks",
-				"width",
-			])
-				node.style.removeProperty(p);
-		},
-	};
-}
-
-/** floating-ui path. The element is a `fixed` top-layer box, so `float()` positions it from the viewport origin. */
-function anchorWithJs(node: HTMLElement, anchor: HTMLElement, o: LayerOptions): Placement {
-	const handle = float(anchor, node, o);
-	return {
-		update: handle.update,
-		stop() {
-			handle();
-			for (const p of ["position", "inset", "margin", "translate", "width"])
-				node.style.removeProperty(p);
-		},
-	};
-}
-
-/**
- * Anchors an in-place (non-top-layer) element. It is `position: absolute` in its container, so the
- * position is the anchor's box relative to the node's offset parent, recomputed on resize/scroll.
- * Flipping and shifting stay inside the container, not the viewport.
- */
-function anchorInline(node: HTMLElement, anchor: HTMLElement, o: LayerOptions): Placement {
-	const { side = "bottom", align = "start", sideOffset = 0, flip = true, sameWidth = false } = o;
-	node.style.setProperty("position", "absolute");
-	node.style.setProperty("inset", "0 auto auto 0");
-	node.style.setProperty("margin", "0");
-	let frame = 0;
-	const place = () => {
-		const host = node.offsetParent instanceof HTMLElement ? node.offsetParent : document.body;
-		const h = host.getBoundingClientRect();
-		const a = anchor.getBoundingClientRect();
-		const n = node.getBoundingClientRect();
-		const room = {
-			top: a.top - h.top,
-			bottom: h.bottom - a.bottom,
-			left: a.left - h.left,
-			right: h.right - a.right,
-		};
-		const need = side === "top" || side === "bottom" ? n.height : n.width;
-		const wanted = room[side] - sideOffset;
-		const resolved: Side =
-			flip && wanted < need && room[OPPOSITE[side]] > room[side] ? OPPOSITE[side] : side;
-		const vertical = resolved === "top" || resolved === "bottom";
-		let x: number;
-		let y: number;
-		if (vertical) {
-			y =
-				resolved === "bottom"
-					? a.bottom - h.top + sideOffset
-					: a.top - h.top - n.height - sideOffset;
-			x =
-				align === "start"
-					? a.left - h.left
-					: align === "end"
-						? a.right - h.left - n.width
-						: a.left - h.left + (a.width - n.width) / 2;
-		} else {
-			x =
-				resolved === "right"
-					? a.right - h.left + sideOffset
-					: a.left - h.left - n.width - sideOffset;
-			y =
-				align === "start"
-					? a.top - h.top
-					: align === "end"
-						? a.bottom - h.top - n.height
-						: a.top - h.top + (a.height - n.height) / 2;
-		}
-		const maxX = Math.max(0, h.width - n.width);
-		const maxY = Math.max(0, h.height - n.height);
-		node.style.setProperty(
-			"translate",
-			`${Math.round(Math.min(Math.max(x, 0), maxX))}px ${Math.round(Math.min(Math.max(y, 0), maxY))}px`
-		);
-		node.style.setProperty("--ca-anchor-width", `${a.width}px`);
-		if (sameWidth) node.style.setProperty("width", "var(--ca-anchor-width)");
-		node.dataset.side = resolved;
-		node.dataset.align = align;
-	};
-	const sync = () => {
-		cancelAnimationFrame(frame);
-		frame = requestAnimationFrame(place);
-	};
-	place();
-	const unfollow = follow(anchor, node, sync);
-	return {
-		update: sync,
-		stop() {
-			cancelAnimationFrame(frame);
-			unfollow();
-			for (const p of ["position", "inset", "margin", "translate", "width", "--ca-anchor-width"])
-				node.style.removeProperty(p);
-		},
-	};
-}
-
+/** Where an anchored layer sits: in its container (`inline`), with CSS anchor positioning, or with floating-ui. */
 function placeAnchored(node: HTMLElement, o: LayerOptions): Placement {
 	const anchor = o.anchor;
 	if (!(anchor instanceof HTMLElement)) return { update() {}, stop() {} };
@@ -528,14 +343,20 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 	const { kind } = options;
 	if (options.inline) return openInline(el, options);
 	// Not `document.activeElement`: Safari leaves <body> or an ancestor focused after a tap on the opener.
-	const restoreTo = opener();
+	let restoreTo: HTMLElement | null = null;
 	// The opener's nearest focusable ancestor, read now: once the opener is removed it has no parent to ask.
-	const fallbackFocus = restoreTo?.parentElement?.closest<HTMLElement>(
-		"[tabindex], a[href], button, input, select, textarea"
-	);
+	let fallbackFocus: HTMLElement | null | undefined;
+	const readOpener = () => {
+		restoreTo = opener();
+		fallbackFocus = restoreTo?.parentElement?.closest<HTMLElement>(
+			"[tabindex], a[href], button, input, select, textarea"
+		);
+	};
+	readOpener();
 	const cleanups: Array<() => void> = [];
 	let closed = false;
 	let released = false;
+	let acquireModal: (() => void) | undefined;
 	let releaseModal: (() => void) | undefined;
 
 	const entry: Entry = {
@@ -576,9 +397,29 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 				marker.remove();
 			});
 		}
-		const unlock = lockScroll();
-		// Capture focus before showModal() moves it; restoration is ours, not the trap's.
-		const untrap = trapFocus(dialog, { initial: false, restore: false });
+		// Lock, trap and modality: taken on open and again on `resume()`, given back by `releaseModal`.
+		let unlock = () => {};
+		let untrap = () => {};
+		acquireModal = () => {
+			unlock = lockScroll();
+			// Capture focus before showModal() moves it; restoration is ours, not the trap's.
+			untrap = trapFocus(dialog, { initial: false, restore: false });
+			// Resumed: the plain, inert dialog `releaseModal` left becomes a modal one again.
+			if (dialog.inert) {
+				dialog.inert = false;
+				dialog.close();
+			}
+			if (!dialog.open) dialog.showModal();
+			// `showModal()` already focused an `[autofocus]` descendant: the app asked for that field, so the
+			// container does not take it back (#1229).
+			const autofocused =
+				dialog.contains(document.activeElement) &&
+				document.activeElement?.hasAttribute("autofocus");
+			if ((initialFocus === "container" || initialFocus === false) && !autofocused)
+				dialog.focus({ preventScroll: true });
+			else if (initialFocus instanceof HTMLElement) initialFocus.focus({ preventScroll: true });
+			onOpen?.(dialog);
+		};
 		releaseModal = () => {
 			unlock();
 			untrap();
@@ -590,16 +431,11 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 				dialog.show();
 			}
 		};
-		cleanups.push(unlock, untrap);
-		if (!dialog.open) dialog.showModal();
-		// `showModal()` already focused an `[autofocus]` descendant: the app asked for that field, so the
-		// container does not take it back (#1229).
-		const autofocused =
-			dialog.contains(document.activeElement) && document.activeElement?.hasAttribute("autofocus");
-		if ((initialFocus === "container" || initialFocus === false) && !autofocused)
-			dialog.focus({ preventScroll: true });
-		else if (initialFocus instanceof HTMLElement) initialFocus.focus({ preventScroll: true });
-		onOpen?.(dialog);
+		cleanups.push(
+			() => unlock(),
+			() => untrap()
+		);
+		acquireModal();
 
 		// Escape is owned by the stack's keydown path (it also covers Escape pressed while focus is in a
 		// nested popover). The native `cancel` that follows must only be stopped: letting it through would
@@ -641,16 +477,20 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 		});
 	}
 
-	stack.push(entry);
-	if (kind === "modal") {
-		// A modal that opens over already-open popovers/hints takes them in so they stay interactive
-		// above it. They also rank above it, so Escape reaches the menu first and the dialog second.
-		const adopted = stack.filter((other) => other.kind !== "modal");
-		for (const other of adopted) rehost(other);
-		stack.splice(0, stack.length, ...stack.filter((other) => other.kind === "modal"), ...adopted);
+	/** Into the stack (and the document listeners), then tells the hosts. */
+	function enter() {
+		stack.push(entry);
+		if (kind === "modal") {
+			// A modal that opens over already-open popovers/hints takes them in so they stay interactive
+			// above it. They also rank above it, so Escape reaches the menu first and the dialog second.
+			const adopted = stack.filter((other) => other.kind !== "modal");
+			for (const other of adopted) rehost(other);
+			stack.splice(0, stack.length, ...stack.filter((other) => other.kind === "modal"), ...adopted);
+		}
+		listen(true);
+		announce();
 	}
-	listen(true);
-	announce();
+	enter();
 
 	/** Out of the stack (and out of the document listeners when it was the last layer). */
 	function leave() {
@@ -686,6 +526,13 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 			releaseModal();
 			giveFocusBack();
 			announce();
+		},
+		resume() {
+			if (closed || !released || !acquireModal) return;
+			released = false;
+			readOpener();
+			acquireModal();
+			enter();
 		},
 		close() {
 			if (closed) return;

@@ -46,8 +46,10 @@ export function modalLayer(options: () => ModalLayerOptions) {
 				options().onDismiss(reason === "escape" ? "escape" : "outside"),
 		});
 		// The owner's `open` turned false: the exit animation plays, but the page must answer at once (#732).
+		// Turned true again before the exit ended (a fast second press): the same node is modal again (#1789).
 		$effect(() => {
 			if (options().closing === true) layer.release?.();
+			else layer.resume?.();
 		});
 		return () => layer.close();
 	};
