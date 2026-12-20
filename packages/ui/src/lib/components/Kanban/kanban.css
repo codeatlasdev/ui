@@ -104,7 +104,10 @@
   }
   .ca-kanban__fold:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
   .ca-kanban__fold .ca-kanban__count { order: -1; }
-  .ca-kanban__fold-name {
+  /* The stage name of a strip, written down its length. With rows the strip's head has room for the count only,
+     so each row's folded cell carries the name, decorative (the head's button is named) (#1820). */
+  .ca-kanban__fold-name,
+  .ca-kanban__cell[data-collapsed]::before {
     min-height: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -112,6 +115,17 @@
     writing-mode: vertical-rl;
     font-weight: var(--ca-font-weight-semibold);
   }
+  .ca-kanban__cell[data-collapsed]::before {
+    content: attr(data-label) / "";
+    position: absolute;
+    /* Physical sides: in vertical text the logical ones turn (block is the horizontal axis here). */
+    inset: var(--ca-space-2) 0;
+    margin: 0 auto;
+    width: fit-content;
+    color: var(--ca-text-secondary);
+    font-size: var(--ca-font-size-label);
+  }
+  .ca-kanban__board[data-dragging] .ca-kanban__cell[data-collapsed]::before { content: none; }
   .ca-kanban__board[data-dragging] .ca-kanban__fold { align-items: flex-start; padding-inline: var(--ca-space-3); }
   .ca-kanban__board[data-dragging] .ca-kanban__fold-name { writing-mode: horizontal-tb; }
   .ca-kanban__fold-drop { color: var(--ca-text-hint); font-size: var(--ca-font-size-caption); }
@@ -127,6 +141,8 @@
   @media (pointer: coarse) {
     .ca-kanban__col[data-collapsed] { width: var(--ca-touch-target); }
   }
+  /* A strip is its button: the quiet column's side padding would leave it 16px wide, under the 24px target (#1820). */
+  .ca-kanban--quiet .ca-kanban__col[data-collapsed] { padding-inline: 0; }
 
   /* ── Column header extras: status, count over limit, "+" and "…" ── */
   .ca-kanban__status { display: inline-flex; flex: none; width: calc(var(--ca-space-unit) * 3.5); height: calc(var(--ca-space-unit) * 3.5); color: var(--ca-kanban-color); }
@@ -594,6 +610,9 @@
     cursor: pointer;
   }
   .ca-kanban__tab[aria-selected='true'] { background: var(--ca-action-selected); color: var(--ca-text-primary); }
+  /* A long stage name ends in an ellipsis instead of pushing the strip; the selected tab shows it whole (#1820). */
+  .ca-kanban__tab-label { max-inline-size: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ca-kanban__tab[aria-selected='true'] .ca-kanban__tab-label { max-inline-size: none; }
   .ca-kanban__dot {
     width: var(--ca-space-2);
     height: var(--ca-space-2);

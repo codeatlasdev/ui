@@ -1136,7 +1136,7 @@
             <div class="ca-kanban__cells" role="row" hidden={rfolded}>
               {#each boardColumns as c (c.id)}
                 {@const folded = isCollapsed(c)}
-                <div class="ca-kanban__cell" role="cell" data-collapsed={folded ? '' : undefined} style:--ca-kanban-color={c.color}>
+                <div class="ca-kanban__cell" role="cell" data-collapsed={folded ? '' : undefined} data-label={folded ? c.label : undefined} style:--ca-kanban-color={c.color}>
                   {@render list(c, r, folded)}
                 </div>
               {/each}
