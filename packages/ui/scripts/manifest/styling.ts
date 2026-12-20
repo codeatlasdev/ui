@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { walkFiles } from "../../src/cli/paths.ts";
+import { importedCssPaths } from "../css-imports.ts";
 import { type AppliedIndex, appliedIndex, isApplied, reachableSources } from "./applied.ts";
 import { LIB } from "./paths.ts";
 
@@ -33,12 +34,10 @@ function ownCss(src: string): string {
 
 /** The local `.css` sheets a component imports. */
 export function importedCss(src: string, dir: string): string {
-	const css: string[] = [];
-	for (const m of src.matchAll(/import\s+['"](\.[^'"]+\.css)['"]/g)) {
-		const file = join(dir, m[1]);
-		if (existsSync(file)) css.push(readFileSync(file, "utf8"));
-	}
-	return css.join("\n");
+	return importedCssPaths(src, dir)
+		.filter((file) => existsSync(file))
+		.map((file) => readFileSync(file, "utf8"))
+		.join("\n");
 }
 
 /** CSS text of a component: its `<style>` blocks plus every local `.css` it imports. */
