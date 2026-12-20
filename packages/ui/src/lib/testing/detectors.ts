@@ -2,7 +2,10 @@ import { RAW_TEXT } from "../utils/raw-text.js";
 import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
+import type { ShiftLog } from "./detectors/shifts.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
+
+export { observeShifts } from "./detectors/shifts.js";
 
 /**
  * UI detectors (#1290): `@codeatlasdev/ui/testing/detectors`. Checks that run on ANY page (nothing here
@@ -140,145 +143,6 @@ export type DetectOptions = Partial<DetectorThresholds> & {
 export interface PlaywrightPageLike {
 	evaluate: (fn: (arg: never) => unknown, arg?: unknown) => Promise<unknown>;
 	keyboard: { press: (key: string) => Promise<void> };
-}
-
-interface ShiftLog {
-	total: number;
-	/** `el` is the moved element; `detect` names it with the page's one selector when it reads the log (#1757). */
-	entries: { value: number; el?: Element | null; selector?: string | null; rect?: DOMRectInit }[];
-	native: boolean;
-}
-
-/**
- * Records every layout shift with the node that moved, for the `cls` detector. Register it in the
- * page BEFORE it loads (`await page.addInitScript(observeShifts)`) so the shifts of the load are
- * seen; in a DOM test call it once, before the content that shifts is added. It counts the shifts
- * from the moment it runs.
- *
- * Chromium reports them itself (`layout-shift` entries, with the moved nodes). WebKit has no such
- * entry type, so there the same quantity is measured by hand, following the spec: once per frame,
- * the outermost in-flow box that moved (a block that moves takes its children along, they are not
- * counted again) scores the viewport share of its old and new place times the longest distance it
- * moved over the viewport's longer side. Boxes are compared in DOCUMENT coordinates, because
- * scrolling moves everything in the viewport and shifts nothing. The moved box with the largest
- * area is the source. Moves within 500ms of a pointer or key input are expected and are not counted,
- * like the native ones.
- *
- * Self-contained (Playwright serialises it): it uses nothing from outside this function.
- */
-export function observeShifts(): void {
-	const w = window as unknown as { __caShifts?: ShiftLog };
-	if (w.__caShifts) return;
-	const rec: ShiftLog = { total: 0, entries: [], native: false };
-	w.__caShifts = rec;
-	if (PerformanceObserver.supportedEntryTypes?.includes("layout-shift")) {
-		rec.native = true;
-		new PerformanceObserver((list) => {
-			for (const e of list.getEntries() as unknown as {
-				value: number;
-				hadRecentInput: boolean;
-				sources?: { node: Node | null; currentRect: DOMRectReadOnly }[];
-			}[]) {
-				if (e.hadRecentInput) continue;
-				rec.total += e.value;
-				const s = (e.sources ?? []).find((x) => x.node && x.node.nodeType === 1) ?? e.sources?.[0];
-				const r = s?.currentRect;
-				rec.entries.push({
-					value: e.value,
-					el: s?.node?.nodeType === 1 ? (s.node as Element) : null,
-					rect: r ? { x: r.x, y: r.y, width: r.width, height: r.height } : undefined,
-				});
-			}
-		}).observe({ type: "layout-shift" });
-		return;
-	}
-	// Fallback (WebKit): sample the boxes in the viewport once per frame.
-	let lastInput = -1e9;
-	for (const t of ["pointerdown", "keydown", "touchstart", "mousedown"])
-		addEventListener(t, () => (lastInput = performance.now()), { capture: true, passive: true });
-	type Pos = { top: number; bottom: number; left: number; right: number };
-	type Moved = { el: Element; o: Pos; r: Pos; area?: number };
-	let prev = new Map<Element, Pos>();
-	const tick = () => {
-		const vw = innerWidth;
-		const vh = innerHeight;
-		const now = new Map<Element, Pos>();
-		const moved: Moved[] = [];
-		const sx = scrollX;
-		const sy = scrollY;
-		const doc = (b: DOMRect): Pos => ({
-			top: b.top + sy,
-			bottom: b.bottom + sy,
-			left: b.left + sx,
-			right: b.right + sx,
-		});
-		// In the viewport NOW, in document coordinates (a box that scrolled out is not on screen).
-		const inView = (b: Pos) =>
-			b.bottom - sy > 0 && b.top - sy < vh && b.right - sx > 0 && b.left - sx < vw;
-		const walk = (el: Element) => {
-			for (const c of el.children) {
-				if (/^(SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE|HEAD)$/.test(c.tagName)) continue;
-				const cs = getComputedStyle(c);
-				if (
-					cs.display === "none" ||
-					cs.visibility === "hidden" ||
-					cs.position === "fixed" ||
-					cs.position === "absolute"
-				)
-					continue;
-				const b = c.getBoundingClientRect();
-				if (b.width <= 0 || b.height <= 0) continue;
-				const r = doc(b);
-				now.set(c, r);
-				const o = prev.get(c);
-				if (o && (o.top !== r.top || o.left !== r.left) && (inView(o) || inView(r))) {
-					moved.push({ el: c, o, r });
-					// Its children moved with it: do not count them again.
-					for (const d of c.querySelectorAll("*")) {
-						const dr = d.getBoundingClientRect();
-						if (dr.width > 0) now.set(d, doc(dr));
-					}
-					continue;
-				}
-				walk(c);
-			}
-		};
-		if (document.body) walk(document.body);
-		if (moved.length && performance.now() - lastInput >= 500) {
-			// One frame, one score: the viewport share of every moved box (old and new place) times
-			// the longest distance any of them travelled over the viewport's longer side.
-			let area = 0;
-			let dist = 0;
-			let worst: Moved = moved[0];
-			for (const m of moved) {
-				const top = Math.max(0, Math.min(m.o.top, m.r.top) - sy);
-				const bottom = Math.min(vh, Math.max(m.o.bottom, m.r.bottom) - sy);
-				const left = Math.max(0, Math.min(m.o.left, m.r.left) - sx);
-				const right = Math.min(vw, Math.max(m.o.right, m.r.right) - sx);
-				const a = Math.max(0, bottom - top) * Math.max(0, right - left);
-				area += a;
-				dist = Math.max(dist, Math.abs(m.r.top - m.o.top), Math.abs(m.r.left - m.o.left));
-				if (worst.area === undefined || a >= worst.area) worst = { ...m, area: a };
-			}
-			const value = Math.min(1, area / (vw * vh)) * (dist / Math.max(vw, vh));
-			if (value > 0) {
-				rec.total += value;
-				rec.entries.push({
-					value,
-					el: worst.el,
-					rect: {
-						x: worst.r.left,
-						y: worst.r.top,
-						width: worst.r.right - worst.r.left,
-						height: worst.r.bottom - worst.r.top,
-					},
-				});
-			}
-		}
-		prev = now;
-		requestAnimationFrame(tick);
-	};
-	requestAnimationFrame(tick);
 }
 
 /** A control `focus-after-tap` activates. */
@@ -769,11 +633,15 @@ function inPage([only, o, rawText]: [
 	// `data-state="empty"`) or a short text that says there is nothing ("No ...", "Nenhum ...",
 	// "Ninguém ...", "Sem ..."). One empty state that fills a whole painted grid card (>= 120px) among
 	// other children is the same finding: they are one line, "Nothing pending in A, B and C". The label of a
-	// control ("No literal 100vh" on a button) names an action or an item, never an empty state.
+	// control ("No literal 100vh" on a button) names an action or an item, never an empty state. The parts of
+	// one empty state (a BEM element `empty__title`, the children of a marked block) are that one state, never
+	// several (#1905).
 	if (want("repeated-empty")) {
 		const EMPTY_TEXT = /^(no |none\b|nobody|nothing|empty\b|nenhum|ningu[eé]m|nada\b|sem )/i;
+		// `empty` as the block or a modifier, not followed by `__` (then the class names a part of it).
+		const EMPTY_CLASS = /(^|[-_])empty($|-|_(?!_))/i;
 		const marker = (el: El) =>
-			[...el.classList].some((c) => /(^|[-_])empty($|[-_])/i.test(c)) ||
+			[...el.classList].some((c) => EMPTY_CLASS.test(c)) ||
 			el.hasAttribute("data-empty") ||
 			el.getAttribute("data-state") === "empty" ||
 			(ownText(el).length <= 60 &&
@@ -787,6 +655,7 @@ function inPage([only, o, rawText]: [
 		for (const p of parents) {
 			const cs = getComputedStyle(p);
 			if (!(/grid|flex/.test(cs.display) || /^(UL|OL)$/.test(p.tagName))) continue;
+			if (marker(p)) continue;
 			const kids = [...p.children].filter((k) => vis.includes(k));
 			if (kids.length < 2) continue;
 			const empties = kids.filter(isEmptyTile);
@@ -1272,7 +1141,9 @@ function inPage([only, o, rawText]: [
 	// `statusActionShare` as tall as a painted, enabled button in the same region (its parent, or
 	// the parent's parent when the parent holds no button) and within `statusActionNearPx` of it
 	// looks like one more button: a status is smaller and quieter than the actions beside it. A
-	// button farther away in the same panel is not compared with it.
+	// button farther away in the same panel is not compared with it. The class token alone is no proof
+	// (#1868): a box that holds controls or is taller than three lines of its text is a panel
+	// (`pill-popover`), not a status.
 	if (want("status-as-action")) {
 		const CTRL = "button,[role=button],input[type=submit],input[type=button]";
 		const STATUS = /(^|[-_])(badge|chip|pill|tag|status)($|[-_])/i;
@@ -1284,19 +1155,25 @@ function inPage([only, o, rawText]: [
 					b.getAttribute("aria-disabled") !== "true" &&
 					paints(b)
 			);
+		const ACT = `${CTRL},a,input,select,textarea,summary`;
 		for (const el of vis) {
-			if (el.matches(`${CTRL},a,input,select,textarea,summary`) || el.closest("button,a")) continue;
+			if (el.matches(ACT) || el.closest("button,a")) continue;
 			if (!(el.getAttribute("role") === "status" || [...el.classList].some((c) => STATUS.test(c))))
 				continue;
-			if (!paints(el)) continue;
+			const r = el.getBoundingClientRect();
+			const h = r.height;
+			if (
+				!paints(el) ||
+				el.querySelector(ACT) ||
+				h > 3 * (px(getComputedStyle(el).lineHeight) || 20)
+			)
+				continue;
 			let region = el.parentElement;
 			let near = region ? buttons(region) : [];
 			if (!near.length && region?.parentElement && region.parentElement !== document.body) {
 				region = region.parentElement;
 				near = buttons(region);
 			}
-			const r = el.getBoundingClientRect();
-			const h = r.height;
 			const twin = near.find((b) => {
 				const br = b.getBoundingClientRect();
 				const dx = Math.max(0, br.left - r.right, r.left - br.right);
