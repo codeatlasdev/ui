@@ -2,7 +2,8 @@
   import { devContrast } from '../../utils/dev-contrast.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chip } from '../../i18n/groups/chip.js';
-  import type { IconComponent as IconType } from '../../types.js';
+  import type { IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import { X } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   const t = useMessages(chip);
@@ -11,7 +12,7 @@
   interface Props
     extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'children' | 'onclick' | 'role' | 'tabindex' | 'aria-pressed'> {
     label: string;
-    icon?: IconType;
+    icon?: IconSource;
     deletable?: boolean;
     ondelete?: () => void;
     selected?: boolean;
@@ -25,7 +26,7 @@
 
   let {
     label,
-    icon: IconComponent,
+    icon,
     deletable = false,
     ondelete,
     selected = false,
@@ -62,10 +63,8 @@
   inert={skeleton || undefined}
   onkeydown={(e) => { rest.onkeydown?.(e); if (onclick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onclick(); } }}
 >
-  {#if IconComponent}
-    <span class="ca-chip__icon" aria-hidden="true">
-      <IconComponent size={14} stroke-width={1.75} />
-    </span>
+  {#if icon}
+    <span class="ca-chip__icon" aria-hidden="true"><IconSlot {icon} size={14} stroke-width={1.75} /></span>
   {/if}
   <span class="ca-chip__label">{label}</span>
   {#if deletable}

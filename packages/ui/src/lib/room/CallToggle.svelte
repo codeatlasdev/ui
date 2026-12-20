@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HTMLButtonAttributes } from 'svelte/elements';
-  import type { IconComponent } from '../types.js';
+  import type { IconSource } from '../types.js';
+  import IconSlot from '../components/IconSlot.svelte';
 
   /**
    * CallToggle: one button of `CallControls` (#668). With `pressed` it is a toggle (`aria-pressed`);
@@ -8,7 +9,7 @@
    * same whatever the state ("Microphone", not "Mute"): the state is `pressed`.
    */
   interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'aria-label' | 'aria-pressed'> {
-    icon: IconComponent;
+    icon: IconSource;
     label: string;
     /** Makes it a toggle. `true` means the thing is on (microphone on, camera on). */
     pressed?: boolean;
@@ -19,7 +20,7 @@
     class?: string;
   }
   let {
-    icon: Icon,
+    icon,
     label,
     pressed,
     danger = false,
@@ -39,7 +40,7 @@
   data-danger={danger ? '' : undefined}
   data-compact={compact ? '' : undefined}
 >
-  <Icon size={compact ? 18 : 20} />
+  <IconSlot {icon} size={compact ? 18 : 20} />
 </button>
 
 <style>

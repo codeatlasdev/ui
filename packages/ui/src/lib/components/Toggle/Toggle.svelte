@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
-  import type { IconComponent } from '../../types.js';
+  import type { IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import { devWarn } from '../../utils/dev-warn.js';
   import '../ToggleGroup/toggle-group.css';
 
@@ -10,7 +11,7 @@
     pressed?: boolean;
     /** Visible text. Without it the toggle is icon-only and needs `aria-label`. */
     label?: string;
-    icon?: IconComponent;
+    icon?: IconSource;
     size?: 'sm' | 'md';
     variant?: 'outlined' | 'ghost';
     disabled?: boolean;
@@ -23,7 +24,7 @@
   let {
     pressed = $bindable(false),
     label,
-    icon: Icon,
+    icon,
     size = 'md',
     variant = 'outlined',
     disabled = false,
@@ -57,7 +58,7 @@
     class="ca-toggle-group__item ca-toggle {className}"
     onclick={toggle}
   >
-    {#if Icon}<Icon size={size === 'sm' ? 14 : 16} stroke-width={2} />{/if}
+    {#if icon}<IconSlot {icon} size={size === 'sm' ? 14 : 16} stroke-width={2} />{/if}
     {#if label}<span>{label}</span>{/if}
     {@render children?.()}
   </button>

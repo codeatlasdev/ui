@@ -55,7 +55,7 @@ For the header of an app, a group button takes an `icon`, a `badge` count and `c
 
 <Props for="NavigationMenuItem" rows={[
   { name: "label", type: "string", description: "Text of the disclosure button." },
-  { name: "icon", type: "IconComponent", description: "Icon before the label, decorative." },
+  { name: "icon", type: "IconSource", description: "Icon before the label, decorative. A snippet is drawn as written." },
   { name: "current", type: "boolean", default: "false", description: "This group holds the current page: sets `aria-current=\"true\"` and `data-current` on the button (filled with the brand color in the `pill`)." },
   { name: "badge", type: "number | string", description: "A count after the label, part of the button's name as a bare number." },
   { name: "columns", type: "1 | 2", description: "Columns of the panel. Default: two when it holds two or more sections, else one." },
@@ -69,7 +69,7 @@ For the header of an app, a group button takes an `icon`, a `badge` count and `c
   { name: "href", type: "string", description: "Link target. Every other anchor attribute is forwarded." },
   { name: "current", type: "boolean", default: "false", description: "The link is the current page: sets `aria-current=\"page\"`." },
   { name: "description", type: "string", description: "A second line under the title, part of the accessible name. Use it on panel links." },
-  { name: "icon", type: "IconComponent", description: "Icon in a block before the title, decorative; the block is filled with the brand color when the link is current." },
+  { name: "icon", type: "IconSource", description: "Icon in a block before the title, decorative; the block is filled with the brand color when the link is current. A snippet is drawn as written." },
   { name: "badge", type: "number | string", description: "A count after the title (unread items), part of the link's name as a bare number." },
   { name: "children", type: "Snippet", description: "The link title." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes on the link." },

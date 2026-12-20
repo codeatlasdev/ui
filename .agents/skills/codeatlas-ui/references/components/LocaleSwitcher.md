@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("LocaleSwitcher")` (MCP
 | `label?` | `string` |  | Accessible name prefix. Default "Language" (localized). |
 | `align?` | `'start' \| 'center' \| 'end'` | `'end'` |  |
 | `size?` | `'sm' \| 'md'` | `'md'` | `sm` is the compact trigger for a dense bar: `--ca-control-height-sm` and the caption size. Every `--ca-locale-*` token still wins. Default `md`. |
-| `icon?` | `IconComponent` | `Globe` | Leading icon, any component that renders an `svg` (a Lucide icon). Default `Globe`. |
+| `icon?` | `IconSource` | `Globe` | Leading icon, any component that renders an `svg` (a Lucide icon). Default `Globe`. |
 | `class?` | `string` | `''` |  |
 
 Parts: `ca-locale` `ca-locale--compact` `ca-locale--sm` `ca-locale__code` `ca-locale__name`

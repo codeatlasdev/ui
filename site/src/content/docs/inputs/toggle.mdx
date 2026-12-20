@@ -27,7 +27,7 @@ An icon-only toggle has no text to name it: pass `aria-label`. Without a `label`
 <Props rows={[
   { name: "pressed", type: "boolean", default: "false", description: "Bindable. `true` while pressed (`aria-pressed`)." },
   { name: "label", type: "string", description: "Visible text. Without it the toggle is icon-only and needs `aria-label`." },
-  { name: "icon", type: "IconComponent", description: "Icon before the label, 14px for `sm` and 16px for `md`." },
+  { name: "icon", type: "IconSource", description: "Icon before the label, 14px for `sm` and 16px for `md`. A snippet is drawn as written." },
   { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Button height." },
   { name: "variant", type: "'outlined' | 'ghost'", default: "'outlined'", description: "`outlined` draws the group frame around the button; `ghost` is the bare button." },
   { name: "disabled", type: "boolean", default: "false", description: "Cannot be pressed and leaves the tab order." },

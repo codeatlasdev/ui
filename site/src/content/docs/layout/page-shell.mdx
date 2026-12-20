@@ -98,7 +98,7 @@ Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and cen
 
 <Props rows={[
   { name: "title", type: "string", description: "Page title." },
-  { name: "icon", type: "IconComponent", description: "Icon in a decorative tile before the title (`--ca-page-icon-size`, `--ca-page-icon-bg`)." },
+  { name: "icon", type: "IconSource", description: "Icon in a decorative tile before the title (`--ca-page-icon-size`, `--ca-page-icon-bg`). A snippet is drawn as written." },
   { name: "count", type: "number | string", description: "A subtle `Badge` after the title. Part of the heading's accessible name (\"Deals, 128\"). `0` shows." },
   { name: "titleExtra", type: "Snippet", description: "Inline with the title, after the count (a status badge, a chip)." },
   { name: "description", type: "string", description: "Supporting text under the title." },

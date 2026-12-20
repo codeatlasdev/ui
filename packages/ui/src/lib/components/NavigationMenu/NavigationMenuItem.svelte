@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
-  import { getContext, setContext } from 'svelte';
+  import { getContext, setContext, type Snippet } from 'svelte';
   import { ChevronDown } from '@lucide/svelte';
   import { createAttachmentKey } from 'svelte/attachments';
   import { focusables, modalBlocks } from '../../primitives/index.js';
-  import type { IconComponent } from '../../types.js';
+  import type { IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import { DEV } from 'esm-env';
   import { type NavBadgeTone, warnToneLabel } from '../AppShell/types.js';
   import { uid } from '../../utils/index.js';
@@ -16,7 +16,7 @@
     /** Text of the disclosure button. */
     label: string;
     /** Icon before the label (decorative: the label stays the name). */
-    icon?: IconComponent;
+    icon?: IconSource;
     /** This group holds the current page: the button is marked (`aria-current`, `data-current`) and, in the `pill`, filled with the brand color. */
     current?: boolean;
     /** A count after the label (unread items). It is part of the button's name as a bare number. */
@@ -38,7 +38,7 @@
   let {
     class: className = '',
     label,
-    icon: Icon,
+    icon,
     current = false,
     badge,
     badgeTone,
@@ -170,8 +170,8 @@
       if (open && panel) nav.aim(last ?? { x: e.clientX, y: e.clientY }, panel.getBoundingClientRect());
     }}
   >
-    {#if Icon}<span class="ca-navmenu__icon" aria-hidden="true"><Icon size={16} /></span>{/if}
-    <span class="ca-navmenu__label" class:ca-sr-only={Icon && !current && nav.labels === 'current'}>{label}</span>
+    {#if icon}<span class="ca-navmenu__icon" aria-hidden="true"><IconSlot {icon} size={16} /></span>{/if}
+    <span class="ca-navmenu__label" class:ca-sr-only={icon && !current && nav.labels === 'current'}>{label}</span>
     {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge" data-tone={badgeTone} aria-hidden={badgeLabel ? 'true' : undefined}>{badge}</span>{#if badgeLabel}<span class="ca-sr-only">, {badgeLabel}</span>{/if}{/if}
     <ChevronDown class="ca-navmenu__chevron" size={14} aria-hidden="true" />
   </button>

@@ -55,7 +55,7 @@ A chip is 28px tall and gets its 44px touch target from an invisible overhang. A
 
 <Props for="Chip" title="Chip props" rows={[
   { name: "label", type: "string", description: "Text content of the chip. Required." },
-  { name: "icon", type: "Component", default: "undefined", description: "Icon component rendered before the label." },
+  { name: "icon", type: "IconSource", default: "undefined", description: "Icon component rendered before the label, at 14px. A snippet (`{#snippet icon()}…{/snippet}`) is drawn as written." },
   { name: "variant", type: "'default' | 'success' | 'error' | 'warning' | 'info' | 'brand'", default: "'default'", description: "Color variant." },
   { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Chip size." },
   { name: "selected", type: "boolean", default: "false", description: "Selected visual state, exposed as `aria-pressed` on interactive chips." },

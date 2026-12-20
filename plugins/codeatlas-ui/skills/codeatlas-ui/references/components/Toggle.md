@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("Toggle")` (MCP) answer
 |---|---|---|---|
 | `pressed?` | `boolean` | `false` | `bind:` Bindable. `true` while the toggle is pressed (`aria-pressed`). |
 | `label?` | `string` |  | Visible text. Without it the toggle is icon-only and needs `aria-label`. |
-| `icon?` | `IconComponent` |  |  |
+| `icon?` | `IconSource` |  |  |
 | `size?` | `'sm' \| 'md'` | `'md'` |  |
 | `variant?` | `'outlined' \| 'ghost'` | `'outlined'` |  |
 | `disabled?` | `boolean` | `false` |  |

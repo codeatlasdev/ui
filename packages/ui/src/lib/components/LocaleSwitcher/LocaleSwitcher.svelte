@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ChevronDown, Globe } from '@lucide/svelte';
-  import type { IconComponent } from '../../types.js';
+  import type { IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { localeSwitcher } from '../../i18n/groups/localeSwitcher.js';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
@@ -43,7 +44,7 @@
      */
     size?: 'sm' | 'md';
     /** Leading icon, any component that renders an `svg` (a Lucide icon). Default `Globe`. */
-    icon?: IconComponent;
+    icon?: IconSource;
     class?: string;
   }
 
@@ -56,7 +57,7 @@
     label,
     align = 'end',
     size = 'md',
-    icon: Icon = Globe,
+    icon = Globe,
     class: className = '',
   }: Props = $props();
 
@@ -91,7 +92,7 @@
       aria-busy={busy || undefined}
       disabled={busy}
     >
-      <Icon class="ca-locale__icon" />
+      <IconSlot {icon} class="ca-locale__icon" />
       <span class="ca-sr-only">{name}:</span>
       <span class="ca-locale__name" lang={current?.lang ?? current?.value}>{current?.label}</span>
       <span class="ca-locale__code" lang={current?.lang ?? current?.value}>{code(current)}</span>

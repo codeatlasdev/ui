@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { HeadingLevel, IconComponent } from '../../types.js';
+  import type { HeadingLevel, IconSource } from '../../types.js';
+  import IconSlot from '../IconSlot.svelte';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
   import ExternalLink from '../ExternalLink/ExternalLink.svelte';
   import EmptyScene, { type EmptySceneName } from './EmptyScene.svelte';
@@ -9,7 +10,7 @@
   /** Other attributes go to the root `<div>`; a `role` or `aria-label` replaces the default `status` named by `title`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'title'> {
     /** Lucide icon component */
-    icon?:        IconComponent;
+    icon?:        IconSource;
     title:        string;
     /**
      * A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`,
@@ -59,7 +60,7 @@
     children?:    Snippet;
   }
 
-  let { icon: Icon, title, scene, art, sceneSize = 'md', sceneLabel, headingLevel, variant = 'default', size = 'default', description, display = false, bare = false, actionsFill = false, actions, guide, children, class: className = '', ...rest }: Props = $props();
+  let { icon, title, scene, art, sceneSize = 'md', sceneLabel, headingLevel, variant = 'default', size = 'default', description, display = false, bare = false, actionsFill = false, actions, guide, children, class: className = '', ...rest }: Props = $props();
 
   // Read once at init: context lookups are only valid during component initialisation.
   const inheritedLevel = sectionHeadingLevel(5);
@@ -84,10 +85,8 @@
         <EmptyScene name={scene} label={sceneLabel} still={sceneSize === 'sm'} />
       {/if}
     </div>
-  {:else if Icon}
-    <div class="ca-empty__icon" aria-hidden="true">
-      <Icon size={iconSize} stroke-width={row ? 2 : 1.5} />
-    </div>
+  {:else if icon}
+    <div class="ca-empty__icon" aria-hidden="true"><IconSlot {icon} size={iconSize} stroke-width={row ? 2 : 1.5} /></div>
   {/if}
   <svelte:element this={row ? 'p' : `h${level}`} class="ca-empty__title" class:ca-empty__title--display={display && !row}>{title}</svelte:element>
   {#if description}

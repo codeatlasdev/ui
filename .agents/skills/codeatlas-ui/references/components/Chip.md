@@ -8,7 +8,7 @@ The installed package outranks this file: `get_component("Chip")` (MCP) answers 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  |  |
-| `icon?` | `IconType` |  |  |
+| `icon?` | `IconSource` |  |  |
 | `deletable?` | `boolean` | `false` |  |
 | `ondelete?` | `() => void` |  |  |
 | `selected?` | `boolean` | `false` |  |
