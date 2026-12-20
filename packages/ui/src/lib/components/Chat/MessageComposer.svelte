@@ -14,6 +14,7 @@
   import ComposerAttachment from './ComposerAttachment.svelte';
   import { caretRect } from './caret.js';
   import { formatBytes } from '../../utils/format.js';
+  import { filePreviews } from '../../utils/file-previews.svelte.js';
   import { ComposerSuggestions } from './composer-suggestions.svelte.js';
   import {
     clearDraft,
@@ -52,8 +53,14 @@
     value?: string;
     /** Bindable. The files waiting to be sent (pasted, dropped, attached). Cleared after a send. */
     files?: File[];
-    /** Characters allowed. Shows an `n/max` counter and stops typing at the limit. */
+    /** Characters allowed. Stops typing at the limit; `showCount` says when the `n/max` counter shows. */
     maxLength?: number;
+    /** The `n/max` counter of `maxLength`: `'near'` once 10% (at least 10 characters) are left, `true` always. @default 'near' */
+    showCount?: boolean | 'near';
+    /** `'note'`: an internal note, not a reply. The composer is tinted (`--ca-composer-note-bg`) and send reads "Save note". */
+    tone?: 'reply' | 'note';
+    /** The accessible name of the send button while there is something to send. Default: "Send", or "Save note". */
+    sendLabel?: string;
     /** Rows the field grows to before it scrolls. */
     maxRows?: number;
     /** `enter`, `mod-enter` or `auto` (see above). */
@@ -112,6 +119,9 @@
     value = $bindable(''),
     files = $bindable([]),
     maxLength,
+    showCount = 'near',
+    tone = 'reply',
+    sendLabel: sendName,
     maxRows = 8,
     sendOn = 'auto',
     onsend,
@@ -255,30 +265,7 @@
     field?.focus();
   };
 
-  // Previews of image files are object URLs: made once per file, revoked when it leaves or the composer does.
-  const urls = new Map<File, string>();
-  let urlTick = $state(0);
-  $effect(() => {
-    const now = new Set(files);
-    let changed = false;
-    for (const [f, u] of urls)
-      if (!now.has(f)) {
-        URL.revokeObjectURL(u);
-        urls.delete(f);
-        changed = true;
-      }
-    for (const f of files)
-      if (f.type.startsWith('image/') && !urls.has(f)) {
-        urls.set(f, URL.createObjectURL(f));
-        changed = true;
-      }
-    if (changed) untrack(() => urlTick++);
-  });
-  onDestroy(() => {
-    for (const u of urls.values()) URL.revokeObjectURL(u);
-    urls.clear();
-  });
-  const previewOf = (f: File) => (urlTick >= 0 ? urls.get(f) : undefined);
+  const previewOf = filePreviews(() => files);
 
   function onpaste(e: ClipboardEvent) {
     const got = Array.from(e.clipboardData?.files ?? []);
@@ -382,10 +369,13 @@
   });
 
   const remaining = $derived(maxLength === undefined ? undefined : maxLength - value.length);
+  const low = $derived(remaining !== undefined && remaining <= Math.max(10, (maxLength ?? 0) * 0.1));
+  // Hidden, the counter also leaves the field's description: a screen reader hears it only near the limit (#1832).
+  const counted = $derived(remaining !== undefined && (showCount === true || (showCount === 'near' && low)));
   const describedBy = $derived(
-    [maxLength !== undefined ? `${id}-count` : '', disabled && disabledReason ? `${id}-why` : ''].filter(Boolean).join(' ') || undefined
+    [counted ? `${id}-count` : '', disabled && disabledReason ? `${id}-why` : ''].filter(Boolean).join(' ') || undefined
   );
-  const sendLabel = $derived(hasContent ? t().composer.send : t().composer.sendEmpty);
+  const sendLabel = $derived(hasContent ? (sendName ?? (tone === 'note' ? t().composer.saveNote : t().composer.send)) : t().composer.sendEmpty);
   const canStop = $derived(streaming && !!onstop);
 </script>
 
@@ -393,6 +383,7 @@
 <div {...rest}
   bind:this={root}
   class="ca-composer {className}"
+  data-tone={tone === 'note' ? 'note' : undefined}
   data-dragging={dragging ? '' : undefined}
   role="group"
   aria-label={label ?? t().composer.message}
@@ -491,9 +482,9 @@
   {#if disabled && disabledReason}
     <p id="{id}-why" class="ca-composer__note">{disabledReason}</p>
   {/if}
-  {#if remaining !== undefined}
-    <p id="{id}-count" class="ca-composer__count" class:ca-composer__count--low={remaining <= Math.max(10, (maxLength ?? 0) * 0.1)}>
-      {value.length}/{maxLength}<span class="ca-sr-only"> {t().composer.charsLeft(remaining)}</span>
+  {#if counted}
+    <p id="{id}-count" class="ca-composer__count" class:ca-composer__count--low={low}>
+      {value.length}/{maxLength}<span class="ca-sr-only"> {t().composer.charsLeft(remaining ?? 0)}</span>
     </p>
   {/if}
 
@@ -546,6 +537,12 @@
       border-radius: var(--ca-radius-lg);
     }
     .ca-composer[data-dragging] { box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main); background: var(--ca-action-selected); }
+    /* An internal note reads apart from a reply at a glance (#1832): the warning tint over the surface around it. */
+    .ca-composer[data-tone='note'] {
+      --ca-composer-note-bg: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 10%, transparent));
+      background: var(--ca-composer-note-bg);
+      box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-semantic-warning);
+    }
 
     /* The banner and the attachment strip open over 160 ms; the row below stays where it is. */
     .ca-composer__grow { display: grid; grid-template-rows: 1fr; }
@@ -661,6 +658,7 @@
 
     @media (forced-colors: active) {
       .ca-composer__input { border: 1px solid CanvasText; }
+      .ca-composer[data-tone='note'] { border: 1px dashed CanvasText; }
       :global(.ca-composer__opt[data-highlighted]) { outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }

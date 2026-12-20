@@ -1,6 +1,12 @@
 import { describe, expect, it } from "bun:test";
 import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
-import { fill, press, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import {
+	checkA11y,
+	fill,
+	press,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import MessageComposer from "./MessageComposer.svelte";
 
 stubPopoverApi();
@@ -9,6 +15,55 @@ const people = [
 	{ id: 1, label: "maria" },
 	{ id: 2, label: "joao" },
 ];
+
+// #1832: a 4096 limit is far from every normal message; the counter appears (and describes the field) only near it.
+describe("MessageComposer counter", () => {
+	const setup = (props: Record<string, unknown> = {}) => {
+		const screen = render(MessageComposer, { maxLength: 100, ...props } as never);
+		const field = screen.container.querySelector("textarea") as HTMLTextAreaElement;
+		const count = () => screen.container.querySelector(".ca-composer__count");
+		return { field, count };
+	};
+
+	it("shows no counter far from the limit, and one near it", async () => {
+		const { field, count } = setup();
+		await fill(field, "hello");
+		expect(count()).toBeNull();
+		expect(field.getAttribute("aria-describedby")).toBeNull();
+		await fill(field, "x".repeat(95));
+		expect(count()?.textContent).toContain("95/100");
+		expect(field.getAttribute("aria-describedby")).toBe(count()?.id ?? "");
+	});
+
+	it("showCount shows it from the first character, or never", async () => {
+		const always = setup({ showCount: true });
+		await fill(always.field, "hi");
+		expect(always.count()?.textContent).toContain("2/100");
+		const never = setup({ showCount: false });
+		await fill(never.field, "x".repeat(99));
+		expect(never.count()).toBeNull();
+	});
+});
+
+// #1832: a team inbox writes replies to the customer and internal notes; the two must not look alike.
+describe("MessageComposer note tone", () => {
+	it("names the send button for a note and marks the root", async () => {
+		const screen = render(MessageComposer, { tone: "note" } as never);
+		const field = screen.container.querySelector("textarea") as HTMLTextAreaElement;
+		await fill(field, "internal");
+		const send = screen.container.querySelector(".ca-composer__btn--send") as HTMLElement;
+		expect(send.getAttribute("aria-label")).toBe("Save note");
+		expect(screen.container.querySelector(".ca-composer")?.getAttribute("data-tone")).toBe("note");
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("sendLabel names the button in any tone", async () => {
+		const screen = render(MessageComposer, { sendLabel: "Reply to Maria" } as never);
+		await fill(screen.container.querySelector("textarea") as HTMLTextAreaElement, "ok");
+		const send = screen.container.querySelector(".ca-composer__btn--send") as HTMLElement;
+		expect(send.getAttribute("aria-label")).toBe("Reply to Maria");
+	});
+});
 
 // #1882: on a tap, WebKit blurs the field before the synthetic mouse events, so the list closed and the click
 // on the option landed on nothing. The order here is WebKit's: pointerdown, blur, click.

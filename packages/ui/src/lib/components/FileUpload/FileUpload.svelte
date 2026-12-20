@@ -39,7 +39,8 @@
   import { fileUpload } from '../../i18n/groups/fileUpload.js';
   import { dropfiles } from '../../actions/dropfiles.js';
   import { Upload, X, File as FileIcon, Image as ImageIcon } from '@lucide/svelte';
-  import { onDestroy, type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
+  import { filePreviews } from '../../utils/file-previews.svelte.js';
   import { SvelteMap } from 'svelte/reactivity';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { admitFiles, type FileLimits } from './files.js';
@@ -119,24 +120,8 @@
   let rejections = $state<FileRejection[]>([]);
   const errors = $derived(rejections.map((r) => r.message));
   const alts = new SvelteMap<File, string>();
-  const previews = new Map<File, string>();
+  const previewOf = filePreviews(() => files);
   const showTray = $derived(list && !!tray);
-
-  function previewOf(f: File): string | null {
-    if (!isImage(f)) return null;
-    let url = previews.get(f);
-    if (!url) previews.set(f, (url = URL.createObjectURL(f)));
-    return url;
-  }
-  function forget(f: File) {
-    const url = previews.get(f);
-    if (url) URL.revokeObjectURL(url);
-    previews.delete(f);
-    alts.delete(f);
-  }
-  onDestroy(() => {
-    for (const url of previews.values()) URL.revokeObjectURL(url);
-  });
 
   const trayItems = $derived<TrayItem[]>(
     files.map((file, i) => {
@@ -144,7 +129,7 @@
       return {
         key: `${i}-${file.name}-${file.size}-${file.lastModified}`,
         file,
-        preview: previewOf(file),
+        preview: previewOf(file) ?? null,
         status: status?.(file) ?? {},
         alt,
         missingAlt: altRequired && isImage(file) && alt.trim() === '',
@@ -193,13 +178,13 @@
       onchange?.(valid);
       return;
     }
-    if (!multiple) for (const old of files) forget(old);
+    if (!multiple) for (const old of files) alts.delete(old);
     files = multiple ? [...files, ...valid] : valid;
     onchange?.(files);
   }
 
   function remove(idx: number) {
-    forget(files[idx]);
+    alts.delete(files[idx]);
     files = files.filter((_, i) => i !== idx);
     onchange?.(files);
   }
