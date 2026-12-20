@@ -250,8 +250,7 @@ export { default as DocsShell } from "./components/Docs/DocsShell.svelte";
 export { default as LinkCard } from "./components/Docs/LinkCard.svelte";
 export { default as MethodBadge } from "./components/Docs/MethodBadge.svelte";
 export { default as Steps } from "./components/Docs/Steps.svelte";
-export type { DocsSearchResult } from "./components/Docs/search.js";
-export { searchDocs } from "./components/Docs/search.js";
+export { type DocsSearchResult, searchDocs } from "./components/Docs/search.js";
 export { default as TableOfContents } from "./components/Docs/TableOfContents.svelte";
 export type {
 	DocsHeading,
@@ -400,6 +399,7 @@ export { default as QuietHoursField } from "./components/QuietHoursField/QuietHo
 export { default as RadioGroup, type RadioItem } from "./components/RadioGroup/RadioGroup.svelte";
 export { default as RangeHistogram } from "./components/RangeHistogram/RangeHistogram.svelte";
 export { default as Rating } from "./components/Rating/Rating.svelte";
+export { default as RecordHeader } from "./components/RecordHeader/RecordHeader.svelte";
 export { default as RecordCell } from "./components/RecordList/RecordCell.svelte";
 export { default as RecordList } from "./components/RecordList/RecordList.svelte";
 export { default as RecordRow } from "./components/RecordList/RecordRow.svelte";

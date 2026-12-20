@@ -886,6 +886,12 @@ Header: `.ca-page-shell__icon` is the decorative tile (`icon`), `.ca-page-shell_
 
 `variant="cards"`: `.ca-radio-group--cards` holds `.ca-radio-card` items; `data-columns="1|2|3"` (the `columns` prop) caps the cards per row. Scoped variable: `--ca-radio-card-min` (default `min(100%, 168px)`), the narrowest a card gets before the grid drops a column.
 
+## RecordHeader
+
+`.ca-record-header` `.ca-record-header__main` `.ca-record-header__heading` `.ca-record-header__title` `.ca-record-header__id` `.ca-record-header__meta` `.ca-record-header__actions`
+
+A `<header>` that wraps: below the width of the title column (`flex: 1 1 16rem` on `__main`) the actions go under the title. `__id` holds the monospace id and its `CopyButton`; `__actions` holds the `primary` snippet and the "More actions" `DropdownMenu`.
+
 ## RecordList
 
 `.ca-record-cell` `.ca-record-list` `.ca-record-list__body` `.ca-record-list__head` `.ca-record-row` `.ca-record-row__actions` `.ca-record-row__cells` `.ca-record-row__identity`

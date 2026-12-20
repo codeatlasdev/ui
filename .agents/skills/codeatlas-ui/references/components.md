@@ -272,6 +272,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.0.
 | [ReactionBar](./components/ReactionBar.md) | `@codeatlasdev/ui` |  |
 | [Reasoning](./components/Reasoning.md) | `@codeatlasdev/ui` |  |
 | [RecordCell](./components/RecordCell.md) | `@codeatlasdev/ui` | RecordCell: one column value of a `RecordRow`. |
+| [RecordHeader](./components/RecordHeader.md) | `@codeatlasdev/ui` | RecordHeader: the header of one record inside a pane (a detail column, a drawer, a `MasterDetail` detail): th… |
 | [RecordList](./components/RecordList.md) | `@codeatlasdev/ui` | RecordList: records as dense rows (identity \| a few columns \| row menu) that re-flow to a two-line stacked ro… |
 | [RecordRow](./components/RecordRow.md) | `@codeatlasdev/ui` | RecordRow: one record inside a `RecordList`. |
 | [RedirectHostCard](./components/RedirectHostCard.md) | `@codeatlasdev/ui/consent` |  |
