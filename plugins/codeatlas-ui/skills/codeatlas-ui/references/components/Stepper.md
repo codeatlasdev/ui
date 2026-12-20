@@ -11,13 +11,15 @@ The installed package outranks this file: `get_component("Stepper")` (MCP) answe
 | `current?` | `number` | `0` | `bind:` |
 | `orientation?` | `'horizontal' \| 'vertical' \| 'auto' \| 'compact'` | `'auto'` | `horizontal`: steps in a row, text under each number. `vertical`: a list, number then text. `auto` (default): vertical when the stepper is narrower than 40rem (container query), horizontal above. `compact`: one line, "Step 2 of 6" and the current label, over a thin progress bar (`role="progressbar"`): for many steps on a phone, where the vertical list would push the form down (#1050). |
 | `showDescriptions?` | `boolean` | `true` | `false` keeps only the labels (the descriptions take a line each under them). |
+| `readonly?` | `boolean` | `false` | Display only (where a journey stands, an explainer): a list with no buttons, the same look. A screen reader reads each step with its number and whether it is done. |
+| `onselect?` | `(index: number) => void` |  | A step was chosen (`current` is already set): a number in the list, or a step of the `compact` menu, which offers the done steps and the current one and disables the later ones. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label' \| 'onselect'>`
 
-Forwards other attributes to `<nav>`.
+Forwards other attributes to its root element.
 
-Parts: `ca-stepper` `ca-stepper--compact` `ca-stepper__bar` `ca-stepper__bar-fill` `ca-stepper__bubble` `ca-stepper__count` `ca-stepper__desc` `ca-stepper__label` `ca-stepper__line` `ca-stepper__line--done` `ca-stepper__list` `ca-stepper__step` `ca-stepper__step--active` `ca-stepper__step--done` `ca-stepper__summary` `ca-stepper__text`
+Parts: `ca-stepper` `ca-stepper--compact` `ca-stepper__bar` `ca-stepper__bar-fill` `ca-stepper__bubble` `ca-stepper__count` `ca-stepper__desc` `ca-stepper__jump` `ca-stepper__label` `ca-stepper__line` `ca-stepper__line--done` `ca-stepper__list` `ca-stepper__step` `ca-stepper__step--active` `ca-stepper__step--done` `ca-stepper__summary` `ca-stepper__text`
 
 Variables: `--ca-stepper-progress` `--ca-stepper-text-max`
 

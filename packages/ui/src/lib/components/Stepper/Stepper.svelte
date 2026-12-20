@@ -2,7 +2,10 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { stepper } from '../../i18n/groups/stepper.js';
-  import { Check } from '@lucide/svelte';
+  import { Check, ChevronDown } from '@lucide/svelte';
+  import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
+  import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
+  import './stepper-compact.css';
   const t = useMessages(stepper);
 
   export interface StepItem {
@@ -11,7 +14,7 @@
   }
 
   /** Other attributes go to the root `<nav>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label' | 'onselect'> {
     steps: StepItem[];
     current?: number; // 0-indexed, bindable
     /**
@@ -23,20 +26,46 @@
     orientation?: 'horizontal' | 'vertical' | 'auto' | 'compact';
     /** `false` keeps only the labels (the descriptions take a line each under them). @default true */
     showDescriptions?: boolean;
+    /**
+     * Display only (where a journey stands, an explainer): a list with no buttons, the same look. A screen reader
+     * reads each step with its number and whether it is done. @default false
+     */
+    readonly?: boolean;
+    /**
+     * A step was chosen (`current` is already set): a number in the list, or a step of the `compact` menu, which
+     * offers the done steps and the current one and disables the later ones.
+     */
+    onselect?: (index: number) => void;
     class?: string;
   }
 
-  let { steps, current = $bindable(0), orientation = 'auto', showDescriptions = true, class: className = '', ...rest }: Props = $props();
+  let { steps, current = $bindable(0), orientation = 'auto', showDescriptions = true, readonly = false, onselect, class: className = '', ...rest }: Props = $props();
+
+  function select(i: number) {
+    current = i;
+    onselect?.(i);
+  }
 
   const count = $derived(t().stepper.progress(Math.min(current + 1, steps.length), steps.length));
 </script>
 
 {#if orientation === 'compact'}
   {@const step = steps[current]}
-  <nav {...rest} aria-label={t().stepper.label} class="ca-stepper ca-stepper--compact {className}">
+  <svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class="ca-stepper ca-stepper--compact {className}">
     <p class="ca-stepper__summary">
       <span class="ca-stepper__count">{count}</span>
-      {#if step}<span class="ca-stepper__label">{step.label}</span>{/if}
+      {#if step && !readonly}
+        <DropdownMenu side="bottom" align="start">
+          {#snippet triggerChild(props)}
+            <button type="button" class="ca-stepper__jump" {...props}>
+              <span class="ca-stepper__label">{step.label}</span><ChevronDown size={14} aria-hidden="true" />
+            </button>
+          {/snippet}
+          {#each steps as s, i (i)}
+            <DropdownMenuItem disabled={i > current} onclick={() => select(i)}>{t().stepper.step(i + 1, s.label, i < current)}</DropdownMenuItem>
+          {/each}
+        </DropdownMenu>
+      {:else if step}<span class="ca-stepper__label">{step.label}</span>{/if}
     </p>
     <div
       class="ca-stepper__bar"
@@ -47,30 +76,32 @@
       aria-valuenow={Math.min(current + 1, steps.length)}
       style="--ca-stepper-progress:{steps.length ? Math.min(current + 1, steps.length) / steps.length : 0}"
     ><span class="ca-stepper__bar-fill"></span></div>
-  </nav>
+  </svelte:element>
 {:else}
-<nav {...rest} aria-label={t().stepper.label} class="ca-stepper {className}">
-  <ol class="ca-stepper__list" data-orientation={orientation}>
+<svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class="ca-stepper {className}">
+  <ol class="ca-stepper__list" data-orientation={orientation} aria-label={readonly ? t().stepper.label : undefined}>
   {#each steps as step, i}
     {@const done = i < current}
     {@const active = i === current}
-    <li class="ca-stepper__step" class:ca-stepper__step--done={done} class:ca-stepper__step--active={active}>
-      <button
-        type="button"
-        class="ca-stepper__bubble"
-        data-ca-blur="ultra-thin"
-        aria-current={active ? 'step' : undefined}
-        aria-label={t().stepper.step(i + 1, step.label, done)}
-        onclick={() => { current = i; }}
-      >
-        {#if done}
-          <Check size={14} stroke-width={2.5} />
-        {:else}
-          <span>{i + 1}</span>
-        {/if}
-      </button>
+    <li class="ca-stepper__step" class:ca-stepper__step--done={done} class:ca-stepper__step--active={active} aria-current={readonly && active ? 'step' : undefined}>
+      {#snippet mark()}
+        {#if done}<Check size={14} stroke-width={2.5} />{:else}<span>{i + 1}</span>{/if}
+      {/snippet}
+      {#if readonly}
+        <span class="ca-stepper__bubble" data-ca-blur="ultra-thin" aria-hidden="true">{@render mark()}</span>
+        <span class="ca-sr-only">{t().stepper.step(i + 1, step.label, done)}</span>
+      {:else}
+        <button
+          type="button"
+          class="ca-stepper__bubble"
+          data-ca-blur="ultra-thin"
+          aria-current={active ? 'step' : undefined}
+          aria-label={t().stepper.step(i + 1, step.label, done)}
+          onclick={() => select(i)}
+        >{@render mark()}</button>
+      {/if}
       <div class="ca-stepper__text">
-        <span class="ca-stepper__label">{step.label}</span>
+        <span class="ca-stepper__label" aria-hidden={readonly ? 'true' : undefined}>{step.label}</span>
         {#if step.description && showDescriptions}
           <span class="ca-stepper__desc">{step.description}</span>
         {/if}
@@ -81,46 +112,12 @@
     {/if}
   {/each}
   </ol>
-</nav>
+</svelte:element>
 {/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    /* Compact (#1050): a summary line and a 4px progress bar, ~40px in all. */
-    .ca-stepper__summary {
-      display: flex;
-      align-items: baseline;
-      gap: var(--ca-space-2);
-      min-width: 0;
-      margin: 0;
-      font-size: var(--ca-font-size-body2);
-    }
-    .ca-stepper__count { flex: none; color: var(--ca-text-secondary); }
-    .ca-stepper--compact .ca-stepper__label {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .ca-stepper__bar {
-      height: var(--ca-space-1);
-      margin-top: var(--ca-space-2);
-      border-radius: var(--ca-radius-pill);
-      background: var(--ca-surface-sunken);
-      overflow: hidden;
-    }
-    .ca-stepper__bar-fill {
-      display: block;
-      height: 100%;
-      width: calc(var(--ca-stepper-progress, 0) * 100%);
-      border-radius: inherit;
-      background: var(--ca-brand-main);
-      transition: width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
-    }
-    @media (forced-colors: active) {
-      .ca-stepper__bar { border: 1px solid CanvasText; }
-      .ca-stepper__bar-fill { background: Highlight; }
-    }
-
     /* The nav is the container; the list inside reads its width (#988). */
     .ca-stepper {
       container: ca-stepper / inline-size;
@@ -170,7 +167,6 @@
       font-size: var(--ca-font-size-caption);
       font-weight: var(--ca-font-weight-semibold);
       color: var(--ca-text-hint);
-      cursor: pointer;
       transition:
         border-color var(--ca-paint-fast) var(--ca-ease-standard),
         background var(--ca-paint-fast) var(--ca-ease-standard),
