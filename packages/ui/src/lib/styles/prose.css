@@ -110,16 +110,21 @@
 
 .ca-prose :where(:not(pre) > code) {
   padding: var(--ca-space-0-5) var(--ca-space-1-5);
-  border: 1px solid var(--ca-outline-subtle);
+  border: var(--ca-border-width) solid var(--ca-outline-subtle);
   border-radius: var(--ca-radius-xs);
   background: var(--ca-surface-raised);
   font-size: 0.8125em;
   color: var(--ca-text-primary);
   /* A token (#1343): an atomic box that moves whole to the next line when it does not fit the rest of this one.
-     Only a token wider than its column breaks, inside its own chip, so the page never scrolls sideways. */
+     Only a token wider than its column breaks, inside its own chip, so the page never scrolls sideways.
+     `break-word`, not `anywhere`: it keeps the min-content at the token's own width, so a table cell or a flex item
+     never squeezes a short token into pieces (#1791). Code is never hyphenated, whatever the prose sets. */
   display: inline-block;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: none;
+  /* The chip's padding and border paint over the line gap instead of making its line taller than the others. */
+  margin-block: calc(-1 * (var(--ca-space-0-5) + var(--ca-border-width)));
 }
 
 .ca-prose :where(blockquote) {
