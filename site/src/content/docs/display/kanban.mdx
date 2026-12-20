@@ -44,7 +44,7 @@ A plain wrapper with a scoped class is enough, no `:global` needed:
 
 ## Column summary
 
-Pass a `summary` snippet to show an aggregate (a money total, a weight, hours) after each column's count. The colour rail, title and count stay; `header` is for replacing the whole row and drops all three. The snippet receives the column, so compute from `column.items`; for a server-paged column (`total` larger than the loaded items) send the aggregate with the column data instead. On the mobile tab layout the summary shows as a row above the active column's cards.
+Pass a `summary` snippet to show an aggregate (a money total, a weight, hours) after each column's count. The colour rail, title and count stay; `header` is for replacing the whole row and drops all three. The snippet receives the column, so compute from `column.items`; for a server-paged column (`total` larger than the loaded items) send the aggregate with the column data instead. On the mobile tab layout the summary shows as a row above the active column's cards. A tab label there is cut to fit; to show the stage's full name above its cards, pass `compactHeader`: it receives the column and replaces that row (render the name, the count and the summary yourself). Only the compact layout renders it.
 
 <Demo title="Money total per column" description="Each column shows the sum of its deals next to the count. Move a card and both totals follow." src={TotalsSrc}><Totals client:visible /></Demo>
 
@@ -293,4 +293,5 @@ export const m = {
   { name: "onsummarychange", type: "(columnId: string, shown: boolean) => void", default: "undefined", description: "With a `summary`: the count becomes a button that swaps count and summary." },
   { name: "header", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Replaces the colour rail, title and count." },
   { name: "summary", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Aggregate shown after the count (a money total); rail, title and count stay. A row above the cards on mobile. Ignored when `header` is set." },
+  { name: "compactHeader", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Compact layout only: the row above each stage's cards, in place of the `summary` row (the full stage name, its count, a total)." },
 ]} />
