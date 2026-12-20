@@ -25,7 +25,24 @@ const ROOT = join(import.meta.dir, "../../..");
 const detectors = [
 	...new Set([...DETECTORS, ...PAGE_DETECTORS, ...ALIVE_MEASURES, ...AUDIT_DETECTORS]),
 ];
-const lints = [...TOKEN_CHECKS.map((r) => `tokens/${r}`), ...GUARD_RULES.map((r) => `guard/${r}`)];
+// ast-grep rules that encode a design rule carry `metadata: { registry: true }`; the repo's own test conventions do not.
+const AST_DIR = join(ROOT, "scripts/ast-grep/rules");
+const registryAstRule = (yaml: unknown): string[] => {
+	if (!yaml || typeof yaml !== "object" || !("id" in yaml) || typeof yaml.id !== "string")
+		return [];
+	const meta = "metadata" in yaml ? yaml.metadata : undefined;
+	return meta && typeof meta === "object" && "registry" in meta && meta.registry === true
+		? [yaml.id]
+		: [];
+};
+const astRules = [...new Bun.Glob("*.yml").scanSync(AST_DIR)].flatMap((f) =>
+	registryAstRule(Bun.YAML.parse(readFileSync(join(AST_DIR, f), "utf8")))
+);
+const lints = [
+	...TOKEN_CHECKS.map((r) => `tokens/${r}`),
+	...GUARD_RULES.map((r) => `guard/${r}`),
+	...astRules.map((r) => `ast/${r}`),
+];
 const checks = { detectors, lints };
 
 describe("rules registry", () => {

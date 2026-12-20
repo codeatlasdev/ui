@@ -41,61 +41,9 @@ describe("lint-tokens", () => {
 	});
 
 	it("only reads <style> blocks of a .svelte file", () => {
-		expect(
-			rules("A.svelte", '<script>const will-change = 1; // 100vh\n</script><div style=""></div>')
-		).toEqual([]);
-		expect(rules("A.svelte", "<style>.a { height: 100dvh; }</style>")).toEqual(["viewport-unit"]);
-	});
-
-	it("flags literal viewport units but allows the token and harness files", () => {
-		expect(rules("a.css", ".a { height: 100vh; }")).toEqual(["viewport-unit"]);
-		expect(rules("a.css", ".a { min-height: 100svh; }")).toEqual(["viewport-unit"]);
-		expect(rules("a.css", ".a { height: var(--ca-vh); width: 100vw; }")).toEqual([]);
-		expect(rules("styles/tokens.css", ":root { --ca-vh: 100vh; }")).toEqual([]);
-		expect(rules("X.test.svelte", "<style>.a { height: 100vh; }</style>")).toEqual([]);
-	});
-
-	it("flags the standard backdrop-filter declared before the prefixed one", () => {
-		const bad = ".a {\n  backdrop-filter: blur(1px);\n  -webkit-backdrop-filter: blur(1px);\n}";
-		expect(lintSource("styles/surface.css", bad)).toMatchObject([
-			{ rule: "backdrop-order", line: 2 },
-		]);
-		expect(
-			rules(
-				"styles/surface.css",
-				".a { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }"
-			)
-		).toEqual([]);
-		// A lone standard declaration is fine; order only matters when both exist.
-		expect(rules("styles/surface.css", ".a { backdrop-filter: blur(1px); }")).toEqual([]);
-	});
-
-	it("rejects backdrop-filter outside surface.css and materials.css (#203)", () => {
-		const css = ".a { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }";
-		const v = lintSource("components/Chip/Chip.svelte", `<style>\n${css}\n</style>`);
-		// the prefixed and the standard declaration are both reported
-		expect(v.map((x) => [x.rule, x.line])).toEqual([
-			["backdrop-owner", 2],
-			["backdrop-owner", 2],
-		]);
-		expect(v[0]?.message).toContain("data-ca-blur");
-		expect(rules("a.css", ".a { backdrop-filter: none; }")).toEqual(["backdrop-owner"]);
-		expect(rules("a.css", ".a::backdrop { -webkit-backdrop-filter: blur(4px); }")).toEqual([
-			"backdrop-owner",
-		]);
-		// the two files that own the property
-		expect(rules("packages/ui/src/lib/styles/surface.css", css)).toEqual([]);
-		expect(rules("packages/ui/src/lib/styles/materials.css", css)).toEqual([]);
-		// a different file that merely shares the name is not exempt
-		expect(rules("components/Foo/surface.css.svelte", `<style>${css}</style>`)).toEqual([
-			"backdrop-owner",
-			"backdrop-owner",
-		]);
-		// prose, comments, custom properties and the role attribute are not declarations
-		expect(rules("a.css", "/* backdrop-filter: blur(1px) */ .a { --ca-blur: blur(1px); }")).toEqual(
-			[]
-		);
-		expect(rules("A.svelte", '<div data-ca-blur="thick">backdrop-filter</div>')).toEqual([]);
+		const input = "input { font-size: 12px; }";
+		expect(rules("A.svelte", `<script>const css = "${input}";</script><div></div>`)).toEqual([]);
+		expect(rules("A.svelte", `<style>${input}</style>`)).toEqual(["input-font-size"]);
 	});
 
 	it("flags input font-size under 16px unless guarded by max()", () => {
@@ -140,25 +88,14 @@ describe("lint-tokens", () => {
 		expect(BREAKPOINT_WIDTHS).toEqual(Object.values(BREAKPOINTS));
 	});
 
-	it("a script reads the scale through mediaUp / mediaBelow, never a width it typed (#1687)", () => {
-		expect(rules("motion.ts", 'matchMedia("(max-width: 899.98px)")')).toEqual(["media-literal"]);
-		expect(rules("A.svelte", "<script>matchMedia('(min-width: 900px)')</script>")).toEqual([
-			"media-literal",
-		]);
-		expect(rules("motion.ts", 'matchMedia(mediaBelow("md"))')).toEqual([]);
-		// An inline script ships as written and cannot import: the scale is checked, not the spelling.
-		const inline =
-			'<script is:inline>if (matchMedia("(max-width: 899.98px)").matches) go();</script>';
-		expect(rules("index.astro", inline)).toEqual([]);
-	});
-
 	it("flags an off-scale width in a .astro <style> block and in a matchMedia string", () => {
 		const astro = "<div/>\n<style>\n@media (max-width: 900px) { .a { gap: 0 } }\n</style>";
 		expect(rules("Foo.astro", astro)).toEqual(["breakpoint"]);
 		expect(rules("Foo.astro", astro.replace("900px", "899.98px"))).toEqual([]);
 		const ts = 'const small = matchMedia("(max-width: 900px)").matches;';
 		expect(rules("motion.ts", ts)).toEqual(["breakpoint"]);
-		expect(rules("motion.ts", 'matchMedia("(max-width: 899.98px)")')).toEqual(["media-literal"]);
+		// on the scale: ast-grep's media-literal reads the spelling, this rule only the scale
+		expect(rules("motion.ts", 'matchMedia("(max-width: 899.98px)")')).toEqual([]);
 		expect(rules("motion.ts", 'matchMedia("(pointer: coarse)")')).toEqual([]);
 		const inline = '<script is:inline>if (matchMedia("(max-width: 900px)").matches) go();</script>';
 		expect(rules("index.astro", inline)).toEqual(["breakpoint"]);

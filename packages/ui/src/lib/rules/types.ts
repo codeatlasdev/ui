@@ -41,7 +41,7 @@ export interface Rule {
 	severity: RuleSeverity;
 	checkable: RuleCheckable;
 	detector?: RuleDetector;
-	/** The lint rule that checks it: `tokens/<rule>` (lint-tokens) or `guard/<rule>` (`codeatlas-ui lint`). */
+	/** The lint rule that checks it: `tokens/<rule>` (lint-tokens), `ast/<id>` (an ast-grep rule in scripts/ast-grep/rules) or `guard/<rule>` (`codeatlas-ui lint`). */
 	lint?: string;
 	/** When it applies ("coarse pointer", "body text", ...). */
 	scope?: string;

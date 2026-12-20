@@ -1,0 +1,14 @@
+id: svelte-no-inline-style
+language: Html
+severity: error
+message: "inline CSS declaration in a style attribute: put it in a class and pass runtime values as a custom property (style=\"--_x:{value}px\")"
+note: "AGENTS.md critical rule 7: the only inline CSS is a dynamic custom property. A private one is `--_<component>-<name>` (it inherits: prefix it so a nested component cannot read it); a public hook is `--ca-<component>-<property>`. Svelte templates parse as HTML, so a tag the HTML grammar cannot read is skipped; test harnesses are exempt."
+url: https://github.com/codeatlasdev/ui/blob/main/AGENTS.md#critical-rules
+files: ["packages/ui/src/**", "site/src/**"]
+ignores: ["**/*.test.svelte"]
+rule:
+  kind: attribute_value
+  regex: "(^|[;`}])\\s*[a-z][a-z-]*\\s*:"
+  inside:
+    kind: quoted_attribute_value
+    inside: { kind: attribute, has: { kind: attribute_name, regex: "^style$" } }

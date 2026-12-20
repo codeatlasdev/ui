@@ -138,7 +138,7 @@
 <div
   {...rest}
   class="ca-activity-strip {className}"
-  style="{height ? `height:${height};` : ''}--ca-strip-cols:{n};{extra ?? ''}"
+  style="{height ? `--_strip-height:${height};` : ''}--ca-strip-cols:{n};{extra ?? ''}"
   aria-busy={loading || undefined}
 >
   {#if status === 'loading'}
@@ -196,7 +196,7 @@
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-1);
-      height: 100%;
+      height: var(--_strip-height, 100%);
       min-height: var(--ca-space-20);
       min-width: 0;
     }

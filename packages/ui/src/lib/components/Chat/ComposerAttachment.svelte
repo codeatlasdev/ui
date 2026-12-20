@@ -49,7 +49,7 @@
   </span>
   {#if busy && pct !== undefined}
     <span class="ca-attach__bar" role="progressbar" aria-label={t().composer.uploading(pct)} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct}>
-      <span style="inline-size:{pct}%"></span>
+      <span style="--_attach-pct:{pct}%"></span>
     </span>
   {/if}
   {#if onremove}
@@ -101,7 +101,7 @@
       block-size: calc(var(--ca-border-width-strong) * 1.5);
       background: var(--ca-outline-subtle);
     }
-    .ca-attach__bar > span { display: block; block-size: 100%; background: var(--ca-brand-main); }
+    .ca-attach__bar > span { display: block; inline-size: var(--_attach-pct); block-size: 100%; background: var(--ca-brand-main); }
     .ca-attach__remove {
       appearance: none;
       flex: none;

@@ -1,0 +1,13 @@
+id: css-viewport-unit
+language: Css
+severity: error
+metadata: { registry: true }
+message: "literal $V: use var(--ca-vh) (dynamic viewport with a 100vh fallback)"
+note: "AGENTS.md critical rule 10. styles/tokens.css defines the token; test harnesses are exempt."
+url: https://github.com/codeatlasdev/ui/blob/main/AGENTS.md#critical-rules
+files: ["packages/ui/src/lib/**", "site/src/**"]
+ignores: ["packages/ui/src/lib/styles/tokens.css", "**/*.test.*", "**/test/**", "**/tests/**"]
+rule:
+  kind: integer_value
+  regex: "^100(vh|dvh|svh|lvh)$"
+  pattern: $V

@@ -750,7 +750,7 @@
     {#if pinned && separator}
       <!-- A zero-height sticky anchor at the top of the content: the copy hangs from it, so it takes no room. -->
       <div class="ca-virtual-list__pin">
-        <div class="ca-virtual-list__sticky" aria-hidden="true" style="transform:translateY({pinned.push}px)">
+        <div class="ca-virtual-list__sticky" aria-hidden="true" style="--_vl-y:{pinned.push}px">
           {@render separator(pinned.prev, pinned.it)}
         </div>
       </div>
@@ -759,11 +759,11 @@
     {#if items.length === 0}
       <div class="ca-virtual-list__empty">{@render empty?.()}</div>
     {:else}
-      <ul class="ca-virtual-list__list" style="block-size:{total - headH}px">
+      <ul class="ca-virtual-list__list" style="--_vl-h:{total - headH}px">
         {#each rows as row (row.key)}
           <li
             class="ca-virtual-list__item"
-            style="transform:translateY({row.top}px)"
+            style="--_vl-y:{row.top}px"
             aria-setsize={items.length}
             aria-posinset={row.i + 1}
             data-ca-flash={flashKey === row.key ? '' : undefined}

@@ -163,8 +163,7 @@
         {required}
         tabindex="-1"
         aria-hidden="true"
-        class="ca-sr-only"
-        style="transform:translateX(-100%)"
+        class="ca-sr-only ca-x-date-form-input"
       />
     {/if}
 

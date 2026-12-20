@@ -391,17 +391,17 @@
     {:else}
       {#if pinned}
         <div class="ca-emoji__pin" aria-hidden="true">
-          <div class="ca-emoji__head ca-emoji__head--pinned" style="transform:translateY({pinned.push}px)">{pinned.title}</div>
+          <div class="ca-emoji__head ca-emoji__head--pinned" style="--_emoji-y:{pinned.push}px">{pinned.title}</div>
         </div>
       {/if}
-      <div class="ca-emoji__space" style="block-size:{layout.total}px">
+      <div class="ca-emoji__space" style="--_emoji-h:{layout.total}px">
         {#each visible as { i, row } (i)}
           {#if row.kind === 'head'}
-            <div class="ca-emoji__row ca-emoji__row--head" role="row" aria-rowindex={i + 1} style="transform:translateY({row.top}px);block-size:{row.height}px">
+            <div class="ca-emoji__row ca-emoji__row--head" role="row" aria-rowindex={i + 1} style="--_emoji-y:{row.top}px;--_emoji-h:{row.height}px">
               <div class="ca-emoji__head" role="columnheader" aria-colspan={COLS}>{row.title}</div>
             </div>
           {:else}
-            <div class="ca-emoji__row" role="row" aria-rowindex={i + 1} style="transform:translateY({row.top}px);block-size:{row.height}px">
+            <div class="ca-emoji__row" role="row" aria-rowindex={i + 1} style="--_emoji-y:{row.top}px;--_emoji-h:{row.height}px">
               {#each row.cells as c, k (c.key)}
                 {@const idx = row.start + k}
                 <div role="gridcell" class="ca-emoji__cell">
@@ -497,20 +497,20 @@
       justify-content: space-between;
       padding: 0 var(--ca-space-2);
     }
-    .ca-emoji__cat {
+    /* The three icon buttons share one bare look; the reset already gives them the page font and the pointer. */
+    .ca-emoji__cat,
+    .ca-emoji__btn,
+    .ca-emoji__tone {
       appearance: none;
       display: grid;
       place-items: center;
-      inline-size: var(--ca-emoji-cell);
-      block-size: 2rem;
       margin: 0;
       padding: 0;
       border: 0;
       border-radius: var(--ca-radius-md);
       background: none;
-      font: inherit;
-      cursor: pointer;
     }
+    .ca-emoji__cat { inline-size: var(--ca-emoji-cell); block-size: 2rem; }
     .ca-emoji__cat:hover { background: var(--ca-action-hover); }
 
     .ca-emoji__grid {
@@ -522,28 +522,18 @@
       /* Rows are placed by hand; the browser's anchoring would fight them. */
       overflow-anchor: none;
     }
-    .ca-emoji__space { position: relative; }
+    /* Runtime geometry from the layout, per element: --_emoji-h (height) and --_emoji-y (offset). */
+    .ca-emoji__space { position: relative; block-size: var(--_emoji-h); }
     .ca-emoji__row {
       position: absolute;
       inset-block-start: 0;
       inset-inline: 0;
       display: flex;
+      block-size: var(--_emoji-h);
+      transform: translateY(var(--_emoji-y));
     }
     .ca-emoji__cell { flex: none; inline-size: var(--ca-emoji-cell); }
-    .ca-emoji__btn {
-      appearance: none;
-      display: grid;
-      place-items: center;
-      inline-size: 100%;
-      block-size: var(--ca-emoji-cell);
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: var(--ca-radius-md);
-      background: none;
-      font: inherit;
-      cursor: pointer;
-    }
+    .ca-emoji__btn { inline-size: 100%; block-size: var(--ca-emoji-cell); }
     .ca-emoji__btn:hover { background: var(--ca-action-hover); }
     .ca-emoji__glyph { font-size: 1.4rem; line-height: 1; }
     .ca-emoji__img { inline-size: 1.5rem; block-size: 1.5rem; object-fit: contain; }
@@ -570,6 +560,7 @@
     .ca-emoji__head--pinned {
       position: absolute;
       inset-block-start: 0;
+      transform: translateY(var(--_emoji-y));
       inset-inline: calc(var(--ca-space-2) * -1);
       padding-inline: calc(var(--ca-space-2) + var(--ca-space-1));
       background: var(--ca-surface-raised);
@@ -601,20 +592,7 @@
       text-overflow: ellipsis;
     }
     .ca-emoji__tones { display: flex; gap: var(--ca-space-0-5); flex: none; }
-    .ca-emoji__tone {
-      appearance: none;
-      display: grid;
-      place-items: center;
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: var(--ca-radius-pill);
-      background: none;
-      font: inherit;
-      cursor: pointer;
-    }
+    .ca-emoji__tone { inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--ca-radius-pill); }
     .ca-emoji__tone[aria-checked='true'] { box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main); }
     .ca-emoji__tone:hover { background: var(--ca-action-hover); }
     @media (pointer: coarse) {

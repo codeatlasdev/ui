@@ -1,0 +1,14 @@
+id: css-backdrop-order
+language: Css
+severity: error
+metadata: { registry: true }
+message: "backdrop-filter is declared before -webkit-backdrop-filter: Lightning CSS keeps only the prefixed one"
+note: "Write -webkit-backdrop-filter first, then backdrop-filter, in the same rule."
+files: ["packages/ui/src/lib/**", "site/src/**"]
+rule:
+  kind: declaration
+  has: { kind: property_name, regex: "^backdrop-filter$" }
+  precedes:
+    kind: declaration
+    has: { kind: property_name, regex: "^-webkit-backdrop-filter$" }
+    stopBy: end

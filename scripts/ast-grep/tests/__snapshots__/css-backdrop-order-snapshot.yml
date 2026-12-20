@@ -1,0 +1,38 @@
+id: css-backdrop-order
+snapshots:
+  ".a { backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px); }":
+    labels:
+    - source: "backdrop-filter: blur(1px);"
+      style: primary
+      start: 5
+      end: 32
+    - source: backdrop-filter
+      style: secondary
+      start: 5
+      end: 20
+    - source: -webkit-backdrop-filter
+      style: secondary
+      start: 33
+      end: 56
+    - source: "-webkit-backdrop-filter: blur(1px);"
+      style: secondary
+      start: 33
+      end: 68
+  ".a { backdrop-filter: none; color: red; -webkit-backdrop-filter: none; }":
+    labels:
+    - source: "backdrop-filter: none;"
+      style: primary
+      start: 5
+      end: 27
+    - source: backdrop-filter
+      style: secondary
+      start: 5
+      end: 20
+    - source: -webkit-backdrop-filter
+      style: secondary
+      start: 40
+      end: 63
+    - source: "-webkit-backdrop-filter: none;"
+      style: secondary
+      start: 40
+      end: 70

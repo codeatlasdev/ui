@@ -47,6 +47,7 @@
 		"lint": "oxlint --quiet && oxfmt --check && bun run lint:ast",
 		"lint:fix": "oxlint --fix --quiet && oxfmt",
 		"lint:ast": "ast-grep scan && ast-grep test",
+		"lint:ast:fix": "ast-grep scan -U",
 		"lint:size": "bun scripts/size-ratchet.ts",
 		"lint:literals": "bun scripts/literal-ratchet.ts",
 		"lint:dupes": "bun scripts/dupe-ratchet.ts",
