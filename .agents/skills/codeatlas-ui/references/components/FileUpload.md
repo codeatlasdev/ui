@@ -7,6 +7,7 @@ The installed package outranks this file: `get_component("FileUpload")` (MCP) an
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `variant?` | `'zone' \| 'trigger'` | `'zone'` | `zone` (default): the labelled drop zone. `trigger`: no zone and no drop; your own button calls `open()` (a "Change photo" beside an avatar), with the same `accept`, `maxSize`, `limits` and refusal messages. |
 | `accept?` | `string` |  |  |
 | `multiple?` | `boolean` | `false` |  |
 | `maxSize?` | `number` |  |  |

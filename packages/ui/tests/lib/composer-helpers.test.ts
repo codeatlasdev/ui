@@ -2,7 +2,6 @@ import { describe, expect, it } from "bun:test";
 import {
 	applyTrigger,
 	createTypingThrottle,
-	filterFiles,
 	findTrigger,
 	sendsOn,
 } from "../../src/lib/components/Chat/composer.js";
@@ -96,38 +95,5 @@ describe("createTypingThrottle (#666)", () => {
 		th.reset();
 		th.ping();
 		expect(calls).toBe(3);
-	});
-});
-
-describe("filterFiles (#666)", () => {
-	const f = (name: string, type: string, size = 10) =>
-		new File([new Uint8Array(size)], name, { type });
-
-	it("accepts by mime, wildcard and extension", () => {
-		const r = filterFiles(
-			[f("a.png", "image/png"), f("b.pdf", "application/pdf"), f("c.txt", "text/plain")],
-			{
-				accept: "image/*,.pdf",
-			}
-		);
-		expect(r.ok.map((x) => x.name)).toEqual(["a.png", "b.pdf"]);
-		expect(r.rejected).toEqual([{ file: expect.anything(), reason: "type" }]);
-		expect(r.rejected[0].file.name).toBe("c.txt");
-	});
-
-	it("rejects by size and by the slots left, in order", () => {
-		const r = filterFiles(
-			[f("a", "x/y", 5), f("b", "x/y", 500), f("c", "x/y", 5), f("d", "x/y", 5)],
-			{
-				maxSize: 100,
-				room: 2,
-			}
-		);
-		expect(r.ok.map((x) => x.name)).toEqual(["a", "c"]);
-		expect(r.rejected.map((x) => `${x.file.name}:${x.reason}`)).toEqual(["b:size", "d:count"]);
-	});
-
-	it("takes anything with no rules", () => {
-		expect(filterFiles([f("a", "")], {}).ok.length).toBe(1);
 	});
 });

@@ -129,33 +129,5 @@ export function createTypingThrottle(fn: () => void, every = 8000, now: () => nu
 	};
 }
 
-export type FileRejection = { file: File; reason: "type" | "size" | "count" };
-
-/** Splits `incoming` into what fits and what does not (type by `accept` tokens, size, remaining slots). */
-export function filterFiles(
-	incoming: readonly File[],
-	{ accept, maxSize, room }: { accept?: string; maxSize?: number; room?: number }
-): { ok: File[]; rejected: FileRejection[] } {
-	const tokens = (accept ?? "")
-		.split(",")
-		.map((s) => s.trim().toLowerCase())
-		.filter(Boolean);
-	const typeOk = (f: File) =>
-		tokens.length === 0 ||
-		tokens.some((t) =>
-			t.startsWith(".")
-				? f.name.toLowerCase().endsWith(t)
-				: t.endsWith("/*")
-					? f.type.toLowerCase().startsWith(t.slice(0, -1))
-					: f.type.toLowerCase() === t
-		);
-	const ok: File[] = [];
-	const rejected: FileRejection[] = [];
-	for (const file of incoming) {
-		if (!typeOk(file)) rejected.push({ file, reason: "type" });
-		else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, reason: "size" });
-		else if (room !== undefined && ok.length >= room) rejected.push({ file, reason: "count" });
-		else ok.push(file);
-	}
-	return { ok, rejected };
-}
+/** A file `MessageComposer` refused: the same rules as `FileUpload` (`admitFiles`), with the limit that was passed. */
+export type { Rejected as FileRejection } from "../FileUpload/files.js";

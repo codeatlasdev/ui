@@ -1,5 +1,5 @@
 // ─── Which picked files FileUpload takes (#1159) ──────────────────────────────
-// Pure rules, shared by the picker, the drop and the paste.
+// Pure rules, shared by the picker, the drop and the paste, and by `MessageComposer`'s attachments.
 
 /** Limits on what can be attached. */
 export interface FileLimits {
@@ -16,6 +16,38 @@ export interface Rejected {
 	reason: RejectReason;
 	/** The limit that was passed: bytes for `size`, files for `count`. */
 	limit?: number;
+}
+
+/** A file `FileUpload` refused, with the reason and a message in the active language. */
+export interface FileRejection {
+	file: File;
+	reason: RejectReason;
+	message: string;
+}
+
+/** How one attachment is doing: your app owns it (`status` prop), the tray only shows it. */
+export interface FileStatus {
+	/** `queued`, `uploading`, `done` or `error`. Default: none, the file is just attached. */
+	state?: "queued" | "uploading" | "done" | "error";
+	/** 0 to 1 while `uploading`: a progress bar. Without it the bar is indeterminate. */
+	progress?: number;
+	/** The message for `error`. */
+	error?: string;
+}
+
+/** One row of the tray, as the `tray` snippet receives it. */
+export interface TrayItem {
+	key: string;
+	file: File;
+	/** An object URL for an image (revoked when it leaves the tray), else `null`. */
+	preview: string | null;
+	status: FileStatus;
+	/** The description of an image (`altRequired`). */
+	alt: string;
+	/** An image still without the description `altRequired` asks for. */
+	missingAlt: boolean;
+	setAlt: (text: string) => void;
+	remove: () => void;
 }
 
 /** Whether `file` matches an `accept` list (`.pdf`, `image/*`, `image/png`, comma separated). An empty list accepts all. */

@@ -14,7 +14,7 @@
     <h3 class="title">Attachments</h3>
     <Button size="sm" onclick={() => upload?.open()}>Add files</Button>
   </div>
-  <FileUpload bind:this={upload} list={false} multiple onchange={onpick} data-testid="attachments-input" />
+  <FileUpload bind:this={upload} variant="trigger" list={false} multiple onchange={onpick} data-testid="attachments-input" />
   {#if names.length > 0}
     <ul class="list">
       {#each names as name, i (i)}
