@@ -1,0 +1,101 @@
+import { afterEach, describe, expect, it } from "bun:test";
+import { type LayerHandle, openLayer } from "../primitives/layer.js";
+import { type OverlayBridge, bridgeOverlaysToHistory } from "./overlay-history.js";
+
+/**
+ * The Navigation API as Chromium runs it: `traverseTo` moves to the entry in a later task, fires
+ * `popstate` there and then settles `finished`; Back is a `popstate` on the previous entry.
+ */
+function fakeNavigation() {
+	const keys = ["page"];
+	let index = 0;
+	const move = (to: number) => {
+		index = to;
+		window.dispatchEvent(new PopStateEvent("popstate"));
+	};
+	const navigation = {
+		get currentEntry() {
+			return { key: keys[index] };
+		},
+		traverseTo(key: string) {
+			const finished = new Promise<void>((resolve) =>
+				setTimeout(() => {
+					move(keys.indexOf(key));
+					resolve();
+				})
+			);
+			return { finished };
+		},
+	};
+	Object.defineProperty(window, "navigation", { value: navigation, configurable: true });
+	return {
+		push() {
+			keys.splice(index + 1, keys.length, `entry-${keys.length}`);
+			index = keys.length - 1;
+		},
+		back: () => move(index - 1),
+	};
+}
+
+/** Enough 0 ms ticks for a traversal, its `popstate` and the bridge's next push. */
+const settle = async () => {
+	for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve));
+};
+
+let bridge: OverlayBridge | undefined;
+const handles: LayerHandle[] = [];
+afterEach(() => {
+	bridge?.();
+	for (const h of handles.splice(0)) h.close();
+	Reflect.deleteProperty(window, "navigation");
+	document.body.replaceChildren();
+});
+
+/** A history-backed modal layer; `dismissed` records the layers Back closed. */
+function modal(name: string, dismissed: string[]) {
+	const dialog = document.createElement("dialog");
+	document.body.append(dialog);
+	const handle = openLayer(dialog, {
+		kind: "modal",
+		onDismiss: () => {
+			dismissed.push(name);
+			handle.close();
+		},
+	});
+	handles.push(handle);
+	return handle;
+}
+
+describe("bridgeOverlaysToHistory with the Navigation API", () => {
+	it("keeps a layer opened in the frame another closes (#1843)", async () => {
+		const nav = fakeNavigation();
+		bridge = bridgeOverlaysToHistory({ push: nav.push, isStaleEntry: () => false });
+		const dismissed: string[] = [];
+		const sheet = modal("sheet", dismissed);
+		await settle();
+		sheet.close();
+		modal("dialog", dismissed);
+		await settle();
+		expect(dismissed).toEqual([]);
+		expect(bridge.entries()).toBe(1);
+		nav.back();
+		await settle();
+		expect(dismissed).toEqual(["dialog"]);
+		expect(bridge.entries()).toBe(0);
+	});
+
+	it("closing the top layer by button keeps the one below (#1792)", async () => {
+		const nav = fakeNavigation();
+		bridge = bridgeOverlaysToHistory({ push: nav.push, isStaleEntry: () => false });
+		const dismissed: string[] = [];
+		modal("below", dismissed);
+		await settle();
+		modal("top", dismissed).close();
+		await settle();
+		expect(dismissed).toEqual([]);
+		expect(bridge.entries()).toBe(1);
+		nav.back();
+		await settle();
+		expect(dismissed).toEqual(["below"]);
+	});
+});
