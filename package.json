@@ -60,7 +60,7 @@
 		"validate": "bun scripts/test/test-run.ts --budget=validate bun scripts/workflow/validate.ts",
 		"issue:start": "bun scripts/workflow/issue.ts start",
 		"issue:status": "bun scripts/workflow/issue.ts status",
-		"issue:triage": "bun scripts/workflow/issue.ts triage",
+		"issue:triage": "bun scripts/workflow/issue-triage.ts",
 		"issue:done": "bun scripts/workflow/issue.ts done",
 		"issue:land": "bun scripts/workflow/issue-land.ts",
 		"changeset": "changeset",
