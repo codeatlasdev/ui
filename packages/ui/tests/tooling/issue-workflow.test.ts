@@ -10,11 +10,12 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { $ } from "bun";
 import { isGenerated } from "../../../../scripts/lib/generated-paths.ts";
 import {
 	blockingPrs,
+	holdLock,
 	mainCheckout,
 	ownPr,
 	type PrRef,
@@ -154,12 +155,65 @@ describe("issue:done", () => {
 		expect(readFileSync(join(outside, "keep.txt"), "utf8")).toBe("kept");
 	});
 
+	it("issue.ts done removes the worktree and its branch, then clears the label", async () => {
+		const { root, wt } = await repoWithWorktree();
+		const { env, calls } = fakeGh(join(root, ".."), "MERGED");
+		await $`bun ${ISSUE} done 1`.cwd(root).env(env).quiet();
+		expect(existsSync(wt)).toBe(false);
+		expect((await $`git branch --list fix/1-fix`.cwd(root).text()).trim()).toBe("");
+		expect(calls()).toContain("issue edit 1 --remove-label in progress");
+	});
+
 	it("keeps a worktree with uncommitted work", async () => {
 		const { root, wt } = await repoWithWorktree();
 		writeFileSync(join(wt, "notes.md"), "draft");
 		await expect(removeWorktree(root, wt)).rejects.toThrow();
 		expect(readFileSync(join(wt, "notes.md"), "utf8")).toBe("draft");
 		expect(await listed(root, wt)).toBe(true);
+	});
+});
+
+const ISSUE = join(import.meta.dir, "../../../../scripts/workflow/issue.ts");
+
+/** A `gh` on PATH that answers every call with `answer` and records its arguments. */
+function fakeGh(dir: string, answer: string) {
+	const bin = join(dir, "bin");
+	const log = join(dir, "gh-calls.txt");
+	mkdirSync(bin, { recursive: true });
+	const script = join(bin, "gh.ts");
+	writeFileSync(
+		script,
+		`import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(log)}, process.argv.slice(2).join(" ") + "\\n");\nconsole.log(${JSON.stringify(answer)});\n`
+	);
+	writeFileSync(join(bin, "gh"), `#!/usr/bin/env bun\nimport ${JSON.stringify(script)};\n`, {
+		mode: 0o755,
+	});
+	writeFileSync(join(bin, "gh.cmd"), `@bun "${script}" %*\r\n`);
+	return {
+		env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` },
+		calls: () => (existsSync(log) ? readFileSync(log, "utf8") : ""),
+	};
+}
+
+describe("holdLock", () => {
+	it("a second holder stops at once and names the first (two issue:start of one issue)", async () => {
+		const { root, wt } = await repoWithWorktree();
+		// The holder is this (live) process; the second claim comes from a worktree, as a second `start` would.
+		const release = holdLock(root, "issue-start-1");
+		expect(() => holdLock(wt, "issue-start-1")).toThrow(`pid ${process.pid}`);
+		release();
+		holdLock(wt, "issue-start-1")();
+	});
+
+	it("takes over a lock whose process is gone", async () => {
+		const { root } = await repoWithWorktree();
+		const gone = Bun.spawn(["bun", "-e", ""]);
+		await gone.exited;
+		const lock = join(root, ".git", "ca-issue-start-1.lock");
+		mkdirSync(lock);
+		writeFileSync(join(lock, "pid"), String(gone.pid));
+		holdLock(root, "issue-start-1")();
+		expect(existsSync(lock)).toBe(false);
 	});
 });
 
