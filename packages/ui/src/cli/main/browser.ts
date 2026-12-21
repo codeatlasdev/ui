@@ -33,6 +33,10 @@ const compare: Command = (a) => {
 };
 
 const audit: Command = async (a, { dist }) => {
+	if (a.args[0] === "compare") {
+		const { runAuditCompare } = await import("../audit/compare-reports.ts");
+		return runAuditCompare([...a.args.slice(1), ...(a.has("json") ? ["--json"] : [])]);
+	}
 	const readDist = (file: string): unknown =>
 		existsSync(join(dist, file)) ? JSON.parse(readFileSync(join(dist, file), "utf8")) : undefined;
 	const components = readDist("components.json");
