@@ -23,6 +23,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-property-row` `ca-property-row__actions` `ca-property-row__button` `ca-property-row__inline` `ca-property-row__label` `ca-property-row__text` `ca-property-row__text--empty` `ca-property-row__value`
 
+Internal (may change in any release): `ca-x-bare-button`
+
 Variables: `--ca-property-row-height`
 
 Data attributes: `data-pending`

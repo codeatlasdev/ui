@@ -2,6 +2,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { ChevronDown } from '@lucide/svelte';
+  import '../bare-button.css';
 
   /** Other attributes go to the root `<section>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'class' | 'aria-labelledby'> {
@@ -47,7 +48,7 @@
       {#if collapsible}
         <button
           type="button"
-          class="ca-property-list__toggle"
+          class="ca-x-bare-button ca-property-list__toggle"
           aria-expanded={open}
           aria-controls="{uid}-rows"
           onclick={() => (open = !open)}
@@ -89,7 +90,6 @@
   }
   .ca-property-list__text { overflow-wrap: anywhere; }
   .ca-property-list__toggle {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;

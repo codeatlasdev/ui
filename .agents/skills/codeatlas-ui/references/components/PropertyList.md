@@ -23,6 +23,8 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-property-list` `ca-property-list__actions` `ca-property-list__count` `ca-property-list__header` `ca-property-list__rows` `ca-property-list__text` `ca-property-list__title` `ca-property-list__toggle`
 
+Internal (may change in any release): `ca-x-bare-button`
+
 Variables: `--ca-property-row-height`
 
 Data attributes: `data-density` (`compact`)
