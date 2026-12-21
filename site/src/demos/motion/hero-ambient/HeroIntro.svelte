@@ -7,7 +7,7 @@
     <!-- Keyed on the cycle: a new cycle mounts fresh nodes, so every delay restarts. The static
          first frame (server HTML, reduced motion) is the finished layout: nothing starts hidden. -->
     {#key m.cycle}
-      <section class="intro" class:intro--run={m.playing && m.cycle > 0}>
+      <section class={['intro', { 'intro--run': m.playing && m.cycle > 0 }]}>
         <p class="intro__eyebrow" style="--i:0">New in 4.2</p>
         <h3 class="intro__title" style="--i:1">Ship the dashboard your team asked for</h3>
         <p class="intro__lead" style="--i:2">Pick a page, hand the number to your AI, review the pull request.</p>

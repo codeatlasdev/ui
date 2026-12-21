@@ -113,7 +113,7 @@
 </script>
 
 <div {...rest} class="ca-chart-wrap {className}" style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
-	<div bind:this={container} class="ca-chart-container" class:ca-x-chart-hidden={status !== "ready"}></div>
+	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]}></div>
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
 	{:else if status === "empty"}

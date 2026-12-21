@@ -55,7 +55,7 @@
     </div>
   </Card>
 {:else}
-  <div {...rest} class="ca-kpi-grid {className}" class:ca-kpi-grid--dense={dense} {style}>
+  <div {...rest} class={['ca-kpi-grid', className, { 'ca-kpi-grid--dense': dense }]} {style}>
     <div class="ca-kpi-grid__grid">
       {@render children?.()}
     </div>

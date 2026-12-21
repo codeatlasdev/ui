@@ -34,7 +34,7 @@
         <span aria-hidden="true">$</span>
         {#each cols as d, i (cols.length - i)}
           <span class="odo__col" aria-hidden="true">
-            <span class="odo__strip" class:odo__strip--run={!m.reduced} style="--d:{d}; --i:{cols.length - 1 - i}">
+            <span class={['odo__strip', { 'odo__strip--run': !m.reduced }]} style="--d:{d}; --i:{cols.length - 1 - i}">
               {#each digits as n (n)}<span class="odo__digit">{n}</span>{/each}
             </span>
           </span>

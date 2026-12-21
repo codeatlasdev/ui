@@ -60,8 +60,7 @@
       <div class="hold" {@attach (node) => (m.playing && !m.reduced ? autoplay(node) : undefined)}>
         <button
           type="button"
-          class="hold__btn"
-          class:hold__btn--done={done}
+          class={['hold__btn', { 'hold__btn--done': done }]}
           aria-describedby="{uid}-hint"
           onpointerdown={begin}
           onpointerup={cancel}

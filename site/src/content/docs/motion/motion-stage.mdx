@@ -17,7 +17,7 @@ import FadeRiseSrc from "~/demos/motion/basics/FadeRise.svelte?raw";
 <MotionStage label="Fade rise: a card fades in while rising" loop={2400}>
   {#snippet children(m)}
     {#key m.cycle}
-      <div class:rise={!m.reduced}>Invoice paid</div>
+      <div class={{ rise: !m.reduced }}>Invoice paid</div>
     {/key}
   {/snippet}
 </MotionStage>

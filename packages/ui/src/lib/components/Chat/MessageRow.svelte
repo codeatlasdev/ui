@@ -94,8 +94,7 @@
 
 <article
   {...rest}
-  class="ca-msg-row {className}"
-  class:ca-msg-row--compact={compact}
+  class={['ca-msg-row', className, { 'ca-msg-row--compact': compact }]}
   data-state={state}
   data-highlighted={highlighted ? '' : undefined}
   aria-label={t().chat.from(author)}

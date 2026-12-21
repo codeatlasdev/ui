@@ -96,7 +96,7 @@
     <span class="ca-switch__thumb" aria-hidden="true"></span>
   </span>
   {#if label}
-    <label for={switchId} class="ca-switch__label" class:ca-switch__label--disabled={disabled} class:ca-sr-only={hideLabel}>
+    <label for={switchId} class={['ca-switch__label', { 'ca-switch__label--disabled': disabled, 'ca-sr-only': hideLabel }]}>
       {label}
     </label>
   {/if}

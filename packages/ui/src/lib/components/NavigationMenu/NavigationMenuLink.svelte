@@ -65,7 +65,7 @@
     <!-- In a panel the icon sits in a tinted block; in the bar it is the plain icon of a group's button (#1819). -->
     {#if icon}<span class={inPanel ? 'ca-navmenu__block' : 'ca-navmenu__icon'} aria-hidden="true"><IconSlot {icon} size={16} /></span>{/if}
     <span class="ca-navmenu__text">
-      <span class="ca-navmenu__title ca-navmenu__label" class:ca-sr-only={icon && !current && !inPanel && nav?.labels === 'current'}>{@render children?.()}</span>
+      <span class={['ca-navmenu__title ca-navmenu__label', { 'ca-sr-only': icon && !current && !inPanel && nav?.labels === 'current' }]}>{@render children?.()}</span>
       {#if description}<span class="ca-navmenu__desc">{description}</span>{/if}
     </span>
     {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge" data-tone={badgeTone} aria-hidden={badgeLabel ? 'true' : undefined}>{badge}</span>{#if badgeLabel}<span class="ca-sr-only">, {badgeLabel}</span>{/if}{/if}

@@ -5,7 +5,7 @@
   let cue = $state(true);
 </script>
 
-<div class="stage" class:is-large={large}>
+<div class={['stage', { 'is-large': large }]}>
   <div class="controls">
     <Switch bind:checked={large} label="Text at 200% and a long translation" />
     <Switch bind:checked={cue} label="Continuation cue (peek at the next section)" />
@@ -22,7 +22,7 @@
       </p>
       <Button variant="filled">See how it works</Button>
     </section>
-    <section class="next" class:is-peek={cue}>
+    <section class={['next', { 'is-peek': cue }]}>
       <h4>How it works</h4>
       <p>Three modules, one data model. Content below the first screen is reachable by scrolling and by the link above.</p>
     </section>

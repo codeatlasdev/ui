@@ -10,7 +10,7 @@
 <div class="swatches">
 	{#each tokens as token (token)}
 		<div class="swatch">
-			<div class="swatch__color" class:swatch__color--bordered={bordered} style="--swatch-bg: var({token})"></div>
+			<div class={['swatch__color', { 'swatch__color--bordered': bordered }]} style="--swatch-bg: var({token})"></div>
 			<p class="swatch__label">{token.replace("--ca-", "")}</p>
 			<p class="swatch__var">{token}</p>
 		</div>

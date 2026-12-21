@@ -9,7 +9,7 @@ Spec:
 - `animation: split-rise 640ms var(--ca-ease-emphasized) calc(var(--i) * 70ms) both` with `style="--i:{i}"` per word
 - Keyframes: `from { opacity: 0; transform: translateY(110%); }` to `to { opacity: 1; transform: translateY(0); }`
 - `{#key` remounts the words on every loop (`m.cycle`) and on the Reveal again button (`manual++`, the takeover path)
-- Under reduced motion `class:split__word--run={!m.reduced}` drops the animation: the words render in place
+- Under reduced motion `'split__word--run': !m.reduced` drops the animation: the words render in place
 Motion:
 - opacity, transform: translateY (per word, inside an overflow mask): 640ms var(--ca-ease-emphasized) stagger calc(var(--i) * 70ms)
 Names: Split text reveal | Word-by-word reveal | Staggered text mask | Texto dividido por palavra | Révélation de texte par mot
@@ -36,7 +36,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#split-text-reveal
         <h3 class="split__title" aria-label={headline}>
           {#each words as word, i (i)}
             <span class="split__mask" aria-hidden="true"
-              ><span class="split__word" class:split__word--run={!m.reduced} style="--i:{i}">{word}</span
+              ><span class={['split__word', { 'split__word--run': !m.reduced }]} style="--i:{i}">{word}</span
               ></span
             >{' '}
           {/each}

@@ -39,7 +39,7 @@
   });
 </script>
 
-<div {...rest} class="ca-typing {className}" class:ca-typing--reserve={reserve} role="status" aria-live="polite">
+<div {...rest} class={['ca-typing', className, { 'ca-typing--reserve': reserve }]} role="status" aria-live="polite">
   {#if text}
     <span class="ca-typing__dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="ca-typing__text">{text}</span>

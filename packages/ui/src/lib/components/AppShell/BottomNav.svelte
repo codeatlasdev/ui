@@ -156,8 +156,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <svelte:element
       this={href === undefined ? 'button' : 'a'}
-      class="ca-bottom-nav__btn"
-      class:ca-bottom-nav__btn--active={i === current}
+      class={['ca-bottom-nav__btn', { 'ca-bottom-nav__btn--active': i === current }]}
       type={href === undefined ? 'button' : undefined}
       {href}
       aria-label={name(tab(mod))}
@@ -170,8 +169,7 @@
   {/each}
   {#if overflowing}
     <button
-      class="ca-bottom-nav__btn"
-      class:ca-bottom-nav__btn--active={moreActive}
+      class={['ca-bottom-nav__btn', { 'ca-bottom-nav__btn--active': moreActive }]}
       type="button"
       aria-current={moreActive ? 'page' : undefined}
       aria-haspopup="dialog"
@@ -225,12 +223,11 @@
       {#each rest as mod, j}
         {@const i = restIdx[j]}
         {@const href = hrefOf(i)}
-        <li class:ca-bottom-nav__more-li--group-start={startsGroup(rest, j)}>
+        <li class={{ 'ca-bottom-nav__more-li--group-start': startsGroup(rest, j) }}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <svelte:element
             this={href === undefined ? 'button' : 'a'}
-            class="ca-bottom-nav__more-btn"
-            class:ca-bottom-nav__more-btn--active={i === current}
+            class={['ca-bottom-nav__more-btn', { 'ca-bottom-nav__more-btn--active': i === current }]}
             type={href === undefined ? 'button' : undefined}
             {href}
             aria-label={name(mod)}

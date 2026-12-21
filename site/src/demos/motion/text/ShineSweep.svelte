@@ -19,9 +19,10 @@
       <h3 class="shine__heading">
         <button
           type="button"
-          class="shine__title"
-          class:shine__title--run={m.playing && !m.reduced}
-          class:shine__title--manual={!m.playing && !m.reduced}
+          class={['shine__title', {
+            'shine__title--run': m.playing && !m.reduced,
+            'shine__title--manual': !m.playing && !m.reduced,
+          }]}
           style="--x:{x}%"
           onpointermove={onMove}
           onkeydown={onKey}

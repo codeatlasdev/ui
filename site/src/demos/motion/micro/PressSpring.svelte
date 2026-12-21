@@ -42,8 +42,7 @@
       <div class="press" {@attach (node) => (m.playing && !m.reduced ? autopress(node) : undefined)}>
         <button
           type="button"
-          class="press__btn"
-          class:press__btn--down={pressed}
+          class={['press__btn', { 'press__btn--down': pressed }]}
           style="--s:{m.reduced ? 1 : scale.current}"
           onpointerdown={down}
           onpointerup={() => up()}

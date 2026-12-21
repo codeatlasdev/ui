@@ -280,7 +280,7 @@
       <tr>
         {#if rowNumbers}<th scope="col" class="ca-spreadsheet__corner"><span class="ca-sr-only">{tm.rowHeader}</span></th>{/if}
         {#each columns as c (c.id)}
-          <th scope="col" class:ca-spreadsheet__num={c.type === 'number'}>{c.header}</th>
+          <th scope="col" class={{ 'ca-spreadsheet__num': c.type === 'number' }}>{c.header}</th>
         {/each}
       </tr>
     </thead>
@@ -291,9 +291,9 @@
           {#each columns as c, ci (c.id)}
             {@const isActive = active.row === r && active.col === ci}
             <td
-              class="ca-spreadsheet__cell"
-              class:ca-spreadsheet__num={c.type === 'number'}
-              class:ca-spreadsheet__cell--readonly={!editable(ci)}
+              class={['ca-spreadsheet__cell', {
+                'ca-spreadsheet__num': c.type === 'number', 'ca-spreadsheet__cell--readonly': !editable(ci),
+              }]}
               data-cell="{r}:{ci}"
               data-active={isActive ? '' : undefined}
               tabindex={isActive ? 0 : -1}

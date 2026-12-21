@@ -35,7 +35,7 @@
   let Icon = $derived(icons[severity]);
 </script>
 
-<div role="alert" aria-live="polite" {...rest} class="ca-alert ca-alert--{severity} {className}" {@attach devContrast('Alert')} class:ca-alert--banner={variant === 'banner'}>
+<div role="alert" aria-live="polite" {...rest} class={['ca-alert', `ca-alert--${severity}`, className, { 'ca-alert--banner': variant === 'banner' }]} {@attach devContrast('Alert')}>
   <div class="ca-alert__bar" aria-hidden="true"></div>
   <span class="ca-alert__icon" aria-hidden="true">
     <Icon size={18} stroke-width={2} />

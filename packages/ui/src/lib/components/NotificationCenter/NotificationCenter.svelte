@@ -106,9 +106,9 @@
   {:else}
     <ul class="ca-notif-center__list">
       {#each rows as n (n.id)}
-        <li class="ca-notif-center__item" class:ca-notif-center__item--unread={!n.read}>
+        <li class={['ca-notif-center__item', { 'ca-notif-center__item--unread': !n.read }]}>
           {#snippet content()}
-            <span class="ca-notif-center__dot" class:ca-notif-center__dot--on={!n.read} aria-hidden="true"></span>
+            <span class={['ca-notif-center__dot', { 'ca-notif-center__dot--on': !n.read }]} aria-hidden="true"></span>
             <span class="ca-notif-center__body">
               <span class="ca-notif-center__title">{n.title}</span>
               {#if n.body}<span class="ca-notif-center__text">{n.body}</span>{/if}

@@ -523,7 +523,7 @@
     <div class="ca-datatable__glass">
       {#if isLoading && !isEmpty}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
       {#if cards}
-        <div class="ca-datatable__cards" class:ca-datatable__cards--busy={isLoading && !isEmpty} aria-busy={isLoading ? 'true' : undefined}>
+        <div class={['ca-datatable__cards', { 'ca-datatable__cards--busy': isLoading && !isEmpty }]} aria-busy={isLoading ? 'true' : undefined}>
           {#if sortable.length}
             <label class="ca-datatable__sort">
               <span>{t().dataTable.sortBy}</span>
@@ -572,8 +572,7 @@
       <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
-        class="ca-datatable__scroll"
-        class:ca-datatable__scroll--busy={isLoading && !isEmpty}
+        class={['ca-datatable__scroll', { 'ca-datatable__scroll--busy': isLoading && !isEmpty }]}
         role="region"
         aria-label={t().table.scrollRegion}
         tabindex="0"
@@ -586,12 +585,11 @@
       >
         {#if onReorder}<DndLayer {dnd} />{/if}
         <table
-          class="ca-datatable__table"
-          class:ca-datatable__table--fixed={resizable}
-          class:ca-datatable__table--sticky={stickyHeader}
-          class:ca-datatable__table--pinned={pinFirstColumn}
-          class:ca-datatable__table--grip={!!onReorder}
-          class:ca-datatable__table--compact={density === 'compact'}
+          class={['ca-datatable__table', {
+            'ca-datatable__table--fixed': resizable, 'ca-datatable__table--sticky': stickyHeader,
+            'ca-datatable__table--pinned': pinFirstColumn, 'ca-datatable__table--grip': !!onReorder,
+            'ca-datatable__table--compact': density === 'compact',
+          }]}
           style:--ca-datatable-w={resizable ? `${tableWidth}px` : undefined}
           aria-rowcount={windowed && !isEmpty ? rows.length + headerGroups.length : undefined}
         >
@@ -611,8 +609,10 @@
                 {#each hg.headers as header, hi (header.id)}
                   <th
                     scope="col"
-                    class:ca-datatable__th--resizable={header.column.columnDef.meta?.resizable}
-                    class:ca-datatable__pin-start={pinFirstColumn && hi === 0}
+                    class={{
+                      'ca-datatable__th--resizable': header.column.columnDef.meta?.resizable,
+                      'ca-datatable__pin-start': pinFirstColumn && hi === 0,
+                    }}
                     aria-sort={header.column.getIsSorted() === 'asc'
                       ? 'ascending'
                       : header.column.getIsSorted() === 'desc'
@@ -697,7 +697,7 @@
                       {/if}
                       {#each row.getVisibleCells() as cell, ci (cell.id)}
                         {@const editType = onCellEdit ? cell.column.columnDef.meta?.editable : undefined}
-                        <td class:ca-datatable__pin-start={pinFirstColumn && ci === 0}>
+                        <td class={{ 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }}>
                           {#if editType}
                             <CellEditor
                               label={columnLabel(cell.column)}

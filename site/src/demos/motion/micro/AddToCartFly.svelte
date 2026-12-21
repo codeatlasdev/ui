@@ -49,7 +49,7 @@
         <div class="cart__bag" role="img" aria-label="Cart, {count} items">
           <ShoppingBag size={22} aria-hidden="true" />
           {#key count}
-            <span class="cart__badge" class:cart__badge--bump={!m.reduced && count > 2} aria-hidden="true">{count}</span>
+            <span class={['cart__badge', { 'cart__badge--bump': !m.reduced && count > 2 }]} aria-hidden="true">{count}</span>
           {/key}
         </div>
       </div>

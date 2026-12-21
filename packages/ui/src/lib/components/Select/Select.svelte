@@ -174,9 +174,9 @@
   }
 </script>
 
-<div class="ca-sel {className}" class:ca-sel--sm={size === 'sm'} class:ca-sel--error={!!error} class:ca-sel--disabled={disabled} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
+<div class={['ca-sel', className, { 'ca-sel--sm': size === 'sm', 'ca-sel--error': !!error, 'ca-sel--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
-    <label for={id} id="{id}-label" class="ca-sel__label" class:ca-sr-only={hideLabel}>
+    <label for={id} id="{id}-label" class={['ca-sel__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required}<span class="ca-sel__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().select.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
     </label>
   {/if}
@@ -204,7 +204,7 @@
     onclick={() => (open ? close() : openList())}
     onkeydown={onTriggerKeydown}
   >
-    <span id="{id}-value" class="ca-sel__value" class:ca-sel__value--placeholder={!selected} title={selected ? (selected.triggerLabel ?? selected.label) : undefined}>
+    <span id="{id}-value" class={['ca-sel__value', { 'ca-sel__value--placeholder': !selected }]} title={selected ? (selected.triggerLabel ?? selected.label) : undefined}>
       {selected ? (selected.triggerLabel ?? selected.label) : (placeholder ?? t().select.placeholder)}
     </span>
     <span class="ca-sel__icon" aria-hidden="true">

@@ -134,7 +134,7 @@
 
 <DocsHeader {sections} {active} {groups} {pathname} {searchIndex} {onnavigate} {brandHref} {brandLabel} {brand} {actions} {menuFooter} />
 
-<div class="ca-docs" class:ca-docs--bare={!hasSidebar}>
+<div class={['ca-docs', { 'ca-docs--bare': !hasSidebar }]}>
   {#if hasSidebar}
     <aside
       class="ca-docs-sidebar"
@@ -148,10 +148,10 @@
   {/if}
 
   <main
-    class="ca-docs-main"
-    class:ca-docs-main--flush={padding === 'none'}
-    class:ca-docs-main--flush-x={padding === 'x'}
-    class:ca-docs-main--flush-y={padding === 'y'}
+    class={['ca-docs-main', {
+      'ca-docs-main--flush': padding === 'none', 'ca-docs-main--flush-x': padding === 'x',
+      'ca-docs-main--flush-y': padding === 'y',
+    }]}
     id="main"
     tabindex="-1"
   >
@@ -161,8 +161,7 @@
     {@render children()}
     {#if pager?.prev || pager?.next}
       <nav
-        class="ca-docs-pager"
-        class:ca-docs-pager--bar={pagerPlacement === 'bar'}
+        class={['ca-docs-pager', { 'ca-docs-pager--bar': pagerPlacement === 'bar' }]}
         data-ca-blur={pagerPlacement === 'bar' ? 'chrome-layer' : undefined}
         data-ca-blur-wide-off={pagerPlacement === 'bar' ? '' : undefined}
         aria-label={t().docs.pager}

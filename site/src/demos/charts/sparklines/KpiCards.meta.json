@@ -6,7 +6,7 @@
 		"Each item has `label`, `value`, `change`, `trend` and 9 `data` values",
 		"`<Sparkline data={k.data} trend={k.trend} height=\"32px\" />`",
 		"`<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap=\"4\">` with each KPI in `<Card>`",
-		"`class:up={k.trend === 'up'}` and `class:down={k.trend === 'down'}` colour the change text"
+		"`up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text"
 	],
 	"tags": ["sparkline", "kpi", "card", "trend", "dashboard", "grid"],
 	"shape": "wide",

@@ -34,9 +34,9 @@
 
 {#each stacks as stack (stack.pos)}
   <div
-    class="ca-toaster ca-toaster--{stack.pos}"
-    class:ca-toaster--top={stack.pos.startsWith('top')}
-    class:ca-toaster--inline={inline}
+    class={['ca-toaster', `ca-toaster--${stack.pos}`, {
+      'ca-toaster--top': stack.pos.startsWith('top'), 'ca-toaster--inline': inline,
+    }]}
     role="region"
     aria-live="polite"
     aria-label={stack.pos === position ? t().toast.region : t().toast.regionAt(stack.pos)}

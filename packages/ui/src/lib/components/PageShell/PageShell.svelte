@@ -147,15 +147,13 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div {...rest}
   bind:this={root}
-  class="ca-page-shell {className}"
+  class={['ca-page-shell', className, { 'ca-page-shell--flow': !scroll, 'ca-page-shell--fit': fit }]}
   style={rootStyle}
   data-layout={layout}
   data-density={compact ? 'compact' : undefined}
   role={scroll || title ? 'region' : undefined}
   aria-labelledby={title ? titleId : undefined}
   tabindex={scroll ? 0 : undefined}
-  class:ca-page-shell--flow={!scroll}
-  class:ca-page-shell--fit={fit}
   use:scrollFocusable
 >
   {#if title || description || actions || backHref || icon || count !== undefined || status || statusSkeleton || filters || view}
@@ -194,7 +192,7 @@
   {/if}
   {#if header}<div class="ca-page-shell__top">{@render header()}</div>{/if}
   <div class="ca-page-shell__frame">
-    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || layout === 'form' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside} style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={asideTop(stickyOffset)} data-aside-bounded={stickyOffset !== undefined ? '' : undefined} data-aside-wait={contentReady ? undefined : ''}>
+    <div class={['ca-page-shell__layout', { 'ca-page-shell__layout--reading': width === 'reading' || layout === 'form' || !!contentMaxWidth, 'ca-page-shell__layout--aside': !!aside }]} style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={asideTop(stickyOffset)} data-aside-bounded={stickyOffset !== undefined ? '' : undefined} data-aside-wait={contentReady ? undefined : ''}>
       <div class="ca-page-shell__main ca-page-shell__body">
         {@render children?.()}
       </div>

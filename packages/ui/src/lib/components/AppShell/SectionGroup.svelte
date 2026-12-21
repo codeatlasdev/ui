@@ -83,8 +83,7 @@
         >
           <span class="ca-section__label">{section.label}</span>
           <span
-            class="ca-section__chevron"
-            class:ca-section__chevron--open={open}
+            class={['ca-section__chevron', { 'ca-section__chevron--open': open }]}
             aria-hidden="true"
           >
             <ChevronRight size={12} stroke-width={2} />

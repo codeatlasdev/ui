@@ -56,9 +56,7 @@
     {@const v = m.reduced ? 1 : p}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      class="rev"
-      class:rev--native={native}
-      class:rev--final={m.reduced}
+      class={['rev', { 'rev--native': native, 'rev--final': m.reduced }]}
       role="region"
       aria-label="Revenue summary"
       tabindex="0"

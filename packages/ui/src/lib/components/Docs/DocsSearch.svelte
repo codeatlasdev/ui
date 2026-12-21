@@ -158,8 +158,7 @@
                     tabindex="-1"
                     id="ca-docs-search-opt-{i}"
                     aria-selected={i === selected}
-                    class="ca-docs-search__result"
-                    class:ca-docs-search__result--on={i === selected}
+                    class={['ca-docs-search__result', { 'ca-docs-search__result--on': i === selected }]}
                     data-highlighted={i === selected ? '' : undefined}
                     onmousemove={() => (selected = i)}
                     onclick={(e) => {

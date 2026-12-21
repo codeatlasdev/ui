@@ -18,7 +18,7 @@
    *
    * @example
    * <MotionStage label="Fade rise">
-   *   {#snippet children(m)}{#key m.cycle}<div class:run={!m.reduced}>…</div>{/key}{/snippet}
+   *   {#snippet children(m)}{#key m.cycle}<div class={{ run: !m.reduced }}>…</div>{/key}{/snippet}
    * </MotionStage>
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'role' | 'aria-label'> {

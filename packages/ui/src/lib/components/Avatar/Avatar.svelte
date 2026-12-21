@@ -141,7 +141,7 @@
   style="--av-size:{px}px;--av-radius:{radius};{tone === 'neutral' ? '' : `--av-bg:${palette.bg};--av-fg:${palette.fg};`}--av-fs:{fontSize}px;--av-dot:{dotSize}px;{style ?? ''}"
 >
   <!-- The fallback is always rendered beneath the <img>, so a slow or failed load never changes the box. -->
-  <span class="ca-avatar__fallback" class:ca-avatar__fallback--covered={covered} aria-hidden={covered ? 'true' : undefined}>
+  <span class={['ca-avatar__fallback', { 'ca-avatar__fallback--covered': covered }]} aria-hidden={covered ? 'true' : undefined}>
     {#if typeof fallback === 'function'}
       {@render fallback()}
     {:else}

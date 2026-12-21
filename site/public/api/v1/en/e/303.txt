@@ -40,7 +40,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#infinite-marquee
     <div class="mq">
       <p class="mq__eyebrow" id="mq-eyebrow">Trusted by 1,200 finance teams</p>
       <div class="mq__viewport" role="group" aria-labelledby="mq-eyebrow">
-        <ul class="mq__track" class:mq__track--run={m.playing && !m.reduced} style="--nudge:{nudge}px">
+        <ul class={['mq__track', { 'mq__track--run': m.playing && !m.reduced }]} style="--nudge:{nudge}px">
           {#each logos as l (l.name)}
             <li><a class="mq__item" href={l.href}>{l.name}</a></li>
           {/each}

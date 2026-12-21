@@ -122,8 +122,7 @@
             {#if u.pct !== undefined}
               <div class="usage-track">
                 <div
-                  class="ca-bar-fill"
-                  class:ca-bar-fill--warn={u.pct > 80}
+                  class={['ca-bar-fill', { 'ca-bar-fill--warn': u.pct > 80 }]}
                   style="--bar-w:{u.pct}%"
                 ></div>
               </div>

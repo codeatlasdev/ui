@@ -98,17 +98,15 @@
 </script>
 
 <div
-  class="ca-ta {className}"
-  class:ca-ta--error={!!error}
-  class:ca-ta--disabled={disabled}
+  class={['ca-ta', className, { 'ca-ta--error': !!error, 'ca-ta--disabled': disabled }]}
 >
   {#if label}
-    <label for={id} class="ca-ta__label" class:ca-sr-only={hideLabel}>
+    <label for={id} class={['ca-ta__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required}<span class="ca-ta__req" aria-hidden="true"> *</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
     </label>
   {/if}
 
-  <div class="ca-ta__wrap" data-ca-field-ring class:ca-ta__wrap--focused={focused} class:ca-ta__wrap--error={!!error}>
+  <div class={['ca-ta__wrap', { 'ca-ta__wrap--focused': focused, 'ca-ta__wrap--error': !!error }]} data-ca-field-ring>
     <textarea
       {...rest}
       bind:this={ref}

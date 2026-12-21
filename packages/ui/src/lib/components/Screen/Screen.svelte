@@ -411,7 +411,7 @@
   />
 {/snippet}
 
-<div bind:this={frame} class="ca-screen-frame" class:ca-screen-frame--panes={recipe.scroll === 'panes'} class:ca-screen-frame--bleed={recipe.body === 'master-detail'} style:--ca-boundary-card={kind === 'dashboard' ? '6rem' : undefined} class:ca-screen-frame--wide={slots.length === 3 && recipe.body === 'page'} data-ca-kind={DEV ? kind : undefined} data-ca-decisions={DEV ? JSON.stringify(decisions) : undefined} data-ca-panes={DEV ? panes : undefined} data-ca-scroll={DEV ? recipe.scroll : undefined} {@attach watchPrimaries}>
+<div bind:this={frame} class={['ca-screen-frame', { 'ca-screen-frame--panes': recipe.scroll === 'panes', 'ca-screen-frame--bleed': recipe.body === 'master-detail', 'ca-screen-frame--wide': slots.length === 3 && recipe.body === 'page' }]} style:--ca-boundary-card={kind === 'dashboard' ? '6rem' : undefined} data-ca-kind={DEV ? kind : undefined} data-ca-decisions={DEV ? JSON.stringify(decisions) : undefined} data-ca-panes={DEV ? panes : undefined} data-ca-scroll={DEV ? recipe.scroll : undefined} {@attach watchPrimaries}>
   {#if recipe.body === 'auth'}
     <ScreenAuth {entity} {brand} panel={aside} {body} actions={primary || secondary.length > 0 ? authActions : undefined} />
   {:else}

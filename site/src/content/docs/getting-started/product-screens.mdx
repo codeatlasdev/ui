@@ -302,7 +302,7 @@ Nothing changes height while the data arrives. Three rules, each found by a fram
 
 <p class="status">Connected · {device?.version ? `Atlas ${device.version}` : ""}</p>
 
-<div class="grow" class:grow--open={!!device}>
+<div class={["grow", { "grow--open": !!device }]}>
   <div class="grow__inner">
     {#if device}<p>Notifications for {device.name}</p>{/if}
   </div>
@@ -310,7 +310,7 @@ Nothing changes height while the data arrives. Three rules, each found by a fram
 
 <!-- The skeleton stacks over the real row, which keeps the height and is invisible until it loads. -->
 <div class="stack">
-  <div class="stack__real" aria-hidden={device ? undefined : "true"} class:stack__real--hidden={!device}>
+  <div class={["stack__real", { "stack__real--hidden": !device }]} aria-hidden={device ? undefined : "true"}>
     <strong>{device?.name ?? "Device name"}</strong>
     <span>Last seen 3 min ago</span>
   </div>

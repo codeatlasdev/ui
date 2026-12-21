@@ -20,9 +20,7 @@
           role="switch"
           aria-checked={dark}
           aria-label="Dark mode"
-          class="tg__btn"
-          class:tg__btn--dark={dark}
-          class:tg__btn--still={m.reduced}
+          class={['tg__btn', { 'tg__btn--dark': dark, 'tg__btn--still': m.reduced }]}
           onclick={() => (dark = !dark)}
         >
           <svg viewBox="0 0 24 24" class="tg__icon" aria-hidden="true">

@@ -11,7 +11,7 @@
 	{#each rows as row (row.token)}
 		<div class="row">
 			<span class="meta">{row.token}</span>
-			<span class="sample" class:sample--heading={heading} style="--type-size: var({row.token})">
+			<span class={['sample', { 'sample--heading': heading }]} style="--type-size: var({row.token})">
 				{row.label}: The quick brown fox{heading ? "" : " jumps over the lazy dog"}
 			</span>
 		</div>

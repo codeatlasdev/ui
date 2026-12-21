@@ -22,10 +22,9 @@
 <!-- A group of chips. The scroller reserves the vertical room of the chips' touch hit area itself (and
      cancels it with a negative margin), because a scroller clips and hit-tests only inside its padding box. -->
 <div {...rest}
-  class="ca-chip-row {className}"
-  class:ca-chip-row--wrap={wrap}
-  class:ca-chip-row--sm={size === 'sm'}
-  class:ca-chip-row--fade={fade && !wrap}
+  class={['ca-chip-row', className, {
+    'ca-chip-row--wrap': wrap, 'ca-chip-row--sm': size === 'sm', 'ca-chip-row--fade': fade && !wrap,
+  }]}
   role="group"
   aria-label={label}
 >

@@ -111,12 +111,11 @@
 
 <SkipLink />
 <div
-  class="ca-auth"
-  class:ca-auth--right={panelSide === 'right'}
+  class={['ca-auth', { 'ca-auth--right': panelSide === 'right' }]}
   data-panel-hidden={panelHidden}
   data-panel-tone={panelTone}
 >
-  <aside class="ca-auth__panel" class:ca-auth__panel--bleed={panelBleed}>
+  <aside class={['ca-auth__panel', { 'ca-auth__panel--bleed': panelBleed }]}>
     {#if panelBleed}
       {#if panelShown}{@render panel?.()}{/if}
     {:else}
@@ -148,12 +147,12 @@
   </aside>
 
   {#if header}
-    <div class="ca-auth__col ca-auth__col--framed" class:ca-auth__col--start={align === 'start'}>
+    <div class={['ca-auth__col ca-auth__col--framed', { 'ca-auth__col--start': align === 'start' }]}>
       <header class="ca-auth__header">{@render header()}</header>
       <main class="ca-auth__main" id="main" tabindex="-1">{@render children?.()}</main>
     </div>
   {:else}
-    <main class="ca-auth__col" class:ca-auth__col--start={align === 'start'} id="main" tabindex="-1">
+    <main class={['ca-auth__col', { 'ca-auth__col--start': align === 'start' }]} id="main" tabindex="-1">
       {#if mobileBrand}
         <a href={logoHref} class="ca-auth__mobile-brand" onclick={routed()}>
           {#if brand}

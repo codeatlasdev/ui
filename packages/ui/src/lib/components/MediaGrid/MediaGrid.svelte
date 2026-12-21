@@ -153,9 +153,9 @@
   aria-label={label ?? t().mediaGrid.label}
 >
   <div
-    class="ca-media-grid__grid"
-    class:ca-media-grid__grid--single={visible.length === 1}
-    class:ca-media-grid__grid--wide={wideFirst}
+    class={['ca-media-grid__grid', {
+      'ca-media-grid__grid--single': visible.length === 1, 'ca-media-grid__grid--wide': wideFirst,
+    }]}
     style="--ca-media-grid-cols:{cols}"
   >
     {#each visible as item, i (i)}
@@ -174,8 +174,7 @@
         {:else}
           {#if state !== 'failed' && thumb}
             <img
-              class="ca-media-grid__img"
-              class:ca-media-grid__img--hidden={state !== 'loaded'}
+              class={['ca-media-grid__img', { 'ca-media-grid__img--hidden': state !== 'loaded' }]}
               src={thumb}
               alt=""
               loading="lazy"

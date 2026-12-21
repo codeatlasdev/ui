@@ -291,7 +291,7 @@
 </script>
 
 <div {...rest} class="ca-rte {className}" data-status={status} data-disabled={disabled ? '' : undefined}>
-  <p id="{uid}-label" class="ca-rte__label" class:ca-sr-only={hideLabel}>{label}</p>
+  <p id="{uid}-label" class={['ca-rte__label', { 'ca-sr-only': hideLabel }]}>{label}</p>
   {#if status === 'missing'}
     <p class="ca-rte__missing" role="alert">{t().editor.richText.missing('lexical, @lexical/rich-text, @lexical/history')}</p>
   {:else}

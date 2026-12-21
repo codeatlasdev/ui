@@ -66,9 +66,8 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   {role}
-  class="ca-toast ca-toast--{item.variant}"
+  class={['ca-toast', `ca-toast--${item.variant}`, { 'ca-toast--visible': visible }]}
   data-ca-blur="thick"
-  class:ca-toast--visible={visible}
   onmouseenter={() => { hovered = true; sync(); }}
   onmouseleave={() => { hovered = false; sync(); }}
   onfocusin={() => { focused = true; sync(); }}

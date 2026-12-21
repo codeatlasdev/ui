@@ -131,7 +131,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div role="search" class="ca-search {className}" class:ca-search--expandable={expandable} bind:this={root}>
+<div role="search" class={['ca-search', className, { 'ca-search--expandable': expandable }]} bind:this={root}>
   {#if !open}
     <IconButton class="ca-search__open" variant="ghost" shape="round" size={rest.size === 'sm' ? 'sm' : 'md'} aria-label={label ?? t().common.search} aria-keyshortcuts={keyshortcuts} disabled={rest.disabled} onclick={focusBox}>
       <Search size={16} />

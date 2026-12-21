@@ -5,7 +5,7 @@ Spec:
 - Each item has `label`, `value`, `change`, `trend` and 9 `data` values
 - `<Sparkline data={k.data} trend={k.trend} height="32px" />`
 - `<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap="4">` with each KPI in `<Card>`
-- `class:up={k.trend === 'up'}` and `class:down={k.trend === 'down'}` colour the change text
+- `up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

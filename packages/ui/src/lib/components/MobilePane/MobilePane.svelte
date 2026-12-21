@@ -93,7 +93,7 @@
       {/snippet}
     </MobileHeader>
 
-    <div class="ca-mobile-pane__body" class:ca-mobile-pane__body--fixed={!scroll}>
+    <div class={['ca-mobile-pane__body', { 'ca-mobile-pane__body--fixed': !scroll }]}>
       {@render children()}
     </div>
   </dialog>

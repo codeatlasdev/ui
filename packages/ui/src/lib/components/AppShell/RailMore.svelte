@@ -86,8 +86,7 @@
       {@const i = shown + j}
       <li role="none">
         <button
-          class="ca-rail__menu-item"
-          class:ca-rail__menu-item--active={i === activeIndex}
+          class={['ca-rail__menu-item', { 'ca-rail__menu-item--active': i === activeIndex }]}
           type="button"
           role="menuitem"
           tabindex="-1"

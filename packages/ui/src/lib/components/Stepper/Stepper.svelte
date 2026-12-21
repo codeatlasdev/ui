@@ -62,7 +62,7 @@
   {#each steps as step, i}
     {@const done = i < at}
     {@const active = i === at}
-    <li class="ca-stepper__step" class:ca-stepper__step--done={done} class:ca-stepper__step--active={active} aria-current={readonly && active ? 'step' : undefined}>
+    <li class={['ca-stepper__step', { 'ca-stepper__step--done': done, 'ca-stepper__step--active': active }]} aria-current={readonly && active ? 'step' : undefined}>
       {#snippet mark()}
         {#if done}<Check size={14} stroke-width={2.5} />{:else}<span>{i + 1}</span>{/if}
       {/snippet}
@@ -87,7 +87,7 @@
       </div>
     </li>
     {#if i < steps.length - 1}
-      <li class="ca-stepper__line" class:ca-stepper__line--done={done} aria-hidden="true"></li>
+      <li class={['ca-stepper__line', { 'ca-stepper__line--done': done }]} aria-hidden="true"></li>
     {/if}
   {/each}
   </ol>

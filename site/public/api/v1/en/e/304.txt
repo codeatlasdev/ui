@@ -9,7 +9,7 @@ Spec:
 - `animation: tw-blink 1060ms steps(1, end) infinite` blinks the caret with a hard on/off step
 - The typed text and caret are `aria-hidden="true"`; the labelled `id="tw-input"` input is the accessible control
 - `bind:value={draft}`: typing in the field replaces the autoplay text, the manual takeover
-- Under reduced motion `class:tw__caret--blink={!m.reduced}` stops the blink and the first phrase is shown complete
+- Under reduced motion `'tw__caret--blink': !m.reduced` stops the blink and the first phrase is shown complete
 Motion:
 - text content (characters typed, held, then deleted): 55ms per character linear delay 1100ms
 - opacity (caret blink): 1060ms steps(1, end)
@@ -63,8 +63,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#typewriter
       <div class="tw__box">
         <!-- The finished phrase is announced once by the input below; the typing is decoration. -->
         <span class="tw__text" aria-hidden="true">{m.playing || m.reduced ? shown : draft || shown}</span><span
-          class="tw__caret"
-          class:tw__caret--blink={!m.reduced}
+          class={['tw__caret', { 'tw__caret--blink': !m.reduced }]}
           aria-hidden="true"
         ></span>
       </div>

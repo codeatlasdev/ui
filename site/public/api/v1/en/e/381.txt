@@ -7,7 +7,7 @@ Spec:
 - The delay is the distance in cells times 70: `--d:{Math.round(dist * 70)}ms`, passed to `animation: rip-wave 700ms var(--ca-ease-emphasized) var(--d) both`
 - `rip-wave` keyframes: `transform: scale(2.6)` at the peak, then back to `scale(1)`, colored with `var(--ca-brand-fill)` at the peak
 - `{#key src.n}` remounts the dots on every click so all delays restart from the new origin
-- Under reduced motion `class:rip__dot--run={!m.reduced}` drops the animation and every dot stays at rest
+- Under reduced motion `'rip__dot--run': !m.reduced` drops the animation and every dot stays at rest
 Motion:
 - transform: scale, background-color: 700ms var(--ca-ease-emphasized) stagger 70ms
 Names: Grid ripple | Dot ripple | Click ripple | Ripple from point | Ondulação em grade | Onda de pontos a partir do clique | Ondas en cuadrícula
@@ -57,7 +57,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/hero-ambient#grid-ripple
         <div class="rip__grid" style="--cols:{COLS}" aria-hidden="true">
           {#each cells as d}
             {@const dist = Math.hypot(d.c - src.c, d.r - src.r)}
-            <i class="rip__dot" class:rip__dot--run={!m.reduced} style="--d:{Math.round(dist * 70)}ms"></i>
+            <i class={['rip__dot', { 'rip__dot--run': !m.reduced }]} style="--d:{Math.round(dist * 70)}ms"></i>
           {/each}
         </div>
       {/key}

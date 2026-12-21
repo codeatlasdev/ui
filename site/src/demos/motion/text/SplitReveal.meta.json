@@ -8,7 +8,7 @@
 		"`animation: split-rise 640ms var(--ca-ease-emphasized) calc(var(--i) * 70ms) both` with `style=\"--i:{i}\"` per word",
 		"Keyframes: `from { opacity: 0; transform: translateY(110%); }` to `to { opacity: 1; transform: translateY(0); }`",
 		"`{#key` remounts the words on every loop (`m.cycle`) and on the Reveal again button (`manual++`, the takeover path)",
-		"Under reduced motion `class:split__word--run={!m.reduced}` drops the animation: the words render in place"
+		"Under reduced motion `'split__word--run': !m.reduced` drops the animation: the words render in place"
 	],
 	"tags": ["motion", "text", "split", "headline", "entrance", "stagger"],
 	"names": [

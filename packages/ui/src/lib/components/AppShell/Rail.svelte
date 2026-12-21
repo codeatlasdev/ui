@@ -143,10 +143,8 @@
     {/if}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <ul
-      class="ca-rail__dock"
+      class={['ca-rail__dock', { 'ca-rail__dock--up': canUp, 'ca-rail__dock--down': canDown }]}
       data-ca-overflow={overflow ? 'more' : 'scroll'}
-      class:ca-rail__dock--up={canUp}
-      class:ca-rail__dock--down={canDown}
       role="list"
       bind:this={dock}
       onscroll={measureScroll}
@@ -156,11 +154,9 @@
       {#each modules.slice(0, shown) as mod, i}
         {@const Icon   = mod.icon}
         {@const active = i === activeIndex}
-        <li class:ca-rail__li--group-start={startsGroup(modules, i)}>
+        <li class={{ 'ca-rail__li--group-start': startsGroup(modules, i) }}>
           <button
-            class="ca-rail__icon"
-            class:ca-rail__icon--active={active}
-            class:ca-rail__icon--labeled={labels}
+            class={['ca-rail__icon', { 'ca-rail__icon--active': active, 'ca-rail__icon--labeled': labels }]}
             aria-label={name(mod)}
             aria-current={active ? 'page' : undefined}
             title={tooltip ? undefined : mod.fullLabel ?? mod.label}
@@ -183,9 +179,7 @@
       {#if moreMode}
         <li class="ca-rail__more">
           <button
-            class="ca-rail__icon"
-            class:ca-rail__icon--active={moreActive}
-            class:ca-rail__icon--labeled={labels}
+            class={['ca-rail__icon', { 'ca-rail__icon--active': moreActive, 'ca-rail__icon--labeled': labels }]}
             type="button"
             aria-label={moreMarker ? `${t().appShell.more}, ${t().appShell.new}` : t().appShell.more}
             aria-current={moreActive ? 'page' : undefined}

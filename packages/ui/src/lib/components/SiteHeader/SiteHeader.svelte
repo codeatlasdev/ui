@@ -82,7 +82,7 @@
                   <a href={crumb.href}>{crumb.label}</a>
                   <span class="ca-site-header__bc-sep" aria-hidden="true">/</span>
                 {:else}
-                  <span aria-current="page" class:ca-site-header__current--display={display}>{crumb.label}</span>
+                  <span aria-current="page" class={{ 'ca-site-header__current--display': display }}>{crumb.label}</span>
                 {/if}
               </li>
             {/each}

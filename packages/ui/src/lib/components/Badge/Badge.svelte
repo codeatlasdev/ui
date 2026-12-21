@@ -62,8 +62,9 @@
 {#if tone}
   <span
     {...rest}
-    class="ca-badge ca-badge--inline ca-badge--{tone} ca-badge--{size} {className}"
-    class:ca-badge--subtle={subtle}
+    class={['ca-badge ca-badge--inline', `ca-badge--${tone}`, `ca-badge--${size}`, className, {
+      'ca-badge--subtle': subtle,
+    }]}
     style={tone === 'custom' ? `--ca-badge-custom: ${color};${style ?? ''}` : style}
     data-skeleton={skeleton ? '' : undefined}
     aria-busy={skeleton ? 'true' : undefined}
@@ -77,8 +78,7 @@
   {@render children?.()}
   {#if showBadge}
     <span
-      class="ca-badge ca-badge--{color}"
-      class:ca-badge--dot={dot}
+      class={['ca-badge', `ca-badge--${color}`, { 'ca-badge--dot': dot }]}
       aria-label={dot ? t().badge.new : t().badge.notifications(count ?? 0)}
       role="status"
       data-ca-indicator

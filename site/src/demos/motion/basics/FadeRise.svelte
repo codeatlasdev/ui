@@ -6,7 +6,7 @@
   {#snippet children(m)}
     <!-- Keyed on the cycle: a new cycle mounts a fresh element, so the animation runs again. -->
     {#key m.cycle}
-      <div class="rise" class:rise--run={!m.reduced}>
+      <div class={['rise', { 'rise--run': !m.reduced }]}>
         <Card>
           <p class="rise__title">Invoice paid</p>
           <p class="rise__body">The card fades in and rises 16px into place.</p>

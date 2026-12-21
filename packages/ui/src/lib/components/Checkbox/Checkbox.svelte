@@ -82,7 +82,7 @@
 		</span>
 	</span>
 	{#if label}
-		<label for={checkId} class="ca-checkbox__label" class:ca-checkbox__label--disabled={disabled} class:ca-sr-only={hideLabel}>
+		<label for={checkId} class={['ca-checkbox__label', { 'ca-checkbox__label--disabled': disabled, 'ca-sr-only': hideLabel }]}>
 			{label}
 		</label>
 	{/if}

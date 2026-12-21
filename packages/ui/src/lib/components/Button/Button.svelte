@@ -183,7 +183,7 @@
   {/if}
   {#if children}<span class="ca-btn__label">{@render children()}</span>{/if}
   {#if trailing}
-    <span class="ca-btn__trailing" class:ca-btn__trailing--hint={trailingHint} aria-hidden="true">{@render trailing()}</span>
+    <span class={['ca-btn__trailing', { 'ca-btn__trailing--hint': trailingHint }]} aria-hidden="true">{@render trailing()}</span>
   {/if}
 {/snippet}
 

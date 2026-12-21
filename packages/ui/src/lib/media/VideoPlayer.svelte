@@ -472,9 +472,7 @@
   role="group"
   aria-label={title ?? label ?? t().videoPlayer.label}
   aria-busy={busy && !failed ? 'true' : undefined}
-  class="ca-video {className}"
-  class:ca-video--playing={playing}
-  class:ca-video--error={failed}
+  class={['ca-video', className, { 'ca-video--playing': playing, 'ca-video--error': failed }]}
   data-immersive={inImmersive ? '' : undefined}
   style:--ca-video-aspect={ratio}
   onkeydown={chain(rest.onkeydown, onRootKeydown)}

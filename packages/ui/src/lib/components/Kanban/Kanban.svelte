@@ -819,17 +819,14 @@
 
 <div {...rest}
   bind:this={root}
-  class="ca-kanban {className}"
-  class:ca-kanban--mobile={mobile}
-  class:ca-kanban--swipe={swipe}
-  class:ca-kanban--snap={snap === 'columns' && !mobile}
-  class:ca-kanban--rows={rowsOn && !mobile}
-  class:ca-kanban--fade={edgeFade}
-  class:ca-kanban--flat={variant === 'flat' || variant === 'quiet'}
-  class:ca-kanban--quiet={variant === 'quiet'}
-  class:ca-kanban--tight={density === 'compact'}
-  class:ca-kanban--move-hover={moveVisibility === 'hover' && !mobile}
-  class:ca-kanban--bare={cardChrome === 'none'}
+  class={['ca-kanban', className, {
+    'ca-kanban--mobile': mobile, 'ca-kanban--swipe': swipe,
+    'ca-kanban--snap': snap === 'columns' && !mobile, 'ca-kanban--rows': rowsOn && !mobile,
+    'ca-kanban--fade': edgeFade, 'ca-kanban--flat': variant === 'flat' || variant === 'quiet',
+    'ca-kanban--quiet': variant === 'quiet', 'ca-kanban--tight': density === 'compact',
+    'ca-kanban--move-hover': moveVisibility === 'hover' && !mobile,
+    'ca-kanban--bare': cardChrome === 'none',
+  }]}
   role="region"
   aria-label={label ?? t().kanban.board}
   data-fade={fade}

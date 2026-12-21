@@ -70,7 +70,7 @@
       </thead>
       <tbody>
         {#each list.rows as u (u.id)}
-          <tr class:ca-row--selected={list.selected.has(u.id)}>
+          <tr class={{ 'ca-row--selected': list.selected.has(u.id) }}>
             <td class="ca-col-check">
               <Checkbox checked={list.selected.has(u.id)} onchange={() => list.toggleRow(u.id)} aria-label="Select {u.name}" />
             </td>

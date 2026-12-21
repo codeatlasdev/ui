@@ -173,7 +173,7 @@
 
 <svelte:window onkeydown={onWindowKey} />
 
-<div {...rest} class="ca-app-list {className}" class:ca-app-list--embedded={embedded} style={[maxWidth ? `--al-max:${maxWidth}` : "", style].filter(Boolean).join(";") || undefined}>
+<div {...rest} class={['ca-app-list', className, { 'ca-app-list--embedded': embedded }]} style={[maxWidth ? `--al-max:${maxWidth}` : "", style].filter(Boolean).join(";") || undefined}>
 
   <!-- Header -->
   {#if !embedded && (title || desc || actions)}

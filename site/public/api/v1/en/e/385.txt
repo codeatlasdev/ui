@@ -6,7 +6,7 @@ Spec:
 - `MotionStage` with `loop={4200}`; `{#key m.cycle}` remounts the block so the sequence replays
 - Each child gets `--i` (0 to 3) and `animation: intro-in 520ms var(--ca-ease-emphasized) calc(var(--i) * 90ms) both`
 - Keyframes: `from { opacity: 0; transform: translateY(var(--ca-space-3-5)); }` to `to { opacity: 1; transform: translateY(0); }`
-- `class:intro--run={m.playing && m.cycle > 0}`: server HTML, reduced motion and a taken-over demo render the finished layout with no animation
+- `'intro--run': m.playing && m.cycle > 0`: server HTML, reduced motion and a taken-over demo render the finished layout with no animation
 Motion:
 - opacity, transform: translateY: 520ms var(--ca-ease-emphasized) stagger 90ms
 Names: Hero intro sequence | Staggered hero entrance | Headline and CTA intro | Intro escalonada do hero | Entrada em sequência do hero | Séquence d'entrée du hero
@@ -24,7 +24,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/hero-ambient#hero-intro-seque
     <!-- Keyed on the cycle: a new cycle mounts fresh nodes, so every delay restarts. The static
          first frame (server HTML, reduced motion) is the finished layout: nothing starts hidden. -->
     {#key m.cycle}
-      <section class="intro" class:intro--run={m.playing && m.cycle > 0}>
+      <section class={['intro', { 'intro--run': m.playing && m.cycle > 0 }]}>
         <p class="intro__eyebrow" style="--i:0">New in 4.2</p>
         <h3 class="intro__title" style="--i:1">Ship the dashboard your team asked for</h3>
         <p class="intro__lead" style="--i:2">Pick a page, hand the number to your AI, review the pull request.</p>

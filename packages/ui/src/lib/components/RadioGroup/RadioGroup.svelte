@@ -121,8 +121,7 @@
 					/>
 					<span class="ca-radio-indicator" aria-hidden="true"></span>
 				</span>
-				<label for="{uid}-{item.value}" class="ca-radio-label"
-					class:ca-radio-label--disabled={off}
+				<label for="{uid}-{item.value}" class={['ca-radio-label', { 'ca-radio-label--disabled': off }]}
 				>{item.label}</label>
 			</div>
 		{/if}

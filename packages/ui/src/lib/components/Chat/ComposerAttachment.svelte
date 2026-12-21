@@ -35,7 +35,7 @@
   const busy = $derived(!error && pct !== undefined && pct < 100);
 </script>
 
-<div {...rest} class="ca-attach {className}" class:ca-attach--error={!!error} role="group" aria-label={name}>
+<div {...rest} class={['ca-attach', className, { 'ca-attach--error': !!error }]} role="group" aria-label={name}>
   <span class="ca-attach__thumb" aria-hidden="true">
     {#if preview}<img src={preview} alt="" draggable="false" />{:else}<FileText size={18} />{/if}
   </span>

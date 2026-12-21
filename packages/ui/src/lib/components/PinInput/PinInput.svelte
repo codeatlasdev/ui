@@ -118,7 +118,7 @@
   );
 </script>
 
-<div {...rest} class="ca-pin {className}" class:ca-pin--error={!!error} class:ca-pin--disabled={disabled}>
+<div {...rest} class={['ca-pin', className, { 'ca-pin--error': !!error, 'ca-pin--disabled': disabled }]}>
   {#if label}
     <label for="{id}-input" class="ca-pin__label">{label}</label>
   {/if}

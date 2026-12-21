@@ -16,7 +16,7 @@
         <h3 class="split__title" aria-label={headline}>
           {#each words as word, i (i)}
             <span class="split__mask" aria-hidden="true"
-              ><span class="split__word" class:split__word--run={!m.reduced} style="--i:{i}">{word}</span
+              ><span class={['split__word', { 'split__word--run': !m.reduced }]} style="--i:{i}">{word}</span
               ></span
             >{' '}
           {/each}

@@ -39,8 +39,7 @@
 <tr
   {...rest}
   data-row
-  class="{className}"
-  class:ca-table-row--interactive={!!onactivate}
+  class={[className, { 'ca-table-row--interactive': !!onactivate }]}
   aria-selected={selected === undefined ? undefined : selected}
   tabindex={onactivate ? 0 : undefined}
   onclick={onactivate ? onclick : undefined}

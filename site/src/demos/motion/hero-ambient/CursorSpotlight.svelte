@@ -32,8 +32,7 @@
     {@const wp = waypoints[m.cycle % waypoints.length]}
     {@const at = pointer ?? { x: wp[0], y: wp[1] }}
     <div
-      class="spot"
-      class:spot--run={!m.reduced}
+      class={['spot', { 'spot--run': !m.reduced }]}
       role="presentation"
       style="--spot-x:{m.reduced ? 50 : at.x}%; --spot-y:{m.reduced ? 40 : at.y}%"
       onpointermove={follow}

@@ -61,9 +61,10 @@
      scroll="none": the caller owns scrolling, so the root is a plain wrapper (no region, no tab stop). -->
 {#if scroll === 'none'}
   <div {...rest}
-    class="ca-table-root ca-table-root--static {className}"
-    class:ca-table-root--cards={responsive === 'cards'}
-    class:ca-table-wrap--cards={responsive === 'cards'}
+    class={['ca-table-root ca-table-root--static', className, {
+      'ca-table-root--cards': responsive === 'cards',
+      'ca-table-wrap--cards': responsive === 'cards',
+    }]}
     aria-busy={skeleton ? 'true' : undefined}
   >
     {@render grid()}
@@ -71,9 +72,10 @@
 {:else}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div {...rest}
-    class="ca-table-root {className}"
-    class:ca-table-root--cards={responsive === 'cards'}
-    class:ca-table-wrap--cards={responsive === 'cards'}
+    class={['ca-table-root', className, {
+      'ca-table-root--cards': responsive === 'cards',
+      'ca-table-wrap--cards': responsive === 'cards',
+    }]}
     role="region"
     aria-label={t().table.scrollRegion}
     tabindex="0"
@@ -86,13 +88,11 @@
 
 {#snippet grid()}
   <table
-    class="ca-table"
-    class:ca-table--cards={responsive === 'cards'}
-    class:ca-table--compact={density === 'compact'}
-    class:ca-table--bare={!frame}
-    class:ca-table--pinned={stickyColumns > 0 && responsive !== 'cards'}
-    class:ca-table--sentence={headerCase === 'sentence'}
-    class:ca-table--no-hover={!hover}
+    class={['ca-table', {
+      'ca-table--cards': responsive === 'cards', 'ca-table--compact': density === 'compact',
+      'ca-table--bare': !frame, 'ca-table--pinned': stickyColumns > 0 && responsive !== 'cards',
+      'ca-table--sentence': headerCase === 'sentence', 'ca-table--no-hover': !hover,
+    }]}
     data-pin={stickyColumns > 0 ? Math.floor(stickyColumns) : undefined}
     data-skeleton={skeleton ? '' : undefined}
     {@attach headHeight}

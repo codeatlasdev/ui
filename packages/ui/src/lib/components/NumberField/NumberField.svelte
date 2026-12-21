@@ -177,23 +177,20 @@
 </script>
 
 <div {...rest}
-  class="ca-nf {className}"
-  class:ca-nf--sm={size === 'sm'}
-  class:ca-nf--error={!!error}
-  class:ca-nf--disabled={disabled}
+  class={['ca-nf', className, { 'ca-nf--sm': size === 'sm', 'ca-nf--error': !!error, 'ca-nf--disabled': disabled }]}
   style:--ca-field-width={fieldWidth(width)}
   data-ca-field={variant}
   role={suffix ? 'group' : undefined}
   aria-labelledby={suffix && label ? `${inputId}-label` : undefined}
 >
   {#if label}
-    <label id={suffix ? `${inputId}-label` : undefined} for={inputId} class="ca-nf__label" class:ca-sr-only={hideLabel}>
+    <label id={suffix ? `${inputId}-label` : undefined} for={inputId} class={['ca-nf__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required}<span class="ca-nf__req" aria-hidden="true"> *</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
     </label>
   {/if}
 
   {#snippet control()}
-  <div class="ca-nf__wrap" data-ca-field-ring class:ca-nf__wrap--focused={focused} class:ca-nf__wrap--error={!!error}>
+  <div class={['ca-nf__wrap', { 'ca-nf__wrap--focused': focused, 'ca-nf__wrap--error': !!error }]} data-ca-field-ring>
     {#if steppers}
       <button
         type="button"

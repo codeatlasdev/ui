@@ -36,9 +36,7 @@
   so those are siblings of the <a>. The <a> fills the row and carries the name and aria-current.
 -->
 <div {...rest}
-  class="ca-nav-item {className}"
-  class:ca-nav-item--active={isActive}
-  class:ca-nav-item--grip={grip}
+  class={['ca-nav-item', className, { 'ca-nav-item--active': isActive, 'ca-nav-item--grip': grip }]}
   data-dnd-item={grip ? item.id : undefined}
 >
   {#if isActive}

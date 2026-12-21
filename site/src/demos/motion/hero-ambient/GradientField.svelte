@@ -17,8 +17,7 @@
 <MotionStage label="Animated gradient field: a mesh of brand color slowly shifts hue and angle" loop={6000}>
   {#snippet children(m)}
     <div
-      class="field"
-      class:field--run={m.playing && !driven}
+      class={['field', { 'field--run': m.playing && !driven }]}
       role="presentation"
       style={driven ? `--hue:${hue}; --angle:${angle}deg` : undefined}
       onpointermove={paint}

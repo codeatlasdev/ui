@@ -209,7 +209,7 @@
       {:else}
         <ul class="ca-notif-list">
           {#each notifications as n (n.id)}
-            <li class="ca-notif-item" class:ca-notif-item--unread={!n.read}>
+            <li class={['ca-notif-item', { 'ca-notif-item--unread': !n.read }]}>
               {#if item}
                 {@render item(n, { close: () => close(true), markRead: () => { if (!n.read) onRead?.(n.id); } })}
               {:else}

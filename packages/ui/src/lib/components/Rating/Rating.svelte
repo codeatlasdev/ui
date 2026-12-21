@@ -76,7 +76,7 @@
     role="img"
     aria-label={t().rating.summary(label, value, max)}
   >
-    <span class="ca-rating__label" class:ca-sr-only={hideLabel}>{label}</span>
+    <span class={['ca-rating__label', { 'ca-sr-only': hideLabel }]}>{label}</span>
     {#each Array.from({ length: max }) as _, i (i)}
       <span class="ca-rating__star" style="--ca-rating-fill:{fill(i + 1) * 100}%" aria-hidden="true">
         <Star class="ca-rating__glyph" />
@@ -86,11 +86,11 @@
   </span>
 {:else}
   <div {...rest} class="ca-rating ca-rating--{size} {className}" data-disabled={disabled ? '' : undefined}>
-    <span id="{uid}-label" class="ca-rating__label" class:ca-sr-only={hideLabel}>{label}</span>
+    <span id="{uid}-label" class={['ca-rating__label', { 'ca-sr-only': hideLabel }]}>{label}</span>
     <div class="ca-rating__stars" role="radiogroup" aria-labelledby="{uid}-label" aria-disabled={disabled ? 'true' : undefined} {@attach ends}>
       {#each options as v (v)}
         {@const half = v % 1 !== 0}
-        <label for="{uid}-{v}" class="ca-rating__option" data-ca-ring class:ca-rating__option--half={half} data-on={value >= v ? '' : undefined}>
+        <label for="{uid}-{v}" class={['ca-rating__option', { 'ca-rating__option--half': half }]} data-ca-ring data-on={value >= v ? '' : undefined}>
           <input
             type="radio"
             id="{uid}-{v}"

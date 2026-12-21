@@ -3,7 +3,7 @@
     <span class="shell-label">Rail<br />52px</span>
     <div class="rail-icons">
       {#each [0, 1, 2, 3] as i}
-        <div class="rail-icon" class:rail-icon--active={i === 1}></div>
+        <div class={['rail-icon', { 'rail-icon--active': i === 1 }]}></div>
       {/each}
     </div>
   </div>
@@ -11,7 +11,7 @@
     <span class="shell-label">Panel<br />200px</span>
     <div class="panel-items">
       {#each ['Dashboard', 'Users', 'Reports', 'Settings'] as item, i}
-        <div class="panel-item" class:panel-item--active={i === 0}>{item}</div>
+        <div class={['panel-item', { 'panel-item--active': i === 0 }]}>{item}</div>
       {/each}
     </div>
   </div>

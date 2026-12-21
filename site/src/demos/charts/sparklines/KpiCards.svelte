@@ -17,7 +17,7 @@
         <span class="meta">{k.label}</span>
         <span class="value">{k.value}</span>
         <Flex justify="between" align="center" gap="2">
-          <span class="change" class:up={k.trend === 'up'} class:down={k.trend === 'down'}>{k.change}</span>
+          <span class={['change', { up: k.trend === 'up', down: k.trend === 'down' }]}>{k.change}</span>
           <div class="spark"><Sparkline data={k.data} trend={k.trend} height="32px" /></div>
         </Flex>
       </Stack>

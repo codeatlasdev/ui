@@ -7378,7 +7378,7 @@
 			"spec": [
 				"`<Drawer bind:open title=\"Notifications\" side=\"right\" width=\"400px\">`",
 				"`const items` has four entries with fields `title`, `body`, `time` and `unread`, two unread",
-				"Rows rendered with `{#each items as n}` and `class:notif--unread={n.unread}`; unread rows show `<span class=\"dot\">`",
+				"Rows rendered with `{#each items as n}` and `'notif--unread': n.unread`; unread rows show `<span class=\"dot\">`",
 				"`{#snippet actions()}` holds `<Button variant=\"ghost\" size=\"sm\"` labelled Mark all read",
 				"Trigger is `<Button variant=\"ghost\"` with a `<Bell size={14} />` icon"
 			],
@@ -13944,8 +13944,8 @@
 			"use": "Explaining how the app shell is divided before wiring navigation into it.",
 			"spec": [
 				"Root is `role=\"img\"` with `aria-label=\"App shell anatomy: rail, panel and main content\"`",
-				"Rail label `Rail<br />52px` over 4 icon blocks, the second marked `class:rail-icon--active={i === 1}`",
-				"Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `class:panel-item--active={i === 0}`",
+				"Rail label `Rail<br />52px` over 4 icon blocks, the second marked `'rail-icon--active': i === 1`",
+				"Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `'panel-item--active': i === 0`",
 				"Main area labelled Main content with a top bar and 3 content blocks, one `content-block--short`",
 				"Diagram size is `height: 280px` and `width: 100%`"
 			],
@@ -18728,7 +18728,7 @@
 				"Each item has `label`, `value`, `change`, `trend` and 9 `data` values",
 				"`<Sparkline data={k.data} trend={k.trend} height=\"32px\" />`",
 				"`<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap=\"4\">` with each KPI in `<Card>`",
-				"`class:up={k.trend === 'up'}` and `class:down={k.trend === 'down'}` colour the change text"
+				"`up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text"
 			],
 			"tags": [
 				"sparkline",
@@ -22030,7 +22030,7 @@
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Fade rise: a card fades in while rising into place\"` and `loop={2400}`",
 				"`{#key m.cycle}` remounts the card so `animation: fade-rise` runs again each cycle",
 				"Keyframes: `from { opacity: 0; transform: translateY(var(--ca-space-4)); }` to `to { opacity: 1; transform: translateY(0); }`",
-				"Under reduced motion `class:rise--run={!m.reduced}` drops the animation and the card renders in its final state"
+				"Under reduced motion `'rise--run': !m.reduced` drops the animation and the card renders in its final state"
 			],
 			"tags": [
 				"motion",
@@ -22132,7 +22132,7 @@
 				"`animation: split-rise 640ms var(--ca-ease-emphasized) calc(var(--i) * 70ms) both` with `style=\"--i:{i}\"` per word",
 				"Keyframes: `from { opacity: 0; transform: translateY(110%); }` to `to { opacity: 1; transform: translateY(0); }`",
 				"`{#key` remounts the words on every loop (`m.cycle`) and on the Reveal again button (`manual++`, the takeover path)",
-				"Under reduced motion `class:split__word--run={!m.reduced}` drops the animation: the words render in place"
+				"Under reduced motion `'split__word--run': !m.reduced` drops the animation: the words render in place"
 			],
 			"tags": [
 				"motion",
@@ -22343,7 +22343,7 @@
 				"`transition: transform 900ms cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 60ms)` with `--i` counted from the right, so the ones place rolls first",
 				"`role=\"img\"` with `aria-label` carries the whole number once; the columns are `aria-hidden=\"true\"`",
 				"`oninput={onType}` sets `value`: typing a number in the field is the takeover and rolls the columns",
-				"`{@attach autoplay(m)}` walks `values[cycle % values.length]` only while `playing`; under reduced motion `class:odo__strip--run={!m.reduced}` drops the transition and the last value is shown"
+				"`{@attach autoplay(m)}` walks `values[cycle % values.length]` only while `playing`; under reduced motion `'odo__strip--run': !m.reduced` drops the transition and the last value is shown"
 			],
 			"tags": [
 				"motion",
@@ -22560,7 +22560,7 @@
 				"`animation: tw-blink 1060ms steps(1, end) infinite` blinks the caret with a hard on/off step",
 				"The typed text and caret are `aria-hidden=\"true\"`; the labelled `id=\"tw-input\"` input is the accessible control",
 				"`bind:value={draft}`: typing in the field replaces the autoplay text, the manual takeover",
-				"Under reduced motion `class:tw__caret--blink={!m.reduced}` stops the blink and the first phrase is shown complete"
+				"Under reduced motion `'tw__caret--blink': !m.reduced` stops the blink and the first phrase is shown complete"
 			],
 			"tags": [
 				"motion",
@@ -22877,7 +22877,7 @@
 				"`animation: blur-in 900ms var(--ca-ease-emphasized) calc(var(--i) * 160ms) both` with `style=\"--i:{i}\"` per line",
 				"Keyframes: `from { opacity: 0; filter: blur(var(--bi-blur)); transform: translateY(var(--ca-space-2)); }` to `to { opacity: 1; filter: blur(0); transform: translateY(0); }`",
 				"The `Button` `onclick` runs `manual++`, which remounts the lines through `{#key`: pressing Sharpen again is the takeover",
-				"Under reduced motion `class:bi__line--run={!m.reduced}` drops the animation: the lines render sharp"
+				"Under reduced motion `'bi__line--run': !m.reduced` drops the animation: the lines render sharp"
 			],
 			"tags": [
 				"motion",
@@ -25105,7 +25105,7 @@
 				"At most `const MAX = 3` toasts; a new one goes first and the oldest is cut",
 				"Depth comes from `--i`: `transform: translateY(calc(var(--i) * 0.9rem)) scale(calc(1 - var(--i) * 0.05))` and `opacity: calc(1 - var(--i) * 0.28)`",
 				"Enter: `animation: ts-in var(--ca-duration-slow) var(--ca-ease-emphasized)` from `translateY(-1.5rem) scale(0.96)`; restack: `transition: transform var(--ca-duration-slow) var(--ca-ease-emphasized), opacity var(--ca-duration-slow) var(--ca-ease-emphasized)`",
-				"Only the front toast is announced and readable: older ones get `class:ts__toast--behind={i > 0}` (content `opacity: 0`), `aria-hidden` and `inert`, so the stack never overlaps text",
+				"Only the front toast is announced and readable: older ones get `'ts__toast--behind': i > 0` (content `opacity: 0`), `aria-hidden` and `inert`, so the stack never overlaps text",
 				"Dismiss: `out:leave` runs `duration: reduced ? 0 : 240` with `easing: cubicOut`, fading to `opacity:${t}` while `translate:${u * 2.5}rem 0` slides it aside",
 				"Under reduced motion the stack is shown full with `animation: none`"
 			],
@@ -25442,7 +25442,7 @@
 				"The pointer sets `--spot-x` and `--spot-y` from `getBoundingClientRect()`; `onpointerleave` hands control back to the autoplay waypoint",
 				"One mask: `radial-gradient(circle 8rem at var(--spot-x) var(--spot-y), currentColor, transparent 72%)` reveals the line grid, `circle 10rem` paints the brand glow",
 				"`@media (pointer: coarse)` sets `touch-action: none` so a finger drags the light instead of scrolling the demo",
-				"Under reduced motion `class:spot--run={!m.reduced}` removes the transition and the light rests at `50%` / `40%`"
+				"Under reduced motion `'spot--run': !m.reduced` removes the transition and the light rests at `50%` / `40%`"
 			],
 			"tags": [
 				"motion",
@@ -25542,7 +25542,7 @@
 				"The delay is the distance in cells times 70: `--d:{Math.round(dist * 70)}ms`, passed to `animation: rip-wave 700ms var(--ca-ease-emphasized) var(--d) both`",
 				"`rip-wave` keyframes: `transform: scale(2.6)` at the peak, then back to `scale(1)`, colored with `var(--ca-brand-fill)` at the peak",
 				"`{#key src.n}` remounts the dots on every click so all delays restart from the new origin",
-				"Under reduced motion `class:rip__dot--run={!m.reduced}` drops the animation and every dot stays at rest"
+				"Under reduced motion `'rip__dot--run': !m.reduced` drops the animation and every dot stays at rest"
 			],
 			"tags": [
 				"motion",
@@ -25956,7 +25956,7 @@
 				"`MotionStage` with `loop={4200}`; `{#key m.cycle}` remounts the block so the sequence replays",
 				"Each child gets `--i` (0 to 3) and `animation: intro-in 520ms var(--ca-ease-emphasized) calc(var(--i) * 90ms) both`",
 				"Keyframes: `from { opacity: 0; transform: translateY(var(--ca-space-3-5)); }` to `to { opacity: 1; transform: translateY(0); }`",
-				"`class:intro--run={m.playing && m.cycle > 0}`: server HTML, reduced motion and a taken-over demo render the finished layout with no animation"
+				"`'intro--run': m.playing && m.cycle > 0`: server HTML, reduced motion and a taken-over demo render the finished layout with no animation"
 			],
 			"tags": [
 				"motion",
