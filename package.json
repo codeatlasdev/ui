@@ -20,7 +20,7 @@
 			"@fontsource-variable/inter": "5.3.2",
 			"@fontsource-variable/jetbrains-mono": "5.3.1",
 			"@lucide/svelte": "1.94.0",
-			"@luma.gl/core": "9.4.2",
+			"@luma.gl/core": "9.4.3",
 			"@math.gl/web-mercator": "4.1.1",
 			"@resvg/resvg-js": "2.6.2",
 			"@tanstack/svelte-table": "9.3.2",
@@ -63,6 +63,7 @@
 		"issue:triage": "bun scripts/workflow/issue-triage.ts",
 		"issue:done": "bun scripts/workflow/issue.ts done",
 		"issue:land": "bun scripts/workflow/issue-land.ts",
+		"deps": "bun scripts/deps/deps.ts",
 		"changeset": "changeset",
 		"version": "changeset version && bun install --lockfile-only",
 		"release": "bun scripts/release/release.ts",
@@ -89,7 +90,7 @@
 		"lighthouse": "13.9.1",
 		"oxfmt": "0.83.0",
 		"oxlint": "1.98.0",
-		"oxlint-tsgolint": "7.0.2009",
+		"oxlint-tsgolint": "7.1.2000",
 		"typescript": "catalog:"
 	},
 	"overrides": {
