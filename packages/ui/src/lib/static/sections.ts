@@ -61,12 +61,15 @@ export function timeline(o: TimelineOptions): string {
 export interface FactsOptions extends Common {
 	/** `value` is shown first and large; `label` is the term of the description list. */
 	items: { value: Rich; label: Rich }[];
+	/** `brand`: the values in the brand text colour (`--ca-brand-text`, legible on every surface and in an inverse band). */
+	tone?: "default" | "brand";
 }
 
 export function facts(o: FactsOptions): string {
 	const item = (i: FactsOptions["items"][number]) =>
 		`<div class="ca-mk-facts__item"><dt class="ca-mk-facts__label">${rich(i.label)}</dt><dd class="ca-mk-facts__value">${rich(i.value)}</dd></div>`;
-	return el("dl", cx("ca-mk-facts", o.class), {}, o.items.map(item).join(""));
+	const tone = o.tone === "brand" ? "brand" : undefined;
+	return el("dl", cx("ca-mk-facts", o.class), { "data-tone": tone }, o.items.map(item).join(""));
 }
 
 export interface SectionOptions extends Common {

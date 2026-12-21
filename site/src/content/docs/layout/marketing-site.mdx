@@ -69,10 +69,12 @@ import { breadcrumbs, facts, timeline, section, floatingLink } from "@codeatlasd
 
 breadcrumbs({ items: [{ label: "Home", href: "/" }, { label: "Trips", href: "/trips" }, { label: "Coast" }] });
 timeline({ items: [{ label: "2019", title: "Founded", text: "Two people and a van." }] });
-facts({ items: [{ value: raw("20<small>+</small>"), label: "years on the road" }] });
+facts({ items: [{ value: raw("20<small>+</small>"), label: "years on the road" }], tone: "brand" });
 section({ title: "Why us", intro: "Short.", tone: "inverse", body: raw(facts({ items: [{ value: "3", label: "coasts" }] })) });
 floatingLink({ href: "/chat", label: "Chat with us", icon: raw("<svg aria-hidden='true'>…</svg>") });
 ```
+
+`facts({ tone: "brand" })` paints the values in the brand text colour (`--ca-brand-text`), which stays legible on a light page, a dark one and an `inverse` section.
 
 A `StaticLink` (in `actions`, the header nav and the footer socials) takes an optional `icon` (trusted markup, `aria-hidden`, before the text), `hreflang` and `lang`. A footer social with an icon shows only the icon and keeps its label as visually hidden text, so the link is never empty.
 

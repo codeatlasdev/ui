@@ -364,6 +364,7 @@
   .ca-mk-facts__item { display: flex; flex-direction: column; min-inline-size: 0; gap: var(--ca-space-1); }
   .ca-mk-facts__value { order: -1; margin: 0; font-family: var(--ca-font-display); font-size: clamp(var(--ca-font-size-h3), 6vw, 3rem); font-weight: var(--ca-font-weight-heading); line-height: var(--ca-line-height-tight); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .ca-mk-facts__label { color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+  .ca-mk-facts[data-tone='brand'] .ca-mk-facts__value { color: var(--ca-brand-text); }
 
   /* ── section band ─────────────────────────────────────────────── */
   .ca-mk-section { padding-block: var(--ca-section-gap); padding-inline: var(--ca-space-5); background: var(--ca-surface-base); }
