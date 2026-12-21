@@ -91,9 +91,10 @@ Edges are orthogonal with a lane per edge, chosen so legs overlap and cross as l
   { name: "errors", type: "Record<string, string>", description: "Node id to message: a red border, read with the node." },
   { name: "initialView", type: "'all' | { rect, minZoom? } | false", default: "'all'", description: "Where the camera starts." },
   { name: "history", type: "History<CanvasDoc>", description: "Share one undo history with a list view or a toolbar." },
+  { name: "onundo / onredo", type: "() => void", description: "Control+Z and Control+Shift+Z (or Control+Y) on the canvas call these instead of the canvas history: an editor whose document and undo live elsewhere (an API graph with autosave) keeps one history, with no key handler of its own." },
   { name: "onconnect", type: "(from: Endpoint, to: Endpoint) => void", description: "A connection was made by pointer or keyboard: add the edge." },
   { name: "onopen", type: "(node) => void", description: "Enter or a double click on a node." },
-  { name: "onchange", type: "(doc, previous) => void", description: "The document changed." },
+  { name: "onchange", type: "(doc, previous, change) => void", description: "The document changed. `change.kind` is `move` (a drag or Alt+arrows), `delete`, `undo`, `redo`, or `edit` for anything committed through `api().commit(next, key, kind)` (pass `'connect'` from your `onconnect`). `change.key` is the same for every change of one gesture (one drag), so your history records it as one step." },
   { name: "oncontextmenu", type: "({ x, y, node? }) => void", description: "Right click, the menu key or a long press." },
   { name: "node", type: "Snippet<[CanvasNode, NodeInfo]>", description: "The content of a node; the canvas draws the box, the handles and the focus." },
 ]} />

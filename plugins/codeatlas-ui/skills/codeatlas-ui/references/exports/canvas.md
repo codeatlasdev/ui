@@ -336,6 +336,7 @@ function zoomAt(c: Camera, factor: number, anchor: Point, limits: { min: number;
 | Type | Declaration | Notes |
 |---|---|---|
 | `Camera` | `interface Camera { x: number; y: number; z: number; }` | Screen = world * z + (x, y). |
+| `CanvasChange` | `interface CanvasChange { kind: "move" \| "delete" \| "connect" \| "edit" \| "undo" \| "redo"; key?: string; }` | What changed the document, the third argument of `onchange`. `move`: a drag or Alt+arrows; `delete`: Delete; `undo` / `redo`: the canvas's own history; `edit`: anything committed through `api().commit` (a connection your `onconnect` adds, a text edit), unless the call names a kind. Changes with the same `key` in a row are one gesture (one drag), so an app with its own history records them as one step. |
 | `CanvasDoc` | `interface CanvasDoc { nodes: CanvasNode[]; edges: CanvasEdge[]; }` |  |
 | `CanvasEdge` | `interface CanvasEdge { id: string; fromNode: string; fromPort?: string; fromSide?: Side; toNode: string; toPort?: string; toSide?: Side; label?: string; color?: string; [extra: string]: unknown; }` |  |
 | `CanvasNode` | `interface CanvasNode { id: string; type?: string; x: number; y: number; width: number; height: number; data?: Record<string, unknown>; color?: string; [extra: string]: unknown; }` | A node of the document. Unknown fields travel with it (JSON Canvas round trip). |
@@ -343,6 +344,7 @@ function zoomAt(c: Camera, factor: number, anchor: Point, limits: { min: number;
 | `Direction` | `type Direction = "up" \| "down" \| "left" \| "right";` |  |
 | `Endpoint` | `interface Endpoint { node: string; port: string; }` | One end of an edge: a node and one of its ports. |
 | `Guide` | `interface Guide { axis: "x" \| "y"; at: number; from: number; to: number; }` | A guide line to draw: `axis: "x"` is a vertical line at `at`, spanning `from` to `to` in y. |
+| `NodeInfo` | `interface NodeInfo { selected: boolean; focused: boolean; highlighted: boolean; error?: string; }` | What a node snippet is told besides the node. |
 | `Point` | `interface Point { x: number; y: number; }` |  |
 | `PortDef` | `interface PortDef { id: string; side: Side; kind: "source" \| "target"; label?: string; tone?: "success" \| "warning" \| "error"; }` | A connection point of a node: which side it sits on and whether edges leave or enter there. |
 | `Rect` | `interface Rect extends Point, Size {}` |  |
@@ -358,6 +360,13 @@ function zoomAt(c: Camera, factor: number, anchor: Point, limits: { min: number;
 | `x` | `number` |  |
 | `y` | `number` |  |
 | `z` | `number` |  |
+
+### CanvasChange
+
+| Field | Type | Notes |
+|---|---|---|
+| `kind` | `"move" \| "delete" \| "connect" \| "edit" \| "undo" \| "redo"` |  |
+| `key?` | `string` |  |
 
 ### CanvasDoc
 
@@ -408,6 +417,15 @@ function zoomAt(c: Camera, factor: number, anchor: Point, limits: { min: number;
 | `at` | `number` |  |
 | `from` | `number` |  |
 | `to` | `number` |  |
+
+### NodeInfo
+
+| Field | Type | Notes |
+|---|---|---|
+| `selected` | `boolean` |  |
+| `focused` | `boolean` |  |
+| `highlighted` | `boolean` |  |
+| `error?` | `string` | The message of the error on this node (from `errors`), if any. |
 
 ### Point
 

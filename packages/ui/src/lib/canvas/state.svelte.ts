@@ -4,6 +4,7 @@ import type { canvas as canvasGroup } from "../i18n/groups/canvas.js";
 import type { MessagesOf } from "../i18n/state.svelte.js";
 import { announce } from "../utils/announce.js";
 import { storageGet, storageSet } from "../utils/local-storage.js";
+import type { CanvasChange } from "./canvas-options.js";
 import {
 	clampToExtent,
 	fitBounds,
@@ -52,7 +53,9 @@ export interface CanvasStateOptions {
 	t: () => CanvasMessages;
 	onconnect: (from: Endpoint, to: Endpoint) => void;
 	onopen: (node: CanvasNode) => void;
-	onchange: (doc: CanvasDoc, previous: CanvasDoc) => void;
+	onundo: () => (() => void) | undefined;
+	onredo: () => (() => void) | undefined;
+	onchange: (doc: CanvasDoc, previous: CanvasDoc, change: CanvasChange) => void;
 }
 
 export type { EdgeGeometry };
@@ -329,39 +332,33 @@ export class CanvasState {
 	}
 
 	// ── document changes ─────────────────────────────────────────────────────────
-	/** Applies a new document as one undo step (steps with the same `key` in a row merge). */
-	commit(next: CanvasDoc, key?: string): void {
+	/** Applies a new document as one undo step (steps with the same `key` in a row merge); `kind` goes to `onchange`. */
+	commit(next: CanvasDoc, key?: string, kind: CanvasChange["kind"] = "edit"): void {
 		const prev = this.o.doc();
 		if (this.o.readonly() || next === prev) return;
 		this.o.history().record(prev, key);
 		this.o.setDoc(next);
-		this.o.onchange(next, prev);
+		this.o.onchange(next, prev, { kind, key });
 	}
 
-	undo(): void {
+	undo = () => this.#step("undo");
+	redo = () => this.#step("redo");
+
+	/** The app's `onundo` / `onredo` when it keeps the history, else the canvas's own. */
+	#step(kind: "undo" | "redo"): void {
+		const own = kind === "undo" ? this.o.onundo() : this.o.onredo();
+		if (own) return own();
 		const h = this.o.history();
-		const prev = h.undo(this.o.doc());
-		if (prev === undefined) {
-			announce(this.o.t().nothingToUndo);
-			return;
-		}
-		this.#restore(prev, this.o.t().undone);
+		const doc = kind === "undo" ? h.undo(this.o.doc()) : h.redo(this.o.doc());
+		const t = this.o.t();
+		if (doc === undefined) return announce(kind === "undo" ? t.nothingToUndo : t.nothingToRedo);
+		this.#restore(doc, kind === "undo" ? t.undone : t.redone, kind);
 	}
 
-	redo(): void {
-		const h = this.o.history();
-		const next = h.redo(this.o.doc());
-		if (next === undefined) {
-			announce(this.o.t().nothingToRedo);
-			return;
-		}
-		this.#restore(next, this.o.t().redone);
-	}
-
-	#restore(doc: CanvasDoc, message: string): void {
+	#restore(doc: CanvasDoc, message: string, kind: "undo" | "redo"): void {
 		const prev = this.o.doc();
 		this.o.setDoc(doc);
-		this.o.onchange(doc, prev);
+		this.o.onchange(doc, prev, { kind });
 		const ids = new Set([...doc.nodes.map((n) => n.id), ...doc.edges.map((e) => e.id)]);
 		this.o.setSelected(this.o.selected().filter((id) => ids.has(id)));
 		if (this.focusId && !doc.nodes.some((n) => n.id === this.focusId)) this.focusId = undefined;
@@ -370,7 +367,7 @@ export class CanvasState {
 
 	/** Moves nodes by whole world units from `from` (the document as the move began). Merges with the move before it. */
 	moveFrom(from: CanvasDoc, ids: string[], dx: number, dy: number, key: string): void {
-		this.commit(moveNodes(from, ids, dx, dy), key);
+		this.commit(moveNodes(from, ids, dx, dy), key, "move");
 	}
 
 	nextDragKey(): string {
@@ -384,7 +381,7 @@ export class CanvasState {
 		if (targets.length === 0) return;
 		const doc = this.o.doc();
 		const grid = this.o.snapGrid() || 8;
-		this.commit(moveNodes(doc, targets, dx * grid, dy * grid), `keys:${targets.join(",")}`);
+		this.commit(moveNodes(doc, targets, dx * grid, dy * grid), `keys:${targets.join(",")}`, "move");
 		const first = this.nodeById.get(targets[0]);
 		if (!first) return;
 		this.reveal(first);
@@ -427,7 +424,7 @@ export class CanvasState {
 		const next = removeIds(doc, ids);
 		if (next === doc) return;
 		const label = ids.length === 1 ? this.labelOf(ids[0]) : "";
-		this.commit(next, undefined);
+		this.commit(next, undefined, "delete");
 		this.o.setSelected([]);
 		const remaining = next.nodes.map((n) => ({ id: n.id, rect: n as Rect }));
 		const from = focused ?? (doc.nodes.find((n) => gone.has(n.id)) as Rect | undefined);

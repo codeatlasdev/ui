@@ -20,8 +20,8 @@ The installed package outranks this file: `get_component("Canvas")` (MCP) answer
 | `stage?` | `Rect` |  | A fixed stage (a poster, a layout): drawn as a sheet, the camera cannot leave it. No stage: infinite. |
 | `panOnDrag?` | `boolean` | `true` | Dragging the background pans. Default true. |
 | `selectionOnDrag?` | `boolean` | `false` | Dragging the background draws a selection box instead. Shift+drag does it either way. |
-| `marqueeMode?` | `'touch' \| 'contain'` | `'touch'` | The box selects a node it touches (`touch`, default) or contains. |
-| `wheelMode?` | `'zoom' \| 'pan'` | `'zoom'` | A mouse-wheel notch zooms (`zoom`, default) or pans. A trackpad scroll pans, a pinch zooms. |
+| `marqueeMode?` | `"touch" \| "contain"` | `'touch'` | The box selects a node it touches (`touch`, default) or contains. |
+| `wheelMode?` | `"zoom" \| "pan"` | `'zoom'` | A mouse-wheel notch zooms (`zoom`, default) or pans. A trackpad scroll pans, a pinch zooms. |
 | `ports?` | `(node: CanvasNode) => PortDef[]` | `() => [{ id: 'out', side: 'right', kind: 'source' }, { id: 'in', side: 'left', kind: 'target' }]` | The ports of a node: where handles are drawn and edges attach. |
 | `portLabels?` | `boolean` | `true` | Draw each port's `label` beside its handle. `false`: handles only, when the node draws its own outputs. Default true. |
 | `canConnect?` | `ConnectCheck` |  | `undefined` when `from` may connect to `to`, else why not. Default: an output into another node's input. |
@@ -29,17 +29,30 @@ The installed package outranks this file: `get_component("Canvas")` (MCP) answer
 | `layered?` | `(node: CanvasNode) => boolean` |  | Nodes a layer draws instead of the DOM (`ShapeLayer`): no element until selected or focused, still pressed, moved and reached by the keyboard. |
 | `highlight?` | `string[]` | `[]` | Ids drawn highlighted (a test path); an edge lights when both its ends are in it. |
 | `errors?` | `Record<string, string>` | `{}` | Node id to message: drawn with an error badge and read out with the node. |
-| `initialView?` | `'all' \| { rect: Rect; minZoom?: number } \| false` | `'all'` | Where the camera starts: `all` fits every node, or a world rect (shown at `minZoom` or more). |
+| `initialView?` | `"all" \| { rect: Rect; minZoom?: number } \| false` | `'all'` | Where the camera starts: `all` fits every node, or a world rect (shown at `minZoom` or more). |
 | `history?` | `History<CanvasDoc>` | `new History<CanvasDoc>()` | Undo history; give one to share it with a list view or a toolbar. |
+| `onundo?` | `() => void` |  | Control+Z (Command+Z) on the canvas calls this instead of the canvas's own history: an app whose document lives elsewhere (an API graph with its own undo) keeps one history and needs no capture-phase key handler. |
+| `onredo?` | `() => void` |  | Control+Shift+Z or Control+Y on the canvas calls this instead of the canvas's own history. |
 | `onconnect?` | `(from: Endpoint, to: Endpoint) => void` |  | A connection was made by pointer or keyboard: add the edge. |
 | `onopen?` | `(node: CanvasNode) => void` |  | Enter or a double click on a node. |
-| `onchange?` | `(doc: CanvasDoc, previous: CanvasDoc) => void` |  |  |
+| `onchange?` | `(doc: CanvasDoc, previous: CanvasDoc, change: CanvasChange) => void` |  | The document changed: the new one, the one before, and what changed it (`kind`, and the gesture's `key`). |
 | `oncontextmenu?` | `(at: { x: number; y: number; node?: CanvasNode }) => void` |  | Right click, the menu key, or a long press on a touch screen: `node` is set when on one. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `node` (`Snippet<[CanvasNode, NodeInfo]>`): The content of a node. The canvas draws the box, the handles and the focus.; `children`: Panels and the background: `Background`, `CanvasPanel`, `Controls`, `Minimap`.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'oncontextmenu' \| 'class' \| 'children' \| 'role' \| 'aria-roledescription' \| 'aria-label' \| 'tabindex' \| 'onlongpress'>`
+Also accepts: `Omit<
+	HTMLAttributes<HTMLDivElement>,
+	\| "onchange"
+	\| "oncontextmenu"
+	\| "class"
+	\| "children"
+	\| "role"
+	\| "aria-roledescription"
+	\| "aria-label"
+	\| "tabindex"
+	\| "onlongpress"
+>`
 
 Forwards other attributes to `<div>`.
 
