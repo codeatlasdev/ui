@@ -13,6 +13,8 @@ export interface GuardConfig {
 	off: GuardRule[];
 	/** What kind of app this is (#1797): `web` (default) or `native`, a desktop or embedded window. */
 	profile: RuleProfile;
+	/** `"stopAudit": false`: the stop hook does not audit the changed routes in a browser (#1810). Default true. */
+	stopAudit: boolean;
 }
 
 export const PROFILES: readonly RuleProfile[] = ["web", "native"];
@@ -105,12 +107,15 @@ export function loadGuardConfig(file: string, profile?: string): GuardConfig {
 	const kind = profile
 		? profileOf(profile, "--profile")
 		: profileOf(raw.profile, `${NAME}: profile`);
+	if (raw.stopAudit !== undefined && typeof raw.stopAudit !== "boolean")
+		throw new Error(`${NAME}: stopAudit must be true or false`);
 	return {
 		allow: (raw.allow as string[] | undefined) ?? [],
 		forbiddenTerms: termsOf(raw.forbiddenTerms),
 		reloadRoutes: routesOf(raw.reloadRoutes),
 		off: [...new Set([...offOf(raw.rules), ...outside(kind)])],
 		profile: kind,
+		stopAudit: raw.stopAudit !== false,
 	};
 }
 

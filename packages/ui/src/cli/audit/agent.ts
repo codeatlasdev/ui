@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
+import { findDevUrl } from "../dev-url.ts";
 import { tempAuditDir } from "./command.ts";
 import { AuditSetupError, auditScreens } from "./engine.ts";
 import { exitCodeOf, formatAction } from "./format.ts";
@@ -12,7 +13,8 @@ export const AUDIT_TEXT_CAP = 6000;
 const LISTED_PATHS = 12;
 
 export interface AuditScreenInput {
-	url: string;
+	/** The dev server; absent: the one Atlas runs for the project (#1810). */
+	url?: string;
 	routes?: string[];
 	viewports?: number[];
 	schemes?: Scheme[];
@@ -36,11 +38,17 @@ export async function auditScreen(
 	io: { parts?: PartsData; cwd?: string; out?: string; cap?: number } = {}
 ): Promise<AuditScreenResult> {
 	const out = io.out ?? tempAuditDir();
+	const cwd = io.cwd ?? process.cwd();
+	const dev = input.url ? { url: input.url } : findDevUrl(cwd);
+	if (dev.url === null)
+		return {
+			text: `audit_screen: no url given, and no dev server found: ${dev.reason}`,
+			isError: true,
+		};
 	try {
-		const cwd = io.cwd ?? process.cwd();
 		const session = await resolveSession(input, cwd);
 		const report = await auditScreens({
-			url: input.url,
+			url: dev.url,
 			routes: input.routes,
 			viewports: input.viewports,
 			schemes: input.schemes,

@@ -33,9 +33,10 @@
  * of them). A clean check prints `{}` (valid, and "no action" for every agent above) or nothing for omp.
  */
 
-import { agentReport, findingLine } from "./format.ts";
+import type { DevUrl } from "../dev-url.ts";
 import { startEnvelope, startText } from "./start.ts";
-import type { CheckFinding, CheckResult } from "./types.ts";
+import { summarize } from "./summarize.ts";
+import type { CheckResult } from "./types.ts";
 
 export const AGENTS = ["claude", "codex", "cursor", "gemini", "copilot", "omp"] as const;
 export type Agent = (typeof AGENTS)[number];
@@ -86,36 +87,10 @@ export interface EmitOptions {
 	spill?: (text: string) => string;
 	/** The command the message tells the model to run again. */
 	command?: string;
-}
-
-/** Lines of `result` that fit in `budget` characters, the rest pointed to by `spill`. */
-function summarize(
-	result: CheckResult,
-	budget: number,
-	{ spill, command, note }: EmitOptions
-): string {
-	const full = agentReport(result, command, note);
-	if (full.length <= budget) return full;
-	const kept: CheckResult = { files: result.files, findings: [], errors: result.errors };
-	// Errors before warnings; each keeps its order in the file.
-	const bySeverity = [...result.findings].sort(
-		(a: CheckFinding, b: CheckFinding) =>
-			Number(b.severity === "error") - Number(a.severity === "error")
-	);
-	const reserve = 300;
-	let used = agentReport(kept, command, note).length + reserve;
-	for (const f of bySeverity) {
-		const line = `- ${findingLine(f)}\n`;
-		if (used + line.length > budget) break;
-		kept.findings.push(f);
-		used += line.length;
-	}
-	const left = result.findings.length - kept.findings.length;
-	const where = spill?.(
-		`${result.findings.map(findingLine).join("\n")}\n${result.errors.map((e) => `${e.file}: could not check: ${e.message}`).join("\n")}`.trim()
-	);
-	const more = `${left} more finding${left === 1 ? "" : "s"} left out${where ? `: the full list is in ${where}` : ""}.`;
-	return `${agentReport(kept, command, note)}\n${more}`;
+	/** Sent instead of the findings of the result (the stop hook's audit, `stop-audit.ts`). */
+	body?: string;
+	/** `-start`: the app's dev URL, or why there is none (`dev-url.ts`). */
+	devUrl?: DevUrl;
 }
 
 /**
@@ -126,16 +101,18 @@ export function emit(target: string, result: CheckResult, options: EmitOptions =
 	const moment = /-(stop|start)$/.exec(target)?.[1];
 	const stop = moment === "stop";
 	const agent = target.replace(/-(stop|start)$/, "") as Agent;
-	if (moment === "start") return startEnvelope(agent, startText(result.findings.length));
-	const clean = !result.findings.length && !result.errors.length;
+	if (moment === "start")
+		return startEnvelope(agent, startText(result.findings.length, options.devUrl));
+	const clean = options.body === undefined && !result.findings.length && !result.errors.length;
 	// omp's module wraps plain text, and treats nothing printed as "no action".
 	const none = agent === "omp" ? "" : "{}";
 	if (clean) return none;
 	const round = options.stopRound ?? 1;
 	const letGo = stop && round > STOP_ROUNDS;
+	const body = options.body ?? summarize(result, BUDGET[agent], options);
 	const text = letGo
-		? `${summarize(result, BUDGET[agent], options)}\nNot sent back to the agent: ${STOP_ROUNDS} rounds of fixes are used up. Report what is left.`
-		: summarize(result, BUDGET[agent], options);
+		? `${body}\nNot sent back to the agent: ${STOP_ROUNDS} rounds of fixes are used up. Report what is left.`
+		: body;
 	if (letGo) {
 		if (SHOWS_SYSTEM_MESSAGE.has(agent)) return JSON.stringify({ systemMessage: text });
 		options.err?.(text);

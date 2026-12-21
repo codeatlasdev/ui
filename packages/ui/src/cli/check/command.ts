@@ -1,19 +1,15 @@
 import { resolve } from "node:path";
+import { findDevUrl } from "../dev-url.ts";
 import { peerChecker } from "../optional-peers.ts";
 import { loadGuardConfig, offNote } from "../ui-guard-config.ts";
-import {
-	BASELINE_FILE,
-	makeBaseline,
-	readBaseline,
-	withoutBaseline,
-	writeBaseline,
-} from "./baseline.ts";
+import { BASELINE_FILE, makeBaseline, writeBaseline } from "./baseline.ts";
 import { type Catalog, CatalogError } from "./catalog.ts";
+import { emitChecked } from "./emit-run.ts";
 import { EMIT_TARGETS, emit } from "./emit.ts";
 import { agentReport, CHECK_FORMATS, type CheckFormat, jsonReport, textReport } from "./format.ts";
 import { changedFiles, type Git, projectFiles, runCheck } from "./run.ts";
-import { spillTo } from "./spill.ts";
-import { clearStop, nextRound, readStop, stopInput, writeStop } from "./stop.ts";
+import type { StopAuditResult } from "./stop-audit.ts";
+import { clearStop } from "./stop.ts";
 import type { CheckResult } from "./types.ts";
 
 /** What the `check` subcommand reads from the command line. */
@@ -42,6 +38,8 @@ export interface CheckEnv {
 	spill?: (text: string) => string;
 	/** The clock, in epoch milliseconds. */
 	now?: () => number;
+	/** The audit a clean `-stop` runs on the changed routes (`stop-audit.ts`); replaced in tests. */
+	stopAudit?: (cwd: string) => Promise<StopAuditResult>;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -85,8 +83,10 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 		}
 	}
 	let result: CheckResult;
+	let audits = true;
 	try {
 		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"), args.profile);
+		audits = config.stopAudit;
 		if (config.off.length) err(offNote(config));
 		result = targets.length
 			? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
@@ -99,7 +99,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	if (start) {
 		writeBaseline(cwd, makeBaseline(result, new Date(now)));
 		clearStop(cwd);
-		if (args.emit) out(emit(args.emit, result));
+		if (args.emit) out(emit(args.emit, result, { devUrl: findDevUrl(cwd) }));
 		else
 			out(
 				`baseline: ${plural(result.findings.length, "finding")} in ${plural(result.files.length, "file")} recorded in ${BASELINE_FILE}`
@@ -107,32 +107,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 		return 0;
 	}
 	if (args.emit) {
-		let note: string | undefined;
-		const baseline = readBaseline(cwd);
-		if (baseline) {
-			const rest = withoutBaseline(result, baseline);
-			result = rest.result;
-			if (rest.hidden)
-				note = `${plural(rest.hidden, "finding")} already there when the session started ${rest.hidden === 1 ? "is" : "are"} not listed.`;
-		} else if (result.findings.length || result.errors.length)
-			note = `No session baseline (\`codeatlas-ui check --baseline\` records one): every finding is listed, including any that were already there.`;
-		const clean = !result.findings.length && !result.errors.length;
-		let stopRound: number | undefined;
-		if (args.emit.endsWith("-stop")) {
-			if (clean) clearStop(cwd);
-			else {
-				stopRound = nextRound(await stopInput(env.readStdin), readStop(cwd), now);
-				writeStop(cwd, { rounds: stopRound, at: now });
-			}
-		}
-		const text = emit(args.emit, result, {
-			stopRound,
-			note,
-			err,
-			spill: env.spill ?? spillTo(cwd),
-			command: "codeatlas-ui check --changed",
-		});
-		if (text) out(text);
+		await emitChecked(args.emit, result, env, audits, now);
 		return 0;
 	}
 	out(

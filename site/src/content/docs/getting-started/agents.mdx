@@ -43,6 +43,8 @@ What an agent does with the library, in order. Each step is one page of this gro
 
 The hooks close the loop on their own: after each edit the agent sees only the findings that are new since its session started, and before it stops it is told what is still open, at most three times in a row (omp: in the main session only).
 
+Before it stops, a tree the static check passes is also audited in a browser: the routes the changes touch (`codeatlas-ui routes --changed`, at most 3) on the dev server Atlas runs for the app, at 390 and 1280 px in light, without the reflow and tap passes. An error finding or a route that does not render sends the agent back, within the same 3 rounds; a warning does not. With no dev server running, no Playwright, or a run over 40 s, the hook only says why it skipped (standard error) and never blocks. A set of changes that passed is not audited again. The session-start message names the dev server, or says how to start it. `"stopAudit": false` in `ui-guard.config.json` turns the audit off.
+
 ## What it writes
 
 Every agent gets every skill the package ships (`codeatlas-ui`, the two commands `ca-build-screen` and `ca-audit`, `codeatlas-dx` and `codeatlas-writing`) and the routing block in `AGENTS.md` with the definition of done. Skills go in `.agents/skills`, which Codex, Cursor, Gemini CLI, Copilot, OpenCode and omp read; Claude Code reads `.claude/skills` instead. The hooks write the session baseline to `.codeatlas/`, which `init` adds to `.gitignore`.

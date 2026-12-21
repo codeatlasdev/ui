@@ -19,7 +19,8 @@ describe.skipIf(!mcpBuilt())("ca-ui-mcp audit_screen, schema", () => {
 			"url",
 			"viewports",
 		]);
-		expect(tool?.inputSchema.required).toEqual(["url"]);
+		// `url` may be left out in an Atlas project (#1810).
+		expect(tool?.inputSchema.required ?? []).toEqual([]);
 		expect(tool?.description).toContain("never critiqued");
 	}, 30_000);
 
