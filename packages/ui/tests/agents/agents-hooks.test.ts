@@ -441,6 +441,25 @@ describe("the omp hook module", () => {
 		expect(await h.before_agent_start({ reason: "prompt" }, ctx)).toBeUndefined();
 	}, 15000);
 
+	// #1809: after `bun update` without re-running init, the next session says the hook is stale.
+	it("says in the start text when the installed package is newer than the hook", async () => {
+		const root = setup();
+		write(
+			root,
+			"node_modules/@codeatlasdev/ui/package.json",
+			JSON.stringify({ version: "9.9.10" })
+		);
+		const h = await load(root);
+		const ctx = { cwd: root, sessionManager: { getSessionId: () => "s2" } };
+		await h.session_start({}, ctx);
+		const { message } = (await h.before_agent_start({ reason: "prompt" }, ctx)) as {
+			message: { content: string };
+		};
+		expect(message.content).toContain("start text");
+		expect(message.content).toContain("written by 9.9.9 and the project has 9.9.10");
+		expect(message.content).toContain("codeatlas-ui init --agents omp --write");
+	}, 15000);
+
 	// #1809: omp's `session_stop` gates the end of the turn like every other agent's stop hook.
 	it("sends the turn back at stop while findings are left", async () => {
 		const root = setup();

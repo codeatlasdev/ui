@@ -19,7 +19,7 @@ export const OMP_HOOK_PATH = ".omp/hooks/post/codeatlas-ui.ts";
 export const ompModule = (version: string): string => `${OMP_MANAGED}${version}
 // Written by \`codeatlas-ui init --agents omp\`; the next run replaces this file. Your own hooks go in other files.
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 type Event = { toolName?: string; isError?: boolean; reason?: string };
@@ -44,6 +44,19 @@ function check(cwd: string, args: string[]): Promise<string> {
 	);
 }
 
+/** After a package upgrade without \`init\`, this file is older than the package: the start text says so. */
+function staleNote(cwd: string): string {
+	try {
+		const file = join(cwd, "node_modules", "${PACKAGE}", "package.json");
+		const installed = JSON.parse(readFileSync(file, "utf8")).version;
+		return installed === "${version}"
+			? ""
+			: \`The codeatlas-ui omp hook was written by ${version} and the project has \${installed}: run \\\`codeatlas-ui init --agents omp --write\\\` to update it.\`;
+	} catch {
+		return "";
+	}
+}
+
 /** The start text per session, until it is injected once; omp shares this module across sessions. */
 const pending = new Map<string, string>();
 const session = (ctx?: Ctx) => ctx?.sessionManager?.getSessionId() ?? "";
@@ -51,7 +64,9 @@ const cwdOf = (ctx?: Ctx) => ctx?.cwd ?? process.cwd();
 
 export default function (pi: { on(event: string, handler: Handler): void }) {
 	pi.on("session_start", async (_event, ctx) => {
-		const text = await check(cwdOf(ctx), ["check", "--emit", "omp-start"]);
+		const text = [await check(cwdOf(ctx), ["check", "--emit", "omp-start"]), staleNote(cwdOf(ctx))]
+			.filter(Boolean)
+			.join("\\n\\n");
 		if (text) pending.set(session(ctx), text);
 	});
 	pi.on("before_agent_start", (event, ctx) => {

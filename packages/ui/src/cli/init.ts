@@ -18,6 +18,7 @@ import {
 } from "./init-shared.ts";
 import { viteConfigPatch } from "./init-vite-config.ts";
 import { isViteSpa, VITE_SPA_NOTES, viteSpaSteps } from "./init-vite-spa.ts";
+import { noProjectMessage } from "./init-workspace.ts";
 import { relPosix } from "./paths.ts";
 
 export type Framework = "sveltekit" | "astro" | "vite-spa";
@@ -804,14 +805,8 @@ export function init(
 	);
 	const fw = detectFramework(root);
 	if (!fw) {
-		const none =
-			"No SvelteKit, Astro or Vite + Svelte project found (package.json needs @sveltejs/kit, astro, or svelte and vite)";
-		if (!agents?.length) {
-			log(`${none}. Run this in the project root.`);
-			return false;
-		}
-		log(`${none}: only the agents are set up.\n`);
-		return initAgents(root, { agents, write, log });
+		log(`${noProjectMessage(root, !!agents?.length)}\n`);
+		return !!agents?.length && initAgents(root, { agents, write, log });
 	}
 	log(`Detected ${LABEL[fw]}.\n`);
 
