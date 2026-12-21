@@ -221,7 +221,7 @@
 	"packages/ui/src/lib/testing/detectors.ts": 1236,
 	"packages/ui/src/lib/testing/detectors/page.ts": 1388,
 	"packages/ui/src/lib/testing/index.ts": 254,
-	"packages/ui/src/lib/testing/layout-audit.ts": 373,
+	"packages/ui/src/lib/testing/layout-audit.ts": 372,
 	"packages/ui/src/lib/testing/release-audit.ts": 349,
 	"packages/ui/src/lib/testing/reload-stability.ts": 205,
 	"packages/ui/src/lib/theme/builtins.ts": 153,
