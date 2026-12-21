@@ -35,6 +35,8 @@ import { REFLOW_WIDTH } from "../viewports.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
 
+export { observeNativeDialogs } from "./native-dialogs.js";
+
 /** Every detector of this subpath, in the order {@link detectPage} runs them. */
 export const PAGE_DETECTORS = [
 	// #1580: standards
@@ -1310,32 +1312,20 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 }
 
 /**
- * Records every native `alert`, `confirm` and `prompt` call, for `reimplemented-component`. Register it in the
- * page BEFORE the app runs (`await page.addInitScript(observeNativeDialogs)`); in a DOM test call it once. It
- * calls the original afterwards, so a Playwright `dialog` handler still sees it. Self-contained: Playwright
- * serialises it.
+ * Frame by frame until nothing has moved for three frames, at most 30: what a style, size or media change set
+ * off is done. A virtual list gives its rows their new height a few frames after the text grows, from a
+ * ResizeObserver and then a frame of its own, so one still frame is not yet rest (#1870). Runs in the page.
  */
-export function observeNativeDialogs(): void {
-	const w = window as unknown as Record<string, unknown> & {
-		__caNative?: { kind: string; message: string }[];
-	};
-	if (w.__caNative) return;
-	const log: { kind: string; message: string }[] = [];
-	w.__caNative = log;
-	for (const kind of ["alert", "confirm", "prompt"]) {
-		const original = w[kind] as (...args: unknown[]) => unknown;
-		w[kind] = function (this: unknown, ...args: unknown[]) {
-			log.push({ kind, message: String(args[0] ?? "") });
-			return original.apply(this, args);
-		};
+const settle = async () => {
+	let last = "";
+	for (let i = 0, still = 0; i < 30 && still < 3; i++) {
+		await new Promise(requestAnimationFrame);
+		const now = [...document.querySelectorAll("body *")]
+			.map((e) => e.getBoundingClientRect().top)
+			.join();
+		still = now === last ? still + 1 : 0;
+		last = now;
 	}
-}
-
-/** Two animation frames: what a style or media change set off has started. Runs in the page. */
-const frames = () => {
-	const { promise, resolve } = Promise.withResolvers<void>();
-	requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-	return promise;
 };
 
 /**
@@ -1386,6 +1376,7 @@ export async function detectPage(
 		await phase("cut-mark");
 		const before = await overlaps();
 		await phase(on);
+		await run(settle);
 		try {
 			const after = await overlaps();
 			out.push(...(await phase(`cut-new:${name}`)));
@@ -1411,7 +1402,7 @@ export async function detectPage(
 		const was = await run(() => ({ width: innerWidth, height: innerHeight }));
 		await page.setViewportSize({ width: o.reflowWidth, height: was.height });
 		try {
-			await run(frames);
+			await run(settle);
 			out.push(...(await phase("reflow")));
 		} finally {
 			await page.setViewportSize(was);
@@ -1422,7 +1413,7 @@ export async function detectPage(
 		const reduced = await run(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
 		if (!reduced) await page.emulateMedia({ reducedMotion: "reduce" });
 		try {
-			await run(frames);
+			await run(settle);
 			out.push(...(await phase("motion")));
 		} finally {
 			if (!reduced) await page.emulateMedia({ reducedMotion: null });
