@@ -1,13 +1,18 @@
 <script lang="ts">
+  import './search-field.css';
   import type { ComponentProps } from 'svelte';
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { Search, X } from '@lucide/svelte';
   import TextField from '../TextField/TextField.svelte';
+  import IconButton from '../Button/IconButton.svelte';
   import { announce } from '../../utils/announce.js';
+  import { formatShortcut, isApplePlatform } from '../../utils/shortcut.js';
+  import { hotkeys } from '../../stores/hotkeys.svelte.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { common } from '../../i18n/groups/common.js';
   import { searchField } from '../../i18n/groups/searchField.js';
-  const t = useMessages(searchField, common);
+  import { shortcut as shortcutGroup } from '../../i18n/groups/shortcut.js';
+  const t = useMessages(searchField, common, shortcutGroup);
 
   /**
    * Other attributes (`name`, `autocomplete`, `disabled`, `data-testid`, `onfocus`) go to `TextField`, so
@@ -26,6 +31,16 @@
     onsearch?:  (query: string) => void;
     /** Results of the last search: announced once, as "3 results" or "No results". Leave it out to say nothing. */
     count?:     number;
+    /**
+     * A round search button that opens into the box (a header tool). The box closes back to the button when it loses
+     * focus empty, or on Escape once empty; while it holds a query it stays open.
+     */
+    expandable?: boolean;
+    /**
+     * Keys that put the focus in the box (and open it when `expandable`): `/`, `mod+k`. Registered with `hotkeys`, so
+     * they never fire while the person types in a field or under a modal, and `ShortcutsDialog` lists them.
+     */
+    shortcut?:  string;
   }
 
   let {
@@ -35,6 +50,8 @@
     debounce  = 250,
     onsearch,
     count,
+    expandable = false,
+    shortcut,
     ref       = $bindable(null),
     placeholder,
     class: className = '',
@@ -65,15 +82,40 @@
     ref?.focus();
   }
 
+  // `expandable`: the button until opened; a box with a query stays open.
+  let opened = $state(false);
+  let root = $state<HTMLElement | null>(null);
+  const open = $derived(!expandable || opened || !!value);
+  async function focusBox() {
+    opened = true;
+    await tick();
+    ref?.focus();
+  }
+  async function close() {
+    opened = false;
+    await tick();
+    root?.querySelector<HTMLElement>('.ca-search__open')?.focus();
+  }
+
+  $effect(() => {
+    if (!shortcut) return;
+    return hotkeys.register({ keys: shortcut, handler: focusBox, description: label ?? t().common.search });
+  });
+  // After mount: the server cannot know the platform, and a guess would change the attribute during hydration.
+  let apple = $state(false);
+  onMount(() => (apple = isApplePlatform()));
+  const keyshortcuts = $derived(shortcut ? formatShortcut(shortcut, apple, t().shortcut).aria || undefined : undefined);
+
   function keydown(e: KeyboardEvent) {
     (onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(e);
     if (e.defaultPrevented) return;
     if (e.key === 'Enter') run(value);
-    else if (e.key === 'Escape' && value) {
-      // Esc empties the box first; only an empty box lets the key reach a dialog or page behind it.
+    else if (e.key === 'Escape' && (value || expandable)) {
+      // Esc empties the box first; then an expandable box closes. Only a plain empty box lets the key through.
       e.preventDefault();
       e.stopPropagation();
-      clear();
+      if (value) clear();
+      else close();
     }
   }
 
@@ -89,9 +131,15 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div role="search" class="ca-search {className}">
+<div role="search" class="ca-search {className}" class:ca-search--expandable={expandable} bind:this={root}>
+  {#if !open}
+    <IconButton class="ca-search__open" variant="ghost" shape="round" size={rest.size === 'sm' ? 'sm' : 'md'} aria-label={label ?? t().common.search} aria-keyshortcuts={keyshortcuts} disabled={rest.disabled} onclick={focusBox}>
+      <Search size={16} />
+    </IconButton>
+  {:else}
   <TextField
     {...rest}
+    aria-keyshortcuts={keyshortcuts}
     type="search"
     label={label ?? t().common.search}
     hideLabel={!showLabel}
@@ -102,6 +150,7 @@
     bind:ref
     oninput={onInput}
     onkeydown={keydown}
+    onfocusout={expandable ? () => !value && (opened = false) : undefined}
   >
     {#snippet leading()}<Search size={rest.size === 'sm' ? 13 : 16} />{/snippet}
     {#snippet trailing()}
@@ -112,50 +161,17 @@
       {/if}
     {/snippet}
   </TextField>
+  {/if}
 </div>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    .ca-search { min-width: 0; }
-
-    /* The clear button replaces the browser's own, which differs per engine and has no name. */
+    /* The clear button replaces the browser's own, which differs per engine and has no name. The rest is search-field.css. */
     .ca-search :global(.ca-tf__input::-webkit-search-cancel-button),
     .ca-search :global(.ca-tf__input::-webkit-search-decoration) {
       -webkit-appearance: none;
       appearance: none;
-    }
-
-    .ca-search__clear {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-space-7);
-      height: var(--ca-space-7);
-      margin-inline-end: calc(var(--ca-space-1) * -1);
-      padding: 0;
-      border: none;
-      border-radius: var(--ca-radius-sm);
-      background: transparent;
-      color: var(--ca-text-hint);
-      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
-      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-    }
-    .ca-search__clear:hover { color: var(--ca-text-primary); }
-    .ca-search__clear:disabled { color: var(--ca-text-disabled); }
-
-    /* A 44px hit area under a coarse pointer without growing the control (the shared rule in base.css lists only core controls). */
-    @media (pointer: coarse) {
-      .ca-search__clear { position: relative; }
-      .ca-search__clear::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: max(100%, var(--ca-touch-target));
-        height: max(100%, var(--ca-touch-target));
-        translate: -50% -50%;
-      }
     }
 }
 </style>

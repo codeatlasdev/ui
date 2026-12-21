@@ -977,7 +977,7 @@ Tokens: `--ca-email-width` (width of the preview frame, default `600px`, the wid
 
 ## SearchField
 
-`.ca-search` `.ca-search__clear`
+`.ca-search` `.ca-search__clear` `.ca-search--expandable` `.ca-search__open` (the round button of `expandable`). Scoped variable: `--ca-search-expanded-width` (the open box of `expandable`, default `14rem`). In a compact `PageShell` below 900px an open `expandable` search covers the header row (`.ca-page-shell__tools` becomes absolute over it).
 
 ## Autosave (shared by TextField, Select and Switch)
 

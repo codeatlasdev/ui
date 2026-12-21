@@ -295,6 +295,16 @@
         gap: var(--ca-space-2);
       }
       [data-density='compact'] .ca-page-shell__actions { width: auto; flex-wrap: nowrap; }
+      /* An open `SearchField expandable` has no room beside the title and actions on a phone: it covers the header
+         row until it closes, as a phone search does. */
+      [data-density='compact'] > .ca-page-shell__header:has(.ca-search--expandable .ca-tf) { position: relative; }
+      [data-density='compact'] .ca-page-shell__tools:has(.ca-search--expandable .ca-tf) {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: var(--ca-surface-base);
+      }
+      [data-density='compact'] .ca-page-shell__tools .ca-search--expandable:has(.ca-tf) { flex: 1; inline-size: auto; }
       .ca-page-shell__actions {
         flex-shrink: 1;
         flex-wrap: wrap;
