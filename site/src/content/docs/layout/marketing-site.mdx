@@ -43,7 +43,7 @@ Text you pass is escaped; the only way to write markup is `raw("<em>…</em>")`,
 
 | Function | Writes | Notes |
 |---|---|---|
-| `hero` | `section.ca-mk-hero` | `variant: cover` (full-bleed image, eager and high priority) or `split` (gradient band, text left, `media` right). One `h1`; `headingLevel` changes it. `title` is text or `raw("Acme<sup>®</sup>")`; `breadcrumbs` renders above it. |
+| `hero` | `section.ca-mk-hero` | `variant: cover` (full-bleed image, eager and high priority) or `split` (gradient band, text left, `media` right). One `h1`; `headingLevel` changes it. `title` is text or `raw("Acme<sup>®</sup>")`; `breadcrumbs` renders above it. `tag` is a brand pill above the title, `kicker` a plain uppercase line right above it (in the brand text colour, light over a `cover` image). |
 | `cardGrid` | `ul.ca-mk-cards` | A card with `href` is one link, on its title, that covers the card; `badge` sits on the image corner and `footer` is a line at its foot. 1 column on a phone, 2 from 600px, `columns` (3 by default) from 900px. |
 | `teamGrid` | `ul.ca-mk-team` | The photo is named after the person; each social link needs its own `label`. `detail` turns the name into a button that opens a native popover (photo, name, role, detail): Esc and a press outside close it, no script. |
 | `logoGrid` | `ul.ca-mk-logos` | The logo is named after the brand; linked when it has an `href`. |

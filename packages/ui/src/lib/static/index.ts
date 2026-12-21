@@ -10,7 +10,6 @@ export {
 } from "../forms/enhance-form.js";
 export { announce, type Politeness } from "../utils/announce.js";
 export {
-	actions,
 	type CardGridOptions,
 	type CardItem,
 	type ContactCard,
@@ -22,8 +21,6 @@ export {
 	faq,
 	type GalleryOptions,
 	gallery,
-	type HeroOptions,
-	hero,
 	type LogoGridOptions,
 	type LogoItem,
 	logoGrid,
@@ -35,6 +32,7 @@ export {
 	videoFacade,
 } from "./blocks.js";
 export { enhanceSiteNav, enhanceVideoFacades } from "./enhance.js";
+export { actions, type HeroOptions, hero } from "./hero.js";
 export {
 	type FormFieldOptions,
 	formCheckbox,

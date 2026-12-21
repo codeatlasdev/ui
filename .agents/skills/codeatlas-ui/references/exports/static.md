@@ -186,7 +186,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `FooterOptions` | `interface FooterOptions extends Common { brand?: { name: string; href?: string; text?: string; logo?: StaticImage }; columns?: { title: string; links: StaticLink[] }[]; socials?: StaticLink[]; legal?: Rich; headingLevel?: number; }` |  |
 | `FormFieldOptions` | `interface FormFieldOptions { name: string; label: string; kind?: FieldKind; required?: boolean; optional?: boolean; description?: string; value?: string; placeholder?: string; options?: { value: string; label: string }[]; attrs?: Record<string, string \| number \| boolean>; locale?: string; class?: string; }` |  |
 | `GalleryOptions` | `interface GalleryOptions extends Common { images: (StaticImage & { alt: string; caption?: string })[]; columns?: 2 \| 3 \| 4; }` |  |
-| `HeroOptions` | `interface HeroOptions extends Common { title: Rich; tag?: string; text?: Rich; variant?: "cover" \| "split"; image?: StaticImage; media?: Rich; actions?: StaticLink[]; highlights?: { label: string; value?: string }[]; breadcrumbs?: Rich; headingLevel?: number; }` |  |
+| `HeroOptions` | `interface HeroOptions extends Common { title: Rich; tag?: string; kicker?: Rich; text?: Rich; variant?: "cover" \| "split"; image?: StaticImage; media?: Rich; actions?: StaticLink[]; highlights?: { label: string; value?: string }[]; breadcrumbs?: Rich; headingLevel?: number; }` |  |
 | `LogoGridOptions` | `interface LogoGridOptions extends Common { items: LogoItem[]; }` |  |
 | `LogoItem` | `interface LogoItem { name: string; logo: StaticImage; href?: string; external?: boolean; text?: string; }` |  |
 | `NavGroup` | `interface NavGroup { label: string; items: NavLink[]; }` |  |
@@ -310,7 +310,8 @@ function videoFacade(o: VideoFacadeOptions): string
 | Field | Type | Notes |
 |---|---|---|
 | `title` | `Rich` | Text, or `raw("Acme<sup>®</sup>")` for a mark. |
-| `tag?` | `string` | Small label above the title. |
+| `tag?` | `string` | Small label above the title, in a brand pill. |
+| `kicker?` | `Rich` | A line of plain text right above the title (no pill): "Since 2004", "Porto · Lisbon". |
 | `text?` | `Rich` |  |
 | `variant?` | `"cover" \| "split"` | `cover`: the image fills the band behind the text. `split`: a gradient band, the text left and `media` right. |
 | `image?` | `StaticImage` | The `cover` image. Loaded eagerly: it is the largest paint. |
