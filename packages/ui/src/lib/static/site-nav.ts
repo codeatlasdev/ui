@@ -29,11 +29,24 @@ export interface NavGroup {
 	items: NavLink[];
 }
 
+/** A link to the same page in another language. */
+export interface NavLanguage {
+	label: string;
+	href: string;
+	/** BCP 47 tag of the target page: its `hreflang`, and the `lang` of the label. */
+	lang: string;
+	/** The language of this page: marked `aria-current`. */
+	current?: boolean;
+}
+
 export interface SiteHeaderOptions {
-	brand: { name: string; href?: string; logo?: StaticImage };
+	/** `logo`: an image, or an inline SVG through `raw()` (trusted markup) that follows the text colour with `fill="currentColor"`. */
+	brand: { name: string; href?: string; logo?: StaticImage | { html: string } };
 	nav: (StaticLink | NavGroup)[];
 	/** Calls to action at the end of the nav (inside the menu on a phone). */
 	actions?: StaticLink[];
+	/** The languages of the site, at the end of the nav. */
+	languages?: NavLanguage[];
 	/** Accessible name of the `<nav>`. Default: `Main` / `Principal`. */
 	label?: string;
 	/** Language of the built-in words. Default `en`. */
@@ -52,17 +65,31 @@ export interface SiteHeaderOptions {
 
 const isGroup = (e: StaticLink | NavGroup): e is NavGroup => "items" in e;
 const LABEL = { en: "Main", "pt-BR": "Principal" } as const;
+const LANGS = { en: "Language", "pt-BR": "Idioma" } as const;
 
 export function siteHeader(o: SiteHeaderOptions): string {
 	const m = words(o.locale);
 	const id = o.id ?? "ca-mk-nav";
-	const label = o.label ?? (o.locale === "pt-BR" ? LABEL["pt-BR"] : LABEL.en);
+	const pt = o.locale === "pt-BR";
+	const label = o.label ?? (pt ? LABEL["pt-BR"] : LABEL.en);
 	const brandHref = escapeHtml(safeUrl(o.brand.href ?? "/"));
-	const brand = `<a class="ca-mk-nav__brand" href="${brandHref}">${
-		o.brand.logo
-			? img({ alt: o.brand.name, ...o.brand.logo }, "ca-mk-nav__logo", true)
-			: escapeHtml(o.brand.name)
-	}</a>`;
+	const logo = o.brand.logo;
+	const brand =
+		logo && "html" in logo
+			? `<a class="ca-mk-nav__brand" href="${brandHref}" aria-label="${escapeHtml(o.brand.name)}"><span class="ca-mk-nav__logo" aria-hidden="true">${logo.html}</span></a>`
+			: `<a class="ca-mk-nav__brand" href="${brandHref}">${
+					logo
+						? img({ alt: o.brand.name, ...logo }, "ca-mk-nav__logo", true)
+						: escapeHtml(o.brand.name)
+				}</a>`;
+	const langs = o.languages?.length
+		? `<ul class="ca-mk-nav__langs" aria-label="${pt ? LANGS["pt-BR"] : LANGS.en}">${o.languages
+				.map(
+					(l) =>
+						`<li><a class="ca-mk-nav__link"${attrs({ href: safeUrl(l.href), hreflang: l.lang, lang: l.lang, "aria-current": l.current ? "true" : undefined })}>${escapeHtml(l.label)}</a></li>`
+				)
+				.join("")}</ul>`
+		: "";
 	const entry = (e: StaticLink | NavGroup) =>
 		isGroup(e)
 			? `<li><details class="ca-mk-nav__group"${attrs({ name: id })}><summary class="ca-mk-nav__link ca-mk-nav__trigger">${escapeHtml(e.label)}</summary><ul class="ca-mk-nav__sub">${e.items
@@ -81,5 +108,5 @@ export function siteHeader(o: SiteHeaderOptions): string {
 		"ca-mk-actions",
 		"ca-mk-nav__actions ca-mk-actions"
 	);
-	return `<header class="ca-mk-nav${o.class ? ` ${escapeHtml(o.class)}` : ""}"${attrs({ "data-overlay": o.overlay, "data-menu": o.menu })}><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${escapeHtml(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${escapeHtml(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
+	return `<header class="ca-mk-nav${o.class ? ` ${escapeHtml(o.class)}` : ""}"${attrs({ "data-overlay": o.overlay, "data-menu": o.menu })}><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${escapeHtml(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${escapeHtml(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}${langs}</nav></details></div></header>`;
 }

@@ -440,6 +440,43 @@ describe("siteHeader markup (#754)", () => {
 		const root = mount(S.siteHeader({ brand: { name: "A" }, nav: [], locale: "pt-BR" }));
 		expect(root.querySelector("nav")?.getAttribute("aria-label")).toBe("Principal");
 	});
+
+	it("writes an inline SVG logo that takes the text colour, named by the brand (#2081)", () => {
+		const svg = '<svg viewBox="0 0 10 10"><path fill="currentColor" d="M0 0h10v10z"/></svg>';
+		const root = mount(S.siteHeader({ brand: { name: "Acme", logo: S.raw(svg) }, nav: [] }));
+		const link = root.querySelector("a.ca-mk-nav__brand");
+		expect(link?.getAttribute("aria-label")).toBe("Acme");
+		expect(
+			link?.querySelector(".ca-mk-nav__logo[aria-hidden='true'] > svg path")?.getAttribute("fill")
+		).toBe("currentColor");
+		expect(link?.querySelector("img")).toBeNull();
+	});
+
+	it("lists the languages with hreflang and lang, the current one marked (#2081)", () => {
+		const root = mount(
+			S.siteHeader({
+				brand: { name: "Acme" },
+				nav: [],
+				locale: "pt-BR",
+				languages: [
+					{ label: "PT", href: "/", lang: "pt-BR", current: true },
+					{ label: "EN", href: "/en/", lang: "en" },
+				],
+			})
+		);
+		const list = root.querySelector("nav ul.ca-mk-nav__langs");
+		expect(list?.getAttribute("aria-label")).toBe("Idioma");
+		const links = [...(list?.querySelectorAll("a") ?? [])].map((a) => [
+			a.textContent,
+			a.getAttribute("hreflang"),
+			a.getAttribute("lang"),
+			a.getAttribute("aria-current"),
+		]);
+		expect(links).toEqual([
+			["PT", "pt-BR", "pt-BR", "true"],
+			["EN", "en", "en", null],
+		]);
+	});
 });
 
 describe("enhanceSiteNav (#754)", () => {
