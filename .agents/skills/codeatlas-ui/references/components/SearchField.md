@@ -13,9 +13,15 @@ The installed package outranks this file: `get_component("SearchField")` (MCP) a
 | `debounce?` | `number` | `250` | Milliseconds after the last keystroke before `onsearch` runs. `0` searches on every keystroke. Default 250. |
 | `onsearch?` | `(query: string) => void` |  | The query to run: after the debounce, on Enter, and `""` when the box is cleared. Never twice in a row with the same text. |
 | `count?` | `number` |  | Results of the last search: announced once, as "3 results" or "No results". Leave it out to say nothing. |
+| `expandable?` | `boolean` | `false` | A round search button that opens into the box (a header tool). The box closes back to the button when it loses focus empty, or on Escape once empty; while it holds a query it stays open. |
+| `shortcut?` | `string` |  | Keys that put the focus in the box (and open it when `expandable`): `/`, `mod+k`. Registered with `hotkeys`, so they never fire while the person types in a field or under a modal, and `ShortcutsDialog` lists them. |
 
 Also accepts: `Omit<ComponentProps<typeof TextField>, 'value' \| 'type' \| 'label' \| 'hideLabel' \| 'leading' \| 'trailing' \| 'revealable' \| 'oninput' \| 'onchange' \| 'error' \| 'required' \| 'optional' \| 'counter' \| 'prefix' \| 'suffix' \| 'below'>`
 
 Forwards other attributes to `<input>`.
 
-Parts: `ca-search` `ca-search__clear`
+Parts: `ca-search` `ca-search--expandable` `ca-search__clear` `ca-tf`
+
+Variables: `--ca-search-expanded-width`
+
+Tokens: `--ca-search-expanded-width`

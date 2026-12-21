@@ -28,13 +28,24 @@ A free-text search for a toolbar, a map or a picker (#1212). It is a `TextField 
 - **Name.** The box is named by `label` (default "Search"), shown only to assistive tech unless `showLabel`.
 - **Results.** Pass `count` (the number of results of the last search) and it is spoken once through the shared polite region: "3 results", "No results" for zero. Nothing is spoken while the box is empty. Show the visible empty state yourself, for example with [EmptyResults](/docs/inputs/filter-bar/#emptyresults).
 
-`.ca-search` is the landmark wrapper and `.ca-search__clear` the clear button.
+- **Header tool.** `expandable` shows a round search button (`IconButton shape="round"`) until it is pressed, then the box with the focus in it. An empty box closes back to the button when it loses focus, or on Esc (the first Esc clears a query, the next one closes and returns the focus to the button); a box with a query stays open. Open, the box is `--ca-search-expanded-width` (14rem) wide; in a compact `PageShell` on a phone it covers the header row until it closes.
+- **Shortcut.** `shortcut="/"` (or `"mod+k"`) focuses the box, opening it when `expandable`. It is a [hotkey](/docs/navigation/hotkeys/): it never fires while the person types in another field or under a modal, `ShortcutsDialog` lists it, and the button or box carries it as `aria-keyshortcuts`.
+
+```svelte
+<PageShell title="Deals" density="compact">
+  {#snippet view()}<SearchField expandable shortcut="/" size="sm" bind:value={query} onsearch={search} />{/snippet}
+</PageShell>
+```
+
+`.ca-search` is the landmark wrapper, `.ca-search__clear` the clear button, `.ca-search--expandable` the wrapper of an `expandable` one and `.ca-search__open` its button.
 
 <Props rows={[
   { name: "value", type: "string", default: "''", description: "Bindable text." },
   { name: "onsearch", type: "(query: string) => void", description: "The query to run: after the debounce, on Enter, and `''` when cleared." },
   { name: "debounce", type: "number", default: "250", description: "Milliseconds after the last keystroke. `0` searches on every keystroke." },
   { name: "count", type: "number", description: "Results of the last search, spoken once as `3 results` or `No results`." },
+  { name: "expandable", type: "boolean", default: "false", description: "A round search button until pressed; the box closes back to it when empty and unfocused, or on Esc." },
+  { name: "shortcut", type: "string", description: "Keys that focus the box (and open it): `/`, `mod+k`. A hotkey: quiet while typing elsewhere or under a modal." },
   { name: "label", type: "string", default: "'Search' (localized)", description: "Name of the box." },
   { name: "showLabel", type: "boolean", default: "false", description: "Shows the label instead of keeping it for assistive tech." },
   { name: "placeholder", type: "string", description: "Placeholder text. Defaults to the localized word for Search." },

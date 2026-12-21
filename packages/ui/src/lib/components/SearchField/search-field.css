@@ -1,0 +1,38 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-search { min-width: 0; }
+    /* `expandable`, open: a box of its own width beside the controls it shares a row with. */
+    .ca-search--expandable:has(.ca-tf) { inline-size: var(--ca-search-expanded-width, 14rem); }
+
+    .ca-search__clear {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--ca-space-7);
+      height: var(--ca-space-7);
+      margin-inline-end: calc(var(--ca-space-1) * -1);
+      padding: 0;
+      border: none;
+      border-radius: var(--ca-radius-sm);
+      background: transparent;
+      color: var(--ca-text-hint);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
+      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+    }
+    .ca-search__clear:hover { color: var(--ca-text-primary); }
+    .ca-search__clear:disabled { color: var(--ca-text-disabled); }
+
+    /* A 44px hit area under a coarse pointer without growing the control (the shared rule in base.css lists only core controls). */
+    @media (pointer: coarse) {
+      .ca-search__clear { position: relative; }
+      .ca-search__clear::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, var(--ca-touch-target));
+        height: max(100%, var(--ca-touch-target));
+        translate: -50% -50%;
+      }
+    }
+}
