@@ -32,6 +32,7 @@ const VALUE_FLAGS = [
 	"header",
 	"storage-state",
 	"login",
+	"ack",
 ];
 
 export interface Argv {
