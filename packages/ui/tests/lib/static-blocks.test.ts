@@ -165,6 +165,16 @@ describe("card grid, team, logos, gallery, contacts (#753)", () => {
 		expect(root.querySelector(".ca-mk-member__link")?.textContent).toBe("Ana on LinkedIn");
 	});
 
+	it("team polaroid: marks the grid the frames are styled from (#1837)", () => {
+		const members = [{ name: "Ana", city: "Santos", photo: img }];
+		const list = mount(S.teamGrid({ variant: "polaroid", members })).querySelector("ul");
+		expect(list?.getAttribute("data-variant")).toBe("polaroid");
+		expect(list?.querySelector(".ca-mk-member__city")?.textContent).toBe("Santos");
+		expect(mount(S.teamGrid({ members })).querySelector("ul")?.hasAttribute("data-variant")).toBe(
+			false
+		);
+	});
+
 	it("logos: the image is named after the brand and linked when it has an href", () => {
 		const root = mount(
 			S.logoGrid({

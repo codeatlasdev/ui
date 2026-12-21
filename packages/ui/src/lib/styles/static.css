@@ -66,7 +66,7 @@
     z-index: -1;
     background: linear-gradient(to top, color-mix(in oklab, var(--ca-scrim-color) 78%, transparent), color-mix(in oklab, var(--ca-scrim-color) 22%, transparent));
   }
-  .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs, .ca-mk-cards { --ca-mk-media-fg: oklch(0.99 0 0); --ca-mk-media-ink: oklch(0.14 0 0); }
+  .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs, .ca-mk-cards, .ca-mk-team { --ca-mk-media-fg: oklch(0.99 0 0); --ca-mk-media-ink: oklch(0.14 0 0); }
   .ca-mk-hero[data-variant='cover'] { color: var(--ca-mk-media-fg); }
   /* base.css gives headings their own colour; over the photo the title reads in the media colour too. */
   .ca-mk-hero[data-variant='cover'] .ca-mk-hero__title { color: var(--ca-mk-media-fg); }
@@ -172,6 +172,37 @@
   .ca-mk-member__more { appearance: none; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
   .ca-mk-member__more::after { content: ''; position: absolute; inset: 0; border-radius: var(--ca-radius-lg); }
   .ca-mk-member__links { position: relative; z-index: 1; }
+  /* polaroid: each photo in a paper frame, the same paper in a light and a dark scheme, tilted by a repeating
+     pattern a card's own `tilt` replaces; a sideways strip below 900px, a scattered table from there. */
+  .ca-mk-team[data-variant='polaroid'] { --ca-mk-team-paper: oklch(0.98 0.006 85); padding-block: var(--ca-space-4) var(--ca-space-6); }
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member {
+    --ca-mk-team-tilt: -2deg;
+    padding: var(--ca-space-3) var(--ca-space-3) var(--ca-space-5);
+    background: var(--ca-mk-team-paper);
+    color: var(--ca-mk-media-ink);
+    box-shadow: var(--ca-shadow-md);
+    rotate: var(--ca-mk-team-tilt);
+    transition: rotate calc(var(--ca-duration-base) * var(--ca-motion-scale, 1)) var(--ca-ease-standard);
+  }
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member:nth-child(3n + 2) { --ca-mk-team-tilt: 1.5deg; }
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member:nth-child(3n) { --ca-mk-team-tilt: -0.75deg; }
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member:is(:hover, :focus-within) { z-index: 1; rotate: 0deg; }
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member__photo { block-size: auto; aspect-ratio: 1; border-radius: 0; margin-block-end: var(--ca-space-3); }
+  .ca-mk-team[data-variant='polaroid'] :where(.ca-mk-member__role, .ca-mk-member__city, .ca-mk-member__link) { color: color-mix(in oklab, var(--ca-mk-media-ink) 75%, var(--ca-mk-team-paper)); }
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member__city { font-size: var(--ca-font-size-micro); font-weight: var(--ca-font-weight-semibold); letter-spacing: var(--ca-overline-tracking); text-transform: uppercase; }
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member__link { text-decoration: underline; }
+  /* base.css gives headings their own colour: on the paper the name takes the ink, in a dark band too. */
+  .ca-mk-team[data-variant='polaroid'] .ca-mk-member__name { color: inherit; }
+  @media (max-width: 899.98px) {
+    .ca-mk-team[data-variant='polaroid'] { grid-auto-flow: column; grid-auto-columns: 70%; grid-template-columns: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-inline: var(--ca-space-2); }
+    .ca-mk-team[data-variant='polaroid'] .ca-mk-member { scroll-snap-align: center; }
+  }
+  @media (min-width: 600px) and (max-width: 899.98px) {
+    .ca-mk-team[data-variant='polaroid'] { grid-auto-columns: 40%; }
+  }
+  @media (min-width: 900px) {
+    .ca-mk-team[data-variant='polaroid'] .ca-mk-member:nth-child(even) { translate: 0 var(--ca-space-6); }
+  }
   .ca-mk-pop { box-sizing: border-box; inline-size: min(28rem, calc(100% - var(--ca-space-8))); max-block-size: calc(var(--ca-vh) - var(--ca-space-8)); overflow-y: auto; padding: var(--ca-space-6); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-lg); background: var(--ca-surface-raised); color: var(--ca-text-primary); box-shadow: var(--ca-shadow-lg); }
   .ca-mk-pop::backdrop { background: color-mix(in oklab, var(--ca-scrim-color) 55%, transparent); }
   .ca-mk-pop__photo { display: block; inline-size: 100%; max-block-size: 40vh; aspect-ratio: 1; object-fit: cover; border-radius: var(--ca-radius-md); margin-block-end: var(--ca-space-4); }
@@ -467,5 +498,6 @@
     /* The veil may be dropped: the text of an overlay card gets a plain system surface over the photo. */
     .ca-mk-card[data-media] { border: var(--ca-border-width) solid CanvasText; }
     .ca-mk-card[data-media] :where(.ca-mk-card__body, .ca-mk-card__footer) { background: Canvas; }
+    .ca-mk-team[data-variant='polaroid'] .ca-mk-member { border: var(--ca-border-width) solid CanvasText; }
   }
 }

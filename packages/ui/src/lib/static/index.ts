@@ -12,6 +12,7 @@ export {
 } from "../forms/enhance-form.js";
 export { announce, type Politeness } from "../utils/announce.js";
 export { type CardGridOptions, type CardItem, cardGrid } from "./cards.js";
+export { type TeamGridOptions, type TeamMember, teamGrid } from "./team.js";
 export {
 	type ContactCard,
 	type ContactCardsOptions,
@@ -25,9 +26,6 @@ export {
 	type LogoItem,
 	logoGrid,
 	siteFooter,
-	type TeamGridOptions,
-	type TeamMember,
-	teamGrid,
 	type VideoFacadeOptions,
 	videoFacade,
 } from "./blocks.js";
