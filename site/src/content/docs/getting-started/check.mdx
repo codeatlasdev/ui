@@ -33,6 +33,8 @@ A rule that does not fit the app is turned off once, for `lint`, `check` and the
 
 A desktop or embedded window (Tauri, Electron) is not a phone browser: it has no browser bar, notch or virtual keyboard, and it sets its type on a desktop scale. `"profile": "native"` in `ui-guard.config.json` (or `--profile native` on `lint`, `check` and `doctor`) turns off the rules that only hold in a phone browser: `literal-size` (raw px), `viewport-unit`, `vh-offset`, `screen-floor`, `clip-to-screen`, `fixed-bottom-offset`, `safe-area-top` and `safe-area-bottom`, plus the `viewport-fit` and `root-font-size` checks of `doctor`. Contrast, focus, literal colors, text and the rest still run. The `off` line names the profile: `off: px, viewport-unit, … (rules in ui-guard.config.json and the native profile)`. `--profile` wins over the file; the default is `web`.
 
+An app with a type and size scale of its own declares it instead: `"scale": { "font-size": [11, 12, 13], "line-height": [18], "border-width": [0.5] }` lists, per CSS property, the px values it may write. `literal-size` then stays on in either profile: a value on the scale passes, any other raw px is reported. `"rules": { "px": "off" }` still turns it off entirely.
+
 ## Use
 
 ```bash

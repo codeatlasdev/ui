@@ -27,6 +27,22 @@ describe("guard profile (#1797)", () => {
 		expect(found(config({}))).toEqual(["hex", "px", "viewport-unit"]);
 	});
 
+	it("checks raw px against the app's own scale, in either profile", () => {
+		const css =
+			".log { font-size: 12px; line-height: 18px; border-width: 0.5px; }\n.x { font-size: 15px; }\n";
+		const scale = { "font-size": [11, 12, 13], "line-height": [18], "border-width": [0.5] };
+		const px = (json: object, profile?: "web" | "native") =>
+			guardSource("app.css", css, loadGuardConfig(config(json), profile))
+				.filter((v) => v.rule === "px")
+				.map((v) => `${v.line} ${v.message}`);
+		const off15 = ["2 raw size 15px: use a --ca-space-* or radius token"];
+		expect(px({ profile: "native", scale })).toEqual(off15);
+		expect(px({ scale }, "web")).toEqual(off15);
+		expect(px({ profile: "native" })).toEqual([]);
+		expect(px({ profile: "native", scale, rules: { px: "off" } })).toEqual([]);
+		expect(() => loadGuardConfig(config({ scale: { "font-size": ["12px"] } }))).toThrow("scale");
+	});
+
 	it("--profile overrides the config, and a rule turned off stays off in either profile", () => {
 		expect(found(config({ profile: "native" }), "web")).toEqual(["hex", "px", "viewport-unit"]);
 		expect(found(config({ rules: { hex: "off" } }), "native")).toEqual([]);

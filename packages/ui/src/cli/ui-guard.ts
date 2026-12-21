@@ -134,6 +134,8 @@ export interface GuardOptions {
 	rules?: readonly GuardRule[];
 	/** Rules the app turned off (`rules` in ui-guard.config.json): never reported, whatever `rules` picks. */
 	off?: readonly GuardRule[];
+	/** The px each CSS property may set (`scale` in ui-guard.config.json): `px` passes them (#1797). */
+	scale?: Readonly<Record<string, readonly number[]>>;
 	/**
 	 * The file is a source of the kit itself, not an app's (`native-control` does not read it). Default: the path
 	 * says so (`packages/ui/src/lib/…`); `runGuard` and `runCheck` set it when run from the kit's own package.
@@ -346,7 +348,15 @@ const isLiteralLength = (v: string) =>
 export function guardSource(
 	file: string,
 	src: string,
-	{ allow = [], forbiddenTerms = [], reloadRoutes = [], rules, off = [], kit }: GuardOptions = {}
+	{
+		allow = [],
+		forbiddenTerms = [],
+		reloadRoutes = [],
+		rules,
+		off = [],
+		kit,
+		scale: sizes = {},
+	}: GuardOptions = {}
 ): GuardViolation[] {
 	const out: GuardViolation[] = [];
 	const lines = src.split("\n");
@@ -392,7 +402,9 @@ export function guardSource(
 				add(offset + (decl.index ?? 0), "hex", "literal color: use a --ca-* token");
 			const px = value
 				.match(/(?<![\w.-])(\d*\.?\d+)px\b/g)
-				?.filter((p) => p !== "0px" && p !== "1px");
+				?.filter(
+					(p) => p !== "0px" && p !== "1px" && !sizes[decl[1]]?.includes(Number.parseFloat(p))
+				);
 			if (px?.length)
 				add(
 					offset + (decl.index ?? 0),
@@ -748,29 +760,14 @@ export interface RunGuardOptions extends GuardOptions {
 /** 0 on a clean tree, 1 when any rule fired. */
 export function runGuard(
 	targets: string[],
-	{
-		cwd = process.cwd(),
-		log = console.log,
-		allow = [],
-		forbiddenTerms,
-		reloadRoutes,
-		rules,
-		off = [],
-	}: RunGuardOptions = {}
+	{ cwd = process.cwd(), log = console.log, ...options }: RunGuardOptions = {}
 ): number {
 	const kit = isKitPackage(cwd) || undefined;
 	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))];
 	let count = 0;
 	for (const file of files) {
 		const rel = relPosix(cwd, file);
-		for (const v of guardSource(rel, readFileSync(file, "utf8"), {
-			allow,
-			forbiddenTerms,
-			reloadRoutes,
-			rules,
-			off,
-			kit,
-		})) {
+		for (const v of guardSource(rel, readFileSync(file, "utf8"), { ...options, kit })) {
 			if (v.allowed) {
 				log(`allowed: ${v.file}:${v.line} ${v.rule} (allow in ui-guard.config.json)`);
 				continue;
