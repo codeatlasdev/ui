@@ -82,6 +82,21 @@ A `StaticLink` (in `actions`, the header nav and the footer socials) takes an op
 
 Markdown rendered for a marketing page goes in `<div class="ca-mk-prose">`: a 68ch measure, larger text than `.ca-prose`, display-font headings, underlined links (thickness and offset from tokens), lists, images and figures, and the spacing between blocks.
 
+Markdown cannot put a class on its own children, so the page-text variants are switches on the root:
+
+- `data-lead`: the first paragraph is the lead, larger and under a short brand rule.
+- `data-lists="cards"`: each bullet item is a card.
+- `data-steps`: each item of an ordered list sits beside a numbered brand disc.
+
+Put the text beside a picture with `.ca-mk-split`: a `<figure class="ca-mk-split__media">` and the text, stacked on a phone and side by side from 900px, where the picture stays in view while the text scrolls past it. `data-media="end"` puts the picture after the text.
+
+```html
+<div class="ca-mk-split">
+  <figure class="ca-mk-split__media"><img src="/douro.jpg" alt="" width="800" height="1000" /></figure>
+  <div class="ca-mk-prose" data-lead data-lists="cards" data-steps><!-- your Markdown --></div>
+</div>
+```
+
 ## Carousel
 
 `carousel({ label, slides: [{ id, label, body }], interval? })` writes every slide with the first visible and the rest `hidden`: with no script that is the whole feature. Both live in their own entry, `@codeatlasdev/ui/static/carousel`, so a site without a carousel does not ship its script. `enhanceCarousel()` makes it a WAI-ARIA carousel with tabs: a tablist of the slide names (Arrow, Home and End keys), inactive slides `inert`, swipe, and, when `interval` is set, a Pause/Play button that is the first control. It rotates only when `prefers-reduced-motion` is not `reduce`; hover or focus inside holds it, and once the user presses Pause it never restarts by itself. The words of the controls come from `pause`, `play` and `slideOf` (`"Slide {n} of {total}"`), in English by default.

@@ -510,6 +510,29 @@
   .ca-mk-prose :where(img, figure, video) { display: block; max-inline-size: 100%; block-size: auto; border-radius: var(--ca-radius-md); }
   .ca-mk-prose :where(figcaption) { margin-block-start: var(--ca-space-2); color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
   .ca-mk-prose :where(blockquote) { margin-inline: 0; padding-inline-start: var(--ca-space-5); border-inline-start: var(--ca-border-width-strong) solid var(--ca-brand-main); font-size: var(--ca-font-size-h5); }
+  /* Page prose, opt in on the root (Markdown cannot class its children): `data-lead` makes the first paragraph a
+     lead under a brand rule, `data-lists="cards"` turns bullet items into cards, `data-steps` numbers the items
+     of an ordered list in brand discs. */
+  .ca-mk-prose[data-lead] > p:first-of-type { color: var(--ca-text-secondary); font-size: var(--ca-font-size-h4); line-height: var(--ca-line-height-body); text-wrap: balance; }
+  .ca-mk-prose[data-lead] > p:first-of-type::before { content: ''; display: block; inline-size: var(--ca-space-12); block-size: var(--ca-border-width-strong); margin-block-end: var(--ca-space-4); background: var(--ca-brand-main); }
+  .ca-mk-prose[data-lists='cards'] ul { display: grid; gap: var(--ca-space-3); padding: 0; list-style: none; }
+  .ca-mk-prose[data-lists='cards'] ul > li { margin: 0; padding: var(--ca-space-4) var(--ca-space-5); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-lg); background: var(--ca-surface-raised); }
+  .ca-mk-prose[data-steps] ol { padding: 0; list-style: none; counter-reset: ca-mk-step; }
+  .ca-mk-prose[data-steps] ol > li { position: relative; min-block-size: var(--ca-space-10); padding-block-start: calc((var(--ca-space-10) - 1lh) / 2); padding-inline-start: calc(var(--ca-space-10) + var(--ca-space-4)); box-sizing: border-box; counter-increment: ca-mk-step; }
+  .ca-mk-prose[data-steps] ol > li + li { margin-block-start: var(--ca-space-5); }
+  .ca-mk-prose[data-steps] ol > li::before { content: counter(ca-mk-step); position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; inline-size: var(--ca-space-10); block-size: var(--ca-space-10); border-radius: var(--ca-radius-round); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-weight: var(--ca-font-weight-bold); font-variant-numeric: tabular-nums; }
+
+  /* split: a media column beside page text; from 900px the media stays in view while the text scrolls past it.
+     `data-media="end"` puts it after the text. */
+  .ca-mk-split { display: grid; gap: var(--ca-space-8); }
+  .ca-mk-split__media { margin: 0; }
+  .ca-mk-split__media :where(img, video) { display: block; inline-size: 100%; block-size: auto; border-radius: var(--ca-radius-lg); }
+  @media (min-width: 900px) {
+    .ca-mk-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    .ca-mk-split[data-media='end'] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .ca-mk-split[data-media='end'] > .ca-mk-split__media { order: 1; }
+    .ca-mk-split__media { position: sticky; inset-block-start: calc(var(--ca-mk-nav-h, var(--ca-space-16)) + var(--ca-space-6)); }
+  }
 
   /* ── wider screens: columns ───────────────────────────────────── */
   @media (min-width: 600px) {

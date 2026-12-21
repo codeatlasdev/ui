@@ -32,6 +32,17 @@ describe("style sheet override surface (#1837)", () => {
 		expect(s?.parts.map((p) => p.name)).not.toContain("ca-mk-reveal-in");
 	});
 
+	it("documents the page prose hooks: split with sticky media, lead, card lists, steps", () => {
+		const s = sheet("styles/static.css");
+		const names = s?.parts.filter((p) => p.stable).map((p) => p.name) ?? [];
+		expect(names).toEqual(expect.arrayContaining(["ca-mk-split", "ca-mk-split__media"]));
+		const values = (name: string) => s?.data.find((d) => d.name === name)?.values;
+		expect(values("data-lead")).toEqual([]);
+		expect(values("data-steps")).toEqual([]);
+		expect(values("data-lists")).toEqual(["cards"]);
+		expect(values("data-media")).toEqual(expect.arrayContaining(["end"]));
+	});
+
 	it("leaves public theme tokens to tokens.json", () => {
 		expect(sheet("styles/materials.css")?.variables ?? []).not.toContain("--ca-surface-base");
 	});
