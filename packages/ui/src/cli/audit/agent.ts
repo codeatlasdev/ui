@@ -24,6 +24,8 @@ export interface AuditScreenInput {
 	login?: string;
 	/** Runtime findings whose message contains one of these are not reported. */
 	runtimeAllow?: string[];
+	/** Opt-in detectors to run as well (#2122). */
+	detectors?: string[];
 }
 
 export interface AuditScreenResult {
@@ -56,6 +58,7 @@ export async function auditScreen(
 			parts: io.parts,
 			session,
 			runtimeAllow: input.runtimeAllow,
+			detectors: input.detectors,
 			cwd: io.cwd,
 		});
 		const paths = report.routes.flatMap((r) => r.captures.flatMap((c) => [c.top, c.end]));

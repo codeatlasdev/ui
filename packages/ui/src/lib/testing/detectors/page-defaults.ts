@@ -21,17 +21,23 @@ export const PAGE_DETECTORS = [
 	"reimplemented-component",
 	"contract",
 	"part-override",
-	// #1872, #1846: content on the page nobody can reach or see
-	"unreachable-content",
-	"painted-over",
-	// #1850: what the keyboard does to an overlay
-	"focus-return",
-	// #1849: opt-in, run only when `only` names it (timing depends on the machine)
-	"scroll-jank",
+	// Opt-in (#2122): run only when `only` names them, see OPT_IN_PAGE_DETECTORS
+	"unreachable-content", // #1872
+	"painted-over", // #1846
+	"focus-return", // #1850: presses Enter and Escape on the page's popups
+	"scroll-jank", // #1849: times frames, so it depends on the machine
 ] as const;
 
 /** The name of a detector of {@link PAGE_DETECTORS}. */
 export type PageDetectorName = (typeof PAGE_DETECTORS)[number];
+
+/** Detectors {@link detectPage} runs only when `only` names them (`codeatlas-ui audit --detectors`). */
+export const OPT_IN_PAGE_DETECTORS: readonly PageDetectorName[] = [
+	"unreachable-content",
+	"painted-over",
+	"focus-return",
+	"scroll-jank",
+];
 
 /** Thresholds. Every one can be overridden through `detectPage(page, { … })`. */
 export const PAGE_DEFAULTS = {

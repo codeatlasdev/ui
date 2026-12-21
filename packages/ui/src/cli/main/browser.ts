@@ -66,6 +66,7 @@ const audit: Command = async (a, { dist }) => {
 			headers: a.all("header"),
 			login: a.flag("login"),
 			runtimeAllow: a.all("runtime-allow"),
+			detectors: a.flag("detectors"),
 		},
 		// parts.json is written by our own build from the PartsData shape.
 		{ version, parts: readDist("parts.json") as PartsData | undefined }

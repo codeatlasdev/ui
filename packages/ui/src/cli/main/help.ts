@@ -48,6 +48,7 @@ Options:
   --storage-state <f>  audit: a Playwright storage state every page starts with (a signed-in session)
   --header <h>  audit: 'Name: value', an extra header on every request; repeat it for more
   --login <f>  audit: a module whose default export async (page, { url }) signs in once before the routes
+  --detectors <l>  audit: the opt-in detectors to run as well (unreachable-content, painted-over, focus-return, scroll-jank)
   --runtime-allow <t>  audit: do not report a runtime error, console message or failed request whose message contains this text; repeat it for more
   --out <dir>  audit: screenshots (top and end of each route, width and scheme) and report.json (default: .cache/codeatlas-ui-audit)
 

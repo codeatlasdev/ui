@@ -50,3 +50,12 @@ describe("focus-return (#1850)", () => {
 		expect(document.querySelector("[data-ca-fr]")).toBeNull();
 	});
 });
+
+describe("focus-return is opt-in (#2122)", () => {
+	it("runs only when only names it", async () => {
+		menu(false);
+		const all = await detectPage(window);
+		expect(all.some((f) => f.detector === "focus-return")).toBe(false);
+		expect((await detectPage(window, { only: ["focus-return"] })).length).toBeGreaterThan(0);
+	});
+});

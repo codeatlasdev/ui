@@ -13,7 +13,7 @@ export interface GuardConfig {
 	off: GuardRule[];
 	/** What kind of app this is (#1797): `web` (default) or `native`, a desktop or embedded window. */
 	profile: RuleProfile;
-	/** `"stopAudit": false`: the stop hook does not audit the changed routes in a browser (#1810). Default true. */
+	/** `"stopAudit": true`: the stop hook audits the changed routes in a browser (#1810). Opt-in, default false (#2122). */
 	stopAudit: boolean;
 	/** `"scale": { "font-size": [11, 12, 13] }`: the px each property may set; `px` reports the rest, in any profile (#1797). */
 	scale: Record<string, number[]>;
@@ -127,7 +127,7 @@ export function loadGuardConfig(file: string, profile?: string): GuardConfig {
 		reloadRoutes: routesOf(raw.reloadRoutes),
 		off: [...new Set([...offOf(raw.rules), ...outside(kind).filter((r) => !kept.includes(r))])],
 		profile: kind,
-		stopAudit: raw.stopAudit !== false,
+		stopAudit: raw.stopAudit === true,
 		scale: scale as Record<string, number[]>,
 	};
 }

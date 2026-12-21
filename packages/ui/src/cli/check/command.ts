@@ -99,7 +99,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	if (start) {
 		writeBaseline(cwd, makeBaseline(result, new Date(now)));
 		clearStop(cwd);
-		if (args.emit) out(emit(args.emit, result, { devUrl: findDevUrl(cwd) }));
+		if (args.emit) out(emit(args.emit, result, { start: { dev: findDevUrl(cwd), audits } }));
 		else
 			out(
 				`baseline: ${plural(result.findings.length, "finding")} in ${plural(result.files.length, "file")} recorded in ${BASELINE_FILE}`

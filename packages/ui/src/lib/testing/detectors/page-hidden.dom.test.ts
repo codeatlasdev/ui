@@ -133,3 +133,21 @@ describe("painted-over (#1846)", () => {
 		expect(await found("painted-over")).toEqual([]);
 	});
 });
+
+describe("unreachable-content is opt-in (#2122)", () => {
+	it("runs only when only names it", async () => {
+		page(list("overflowY:hidden"));
+		const all = await detectPage(window);
+		expect(all.some((f) => f.detector === "unreachable-content")).toBe(false);
+		expect((await detectPage(window, { only: ["unreachable-content"] })).length).toBeGreaterThan(0);
+	});
+});
+
+describe("painted-over is opt-in (#2122)", () => {
+	it("runs only when only names it", async () => {
+		page(nav(BAND("pointerEvents:none")));
+		const all = await detectPage(window);
+		expect(all.some((f) => f.detector === "painted-over")).toBe(false);
+		expect((await detectPage(window, { only: ["painted-over"] })).length).toBeGreaterThan(0);
+	});
+});

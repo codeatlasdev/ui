@@ -90,7 +90,7 @@ export interface EmitOptions {
 	/** Sent instead of the findings of the result (the stop hook's audit, `stop-audit.ts`). */
 	body?: string;
 	/** `-start`: the app's dev URL, or why there is none (`dev-url.ts`). */
-	devUrl?: DevUrl;
+	start?: { dev: DevUrl; audits: boolean };
 }
 
 /**
@@ -102,7 +102,7 @@ export function emit(target: string, result: CheckResult, options: EmitOptions =
 	const stop = moment === "stop";
 	const agent = target.replace(/-(stop|start)$/, "") as Agent;
 	if (moment === "start")
-		return startEnvelope(agent, startText(result.findings.length, options.devUrl));
+		return startEnvelope(agent, startText(result.findings.length, options.start));
 	const clean = options.body === undefined && !result.findings.length && !result.errors.length;
 	// omp's module wraps plain text, and treats nothing printed as "no action".
 	const none = agent === "omp" ? "" : "{}";

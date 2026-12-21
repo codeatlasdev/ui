@@ -2,14 +2,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { explain } from "../../lib/rules/index.ts";
 import { observeRuntime } from "../../lib/testing/audit-runtime.ts";
-import { DETECTORS, detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
-import { detectPage, PAGE_DETECTORS } from "../../lib/testing/detectors/page.ts";
+import { detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
+import { detectPage } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
 import type { AuditBrowser, AuditBrowserPage, AuditState } from "./browser.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
+import { judgePage } from "./judge.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
 import {
 	type AuditFinding,
@@ -54,6 +55,8 @@ export interface AuditOptions {
 	settleMs?: number;
 	/** Runtime findings (an error, a console message, a failed request) whose message contains or matches one of these are not reported. */
 	runtimeAllow?: (string | RegExp)[];
+	/** Opt-in detectors to run as well (`OPT_IN_PAGE_DETECTORS`: `focus-return`, `painted-over`, …; #2122). */
+	detectors?: readonly string[];
 	/** Routes behind a login: a storage state, extra headers, a login run once (`session.ts`). */
 	session?: AuditSession;
 	cwd?: string;
@@ -131,7 +134,7 @@ async function visit(
 	browser: AuditBrowser,
 	v: Visit,
 	o: Required<Pick<AuditOptions, "out" | "timeoutMs" | "settleMs" | "tap">> &
-		Pick<AuditOptions, "parts" | "reflow" | "runtimeAllow"> & { session: SessionContext }
+		Judged & { session: SessionContext }
 ): Promise<VisitResult> {
 	const viewport = { width: v.width, height: heightFor(v.width) };
 	// Up to a tablet width the page is a touch screen: `hasTouch` makes `(pointer: coarse)` and `(hover: none)` match
@@ -212,13 +215,7 @@ async function visit(
 			const detected = v.reflowOnly
 				? await detectPage(page, { only: ["reflow"], reflowWidth: o.reflow || DEFAULT_REFLOW })
 				: [
-						...(await detect(page, { only: DETECTORS_NO_TAP })),
-						...(await detectPage(page, {
-							only: PAGE_DETECTORS.filter(
-								(d) => d !== "reflow" && d !== "scroll-jank" && (d !== "part-override" || o.parts)
-							),
-							parts: o.parts,
-						})),
+						...(await judgePage(page, o)),
 						...(o.tap ? await tapCheck(page, notes) : []),
 						...(runtime?.findings() ?? []),
 					];
@@ -251,7 +248,7 @@ async function visit(
 /** The widest viewport the audit renders as a touch screen. */
 const COARSE_MAX_WIDTH = 768;
 
-const DETECTORS_NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
+type Judged = Pick<AuditOptions, "parts" | "reflow" | "runtimeAllow" | "detectors">;
 
 // ---- the audit -------------------------------------------------------------------------------------------
 
@@ -327,6 +324,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 			parts: options.parts,
 			reflow,
 			runtimeAllow: options.runtimeAllow,
+			detectors: options.detectors,
 			session,
 		};
 		let index = 0;

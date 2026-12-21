@@ -144,11 +144,18 @@ describe("stopAudit (#1810)", () => {
 describe("the start hook names the dev server (#1810)", () => {
 	const none = { files: [], findings: [], errors: [] };
 	it("says where audit_screen points, or why nothing was found", () => {
-		expect(emit("omp-start", none, { devUrl: URL_OK() })).toContain(
+		expect(emit("omp-start", none, { start: { dev: URL_OK(), audits: false } })).toContain(
 			"The dev server is http://localhost:7231 (Atlas service web)"
 		);
-		expect(emit("omp-start", none, { devUrl: { url: null, reason: "web is failed" } })).toContain(
+		const down = { url: null, reason: "web is failed" } as const;
+		expect(emit("omp-start", none, { start: { dev: down, audits: false } })).toContain(
 			"No dev server was found (web is failed)"
 		);
+	});
+
+	it("mentions the stop hook's audit only when the app opted in (#2122)", () => {
+		const text = (audits: boolean) => emit("omp-start", none, { start: { dev: URL_OK(), audits } });
+		expect(text(false)).not.toContain("Before you stop");
+		expect(text(true)).toContain("Before you stop, a hook audits the routes you changed there.");
 	});
 });
