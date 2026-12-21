@@ -174,6 +174,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.0.
 | [InfoTip](./components/InfoTip.md) | `@codeatlasdev/ui` | InfoTip: an (i) button that explains a term or a number. |
 | [InlineCitation](./components/InlineCitation.md) | `@codeatlasdev/ui` |  |
 | [InputGroup](./components/InputGroup.md) | `@codeatlasdev/ui` |  |
+| [InstallDialog](./components/InstallDialog.md) | `@codeatlasdev/ui` | InstallDialog: how to install the app, in a dialog the app opens itself (a menu item, a help page), where `In… |
 | [InstalledWelcome](./components/InstalledWelcome.md) | `@codeatlasdev/ui` | InstalledWelcome: a one-time card for the first time the installed app is opened (from the home screen or the… |
 | [InstallGuide](./components/InstallGuide.md) | `@codeatlasdev/ui` | InstallGuide: the steps that install the app in the browser and system this page runs in, one slide each with… |
 | [InstallPrompt](./components/InstallPrompt.md) | `@codeatlasdev/ui` |  |

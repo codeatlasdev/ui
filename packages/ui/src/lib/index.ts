@@ -48,32 +48,7 @@ export { default as RouteHeader } from "./components/AppShell/RouteHeader.svelte
 export { default as SectionGroup } from "./components/AppShell/SectionGroup.svelte";
 export { default as ShellContext } from "./components/AppShell/ShellContext.svelte";
 export { default as TopNav } from "./components/AppShell/TopNav.svelte";
-export type {
-	NavBadgeTone,
-	NavDestination,
-	NavExtras,
-	NavItem,
-	NavModule,
-	NavMoreGroup,
-	NavMoreRow,
-	NavMoreRowTone,
-	NavMoreSheetProps,
-	NavReorderEvent,
-	NavReorderProps,
-	NavSection,
-	PanelOverride,
-	PanelSlotContext,
-	RailMoreProps,
-	RailTooltipProps,
-} from "./components/AppShell/types.js";
-export {
-	collectPaths,
-	findActiveModuleIndex,
-	firstModulePath,
-	isItemActive,
-	isNavSection,
-} from "./components/AppShell/types.js";
-export { findActiveItem, findActiveItemPath } from "./components/AppShell/nav-tree.js";
+export * from "./components/AppShell/index.js";
 export { default as AspectRatio } from "./components/AspectRatio/AspectRatio.svelte";
 export { default as AudioPlayer } from "./components/AudioPlayer/AudioPlayer.svelte";
 export { default as AuthCard } from "./components/AuthLayout/AuthCard.svelte";
@@ -314,6 +289,7 @@ export { default as Image } from "./components/Image/Image.svelte";
 export { default as InfoTip } from "./components/InfoTip/InfoTip.svelte";
 export { default as InputGroup } from "./components/InputGroup/InputGroup.svelte";
 export { default as InstalledWelcome } from "./components/InstallPrompt/InstalledWelcome.svelte";
+export { default as InstallDialog } from "./components/InstallPrompt/InstallDialog.svelte";
 export { default as InstallGuide } from "./components/InstallPrompt/InstallGuide.svelte";
 export { default as InstallPrompt } from "./components/InstallPrompt/InstallPrompt.svelte";
 export { default as CardChip } from "./components/Kanban/CardChip.svelte";
