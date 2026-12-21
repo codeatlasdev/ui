@@ -66,7 +66,7 @@
     z-index: -1;
     background: linear-gradient(to top, color-mix(in oklab, var(--ca-scrim-color) 78%, transparent), color-mix(in oklab, var(--ca-scrim-color) 22%, transparent));
   }
-  .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs { --ca-mk-media-fg: oklch(0.99 0 0); }
+  .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs, .ca-mk-cards { --ca-mk-media-fg: oklch(0.99 0 0); --ca-mk-media-ink: oklch(0.14 0 0); }
   .ca-mk-hero[data-variant='cover'] { color: var(--ca-mk-media-fg); }
   /* base.css gives headings their own colour; over the photo the title reads in the media colour too. */
   .ca-mk-hero[data-variant='cover'] .ca-mk-hero__title { color: var(--ca-mk-media-fg); }
@@ -146,6 +146,20 @@
   .ca-mk-card__meta { margin: 0; color: var(--ca-text-hint); font-size: var(--ca-font-size-caption); }
   .ca-mk-card__badge { position: absolute; z-index: 1; inset-block-start: var(--ca-space-3); inset-inline-end: var(--ca-space-3); padding: var(--ca-space-1) var(--ca-space-3); border-radius: var(--ca-radius-pill); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); pointer-events: none; }
   .ca-mk-card__footer { margin-block-start: auto; padding: 0 var(--ca-space-5) var(--ca-space-5); font-weight: var(--ca-font-weight-semibold); }
+  /* overlay: the photo fills a tall card and the text sits on a veil at its foot, in the media colour. The veil is
+     its own ink, not the preset scrim, which is see-through in a light scheme: the text holds its contrast over
+     a bright photo. */
+  .ca-mk-cards[data-variant='overlay'] {
+    --ca-mk-card-ratio: 3 / 4;
+    --ca-mk-card-veil: linear-gradient(to top, color-mix(in oklab, var(--ca-mk-media-ink) 88%, transparent), color-mix(in oklab, var(--ca-mk-media-ink) 62%, transparent) 45%, transparent 75%);
+  }
+  .ca-mk-card[data-media] { isolation: isolate; justify-content: flex-end; aspect-ratio: var(--ca-mk-card-ratio); border: 0; color: var(--ca-mk-media-fg); }
+  .ca-mk-card[data-media]::before { content: ''; position: absolute; inset: 0; background: var(--ca-mk-card-veil); }
+  .ca-mk-card[data-media] .ca-mk-card__img { position: absolute; inset: 0; z-index: -1; block-size: 100%; aspect-ratio: auto; }
+  .ca-mk-card[data-media] :where(.ca-mk-card__body, .ca-mk-card__footer) { position: relative; }
+  .ca-mk-card[data-media] .ca-mk-card__body { margin-block-start: auto; }
+  .ca-mk-card[data-media] .ca-mk-card__footer { margin-block-start: 0; }
+  .ca-mk-card[data-media] :where(.ca-mk-card__title, .ca-mk-card__text, .ca-mk-card__meta) { color: inherit; }
 
   /* ── team ─────────────────────────────────────────────────────── */
   .ca-mk-member { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ca-space-1); }
@@ -450,5 +464,8 @@
   @media (forced-colors: active) {
     .ca-mk-btn--primary, .ca-mk-hero__tag { border-color: ButtonText; }
     .ca-mk-card, .ca-mk-logo, .ca-mk-contact, .ca-mk-nav__sub { border-color: CanvasText; }
+    /* The veil may be dropped: the text of an overlay card gets a plain system surface over the photo. */
+    .ca-mk-card[data-media] { border: var(--ca-border-width) solid CanvasText; }
+    .ca-mk-card[data-media] :where(.ca-mk-card__body, .ca-mk-card__footer) { background: Canvas; }
   }
 }

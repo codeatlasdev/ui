@@ -175,7 +175,7 @@ function videoFacade(o: VideoFacadeOptions): string
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `CardGridOptions` | `interface CardGridOptions extends Common { items: CardItem[]; columns?: 2 \| 3 \| 4; headingLevel?: number; }` |  |
+| `CardGridOptions` | `interface CardGridOptions extends Common { items: CardItem[]; columns?: 2 \| 3 \| 4; variant?: "default" \| "overlay"; headingLevel?: number; }` |  |
 | `CardItem` | `interface CardItem { title: string; text?: Rich; href?: string; external?: boolean; image?: StaticImage; icon?: Rich; meta?: string; badge?: Rich; footer?: Rich; }` |  |
 | `ContactCard` | `interface ContactCard { title: string; address?: string[]; phone?: string; email?: string; mapHref?: string; mapLabel?: string; hours?: string; image?: StaticImage; }` |  |
 | `ContactCardsOptions` | `interface ContactCardsOptions extends Common { items: ContactCard[]; headingLevel?: number; }` |  |
@@ -209,6 +209,7 @@ function videoFacade(o: VideoFacadeOptions): string
 |---|---|---|
 | `items` | `CardItem[]` |  |
 | `columns?` | `2 \| 3 \| 4` | Columns from the `md` breakpoint up. Default 3; it is 2 from `sm` and 1 below. |
+| `variant?` | `"default" \| "overlay"` | `overlay`: a card with an `image` puts its text over a tall photo (`--ca-mk-card-ratio`, 3 / 4), on a veil that darkens its foot (`--ca-mk-card-veil`). A card without one keeps the default look. |
 | `headingLevel?` | `number` | Level of each card's title. Default 3. |
 
 ### CardItem

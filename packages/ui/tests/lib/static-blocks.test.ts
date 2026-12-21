@@ -119,6 +119,21 @@ describe("card grid, team, logos, gallery, contacts (#753)", () => {
 		expect(cards[1]?.querySelectorAll("a")).toHaveLength(0);
 	});
 
+	it("overlay: marks the grid, and the cards whose photo carries the text (#1837)", () => {
+		const items = [{ title: "A", href: "/a", image: img }, { title: "B" }];
+		const root = mount(S.cardGrid({ variant: "overlay", items }));
+		expect(root.querySelector("ul")?.dataset.variant).toBe("overlay");
+		const cards = root.querySelectorAll<HTMLElement>("li.ca-mk-card");
+		expect(cards[0]?.hasAttribute("data-media")).toBe(true);
+		// A card without a photo keeps the default look: light text would sit on the card surface.
+		expect(cards[1]?.hasAttribute("data-media")).toBe(false);
+		// Same markup order as the default card: only the layout changes.
+		expect(cards[0]?.querySelector(".ca-mk-card__img + .ca-mk-card__body")).not.toBeNull();
+		const plain = mount(S.cardGrid({ items }));
+		expect(plain.querySelector("ul")?.hasAttribute("data-variant")).toBe(false);
+		expect(plain.querySelector("[data-media]")).toBeNull();
+	});
+
 	it("an external link opens in a new tab safely and says so, in the locale", () => {
 		const root = mount(
 			S.cardGrid({
