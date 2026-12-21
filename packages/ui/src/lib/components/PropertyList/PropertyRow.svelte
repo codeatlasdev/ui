@@ -5,6 +5,7 @@
   import { propertyList } from '../../i18n/groups/propertyList.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import Popover from '../Popover/Popover.svelte';
+  import '../bare-button.css';
 
   interface EditorArgs {
     /** Closes the editor and returns focus to the row. */
@@ -89,7 +90,7 @@
 
 <!-- The value as a button: opens the inline editor (`onclick`) or the popover (its trigger attributes). -->
 {#snippet editButton(props: Record<string, unknown>)}
-  <button type="button" class="ca-property-row__button" {...props} aria-labelledby="{uid}-label {uid}-value" bind:this={trigger}>
+  <button type="button" class="ca-x-bare-button ca-property-row__button" {...props} aria-labelledby="{uid}-label {uid}-value" bind:this={trigger}>
     <span id="{uid}-value" class={value ? 'ca-property-row__text' : 'ca-property-row__text ca-property-row__text--empty'}>
       {#if value}{@render value()}{:else}{empty ?? t().propertyList.add}{/if}
     </span>
@@ -158,7 +159,6 @@
   /* The value is text at rest; only hover and focus say it can be edited. The button spans the row's padding:
      an editable row is as tall as a read-only one, and the whole height is its hit area (#1839). */
   .ca-property-row__button {
-    all: unset;
     box-sizing: border-box;
     display: flex;
     align-items: center;
