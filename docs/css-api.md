@@ -92,7 +92,7 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `.ca-badge` `.ca-badge--brand` `.ca-badge--custom` `.ca-badge--danger` `.ca-badge--dot` `.ca-badge--error` `.ca-badge--info` `.ca-badge--inline` `.ca-badge--md` `.ca-badge--neutral` `.ca-badge--sm` `.ca-badge--subtle` `.ca-badge--success` `.ca-badge--warning` `.ca-badge__dot` `.ca-badge__label` `.ca-badge-wrapper`
 
-`tone="custom"` sets `--ca-badge-custom` (the `color` prop) on `.ca-badge--custom`; fill, label and subtle tint derive from it. Inline pill tokens (set on the pill or an ancestor): `--ca-badge-h` (height; default 20px `sm`, 24px `md`), `--ca-badge-font-size`, `--ca-badge-weight` (default medium), `--ca-badge-border` (a `border` shorthand; default none).
+`tone="custom"` sets `--ca-badge-custom` (the `color` prop) on `.ca-badge--custom`; fill, label and subtle tint derive from it. Inline pill tokens (set on the pill or an ancestor): `--ca-badge-h` (height; default 20px `sm`, 24px `md`), `--ca-badge-font-size`, `--ca-badge-weight` (default medium), `--ca-badge-border` (a `border` shorthand; default none). The anchored count (`count`, on a `.ca-badge-wrapper`) carries `data-ca-indicator` (it marks the control, it is not its label: the `optical-center` check skips it) and its digits sit in `.ca-badge__label`, trimmed to the cap height like every control label (#1841).
 
 ## Box
 
