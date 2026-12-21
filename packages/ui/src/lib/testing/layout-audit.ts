@@ -61,6 +61,9 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 	const shown = (e: Element) => {
 		const closed = e.closest("details:not([open])");
 		if (closed && !e.closest("summary")) return false;
+		// Skipped by `content-visibility: auto` (an off-screen row of a long list): never painted, and its box is the
+		// `contain-intrinsic-size` placeholder, not the row's (#1863).
+		if (e.checkVisibility?.({ contentVisibilityAuto: true }) === false) return false;
 		const s = getComputedStyle(e);
 		// Visually hidden for assistive tech (1px box): not on screen, so not a layout defect.
 		const r = e.getBoundingClientRect();
@@ -175,16 +178,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 			),
 		]
 			.filter((e) => {
-				const r = e.getBoundingClientRect();
-				if (
-					r.width < 2 ||
-					r.height < 2 ||
-					e.closest("details:not([open]), [aria-hidden='true'], .ca-sr-only, .sr-only")
-				)
-					return false;
-				const s = getComputedStyle(e);
-				if (s.visibility === "hidden" || s.display === "none" || Number(s.opacity) < 0.05)
-					return false;
+				if (!shown(e) || e.closest("[aria-hidden='true'], .ca-sr-only, .sr-only")) return false;
 				const [w, h] = hitArea(e);
 				return Math.min(w, h) < min - 0.5;
 			})
