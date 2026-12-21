@@ -15,6 +15,8 @@ export interface PortDef {
 	side: Side;
 	kind: "source" | "target";
 	label?: string;
+	/** Colours the handle and its label: an outcome (approved, failed) read at a glance. Default: neutral. */
+	tone?: "success" | "warning" | "error";
 }
 
 /** Where the `index`-th of `count` ports on `side` of `node` sits: spread evenly along the side. */

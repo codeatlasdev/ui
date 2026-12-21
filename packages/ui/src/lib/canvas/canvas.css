@@ -131,6 +131,10 @@
   .ca-canvas__port[data-side='top'] { top: 0; left: var(--ca-port-t); }
   .ca-canvas__port[data-side='bottom'] { top: 100%; left: var(--ca-port-t); }
   .ca-canvas__port[data-target] { background: var(--ca-canvas-selection); scale: 1.4; }
+  /* `PortDef.tone`: the handle and the tint of its label take the semantic colour. */
+  .ca-canvas__port[data-tone='success'] { --ca-canvas-port: var(--ca-semantic-success); }
+  .ca-canvas__port[data-tone='warning'] { --ca-canvas-port: var(--ca-semantic-warning); }
+  .ca-canvas__port[data-tone='error'] { --ca-canvas-port: var(--ca-semantic-error); }
   /* The visible handle is 12px; the target a pointer can hit is 28px, and 44px for a finger. */
   .ca-canvas__port::after {
     content: '';

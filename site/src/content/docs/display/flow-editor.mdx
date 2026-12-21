@@ -41,7 +41,7 @@ Give it a parent with a height. The flow is the canvas document, so it round-tri
 
 ## Blocks and ports
 
-A block declares its ports. A `source` leaves from the right, a `target` enters on the left; each output has its own handle, centred on its label. A target takes the `type`s listed in `accepts`; a source can limit its edges with `max`. A connection is refused with a reason (unknown, self, direction, type, duplicate, full, custom), spoken to screen readers and used to dim the targets that do not fit; `isValidConnection(from, to, flow)` refuses more. `checkConnection` and `validTargets` are exported for your own forms.
+A block declares its ports. A `source` leaves from the right, a `target` enters on the left; each output has its own handle, centred on its label. A target takes the `type`s listed in `accepts`; a source can limit its edges with `max`, and `tone: "success" | "warning" | "error"` colours an output and its label (an approved and a rejected branch read at a glance). A connection is refused with a reason (unknown, self, direction, type, duplicate, full, custom), spoken to screen readers and used to dim the targets that do not fit; `isValidConnection(from, to, flow)` refuses more. `checkConnection` and `validTargets` are exported for your own forms.
 
 ## Palette
 

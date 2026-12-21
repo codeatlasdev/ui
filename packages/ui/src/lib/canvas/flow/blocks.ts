@@ -12,6 +12,8 @@ export interface PortSpec {
 	accepts?: string[];
 	/** Shown next to the handle and read out by assistive technology. */
 	label?: string;
+	/** Colours the handle and its label (`success`, `warning`, `error`). */
+	tone?: PortDef["tone"];
 	/** Overrides the side (default: sources right, targets left). */
 	side?: Side;
 	/** Most edges the port takes. Default: no limit. */
@@ -49,6 +51,7 @@ export function portsOf(blocks: Blocks, node: CanvasNode): PortDef[] {
 		kind: p.kind,
 		side: p.side ?? (p.kind === "source" ? "right" : "left"),
 		label: p.label,
+		tone: p.tone,
 	}));
 }
 

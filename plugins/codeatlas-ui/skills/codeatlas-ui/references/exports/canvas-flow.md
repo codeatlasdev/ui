@@ -74,7 +74,7 @@ function validTargets(blocks: Blocks, flow: CanvasDoc, from: Endpoint, isValid?:
 | `CanvasNode` | `interface CanvasNode { id: string; type?: string; x: number; y: number; width: number; height: number; data?: Record<string, unknown>; color?: string; [extra: string]: unknown; }` | A node of the document. Unknown fields travel with it (JSON Canvas round trip). |
 | `Endpoint` | `interface Endpoint { node: string; port: string; }` | One end of an edge: a node and one of its ports. |
 | `IsValidConnection` | `type IsValidConnection = (from: Endpoint, to: Endpoint, flow: CanvasDoc) => boolean;` |  |
-| `PortSpec` | `interface PortSpec { kind: "source" \| "target"; type?: string; accepts?: string[]; label?: string; side?: Side; max?: number; }` | One connection point of a block. |
+| `PortSpec` | `interface PortSpec { kind: "source" \| "target"; type?: string; accepts?: string[]; label?: string; tone?: PortDef["tone"]; side?: Side; max?: number; }` | One connection point of a block. |
 | `Rejection` | `type Rejection = "unknown" \| "self" \| "direction" \| "type" \| "duplicate" \| "full" \| "custom";` | Why a connection is refused. |
 
 ### BlockSpec
@@ -137,5 +137,6 @@ function validTargets(blocks: Blocks, flow: CanvasDoc, from: Endpoint, isValid?:
 | `type?` | `string` | What a source carries (`"flow"`, `"data"`…). |
 | `accepts?` | `string[]` | What a target takes: the `type`s of the sources that may connect. No list: any. |
 | `label?` | `string` | Shown next to the handle and read out by assistive technology. |
+| `tone?` | `PortDef["tone"]` | Colours the handle and its label (`success`, `warning`, `error`). |
 | `side?` | `Side` | Overrides the side (default: sources right, targets left). |
 | `max?` | `number` | Most edges the port takes. Default: no limit. |

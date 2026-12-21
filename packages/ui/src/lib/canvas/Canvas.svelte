@@ -58,6 +58,8 @@
     wheelMode?: 'zoom' | 'pan';
     /** The ports of a node: where handles are drawn and edges attach. */
     ports?: (node: CanvasNode) => PortDef[];
+    /** Draw each port's `label` beside its handle. `false`: handles only, when the node draws its own outputs. Default true. */
+    portLabels?: boolean;
     /** `undefined` when `from` may connect to `to`, else why not. Default: an output into another node's input. */
     canConnect?: ConnectCheck;
     /** The spoken and listed name of a node. Default: its `label`, `data.title`, `text` or id. */
@@ -103,6 +105,7 @@
     marqueeMode = 'touch',
     wheelMode = 'zoom',
     ports = () => [{ id: 'out', side: 'right', kind: 'source' }, { id: 'in', side: 'left', kind: 'target' }],
+    portLabels = true,
     canConnect,
     nodeLabel,
     layered,
@@ -257,7 +260,7 @@
 
   function portStyle(n: CanvasNode, p: PortDef): string {
     const same = ports(n).filter((q) => q.side === p.side);
-    return `--ca-port-t:${((same.indexOf(p) + 1) / (same.length + 1)) * 100}%`;
+    return `--ca-port-t:${((same.findIndex((q) => q.id === p.id) + 1) / (same.length + 1)) * 100}%`;
   }
 </script>
 
@@ -283,15 +286,11 @@
   {@render children?.()}
 
   <div class="ca-canvas__world">
-    {#if stage}
-      <div class="ca-canvas__stage" style="--ca-stage-x:{stage.x}px;--ca-stage-y:{stage.y}px;--ca-stage-w:{stage.width}px;--ca-stage-h:{stage.height}px"></div>
-    {/if}
+    {#if stage}<div class="ca-canvas__stage" style="--ca-stage-x:{stage.x}px;--ca-stage-y:{stage.y}px;--ca-stage-w:{stage.width}px;--ca-stage-h:{stage.height}px"></div>{/if}
 
     <svg class="ca-canvas__edges" aria-hidden="true">
       <defs>
-        <marker id="{uid}-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-          <path d="M0,1 L9,5 L0,9 z" fill="context-stroke" />
-        </marker>
+        <marker id="{uid}-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="context-stroke" /></marker>
       </defs>
       {#each canvas.visibleEdges as g (g.id)}
         <g
@@ -347,10 +346,11 @@
             data-port={p.id}
             data-kind={p.kind}
             data-side={p.side}
+            data-tone={p.tone}
             data-target={targeted?.node === n.id && targeted.port === p.id ? '' : undefined}
             style={portStyle(n, p)}
             aria-hidden="true"
-          >{#if p.label}<span class="ca-canvas__port-label">{p.label}</span>{/if}</span>
+          >{#if p.label && portLabels}<span class="ca-canvas__port-label">{p.label}</span>{/if}</span>
         {/each}
       </div>
     {/each}
