@@ -31,60 +31,14 @@
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
 import { indexParts, type PartsData, type PartsIndex } from "../parts.js";
-import { REFLOW_WIDTH } from "../viewports.js";
+import { PAGE_DEFAULTS, PAGE_DETECTORS, type PageDetectorName } from "./page-defaults.js";
 import { rest, settle } from "./rest.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
 
 export { observeNativeDialogs } from "./native-dialogs.js";
 
-/** Every detector of this subpath, in the order {@link detectPage} runs them. */
-export const PAGE_DETECTORS = [
-	// #1580: standards
-	"target-size",
-	"reflow",
-	"text-spacing",
-	"text-zoom",
-	"focus-obscured",
-	"reduced-motion",
-	"modal-stack",
-	"button-hierarchy",
-	"line-length",
-	"off-scale",
-	// #1581: components
-	"reimplemented-component",
-	"contract",
-	"part-override",
-] as const;
-
-/** The name of a detector of {@link PAGE_DETECTORS}. */
-export type PageDetectorName = (typeof PAGE_DETECTORS)[number];
-
-/** Thresholds. Every one can be overridden through `detectPage(page, { … })`. */
-export const PAGE_DEFAULTS = {
-	/** `target-size`: the smallest side of a pointer target, in CSS px (WCAG 2.5.8). */
-	targetMinPx: 24,
-	/** `target-size`: the smallest side, under a coarse pointer, from which no warning is given (HIG 44 pt). */
-	targetCoarsePx: 44,
-	/** `reflow`: the viewport width, in CSS px, the page must fit (WCAG 1.4.10). */
-	reflowWidth: REFLOW_WIDTH,
-	/** `text-zoom`: the factor the root font size is multiplied by. */
-	zoom: 2,
-	/** `focus-obscured`: how many stops of the Tab order are visited at most. */
-	focusMax: 40,
-	/** `modal-stack`: the share of its anchor a popover may cover. */
-	popoverCoverShare: 0.25,
-	/** `button-hierarchy`: the most prominent buttons a region may have. */
-	prominentMax: 2,
-	/** `line-length`: warn under this many characters per line... */
-	lineMin: 45,
-	/** ...warn over this many... */
-	lineMax: 75,
-	/** ...and fail over this many (WCAG 1.4.8). */
-	lineError: 80,
-	/** `off-scale`: the px (and ratio times 100) a value may differ from a step of the scale. */
-	scaleTolerance: 0.5,
-};
+export { PAGE_DEFAULTS, PAGE_DETECTORS, type PageDetectorName };
 
 /** The thresholds of {@link PAGE_DEFAULTS}. */
 export type PageThresholds = typeof PAGE_DEFAULTS;
@@ -311,17 +265,33 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	);
 	const vis = all.filter(visible);
 
+	const text0 = (v: string | null) => (v ?? "").replace(/\s+/g, " ").trim();
+	// A line clamp hides text on purpose only when the rest can still be read (#1847): the whole text in a `title`,
+	// `aria-label` or `aria-description` of the box or of the link or button around it, or the Show more of `ClampedText`.
+	const readable = (el: El) => {
+		const all = text(el);
+		const says = (e: El | null) =>
+			!!e &&
+			["title", "aria-label", "aria-description"].some((a) =>
+				text0(e.getAttribute(a)).includes(all)
+			);
+		return (
+			says(el) ||
+			says(el.closest("a[href],button,[role=button]")) ||
+			!!el.closest(".ca-clamped-text")?.querySelector(".ca-clamped-text__toggle")
+		);
+	};
 	// What reads as cut: the content of a clipping box is larger than the box, or an ellipsis hides some of it.
 	const cut = (el: El): string => {
 		if (!text(el) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return "";
 		const cs = getComputedStyle(el);
 		const hide = (v: string) => v === "hidden" || v === "clip";
-		if (
-			hide(cs.overflowY) &&
-			el.scrollHeight > el.clientHeight + 1 &&
-			!/^\d/.test(cs.webkitLineClamp)
-		)
-			return `${el.scrollHeight}px of content in a box ${el.clientHeight}px tall`;
+		if (hide(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+			const lines = /^\d/.test(cs.webkitLineClamp) ? cs.webkitLineClamp : "";
+			if (!lines) return `${el.scrollHeight}px of content in a box ${el.clientHeight}px tall`;
+			if (!readable(el))
+				return `clamped to ${lines} lines with no way to read the rest (${el.scrollHeight}px of content in ${el.clientHeight}px)`;
+		}
 		if (hide(cs.overflowX) && el.scrollWidth > el.clientWidth + 1)
 			return `${el.scrollWidth}px of content in a box ${el.clientWidth}px wide`;
 		return "";
@@ -822,7 +792,15 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 		const SKIP =
 			"nav,[role=navigation],button,[role=button],label,th,td,pre,code,textarea,select,[role=tab],[role=menu],[aria-hidden='true']";
 		const NESTED = "p,li,ul,ol,dl,blockquote";
-		const blocks = vis.filter((el) => el.matches(BLOCK) && !el.closest(SKIP)).slice(0, 80);
+		// A clamped preview is not running text, and WebKit lays the characters it hides on the visible rows (#1848).
+		const clamped = (el: El) => {
+			for (let a: El | null = el; a && a !== document.body; a = a.parentElement)
+				if (/^\d/.test(getComputedStyle(a).webkitLineClamp)) return true;
+			return false;
+		};
+		const blocks = vis
+			.filter((el) => el.matches(BLOCK) && !el.closest(SKIP) && !clamped(el))
+			.slice(0, 80);
 		for (const el of blocks) {
 			const lines: number[] = [];
 			let lineY = -1e9;
