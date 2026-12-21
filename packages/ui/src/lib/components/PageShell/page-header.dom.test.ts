@@ -5,8 +5,10 @@ import {
 	byText,
 	checkA11y,
 	render,
+	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { applySheet } from "../../../../tests/_helpers/dom-layer/sheet.ts";
+import PageActions from "./PageActions.test.svelte";
 import PageShell from "./PageShell.svelte";
 
 const cleanups: (() => void)[] = [];
@@ -37,4 +39,24 @@ describe("PageShell subtitle (#1830)", () => {
 			expect(style.textOverflow).toBe("ellipsis");
 			expect(await checkA11y(container)).toHaveNoViolations();
 		});
+});
+
+const meta = (root: HTMLElement) => root.querySelector(".ca-page-shell__meta") as HTMLElement;
+// happy-dom reports a zero length as "0".
+const floor = (root: HTMLElement) => getComputedStyle(meta(root)).minWidth.replace(/^0px$/, "0");
+
+// #1830: on a phone a compact header kept every action that fit and crushed the title to nothing. While the
+// actions can fold into More (a primary one), the title keeps its floor, so they fold instead.
+describe("PageShell compact actions (#1830)", () => {
+	it("the title keeps its floor while the actions can fold into More", async () => {
+		const { container } = render(PageActions, { primary: true });
+		await until(() => container.querySelector(".ca-page-shell__actions[data-collapse]"));
+		expect(floor(container)).not.toBe("0");
+	});
+
+	it("without a primary action nothing folds, so the title gives way", () => {
+		const { container } = render(PageActions, { primary: false });
+		expect(container.querySelector(".ca-page-shell__actions[data-collapse]")).toBeNull();
+		expect(floor(container)).toBe("0");
+	});
 });
