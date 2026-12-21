@@ -90,3 +90,47 @@ describe("auditLayout composition: covered (#1828)", () => {
 		expect(scrollY).toBe(0);
 	});
 });
+
+/** Each element at its own box (x, y, w, h) in a 1280×800 window that does not scroll sideways. */
+function boxes(map: Map<Element, [number, number, number, number]>) {
+	Object.defineProperty(window, "innerWidth", { value: 1280, configurable: true });
+	Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+	spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+		const b = map.get(this);
+		return b ? new DOMRect(...b) : new DOMRect(0, 0, 0, 0);
+	});
+}
+const byId = (id: string) => document.getElementById(id) as Element;
+
+describe("auditLayout: outsideViewport and crushedPanels (#1828)", () => {
+	it("names a control past the left edge, where no page scrolls", () => {
+		// happy-dom computes a button as `inline` and lays out no line boxes: a browser makes it inline-block. happy-dom computes no `overflow`, so every ancestor clips: `main` gets a box that holds the button, as `overflow: visible` would in a browser.
+		document.body.innerHTML = `<main id="main"><button id="in" style="opacity:1;display:inline-block">In</button><button id="out" style="opacity:1;display:inline-block">Out</button></main>`;
+		boxes(
+			new Map([
+				[byId("main"), [-100, 0, 1400, 800]],
+				[byId("in"), [16, 20, 120, 40]],
+				[byId("out"), [-80, 20, 120, 40]],
+			])
+		);
+		const found = auditLayout({ outsideViewport: true }).filter((i) => i.startsWith("outside"));
+		expect(found).toEqual(["outside the viewport button«Out»: 80px past the left edge"]);
+		expect(auditLayout({}).some((i) => i.startsWith("outside"))).toBe(false);
+	});
+
+	it("names a panel squeezed under the minimum beside another, not a stacked one or the nav", () => {
+		document.body.innerHTML = `<main><section id="list" style="opacity:1"><p style="opacity:1">Rows</p></section><aside id="detail" style="opacity:1"><p style="opacity:1">Detail</p></aside><nav id="nav" style="opacity:1"><ul><li>A</li></ul></nav><section id="below" style="opacity:1"><p style="opacity:1">Below</p></section></main>`;
+		boxes(
+			new Map([
+				[byId("list"), [0, 0, 1060, 600]],
+				[byId("detail"), [1060, 0, 220, 600]],
+				[byId("nav"), [0, 600, 200, 100]],
+				[byId("below"), [0, 700, 240, 100]],
+			])
+		);
+		expect(auditLayout({ crushedPanels: true }).filter((i) => i.startsWith("panel"))).toEqual([
+			"panel crushed aside«Detail»: 220px wide beside section«Rows», under 280px",
+		]);
+		expect(auditLayout({ crushedPanels: 200 }).some((i) => i.startsWith("panel"))).toBe(false);
+	});
+});

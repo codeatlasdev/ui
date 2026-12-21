@@ -6,6 +6,7 @@
 
 import { installSelector } from "./detectors/selector.js";
 import { type FocusIndicator, showsFocus } from "./focus-paint.js";
+import type { PlaywrightPageLike } from "./page-like.js";
 import type { DetectorFinding } from "./release-audit.js";
 
 export type { FocusIndicator };
@@ -58,11 +59,7 @@ export function focusFindings(input: {
 }
 
 /** What {@link collectFocusStops} needs of a Playwright `Page`. */
-export interface FocusPageLike {
-	// oxlint-disable-next-line typescript/no-explicit-any -- structural match for Playwright's generic evaluate
-	evaluate: (fn: any, arg?: any) => Promise<any>;
-	keyboard: { press: (key: string) => Promise<void> };
-}
+export type FocusPageLike = PlaywrightPageLike;
 
 /**
  * Reads the focused element once it is still (1 s at most): its rect, the scroll position and the time of every
@@ -71,8 +68,9 @@ export interface FocusPageLike {
  * serialises it). `null` when focus is on the page itself.
  */
 async function readFocus(hosts: string): Promise<FocusStop | null> {
+	// Focus outside <body> (the dev overlay, `ca-x-audit` on <html>, #1828) has left the page's own controls.
 	const el = document.activeElement;
-	if (!el || el === document.body || el === document.documentElement) return null;
+	if (!el || el === document.body || !document.body.contains(el)) return null;
 	const wrap = el.parentElement?.closest(hosts);
 	let rect!: FocusStop["rect"]; // the loop runs at least once: `same` starts below 2
 	for (
