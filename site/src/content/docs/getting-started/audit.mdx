@@ -73,10 +73,36 @@ bunx @codeatlasdev/ui audit compare .cache/audit-before .cache/audit-after
 
 Each argument is a run's `--out` directory or its `report.json`. It prints a table of rules and one of scenes with the count in A, in B and the delta, then names the rules that fire more in B. It exits 2 when one does, 0 when none does, and 1 when a report cannot be read. `--json` prints `{ rules, scenes, regressed }`.
 
+## Routes behind a login
+
+An app whose screens need a session redirects every route to the sign-in page, and the audit only ever sees that page. Give it the session one of three ways; every page of the run starts with it:
+
+```sh
+# a signed-in Playwright storage state you saved (context.storageState({ path: "auth.json" }))
+bunx @codeatlasdev/ui audit http://localhost:5173 /dashboard --storage-state auth.json
+# a proxy that asks for a header (repeat --header for more)
+bunx @codeatlasdev/ui audit http://localhost:5173 /dashboard --header "X-Forwarded-For: 10.0.0.1"
+# sign in once before the routes
+bunx @codeatlasdev/ui audit http://localhost:5173 /dashboard --login ./audit-login.ts
+```
+
+```ts
+// audit-login.ts: runs once, in a context of its own; the session it leaves is reused by every page
+export default async (page, { url }) => {
+  await page.goto(new URL("/login", url).href);
+  await page.getByLabel("Email").fill(process.env.AUDIT_USER!);
+  await page.getByLabel("Password").fill(process.env.AUDIT_PASSWORD!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/dashboard");
+};
+```
+
+A login that throws stops the audit before any route, with its message. The extra headers go with the login too.
+
 ## For an agent: audit_screen
 
 ```
-audit_screen({ url, routes?, viewports?, schemes? })
+audit_screen({ url, routes?, viewports?, schemes?, storageState?, headers?, login? })
 ```
 
 Returns each defect as a block (`[error] rule on route at width scheme`, then `Where`, `Found`, `Fix`), the routes that passed, the paths of the screenshots and of `report.json`. Output over 6,000 characters is cut between findings, with the count that is left; the rest is in the file. A route that did not render is the first line of the answer and the call is flagged as an error. The loop is the one in the skill: `check_svelte`, `audit_screen`, fix only what a finding names, again, at most 3 rounds, keeping a revision only when it has fewer findings and none new.
@@ -88,6 +114,9 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--viewports 360,390,...` | `360,390,768,1280` | widths of the full audit; 320 always runs the reflow check |
 | `--schemes light,dark` | both | |
 | `--format text\|json\|sarif` | `text` | |
+| `--storage-state <file>` | none | a Playwright storage state every page starts with |
+| `--header 'Name: value'` | none | an extra header on every request; repeat it for more |
+| `--login <script>` | none | a module whose default export `async (page, { url })` signs in once before the routes |
 | `--baseline <file>` | none | write when missing, else mark new findings |
 | `--out <dir>` | `.cache/codeatlas-ui-audit` | screenshots and `report.json` |
 | `--no-tap` | off | do not activate a few buttons to check that focus stays on them (`focus-after-tap`) |

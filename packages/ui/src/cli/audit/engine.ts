@@ -2,11 +2,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { explain } from "../../lib/rules/index.ts";
 import { DETECTORS, detect, type Finding, observeShifts } from "../../lib/testing/detectors.ts";
-import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
+import { detectPage, PAGE_DETECTORS } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
+import type { AuditBrowser, AuditBrowserPage, AuditState } from "./browser.ts";
+import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
 import {
 	type AuditFinding,
 	type AuditReport,
@@ -24,53 +26,6 @@ export const MISSING_PLAYWRIGHT =
 export const DEFAULT_VIEWPORTS = widthsOf("audit");
 export const DEFAULT_SCHEMES: Scheme[] = ["light", "dark"];
 export const DEFAULT_REFLOW = REFLOW_WIDTH;
-
-/** The slice of a Playwright `Route` the tap check uses. */
-interface AuditRoute {
-	request(): { isNavigationRequest(): boolean; frame(): unknown };
-	fulfill(options: { status: number }): Promise<void>;
-	continue(): Promise<void>;
-}
-
-/** The slice of a Playwright `Page` the audit uses; it extends what the detectors need. */
-export interface AuditBrowserPage extends PageLike {
-	goto(
-		url: string,
-		options?: { waitUntil?: "load"; timeout?: number }
-	): Promise<{ status(): number } | null>;
-	waitForLoadState(state: "networkidle", options?: { timeout?: number }): Promise<void>;
-	addInitScript(script: () => void): Promise<unknown>;
-	screenshot(options: { path: string; animations?: "disabled"; caret?: "hide" }): Promise<unknown>;
-	on(event: "crash", handler: () => void): unknown;
-	url(): string;
-	mainFrame(): unknown;
-	route(url: string, handler: (route: AuditRoute) => unknown): Promise<void>;
-	unroute(url: string): Promise<void>;
-}
-
-interface AuditContext {
-	newPage(): Promise<AuditBrowserPage>;
-	close(): Promise<void>;
-}
-
-export interface AuditBrowser {
-	newContext(options: {
-		viewport: { width: number; height: number };
-		colorScheme: Scheme;
-		deviceScaleFactor: number;
-		hasTouch: boolean;
-	}): Promise<AuditContext>;
-	close(): Promise<void>;
-}
-
-/** A state of the screen to audit as well: `setup` puts the page in it (open a dialog, fill a form, switch a tab). */
-export interface AuditState {
-	name: string;
-	/** Only these routes (as given in `routes`); default every route. */
-	routes?: string[];
-	/** Runs after the page is ready and before the detectors; a throw means the state could not be reached. */
-	setup(page: AuditBrowserPage): Promise<void>;
-}
 
 export interface AuditOptions {
 	/** The app: `http://localhost:5173`. With no `routes` this very URL is the one audited. */
@@ -95,6 +50,8 @@ export interface AuditOptions {
 	timeoutMs?: number;
 	/** The longest the page may take to settle after the load, in ms (hydration, busy regions, fonts). Default 10000. */
 	settleMs?: number;
+	/** Routes behind a login: a storage state, extra headers, a login run once (`session.ts`). */
+	session?: AuditSession;
 	cwd?: string;
 	log?: (line: string) => void;
 	/** Replaces the Playwright lookup and launch (tests). */
@@ -269,12 +226,13 @@ async function visit(
 	browser: AuditBrowser,
 	v: Visit,
 	o: Required<Pick<AuditOptions, "out" | "timeoutMs" | "settleMs" | "tap">> &
-		Pick<AuditOptions, "parts" | "reflow">
+		Pick<AuditOptions, "parts" | "reflow"> & { session: SessionContext }
 ): Promise<VisitResult> {
 	const viewport = { width: v.width, height: heightFor(v.width) };
 	// Up to a tablet width the page is a touch screen: `hasTouch` makes `(pointer: coarse)` and `(hover: none)` match
 	// in the page itself, so the library's 44 px rule (CSS) and the target-size detector judge the same layout.
 	const ctx = await browser.newContext({
+		...o.session,
 		viewport,
 		colorScheme: v.scheme,
 		deviceScaleFactor: 1,
@@ -441,15 +399,26 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 
 	mkdirSync(out, { recursive: true });
 	const routes: RouteReport[] = [];
-	const vopts = {
-		out,
-		timeoutMs,
-		settleMs,
-		tap: options.tap ?? true,
-		parts: options.parts,
-		reflow,
-	};
 	try {
+		const login = { width: 1280, height: 800 };
+		const session = await sessionContext(options.session, base.href, (extra) =>
+			browser.newContext({
+				...extra,
+				viewport: login,
+				colorScheme: "light",
+				deviceScaleFactor: 1,
+				hasTouch: false,
+			})
+		);
+		const vopts = {
+			out,
+			timeoutMs,
+			settleMs,
+			tap: options.tap ?? true,
+			parts: options.parts,
+			reflow,
+			session,
+		};
 		let index = 0;
 		for (const t of targets) {
 			const states: (AuditState | undefined)[] = [

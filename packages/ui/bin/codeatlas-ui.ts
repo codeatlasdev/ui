@@ -15,7 +15,7 @@
  *   bunx @codeatlasdev/ui theme check [--theme <file>] [--dir <path>]
  *   bunx @codeatlasdev/ui workarounds [--strict] [--pending] [paths...]
  *   bunx @codeatlasdev/ui pick [ids...] [--url <gallery>] [--timeout <seconds>]
- *   bunx @codeatlasdev/ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>]
+ *   bunx @codeatlasdev/ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--storage-state <file>] [--header 'K: V'] [--login <script>]
  *   bunx @codeatlasdev/ui audit compare <a/report.json> <b/report.json> [--json]
  *
  * `init` is a dry run unless `--write` is passed: it reports the files it would create and prints a
