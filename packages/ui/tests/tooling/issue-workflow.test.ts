@@ -22,7 +22,11 @@ import {
 	removeWorktree,
 	worktrees,
 } from "../../../../scripts/workflow/issue-lib.ts";
-import { manualConflicts, mergeGated } from "../../../../scripts/workflow/land-flow.ts";
+import {
+	landBlocker,
+	manualConflicts,
+	mergeGated,
+} from "../../../../scripts/workflow/land-flow.ts";
 import { holdLock } from "../../../../scripts/workflow/lock.ts";
 import { API_PATHS } from "../../src/cli/agent-guide.ts";
 
@@ -267,6 +271,20 @@ describe("issue-land merge (#1878)", () => {
 		expect(
 			manualConflicts(["site/public/api/v1/catalog.json", "packages/ui/src/lib/index.ts"])
 		).toEqual(["packages/ui/src/lib/index.ts"]);
+	});
+});
+
+describe("issue-land preflight (#2159)", () => {
+	const src = "packages/ui/src/lib/index.ts";
+
+	it("refuses uncommitted work and a branch with nothing in it, naming the files", () => {
+		expect(landBlocker({ dirty: [src], changed: [] })).toContain(src);
+		expect(landBlocker({ dirty: [], changed: [] })).toContain("changes nothing");
+	});
+
+	it("lets a branch with changes land, also with stale generated files", () => {
+		expect(landBlocker({ dirty: [], changed: [src] })).toBeUndefined();
+		expect(landBlocker({ dirty: ["bun.lock"], changed: [src] })).toBeUndefined();
 	});
 });
 

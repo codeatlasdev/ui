@@ -7,7 +7,7 @@ import { availableParallelism, loadavg } from "node:os";
 import { isGenerated } from "../lib/generated-paths.ts";
 import { die, run } from "../lib/proc.ts";
 import { mainCheckout } from "./issue-lib.ts";
-import { manualConflicts, mergeGated, waitForIdle } from "./land-flow.ts";
+import { landBlocker, manualConflicts, mergeGated, waitForIdle } from "./land-flow.ts";
 import { holdLock } from "./lock.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
@@ -46,6 +46,13 @@ const PR = run("gh", ["pr", "list", "--head", BRANCH, "--json", "number", "-q", 
 }).out;
 if (!PR) die(`no PR for ${BRANCH}`);
 console.log(`== #${N}  PR #${PR}  ${BRANCH}`);
+
+git("fetch", "-q", "origin", "main");
+const blocker = landBlocker({
+	dirty: statusPaths("--untracked-files=no"),
+	changed: lines(git("diff", "--name-only", "origin/main...HEAD").out),
+});
+if (blocker) die(`#${N}: ${blocker}\n  in ${WT}`);
 
 /** Rebase on the latest main, rebuild generated files, run `validate` and push: HEAD is then a validated tree. */
 function gate() {

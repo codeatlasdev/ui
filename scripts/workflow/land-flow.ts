@@ -4,6 +4,17 @@ import { isGenerated } from "../lib/generated-paths.ts";
 /** Conflicted paths a land may not resolve itself: every one that is not generated (generated ones are rebuilt). */
 export const manualConflicts = (paths: string[]): string[] => paths.filter((p) => !isGenerated(p));
 
+/**
+ * Why this branch cannot land yet, asked before the wait for a free machine (#2159). A commit the `commit-msg` hook
+ * refused leaves both: the work uncommitted, and a PR that holds only the empty `chore: start` commit.
+ */
+export function landBlocker(branch: { dirty: string[]; changed: string[] }): string | undefined {
+	const dirty = manualConflicts(branch.dirty);
+	if (dirty.length) return `uncommitted changes, commit them first:\n  ${dirty.join("\n  ")}`;
+	if (!branch.changed.length)
+		return "the branch changes nothing against origin/main: merging it would close the issue with no work";
+}
+
 /** GitHub refusals a retry can clear: the base or the head moved while the merge was being asked. */
 const RETRYABLE = /Base branch was modified|Head branch was modified/i;
 
