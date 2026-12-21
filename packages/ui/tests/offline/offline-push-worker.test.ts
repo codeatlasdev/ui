@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import {
-	createPushWorker,
-	type PushScope,
-	resolveClickUrl,
-} from "../../src/lib/offline/push-worker.js";
+import { resolveClickUrl } from "../../src/lib/offline/push-payload.js";
+import { createPushWorker, type PushScope } from "../../src/lib/offline/push-worker.js";
 import { globalStubs } from "../_helpers/stub-global.js";
 
 /**
@@ -168,6 +165,17 @@ describe("createPushWorker push (#1111)", () => {
 		await fire(handlers, "push", pushEvent({ body: "Sem título" }));
 		expect(shown[0]?.title).toBe("AC Comercial");
 		expect(shown[0]?.options.icon).toBe("/icon-192.png");
+	});
+
+	it("puts the monochrome status bar icon in the notification's badge, never the count (#1829)", async () => {
+		const { scope, handlers, shown } = fakeScope();
+		createPushWorker({ title: "AC", statusIcon: "/badge-96.png", worker: scope });
+		await fire(handlers, "push", pushEvent({ body: "x", badge: 3 }));
+		expect(shown[0]?.options.badge).toBe("/badge-96.png");
+		const plain = fakeScope();
+		createPushWorker({ title: "AC", worker: plain.scope });
+		await fire(plain.handlers, "push", pushEvent({ body: "x" }));
+		expect(plain.shown[0]?.options).not.toHaveProperty("badge");
 	});
 
 	it("a plain text payload becomes the body, and an empty push still shows the title", async () => {

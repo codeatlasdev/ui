@@ -249,6 +249,7 @@ import { createPushWorker } from "@codeatlasdev/ui/offline/worker";
 createPushWorker({
   title: "Acme Comercial",
   icon: "/icon-192.png",
+  statusIcon: "/badge-96.png",
   allow: ["/publicacao/", /^\/avisos(\/|$)/],
   api: {
     publicKey: () => fetch("/api/push/key").then((r) => r.text()),
@@ -259,7 +260,7 @@ createPushWorker({
 
 | Event | What the worker does |
 |---|---|
-| `push` | Shows the payload (`title`, `body`, `icon`, `tag`, `url`) with `title` and the 192 px `icon` as defaults. A numeric `badge` sets the app icon badge (0 clears it); a badge the browser refuses never stops the notification. A plain-text payload becomes the body. |
+| `push` | Shows the payload (`title`, `body`, `icon`, `tag`, `url`) with `title` and the 192 px `icon` as defaults. A numeric `badge` sets the app icon badge (0 clears it); a badge the browser refuses never stops the notification. A plain-text payload becomes the body. `statusIcon` is the small monochrome icon Android shows in the status bar (a white shape on transparency, 96 px). |
 | `notificationclick` | Closes the notification, navigates a window the app already has (a tab on `/login` or the offline page needs no listener in the page) and focuses it, or opens one. The URL is checked against `allow`; another origin, a path outside the list or a malformed URL opens `root`. |
 | `pushsubscriptionchange` | With `api`: subscribes again with the key of the old subscription (else `api.publicKey()`) and calls `api.save`. Without `api` no handler is registered. |
 

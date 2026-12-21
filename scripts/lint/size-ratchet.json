@@ -182,7 +182,7 @@
 	"packages/ui/src/lib/offline/chat-stream.ts": 169,
 	"packages/ui/src/lib/offline/event-stream.ts": 299,
 	"packages/ui/src/lib/offline/outbox.svelte.ts": 150,
-	"packages/ui/src/lib/offline/push-worker.ts": 211,
+	"packages/ui/src/lib/offline/push-worker.ts": 164,
 	"packages/ui/src/lib/offline/push.svelte.ts": 175,
 	"packages/ui/src/lib/offline/release.svelte.ts": 245,
 	"packages/ui/src/lib/offline/worker.ts": 222,

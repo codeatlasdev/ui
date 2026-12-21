@@ -4,19 +4,7 @@
 
 import { setAppBadge } from "../utils/app-badge.js";
 import { applicationServerKey } from "./push-key.js";
-
-/** What the server sends in a push: every field is optional, a plain-text payload becomes `body`. */
-export interface PushPayload {
-	title?: string;
-	body?: string;
-	icon?: string;
-	/** Tag of the notification: a later push with the same tag replaces it. */
-	tag?: string;
-	/** Where a click goes (a path of this app). Checked against `allow`. */
-	url?: string;
-	/** Unread total for the app icon (Badging API): `0` clears it, absent leaves it alone. */
-	badge?: number;
-}
+import { readPayload, resolveClickUrl } from "./push-payload.js";
 
 /** The subscription as the server stores it (`PushSubscription.toJSON()`). */
 export type PushSubscriptionRecord = Record<string, unknown>;
@@ -33,6 +21,11 @@ export interface PushWorkerOptions {
 	title: string;
 	/** Icon of a push that carries none: the 192 px app icon. */
 	icon?: string;
+	/**
+	 * The small monochrome icon Android shows in the status bar (`NotificationOptions.badge`): a white shape on
+	 * transparency, 96 px. Unset, the browser draws its own. Not the unread count, which is the payload's `badge`.
+	 */
+	statusIcon?: string;
 	/**
 	 * Where a click may go: a string matches the start of the path (`"/avisos"`), a RegExp is tested against it.
 	 * Anything else (another origin, a path outside the list, a malformed URL) opens `root`. Unset, every path of
@@ -87,33 +80,6 @@ export interface PushScope {
 	addEventListener(type: string, listener: (event: never) => void): void;
 }
 
-const matches = (rules: readonly (string | RegExp)[], path: string) =>
-	rules.some((rule) => (typeof rule === "string" ? path.startsWith(rule) : rule.test(path)));
-
-/**
- * The URL a notification click opens, as a path of this origin. A URL that is not a string, names another origin
- * (`//evil.test`, `javascript:`), or whose path is outside `allow` gives `root`: a push payload is data from a
- * server, never a place to send the user to.
- */
-export function resolveClickUrl(
-	url: unknown,
-	origin: string,
-	allow?: readonly (string | RegExp)[],
-	root = "/"
-): string {
-	if (typeof url !== "string" || !url) return root;
-	let parsed: URL;
-	try {
-		parsed = new URL(url, origin);
-	} catch {
-		return root;
-	}
-	// `new URL` resolves `/a/../b`, so the allowlist sees the path the browser would request.
-	if (parsed.origin !== origin) return root;
-	if (allow && !matches(allow, parsed.pathname)) return root;
-	return parsed.pathname + parsed.search + parsed.hash;
-}
-
 /**
  * Registers the `push`, `notificationclick` and (with `api`) `pushsubscriptionchange` handlers.
  *
@@ -139,6 +105,7 @@ export function createPushWorker(options: PushWorkerOptions): void {
 						icon: payload.icon ?? options.icon,
 						tag: payload.tag,
 						data: { url: payload.url },
+						...(options.statusIcon ? { badge: options.statusIcon } : {}),
 					}),
 					typeof payload.badge === "number" ? setAppBadge(payload.badge) : undefined,
 				])
@@ -194,18 +161,4 @@ export function createPushWorker(options: PushWorkerOptions): void {
 				);
 			}
 		);
-}
-
-function readPayload(data: { json(): unknown; text(): string } | undefined): PushPayload {
-	if (!data) return {};
-	try {
-		const value = data.json();
-		if (value && typeof value === "object") return value as PushPayload;
-	} catch {}
-	try {
-		const body = data.text();
-		return body ? { body } : {};
-	} catch {
-		return {};
-	}
 }

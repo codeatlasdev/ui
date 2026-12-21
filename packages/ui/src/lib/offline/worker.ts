@@ -1,16 +1,16 @@
 // ─── App service worker ───────────────────────────────────────────────────────
 // The worker bundle loads this file through `@codeatlasdev/ui/offline/worker`, so it never pulls in the package root
-// (every `.svelte` component) or the page half of `./offline`: the only import is the push half below, which itself
-// imports two files that import nothing.
+// (every `.svelte` component) or the page half of `./offline`: the only imports are the push half below, whose files
+// import nothing else.
 
+export { type PushPayload, resolveClickUrl } from "./push-payload.js";
 export type {
-	PushPayload,
 	PushScope,
 	PushSubscriptionRecord,
 	PushWorkerApi,
 	PushWorkerOptions,
 } from "./push-worker.js";
-export { createPushWorker, resolveClickUrl } from "./push-worker.js";
+export { createPushWorker } from "./push-worker.js";
 
 /** Cache name prefix of everything the worker owns: the shell caches and the assets cache. */
 export const WORKER_CACHE_PREFIX = "ca-";
