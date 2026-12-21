@@ -8,6 +8,8 @@ The installed package outranks this file: `get_component("ConnectionStatus")` (M
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `status?` | `'live' \| 'reconnecting' \| 'offline'` |  | The connection: `live` shows nothing, `reconnecting` and `offline` a banner. Omit it and the banner follows the browser's `online` and `offline` events, so it shows at once when the network drops. |
+| `probe?` | `() => Promise<boolean>` |  | Whether the app reaches its server (`() => fetch('/me', { method: 'HEAD' }).then((r) => r.status < 500)`): a Wi-Fi with no route still reports `online`. While the browser is online it runs on mount, when the network comes back and every `probeEvery` ms; `false` or a rejection shows the banner. Ignored with `status`. |
+| `probeEvery?` | `number` | `30_000` | Milliseconds between two probes. |
 | `outbox?` | `Outbox<any>` |  | The outbox whose queue the banner reports (`pending` and `syncing`). |
 | `pending?` | `number` |  | Actions waiting to be sent, when you do not pass an `outbox`. |
 | `syncing?` | `boolean` |  | The queue is emptying, when you do not pass an `outbox`. |
