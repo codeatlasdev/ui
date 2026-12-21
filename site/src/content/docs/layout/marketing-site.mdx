@@ -99,6 +99,17 @@ carousel({
 });
 ```
 
+`variant: "hero"` makes it a full-width hero slider: put a `hero({ variant: "cover", image, … })` in each slide. The slides share one cell, so the carousel keeps the height of the tallest one and nothing below it moves when a slide changes; the next slide fades in over the last (`--ca-mk-carousel-fade`) and its cover image zooms in slowly (`--ca-mk-carousel-zoom`, 1.06). The Pause/Play button and the tabs sit over the slide's foot, and below 600px the tabs are dots that keep the slide name as their accessible name. With no script the first slide shows; under reduced motion it neither fades nor zooms, and it never rotates.
+
+```ts
+carousel({
+  label: "Trips",
+  variant: "hero",
+  interval: 7000,
+  slides: trips.map((t) => ({ id: t.id, label: t.name, body: raw(hero({ variant: "cover", kicker: t.region, title: t.name, image: t.image })) })),
+});
+```
+
 ## Header
 
 `siteHeader` writes a sticky header whose dropdowns and phone menu are native `<details>`. A group in `nav` (`{ label, items }`) is a dropdown; the items can carry a `description`.

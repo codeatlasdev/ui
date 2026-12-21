@@ -918,6 +918,13 @@ describe("carousel", () => {
 		expect(root.querySelector("button, [role=tablist]")).toBeNull();
 	});
 
+	it("hero: marks the root the stacked, crossfading layout is styled from (#1837)", () => {
+		const root = (variant?: "default" | "hero") =>
+			mount(S.carousel({ slides, label: "N", variant })).querySelector("[data-ca-carousel]");
+		expect(root("hero")?.getAttribute("data-variant")).toBe("hero");
+		expect(root()?.hasAttribute("data-variant")).toBe(false);
+	});
+
 	it("writes the interval and the strings for the script; English by default", () => {
 		const c = mount(S.carousel({ slides, label: "N", interval: 4000 })).querySelector(
 			"[data-ca-carousel]"

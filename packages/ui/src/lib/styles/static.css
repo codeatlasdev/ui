@@ -66,7 +66,7 @@
     z-index: -1;
     background: linear-gradient(to top, color-mix(in oklab, var(--ca-scrim-color) 78%, transparent), color-mix(in oklab, var(--ca-scrim-color) 22%, transparent));
   }
-  .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs, .ca-mk-cards, .ca-mk-team { --ca-mk-media-fg: oklch(0.99 0 0); --ca-mk-media-ink: oklch(0.14 0 0); }
+  .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs, .ca-mk-cards, .ca-mk-team, .ca-mk-carousel { --ca-mk-media-fg: oklch(0.99 0 0); --ca-mk-media-ink: oklch(0.14 0 0); }
   .ca-mk-hero[data-variant='cover'] { color: var(--ca-mk-media-fg); }
   /* base.css gives headings their own colour; over the photo the title reads in the media colour too. */
   .ca-mk-hero[data-variant='cover'] .ca-mk-hero__title { color: var(--ca-mk-media-fg); }
@@ -454,6 +454,25 @@
   .ca-mk-carousel__toggle[data-state='paused']::before { border: solid transparent; border-width: 0.4em 0 0.4em 0.65em; border-left-color: currentColor; translate: -35% -50%; }
   .ca-mk-carousel__viewport { touch-action: pan-y; }
   @media (pointer: coarse) { .ca-mk-carousel__tab, .ca-mk-carousel__toggle { min-block-size: var(--ca-touch-target); min-inline-size: var(--ca-touch-target); } }
+  /* hero: the slides share one grid cell, so the carousel keeps the tallest slide's height and the shown one
+     fades in over the others (a hidden slide stays out of the accessibility tree: `visibility`); its cover image
+     zooms in slowly. The controls sit over the slide's foot, in the media colour; the tabs are dots on a phone. */
+  .ca-mk-carousel[data-variant='hero'] { --ca-mk-carousel-fade: calc(var(--ca-duration-slow) * 2); --ca-mk-carousel-zoom: 1.06; display: grid; color: var(--ca-mk-media-fg); }
+  .ca-mk-carousel[data-variant='hero'] > * { grid-area: 1 / 1; }
+  .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__viewport { display: grid; }
+  .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__slide { grid-area: 1 / 1; display: grid; transition: opacity calc(var(--ca-mk-carousel-fade) * var(--ca-motion-scale, 1)) var(--ca-ease-standard), visibility 0s; }
+  .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__slide[hidden] { visibility: hidden; opacity: 0; transition-delay: 0s, calc(var(--ca-mk-carousel-fade) * var(--ca-motion-scale, 1)); }
+  .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__slide:not([hidden]) .ca-mk-hero__img { scale: var(--ca-mk-carousel-zoom); transition: scale calc(var(--ca-duration-slow) * 20 * var(--ca-motion-scale, 1)) linear; }
+  .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__controls { z-index: 1; align-self: end; justify-self: center; margin: 0 0 var(--ca-space-5); padding: var(--ca-space-1); border-radius: var(--ca-radius-pill); background: color-mix(in oklab, var(--ca-mk-media-ink) 55%, transparent); }
+  .ca-mk-carousel[data-variant='hero'] :where(.ca-mk-carousel__tab, .ca-mk-carousel__toggle) { border-color: transparent; }
+  /* Room under each slide's copy for the controls over its foot. */
+  .ca-mk-carousel[data-variant='hero'] .ca-mk-hero__inner { padding-block-end: calc(var(--ca-space-12) + var(--ca-touch-target) + var(--ca-space-5)); }
+  @media (max-width: 599.98px) {
+    .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__tab { position: relative; min-inline-size: var(--ca-space-6); padding: 0; overflow: hidden; color: transparent; }
+    .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__tab::before { content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; inline-size: var(--ca-space-2); block-size: var(--ca-space-2); border-radius: var(--ca-radius-round); background: var(--ca-mk-media-fg); opacity: 0.6; }
+    .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__tab[aria-selected='true'] { background: transparent; }
+    .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__tab[aria-selected='true']::before { inline-size: var(--ca-space-5); border-radius: var(--ca-radius-pill); opacity: 1; }
+  }
 
   /* ── floating link ────────────────────────────────────────────── */
   .ca-mk-fab { position: fixed; z-index: var(--ca-z-fixed); inset-block-end: calc(var(--ca-space-4) + var(--ca-safe-bottom)); inset-inline-end: calc(var(--ca-space-4) + var(--ca-safe-right)); display: inline-flex; align-items: center; justify-content: center; gap: var(--ca-space-2); box-sizing: border-box; min-inline-size: var(--ca-touch-target); min-block-size: var(--ca-touch-target); padding-inline: var(--ca-space-4); border-radius: var(--ca-radius-pill); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-weight: var(--ca-font-weight-semibold); text-decoration: none; box-shadow: var(--ca-shadow-lg); touch-action: manipulation; }
