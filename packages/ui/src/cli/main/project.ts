@@ -35,10 +35,12 @@ const doctor: Command = (a, { dist }) =>
 
 const theme: Command = async (a) => {
 	if (a.args[0] !== "check")
-		return usage("usage: codeatlas-ui theme check [--theme <file>] [--dir <path>]");
+		return usage(
+			"usage: codeatlas-ui theme check [--theme <file>] [--tokens <json>] [--dir <path>]"
+		);
 	// Lazy: it loads the app's theme module; every other command starts without it.
 	const { runThemeCheck } = await import("../theme-check.ts");
-	return runThemeCheck(dirOf(a), { theme: a.flag("theme") });
+	return runThemeCheck(dirOf(a), { theme: a.flag("theme"), tokens: a.flag("tokens") });
 };
 
 const tokens: Command = async (a) => {

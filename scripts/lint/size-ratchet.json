@@ -230,7 +230,7 @@
 	"packages/ui/src/lib/theme/builtins.ts": 153,
 	"packages/ui/src/lib/theme/components.ts": 419,
 	"packages/ui/src/lib/theme/contrast-pairs.ts": 241,
-	"packages/ui/src/lib/theme/contrast.ts": 260,
+	"packages/ui/src/lib/theme/contrast.ts": 247,
 	"packages/ui/src/lib/theme/define.ts": 1050,
 	"packages/ui/src/lib/theme/styles.ts": 400,
 	"packages/ui/src/lib/tokens/springs.ts": 158,

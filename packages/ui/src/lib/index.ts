@@ -535,7 +535,7 @@ export { pageVisibility } from "./stores/visibility.svelte.js";
 export type { BuiltinPresetSource } from "./theme/builtins.js";
 export { BUILTIN_PRESETS } from "./theme/builtins.js";
 export type { PresetContrastIssue } from "./theme/contrast.js";
-export { presetContrastIssues } from "./theme/contrast.js";
+export { checkTokens, presetContrastIssues } from "./theme/contrast.js";
 export type {
 	AvatarTokens,
 	ButtonSizeTokens,

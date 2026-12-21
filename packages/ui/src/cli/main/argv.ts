@@ -15,6 +15,7 @@ const VALUE_FLAGS = [
 	"props",
 	"tolerance",
 	"theme",
+	"tokens",
 	"mark",
 	"out",
 	"base",
