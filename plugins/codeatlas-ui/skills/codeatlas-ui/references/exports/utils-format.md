@@ -43,6 +43,12 @@ Format a number as currency.
 function formatCurrency(value: number, currency?: string, locale?: string, options?: Omit<Intl.NumberFormatOptions, "style" | "currency">): string
 ```
 
+Example:
+
+```ts
+formatCurrency(1234.5, 'USD') // '$1,234.50'
+```
+
 ## formatDate
 
 `import { formatDate } from "@codeatlasdev/ui/utils/format"`
@@ -51,6 +57,12 @@ Format a Date or timestamp as a localized date string, in the zone of the machin
 
 ```ts
 function formatDate(value: Date | number | string, locale?: string, options?: Intl.DateTimeFormatOptions): string
+```
+
+Example:
+
+```ts
+formatDate(new Date()) // 'Sep 16, 2026'
 ```
 
 ## formatDateInZone
@@ -113,6 +125,12 @@ Format a number with locale-aware thousands separator.
 function formatNumber(value: number, locale?: string, options?: Intl.NumberFormatOptions): string
 ```
 
+Example:
+
+```ts
+formatNumber(1234567) // '1,234,567'
+```
+
 ## formatPercent
 
 `import { formatPercent } from "@codeatlasdev/ui/utils/format"`
@@ -141,6 +159,12 @@ Format a Date or timestamp as a relative time string.
 
 ```ts
 function formatRelativeTime(value: Date | number | string, locale?: string): string
+```
+
+Example:
+
+```ts
+formatRelativeTime(Date.now() - 3600_000) // '1 hour ago'
 ```
 
 ## formatRelativeTimeShort

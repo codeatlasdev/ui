@@ -90,7 +90,7 @@
         <figcaption><strong id="{b.id}-v">{s(b.title)}</strong>{#if s(b.caption).trim()}<span class="ca-blocks__sub">{s(b.caption)}</span>{/if}</figcaption>
       </figure>
     {:else if b.type === 'table'}
-      <div class="ca-table-wrap" use:scrollFocusable>
+      <div class="ca-table-wrap" {@attach scrollFocusable()}>
         <table>
           <thead>
             <tr>{#each list(b.header) as h, c (c)}<th scope="col"><Inline source={s(h)} /></th>{/each}</tr>

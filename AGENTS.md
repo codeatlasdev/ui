@@ -38,7 +38,7 @@ packages/ui/                 publishable library (@codeatlasdev/ui)
   src/cli/                   the CLIs: main/ (argv, HELP, one module per command group), mcp/ (server, tools), and each command's logic
   src/lib/                   the library: one folder per subpath export (canvas, charts, forms, map, seo, …)
     components/              Svelte 5 components (one folder each; *.dom.test.ts next to the component)
-    primitives/ actions/     headless building blocks (layers, focus, dnd) and Svelte actions
+    primitives/ actions/     headless building blocks (layers, focus, dnd) and the behaviors `{@attach name(options)}` puts on an element (`attachable()`)
     styles/ tokens/ theme/   CSS layers and tokens, TypeScript tokens, the theme engine
     i18n/                    string catalog, one module per group
     testing/                 the audit engine apps run (`codeatlas-ui audit`, `@codeatlasdev/ui/testing`)
@@ -190,7 +190,7 @@ Every numbered demo (`site/src/demos/<group>/<page>/<Variant>.svelte`, id in `si
 
 9. **`ca-*` classes are a public contract**: consuming apps use the BEM classes (`.ca-btn`, `.ca-dialog__body`, …) as CSS targets. Renaming or removing a `ca-*` class listed in [`docs/css-api.md`](docs/css-api.md) is a **breaking change**. When you create or rename a component, update that file. The stable parts, scoped variables and `data-*` hooks of every component are generated from its CSS into the skill's `references/components/<Name>.md`, `dist/parts.json` and the MCP `list_parts`; a class a component only uses internally is named `ca-x-*` (never a hook), and `@keyframes` names are internal. `codeatlas-ui workarounds --strict` fails when an app selector targets anything else.
 
-10. **Mobile**: heights use `var(--ca-vh)` (never `100vh`/`100dvh`); `fixed` UI uses `var(--ca-safe-*)`; a form with a keyboard uses `use:keyboardAware` (`@codeatlasdev/ui/actions`); a full-screen mobile view is `MobilePane`, an action bar is `StickyActions`; the 44px touch target is global under `(pointer: coarse)`, so do not write an override in the app. App viewport: `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content`.
+10. **Mobile**: heights use `var(--ca-vh)` (never `100vh`/`100dvh`); `fixed` UI uses `var(--ca-safe-*)`; a form with a keyboard uses `{@attach keyboardAware()}` (`@codeatlasdev/ui/actions`); a full-screen mobile view is `MobilePane`, an action bar is `StickyActions`; the 44px touch target is global under `(pointer: coarse)`, so do not write an override in the app. App viewport: `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content`.
 
 10a. **Cursor**: never write `cursor: pointer` for a clickable element. The reset (`@layer ca.reset`) gives `pointer` to `button`, `a[href]`, `label[for]`, `summary`, `[role=button|tab|option|menuitem*]` and `not-allowed` to `:disabled` / `[aria-disabled=true]`; a custom clickable tile is `<button>` or carries a role from that list. Override it with an unlayered app rule.
 

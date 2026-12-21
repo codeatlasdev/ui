@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, jest, spyOn } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import type { ScannerInputOptions } from "../../src/lib/actions/scanner-input.js";
 
 GlobalRegistrator.register();
 afterAll(() => GlobalRegistrator.unregister());
@@ -18,7 +19,7 @@ afterEach(() => {
 	document.body.innerHTML = "";
 });
 
-function setup(opts: Partial<Parameters<typeof scannerInput>[1]> = {}) {
+function setup(opts: Partial<ScannerInputOptions> = {}) {
 	const onScan = jest.fn();
 	const node = document.createElement("div");
 	document.body.append(node);

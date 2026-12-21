@@ -261,7 +261,7 @@
           data-nodrag
           aria-label={t().whiteboard.editText}
           value={textOf(n)}
-          use:focusOnMount
+          {@attach focusOnMount}
           onblur={(e) => editing === n.id && commitText(n, e.currentTarget.value)}
           onkeydown={(e) => {
             if (e.key === 'Escape') {

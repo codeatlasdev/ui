@@ -217,8 +217,7 @@
   data-panning={canvas.panning || canvas.spaceDown ? '' : undefined}
   data-dragging={canvas.dragging ? '' : undefined}
   style="--ca-canvas-x:{camera.x}px;--ca-canvas-y:{camera.y}px;--ca-canvas-z:{camera.z};{style ?? ''}"
-  use:longpress
-  onlongpress={longPressed}
+  {@attach longpress({ onlongpress: longPressed })}
 >
   <p id="{uid}-help" class="ca-sr-only">{t().canvas.instructions}</p>
   {@render children?.()}

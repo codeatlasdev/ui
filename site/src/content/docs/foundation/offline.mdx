@@ -311,7 +311,7 @@ The badge of the app icon from the page is `setAppBadge` in `@codeatlasdev/ui/ut
   import { warmOnIdle } from "@codeatlasdev/ui/kit";
 </script>
 
-<nav use:warmOnIdle={["/orders", "/customers", "/invoices"]}>...</nav>
+<nav {@attach warmOnIdle(["/orders", "/customers", "/invoices"])}>...</nav>
 ```
 
 It waits while a finger is down (and resumes when it lifts), loads nothing with Save-Data on or on a 2G connection, and never loads a route twice. Leave out the routes your service worker already precaches for the boot. Hover, focus and tap preloading of links is SvelteKit's `data-sveltekit-preload-data`; this action covers the pages no link points at yet. With another router, `createWarmOnIdle(preload)` from `@codeatlasdev/ui/actions` builds the same action around your own loader.

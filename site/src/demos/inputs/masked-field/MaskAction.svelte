@@ -5,8 +5,8 @@
 </script>
 
 <div class="col">
-  <label class="lbl" for="mask-action-input">Plain input with <code>use:mask</code></label>
-  <input id="mask-action-input" class="native" use:mask={maskCPF} bind:value placeholder="000.000.000-00" inputmode="numeric" />
+  <label class="lbl" for="mask-action-input">Plain input with <code>mask</code></label>
+  <input id="mask-action-input" class="native" {@attach mask(maskCPF)} bind:value placeholder="000.000.000-00" inputmode="numeric" />
   <p class="out">value = {value || '–'}</p>
 </div>
 

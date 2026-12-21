@@ -58,7 +58,7 @@
 </script>
 
 {#if show}
-  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off use:keyboardAware {@attach fixedBar('bottom', { reserve: false })} {@attach clear}>
+  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off {@attach keyboardAware()} {@attach fixedBar('bottom', { reserve: false })} {@attach clear}>
     <div class="ca-sticky-actions__inner">{@render children()}</div>
   </div>
 {/if}

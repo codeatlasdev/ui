@@ -68,7 +68,7 @@ export function registerCatalogTools(server: McpServer): void {
 		"get_export",
 		{
 			description:
-				"Signature and summary of a non-component export: function, store, constant or type (setLocale, toast, caErrorPlugin from /vite, createErrorHandler and nativeFeel from /kit, primeKeyboard from /actions, defineTheme, useForm...). Name is case-insensitive. Without `name`, lists every export with its import path.",
+				"Signature, summary and usage example of a non-component export: function, store, constant or type (setLocale, toast, caErrorPlugin from /vite, createErrorHandler and nativeFeel from /kit, primeKeyboard from /actions, defineTheme, useForm...). Name is case-insensitive. Without `name`, lists every export with its import path.",
 			inputSchema: { name: z.string().optional() },
 		},
 		({ name }) => {

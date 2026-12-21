@@ -1,6 +1,6 @@
 ---
 title: Actions
-description: Svelte actions from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard, long press, swipe actions, edge swipe back, a presence heartbeat, remote-control navigation and barcode scanner input.
+description: Behaviors to attach to an element, from the @codeatlasdev/ui/actions subpath for outside clicks, focus trapping, autofocus, clipboard, long press, swipe actions, edge swipe back, a presence heartbeat, remote-control navigation and barcode scanner input.
 group: Navigation
 order: 9
 ---
@@ -19,19 +19,26 @@ import LongpressSrc from "~/demos/navigation/actions/Longpress.svelte?raw";
 
 ```svelte
 <script>
-  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack, heartbeat, spatialNav, scannerInput } from "@codeatlasdev/ui/actions";
+  import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, attachable, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack, heartbeat, spatialNav, scannerInput } from "@codeatlasdev/ui/actions";
 </script>
 
-<div use:clickOutside={() => (open = false)}>...</div>
+<div {@attach clickOutside(() => (open = false))}>...</div>
 ```
 
-Actions attach behavior to a plain element with `use:`. They are exported from `@codeatlasdev/ui/actions`, which keeps them out of the main bundle. Dialog, Sheet, Drawer and Popover already handle focus, Escape and outside presses through the layer engine, so reach for these actions on your own elements.
+Each export is a function you call inside `{@attach …}`. They come from `@codeatlasdev/ui/actions`, which keeps them out of the main bundle. Dialog, Sheet, Drawer and Popover already handle focus, Escape and outside presses through the layer engine, so reach for these on your own elements.
+
+- **Always call it**, also without options: `{@attach scrollFocusable()}`.
+- **On a component too**: `<Button {@attach longpress({ onlongpress: open })}>` works on every component that spreads its attributes on one element.
+- **Handlers are options** (`onlongpress`, `onswipeaction`, `oncopy`), typed with the event they receive.
+- **Options can read state**: when it changes, the behavior is detached and attached again with the new options.
+
+`use:name={options}` from earlier versions still works on elements, with the events as attributes (`onlongpress={…}`). Svelte 5.62 and later warn about `use:`, so write new code with `{@attach}`. To give an action of your own both spellings, wrap it: `attachable((node, options) => ({ destroy() {} }))`.
 
 <Demo title="clickOutside" description="Calls the handler for every click that lands outside the element. It listens on the capture phase of `document`." src={ClickOutsideSrc}><ClickOutside client:visible /></Demo>
 <Demo title="focusTrap" description="Keeps Tab and Shift+Tab inside the element while enabled." src={FocusTrapSrc}><FocusTrap client:visible /></Demo>
 <Demo title="autofocus" description="Focuses the element when it mounts." src={AutofocusSrc}><Autofocus client:visible /></Demo>
-<Demo title="clipboard" description="Copies the given text on click and dispatches a copy event (listen with `oncopy`) once the copy succeeded." src={ClipboardSrc}><Clipboard client:visible /></Demo>
-<Demo title="longpress" description="Dispatches a longpress event (listen with `onlongpress`) after a touch or pen is held still for the given duration. A scroll, a drag beyond `slop` or `pointercancel` cancels it; `detail` is `{ x, y, pointerType }`." src={LongpressSrc}><Longpress client:visible /></Demo>
+<Demo title="clipboard" description="Copies the given text on click and calls `oncopy` with the copy event once the copy succeeded." src={ClipboardSrc}><Clipboard client:visible /></Demo>
+<Demo title="longpress" description="Calls `onlongpress` with the longpress event after a touch or pen is held still for the given duration. A scroll, a drag beyond `slop` or `pointercancel` cancels it; `detail` is `{ x, y, pointerType }`." src={LongpressSrc}><Longpress client:visible /></Demo>
 
 ## Swipe a row, then undo
 
@@ -45,7 +52,7 @@ Actions attach behavior to a plain element with `use:`. They are exported from `
   }
 </script>
 
-<li use:swipeAction onswipeaction={archive}>
+<li {@attach swipeAction({ onswipeaction: archive })}>
   {notice.title}
   <button data-ca-swipe-fallback>Archive</button>
 </li>
@@ -60,7 +67,7 @@ Actions attach behavior to a plain element with `use:`. They are exported from `
   import { edgeSwipeBack } from "@codeatlasdev/ui/actions";
 </script>
 
-<div class="app" use:edgeSwipeBack>…</div>
+<div class="app" {@attach edgeSwipeBack()}>…</div>
 ```
 
 An installed app (home-screen iOS, a PWA window) has no browser Back. In that display mode, a drag from the start edge (the first 20px) across a third of the width calls `onback`, by default `history.back()`, which closes an open Sheet through the overlay history. A vertical drag is a scroll and does not go back. In a normal tab it adds nothing. The edge is a fixed strip (`[data-ca-edge-swipe]`, `touch-action: pan-y`), so keep tap targets off those 20px. Keyboard and screen reader users keep the Back button (`PageBack`).
@@ -72,12 +79,12 @@ An installed app (home-screen iOS, a PWA window) has no browser Back. In that di
   import { spatialNav, scannerInput } from "@codeatlasdev/ui/actions";
 </script>
 
-<main use:spatialNav={{ autofocus: true, onback: () => goto("/") }}>
+<main {@attach spatialNav({ autofocus: true, onback: () => goto("/") })}>
   <button>Orders</button>
   <button>Stock</button>
 </main>
 
-<div use:scannerInput={{ onScan: (code) => lookup(code) }}>…</div>
+<div {@attach scannerInput({ onScan: (code) => lookup(code) })}>…</div>
 ```
 
 `spatialNav` is for a screen driven by a TV remote or the arrows of a keyboard. An arrow moves focus to the nearest focusable item on that side: an item in the same row or column always wins over one that is nearer but off the line, and without one the nearest diagonal counts the sideways miss twice. At the edge nothing moves and the page does not scroll. Enter clicks a focused element that does not click itself (a card with `tabindex="0"`); a button, link or field keeps its own Enter. Escape, and the Back key of a TV browser, call `onback` (default `history.back()`), unless something already handled the key, so an open Dialog closes first. A text field keeps its left and right arrows until the caret is at the edge; `textarea` and editable content keep all four. Disabled, hidden and `inert` items are skipped; `data-ca-spatial` with `tabindex="-1"` makes an element a target that is not a Tab stop. Combine it with `data-ca-scale="tv"` (see TV scale).
@@ -85,20 +92,21 @@ An installed app (home-screen iOS, a PWA window) has no browser Back. In that di
 `scannerInput` reads a barcode reader that types like a keyboard (keyboard wedge). A code is the characters that arrive less than `maxGap` ms apart (50), ended by Enter or Tab (`terminators`), at least `minLength` long (3): `onScan` runs once with it and the terminator is swallowed, so a form is not submitted. A person typing never reaches that speed, a held key and shortcuts are ignored, and while a text field, `textarea`, `select` or editable content has focus the keys are left alone, so a scan into a search box lands in the box. The element only scopes the lifetime: keys are read on the document.
 
 <Props for="none" title="Actions" rows={[
-  { name: "clickOutside", type: "Action<HTMLElement, () => void>", description: "Calls the handler when a click lands outside the element." },
-  { name: "focusTrap", type: "Action<HTMLElement, boolean>", description: "Traps Tab focus inside the element while the parameter is true." },
-  { name: "autofocus", type: "Action<HTMLElement, { touch?: boolean } | undefined>", description: "Focuses the element on mount without scrolling. On touch devices it only focuses when primeKeyboard() ran in the opening gesture; pass { touch: true } to focus anyway." },
-  { name: "clipboard", type: "Action<HTMLElement, string>", description: "Copies the text to the clipboard on click and, once the copy succeeded, dispatches a copy CustomEvent with the text as detail. Nothing is dispatched when the Clipboard API is unavailable, for example on a non-HTTPS page." },
-  { name: "longpress", type: "Action<HTMLElement, number | { duration?, slop?, pointerTypes?, preventClick? }>", description: "Dispatches a longpress CustomEvent after the pointer is held still for `duration` ms (a number is the duration; default 500). Releasing, leaving, `pointercancel` (the browser took the gesture to scroll) or moving more than `slop` px (default 10) cancels it. Touch and pen only by default (`pointerTypes`; a mouse has the context menu). `event.detail` is `{ x, y, pointerType }`. The click that follows a fired press is swallowed once (`preventClick`, default true). `ContextMenu` uses it." },
-  { name: "pressable", type: "Action<HTMLElement, number | undefined>", description: "Press feedback for a tappable element that is not a `Button` (a mood picker, a message action): on a touch screen (`hover: none`) it shrinks while pressed and returns on release, leave or `pointercancel`. The scale is the argument, else `--ca-press-scale` on the element, else 0.97 (Button's). A hovering pointer or `prefers-reduced-motion: reduce` leaves the transform alone. Add `transition: scale var(--ca-duration-press)` for a smooth press." },
-  { name: "swipeAction", type: "Action<HTMLElement, { threshold?, maxDrift?, pointerTypes? }>", description: "Fires a swipeaction CustomEvent (listen with `onswipeaction`; `detail.source` is swipe or button) when a touch or pen drags the row threshold px (default 96) against the reading direction with at most maxDrift px (default 24) of vertical drift. The row follows the finger (translate, --ca-swipe-progress) and springs back. A descendant with data-ca-swipe-fallback fires the same event on click: the keyboard path." },
-  { name: "undoable", type: "(message: string, onUndo: () => void, opts?: { duration?, label? }) => string", description: "Helper, not an action. Shows a toast with one Undo button (5000 ms by default; the label follows the locale) and returns its id. Undo runs onUndo." },
-  { name: "edgeSwipeBack", type: "Action<HTMLElement, { onback?, edge?, fraction? }>", description: "In standalone display mode only: a drag from the start edge (edge px, default 20) across fraction of the width (default 1/3), mostly sideways, calls onback (default history.back()). Appends a fixed [data-ca-edge-swipe] strip; sets data-ca-swiping-back and --ca-swipe-progress on the element while dragging. Touch and pen only." },
-  { name: "heartbeat", type: "Action<Element, { url, intervalMs?, pauseHidden?, onerror? }>", description: "POSTs url at once and every intervalMs (30000) with keepalive, never two at a time, so the server knows this person is here. With pauseHidden (default true) a hidden tab sends nothing and showing it beats again at once. A failed beat (network error or non-2xx) goes to onerror and the next still goes out. See Presence." },
-  { name: "spatialNav", type: "Action<HTMLElement, { selector?, onback?, autofocus? } | undefined>", description: "Remote-control navigation: arrows move focus to the nearest item on that side, Enter clicks a focused non-button, Escape or the TV Back key calls onback (default history.back()) unless the key was already handled. Text fields keep their caret keys until the caret reaches the edge. `selector` replaces the default focus targets, `autofocus` focuses the first item on mount." },
-  { name: "scannerInput", type: "Action<HTMLElement, { onScan, terminators?, maxGap?, minLength? }>", description: "Calls onScan(code) once for a burst of characters less than maxGap ms apart (default 50) ended by a terminator (default Enter and Tab) and at least minLength long (default 3). The terminator of a scan is swallowed. Slow typing, held keys, shortcuts and anything typed while a text field, textarea, select or editable content has focus never count." },
-  { name: "scrollFocusable", type: "Action<HTMLElement>", description: "Makes a scroll container keyboard-reachable only while it overflows: sets tabindex=\"0\" when the content is wider or taller than the box and removes it otherwise. SimpleTable and ScrollArea use it." },
-  { name: "keyboardAware", type: "Action<HTMLElement>", description: "Pads the element's bottom by --ca-kb-inset and scrolls the focused field into view when the on-screen keyboard opens. Use on composers and sticky action bars." },
-  { name: "primeKeyboard", type: "() => void", description: "Helper, not an action. Call synchronously in the tap handler that opens a view with an autofocused field so iOS and Android open the on-screen keyboard. No-op with a fine pointer." },
+  { name: "clickOutside", type: "Attachable<HTMLElement, () => void>", description: "Calls the handler when a click lands outside the element." },
+  { name: "focusTrap", type: "Attachable<HTMLElement, boolean>", description: "Traps Tab focus inside the element while the parameter is true." },
+  { name: "autofocus", type: "Attachable<HTMLElement, { touch?: boolean } | undefined>", description: "Focuses the element on mount without scrolling. On touch devices it only focuses when primeKeyboard() ran in the opening gesture; pass { touch: true } to focus anyway." },
+  { name: "clipboard", type: "Attachable<HTMLElement, string | { text, oncopy? }>", description: "Copies the text to the clipboard on click and, once the copy succeeded, dispatches a copy CustomEvent with the text as detail and calls oncopy with it. Nothing happens when the Clipboard API is unavailable, for example on a non-HTTPS page." },
+  { name: "longpress", type: "Attachable<HTMLElement, number | { duration?, slop?, pointerTypes?, preventClick?, onlongpress? }>", description: "Dispatches a longpress CustomEvent and calls onlongpress with it after the pointer is held still for `duration` ms (a number is the duration; default 500). Releasing, leaving, `pointercancel` (the browser took the gesture to scroll) or moving more than `slop` px (default 10) cancels it. Touch and pen only by default (`pointerTypes`; a mouse has the context menu). `event.detail` is `{ x, y, pointerType }`. The click that follows a fired press is swallowed once (`preventClick`, default true). `ContextMenu` uses it." },
+  { name: "pressable", type: "Attachable<HTMLElement, number | undefined>", description: "Press feedback for a tappable element that is not a `Button` (a mood picker, a message action): on a touch screen (`hover: none`) it shrinks while pressed and returns on release, leave or `pointercancel`. The scale is the argument, else `--ca-press-scale` on the element, else 0.97 (Button's). A hovering pointer or `prefers-reduced-motion: reduce` leaves the transform alone. Add `transition: scale var(--ca-duration-press)` for a smooth press." },
+  { name: "swipeAction", type: "Attachable<HTMLElement, { threshold?, maxDrift?, pointerTypes?, onswipeaction? }>", description: "Fires a swipeaction CustomEvent (and calls `onswipeaction` with it; `detail.source` is swipe or button) when a touch or pen drags the row threshold px (default 96) against the reading direction with at most maxDrift px (default 24) of vertical drift. The row follows the finger (translate, --ca-swipe-progress) and springs back. A descendant with data-ca-swipe-fallback fires the same event on click: the keyboard path." },
+  { name: "undoable", type: "(message: string, onUndo: () => void, opts?: { duration?, label? }) => string", description: "Helper, not an attachment. Shows a toast with one Undo button (5000 ms by default; the label follows the locale) and returns its id. Undo runs onUndo." },
+  { name: "edgeSwipeBack", type: "Attachable<HTMLElement, { onback?, edge?, fraction? }>", description: "In standalone display mode only: a drag from the start edge (edge px, default 20) across fraction of the width (default 1/3), mostly sideways, calls onback (default history.back()). Appends a fixed [data-ca-edge-swipe] strip; sets data-ca-swiping-back and --ca-swipe-progress on the element while dragging. Touch and pen only." },
+  { name: "heartbeat", type: "Attachable<Element, { url, intervalMs?, pauseHidden?, onerror? }>", description: "POSTs url at once and every intervalMs (30000) with keepalive, never two at a time, so the server knows this person is here. With pauseHidden (default true) a hidden tab sends nothing and showing it beats again at once. A failed beat (network error or non-2xx) goes to onerror and the next still goes out. See Presence." },
+  { name: "spatialNav", type: "Attachable<HTMLElement, { selector?, onback?, autofocus? } | undefined>", description: "Remote-control navigation: arrows move focus to the nearest item on that side, Enter clicks a focused non-button, Escape or the TV Back key calls onback (default history.back()) unless the key was already handled. Text fields keep their caret keys until the caret reaches the edge. `selector` replaces the default focus targets, `autofocus` focuses the first item on mount." },
+  { name: "scannerInput", type: "Attachable<HTMLElement, { onScan, terminators?, maxGap?, minLength? }>", description: "Calls onScan(code) once for a burst of characters less than maxGap ms apart (default 50) ended by a terminator (default Enter and Tab) and at least minLength long (default 3). The terminator of a scan is swallowed. Slow typing, held keys, shortcuts and anything typed while a text field, textarea, select or editable content has focus never count." },
+  { name: "scrollFocusable", type: "Attachable<HTMLElement>", description: "Makes a scroll container keyboard-reachable only while it overflows: sets tabindex=\"0\" when the content is wider or taller than the box and removes it otherwise. SimpleTable and ScrollArea use it." },
+  { name: "keyboardAware", type: "Attachable<HTMLElement>", description: "Pads the element's bottom by --ca-kb-inset and scrolls the focused field into view when the on-screen keyboard opens. Use on composers and sticky action bars." },
+  { name: "attachable", type: "(action: (node, options) => void | { update?, destroy? }) => Attachable", description: "Gives an action of your own both spellings: `{@attach name(options)}` and `use:name={options}`. The action runs untracked: state it reads on its own does not attach it again." },
+  { name: "primeKeyboard", type: "() => void", description: "Helper, not an attachment. Call synchronously in the tap handler that opens a view with an autofocused field so iOS and Android open the on-screen keyboard. No-op with a fine pointer." },
   { name: "focusTextField", type: "(el: HTMLElement | null | undefined, force?: boolean) => boolean", description: "Helper used by autofocus. Focuses the element with a fine pointer, or on touch only after primeKeyboard(). Returns whether it focused." },
 ]} />

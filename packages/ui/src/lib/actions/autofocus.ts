@@ -1,4 +1,4 @@
-import type { Action } from "svelte/action";
+import { attachable } from "./attachable.js";
 
 // iOS only opens the on-screen keyboard for focus() called synchronously inside a
 // user gesture. Focus moved later (on mount, in rAF, after a transition) lands on the
@@ -35,13 +35,6 @@ export function primeKeyboard(): void {
 }
 
 /**
- * Focuses the element on mount without scrolling the page.
- * On touch devices it only focuses when the keyboard was primed in the opening gesture
- * (see primeKeyboard); otherwise it leaves focus alone instead of half-focusing a field
- * with no keyboard. Pass `{ touch: true }` to focus anyway (e.g. hardware keyboards).
- * @example `<input use:autofocus>`
- */
-/**
  * Focus a text field the way autofocus does: always with a fine pointer, on touch only
  * when the keyboard was primed in the opening gesture. Returns whether it focused.
  */
@@ -53,13 +46,19 @@ export function focusTextField(el: HTMLElement | null | undefined, force = false
 	return true;
 }
 
-/** Svelte action: focuses the element on mount without scrolling. On touch it only focuses when `primeKeyboard()` ran in the opening gesture (`{ touch: true }` forces it). Usage: `<input use:autofocus>`. */
-export const autofocus: Action<HTMLElement, { touch?: boolean } | undefined> = (node, opts) => {
-	// Defer so parent mount (and portals/transitions) finish first.
-	const id = requestAnimationFrame(() => focusTextField(node, opts?.touch));
-	return {
-		destroy() {
-			cancelAnimationFrame(id);
-		},
-	};
-};
+/**
+ * Focuses the element on mount without scrolling. On touch it only focuses when `primeKeyboard()` ran in the
+ * opening gesture, instead of half-focusing a field with no keyboard; `{ touch: true }` forces it.
+ * @example `<input {@attach autofocus()}>`
+ */
+export const autofocus = /* @__PURE__ */ attachable<HTMLElement, { touch?: boolean } | undefined>(
+	(node, opts) => {
+		// Defer so parent mount (and portals/transitions) finish first.
+		const id = requestAnimationFrame(() => focusTextField(node, opts?.touch));
+		return {
+			destroy() {
+				cancelAnimationFrame(id);
+			},
+		};
+	}
+);

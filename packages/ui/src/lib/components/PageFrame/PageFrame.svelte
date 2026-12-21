@@ -260,7 +260,7 @@
       <div class="ca-page-frame__toolbar">{@render toolbar()}</div>
     {/if}
     <!-- Keyboard-scrollable while it overflows (scrollFocusable); named so the tab stop is announced. -->
-    <div class="ca-page-frame__body" data-padded={padded ? '' : undefined} data-aside={mode === 'page' && aside ? '' : undefined} role="group" aria-label={labelText} use:scrollFocusable>
+    <div class="ca-page-frame__body" data-padded={padded ? '' : undefined} data-aside={mode === 'page' && aside ? '' : undefined} role="group" aria-label={labelText} {@attach scrollFocusable()}>
       {#if mode === 'page' && aside}
         <AsideSplit {aside} {asideLabel} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-page-frame__aside" defaultLabel={t().pageFrame.aside}>
           <div>{@render children?.()}</div>

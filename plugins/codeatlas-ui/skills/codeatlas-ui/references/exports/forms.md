@@ -158,7 +158,13 @@ function isValidTime(text: string): boolean
 Formats an `<input>` live with a pure mask function, keeping the caret at the same digit position. When the masked text differs from what the browser produced, the original `input` event is swallowed and a fresh one is dispatched, so `bind:value` / `oninput` listeners see the masked value exactly once (never the raw text).
 
 ```ts
-const mask: Action<HTMLInputElement, (raw: string) => string, Record<never, any>>
+const mask: Attachable<HTMLInputElement, (raw: string) => string>
+```
+
+Example:
+
+```svelte
+<input {@attach mask(maskCPF)} />
 ```
 
 ## maskCEP
@@ -255,7 +261,7 @@ function moveFocal(f: CropFocal, dx: number, dy: number, step?: number): CropFoc
 
 `import { parseAmountToCents } from "@codeatlasdev/ui/forms"`
 
-Parse an amount the way a person types or pastes it, into integer minor units. Unlike `parseInputToCents`, digits without a decimal separator are whole units, not a digit stream: - The locale's decimal separator starts the fraction (`"12,5"` → 1250, `"1.234,56"` → 123456 in pt-BR); extra fraction digits are truncated, a 0-decimal currency drops them. - The locale's group separator is ignored (`"1.234"` → 123400 in pt-BR, `"1,234"` → 123400 in en-US), and so are the currency symbol, spaces and letters. - Without the locale's decimal separator, a single `.` or `,` followed by 1 to `decimals` digits other than exactly 3 is read as the decimal point of a keypad from another locale (`"12.5"` → 1250 in pt-BR). Three digits after it are always a thousands group. A `-` (or U+2212) anywhere yields a negative value.
+Parse an amount the way a person types or pastes it, into integer minor units. Unlike `parseInputToCents`, digits without a decimal separator are whole units, not a digit stream: - The locale's decimal separator starts the fraction (`"12,5"` → 1250, `"1.234,56"` → 123456 in   pt-BR); extra fraction digits are truncated, a 0-decimal currency drops them. - The locale's group separator is ignored (`"1.234"` → 123400 in pt-BR, `"1,234"` → 123400 in   en-US), and so are the currency symbol, spaces and letters. - Without the locale's decimal separator, a single `.` or `,` followed by 1 to `decimals` digits   other than exactly 3 is read as the decimal point of a keypad from another locale   (`"12.5"` → 1250 in pt-BR). Three digits after it are always a thousands group. A `-` (or U+2212) anywhere yields a negative value.
 
 ```ts
 function parseAmountToCents(text: string, options?: MoneyOptions): number
@@ -275,7 +281,7 @@ function parseDecimalBR(text: string): number
 
 `import { parseInputToCents } from "@codeatlasdev/ui/forms"`
 
-Parse user text into integer minor units. - Text containing the locale's decimal separator is read as a decimal (`"R$ 1.234,56"` → 123456 in pt-BR, `"$10.5"` → 1050 in en-US). Extra fraction digits are truncated. - Text without it is read as a plain digit stream whose last `decimals` digits are the fraction (`"123456"` → 123456), which is what a type-to-fill money input produces. - Currencies with 0 decimals drop any fraction (`"12.9"` → 12 in en-US). A leading `-` yields a negative value.
+Parse user text into integer minor units. - Text containing the locale's decimal separator is read as a decimal (`"R$ 1.234,56"` → 123456   in pt-BR, `"$10.5"` → 1050 in en-US). Extra fraction digits are truncated. - Text without it is read as a plain digit stream whose last `decimals` digits are the fraction   (`"123456"` → 123456), which is what a type-to-fill money input produces. - Currencies with 0 decimals drop any fraction (`"12.9"` → 12 in en-US). A leading `-` yields a negative value.
 
 ```ts
 function parseInputToCents(text: string, options?: MoneyOptions): number

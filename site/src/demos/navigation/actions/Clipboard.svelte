@@ -8,7 +8,7 @@
   }
 </script>
 
-<button use:clipboard={'bun add @codeatlasdev/ui'} oncopy={done} class="btn">
+<button {@attach clipboard({ text: 'bun add @codeatlasdev/ui', oncopy: done })} class="btn">
   {copied ? 'Copied!' : 'Copy install command'}
 </button>
 

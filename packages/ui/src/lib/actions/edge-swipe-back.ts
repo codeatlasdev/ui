@@ -1,6 +1,6 @@
-import type { Action } from "svelte/action";
 import { commits, trackDrag } from "../primitives/gesture.js";
 import { isStandalone } from "../pwa/detect.js";
+import { attachable } from "./attachable.js";
 
 export interface EdgeSwipeBackOptions {
 	/** Goes back. Default `history.back()`, which the overlay-history bridge turns into "close the open Sheet". */
@@ -21,12 +21,12 @@ export interface EdgeSwipeBackOptions {
  * covers `fraction` of the width, mostly sideways, calls `onback`; a vertical drag is a scroll and is ignored.
  * While it is dragged the root carries `data-ca-swiping-back` and `--ca-swipe-progress` (0 to 1).
  * Touch and pen only. Screen reader and keyboard users have the Back button (`PageBack`).
- * @example `<div class="app" use:edgeSwipeBack>…</div>`
+ * @example `<div class="app" {@attach edgeSwipeBack()}>…</div>`
  */
-export const edgeSwipeBack: Action<HTMLElement, EdgeSwipeBackOptions | undefined> = (
-	node,
-	param
-) => {
+export const edgeSwipeBack = /* @__PURE__ */ attachable<
+	HTMLElement,
+	EdgeSwipeBackOptions | undefined
+>((node, param) => {
 	if (!isStandalone()) return {};
 	let opts = param ?? {};
 	const rtl = getComputedStyle(node).direction === "rtl";
@@ -80,4 +80,4 @@ export const edgeSwipeBack: Action<HTMLElement, EdgeSwipeBackOptions | undefined
 			strip.remove();
 		},
 	};
-};
+});

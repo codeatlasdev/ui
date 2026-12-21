@@ -1,3 +1,4 @@
+import { attachable } from "../actions/attachable.js";
 import { canMove, easing, ms } from "./time.js";
 
 export interface EntranceOptions {
@@ -57,39 +58,43 @@ function whenSeen(node: Element, threshold: number, anims: Animation[]) {
  * Fades the element in and up once, when 15% of it first enters the viewport. Plays once, ignores
  * `prefers-reduced-motion: reduce` by not animating at all, and shows the element as it is without
  * JavaScript.
- * @example `<section use:reveal>` · `<section use:reveal={{ threshold: 0.4, y: 16 }}>`
+ * @example `<section {@attach reveal()}>` · `<section {@attach reveal({ threshold: 0.4, y: 16 })}>`
  */
-export function reveal(node: HTMLElement, options: RevealOptions = {}) {
-	if (!canMove(node)) return;
-	const anim = entrance(node, options);
-	if (!anim) return;
-	const stop = whenSeen(node, options.threshold ?? 0.15, [anim]);
-	return {
-		destroy() {
-			stop();
-			anim.cancel();
-		},
-	};
-}
+export const reveal = /* @__PURE__ */ attachable<HTMLElement, RevealOptions | undefined>(
+	(node, options = {}) => {
+		if (!canMove(node)) return;
+		const anim = entrance(node, options);
+		if (!anim) return;
+		const stop = whenSeen(node, options.threshold ?? 0.15, [anim]);
+		return {
+			destroy() {
+				stop();
+				anim.cancel();
+			},
+		};
+	}
+);
 
 /**
  * Cascades the children of the element: each fades in and up 40 ms after the one before it.
  * Children present when the action runs take part. Reduced motion shows them all at once.
- * @example `<ul use:stagger>` · `<ul use:stagger={{ step: 80, on: 'view' }}>`
+ * @example `<ul {@attach stagger()}>` · `<ul {@attach stagger({ step: 80, on: 'view' })}>`
  */
-export function stagger(node: HTMLElement, options: StaggerOptions = {}) {
-	if (!canMove(node)) return;
-	const step = options.step ?? 40;
-	const anims = [...node.children].flatMap((child, i) => {
-		const a = entrance(child as HTMLElement, options, i * step);
-		return a ? [a] : [];
-	});
-	const stop = options.on === "view" ? whenSeen(node, 0.15, anims) : undefined;
-	if (!stop) for (const a of anims) a.play();
-	return {
-		destroy() {
-			stop?.();
-			for (const a of anims) a.cancel();
-		},
-	};
-}
+export const stagger = /* @__PURE__ */ attachable<HTMLElement, StaggerOptions | undefined>(
+	(node, options = {}) => {
+		if (!canMove(node)) return;
+		const step = options.step ?? 40;
+		const anims = [...node.children].flatMap((child, i) => {
+			const a = entrance(child as HTMLElement, options, i * step);
+			return a ? [a] : [];
+		});
+		const stop = options.on === "view" ? whenSeen(node, 0.15, anims) : undefined;
+		if (!stop) for (const a of anims) a.play();
+		return {
+			destroy() {
+				stop?.();
+				for (const a of anims) a.cancel();
+			},
+		};
+	}
+);

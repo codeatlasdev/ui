@@ -34,7 +34,7 @@ Documents try these values: CPF `123.456.789-09` is valid and `111.111.111-11` i
 
 <Demo title="Documents and dates" description="CPF, CNPJ, a mask that switches after 11 digits, a birth date and RG." src={DocumentsSrc}><Documents client:visible /></Demo>
 <Demo title="Phone and CEP" description="PhoneField binds E.164 (+55...) while showing the masked form. CepField resolves an address through onlookup. Try 01310-100." src={PhoneCepSrc}><PhoneCep client:visible /></Demo>
-<Demo title="use:mask action" description="Apply any pure mask to a plain input. The caret stays on the same digit." src={MaskActionSrc}><MaskAction client:visible /></Demo>
+<Demo title="mask on a plain input" description="Apply any pure mask to a plain input. The caret stays on the same digit." src={MaskActionSrc}><MaskAction client:visible /></Demo>
 
 <Props for="MaskedField" title="MaskedField props" rows={[
   { name: "mask", type: "(raw: string) => string", description: "Required. Pure formatter applied while typing, for example maskCPF." },
@@ -73,7 +73,7 @@ Documents try these values: CPF `123.456.789-09` is valid and `111.111.111-11` i
   { name: "maskCPF / maskCNPJ / maskCPFCNPJ", type: "(raw: string) => string", description: "Document masks. maskCPFCNPJ switches after 11 digits." },
   { name: "maskDateBR / maskRG / maskCEP / maskPhoneBR", type: "(raw: string) => string", description: "Date (dd/mm/yyyy), RG, CEP and Brazilian phone masks." },
   { name: "isValidCPF / isValidCNPJ / isValidDateBR", type: "(value: string) => boolean", description: "Validators for use in validate." },
-  { name: "mask", type: "Action<HTMLInputElement, (raw: string) => string>", description: "Svelte action that applies a mask to any input." },
+  { name: "mask", type: "Attachable<HTMLInputElement, (raw: string) => string>", description: "Applies a mask to any input: `{@attach mask(maskCPF)}`." },
 ]} />
 
 To show a stored phone outside a field (a table cell, a card), `formatPhone` from `@codeatlasdev/ui/utils/format` writes the E.164 value of `PhoneField` with the same mask, and `phoneDigits` turns masked or international text into the national digits; see [Internationalization](/docs/getting-started/formatting/#copy-plurals-phones-companies-and-months).

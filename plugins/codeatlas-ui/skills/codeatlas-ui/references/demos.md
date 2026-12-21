@@ -28,7 +28,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 021 | Images only and disabled | inputs/file-upload | FileUpload |
 | 022 | Role filter | inputs/filter-group | FilterGroup |
 | 023 | Documents and dates | inputs/masked-field | MaskedField |
-| 024 | use:mask action | inputs/masked-field |  |
+| 024 | mask on a plain input | inputs/masked-field |  |
 | 025 | Phone and CEP | inputs/masked-field | CepField, PhoneField |
 | 026 | Min, max, negative, error and disabled | inputs/money-input | MoneyInput |
 | 027 | Currency and locale | inputs/money-input | MoneyInput |

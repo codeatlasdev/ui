@@ -126,7 +126,7 @@
 <div
 	{...rest}
 	bind:this={root}
-	use:scrollFocusable
+	{@attach scrollFocusable()}
 	class="ca-ptr {className}"
 	data-state={refreshing ? "refreshing" : pulling ? (ready ? "ready" : "pulling") : "idle"}
 	aria-busy={refreshing || undefined}

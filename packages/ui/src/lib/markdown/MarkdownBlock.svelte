@@ -54,7 +54,7 @@
         {/each}
       </svelte:element>
     {:else if b.t === 'table'}
-      <div class="ca-table-wrap" use:scrollFocusable>
+      <div class="ca-table-wrap" {@attach scrollFocusable()}>
         <table>
           <thead>
             <tr>

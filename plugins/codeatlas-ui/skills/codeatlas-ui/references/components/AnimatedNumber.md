@@ -12,7 +12,7 @@ The installed package outranks this file: `get_component("AnimatedNumber")` (MCP
 | `duration?` | `number` | `700` | Count time in ms (ease-out cubic). Default 700. |
 | `format?` | `CountFormat \| ((n: number) => string)` |  | How the number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`), `'percent'` (the value is in percent points), or a function that writes it yourself. |
 | `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
-| `flash?` | `boolean` | `false` | Flash the number for 1.2 s when `value` changes (the `liveFlash` action). Default false. |
+| `flash?` | `boolean` | `false` | Flash the number for 1.2 s when `value` changes (`liveFlash`). Default false. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children'>`

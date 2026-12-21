@@ -22,12 +22,12 @@ Three rules hold for every effect here:
   onMount(() => slideMarkers());   // once, in the root layout
 </script>
 
-<section use:reveal>Seen once, when 15% of it is on screen</section>
-<ul use:stagger>{#each rows as r}<li>{r}</li>{/each}</ul>
+<section {@attach reveal()}>Seen once, when 15% of it is on screen</section>
+<ul {@attach stagger()}>{#each rows as r}<li>{r}</li>{/each}</ul>
 {#if open}<div in:fadeIn>Rises 8px while it fades in</div>{/if}
 
 <AnimatedNumber value={revenue} format="currency" currency="BRL" flash />
-<td use:liveFlash={row.total}>{row.total}</td>
+<td {@attach liveFlash(() => row.total)}>{row.total}</td>
 
 <button onclick={() => celebrate({ key: "first-goal" })}>Goal reached</button>
 ```
@@ -58,11 +58,11 @@ Without the call every marker keeps its look and its jump. A disabled tab keeps 
 `celebrate()` draws 120 confetti particles on a canvas of its own and removes the canvas when it ends (about 2.8 s). The engine is a dynamic import, loaded the first time it runs, so it is not in your initial bundle. It draws nothing under reduced motion. `key` makes a milestone celebrate once: a second call, such as an effect that ran twice, does nothing, also after the first burst ended. `once` takes the place where seen keys live (a `Set`, or a persisted store with `has` and `add`) so a reload does not celebrate again.
 
 <Props for="none" title="Actions and functions" rows={[
-  { name: "reveal", type: "Action<HTMLElement, { threshold?, y?, duration? }>", description: "Fades in and up once when `threshold` (default 0.15) of the element is in view." },
-  { name: "stagger", type: "Action<HTMLElement, { step?, on?, y?, duration? }>", description: "Entrance of each child, `step` ms (default 40) after the previous. `on` is `mount` (default) or `view`." },
+  { name: "reveal", type: "Attachable<HTMLElement, { threshold?, y?, duration? }>", description: "Fades in and up once when `threshold` (default 0.15) of the element is in view." },
+  { name: "stagger", type: "Attachable<HTMLElement, { step?, on?, y?, duration? }>", description: "Entrance of each child, `step` ms (default 40) after the previous. `on` is `mount` (default) or `view`." },
   { name: "fadeIn", type: "(node, { y?, delay?, duration? }) => TransitionConfig", description: "Svelte transition: opacity and an 8 px rise over `--ca-duration-base`; no duration under reduced motion." },
   { name: "slideMarkers", type: "() => () => void", description: "Turns on the sliding of the rail and panel pips, the bottom bar indicator, the Tabs marker and the panel content swap. Returns the cleanup." },
-  { name: "liveFlash", type: "Action<HTMLElement, unknown>", description: "Flashes for 1.2 s when the parameter changes. Sets `data-ca-flash` while it plays." },
+  { name: "liveFlash", type: "(value: () => unknown) => Attachment<HTMLElement>", description: "Flashes for 1.2 s when the value the getter reads changes. Sets `data-ca-flash` while it plays." },
   { name: "celebrate", type: "(options?) => Promise<{ particles, done, cancel } | undefined>", description: "Confetti on a canvas. Options: `particles` (120), `spread` (80), `origin`, `colors`, `key`, `once`. Resolves `undefined` when nothing ran." },
 ]} />
 

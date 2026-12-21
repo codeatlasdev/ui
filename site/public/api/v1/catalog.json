@@ -2022,13 +2022,13 @@
 			"group": "inputs",
 			"page": "masked-field",
 			"variant": "MaskAction",
-			"slug": "use-mask-action",
-			"title": "use:mask action",
+			"slug": "mask-on-a-plain-input",
+			"title": "mask on a plain input",
 			"description": "Apply any pure mask to a plain input. The caret stays on the same digit.",
 			"summary": "A native input masked with the mask action, showing the bound value below.",
 			"use": "Adding input masking to a custom or third-party input that is not a MaskedField.",
 			"spec": [
-				"`use:mask={maskCPF}` on a plain `<input` with `bind:value`",
+				"`{@attach mask(maskCPF)}` on a plain `<input` with `bind:value`",
 				"`placeholder=\"000.000.000-00\"` and `inputmode=\"numeric\"`",
 				"`<label class=\"lbl\" for=\"mask-action-input\">` is linked to `id=\"mask-action-input\"`",
 				"Output line prints `value = {value || '–'}`"
@@ -2093,7 +2093,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/masked-field#use-mask-action",
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/masked-field#mask-on-a-plain-input",
 			"needs": "@codeatlasdev/ui@5.0.0"
 		},
 		{
@@ -12278,7 +12278,7 @@
 			"summary": "An input that receives focus on mount, with a button that remounts it through a keyed block.",
 			"use": "Dialogs, inline editors and search fields where the first field should take focus as soon as it appears.",
 			"spec": [
-				"`use:autofocus` imported from `@codeatlasdev/ui/actions` on a native `<input`",
+				"`{@attach autofocus()}` imported from `@codeatlasdev/ui/actions` on a native `<input`",
 				"Input has `placeholder=\"Focused on mount\"` and `aria-label=\"Autofocused input\"`",
 				"`let key = $state(0)` drives `{#key key}` around the input",
 				"`<Button onclick={() => key++}>Remount input</Button>` remounts the input so focus is applied again"
@@ -12365,7 +12365,7 @@
 			"summary": "A box that counts how many clicks land outside it using the clickOutside action.",
 			"use": "Closing popovers, dropdowns and inline editors when the user clicks elsewhere on the page.",
 			"spec": [
-				"`use:clickOutside={() => count++}` imported from `@codeatlasdev/ui/actions` on a `div` with `class=\"box\"`",
+				"`{@attach clickOutside(() => count++)}` imported from `@codeatlasdev/ui/actions` on a `div` with `class=\"box\"`",
 				"`let count = $state(0)` is incremented by the callback",
 				"Box text: Click inside this area, then click outside.",
 				"Counter shown as `Outside clicks: {count}`"
@@ -12438,12 +12438,12 @@
 			"variant": "Clipboard",
 			"slug": "clipboard",
 			"title": "clipboard",
-			"description": "Copies the given text on click and dispatches a copy event (listen with `oncopy`) once the copy succeeded.",
+			"description": "Copies the given text on click and calls `oncopy` with the copy event once the copy succeeded.",
 			"summary": "A native button that copies an install command to the clipboard and shows a Copied! label for two seconds.",
 			"use": "Copy-to-clipboard affordances for install commands, API keys and share links.",
 			"spec": [
-				"`use:clipboard={'bun add @codeatlasdev/ui'}` imported from `@codeatlasdev/ui/actions` on a native `<button`",
-				"`oncopy={done}` sets `copied = true` and resets it with `setTimeout(() => (copied = false), 2000)`",
+				"`{@attach clipboard({ text: 'bun add @codeatlasdev/ui', oncopy: done })}` imported from `@codeatlasdev/ui/actions` on a native `<button`",
+				"`done` sets `copied = true` and resets it with `setTimeout(() => (copied = false), 2000)`",
 				"Label switches with state: `{copied ? 'Copied!' : 'Copy install command'}`",
 				"`let copied = $state(false)`"
 			],
@@ -12519,7 +12519,7 @@
 			"summary": "A button that opens a box where Tab stays trapped among three buttons until Close is pressed.",
 			"use": "Modal-like surfaces such as dialogs, drawers and inline panels that must keep keyboard focus inside.",
 			"spec": [
-				"`use:focusTrap={open}` imported from `@codeatlasdev/ui/actions` on a `div` with `class=\"trap\"`",
+				"`{@attach focusTrap(open)}` imported from `@codeatlasdev/ui/actions` on a `div` with `class=\"trap\"`",
 				"`let open = $state(false)` toggled by `<Button onclick={() => (open = true)}>Open trap</Button>`",
 				"Trap is rendered inside `{#if open}` and holds Button A and Button B with `variant=\"outlined\"`",
 				"Close button uses `onclick={() => (open = false)}` to release the trap"
@@ -12602,12 +12602,12 @@
 			"variant": "Longpress",
 			"slug": "longpress",
 			"title": "longpress",
-			"description": "Dispatches a longpress event (listen with `onlongpress`) after a touch or pen is held still for the given duration. A scroll, a drag beyond `slop` or `pointercancel` cancels it; `detail` is `{ x, y, pointerType }`.",
+			"description": "Calls `onlongpress` with the longpress event after a touch or pen is held still for the given duration. A scroll, a drag beyond `slop` or `pointercancel` cancels it; `detail` is `{ x, y, pointerType }`.",
 			"summary": "A native button that fires a long-press handler after an 800ms hold and shows Long press! for 1.5 seconds.",
 			"use": "Touch and desktop shortcuts for secondary actions, such as selecting a row or opening a context menu.",
 			"spec": [
-				"`use:longpress={800}` imported from `@codeatlasdev/ui/actions` on a native `<button`",
-				"`onlongpress={done}` sets `fired = true` and resets it with `setTimeout(() => (fired = false), 1500)`",
+				"`{@attach longpress({ duration: 800, onlongpress: done })}` imported from `@codeatlasdev/ui/actions` on a native `<button`",
+				"`done` sets `fired = true` and resets it with `setTimeout(() => (fired = false), 1500)`",
 				"Label switches with state: `{fired ? 'Long press!' : 'Press and hold (800ms)'}`",
 				"`let fired = $state(false)`"
 			],
@@ -34228,7 +34228,7 @@
 			"summary": "A scrollable account form with three TextFields (work email, company, role) and a StickyActions bar with a stretched Continue button, wrapped in the keyboardAware action.",
 			"use": "A form that stays operable with the on-screen keyboard open: the page scrolls, the focused field comes into view and the action bar rides above the keyboard and the safe area.",
 			"spec": [
-				"`<form` with `use:keyboardAware` (from `@codeatlasdev/ui/actions`), `max-height: 24rem` and `overflow-y: auto`",
+				"`<form` with `{@attach keyboardAware()}` (from `@codeatlasdev/ui/actions`), `max-height: 24rem` and `overflow-y: auto`",
 				"`<TextField label=\"Work email\" type=\"email\" bind:value={email} autocomplete=\"email\" />`, then `Company` and `Role` fields with matching `autocomplete`",
 				"A filler `div` of at least `8rem` so the form scrolls",
 				"`<StickyActions align=\"stretch\">` holds `<Button variant=\"filled\" type=\"submit\">` whose label becomes `Sent` after submit"
@@ -37100,7 +37100,7 @@
 			"spec": [
 				"`createMenu()` makes the store and `<MenuHost {menu} />` renders it once",
 				"`oncontextmenu={(e) => menu.open(e, actions(m))}` opens at the pointer; the ⋯ button's click anchors the menu to the button",
-				"`onlongpress={(e) => menu.open(e.detail, actions(m))}` opens under the finger",
+				"`onlongpress: (e) => menu.open(e.detail, actions(m))` opens under the finger",
 				"Items carry `icon`, `shortcut`, a boolean `checked`, `children` for the Share submenu, `{ sep: true }` and `variant: 'destructive'`"
 			],
 			"tags": [

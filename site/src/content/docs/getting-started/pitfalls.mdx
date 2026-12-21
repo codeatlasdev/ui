@@ -10,7 +10,7 @@ Each entry says what goes wrong, what to do today and which issue tracks the lib
 
 ## 1. A sheet opened by touch lit up its close button (fixed in 5.0.0)
 
-Since 5.0.0 `Sheet`, `Dialog` and `Drawer` open with focus on the panel itself, like `AlertDialog`, `Lightbox` and `MobilePane`: nothing is drawn with `:focus-visible` after a tap (WebKit drew the ring on the close button), Tab reaches the close button, and a field marked with `use:autofocus` or the `autofocus` attribute still gets focus. Drop the `<div tabindex="-1" autofocus>` placed first in the content as a workaround. Issue: [#1229](https://github.com/codeatlasdev/ui/issues/1229).
+Since 5.0.0 `Sheet`, `Dialog` and `Drawer` open with focus on the panel itself, like `AlertDialog`, `Lightbox` and `MobilePane`: nothing is drawn with `:focus-visible` after a tap (WebKit drew the ring on the close button), Tab reaches the close button, and a field marked with `{@attach autofocus()}` or the `autofocus` attribute still gets focus. Drop the `<div tabindex="-1" autofocus>` placed first in the content as a workaround. Issue: [#1229](https://github.com/codeatlasdev/ui/issues/1229).
 
 ## 2. An attribute you pass is not in the DOM
 

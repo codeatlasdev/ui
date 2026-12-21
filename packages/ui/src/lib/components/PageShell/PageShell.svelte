@@ -154,7 +154,7 @@
   role={scroll || title ? 'region' : undefined}
   aria-labelledby={title ? titleId : undefined}
   tabindex={scroll ? 0 : undefined}
-  use:scrollFocusable
+  {@attach scrollFocusable()}
 >
   {#if title || description || actions || backHref || icon || count !== undefined || status || statusSkeleton || filters || view}
     <div class="ca-page-shell__header">
@@ -165,7 +165,7 @@
       <div class="ca-page-shell__meta">
         <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />
         {#if status || statusSkeleton}
-          <div class="ca-page-shell__status" role="group" aria-label={t().pageShell.status} use:scrollFocusable>
+          <div class="ca-page-shell__status" role="group" aria-label={t().pageShell.status} {@attach scrollFocusable()}>
             {#if statusSkeleton > 0}
               {#each { length: statusSkeleton } as _, i (i)}<Badge tone="neutral" size="md" skeleton>{'\u2007'.repeat(10)}</Badge>{/each}
             {:else}
@@ -197,7 +197,7 @@
         {@render children?.()}
       </div>
       {#if aside}
-        <aside class="ca-page-shell__aside" aria-label={asideLabel ?? t().pageShell.aside} use:scrollFocusable>
+        <aside class="ca-page-shell__aside" aria-label={asideLabel ?? t().pageShell.aside} {@attach scrollFocusable()}>
           {@render aside()}
         </aside>
       {/if}

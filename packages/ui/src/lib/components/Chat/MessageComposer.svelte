@@ -8,7 +8,7 @@
   import { composer as composerMessages } from '../../i18n/groups/composer.js';
   import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
-  import { keyboardAware as keyboardAwareAction } from '../../actions/keyboard-aware.js';
+  import { keyboardAware as padForKeyboard } from '../../actions/keyboard-aware.js';
   import { viewport } from '../../stores/viewport.svelte.js';
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
   import ComposerAttachment from './ComposerAttachment.svelte';
@@ -359,12 +359,6 @@
     void refresh();
   }
 
-  $effect(() => {
-    if (!keyboardAware || !root) return;
-    const action = keyboardAwareAction(root);
-    return () => action.destroy();
-  });
-
   const remaining = $derived(maxLength === undefined ? undefined : maxLength - value.length);
   const low = $derived(remaining !== undefined && remaining <= Math.max(10, (maxLength ?? 0) * 0.1));
   // Hidden, the counter also leaves the field's description: a screen reader hears it only near the limit (#1832).
@@ -379,6 +373,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div {...rest}
   bind:this={root}
+  {@attach keyboardAware && padForKeyboard()}
   class="ca-composer {className}"
   data-tone={tone === 'note' ? 'note' : undefined}
   data-dragging={dragging ? '' : undefined}

@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, jest } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import type { LongpressOptions } from "../../src/lib/actions/longpress.js";
 
 GlobalRegistrator.register();
 afterAll(() => GlobalRegistrator.unregister());
@@ -20,12 +21,12 @@ const ptr = (type: string, init: Record<string, unknown> = {}) =>
 		...init,
 	});
 
-function setup(param?: Parameters<typeof longpress>[1]) {
+function setup(param?: number | LongpressOptions) {
 	const node = document.createElement("div");
 	document.body.append(node);
 	const fired: CustomEvent[] = [];
 	node.addEventListener("longpress", (e) => fired.push(e as CustomEvent));
-	const act = longpress(node, param as never);
+	const act = longpress(node, param);
 	return { node, fired, act };
 }
 

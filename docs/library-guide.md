@@ -433,7 +433,7 @@ import { MaskedField, MoneyInput, PhoneField, CepField, mask,
 | `maskCPF` `maskCNPJ` `maskCPFCNPJ` `maskCEP` `maskPhoneBR` `maskDateBR` `maskRG` | Pure functions `(raw: string) => string` |
 | `isValidCPF` `isValidCNPJ` `isValidDateBR` | Validation (check digits / real date) |
 | `centsToDisplay(n, {currency, locale}?)` · `parseInputToCents(text, {currency, locale}?)` · `currencyDecimals(currency)` | `123456` ⇄ `"R$ 1.234,56"` (BRL / pt-BR default); `centsToDisplay(123456, {currency:"USD", locale:"en-US"})` → `"$1,234.56"` |
-| `use:mask={maskCPF}` | Action for a native `<input>`; preserves the cursor (counts digits before the caret) |
+| `{@attach mask(maskCPF)}` | For a native `<input>`; preserves the cursor (counts digits before the caret) |
 
 ```svelte
 <MaskedField label="CPF" mask={maskCPF} validate={(v) => (isValidCPF(v) ? undefined : "Invalid CPF")} bind:value={cpf} />

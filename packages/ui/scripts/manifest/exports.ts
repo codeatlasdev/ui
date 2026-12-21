@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import ts from "typescript";
 import { docProse, oneLine, propName } from "./ast.ts";
 import type { ManifestComponent } from "./components.ts";
+import { exportDoc } from "./export-doc.ts";
 import { API_ENTRIES, LIB } from "./paths.ts";
 
 export type ExportKind = "function" | "store" | "const" | "class" | "type";
@@ -16,6 +17,8 @@ export interface ManifestExport {
 	signature: string;
 	/** First paragraph of the JSDoc of the declaration (or of the comment right above it). */
 	description?: string;
+	/** The code of its `@example`. */
+	example?: string;
 	/** Fields of an exported interface (or object type alias): name, type, optionality, JSDoc. */
 	members?: ManifestExportMember[];
 	/** Source file relative to `src/lib`. */
@@ -30,24 +33,6 @@ export interface ManifestExportMember {
 }
 
 // ── non-component exports ─────────────────────────────────────────────────────
-
-/** Prose before the first `@tag` of the JSDoc attached to a declaration (a variable's doc sits on its statement). */
-function exportDoc(decl: ts.Declaration, sf: ts.SourceFile): string | undefined {
-	let node: ts.Node = decl;
-	if (ts.isBindingElement(node)) {
-		while (!ts.isVariableDeclaration(node)) node = node.parent;
-	}
-	if (ts.isVariableDeclaration(node)) node = node.parent.parent;
-	const own = ts.getJSDocCommentsAndTags(node).find(ts.isJSDoc);
-	if (own)
-		return docProse(
-			own
-				.getText(sf)
-				.replace(/^\/\*\*|\*\/$/g, "")
-				.replace(/^\s*\* ?/gm, "")
-		);
-	return undefined;
-}
 
 /** Fields of an interface or object type alias, with the JSDoc of each. Methods and index signatures are kept as written. */
 function exportMembers(
@@ -162,7 +147,11 @@ const MAX_TYPE = 100;
 
 /** A type as text: one line when short, otherwise an object type split one member per line. */
 function constType(type: ts.Type, at: ts.Node, checker: ts.TypeChecker): string {
-	const full = oneLine(checker.typeToString(type, at, TYPE_FLAGS));
+	// `Attachable`'s empty default says nothing.
+	const full = oneLine(checker.typeToString(type, at, TYPE_FLAGS)).replace(
+		/(Attachable<.*), Record<never, any>>/,
+		"$1>"
+	);
 	if (full.length <= MAX_TYPE) return full;
 	// An array or tuple has the array's methods as properties (and `__@iterator@<n>`, whose number changes per run).
 	if (checker.isArrayType(type) || checker.isTupleType(type)) return full;
@@ -222,14 +211,13 @@ export function extractExports(components: ManifestComponent[]): ExtractedExport
 			)
 				continue;
 			const { kind, signature } = exportSignature(exported.name, decl, declFile, checker);
-			const description = exportDoc(decl, declFile);
 			const members = exportMembers(decl, declFile);
 			out.push({
 				name: exported.name,
 				import: entry,
 				kind,
 				signature,
-				...(description ? { description } : {}),
+				...exportDoc(decl, declFile),
 				...(members ? { members } : {}),
 				source: relative(LIB, declFile.fileName),
 			});

@@ -4,7 +4,7 @@
   let count = $state(0);
 </script>
 
-<div use:clickOutside={() => count++} class="box">
+<div {@attach clickOutside(() => count++)} class="box">
   <p>Click inside this area, then click outside.</p>
 </div>
 <p class="hint">Outside clicks: {count}</p>

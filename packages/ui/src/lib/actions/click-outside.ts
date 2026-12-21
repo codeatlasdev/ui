@@ -1,10 +1,10 @@
-import type { Action } from "svelte/action";
+import { attachable } from "./attachable.js";
 
 /**
- * Dispatches 'clickoutside' when user clicks outside the element.
- * @example `<div use:clickOutside={handler}>`
+ * Calls the handler when a click lands outside the element.
+ * @example `<div {@attach clickOutside(() => (open = false))}>`
  */
-export const clickOutside: Action<HTMLElement, () => void> = (node, handler) => {
+export const clickOutside = /* @__PURE__ */ attachable<HTMLElement, () => void>((node, handler) => {
 	let currentHandler = handler;
 
 	function handleClick(event: MouseEvent) {
@@ -23,4 +23,4 @@ export const clickOutside: Action<HTMLElement, () => void> = (node, handler) => 
 			document.removeEventListener("click", handleClick, true);
 		},
 	};
-};
+});

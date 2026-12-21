@@ -139,7 +139,7 @@
             class="ca-threads__input"
             aria-label={t().aiChat.threads.renameField}
             bind:value={draft}
-            use:focusOnMount
+            {@attach focusOnMount}
             onkeydown={(ev) => {
               if (ev.key === 'Enter') commit(th);
               else if (ev.key === 'Escape') { ev.stopPropagation(); editing = null; }

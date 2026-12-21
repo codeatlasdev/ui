@@ -4,7 +4,7 @@
 	"spec": [
 		"`createMenu()` makes the store and `<MenuHost {menu} />` renders it once",
 		"`oncontextmenu={(e) => menu.open(e, actions(m))}` opens at the pointer; the ⋯ button's click anchors the menu to the button",
-		"`onlongpress={(e) => menu.open(e.detail, actions(m))}` opens under the finger",
+		"`onlongpress: (e) => menu.open(e.detail, actions(m))` opens under the finger",
 		"Items carry `icon`, `shortcut`, a boolean `checked`, `children` for the Share submenu, `{ sep: true }` and `variant: 'destructive'`"
 	],
 	"tags": [

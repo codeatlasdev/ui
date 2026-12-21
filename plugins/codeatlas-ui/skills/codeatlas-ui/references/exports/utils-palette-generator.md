@@ -107,7 +107,7 @@ const TOKEN_DOCS: Record<string, string>
 
 `import { tokensToCSS } from "@codeatlasdev/ui/utils/palette-generator"`
 
-Emit the CSS block for a named preset (or null for inline injection). Pass rootSel/darkSel to use custom selectors (e.g. for scoped preview).
+Emit the CSS block for a named preset (or null for inline injection).  Pass rootSel/darkSel to use custom selectors (e.g. for scoped preview).
 
 ```ts
 function tokensToCSS(tokens: PresetTokens, name: string | null, rootSel?: string, darkSel?: string): string

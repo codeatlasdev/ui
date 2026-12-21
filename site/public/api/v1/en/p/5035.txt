@@ -3,7 +3,7 @@ What it shows: Three chat messages share one MenuHost: right-click, long-press o
 Spec:
 - `createMenu()` makes the store and `<MenuHost {menu} />` renders it once
 - `oncontextmenu={(e) => menu.open(e, actions(m))}` opens at the pointer; the ⋯ button's click anchors the menu to the button
-- `onlongpress={(e) => menu.open(e.detail, actions(m))}` opens under the finger
+- `onlongpress: (e) => menu.open(e.detail, actions(m))` opens under the finger
 - Items carry `icon`, `shortcut`, a boolean `checked`, `children` for the Share submenu, `{ sep: true }` and `variant: 'destructive'`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

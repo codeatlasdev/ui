@@ -1,16 +1,16 @@
-<!-- @codeatlasdev/ui demo #024 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/masked-field#use-mask-action -->
-Element: #024 use:mask action (inputs/masked-field)
+<!-- @codeatlasdev/ui demo #024 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/masked-field#mask-on-a-plain-input -->
+Element: #024 mask on a plain input (inputs/masked-field)
 What it shows: A native input masked with the mask action, showing the bound value below.
 When to use: Adding input masking to a custom or third-party input that is not a MaskedField.
 Spec:
-- `use:mask={maskCPF}` on a plain `<input` with `bind:value`
+- `{@attach mask(maskCPF)}` on a plain `<input` with `bind:value`
 - `placeholder="000.000.000-00"` and `inputmode="numeric"`
 - `<label class="lbl" for="mask-action-input">` is linked to `id="mask-action-input"`
 - Output line prints `value = {value || '–'}`
 Tags: mask, action, input-mask, cpf, native-input, forms
 Needs: @codeatlasdev/ui@5.0.0
 Components: none
-Live demo: https://ui.codeatlas.com.br/docs/inputs/masked-field#use-mask-action
+Live demo: https://ui.codeatlas.com.br/docs/inputs/masked-field#mask-on-a-plain-input
 
 <script lang="ts">
   import { mask, maskCPF } from '@codeatlasdev/ui/forms';
@@ -19,8 +19,8 @@ Live demo: https://ui.codeatlas.com.br/docs/inputs/masked-field#use-mask-action
 </script>
 
 <div class="col">
-  <label class="lbl" for="mask-action-input">Plain input with <code>use:mask</code></label>
-  <input id="mask-action-input" class="native" use:mask={maskCPF} bind:value placeholder="000.000.000-00" inputmode="numeric" />
+  <label class="lbl" for="mask-action-input">Plain input with <code>mask</code></label>
+  <input id="mask-action-input" class="native" {@attach mask(maskCPF)} bind:value placeholder="000.000.000-00" inputmode="numeric" />
   <p class="out">value = {value || '–'}</p>
 </div>
 

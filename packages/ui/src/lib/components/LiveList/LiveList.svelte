@@ -164,7 +164,7 @@
       aria-busy={status === 'running'}
       style="--ca-live-list-h:{height}"
       {onscroll}
-      use:scrollFocusable
+      {@attach scrollFocusable()}
     >
       {#if count === 0}
         <div class="ca-live-list__empty">

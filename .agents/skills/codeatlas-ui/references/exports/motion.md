@@ -13,6 +13,12 @@ Confetti on demand, on a canvas of its own that is removed when it ends. The eng
 function celebrate(options?: CelebrateOptions): Promise<Celebration | undefined>
 ```
 
+Example:
+
+```ts
+await celebrate({ key: "first-goal" })
+```
+
 ## fadeIn
 
 `import { fadeIn } from "@codeatlasdev/ui/motion"`
@@ -23,14 +29,27 @@ Svelte transition: fade in while rising `y` px (default 8) over `--ca-duration-b
 function fadeIn(node: Element, options?: { y?: number; delay?: number; duration?: number }): TransitionConfig
 ```
 
+Example:
+
+```svelte
+<div in:fadeIn>
+<div transition:fadeIn={{ y: 16, delay: 80 }}>
+```
+
 ## liveFlash
 
 `import { liveFlash } from "@codeatlasdev/ui/motion"`
 
-Flashes the element for 1.2 s each time the value changes, to say "this just updated" on a live dashboard. The first value and `undefined` (no data yet) never flash; with reduced motion nothing does. The tint is `--ca-live-flash-color` (default: the brand at 30%); `data-ca-flash` marks the element while it plays.
+Flashes the element for 1.2 s each time the value changes, to say "this just updated" on a live dashboard. The first value and `undefined` (no data yet) never flash; with reduced motion nothing does. The tint is `--ca-live-flash-color` (default: the brand at 30%); `data-ca-flash` marks the element while it plays. It takes a getter, so it sees each change instead of attaching again.
 
 ```ts
-function liveFlash(node: HTMLElement, value?: unknown): { update(next?: unknown): void; destroy(): void; }
+function liveFlash(value: () => unknown): Attachment<HTMLElement>
+```
+
+Example:
+
+```svelte
+<td {@attach liveFlash(() => row.total)}>{row.total}</td>
 ```
 
 ## reveal
@@ -40,7 +59,14 @@ function liveFlash(node: HTMLElement, value?: unknown): { update(next?: unknown)
 Fades the element in and up once, when 15% of it first enters the viewport. Plays once, ignores `prefers-reduced-motion: reduce` by not animating at all, and shows the element as it is without JavaScript.
 
 ```ts
-function reveal(node: HTMLElement, options?: RevealOptions): { destroy(): void; } | undefined
+const reveal: Attachable<HTMLElement, RevealOptions | undefined>
+```
+
+Example:
+
+```svelte
+<section {@attach reveal()}>
+<section {@attach reveal({ threshold: 0.4, y: 16 })}>
 ```
 
 ## slideMarkers
@@ -53,6 +79,12 @@ Makes the active marker slide: the rail and panel pip, the bottom bar indicator,
 function slideMarkers(): () => void
 ```
 
+Example:
+
+```ts
+onMount(() => slideMarkers())
+```
+
 ## stagger
 
 `import { stagger } from "@codeatlasdev/ui/motion"`
@@ -60,7 +92,14 @@ function slideMarkers(): () => void
 Cascades the children of the element: each fades in and up 40 ms after the one before it. Children present when the action runs take part. Reduced motion shows them all at once.
 
 ```ts
-function stagger(node: HTMLElement, options?: StaggerOptions): { destroy(): void; } | undefined
+const stagger: Attachable<HTMLElement, StaggerOptions | undefined>
+```
+
+Example:
+
+```svelte
+<ul {@attach stagger()}>
+<ul {@attach stagger({ step: 80, on: 'view' })}>
 ```
 
 ## viewTransition

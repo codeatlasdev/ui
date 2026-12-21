@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { pickNeighbor, type SpatialBox } from "../../src/lib/actions/spatial-nav.js";
+import { pickNeighbor, type SpatialBox } from "../../src/lib/actions/spatial-pick.js";
 
 // #1151: which element a remote's arrow key lands on. Pure geometry, no DOM.
 const box = (left: number, top: number, w = 100, h = 100): SpatialBox => ({

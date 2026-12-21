@@ -70,7 +70,7 @@ For most cases use the `keyboardAware` action, which starts the store for you. I
   import { keyboardAware } from "@codeatlasdev/ui/actions";
 </script>
 
-<form use:keyboardAware>
+<form {@attach keyboardAware()}>
   <textarea></textarea>
   <button>Send</button>
 </form>
@@ -95,7 +95,7 @@ Toasts, a floating action button, a "new items" pill and bottom bars share three
 iOS Safari only opens the keyboard for a `focus()` call made synchronously inside a user gesture. Focus moved later (on mount, in `requestAnimationFrame`, after a transition) lands on the field without a keyboard and makes Safari scroll and zoom toward it. The package ships a small pattern for dialogs, sheets and search overlays:
 
 1. In the tap handler, call `primeKeyboard()`. It focuses an invisible 16px proxy input so the keyboard opens. It does nothing on devices without a coarse pointer.
-2. In the opened view, mark the real field with `use:autofocus` or call `focusTextField(el)`. iOS keeps the keyboard up while focus moves between text fields.
+2. In the opened view, mark the real field with `{@attach autofocus()}` or call `focusTextField(el)`. iOS keeps the keyboard up while focus moves between text fields.
 
 ```svelte
 <script>
@@ -108,7 +108,7 @@ iOS Safari only opens the keyboard for a `focus()` call made synchronously insid
 <Button onclick={() => { primeKeyboard(); open = true; }}>Search</Button>
 
 <Dialog bind:open title="Search">
-  <input use:autofocus placeholder="Type to search" />
+  <input {@attach autofocus()} placeholder="Type to search" />
 </Dialog>
 ```
 

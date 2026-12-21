@@ -11,7 +11,7 @@ import HearItSrc from "~/demos/feedback/sound/HearIt.svelte?raw";
 import Components from "~/demos/feedback/sound/Components.svelte";
 import ComponentsSrc from "~/demos/feedback/sound/Components.svelte?raw";
 
-Sound lives in its own entry, `@codeatlasdev/ui/sound`, so the core stays silent and weightless. Components only announce what happened through a no-op `soundBus`; importing the entry registers the one listener that turns those announcements into short synthesized cues. There are no audio files: every cue is a few oscillators, a noise burst and an envelope, built when it plays. The whole entry (engine, four profiles, the `use:sound` action and `SoundToggle`) is under 4 KB gzip.
+Sound lives in its own entry, `@codeatlasdev/ui/sound`, so the core stays silent and weightless. Components only announce what happened through a no-op `soundBus`; importing the entry registers the one listener that turns those announcements into short synthesized cues. There are no audio files: every cue is a few oscillators, a noise burst and an envelope, built when it plays. The whole entry (engine, four profiles, the `{@attach sound()}` action and `SoundToggle`) is under 4 KB gzip.
 
 ```svelte
 <script>
@@ -66,7 +66,7 @@ Every component takes the same prop. `sound` is `true` for the component's own c
   { name: "Slider", type: "boolean | CueName", default: "false", description: "`tick` per step the user crosses." },
 ]} />
 
-For any other element use the action: `<div use:sound={{ on: "pointerenter", cue: "hover" }}>`. `hover` only plays in profiles that opt in (`glass`).
+For any other element attach it: `<div {@attach sound({ on: "pointerenter", cue: "hover" })}>`. `hover` only plays in profiles that opt in (`glass`).
 
 Sound does not read `prefers-reduced-motion`. That setting is about what moves on screen, and the user already chose sound with `SoundToggle`; only that choice silences it.
 
@@ -77,7 +77,7 @@ Sound does not read `prefers-reduced-motion`. That setting is about what moves o
   { name: "sound.play(cue)", type: "(CueName) => boolean", description: "Play a cue now. Returns whether it played (false when off, locked, hidden, throttled or suppressed)." },
   { name: "sound.profile / sound.use(profile)", type: "SoundProfile / (SoundProfile | undefined) => void", description: "The profile in force, and a way to pin one." },
   { name: "soundBus.emit(cue)", type: "(CueName) => void", description: "Exported from the root package. A no-op until the sound entry is imported. Use it to give your own components a cue." },
-  { name: "use:sound", type: "Action<HTMLElement, { on?, cue? }>", description: "The `sound` export is also the action: `use:sound={{ on: 'click', cue: 'press' }}` for any element." },
+  { name: "sound(options)", type: "Attachable<HTMLElement, { on?, cue? }>", description: "The `sound` export is also an attachment: `{@attach sound({ on: 'click', cue: 'press' })}` for any element." },
 ]} />
 
 Cues are `press`, `release`, `tap`, `toggle-on`, `toggle-off`, `select`, `check`, `success`, `error`, `warning`, `notify`, `open`, `close`, `forward`, `back`, `tab`, `tick` and `hover`.

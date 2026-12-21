@@ -18,7 +18,7 @@ Imports are from `@codeatlasdev/ui` unless the last column names a subpath.
 | `.ca-dnd-indicator { display: none }` to drop the insertion line of a board column | `sortable({ drop: 'container' })` (the column is the target, no line, `to.index` 0) | [Drag and drop](/docs/foundation/drag-and-drop/) |
 | `confirm()` or a hand-made confirm dialog | `AlertDialog`: `onconfirm` may be async, plus `destructive` and `pending` | [AlertDialog](/docs/feedback/alert-dialog/) |
 | Appending streamed rows (SSE, WebSocket, a bulk job) to an array and rendering them | `LiveList`: batched announcements, follow-the-tail that pauses on scroll, never moves focus | [LiveList](/docs/display/live-list/) |
-| `setTimeout(() => input.focus())` for a field in a new view | `primeKeyboard()` in the tap handler, then `use:autofocus` on the field | [Mobile](/docs/getting-started/mobile/#opening-the-keyboard-on-ios), `@codeatlasdev/ui/actions` |
+| `setTimeout(() => input.focus())` for a field in a new view | `primeKeyboard()` in the tap handler, then `{@attach autofocus()}` on the field | [Mobile](/docs/getting-started/mobile/#opening-the-keyboard-on-ios), `@codeatlasdev/ui/actions` |
 | `Stack gap="4"` around fields inside a form | `FormSection layout="grid"`, `"list"` or `"stack"` | [AppForm](/docs/layout/form-page/) |
 | A local brand strip on auth pages, or a local brand name beside a custom logo | `AuthLayout`: `logoMark`, `logoName` and `mobileBrand`. The `brand` snippet replaces the mark and the default name; `logoName` shows beside it only when you set it | [AuthLayout](/docs/layout/auth-layout/) |
 | A `position: fixed` full-screen mobile view | `MobilePane` | [MobilePane](/docs/layout/mobile-pane/) |
@@ -41,7 +41,7 @@ Imports are from `@codeatlasdev/ui` unless the last column names a subpath.
 | An edge peek, rail flyout or hover panel that opens while a dialog is open, or a `document.querySelector('dialog[open]')` check before opening it | `layers.modalOpen` (reactive) or `layers.blocks(trigger)`. `Tooltip`, `HoverCard` and `NavigationMenu` already stay shut under a modal | [Dialog](/docs/feedback/dialog/) |
 | A `min-height: 44px` touch override | Nothing: controls grow to 44px under `(pointer: coarse)` | [Mobile](/docs/getting-started/mobile/#native-feel) |
 | `padding-bottom: env(safe-area-inset-bottom)` on fixed UI | `var(--ca-safe-bottom)` and the other `--ca-safe-*` tokens | [Mobile](/docs/getting-started/mobile/#safe-areas-and-viewport-height) |
-| A keyboard-padding hack for a form or composer | `use:keyboardAware` | [Mobile](/docs/getting-started/mobile/#the-on-screen-keyboard), `@codeatlasdev/ui/actions` |
+| A keyboard-padding hack for a form or composer | `{@attach keyboardAware()}` | [Mobile](/docs/getting-started/mobile/#the-on-screen-keyboard), `@codeatlasdev/ui/actions` |
 | Local dark mode state, a class toggle on `<html>` | `ThemeToggle` and the `colorScheme` store | [ThemeToggle](/docs/inputs/theme-toggle/), [Theming](/docs/getting-started/theming/) |
 | A wrapper that forces a dark or light island | `data-theme-scope="dark"` or `"light"` on the element | [Theming](/docs/getting-started/theming/) |
 | Inline `padding`, `margin` or `gap` in pixels | `Flex`, `Stack`, `Grid` and `Box` props (`gap="4"`), or `var(--ca-space-N)` in a class | [Layout primitives](/docs/layout/layout-primitives/) |

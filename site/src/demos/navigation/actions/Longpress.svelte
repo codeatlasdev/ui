@@ -8,7 +8,7 @@
   }
 </script>
 
-<button use:longpress={800} onlongpress={done} class="btn">
+<button {@attach longpress({ duration: 800, onlongpress: done })} class="btn">
   {fired ? 'Long press!' : 'Press and hold (800ms)'}
 </button>
 
