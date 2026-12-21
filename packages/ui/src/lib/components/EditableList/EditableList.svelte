@@ -266,7 +266,7 @@
             {#if canEdit}
               <button
                 type="button"
-                class="ca-x-bare-button ca-editable-list__name"
+                class="ca-editable-list__name ca-x-bare-button"
                 title={nameOf(it)}
                 onclick={() => openDetail(it)}
               >{nameOf(it)}</button>

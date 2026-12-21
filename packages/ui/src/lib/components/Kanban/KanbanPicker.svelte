@@ -21,7 +21,7 @@
   <ul class="ca-kanban__picker">
     {#each stages as o (o.id)}
       <li>
-        <button type="button" class="ca-x-bare-button ca-kanban__pick" disabled={o.id === current} aria-current={o.id === current ? 'true' : undefined} onclick={() => onpick(o)}>
+        <button type="button" class="ca-kanban__pick ca-x-bare-button" disabled={o.id === current} aria-current={o.id === current ? 'true' : undefined} onclick={() => onpick(o)}>
           <span class="ca-kanban__dot" style:--ca-kanban-color={o.color} aria-hidden="true"></span>
           <span class="ca-kanban__tab-label">{o.label}</span>
           <span class="ca-kanban__count">{count(o)}</span>

@@ -34,7 +34,7 @@
     {#if step && !readonly}
       <DropdownMenu side="bottom" align="start">
         {#snippet triggerChild(props)}
-          <button type="button" class="ca-x-bare-button ca-stepper__jump" {...props}>
+          <button type="button" class="ca-stepper__jump ca-x-bare-button" {...props}>
             <span class="ca-stepper__label">{step.label}</span><ChevronDown size={14} aria-hidden="true" />
           </button>
         {/snippet}

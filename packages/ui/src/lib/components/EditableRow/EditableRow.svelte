@@ -31,7 +31,7 @@
   <div class="ca-editable-row__summary">{@render summary()}</div>
   <button
     type="button"
-    class="ca-x-bare-button ca-editable-row__toggle"
+    class="ca-editable-row__toggle ca-x-bare-button"
     aria-label={t().editableRow.edit(label)}
     aria-expanded={open}
     aria-controls="{uid}-fields"

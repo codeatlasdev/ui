@@ -48,7 +48,7 @@
       {#if collapsible}
         <button
           type="button"
-          class="ca-x-bare-button ca-property-list__toggle"
+          class="ca-property-list__toggle ca-x-bare-button"
           aria-expanded={open}
           aria-controls="{uid}-rows"
           onclick={() => (open = !open)}
