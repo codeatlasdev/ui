@@ -1,10 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import {
-	cpSync,
-	existsSync,
-	mkdirSync,
 	mkdtempSync,
-	readdirSync,
 	readFileSync,
 	realpathSync,
 	rmSync,
@@ -16,37 +12,18 @@ import { join } from "node:path";
 import { check } from "../../src/cli/check/command.ts";
 import { loadCatalog } from "../../src/cli/check/load-catalog.ts";
 import { runDoctor } from "../../src/cli/doctor.ts";
+import { built, installBuilt, NM, PKG, viteBuild } from "../_helpers/consumer";
 
 // #1621: a SvelteKit app set up by `codeatlas-ui init --write`, with the BUILT package installed as a copy (as npm
 // does) and without the optional peer, imports an entry that needs it. The build stops at the import with the peer's
 // name and the install command, not with `MISSING_EXPORT ... __vite-optional-peer-dep`. Needs `bun run build`.
 
-const PKG = join(import.meta.dir, "../..");
-const built = existsSync(join(PKG, "dist/bin/codeatlas-ui.js"));
-const NM = join(PKG, "node_modules");
-
 let root = "";
-
-/** Every package of the library's own node_modules, linked into the app's, but for the ones in `without`. */
-function linkModules(into: string, without: string[]) {
-	for (const name of readdirSync(NM)) {
-		if (name === ".bin" || name === ".cache" || without.includes(name)) continue;
-		if (name.startsWith("@")) {
-			mkdirSync(join(into, name), { recursive: true });
-			for (const sub of readdirSync(join(NM, name)))
-				symlinkSync(realpathSync(join(NM, name, sub)), join(into, name, sub));
-		} else symlinkSync(realpathSync(join(NM, name)), join(into, name));
-	}
-}
 
 beforeAll(() => {
 	if (!built) return;
 	root = mkdtempSync(join(tmpdir(), "ca-peer-build-"));
-	const nm = join(root, "node_modules");
-	mkdirSync(join(nm, "@codeatlasdev/ui"), { recursive: true });
-	cpSync(join(PKG, "dist"), join(nm, "@codeatlasdev/ui/dist"), { recursive: true });
-	cpSync(join(PKG, "package.json"), join(nm, "@codeatlasdev/ui/package.json"));
-	linkModules(nm, ["echarts", "shiki", "axe-core", "@tanstack"]);
+	installBuilt(root, ["echarts", "shiki", "axe-core", "@tanstack"]);
 	writeFileSync(
 		join(root, "package.json"),
 		JSON.stringify({
@@ -71,18 +48,7 @@ const page = (importLine: string) =>
 		`<script>\n\t${importLine}\n</script>\n<h1>x</h1>\n`
 	);
 
-async function build() {
-	const p = Bun.spawn([join(NM, ".bin/vite"), "build"], {
-		cwd: root,
-		stdout: "pipe",
-		stderr: "pipe",
-	});
-	const [out, err] = await Promise.all([
-		new Response(p.stdout).text(),
-		new Response(p.stderr).text(),
-	]);
-	return { code: await p.exited, text: `${out}\n${err}` };
-}
+const build = () => viteBuild(root);
 
 describe.skipIf(!built)("an entry whose optional peer is not installed", () => {
 	const CASES = [

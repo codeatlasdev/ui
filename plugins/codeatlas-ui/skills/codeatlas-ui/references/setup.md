@@ -59,6 +59,17 @@ Check `@sveltejs/kit` in `package.json` before writing setup code. On Kit 3:
 
 `bunx @codeatlasdev/ui init` reads the installed Kit version and does the `#lib` part; it only reports the `svelte.config.js` and tsconfig changes.
 
+### Plain Vite + Svelte (no SvelteKit)
+
+`init --write` detects `svelte` + `vite` without Kit and writes the four parts; `doctor` checks them:
+
+1. `caThemePlugin(theme)` in `vite.config.ts`: it injects the theme script into every HTML page Vite serves or builds. Never `caErrorPlugin({ scaffold })`: it writes Kit routes.
+2. In the entry `index.html` loads: `import "@codeatlasdev/ui/styles/global.css"` and `colorScheme.init()` before `mount()` or `hydrate()`.
+3. `<Toaster />` once in the component you mount.
+4. The viewport meta of `index.html` with `viewport-fit=cover`.
+
+A second HTML entry (another page in `build.rollupOptions.input`) repeats step 2 in its own module; the plugin covers its HTML. A page you prerender yourself with `svelte/server` uses the built `dist/index.html` as its template: the theme script is already in it. In dev, `@fontsource*` packages a Bun isolated install or pnpm keeps outside the project are served by the plugin.
+
 ## Heavy components live in subpaths
 
 Charts, DataTable and CodeSnippet are NOT in the root import. Each needs its own peer installed.
