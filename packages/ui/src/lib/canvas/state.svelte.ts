@@ -45,6 +45,7 @@ export interface CanvasStateOptions {
 	readonly: () => boolean;
 	minZoom: () => number;
 	maxZoom: () => number;
+	fitMaxZoom: () => number;
 	snapGrid: () => number;
 	stage: () => Rect | undefined;
 	wheelMode: () => "zoom" | "pan";
@@ -243,17 +244,13 @@ export class CanvasState {
 	zoomIn = () => this.zoomBy(ZOOM_STEP);
 	zoomOut = () => this.zoomBy(1 / ZOOM_STEP);
 
-	/** Shows `rect` (default: every node), `padding` px clear; never below `minZoom` of the call. */
-	fit(rect?: Rect, o: { padding?: number; minZoom?: number } = {}): void {
+	/** Shows `rect` (default: every node), `padding` px clear; between the call's `minZoom` and `maxZoom` (default `fitMaxZoom`). */
+	fit(rect?: Rect, o: { padding?: number; minZoom?: number; maxZoom?: number } = {}): void {
 		const target = rect ?? nodeBounds(this.o.doc().nodes) ?? this.#stageOrOrigin();
-		const { min, max } = this.limits;
-		this.setCamera(
-			fitBounds(target, this.size, {
-				padding: o.padding ?? 48,
-				min: Math.max(min, o.minZoom ?? 0),
-				max,
-			})
-		);
+		const min = Math.max(this.o.minZoom(), o.minZoom ?? 0);
+		// The cap never undoes the call's own `minZoom`.
+		const max = Math.max(min, Math.min(this.o.maxZoom(), o.maxZoom ?? this.o.fitMaxZoom()));
+		this.setCamera(fitBounds(target, this.size, { padding: o.padding ?? 48, min, max }));
 	}
 
 	#stageOrOrigin(): Rect {

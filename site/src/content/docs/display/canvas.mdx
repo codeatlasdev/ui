@@ -64,7 +64,7 @@ One finger on the background pans, two fingers pinch and pan together, a long pr
 
 ## Parts
 
-`Background` (`dots`, `lines`, `cross`), `Controls` (zoom out, the percentage, zoom in, fit, the minimap switch), `Minimap` (hidden by default under 1280px; the choice is remembered), `CanvasPanel` (a corner or edge). `useCanvas()` gives the state (`zoomIn`, `fit`, `viewCenter`, `focusNode`) to a component inside. The camera, the spatial index, the history and the routing are plain functions, exported for your own tools: `zoomAt`, `fitBounds`, `buildIndex`, `History`, `assignLanes`, `orthogonalPath`, `snapRect`.
+`Background` (`dots`, `lines`, `cross`), `Controls` (zoom out, the percentage, zoom in, fit, the minimap switch), `Minimap` (hidden by default under 1280px; the choice is remembered), `CanvasPanel` (a corner or edge). `useCanvas()` gives the state (`zoomIn`, `fit(rect?, { padding, minZoom, maxZoom })`, `viewCenter`, `focusNode`) to a component inside. The camera, the spatial index, the history and the routing are plain functions, exported for your own tools: `zoomAt`, `fitBounds`, `buildIndex`, `History`, `assignLanes`, `orthogonalPath`, `snapRect`.
 
 Edges are orthogonal with a lane per edge, chosen so legs overlap and cross as little as the space allows. `routeDoc` routes a whole document the way the canvas draws it, which is what the SVG export uses. A canvas can hand some nodes to a Canvas2D layer (`layered`), see [Whiteboard](/docs/display/whiteboard/). Tokens: `--ca-canvas-bg`, `--ca-canvas-grid`, `--ca-canvas-node-bg`, `--ca-canvas-node-border`, `--ca-canvas-node-radius`, `--ca-canvas-node-shadow`, `--ca-canvas-edge`, `--ca-canvas-edge-active`, `--ca-canvas-port`, `--ca-canvas-selection`, `--ca-canvas-guide`, `--ca-canvas-error`, `--ca-canvas-minimap-w`, `--ca-canvas-minimap-h`. Forced colors use `CanvasText` and `Highlight`.
 
@@ -74,6 +74,7 @@ Edges are orthogonal with a lane per edge, chosen so legs overlap and cross as l
   { name: "camera", type: "{ x, y, z }", default: "{ x: 0, y: 0, z: 1 }", description: "Bindable. Screen = world * z + (x, y)." },
   { name: "label", type: "string", description: "Accessible name." },
   { name: "minZoom / maxZoom", type: "number", default: "0.1 / 4", description: "Zoom limits." },
+  { name: "fitMaxZoom", type: "number", default: "1", description: "The most a fit zooms in: the first view, the fit button of `Controls` and `fit()`. A three-block flow is shown at 100%, not at `maxZoom`; the person can still zoom in. A call overrides it: `fit(rect, { maxZoom })`, and its `minZoom` wins over the cap." },
   { name: "grid", type: "number", default: "0", description: "Snap and keyboard step, in world units." },
   { name: "snapObjects", type: "boolean", default: "true", description: "Snap a dragged node to the edges and centres of its neighbours, with guides." },
   { name: "readonly", type: "boolean", default: "false", description: "Pan and zoom only." },
