@@ -72,7 +72,7 @@ const WORKER_CACHE_PREFIX: "ca-"
 | `PushScope` | `interface PushScope { location: { origin: string }; registration: { showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }; clients: { matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` push reads, so this file needs no `lib: webworker`. |
 | `PushSubscriptionRecord` | `type PushSubscriptionRecord = Record<string, unknown>;` | The subscription as the server stores it (`PushSubscription.toJSON()`). |
 | `PushWorkerApi` | `interface PushWorkerApi { publicKey(): string \| Promise<string>; save(subscription: PushSubscriptionRecord): unknown \| Promise<unknown>; }` |  |
-| `PushWorkerOptions` | `interface PushWorkerOptions { title: string; icon?: string; allow?: readonly (string \| RegExp)[]; root?: string; api?: PushWorkerApi; worker?: PushScope; }` |  |
+| `PushWorkerOptions` | `interface PushWorkerOptions { title: string; icon?: string; statusIcon?: string; allow?: readonly (string \| RegExp)[]; root?: string; api?: PushWorkerApi; worker?: PushScope; }` |  |
 | `WorkerRequest` | `interface WorkerRequest { url: string; method: string; mode: string; destination: string; }` | The part of `Request` the worker reads. |
 | `WorkerScope` | `interface WorkerScope { location: { origin: string }; registration: { active: unknown }; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> }; caches: { open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }; fetch(request: string \| WorkerRequest): Promise<Response>; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. |
 
@@ -123,6 +123,7 @@ const WORKER_CACHE_PREFIX: "ca-"
 |---|---|---|
 | `title` | `string` | Title of a push that carries none ("AC Comercial"): the name of your app. |
 | `icon?` | `string` | Icon of a push that carries none: the 192 px app icon. |
+| `statusIcon?` | `string` | The small monochrome icon Android shows in the status bar (`NotificationOptions.badge`): a white shape on transparency, 96 px. Unset, the browser draws its own. Not the unread count, which is the payload's `badge`. |
 | `allow?` | `readonly (string \| RegExp)[]` | Where a click may go: a string matches the start of the path (`"/avisos"`), a RegExp is tested against it. Anything else (another origin, a path outside the list, a malformed URL) opens `root`. Unset, every path of this origin is allowed. |
 | `root?` | `string` | Where a click goes when its URL is not allowed. @default "/" |
 | `api?` | `PushWorkerApi` | The same transport as the page. With it the worker handles `pushsubscriptionchange`: it subscribes again with the key of the old subscription and calls `api.save`, so notifications keep coming after the browser rotates it. |
