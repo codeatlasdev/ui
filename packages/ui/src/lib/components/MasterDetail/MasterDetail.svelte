@@ -227,10 +227,9 @@
   $effect(() => syncPane(asideEl, asideState === 'drawer' ? 'layer' : asideState, { onDismiss: closeAside }));
 </script>
 
-<div {...rest} bind:this={root} class="ca-md {className}" class:ca-md--stack={layout === 'stack'}>
+<div {...rest} bind:this={root} class={['ca-md', className, { 'ca-md--stack': layout === 'stack' }]}>
  <div
-  class="ca-md__grid ca-md--{breakpoint}"
-  class:ca-md--resizable={resizable}
+  class={['ca-md__grid', `ca-md--${breakpoint}`, { 'ca-md--resizable': resizable }]}
   data-aside={asideColumn ? 'column' : undefined}
   style="--ca-md-list:{list.px !== undefined ? `${list.px}px` : listWidth};--ca-md-aside:{asideWidth};--ca-md-detail-min:{detailMin}"
  >

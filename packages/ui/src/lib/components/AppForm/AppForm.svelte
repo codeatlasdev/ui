@@ -95,7 +95,7 @@
   );
 </script>
 
-<div {...rest} class="ca-app-form {className}" class:ca-app-form--embedded={embedded}>
+<div {...rest} class={['ca-app-form', className, { 'ca-app-form--embedded': embedded }]}>
 
   <!-- Header: full-width bg, content centered by --af-max -->
   {#if showHeader}

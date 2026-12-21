@@ -175,14 +175,12 @@
 </script>
 
 <div
-  class="ca-file-upload {className}"
-  class:ca-file-upload--disabled={disabled}
+  class={['ca-file-upload', className, { 'ca-file-upload--disabled': disabled }]}
   use:dropfiles={{ onfiles: (picked) => pick(picked), onover: (over) => { dragging = over; }, disabled: disabled || variant === 'trigger' }}
 >
   {#if variant === 'zone'}
   <div
-    class="ca-file-upload__zone glass-upload-zone"
-    class:ca-file-upload__zone--dragging={dragging}
+    class={['ca-file-upload__zone glass-upload-zone', { 'ca-file-upload__zone--dragging': dragging }]}
     role="button"
     tabindex={disabled ? -1 : 0}
     aria-label={children ? (label ?? t().fileUpload.label) : undefined}

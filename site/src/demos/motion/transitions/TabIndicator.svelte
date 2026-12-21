@@ -48,7 +48,7 @@
 
 <MotionStage label="Tab indicator: a pill slides under the active tab" loop={1800}>
   {#snippet children(m)}
-    <div class="ti" class:ti--ready={ready} class:ti--instant={m.reduced} {@attach () => { stage = m; }}>
+    <div class={['ti', { 'ti--ready': ready, 'ti--instant': m.reduced }]} {@attach () => { stage = m; }}>
       <Tabs bind:value>
         <div class="ti__rail" bind:this={rail} style="--ti-x:{x}px; --ti-w:{w}px">
           <TabsList>

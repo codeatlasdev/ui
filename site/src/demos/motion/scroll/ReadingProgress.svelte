@@ -49,9 +49,7 @@
   {#snippet children(m)}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      class="doc"
-      class:doc--native={native}
-      class:doc--final={m.reduced}
+      class={['doc', { 'doc--native': native, 'doc--final': m.reduced }]}
       role="region"
       aria-label="Article: How we cut checkout time in half"
       tabindex="0"

@@ -26,7 +26,7 @@
 
 {#if title}
   <div class="ca-page-shell__heading">
-    <h1 class="ca-page-shell__title ca-sr-only--shell" class:ca-page-shell__title--display={display} {id} aria-label={count !== undefined ? `${title}, ${count}` : undefined} title={compact ? description : undefined} aria-describedby={compact && description ? `${id}-d` : undefined}>{title}</h1>
+    <h1 class={['ca-page-shell__title ca-sr-only--shell', { 'ca-page-shell__title--display': display }]} {id} aria-label={count !== undefined ? `${title}, ${count}` : undefined} title={compact ? description : undefined} aria-describedby={compact && description ? `${id}-d` : undefined}>{title}</h1>
     {#if titleMenu}
       <span class="ca-page-shell__title-menu">
         <DropdownMenu align="start">
@@ -49,5 +49,5 @@
 {/if}
 {#if subtitle}<p class="ca-page-shell__subtitle">{subtitle}</p>{/if}
 {#if description}
-  <p class="ca-page-shell__description" class:ca-sr-only={compact} id={compact ? `${id}-d` : undefined}>{description}</p>
+  <p class={['ca-page-shell__description', { 'ca-sr-only': compact }]} id={compact ? `${id}-d` : undefined}>{description}</p>
 {/if}

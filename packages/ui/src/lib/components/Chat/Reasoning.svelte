@@ -52,7 +52,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div {...rest} class="ca-reasoning {className}" class:ca-reasoning--streaming={streaming}>
+<div {...rest} class={['ca-reasoning', className, { 'ca-reasoning--streaming': streaming }]}>
   <span class="ca-sr-only" role="status" aria-live="polite">{title}</span>
   {#if streaming}<span class="ca-reasoning__shimmer" aria-hidden="true"></span>{/if}
   <Collapsible {title} bind:open variant="flush">{@render children?.()}</Collapsible>

@@ -223,8 +223,7 @@
 		<!-- Pointer-only gesture surface; keyboard users dismiss with Escape or the close button. -->
 		<div
 			role="presentation"
-			class="ca-sheet__grab"
-			class:ca-sheet__grab--active={canSwipe}
+			class={['ca-sheet__grab', { 'ca-sheet__grab--active': canSwipe }]}
 			onpointerdown={onDragStart}
 			onpointermove={onDragMove}
 			onpointerup={onDragEnd}

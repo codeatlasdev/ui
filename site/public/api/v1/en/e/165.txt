@@ -4,8 +4,8 @@ What it shows: A labelled diagram of the app shell showing a 52px rail, a 200px 
 When to use: Explaining how the app shell is divided before wiring navigation into it.
 Spec:
 - Root is `role="img"` with `aria-label="App shell anatomy: rail, panel and main content"`
-- Rail label `Rail<br />52px` over 4 icon blocks, the second marked `class:rail-icon--active={i === 1}`
-- Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `class:panel-item--active={i === 0}`
+- Rail label `Rail<br />52px` over 4 icon blocks, the second marked `'rail-icon--active': i === 1`
+- Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `'panel-item--active': i === 0`
 - Main area labelled Main content with a top bar and 3 content blocks, one `content-block--short`
 - Diagram size is `height: 280px` and `width: 100%`
 Tags: app-shell, anatomy, rail, panel, layout, diagram
@@ -18,7 +18,7 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy
     <span class="shell-label">Rail<br />52px</span>
     <div class="rail-icons">
       {#each [0, 1, 2, 3] as i}
-        <div class="rail-icon" class:rail-icon--active={i === 1}></div>
+        <div class={['rail-icon', { 'rail-icon--active': i === 1 }]}></div>
       {/each}
     </div>
   </div>
@@ -26,7 +26,7 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy
     <span class="shell-label">Panel<br />200px</span>
     <div class="panel-items">
       {#each ['Dashboard', 'Users', 'Reports', 'Settings'] as item, i}
-        <div class="panel-item" class:panel-item--active={i === 0}>{item}</div>
+        <div class={['panel-item', { 'panel-item--active': i === 0 }]}>{item}</div>
       {/each}
     </div>
   </div>

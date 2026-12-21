@@ -50,8 +50,7 @@
     {@const active = value === opt.value}
     <button
       type="button"
-      class="ca-filter-group__item"
-      class:active
+      class={['ca-filter-group__item', { active }]}
       aria-pressed={active}
       onclick={() => select(opt.value)}
     >

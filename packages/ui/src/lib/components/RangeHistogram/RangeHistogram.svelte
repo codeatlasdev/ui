@@ -81,8 +81,9 @@
   <div class="ca-range-histogram__bars" aria-hidden="true">
     {#each values as v, i (i)}
       <span
-        class="ca-range-histogram__bar"
-        class:ca-range-histogram__bar--played={playing && playhead !== undefined && i <= playhead}
+        class={['ca-range-histogram__bar', {
+          'ca-range-histogram__bar--played': playing && playhead !== undefined && i <= playhead,
+        }]}
         data-selected={i >= from && i <= to ? '' : undefined}
         style="--ca-rh-h:{(Math.max(0, v) / peak) * 100}"
       ></span>

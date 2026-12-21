@@ -35,12 +35,11 @@
       <div class="like" {@attach (node) => (m.playing && !m.reduced ? autoplay(node) : undefined)}>
         <button
           type="button"
-          class="like__btn"
-          class:like__btn--on={liked}
+          class={['like__btn', { 'like__btn--on': liked }]}
           aria-pressed={liked}
           onclick={toggle}
         >
-          <span class="like__heart" class:like__heart--pop={liked && !m.reduced}>
+          <span class={['like__heart', { 'like__heart--pop': liked && !m.reduced }]}>
             <Heart size={22} aria-hidden="true" fill={liked ? 'currentColor' : 'none'} />
           </span>
           {#if liked && !m.reduced}

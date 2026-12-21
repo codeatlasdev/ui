@@ -13,7 +13,7 @@
   let { state, id, onretry }: Props = $props();
 </script>
 
-<p {id} role="status" class="ca-autosave" class:ca-sr-only={state === 'idle'} data-state={state}>{state === 'saving' ? t().autosave.saving : state === 'saved' ? t().autosave.saved : ''}</p>
+<p {id} role="status" class={['ca-autosave', { 'ca-sr-only': state === 'idle' }]} data-state={state}>{state === 'saving' ? t().autosave.saving : state === 'saved' ? t().autosave.saved : ''}</p>
 {#if state === 'error'}
   <p class="ca-autosave ca-autosave--error" role="alert">
     {t().autosave.error}

@@ -93,13 +93,13 @@
     {target}
     {rel}
     aria-label={ariaLabel}
-    class="ca-icon-btn ca-icon-btn--{kind} ca-icon-btn--{size} {className}"
+    class={['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, {
+      'ca-icon-btn--ghost': look === 'ghost',
+      'ca-icon-btn--neutral': tone === 'neutral' && look === 'outlined',
+      'ca-icon-btn--danger': tone === 'danger' && (look === 'outlined' || look === 'ghost'),
+      'ca-icon-btn--loading': loading, 'ca-icon-btn--round': shape === 'round',
+    }]}
     data-ca-edge={look === 'outlined' || undefined}
-    class:ca-icon-btn--ghost={look === 'ghost'}
-    class:ca-icon-btn--neutral={tone === 'neutral' && look === 'outlined'}
-    class:ca-icon-btn--danger={tone === 'danger' && (look === 'outlined' || look === 'ghost')}
-    class:ca-icon-btn--loading={loading}
-    class:ca-icon-btn--round={shape === 'round'}
     aria-disabled={isDisabled || undefined}
     aria-busy={loading || undefined}
     tabindex={isDisabled ? -1 : undefined}
@@ -117,13 +117,13 @@
     type="button"
     disabled={isDisabled}
     aria-label={ariaLabel}
-    class="ca-icon-btn ca-icon-btn--{kind} ca-icon-btn--{size} {className}"
+    class={['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, {
+      'ca-icon-btn--ghost': look === 'ghost',
+      'ca-icon-btn--neutral': tone === 'neutral' && look === 'outlined',
+      'ca-icon-btn--danger': tone === 'danger' && (look === 'outlined' || look === 'ghost'),
+      'ca-icon-btn--loading': loading, 'ca-icon-btn--round': shape === 'round',
+    }]}
     data-ca-edge={look === 'outlined' || undefined}
-    class:ca-icon-btn--ghost={look === 'ghost'}
-    class:ca-icon-btn--neutral={tone === 'neutral' && look === 'outlined'}
-    class:ca-icon-btn--danger={tone === 'danger' && (look === 'outlined' || look === 'ghost')}
-    class:ca-icon-btn--loading={loading}
-    class:ca-icon-btn--round={shape === 'round'}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}
     {onclick}

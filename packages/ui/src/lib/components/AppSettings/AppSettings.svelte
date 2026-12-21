@@ -120,7 +120,7 @@
   }
 </script>
 
-<div {...rest} class="ca-app-settings {className}" class:ca-app-settings--embedded={embedded}>
+<div {...rest} class={['ca-app-settings', className, { 'ca-app-settings--embedded': embedded }]}>
 
   <!-- ── Header ─────────────────────────────────────────────────── -->
   {#if !embedded && (title || description || actions || backHref)}
@@ -145,9 +145,7 @@
         {@const active = tab.value === activeTab}
         <button
           type="button"
-          class="ca-app-settings__nav-item"
-          class:active
-          class:danger={tab.danger}
+          class={['ca-app-settings__nav-item', { active, danger: tab.danger }]}
           role="tab"
           aria-selected={active}
           onclick={() => selectTab(tab.value)}

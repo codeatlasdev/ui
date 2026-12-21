@@ -95,8 +95,7 @@
         {#if pinned}<Pin size={14} role="img" aria-label={t().chat.pinned} />{/if}
         {#if hasUnread}
           <span
-            class="ca-conversation__unread"
-            class:ca-conversation__unread--muted={muted}
+            class={['ca-conversation__unread', { 'ca-conversation__unread--muted': muted }]}
             role="img"
             aria-label={t().chat.unread(unread ?? 0)}>{unreadText}</span>
         {/if}
@@ -110,9 +109,7 @@
   <a
     {...rest}
     {href}
-    class="ca-conversation {className}"
-    class:ca-conversation--unread={hasUnread}
-    class:ca-conversation--active={active}
+    class={['ca-conversation', className, { 'ca-conversation--unread': hasUnread, 'ca-conversation--active': active }]}
     aria-current={active ? 'true' : undefined}
     aria-disabled={disabled || undefined}
     tabindex={disabled ? -1 : undefined}
@@ -123,9 +120,7 @@
     {...rest}
     type="button"
     {disabled}
-    class="ca-conversation {className}"
-    class:ca-conversation--unread={hasUnread}
-    class:ca-conversation--active={active}
+    class={['ca-conversation', className, { 'ca-conversation--unread': hasUnread, 'ca-conversation--active': active }]}
     aria-current={active ? 'true' : undefined}
     {onclick}
   >{@render content()}</button>

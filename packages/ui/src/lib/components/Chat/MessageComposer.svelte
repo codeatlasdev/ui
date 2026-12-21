@@ -480,7 +480,7 @@
     <p id="{id}-why" class="ca-composer__note">{disabledReason}</p>
   {/if}
   {#if counted}
-    <p id="{id}-count" class="ca-composer__count" class:ca-composer__count--low={low}>
+    <p id="{id}-count" class={['ca-composer__count', { 'ca-composer__count--low': low }]}>
       {value.length}/{maxLength}<span class="ca-sr-only"> {t().composer.charsLeft(remaining ?? 0)}</span>
     </p>
   {/if}

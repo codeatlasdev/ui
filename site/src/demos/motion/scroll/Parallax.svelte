@@ -48,9 +48,7 @@
   {#snippet children(m)}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      class="scene"
-      class:scene--native={native}
-      class:scene--final={m.reduced}
+      class={['scene', { 'scene--native': native, 'scene--final': m.reduced }]}
       role="region"
       aria-label="Alpine route preview"
       tabindex="0"

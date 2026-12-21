@@ -188,16 +188,16 @@
   const inputType = $derived(canReveal && revealed ? 'text' : type);
 </script>
 
-<div class="ca-tf {className}" style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} data-autosave={onsave ? auto.state : undefined} class:ca-tf--sm={size === 'sm'} class:ca-tf--error={!!error} class:ca-tf--disabled={disabled}>
+<div class={['ca-tf', className, { 'ca-tf--sm': size === 'sm', 'ca-tf--error': !!error, 'ca-tf--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
-    <label for={id} class="ca-tf__label" class:ca-sr-only={hideLabel}>
+    <label for={id} class={['ca-tf__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required && requiredIndicator}<span class="ca-tf__req" aria-hidden="true"> *</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
     </label>
   {/if}
 
   <!-- A click on the frame's padding (the input is one line inside it) focuses the input, like its label (#1056). -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="ca-tf__wrap" data-ca-field-ring onclick={focusInput} class:ca-tf__wrap--focused={focused} class:ca-tf__wrap--error={!!error} class:ca-tf__wrap--addons={!!prefix || !!suffix}>
+  <div class={['ca-tf__wrap', { 'ca-tf__wrap--focused': focused, 'ca-tf__wrap--error': !!error, 'ca-tf__wrap--addons': !!prefix || !!suffix }]} data-ca-field-ring onclick={focusInput}>
     {#if prefix}
       {#if typeof prefix === 'string'}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

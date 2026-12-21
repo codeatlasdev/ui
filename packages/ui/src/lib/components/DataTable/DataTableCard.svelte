@@ -75,7 +75,7 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-<li {...rowProps} class="ca-datatable__card {rowProps.class ?? ''}" class:ca-datatable__card--pressable={actions.length > 0} data-row {@attach press}>
+<li {...rowProps} class={['ca-datatable__card', rowProps.class ?? '', { 'ca-datatable__card--pressable': actions.length > 0 }]} data-row {@attach press}>
   {#if layout.title}
     <div class="ca-datatable__card-title"><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span><FlexRender cell={layout.title.cell} /></div>
   {/if}

@@ -195,7 +195,7 @@ Skip this block unless the app has a persistent background layer (a map, a canva
 
 <!-- A layer that lives behind every page and is mounted once: a map, a canvas, a video. -->
 {#snippet stage({ hidden }: { hidden: boolean })}
-  <canvas class="backdrop" class:paused={hidden}></canvas>
+  <canvas class={["backdrop", { paused: hidden }]}></canvas>
 {/snippet}
 ```
 

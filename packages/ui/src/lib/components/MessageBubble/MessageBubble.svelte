@@ -107,9 +107,8 @@
 
 <div
   {...rest}
-  class="ca-bubble-row ca-bubble-row--{direction} {className}"
+  class={['ca-bubble-row', `ca-bubble-row--${direction}`, className, { 'ca-bubble-row--reacted': hasReactions }]}
   data-grouped={grouped}
-  class:ca-bubble-row--reacted={hasReactions}
 >
   {#if direction === 'in' && avatar}
     <div class="ca-bubble-row__avatar">
@@ -159,7 +158,7 @@
     {#if hasReactions && reactions}
       <div class="ca-bubble__reactions" role="group" aria-label={t().chat.reactions(reactions.length)}>
         {#each reactions as r, i (i)}
-          <span class="ca-bubble__reaction" class:ca-bubble__reaction--mine={r.mine}>
+          <span class={['ca-bubble__reaction', { 'ca-bubble__reaction--mine': r.mine }]}>
             <span>{r.emoji}</span>{#if r.count !== undefined}<span class="ca-bubble__reaction-count">{r.count}</span>{/if}
           </span>
         {/each}

@@ -68,7 +68,7 @@
     >
       <span class="ca-sidenav__group-icon" aria-hidden="true"><mod.icon size={16} /></span>
       <span class="ca-sidenav__group-label">{moduleName(mod, { unread: t().appShell.unread, fresh: t().appShell.new })}</span>
-      <span class="ca-sidenav__chevron" class:ca-sidenav__chevron--open={isOpenNow} aria-hidden="true"><ChevronRight size={14} /></span>
+      <span class={['ca-sidenav__chevron', { 'ca-sidenav__chevron--open': isOpenNow }]} aria-hidden="true"><ChevronRight size={14} /></span>
     </button>
     <div class="ca-sidenav__group-body" id={ids.part(`g-${mod.id}`)} hidden={!isOpenNow}>
       {#each navRuns(mod.items) as run, r (`${mod.id}/${r}`)}

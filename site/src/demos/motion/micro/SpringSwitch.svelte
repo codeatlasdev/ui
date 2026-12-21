@@ -29,10 +29,7 @@
           role="switch"
           aria-checked={on}
           aria-labelledby="{uid}-label"
-          class="sw__track"
-          class:sw__track--on={on}
-          class:sw__track--press={pressed}
-          class:sw__track--still={m.reduced}
+          class={['sw__track', { 'sw__track--on': on, 'sw__track--press': pressed, 'sw__track--still': m.reduced }]}
           onclick={() => (on = !on)}
           onpointerdown={() => (pressed = true)}
           onpointerup={() => (pressed = false)}

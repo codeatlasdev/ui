@@ -17,7 +17,7 @@
   let { animated = false, class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<del {...rest} class="ca-strike {className}" class:ca-strike--animated={animated}>{@render children?.()}</del>
+<del {...rest} class={['ca-strike', className, { 'ca-strike--animated': animated }]}>{@render children?.()}</del>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

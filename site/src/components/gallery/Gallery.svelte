@@ -309,8 +309,8 @@
 				<ul class="gx__grid">
 					{#each visible as e (e.id)}
 						<li class="gx-cell">
-							<article class="gx-card" id={e.id} class:gx-card--picked={picked.has(e.id)}>
-								<div class="gx-card__stage" class:gx-card__stage--page={e.kind === "page"}>
+							<article class={['gx-card', { 'gx-card--picked': picked.has(e.id) }]} id={e.id}>
+								<div class={['gx-card__stage', { 'gx-card__stage--page': e.kind === "page" }]}>
 									{#if e.kind === "page" && e.route}
 										<PageThumb route={e.route} title={e.title} {scheme} />
 									{:else if e.path}

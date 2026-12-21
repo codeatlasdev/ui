@@ -472,7 +472,7 @@
 
 <div {...rest} class={[rootClass, className]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant}>
   {#if label}
-    <label for={triggerId} id="{triggerId}-label" class="ca-combobox__label" class:ca-sr-only={hideLabel}>
+    <label for={triggerId} id="{triggerId}-label" class={['ca-combobox__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required}<span class="ca-combobox__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().combobox.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
     </label>
   {/if}
@@ -547,9 +547,7 @@
     <div
       id="{triggerId}-opt-{i}"
       role="option"
-      class="ca-combobox__item"
-      class:ca-combobox__item--virtual={virtualize}
-      class:ca-combobox__item--create={isCreate}
+      class={['ca-combobox__item', { 'ca-combobox__item--virtual': virtualize, 'ca-combobox__item--create': isCreate }]}
       aria-setsize={virtualize ? rows.length : undefined}
       aria-posinset={virtualize ? i + 1 : undefined}
       style={virtualize ? `--ca-cb-top:${i}` : undefined}
@@ -569,7 +567,7 @@
   {/snippet}
 
   {#snippet panel()}
-    <div class="ca-combobox__panel" class:ca-combobox__panel--sheet={asSheet}>
+    <div class={['ca-combobox__panel', { 'ca-combobox__panel--sheet': asSheet }]}>
       <div class="ca-combobox__search-wrap">
         <!-- In the sheet the dialog's own `showModal()` focus is what keeps the field focused (it was opened by a tap, so the keyboard may rise). -->
         <!-- svelte-ignore a11y_autofocus -->
@@ -597,8 +595,7 @@
         aria-label={label ?? ariaLabel ?? placeholder ?? t().combobox.placeholder}
         aria-multiselectable={multiple ? 'true' : undefined}
         aria-busy={loading ? 'true' : undefined}
-        class="ca-combobox__viewport"
-        class:ca-combobox__viewport--virtual={virtualize}
+        class={['ca-combobox__viewport', { 'ca-combobox__viewport--virtual': virtualize }]}
         bind:this={viewport}
         bind:clientHeight={viewH}
         onscroll={onViewportScroll}

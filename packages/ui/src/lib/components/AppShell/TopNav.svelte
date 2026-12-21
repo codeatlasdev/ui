@@ -115,8 +115,7 @@
         {@const mod = modules[i]}
         <li>
           <a
-            class="ca-top-nav__link"
-            class:ca-top-nav__link--active={i === activeIndex}
+            class={['ca-top-nav__link', { 'ca-top-nav__link--active': i === activeIndex }]}
             href={firstModulePath(mod)}
             aria-label={name(mod)}
             aria-current={i === activeIndex ? 'page' : undefined}
@@ -147,7 +146,7 @@
     <!-- Never visible, never in the tab order: every module and the More button at their natural width. -->
     <ul class="ca-top-nav__ruler" aria-hidden="true" inert bind:this={ruler}>
       {#each modules as mod, i (mod.id)}
-        <li><span class="ca-top-nav__link" class:ca-top-nav__link--active={i === activeIndex}>{@render body(mod, i === activeIndex)}</span></li>
+        <li><span class={['ca-top-nav__link', { 'ca-top-nav__link--active': i === activeIndex }]}>{@render body(mod, i === activeIndex)}</span></li>
       {/each}
       <li>
         <span class="ca-top-nav__link"><Ellipsis size={16} /><span class="ca-top-nav__label">{t().appShell.more}</span></span>

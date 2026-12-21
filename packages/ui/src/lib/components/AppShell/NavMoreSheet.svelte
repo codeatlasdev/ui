@@ -99,7 +99,7 @@
       {#each groups as group, g}
         {@const headingId = group.title ? `${uid}-${g}` : undefined}
         <section class="ca-nav-more__group" aria-labelledby={headingId}>
-          {#if group.title}<h3 id={headingId} class="ca-nav-more__title" class:ca-sr-only={titleRepeats(group)}>{group.title}</h3>{/if}
+          {#if group.title}<h3 id={headingId} class={['ca-nav-more__title', { 'ca-sr-only': titleRepeats(group) }]}>{group.title}</h3>{/if}
           {#if group.rows.length > 0}{@render rowList(group.rows, `${g}`)}{/if}
           {#each group.sections ?? [] as section, s}
             <div class="ca-nav-more__section">
@@ -115,12 +115,11 @@
       {#each rest as mod, j}
         {@const i = modules.indexOf(mod)}
         {@const href = hrefOf(mod)}
-        <li class:ca-bottom-nav__more-li--group-start={startsGroup(rest, j)}>
+        <li class={{ 'ca-bottom-nav__more-li--group-start': startsGroup(rest, j) }}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <svelte:element
             this={href === undefined ? 'button' : 'a'}
-            class="ca-bottom-nav__more-btn"
-            class:ca-bottom-nav__more-btn--active={i === activeIndex}
+            class={['ca-bottom-nav__more-btn', { 'ca-bottom-nav__more-btn--active': i === activeIndex }]}
             type={href === undefined ? 'button' : undefined}
             {href}
             aria-label={name(mod)}

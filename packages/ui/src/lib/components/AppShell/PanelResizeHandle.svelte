@@ -69,8 +69,7 @@
 <!-- A window splitter (WAI-ARIA APG): a focusable separator is interactive and its value is the panel width in px. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
-  class="ca-panel__resize"
-  class:ca-panel__resize--active={dragging}
+  class={['ca-panel__resize', { 'ca-panel__resize--active': dragging }]}
   role="separator"
   aria-orientation="vertical"
   aria-label={t().appShell.resizePanel}

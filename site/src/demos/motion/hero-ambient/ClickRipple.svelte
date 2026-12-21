@@ -39,7 +39,7 @@
         <div class="rip__grid" style="--cols:{COLS}" aria-hidden="true">
           {#each cells as d}
             {@const dist = Math.hypot(d.c - src.c, d.r - src.r)}
-            <i class="rip__dot" class:rip__dot--run={!m.reduced} style="--d:{Math.round(dist * 70)}ms"></i>
+            <i class={['rip__dot', { 'rip__dot--run': !m.reduced }]} style="--d:{Math.round(dist * 70)}ms"></i>
           {/each}
         </div>
       {/key}

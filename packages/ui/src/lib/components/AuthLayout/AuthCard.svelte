@@ -41,14 +41,13 @@
 </script>
 
 <div {...rest}
-  class="ca-auth-card {className}"
-  class:ca-auth-card--plain={variant === 'plain'}
+  class={['ca-auth-card', className, { 'ca-auth-card--plain': variant === 'plain' }]}
   data-surface={surface === 'frosted' ? 'frosted' : undefined}
   data-ca-blur={surface === 'frosted' ? 'regular' : undefined}
 >
   {#if title || subtitle}
     <div class="ca-auth-card__header">
-      {#if title}<h1 class="ca-auth-card__title" class:ca-auth-card__title--display={display}>{title}</h1>{/if}
+      {#if title}<h1 class={['ca-auth-card__title', { 'ca-auth-card__title--display': display }]}>{title}</h1>{/if}
       {#if subtitle}<p class="ca-auth-card__subtitle">{subtitle}</p>{/if}
     </div>
   {/if}

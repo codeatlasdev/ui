@@ -23,7 +23,7 @@
 </script>
 
 <fieldset {...rest} class="ca-fieldset {className}" {disabled} aria-describedby={[describedBy, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}>
-  <legend class="ca-fieldset__legend" class:ca-sr-only={hideLegend}>{legend}</legend>
+  <legend class={['ca-fieldset__legend', { 'ca-sr-only': hideLegend }]}>{legend}</legend>
   {#if description}<p id="{uid}-desc" class="ca-fieldset__description">{description}</p>{/if}
   <div class="ca-fieldset__body">{@render children()}</div>
   {#if error}<p id="{uid}-err" class="ca-fieldset__error" role="alert">{error}</p>{/if}

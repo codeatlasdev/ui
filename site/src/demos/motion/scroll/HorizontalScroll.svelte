@@ -54,9 +54,7 @@
   {#snippet children(m)}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      class="hs"
-      class:hs--native={native}
-      class:hs--final={m.reduced}
+      class={['hs', { 'hs--native': native, 'hs--final': m.reduced }]}
       role="region"
       aria-label="Expense flow, four steps"
       tabindex="0"

@@ -67,8 +67,8 @@
   const shown = $derived(hidden ? '•'.repeat(Math.min(value.length, 24)) : value);
 </script>
 
-<div {...rest} class="ca-cf {className}" class:ca-cf--sm={size === 'sm'} class:ca-cf--multiline={multiline}>
-  <span id="{id}-label" class="ca-cf__label" class:ca-sr-only={hideLabel}>{label}</span>
+<div {...rest} class={['ca-cf', className, { 'ca-cf--sm': size === 'sm', 'ca-cf--multiline': multiline }]}>
+  <span id="{id}-label" class={['ca-cf__label', { 'ca-sr-only': hideLabel }]}>{label}</span>
   <div class="ca-cf__row">
     <div
       class="ca-cf__value"

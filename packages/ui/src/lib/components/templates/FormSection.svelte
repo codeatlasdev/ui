@@ -60,7 +60,7 @@
   setContext(NESTED, true);
 </script>
 
-<section {...rest} class="ca-form-section ca-form-section--{layout} {className}" class:ca-form-section--nested={nested} data-ca-blur={nested ? undefined : 'mat-thin'}>
+<section {...rest} class={['ca-form-section', `ca-form-section--${layout}`, className, { 'ca-form-section--nested': nested }]} data-ca-blur={nested ? undefined : 'mat-thin'}>
   {#if heading || description}
     <div class="ca-form-section__header">
       {#if heading}<svelte:element this={`h${level}`} class="ca-form-section__title">{heading}</svelte:element>{/if}

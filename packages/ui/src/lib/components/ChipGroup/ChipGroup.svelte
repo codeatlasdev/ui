@@ -105,7 +105,7 @@
 
 <div {...rest} class="ca-chip-group {className}" data-size={size === 'sm' ? 'sm' : undefined} data-disabled={disabled ? '' : undefined} data-invalid={error ? '' : undefined}>
   {#if label}
-    <span id="{uid}-label" class="ca-chip-group__label" class:ca-sr-only={hideLabel}>
+    <span id="{uid}-label" class={['ca-chip-group__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required}<span class="ca-chip-group__req" aria-hidden="true"> *</span>{/if}
     </span>
   {/if}

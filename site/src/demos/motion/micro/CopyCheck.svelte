@@ -32,9 +32,7 @@
         <code class="cc__code">{CODE}</code>
         <button
           type="button"
-          class="cc__btn"
-          class:cc__btn--done={copied}
-          class:cc__btn--still={m.reduced}
+          class={['cc__btn', { 'cc__btn--done': copied, 'cc__btn--still': m.reduced }]}
           onclick={() => copy(true)}
         >
           <svg viewBox="0 0 24 24" class="cc__icon" aria-hidden="true">

@@ -301,11 +301,10 @@
   aria-label={label ?? t().audioPlayer.label}
   aria-busy={busy && !failed ? 'true' : undefined}
   aria-describedby={[failed ? `${id}-error` : undefined, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
-  class="ca-audio {className}"
-  class:ca-audio--error={failed}
-  class:ca-audio--playing={playing}
-  class:ca-audio--inherit={tone === 'inherit'}
-  class:ca-audio--voice={variant === 'voice'}
+  class={['ca-audio', className, {
+    'ca-audio--error': failed, 'ca-audio--playing': playing,
+    'ca-audio--inherit': tone === 'inherit', 'ca-audio--voice': variant === 'voice',
+  }]}
 >
   <audio
     bind:this={audio}
@@ -359,8 +358,7 @@
     >
       {#each heights as h, i (i)}
         <span
-          class="ca-audio__bar"
-          class:ca-audio__bar--played={(i + 0.5) / heights.length <= fraction}
+          class={['ca-audio__bar', { 'ca-audio__bar--played': (i + 0.5) / heights.length <= fraction }]}
           style="--h:{h}"
         ></span>
       {/each}

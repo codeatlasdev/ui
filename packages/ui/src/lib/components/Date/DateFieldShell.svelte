@@ -97,10 +97,10 @@
 </script>
 
 {#snippet body()}
-  <div class="ca-date {className}" style:--ca-field-width={width} data-ca-field={variant} class:ca-date--sm={size === 'sm'} class:ca-date--error={!!error} class:ca-date--disabled={disabled}>
+  <div class={['ca-date', className, { 'ca-date--sm': size === 'sm', 'ca-date--error': !!error, 'ca-date--disabled': disabled }]} style:--ca-field-width={width} data-ca-field={variant}>
     {#if label}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <svelte:element this={range ? 'span' : 'div'} class="ca-date__label" class:ca-sr-only={hideLabel} id="{id}-label" onclick={focusFirst}>
+      <svelte:element this={range ? 'span' : 'div'} class={['ca-date__label', { 'ca-sr-only': hideLabel }]} id="{id}-label" onclick={focusFirst}>
         {label}{#if required}<span class="ca-date__req" aria-hidden="true"> *</span>{/if}
       </svelte:element>
     {/if}

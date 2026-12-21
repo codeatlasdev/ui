@@ -41,8 +41,7 @@
       {#if ontoggle}
         <button
           type="button"
-          class="ca-reactions__chip"
-          class:ca-reactions__chip--mine={r.mine}
+          class={['ca-reactions__chip', { 'ca-reactions__chip--mine': r.mine }]}
           aria-pressed={r.mine ? 'true' : 'false'}
           aria-label={t().chat.reaction(r.emoji, r.count, !!r.mine)}
           onclick={() => ontoggle(r.emoji, !!r.mine)}
@@ -50,7 +49,7 @@
           <span aria-hidden="true">{r.emoji}</span>{#if r.count !== undefined}<span class="ca-reactions__count" aria-hidden="true">{r.count}</span>{/if}
         </button>
       {:else}
-        <span class="ca-reactions__chip" class:ca-reactions__chip--mine={r.mine} role="img" aria-label={t().chat.reaction(r.emoji, r.count, !!r.mine)}>
+        <span class={['ca-reactions__chip', { 'ca-reactions__chip--mine': r.mine }]} role="img" aria-label={t().chat.reaction(r.emoji, r.count, !!r.mine)}>
           <span aria-hidden="true">{r.emoji}</span>{#if r.count !== undefined}<span class="ca-reactions__count" aria-hidden="true">{r.count}</span>{/if}
         </span>
       {/if}

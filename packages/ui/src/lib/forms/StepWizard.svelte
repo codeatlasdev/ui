@@ -183,7 +183,7 @@
   );
 </script>
 
-<div {...rest} class="ca-step-wizard {className}" class:ca-step-wizard--fill={fillParent} class:ca-step-wizard--top={topAligned} data-reviewing={reviewing ? '' : undefined}>
+<div {...rest} class={['ca-step-wizard', className, { 'ca-step-wizard--fill': fillParent, 'ca-step-wizard--top': topAligned }]} data-reviewing={reviewing ? '' : undefined}>
   <div class="ca-step-wizard__body">
     <div class="ca-step-wizard__inner">
       {#if headerExtra}{@render headerExtra()}{/if}

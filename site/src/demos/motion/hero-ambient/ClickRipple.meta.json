@@ -6,7 +6,7 @@
 		"The delay is the distance in cells times 70: `--d:{Math.round(dist * 70)}ms`, passed to `animation: rip-wave 700ms var(--ca-ease-emphasized) var(--d) both`",
 		"`rip-wave` keyframes: `transform: scale(2.6)` at the peak, then back to `scale(1)`, colored with `var(--ca-brand-fill)` at the peak",
 		"`{#key src.n}` remounts the dots on every click so all delays restart from the new origin",
-		"Under reduced motion `class:rip__dot--run={!m.reduced}` drops the animation and every dot stays at rest"
+		"Under reduced motion `'rip__dot--run': !m.reduced` drops the animation and every dot stays at rest"
 	],
 	"tags": ["motion", "ripple", "click", "grid", "dots", "wave"],
 	"names": [

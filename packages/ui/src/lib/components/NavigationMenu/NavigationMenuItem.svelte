@@ -171,7 +171,7 @@
     }}
   >
     {#if icon}<span class="ca-navmenu__icon" aria-hidden="true"><IconSlot {icon} size={16} /></span>{/if}
-    <span class="ca-navmenu__label" class:ca-sr-only={icon && !current && nav.labels === 'current'}>{label}</span>
+    <span class={['ca-navmenu__label', { 'ca-sr-only': icon && !current && nav.labels === 'current' }]}>{label}</span>
     {#if badge !== undefined && badge !== ''}<span class="ca-navmenu__badge" data-tone={badgeTone} aria-hidden={badgeLabel ? 'true' : undefined}>{badge}</span>{#if badgeLabel}<span class="ca-sr-only">, {badgeLabel}</span>{/if}{/if}
     <ChevronDown class="ca-navmenu__chevron" size={14} aria-hidden="true" />
   </button>

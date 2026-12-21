@@ -51,7 +51,7 @@
 {#snippet list()}
   <ul class="ca-toc__list">
     {#each headings as h (h.id)}
-      <li class:ca-toc__sub={h.depth === 3}>
+      <li class={{ 'ca-toc__sub': h.depth === 3 }}>
         <a href="#{h.id}" aria-current={active === h.id ? 'location' : undefined} onclick={pick}>{h.text}</a>
       </li>
     {/each}

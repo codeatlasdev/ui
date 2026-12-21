@@ -145,11 +145,10 @@
   </dd>
   {#if trendLabel}
     <dd
-      class="ca-stat__trend{k('trend')}"
-      class:ca-stat__trend--up={isUp}
-      class:ca-stat__trend--down={isDown}
-      class:ca-kpi__trend--up={kpi && isUp}
-      class:ca-kpi__trend--down={kpi && isDown}
+      class={[`ca-stat__trend${k('trend')}`, {
+        'ca-stat__trend--up': isUp, 'ca-stat__trend--down': isDown,
+        'ca-kpi__trend--up': kpi && isUp, 'ca-kpi__trend--down': kpi && isDown,
+      }]}
       data-tone={verdict}
       aria-label={trendAria}
     >

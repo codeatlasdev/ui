@@ -11,7 +11,7 @@
       {#key `${m.cycle}:${manual}`}
         <h3 class="bi__title" aria-label={lines.join(' ')}>
           {#each lines as line, i (i)}
-            <span class="bi__line" class:bi__line--run={!m.reduced} style="--i:{i}" aria-hidden="true">{line}</span>
+            <span class={['bi__line', { 'bi__line--run': !m.reduced }]} style="--i:{i}" aria-hidden="true">{line}</span>
           {/each}
         </h3>
       {/key}

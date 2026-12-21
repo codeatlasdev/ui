@@ -42,18 +42,14 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <span
   {...rest}
-  class="ca-chip {className}"
+  class={['ca-chip', className, {
+    'ca-chip--selected': selected, 'ca-chip--interactive': !!onclick, 'ca-hit': !!onclick,
+    'ca-chip--success': variant === 'success', 'ca-chip--error': variant === 'error',
+    'ca-chip--warning': variant === 'warning', 'ca-chip--info': variant === 'info',
+    'ca-chip--brand': variant === 'brand', 'ca-chip--sm': size === 'sm',
+  }]}
   {@attach devContrast('Chip')}
   data-ca-blur="thin"
-  class:ca-chip--selected={selected}
-  class:ca-chip--interactive={!!onclick}
-  class:ca-hit={!!onclick}
-  class:ca-chip--success={variant === 'success'}
-  class:ca-chip--error={variant === 'error'}
-  class:ca-chip--warning={variant === 'warning'}
-  class:ca-chip--info={variant === 'info'}
-  class:ca-chip--brand={variant === 'brand'}
-  class:ca-chip--sm={size === 'sm'}
   role={onclick ? 'button' : undefined}
   tabindex={onclick ? 0 : undefined}
   data-ca-edge={onclick ? '' : undefined}

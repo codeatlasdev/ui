@@ -501,11 +501,10 @@
   <SkipLink href="#{mainId ?? 'main'}" />
 {/if}
 <div
-  class="ca-shell"
-  class:ca-shell--stage={!!stage}
-  class:ca-shell--no-mobile-header={!mobileHeader}
-  class:ca-shell--fullscreen={fullscreen}
-  class:ca-shell--no-bottom-nav={!bottomNav}
+  class={['ca-shell', {
+    'ca-shell--stage': !!stage, 'ca-shell--no-mobile-header': !mobileHeader,
+    'ca-shell--fullscreen': fullscreen, 'ca-shell--no-bottom-nav': !bottomNav,
+  }]}
   data-ca-nav={navMode}
   data-ca-surface={navMode === 'sidebar' ? sidebarSurface : undefined}
   data-ca-shell={shellMode.current}
@@ -600,7 +599,7 @@
     {#if stage}
       <!-- Rendered once: it sits outside the content block, so a route change never remounts it.
            inert while hidden: no focus, no clicks, not in the a11y tree. -->
-      <div class="ca-shell__stage" class:ca-shell__stage--hidden={stageHidden} inert={stageHidden || undefined}>
+      <div class={['ca-shell__stage', { 'ca-shell__stage--hidden': stageHidden }]} inert={stageHidden || undefined}>
         {@render stage({ hidden: stageHidden })}
       </div>
     {/if}

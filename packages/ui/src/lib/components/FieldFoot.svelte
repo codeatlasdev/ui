@@ -33,7 +33,7 @@
   <div class="ca-field-foot">
     {@render message()}
     {#if count.visible}
-      <p id="{id}-count" class="ca-field-counter" class:ca-field-counter--warn={count.level === 'warn'} class:ca-field-counter--over={count.level === 'over'}>
+      <p id="{id}-count" class={['ca-field-counter', { 'ca-field-counter--warn': count.level === 'warn', 'ca-field-counter--over': count.level === 'over' }]}>
         <span aria-hidden="true">{count.text}</span><span class="ca-sr-only">{count.label}</span>
       </p>
     {/if}

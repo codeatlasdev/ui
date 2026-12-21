@@ -110,9 +110,9 @@
         <h2 id={ids.part('title')} class="ca-sr-only">{title}</h2>
       {/if}
     {:else}
-      <div class="ca-drawer__header" class:ca-drawer__header--bare={hideTitle}>
+      <div class={['ca-drawer__header', { 'ca-drawer__header--bare': hideTitle }]}>
         {#if title}
-          <h2 id={ids.part('title')} class="ca-drawer__title" class:ca-sr-only={hideTitle}>{title}</h2>
+          <h2 id={ids.part('title')} class={['ca-drawer__title', { 'ca-sr-only': hideTitle }]}>{title}</h2>
         {/if}
         <button type="button" class="ca-layer-close" aria-label={t().drawer.close} onclick={() => change(false)}>
           <X size={16} stroke-width={2} />

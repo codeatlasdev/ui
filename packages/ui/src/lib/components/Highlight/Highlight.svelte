@@ -16,7 +16,7 @@
   let { animated = false, class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<mark {...rest} class="ca-highlight {className}" class:ca-highlight--animated={animated}>{@render children?.()}</mark>
+<mark {...rest} class={['ca-highlight', className, { 'ca-highlight--animated': animated }]}>{@render children?.()}</mark>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

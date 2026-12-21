@@ -85,7 +85,7 @@
       </div>
       {#if !m.reduced}
         {#each ids as i}
-          <i class="trail__dot" class:trail__dot--on={started} bind:this={dots[i]} aria-hidden="true"></i>
+          <i class={['trail__dot', { 'trail__dot--on': started }]} bind:this={dots[i]} aria-hidden="true"></i>
         {/each}
       {/if}
     </div>

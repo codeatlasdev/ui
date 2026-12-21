@@ -56,8 +56,8 @@
       <ol class="ts__stack" aria-label="Notifications">
         {#each toasts as t, i (t.id)}
           {@const Icon = icons[t.kind]}
-          <li class="ts__item" class:ts__item--instant={m.reduced} style="--i:{i}" out:leave={{ reduced: m.reduced }}>
-            <div class="ts__toast ts__toast--{t.kind}" class:ts__toast--behind={i > 0} aria-hidden={i > 0 ? 'true' : undefined} inert={i > 0}>
+          <li class={['ts__item', { 'ts__item--instant': m.reduced }]} style="--i:{i}" out:leave={{ reduced: m.reduced }}>
+            <div class={['ts__toast', `ts__toast--${t.kind}`, { 'ts__toast--behind': i > 0 }]} aria-hidden={i > 0 ? 'true' : undefined} inert={i > 0}>
               <Icon size={18} aria-hidden="true" />
               <div class="ts__text">
                 <p class="ts__title">{t.title}</p>

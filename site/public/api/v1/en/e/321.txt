@@ -79,9 +79,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/scroll#view-timeline-reveal
   {#snippet children(m)}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      class="vt"
-      class:vt--native={native}
-      class:vt--final={m.reduced}
+      class={['vt', { 'vt--native': native, 'vt--final': m.reduced }]}
       role="region"
       aria-label="Store metrics"
       tabindex="0"

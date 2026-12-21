@@ -31,8 +31,7 @@
 
 {#snippet stage(s: { hidden: boolean })}
   <div
-    class="map"
-    class:map--paused={s.hidden}
+    class={['map', { 'map--paused': s.hidden }]}
     role="presentation"
     style="--x:{x}px;--y:{y}px"
     {@attach () => untrack(() => { mounts += 1; })}

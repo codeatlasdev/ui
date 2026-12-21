@@ -20,7 +20,7 @@
   let { required = false, optional = false, hidden = false, class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<label {...rest} class="ca-label {className}" class:ca-sr-only={hidden}>
+<label {...rest} class={['ca-label', className, { 'ca-sr-only': hidden }]}>
   {@render children()}{#if required}<span class="ca-label__req" aria-hidden="true"> *</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
 </label>
 

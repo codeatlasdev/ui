@@ -74,7 +74,7 @@
   const iconSize = $derived(row ? 16 : variant === 'hero' ? 32 : 24);
 </script>
 
-<div role="status" aria-label={title} {...rest} class="ca-empty ca-empty--{modifier} {className}" class:ca-empty--bare={bare} class:ca-empty--fill={actionsFill && !row}>
+<div role="status" aria-label={title} {...rest} class={['ca-empty', `ca-empty--${modifier}`, className, { 'ca-empty--bare': bare, 'ca-empty--fill': actionsFill && !row }]}>
   {#if picture}
     <div class="ca-empty__scene" data-size={sceneSize}>
       {#if art}
@@ -88,7 +88,7 @@
   {:else if icon}
     <div class="ca-empty__icon" aria-hidden="true"><IconSlot {icon} size={iconSize} stroke-width={row ? 2 : 1.5} /></div>
   {/if}
-  <svelte:element this={row ? 'p' : `h${level}`} class="ca-empty__title" class:ca-empty__title--display={display && !row}>{title}</svelte:element>
+  <svelte:element this={row ? 'p' : `h${level}`} class={['ca-empty__title', { 'ca-empty__title--display': display && !row }]}>{title}</svelte:element>
   {#if description}
     <p class="ca-empty__description">{description}</p>
   {:else if children}

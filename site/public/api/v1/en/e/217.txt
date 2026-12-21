@@ -7,7 +7,7 @@ Spec:
 - Each item has `label`, `value`, `change`, `trend` and 9 `data` values
 - `<Sparkline data={k.data} trend={k.trend} height="32px" />`
 - `<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap="4">` with each KPI in `<Card>`
-- `class:up={k.trend === 'up'}` and `class:down={k.trend === 'down'}` colour the change text
+- `up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text
 Tags: sparkline, kpi, card, trend, dashboard, grid
 Needs: @codeatlasdev/ui@5.0.0 + echarts
 Components: Card, Grid, Stack, Flex, Sparkline
@@ -32,7 +32,7 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/sparklines#kpi-cards-with-tre
         <span class="meta">{k.label}</span>
         <span class="value">{k.value}</span>
         <Flex justify="between" align="center" gap="2">
-          <span class="change" class:up={k.trend === 'up'} class:down={k.trend === 'down'}>{k.change}</span>
+          <span class={['change', { up: k.trend === 'up', down: k.trend === 'down' }]}>{k.change}</span>
           <div class="spark"><Sparkline data={k.data} trend={k.trend} height="32px" /></div>
         </Flex>
       </Stack>

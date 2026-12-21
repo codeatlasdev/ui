@@ -199,8 +199,7 @@
 <div {...rest}
   bind:this={root}
   role="group"
-  class="ca-slider {className}"
-  class:ca-slider--sm={size === 'sm'}
+  class={['ca-slider', className, { 'ca-slider--sm': size === 'sm' }]}
   data-orientation="horizontal"
   data-disabled={disabled ? '' : undefined}
   onpointerdown={chain(rest.onpointerdown, onpointerdown)}

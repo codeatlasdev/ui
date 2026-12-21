@@ -682,7 +682,7 @@
   });
 </script>
 
-<div {...rest} class="ca-virtual-list {className}" class:ca-virtual-list--bordered={bordered} style="--ca-virtual-list-h:{height};{style ?? ''}">
+<div {...rest} class={['ca-virtual-list', className, { 'ca-virtual-list--bordered': bordered }]} style="--ca-virtual-list-h:{height};{style ?? ''}">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={scroller}
@@ -705,8 +705,7 @@
              not `disabled`: a disabled button loses focus. -->
         <button
           type="button"
-          class="ca-virtual-list__older"
-          class:ca-virtual-list__loading={loadingMore}
+          class={['ca-virtual-list__older', { 'ca-virtual-list__loading': loadingMore }]}
           aria-busy={loadingMore ? 'true' : undefined}
           aria-disabled={loadingMore ? 'true' : undefined}
           onclick={() => { if (!loadingMore) loadOlder(); }}

@@ -87,8 +87,7 @@
           {@const label     = labelMap[value] ?? value}
           {@const isSelected = selected.includes(value)}
           <button
-            class="ca-facet__item"
-            class:ca-facet__item--active={isSelected}
+            class={['ca-facet__item', { 'ca-facet__item--active': isSelected }]}
             role="option"
             aria-selected={isSelected}
             type="button"

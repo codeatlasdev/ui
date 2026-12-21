@@ -6,7 +6,7 @@ Spec:
 - `animation: blur-in 900ms var(--ca-ease-emphasized) calc(var(--i) * 160ms) both` with `style="--i:{i}"` per line
 - Keyframes: `from { opacity: 0; filter: blur(var(--bi-blur)); transform: translateY(var(--ca-space-2)); }` to `to { opacity: 1; filter: blur(0); transform: translateY(0); }`
 - The `Button` `onclick` runs `manual++`, which remounts the lines through `{#key`: pressing Sharpen again is the takeover
-- Under reduced motion `class:bi__line--run={!m.reduced}` drops the animation: the lines render sharp
+- Under reduced motion `'bi__line--run': !m.reduced` drops the animation: the lines render sharp
 Motion:
 - opacity, filter: blur, transform: translateY (per line): 900ms var(--ca-ease-emphasized) stagger calc(var(--i) * 160ms)
 Names: Blur in | Blur reveal | Focus pull text | Texto com desfoque | Entrada com blur | Apparition floue

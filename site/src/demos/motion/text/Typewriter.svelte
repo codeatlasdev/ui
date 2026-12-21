@@ -42,8 +42,7 @@
       <div class="tw__box">
         <!-- The finished phrase is announced once by the input below; the typing is decoration. -->
         <span class="tw__text" aria-hidden="true">{m.playing || m.reduced ? shown : draft || shown}</span><span
-          class="tw__caret"
-          class:tw__caret--blink={!m.reduced}
+          class={['tw__caret', { 'tw__caret--blink': !m.reduced }]}
           aria-hidden="true"
         ></span>
       </div>

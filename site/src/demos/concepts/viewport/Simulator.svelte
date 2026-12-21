@@ -58,13 +58,13 @@
       aria-label="Phone drawing: browser bars, the visible area, the safe areas and the keyboard, to scale"
       style="--w:{device.width * SCALE}px; --h:{device.screen * SCALE}px"
     >
-      <div class="sim__bar sim__bar--top" class:is-off={collapsed} style="--bar:{(device.bars / 2) * SCALE}px"></div>
+      <div class={['sim__bar sim__bar--top', { 'is-off': collapsed }]} style="--bar:{(device.bars / 2) * SCALE}px"></div>
       <div class="sim__visible" style="--top:{collapsed ? 0 : (device.bars / 2) * SCALE}px; --vis:{h.visible * SCALE}px">
         {#if state.safe.top}<div class="sim__safe sim__safe--top" style="--s:{state.safe.top * SCALE}px"></div>{/if}
         <p class="sim__label">{h.visible}px visible</p>
         {#if state.safe.bottom && keyboard === 0}<div class="sim__safe sim__safe--bottom" style="--s:{state.safe.bottom * SCALE}px"></div>{/if}
       </div>
-      <div class="sim__bar sim__bar--bottom" class:is-off={collapsed} style="--bar:{(device.bars / 2) * SCALE}px"></div>
+      <div class={['sim__bar sim__bar--bottom', { 'is-off': collapsed }]} style="--bar:{(device.bars / 2) * SCALE}px"></div>
       {#if keyboard}<div class="sim__keyboard" style="--kb:{keyboard * SCALE}px">keyboard</div>{/if}
     </div>
 
