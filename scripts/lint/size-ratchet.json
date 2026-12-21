@@ -71,7 +71,7 @@
 	"packages/ui/src/lib/components/Autosave/autosave.svelte.ts": 85,
 	"packages/ui/src/lib/components/Avatar/Avatar.svelte": 281,
 	"packages/ui/src/lib/components/Button/Button.svelte": 476,
-	"packages/ui/src/lib/components/Card/Card.svelte": 228,
+	"packages/ui/src/lib/components/Card/Card.svelte": 210,
 	"packages/ui/src/lib/components/Carousel/Carousel.svelte": 348,
 	"packages/ui/src/lib/components/Chat/ChatThreadList.svelte": 254,
 	"packages/ui/src/lib/components/Chat/MessageComposer.svelte": 662,

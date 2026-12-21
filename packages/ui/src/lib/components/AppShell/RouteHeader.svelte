@@ -16,7 +16,7 @@
   import { common } from '../../i18n/groups/common.js';
   import type { Routes } from '../../utils/routes.js';
   import MobileHeader from './MobileHeader.svelte';
-  import { routeLink } from './links.js';
+  import { routeLink } from '../../utils/route-link.js';
   import type { Navigate, SidebarState } from './types.js';
 
   /** Other attributes go to the root `<MobileHeader>`, which forwards them to its element. */

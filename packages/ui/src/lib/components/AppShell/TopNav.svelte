@@ -13,7 +13,7 @@
   import { roving } from './rail-keys.js';
   import { readRuler, splitTopNav } from './top-split.js';
   import type { Snippet } from 'svelte';
-  import { isPlainClick, routeLink } from './links.js';
+  import { isPlainClick, routeLink } from '../../utils/route-link.js';
   import { capCount } from './count.js';
   import { firstModulePath, hasModuleBadge, matchModuleIndex, moduleName, type Navigate, type NavModule, type SidebarState } from './types.js';
   const t = useMessages(appShell);

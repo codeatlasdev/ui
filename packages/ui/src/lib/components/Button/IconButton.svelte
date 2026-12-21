@@ -7,6 +7,7 @@
   import { button } from '../../i18n/groups/button.js';
   import { announce } from '../../utils/announce.js';
   import { devWarn } from '../../utils/dev-warn.js';
+  import { routed } from '../../utils/route-link.js';
   const t = useMessages(button);
 
   import { textVariantWarning, type ButtonVariant } from './variants.js';
@@ -102,7 +103,7 @@
     aria-disabled={isDisabled || undefined}
     aria-busy={loading || undefined}
     tabindex={isDisabled ? -1 : undefined}
-    onclick={isDisabled ? (e) => e.preventDefault() : onclick}
+    onclick={isDisabled ? (e) => e.preventDefault() : routed(onclick)}
   >
     {#if loading}
       <Spinner size={spinnerSize} />

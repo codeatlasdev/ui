@@ -5,7 +5,7 @@
    * is an overhang (a pseudo-element), so nothing in the layout moves. The focus ring is the library's.
    */
   import { getContext, type Snippet } from 'svelte';
-  import { routeLink } from './links.js';
+  import { routeLink } from '../../utils/route-link.js';
   import type { SidebarState } from './types.js';
 
   interface Props {

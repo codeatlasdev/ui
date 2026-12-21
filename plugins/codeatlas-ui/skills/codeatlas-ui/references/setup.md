@@ -68,6 +68,8 @@ Check `@sveltejs/kit` in `package.json` before writing setup code. On Kit 3:
 3. `<Toaster />` once in the component you mount.
 4. The viewport meta of `index.html` with `viewport-fit=cover`.
 
+With a client router (yours, or a small one), call `setRouter({ navigate: (href) => go(href) })` from `@codeatlasdev/ui` once in the entry, before `mount()`: every internal link the kit draws (`Button href`, `IconButton href`, `Card href`, `LinkCard`, `Breadcrumb`, `PageShell backHref`, the shell's links, the `AuthLayout` logo) then goes to it on a plain click instead of reloading the page. A modified click, a `target`, a `download` or another origin stays the browser's, and a component's own `onNavigate` wins. Never call it in SvelteKit: Kit's router already follows a plain `<a>`.
+
 A second HTML entry (another page in `build.rollupOptions.input`) repeats step 2 in its own module; the plugin covers its HTML. A page you prerender yourself with `svelte/server` uses the built `dist/index.html` as its template: the theme script is already in it. In dev, `@fontsource*` packages a Bun isolated install or pnpm keeps outside the project are served by the plugin.
 
 ## Heavy components live in subpaths

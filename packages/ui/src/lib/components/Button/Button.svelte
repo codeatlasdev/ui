@@ -5,6 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { button } from '../../i18n/groups/button.js';
   import { announce } from '../../utils/announce.js';
+  import { routed } from '../../utils/route-link.js';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
   const t = useMessages(button);
 
@@ -156,8 +157,7 @@
     wasLoading = loading;
   });
   const pressCue = $derived(cueFor(sound, 'press'));
-  // The cues chain after the caller's own pointer handlers instead of replacing them. The handler
-  // types differ per element (<a> or <button>), so `rest` is read through the common shape.
+  // The cues chain after the caller's pointer handlers; `rest` is read through the shape both elements share.
   type Pointer = (e: PointerEvent) => void;
   const down = (e: PointerEvent) => {
     (rest.onpointerdown as Pointer | undefined)?.(e);
@@ -202,7 +202,7 @@
     aria-label={ariaLabel}
     aria-describedby={describedBy}
     data-ca-reason={reasoned || undefined}
-    onclick={reasoned ? refuse : isDisabled ? (e) => e.preventDefault() : onclick}
+    onclick={reasoned ? refuse : isDisabled ? (e) => e.preventDefault() : routed(onclick)}
     onpointerdown={down}
     onpointerup={up}
   >{@render content()}</a>

@@ -573,6 +573,16 @@ Shows `count` on the installed app's icon with the Badging API, from a page or a
 function setAppBadge(count: number | string | null | undefined): Promise<boolean>
 ```
 
+## setRouter
+
+`import { setRouter } from "@codeatlasdev/ui"`
+
+The app's router for every internal link the kit draws (`Button href`, `Card href`, `Breadcrumb`, `PageShell backHref`, the shell's links...), for an app without SvelteKit: a Vite SPA, Tauri, Electron, an embedded widget. Call it once in the client entry, before `mount`; `null` removes it. Module state: never call it on the server.
+
+```ts
+function setRouter(next: Router | null): void
+```
+
 ## slugify
 
 `import { slugify } from "@codeatlasdev/ui"`
@@ -807,6 +817,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `RouteCreate` | `interface RouteCreate { label: string; href: string; can?: boolean \| (() => boolean); }` | The "+" of a route: a link to the screen that creates one. |
 | `RouteEntry` | `interface RouteEntry<Mode extends string = string> { title: string \| ((params: Readonly<Record<string, string>>) => string); parent?: string; tab?: boolean; mode?: Mode; create?: RouteCreate; }` |  |
 | `RouteMap` | `type RouteMap<Mode extends string = string> = Record<string, RouteEntry<Mode>>;` |  |
+| `Router` | `interface Router { navigate(href: string): void; }` | What `setRouter` takes: how the app goes to an internal `href` without reloading the document. |
 | `Routes` | `interface Routes<Mode extends string = string> { at(path: string): ResolvedRoute<Mode> \| undefined; title(path: string): string \| undefined; parent(path: string): string \| undefined; mode(path: string): Mode \| undefined; create(path: string): { label: string; href: string } \| undefined; tabs(): string[]; tabRoot(path: string): string \| undefined; showsBack(path: string): boolean; trail(path: string): { path: string; title: string }[]; commands(go: (path: string) => void): RouteCommand[]; }` |  |
 | `SearchItemsOptions` | `interface SearchItemsOptions<T> { keys?: readonly SearchKey<T>[]; limit?: number; }` | Options of `searchItems`: which fields to read and how many results to keep. |
 | `SearchKey` | `type SearchKey<T> = keyof T \| ((item: T) => unknown);` | A field `searchItems` reads: a property name or a getter. |
@@ -1017,6 +1028,12 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `tab?` | `boolean` | Root of a bottom-nav tab: Back is never shown on it, and tab memory returns to it. |
 | `mode?` | `Mode` | The app's own classification of the screen (workspace, social, settings…). Read back with `routes.mode(path)`. |
 | `create?` | `RouteCreate` |  |
+
+### Router
+
+| Field | Type | Notes |
+|---|---|---|
+| `navigate` | `(href: string) => void` |  |
 
 ### Routes
 
