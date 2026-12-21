@@ -43,29 +43,18 @@ export function focusFindings(input: {
 	stops: readonly FocusStop[];
 }): DetectorFinding[] {
 	const { width, height } = input.viewport;
-	const out: DetectorFinding[] = [];
-	input.stops.forEach((s, i) => {
+	return input.stops.flatMap((s, i): DetectorFinding[] => {
 		const { x, y, width: w, height: h } = s.rect;
 		const off = x + w <= 0 || y + h <= 0 || x >= width || y >= height;
-		if (off) {
-			if (!isSkipLink(s, i))
-				out.push({
-					rule: "focus-offscreen",
-					severity: "serious",
-					selector: s.selector,
-					message: `Tab ${i + 1} lands outside the viewport at ${Math.round(x)},${Math.round(y)}`,
-				});
-			return;
-		}
-		if (!showsFocus(s) && !(s.ring && showsFocus(s.ring)))
-			out.push({
-				rule: "focus-indicator",
-				severity: "serious",
-				selector: s.selector,
-				message: `Tab ${i + 1} shows no outline and no ring`,
-			});
+		const problem = off
+			? !isSkipLink(s, i) && `lands outside the viewport at ${Math.round(x)},${Math.round(y)}`
+			: !showsFocus(s) && !(s.ring && showsFocus(s.ring)) && "shows no outline and no ring";
+		if (!problem) return [];
+		const rule = off ? "focus-offscreen" : "focus-indicator";
+		return [
+			{ rule, severity: "serious", selector: s.selector, message: `Tab ${i + 1} ${problem}` },
+		];
 	});
-	return out;
 }
 
 /** What {@link collectFocusStops} needs of a Playwright `Page`. */
@@ -76,27 +65,41 @@ export interface FocusPageLike {
 }
 
 /**
- * Waits (up to `max` ms) for the transitions of the focused control and of its ring host to end: a field's ring
- * fades in, and read at once it is still transparent. Self-contained (Playwright serialises it).
+ * Reads the focused element once it is still (1 s at most): its rect, the scroll position and the time of every
+ * finite transition on it and on its ring host equal across two frames. Read at once, WebKit has not yet scrolled
+ * the new focus into view (#1864) and a field's ring is still fading in (#1860). Self-contained (Playwright
+ * serialises it). `null` when focus is on the page itself.
  */
-async function settleFocus({ hosts, max }: { hosts: string; max: number }): Promise<void> {
-	const el = document.activeElement;
-	const finite = [el, el?.parentElement?.closest(hosts)]
-		.flatMap((e) => e?.getAnimations() ?? [])
-		.filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
-	await Promise.race([
-		Promise.allSettled(finite.map((a) => a.finished)),
-		new Promise((resolve) => setTimeout(resolve, max)),
-	]);
-}
-
-/** Reads the focused element. Self-contained (Playwright serialises it). `null` when focus is on the page itself. */
-function readFocus(hosts: string): FocusStop | null {
+async function readFocus(hosts: string): Promise<FocusStop | null> {
 	const el = document.activeElement;
 	if (!el || el === document.body || el === document.documentElement) return null;
+	const wrap = el.parentElement?.closest(hosts);
+	let rect!: FocusStop["rect"]; // the loop runs at least once: `same` starts below 2
+	for (
+		let last = "", same = 0, end = performance.now() + 1000;
+		same < 2 && performance.now() < end;
+	) {
+		// A hidden page gets no frames: the timeout keeps the loop moving.
+		await new Promise((go) => {
+			requestAnimationFrame(go);
+			setTimeout(go, 100);
+		});
+		const { x, y, width, height } = el.getBoundingClientRect();
+		rect = { x, y, width, height };
+		const now = JSON.stringify([
+			rect,
+			scrollX,
+			scrollY,
+			...[el, wrap]
+				.flatMap((e) => e?.getAnimations() ?? [])
+				.filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+				.map((a) => a.currentTime),
+		]);
+		same = now === last ? same + 1 : 0;
+		last = now;
+	}
 	// The page's one selector, installed by `collectFocusStops` first (detectors/selector.ts, #1757).
 	const sel = (window as unknown as { __caSel: (e: Element) => string }).__caSel;
-	const r = el.getBoundingClientRect();
 	const paint = (e: Element) => {
 		const cs = getComputedStyle(e);
 		return {
@@ -105,12 +108,11 @@ function readFocus(hosts: string): FocusStop | null {
 			boxShadow: cs.boxShadow,
 		};
 	};
-	const wrap = el.parentElement?.closest(hosts);
 	return {
 		selector: sel(el),
 		label: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 60),
 		href: el.getAttribute("href") ?? undefined,
-		rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+		rect,
 		...paint(el),
 		...(wrap ? { ring: paint(wrap) } : {}),
 	};
@@ -123,7 +125,6 @@ export async function collectFocusStops(page: FocusPageLike, max = 40): Promise<
 	const stops: FocusStop[] = [];
 	for (let i = 0; i < max; i++) {
 		await page.keyboard.press("Tab");
-		await page.evaluate(settleFocus, { hosts: RING_HOSTS, max: 1000 });
 		const s: FocusStop | null = await page.evaluate(readFocus, RING_HOSTS);
 		if (!s || (stops.length && s.selector === stops[0].selector)) break;
 		stops.push(s);
