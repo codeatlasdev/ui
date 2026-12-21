@@ -9,8 +9,10 @@ The installed package outranks this file: `get_component("ResizablePanels")` (MC
 |---|---|---|---|
 | `direction?` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal` puts panels side by side, `vertical` stacks them. |
 | `label?` | `string` |  | Accessible name of the group. |
-| `persist?` | `string` |  | `localStorage` key: the layout is saved there when a drag or key press settles and restored on mount. |
+| `sizes?` | `number[]` |  | `bind:` Bindable: the sizes in percent, in panel order. Pass them to drive the layout from your own store (restore it, reset it from a menu); they apply at once, without an animation. Without them the layout starts from `persist`, else the panels' `defaultSize`. |
+| `persist?` | `string` |  | `localStorage` key: the layout is saved there when a drag or key press settles and restored on mount. Omit it to keep nothing. |
 | `onlayout?` | `(sizes: number[]) => void` |  | Called with the sizes (percent, in panel order) when a drag or key press settles. |
+| `onlayoutchange?` | `(sizes: number[]) => void` |  | Called with the sizes on every step of a drag or key press, before it settles (a native view resized in the same frame). |
 | `onoverflow?` | `(overflow: boolean) => void` |  | Called when the panels' minimums stop (or start again) fitting the group, which then also carries `data-overflow`: the cue to switch to a drawer or master/detail, decided by the group's own size (#996). |
 | `class?` | `string` | `''` |  |
 
