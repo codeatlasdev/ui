@@ -1,0 +1,13 @@
+id: css-all-reset
+language: Css
+severity: error
+metadata: { registry: true }
+message: "`all: $V` erases the focus ring of ca.base (and the reset's font and cursor) on the element"
+note: 'Give a button that paints nothing the class `ca-x-bare-button` (components/bare-button.css: no margin, padding, border or fill) and keep the rest of the rule; the core ring then applies (#1859, #2124, #2131).'
+url: https://github.com/codeatlasdev/ui/blob/main/AGENTS.md#critical-rules
+files: ["packages/ui/src/lib/**"]
+rule:
+  kind: declaration
+  all:
+    - has: { kind: property_name, regex: "^all$" }
+    - has: { kind: plain_value, pattern: $V }

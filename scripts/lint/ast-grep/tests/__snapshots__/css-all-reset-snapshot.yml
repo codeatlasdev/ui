@@ -1,0 +1,44 @@
+id: css-all-reset
+snapshots:
+  ".a { all: unset; }":
+    labels:
+    - source: "all: unset;"
+      style: primary
+      start: 5
+      end: 16
+    - source: all
+      style: secondary
+      start: 5
+      end: 8
+    - source: unset
+      style: secondary
+      start: 10
+      end: 15
+  ".a { display: flex; all: initial; }":
+    labels:
+    - source: "all: initial;"
+      style: primary
+      start: 20
+      end: 33
+    - source: all
+      style: secondary
+      start: 20
+      end: 23
+    - source: initial
+      style: secondary
+      start: 25
+      end: 32
+  "@layer ca.components { .a { all: revert; } }":
+    labels:
+    - source: "all: revert;"
+      style: primary
+      start: 28
+      end: 40
+    - source: all
+      style: secondary
+      start: 28
+      end: 31
+    - source: revert
+      style: secondary
+      start: 33
+      end: 39

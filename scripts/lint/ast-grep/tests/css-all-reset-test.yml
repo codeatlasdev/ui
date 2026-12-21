@@ -1,0 +1,8 @@
+id: css-all-reset
+valid:
+  - ".a { margin: 0; padding: 0; border: 0; background: none; }"
+  - ".a { transition: all 1s; --all: unset; }"
+invalid:
+  - ".a { all: unset; }"
+  - ".a { display: flex; all: initial; }"
+  - "@layer ca.components { .a { all: revert; } }"
