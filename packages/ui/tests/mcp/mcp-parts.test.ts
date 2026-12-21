@@ -30,6 +30,12 @@ describe.skipIf(!mcpBuilt("parts.json"))("ca-ui-mcp list_parts (#381)", () => {
 		expect((await call({ component: "styles/text.css" })).text).toContain("`ca-clamp`");
 	});
 
+	it("lists a style sheet's variables and data attributes (#1837)", async () => {
+		const { text } = await call({ component: "static" });
+		expect(text).toContain("--ca-mk-gap");
+		expect(text).toContain("data-tone");
+	});
+
 	it("without a component lists every component with its part count", async () => {
 		const { text } = await call();
 		expect(text).toMatch(/^Button: \d+ parts/m);

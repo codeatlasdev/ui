@@ -14,10 +14,7 @@ export function registerPartsTools(server: McpServer): void {
 			inputSchema: { component: z.string().optional() },
 		},
 		({ component }) => {
-			const all = [
-				...partsFile.components,
-				...partsFile.stylesheets.map((s) => ({ ...s, variables: [] as string[], data: [] })),
-			];
+			const all = [...partsFile.components, ...partsFile.stylesheets];
 			/** `styles/prose.css` also answers to `prose`. */
 			const names = (name: string) => [name, name.replace(/^styles\/|\.css$/g, "")].map(squash);
 			if (!component)
