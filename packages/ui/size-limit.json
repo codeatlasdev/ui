@@ -37,7 +37,7 @@
 	"./utils/money": 1244,
 	"./utils/format": 2663,
 	"./rules": 20867,
-	"./testing/detectors": 10955,
+	"./testing/detectors": 11106,
 	"./testing/detectors/page": 13242,
 	"./testing/audit": 5977,
 	"./testing/audit/node": 5043,
