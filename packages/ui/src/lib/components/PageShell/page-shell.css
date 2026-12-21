@@ -125,6 +125,13 @@
     [data-density='compact'] .ca-page-shell__status { margin-top: 0; }
 
     .ca-page-shell__tools { display: flex; align-items: center; gap: var(--ca-space-2); flex-shrink: 0; }
+    /* The panel's footer: Clear filters (while one is active), then Done, at the end. */
+    .ca-page-shell__filters-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--ca-space-2);
+      margin-top: var(--ca-space-3);
+    }
     .ca-page-shell__filter-count {
       margin-inline-start: var(--ca-space-1);
       color: var(--ca-brand-text);
