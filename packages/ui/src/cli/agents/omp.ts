@@ -1,10 +1,12 @@
 /**
  * The omp hook. omp does not run shell hooks from a settings file: a hook is a module in `.omp/hooks/post/` that
- * registers handlers with `pi.on(...)`. This one runs the same `codeatlas-ui check --emit omp` as every other agent
- * and returns what it prints as `additionalContext` of the `tool_result` (omp delivers it outside the tool output,
- * before the next request) and records the baseline at `session_start`. omp documents no hook that fires before the
- * agent stops, so there is none. The file is ours as a whole: it starts with `MANAGED` and is rewritten when stale.
- * The module imports nothing from omp, so it type-checks and loads without its packages.
+ * registers handlers with `pi.on(...)`. This one runs the same `codeatlas-ui check --emit omp[-start|-stop]` as every
+ * other agent (#1809): `session_start` records the baseline and keeps the start text, `before_agent_start` injects it
+ * once as a message, `tool_result` returns the findings of an edit as `additionalContext` (delivered outside the tool
+ * output, before the next request), and `session_stop` (main session only) sends the turn back with
+ * `{ continue: true, additionalContext }` while findings are left (omp caps those at 8; `STOP_ROUNDS` is lower).
+ * The CLI runs asynchronously, so a check never blocks omp's event loop. The file is ours as a whole: it starts
+ * with `MANAGED` and is rewritten when stale. It imports nothing from omp, so it type-checks and loads without it.
  */
 import { PACKAGE } from "./hooks.ts";
 
@@ -16,41 +18,58 @@ export const OMP_HOOK_PATH = ".omp/hooks/post/codeatlas-ui.ts";
 
 export const ompModule = (version: string): string => `${OMP_MANAGED}${version}
 // Written by \`codeatlas-ui init --agents omp\`; the next run replaces this file. Your own hooks go in other files.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-type Handler = (event: { toolName?: string; isError?: boolean }, ctx?: { cwd?: string }) => unknown;
+type Event = { toolName?: string; isError?: boolean; reason?: string };
+type Ctx = { cwd?: string; sessionManager?: { getSessionId(): string } };
+type Handler = (event: Event, ctx?: Ctx) => unknown;
 
 const EDIT_TOOLS = new Set(["edit", "write", "ast_edit"]);
 
-/** Runs the CLI of the project (or the pinned package through npx) and returns its stdout; a failed run says nothing. */
-function check(cwd: string, args: string[]): string {
+/** Runs the CLI of the project (or the pinned package through npx) and resolves to its stdout; a failed run says nothing. */
+function check(cwd: string, args: string[]): Promise<string> {
 	const local = join(cwd, "node_modules", ".bin", "codeatlas-ui");
 	const [command, argv] = existsSync(local)
 		? [local, args]
 		: ["npx", ["-y", "-p", "${PACKAGE}@${version}", "codeatlas-ui", ...args]];
-	try {
-		return execFileSync(command, argv, {
-			cwd,
-			encoding: "utf8",
-			timeout: 60_000,
-			stdio: ["ignore", "pipe", "ignore"],
-			shell: process.platform === "win32",
-		});
-	} catch {
-		return "";
-	}
+	return new Promise((resolve) =>
+		execFile(
+			command,
+			argv,
+			{ cwd, encoding: "utf8", timeout: 60_000, shell: process.platform === "win32" },
+			(error, stdout) => resolve(error ? "" : stdout.trim())
+		)
+	);
 }
 
+/** The start text per session, until it is injected once; omp shares this module across sessions. */
+const pending = new Map<string, string>();
+const session = (ctx?: Ctx) => ctx?.sessionManager?.getSessionId() ?? "";
+const cwdOf = (ctx?: Ctx) => ctx?.cwd ?? process.cwd();
+
 export default function (pi: { on(event: string, handler: Handler): void }) {
-	pi.on("session_start", (_event, ctx) => {
-		check(ctx?.cwd ?? process.cwd(), ["check", "--baseline"]);
+	pi.on("session_start", async (_event, ctx) => {
+		const text = await check(cwdOf(ctx), ["check", "--emit", "omp-start"]);
+		if (text) pending.set(session(ctx), text);
 	});
-	pi.on("tool_result", (event, ctx) => {
+	pi.on("before_agent_start", (event, ctx) => {
+		// A revived subagent's result is discarded: keep the text for its next real prompt.
+		if (event.reason === "revive") return;
+		const content = pending.get(session(ctx));
+		if (!content) return;
+		pending.delete(session(ctx));
+		return { message: { customType: "codeatlas-ui", content, display: false } };
+	});
+	pi.on("tool_result", async (event, ctx) => {
 		if (event.isError || !EDIT_TOOLS.has(event.toolName ?? "")) return;
-		const text = check(ctx?.cwd ?? process.cwd(), ["check", "--changed", "--emit", "omp"]).trim();
+		const text = await check(cwdOf(ctx), ["check", "--changed", "--emit", "omp"]);
 		if (text) return { additionalContext: text };
+	});
+	pi.on("session_stop", async (_event, ctx) => {
+		const text = await check(cwdOf(ctx), ["check", "--changed", "--emit", "omp-stop"]);
+		if (text) return { continue: true, additionalContext: text };
 	});
 }
 `;

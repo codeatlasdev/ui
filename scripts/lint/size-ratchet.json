@@ -24,7 +24,7 @@
 	"packages/ui/src/cli/audit/engine.ts": 502,
 	"packages/ui/src/cli/audit/format.ts": 226,
 	"packages/ui/src/cli/check/command.ts": 154,
-	"packages/ui/src/cli/check/emit.ts": 180,
+	"packages/ui/src/cli/check/emit.ts": 167,
 	"packages/ui/src/cli/check/source.ts": 283,
 	"packages/ui/src/cli/compare.ts": 362,
 	"packages/ui/src/cli/doctor.ts": 281,
