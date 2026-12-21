@@ -16,8 +16,10 @@ The installed package outranks this file: `get_component("VirtualList")` (MCP) a
 | `measureAhead?` | `number \| { rows: number } \| { px: number }` | `0` | While idle (no scroll for 150 ms, and after mount), measure every row this far above and below, a slice per frame, then let them unmount: their heights stay known, so the next gesture never re-measures into lost distance (#1046). A number is viewport heights; `{ rows: n }` or `{ px: n }` is the same at any scroller height (#1833). Any scroll pauses it. Default 0 (off): rows mounted ahead load their images, so the app opts in. |
 | `height?` | `string` | `'24rem'` | Height of the scrolling area (any CSS length). |
 | `bordered?` | `boolean` | `false` | Draw a border and radius around the scroller. Off by default: the surrounding screen frames the list. |
-| `label` | `string` |  | Accessible name of the scrolling region (required). |
-| `follow?` | `boolean` | `true` | Stay pinned to the newest row while the user is at the bottom. |
+| `label?` | `string` |  | Accessible name of the scrolling region (required unless `variant="plain"`, where it makes the scroller a named region). |
+| `variant?` | `'list' \| 'plain'` | `'list'` | `list` (default): a chat history (`ul`/`li`, arrivals announced). `plain`: `div` rows, no semantics of its own. |
+| `scroller?` | `HTMLElement \| null` | `null` | `bind:` Bindable, read-only: the scrolling element (find in page, scroll to a line, the app's keyboard handling). |
+| `follow?` | `boolean` | `variant !== 'plain'` | Stay pinned to the newest row while the user is at the bottom; scrolling up lets go. |
 | `hasMore?` | `boolean` | `false` | Older rows exist. Shows the "Load older" button and enables scroll-triggered loading. |
 | `loadingMore?` | `boolean` | `false` | Older rows are being fetched. Suppresses further `onloadmore` calls. |
 | `loadThreshold?` | `number` | `120` | Distance from the top, in px, that triggers `onloadmore`. |
@@ -28,7 +30,7 @@ The installed package outranks this file: `get_component("VirtualList")` (MCP) a
 | `onrangechange?` | `(range: { first: number; last: number }) => void` |  | The first and last row (indexes into `items`) in view changed. At most once per frame. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `item` (`Snippet<[T, number]>`): One row. Rendered inside an `<li>`.; `empty`: Shown while there are no rows.; `separator` (`Snippet<[prev: T \| undefined, next: T]>`): Content of a separator. Needs `separated`.
+Snippets: `item` (`Snippet<[T, number]>`): One row. Rendered inside an `<li>` (a `<div>` with `variant="plain"`).; `header`: Content above the first row, inside the scroll (a file header, a column title).; `footer`: Content after the last row, inside the scroll (an end marker).; `empty`: Shown while there are no rows.; `separator` (`Snippet<[prev: T \| undefined, next: T]>`): Content of a separator. Needs `separated`.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 

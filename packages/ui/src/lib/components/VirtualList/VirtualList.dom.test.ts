@@ -7,6 +7,7 @@ import {
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Harness from "./VirtualList.test.svelte";
+import Plain from "./VirtualListPlain.test.svelte";
 
 /** A row as a browser lays it out at a 15 px root: a height a ResizeObserver rounds to 0.01 px (#1833). */
 const ROW = 101.4375;
@@ -205,5 +206,34 @@ describe("VirtualList prepend with separators (#1833)", () => {
 		// Message 15, read further down: the shorter row above moves it up as much as the scroll does.
 		const [before, after] = await prependAt(500, 15);
 		expect(after).toBe(before);
+	});
+});
+
+describe("VirtualList plain (#1804)", () => {
+	it("windows 100k rows as divs, with no list semantics, header and footer in the scroll", async () => {
+		const { container, exports } = render(Plain, {});
+		const scroller = (exports.getScroller as () => HTMLElement | null)();
+		expect(scroller?.classList.contains("ca-virtual-list__scroller")).toBe(true);
+		const rows = container.querySelectorAll(".ca-virtual-list__item");
+		expect(rows.length).toBeGreaterThan(0);
+		expect(rows.length).toBeLessThan(80);
+		expect(rows[0].tagName).toBe("DIV");
+		expect(rows[0].hasAttribute("aria-posinset")).toBe(false);
+		expect(container.querySelector("ul, li, [role='region']")).toBeNull();
+		expect(scroller?.querySelector("[data-testid='head']")).not.toBeNull();
+		expect(scroller?.querySelector("[data-testid='foot']")).not.toBeNull();
+		expect(rows[0].textContent?.trim()).toBe("line 1");
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+});
+
+describe("VirtualList header at the top (#1804)", () => {
+	it("opens on the header: measuring it at scroll 0 does not scroll it away", async () => {
+		const { exports } = render(Plain, { count: 200 });
+		const scroller = (exports.getScroller as () => HTMLElement)();
+		deliver();
+		await frame();
+		await frame();
+		expect(scroller.scrollTop).toBe(0);
 	});
 });

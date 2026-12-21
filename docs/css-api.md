@@ -1298,6 +1298,8 @@ Segments take their colour from `--ca-seg-color` (the chart palette per label, o
 
 `.ca-virtual-list` `.ca-virtual-list__empty` `.ca-virtual-list__head` `.ca-virtual-list__item` `.ca-virtual-list__list` `.ca-virtual-list__loading` `.ca-virtual-list__older` `.ca-virtual-list__pin` `.ca-virtual-list__scroller` `.ca-virtual-list__sticky` `.ca-virtual-list--bordered`
 
+`variant="plain"`: `.ca-virtual-list__list` and `.ca-virtual-list__item` are `<div>`s instead of `<ul>`/`<li>`; the `header` snippet renders inside `.ca-virtual-list__head` (above the "load older" button when both show), the `footer` snippet after the list, inside the scroller.
+
 `.ca-virtual-list__loading` is a state of `.ca-virtual-list__older` (the same `<button>`, with `aria-busy="true"` and `aria-disabled="true"`) while `loadingMore`; it was a separate `<p>` until #1067.
 
 A row that `scrollToKey(key, { highlight: true })` landed on carries `[data-ca-flash]` for 1.6 s (and stays tinted, not animated, under `prefers-reduced-motion`). `.ca-virtual-list__sticky` is the `aria-hidden` copy of the group separator pinned at the top by `stickySeparators`; `.ca-virtual-list__pin` is its zero-height anchor.

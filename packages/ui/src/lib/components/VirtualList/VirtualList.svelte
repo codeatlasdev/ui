@@ -29,7 +29,8 @@
   import { virtualList } from '../../i18n/groups/virtualList.js';
   import { announce } from '../../utils/announce.js';
   import { observedBlockSize } from '../../utils/observed-size.js';
-  import { aheadBand, alignTop, indexAt, layoutOffsets, measuresAhead } from './geometry.js';
+  import { aheadBand, alignTop, indexAt, layoutOffsets, measuresAhead, pinnedGroup } from './geometry.js';
+  import { easeScroll, frames } from './scroll-ease.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
 
@@ -51,11 +52,15 @@
    *   <VirtualList items={messages} getKey={(m) => m.id} label="Messages" {hasMore} {loadingMore} onloadmore={loadOlder}>
    *     {#snippet item(m)}<Bubble {...m} />{/snippet}
    *   </VirtualList>
+   *
+   * `variant="plain"`: the same engine for any long list (a log, a diff, a file tree, search results): rows are
+   * `<div>`s, no list semantics and no announcements (the app gives its own roles), `label` optional, `follow` off by
+   * default. `bind:scroller` drives the scroll position; `header` and `footer` scroll with the rows.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     /** Rows, oldest first. Prepend older history to it; append new messages to it. */
     items: readonly T[];
-    /** One row. Rendered inside an `<li>`. */
+    /** One row. Rendered inside an `<li>` (a `<div>` with `variant="plain"`). */
     item: Snippet<[T, number]>;
     /** Stable key per row. Required: it anchors the scroll position when rows are prepended. */
     getKey: (item: T, index: number) => string | number;
@@ -82,9 +87,17 @@
     height?: string;
     /** Draw a border and radius around the scroller. Off by default: the surrounding screen frames the list. */
     bordered?: boolean;
-    /** Accessible name of the scrolling region (required). */
-    label: string;
-    /** Stay pinned to the newest row while the user is at the bottom. */
+    /** Accessible name of the scrolling region (required unless `variant="plain"`, where it makes the scroller a named region). */
+    label?: string;
+    /** `list` (default): a chat history (`ul`/`li`, arrivals announced). `plain`: `div` rows, no semantics of its own. */
+    variant?: 'list' | 'plain';
+    /** Bindable, read-only: the scrolling element (find in page, scroll to a line, the app's keyboard handling). */
+    scroller?: HTMLElement | null;
+    /** Content above the first row, inside the scroll (a file header, a column title). */
+    header?: Snippet;
+    /** Content after the last row, inside the scroll (an end marker). */
+    footer?: Snippet;
+    /** Stay pinned to the newest row while the user is at the bottom; scrolling up lets go. @default true (`false` with `variant="plain"`) */
     follow?: boolean;
     /** Older rows exist. Shows the "Load older" button and enables scroll-triggered loading. */
     hasMore?: boolean;
@@ -129,7 +142,11 @@
     height = '24rem',
     bordered = false,
     label,
-    follow = true,
+    variant = 'list',
+    scroller = $bindable(null),
+    header,
+    footer,
+    follow = variant !== 'plain',
     hasMore = false,
     loadingMore = false,
     loadThreshold = 120,
@@ -148,7 +165,7 @@
   /** Distance from the bottom, in px, that still counts as "at the bottom". */
   const STICK = 24;
 
-  let scroller = $state<HTMLElement | null>(null);
+  const plain = $derived(variant === 'plain');
   let scrollTop = $state(0);
   let viewport = $state(0);
   /** Bumped whenever a measured size changes, so offsets recompute. */
@@ -209,23 +226,8 @@
   const sepOf = (prev: T | undefined, it: T) => !!separated && !!separator && separated(prev, it);
   /** The group head whose separator is pinned, and how far the next one has pushed it up. Null while its own is in view. */
   const pinned = $derived.by(() => {
-    if (heads.length === 0 || keys.length === 0) return null;
-    const t = indexAt(scrollTop, offsets);
-    let lo = 0;
-    let hi = heads.length - 1;
-    if (heads[0] > t) return null;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (heads[mid] <= t) lo = mid;
-      else hi = mid - 1;
-    }
-    const h = heads[lo];
-    if (scrollTop <= offsets[h] + 0.5) return null;
-    const next = heads[lo + 1];
-    const push = next === undefined ? 0 : Math.min(0, offsets[next] - scrollTop - sepH);
-    // Pushed out but for a sliver (a jump lands a fraction of a px short of the next group): nothing to show.
-    if (sepH > 0 && push < 1 - sepH) return null;
-    return { i: h, prev: h > 0 ? items[h - 1] : undefined, it: items[h], push };
+    const p = pinnedGroup(heads, offsets, scrollTop, sepH);
+    return p && { prev: p.head > 0 ? items[p.head - 1] : undefined, it: items[p.head], push: p.push };
   });
 
   // ── Measure ahead while idle (#1046) ──────────────────────────────────────
@@ -302,9 +304,11 @@
    */
   function setHead(h: number) {
     if (h === headH) return;
-    anchorBefore(true);
+    // At the very top the header is part of what is in view: nothing to hold still, it stays shown (#1804).
+    const reading = !!scroller && scroller.scrollTop > 0;
+    if (reading) anchorBefore(true);
     headH = h;
-    void restoreAnchor();
+    if (reading) void restoreAnchor();
   }
   function measureHead(el: HTMLElement) {
     // As laid out (the observer reports before the first paint): a list in a popover that scales in keeps its real offsets.
@@ -459,12 +463,6 @@
   const cancelJump = () => {
     jumpToken++;
   };
-  const frames = (n: number) =>
-    new Promise<void>((resolve) => {
-      let k = 0;
-      const step = () => (++k >= n ? resolve() : requestAnimationFrame(step));
-      requestAnimationFrame(step);
-    });
   /** Writes the scroll position at once and takes `atBottom` from it, so a pin queued before the scroll event cannot undo a jump up. */
   function setTop(y: number) {
     if (!scroller) return;
@@ -473,21 +471,9 @@
     scrollTop = scroller.scrollTop;
     atBottom = nearBottom();
   }
-  /** Eases from here to `target()` (re-read every frame: rows measure on the way) in 18 frames. */
-  function ease(target: () => number, token: number) {
-    return new Promise<void>((resolve) => {
-      const from = scroller?.scrollTop ?? 0;
-      let k = 0;
-      const step = () => {
-        if (token !== jumpToken || !scroller) return resolve();
-        const p = Math.min(1, ++k / 18);
-        setTop(from + (target() - from) * (1 - (1 - p) ** 3));
-        if (p < 1) requestAnimationFrame(step);
-        else resolve();
-      };
-      requestAnimationFrame(step);
-    });
-  }
+  /** Eases from here to `target()` until the reader takes over (a newer jump token). */
+  const ease = (target: () => number, token: number) =>
+    easeScroll(scroller?.scrollTop ?? 0, target, setTop, () => token === jumpToken && !!scroller);
   /** A row inside a group is not under its own separator: leave room for the pinned copy above it. */
   const pinRoom = (i: number) => (stickySeparators && heads.length > 0 && !heads.includes(i) ? sepH : 0);
   function wantTop(i: number, align: VirtualListAlign) {
@@ -631,6 +617,8 @@
       if (appended > 0) {
         queueMicrotask(pin);
         requestAnimationFrame(pin);
+        // A plain list's rows are not messages: the app announces what it needs.
+        if (plain) return;
         pendingAppended += appended;
         clearTimeout(timer);
         timer = setTimeout(() => {
@@ -699,7 +687,7 @@
   <div
     bind:this={scroller}
     class="ca-virtual-list__scroller"
-    role="region"
+    role={plain && !label ? undefined : 'region'}
     aria-label={label}
     tabindex="0"
     {onscroll}
@@ -708,8 +696,10 @@
     onpointerdown={cancelJump}
     onkeydown={cancelJump}
   >
-    {#if hasMore || loadingMore}
+    {#if hasMore || loadingMore || header}
       <div class="ca-virtual-list__head" {@attach measureHead}>
+        {@render header?.()}
+        {#if hasMore || loadingMore}
         <!-- One node for both states (#1067): the threshold starts a load while a pointer or a test is on its way
              here, and swapping the button for a text detached the click target and dropped focus. `aria-disabled`,
              not `disabled`: a disabled button loses focus. -->
@@ -723,6 +713,7 @@
         >
           {loadingMore ? t().virtualList.loadingOlder : t().virtualList.loadOlder}
         </button>
+        {/if}
       </div>
     {/if}
 
@@ -738,23 +729,24 @@
     {#if items.length === 0}
       <div class="ca-virtual-list__empty">{@render empty?.()}</div>
     {:else}
-      <ul class="ca-virtual-list__list" style="--_vl-h:{total - headH}px">
+      <svelte:element this={plain ? 'div' : 'ul'} class="ca-virtual-list__list" style="--_vl-h:{total - headH}px">
         {#each rows as row (row.key)}
-          <li
+          <svelte:element this={plain ? 'div' : 'li'}
             class="ca-virtual-list__item"
             style="--_vl-y:{row.top}px"
-            aria-setsize={items.length}
-            aria-posinset={row.i + 1}
+            aria-setsize={plain ? undefined : items.length}
+            aria-posinset={plain ? undefined : row.i + 1}
             data-ca-flash={flashKey === row.key ? '' : undefined}
-            {@attach (el) => measure(el, row.key)}
+            {@attach (el: HTMLElement) => measure(el, row.key)}
           >
             {#if row.sep && separator}
               <div class="ca-virtual-list__sep" {@attach measureSep}>{@render separator(row.prev, row.it)}</div>
             {/if}
             {@render item(row.it, row.i)}
-          </li>
+          </svelte:element>
         {/each}
-      </ul>
+      </svelte:element>
     {/if}
+    {@render footer?.()}
   </div>
 </div>
