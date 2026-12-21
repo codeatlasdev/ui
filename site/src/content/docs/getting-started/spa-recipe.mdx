@@ -1,0 +1,113 @@
+---
+title: SPA recipe
+description: "A plain Vite app with SvelteKit's navigation: no reloads, scroll, focus, announcements and progress, from one router."
+group: Recipes
+order: 77
+---
+
+## SPA without SvelteKit
+
+Use it when the app is not SvelteKit: plain Vite, a desktop shell, a widget. SvelteKit's router does four things after a click that a hand-rolled router forgets: it keeps the document (no reload), restores the scroll, moves focus and announces the new page. Here one small router does the routing, and the kit does the rest:
+
+- `setRouter({ navigate })` sends every internal link the kit draws (`Button href`, `Card href`, `Breadcrumb`, `PageShell backHref`, the shell's links) to your router on a plain click.
+- `interceptLinks()` does the same for the `<a>` of your own markup.
+- `RouteProgress` shows the bar while `pending` is true.
+- `RouteChange` scrolls (top, `#hash`, or back where the page was on Back), focuses `#main` and announces the title after each `pathname` change.
+
+A modified click, a `target`, a `download` or another origin stays the browser's. Set up the app with `bunx @codeatlasdev/ui init --write` first ([Plain Vite](/docs/getting-started/installation/#plain-vite)); `doctor` warns (`spa-router`) when an app routes on the client without `setRouter`.
+
+```svelte
+<!-- src/App.svelte -->
+<script lang="ts">
+  import {
+    AppShellLayout,
+    PageShell,
+    RouteChange,
+    RouteProgress,
+    SimpleTable,
+    interceptLinks,
+    setRouter,
+    type NavModule,
+  } from "@codeatlasdev/ui";
+  import { LayoutDashboard, Users } from "@lucide/svelte";
+
+  const modules: NavModule[] = [
+    {
+      id: "main",
+      label: "Main",
+      icon: LayoutDashboard,
+      basePath: "/",
+      items: [
+        { id: "home", label: "Dashboard", icon: LayoutDashboard, path: "/" },
+        { id: "users", label: "Users", icon: Users, path: "/users" },
+      ],
+    },
+  ];
+
+  let pathname = $state(location.pathname);
+  let pending = $state(false);
+  let users = $state<{ id: string; name: string; email: string }[]>([]);
+
+  // The whole router: load what the next page needs, then change the URL and the page.
+  async function go(href: string) {
+    const url = new URL(href, location.href);
+    pending = true;
+    try {
+      if (url.pathname === "/users") users = await fetch("/api/users").then((r) => r.json());
+    } finally {
+      pending = false;
+    }
+    history.pushState({}, "", url);
+    pathname = url.pathname;
+  }
+
+  setRouter({ navigate: go });
+  $effect(() => interceptLinks());
+  $effect(() => {
+    const back = () => (pathname = location.pathname);
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  });
+  $effect(() => {
+    document.title = pathname === "/users" ? "Users · Acme" : "Dashboard · Acme";
+  });
+</script>
+
+<RouteProgress {pending} />
+<RouteChange {pathname} />
+
+<AppShellLayout {modules} {pathname}>
+  {#if pathname === "/users"}
+    <PageShell title="Users" backHref="/">
+      <SimpleTable>
+        <thead><tr><th>Name</th><th>Email</th></tr></thead>
+        <tbody>
+          {#each users as u (u.id)}
+            <tr><td>{u.name}</td><td>{u.email}</td></tr>
+          {/each}
+        </tbody>
+      </SimpleTable>
+    </PageShell>
+  {:else}
+    <PageShell title="Dashboard">
+      <p>Every link stays in the app: <a href="/users">see the users</a>.</p>
+    </PageShell>
+  {/if}
+</AppShellLayout>
+```
+
+```ts
+// src/main.ts
+import "@codeatlasdev/ui/styles/global.css";
+import { colorScheme } from "@codeatlasdev/ui";
+import { mount } from "svelte";
+import App from "./App.svelte";
+
+colorScheme.init();
+mount(App, { target: document.body });
+```
+
+- The app owns its router. A router library (`svelte-spa-router`, a hash router, your own) fits the same three lines: give `setRouter` its navigate function, and feed `RouteChange` and `RouteProgress` its current path and its pending flag.
+- `AppShellLayout` needs no `onNavigate` here: `setRouter` covers it. An `onNavigate` passed to a component still wins for that component.
+- The server must answer every app path with `index.html` (a single-page fallback), or a reload on `/users` is a 404. Vite's dev server already does.
+- Never use this in SvelteKit: its router already follows a plain `<a>`, scrolls and moves focus. Mount `NavigationProgress` and `RouteAnnouncer` from `/kit` there ([App navigation](/docs/navigation/app-navigation/#where-to-mount-the-progress-bar)).
