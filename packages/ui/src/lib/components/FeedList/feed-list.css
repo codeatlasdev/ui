@@ -1,0 +1,54 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-feed-list { min-width: 0; }
+
+    .ca-feed-list__frame { position: relative; }
+
+    .ca-feed-list__scroller {
+      height: var(--ca-feed-list-h);
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      /* The browser keeps the viewport still when items land above it; the buffer means none do while scrolled. */
+      overflow-anchor: auto;
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+      border-radius: var(--ca-radius-lg);
+    }
+    .ca-feed-list__scroller[data-frame='none'] { border: none; border-radius: 0; }
+
+    /* Selectable: the active row (keyboard) and the selected one, as `Select` draws its options. */
+    .ca-feed-list__scroller[role='listbox'] > .ca-feed-list__item { cursor: default; }
+    .ca-feed-list__item[data-highlighted] { background: var(--ca-action-hover); }
+    .ca-feed-list__item[aria-selected='true'] {
+      background: var(--ca-action-selected);
+      box-shadow: inset var(--ca-space-0-5) 0 0 var(--ca-state-indicator);
+    }
+
+    .ca-feed-list__item {
+      padding: var(--ca-space-3) var(--ca-space-4);
+      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-text-primary);
+    }
+
+    .ca-feed-list__empty {
+      display: grid;
+      place-items: center;
+      padding: var(--ca-space-6);
+      color: var(--ca-text-secondary);
+      font-size: var(--ca-font-size-body2);
+    }
+
+    .ca-feed-list__end {
+      display: flex;
+      justify-content: center;
+      min-height: var(--ca-space-1);
+      padding: var(--ca-space-2) 0;
+    }
+
+    .ca-feed-list .ca-feed-list__frame > .ca-feed-list__pill {
+      position: absolute;
+      inset-block-start: var(--ca-space-3);
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+    }
+}

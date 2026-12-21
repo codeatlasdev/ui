@@ -8,6 +8,8 @@
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import NewItemsPill from '../NewItemsPill/NewItemsPill.svelte';
   import Spinner from '../Spinner/Spinner.svelte';
+  import './feed-list.css';
+  import { feedSelect } from './feed-select.svelte.js';
   const t = useMessages(feedList);
 
   /**
@@ -20,15 +22,18 @@
    *   while `hasMore`). A batch of arrivals is announced once, politely.
    * - The next page is requested only when the end of the feed reaches the viewport (`onloadmore`), never while
    *   `loadingMore`.
+   * - `selectable`: a selection control (a conversation list) instead of a feed: `role="listbox"` of `option`s, the
+   *   arrows, Home and End move the active row (`aria-activedescendant`), Enter or a click selects it
+   *   (`bind:selected`, `onselect`). The active row follows its item when arrivals are let in above it.
    *
    *   <FeedList items={posts} getKey={(p) => p.id} label="Team feed" hasMore={next} onloadmore={fetchMore}>
    *     {#snippet item(post)}<PostCard {post} />{/snippet}
    *   </FeedList>
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onselect'> {
     /** Every item received, newest first. Prepend new arrivals; append older pages. */
     items: readonly T[];
-    /** One item, rendered inside an `<article>`. */
+    /** One item, rendered inside an `<article>` (an `option` when `selectable`). Nothing interactive inside an option. */
     item: Snippet<[T, number]>;
     /** Stable key per item. Required: arrivals are told apart from the rest by key. */
     getKey: (item: T) => string | number;
@@ -50,6 +55,14 @@
     announceDelay?: number;
     /** Shown while there are no items. */
     empty?: Snippet;
+    /** A listbox to pick one item from (a conversation list) instead of a feed to read. @default false */
+    selectable?: boolean;
+    /** With `selectable`: key of the selected item, or `null`. Bindable. */
+    selected?: string | number | null;
+    /** With `selectable`: Enter or a click chose the item with this key (`selected` is already set). */
+    onselect?: (key: string | number) => void;
+    /** `false` drops the scroller's own border and radius, for a list inside a framed pane. @default true */
+    frame?: boolean;
     class?: string;
   }
 
@@ -66,6 +79,10 @@
     height = '32rem',
     announceDelay = 600,
     empty,
+    selectable = false,
+    selected = $bindable(null),
+    onselect,
+    frame = true,
     class: className = '',
     ...rest
   }: Props = $props();
@@ -85,6 +102,17 @@
 
   const shown = $derived(held.size ? items.filter((row) => !held.has(getKey(row))) : items);
   const setSize = $derived(total ?? (hasMore ? -1 : shown.length));
+  const uid = $props.id();
+  const select = feedSelect({
+    uid,
+    rows: () => shown,
+    getKey: (row) => getKey(row),
+    selected: () => selected,
+    choose: (key) => {
+      selected = key;
+      onselect?.(key);
+    },
+  });
 
   function onscroll() {
     if (!scroller) return;
@@ -154,21 +182,38 @@
 
 <div {...rest} class="ca-feed-list {className}">
   <div class="ca-feed-list__frame">
+    <!-- A feed is a Tab stop only while it overflows (scrollFocusable); a listbox always is. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
       bind:this={scroller}
       class="ca-feed-list__scroller"
-      role="feed"
+      data-frame={frame ? undefined : 'none'}
+      role={selectable ? 'listbox' : 'feed'}
       aria-label={label}
       aria-busy={loadingMore}
       style="--ca-feed-list-h:{height}"
       {onscroll}
-      use:scrollFocusable
+      {...selectable ? select.box() : {}}
+      {@attach (node) => (selectable ? undefined : scrollFocusable(node)?.destroy)}
     >
       {#each shown as row, i (getKey(row))}
-        <article class="ca-feed-list__item" aria-posinset={i + 1} aria-setsize={setSize}>
-          {@render item(row, i)}
-        </article>
+        {#if selectable}
+          <!-- svelte-ignore a11y_interactive_supports_focus, a11y_click_events_have_key_events -->
+          <div
+            id={select.optionId(i)}
+            role="option"
+            class="ca-feed-list__item"
+            aria-selected={getKey(row) === selected}
+            aria-posinset={i + 1}
+            aria-setsize={setSize}
+            data-highlighted={select.isActive(i) ? '' : undefined}
+            onclick={() => select.pick(i)}
+          >{@render item(row, i)}</div>
+        {:else}
+          <article class="ca-feed-list__item" aria-posinset={i + 1} aria-setsize={setSize}>
+            {@render item(row, i)}
+          </article>
+        {/if}
       {/each}
       {#if shown.length === 0}
         <div class="ca-feed-list__empty">
@@ -182,51 +227,3 @@
     <NewItemsPill class="ca-feed-list__pill" count={held.size} onclick={toTop} />
   </div>
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-feed-list { min-width: 0; }
-
-    .ca-feed-list__frame { position: relative; }
-
-    .ca-feed-list__scroller {
-      height: var(--ca-feed-list-h);
-      overflow-y: auto;
-      overscroll-behavior-y: contain;
-      /* The browser keeps the viewport still when items land above it; the buffer means none do while scrolled. */
-      overflow-anchor: auto;
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      border-radius: var(--ca-radius-lg);
-    }
-
-    .ca-feed-list__item {
-      padding: var(--ca-space-3) var(--ca-space-4);
-      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-    }
-
-    .ca-feed-list__empty {
-      display: grid;
-      place-items: center;
-      padding: var(--ca-space-6);
-      color: var(--ca-text-secondary);
-      font-size: var(--ca-font-size-body2);
-    }
-
-    .ca-feed-list__end {
-      display: flex;
-      justify-content: center;
-      min-height: var(--ca-space-1);
-      padding: var(--ca-space-2) 0;
-    }
-
-    .ca-feed-list__frame > :global(.ca-feed-list__pill) {
-      position: absolute;
-      inset-block-start: var(--ca-space-3);
-      inset-inline-start: 50%;
-      transform: translateX(-50%);
-    }
-}
-</style>
