@@ -1,4 +1,5 @@
 import type { Attachment } from "svelte/attachments";
+import { warnTrappedBar } from "./bar-trap.js";
 
 // ─── Bar insets: one registry for every fixed or sticky bar ─────────────────────
 // A bar on the top or bottom edge of the screen (BottomNav, a mobile header, StickyActions, a consent
@@ -9,8 +10,7 @@ import type { Attachment } from "svelte/attachments";
 //                                        edge: the page padding. A bar's size includes its own safe-area.
 //   --ca-float-top | --ca-float-bottom   the inset plus the sticky or dismissible bars resting on that
 //                                        edge: where a toast, a FAB or a corner character may start.
-// Both are removed while no bar is registered on the edge, so a consumer's `var(--token, fallback)` keeps
-// the layout it has without JS.
+// Both are removed while no bar is registered on the edge (a consumer's `var(--token, fallback)` keeps its layout).
 
 export type BarEdge = "top" | "bottom";
 export interface BarOptions {
@@ -131,5 +131,5 @@ export const barInsets = {
 
 /** `{@attach fixedBar("bottom")}` on a bar: registers its size on that edge for as long as it is mounted (`reserve: false` for a sticky or dismissible bar). */
 export function fixedBar(edge: BarEdge, options?: BarOptions): Attachment<HTMLElement> {
-	return (el) => register(el, edge, options);
+	return (el) => (warnTrappedBar(el), register(el, edge, options));
 }
