@@ -151,6 +151,10 @@ Git hooks (lefthook, installed by `bun install`): pre-commit lints (oxlint) and 
 
 Fix any errors before opening a pull request. PRs with failing checks will not be merged.
 
+## Dependencies
+
+`bun run deps` lists every dependency that is behind npm `latest` and what stops it: `ready` (install it now), `aging` (younger than the 3 days of `minimumReleaseAge` in `bunfig.toml`, with the date it clears) or `held` (`scripts/deps/holds.ts` says why; `.github/dependabot.yml` ignores the same ones). `bun run deps --write` bumps the ready ones, `--json` prints every row. Do not trust `bun outdated` alone: it hides a version the age guard blocks.
+
 ## Commit style
 
 This project uses [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), checked by the commit-msg hook. Allowed types: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore` `revert`, optional `(scope)`, `!` for breaking changes, a subject of at most 72 characters. PRs are squash-merged and the PR title becomes the commit on `main`, so CI checks PR titles with the same rules.

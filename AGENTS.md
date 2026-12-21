@@ -14,6 +14,8 @@ Instructions, not an overview: an evaluation of context files found that agents 
 4. Push; the hook takes under a second and CI (`ci.yml`, ≤ 30 s, no browser) runs on the PR. Keep the PR small (one issue, hours not days) and leave it as draft.
 5. Pick the next issue at once: never wait on CI, and never take an issue that shares a file with one in progress (same file = same queue; `bun run issue:status`).
 
+Dependencies stay at npm `latest`: `bun run deps` says which are behind and why (`ready`, `aging`, `held`), `bun run deps --write` bumps the ready ones. A new hold goes in `scripts/deps/holds.ts` with its reason and in `.github/dependabot.yml`.
+
 Every command is TypeScript or JavaScript run by Bun, so it behaves the same on Windows, macOS and Linux; never add a `sh` script, a `:`-joined `PATH` (use `path.delimiter`), or a `/`-only path split to the tooling. The one exception is the release smoke test (`node scripts/release/smoke.js --smoke`): it installs the tarball with npm and builds it under Node, the way a consumer does.
 
 ---

@@ -11,6 +11,7 @@ updates:
     groups:
       dependencies:
         update-types: ["minor", "patch"]
+    # The same packages, with their reasons, are HOLDS in scripts/deps/holds.ts (`bun run deps`); a test compares both.
     ignore:
       # typescript 7 is the native compiler with no JS API; svelte-check, svelte-package and the unit tests use it.
       - dependency-name: typescript
