@@ -11,9 +11,9 @@ ignores:
   - "**/*.test.ts"
 rule:
   any:
-    # import … from "…/i18n/all.js"
+    # import … from "…/i18n/all.js" or the group registry "…/i18n/groups/index.js"
     - kind: import_statement
-      has: { field: source, regex: "/i18n/all(\\.[jt]s)?['\"]$" }
+      has: { field: source, regex: "/i18n/(all|groups(/index)?)(\\.[jt]s)?['\"]$" }
     # import { getMessages | useT } from any i18n module
     - kind: import_specifier
       has: { field: name, regex: "^(getMessages|useT)$" }

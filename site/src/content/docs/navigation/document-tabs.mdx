@@ -1,0 +1,96 @@
+---
+title: DocumentTabs
+description: "Open documents as tabs in a workspace: reorder by drag or Alt+arrows, move between groups, close with the X, the middle click or Delete, pin, rename in place, and an overflowing strip that keeps its actions in reach."
+group: Navigation
+order: 21
+---
+import Props from "~/components/docs/Props.astro";
+
+`Tabs` switches between a fixed set of panels (a settings page). `DocumentTabs` is the strip of an editor, a terminal or a browser pane: tabs open and close at runtime, move, pin and get renamed. It renders no panel: the app shows the selected document.
+
+```svelte
+<script lang="ts">
+  import { DocumentTabs, IconButton, type DocumentTab } from "@codeatlasdev/ui";
+  import { Plus } from "@lucide/svelte";
+
+  let tabs = $state<DocumentTab[]>([
+    { id: "readme", label: "README.md", pinned: true },
+    { id: "app", label: "app.ts", status: "dirty" },
+  ]);
+  let active = $state("app");
+
+  function open() {
+    const id = crypto.randomUUID();
+    tabs = [...tabs, { id, label: "Untitled" }];
+    active = id;
+  }
+</script>
+
+<DocumentTabs {tabs} bind:value={active} label="Editors"
+  onclose={(id) => (tabs = tabs.filter((t) => t.id !== id))}
+  onreorder={({ from, to }) => tabs.splice(to, 0, ...tabs.splice(from, 1))}
+  onrename={(id, label) => (tabs = tabs.map((t) => (t.id === id ? { ...t, label } : t)))}>
+  {#snippet actions()}<IconButton aria-label="New tab" onclick={open}><Plus /></IconButton>{/snippet}
+</DocumentTabs>
+```
+
+The strip never edits `tabs`: each callback hands you the change, so you can persist it first, refuse it (a dirty tab asks before it closes) or roll it back.
+
+| Concern | Behaviour |
+|---|---|
+| Keyboard | One tab stop (roving tabindex): the arrows, Home and End move focus and, with `activation="automatic"`, select; `manual` waits for Enter or Space. Delete or Backspace closes, Alt+arrows move the tab, F2 renames. Ctrl+Tab ordering is the app's. Each tab's description lists the keys the strip supports. |
+| Close | The X (pointer), the middle click, or Delete. Closing the selected tab selects its neighbour (the next one, else the previous) first, and focus moves to it. Pinned tabs and `closable: false` never close. |
+| Status | `dirty` draws a dot, `busy` a spinner, in the box the X uses: hover or focus swaps it for the X. Both are part of the tab's name ("app.ts, unsaved changes"), and so is `pinned`. |
+| Move | A pointer drag (touch: press and hold) or Alt+arrows call `onreorder({ id, from, to })`. Pinned tabs stay at the start: a pinned tab moves among the pinned ones, any other after them. |
+| Rename | Double click or F2 lays a field over the tab. Enter or leaving it confirms (`onrename(id, label)`, only when the name changed), Escape cancels; focus goes back to the tab. |
+| Overflow | Only the tabs scroll (a vertical wheel scrolls them sideways, the selected one is kept in view); `actions` sit outside, so the new-tab button and a window drag region never scroll away. `overflow="menu"` adds an "All tabs" menu while the strip overflows. |
+
+## Tab groups and splits
+
+Strips that share one drag engine and a `group` exchange tabs. Create the engine in the parent with `useDnd()` and render `DndLayer` once; the receiving strip calls `onmove({ id, from: { strip, index }, to: { strip, index } })`. A split target is a `dnd.dropzone(() => ({ id: "split-right", group: "editors", onDrop }))` of the same engine on the pane's edge: its `onDrop` gets the tab's `id` and the strip it came from.
+
+```svelte
+<script lang="ts">
+  import { DndLayer, DocumentTabs, useDnd, type DocumentTab, type DocumentTabsMove } from "@codeatlasdev/ui";
+
+  interface Group { id: string; name: string; tabs: DocumentTab[]; active?: string }
+  let groups = $state<Group[]>([
+    { id: "left", name: "Left editors", tabs: [{ id: "a", label: "a.ts" }, { id: "b", label: "b.ts" }], active: "a" },
+    { id: "right", name: "Right editors", tabs: [{ id: "c", label: "c.ts" }], active: "c" },
+  ]);
+  const dnd = useDnd();
+  const byId = (id: string) => groups.find((g) => g.id === id) as Group;
+
+  function move({ id, from, to }: DocumentTabsMove) {
+    const source = byId(from.strip);
+    const [tab] = source.tabs.splice(from.index, 1);
+    byId(to.strip).tabs.splice(to.index, 0, tab);
+    if (source.active === id) source.active = source.tabs[0]?.id;
+    byId(to.strip).active = id;
+  }
+</script>
+
+<DndLayer {dnd} />
+{#each groups as g (g.id)}
+  <DocumentTabs tabs={g.tabs} bind:value={g.active} label={g.name} {dnd} group="editors" stripId={g.id}
+    onmove={move} onreorder={({ from, to }) => g.tabs.splice(to, 0, ...g.tabs.splice(from, 1))} />
+{/each}
+```
+
+<Props for="DocumentTabs" title="DocumentTabs props" rows={[
+  { name: "tabs", type: "DocumentTab[]", description: "`id`, `label`, `title`, `icon`, `pinned`, `status` (`'dirty' | 'busy'`), `closable`. Pinned tabs first." },
+  { name: "value", type: "string", description: "Bindable. The selected tab's id." },
+  { name: "label", type: "string", description: "Accessible name of the tablist." },
+  { name: "onselect", type: "(id: string) => void", description: "A tab was selected." },
+  { name: "onclose", type: "(id: string) => void", description: "Without it, no tab closes." },
+  { name: "onreorder", type: "(move: DocumentTabsReorder) => void", description: "`{ id, from, to }` inside this strip. Without it (and `onmove`), tabs do not drag." },
+  { name: "onmove", type: "(move: DocumentTabsMove) => void", description: "A tab from another strip of the same `group` landed here." },
+  { name: "onrename", type: "(id: string, label: string) => void", description: "Without it, double click and F2 do nothing." },
+  { name: "activation", type: "'automatic' | 'manual'", default: "'automatic'", description: "Whether the arrows select or only move focus." },
+  { name: "overflow", type: "'scroll' | 'menu'", default: "'scroll'", description: "`menu` adds an \"All tabs\" menu while the tabs overflow." },
+  { name: "dnd", type: "Dnd", description: "A shared `useDnd()` engine, for groups and split zones. Default: the strip's own." },
+  { name: "group", type: "string", description: "Strips with the same group exchange tabs." },
+  { name: "stripId", type: "string", description: "This strip's id in `onmove`." },
+  { name: "panelId", type: "(id: string) => string", description: "Id of the panel a tab shows, for `aria-controls`." },
+  { name: "actions", type: "Snippet", description: "Buttons after the tabs, outside the scrolling area." },
+]} />

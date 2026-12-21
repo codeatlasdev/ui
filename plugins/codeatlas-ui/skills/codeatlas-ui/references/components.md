@@ -118,6 +118,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.0.
 | [DocsNav](./components/DocsNav.md) | `@codeatlasdev/ui` |  |
 | [DocsSearch](./components/DocsSearch.md) | `@codeatlasdev/ui` |  |
 | [DocsShell](./components/DocsShell.md) | `@codeatlasdev/ui` |  |
+| [DocumentTabs](./components/DocumentTabs.md) | `@codeatlasdev/ui` |  |
 | [Drawer](./components/Drawer.md) | `@codeatlasdev/ui` | Drawer: side panel, second layer. |
 | [DropdownMenu](./components/DropdownMenu.md) | `@codeatlasdev/ui` |  |
 | [DropdownMenuCheckboxItem](./components/DropdownMenuCheckboxItem.md) | `@codeatlasdev/ui` |  |

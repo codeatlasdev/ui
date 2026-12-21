@@ -6,5 +6,7 @@ valid:
 invalid:
   - import { getMessages } from "../../i18n/all.js";
   - import * as all from "../i18n/all";
+  - import { button } from "../../i18n/groups/index.js";
+  - import { button } from "../../i18n/groups";
   - import { useT } from "../../i18n/index.js";
   - import { getMessages } from "@codeatlasdev/ui";
