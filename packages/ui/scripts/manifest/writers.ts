@@ -78,11 +78,7 @@ export function partsMarkdown(m: Manifest): string {
 	const parts = buildParts(m);
 	for (const c of parts.components) out.push(`## ${c.name}`, "", ...stylingLines(c));
 	for (const s of parts.stylesheets)
-		out.push(
-			`## ${s.name} (\`${s.import}\`)`,
-			"",
-			...stylingLines({ ...s, variables: [], data: [] })
-		);
+		out.push(`## ${s.name} (\`${s.import}\`)`, "", ...stylingLines(s));
 	return `${out
 		.join("\n")
 		.replace(/\n{3,}/g, "\n\n")

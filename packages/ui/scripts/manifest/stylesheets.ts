@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { extractClasses, INTERNAL_CLASS } from "./classes.ts";
 import { LIB, PKG, ROOT } from "./paths.ts";
-import type { ManifestPart } from "./styling.ts";
+import { extractDataAttributes, type ManifestDataAttribute, type ManifestPart } from "./styling.ts";
+import { buildTokens } from "./tokens.ts";
 
 export interface ManifestStylesheet {
 	/** `styles/prose.css`. */
@@ -11,6 +12,24 @@ export interface ManifestStylesheet {
 	/** What an app imports to get it: `global.css` when it bundles the sheet (through `core.css`), else its own export. */
 	import: string;
 	parts: ManifestPart[];
+	/**
+	 * The `--ca-<stem>-*` it declares or reads, `<stem>` from its classes (`ca-mk-card` → `--ca-mk-*`): its knobs.
+	 * Public theme tokens are left out: `tokens.json` documents them.
+	 */
+	variables: string[];
+	/** The `data-*` hooks it selects on, with the values it styles. */
+	data: ManifestDataAttribute[];
+}
+
+/** The knobs of a sheet: its `--ca-*` names that share a stem with one of its classes and are no theme token. */
+function sheetVariables(css: string, classes: string[], tokens: ReadonlySet<string>): string[] {
+	const stems = new Set(classes.map((c) => c.slice(3).split(/[-_]/)[0]));
+	const names = [...css.matchAll(/(--ca-[\w-]+)\s*:|var\(\s*(--ca-[\w-]+)/g)].map(
+		(m) => m[1] ?? m[2]
+	);
+	return [...new Set(names)]
+		.filter((v) => !tokens.has(v) && stems.has(v.slice(5).split("-")[0]))
+		.sort();
 }
 
 const STYLES = join(LIB, "styles");
@@ -26,12 +45,18 @@ export function stylesheetParts(owned: ReadonlySet<string>): ManifestStylesheet[
 	);
 	const core = readFileSync(join(STYLES, "core.css"), "utf8");
 	const seen = new Set(owned);
+	const tokens = new Set(
+		buildTokens()
+			.filter((t) => t.public)
+			.map((t) => t.name)
+	);
 	const out: ManifestStylesheet[] = [];
 	for (const file of readdirSync(STYLES)
 		.filter((f) => f.endsWith(".css"))
 		.sort()) {
 		const sheet = `styles/${file}`;
-		const parts = extractClasses(readFileSync(join(STYLES, file), "utf8"))
+		const css = readFileSync(join(STYLES, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+		const parts = extractClasses(css)
 			.filter((name) => !seen.has(name))
 			.map((name) => ({ name, stable: !INTERNAL_CLASS.test(name) }));
 		if (!parts.length) continue;
@@ -39,7 +64,17 @@ export function stylesheetParts(owned: ReadonlySet<string>): ManifestStylesheet[
 		const bundled = core.includes(`'./${file}'`);
 		if (!bundled && !exported.has(`./${sheet}`))
 			throw new Error(`${sheet} defines classes but no export or core.css import ships it`);
-		out.push({ name: sheet, import: `${PKG}/${bundled ? "styles/global.css" : sheet}`, parts });
+		out.push({
+			name: sheet,
+			import: `${PKG}/${bundled ? "styles/global.css" : sheet}`,
+			parts,
+			variables: sheetVariables(
+				css,
+				parts.map((p) => p.name),
+				tokens
+			),
+			data: extractDataAttributes(css),
+		});
 	}
 	return out;
 }
