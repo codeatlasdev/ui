@@ -14,7 +14,8 @@
   import type { HeadingLevel } from '../../types.js';
   import Surface from '../Surface/Surface.svelte';
   import type { ComponentProps } from 'svelte';
-  import { devWarn } from '../../utils/dev-warn.js';
+  import { checkDoublePadding, checkNested } from './card-dev.js';
+  import { routed } from '../../utils/route-link.js';
 
   interface Props extends Omit<ComponentProps<typeof Surface>, 'as' | 'children'> {
     /** Renders the card as a link (an `<a>`, interactive). */
@@ -90,28 +91,9 @@
       .filter(Boolean)
       .join(' ')
   );
-  // A padded wrapper inside the padded card doubles the space (20px + 20px). Check the real
-  // computed padding once, in dev only: devWarn is a no-op in production builds.
-  function checkNested(el: HTMLElement) {
-    if (el.parentElement?.closest('.ca-card'))
-      devWarn(
-        'nested-surface',
-        '<Card> inside another <Card> (nested-surface): the inner card takes a concentric radius, but two frames rarely help. Use a plain section, a Divider or `variant="outlined"` content inside one card.'
-      );
-  }
-  function checkDoublePadding(el: HTMLElement) {
-    if (flush || step === 'none') return;
-    const child = el.querySelector(':scope > :not(.ca-card__header):not(.ca-liquid-glass)');
-    if (!child) return;
-    const cs = getComputedStyle(child);
-    if (parseFloat(cs.paddingInlineStart) > 0 || parseFloat(cs.paddingBlockStart) > 0)
-      devWarn(
-        'card-double-padding',
-        '<Card> content is already padded (--ca-card-padding), and its first child adds its own padding on top. Remove the wrapper padding, or use `flush` / `padding="none"` when you bring your own layout.'
-      );
-  }
+  // A plain click on an internal card link goes to the app's router (`setRouter`), after the caller's own onclick.
   const link = $derived(
-    href ? { href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined } : {}
+    href ? { href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(rest.onclick) } : {}
   );
 </script>
 
@@ -124,7 +106,7 @@
   style={styleAttr}
   data-padding={flush ? undefined : step}
   data-gap={gap === undefined ? undefined : (gapStep ?? 'custom')}
-  {@attach checkDoublePadding}
+  {@attach (el) => checkDoublePadding(el, flush || step === 'none')}
   {@attach checkNested}
   data-skeleton={skeleton ? '' : undefined}
   aria-busy={skeleton ? 'true' : undefined}

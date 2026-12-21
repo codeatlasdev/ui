@@ -8,7 +8,7 @@
   import type { Component } from 'svelte';
   import { X } from '@lucide/svelte';
   import type { Navigate, NavDestination, NavModule, NavMoreGroup, NavMoreSheetProps } from './types.js';
-  import { isPlainClick, routeLink } from './links.js';
+  import { isPlainClick, routeLink } from '../../utils/route-link.js';
   import { findActiveHrefIndex, firstModulePath, hasModuleBadge, moduleName, startsGroup } from './types.js';
   const t = useMessages(appShell);
 

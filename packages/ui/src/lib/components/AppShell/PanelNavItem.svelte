@@ -6,7 +6,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import { capCount, compactCount } from './count.js';
-  import { routeLink } from './links.js';
+  import { routeLink } from '../../utils/route-link.js';
   import type { NavExtras, NavItem, SidebarState } from './types.js';
   import { warnToneLabel } from './types.js';
   const shell = getContext<SidebarState | undefined>('appshell');

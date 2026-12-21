@@ -208,10 +208,10 @@ const ENTRIES: Entry[] = [
 ];
 
 /** Importing `Button` must not drag in other components, stores or the theme engine. */
-// announce: Button announces when `loading` ends (screen readers). sound-bus: the no-op hook behind
-// the `sound` prop (a listener variable and one function; the engine lives in ./sound).
+// announce: Button announces when `loading` ends. sound-bus: the no-op hook behind `sound` (the engine is ./sound).
+// route-link: a `Button href` goes to the app's router on a plain click (`setRouter`, #1885), no runtime import.
 const BUTTON_ALLOWED =
-	/^dist\/(index\.js|components\/(Button|Spinner)\/|i18n\/|utils\/(announce|sound-bus)\.js$)/;
+	/^dist\/(index\.js|components\/(Button|Spinner)\/|i18n\/|utils\/(announce|sound-bus|route-link)\.js$)/;
 
 if (!existsSync(join(dist, "index.js"))) {
 	console.error("dist/ not found: run `bun run build:pkg` first");

@@ -2,6 +2,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { breadcrumb } from '../../i18n/groups/breadcrumb.js';
+  import { routed } from '../../utils/route-link.js';
   import type { Snippet } from 'svelte';
   const t = useMessages(breadcrumb);
 	export interface BreadcrumbItem {
@@ -33,7 +34,7 @@
 					{#if link}
 						{@render link(item)}
 					{:else}
-						<a href={item.href} class="ca-breadcrumb__link">{item.label}</a>
+						<a href={item.href} class="ca-breadcrumb__link" onclick={routed()}>{item.label}</a>
 					{/if}
 				{:else}
 					<span class="ca-breadcrumb__current" aria-current={i === items.length - 1 ? 'page' : undefined}>{item.label}</span>

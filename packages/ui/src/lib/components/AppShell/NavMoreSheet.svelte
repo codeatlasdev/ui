@@ -9,7 +9,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
-  import { isPlainClick, routeLink } from './links.js';
+  import { isPlainClick, routeLink } from '../../utils/route-link.js';
   import { capCount } from './count.js';
   import { findActiveHrefIndex, moduleName, startsGroup, warnToneLabel, type NavMoreGroup, type NavMoreRow, type NavMoreSheetProps } from './types.js';
   const t = useMessages(appShell);

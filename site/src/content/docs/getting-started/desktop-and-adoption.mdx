@@ -7,7 +7,7 @@ order: 66
 
 ## A plain Vite SPA in a desktop shell
 
-The kit does not need SvelteKit: `bunx @codeatlasdev/ui init --write` sets up a plain Vite + Svelte 5 app ([Installation](/docs/getting-started/installation/#plain-vite)), and `doctor` checks it. A second HTML entry imports `global.css` and calls `colorScheme.init()` in its own module; `caThemePlugin` injects the theme into every HTML page Vite builds, so a page you prerender with `svelte/server` from the built `dist/index.html` already has it. Inside Tauri or Electron the same build runs in a WebView (WKWebView, WebView2, WebKitGTK):
+The kit does not need SvelteKit: `bunx @codeatlasdev/ui init --write` sets up a plain Vite + Svelte 5 app ([Installation](/docs/getting-started/installation/#plain-vite)), and `doctor` checks it. A second HTML entry imports `global.css` and calls `colorScheme.init()` in its own module; `caThemePlugin` injects the theme into every HTML page Vite builds, so a page you prerender with `svelte/server` from the built `dist/index.html` already has it. With a client router, `setRouter({ navigate })` once in the entry sends every internal link the kit draws (`Button href`, `Card href`, `Breadcrumb`, `PageShell backHref`, the shell) to it, so a click no longer reloads the document; never call it in SvelteKit. Inside Tauri or Electron the same build runs in a WebView (WKWebView, WebView2, WebKitGTK):
 
 - **Opaque surfaces.** Keep the default `solid` style. Blur over a desktop window costs GPU time and some WebViews draw it poorly; `glass` and `frosted` are opt-in.
 - **Heights.** Use `var(--ca-vh)`, never `100vh` or `dvh`: the kit keeps `--ca-vh` at the visible height in every engine.

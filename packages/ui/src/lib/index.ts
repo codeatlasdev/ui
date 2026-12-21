@@ -593,8 +593,8 @@ export * from "./tokens/index.js";
 export type { BuiltinPresetId, PresetId } from "./tokens/presets.js";
 export { THEME_PRESETS } from "./tokens/presets.js";
 export type { HeadingLevel, IconComponent, IconProps, IconSource } from "./types.js";
-export type { Politeness } from "./utils/announce.js";
-export { announce } from "./utils/announce.js";
+export { announce, type Politeness } from "./utils/announce.js";
+export { type Router, setRouter } from "./utils/route-link.js";
 export type { Oklch, PaletteColor, WcagLevel } from "./utils/color.js";
 export {
 	contrast,
