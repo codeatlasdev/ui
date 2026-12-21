@@ -54,6 +54,18 @@ describe("MasterDetail narrow", () => {
 		// One open pane header is not a page banner: two would be duplicate landmarks.
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
+
+	// #1869: WebKit makes a modal <dialog> with no tabindex a Tab stop when focus is on the page, with no ring.
+	it("a modal pane takes focus by script only, and an inline one is left as it was", async () => {
+		const { container } = render(Harness, { width: "390px" });
+		expect(pane("detail").hasAttribute("tabindex")).toBe(false);
+		await click(byRole(container, "button", { name: "Open maria" }));
+		await until(() => layers.modalOpen || null);
+		expect(pane("detail").getAttribute("tabindex")).toBe("-1");
+		await click(byRole(container, "button", { name: "Back" }));
+		await until(() => !layers.modalOpen || null);
+		expect(pane("detail").hasAttribute("tabindex")).toBe(false);
+	});
 });
 
 describe("MasterDetail detailHeader and asideEmpty (#1813)", () => {
