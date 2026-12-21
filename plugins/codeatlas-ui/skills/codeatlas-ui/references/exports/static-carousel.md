@@ -27,7 +27,7 @@ function enhanceCarousel(root?: ParentNode): () => void
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `CarouselOptions` | `interface CarouselOptions { class?: string; slides: { id: string; label: string; body: Rich }[]; label: string; interval?: number; pause?: string; play?: string; slideOf?: string; }` |  |
+| `CarouselOptions` | `interface CarouselOptions { class?: string; slides: { id: string; label: string; body: Rich }[]; label: string; variant?: "default" \| "hero"; interval?: number; pause?: string; play?: string; slideOf?: string; }` |  |
 
 ### CarouselOptions
 
@@ -36,6 +36,7 @@ function enhanceCarousel(root?: ParentNode): () => void
 | `class?` | `string` | Extra class on the root. |
 | `slides` | `{ id: string; label: string; body: Rich }[]` | The slide `id` is the `id` of its element: letters, digits, `-` and `_`. `label` is the name of its tab. |
 | `label` | `string` | Accessible name of the carousel. |
+| `variant?` | `"default" \| "hero"` | `hero`: the slides stack in one cell (the carousel keeps the height of the tallest), the shown one fades in over the last and a `hero()` cover image inside it zooms in slowly; the controls sit over the slide's foot, and the tabs are dots below 600px. Put a `hero({ variant: "cover" })` in each slide. |
 | `interval?` | `number` | Milliseconds between slides. Unset: no automatic rotation. Never rotates under `prefers-reduced-motion`. |
 | `pause?` | `string` | Words of the controls `enhanceCarousel()` builds. `slideOf` takes `{n}` and `{total}`. |
 | `play?` | `string` |  |
