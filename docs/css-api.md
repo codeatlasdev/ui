@@ -832,7 +832,7 @@ Tokens: `--ca-notif-max-height` (tallest the panel grows, default `480px`, cappe
 
 `.ca-app-settings--embedded` drops the nav's and the content's own padding (#1831): the nav items start on the host page's edge and the content's first row on the first item; only `--ca-space-3` before the nav's border and `--ca-space-6` after it remain (below 900px, `--ca-space-2` under the strip and `--ca-space-4` above the content).
 
-`.ca-page-shell[data-density="compact"]` is the one-line header (`density="compact"`, #1044). `.ca-page-shell__tools` holds the Filters button (`filters`, with `.ca-page-shell__filter-count`) and the `view` snippet at the end of the header line; `.ca-page-shell__filters` is the row of active filter chips (`activeFilters`, `role="group"`), present only while one is set.
+`.ca-page-shell[data-density="compact"]` is the one-line header (`density="compact"`, #1044). `.ca-page-shell__tools` holds the Filters button (`filters`, with `.ca-page-shell__filter-count`; its panel ends with `.ca-page-shell__filters-foot`, the Clear filters and Done row) and the `view` snippet at the end of the header line; `.ca-page-shell__filters` is the row of active filter chips (`activeFilters`, `role="group"`), present only while one is set.
 
 `.ca-page-shell--fit` is a composed screen (`fit`, #1347): a flex column whose body stretches to the visible height. `--ca-screen-h`, declared on `.ca-page-shell` and read by anything inside it, is the usable height of a screen: `--ca-vh-min` (the small viewport: `100svh`, `100vh` where unsupported; stable while the browser bars move) minus `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. It is the floor of a `fit` page in window scroll (`scroll={false}`).
 

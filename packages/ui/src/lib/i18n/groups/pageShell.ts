@@ -13,6 +13,10 @@ export const pageShell = defineGroup("pageShell", {
 		active: (_n: number) => "active",
 		/** Name of the row of active filter chips. */
 		activeFilters: "Active filters",
+		/** Footer of the `filters` panel: clears every filter (`onclearfilters`). */
+		clearFilters: "Clear filters",
+		/** Footer of the `filters` panel: closes it. */
+		done: "Done",
 	},
 	"pt-BR": {
 		aside: "Barra lateral da página",
@@ -21,5 +25,7 @@ export const pageShell = defineGroup("pageShell", {
 		filters: "Filtros",
 		active: (n: number) => (n === 1 ? "ativo" : "ativos"),
 		activeFilters: "Filtros ativos",
+		clearFilters: "Limpar filtros",
+		done: "Concluir",
 	},
 });

@@ -12,12 +12,11 @@
   import type { IconSource } from '../../types.js';
   import IconSlot from '../IconSlot.svelte';
   import Badge from '../Badge/Badge.svelte';
-  import { Ellipsis, ListFilter } from '@lucide/svelte';
+  import { Ellipsis } from '@lucide/svelte';
   import '../page-title.css';
   import { devWarn } from '../../utils/dev-warn.js';
   import Chip from '../Chip/Chip.svelte';
-  import Popover from '../Popover/Popover.svelte';
-  import Button from '../Button/Button.svelte';
+  import PageFilters from './PageFilters.svelte';
   import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
   import IconButton from '../Button/IconButton.svelte';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
@@ -89,10 +88,12 @@
      */
     density?: 'comfortable' | 'compact';
     /**
-     * Filter controls, shown in a popover behind a Filters button on the header line. The button counts
-     * `activeFilters`.
+     * Filter controls, behind a Filters button on the header line that counts `activeFilters`: a popover, a bottom
+     * sheet below 900px. A Done button closes it, and Clear filters joins it while one is active with `onclearfilters`.
      */
     filters?: Snippet;
+    /** Clears every filter: the Clear filters button of the `filters` panel, shown while `activeFilters` has one. */
+    onclearfilters?: () => void;
     /** The filters in force: one removable chip each, in a row under the header that exists only while one is set. */
     activeFilters?: { id: string; label: string; onremove: () => void }[];
     /** View controls (a segmented Board/List, display options) at the end of the header line. */
@@ -113,10 +114,9 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
-  let filtersOpen = $state(false);
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
   provideSectionHeadingLevel();
 
@@ -251,15 +251,7 @@
       {#if filters || view}
         <div class="ca-page-shell__tools">
           {#if filters}
-            <Popover bind:open={filtersOpen} align="end">
-              {#snippet triggerChild(props)}
-                <Button {...props} variant="ghost" size="sm">
-                  {#snippet leading()}<ListFilter size={16} />{/snippet}
-                  {t().pageShell.filters}{#if activeFilters.length}<span class="ca-page-shell__filter-count"><span class="ca-sr-only">{', '}</span>{activeFilters.length}<span class="ca-sr-only">{` ${t().pageShell.active(activeFilters.length)}`}</span></span>{/if}
-                </Button>
-              {/snippet}
-              {@render filters()}
-            </Popover>
+            <PageFilters {filters} active={activeFilters.length} onclear={onclearfilters} />
           {/if}
           {#if view}{@render view()}{/if}
         </div>
