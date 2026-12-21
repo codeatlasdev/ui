@@ -1,0 +1,83 @@
+<script lang="ts">
+  // PageShell's actions row. A `data-priority="primary"` child never leaves the row; the others move into a More menu
+  // when the row is too narrow (same mechanics as `Toolbar overflow="menu"`). With no primary action nothing is
+  // prioritised: nothing collapses and the actions wrap onto more lines. Internal to PageShell; its classes are
+  // PageShell's (page-shell.css).
+  import { untrack, type Snippet } from 'svelte';
+  import { Ellipsis } from '@lucide/svelte';
+  import { useMessages } from '../../i18n/state.svelte.js';
+  import { pageShell } from '../../i18n/groups/pageShell.js';
+  import { devWarn } from '../../utils/dev-warn.js';
+  import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
+  import IconButton from '../Button/IconButton.svelte';
+  import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
+  import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
+  const t = useMessages(pageShell);
+
+  let { actions, compact }: { actions: Snippet; compact: boolean } = $props();
+
+  let row = $state<HTMLElement | null>(null);
+  let collapses = $state(false);
+  let moved = $state.raw<MovedItem[]>([]);
+
+  const isPrimary = (el: HTMLElement) => el.dataset.priority === 'primary' || el.querySelector('[data-priority="primary"]') !== null;
+
+  $effect(() => {
+    if (compact && row && row.querySelectorAll('.ca-btn--filled').length > 1)
+      devWarn('page-shell-compact-filled', '<PageShell density="compact"> has more than one filled action: keep one filled action per header, the others ghost or in the More menu.');
+  });
+
+  // Whether the actions hold a primary one is read from the DOM, since the snippet is opaque.
+  $effect(() => {
+    const el = row;
+    if (!el) return;
+    const sync = () => (collapses = overflowItems(el).some(isPrimary));
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-priority'] });
+    return () => mo.disconnect();
+  });
+
+  $effect(() => {
+    const el = row;
+    if (!collapses || !el) {
+      moved = [];
+      return;
+    }
+    const layout = () => {
+      const next = layoutOverflow(el, {
+        trigger: el.querySelector<HTMLElement>(':scope > .ca-page-shell__more'),
+        previous: untrack(() => moved),
+      });
+      if (next) moved = next;
+    };
+    layout();
+    // The row is content-sized, so it does not resize when the header gains room: watch the header too.
+    const stopRow = observeOverflow(el, () => overflowItems(el), layout);
+    const header = el.parentElement;
+    const ro = new ResizeObserver(layout);
+    if (header) ro.observe(header);
+    return () => {
+      stopRow();
+      ro.disconnect();
+    };
+  });
+</script>
+
+<div bind:this={row} class="ca-page-shell__actions" data-collapse={collapses ? '' : undefined}>
+  {@render actions()}
+  {#if collapses}
+    <span class="ca-page-shell__more">
+      <DropdownMenu align="end">
+        {#snippet triggerChild(props)}
+          <IconButton {...props} variant="ghost" size="sm" aria-label={t().pageShell.more}>
+            <Ellipsis size={16} />
+          </IconButton>
+        {/snippet}
+        {#each moved as item (item.el)}
+          <DropdownMenuItem disabled={item.disabled} onclick={item.activate}>{item.label}</DropdownMenuItem>
+        {/each}
+      </DropdownMenu>
+    </span>
+  {/if}
+</div>

@@ -1,15 +1,20 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { createRawSnippet } from "svelte";
+import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
 import {
 	byRole,
 	byText,
 	checkA11y,
+	click,
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { applySheet } from "../../../../tests/_helpers/dom-layer/sheet.ts";
-import PageActions from "./PageActions.test.svelte";
+import CompactActions from "./CompactActions.test.svelte";
 import PageShell from "./PageShell.svelte";
+import TitleMenu from "./TitleMenu.test.svelte";
+
+stubPopoverApi();
 
 const cleanups: (() => void)[] = [];
 beforeAll(() => {
@@ -49,14 +54,28 @@ const floor = (root: HTMLElement) => getComputedStyle(meta(root)).minWidth.repla
 // actions can fold into More (a primary one), the title keeps its floor, so they fold instead.
 describe("PageShell compact actions (#1830)", () => {
 	it("the title keeps its floor while the actions can fold into More", async () => {
-		const { container } = render(PageActions, { primary: true });
+		const { container } = render(CompactActions, { primary: true });
 		await until(() => container.querySelector(".ca-page-shell__actions[data-collapse]"));
 		expect(floor(container)).not.toBe("0");
 	});
 
 	it("without a primary action nothing folds, so the title gives way", () => {
-		const { container } = render(PageActions, { primary: false });
+		const { container } = render(CompactActions, { primary: false });
 		expect(container.querySelector(".ca-page-shell__actions[data-collapse]")).toBeNull();
 		expect(floor(container)).toBe("0");
+	});
+});
+
+describe("PageShell titleMenu (#1830)", () => {
+	it("a chevron beside the title opens the app's menu and its choice applies", async () => {
+		const { container } = render(TitleMenu);
+		const chevron = byRole(container, "button", { name: "Sales options" });
+		expect(chevron.getAttribute("aria-haspopup")).toBe("menu");
+		expect(chevron.closest(".ca-page-shell__heading")).not.toBeNull();
+		await click(chevron);
+		await click(await until(() => byRole(document.body, "menuitem", { name: "Renewals" })));
+		await until(() => container.querySelector("h1")?.textContent === "Renewals" || null);
+		expect(byRole(container, "button", { name: "Renewals options" })).toBeTruthy();
+		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 });
