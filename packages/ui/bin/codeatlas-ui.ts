@@ -5,7 +5,7 @@
  *   bunx @codeatlasdev/ui init [--write] [--dir <path>] [--with lint,e2e,pwa] [--agents claude,codex,omp,cursor,gemini,copilot,opencode|auto]
  *   bunx @codeatlasdev/ui lint [paths...]
  *   bunx @codeatlasdev/ui check [files...] [--changed] [--baseline] [--format text|json|agent] [--emit claude|codex|cursor|gemini|copilot|omp] [--dir <path>]
- *   bunx @codeatlasdev/ui migrate [--from <major> --to <major>] [--report json|md] [--write] [--strict] [paths...]
+ *   bunx @codeatlasdev/ui migrate [--from <major> --to <major>] [--report json|md] [--write] [--strict] [--ack <id,...>] [paths...]
  *   bunx @codeatlasdev/ui migrate-react [--write] [paths...]
  *   bunx @codeatlasdev/ui doctor [--fix] [--dir <path>] [--agents]
  *   bunx @codeatlasdev/ui compare <urlA> <urlB> [--selector <css,...>] [--viewport 390,1280] [--props <list>] [--tolerance <px>]

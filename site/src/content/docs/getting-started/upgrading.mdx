@@ -24,7 +24,13 @@ Every breaking change since 1.0.0 is recorded once, in `migrations/<major>.json`
    bunx @codeatlasdev/ui migrate --from 4 --to 5 --write src
    ```
 
-4. Gate it in CI. `--strict` exits 1 while anything is left for a person:
+4. Acknowledge the entries you reviewed. The ids go to `.codeatlas/migrations-ack.json` (commit it) and later runs leave them out:
+
+   ```bash
+   bunx @codeatlasdev/ui migrate --from 4 --to 5 --ack v5-segmented-sizing-auto src
+   ```
+
+5. Gate it in CI. `--strict` exits 1 while anything is left for a person:
 
    ```bash
    bunx @codeatlasdev/ui migrate --from 4 --to 5 --strict src
@@ -43,7 +49,7 @@ Every breaking change since 1.0.0 is recorded once, in `migrations/<major>.json`
 | Section | Meaning |
 |---|---|
 | `Rewritten` | Files the codemods changed (or would change without `--write`). |
-| `Left for you` | A usage the codemod found but could not rewrite, as `file:line id: what to do`. A `Grid cols="2fr 1fr"`, a `setLocale` call, a `.ca-overlay` selector, a `bits-ui` import. |
+| `Left for you` | Usages the codemod could not rewrite, per entry: `id (count): what to do` and the first three `file:line`. A `Grid cols="2fr 1fr"`, a `setLocale` call, a `.ca-overlay` selector, a `bits-ui` import. |
 | `Review by hand` | Changes with no greppable old usage (a default that changed, a landmark added). Read the entry, then check your pages. |
 
 `--report json` prints the same run as one document for a script or an agent, `--report md` as markdown for a PR description. A line may carry `ca-ui-migrated(...)` to be skipped by the scan once you have handled it.

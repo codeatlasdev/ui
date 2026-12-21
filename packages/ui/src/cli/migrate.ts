@@ -6,6 +6,8 @@ import { parse } from "svelte/compiler";
 import type * as TS from "typescript";
 import { unifiedDiff } from "./diff.ts";
 import { buttonTextToGhost, renameSelectable } from "./markup-rewrites.ts";
+import { readAck, writeAck } from "./migrate-ack.ts";
+import { reportJson, reportMarkdown, reportText } from "./migrate-report.ts";
 import { type Leftover, scanLeftovers } from "./migrate-scan.ts";
 import { loadMigrations, type MigrationFile, migrationsBetween } from "./migrations.ts";
 import { lineOf, relPosix } from "./paths.ts";
@@ -663,8 +665,10 @@ function scripts(path: string, src: string): Script[] {
 
 export interface MigrateOptions {
 	write?: boolean;
-	/** Return false (exit 1) when a usage was left for a human. */
+	/** Return false (exit 1) when a usage was left for a human and not acknowledged. */
 	strict?: boolean;
+	/** Registry ids reviewed by hand: recorded in `.codeatlas/migrations-ack.json`, left out of this run and later ones. */
+	ack?: string[];
 	cwd?: string;
 	log?: (line: string) => void;
 	/** Major the project is on. With `to`, only the changes of the majors in (from, to] run and are reported. */
@@ -709,6 +713,7 @@ export function migrate(
 		to,
 		report,
 		migrations,
+		ack,
 	}: MigrateOptions = {}
 ): boolean {
 	const loaded = loadTypescript(cwd);
@@ -718,12 +723,26 @@ export function migrate(
 	}
 	ts = loaded;
 	const registry = migrations ?? loadMigrations();
+	// Before any rewrite: a bad id or ack file stops the run with nothing written.
+	let acked: Set<string>;
+	try {
+		const problem = ack?.length
+			? writeAck(cwd, ack, new Set(registry.flatMap((m) => m.entries.map((e) => e.id))))
+			: undefined;
+		if (problem) {
+			log(problem);
+			return false;
+		}
+		acked = readAck(cwd);
+	} catch (e) {
+		log((e as Error).message);
+		return false;
+	}
 	const newest = Math.max(...registry.map((m) => m.major));
 	const ranged = from !== undefined || to !== undefined;
 	const range = ranged ? migrationsBetween(from ?? 0, to ?? newest, registry) : undefined;
 	const active = activeIds(range);
 	const scope = range ?? registry;
-	let changed = 0;
 	const skipped: Skipped[] = [];
 	const touched: string[] = [];
 	const applied = new Set<string>();
@@ -757,7 +776,6 @@ export function migrate(
 			}
 		const next = out.toString();
 		if (next === src) continue;
-		changed++;
 		touched.push(relPosix(cwd, file));
 		for (const id of CODEMOD_IDS) if (active.has(id)) applied.add(id);
 		const rel = relPosix(cwd, file);
@@ -769,9 +787,10 @@ export function migrate(
 
 	// What no codemod finishes: the old usages the registry can still locate, then the notes without a locator.
 	const leftovers = scanLeftovers(files, scope, cwd, applied);
-	const manual = scope
-		.flatMap((m) => m.entries)
+	const inScope = scope.flatMap((m) => m.entries);
+	const manual = inScope
 		.filter((e) => e.codemod !== "yes" && !leftovers.some((l) => l.id === e.id))
+		.filter((e) => !acked.has(e.id))
 		.map((e) => ({ id: e.id, note: e.replacement }));
 	// A usage the component rewrite left is also a registry detection when its line matches: keep the richer note once.
 	const seen = new Set<string>();
@@ -786,80 +805,25 @@ export function migrate(
 		...leftovers,
 	].filter((l) => {
 		const key = `${l.id} ${l.file}:${l.line}`;
-		return seen.has(key) ? false : !!seen.add(key);
+		return !acked.has(l.id) && (seen.has(key) ? false : !!seen.add(key));
 	});
 
-	if (report === "json") {
-		log(
-			JSON.stringify(
-				{
-					from: from ?? null,
-					to: to ?? newest,
-					write,
-					changed: touched,
-					left: unmapped,
-					review: manual,
-				},
-				null,
-				"\t"
-			)
-		);
-	} else if (report === "md") {
-		log(reportMarkdown(from, to ?? newest, touched, unmapped, manual));
-	} else {
-		if (!changed)
-			log(
-				ranged
-					? `Nothing to rewrite for ${rangeLabel(from, to ?? newest)}: checked ${[...active].join(", ") || "no codemods"}.`
-					: `Nothing to rewrite: checked ${[...active].join(", ")}. Run with --from <major> --to <major> for the per-major report.`
-			);
-		else if (!write) log(`${changed} file(s) would change. Re-run with --write to apply.`);
-		if (unmapped.length) {
-			log(`\nleft ${unmapped.length} usage${unmapped.length === 1 ? "" : "s"}:`);
-			for (const u of unmapped)
-				log(
-					u.component
-						? `  ${u.file}:${u.line} ${u.component}: ${u.note} [${u.id}]`
-						: `  ${u.file}:${u.line} ${u.id}: ${u.note}`
-				);
-		}
-		if (ranged && manual.length) {
-			log(`\nreview by hand (${manual.length}), no usage found to point at:`);
-			for (const m of manual) log(`  ${m.id}: ${m.note}`);
-		}
-	}
+	const summary = {
+		from,
+		to: to ?? newest,
+		ranged,
+		write,
+		changed: touched,
+		checked: [...active],
+		left: unmapped,
+		review: manual,
+		acknowledged: inScope
+			.filter((e) => acked.has(e.id))
+			.map((e) => e.id)
+			.sort(),
+	};
+	if (report === "json") log(reportJson(summary));
+	else if (report === "md") log(reportMarkdown(summary));
+	else for (const line of reportText(summary)) log(line);
 	return !(strict && unmapped.length);
-}
-
-const rangeLabel = (from: number | undefined, to: number) =>
-	from === undefined ? `majors up to ${to}` : `${from} -> ${to}`;
-
-function reportMarkdown(
-	from: number | undefined,
-	to: number,
-	touched: string[],
-	left: Leftover[],
-	review: { id: string; note: string }[]
-): string {
-	const out = [
-		`# Migration report ${rangeLabel(from, to)}`,
-		"",
-		`## Rewritten (${touched.length})`,
-		"",
-	];
-	out.push(...(touched.length ? touched.map((f) => `- ${f}`) : ["Nothing."]), "");
-	out.push(`## Left for you (${left.length})`, "");
-	out.push(
-		...(left.length
-			? left.map((u) =>
-					u.component
-						? `- \`${u.file}:${u.line}\` ${u.component}: ${u.note} [${u.id}]`
-						: `- \`${u.file}:${u.line}\` ${u.id}: ${u.note}`
-				)
-			: ["Nothing."]),
-		""
-	);
-	out.push(`## Review by hand (${review.length})`, "");
-	out.push(...(review.length ? review.map((m) => `- ${m.id}: ${m.note}`) : ["Nothing."]));
-	return out.join("\n");
 }

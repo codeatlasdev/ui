@@ -47,7 +47,8 @@ describe.skipIf(!built)("codeatlas-ui migrate --from --to (#382, built bin)", ()
 			const dir = app(files);
 			const r = run(dir, "--from", "1", "--to", "4", "--write", "src");
 			expect(readFileSync(join(dir, "src/app.css"), "utf8")).toContain(".ca-selectable {");
-			expect(r.out).toContain("src/app.css:2 v2-modal-overlay-dialog");
+			expect(r.out).toContain("v2-modal-overlay-dialog (1):");
+			expect(r.out).toContain("    src/app.css:2");
 			expect(r.code).toBe(0);
 		},
 		SPAWN

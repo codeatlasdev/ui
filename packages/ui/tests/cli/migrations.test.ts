@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "bun:test";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { CODEMOD_IDS, migrate } from "../../src/cli/migrate.ts";
 import {
@@ -294,6 +294,62 @@ export const route = { path: "/x", sections: ["a"] };
 		expect(out).toContain(".ca-selectable { a: b }");
 		expect(out).toContain(".x .ca-selectable * { a: b }");
 		expect(out).toContain(".unselectable { a: b }");
+	});
+});
+
+// #1798: a behaviour note checked once is acknowledged, so a re-run and `--strict` show only what is still to review.
+describe("migrate --ack (#1798)", () => {
+	const SEGMENTED = `<script lang="ts">\n\timport { SegmentedControl } from "@codeatlasdev/ui";\n</script>\n`;
+	const FILES = {
+		"src/a.svelte": `${SEGMENTED}<SegmentedControl items={a} />\n<SegmentedControl items={b} />\n`,
+		"src/b.svelte": `${SEGMENTED}<SegmentedControl items={c} />\n<SegmentedControl items={d} />\n`,
+	};
+	const ID = "v5-segmented-sizing-auto";
+
+	it("groups the left usages per entry: a count and the first three places", () => {
+		const r = run({ from: 4, to: 5 }, FILES);
+		expect(r.out).toContain(`${ID} (4):`);
+		expect(r.out).toContain("src/a.svelte:4, src/a.svelte:5, src/b.svelte:4, … 1 more");
+		expect(r.out.split(ID).length - 1).toBe(2); // the group line and the --ack hint
+		expect(r.out).toContain(`--ack ${ID}`);
+	});
+
+	it("records an acknowledged entry; a re-run hides it and --strict passes", () => {
+		const r = run({ from: 4, to: 5, strict: true }, FILES);
+		expect(r.ok).toBe(false);
+		const files = Object.keys(FILES).map((f) => join(r.dir, f));
+		const again = (opts: Parameters<typeof migrate>[1]) => {
+			const lines: string[] = [];
+			const ok = migrate(files, { cwd: r.dir, log: (l) => lines.push(l), ...opts });
+			return { ok, out: lines.join("\n") };
+		};
+		const ids: string[] = [
+			...new Set<string>(
+				JSON.parse(again({ from: 4, to: 5, report: "json" }).out).left.map(
+					(l: { id: string }) => l.id
+				)
+			),
+		].sort();
+		expect(ids).toContain(ID);
+		// One entry acknowledged: the rest still fails --strict.
+		expect(again({ from: 4, to: 5, strict: true, ack: [ID] }).ok).toBe(false);
+		expect(again({ from: 4, to: 5, strict: true, ack: ids }).ok).toBe(true);
+		const ack = JSON.parse(readFileSync(join(r.dir, ".codeatlas/migrations-ack.json"), "utf8"));
+		expect(ack.acknowledged).toEqual(ids);
+		const rerun = again({ from: 4, to: 5, strict: true });
+		expect(rerun.ok).toBe(true);
+		expect(rerun.out).not.toContain(`${ID} (`);
+		expect(rerun.out).toContain(`${ids.length} acknowledged`);
+		const json = JSON.parse(again({ from: 4, to: 5, report: "json" }).out);
+		expect(json.left).toEqual([]);
+		expect(json.acknowledged).toEqual(ids);
+	});
+
+	it("refuses an id the registry does not have, and writes nothing", () => {
+		const r = run({ from: 4, to: 5, ack: ["v5-nope"] }, FILES);
+		expect(r.ok).toBe(false);
+		expect(r.out).toContain("v5-nope");
+		expect(existsSync(join(r.dir, ".codeatlas/migrations-ack.json"))).toBe(false);
 	});
 });
 

@@ -18,7 +18,8 @@ export const HELP = `codeatlas-ui <command>
 
 Options:
   --write      create the missing files and apply the proposed changes (without it init only reports)
-  --strict     migrate: exit 1 when a usage was left for you to finish; workarounds: exit 1 when a selector targets a non-stable part or a marker is pending
+  --strict     migrate: exit 1 when a usage not acknowledged was left for you to finish; workarounds: exit 1 when a selector targets a non-stable part or a marker is pending
+  --ack <ids>  migrate: entries you reviewed (v5-segmented-sizing-auto,…), recorded in .codeatlas/migrations-ack.json and left out of later runs
   --pending    workarounds: list only the pending markers (file:line and reason), offline
   --selector <l>  compare: CSS selectors, comma separated (default: every [data-testid])
   --viewport <l>  compare: widths, comma separated (default: 390,1280)

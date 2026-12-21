@@ -97,9 +97,15 @@ const migrate: Command = (a) => {
 	const report = a.flag("report");
 	if (report !== undefined && report !== "json" && report !== "md")
 		return fail(`migrate: --report must be json or md, got "${report}"`);
+	const ack = a
+		.flag("ack")
+		?.split(",")
+		.map((s) => s.trim())
+		.filter(Boolean);
 	const ok = runMigrate(files, {
 		write: a.has("write"),
 		strict: a.has("strict"),
+		ack,
 		cwd: process.cwd(),
 		report,
 		...majors,
