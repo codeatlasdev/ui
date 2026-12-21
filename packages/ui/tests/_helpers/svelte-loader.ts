@@ -1,6 +1,9 @@
 import { plugin } from "bun";
 import { compile, compileModule } from "svelte/compiler";
 
+/** Set on `globalThis` once this loader is in place, for the unit preload that runs beside it (#2156). */
+export const SVELTE_LOADER = "__caSvelteLoader";
+
 /**
  * Teaches `bun test` to import `.svelte` components and `.svelte.[jt]s` rune modules: the one loader of the DOM layer
  * (`generate: "client"`, CSS injected, no virtual CSS modules) and of the SSR layer (`generate: "server"`).
@@ -10,6 +13,7 @@ import { compile, compileModule } from "svelte/compiler";
  */
 export function registerSvelteLoader(generate: "client" | "server"): void {
 	plugin.clearAll();
+	Object.defineProperty(globalThis, SVELTE_LOADER, { value: generate, configurable: true });
 	// No dead-code elimination: it drops `void version;`, the statement a rune module reads `$state` with to
 	// subscribe, and the module stops reacting under test while the published build keeps it (#1822).
 	const ts = new Bun.Transpiler({ loader: "ts", deadCodeElimination: false });

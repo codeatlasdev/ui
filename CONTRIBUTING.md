@@ -95,7 +95,7 @@ Then, in the worktree (use paths inside it; your editor or agent must not edit t
 
 1. **Understand and reproduce.** Write the regression test first and run it: it must fail on the current code. Paste that output in the PR.
 2. **Fix** the root cause until the test passes. No workarounds for a symptom. Run every test you added or changed.
-3. **Before review:** `bun run test` (every unit test, ~6 s), a changeset if the package changes, docs if behavior changed. A component test (props, state, roles, names, keyboard handlers, axe) goes in `<Name>.dom.test.ts` and runs with `bun run test:dom` (~1 s). There are no browser tests in 5.x (#1769): a layout, overlay, pointer or visual change is checked by hand in a real browser on the running site, with a screenshot in the PR. You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
+3. **Before review:** `bun run test` (every unit, DOM and SSR test, ~6 s), a changeset if the package changes, docs if behavior changed. A component test (props, state, roles, names, keyboard handlers, axe) goes in `<Name>.dom.test.ts` and runs with `bun run test:dom` (~1 s). There are no browser tests in 5.x (#1769): a layout, overlay, pointer or visual change is checked by hand in a real browser on the running site, with a screenshot in the PR. You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
 4. **Landing (maintainers):** `bun run issue:land 47` waits until the machine is free (load under 3/4 of the cores, at most 15 minutes: timing tests fail under load), rebases on `main`, rebuilds generated files (lockfile, the skill's references, components.json), runs `bun run validate` (a failure ends with the command that reruns each failed step), pushes and squash-merges. GitHub closes the issue through `Closes #47`; the script then runs `issue:done` (worktree, branch and `in progress` label cleanup). Every workflow command runs on Bun: the same on Windows, macOS and Linux (the release smoke test alone runs under Node, as a consumer would).
 
 ### Why the workflow is shaped this way
@@ -137,13 +137,14 @@ If you find the issue is already fixed or obsolete, prove it with a test that pa
 While you work:
 
 ```bash
-bun run test          # every unit test, in parallel (~6 s)
+bun run test          # every unit, DOM and server-render test (~6 s)
+bun run test Dialog   # only the tests whose path has "Dialog" (or a file, or a folder), each with the flags it needs
 bun run test:dom      # component tests on happy-dom, no browser (`*.dom.test.ts`, ~1 s)
 bun run test:full     # what a release runs: cold package and site builds, unit, DOM, SSR and fixture tests
 bun run validate      # generated themes, bun --check + svelte-check + astro check, oxlint + oxfmt, unit tests, build, size budget
 ```
 
-Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component tests run on happy-dom (`bun run test:dom`) and server-render tests on `bun test` with a server-side Svelte loader (`bun run --cwd packages/ui test:ssr`). Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts and unit tests, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.5.0 and Node >= 22.17 are required.
+Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component tests run on happy-dom (`bun run test:dom`) and server-render tests on `bun test` with a server-side Svelte loader (`bun run test --layer=ssr`). Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts and unit tests, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.5.0 and Node >= 22.17 are required.
 
 `validate` and `test:full` run through `scripts/test/test-run.ts`, which enforces a time budget per command: `validate` 90 s, `test:full` 300 s. A run over budget fails and prints its 10 slowest test files (on an oversubscribed machine the verdict is advisory, see AGENTS.md).
 

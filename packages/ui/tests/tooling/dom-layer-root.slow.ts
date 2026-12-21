@@ -25,4 +25,11 @@ describe("DOM layer from the repository root (#2057)", () => {
 		expect(out).toMatch(/\b0 fail\b/);
 		expect(run.exitCode).toBe(0);
 	}, 30_000);
+
+	it("a plain `bun test` on it names the command that works (#2156)", () => {
+		const file = "packages/ui/src/lib/components/MasterDetail/MasterDetail.ssr.test.ts";
+		const run = Bun.spawnSync([process.execPath, "test", `./${file}`], { cwd: ROOT });
+		expect(`${run.stderr}`).toContain(`needs the ssr layer. Run it with:\n  bun run test ${file}`);
+		expect(run.exitCode).toBe(1);
+	}, 30_000);
 });

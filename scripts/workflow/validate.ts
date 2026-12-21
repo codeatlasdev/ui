@@ -8,7 +8,7 @@ import { type FailedStep, failureSummary, type Step } from "./validate-report.ts
 //   phase 0: package build (svelte-check self-imports resolve to dist/)
 //   phase 1 (parallel, needs dist/ for the last two): generated themes, token lint, oxlint + oxfmt, unit tests,
 //     test/config type check, package type check, site type check, size budget
-// The slowest step (unit tests, ~30 s) is queued first so it starts at once; nothing else waits for it.
+// The tests is queued first so it starts at once; nothing else waits for it.
 // Locally at most 4 steps run at once; CI runs the whole phase in parallel. `bun run validate` has a 90 s
 // budget (scripts/test/test-run.ts).
 
@@ -22,9 +22,8 @@ const phase0: Step[] = [
 ];
 
 const phase1: Step[] = [
-	{ name: "unit tests", cmd: ["bun", "run", "test"] },
-	// The DOM layer (#1354): component tests on happy-dom, a run of its own because its preload registers a global window.
-	{ name: "DOM tests", cmd: ["bun", "run", "test:dom"], cwd: "packages/ui" },
+	// Unit, site, DOM and SSR, each a run of its own: the DOM preload registers a global window (scripts/test/layers.ts).
+	{ name: "tests (unit, DOM, SSR)", cmd: ["bun", "run", "test"] },
 	// The slow unit files (`*.slow.ts`: the build cache guard 16 s, the docs samples 14 s (#821), and every file that
 	// builds the manifest, 1.5 to 2.5 s each (#1654)) run beside the rest, not in CI's unit shards: they would take
 	// the 30 s budget of the shard they land in. One `bun test` runs them in parallel.
