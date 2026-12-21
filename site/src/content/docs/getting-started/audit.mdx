@@ -61,6 +61,18 @@ bunx @codeatlasdev/ui audit http://localhost:5173 /orders --baseline audit-basel
 
 When the file does not exist the current findings are written to it and the run is accepted. Later runs read it: a finding that is in it is *existing*, one that is not is **NEW**, and only new findings fail the run (exit 2). The key of a finding is its rule, route, selector, width and scheme, so a measured value that moves by a pixel is still the same finding. Commit the file and let it shrink.
 
+## Compare two runs
+
+A baseline matches findings element by element, so any markup change makes old findings look new. After an upgrade, audit the old build and the new one with the same version of the package and compare the two runs per rule and per scene (route, width and scheme). The rules that fire more come first:
+
+```sh
+bunx @codeatlasdev/ui audit http://localhost:4173 --out .cache/audit-before   # the old build
+bunx @codeatlasdev/ui audit http://localhost:5173 --out .cache/audit-after    # the new one
+bunx @codeatlasdev/ui audit compare .cache/audit-before .cache/audit-after
+```
+
+Each argument is a run's `--out` directory or its `report.json`. It prints a table of rules and one of scenes with the count in A, in B and the delta, then names the rules that fire more in B. It exits 2 when one does, 0 when none does, and 1 when a report cannot be read. `--json` prints `{ rules, scenes, regressed }`.
+
 ## For an agent: audit_screen
 
 ```
