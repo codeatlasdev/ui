@@ -37,21 +37,23 @@
   let progress = $state(0);
   let hasH1 = $state(false);
 
-  /** The nearest ancestor that scrolls (the content region, or a page that scrolls itself). */
-  function scrollerOf(el: Element): HTMLElement | null {
+  /** The nearest ancestor that scrolls (the content region, a page that scrolls itself), else the document. */
+  function scrollerOf(el: Element): Element | null {
     for (let p = el.parentElement; p; p = p.parentElement) {
       const o = getComputedStyle(p).overflowY;
       if (o === 'auto' || o === 'scroll') return p;
     }
-    return null;
+    return document.scrollingElement;
   }
 
-  function read(h1: Element | null, scroller: HTMLElement | null) {
+  function read(h1: Element | null, scroller: Element | null) {
     hasH1 = !!h1;
     if (!scroller) return void (progress = 0);
     if (!h1) return void (progress = clamp01(scroller.scrollTop / FALLBACK));
-    // Where the title ends, from the top of the scrolled content: past it the title is off the page.
-    const end = h1.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    // Where the title ends, from the top of the scrolled content: past it the title is off the page. The document's
+    // box starts `scrollTop` above the viewport, so its scrolled content starts at the viewport's top.
+    const top = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
+    const end = h1.getBoundingClientRect().bottom - top + scroller.scrollTop;
     progress = end > 0 ? clamp01(scroller.scrollTop / end) : 1;
   }
 
@@ -62,22 +64,25 @@
     if (!shellEl || !content) return;
     let live = true;
     const h1 = () => content.querySelector('h1');
+    // With `scroll="document"` the page scrolls the document, not the content region.
+    const region = shellEl.matches('[data-ca-scroll="document"]') ? document.scrollingElement : content;
     const sync = () => {
       const title1 = h1();
-      read(title1, title1 ? scrollerOf(title1) : content);
+      read(title1, title1 ? scrollerOf(title1) : region);
     };
-    // Scroll does not bubble: the capture listener on the shell sees the content region and any page that scrolls itself.
+    // Scroll does not bubble: a capture listener sees the content region, a page that scrolls itself and the
+    // document (whose scroll event targets `document`).
     const onScroll = (e: Event) => {
-      const el = e.target;
+      const el = e.target === document ? document.scrollingElement : e.target;
       const title1 = h1();
-      if (el instanceof HTMLElement && (title1 ? el.contains(title1) : el === content)) read(title1, el);
+      if (el instanceof Element && (title1 ? el.contains(title1) : el === region)) read(title1, el);
     };
-    shellEl.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     // The new page renders after the path changes.
     tick().then(() => live && sync());
     return () => {
       live = false;
-      shellEl.removeEventListener('scroll', onScroll, { capture: true });
+      document.removeEventListener('scroll', onScroll, { capture: true });
     };
   });
 
