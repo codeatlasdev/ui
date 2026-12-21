@@ -219,7 +219,7 @@
 	"packages/ui/src/lib/stores/viewport.svelte.ts": 93,
 	"packages/ui/src/lib/testing/audit-detectors.ts": 187,
 	"packages/ui/src/lib/testing/define-audit.ts": 322,
-	"packages/ui/src/lib/testing/detectors.ts": 1252,
+	"packages/ui/src/lib/testing/detectors.ts": 1236,
 	"packages/ui/src/lib/testing/detectors/page.ts": 1409,
 	"packages/ui/src/lib/testing/index.ts": 254,
 	"packages/ui/src/lib/testing/layout-audit.ts": 373,

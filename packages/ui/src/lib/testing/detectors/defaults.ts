@@ -1,4 +1,32 @@
-// The thresholds of `detect` (@codeatlasdev/ui/testing/detectors): data only, passed to the page as an argument.
+// The detectors and thresholds of `detect` (@codeatlasdev/ui/testing/detectors): data only, passed to the page as an argument.
+
+/** Every detector, in the order `detect` runs them. */
+export const DETECTORS = [
+	"sideways-scroll", // #1736: first, the cause of what the others measure on a page too wide
+	"empty-band", // #1290
+	"gutter",
+	"sibling-overlap",
+	"raw-text",
+	"action-hierarchy",
+	"cls",
+	"focus-after-tap",
+	// #1003: the DOM-measurable rules of "alive UI" (R1, R4, R5, R7, R8, R9, R14)
+	"stretched-card",
+	"lonely-kpi",
+	"repeated-empty",
+	"label-measure",
+	"control-wrap",
+	"label-overflow",
+	"glued-panel",
+	"optical-center",
+	"long-connector",
+	"row-alignment",
+	"proportional-digits",
+	"truncated-with-room", // #1085: finish ("done with care")
+	"edge-mismatch",
+	"tight-stack",
+	"status-as-action",
+] as const;
 
 /** Thresholds. Every one can be overridden through `detect(page, { … })`. */
 export const DEFAULTS = {

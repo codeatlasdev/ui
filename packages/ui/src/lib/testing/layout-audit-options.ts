@@ -6,7 +6,10 @@ export interface LayoutAuditOptions {
 	mobile?: boolean;
 	/** The roots whose text and controls are audited, as a selector list. Default `main, header`; `body` audits the whole page. */
 	scope?: string;
-	/** Elements that overlap by design (avatar stacks, badges on an anchor), skipped by the overlap check. */
+	/**
+	 * Elements that overlap by design (avatar stacks, badges on an anchor, the scroll arrows of a Kanban board),
+	 * skipped by the overlap check. A canvas panel over the nodes of its own canvas is always skipped.
+	 */
 	intentional?: string;
 	/**
 	 * Whole-page composition (#1084), off by default: no empty band in the content of `main` scrolled to the
