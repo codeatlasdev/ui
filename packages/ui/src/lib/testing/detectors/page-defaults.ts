@@ -26,6 +26,8 @@ export const PAGE_DETECTORS = [
 	"painted-over",
 	// #1850: what the keyboard does to an overlay
 	"focus-return",
+	// #1849: opt-in, run only when `only` names it (timing depends on the machine)
+	"scroll-jank",
 ] as const;
 
 /** The name of a detector of {@link PAGE_DETECTORS}. */
@@ -59,6 +61,12 @@ export const PAGE_DEFAULTS = {
 	unreachableMinPx: 40,
 	/** `focus-return`: how many popup triggers are opened and closed with Escape at most. */
 	focusReturnMax: 8,
+	/** `scroll-jank`: the longest a frame of a scroll may take, in ms (two frames at 60 Hz). */
+	jankFrameMs: 34,
+	/** `scroll-jank`: how far the content height may move while it scrolls, in px. */
+	jankDriftPx: 50,
+	/** `scroll-jank`: how many scroll boxes (the page first) are scrolled at most. */
+	jankMaxBoxes: 3,
 };
 
 /** The thresholds of {@link PAGE_DEFAULTS}. */

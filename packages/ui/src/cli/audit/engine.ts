@@ -215,7 +215,7 @@ async function visit(
 						...(await detect(page, { only: DETECTORS_NO_TAP })),
 						...(await detectPage(page, {
 							only: PAGE_DETECTORS.filter(
-								(d) => d !== "reflow" && (d !== "part-override" || o.parts)
+								(d) => d !== "reflow" && d !== "scroll-jank" && (d !== "part-override" || o.parts)
 							),
 							parts: o.parts,
 						})),

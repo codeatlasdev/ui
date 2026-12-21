@@ -1,6 +1,6 @@
 /**
  * Detectors of standards and of the components (#1580, #1581): `@codeatlasdev/ui/testing/detectors/page`.
- * Sixteen checks that run on a rendered page, after the ones of `@codeatlasdev/ui/testing/detectors`.
+ * Seventeen checks that run on a rendered page, after the ones of `@codeatlasdev/ui/testing/detectors`.
  * Same contract: findings are `{ detector, rule, severity, message, selector, rect }` and
  * `explain()` of `@codeatlasdev/ui/rules` adds the registry's check, why and fix.
  *
@@ -17,10 +17,11 @@
  * | `reflow` | A Playwright `Page` (`setViewportSize`): it resizes the viewport to 320 px and back |
  * | `reduced-motion` | A Playwright `Page` (`emulateMedia`): it emulates `prefers-reduced-motion: reduce` and back |
  *
- * By default `detectPage` runs every detector the target can drive; `only` names the ones to run and a
- * name the target cannot drive throws. `text-spacing` and `text-zoom` change styles of the page (a probe
- * stylesheet, the root font size) and put them back; `focus-obscured` moves focus and scrolls, and puts both back;
- * `focus-return` opens and closes popups with the keyboard, and closes what Escape left open.
+ * By default `detectPage` runs every detector the target can drive but `scroll-jank`, which times frames and runs
+ * only when named; `only` names the ones to run and a name the target cannot drive throws. `text-spacing` and
+ * `text-zoom` change styles of the page (a probe stylesheet, the root font size) and put them back;
+ * `focus-obscured` moves focus and scrolls, and puts both back; `focus-return` opens and closes popups with the
+ * keyboard, and closes what Escape left open.
  *
  * `owner` says where the defect lives: `library` is a `ca-*` element with no override of the app (no app rule
  * outside the library's `ca.*` layers matches it, no inline style); `app` is app markup or a `ca-*` element the
@@ -32,7 +33,6 @@
 import type { Finding } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
 import { indexParts, type PartsIndex } from "../parts.js";
-import { focusReturn } from "./focus-return.js";
 import {
 	PAGE_DEFAULTS,
 	PAGE_DETECTORS,
@@ -42,11 +42,10 @@ import {
 	type PageThresholds,
 	type Phase,
 } from "./page-defaults.js";
-import { paintedOverInPage } from "./painted-over.js";
+import { lateDetectors } from "./page-late.js";
 import { rest, settle } from "./rest.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
-import { unreachableInPage } from "./unreachable.js";
 
 export { observeNativeDialogs } from "./native-dialogs.js";
 
@@ -1309,8 +1308,6 @@ export async function detectPage(
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);
 	out.push(...(await phase("static")));
-	if (want("unreachable-content")) out.push(...(await run(unreachableInPage, o.unreachableMinPx)));
-	if (want("painted-over")) out.push(...(await run(paintedOverInPage)));
 
 	// text-spacing and text-zoom: mark what is cut now, change the page, report what is cut that was not (and
 	// what overlaps that did not), and put the page back.
@@ -1389,7 +1386,7 @@ export async function detectPage(
 			}
 		}
 	}
-	if (want("focus-return")) out.push(...(await focusReturn(run, page, o.focusReturnMax)));
+	out.push(...(await lateDetectors(run, page, o, want, named)));
 
 	return bySeverity(out);
 }
