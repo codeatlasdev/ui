@@ -3,7 +3,7 @@
 // 60 s: at most `STOP_AUDIT_ROUTES` routes at 390 and 1280 px, light only, no reflow or tap pass, each load capped.
 // What blocks: an error finding or a route that does not render. No dev server, no Playwright or a slow run never
 // block: the hook says why it skipped. A set of changes that passed is not audited again at the next stop
-// (`.codeatlas/stop-audit.json`). `"stopAudit": false` in ui-guard.config.json turns it off.
+// (`.codeatlas/stop-audit.json`). Opt-in: it runs only with `"stopAudit": true` in ui-guard.config.json (#2122).
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AuditOptions } from "../audit/engine.ts";

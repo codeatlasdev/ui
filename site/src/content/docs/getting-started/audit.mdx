@@ -136,6 +136,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--storage-state <file>` | none | a Playwright storage state every page starts with |
 | `--header 'Name: value'` | none | an extra header on every request; repeat it for more |
 | `--login <script>` | none | a module whose default export `async (page, { url })` signs in once before the routes |
+| `--detectors <list>` | none | the opt-in detectors to run as well, comma separated: `unreachable-content`, `painted-over`, `focus-return` (presses Enter and Escape on the page's popups), `scroll-jank` (times frames); `audit_screen` takes the same as `detectors` |
 | `--runtime-allow <text>` | none | do not report a runtime error, console message or failed request whose message contains this text; repeat it for more |
 | `--baseline <file>` | none | write when missing, else mark new findings |
 | `--out <dir>` | `.cache/codeatlas-ui-audit` | screenshots and `report.json` |

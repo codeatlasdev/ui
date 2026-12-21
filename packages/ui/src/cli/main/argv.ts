@@ -36,6 +36,7 @@ const VALUE_FLAGS = [
 	"login",
 	"ack",
 	"runtime-allow",
+	"detectors",
 ];
 
 export interface Argv {

@@ -1,6 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { OPT_IN_PAGE_DETECTORS as OPT_IN } from "../../lib/testing/detectors/page-defaults.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { findDevUrl } from "../dev-url.ts";
 import {
@@ -15,7 +16,7 @@ import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;
@@ -37,6 +38,8 @@ export interface AuditArgs {
 	login?: string;
 	/** Runtime findings whose message contains one of these are not reported, one per `--runtime-allow`. */
 	runtimeAllow?: string[];
+	/** `--detectors a,b`: opt-in detectors to run as well (#2122). */
+	detectors?: string;
 }
 
 export interface AuditCommandIO {
@@ -81,6 +84,12 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 	const schemes = list(a.schemes);
 	if (schemes && (schemes.length === 0 || schemes.some((s) => s !== "light" && s !== "dark")))
 		return fail(`--schemes must be light, dark or both (default ${DEFAULT_SCHEMES.join(",")})`);
+	const detectors = list(a.detectors);
+	const unknown = detectors?.filter((d) => !(OPT_IN as readonly string[]).includes(d));
+	if (unknown?.length)
+		return fail(
+			`--detectors takes the opt-in detectors (${OPT_IN.join(", ")}), got "${unknown.join(", ")}"`
+		);
 	const seconds = a.timeout === undefined ? undefined : Number(a.timeout);
 	if (seconds !== undefined && !(seconds > 0))
 		return fail("--timeout must be a positive number of seconds");
@@ -105,6 +114,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			tap: !a.noTap,
 			timeoutMs: seconds ? seconds * 1000 : undefined,
 			runtimeAllow: a.runtimeAllow,
+			detectors,
 			session,
 			cwd: io.cwd,
 			launch: io.launch,

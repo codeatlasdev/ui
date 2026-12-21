@@ -12,8 +12,8 @@ import { exitCodeOf, formatAction, formatSarif, formatText } from "../../src/cli
 const out = mkdtempSync(join(tmpdir(), "ca-audit-engine-"));
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
-/** A page that loads, settles and has content, then fails the first time a detector reads it. */
-function browserWhere(judge: Error): AuditBrowser {
+/** A browser whose one page renders and answers `evaluate` with `answer` (by the function's name). */
+function browserWith(answer: (name: string) => unknown): AuditBrowser {
 	const page = {
 		goto: async () => ({ status: () => 200 }),
 		waitForLoadState: async () => {},
@@ -22,12 +22,14 @@ function browserWhere(judge: Error): AuditBrowser {
 		on: () => {},
 		url: () => "http://x.test/",
 		keyboard: { press: async () => {} },
+		setViewportSize: async () => {},
+		emulateMedia: async () => {},
 		evaluate: async (fn: { name: string }) => {
 			if (fn.name === "scrollThrough") return { steps: 0, capped: false };
 			if (fn.name === "settle") return [];
 			if (fn.name === "isBlank") return false;
 			if (fn.name === "scrollTo") return undefined;
-			throw judge;
+			return answer(fn.name);
 		},
 	} as unknown as AuditBrowserPage;
 	return {
@@ -39,6 +41,12 @@ function browserWhere(judge: Error): AuditBrowser {
 		close: async () => {},
 	};
 }
+
+/** A page that loads, settles and has content, then fails the first time a detector reads it. */
+const browserWhere = (judge: Error) =>
+	browserWith(() => {
+		throw judge;
+	});
 
 describe("a route the audit could not judge", () => {
 	it("is not reported as a page that did not render", async () => {
@@ -62,5 +70,41 @@ describe("a route the audit could not judge", () => {
 		expect(formatAction(report, 6000)).toContain("could not be audited");
 		expect(formatAction(report, 6000)).not.toContain("could not render");
 		expect(formatSarif(report, "9.9.9")).toContain("could not be audited");
+	});
+});
+
+describe("opt-in detectors (#2122)", () => {
+	/** Every detector answers nothing; records which in-page functions ran. */
+	const quietBrowser = (seen: string[]) =>
+		browserWith((name) => {
+			seen.push(name);
+			if (name === "focusReturnInPage") return 0;
+			if (/InPage$|auditLayout/.test(name)) return [];
+			return { findings: [], more: false, total: 0, native: true };
+		});
+	const ran = async (detectors?: string[]) => {
+		const seen: string[] = [];
+		const report = await auditScreens({
+			url: "http://x.test/",
+			viewports: [390],
+			schemes: ["light"],
+			reflow: false,
+			tap: false,
+			out,
+			detectors,
+			launch: async () => quietBrowser(seen),
+		});
+		expect(report.routes[0]?.incomplete).toBeUndefined();
+		return [...new Set(seen)].filter((n) =>
+			/^(unreachable|paintedOver|focusReturn|scrollJank)/.test(n)
+		);
+	};
+
+	it("runs none of them by default, and the ones --detectors names", async () => {
+		expect(await ran()).toEqual([]);
+		expect(await ran(["focus-return", "painted-over"])).toEqual([
+			"paintedOverInPage",
+			"focusReturnInPage",
+		]);
 	});
 });
