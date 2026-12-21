@@ -44,6 +44,18 @@ export const code: RuleTopic = {
 			lint: "guard/outline-none",
 		},
 		{
+			id: "all-reset",
+			title: "No `all:` reset on a control",
+			check: "No package CSS declares `all:`.",
+			why: "It also erases the core focus ring: Tab shows nothing.",
+			fix: "Reset margin, padding, border and background only.",
+			strength: "practice",
+			sources: ["W16"],
+			severity: "error",
+			checkable: "static",
+			lint: "ast/css-all-reset",
+		},
+		{
 			id: "focus-ring-token",
 			title: "A focus rule reads the ring token",
 			check: "A focus rule's outline reads `var(--ca-focus-ring)`, not `--ca-brand-main`.",

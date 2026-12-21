@@ -379,6 +379,7 @@ const fullName = $derived(`${first} ${last}`);
 | `inline-style` | No inline style except a custom property | Write a class with tokens (`var(--ca-space-5)`); keep `style="--bar-w:{pct}%"` for a dynamic value. |
 | `global-ca` | App CSS targets documented parts only | Use a documented part (`list_parts`), a scoped `--ca-*` variable or a `data-*` hook; one override sheet may be allow-listed in `ui-guard.config.json`. |
 | `outline-none` | The focus ring is moved, not removed | Move the ring with `--ca-focus-offset`; the core draws it with `--ca-focus-ring`. |
+| `all-reset` | No `all:` reset on a control | Reset margin, padding, border and background only. |
 | `focus-ring-token` | A focus rule reads the ring token | Use `outline: ... var(--ca-focus-ring)`. |
 | `focus-ratchet` | One focus system | Delete the rule so the core's ring applies; where a file really needs its own, record why in `focus-ratchet.json`. |
 | `unknown-component` | Imports name only what the package exports | Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one. |
