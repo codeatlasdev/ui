@@ -134,3 +134,13 @@ function focusContainer(node: HTMLElement) {
 	if (node.tabIndex < 0 && !node.hasAttribute("tabindex")) node.tabIndex = -1;
 	node.focus({ preventScroll: true });
 }
+
+/**
+ * Keeps a container out of the Tab order while script may still focus it; returns the undo. WebKit makes a modal
+ * `<dialog>` with no `tabindex` a Tab stop of its own when focus is on the page: a stop with no ring (#1869).
+ */
+export function scriptFocusOnly(el: HTMLElement): () => void {
+	if (el.hasAttribute("tabindex")) return () => {};
+	el.tabIndex = -1;
+	return () => el.removeAttribute("tabindex");
+}

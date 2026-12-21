@@ -1,5 +1,5 @@
 import type { Align, Side } from "./floating.js";
-import { opener, trapFocus } from "./focus.js";
+import { opener, scriptFocusOnly, trapFocus } from "./focus.js";
 import { anchorInline } from "./layer-anchor-inline.js";
 import { anchorWithCss, anchorWithJs, type Placement, supportsAnchor } from "./layer-anchor.js";
 import { lockScroll } from "./scroll-lock.js";
@@ -431,10 +431,10 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 				dialog.show();
 			}
 		};
-		cleanups.push(
-			() => unlock(),
-			() => untrap()
-		);
+		cleanups.push(scriptFocusOnly(dialog), () => {
+			untrap();
+			unlock();
+		});
 		acquireModal();
 
 		// Escape is owned by the stack's keydown path (it also covers Escape pressed while focus is in a

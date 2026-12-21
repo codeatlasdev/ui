@@ -208,7 +208,7 @@
        bundle: that is what NavMoreSheet adds. -->
   <dialog
     class="ca-bottom-nav__dialog"
-    aria-labelledby={moreTitleId}
+    tabindex="-1" aria-labelledby={moreTitleId}
     {@attach modal}
     onclose={() => (moreOpen = false)}
     onclick={(e) => { if (e.target === e.currentTarget) moreOpen = false; }}
