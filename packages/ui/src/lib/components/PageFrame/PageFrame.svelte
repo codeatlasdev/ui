@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { asideColumn, type AsideKind } from '../../utils/aside.js';
+  import type { PageAsideProps } from '../../utils/aside.js';
+  import AsideSplit from '../AsideSplit.svelte';
   import type { Snippet } from 'svelte';
   import { untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -32,7 +33,7 @@
   type Detent = 'peek' | 'half' | 'full';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'>, PageAsideProps {
     /** `map` (default): floating panel. `split`: work area plus stage strip. `page`: opaque full page, stage hidden. */
     mode?: 'map' | 'split' | 'page';
     /** Which edge the panel (or the split's work area) sits on. */
@@ -64,20 +65,6 @@
      * 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.
      */
     aside?: Snippet;
-    /** Accessible name of the `<aside>` landmark. Defaults to "Page sidebar" (localized). */
-    asideLabel?: string;
-    /** Width of the aside column (any CSS length). Default `20rem`. */
-    asideWidth?: string;
-    /**
-     * What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split,
-     * 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins.
-     */
-    asideKind?:   AsideKind;
-    /**
-     * Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and
-     * bounds it to the screen: an aside taller than that scrolls inside.
-     */
-    stickyOffset?: string;
     class?: string;
     /** Scrolling body. */
     children?: Snippet;
@@ -99,7 +86,7 @@
     footer,
     aside,
     asideLabel,
-    asideWidth, asideKind, stickyOffset,
+    asideWidth, asideKind, stickyOffset, contentReady,
     class: className = '',
     children,
     ...rest
@@ -275,10 +262,9 @@
     <!-- Keyboard-scrollable while it overflows (scrollFocusable); named so the tab stop is announced. -->
     <div class="ca-page-frame__body" data-padded={padded ? '' : undefined} data-aside={mode === 'page' && aside ? '' : undefined} role="group" aria-label={labelText} use:scrollFocusable>
       {#if mode === 'page' && aside}
-        <div class="ca-x-aside-layout" style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={stickyOffset} data-aside-bounded={stickyOffset !== undefined ? '' : undefined}>
-          <div class="ca-x-aside-main">{@render children?.()}</div>
-          <aside class="ca-page-frame__aside" aria-label={asideLabel ?? t().pageFrame.aside} use:scrollFocusable>{@render aside()}</aside>
-        </div>
+        <AsideSplit {aside} {asideLabel} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-page-frame__aside" defaultLabel={t().pageFrame.aside}>
+          <div>{@render children?.()}</div>
+        </AsideSplit>
       {:else}
         {@render children?.()}
       {/if}
@@ -376,25 +362,8 @@
     }
     /* The body is the container: the aside sits beside the content once the area holds 64rem (a 1280px page). */
     .ca-page-frame__body[data-aside] { container-type: inline-size; }
-    .ca-x-aside-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--ca-page-gap);
-      align-items: start;
-    }
-    .ca-x-aside-main, .ca-page-frame__aside { min-width: 0; }
-    .ca-page-frame__aside { display: flex; flex-direction: column; gap: var(--ca-space-4); }
-    @container (min-width: 64rem) {
-      .ca-x-aside-layout { grid-template-columns: minmax(0, 1fr) var(--ca-aside-width, 20rem); }
-      .ca-page-frame__aside { position: sticky; top: 0; }
-    /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
-    [data-aside-bounded] > .ca-page-frame__aside {
-      top: var(--ca-aside-top);
-      max-block-size: calc(var(--ca-vh) - var(--ca-aside-top) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px));
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    }
+    /* The split itself is aside-split.css (AsideSplit), which renders the aside. */
+    :global(.ca-page-frame__aside) { display: flex; flex-direction: column; gap: var(--ca-space-4); }
 
     .ca-page-frame__footer {
       flex-shrink: 0;

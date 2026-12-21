@@ -7,6 +7,11 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Default: "Page sidebar" (localized). |
+| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `17rem` in PageShell, `20rem` in AppForm and AppSettings. |
+| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
+| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
+| `contentReady?` | `boolean` | `true` | Whether the main column's data has arrived. While `false` and the aside is stacked under the content (a narrow page), the aside stays hidden, so it never shows first and is then pushed down when the content lands (#1831). Side by side it shows at once. |
 | `scroll?` | `boolean` | `true` | `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. |
 | `title?` | `string` |  |  |
 | `icon?` | `IconSource` |  | Icon in a decorative tile before the title. Size and tint: `--ca-page-icon-size` and `--ca-page-icon-bg`. |
@@ -25,20 +30,16 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 | `backHref?` | `string` |  | Renders the standard back link before the title. |
 | `backLabel?` | `string` |  | Accessible name of the back link. Default: 'Back' (localized). |
 | `onback?` | `(e: MouseEvent) => void` |  | Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over. |
-| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Defaults to "Page sidebar" (localized). |
-| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `17rem` (`--ca-aside-width`). |
-| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
-| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `titleExtra`: Anything else inline with the title, after the count (a status badge, a filter chip).; `status`: A row of status chips under the title and description (plan, health, overdue…). The row keeps one chip's height (`--ca-page-status-h`) even while the snippet renders nothing, and never wraps: it scrolls sideways on a narrow column. Data that arrives late fills it without moving the page (#1068).; `filters`: Filter controls, shown in a popover behind a Filters button on the header line. The button counts `activeFilters`.; `view`: View controls (a segmented Board/List, display options) at the end of the header line.; `actions`; `aside`: Companion column (in-page index, summary, help, preview). Next to the content (sticky) when the shell is wide enough, after the content below that. Rendered as `<aside>`.; `children`
+Snippets: `aside`: Companion column (preview, help, status, in-page index). Beside the content (sticky) once the page body is wide enough, after the content below that. Rendered as `<aside>`.; `titleExtra`: Anything else inline with the title, after the count (a status badge, a filter chip).; `status`: A row of status chips under the title and description (plan, health, overdue…). The row keeps one chip's height (`--ca-page-status-h`) even while the snippet renders nothing, and never wraps: it scrolls sideways on a narrow column. Data that arrives late fills it without moving the page (#1068).; `filters`: Filter controls, shown in a popover behind a Filters button on the header line. The button counts `activeFilters`.; `view`: View controls (a segmented Board/List, display options) at the end of the header line.; `actions`; `header`: The page's own header row (a one-line work-screen header, tabs, a toolbar), after the built-in one: it spans the page, so the `aside` starts under it, beside the first row of content (#1831).; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children' \| 'role' \| 'aria-labelledby' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__filter-count` `ca-page-shell__filters` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__title` `ca-page-shell__title--display` `ca-page-shell__tools`
+Parts: `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__filter-count` `ca-page-shell__filters` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__title` `ca-page-shell__title--display` `ca-page-shell__tools` `ca-page-shell__top`
 
 Variables: `--ca-aside-top` `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-reading-width` `--ca-screen-h` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
 
-Data attributes: `data-aside-bounded`, `data-collapse`, `data-density` (`compact`), `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`
+Data attributes: `data-aside-bounded`, `data-aside-wait`, `data-collapse`, `data-density` (`compact`), `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`

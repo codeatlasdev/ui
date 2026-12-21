@@ -59,6 +59,7 @@ There are no ready-made aside cards: compose them from `Card`, `Stat` and `Stepp
   { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside column, any CSS length." },
   { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem (#1055). `asideWidth` wins." },
   { name: "stickyOffset", type: "string", default: "undefined", description: "Sticks the aside this far from the top (under a fixed bar; `0` inside the page's own scroller) and bounds it to the screen: a taller aside scrolls inside." },
+  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once (#1831)." },
   { name: "children", type: "Snippet", description: "Form body. Usually FormSection components." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />
