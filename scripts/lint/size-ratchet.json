@@ -172,7 +172,7 @@
 	"packages/ui/src/lib/markdown/parse.ts": 480,
 	"packages/ui/src/lib/media/screen-capture.svelte.ts": 251,
 	"packages/ui/src/lib/media/TrackPreview.svelte": 203,
-	"packages/ui/src/lib/media/VideoPlayer.svelte": 605,
+	"packages/ui/src/lib/media/VideoPlayer.svelte": 603,
 	"packages/ui/src/lib/motion/markers.ts": 198,
 	"packages/ui/src/lib/offline/chat-stream.ts": 169,
 	"packages/ui/src/lib/offline/event-stream.ts": 299,
