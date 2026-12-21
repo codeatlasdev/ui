@@ -7,8 +7,8 @@
 // close with focus returned, and the desktop sync for a browser without `::details-content`.
 
 import { escapeHtml } from "../utils/html.js";
-import { actions } from "./blocks.js";
 import { words } from "./common.js";
+import { actions } from "./hero.js";
 import {
 	anchor,
 	attrs,

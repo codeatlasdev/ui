@@ -555,6 +555,18 @@ describe("breadcrumbs", () => {
 });
 
 describe("hero: rich title and breadcrumbs", () => {
+	it("puts a plain-text kicker right above the title, after the tag pill", () => {
+		const root = mount(S.hero({ title: "T", tag: "New", kicker: S.raw("Since <b>2004</b>") }));
+		const copy = [...(root.querySelector(".ca-mk-hero__copy")?.children ?? [])];
+		expect(copy.map((e) => e.className)).toEqual([
+			"ca-mk-hero__tag",
+			"ca-mk-hero__kicker",
+			"ca-mk-hero__title",
+		]);
+		expect(root.querySelector(".ca-mk-hero__kicker b")?.textContent).toBe("2004");
+		expect(mount(S.hero({ title: "T" })).querySelector(".ca-mk-hero__kicker")).toBeNull();
+	});
+
 	it("a string title is escaped as before; raw() writes markup", () => {
 		expect(mount(S.hero({ title: "<i>a</i> & b" })).querySelector("h1")?.textContent).toBe(
 			"<i>a</i> & b"

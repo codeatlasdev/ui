@@ -90,6 +90,14 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
+  .ca-mk-hero__kicker {
+    margin: 0 0 calc(-1 * var(--ca-space-2));
+    font-size: var(--ca-font-size-label);
+    font-weight: var(--ca-font-weight-semibold);
+    letter-spacing: var(--ca-overline-tracking);
+    text-transform: uppercase;
+  }
+  .ca-mk-hero:not([data-variant='cover']) .ca-mk-hero__kicker { color: var(--ca-brand-text); }
   .ca-mk-hero__title {
     margin: 0;
     font-family: var(--ca-font-display);
