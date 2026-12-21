@@ -271,7 +271,7 @@
 
 <div {...rest} class="ca-flow {className}" data-view={shown} data-mobile={mobile ? '' : undefined}>
   {#if shown === 'map' && !mapReadonly}
-    <Palette {blocks} onadd={(type) => add(type)} />
+    <Palette items={Object.entries(blocks).map(([id, b]) => ({ id, ...b }))} onadd={(type) => add(type)} />
   {/if}
   <div class="ca-flow__main">
     {#if shown === 'map'}

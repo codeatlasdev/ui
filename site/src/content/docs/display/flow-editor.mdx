@@ -47,6 +47,38 @@ A block declares its ports. A `source` leaves from the right, a `target` enters 
 
 A 48px rail of icons, each with a tooltip (label and `description`); the button at the top opens it to names, and the choice is remembered. A click adds the block at the centre of what is visible, on a free spot, selected and announced: that is the way from a keyboard or a finger, and dragging a block onto the map is only an extra for a pointer.
 
+An editor built on `Canvas` directly (its own document, history and save) uses the same rail: `Palette` is exported from `@codeatlasdev/ui/canvas/flow`. It takes `items: { id, label, icon?, description? }[]` and calls `onadd(id)` on a click, Enter or Space; a pointer drag carries the id as `dragType` data (default `application/x-ca-block`), so your drop handler reads it and places the item with `api().clientToWorld`. `bind:expanded` holds the names-open state (unbound, it is remembered); `label` names the rail.
+
+```svelte
+<script lang="ts">
+  import { Canvas, type CanvasDoc } from "@codeatlasdev/ui/canvas";
+  import { Palette, type PaletteItem } from "@codeatlasdev/ui/canvas/flow";
+
+  const TYPE = "application/x-journey-step";
+  const steps: PaletteItem[] = [{ id: "email", label: "Send email" }, { id: "wait", label: "Wait" }];
+  let doc = $state<CanvasDoc>({ nodes: [], edges: [] });
+  let canvas = $state<Canvas>();
+
+  function addStep(type: string, at = { x: 0, y: 0 }) {
+    const node = { id: crypto.randomUUID(), type: "text" as const, text: type, x: at.x, y: at.y, width: 200, height: 64 };
+    doc = { ...doc, nodes: [...doc.nodes, node] };
+  }
+  function drop(e: DragEvent) {
+    const id = e.dataTransfer?.getData(TYPE);
+    if (!id || !canvas) return;
+    e.preventDefault();
+    addStep(id, canvas.api().clientToWorld(e.clientX, e.clientY));
+  }
+</script>
+
+<Palette items={steps} onadd={(id) => addStep(id)} dragType={TYPE} label="Steps" />
+<div role="presentation" ondragover={(e) => e.dataTransfer?.types.includes(TYPE) && e.preventDefault()} ondrop={drop}>
+  <Canvas bind:this={canvas} bind:doc label="Journey">
+    {#snippet node(n)}{n.text}{/snippet}
+  </Canvas>
+</div>
+```
+
 ## Reading the map
 
 The first view is the start of the flow (the first block and the next three) at a zoom of at least 0.7, not everything: 120 blocks fit only as dots. Corner controls, the minimap and the zoom percentage share one panel. The minimap is off under 1280px until it is turned on. Edges run in one lane each so legs overlap and cross as little as the space allows; `layout="layered"` arranges blocks left to right in the order of their outputs and reorders each column so edges cross as little as they can (nested spans cannot be solved by lanes, only by moving blocks). `layout` also takes a function, see Auto-layout. Cards are 240px by 80px by default; set `width` and `height` on a block to change them, and use the same size in your own layout.
