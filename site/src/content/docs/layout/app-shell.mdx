@@ -311,6 +311,23 @@ A literal key wins over a `:param` key, query and hash are ignored, and a path w
 
 Everything here is opt-in: the shell's own bundle does not grow, `RouteHeader`, `useAppBack` and `createTabMemory` weigh only in the apps that import them.
 
+### Detail screens on a phone
+
+A pushed screen (a record, a thread, an editor) shows no tabs: its header leads back. Decide the chrome from the route, with the same table, and pass it as props: the shell switches the bars in the render that receives the new `pathname`, together with the page, so no frame shows the tabs under a detail header or a detail under the tab header.
+
+```svelte
+<AppShellLayout
+  {modules}
+  pathname={page.url.pathname}
+  mobileHeader={header}
+  bottomNav={!routes.showsBack(page.url.pathname)}
+>
+  {@render children()}
+</AppShellLayout>
+```
+
+With `RouteHeader` as `mobileHeader`, the same route change puts Back and the detail's title in the bar. A detail that draws its own header inside the page (a photo cover, a header with actions) drops the shell's instead: `mobileHeader={routes.showsBack(page.url.pathname) ? false : header}`, and the top inset goes to 0 in the same render. Desktop is unchanged by both.
+
 ## Three layouts, one list of modules
 
 `navigation` decides how the desktop navigation is laid out. The modules, the active matching and the phone layout (mobile header and bottom navigation) are the same in every mode, so switching is one prop.
