@@ -208,7 +208,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 			const content = [
 				...textLeaves.filter((e) => main.contains(e)),
 				...main.querySelectorAll(
-					"img, svg, canvas, video, iframe, input, select, textarea, button, [role='img'], [role='button']"
+					"img, svg, canvas, video, iframe, input, select, textarea, button, [role='img'], [role='button'], [data-ca-surface]"
 				),
 			].filter((e) => shown(e) && !pinned(e) && !e.closest("svg *"));
 

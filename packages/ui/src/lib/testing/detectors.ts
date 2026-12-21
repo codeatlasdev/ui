@@ -219,7 +219,7 @@ function inPage([only, o, rawText]: [
 				: Math.max(o.emptyBandPx, Math.round(o.emptyBandScreens * vh));
 		const spans: [number, number][] = [];
 		for (const el of vis) {
-			const pane = el.classList.contains("ca-screen-frame--panes"); // a pane-scrolled Screen's own room (#1760)
+			const pane = el.matches(".ca-screen-frame--panes, [data-ca-surface]"); // a Screen's panes (#1760), a blank editor (#1797)
 			if ((!pane && !isContent(el)) || getComputedStyle(el).position === "fixed") continue;
 			const r = box(el) as { y: number; height: number };
 			if (r.height <= 0) continue;

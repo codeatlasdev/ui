@@ -1,7 +1,9 @@
 import { afterAll, afterEach, describe, expect, it, spyOn } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { layoutFromDataRect } from "../_helpers/data-rect.ts";
 
 GlobalRegistrator.register();
+layoutFromDataRect();
 afterAll(() => GlobalRegistrator.unregister());
 
 const { detect } = await import("../../src/lib/testing/detectors.ts");
@@ -10,16 +12,6 @@ const { detect } = await import("../../src/lib/testing/detectors.ts");
 // past that box is not on screen, so it is not "cut by an edge"; a node across the box's edge still is. happy-dom
 // has no layout and computes no `overflow`: a box is its `data-r="left top width height"`, a text's rects are its
 // parent's box, and the canvas gets its `overflow: hidden` here.
-const box = (el: Element | null) =>
-	(el as HTMLElement | null)?.dataset?.r?.split(" ").map(Number) ?? [0, 0, 0, 0];
-Element.prototype.getBoundingClientRect = function (this: Element) {
-	const [x, y, w, h] = box(this);
-	return new DOMRect(x, y, w, h);
-};
-Range.prototype.getClientRects = function (this: Range) {
-	const [x, y, w, h] = box(this.startContainer.parentElement);
-	return [new DOMRect(x, y, w, h)] as unknown as DOMRectList;
-};
 
 afterEach(() => document.body.replaceChildren());
 
