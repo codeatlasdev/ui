@@ -7,7 +7,6 @@
     /** The message of the error on this node (from `errors`), if any. */
     error?: string;
   }
-
 </script>
 
 <script lang="ts">
@@ -17,7 +16,7 @@
   import { useMessages } from '../i18n/state.svelte.js';
   import { canvas as canvasMessages } from '../i18n/groups/canvas.js';
   import { History } from './core/history.js';
-  import type { Endpoint, PortDef } from './core/ports.js';
+  import { anchorOf, type Endpoint, type PortDef } from './core/ports.js';
   import { orthogonalPath, defaultLeg } from './core/route.js';
   import type { Camera, CanvasDoc, CanvasNode, Rect } from './core/types.js';
   import { canvasColor } from './core/jsoncanvas.js';
@@ -25,7 +24,6 @@
   import { bindInput } from './input.js';
   import { handleKey } from './keys.js';
   import { CanvasState, type ConnectCheck } from './state.svelte.js';
-  import { anchorOf } from './core/ports.js';
   import './canvas.css';
 
   /** Other attributes go to the root `<div>`. */
@@ -40,6 +38,8 @@
     label?: string;
     minZoom?: number;
     maxZoom?: number;
+    /** The most a fit zooms in (the first view, Controls' fit, `api().fit()`), so a small flow is not shown at `maxZoom`. Default 1. */
+    fitMaxZoom?: number;
     /** Grid (world units) nodes snap to while dragging and Alt+arrows move by. 0: none. Default 0. */
     grid?: number;
     /** Snap a dragged node to the edges and centres of the nodes near it, with guides. Default true. */
@@ -93,6 +93,7 @@
     label,
     minZoom = 0.1,
     maxZoom = 4,
+    fitMaxZoom = 1,
     grid = 0,
     snapObjects = true,
     readonly = false,
@@ -138,6 +139,7 @@
     readonly: () => readonly,
     minZoom: () => minZoom,
     maxZoom: () => maxZoom,
+    fitMaxZoom: () => fitMaxZoom,
     snapGrid: () => grid,
     stage: () => stage,
     wheelMode: () => wheelMode,
@@ -169,10 +171,7 @@
       if (placed || r.width === 0) return;
       placed = true;
       untrack(() => {
-        if (initialView === false) {
-          canvas.setCamera(camera);
-          return;
-        }
+        if (initialView === false) return void canvas.setCamera(camera);
         if (initialView === 'all') {
           if (stage) canvas.fit(stage, { padding: 24 });
           else if (doc.nodes.length) canvas.fit();

@@ -13,6 +13,7 @@ The installed package outranks this file: `get_component("Canvas")` (MCP) answer
 | `label?` | `string` |  | Accessible name of the canvas. |
 | `minZoom?` | `number` | `0.1` |  |
 | `maxZoom?` | `number` | `4` |  |
+| `fitMaxZoom?` | `number` | `1` | The most a fit zooms in (the first view, Controls' fit, `api().fit()`), so a small flow is not shown at `maxZoom`. Default 1. |
 | `grid?` | `number` | `0` | Grid (world units) nodes snap to while dragging and Alt+arrows move by. 0: none. Default 0. |
 | `snapObjects?` | `boolean` | `true` | Snap a dragged node to the edges and centres of the nodes near it, with guides. Default true. |
 | `readonly?` | `boolean` | `false` | Pan and zoom only: no dragging nodes, connecting or deleting. |
