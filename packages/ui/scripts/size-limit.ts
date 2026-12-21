@@ -1,209 +1,21 @@
 // Bundle-size budget for the built package (dist/). Run after `bun run build:pkg`.
 //   bun scripts/size-limit.ts            check against size-limit.json (exit 1 over budget)
-//   bun scripts/size-limit.ts --update   re-measure and lower limits that have room (ratchet)
-//   bun scripts/size-limit.ts --init     write limits as measured +5% (first run)
+//   bun scripts/size-limit.ts --json     the same check, as JSON rows (name, size, limit, top)
+//   bun scripts/size-limit.ts --total    what a consumer ships: each entry with the Svelte runtime in it (no check)
+//   bun scripts/size-limit.ts --update   lower the limits that have room and record new entries (never raises one)
+//   bun scripts/size-limit.ts --init     write every limit afresh as measured +5%
 //
-// Each entry is bundled the way a consumer's bundler would: esbuild, ESM, minified, tree-shaken,
-// with the Svelte runtime and @floating-ui included (that is what ships). The metric is gzip bytes.
-// The ratchet only moves down: --update never raises a limit, raise one by hand in a PR that explains why.
+// Each entry (size-entries.ts) is bundled the way a consumer's bundler would: esbuild, ESM, minified, tree-shaken.
+// The metric is gzip bytes of our own code; the Svelte runtime has one budget of its own (#2149).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { ENTRIES } from "./size-entries.ts";
 import { kb } from "./size-format.ts";
-import { dist, type Entry, foreignStrings, measure, subpath } from "./size-lib.js";
-import { STATIC_ENTRIES } from "./size-static.ts";
+import { dist, foreignStrings, measure } from "./size-lib.js";
+import { line, nextLimits, over, type Row } from "./size-report.ts";
 
-const root = join(import.meta.dir, "..");
-const limitsFile = join(root, "size-limit.json");
-const HEADROOM = 1.05;
-
-// Divider has no package dependencies, so "Divider only" is the Svelte client runtime plus ~250 B
-// of ours: the floor any Svelte component costs. "Button only" minus that floor is what the
-// package adds (Spinner, its own i18n groups, clsx). Since #1066 Divider forwards attributes
-// (`{...rest}`), so the floor includes Svelte's attribute-spread runtime (17,998 -> 21,157 B gzip),
-// which every component that forwards attributes (Button, Card, TextField...) already pays.
-const ENTRIES: Entry[] = [
-	{
-		name: "floor: Divider only",
-		js: `export { Divider } from "./index.js";`,
-	},
-	{ name: "root: Button only", js: `export { Button } from "./index.js";` },
-	{ name: "root: AppShellLayout", js: `export { AppShellLayout } from "./index.js";` },
-	subpath("./seo", "seo/index.js"),
-	{
-		name: "./map",
-		js: `export * from "./map/index.js";`,
-		requires: "map/index.js",
-		external: ["maplibre-gl", "mapbox-gl", "@deck.gl/core", "@deck.gl/mapbox", "@deck.gl/maplibre"],
-	},
-	{
-		name: "./map/interact",
-		js: `export * from "./map/interact/index.js";`,
-		requires: "map/interact/index.js",
-		external: ["@deck.gl/layers"],
-	},
-	{
-		name: "./map/layers",
-		js: `export * from "./map/layers/index.js";`,
-		requires: "map/layers/index.js",
-		external: ["h3-js", "@deck.gl/layers", "@deck.gl/aggregation-layers"],
-	},
-	subpath("./sound", "sound/index.js"),
-	// The spec budget (4 KB) is for our own bytes: the engine, profiles, `use:sound` and the toggle,
-	// without the Svelte runtime and icon every Svelte entry above also pays for.
-	{
-		name: "./sound (own code, Svelte external)",
-		js: `export * from "./sound/index.js";`,
-		requires: "sound/index.js",
-		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
-	},
-	// Video, captions, screen capture and preview: a subpath of its own, a page that shows no video pays nothing.
-	subpath("./media", "media/index.js"),
-	// Store blocks (ProductCard, QtyStepper, PriceTiers, CartSummary, FreeShippingBar) and the QR encoder with
-	// its component: each a subpath of its own, a page without a shop or a code pays nothing.
-	subpath("./commerce", "commerce/index.js"),
-	subpath("./qr", "qr/index.js"),
-	// Plain TypeScript, no Svelte: the PDF page plan (jspdf and html-to-image are optional peers, loaded on use)
-	// and the ZPL raster label.
-	subpath("./pdf", "pdf/index.js"),
-	subpath("./print", "print/index.js"),
-	// Stories, the consent screen and problem reports: each a subpath of its own, a page that uses none pays nothing.
-	subpath("./social", "social/index.js"),
-	subpath("./consent", "consent/index.js"),
-	subpath("./feedback", "feedback/index.js"),
-	// Voice and video room primitives (StageGrid, StageTile, CallControls): a subpath of its own.
-	subpath("./room", "room/index.js"),
-	// Native window chrome (TitleRow, CaptionButtons, AppMenu): a desktop shell imports it alone.
-	subpath("./window", "window/index.js"),
-	// Lazy decorative WebGL scene host: the perf and visibility stores plus one component.
-	subpath("./scene", "scene/index.js"),
-	// WebMCP tool registry: plain TypeScript, no Svelte.
-	subpath("./agent", "agent/index.js"),
-	// Commerce feeds, social cards, answer-engine files and consent/analytics: no Svelte, a server imports each alone.
-	subpath("./seo/feeds", "seo/feeds.js"),
-	subpath("./seo/og", "seo/og-satori.js"),
-	subpath("./seo/aeo", "seo/aeo.js"),
-	subpath("./analytics", "analytics/index.js"),
-	// The brand as data: pure functions, no Svelte, a Vite config imports it alone.
-	subpath("./brand", "brand-model.js"),
-	...STATIC_ENTRIES,
-	// AppShellLayout's sidebar layout (`navigation={SidebarNav}`): its own entry so the rail never pays for it.
-	subpath("./shell/sidebar", "shell/sidebar.js"),
-	// Platform and install detection, in-app browsers, install rules: no Svelte, a server or a worker imports it alone.
-	subpath("./pwa", "pwa/index.js"),
-	// Opt-in motion: reveal, stagger, fadeIn, the sliding markers, liveFlash, AnimatedNumber and celebrate
-	// (its confetti engine is a dynamic import: a separate chunk in a consumer's build, counted here).
-	subpath("./motion", "motion/index.js"),
-	{
-		name: "./motion (own code, Svelte external)",
-		js: `export * from "./motion/index.js";`,
-		requires: "motion/index.js",
-		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
-	},
-	// EventCalendar: month, week, day and agenda views, drag to move and resize, over the dnd primitive.
-	subpath("./calendar", "calendar/index.js"),
-	// Content blocks: schema, editor over SortableList, page renderer, PDF writer, version diff and drafts.
-	subpath("./content", "content/index.js"),
-	// Rich text editor and email builder; the Lexical engine is an optional peer the app loads, never bundled here.
-	{
-		name: "./editor",
-		js: `export * from "./editor/index.js";`,
-		requires: "editor/index.js",
-		external: ["lexical", "@lexical/rich-text", "@lexical/history"],
-	},
-	// Canvas: camera and input math, R-tree, history, routing, JSON Canvas, and the Canvas, Controls, Minimap primitives.
-	subpath("./canvas", "canvas/index.js"),
-	// The ADR budget (28 kB) is for our own bytes: the Svelte runtime and icons every Svelte entry pays are external here.
-	{
-		name: "./canvas (own code, Svelte external)",
-		js: `export * from "./canvas/index.js";`,
-		requires: "canvas/index.js",
-		external: ["svelte", "svelte/*", "@lucide/svelte", "@lucide/svelte/*"],
-	},
-	// FlowEditor kit: palette rail, typed ports, list view, auto-layout hook (the canvas itself is a separate entry).
-	subpath("./canvas/flow", "canvas/flow/index.js"),
-	// The ADR budget (14 kB) is the kit's own bytes: not the canvas under it, the Svelte runtime, nor the Sheet, Tooltip, Button
-	// and toggle every Svelte app already pays for.
-	{
-		name: "./canvas/flow (own code only)",
-		js: `export * from "./canvas/flow/index.js";`,
-		requires: "canvas/flow/index.js",
-		own: "canvas/flow",
-	},
-	// Layout engines: dagre and elk are the app's optional peers, loaded through the app's own import.
-	subpath("./canvas/layout", "canvas/layout/index.js"),
-	// SVG and PNG export: plain TypeScript (the PNG half uses the browser's canvas), loaded on demand.
-	subpath("./canvas/export", "canvas/export.js"),
-	// Whiteboard: Canvas2D layer, tools, text editing, color and size, export buttons. The ADR budget (18 kB) is its own bytes.
-	subpath("./canvas/board", "canvas/board/index.js"),
-	{
-		name: "./canvas/board (own code only)",
-		js: `export * from "./canvas/board/index.js";`,
-		requires: "canvas/board/index.js",
-		own: "canvas/board",
-	},
-	// Shared boards: record mapping, undo and presence over Yjs, which is the app's optional peer. The ADR budget (6 kB) is own bytes.
-	{
-		name: "./canvas/yjs",
-		js: `export * from "./canvas/yjs/index.js";`,
-		requires: "canvas/yjs/index.js",
-		external: ["yjs"],
-	},
-	{
-		name: "./canvas/yjs (own code only)",
-		js: `export * from "./canvas/yjs/index.js";`,
-		requires: "canvas/yjs/index.js",
-		own: "canvas/yjs",
-	},
-	// Persisted state, per-tree stores, Debounced/Throttled and instant reopen: Svelte runes, no component.
-	subpath("./state", "state/index.js"),
-	{
-		name: "./state (own code, Svelte external)",
-		js: `export * from "./state/index.js";`,
-		requires: "state/index.js",
-		external: ["svelte", "svelte/*"],
-	},
-	// One async load as state (`createResource`): Svelte runes, no component.
-	{
-		name: "./resource (own code, Svelte external)",
-		js: `export * from "./resource/index.js";`,
-		requires: "resource/index.js",
-		external: ["svelte", "svelte/*"],
-	},
-	// The page half: UpdateNotice, ConnectionStatus, SendState, the release watcher, the outbox and the event stream.
-	subpath("./offline", "offline/index.js"),
-	// The service worker half: no Svelte and no package import, so a worker bundle loads it alone.
-	subpath("./offline/worker", "offline/worker.js"),
-	// Its own entry: a worker that keeps no user data offline does not ship the data cache.
-	subpath("./offline/worker-data", "offline/worker-data.js"),
-	// The detectors, light, page and opt-in (#2126): no Svelte, no package import, so a runner imports one alone.
-	subpath("./testing/detectors", "testing/detectors.js"),
-	subpath("./testing/detectors/page", "testing/detectors/page.js"),
-	subpath("./testing/detectors/opt-in", "testing/detectors/opt-in.js"),
-	// The registry of interface rules (data and two functions, no Svelte, no package imports).
-	subpath("./rules", "rules/index.js"),
-	// Self-contained too (verdict, calibrated detectors, slow API, reload check; imports only ./detectors), and the runtime
-	// detector apart (#1851). No Node builtin: a browser bundle imports them (tests/audit-browser-safe.test.ts).
-	subpath("./testing/audit", "testing/audit.js"),
-	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
-	// defineAudit: the Node harness. The Node builtins are the runner's, not bytes shipped.
-	{
-		name: "./testing/audit/node",
-		js: `export * from "./testing/audit-node.js";`,
-		requires: "testing/audit-node.js",
-		external: ["node:fs", "node:path"],
-	},
-	// The dev audit client (#1584): dev server only, never built. Measured so what it pulls in (detectors, rules) is seen.
-	subpath("dev audit client (dev server only)", "dev/audit-client.js"),
-	// Pure bigint arithmetic, no Svelte: a server or a worker imports it alone.
-	subpath("./utils/money", "utils/money.js"),
-	// Intl formatters with pt-BR / America/Sao_Paulo defaults, no Svelte: a server imports them alone.
-	subpath("./utils/format", "utils/format.js"),
-	{ name: "styles/core.css", css: "styles/core.css" },
-	{ name: "styles/global.css", css: "styles/global.css" },
-	// Opt-in 10-foot scale (data-ca-scale="tv"): not in core.css, whose budget is spent.
-	{ name: "styles/tv.css", css: "styles/tv.css" },
-];
+const limitsFile = join(import.meta.dir, "../size-limit.json");
 
 /** Importing `Button` must not drag in other components, stores or the theme engine. */
 // announce: Button announces when `loading` ends. sound-bus: the no-op hook behind `sound` (the engine is ./sound).
@@ -215,95 +27,60 @@ if (!existsSync(join(dist, "index.js"))) {
 	console.error("dist/ not found: run `bun run build:pkg` first");
 	process.exit(1);
 }
-
-const mode = process.argv.includes("--init")
-	? "init"
-	: process.argv.includes("--update")
-		? "update"
-		: "check";
+const flag = (name: string) => process.argv.includes(`--${name}`);
 const limits: Record<string, number> = existsSync(limitsFile)
 	? JSON.parse(readFileSync(limitsFile, "utf8"))
 	: {};
-const next: Record<string, number> = { ...limits };
-let failed = 0;
+const built = ENTRIES.filter((e) => !e.requires || existsSync(join(dist, e.requires)));
 
-/**
- * Inline scripts ship as text inside every HTML page, ahead of the first paint, so their cost is paid
- * on the critical path of every navigation: raw bytes of the real emitted script, gzip as the metric.
- */
-const INLINE = [
-	{
-		name: "inline: theme init script (default theme)",
-		requires: "integrations/head/theme-script.js",
-		script: (mod: { themeScript(): string }) => mod.themeScript(),
-	},
-];
-
-for (const e of INLINE) {
-	if (!existsSync(join(dist, e.requires))) {
-		console.log(`skip   $e.name(not built)`);
-		continue;
+if (flag("total")) {
+	for (const e of built) {
+		const { gzip } = await measure({ ...e, svelte: "bundled" });
+		console.log(`${kb(gzip).padStart(10)}  ${e.name}`);
 	}
-	const size = gzipSync(e.script(await import(join(dist, e.requires))), { level: 9 }).length;
-	const limit = limits[e.name];
-	if (limit === undefined && mode === "check") {
-		console.error(`FAIL   ${e.name}: no limit recorded; run \`bun run size:update\``);
-		failed++;
-		continue;
-	}
-	const target = Math.ceil(size * HEADROOM);
-	if (mode === "init" || limit === undefined) next[e.name] = target;
-	else if (mode === "update") next[e.name] = Math.min(limit, target);
-	const shown = next[e.name] ?? limit ?? target;
-	const over = size > shown;
-	if (over) failed++;
-	console.log(`${over ? "FAIL  " : "ok    "} ${e.name}: ${size} B gzip (limit ${shown} B)`);
+	process.exit(0);
 }
 
-for (const e of ENTRIES) {
-	if (e.requires && !existsSync(join(dist, e.requires))) {
-		console.log(`skip   ${e.name} (not built)`);
-		continue;
-	}
-	const { gzip: size, modules, code } = await measure(e);
-	if (e.name === "root: Button only") {
-		const leaked = modules.filter((m) => !BUTTON_ALLOWED.test(m));
-		if (leaked.length) {
-			console.error(
-				`FAIL   ${e.name}: tree-shaking leak, unexpected modules:\n  ${leaked.join("\n  ")}`
-			);
-			failed++;
-		}
-		// i18n/ is allowed above, so a stray group import is only visible in the text: Button must
-		// carry its own strings (and Spinner's), not those of other components.
-		const foreign = foreignStrings(code);
-		if (foreign.length) {
-			console.error(
-				`FAIL   ${e.name}: i18n leak, strings of other components' groups in the bundle:\n  ${foreign.join("\n  ")}\n  Import only the groups a component reads (useMessages(group)); see AGENTS.md > Language (i18n).`
-			);
-			failed++;
-		}
-	}
-	const limit = limits[e.name];
-	const target = Math.ceil(size * HEADROOM);
-	if (mode === "init" || limit === undefined) {
-		if (mode === "check") {
-			console.error(`FAIL   ${e.name}: no limit recorded; run \`bun run size:update\``);
-			failed++;
-			continue;
-		}
-		next[e.name] = target;
-	} else if (mode === "update") {
-		next[e.name] = Math.min(limit, target);
-	}
-	const shown = next[e.name] ?? limit;
-	const over = size > shown;
-	if (over) failed++;
-	console.log(`${over ? "FAIL  " : "ok    "} ${e.name}: ${kb(size)} gzip (limit ${kb(shown)})`);
+const leaks: string[] = [];
+const rows: Row[] = [];
+for (const e of built) {
+	const { gzip, modules, code, top } = await measure(e);
+	rows.push({ name: e.name, size: gzip, limit: limits[e.name], top });
+	if (e.name !== "root: Button only") continue;
+	const leaked = modules.filter((m) => !BUTTON_ALLOWED.test(m));
+	if (leaked.length)
+		leaks.push(`${e.name}: tree-shaking leak, unexpected modules:\n  ${leaked.join("\n  ")}`);
+	// i18n/ is allowed above, so a stray group import is only visible in the text: Button must
+	// carry its own strings (and Spinner's), not those of other components.
+	const foreign = foreignStrings(code);
+	if (foreign.length)
+		leaks.push(
+			`${e.name}: i18n leak, strings of other components' groups in the bundle:\n  ${foreign.join("\n  ")}\n  Import only the groups a component reads (useMessages(group)); see AGENTS.md > Language (i18n).`
+		);
 }
+// The theme script ships as text inside every page, ahead of the first paint: the real emitted script is measured.
+const { themeScript } = (await import(join(dist, "integrations/head/theme-script.js"))) as {
+	themeScript(): string;
+};
+const inline = "inline: theme init script (default theme)";
+rows.push({
+	name: inline,
+	size: gzipSync(themeScript(), { level: 9 }).length,
+	limit: limits[inline],
+	top: [],
+});
 
-if (mode !== "check") writeFileSync(limitsFile, `${JSON.stringify(next, null, "\t")}\n`);
+const mode = flag("init") ? "init" : flag("update") ? "update" : undefined;
+if (mode) {
+	const next = nextLimits(rows, mode);
+	writeFileSync(limitsFile, `${JSON.stringify(next, null, "\t")}\n`);
+	for (const r of rows) r.limit = next[r.name];
+}
+if (flag("json")) console.log(JSON.stringify(rows, null, "\t"));
+else for (const r of rows) (over(r) ? console.error : console.log)(line(r));
+for (const l of leaks) console.error(`FAIL   ${l}`);
+const failed = rows.filter(over).length + leaks.length;
 if (failed) {
-	console.error(`\n${failed} entr${failed === 1 ? "y" : "ies"} over budget`);
+	console.error(`\nsize: ${failed} over budget`);
 	process.exit(1);
 }

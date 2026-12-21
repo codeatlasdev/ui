@@ -299,7 +299,7 @@ Techniques: per-record reactivity, culling with margin, efficient (debounced) zo
 
 R2K path: ship V2 on `@xyflow/svelte` behind a thin app-level adapter that stores the flow in a JSON Canvas-compatible shape (`nodes[{id,type,x,y,width,height,data}]`, `edges[{id,fromNode,fromPort,toNode,toPort}]`). When `FlowEditor` reaches parity (Phase 1 exit), R2K swaps the component; the stored data does not migrate.
 
-## 11. Bundle budget (gzip, measured by `scripts/size-limit.ts`, Svelte runtime included as today)
+## 11. Bundle budget (gzip, measured by `packages/ui/scripts/size-limit.ts`, Svelte runtime external since #2149)
 
 | Entry | Contents | Budget |
 |---|---|---|

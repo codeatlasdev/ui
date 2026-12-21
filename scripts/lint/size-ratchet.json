@@ -15,7 +15,6 @@
 	"packages/ui/scripts/manifest/skill.ts": 328,
 	"packages/ui/scripts/manifest/tokens.ts": 314,
 	"packages/ui/scripts/mdx-to-markdown.ts": 188,
-	"packages/ui/scripts/size-limit.ts": 309,
 	"packages/ui/scripts/styles-markdown.ts": 152,
 	"packages/ui/src/cli/agents/doctor.ts": 152,
 	"packages/ui/src/cli/agents/hooks.ts": 184,
