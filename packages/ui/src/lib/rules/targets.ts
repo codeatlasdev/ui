@@ -99,6 +99,19 @@ export const targets: RuleTopic = {
 			detector: "focus-obscured",
 		},
 		{
+			id: "focus-return",
+			title: "Escape gives focus back to the trigger",
+			check:
+				"A popover, menu, sheet or dialog opened from a button and closed with Escape leaves keyboard focus on that button, not on the page body.",
+			why: "Focus dropped on the body sends a keyboard or screen reader user back to the top of the page, and they have to find their place again.",
+			fix: "Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus themselves) and back them with history only through `OverlayHistory`, which adds the entry without a navigation that resets focus. Your own overlay calls `trigger.focus()` once it closes.",
+			strength: "guideline",
+			sources: ["W08"],
+			severity: "error",
+			checkable: "dom",
+			detector: "focus-return",
+		},
+		{
 			id: "focus-indicator-appearance",
 			title: "The focus indicator is at least 2 px and 3:1",
 			check:

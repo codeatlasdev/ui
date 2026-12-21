@@ -24,6 +24,8 @@ export const PAGE_DETECTORS = [
 	// #1872, #1846: content on the page nobody can reach or see
 	"unreachable-content",
 	"painted-over",
+	// #1850: what the keyboard does to an overlay
+	"focus-return",
 ] as const;
 
 /** The name of a detector of {@link PAGE_DETECTORS}. */
@@ -55,6 +57,8 @@ export const PAGE_DEFAULTS = {
 	scaleTolerance: 0.5,
 	/** `unreachable-content`: the px a clipping box must hide (and be tall) to count; under it is a crop or a collapse. */
 	unreachableMinPx: 40,
+	/** `focus-return`: how many popup triggers are opened and closed with Escape at most. */
+	focusReturnMax: 8,
 };
 
 /** The thresholds of {@link PAGE_DEFAULTS}. */
@@ -75,3 +79,20 @@ export interface PageLike extends PlaywrightPageLike {
 	setViewportSize?: (size: { width: number; height: number }) => Promise<void>;
 	emulateMedia?: (options: { reducedMotion?: "reduce" | "no-preference" | null }) => Promise<void>;
 }
+
+/** A phase of `inPage` (page.ts): what it reads or changes. */
+export type Phase =
+	| "static"
+	| "reflow"
+	| "motion"
+	| "focus-all"
+	| "focus-reset"
+	| "focus-step"
+	| "focus-clean"
+	| "cut-mark"
+	| "cut-new:text-spacing"
+	| "cut-new:text-zoom"
+	| "spacing-on"
+	| "spacing-off"
+	| "zoom-on"
+	| "zoom-off";

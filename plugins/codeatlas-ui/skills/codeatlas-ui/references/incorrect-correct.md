@@ -196,6 +196,7 @@ const fullName = $derived(`${first} ${last}`);
 | `focus-offscreen` | Tab never lands outside the viewport | Remove `tabindex` or `visibility` tricks on hidden content: use `inert` or `hidden` on what is off screen, and `Drawer` or `Sheet` for panels that slide in. |
 | `focus-after-tap` | Activating a control keeps focus in place | Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back. |
 | `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
+| `focus-return` | Escape gives focus back to the trigger | Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus themselves) and back them with history only through `OverlayHistory`, which adds the entry without a navigation that resets focus. Your own overlay calls `trigger.focus()` once it closes. |
 | `focus-indicator-appearance` | The focus indicator is at least 2 px and 3:1 | Draw focus with `--ca-focus-ring` and `--ca-focus-offset` only; do not thin it or recolor it in the app. |
 
 ### Controls
