@@ -764,9 +764,9 @@ Tokens: `--ca-map-tip-max-width` (the tip's width, default `240px`).
 
 ## MasterDetail
 
-`.ca-md` `.ca-md--expanded` `.ca-md--lg` `.ca-md--md` `.ca-md--resizable` `.ca-md--sm` `.ca-md__aside` `.ca-md__body` `.ca-md__detail` `.ca-md__grid` `.ca-md__head` `.ca-md__header` `.ca-md__master` `.ca-md__probe` `.ca-md__split` `.ca-md__title`
+`.ca-md` `.ca-md--expanded` `.ca-md--lg` `.ca-md--md` `.ca-md--resizable` `.ca-md--sm` `.ca-md--stack` `.ca-md__aside` `.ca-md__body` `.ca-md__detail` `.ca-md__grid` `.ca-md__head` `.ca-md__header` `.ca-md__master` `.ca-md__probe` `.ca-md__split` `.ca-md__title`
 
-Tokens: `--ca-md-list` (master column width, set from `listWidth`, or the persisted px), `--ca-md-aside` (from `asideWidth`), `--ca-md-detail-min` (from `detailMin`); all three are set on `.ca-md__grid`. The grid carries `data-aside="column"` while the aside column exists. The aside is a `<dialog>` with `data-state="inline"` (`three`), `"drawer"` (a modal layer on the right edge, `--ca-sheet-bg` and `--ca-sheet-shadow`) or `"closed"`. The detail is a `<dialog>` with `data-state="inline"` (wide) or `data-state="modal"` (narrow, full-screen layer).
+Tokens: `--ca-md-list` (master column width, set from `listWidth`, or the persisted px), `--ca-md-aside` (from `asideWidth`), `--ca-md-detail-min` (from `detailMin`); all three are set on `.ca-md__grid`. The grid carries `data-aside="column"` while the aside column exists. The aside is a `<dialog>` with `data-state="inline"` (`three`), `"drawer"` (a modal layer on the right edge, `--ca-sheet-bg` and `--ca-sheet-shadow`) or `"closed"`. The detail is a `<dialog>` with `data-state="inline"` (wide) or `data-state="modal"` (narrow, full-screen layer). `.ca-md--stack` on the root is `layout="stack"`: natural height, the inline detail and aside `position: sticky` under `--ca-sticky-top`, and the narrow detail `data-state="inline"` below the list.
 
 ## MediaGrid
 

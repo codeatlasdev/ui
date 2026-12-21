@@ -61,6 +61,20 @@ With `resizable`, `persist="key"` saves the list width in px (not a percentage) 
 
 <Demo title="Inbox" description="Narrow the window below 900px to see the detail become a full-screen pane." src={InboxSrc}><Inbox client:visible /></Demo>
 
+## In the page's scroll: `layout="stack"`
+
+A short page list with a summary of the selected item (numbers, actions) is not an inbox: it should not take the screen's height or open a full-screen layer. `layout="stack"` keeps the same list, detail and one mount, at natural height. Wide, the two sit side by side, the page scrolls and the detail sticks under `--ca-sticky-top` (your fixed top bar's height). Narrow, the detail follows the list in the flow while a row is selected: no layer, no back button, focus stays on the row. Nothing clears `selected` for you there, so give the panel its own close action if it needs one. Keep the panel shorter than the viewport: a sticky panel taller than the screen shows its end only when the list ends.
+
+```svelte
+<MasterDetail layout="stack" bind:selected={id} detailTitle={invoice?.number ?? ""} breakpoint="md">
+  {#snippet master()}<InvoiceList />{/snippet}
+  {#snippet detail()}<InvoiceSummary />{/snippet}
+  {#snippet empty()}<EmptyState title="Select an invoice" />{/snippet}
+</MasterDetail>
+```
+
+`empty` shows only beside the list; an `aside` is still a column in `three` (sticky too) and a drawer below it.
+
 ## Recipe: an inbox page
 
 Conversations on the left, the selected thread on the right, an empty state until a row is picked. Wide, the two sit side by side; on a phone the list fills the screen and the thread opens as a full-screen pane with a Back button, from the same mount (no `MobilePane` of your own: `MasterDetail` already is one below its breakpoint). Give it a parent with a height: the list, the detail and the aside each fill that height and scroll inside it, so a long list or thread never makes the page scroll. Make the detail a column with the messages growing and the reply field last.

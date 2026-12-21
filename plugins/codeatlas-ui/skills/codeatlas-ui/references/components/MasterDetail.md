@@ -9,6 +9,7 @@ The installed package outranks this file: `get_component("MasterDetail")` (MCP) 
 |---|---|---|---|
 | `selected?` | `string \| null` | `null` | `bind:` Id of the selected row, or `null`. Bindable: the back button and Escape set it to `null`. |
 | `breakpoint?` | `'sm' \| 'expanded' \| 'md' \| 'lg'` | `'md'` | Container width from which the two columns show: `sm` 600px, `expanded` 840px, `md` 900px, `lg` 1200px. |
+| `layout?` | `'split' \| 'stack'` | `'split'` | `split`: as tall as its parent, each column scrolls, the narrow detail is a full-screen layer. `stack`: natural height in the page's scroll, the wide detail sticky under `--ca-sticky-top`, the narrow detail below the list (no layer, no back button; clear `selected` yourself). |
 | `listWidth?` | `string` | `'22rem'` | Width of the master column when wide. |
 | `detailTitle?` | `string` | `''` | Header title and accessible name of the narrow pane. |
 | `onback?` | `() => void` |  | Called after the back button or Escape closes the narrow pane. |
@@ -22,7 +23,7 @@ The installed package outranks this file: `get_component("MasterDetail")` (MCP) 
 | `asideOpen?` | `boolean` |  | `bind:` `three`: the aside shows in its column unless this is `false`. `two` / `one`: the aside is a drawer that opens only while this is `true` (Escape, Back and the scrim set it to `false`). Bindable. |
 | `asideTitle?` | `string` | `''` | Header title and accessible name of the aside. |
 | `reserve?` | `boolean` | `true` | `three`: keep the aside column (blank) while it is closed or no row is selected, so nothing moves. |
-| `mode?` | `'three' \| 'two' \| 'one'` | `'two'` | `bind:` The layout in use: `three` (list, detail, aside), `two` (list, detail) or `one` (list, then a full-screen detail). Bindable, read-only. |
+| `mode?` | `'three' \| 'two' \| 'one'` | `'two'` | `bind:` The layout in use: `three` (list, detail, aside), `two` (list, detail) or `one` (list, then the detail: full-screen, or below it with `layout="stack"`). Bindable, read-only. |
 | `onmodechange?` | `(mode: 'three' \| 'two' \| 'one') => void` |  | Called when `mode` changes (and once on mount with the measured mode). |
 | `class?` | `string` | `''` |  |
 
@@ -32,8 +33,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onresize' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-md` `ca-md--expanded` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__head` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
+Parts: `ca-md` `ca-md--expanded` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md--stack` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__head` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
 
-Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list`
+Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list` `--ca-sticky-top`
 
 Data attributes: `data-aside` (`column`), `data-state` (`drawer` `inline` `modal`)
