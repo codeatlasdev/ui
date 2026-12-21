@@ -134,6 +134,10 @@
     }
     [data-density='compact'] .ca-page-shell__meta { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
     [data-density='compact'] .ca-page-shell__status { margin-top: 0; }
+    /* While the actions can fold into More (a primary one, `data-collapse`), the title keeps the row layout's floor:
+       the overflow measure then moves actions into the menu instead of crushing the title (#1830). Without a
+       primary action nothing folds, so the title gives way as before. */
+    [data-density='compact'] .ca-page-shell__header:has(> .ca-page-shell__actions[data-collapse]) > .ca-page-shell__meta { min-width: min(12rem, 100%); }
     /* Compact with a subtitle: the title over it in the first column, the status chips beside both. */
     [data-density='compact'] .ca-page-shell__meta:has(> .ca-page-shell__subtitle) {
       display: grid;
