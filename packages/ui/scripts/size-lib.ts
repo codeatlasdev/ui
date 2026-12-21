@@ -24,6 +24,13 @@ export interface Entry {
 	own?: string;
 }
 
+/** The entry of a package subpath that re-exports one file of dist: `subpath("./offline/worker", "offline/worker.js")`. */
+export const subpath = (name: string, file: string): Entry => ({
+	name,
+	js: `export * from "./${file}";`,
+	requires: file,
+});
+
 /** Compiles .svelte and .svelte.js/.ts files from dist the way vite-plugin-svelte would. */
 export const sveltePlugin: Plugin = {
 	name: "svelte",

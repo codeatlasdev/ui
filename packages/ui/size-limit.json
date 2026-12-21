@@ -61,5 +61,6 @@
 	"dev audit client (dev server only)": 34806,
 	"./static/carousel": 1747,
 	"./static/sections": 1763,
-	"./shell/sidebar": 44218
+	"./shell/sidebar": 44218,
+	"./offline/worker-data": 486
 }

@@ -13,7 +13,8 @@ export interface PushPayload {
 	badge?: number;
 }
 
-const matches = (rules: readonly (string | RegExp)[], path: string) =>
+/** A path matches a rule list: a string is a prefix of it, a RegExp is tested against it (`allow`, `bypass`, `data`). */
+export const matches = (rules: readonly (string | RegExp)[], path: string): boolean =>
 	rules.some((rule) => (typeof rule === "string" ? path.startsWith(rule) : rule.test(path)));
 
 /**
