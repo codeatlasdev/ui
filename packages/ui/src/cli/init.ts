@@ -1,66 +1,38 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { VIEWPORT_SETS, VIEWPORTS } from "../lib/testing/viewports.ts";
-import { withGuide } from "./agent-guide.ts";
 import { initAgents } from "./agents/index.ts";
 import { unifiedDiff } from "./diff.ts";
-import { ASTRO_RUNTIME_NOTE, KIT_HISTORY_NOTE, usesHistoryLayers } from "./init-runtime.ts";
+import { astroNotes, astroSteps } from "./init-astro.ts";
+import { KIT_HISTORY_NOTE, usesHistoryLayers } from "./init-runtime.ts";
+import {
+	addImport,
+	agentsStep,
+	existingThemeSpec,
+	readDeps,
+	type Step,
+	THEME_TS,
+	themeStep,
+	VIEWPORT,
+	viewportPatch,
+} from "./init-shared.ts";
+import { viteConfigPatch } from "./init-vite-config.ts";
+import { isViteSpa, VITE_SPA_NOTES, viteSpaSteps } from "./init-vite-spa.ts";
 import { relPosix } from "./paths.ts";
 
-export type Framework = "sveltekit" | "astro";
+export type Framework = "sveltekit" | "astro" | "vite-spa";
 
-interface Pkg {
-	dependencies?: Record<string, string>;
-	devDependencies?: Record<string, string>;
-}
-
-/** One file the setup wants: created when absent, otherwise patched (diff only unless `--write`). */
-interface Step {
-	path: string;
-	/** Content for a file that does not exist yet. */
-	create?: string;
-	/** Rewrites an existing file. Returns the same text when nothing needs to change, `null` when it cannot patch safely. */
-	patch?: (current: string) => string | null;
-	/** Shown when `patch` returns `null`. */
-	manual?: string;
-	/** The step is intentionally skipped: why. Nothing is created or patched. */
-	note?: string;
-	/** Printed with the closing notes when this run creates or patches the file (so a re-run stays quiet). */
-	changeNote?: string;
-}
-
-const THEME_BODY = `/**
- * One theme for the whole app. Pass it to caThemeHandle / caThemePlugin (SvelteKit)
- * or caUI (Astro) so the first paint already has the right preset and scheme.
- * Add a brand color with \`presets: [{ id: "brand", color: "#2563eb" }]\` and
- * \`defaultPreset: "brand"\`.
- *
- * Keep this a plain object and import only from \`@codeatlasdev/ui/vite\` (or \`/astro\`): vite.config
- * loads it in Node, where the package root (which imports .svelte files) cannot be evaluated. That
- * entry also exports \`designStyle("swiss", { ... })\` (or another id) for a design recipe.
- */
-export const theme: ThemeOptions = {
-	defaultPreset: "amber",
-	defaultScheme: "system",
+const LABEL: Record<Framework, string> = {
+	sveltekit: "SvelteKit",
+	astro: "Astro",
+	"vite-spa": "a plain Vite + Svelte app",
 };
-`;
-const THEME_TS = `import type { ThemeOptions } from "@codeatlasdev/ui/vite";\n\n${THEME_BODY}`;
-const ASTRO_THEME_TS = `import type { ThemeOptions } from "@codeatlasdev/ui/astro";\n\n${THEME_BODY}`;
-
-const VIEWPORT =
-	"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content";
-
-function readDeps(root: string): Record<string, string> | null {
-	const pkgPath = join(root, "package.json");
-	if (!existsSync(pkgPath)) return null;
-	const pkg: Pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-	return { ...pkg.dependencies, ...pkg.devDependencies };
-}
 
 export function detectFramework(root: string): Framework | null {
 	const deps = readDeps(root);
 	if (deps?.["@sveltejs/kit"]) return "sveltekit";
 	if (deps?.astro) return "astro";
+	if (isViteSpa(deps)) return "vite-spa";
 	return null;
 }
 
@@ -129,42 +101,6 @@ function adapterStatic(root: string): { dir: string; major: number | null } | nu
 	return { dir: pages ?? "build", major: Number.isInteger(major) ? major : null };
 }
 
-/** Insert `line` after the last top-level import (or at the top when there is none). */
-function addImport(src: string, line: string): string {
-	if (src.includes(line)) return src;
-	const imports = [...src.matchAll(/^import[^;]*?;[ \t]*$/gm)];
-	const last = imports.at(-1);
-	if (!last) return `${line}\n${src}`;
-	const at = (last.index ?? 0) + last[0].length;
-	return `${src.slice(0, at)}\n${line}${src.slice(at)}`;
-}
-
-/**
- * Module specifier of a `theme` the app already imports in one of `files` (the config or hook that
- * hands it to the theme plugin/handle), or `null`. The app then keeps its theme elsewhere (a shared
- * workspace package, say): init must not create a second, disagreeing one, and wires the files it
- * does touch to this one. An import of `own` (the file init writes: `src/lib/theme.ts`, reached
- * relatively, through `#lib` or through `$lib`) is init's own work from an earlier run, not the app's.
- */
-function existingThemeSpec(root: string, files: string[], own: string): string | null {
-	for (const file of files) {
-		const abs = join(root, file);
-		if (!existsSync(abs)) continue;
-		const m = readFileSync(abs, "utf8").match(
-			/import\s*\{[^}]*\btheme\b[^}]*\}\s*from\s*["']([^"']+)["']/
-		);
-		if (!m) continue;
-		const target = /^[#$]lib\//.test(m[1])
-			? join(root, "src/lib", m[1].slice(5))
-			: m[1].startsWith(".")
-				? join(dirname(abs), m[1])
-				: null;
-		if (target?.replace(/\.ts$/, "") === join(root, own).replace(/\.ts$/, "")) continue;
-		return m[1];
-	}
-	return null;
-}
-
 // ── SvelteKit ─────────────────────────────────────────────────────────────────
 
 /** Plugins init adds to `plugins`, in this order, each only when absent. Both go after `sveltekit()`. */
@@ -172,62 +108,6 @@ const VITE_PLUGINS = [
 	{ name: "caThemePlugin", call: "caThemePlugin(theme)" },
 	{ name: "caErrorPlugin", call: "caErrorPlugin({ scaffold: true, theme })" },
 ] as const;
-
-const VITE_IMPORT = /import\s*\{([^}]*)\}\s*from\s*["']@codeatlasdev\/ui\/vite["'];?/;
-
-/** Add `names` to an existing `@codeatlasdev/ui/vite` import, or insert one. Sorted, so the output is stable. */
-function mergeViteImport(src: string, names: string[]): string {
-	const m = src.match(VITE_IMPORT);
-	if (!m)
-		return addImport(
-			src,
-			`import { ${[...names].sort().join(", ")} } from "@codeatlasdev/ui/vite";`
-		);
-	const have = m[1]
-		.split(",")
-		.map((n) => n.trim())
-		.filter(Boolean);
-	const all = [...new Set([...have, ...names])].sort();
-	return src.replace(m[0], `import { ${all.join(", ")} } from "@codeatlasdev/ui/vite";`);
-}
-
-function viteConfigPatch(src: string, themeSpec: string): string | null {
-	const missing = VITE_PLUGINS.filter((p) => !src.includes(`${p.name}(`));
-	if (!missing.length) return src;
-	// `plugins: [ sveltekit(...) ]`: append after the last element of the array.
-	const m = src.match(/plugins:\s*\[/);
-	if (!m || m.index === undefined) return null;
-	// Find the matching `]` by bracket depth, skipping strings.
-	let depth = 0;
-	let end = -1;
-	for (let i = m.index + m[0].length - 1; i < src.length; i++) {
-		const ch = src[i];
-		if (ch === '"' || ch === "'" || ch === "`") {
-			const q = ch;
-			for (i++; i < src.length && src[i] !== q; i++) if (src[i] === "\\") i++;
-		} else if (ch === "[" || ch === "(" || ch === "{") depth++;
-		else if (ch === "]" || ch === ")" || ch === "}") {
-			depth--;
-			if (depth === 0) {
-				end = i;
-				break;
-			}
-		}
-	}
-	if (end < 0) return null;
-	const before = src.slice(0, end).replace(/\s*$/, "");
-	const comma = before.endsWith(",") || before.endsWith("[") ? "" : ",";
-	const added = missing.map((p) => `\n\t\t${p.call}`).join(",");
-	const next = `${before}${comma}${added}\n\t${src.slice(end)}`;
-	// An app that already has caThemePlugin has its own `theme` import; only add ours with the plugin.
-	const withImports = mergeViteImport(
-		next,
-		VITE_PLUGINS.filter((p) => next.includes(`${p.name}(`)).map((p) => p.name)
-	);
-	return missing.some((p) => p.name === "caThemePlugin")
-		? addImport(withImports, `import { theme } from "${themeSpec}";`)
-		: withImports;
-}
 
 const HOOKS_KIT_IMPORT = /import\s*\{([^}]*)\}\s*from\s*["']@codeatlasdev\/ui\/kit["'];?/;
 
@@ -525,13 +405,6 @@ function layoutPatch({ messagesSpec, pwa, history }: LayoutOpts) {
 	};
 }
 
-function appHtmlPatch(src: string): string | null {
-	if (src.includes("viewport-fit=cover")) return src;
-	const m = src.match(/<meta\s+name="viewport"\s+content="[^"]*"\s*\/?>/);
-	if (!m) return null;
-	return src.replace(m[0], `<meta name="viewport" content="${VIEWPORT}" />`);
-}
-
 /**
  * Kit 3 moved configuration into the `sveltekit(...)` Vite plugin and generates its tsconfig base
  * under `$app/tsconfig`. Both live in files the user owns, so init reports instead of rewriting.
@@ -593,16 +466,6 @@ function pwaNotes(root: string, created: boolean): string[] {
 				: 'Add `prerender: { handleUnseenRoutes: "ignore" }` under `kit` in svelte.config.js: no page links to /robots.txt or /sitemap.xml, and the build fails with prerender_unseen_routes otherwise.'
 		);
 	return notes;
-}
-
-/** The step that would create the app's theme file, or the explanation that init keeps the app's own. */
-function themeStep(path: string, create: string, existing: string | null): Step {
-	return existing
-		? {
-				path,
-				note: `the app already imports its theme from "${existing}"; init keeps that existing theme.`,
-			}
-		: { path, create };
 }
 
 /** `vite.config.ts` for a bare Kit app: the two plugins, plus the static adapter and prerender option when they apply. */
@@ -717,14 +580,6 @@ function layoutTsPatch(src: string): string | null {
 	return `${src.replace(/\s*$/, "")}\n\n${LAYOUT_TS}`.replace(/^\n+/, "");
 }
 
-/**
- * AGENTS.md for the app's own agents: the consumer guide between markers. A file without the markers
- * gets the block appended; one with them has only that block replaced, so the app's own rules stay.
- */
-export function agentsStep(): Step {
-	return { path: "AGENTS.md", create: withGuide(null), patch: withGuide };
-}
-
 function sveltekitSteps(root: string, pwa: boolean, history: boolean): Step[] {
 	const existing = existingThemeSpec(
 		root,
@@ -758,7 +613,7 @@ function sveltekitSteps(root: string, pwa: boolean, history: boolean): Step[] {
 		{
 			path: "vite.config.ts",
 			create: viteConfigNew(root, existing ?? "./src/lib/theme.ts", pwa),
-			patch: (src) => viteConfigPatch(src, existing ?? "./src/lib/theme.ts"),
+			patch: (src) => viteConfigPatch(src, existing ?? "./src/lib/theme.ts", VITE_PLUGINS),
 			manual: 'Add caThemePlugin(theme) from "@codeatlasdev/ui/vite" to `plugins`.',
 		},
 		{
@@ -797,7 +652,7 @@ function sveltekitSteps(root: string, pwa: boolean, history: boolean): Step[] {
 		{
 			path: "src/app.html",
 			create: APP_HTML_NEW,
-			patch: appHtmlPatch,
+			patch: viewportPatch,
 			manual: `Set the viewport meta to: ${VIEWPORT}`,
 		},
 		agentsStep(),
@@ -921,104 +776,6 @@ function withSteps(features: readonly PackageFeature[]): Step[] {
 	return steps;
 }
 
-// ── Astro ─────────────────────────────────────────────────────────────────────
-
-function astroConfigPatch(src: string, themeSpec: string): string | null {
-	const hasCaUI = src.includes("caUI(");
-	// The components are Svelte: without the Svelte integration they do not render (#273).
-	const hasSvelte = /\bsvelte\s*\(/.test(src);
-	if (hasCaUI && hasSvelte) return src;
-	const m = src.match(/integrations:\s*\[/);
-	if (!m || m.index === undefined) return null;
-	const at = m.index + m[0].length;
-	const rest = src.slice(at);
-	const items = [hasCaUI ? "" : "caUI(theme)", hasSvelte ? "" : "svelte()"].filter(Boolean);
-	let next = `${src.slice(0, at)}${items.join(", ")}${/^\s*\]/.test(rest) ? "" : ", "}${rest}`;
-	if (!hasSvelte) next = addImport(next, 'import svelte from "@astrojs/svelte";');
-	if (!hasCaUI) {
-		next = addImport(next, 'import { caUI } from "@codeatlasdev/ui/astro";');
-		next = addImport(next, `import { theme } from "${themeSpec}";`);
-	}
-	return next;
-}
-
-/** `@astrojs/svelte` is a peer the user installs: init edits the config but cannot run the package manager. */
-function astroNotes(root: string): string[] {
-	if (readDeps(root)?.["@astrojs/svelte"]) return [];
-	return [
-		"@astrojs/svelte is not in package.json, and the components need it. Install it with `npx astro add svelte`.",
-	];
-}
-
-const ASTRO_LAYOUT = `---
-import "@codeatlasdev/ui/styles/global.css";
----
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="${VIEWPORT}" />
-		<title>My app</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
-`;
-
-function astroLayoutPatch(src: string): string | null {
-	let out = src;
-	if (!out.includes("@codeatlasdev/ui/styles/global.css")) {
-		const fm = out.match(/^---\n/);
-		out = fm
-			? out.replace(/^---\n/, '---\nimport "@codeatlasdev/ui/styles/global.css";\n')
-			: `---\nimport "@codeatlasdev/ui/styles/global.css";\n---\n${out}`;
-	}
-	if (!out.includes("viewport-fit=cover")) {
-		const m = out.match(/<meta\s+name="viewport"\s+content="[^"]*"\s*\/?>/);
-		if (m) out = out.replace(m[0], `<meta name="viewport" content="${VIEWPORT}" />`);
-	}
-	return out;
-}
-
-/** First `.astro` file under src/layouts that renders `<html>`: the document shell to patch. */
-function findAstroLayout(root: string): string | null {
-	const dir = join(root, "src/layouts");
-	if (!existsSync(dir)) return null;
-	for (const f of readdirSync(dir)) {
-		if (f.endsWith(".astro") && /<html[\s>]/.test(readFileSync(join(dir, f), "utf8")))
-			return `src/layouts/${f}`;
-	}
-	return null;
-}
-
-function astroSteps(root: string): Step[] {
-	const configName =
-		["astro.config.mjs", "astro.config.ts", "astro.config.js", "astro.config.mts"].find((f) =>
-			existsSync(join(root, f))
-		) ?? "astro.config.mjs";
-	const layout = findAstroLayout(root);
-	const existing = existingThemeSpec(root, [configName], "src/theme.ts");
-	return [
-		themeStep("src/theme.ts", ASTRO_THEME_TS, existing),
-		{
-			path: configName,
-			patch: (src) => astroConfigPatch(src, existing ?? "./src/theme.ts"),
-			manual:
-				'Add caUI(theme) from "@codeatlasdev/ui/astro" and svelte() from "@astrojs/svelte" to `integrations`.',
-		},
-		layout
-			? {
-					path: layout,
-					patch: astroLayoutPatch,
-					manual: `Import "@codeatlasdev/ui/styles/global.css" and set the viewport to "${VIEWPORT}".`,
-					changeNote: ASTRO_RUNTIME_NOTE,
-				}
-			: { path: "src/layouts/Base.astro", create: ASTRO_LAYOUT, changeNote: ASTRO_RUNTIME_NOTE },
-		agentsStep(),
-	];
-}
-
 // ── runner ────────────────────────────────────────────────────────────────────
 
 export interface InitOptions {
@@ -1047,18 +804,27 @@ export function init(
 	);
 	const fw = detectFramework(root);
 	if (!fw) {
-		log(
-			"No SvelteKit or Astro project found (package.json needs @sveltejs/kit or astro). Run this in the project root."
-		);
-		return false;
+		const none =
+			"No SvelteKit, Astro or Vite + Svelte project found (package.json needs @sveltejs/kit, astro, or svelte and vite)";
+		if (!agents?.length) {
+			log(`${none}. Run this in the project root.`);
+			return false;
+		}
+		log(`${none}: only the agents are set up.\n`);
+		return initAgents(root, { agents, write, log });
 	}
-	log(`Detected ${fw === "sveltekit" ? "SvelteKit" : "Astro"}.\n`);
+	log(`Detected ${LABEL[fw]}.\n`);
 
 	let ok = true;
 	let pending = 0;
 	let createdManifest = false;
 	const history = fw === "sveltekit" && usesHistoryLayers(root);
-	const base = fw === "sveltekit" ? sveltekitSteps(root, pwa, history) : astroSteps(root);
+	const base =
+		fw === "sveltekit"
+			? sveltekitSteps(root, pwa, history)
+			: fw === "astro"
+				? astroSteps(root)
+				: viteSpaSteps(root);
 	const changeNotes: string[] = [];
 	for (const step of other.length ? [...base, ...withSteps(other)] : base) {
 		if (step.note) {
@@ -1114,6 +880,7 @@ export function init(
 		...(fw === "sveltekit" && kitMajor(root) >= 3 ? kit3Notes(root) : []),
 		...(fw === "sveltekit" ? [...adapterNotes(root), ...pwaNotes(root, createdManifest)] : []),
 		...(fw === "astro" ? astroNotes(root) : []),
+		...(fw === "vite-spa" ? VITE_SPA_NOTES : []),
 		...changeNotes,
 	];
 	for (const n of notes) log(`\n  note    ${n}`);

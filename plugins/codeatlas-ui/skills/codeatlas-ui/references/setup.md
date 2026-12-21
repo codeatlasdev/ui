@@ -1,6 +1,6 @@
 # Setup
 
-Wire the package into an app once. Everything here is done by `bunx @codeatlasdev/ui init --write` on a fresh SvelteKit or Astro app.
+Wire the package into an app once. Everything here is done by `bunx @codeatlasdev/ui init --write` on a fresh SvelteKit, Astro or plain Vite + Svelte app.
 
 ## Root layout, theme and hooks
 
