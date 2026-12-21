@@ -321,7 +321,7 @@ describe("recipes from the Node-safe vite entry (#148)", () => {
 		);
 		expect(theming).toContain('import { designStyle } from "@codeatlasdev/ui/vite";');
 		expect(theming).not.toContain('import { designStyle } from "@codeatlasdev/ui/astro";');
-		const init = readFileSync(join(import.meta.dir, "../../src/cli/init.ts"), "utf8");
+		const init = readFileSync(join(import.meta.dir, "../../src/cli/init-shared.ts"), "utf8");
 		expect(init).toContain("designStyle");
 		expect(init).toContain("@codeatlasdev/ui/vite");
 	});

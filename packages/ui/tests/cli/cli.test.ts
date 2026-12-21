@@ -5,18 +5,12 @@ import { init } from "../../src/cli/init.ts";
 import { migrateSources } from "../../src/cli/migrate-scan.ts";
 import { migrate } from "../../src/cli/migrate.ts";
 import { guardSource } from "../../src/cli/ui-guard.ts";
+import { project as makeProject } from "../_helpers/project";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 afterAll(cleanTmp);
 
-function project(files: Record<string, string>): string {
-	const root = tmpDir("ca-cli-");
-	for (const [path, content] of Object.entries(files)) {
-		mkdirSync(dirname(join(root, path)), { recursive: true });
-		writeFileSync(join(root, path), content);
-	}
-	return root;
-}
+const project = (files: Record<string, string>) => makeProject(files, "ca-cli-");
 const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 const quiet = { log: () => {} };
 
