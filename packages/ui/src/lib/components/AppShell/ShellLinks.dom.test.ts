@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { setRouter } from "../../utils/route-link.ts";
 import Shell from "./Shell.test.svelte";
 
 // Every internal link the shell draws goes through `onNavigate` on a plain click (#1884); without `onNavigate`, or on
@@ -60,6 +61,23 @@ describe("AppShell links (#1884)", () => {
 		expect(press(link(container, "Docs"))).toBe(true);
 		expect(onNavigate).not.toHaveBeenCalled();
 	});
+
+	// #1885: a surface that wrapped `onNavigate` (`(p) => onNavigate?.(p)`) would swallow the click and never reach it.
+	it.each(["sidebar", "rail", "top"] as const)(
+		"%s without onNavigate: the brand and nav links go to setRouter's router",
+		(navigation) => {
+			const navigate = mock();
+			setRouter({ navigate });
+			const { container } = render(Shell, { navigation });
+			const [name, path] = navigation === "top" ? ["People", "/people"] : ["Team", "/crm/team"];
+			expect([press(link(container, "Acme")), press(link(container, name))]).toEqual([
+				false,
+				false,
+			]);
+			expect(navigate.mock.calls).toEqual([["/"], [path]]);
+			setRouter(null);
+		}
+	);
 
 	it.each(["sidebar", "rail", "top"] as const)(
 		"%s without onNavigate: every link is the browser's",
