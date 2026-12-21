@@ -7,7 +7,7 @@
  *   CA_BUILD_COLD=1   always build (the release gate sets it: a release is never built from a cache)
  *
  * The stamp is `dist/.ca-input-hash`, written after the last step succeeded, so a build that failed halfway
- * leaves no stamp and the next one runs. The key is `packages/ui/scripts/content-hash.ts`: the bytes on disk, uncommitted edits
+ * leaves no stamp and the next one runs. `build:watch` drops it too: the watcher runs only the first step (#2146). The key is `packages/ui/scripts/content-hash.ts`: the bytes on disk, uncommitted edits
  * included, plus the versions of the tools that transform them. `dist/` missing means no stamp, so it builds.
  * The generated files the manifest step writes into the tree (`site/public/api/v1`, the skill's API.md) are inputs
  * of nothing here and unchanged when the inputs are, so skipping them leaves the tree as a build would.

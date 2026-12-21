@@ -46,6 +46,7 @@ describe("scroll-driven animations survive production minification (#1838)", () 
 	const timelines = (css: string) => css.match(/[;{]\s*animation-timeline:/g)?.length ?? 0;
 	const sheets = readdirSync(dir)
 		.filter((f) => f.endsWith(".css"))
+		.sort() // readdir order is the disk's: alphabetical on macOS, not on Linux
 		.map((f) => [f, readFileSync(new URL(f, dir), "utf8")] as const)
 		.filter(([, css]) => timelines(css) > 0);
 
