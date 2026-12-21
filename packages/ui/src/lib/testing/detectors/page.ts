@@ -32,6 +32,7 @@ import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
 import { indexParts, type PartsData, type PartsIndex } from "../parts.js";
 import { REFLOW_WIDTH } from "../viewports.js";
+import { rest, settle } from "./rest.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
 
@@ -1312,23 +1313,6 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 }
 
 /**
- * Frame by frame until nothing has moved for three frames, at most 30: what a style, size or media change set
- * off is done. A virtual list gives its rows their new height a few frames after the text grows, from a
- * ResizeObserver and then a frame of its own, so one still frame is not yet rest (#1870). Runs in the page.
- */
-const settle = async () => {
-	let last = "";
-	for (let i = 0, still = 0; i < 30 && still < 3; i++) {
-		await new Promise(requestAnimationFrame);
-		const now = [...document.querySelectorAll("body *")]
-			.map((e) => e.getBoundingClientRect().top)
-			.join();
-		still = now === last ? still + 1 : 0;
-		last = now;
-	}
-};
-
-/**
  * Runs the detectors on a rendered page and returns the findings, errors first. `target` is a Playwright
  * `Page` or the `Window` this code runs in; see the table at the top for what each detector needs. `opts.only`
  * limits the run to some of {@link PAGE_DETECTORS}; any threshold of {@link PAGE_DEFAULTS} may be given;
@@ -1416,7 +1400,11 @@ export async function detectPage(
 			await run(settle);
 			out.push(...(await phase("motion")));
 		} finally {
-			if (!reduced) await page.emulateMedia({ reducedMotion: null });
+			if (!reduced) {
+				await page.emulateMedia({ reducedMotion: null });
+				await run(settle);
+				await run(rest);
+			}
 		}
 	}
 

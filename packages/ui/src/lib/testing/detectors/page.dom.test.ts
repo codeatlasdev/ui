@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
-import { detectPage } from "./page.ts";
+import { detectPage, type PageLike } from "./page.ts";
 
 // #1870: a virtual list gives its rows their new height a few frames after the root font size changes (a
 // ResizeObserver, then a frame of its own). `detectPage` measures text-zoom once the layout has stopped moving.
@@ -48,5 +48,41 @@ describe("detectPage text-zoom (#1870)", () => {
 		expect(found.map((f) => f.message)).toEqual([
 			"text overlap button«Row a» × button«Row b» (root font size x2)",
 		]);
+	});
+});
+
+// #1871: putting `prefers-reduced-motion` back gives the page's entrance animations their `animation` again, and
+// they play from the start. `detectPage` returns once the page is at rest again. The fake page runs the code in
+// this window and, like a browser, starts the animations when the media is restored; happy-dom has no
+// `document.getAnimations`, so the page's list is kept here.
+let running: Animation[] = [];
+afterEach(() => {
+	running = [];
+	document.body.replaceChildren();
+});
+
+function fakePage(): PageLike {
+	const el = document.body.appendChild(document.createElement("div"));
+	Object.defineProperty(document, "getAnimations", {
+		value: () => running.filter((a) => a.playState === "running"),
+		configurable: true,
+	});
+	return {
+		evaluate: async (fn, arg) => fn(arg as never),
+		keyboard: { press: async () => {} },
+		emulateMedia: async ({ reducedMotion }) => {
+			if (reducedMotion !== null) return;
+			running = [
+				el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }),
+				el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000, iterations: Infinity }),
+			];
+		},
+	};
+}
+
+describe("detectPage reduced-motion (#1871)", () => {
+	it("returns with the replayed entrance animations finished", async () => {
+		await detectPage(fakePage(), { only: ["reduced-motion"] });
+		expect(running.map((a) => a.playState)).toEqual(["finished", "running"]);
 	});
 });
