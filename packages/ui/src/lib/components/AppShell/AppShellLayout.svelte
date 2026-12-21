@@ -8,6 +8,7 @@
   import { clampPanelWidth, firstModulePath, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { findActiveItem, leafCount } from './nav-tree.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
+  import { ShellMode } from './shell-mode.svelte.js';
   import ShellBrand from './ShellBrand.svelte';
   import { warnSmallBrand } from '../../utils/warn-small-brand.js';
   import Rail from './Rail.svelte';
@@ -119,6 +120,13 @@
      *   height is the content's top inset (`--ca-shell-inset-top`) and nothing offsets the content from the left.
      */
     navigation?: 'rail' | 'top' | Component<SidebarNavProps>;
+    /**
+     * What scrolls. `'shell'` (default): the shell is the viewport's height and the content region scrolls, so `AppList`,
+     * `AppForm` and `AppSettings` can fill it. `'document'`: the page scrolls the document (window scroll restoration,
+     * `scroll-padding-top`), the headers stick to the top and the shell sets `--ca-sticky-top` to its top inset for the
+     * page's own sticky heads; for `PageShell` pages. #1818
+     */
+    scroll?: 'shell' | 'document';
     /** With a sidebar (`navigation={SidebarNav}`): its width when open, in px. Default 264. */
     sidebarWidth?: number;
     /**
@@ -297,6 +305,7 @@
     railOverflow,
     railTooltip,
     navigation = 'rail',
+    scroll = 'shell',
     sidebarWidth = 264,
     sidebarSurface = 'inset',
     reorder,
@@ -434,20 +443,7 @@
     return () => root.removeAttribute('data-ca-hydrated');
   });
 
-  // `mobileBreakpoint` (#1172): a media query cannot read a prop, so the shell matches the width
-  // itself and the CSS keys on `data-ca-shell`. Unset, or before the first measure (the server render),
-  // there is no attribute and the static 900px query decides, exactly as before.
-  let shellMode = $state<'mobile' | 'desktop'>();
-  $effect(() => {
-    shellMode = undefined;
-    if (mobileBreakpoint === undefined) return;
-    // The same `- 0.02` as the 899.98px query: the breakpoint itself is desktop.
-    const mq = matchMedia(`(max-width: ${mobileBreakpoint - 0.02}px)`);
-    const sync = () => (shellMode = mq.matches ? 'mobile' : 'desktop');
-    sync();
-    mq.onchange = sync;
-    return () => (mq.onchange = null);
-  });
+  const shellMode = new ShellMode(() => mobileBreakpoint);
 
   // What the shell chrome covers, for anything laid out over or behind the content (a map's padding,
   // a floating panel): rail + panel on desktop; 0 in the mobile layout, where the CSS takes over top/bottom.
@@ -512,7 +508,8 @@
   class:ca-shell--no-bottom-nav={!bottomNav}
   data-ca-nav={navMode}
   data-ca-surface={navMode === 'sidebar' ? sidebarSurface : undefined}
-  data-ca-shell={shellMode}
+  data-ca-shell={shellMode.current}
+  data-ca-scroll={scroll === 'document' ? 'document' : undefined}
   style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}"
 >
   {#if !fullscreen}
@@ -660,7 +657,7 @@
     .ca-shell--stage :global(.ca-stage-panel) {
       pointer-events: auto;
     }
-    .ca-shell__content:has(> :global(.ca-page-shell)) { overflow-y: auto; }
+    .ca-shell:not([data-ca-scroll='document']) .ca-shell__content:has(> :global(.ca-page-shell)) { overflow-y: auto; }
     .ca-shell__content > :global(.ca-page-shell) { flex: 1 0 auto; overflow: visible; }
 }
 </style>

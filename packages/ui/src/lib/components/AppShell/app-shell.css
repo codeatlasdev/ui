@@ -53,9 +53,9 @@
     }
 
     /* Top navigation (`navigation="top"`): no rail or panel, so nothing offsets the content from the left, and the bar is
-       the top inset on desktop. Before the media blocks: the mobile layout sets its own insets after it.
-       `html` raises it above the pre-hydration panel rules. */
-    .ca-shell[data-ca-nav='top'] {
+       the top inset on desktop. Before the media blocks and as specific as their `.ca-shell:where(…)`, so the mobile
+       layout's insets (its header, or none) win below the breakpoint. `html` raises it above the pre-hydration panel rules. */
+    .ca-shell:where([data-ca-nav='top']) {
       --ca-shell-inset-left: 0px !important;
       --ca-shell-inset-top: var(--ca-header-height);
     }
@@ -243,5 +243,34 @@
     .ca-shell.ca-shell--fullscreen .ca-main {
       margin-left: 0 !important;
       padding-bottom: 0;
+    }
+
+    /*
+     * `scroll="document"` (#1818): the document scrolls, not the content region. Nothing between the page and the
+     * viewport scrolls or clips (a sticky head sticks to the viewport), the headers stick to the top, and
+     * `--ca-sticky-top` is the shell's top inset, so the page's own sticky heads rest under them. Last in the sheet:
+     * it beats the fixed-height rules above by order.
+     */
+    .ca-shell[data-ca-scroll='document'] {
+      --ca-sticky-top: var(--ca-shell-inset-top);
+      height: auto;
+      overflow: visible;
+    }
+    .ca-shell[data-ca-scroll='document'] :is(.ca-main, .ca-shell__body, .ca-shell__content) {
+      height: auto;
+      overflow: visible;
+    }
+    .ca-shell[data-ca-scroll='document'] .ca-main { min-height: var(--ca-vh); }
+    /* The inset sheet keeps its rounded edge: `clip` cuts without becoming a scroller. */
+    .ca-shell[data-ca-scroll='document'][data-ca-surface='inset'] .ca-shell__body { overflow: clip; }
+    .ca-shell[data-ca-scroll='document'] :is(.ca-shell__desktop-header, .ca-shell__mobile-header) {
+      position: sticky;
+      top: 0;
+      z-index: var(--ca-z-sticky);
+    }
+    /* The stage stays behind the visible content area instead of scrolling away with the page. */
+    .ca-shell[data-ca-scroll='document'] .ca-shell__stage {
+      position: fixed;
+      inset: var(--ca-shell-inset-top) var(--ca-shell-inset-right) var(--ca-shell-inset-bottom) var(--ca-shell-inset-left);
     }
 }

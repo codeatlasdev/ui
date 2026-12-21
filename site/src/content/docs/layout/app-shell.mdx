@@ -377,7 +377,18 @@ A CRM with nine sections and a cluster of tools wants a bar, not a rail. `naviga
 
 A bar that is too short for its modules sends the rest to a trailing More menu. The split is measured on a hidden copy of every link, so it depends on the room only: the same window gives the same bar after any number of resizes, and before the first measurement every module is on the bar. Items leave from the end, the ones that are not `primary` first, then the `primary` ones; a `moreOnly` module starts in the menu and stands on the bar only while it is the current one; the current module never leaves. When modules inside the menu carry a badge, More shows a dot and its name carries the sum ("More, 99+ unread"). The menu is a native popover: Escape and an outside press close it, and the arrow keys move between rows.
 
-`--ca-shell-inset-top` is the bar's height (52px), so `PageFrame`, a stage and a sticky page header offset below it with no code of yours. It is the bar that sets it: if you replace the `header` with a bar of another height, set the variable on the shell.
+`--ca-shell-inset-top` is the bar's height (52px), so `PageFrame`, a stage and a sticky page header offset below it with no code of yours. It is the bar that sets it: if you replace the `header` with a bar of another height, set the variable on the shell. Below 900px it is the mobile header's height (or 0 with `mobileHeader={false}`).
+
+### Scrolling the document
+
+By default the shell is the viewport's height and its content region scrolls, which is what `AppList`, `AppForm` and `AppSettings` need to keep their header and footer in place. An app whose screens scroll the document (window scroll restoration, `scroll-padding-top`, sticky heads offset by the bar) passes `scroll="document"`: the page grows the document, the bar (or the mobile header) sticks to the top, and the shell sets `--ca-sticky-top` to its top inset, so every sticky head that reads it rests under the bar: yours (`top: var(--ca-sticky-top, 0px)`), `EditableList scroll="page"`, a grouped table row and `MasterDetail layout="stack"`. The bottom navigation stays fixed and the content keeps its space at the end, a `stage` stays behind the visible area, and a `LargeTitleHeader` follows the document's scroll. Use it with `PageShell` pages; the full-height layouts above belong to the default `scroll="shell"`.
+
+```svelte
+<AppShellLayout {modules} pathname={page.url.pathname} onNavigate={(p) => goto(p)} navigation="top" scroll="document">
+  {#snippet header()}<TopNav {modules} />{/snippet}
+  {@render children()}
+</AppShellLayout>
+```
 
 ## Actions that fit the mobile bar
 

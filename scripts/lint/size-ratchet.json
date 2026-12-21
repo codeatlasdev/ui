@@ -55,7 +55,7 @@
 	"packages/ui/src/lib/components/AccountMenu/AccountMenu.svelte": 322,
 	"packages/ui/src/lib/components/ActivityStrip/ActivityStrip.svelte": 211,
 	"packages/ui/src/lib/components/AppList/AppList.svelte": 419,
-	"packages/ui/src/lib/components/AppShell/AppShellLayout.svelte": 666,
+	"packages/ui/src/lib/components/AppShell/AppShellLayout.svelte": 663,
 	"packages/ui/src/lib/components/AppShell/BottomNav.svelte": 385,
 	"packages/ui/src/lib/components/AppShell/NavMoreSheet.svelte": 301,
 	"packages/ui/src/lib/components/AppShell/Panel.svelte": 238,
