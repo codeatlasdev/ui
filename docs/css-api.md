@@ -1049,7 +1049,7 @@ Tokens: `--ca-mk-video-bg` (the video facade's backdrop, set on `.ca-mk-video`).
 
 ## Marketing blocks, second set (`@codeatlasdev/ui/static`)
 
-`.ca-mk-crumbs` `.ca-mk-crumbs__link` `.ca-mk-timeline` `.ca-mk-timeline__item` `.ca-mk-timeline__label` `.ca-mk-timeline__title` `.ca-mk-timeline__text` `.ca-mk-facts` `.ca-mk-facts__item` `.ca-mk-facts__label` `.ca-mk-facts__value` `.ca-mk-section` `.ca-mk-section__inner` `.ca-mk-section__head` `.ca-mk-section__title` `.ca-mk-section__intro` `.ca-mk-section__body` `.ca-mk-section__outro` `.ca-mk-carousel` `.ca-mk-carousel__viewport` `.ca-mk-carousel__slide` `.ca-mk-carousel__controls` `.ca-mk-carousel__tabs` `.ca-mk-carousel__tab` `.ca-mk-carousel__toggle` `.ca-mk-fab` `.ca-mk-fab__label` `.ca-mk-icon` `.ca-mk-prose` `.ca-mk-reveal` `.ca-mk-split` `.ca-mk-split__media` `.ca-mk-card__badge` `.ca-mk-card__footer` `.ca-mk-contact__img` `.ca-mk-member__more` `.ca-mk-pop` `.ca-mk-pop__photo` `.ca-mk-pop__name` `.ca-mk-pop__detail`
+`.ca-mk-crumbs` `.ca-mk-crumbs__link` `.ca-mk-timeline` `.ca-mk-timeline__item` `.ca-mk-timeline__label` `.ca-mk-timeline__title` `.ca-mk-timeline__text` `.ca-mk-facts` `.ca-mk-facts__item` `.ca-mk-facts__label` `.ca-mk-facts__value` `.ca-mk-section` `.ca-mk-section__inner` `.ca-mk-section__head` `.ca-mk-section__title` `.ca-mk-section__intro` `.ca-mk-section__body` `.ca-mk-section__outro` `.ca-mk-carousel` `.ca-mk-carousel__viewport` `.ca-mk-carousel__slide` `.ca-mk-carousel__controls` `.ca-mk-carousel__tabs` `.ca-mk-carousel__tab` `.ca-mk-carousel__toggle` `.ca-mk-carousel__step` `.ca-mk-carousel__count` `.ca-mk-fab` `.ca-mk-fab__label` `.ca-mk-icon` `.ca-mk-prose` `.ca-mk-reveal` `.ca-mk-split` `.ca-mk-split__media` `.ca-mk-card__badge` `.ca-mk-card__footer` `.ca-mk-contact__img` `.ca-mk-member__more` `.ca-mk-pop` `.ca-mk-pop__photo` `.ca-mk-pop__name` `.ca-mk-pop__detail`
 
 `[data-tone="media"]` on `.ca-mk-crumbs` (light text over a photo), `[data-tone="muted|inverse"]` on `.ca-mk-section` (`inverse` also carries `data-theme-scope="dark"`), `[data-cols="2|3|4"]` on `.ca-mk-gallery`, `[data-icon]` on `.ca-mk-fab` (the label hides on a phone), `[data-ca-carousel]` on `.ca-mk-carousel` (`data-interval`, `data-pause`, `data-play`, `data-slide-of`: read by `enhanceCarousel`; the script adds `role="tab"`, `data-state="playing|paused"` on the toggle). `.ca-mk-nav[data-overlay]` is transparent over a hero until the page scrolls past 24px (a scroll-driven animation; solid where unsupported). `.ca-mk-prose` is the marketing counterpart of `.ca-prose`: 68ch measure, larger body, display headings, underlined links.
 
@@ -1063,7 +1063,7 @@ Tokens: `--ca-mk-nav-solid-at` (scroll distance at which an overlay header turns
 
 ## Static form (`@codeatlasdev/ui/static`)
 
-`.ca-sform` `.ca-sform__check` `.ca-sform__control` `.ca-sform__error` `.ca-sform__field` `.ca-sform__field--check` `.ca-sform__hint` `.ca-sform__label` `.ca-sform__optional` `.ca-sform__status` `.ca-sform__submit`
+`.ca-sform` `.ca-sform__check` `.ca-sform__control` `.ca-sform__error` `.ca-sform__field` `.ca-sform__field--check` `.ca-sform__hint` `.ca-sform__label` `.ca-sform__optional` `.ca-sform__status` `.ca-sform__submit` `.ca-sform__trap`
 
 `[data-ca-form-status]` is the status line (plain text, `tabindex="-1"`: it takes focus on success; `announce()` speaks the same text), with `[data-state="sending|success|error"]` set by `enhanceForm`; `[data-ca-error-for="<name>"]` marks a field's message and `aria-busy` the form while it sends.
 

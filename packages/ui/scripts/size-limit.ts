@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { kb } from "./size-format.ts";
 import { dist, type Entry, foreignStrings, measure, subpath } from "./size-lib.js";
+import { STATIC_ENTRIES } from "./size-static.ts";
 
 const root = join(import.meta.dir, "..");
 const limitsFile = join(root, "size-limit.json");
@@ -85,12 +86,9 @@ const ENTRIES: Entry[] = [
 	subpath("./analytics", "analytics/index.js"),
 	// The brand as data: pure functions, no Svelte, a Vite config imports it alone.
 	subpath("./brand", "brand-model.js"),
-	// Zero-JS marketing blocks and their optional DOM helpers: plain TypeScript, no Svelte; an Astro page imports it alone.
-	subpath("./static", "static/index.js"),
-	subpath("./static/sections", "static/sections.js"),
+	...STATIC_ENTRIES,
 	// AppShellLayout's sidebar layout (`navigation={SidebarNav}`): its own entry so the rail never pays for it.
 	subpath("./shell/sidebar", "shell/sidebar.js"),
-	subpath("./static/carousel", "static/carousel.js"),
 	// Platform and install detection, in-app browsers, install rules: no Svelte, a server or a worker imports it alone.
 	subpath("./pwa", "pwa/index.js"),
 	// Opt-in motion: reveal, stagger, fadeIn, the sliding markers, liveFlash, AnimatedNumber and celebrate
