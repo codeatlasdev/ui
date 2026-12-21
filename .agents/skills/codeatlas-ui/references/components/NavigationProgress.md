@@ -16,7 +16,4 @@ The installed package outranks this file: `get_component("NavigationProgress")` 
 | `label?` | `string` |  | Accessible name. Defaults to a localised "Loading…". |
 | `class?` | `string` |  |  |
 
-Also accepts: `Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"class" \| "hidden"
->`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "hidden">`

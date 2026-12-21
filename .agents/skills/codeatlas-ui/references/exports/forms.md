@@ -331,7 +331,7 @@ class StepForm
 | `CropPlanInput` | `interface CropPlanInput { src: { width: number; height: number }; aspect: { w: number; h: number }; focal?: CropFocal; retina?: number; longEdge?: number; }` |  |
 | `CropRect` | `interface CropRect { left: number; top: number; width: number; height: number; }` | A rectangle in source pixels. |
 | `EnhanceFormError` | `interface EnhanceFormError { message: string; field?: string; status?: number; }` |  |
-| `EnhanceFormMessages` | `type EnhanceFormMessages = Partial< Pick< FormMessages, \| "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline" > >;` |  |
+| `EnhanceFormMessages` | `type EnhanceFormMessages = Partial<Pick<FormMessages, "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline">>;` |  |
 | `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; fieldMessages?: FieldMessages; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
 | `FieldMessages` | `type FieldMessages = Record<string, string \| Partial<Record<ValidityKey, string>>>;` | The page's message for each field, by `name`: one text for any failure, or one per validity state. A state the dictionary leaves out falls back to the browser's message (in the browser's language), then a generic one. |
 | `MoneyOptions` | `interface MoneyOptions { currency?: string; locale?: string; }` |  |

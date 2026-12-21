@@ -22,4 +22,12 @@ export function docProse(block: string): string | undefined {
 	return prose.replace(/\n/g, " ").trim() || undefined;
 }
 
-export const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
+/** A type as one line for a table cell, also when the formatter wrapped it (`Omit<\n\tA,\n\t| "x"\n>`). */
+export const oneLine = (s: string) =>
+	s
+		.replace(/\s+/g, " ")
+		.replace(/<\s/g, "<")
+		.replace(/\s>/g, ">")
+		.replace(/([<,]) ?\| /g, (_, p: string) => (p === "<" ? "<" : ", "))
+		.replace(/,>/g, ">")
+		.trim();

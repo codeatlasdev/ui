@@ -17,10 +17,7 @@ The installed package outranks this file: `get_component("RouteProgress")` (MCP)
 | `class?` | `string` | `''` |  |
 | `pending` | `boolean` |  | A navigation is under way: your router sets it when one starts and clears it when the page is ready. |
 
-Also accepts: `Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"class" \| "hidden"
->`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "hidden">`
 
 Forwards other attributes to `<div>`.
 

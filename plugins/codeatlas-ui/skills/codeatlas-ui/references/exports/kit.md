@@ -70,7 +70,7 @@ function designStyle(id: DesignStyleId, overrides?: Partial<ThemeDefinition>): P
 Design knobs → root custom properties. Only values that differ from the stylesheet defaults.
 
 ```ts
-function designTokens(t: Pick< ResolvedTheme, | "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle" >): Record<string, string>
+function designTokens(t: Pick<ResolvedTheme, "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle">): Record<string, string>
 ```
 
 ## firstPaintGuardHead

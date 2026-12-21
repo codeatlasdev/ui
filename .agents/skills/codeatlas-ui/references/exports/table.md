@@ -45,8 +45,8 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column< CaTableFeatures, TData, TValue >;` | Use in column-header components. |
-| `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef< CaTableFeatures, TData, TValue >;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
+| `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column<CaTableFeatures, TData, TValue>;` | Use in column-header components. |
+| `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef<CaTableFeatures, TData, TValue>;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
 | `CaColumnMeta` | `interface CaColumnMeta { label?: string; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
 | `CaTable` | `type CaTable<TData extends RowData> = SvelteTable<CaTableFeatures, TData>;` | Use when a component receives a table instance. |
 | `CaTableFeatures` | `type CaTableFeatures = typeof caTableFeatures;` |  |

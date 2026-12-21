@@ -20,10 +20,7 @@ The installed package outranks this file: `get_component("Checkbox")` (MCP) answ
 | `ref?` | `HTMLInputElement \| null` | `null` | `bind:` The native `<input>`, to focus it or read it. |
 | `onchange?` | `(checked: boolean, event: Event) => void` |  | `event` is the native `change` event. For Shift range selection read `shiftKey` in `onclick` (forwarded to the input, fires just before `change`). |
 
-Also accepts: `Omit<
-			HTMLInputAttributes,
-			"checked" \| "class" \| "children" \| "onchange" \| "type" \| "value" \| "group" \| "aria-label" \| "aria-labelledby"
-		>`
+Also accepts: `Omit<HTMLInputAttributes, "checked" \| "class" \| "children" \| "onchange" \| "type" \| "value" \| "group" \| "aria-label" \| "aria-labelledby">`
 
 Forwards other attributes to `<input>`.
 
