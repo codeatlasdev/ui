@@ -135,6 +135,51 @@ describe("auditLayout: outsideViewport and crushedPanels (#1828)", () => {
 	});
 });
 
+// #2130: a Kanban card link reserves `padding-inline-end` for the "Move to" button laid over it. The padding of a
+// link that holds elements and paints nothing is not content; a filled control's padding is, and text is.
+describe("auditLayout: a control in a card link's reserved padding (#2130)", () => {
+	const card = (linkStyle: string, titleRight = 0) => {
+		document.body.innerHTML = `<main id="main"><div id="cardbox" style="opacity:1;position:relative"><a id="body" href="#c" style="opacity:1;display:block;padding:12px 56px 12px 12px;${linkStyle}"><span id="title" style="opacity:1;display:block">Renewal for Acme</span></a><button id="move" style="opacity:1;display:inline-block;position:absolute">Move</button></div></main>`;
+		boxes(
+			new Map([
+				[byId("main"), [0, 0, 1280, 800]],
+				[byId("cardbox"), [0, 0, 300, 64]],
+				[byId("body"), [0, 0, 300, 64]],
+				[byId("title"), [12, 12, 232 + titleRight, 40]],
+				[byId("move"), [256, 4, 40, 40]],
+			])
+		);
+		// happy-dom lays nothing out: give the title the width a browser would, so it counts as text.
+		Object.defineProperty(byId("title"), "offsetWidth", { value: 232 + titleRight });
+		return auditLayout({ scope: "main" }).filter((i) => i.startsWith("overlap"));
+	};
+
+	it("skips the button in an unpainted card link's padding", () => {
+		expect(card("background:transparent;border:0")).toEqual([]);
+	});
+
+	it("reports it over a filled link, and over the card's text", () => {
+		expect(card("background:red")).toEqual(["overlap a«Renewal for Acme» × button«Move»"]);
+		expect(card("background:transparent;border:0", 30)).toEqual([
+			"overlap span«Renewal for Acme» × button«Move»",
+		]);
+	});
+
+	it("keeps the full box of a link that is a text leaf", () => {
+		document.body.innerHTML = `<main id="main"><a id="t" href="#t" style="opacity:1;display:block;padding:0 56px 0 0;background:transparent">Read more</a><button id="m" style="opacity:1;display:inline-block">Go</button></main>`;
+		boxes(
+			new Map([
+				[byId("main"), [0, 0, 1280, 800]],
+				[byId("t"), [0, 0, 300, 40]],
+				[byId("m"), [256, 0, 40, 40]],
+			])
+		);
+		expect(auditLayout({ scope: "main" }).filter((i) => i.startsWith("overlap"))).toEqual([
+			"overlap a«Read more» × button«Go»",
+		]);
+	});
+});
+
 describe("auditLayout: a floating control over a pannable canvas (#1867)", () => {
 	it("skips a canvas node under its own panel, and still reports content under any other overlay", () => {
 		document.body.innerHTML = `<main id="main"><div id="canvas" data-ca-canvas><div id="node"><button id="n" style="opacity:1;display:inline-block">Node</button></div><div id="panel" class="ca-canvas__panel"><button id="zoom" style="opacity:1;display:inline-block">Zoom in</button></div></div><button id="tb" style="opacity:1;display:inline-block">Tool</button><button id="s" style="opacity:1;display:inline-block">Static</button><div id="bar"><button id="cover" style="opacity:1;display:inline-block">Cover</button></div></main>`;

@@ -58,14 +58,25 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 		}
 		return ri - l > 2 && b - t > 2 ? { l, t, r: ri, b } : null;
 	};
+	const pads = (s: CSSStyleDeclaration) =>
+		[s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map((v) => parseFloat(v) || 0);
+	const ownText = (e: Element) =>
+		[...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim());
+	// #2130: a link or button that holds elements (a card) and paints no fill, border or shadow shows only its content:
+	// the padding it reserves for a control laid over it (a Kanban "Move to" gutter) is empty. Text leaves keep theirs.
+	const unpainted = (s: CSSStyleDeclaration) =>
+		/^transparent$|\b0\)$/.test(s.backgroundColor) &&
+		!/\(|[1-9]/.test(s.backgroundImage + s.borderWidth + s.boxShadow);
 	// Per line box: an inline element wrapping over two lines has a bounding rect that spans its neighbours.
-	const visibleRects = (e: Element) =>
-		(getComputedStyle(e).display === "inline"
-			? [...e.getClientRects()]
-			: [e.getBoundingClientRect()]
-		)
+	const visibleRects = (e: Element) => {
+		const s = getComputedStyle(e);
+		const bare = e.matches("a, button") && e.children.length > 0 && !ownText(e) && unpainted(s);
+		const [t, ri, b, l] = bare ? pads(s) : [0, 0, 0, 0];
+		return (s.display === "inline" ? [...e.getClientRects()] : [e.getBoundingClientRect()])
+			.map((r) => new DOMRect(r.left + l, r.top + t, r.width - l - ri, r.height - t - b))
 			.map((r) => clipRect(e, r))
 			.filter((x): x is Box => x !== null);
+	};
 	const label = (e: Element) =>
 		`${e.tagName.toLowerCase()}${e.classList[0] ? `.${e.classList[0]}` : ""}«${(e.textContent ?? "").trim().slice(0, 30)}»`;
 
@@ -81,7 +92,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 		(e) =>
 			(e as HTMLElement).offsetWidth > 0 &&
 			shown(e) &&
-			[...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()) &&
+			ownText(e) &&
 			!e.closest("pre, code, svg, [aria-hidden='true'], .ca-sr-only, .sr-only")
 	);
 	for (const e of textLeaves) {
@@ -176,16 +187,14 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 				"main button, main [role='button'], main input:not([type=hidden]), main select, .ca-cal__day"
 			),
 		]
-			.filter((e) => {
-				if (!shown(e) || e.closest("[aria-hidden='true'], .ca-sr-only, .sr-only")) return false;
-				const [w, h] = hitArea(e);
-				return Math.min(w, h) < min - 0.5;
-			})
+			.filter((e) => shown(e) && !e.closest("[aria-hidden='true'], .ca-sr-only, .sr-only"))
+			.map((e) => [e, hitArea(e)] as const)
+			.filter(([, [w, h]]) => Math.min(w, h) < min - 0.5)
 			.slice(0, 8)
-			.map((e) => {
-				const [w, h] = hitArea(e);
-				return `touch target < ${min}px: ${e.tagName.toLowerCase()}.${e.classList[0] ?? ""} ${Math.round(w)}×${Math.round(h)}`;
-			});
+			.map(
+				([e, [w, h]]) =>
+					`touch target < ${min}px: ${e.tagName.toLowerCase()}.${e.classList[0] ?? ""} ${Math.round(w)}×${Math.round(h)}`
+			);
 		issues.push(...small);
 	}
 
@@ -196,13 +205,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 			probe.style.cssText =
 				"position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
 			document.body.append(probe);
-			const ps = getComputedStyle(probe);
-			const safe = {
-				t: Number.parseFloat(ps.paddingTop) || 0,
-				r: Number.parseFloat(ps.paddingRight) || 0,
-				b: Number.parseFloat(ps.paddingBottom) || 0,
-				l: Number.parseFloat(ps.paddingLeft) || 0,
-			};
+			const [, safeR, safeB, safeL] = pads(getComputedStyle(probe));
 			probe.remove();
 			const startY = window.scrollY;
 			const content = [
@@ -251,7 +254,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 					if (cy < 0 || cy > window.innerHeight) continue;
 					const top = document.elementFromPoint(cx, cy);
 					const hidden =
-						cy > window.innerHeight - safe.b ||
+						cy > window.innerHeight - safeB ||
 						(top && top !== e && !e.contains(top) && !top.contains(e));
 					if (hidden) covered.add(e);
 					else free.add(e);
@@ -286,8 +289,8 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 					const flushL = strips.l.some((x) => Math.abs(b.l - x) < 0.5);
 					const flushR = strips.r.some((x) => Math.abs(b.r - x) < 0.5);
 					if (
-						(!flushL && b.l < edge + safe.l - 0.5) ||
-						(!flushR && b.r > window.innerWidth - edge - safe.r + 0.5)
+						(!flushL && b.l < edge + safeL - 0.5) ||
+						(!flushR && b.r > window.innerWidth - edge - safeR + 0.5)
 					) {
 						issues.push(`at the edge ${label(e)}: closer than ${edge}px to the viewport side`);
 						break;
@@ -297,12 +300,8 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 		}
 	}
 	if (options.headerBudget) {
-		const max =
-			typeof options.headerBudget === "number"
-				? options.headerBudget
-				: options.mobile
-					? 0.25
-					: 0.15;
+		const budget = options.headerBudget;
+		const max = typeof budget === "number" ? budget : options.mobile ? 0.25 : 0.15;
 		for (const shell of document.querySelectorAll(".ca-page-shell")) {
 			const frame = shell.querySelector(":scope > .ca-page-shell__frame");
 			if (!frame || !shown(shell)) continue;
