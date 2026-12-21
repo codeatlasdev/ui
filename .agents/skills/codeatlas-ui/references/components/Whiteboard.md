@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("Whiteboard")` (MCP) an
 | `label?` | `string` |  | Accessible name of the board. |
 | `readonly?` | `boolean` | `false` | Items cannot be added, moved or edited; the board still pans and zooms. |
 | `grid?` | `number` | `8` | Snap to this grid while dragging (world units). Default 8. |
-| `onchange?` | `(doc: CanvasDoc, previous: CanvasDoc) => void` |  |  |
+| `onchange?` | `(doc: CanvasDoc, previous: CanvasDoc, change: CanvasChange) => void` |  | The board changed: the new document, the one before, and what changed it (see `Canvas` `onchange`). |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class'>`
