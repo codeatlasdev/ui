@@ -19,7 +19,7 @@
 		"outlineNone": 1,
 		"why": "The dialog is the full-screen stage and takes focus on open (`initial: container`): a ring around the viewport at every keyboard open is noise. Its controls keep the ring, recoloured white with a scoped `--ca-edge-focus`."
 	},
-	"components/MasterDetail/MasterDetail.svelte": {
+	"components/MasterDetail/master-detail.css": {
 		"focus": 1,
 		"outlineNone": 2,
 		"why": "Two cues that are not a ring: the modal and drawer layers take focus on open (the ring belongs to what is inside), and the split handle shows keyboard focus as a 3px bar over its hairline (`::after`), because an outline around a 1px line is invisible."

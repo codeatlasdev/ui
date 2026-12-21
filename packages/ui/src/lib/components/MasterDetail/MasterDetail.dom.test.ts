@@ -8,6 +8,7 @@ import {
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { focusFirst } from "../../primitives/focus.js";
 import { layers } from "../../stores/layers.svelte.ts";
+import Basic from "./MasterDetail.test.svelte";
 import Harness from "./MasterDetailAside.test.svelte";
 
 afterEach(() => mock.restore());
@@ -87,6 +88,24 @@ describe("MasterDetail detailHeader and asideEmpty (#1813)", () => {
 		await until(() => pane("aside").open || null);
 		expect(pane("aside").querySelector("[data-testid='today']")).not.toBeNull();
 		expect(container.querySelector(".ca-md__grid")?.getAttribute("data-aside")).toBe("column");
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+});
+
+describe("MasterDetail layout stack (#2040)", () => {
+	it("narrow: the detail follows the list in place, no layer, focus stays", async () => {
+		const { container } = render(Basic, { width: "390px", layout: "stack" });
+		expect(pane("detail").open).toBe(false);
+		const row = byRole(container, "button", { name: "Open maria" });
+		row.focus();
+		await click(row);
+		await until(() => pane("detail").open || null);
+		expect(pane("detail").dataset.state).toBe("inline");
+		expect(pane("detail").getAttribute("aria-modal")).toBe("false");
+		expect(layers.modalOpen).toBe(false);
+		expect(document.activeElement).toBe(row);
+		expect(container.querySelectorAll("[data-testid='thread']")).toHaveLength(1);
+		expect(pane("detail").querySelector("button[aria-label='Back']")).toBeNull();
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 });

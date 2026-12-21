@@ -9,8 +9,9 @@
 		onback?: () => void;
 		history?: boolean;
 		resizable?: boolean;
+		layout?: "split" | "stack";
 	}
-	let { selected = $bindable(null), width = "100%", onback, history, resizable = false }: Props = $props();
+	let { selected = $bindable(null), width = "100%", onback, history, resizable = false, layout }: Props = $props();
 	const rows = ["maria", "joao", "ana"];
 	let mounts = $state(0);
 	function counted() {
@@ -20,7 +21,7 @@
 </script>
 
 <div style="width:{width};height:500px" data-testid="frame">
-	<MasterDetail bind:selected detailTitle={selected ? `Chat ${selected}` : ""} {onback} {history} {resizable} listWidth="18rem">
+	<MasterDetail bind:selected detailTitle={selected ? `Chat ${selected}` : ""} {onback} {history} {resizable} {layout} listWidth="18rem">
 		{#snippet master()}
 			<ul style="margin:0;padding:0;list-style:none">
 				{#each rows as id (id)}
