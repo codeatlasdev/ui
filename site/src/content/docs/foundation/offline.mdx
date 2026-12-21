@@ -111,7 +111,7 @@ createDataCache({ match: ["/app/"] });
   });
 </script>
 
-<ConnectionStatus {outbox} />
+<ConnectionStatus {outbox} probe={() => fetch("/me", { method: "HEAD" }).then((r) => r.status < 500)} />
 
 {#each outbox.items as item (item.id)}
   <article>
@@ -138,6 +138,8 @@ createDataCache({ match: ["/app/"] });
 
 <Props for="none" title="ConnectionStatus and SendState props" rows={[
   { name: "status (ConnectionStatus)", type: "'live' | 'reconnecting' | 'offline'", description: "The connection. Omit it and the banner follows the browser's `online` and `offline` events." },
+  { name: "probe (ConnectionStatus)", type: "() => Promise<boolean>", description: "Whether the app reaches its server: a Wi-Fi with no route still reports online. Runs on mount, when the network comes back and every probeEvery ms; false or a rejection shows the banner. Ignored with status." },
+  { name: "probeEvery (ConnectionStatus)", type: "number", default: "30000", description: "Milliseconds between two probes." },
   { name: "outbox / pending / syncing (ConnectionStatus)", type: "Outbox | number | boolean", description: "The queue the banner reports: pass the outbox, or the two numbers." },
   { name: "variant (ConnectionStatus)", type: "'inline' | 'banner'", default: "'banner'", description: "Layout of the banner." },
   { name: "status (SendState)", type: "'sending' | 'failed'", description: "Where the pending card is." },
