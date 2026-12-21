@@ -1,5 +1,6 @@
 import { unitTestEnv } from "../test/unit-tests.ts";
 import { isClean, markGated, treeOf } from "./gated.ts";
+import { type FailedStep, failureSummary, type Step } from "./validate-report.ts";
 
 // `bun run validate`: every gate CI's validate job runs, in parallel where they don't depend
 // on each other. Output of each step is buffered and printed only if it fails.
@@ -10,8 +11,6 @@ import { isClean, markGated, treeOf } from "./gated.ts";
 // The slowest step (unit tests, ~30 s) is queued first so it starts at once; nothing else waits for it.
 // Locally at most 4 steps run at once; CI runs the whole phase in parallel. `bun run validate` has a 90 s
 // budget (scripts/test/test-run.ts).
-
-type Step = { name: string; cmd: string[]; cwd?: string };
 
 const slowUnitFiles = () =>
 	[...new Bun.Glob("**/*.slow.ts").scanSync("packages/ui/tests")]
@@ -46,7 +45,9 @@ const phase1: Step[] = [
 	{ name: "size budget", cmd: ["bun", "run", "size"], cwd: "packages/ui" },
 ];
 
-async function run(step: Step): Promise<boolean> {
+const failed: FailedStep[] = [];
+
+async function run(step: Step): Promise<void> {
 	const start = performance.now();
 	const proc = Bun.spawn(step.cmd, {
 		cwd: step.cwd,
@@ -62,26 +63,28 @@ async function run(step: Step): Promise<boolean> {
 	const secs = ((performance.now() - start) / 1000).toFixed(1);
 	if (code === 0) {
 		console.log(`  ✓ ${step.name} (${secs}s)`);
-		return true;
+		return;
 	}
 	console.log(`  ✗ ${step.name} (${secs}s)\n${out}${err}`);
-	return false;
+	failed.push({ ...step, output: `${out}${err}` });
 }
 
 const start = performance.now();
-async function runPhase(phase: Step[]): Promise<boolean> {
+async function runPhase(phase: Step[]): Promise<void> {
 	let next = 0;
-	let ok = true;
 	const worker = async () => {
-		while (next < phase.length) if (!(await run(phase[next++]))) ok = false;
+		while (next < phase.length) await run(phase[next++]);
 	};
 	const limit = process.env.CI ? phase.length : 4;
 	await Promise.all(Array.from({ length: Math.min(limit, phase.length) }, worker));
-	return ok;
 }
 
 for (const phase of [phase0, phase1]) {
-	if (!(await runPhase(phase))) process.exit(1);
+	await runPhase(phase);
+	if (failed.length) {
+		console.error(failureSummary(failed));
+		process.exit(1);
+	}
 }
 console.log(`validate ok in ${((performance.now() - start) / 1000).toFixed(1)}s`);
 // A clean tree that passed is not validated again by the pre-push hook (scripts/workflow/pre-push.ts).
