@@ -17,14 +17,20 @@ The installed package outranks this file: `get_component("FeedList")` (MCP) answ
 | `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
 | `height?` | `string` | `'32rem'` | Height of the scrolling area (any CSS length). |
 | `announceDelay?` | `number` | `600` | Quiet period before a batch of arrivals is announced, in ms. |
+| `selectable?` | `boolean` | `false` | A listbox to pick one item from (a conversation list) instead of a feed to read. |
+| `selected?` | `string \| number \| null` | `null` | `bind:` With `selectable`: key of the selected item, or `null`. Bindable. |
+| `onselect?` | `(key: string \| number) => void` |  | With `selectable`: Enter or a click chose the item with this key (`selected` is already set). |
+| `frame?` | `boolean` | `true` | `false` drops the scroller's own border and radius, for a list inside a framed pane. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>`.; `empty`: Shown while there are no items.
+Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>` (an `option` when `selectable`). Nothing interactive inside an option.; `empty`: Shown while there are no items.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onselect'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__scroller`
+Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__pill` `ca-feed-list__scroller`
 
 Variables: `--ca-feed-list-h`
+
+Data attributes: `data-frame` (`none`), `data-highlighted`

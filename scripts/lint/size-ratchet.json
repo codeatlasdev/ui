@@ -111,7 +111,7 @@
 	"packages/ui/src/lib/components/EditableSection/EditableSection.svelte": 251,
 	"packages/ui/src/lib/components/EmojiPicker/EmojiPicker.svelte": 468,
 	"packages/ui/src/lib/components/EmptyState/EmptyState.svelte": 327,
-	"packages/ui/src/lib/components/FeedList/FeedList.svelte": 232,
+	"packages/ui/src/lib/components/FeedList/FeedList.svelte": 229,
 	"packages/ui/src/lib/components/FileUpload/FileUpload.svelte": 544,
 	"packages/ui/src/lib/components/HoverCard/HoverCard.svelte": 207,
 	"packages/ui/src/lib/components/InstallPrompt/InstallPrompt.svelte": 274,

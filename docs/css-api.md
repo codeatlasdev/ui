@@ -662,9 +662,9 @@ The list is a container (`ca-editable-list`): the tag hides under 480px of its o
 
 ## FeedList
 
-`.ca-feed-list` `.ca-feed-list__empty` `.ca-feed-list__end` `.ca-feed-list__frame` `.ca-feed-list__item` `.ca-feed-list__scroller`
+`.ca-feed-list` `.ca-feed-list__empty` `.ca-feed-list__end` `.ca-feed-list__frame` `.ca-feed-list__item` `.ca-feed-list__pill` `.ca-feed-list__scroller`
 
-Scoped variable: `--ca-feed-list-h` (height of the scrolling area, set by the `height` prop). The scrolling element is `role="feed"`; each `.ca-feed-list__item` is an `<article>`.
+Scoped variable: `--ca-feed-list-h` (height of the scrolling area, set by the `height` prop). The scrolling element is `role="feed"`; each `.ca-feed-list__item` is an `<article>`. With `selectable` it is `role="listbox"` and each item a `role="option"` with `aria-selected`; the active row carries `data-highlighted`. `data-frame="none"` (`frame={false}`) on the scroller drops its border.
 
 ## NewItemsPill
 
