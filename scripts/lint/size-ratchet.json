@@ -211,7 +211,7 @@
 	"packages/ui/src/lib/state/persisted.svelte.ts": 413,
 	"packages/ui/src/lib/state/seed.svelte.ts": 142,
 	"packages/ui/src/lib/state/timed.svelte.ts": 112,
-	"packages/ui/src/lib/static/blocks.ts": 320,
+	"packages/ui/src/lib/static/blocks.ts": 270,
 	"packages/ui/src/lib/static/carousel.ts": 197,
 	"packages/ui/src/lib/stores/bar-insets.svelte.ts": 135,
 	"packages/ui/src/lib/stores/color-scheme.svelte.ts": 136,

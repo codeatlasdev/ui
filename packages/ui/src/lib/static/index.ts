@@ -11,12 +11,10 @@ export {
 	enhanceForm,
 } from "../forms/enhance-form.js";
 export { announce, type Politeness } from "../utils/announce.js";
+export { type CardGridOptions, type CardItem, cardGrid } from "./cards.js";
 export {
-	type CardGridOptions,
-	type CardItem,
 	type ContactCard,
 	type ContactCardsOptions,
-	cardGrid,
 	contactCards,
 	type FaqOptions,
 	type FooterOptions,
