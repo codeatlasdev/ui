@@ -36,10 +36,27 @@ A handle is a WAI-ARIA window splitter: `role="separator"`, focusable, with `ari
 
 `persist="key"` saves `{ panelId: percent }` in `localStorage` when a drag or key press settles and restores it on mount. A stored layout that does not name exactly the panels on screen is ignored, so adding a panel never breaks a returning user. Panel ids are therefore part of the key: keep them stable. `onlayout` receives the same sizes without storage, for your own persistence.
 
+## Your own store
+
+An app that keeps its layout in its own settings (per project, synced, a "Reset layout" command) binds `sizes`, percentages in panel order, and leaves `persist` out, so nothing is written to `localStorage`. Writing `sizes` from code moves the panels at once, without an animation. That restores a saved layout and resets it to the defaults. A drag or a key press writes it back. `onlayoutchange` fires on every step of a drag, for work that must follow the boundary in the same frame (resizing a native view). `onlayout` fires once, when the drag settles.
+
+```svelte
+<ResizablePanels label="Workspace" bind:sizes={settings.layout} onlayoutchange={(s) => terminal.fit(s[2])}>
+  <ResizablePanel id="files" defaultSize={20}>…</ResizablePanel>
+  <ResizableHandle label="Resize files" />
+  <ResizablePanel id="editor">…</ResizablePanel>
+  <ResizableHandle label="Resize terminal" />
+  <ResizablePanel id="terminal" defaultSize={25}>…</ResizablePanel>
+</ResizablePanels>
+<button onclick={() => (settings.layout = [20, 55, 25])}>Reset layout</button>
+```
+
 <Props for="ResizablePanels" rows={[
   { name: "direction", type: "'horizontal' | 'vertical'", default: "'horizontal'", description: "Side by side, or stacked." },
   { name: "label", type: "string", default: "undefined", description: "Accessible name of the group." },
-  { name: "persist", type: "string", default: "undefined", description: "localStorage key for the layout." },
+  { name: "sizes", type: "number[]", default: "undefined", description: "Bindable. Sizes in percent, in panel order: write them to drive the layout from your own store." },
+  { name: "persist", type: "string", default: "undefined", description: "localStorage key for the layout. Omit it to store nothing." },
+  { name: "onlayoutchange", type: "(sizes: number[]) => void", default: "undefined", description: "Sizes on every step of a drag or key press, before it settles." },
   { name: "onlayout", type: "(sizes: number[]) => void", default: "undefined", description: "Sizes in percent, in panel order, when a drag or key press settles." },
   { name: "onoverflow", type: "(overflow: boolean) => void", default: "undefined", description: "Called when the panels' minimums stop (true) or start again (false) fitting the group, which then carries data-overflow: the cue to switch to a drawer or master/detail, by the group's own size." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },

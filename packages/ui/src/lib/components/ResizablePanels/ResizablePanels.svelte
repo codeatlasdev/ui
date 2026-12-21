@@ -2,8 +2,9 @@
   import { setContext, untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { storageGet, storageSet } from '../../utils/local-storage.js';
-  import { fit, moveBoundary, normalize, resolveSpecs, SPLITTER_KEY, type PanelSpec, type SplitterContext } from './splitter.js';
+  import { controlled, fromDefaults, rounded, save, stored } from './layout-store.js';
+  import './resizable-panels.css';
+  import { fit, moveBoundary, resolveSpecs, SPLITTER_KEY, type PanelSpec, type SplitterContext } from './splitter.js';
 
   /**
    * ResizablePanels — a group of panels split by draggable, keyboard-operable window splitters.
@@ -23,10 +24,18 @@
     direction?: 'horizontal' | 'vertical';
     /** Accessible name of the group. */
     label?: string;
-    /** `localStorage` key: the layout is saved there when a drag or key press settles and restored on mount. */
+    /**
+     * Bindable: the sizes in percent, in panel order. Pass them to drive the layout from your own store (restore it,
+     * reset it from a menu); they apply at once, without an animation. Without them the layout starts from `persist`,
+     * else the panels' `defaultSize`.
+     */
+    sizes?: number[];
+    /** `localStorage` key: the layout is saved there when a drag or key press settles and restored on mount. Omit it to keep nothing. */
     persist?: string;
     /** Called with the sizes (percent, in panel order) when a drag or key press settles. */
     onlayout?: (sizes: number[]) => void;
+    /** Called with the sizes on every step of a drag or key press, before it settles (a native view resized in the same frame). */
+    onlayoutchange?: (sizes: number[]) => void;
     /**
      * Called when the panels' minimums stop (or start again) fitting the group, which then also carries
      * `data-overflow`: the cue to switch to a drawer or master/detail, decided by the group's own size (#996).
@@ -39,8 +48,10 @@
   let {
     direction = 'horizontal',
     label,
+    sizes = $bindable(),
     persist,
     onlayout,
+    onlayoutchange,
     onoverflow,
     class: className = '',
     children,
@@ -49,7 +60,8 @@
 
   let root = $state<HTMLElement>();
   let specs = $state<PanelSpec[]>([]);
-  let sizes = $state<number[]>([]);
+  /** The layout in use; `sizes` (the prop) mirrors it both ways. */
+  let layout = $state<number[]>([]);
   // Where each panel starts; stored layouts override it on first registration pass.
   const initial = new Map<string, number>();
   let dragging = $state(false);
@@ -79,8 +91,8 @@
 
   // A size change of the group (or a new panel) can leave a panel under its px minimum: fit the sizes again.
   $effect(() => {
-    const next = fit(untrack(() => sizes), limits);
-    if (next.some((n, i) => Math.abs(n - (untrack(() => sizes)[i] ?? 0)) > 1e-6)) sizes = next;
+    const next = fit(untrack(() => layout), limits);
+    if (next.some((n, i) => Math.abs(n - (untrack(() => layout)[i] ?? 0)) > 1e-6)) setLayout(next);
   });
 
   let reported = false;
@@ -90,34 +102,26 @@
     untrack(() => onoverflow?.(overflow));
   });
 
-  const stored = $derived.by<Record<string, number> | null>(() => {
-    if (!persist) return null;
-    const v = storageGet<unknown>(persist, null);
-    return v && typeof v === 'object' ? (v as Record<string, number>) : null;
+  function setLayout(next: number[]) {
+    layout = next;
+    sizes = rounded(next);
+  }
+
+  // The app wrote `sizes` (restore, reset): apply it when it differs from the layout in use.
+  $effect(() => {
+    const next = controlled(sizes, specs);
+    if (next && next.some((n, i) => Math.abs(n - (untrack(() => layout)[i] ?? 0)) > 0.005)) layout = next;
   });
 
   function seed(next: PanelSpec[]) {
-    // A stored layout wins only when it names exactly these panels.
-    const fromStore =
-      stored &&
-      next.length === Object.keys(stored).length &&
-      next.every((s) => Number.isFinite(stored[s.id]));
-    if (fromStore) {
-      sizes = normalize(next.map((s) => stored![s.id]));
-      return;
-    }
-    // Panels with a defaultSize keep it; the others split what is left.
-    const given = next.map((s) => initial.get(s.id));
-    const taken = given.reduce<number>((sum, n) => sum + (n !== undefined && !Number.isNaN(n) ? n : 0), 0);
-    const open = given.filter((n) => n === undefined || Number.isNaN(n)).length;
-    const share = open ? Math.max(0, 100 - taken) / open : 0;
-    sizes = normalize(given.map((n) => (n === undefined || Number.isNaN(n) ? share : n)));
+    // The app's sizes win, then a stored layout naming exactly these panels, then the defaults.
+    setLayout(controlled(untrack(() => sizes), next) ?? stored(persist, next) ?? fromDefaults(next.map((s) => initial.get(s.id) ?? NaN)));
   }
 
   function emit() {
-    const out = sizes.map((n) => Math.round(n * 100) / 100);
+    const out = rounded(layout);
     onlayout?.(out);
-    if (persist) storageSet(persist, Object.fromEntries(specs.map((s, i) => [s.id, out[i]])));
+    if (persist) save(persist, specs, out);
   }
 
   const ctx: SplitterContext = {
@@ -134,7 +138,7 @@
         seed(specs);
       };
     },
-    size: (id) => sizes[specs.findIndex((s) => s.id === id)] ?? 0,
+    size: (id) => layout[specs.findIndex((s) => s.id === id)] ?? 0,
     panelId: (i) => specs[i]?.id,
     panelDomId: (i) => {
       const id = specs[i]?.id;
@@ -146,12 +150,13 @@
       if (!a || !b) return { min: 0, max: 100 };
       const la = limits[i] ?? a;
       const lb = limits[i + 1] ?? b;
-      const pair = (sizes[i] ?? 0) + (sizes[i + 1] ?? 0);
+      const pair = (layout[i] ?? 0) + (layout[i + 1] ?? 0);
       return { min: Math.max(la.min, pair - lb.max), max: Math.min(la.max, pair - lb.min) };
     },
-    value: (i) => sizes[i] ?? 0,
+    value: (i) => layout[i] ?? 0,
     resizeTo(i, percent, settle) {
-      sizes = moveBoundary(sizes, limits, i, percent);
+      setLayout(moveBoundary(layout, limits, i, percent));
+      onlayoutchange?.(rounded(layout));
       if (settle) emit();
     },
     commit: emit,
@@ -184,18 +189,3 @@
 >
   {@render children?.()}
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-resizable {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      min-width: 0;
-      min-height: 0;
-    }
-    .ca-resizable[data-direction='vertical'] { flex-direction: column; }
-    .ca-resizable[data-dragging] { user-select: none; }
-}
-</style>
