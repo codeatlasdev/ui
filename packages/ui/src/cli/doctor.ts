@@ -7,6 +7,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
 import { optionalPeerFindings, sheetFindings } from "./doctor-imports.ts";
+import { spaFindings } from "./doctor-spa.ts";
+import { hookFindings, viewportFinding, wiringFindings } from "./doctor-wiring.ts";
 import { detectFramework } from "./init.ts";
 import { isHiddenOrVendor, lineOf, relPosix, walkFiles } from "./paths.ts";
 
@@ -63,77 +65,6 @@ function peerFindings(deps: Record<string, string>, installed: (n: string) => st
 			fix: "bun add @sveltejs/kit@^2.12 (or ^3)",
 		});
 	return out;
-}
-
-function read(root: string, path: string): string | null {
-	const file = join(root, path);
-	return existsSync(file) ? readFileSync(file, "utf8") : null;
-}
-
-function wiringFindings(root: string, files: string[]): Finding[] {
-	const out: Finding[] = [];
-	const fix = "bunx @codeatlasdev/ui init --write";
-	const vite = read(root, "vite.config.ts") ?? read(root, "vite.config.js");
-	if (vite !== null && !vite.includes("caThemePlugin"))
-		out.push({
-			id: "wiring-vite",
-			level: "error",
-			message:
-				"vite config does not register caThemePlugin (no anti-FOUC script, no ssr.noExternal)",
-			fix,
-			file: "vite.config.ts",
-		});
-	const hooks = read(root, "src/hooks.server.ts") ?? read(root, "src/hooks.server.js");
-	if (hooks !== null) {
-		if (!hooks.includes("caThemeHandle"))
-			out.push({
-				id: "wiring-hook",
-				level: "error",
-				message: "hooks.server does not export handle with caThemeHandle",
-				fix,
-				file: "src/hooks.server.ts",
-			});
-		if (!/export const handleError/.test(hooks) && !hooks.includes("createErrorHandler"))
-			out.push({
-				id: "wiring-handle-error",
-				level: "error",
-				message:
-					"hooks.server does not export handleError (server errors reach the client unsanitized)",
-				fix,
-				file: "src/hooks.server.ts",
-			});
-	}
-	const hasCss = files.some(
-		(f) =>
-			/\.(svelte|ts|js|astro|css)$/.test(f) &&
-			readFileSync(f, "utf8").includes("@codeatlasdev/ui/styles/")
-	);
-	if (!hasCss)
-		out.push({
-			id: "wiring-css",
-			level: "error",
-			message: "no file imports @codeatlasdev/ui/styles/global.css",
-			fix: 'add import "@codeatlasdev/ui/styles/global.css" to the root layout',
-		});
-	return out;
-}
-
-function viewportFinding(root: string): Finding[] {
-	const html = read(root, "src/app.html");
-	if (html === null) return [];
-	const m = html.match(/<meta[^>]*name=["']viewport["'][^>]*>/);
-	if (!m || m.index === undefined || m[0].includes("viewport-fit=cover")) return [];
-	return [
-		{
-			id: "viewport-fit",
-			level: "warn",
-			message:
-				"the viewport meta has no viewport-fit=cover, so the --ca-safe-* tokens stay 0 (content sits under the notch)",
-			fix: 'use content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"',
-			file: "src/app.html",
-			line: lineOf(html, m.index),
-		},
-	];
 }
 
 /** `html { font-size }` or `:root { font-size }` in app CSS rescales every rem token of the kit (#351). */
@@ -308,7 +239,8 @@ export function runDoctor(
 			{
 				id: "no-framework",
 				level: "error",
-				message: "not a SvelteKit or Astro project (no @sveltejs/kit or astro dependency)",
+				message:
+					"not a SvelteKit, Astro or Vite + Svelte project (no @sveltejs/kit, astro, or svelte and vite dependency)",
 				fix: "run doctor in the app directory",
 			},
 		];
@@ -325,7 +257,9 @@ export function runDoctor(
 	const findings = [
 		...peerFindings(deps, installed),
 		...optionalPeerFindings(files, root),
-		...(framework === "sveltekit" ? wiringFindings(root, files) : []),
+		...(framework === "astro" ? [] : wiringFindings(root, files)),
+		...(framework === "sveltekit" ? hookFindings(root) : []),
+		...(framework === "vite-spa" ? spaFindings(root, files) : []),
 		...viewportFinding(root),
 		...rootFontFindings(files, root),
 		...sheetFindings(files, root, sheetOf),
