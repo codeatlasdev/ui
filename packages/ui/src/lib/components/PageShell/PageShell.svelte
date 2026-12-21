@@ -2,7 +2,7 @@
   import './page-shell.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import PageBack from './PageBack.svelte';
-  import { untrack, type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { asideColumn, asideTop, type PageAsideProps } from '../../utils/aside.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -12,16 +12,12 @@
   import type { IconSource } from '../../types.js';
   import IconSlot from '../IconSlot.svelte';
   import Badge from '../Badge/Badge.svelte';
-  import { Ellipsis } from '@lucide/svelte';
   import '../page-title.css';
   import { devWarn } from '../../utils/dev-warn.js';
   import Chip from '../Chip/Chip.svelte';
   import PageFilters from './PageFilters.svelte';
   import PageTitle from './PageTitle.svelte';
-  import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
-  import IconButton from '../Button/IconButton.svelte';
-  import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
-  import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
+  import PageActions from './PageActions.svelte';
   const t = useMessages(pageShell);
 
   /** Other attributes go to the root `<div>`. */
@@ -41,6 +37,13 @@
     count?: number | string;
     /** Anything else inline with the title, after the count (a status badge, a filter chip). */
     titleExtra?: Snippet;
+    /**
+     * Menu items (`DropdownMenuItem`, `DropdownMenuRadioGroup`…) behind a quiet chevron glued to the title: pick
+     * the pipeline, board or section the page shows. The chevron is named by `titleMenuLabel`.
+     */
+    titleMenu?: Snippet;
+    /** Accessible name of the `titleMenu` chevron. Default: "{title} options" (localized). */
+    titleMenuLabel?: string;
     /** Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. */
     display?: boolean;
     description?: string;
@@ -117,7 +120,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, count, titleExtra, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
@@ -129,8 +132,6 @@
     if (!compact) return;
     if (description && description.length > 80)
       devWarn('page-shell-compact-description', `<PageShell density="compact"> description is over 80 characters: it is the title's tooltip, keep it to one short line.`);
-    if (actionsEl && actionsEl.querySelectorAll('.ca-btn--filled').length > 1)
-      devWarn('page-shell-compact-filled', '<PageShell density="compact"> has more than one filled action: keep one filled action per header, the others ghost or in the More menu.');
   });
 
   // Only caller-supplied values become inline vars; the defaults live in the stylesheet as tokens.
@@ -138,50 +139,6 @@
     [maxWidth ? `--ps-max:${maxWidth}` : '', contentMaxWidth ? `--ca-reading-width:${contentMaxWidth}` : '', gap !== undefined ? `--ps-gap:${gap}px` : '', style].filter(Boolean).join(';') || undefined,
   );
 
-  // Actions: a `data-priority="primary"` child never leaves the row; the others move into a More menu
-  // when the row is too narrow (same mechanics as `Toolbar overflow="menu"`). With no primary
-  // action nothing is prioritised: nothing collapses and the actions wrap onto more lines.
-  let actionsEl = $state<HTMLElement | null>(null);
-  let collapses = $state(false);
-  let moved = $state.raw<MovedItem[]>([]);
-
-  const isPrimary = (el: HTMLElement) => el.dataset.priority === 'primary' || el.querySelector('[data-priority="primary"]') !== null;
-
-  // Whether the actions hold a primary one is read from the DOM, since the snippet is opaque.
-  $effect(() => {
-    const row = actionsEl;
-    if (!row) return;
-    const sync = () => (collapses = overflowItems(row).some(isPrimary));
-    sync();
-    const mo = new MutationObserver(sync);
-    mo.observe(row, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-priority'] });
-    return () => mo.disconnect();
-  });
-
-  $effect(() => {
-    const row = actionsEl;
-    if (!collapses || !row) {
-      moved = [];
-      return;
-    }
-    const layout = () => {
-      const next = layoutOverflow(row, {
-        trigger: row.querySelector<HTMLElement>(':scope > .ca-page-shell__more'),
-        previous: untrack(() => moved),
-      });
-      if (next) moved = next;
-    };
-    layout();
-    // The row is content-sized, so it does not resize when the header gains room: watch the header too.
-    const stopRow = observeOverflow(row, () => overflowItems(row), layout);
-    const header = row.parentElement;
-    const ro = new ResizeObserver(layout);
-    if (header) ro.observe(header);
-    return () => {
-      stopRow();
-      ro.disconnect();
-    };
-  });
 </script>
 
 <!-- The shell is the page's scroll container, named by its title. Focusable in the server
@@ -208,7 +165,7 @@
         <span class="ca-page-shell__icon" aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
-        <PageTitle id={titleId} {title} {count} {titleExtra} {display} {subtitle} {description} {compact} />
+        <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />
         {#if status || statusSkeleton}
           <div class="ca-page-shell__status" role="group" aria-label={t().pageShell.status} use:scrollFocusable>
             {#if statusSkeleton > 0}
@@ -219,25 +176,7 @@
           </div>
         {/if}
       </div>
-      {#if actions}
-        <div bind:this={actionsEl} class="ca-page-shell__actions" data-collapse={collapses ? '' : undefined}>
-          {@render actions()}
-          {#if collapses}
-            <span class="ca-page-shell__more">
-              <DropdownMenu align="end">
-                {#snippet triggerChild(props)}
-                  <IconButton {...props} variant="ghost" size="sm" aria-label={t().pageShell.more}>
-                    <Ellipsis size={16} />
-                  </IconButton>
-                {/snippet}
-                {#each moved as item (item.el)}
-                  <DropdownMenuItem disabled={item.disabled} onclick={item.activate}>{item.label}</DropdownMenuItem>
-                {/each}
-              </DropdownMenu>
-            </span>
-          {/if}
-        </div>
-      {/if}
+      {#if actions}<PageActions {actions} {compact} />{/if}
       {#if filters || view}
         <div class="ca-page-shell__tools">
           {#if filters}

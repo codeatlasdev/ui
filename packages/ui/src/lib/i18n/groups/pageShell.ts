@@ -17,6 +17,8 @@ export const pageShell = defineGroup("pageShell", {
 		clearFilters: "Clear filters",
 		/** Footer of the `filters` panel: closes it. */
 		done: "Done",
+		/** Name of the `titleMenu` chevron beside the page title. */
+		titleMenu: (title: string) => `${title} options`,
 	},
 	"pt-BR": {
 		aside: "Barra lateral da página",
@@ -27,5 +29,6 @@ export const pageShell = defineGroup("pageShell", {
 		activeFilters: "Filtros ativos",
 		clearFilters: "Limpar filtros",
 		done: "Concluir",
+		titleMenu: (title: string) => `Opções de ${title}`,
 	},
 });

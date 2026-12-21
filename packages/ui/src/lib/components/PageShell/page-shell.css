@@ -80,6 +80,8 @@
     .ca-page-shell__heading > .ca-page-shell__title { margin: 0; }
     .ca-page-shell__count,
     .ca-page-shell__extra { display: inline-flex; align-items: center; flex-shrink: 0; }
+    /* `titleMenu`: a quiet chevron glued to the title, pulled into the heading's gap. */
+    .ca-page-shell__title-menu { display: inline-flex; align-items: center; flex-shrink: 0; margin-inline-start: calc(var(--ca-space-1) * -1); }
 
     .ca-page-shell__title--display {
       font-size: var(--ca-font-size-display-3);
