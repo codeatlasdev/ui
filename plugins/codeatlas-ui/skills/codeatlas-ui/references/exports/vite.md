@@ -241,13 +241,14 @@ function startupImageSvg(rendered: string, width: number, height: number, surfac
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
 | `GenerateBrandOptions` | `interface GenerateBrandOptions { mark?: string; brand?: BrandDefinition; pwa?: BrandPwaOptions; theme: ThemeOptions; outDir: string; base?: string; name?: string; shortName?: string; tint?: string; manifest?: BrandManifestOptions; }` |  |
 | `OgCardOptions` | `interface OgCardOptions { title: string; description?: string; eyebrow?: string; siteName: string; mark: string; colors: { ink: string; spark: string; surface: string }; css?: string; fontFamily?: string; lang?: string; }` |  |
+| `Prepaint` | `interface Prepaint { attributes?: Record<string, string>; classes?: string[]; script?: string; }` | What an app adds to the theme init script (#1795): a desktop shell decides its window chrome, platform classes and surface style before the first frame, in the same script as the kit, so it never keeps a copy of that script. |
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `ResolvedBrand` | `interface ResolvedBrand { light: BrandColors; dark: BrandColors; }` |  |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `StartupImageEntry` | `interface StartupImageEntry extends BrandStartupImage { width: number; height: number; ratio: number; scheme: "light" \| "dark"; pixelWidth: number; pixelHeight: number; name: string; }` | One iOS startup image: what to draw (`pixelWidth` x `pixelHeight`, in `scheme`) and the `<link>` that picks it. |
 | `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
-| `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
+| `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition> & { prepaint?: Prepaint };` | Options for themeHead / caThemeHandle / caThemePlugin: the theme, and what the app adds to its init script. |
 
 ### BrandAssets
 
@@ -373,6 +374,14 @@ function startupImageSvg(rendered: string, width: number, height: number, surfac
 | `css?` | `string` | Extra CSS for the document, typically `@font-face` rules or the app's stylesheet text. Fonts must be embedded (`data:` URLs) for renders to match across machines. |
 | `fontFamily?` | `string` | `font-family` stack. @default system sans-serif |
 | `lang?` | `string` | BCP 47 tag for `<html lang>`: drives hyphenation and CJK/locale font selection. @default "en" |
+
+### Prepaint
+
+| Field | Type | Notes |
+|---|---|---|
+| `attributes?` | `Record<string, string>` | Set on `<html>` before the first paint, after the kit's own: `{ "data-style": "solid" }` forces a style. |
+| `classes?` | `string[]` | Added to `<html>` before the first paint: `["custom-chrome"]`. |
+| `script?` | `string` | JavaScript run in the same script, with `html` (the `<html>` element) in scope, after the scheme, preset and style are applied: a platform probe that adds its own classes. A throw is caught and leaves the rest of the script working. |
 
 ### PresetDefinition
 

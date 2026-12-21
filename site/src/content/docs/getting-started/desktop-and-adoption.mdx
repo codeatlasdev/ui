@@ -15,6 +15,27 @@ The kit does not need SvelteKit: [Installation](/docs/getting-started/installati
 - **Drag regions.** Put the shell's drag attribute (`data-tauri-drag-region` in Tauri, `-webkit-app-region: drag` in Electron) on your own title-bar element, never on a control: buttons inside it need `no-drag`.
 - **Pointer and keyboard.** Under a fine pointer controls stay compact; touch targets grow to `--ca-touch-target` only on `(pointer: coarse)`, so the same build fits a tablet.
 
+### Before the first frame
+
+A shell decides some things before the first paint: is the window opaque, does the page draw the title bar, which platform is it. Put them in the theme's `prepaint`, and the kit's init script applies them in the same pass as the scheme, preset and focus tracking. Never replace that script with a copy of your own: each kit release changes it.
+
+```ts
+// src/lib/theme.ts
+import type { ThemeOptions } from "@codeatlasdev/ui/vite";
+
+export const theme: ThemeOptions = {
+  defaultStyle: "solid",
+  prepaint: {
+    attributes: { "data-window": "opaque" },
+    classes: ["custom-chrome"],
+    // runs with `html` in scope, after the scheme and preset; a throw is caught
+    script: "if (/Linux/.test(navigator.userAgent)) html.classList.add('linux');",
+  },
+};
+```
+
+`attributes` are set after the kit's own, so `"data-style": "solid"` forces a style over the stored choice. Values are escaped into the script; a name that is not an attribute or class name stops the build with that name.
+
 ## Adopting the kit in an app with its own tokens
 
 A big-bang theme switch is rarely possible. Adopt one component at a time:

@@ -9,6 +9,9 @@ import {
 } from "../../theme/define.js";
 import { PAGE_DARK_ATTR, PAGE_LIGHT_ATTR } from "../../theme/page-theme-color.js";
 import { lowPerformance, PERF_PREFERENCES } from "../../utils/perf.js";
+import { type Prepaint, prepaintScript } from "./prepaint.js";
+
+export type { Prepaint };
 
 declare global {
 	interface Window {
@@ -17,8 +20,8 @@ declare global {
 	}
 }
 
-/** Options for themeHead / caThemeHandle / caThemePlugin. */
-export type ThemeOptions = Partial<ThemeDefinition>;
+/** Options for themeHead / caThemeHandle / caThemePlugin: the theme, and what the app adds to its init script. */
+export type ThemeOptions = Partial<ThemeDefinition> & { prepaint?: Prepaint };
 
 /** `id` of the inline theme-init `<script>`; used to detect that the theme is already injected. */
 export const CA_THEME_MARKER = "ca-theme-init";
@@ -56,7 +59,9 @@ function oneLine(parts: TemplateStringsArray, ...values: unknown[]): string {
  *
  * Storage keys must stay in sync with color-scheme.svelte.ts.
  */
-export function themeScript(options: ThemeOptions | ResolvedTheme = {}): string {
+export function themeScript(
+	options: ThemeOptions | (ResolvedTheme & Pick<ThemeOptions, "prepaint">) = {}
+): string {
 	const t = "known" in options ? options : defineTheme(options);
 	const rt: ThemeRuntime = {
 		known: t.known,
@@ -110,7 +115,7 @@ try{var x=JSON.parse(rd('ca-runtime-tokens')),c='';
 function fm(v){h.setAttribute('data-ca-focus',v)}
 w.addEventListener('pointerdown',function(){fm('pointer')},!0);
 w.addEventListener('keydown',function(e){e.metaKey||e.ctrlKey||e.altKey||fm('keyboard')},!0);
-requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('ca-init')})});
+${prepaintScript(options.prepaint)}requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('ca-init')})});
 }catch(e){}})();`;
 }
 
@@ -130,5 +135,6 @@ export function themeHead(options: ThemeOptions = {}): string {
 	const t = defineTheme(options);
 	const css = themeCSS(t);
 	const style = css ? `<style id="ca-theme">${css}</style>` : "";
-	return `${fontPreloads(t)}${style}<script id="${CA_THEME_MARKER}">${themeScript(t)}</script>`;
+	const script = themeScript({ ...t, prepaint: options.prepaint });
+	return `${fontPreloads(t)}${style}<script id="${CA_THEME_MARKER}">${script}</script>`;
 }
