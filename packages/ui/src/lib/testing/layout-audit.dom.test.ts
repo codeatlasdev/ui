@@ -39,6 +39,35 @@ afterEach(() => {
 	document.body.replaceChildren();
 });
 
+describe("auditLayout: rows skipped by content-visibility (#1863)", () => {
+	it("pairs no row the browser skipped, and still pairs rows it rendered", () => {
+		document.body.innerHTML = `<main>${["a", "b", "c", "d"].map((id) => `<button id="${id}" style="opacity:1;display:block">Row ${id}</button>`).join("")}</main>`;
+		const [a, b, c, d] = ["a", "b", "c", "d"].map((id) => document.getElementById(id) as Element);
+		// a and b render and overlap; c and d are off-screen rows: the browser skipped them, and their placeholder
+		// boxes (contain-intrinsic-size) overlap too, but nothing is painted there. `main` gets the page's box: happy-dom
+		// computes no `overflow`, which the audit reads as a clipping ancestor.
+		layout(
+			new Map([
+				[document.querySelector("main") as Element, { top: 0, h: PAGE }],
+				[a, { top: 100, h: 44 }],
+				[b, { top: 120, h: 44 }],
+				[c, { top: 900, h: 44 }],
+				[d, { top: 920, h: 44 }],
+			]),
+			document.createElement("nav")
+		);
+		const skipped = new Set([c, d]);
+		spyOn(Element.prototype, "checkVisibility").mockImplementation(function (
+			this: Element,
+			o?: CheckVisibilityOptions
+		) {
+			return !(o?.contentVisibilityAuto && skipped.has(this));
+		});
+		const overlaps = auditLayout({ scope: "main" }).filter((i) => i.startsWith("overlap"));
+		expect(overlaps).toEqual(["overlap button«Row a» × button«Row b»"]);
+	});
+});
+
 describe("auditLayout composition: covered (#1828)", () => {
 	it("reports only a control the bar covers wherever the scroll shows it", () => {
 		// `opacity: 1` as a browser computes it: happy-dom leaves it empty, which the audit reads as transparent.
