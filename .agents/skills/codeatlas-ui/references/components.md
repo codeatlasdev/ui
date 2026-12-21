@@ -231,6 +231,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.0.
 | [PageFrame](./components/PageFrame.md) | `@codeatlasdev/ui` |  |
 | [PageShell](./components/PageShell.md) | `@codeatlasdev/ui` |  |
 | [Pagination](./components/Pagination.md) | `@codeatlasdev/ui` |  |
+| [Palette](./components/Palette.md) | `@codeatlasdev/ui/canvas/flow` |  |
 | [Panel](./components/Panel.md) | `@codeatlasdev/ui` |  |
 | [PanelNavItem](./components/PanelNavItem.md) | `@codeatlasdev/ui` |  |
 | [PasswordStrength](./components/PasswordStrength.md) | `@codeatlasdev/ui` |  |

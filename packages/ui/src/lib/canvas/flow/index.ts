@@ -12,4 +12,6 @@ export type {
 export { checkConnection, defineBlocks, portsOf, validTargets } from "./blocks.js";
 export type { FlowIssue } from "./FlowEditor.svelte";
 export { default as FlowEditor } from "./FlowEditor.svelte";
+export type { PaletteItem } from "./Palette.svelte";
+export { default as Palette } from "./Palette.svelte";
 export { flowStart, placeFree } from "./start.js";
