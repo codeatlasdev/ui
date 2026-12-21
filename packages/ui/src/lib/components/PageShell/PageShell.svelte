@@ -1,9 +1,10 @@
 <script lang="ts">
+  import './page-shell.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import PageBack from './PageBack.svelte';
   import { untrack, type Snippet } from 'svelte';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
-  import { asideColumn, type AsideKind } from '../../utils/aside.js';
+  import { asideColumn, asideTop, type PageAsideProps } from '../../utils/aside.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { pageShell } from '../../i18n/groups/pageShell.js';
   import { provideSectionHeadingLevel } from './heading-context.js';
@@ -24,7 +25,7 @@
   const t = useMessages(pageShell);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex'>, PageAsideProps {
     /** `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. @default true */
     scroll?: boolean;
     title?: string;
@@ -104,29 +105,15 @@
     /** Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over. */
     onback?: (e: MouseEvent) => void;
     /**
-     * Companion column (in-page index, summary, help, preview). Next to the content (sticky) when
-     * the shell is wide enough, after the content below that. Rendered as `<aside>`.
+     * The page's own header row (a one-line work-screen header, tabs, a toolbar), after the built-in
+     * one: it spans the page, so the `aside` starts under it, beside the first row of content (#1831).
      */
-    aside?: Snippet;
-    /** Accessible name of the `<aside>` landmark. Defaults to "Page sidebar" (localized). */
-    asideLabel?: string;
-    /** Width of the aside column (any CSS length). Default `17rem` (`--ca-aside-width`). */
-    asideWidth?: string;
-    /**
-     * What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split,
-     * 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins.
-     */
-    asideKind?: AsideKind;
-    /**
-     * Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and
-     * bounds it to the screen: an aside taller than that scrolls inside.
-     */
-    stickyOffset?: string;
+    header?: Snippet;
     class?: string;
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, aside, asideLabel, asideWidth, asideKind, stickyOffset, class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   let filtersOpen = $state(false);
@@ -284,8 +271,9 @@
       </div>
     {/if}
   {/if}
+  {#if header}<div class="ca-page-shell__top">{@render header()}</div>{/if}
   <div class="ca-page-shell__frame">
-    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || layout === 'form' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside} style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={stickyOffset} data-aside-bounded={stickyOffset !== undefined ? '' : undefined}>
+    <div class="ca-page-shell__layout" class:ca-page-shell__layout--reading={width === 'reading' || layout === 'form' || !!contentMaxWidth} class:ca-page-shell__layout--aside={!!aside} style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={asideTop(stickyOffset)} data-aside-bounded={stickyOffset !== undefined ? '' : undefined} data-aside-wait={contentReady ? undefined : ''}>
       <div class="ca-page-shell__main ca-page-shell__body">
         {@render children?.()}
       </div>
@@ -297,280 +285,3 @@
     </div>
   </div>
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-page-shell {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      max-width: var(--ps-max, var(--ca-page-max, calc(var(--ca-space-unit) * 320)));
-      width: 100%;
-      margin: 0 auto;
-      padding: var(--ca-page-pt) var(--ca-page-px) var(--ca-space-12);
-      box-sizing: border-box;
-    }
-
-    /* Layout recipes (#1080): the page width follows what the page is, not a size. */
-    .ca-page-shell:is([data-layout='record'], [data-layout='dashboard'], [data-layout='settings'], [data-layout='form']) {
-      max-width: var(--ps-max, var(--ca-page-max-record, 90rem));
-    }
-    .ca-page-shell[data-layout='form'] { --ca-reading-width: var(--ca-page-max-form, 56rem); }
-    .ca-page-shell[data-layout='table'] {
-      max-width: var(--ps-max, var(--ca-page-max-table, 120rem));
-      margin-inline: 0 auto;
-    }
-    .ca-page-shell[data-layout='fluid'] { max-width: var(--ps-max, none); }
-
-    /* The usable height of a screen: the small viewport minus the shell's bars and safe areas (#1347). */
-    .ca-page-shell { --ca-screen-h: calc(var(--ca-vh-min) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px)); }
-
-    /* fit: a composed screen. The column fills the scroller (or a screen, in flow), the body stretches to it;
-       a child with flex: 1 takes the rest. min-block-size only: taller content grows and scrolls. */
-    .ca-page-shell--fit { display: flex; flex-direction: column; }
-    .ca-page-shell--fit.ca-page-shell--flow { min-block-size: var(--ca-screen-h); }
-    .ca-page-shell--fit > .ca-page-shell__frame { flex: 1 0 auto; display: flex; flex-direction: column; }
-    .ca-page-shell--fit .ca-page-shell__layout { flex: 1 0 auto; align-items: stretch; }
-
-    /* scroll={false}: the window (or an outer shell) scrolls; clear what the shell pins at the bottom (#935). */
-    .ca-page-shell--flow {
-      flex: none;
-      overflow: visible;
-      padding-bottom: calc(var(--ca-space-12) + var(--ca-shell-inset-bottom, 0px));
-    }
-
-    .ca-page-shell__header {
-      display: flex;
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--ca-space-4);
-      margin-bottom: var(--ps-gap, var(--ca-space-7));
-    }
-
-    .ca-page-shell__leading { flex-shrink: 0; }
-
-    /* Row layout (900px and up): the title column never gets narrower than 12rem; the actions give way. */
-    .ca-page-shell__meta { flex: 1; min-width: min(12rem, 100%); }
-
-    /* Decorative tile before the title; centred on the first line of text, not on the description. */
-    .ca-page-shell__icon {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-page-icon-size, var(--ca-space-10));
-      height: var(--ca-page-icon-size, var(--ca-space-10));
-      border-radius: var(--ca-radius-md);
-      color: var(--ca-brand-text);
-      background: var(--ca-page-icon-bg, color-mix(in oklab, var(--ca-brand-main) 14%, transparent));
-      line-height: 0;
-    }
-
-    /* Title, count and extras on one line; they wrap under each other on a very narrow column. */
-    .ca-page-shell__heading {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      column-gap: var(--ca-space-2);
-      row-gap: var(--ca-space-1);
-      margin: 0 0 var(--ca-space-0-5);
-    }
-    .ca-page-shell__heading > .ca-page-shell__title { margin: 0; }
-    .ca-page-shell__count,
-    .ca-page-shell__extra { display: inline-flex; align-items: center; flex-shrink: 0; }
-
-    .ca-page-shell__title--display {
-      font-size: var(--ca-font-size-display-3);
-      letter-spacing: var(--ca-display-tracking);
-      line-height: var(--ca-display-leading);
-    }
-
-    .ca-page-shell__description {
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-      margin: 0;
-      line-height: var(--ca-line-height-relaxed);
-    }
-
-    /* Compact (#1044): one line of at most 48px; no tile, no visible description, count as text. */
-    .ca-page-shell[data-density='compact'] { --ps-gap: var(--ca-space-3); }
-    [data-density='compact'] > .ca-page-shell__header {
-      align-items: center;
-      min-block-size: var(--ca-space-10);
-      margin-bottom: var(--ca-space-3);
-    }
-    [data-density='compact'] .ca-page-shell__icon {
-      width: auto;
-      height: auto;
-      background: none;
-      color: var(--ca-text-secondary);
-    }
-    [data-density='compact'] .ca-page-shell__heading { margin: 0; flex-wrap: nowrap; min-width: 0; }
-    [data-density='compact'] .ca-page-shell__title {
-      font-size: var(--ca-font-size-h6);
-      font-weight: var(--ca-font-weight-medium);
-      margin: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      min-width: 0;
-    }
-    [data-density='compact'] .ca-page-shell__count {
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-    }
-    [data-density='compact'] .ca-page-shell__meta { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
-    [data-density='compact'] .ca-page-shell__status { margin-top: 0; }
-
-    .ca-page-shell__tools { display: flex; align-items: center; gap: var(--ca-space-2); flex-shrink: 0; }
-    .ca-page-shell__filter-count {
-      margin-inline-start: var(--ca-space-1);
-      color: var(--ca-brand-text);
-      font-variant-numeric: tabular-nums;
-    }
-    /* Only while a filter is set: one line of removable chips; scrolls sideways rather than wrapping. */
-    .ca-page-shell__filters {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      min-block-size: var(--ca-space-8);
-      margin: calc(var(--ca-space-1) - var(--ps-gap, var(--ca-space-7))) 0 var(--ps-gap, var(--ca-space-7));
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    /* Status chips: one line, its height kept before the data arrives (#1068). */
-    .ca-page-shell__status {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      min-block-size: var(--ca-page-status-h, var(--ca-space-6));
-      margin-top: var(--ca-space-2);
-      overflow-x: auto;
-      scrollbar-width: none;
-      contain: layout;
-    }
-    .ca-page-shell__status > :global(*) { flex: none; }
-
-    /* The actions never take a width that squeezes the title: they shrink and wrap onto more lines,
-       right-aligned, and the title column keeps at least 12rem. */
-    .ca-page-shell__actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      align-items: center;
-      gap: var(--ca-space-2);
-      flex: 0 1 auto;
-      min-width: 0;
-    }
-    /* `data-priority="primary"` in the actions: one line; what does not fit is hidden here and listed in More. */
-    .ca-page-shell__actions[data-collapse] {
-      flex-wrap: nowrap;
-    }
-    .ca-page-shell__actions[data-collapse] > :global(*) {
-      flex: none;
-    }
-    .ca-page-shell__actions[data-collapse] > :global([data-overflowed]) {
-      display: none;
-    }
-    .ca-page-shell__more {
-      display: none;
-      flex: none;
-    }
-    .ca-page-shell__more:global([data-shown]),
-    .ca-page-shell__more:global([data-measuring]) {
-      display: inline-flex;
-    }
-
-    .ca-page-shell__body {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ps-gap, var(--ca-space-7));
-      width: 100%;
-    }
-
-    /* The frame is the container: the aside moves beside the content when the SHELL is wide
-       (it shares the viewport with the rail and panel), not when the viewport is. */
-    .ca-page-shell__frame { container-type: inline-size; }
-
-    .ca-page-shell__layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--ps-gap, var(--ca-space-7));
-      align-items: start;
-    }
-
-    /* Start-aligned: the capped body sits under the title, one left edge for the page (#1337). */
-    .ca-page-shell__layout--reading { grid-template-columns: minmax(0, var(--ca-reading-width, 46rem)); justify-content: start; }
-
-    .ca-page-shell__aside {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-4);
-    }
-
-    @container (min-width: 60rem) {
-      .ca-page-shell__layout--aside {
-        grid-template-columns: minmax(0, 1fr) var(--ca-aside-width, 17rem);
-      }
-      .ca-page-shell__layout--aside.ca-page-shell__layout--reading {
-        grid-template-columns: minmax(0, var(--ca-reading-width, 46rem)) var(--ca-aside-width, 17rem);
-      }
-      .ca-page-shell__aside {
-        position: sticky;
-        top: 0;
-      }
-      /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
-      [data-aside-bounded] > .ca-page-shell__aside {
-        top: var(--ca-aside-top);
-        max-block-size: calc(var(--ca-vh) - var(--ca-aside-top) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px));
-        overflow-y: auto;
-        overscroll-behavior: contain;
-      }
-    }
-
-    @media (max-width: 599.98px) {
-      .ca-page-shell {
-        padding: var(--ca-space-5) var(--ca-page-px-sm) var(--ca-space-10);
-      }
-    }
-
-    /* Mobile: description leads, actions wrap below it. Labeled buttons share the row
-       full-width (big tap targets); everything else (icon controls, StatusChip, Chip,
-       Badge, text) keeps its natural size and stays at the end, so a lone
-       ThemeToggle/IconButton/StatusChip never stretches or centres. */
-    @media (max-width: 899.98px) {
-      .ca-page-shell__header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--ca-space-3);
-      }
-      /* Compact stays one line on a phone: the title shrinks, the actions keep their size. */
-      [data-density='compact'] > .ca-page-shell__header {
-        flex-direction: row;
-        align-items: center;
-        gap: var(--ca-space-2);
-      }
-      [data-density='compact'] .ca-page-shell__actions { width: auto; flex-wrap: nowrap; }
-      [data-density='compact'] .ca-page-shell__actions > :global(.ca-btn) { flex: none; }
-      .ca-page-shell__actions {
-        flex-shrink: 1;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        width: 100%;
-      }
-      /* A quiet (ghost) action is link-like: it keeps its size at the end instead of spanning the screen. */
-      .ca-page-shell__actions > :global(.ca-btn:not(.ca-btn--ghost)) {
-        flex: 1 1 auto;
-      }
-      /* .ca-rail-btn is width:100% by default (rail slot); here it is an icon control. */
-      .ca-page-shell__actions > :global(.ca-rail-btn) {
-        width: auto;
-      }
-    }
-}
-</style>

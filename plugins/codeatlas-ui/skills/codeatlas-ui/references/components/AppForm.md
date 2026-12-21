@@ -9,6 +9,11 @@ AppForm: page-level form layout.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Default: "Page sidebar" (localized). |
+| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `17rem` in PageShell, `20rem` in AppForm and AppSettings. |
+| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
+| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
+| `contentReady?` | `boolean` |  | Whether the main column's data has arrived. While `false` and the aside is stacked under the content (a narrow page), the aside stays hidden, so it never shows first and is then pushed down when the content lands (#1831). Side by side it shows at once. |
 | `title?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `backHref?` | `string` |  | Convenience prop: renders a back-arrow button linking to this href. Ignored when a `leading` snippet is provided. |
@@ -16,12 +21,8 @@ AppForm: page-level form layout.
 | `onback?` | `(e: MouseEvent) => void` |  | Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over (a history-aware `back(fallback)` from `@codeatlasdev/ui/kit`). |
 | `embedded?` | `boolean` | `false` | Inside a page that already has its own gutter and header (a `PageShell`): no header of its own and no horizontal or top page padding, so the form aligns with the shell's content. |
 | `class?` | `string` | `''` |  |
-| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Default: 'Page sidebar' (localized). |
-| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `20rem`. |
-| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
-| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
 
-Snippets: `leading`: Left side of header: back button, breadcrumb. When present, overrides backHref.; `trailing`: Right side of header: status chip, secondary actions; `footer`: Sticky bottom bar: cancel / save / delete; `aside`: Companion column (preview, help, status). Beside the form from a 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.; `children`
+Snippets: `aside`: Companion column (preview, help, status, in-page index). Beside the content (sticky) once the page body is wide enough, after the content below that. Rendered as `<aside>`.; `leading`: Left side of header: back button, breadcrumb. When present, overrides backHref.; `trailing`: Right side of header: status chip, secondary actions; `footer`: Sticky bottom bar: cancel / save / delete; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
 
@@ -30,7 +31,3 @@ Forwards other attributes to `<div>`.
 Parts: `ca-app-form` `ca-app-form--embedded` `ca-app-form__aside` `ca-app-form__body` `ca-app-form__desc` `ca-app-form__footer` `ca-app-form__footer-inner` `ca-app-form__header` `ca-app-form__header-inner` `ca-app-form__inner` `ca-app-form__leading` `ca-app-form__meta` `ca-app-form__title` `ca-app-form__trailing`
 
 Internal (may change in any release): `ca-x-aside-split`
-
-Variables: `--ca-aside-top` `--ca-aside-width` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
-
-Data attributes: `data-aside-bounded`

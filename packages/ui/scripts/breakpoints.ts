@@ -53,31 +53,56 @@ const isShipped = (file: string) =>
 
 /** The relative stylesheets a component imports (`import './kanban.css'`), as absolute paths. */
 const cssImports = (file: string, src: string): string[] => importedCssPaths(src, dirname(file));
+/** The relative components a component renders (`import AsideSplit from '../AsideSplit.svelte'`). */
+const svelteImports = (file: string, src: string): string[] =>
+	[...src.matchAll(/from\s+['"](\.{1,2}\/[^'"]+\.svelte)['"]/g)].map((m) =>
+		join(dirname(file), m[1])
+	);
+
 /**
  * One row per shipped component (or shared component stylesheet) that switches at a width. A stylesheet
  * imported by exactly one component counts as that component's own CSS; one imported by several (the
- * dialog sheet) or by none stays a row of its own.
+ * dialog sheet) or by none stays a row of its own. A building block no entry exports (AsideSplit) is part
+ * of the components that render it: its CSS counts for each of them and it has no row.
  */
 export function breakpointRows(): BreakpointRow[] {
 	const files = walkFiles(LIB).filter(isShipped);
 	const sources = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
 	const importers = new Map<string, string[]>();
+	const rendered = new Set<string>();
 	for (const f of files)
-		if (f.endsWith(".svelte"))
-			for (const css of cssImports(f, sources.get(f) ?? ""))
-				importers.set(css, [...(importers.get(css) ?? []), f]);
+		if (f.endsWith(".svelte")) {
+			const src = sources.get(f) ?? "";
+			for (const css of cssImports(f, src)) importers.set(css, [...(importers.get(css) ?? []), f]);
+			for (const child of svelteImports(f, src)) rendered.add(child);
+		}
+	// Names of the components an entry or barrel exports (every `.ts` module of the library but tests).
+	const exported = new Set(
+		walkFiles(join(LIB, ".."))
+			.filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
+			.flatMap((f) =>
+				[...readFileSync(f, "utf8").matchAll(/\/(\w+)\.svelte['"]/g)].map((m) => m[1])
+			)
+	);
+	const isBlock = (file: string) => rendered.has(file) && !exported.has(basename(file, ".svelte"));
+	const ownCss = (file: string, src: string) => [
+		...[...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
+		...cssImports(file, src)
+			.filter((c) => importers.get(c)?.length === 1)
+			.map((c) => sources.get(c) ?? ""),
+	];
 	const rows: BreakpointRow[] = [];
 	for (const file of files) {
 		const src = sources.get(file) ?? "";
 		const owned = file.endsWith(".css") && importers.get(file)?.length === 1;
-		if (owned) continue;
+		if (owned || isBlock(file)) continue;
 		const css = file.endsWith(".css")
 			? src
 			: [
-					...[...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
-					...cssImports(file, src)
-						.filter((c) => importers.get(c)?.length === 1)
-						.map((c) => sources.get(c) ?? ""),
+					...ownCss(file, src),
+					...svelteImports(file, src)
+						.filter(isBlock)
+						.flatMap((b) => ownCss(b, sources.get(b) ?? "")),
 				].join("\n");
 		const switches = parseSwitches(css);
 		// A component that measures itself in script (Kanban: `width < 600`) switches on its own width too.

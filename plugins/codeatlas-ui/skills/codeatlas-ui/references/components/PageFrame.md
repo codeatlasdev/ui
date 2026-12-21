@@ -7,6 +7,11 @@ The installed package outranks this file: `get_component("PageFrame")` (MCP) ans
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Default: "Page sidebar" (localized). |
+| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `17rem` in PageShell, `20rem` in AppForm and AppSettings. |
+| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
+| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
+| `contentReady?` | `boolean` |  | Whether the main column's data has arrived. While `false` and the aside is stacked under the content (a narrow page), the aside stays hidden, so it never shows first and is then pushed down when the content lands (#1831). Side by side it shows at once. |
 | `mode?` | `'map' \| 'split' \| 'page'` | `'map'` | `map` (default): floating panel. `split`: work area plus stage strip. `page`: opaque full page, stage hidden. |
 | `side?` | `'left' \| 'right'` | `'left'` | Which edge the panel (or the split's work area) sits on. |
 | `width?` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Panel width on desktop: `sm` 352px, `md` 416px, `lg` 544px, `xl` 704px. Ignored by `split` and `page`. |
@@ -17,13 +22,9 @@ The installed package outranks this file: `get_component("PageFrame")` (MCP) ans
 | `headerBorder?` | `boolean` | `false` | Draws a separator under the header. |
 | `publishInsets?` | `boolean` | `true` | Publish the covered rectangle on `stageInsets`. Turn off for a frame that is not over the stage. |
 | `label?` | `string` |  | Accessible name of the panel (it is a `region`). |
-| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Defaults to "Page sidebar" (localized). |
-| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `20rem`. |
-| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
-| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `header`: Title, description and actions.; `toolbar`: Fixed row under the header: search, filters, tabs.; `footer`: Fixed row at the bottom: primary actions.; `aside`: `mode="page"` only: companion column (preview, help, status). Beside the content from a 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.; `children`: Scrolling body.
+Snippets: `aside`: Companion column (preview, help, status, in-page index). Beside the content (sticky) once the page body is wide enough, after the content below that. Rendered as `<aside>`.; `header`: Title, description and actions.; `toolbar`: Fixed row under the header: search, filters, tabs.; `footer`: Fixed row at the bottom: primary actions.; `aside`: `mode="page"` only: companion column (preview, help, status). Beside the content from a 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.; `children`: Scrolling body.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
@@ -31,8 +32,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-page-frame` `ca-page-frame__aside` `ca-page-frame__body` `ca-page-frame__footer` `ca-page-frame__grip` `ca-page-frame__handle` `ca-page-frame__header` `ca-page-frame__panel` `ca-page-frame__toolbar`
 
-Internal (may change in any release): `ca-x-aside-layout` `ca-x-aside-main`
+Variables: `--ca-bg-default` `--ca-focus-ring-color` `--ca-focus-ring-width` `--ca-frame-border-width` `--ca-frame-drag-h` `--ca-frame-gap` `--ca-frame-pad-x` `--ca-frame-pad-y` `--ca-frame-w`
 
-Variables: `--ca-aside-top` `--ca-aside-width` `--ca-bg-default` `--ca-focus-ring-color` `--ca-focus-ring-width` `--ca-frame-border-width` `--ca-frame-drag-h` `--ca-frame-gap` `--ca-frame-pad-x` `--ca-frame-pad-y` `--ca-frame-w` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
-
-Data attributes: `data-aside`, `data-aside-bounded`, `data-bordered`, `data-detent` (`full` `peek`), `data-dragging`, `data-mode` (`page` `split`), `data-padded`, `data-sheet`, `data-side` (`left` `right`), `data-width` (`lg` `md` `sm` `xl`)
+Data attributes: `data-aside`, `data-bordered`, `data-detent` (`full` `peek`), `data-dragging`, `data-mode` (`page` `split`), `data-padded`, `data-sheet`, `data-side` (`left` `right`), `data-width` (`lg` `md` `sm` `xl`)

@@ -9,6 +9,11 @@ AppSettings: settings/preferences page layout.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Default: "Page sidebar" (localized). |
+| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `17rem` in PageShell, `20rem` in AppForm and AppSettings. |
+| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
+| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
+| `contentReady?` | `boolean` |  | Whether the main column's data has arrived. While `false` and the aside is stacked under the content (a narrow page), the aside stays hidden, so it never shows first and is then pushed down when the content lands (#1831). Side by side it shows at once. |
 | `title?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `tabs` | `SettingsTab[]` |  |  |
@@ -19,13 +24,9 @@ AppSettings: settings/preferences page layout.
 | `backLabel?` | `string` |  | Accessible name of the back link. Default: 'Back' (localized). |
 | `onback?` | `(e: MouseEvent) => void` |  | Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over. |
 | `embedded?` | `boolean` | `false` | Inside a page that already has its own gutter and header (a `PageShell`): no header of its own and no horizontal or top page padding, so the content aligns with the shell's. |
-| `asideLabel?` | `string` |  | Accessible name of the `<aside>` landmark. Default: 'Page sidebar' (localized). |
-| `asideWidth?` | `string` |  | Width of the aside column (any CSS length). Default `20rem`. |
-| `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
-| `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `actions`: Top-right slot: save / cancel buttons; `aside`: Companion column (preview, help, status). Beside the content from a 1280px-wide page (sticky at the top), after it below that. Rendered as `<aside>`.; `children` (`Snippet<[string]>`): Receives the active tab value as its first argument
+Snippets: `aside`: Companion column (preview, help, status, in-page index). Beside the content (sticky) once the page body is wide enough, after the content below that. Rendered as `<aside>`.; `actions`: Top-right slot: save / cancel buttons; `children` (`Snippet<[string]>`): Receives the active tab value as its first argument
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'children'>`
 
@@ -34,7 +35,3 @@ Forwards other attributes to `<div>`.
 Parts: `ca-app-settings` `ca-app-settings--embedded` `ca-app-settings__actions` `ca-app-settings__aside` `ca-app-settings__body` `ca-app-settings__content` `ca-app-settings__desc` `ca-app-settings__header` `ca-app-settings__leading` `ca-app-settings__meta` `ca-app-settings__nav` `ca-app-settings__nav-badge` `ca-app-settings__nav-icon` `ca-app-settings__nav-item` `ca-app-settings__nav-label` `ca-app-settings__title`
 
 Internal (may change in any release): `ca-x-aside-main` `ca-x-aside-split`
-
-Variables: `--ca-aside-top` `--ca-aside-width` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
-
-Data attributes: `data-aside-bounded`
