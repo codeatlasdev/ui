@@ -7,25 +7,16 @@ The installed package outranks this file: `get_component("NavigationProgress")` 
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `mode?` | `'indeterminate' \| 'determinate'` | `'indeterminate'` | `indeterminate` slides a segment (default). `determinate` trickles a value, completes, holds and fades. |
-| `delay?` | `number` | `120` | Wait this long (ms) before showing the bar; faster navigations show nothing. |
+| `mode?` | `"indeterminate" \| "determinate"` |  | `indeterminate` slides a segment (default). `determinate` trickles a value, completes, holds and fades. |
+| `delay?` | `number` |  | Wait this long (ms) before showing the bar; faster navigations show nothing. |
 | `delayMs?` | `number` |  | Same as `delay`, named with its unit for `mode="determinate"`; wins when both are set. |
-| `trickleMs?` | `number` | `180` | Determinate: ms between trickle steps. |
-| `holdMs?` | `number` | `160` | Determinate: ms the bar rests at 100 % once the navigation ends. |
-| `fadeMs?` | `number` | `300` | Determinate: ms of the fade-out after the hold. Instant under reduced motion. |
+| `trickleMs?` | `number` |  | Determinate: ms between trickle steps. |
+| `holdMs?` | `number` |  | Determinate: ms the bar rests at 100 % once the navigation ends. |
+| `fadeMs?` | `number` |  | Determinate: ms of the fade-out after the hold. Instant under reduced motion. |
 | `label?` | `string` |  | Accessible name. Defaults to a localised "Loading…". |
-| `class?` | `string` | `''` |  |
+| `class?` | `string` |  |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'hidden'>`
-
-Forwards other attributes to `<div>`.
-
-Parts: `ca-nav-progress__bar`
-
-Internal (may change in any release): `ca-nav-progress`
-
-Variables: `--ca-nav-progress-fade` `--ca-nav-progress-value`
-
-Data attributes: `data-ca-perf` (`low`), `data-mode` (`determinate`), `data-phase` (`fade`)
-
-Tokens: `--ca-nav-progress-value`
+Also accepts: `Omit<
+	HTMLAttributes<HTMLDivElement>,
+	"class" \| "hidden"
+>`
