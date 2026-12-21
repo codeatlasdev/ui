@@ -6,6 +6,7 @@
   import { ChevronDown } from '@lucide/svelte';
   import { stepper } from '../../i18n/groups/stepper.js';
   import { useMessages } from '../../i18n/state.svelte.js';
+  import '../bare-button.css';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   import type { StepItem } from './Stepper.svelte';
@@ -33,7 +34,7 @@
     {#if step && !readonly}
       <DropdownMenu side="bottom" align="start">
         {#snippet triggerChild(props)}
-          <button type="button" class="ca-stepper__jump" {...props}>
+          <button type="button" class="ca-x-bare-button ca-stepper__jump" {...props}>
             <span class="ca-stepper__label">{step.label}</span><ChevronDown size={14} aria-hidden="true" />
           </button>
         {/snippet}

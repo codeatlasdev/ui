@@ -15,6 +15,7 @@
   import { onMount } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { displayOptions } from '../../i18n/groups/displayOptions.js';
+  import '../bare-button.css';
   import Popover from '../Popover/Popover.svelte';
   import Select from '../Select/Select.svelte';
   import Switch from '../Switch/Switch.svelte';
@@ -108,7 +109,7 @@
   {#snippet triggerChild(props)}
     <button
       type="button"
-      class="ca-display-options__trigger"
+      class="ca-x-bare-button ca-display-options__trigger"
       aria-label={name}
       aria-keyshortcuts={openShortcut ? ariaShortcut(openShortcut) : undefined}
       title={openShortcut ? `${name} (${shortcutLabel(openShortcut)})` : name}
@@ -156,7 +157,7 @@
             {#if s.reverse}
               <button
                 type="button"
-                class="ca-display-options__flip"
+                class="ca-x-bare-button ca-display-options__flip"
                 aria-pressed={!!value[`${s.id}Reverse`]}
                 aria-label={t().displayOptions.reverse}
                 onclick={() => set(`${s.id}Reverse`, !value[`${s.id}Reverse`])}
@@ -177,7 +178,7 @@
             {#each s.options as o (o.id)}
               <button
                 type="button"
-                class="ca-display-options__chip"
+                class="ca-x-bare-button ca-display-options__chip"
                 aria-pressed={!!(value[s.id] as Record<string, boolean> | undefined)?.[o.id]}
                 onclick={() => toggleChip(s.id, o.id)}
               >{o.label}</button>
@@ -190,10 +191,10 @@
     {#if dirty || onsavedefault}
       <div class="ca-display-options__foot">
         {#if onsavedefault && dirty}
-          <button type="button" class="ca-display-options__link" onclick={() => onsavedefault(value)}>{t().displayOptions.saveDefault}</button>
+          <button type="button" class="ca-x-bare-button ca-display-options__link" onclick={() => onsavedefault(value)}>{t().displayOptions.saveDefault}</button>
         {/if}
         {#if dirty}
-          <button type="button" class="ca-display-options__link" onclick={reset}>{t().displayOptions.reset}</button>
+          <button type="button" class="ca-x-bare-button ca-display-options__link" onclick={reset}>{t().displayOptions.reset}</button>
         {/if}
       </div>
     {/if}
@@ -220,7 +221,6 @@
     .ca-display-options__body { width: 100%; }
   }
   .ca-display-options__trigger {
-    all: unset;
     box-sizing: border-box;
     position: relative;
     display: inline-flex;
@@ -264,7 +264,6 @@
   }
   .ca-display-options__control { display: inline-flex; align-items: center; gap: var(--ca-space-1); min-width: 0; }
   .ca-display-options__flip {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -280,7 +279,6 @@
   .ca-display-options__chips { display: flex; flex-direction: column; gap: var(--ca-space-2); }
   .ca-display-options__chiplist { display: flex; flex-wrap: wrap; gap: var(--ca-space-1); }
   .ca-display-options__chip {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -303,7 +301,6 @@
     border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
   }
   .ca-display-options__link {
-    all: unset;
     box-sizing: border-box;
     padding: var(--ca-space-1) var(--ca-space-2);
     border-radius: var(--ca-radius-md);

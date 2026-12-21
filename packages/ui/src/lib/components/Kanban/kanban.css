@@ -89,7 +89,6 @@
   .ca-kanban__board[data-dragging] .ca-kanban__col[data-collapsed] { width: var(--ca-kanban-strip-open, 10rem); }
   .ca-kanban__fold {
     --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-    all: unset;
     box-sizing: border-box;
     display: flex;
     flex: 1;
@@ -147,10 +146,9 @@
   /* ── Column header extras: status, count over limit, "+" and "…" ── */
   .ca-kanban__status { display: inline-flex; flex: none; width: calc(var(--ca-space-unit) * 3.5); height: calc(var(--ca-space-unit) * 3.5); color: var(--ca-kanban-color); }
   .ca-kanban__count[data-over-limit] { color: var(--ca-semantic-error); }
-  .ca-kanban__count--toggle { all: unset; box-sizing: border-box; cursor: pointer; border-radius: var(--ca-radius-sm); --ca-focus-offset: 2px; }
+  .ca-kanban__count--toggle { box-sizing: border-box; border-radius: var(--ca-radius-sm); --ca-focus-offset: 2px; }
   .ca-kanban__count--toggle:hover { color: var(--ca-text-primary); }
   .ca-kanban__hbtn {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     flex: none;
@@ -170,7 +168,6 @@
 
   /* ── Selection: touch checkbox, action bar, peek ── */
   .ca-kanban__select {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     flex: none;
@@ -212,7 +209,6 @@
     font-size: var(--ca-font-size-label);
   }
   .ca-kanban__selclear {
-    all: unset;
     box-sizing: border-box;
     padding: var(--ca-space-1) var(--ca-space-2);
     border-radius: var(--ca-radius-pill);
@@ -302,7 +298,6 @@
   }
   .ca-kanban__rowbtn,
   .ca-kanban__grouphead {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -354,7 +349,6 @@
   .ca-kanban__hidden-row { border-radius: var(--ca-radius-md); background: var(--ca-surface-raised); }
   .ca-kanban__hidden-row[data-dnd-over] { outline: var(--ca-border-width-strong) dashed var(--ca-brand-fill); outline-offset: calc(-1 * var(--ca-space-1)); background: var(--ca-action-hover); }
   .ca-kanban__hidden-btn {
-    all: unset;
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -528,7 +522,6 @@
   a.ca-kanban__body { color: inherit; text-decoration: none; }
   /* Grip: starts a drag at once on touch; it can never scroll or swipe, hence touch-action: none. */
   .ca-kanban__grip {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     flex: none;
@@ -544,7 +537,6 @@
   }
   .ca-kanban__grip:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
   .ca-kanban__move {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     flex: none;
@@ -575,7 +567,6 @@
     animation: ca-skeleton-pulse var(--ca-duration-loop) var(--ca-ease-standard) infinite;
   }
   .ca-kanban__more {
-    all: unset;
     box-sizing: border-box;
     flex: none;
     margin: 0 var(--ca-space-2) var(--ca-space-2);
@@ -603,7 +594,6 @@
     scroll-padding-inline: var(--ca-space-8);
   }
   .ca-kanban__tab {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     flex: none;
@@ -637,7 +627,6 @@
   /* The stage list of the compact sheet ("Move to…" and "+N"). */
   .ca-kanban__picker { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .ca-kanban__pick {
-    all: unset;
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -650,15 +639,11 @@
     cursor: pointer;
   }
   .ca-kanban__pick:hover:not(:disabled) { background: var(--ca-action-hover); }
-  /* `all: unset` clears the ring of ca.base: take it back with revert-layer, drawn inside the control so a
-     column that scrolls never clips it. */
+  /* The ring of ca.base, drawn inside the control so a column that scrolls never clips it. */
   .ca-kanban__fold, .ca-kanban__hbtn, .ca-kanban__select, .ca-kanban__selclear, .ca-kanban__grouphead,
   .ca-kanban__hidden-btn, .ca-kanban__grip, .ca-kanban__move, .ca-kanban__more, .ca-kanban__tab, .ca-kanban__pick {
-    outline: revert-layer;
-    outline-offset: revert-layer;
     --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
   }
-  .ca-kanban__count--toggle { outline: revert-layer; outline-offset: revert-layer; }
   .ca-kanban__pick:disabled { color: var(--ca-text-disabled); cursor: default; }
   .ca-kanban__pick .ca-kanban__count { margin-inline-start: auto; color: var(--ca-text-secondary); }
   /* Desktop snap: a swipe on a touch laptop or tablet lands on a column edge. */

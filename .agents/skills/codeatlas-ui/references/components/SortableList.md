@@ -23,4 +23,6 @@ Snippets: `item` (`Snippet<[T, SortableListRowState]>`): Row content. The grip a
 
 Parts: `ca-sortable` `ca-sortable__content` `ca-sortable__grip` `ca-sortable__menu` `ca-sortable__row`
 
+Internal (may change in any release): `ca-x-bare-button`
+
 Data attributes: `data-dragging`, `data-variant` (`rows`)
