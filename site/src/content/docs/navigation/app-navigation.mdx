@@ -90,6 +90,26 @@ Override per link or per region. The nearest ancestor wins, so the AppShell rail
 
 The shell stays mounted through a navigation: only the page below it changes, and the progress bar sits above both.
 
+### Without SvelteKit
+
+A plain Vite app, Tauri or Electron has no `$app/state`, so it mounts the two pieces the kit components wrap, from the main entry, and feeds them from its own router. With `setRouter` (see [Installation](/docs/getting-started/installation/#plain-vite)) the kit's links already go to that router.
+
+```svelte
+<script lang="ts">
+  import { RouteChange, RouteProgress } from "@codeatlasdev/ui";
+
+  // Your router's state: it sets `pending` when a navigation starts and `pathname` once the page is ready.
+  let pathname = $state(location.pathname);
+  let pending = $state(false);
+</script>
+
+<RouteProgress {pending} />
+<RouteChange {pathname} />
+```
+
+- `RouteProgress` is the same bar as `NavigationProgress` (every prop, `data-ca-navigating` included); `pending` says when a navigation is under way.
+- `RouteChange` does what SvelteKit does after a client-side navigation. On each `pathname` change after the first it scrolls to the `#hash`, to the top, or back to where the page was left on Back or Forward; it moves focus to `#main` (`mainId`), which `AppShellLayout` renders, and announces the new title like `RouteAnnouncer`. Never mount it in SvelteKit: Kit already scrolls and moves focus.
+
 ## Slow data: LoadingBoundary
 
 Preloading covers the common case. When a page still suspends on `await`, wrap the part that waits in [`LoadingBoundary`](/docs/navigation/loading-boundary/). It shows nothing for the first 200 ms, then a skeleton that stays at least 500 ms, so neither a fast nor a slow response flashes. It needs the `experimental.async` Svelte compiler option.

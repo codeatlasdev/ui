@@ -170,7 +170,6 @@
 	"packages/ui/src/lib/index.ts": 716,
 	"packages/ui/src/lib/integrations/brand.ts": 698,
 	"packages/ui/src/lib/integrations/vite.ts": 334,
-	"packages/ui/src/lib/kit/navigation-progress.svelte": 206,
 	"packages/ui/src/lib/map/interact/MapDraw.svelte": 363,
 	"packages/ui/src/lib/map/layers/index.ts": 313,
 	"packages/ui/src/lib/map/MapStage.svelte": 249,

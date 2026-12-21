@@ -288,8 +288,10 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.0.
 | [RichTextEditor](./components/RichTextEditor.md) | `@codeatlasdev/ui/editor` | RichTextEditor: a message template editor with variables as tokens. |
 | [RiskBadge](./components/RiskBadge.md) | `@codeatlasdev/ui` |  |
 | [RouteAnnouncer](./components/RouteAnnouncer.md) | `@codeatlasdev/ui/kit` |  |
+| [RouteChange](./components/RouteChange.md) | `@codeatlasdev/ui` |  |
 | [RouteError](./components/RouteError.md) | `@codeatlasdev/ui` | RouteError: the error page of a route (`+error.svelte`, an `errorComponent`). |
 | [RouteHeader](./components/RouteHeader.md) | `@codeatlasdev/ui` | The mobile header driven by a route registry (`defineRoutes`): the route's `title`, a Back button (44 x 44, i… |
+| [RouteProgress](./components/RouteProgress.md) | `@codeatlasdev/ui` |  |
 | [Row](./components/Row.md) | `@codeatlasdev/ui` | Deprecated. Use `<Flex>`: `<Row gap={8} align="center">` is `<Flex gap="2" align="center">`… |
 | [SankeyChart](./components/SankeyChart.md) | `@codeatlasdev/ui/charts` |  |
 | [ScatterChart](./components/ScatterChart.md) | `@codeatlasdev/ui/charts` |  |

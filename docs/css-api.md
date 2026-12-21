@@ -804,7 +804,7 @@ State attributes on `.ca-motion-stage`: `data-playing`, `data-taken`, `data-redu
 
 State hooks: `data-variant="default|pill"` on `.ca-navmenu`; `data-current` on `.ca-navmenu__trigger` and `.ca-navmenu__link` (the current group or page); `data-columns="1|2"` and `data-switch` on `.ca-navmenu-panel` (a panel that took the place of another has no entrance animation).
 
-## NavigationProgress
+## NavigationProgress, RouteProgress
 
 `.ca-nav-progress` `.ca-nav-progress__bar`
 

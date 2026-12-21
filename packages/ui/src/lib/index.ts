@@ -350,8 +350,7 @@ export { default as PageFrame } from "./components/PageFrame/PageFrame.svelte";
 export { default as PageShell } from "./components/PageShell/PageShell.svelte";
 export { default as Pagination } from "./components/Pagination/Pagination.svelte";
 export { default as PasswordStrength } from "./components/PasswordStrength/PasswordStrength.svelte";
-export type { PasswordScore } from "./components/PasswordStrength/score.js";
-export { passwordScore } from "./components/PasswordStrength/score.js";
+export { type PasswordScore, passwordScore } from "./components/PasswordStrength/score.js";
 export { default as PinInput } from "./components/PinInput/PinInput.svelte";
 export { default as PinPad } from "./components/PinPad/PinPad.svelte";
 export { default as PolicyGate } from "./components/PolicyGate/PolicyGate.svelte";
@@ -382,6 +381,8 @@ export { default as WhatsNewModal } from "./components/ReleaseNotes/WhatsNewModa
 export { default as ResizableHandle } from "./components/ResizablePanels/ResizableHandle.svelte";
 export { default as ResizablePanel } from "./components/ResizablePanels/ResizablePanel.svelte";
 export { default as ResizablePanels } from "./components/ResizablePanels/ResizablePanels.svelte";
+export { default as RouteChange } from "./components/RouteChange/RouteChange.svelte";
+export { default as RouteProgress } from "./components/RouteProgress/RouteProgress.svelte";
 export { default as Row } from "./components/Row/Row.svelte";
 export { default as SchemeAsset } from "./components/SchemeAsset/SchemeAsset.svelte";
 export type { ScreenBody, ScreenPane, ScreenRecipe } from "./components/Screen/recipes.js";
@@ -516,8 +517,7 @@ export { hotkeys, registerHotkey } from "./stores/hotkeys.svelte.js";
 export { layers } from "./stores/layers.svelte.js";
 export { perf } from "./stores/perf.svelte.js";
 export { reducedMotion, reducedTransparency } from "./stores/reduced-motion.svelte.js";
-export type { Breakpoint } from "./stores/responsive.svelte.js";
-export { responsive } from "./stores/responsive.svelte.js";
+export { type Breakpoint, responsive } from "./stores/responsive.svelte.js";
 export type { StageInsets } from "./stores/stage-insets.svelte.js";
 export { stageInsets } from "./stores/stage-insets.svelte.js";
 export type {

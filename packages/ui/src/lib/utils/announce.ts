@@ -46,3 +46,9 @@ export function announce(message: string, politeness: Politeness = "polite"): vo
 		}, 5000);
 	});
 }
+
+/** Speak the page that just appeared: its `document.title`, or its `<h1>` when it has none (a route change). */
+export function announcePage(prefix?: string): void {
+	const title = document.title.trim() || document.querySelector("h1")?.textContent?.trim();
+	if (title) announce(prefix ? `${prefix} ${title}` : title);
+}
