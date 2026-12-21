@@ -42,7 +42,7 @@ import type { Plugin } from "vite";
 import { auditHooks } from "../dev/audit-plugin.js";
 import { type ErrorHtmlOptions, errorHtml } from "../kit/error-html.js";
 import { warnPresetContrast } from "../theme/contrast.js";
-import { defineTheme, SSR_NO_EXTERNAL } from "../theme/define.js";
+import { defineTheme } from "../theme/define.js";
 import {
 	CA_THEME_MARKER,
 	THEME_SCRIPT,
@@ -50,6 +50,7 @@ import {
 	themeHead,
 } from "./head/theme-script.js";
 import { optionalPeerResolver } from "./optional-peer-resolver.js";
+import { themePluginConfig } from "./plugin-config.js";
 
 export type {
 	BrandAssets,
@@ -135,13 +136,8 @@ export function caThemePlugin(
 		// "pre" so configResolved runs before SvelteKit inspects plugins (below).
 		enforce: "pre",
 
-		// @tanstack/svelte-table ships .svelte imports without extensions and shiki
-		// is ESM-only; both must be bundled by Vite instead of Node's SSR resolver.
-		config() {
-			return {
-				ssr: { noExternal: SSR_NO_EXTERNAL },
-			};
-		},
+		// SSR bundling of the ESM-only deps, and in dev the font packages linked from outside the project.
+		config: themePluginConfig,
 
 		configResolved(config) {
 			root = config.root;

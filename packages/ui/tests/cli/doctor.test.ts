@@ -303,7 +303,7 @@ describe("doctor", () => {
 					.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g),
 			].map((m) => m[1])
 		);
-		const source = ["doctor.ts", "doctor-imports.ts"]
+		const source = ["doctor.ts", "doctor-imports.ts", "doctor-wiring.ts", "doctor-spa.ts"]
 			.map((f) => readFileSync(join(import.meta.dir, "../../src/cli", f), "utf8"))
 			.join("\n");
 		const emitted = new Set([...source.matchAll(/id: "([a-z-]+)"/g)].map((m) => m[1]));

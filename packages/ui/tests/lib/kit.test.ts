@@ -190,9 +190,11 @@ describe("caThemePlugin", () => {
 		jest.restoreAllMocks();
 	});
 
-	it("forces SSR bundling of the ESM-only deps", () => {
+	it("forces SSR bundling of the ESM-only deps", async () => {
 		const p = caThemePlugin();
-		const { ssr } = call(p.config, {}) as { ssr: { noExternal: string[] } };
+		const { ssr } = (await call(p.config, {}, { root }, { command: "build" })) as {
+			ssr: { noExternal: string[] };
+		};
 		// Node cannot load .svelte: every dependency that ships raw components must be bundled,
 		// or SSR dies with "Unknown file extension .svelte" under bun's isolated linker.
 		for (const dep of ["@lucide/svelte", "@tanstack/svelte-table"])
