@@ -3,6 +3,7 @@ import type { PartsData } from "../../lib/testing/parts.ts";
 import { tempAuditDir } from "./command.ts";
 import { AuditSetupError, auditScreens } from "./engine.ts";
 import { exitCodeOf, formatAction } from "./format.ts";
+import { resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 /** The most characters of findings `audit_screen` returns; the rest is in `report.json`. */
@@ -15,6 +16,10 @@ export interface AuditScreenInput {
 	routes?: string[];
 	viewports?: number[];
 	schemes?: Scheme[];
+	/** Routes behind a login: a storage state file, extra headers, a login module (paths against the project). */
+	storageState?: string;
+	headers?: Record<string, string>;
+	login?: string;
 }
 
 export interface AuditScreenResult {
@@ -30,6 +35,8 @@ export async function auditScreen(
 ): Promise<AuditScreenResult> {
 	const out = io.out ?? tempAuditDir();
 	try {
+		const cwd = io.cwd ?? process.cwd();
+		const session = await resolveSession(input, cwd);
 		const report = await auditScreens({
 			url: input.url,
 			routes: input.routes,
@@ -37,6 +44,7 @@ export async function auditScreen(
 			schemes: input.schemes,
 			out,
 			parts: io.parts,
+			session,
 			cwd: io.cwd,
 		});
 		const paths = report.routes.flatMap((r) => r.captures.flatMap((c) => [c.top, c.end]));

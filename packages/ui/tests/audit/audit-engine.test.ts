@@ -2,11 +2,8 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-	type AuditBrowser,
-	type AuditBrowserPage,
-	auditScreens,
-} from "../../src/cli/audit/engine.ts";
+import type { AuditBrowser, AuditBrowserPage } from "../../src/cli/audit/browser.ts";
+import { auditScreens } from "../../src/cli/audit/engine.ts";
 import { exitCodeOf, formatAction, formatSarif, formatText } from "../../src/cli/audit/format.ts";
 
 // #1620: "could not render" is the route's failure (HTTP, crash, blank, a state out of reach). A route that
@@ -34,7 +31,11 @@ function browserWhere(judge: Error): AuditBrowser {
 		},
 	} as unknown as AuditBrowserPage;
 	return {
-		newContext: async () => ({ newPage: async () => page, close: async () => {} }),
+		newContext: async () => ({
+			newPage: async () => page,
+			storageState: async () => ({ cookies: [], origins: [] }),
+			close: async () => {},
+		}),
 		close: async () => {},
 	};
 }

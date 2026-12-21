@@ -59,6 +59,9 @@ const audit: Command = async (a, { dist }) => {
 			json: a.has("json"),
 			sarif: a.has("sarif"),
 			noTap: a.has("no-tap"),
+			storageState: a.flag("storage-state"),
+			headers: a.all("header"),
+			login: a.flag("login"),
 		},
 		// parts.json is written by our own build from the PartsData shape.
 		{ version, parts: readDist("parts.json") as PartsData | undefined }

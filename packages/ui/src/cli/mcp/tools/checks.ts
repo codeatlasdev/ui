@@ -96,6 +96,24 @@ export function registerChecksTools(server: McpServer): void {
 					.array(z.enum(["light", "dark"]))
 					.min(1)
 					.optional(),
+				storageState: z
+					.string()
+					.optional()
+					.describe(
+						"A Playwright storage state file (path in the project) every page starts with: a signed-in session."
+					),
+				headers: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						'Extra headers on every request, e.g. { "X-Forwarded-For": "10.0.0.1" } for a proxy.'
+					),
+				login: z
+					.string()
+					.optional()
+					.describe(
+						"A module (path in the project) whose default export async (page, { url }) signs in once before the routes."
+					),
 			},
 		},
 		async (input) => {

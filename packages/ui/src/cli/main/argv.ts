@@ -29,6 +29,9 @@ const VALUE_FLAGS = [
 	"viewports",
 	"schemes",
 	"baseline",
+	"header",
+	"storage-state",
+	"login",
 ];
 
 export interface Argv {
@@ -40,6 +43,8 @@ export interface Argv {
 	args: string[];
 	/** The value after `--<name>`, or undefined. */
 	flag(name: string): string | undefined;
+	/** Every value of a repeatable `--<name>` (`--header A --header B`), in order. */
+	all(name: string): string[];
 	/** Whether `--<name>` was passed. */
 	has(name: string): boolean;
 	/** The comma-separated value of `--<name>` as a list (empty items dropped). */
@@ -58,6 +63,10 @@ export function parseArgv(argv: string[]): Argv {
 		rest,
 		args: rest.filter((a, i) => !a.startsWith("--") && !isFlagValue(i)),
 		flag,
+		all: (name) =>
+			rest.flatMap((a, i) =>
+				a === `--${name}` && i + 1 < rest.length ? [rest[i + 1] as string] : []
+			),
 		has: (name) => rest.includes(`--${name}`),
 		list: (name) => flag(name)?.split(",").filter(Boolean),
 	};

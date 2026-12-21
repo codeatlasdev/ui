@@ -42,6 +42,9 @@ Options:
   --format <f> audit: text (default), json or sarif (2.1.0); --json and --sarif are the short forms
   --baseline <f>  audit: write the findings to this file when it does not exist; later runs mark the findings it lacks NEW and exit 2 only for those
   --no-tap     audit: do not activate buttons to check that focus stays on them
+  --storage-state <f>  audit: a Playwright storage state every page starts with (a signed-in session)
+  --header <h>  audit: 'Name: value', an extra header on every request; repeat it for more
+  --login <f>  audit: a module whose default export async (page, { url }) signs in once before the routes
   --out <dir>  audit: screenshots (top and end of each route, width and scheme) and report.json (default: .cache/codeatlas-ui-audit)
 
 tokens export options: --theme <file exporting theme> (default src/lib/theme.ts) --brand <file exporting brand, a defineBrand input> --out <file> (default lib/ca_theme.dart)

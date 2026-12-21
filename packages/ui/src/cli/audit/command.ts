@@ -10,10 +10,11 @@ import {
 	DEFAULT_VIEWPORTS,
 } from "./engine.ts";
 import { exitCodeOf, formatJson, formatSarif, formatText } from "./format.ts";
+import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;
@@ -27,6 +28,12 @@ export interface AuditArgs {
 	json?: boolean;
 	sarif?: boolean;
 	noTap?: boolean;
+	/** A Playwright storage state file to start every page with. */
+	storageState?: string;
+	/** `Name: value` lines, one per `--header`. */
+	headers?: string[];
+	/** A module whose default export signs in once: `async (page, { url }) => {}`. */
+	login?: string;
 }
 
 export interface AuditCommandIO {
@@ -68,6 +75,15 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 	if (seconds !== undefined && !(seconds > 0))
 		return fail("--timeout must be a positive number of seconds");
 	try {
+		const cwd = io.cwd ?? process.cwd();
+		const session = await resolveSession(
+			{
+				storageState: a.storageState,
+				headers: a.headers?.length ? parseHeaders(a.headers) : undefined,
+				login: a.login,
+			},
+			cwd
+		);
 		const report = await auditScreens({
 			url: a.url,
 			routes: a.routes ?? [],
@@ -78,6 +94,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			parts: io.parts,
 			tap: !a.noTap,
 			timeoutMs: seconds ? seconds * 1000 : undefined,
+			session,
 			cwd: io.cwd,
 			launch: io.launch,
 			log: (line) => stderr(line),

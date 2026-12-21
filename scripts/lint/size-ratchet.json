@@ -21,7 +21,7 @@
 	"packages/ui/src/cli/agents/hooks.ts": 184,
 	"packages/ui/src/cli/agents/index.ts": 221,
 	"packages/ui/src/cli/agents/plan.ts": 313,
-	"packages/ui/src/cli/audit/engine.ts": 533,
+	"packages/ui/src/cli/audit/engine.ts": 502,
 	"packages/ui/src/cli/audit/format.ts": 226,
 	"packages/ui/src/cli/check/command.ts": 154,
 	"packages/ui/src/cli/check/emit.ts": 180,
