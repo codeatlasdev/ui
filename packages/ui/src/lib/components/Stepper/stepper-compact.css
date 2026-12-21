@@ -12,7 +12,6 @@
     .ca-stepper__count { flex: none; color: var(--ca-text-secondary); }
     /* The current label opens the step menu (#1824): text that looks like text, with a chevron. */
     .ca-stepper__jump {
-      all: unset;
       box-sizing: border-box;
       display: inline-flex;
       align-items: center;

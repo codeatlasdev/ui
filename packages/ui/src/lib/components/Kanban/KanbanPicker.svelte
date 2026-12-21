@@ -3,6 +3,7 @@
    * The stage sheet of the compact Kanban: "Move to" for a card (`current` is the stage it is in, disabled), or the
    * stages tucked behind "+N". Styled by `kanban.css`, which Kanban imports.
    */
+  import '../bare-button.css';
   import Sheet from '../Sheet/Sheet.svelte';
 
   let { open = $bindable(false), title, stages, current, count, onpick }: {
@@ -20,7 +21,7 @@
   <ul class="ca-kanban__picker">
     {#each stages as o (o.id)}
       <li>
-        <button type="button" class="ca-kanban__pick" disabled={o.id === current} aria-current={o.id === current ? 'true' : undefined} onclick={() => onpick(o)}>
+        <button type="button" class="ca-x-bare-button ca-kanban__pick" disabled={o.id === current} aria-current={o.id === current ? 'true' : undefined} onclick={() => onpick(o)}>
           <span class="ca-kanban__dot" style:--ca-kanban-color={o.color} aria-hidden="true"></span>
           <span class="ca-kanban__tab-label">{o.label}</span>
           <span class="ca-kanban__count">{count(o)}</span>

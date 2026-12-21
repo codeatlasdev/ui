@@ -44,6 +44,18 @@ export const code: RuleTopic = {
 			lint: "guard/outline-none",
 		},
 		{
+			id: "all-reset",
+			title: "A control is not reset with `all:`",
+			check: "No package CSS declares `all:` (`all: unset`, `initial`, `revert`) on a control.",
+			why: "`all` resets every property, so it also erases the core's `:focus-visible` outline, the reset's `font: inherit` and its pointer cursor: Tab onto the button shows nothing (#2124, #2131). The same holds in an app's CSS.",
+			fix: "Reset only what the button paints (`margin: 0; padding: 0; border: 0; background: none; color: inherit`) and let the core draw the ring; inside the package, the class `ca-x-bare-button` does exactly that.",
+			strength: "practice",
+			sources: ["W16"],
+			severity: "error",
+			checkable: "static",
+			lint: "ast/css-all-reset",
+		},
+		{
 			id: "focus-ring-token",
 			title: "A focus rule reads the ring token",
 			check: "A focus rule's outline reads `var(--ca-focus-ring)`, not `--ca-brand-main`.",

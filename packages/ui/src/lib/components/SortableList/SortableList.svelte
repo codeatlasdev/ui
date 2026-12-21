@@ -22,6 +22,7 @@
   import type { DndDropEvent } from '../../primitives/dnd.js';
   import { useDnd } from '../../primitives/dnd.svelte.js';
   import { announce } from '../../utils/announce.js';
+  import '../bare-button.css';
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
@@ -161,7 +162,7 @@
       {#if draggable}
         <button
           type="button"
-          class="ca-sortable__grip"
+          class="ca-x-bare-button ca-sortable__grip"
           aria-label={t().sortableList.move(nameOf(id))}
           aria-describedby={dnd.instructionsId}
         >
@@ -176,7 +177,7 @@
           {#snippet triggerChild(props)}
             <button
               type="button"
-              class="ca-sortable__menu"
+              class="ca-x-bare-button ca-sortable__menu"
               aria-label={menuItems ? t().sortableList.more(nameOf(id)) : t().sortableList.reorder(nameOf(id))}
               {...props}
             >
@@ -264,7 +265,6 @@
 
   .ca-sortable__grip,
   .ca-sortable__menu {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     flex: none;
@@ -275,9 +275,7 @@
     border-radius: var(--ca-radius-sm);
     color: var(--ca-text-hint);
     cursor: pointer;
-    /* `all: unset` clears the core ring: take it back, drawn inside the control. */
-    outline: revert-layer;
-    outline-offset: revert-layer;
+    /* The core ring, drawn inside the control. */
     --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
   }
   .ca-sortable__grip { cursor: grab; touch-action: none; }

@@ -19,6 +19,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-editable-row` `ca-editable-row__actions` `ca-editable-row__fields` `ca-editable-row__summary` `ca-editable-row__toggle`
 
+Internal (may change in any release): `ca-x-bare-button`
+
 Variables: `--ca-field-min`
 
 Data attributes: `data-open`

@@ -4,6 +4,7 @@
   import { ChevronDown } from '@lucide/svelte';
   import { editableRow } from '../../i18n/groups/editableRow.js';
   import { useMessages } from '../../i18n/state.svelte.js';
+  import '../bare-button.css';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
@@ -30,7 +31,7 @@
   <div class="ca-editable-row__summary">{@render summary()}</div>
   <button
     type="button"
-    class="ca-editable-row__toggle"
+    class="ca-x-bare-button ca-editable-row__toggle"
     aria-label={t().editableRow.edit(label)}
     aria-expanded={open}
     aria-controls="{uid}-fields"
@@ -68,7 +69,6 @@
   .ca-editable-row[data-open] .ca-editable-row__toggle :global(svg) { rotate: 180deg; }
 
   .ca-editable-row__toggle {
-    all: unset;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -78,9 +78,7 @@
     border-radius: var(--ca-radius-md);
     color: var(--ca-text-secondary);
     cursor: pointer;
-    /* `all: unset` clears the core ring: take it back, drawn inside the control. */
-    outline: revert-layer;
-    outline-offset: revert-layer;
+    /* The core ring, drawn inside the control. */
     --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
   }
   .ca-editable-row__toggle:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
