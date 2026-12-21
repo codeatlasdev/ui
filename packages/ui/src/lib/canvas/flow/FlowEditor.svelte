@@ -15,11 +15,7 @@
   import IconButton from '../../components/Button/IconButton.svelte';
   import Sheet from '../../components/Sheet/Sheet.svelte';
   import ToggleGroup from '../../components/ToggleGroup/ToggleGroup.svelte';
-  import Background from '../Background.svelte';
-  import Canvas, { type NodeInfo } from '../Canvas.svelte';
-  import Controls from '../Controls.svelte';
-  import Minimap from '../Minimap.svelte';
-  import CanvasPanel from '../CanvasPanel.svelte';
+  import { Background, Canvas, CanvasPanel, Controls, Minimap, type NodeInfo } from '../index.js';
   import { addEdge, addNode, removeIds, uniqueId } from '../core/doc.js';
   import { History } from '../core/history.js';
   import { layeredLayout } from '../core/layout.js';

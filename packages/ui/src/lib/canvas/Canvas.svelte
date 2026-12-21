@@ -1,87 +1,21 @@
-<script lang="ts" module>
-  /** What a node snippet is told besides the node. */
-  export interface NodeInfo {
-    selected: boolean;
-    focused: boolean;
-    highlighted: boolean;
-    /** The message of the error on this node (from `errors`), if any. */
-    error?: string;
-  }
-</script>
-
 <script lang="ts">
-  import type { HTMLAttributes } from 'svelte/elements';
   import { untrack, type Snippet } from 'svelte';
   import { longpress } from '../actions/longpress.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import { canvas as canvasMessages } from '../i18n/groups/canvas.js';
   import { History } from './core/history.js';
-  import { anchorOf, type Endpoint, type PortDef } from './core/ports.js';
+  import { anchorOf, type PortDef } from './core/ports.js';
   import { orthogonalPath, defaultLeg } from './core/route.js';
-  import type { Camera, CanvasDoc, CanvasNode, Rect } from './core/types.js';
+  import type { CanvasDoc, CanvasNode } from './core/types.js';
+  import type { CanvasOptions, NodeInfo } from './canvas-options.js';
   import { canvasColor } from './core/jsoncanvas.js';
   import { provideCanvas } from './context.js';
   import { bindInput } from './input.js';
   import { handleKey } from './keys.js';
-  import { CanvasState, type ConnectCheck } from './state.svelte.js';
+  import { CanvasState } from './state.svelte.js';
   import './canvas.css';
 
-  /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'oncontextmenu' | 'class' | 'children' | 'role' | 'aria-roledescription' | 'aria-label' | 'tabindex' | 'onlongpress'> {
-    /** The document: `{ nodes, edges }`, immutable. Bindable: every change replaces it. */
-    doc?: CanvasDoc;
-    /** Ids of the selected nodes and edges. Bindable. */
-    selected?: string[];
-    /** `{ x, y, z }`: screen = world * z + (x, y). Bindable. */
-    camera?: Camera;
-    /** Accessible name of the canvas. */
-    label?: string;
-    minZoom?: number;
-    maxZoom?: number;
-    /** The most a fit zooms in (the first view, Controls' fit, `api().fit()`), so a small flow is not shown at `maxZoom`. Default 1. */
-    fitMaxZoom?: number;
-    /** Grid (world units) nodes snap to while dragging and Alt+arrows move by. 0: none. Default 0. */
-    grid?: number;
-    /** Snap a dragged node to the edges and centres of the nodes near it, with guides. Default true. */
-    snapObjects?: boolean;
-    /** Pan and zoom only: no dragging nodes, connecting or deleting. */
-    readonly?: boolean;
-    /** A fixed stage (a poster, a layout): drawn as a sheet, the camera cannot leave it. No stage: infinite. */
-    stage?: Rect;
-    /** Dragging the background pans. Default true. */
-    panOnDrag?: boolean;
-    /** Dragging the background draws a selection box instead. Shift+drag does it either way. */
-    selectionOnDrag?: boolean;
-    /** The box selects a node it touches (`touch`, default) or contains. */
-    marqueeMode?: 'touch' | 'contain';
-    /** A mouse-wheel notch zooms (`zoom`, default) or pans. A trackpad scroll pans, a pinch zooms. */
-    wheelMode?: 'zoom' | 'pan';
-    /** The ports of a node: where handles are drawn and edges attach. */
-    ports?: (node: CanvasNode) => PortDef[];
-    /** Draw each port's `label` beside its handle. `false`: handles only, when the node draws its own outputs. Default true. */
-    portLabels?: boolean;
-    /** `undefined` when `from` may connect to `to`, else why not. Default: an output into another node's input. */
-    canConnect?: ConnectCheck;
-    /** The spoken and listed name of a node. Default: its `label`, `data.title`, `text` or id. */
-    nodeLabel?: (node: CanvasNode) => string;
-    /** Nodes a layer draws instead of the DOM (`ShapeLayer`): no element until selected or focused, still pressed, moved and reached by the keyboard. */
-    layered?: (node: CanvasNode) => boolean;
-    /** Ids drawn highlighted (a test path); an edge lights when both its ends are in it. */
-    highlight?: string[];
-    /** Node id to message: drawn with an error badge and read out with the node. */
-    errors?: Record<string, string>;
-    /** Where the camera starts: `all` fits every node, or a world rect (shown at `minZoom` or more). */
-    initialView?: 'all' | { rect: Rect; minZoom?: number } | false;
-    /** Undo history; give one to share it with a list view or a toolbar. */
-    history?: History<CanvasDoc>;
-    /** A connection was made by pointer or keyboard: add the edge. */
-    onconnect?: (from: Endpoint, to: Endpoint) => void;
-    /** Enter or a double click on a node. */
-    onopen?: (node: CanvasNode) => void;
-    onchange?: (doc: CanvasDoc, previous: CanvasDoc) => void;
-    /** Right click, the menu key, or a long press on a touch screen: `node` is set when on one. */
-    oncontextmenu?: (at: { x: number; y: number; node?: CanvasNode }) => void;
-    class?: string;
+  interface Props extends CanvasOptions {
     /** The content of a node. The canvas draws the box, the handles and the focus. */
     node: Snippet<[CanvasNode, NodeInfo]>;
     /** Panels and the background: `Background`, `CanvasPanel`, `Controls`, `Minimap`. */
@@ -113,6 +47,8 @@
     errors = {},
     initialView = 'all',
     history = new History<CanvasDoc>(),
+    onundo,
+    onredo,
     onconnect,
     onopen,
     onchange,
@@ -149,7 +85,9 @@
     t: () => t().canvas,
     onconnect: (f, to) => onconnect?.(f, to),
     onopen: (n) => onopen?.(n),
-    onchange: (d, p) => onchange?.(d, p),
+    onundo: () => onundo,
+    onredo: () => onredo,
+    onchange: (d, p, c) => onchange?.(d, p, c),
   });
   provideCanvas(canvas);
 

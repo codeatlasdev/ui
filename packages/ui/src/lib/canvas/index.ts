@@ -1,7 +1,7 @@
 // ─── @codeatlasdev/ui/canvas ──────────────────────────────────────────────────
 
 export { default as Background } from "./Background.svelte";
-export type { NodeInfo } from "./Canvas.svelte";
+export type { CanvasChange, NodeInfo } from "./canvas-options.js";
 export { default as Canvas } from "./Canvas.svelte";
 export { default as CanvasPanel } from "./CanvasPanel.svelte";
 export { default as Controls } from "./Controls.svelte";
