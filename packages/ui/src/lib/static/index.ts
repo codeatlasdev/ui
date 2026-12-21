@@ -6,6 +6,8 @@ export {
 	type EnhanceFormError,
 	type EnhanceFormMessages,
 	type EnhanceFormOptions,
+	type FieldMessages,
+	type ValidityKey,
 	enhanceForm,
 } from "../forms/enhance-form.js";
 export { announce, type Politeness } from "../utils/announce.js";

@@ -5,6 +5,8 @@ GlobalRegistrator.register();
 afterAll(() => GlobalRegistrator.unregister());
 
 const { enhanceForm } = await import("../../src/lib/forms/enhance-form.js");
+const { getGroup, registerLocale } = await import("../../src/lib/i18n/catalog.js");
+const { forms } = await import("../../src/lib/i18n/groups/forms.js");
 
 const MARKUP = `<form class="ca-sform" action="/api/lead" method="post">
   <div class="ca-sform__field"><label for="n">Name</label><input id="n" name="name" required></div>
@@ -228,6 +230,60 @@ describe("enhanceForm: sending (#755)", () => {
 		expect(
 			((calls[0] as { init: RequestInit }).init.headers as Record<string, string>)["content-type"]
 		).toBe("application/json");
+	});
+});
+
+describe("enhanceForm: the page's own words (#1837)", () => {
+	const msg = (name: string) => form().querySelector(`[data-ca-error-for="${name}"]`)?.textContent;
+
+	it("takes a field's message from fieldMessages, per validity state, over the browser's", () => {
+		off = enhanceForm(form(), {
+			fieldMessages: {
+				name: "Tell us your name",
+				email: { valueMissing: "Email, please", typeMismatch: "That is not an email" },
+			},
+		});
+		submit();
+		expect(msg("name")).toBe("Tell us your name");
+		expect(msg("email")).toBe("Email, please");
+		fill("email", "not-an-email");
+		expect(msg("email")).toBe("That is not an email");
+	});
+
+	it("reads a locale registered under the forms group, like every forms component", () => {
+		registerLocale("eo", {
+			forms: { fieldInvalid: "Revisa este campo", errorSummary: () => "Corrige" },
+		});
+		document.documentElement.lang = "eo";
+		off = enhanceForm(form());
+		submit();
+		expect(status().textContent).toBe("Corrige");
+		expect(getGroup(forms, "eo").errorSummary(1)).toBe("Corrige");
+	});
+
+	it("falls back to the browser's message for a state the dictionary leaves out", () => {
+		off = enhanceForm(form(), { fieldMessages: { email: { typeMismatch: "Not an email" } } });
+		submit();
+		expect(msg("email")).toBe(field("email").validationMessage || "Check this field");
+	});
+
+	it("sends a checkbox without a value as a boolean, checked or not, in JSON", async () => {
+		form().insertAdjacentHTML(
+			"afterbegin",
+			'<input type="checkbox" name="news" checked><input type="checkbox" name="terms"><input type="checkbox" name="plan" value="pro" checked>'
+		);
+		off = enhanceForm(form(), { json: true, fetch: fetching(respond(200)) as typeof fetch });
+		fill("name", "Ana");
+		fill("email", "ana@acme.test");
+		submit();
+		await Bun.sleep(0);
+		expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+			news: true,
+			terms: false,
+			plan: "pro",
+			name: "Ana",
+			email: "ana@acme.test",
+		});
 	});
 });
 
