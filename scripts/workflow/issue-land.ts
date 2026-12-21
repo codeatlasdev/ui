@@ -3,10 +3,11 @@
 // push and squash-merge exactly the validated head (#859, #1878), then clean up. One land at a time. TypeScript, not
 // `sh`, so a maintainer lands the same way on Windows, macOS and Linux (#1324).
 //   bun run issue:land <issue-number>
+import { availableParallelism, loadavg } from "node:os";
 import { isGenerated } from "../lib/generated-paths.ts";
 import { die, run } from "../lib/proc.ts";
 import { mainCheckout } from "./issue-lib.ts";
-import { manualConflicts, mergeGated } from "./land-flow.ts";
+import { manualConflicts, mergeGated, waitForIdle } from "./land-flow.ts";
 import { holdLock } from "./lock.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
@@ -89,6 +90,12 @@ function gate() {
 	git("push", "-q", "--force-with-lease");
 }
 
+await waitForIdle({
+	load: () => loadavg()[0],
+	cores: availableParallelism(),
+	sleep: (ms) => Bun.sleep(ms),
+	log: (line) => console.log(`#${N}: ${line}`),
+});
 gate();
 run("gh", ["pr", "ready", PR], { cwd: WT, check: false });
 // No --delete-branch: gh would switch this worktree to main (checked out in ROOT) and delete the local branch

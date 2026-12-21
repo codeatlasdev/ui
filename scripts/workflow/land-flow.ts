@@ -7,6 +7,34 @@ export const manualConflicts = (paths: string[]): string[] => paths.filter((p) =
 /** GitHub refusals a retry can clear: the base or the head moved while the merge was being asked. */
 const RETRYABLE = /Base branch was modified|Head branch was modified/i;
 
+export interface IdleOptions {
+	/** The 1-minute load average; always 0 on Windows, where a land never waits. */
+	load(): number;
+	cores: number;
+	sleep(ms: number): Promise<void>;
+	log(line: string): void;
+	/** Give up waiting after this long and run anyway. */
+	maxMs?: number;
+}
+
+/**
+ * Wait until the machine is free enough for `validate` to judge the code: tests with a wall clock fail under load for
+ * no reason in the diff (three lands on 2026-12-21, #2147). Same threshold as the budgets of `test-run.ts`.
+ */
+export async function waitForIdle(o: IdleOptions): Promise<void> {
+	const limit = o.cores * 0.75;
+	const maxMs = o.maxMs ?? 15 * 60_000;
+	if (o.load() <= limit) return;
+	o.log(
+		`load ${o.load().toFixed(1)} on ${o.cores} cores: waiting for ${limit} (at most ${maxMs / 60_000} min)`
+	);
+	for (let waited = 0; waited < maxMs; waited += 15_000) {
+		await o.sleep(15_000);
+		if (o.load() <= limit) return o.log(`load ${o.load().toFixed(1)}: starting`);
+	}
+	o.log(`still at load ${o.load().toFixed(1)}: starting anyway, a timing test may fail`);
+}
+
 export interface MergeSteps {
 	/** `gh pr merge --squash --match-head-commit <gated head>`. */
 	merge(): { ok: boolean; err: string };
