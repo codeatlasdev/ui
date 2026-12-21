@@ -81,5 +81,5 @@ $effect(() => shared.observe((d) => (doc = d)));
   { name: "label", type: "string", description: "Accessible name." },
   { name: "readonly", type: "boolean", default: "false", description: "Pan and zoom only; no item tools." },
   { name: "grid", type: "number", default: "8", description: "Snap while dragging and resizing, in world units." },
-  { name: "onchange", type: "(doc, previous) => void", description: "The board changed." },
+  { name: "onchange", type: "(doc, previous, change) => void", description: "The board changed. `change.kind` (`move`, `delete`, `undo`, `redo`, `edit`) and `change.key` (shared by one gesture) are the canvas's, as in `Canvas` `onchange`." },
 ]} />

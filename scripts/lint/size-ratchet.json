@@ -42,7 +42,7 @@
 	"packages/ui/src/lib/calendar/model.ts": 203,
 	"packages/ui/src/lib/calendar/state.svelte.ts": 160,
 	"packages/ui/src/lib/canvas/board/shapes.ts": 307,
-	"packages/ui/src/lib/canvas/board/Whiteboard.svelte": 321,
+	"packages/ui/src/lib/canvas/board/Whiteboard.svelte": 318,
 	"packages/ui/src/lib/canvas/Canvas.svelte": 300,
 	"packages/ui/src/lib/canvas/core/layout.ts": 261,
 	"packages/ui/src/lib/canvas/flow/FlowEditor.svelte": 329,

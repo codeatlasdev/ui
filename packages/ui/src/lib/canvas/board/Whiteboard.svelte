@@ -12,11 +12,7 @@
   import { rovingFocus } from '../../primitives/index.js';
   import IconButton from '../../components/Button/IconButton.svelte';
   import { announce } from '../../utils/announce.js';
-  import Background from '../Background.svelte';
-  import Canvas from '../Canvas.svelte';
-  import CanvasPanel from '../CanvasPanel.svelte';
-  import Controls from '../Controls.svelte';
-  import { addNode, uniqueId, updateNode } from '../core/doc.js';
+  import { Background, Canvas, CanvasPanel, Controls, addNode, uniqueId, updateNode, type CanvasChange } from '../index.js';
   import type { Camera, CanvasDoc, CanvasNode } from '../core/types.js';
   import { isTypingTarget } from '../../primitives/typing.js';
   import { BOARD_TYPES, boardOps, opsToSvg, penNode, simplifyStroke, STICKY_SIZE } from './shapes.js';
@@ -37,7 +33,8 @@
     readonly?: boolean;
     /** Snap to this grid while dragging (world units). Default 8. */
     grid?: number;
-    onchange?: (doc: CanvasDoc, previous: CanvasDoc) => void;
+    /** The board changed: the new document, the one before, and what changed it (see `Canvas` `onchange`). */
+    onchange?: (doc: CanvasDoc, previous: CanvasDoc, change: CanvasChange) => void;
     class?: string;
   }
 
