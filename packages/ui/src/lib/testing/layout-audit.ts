@@ -15,7 +15,8 @@ export { REFERENCE_VIEWPORTS } from "./viewports.js";
  */
 export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 	const intentional =
-		options.intentional ?? ".ca-avatar-group, .ca-avatar, .ca-badge, .ca-pin, [class*='badge']";
+		options.intentional ??
+		".ca-avatar-group, .ca-avatar, .ca-pin, [class*='badge'], .ca-kanban__nav";
 	const out: string[] = [];
 	const de = document.documentElement;
 	if (de.scrollWidth > de.clientWidth + 1)
@@ -106,13 +107,17 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 		.filter((e) => shown(e) && !pinned(e) && !e.closest(intentional))
 		.map((e) => [e, visibleRects(e)] as const)
 		.filter((x) => x[1].length > 0);
+	// A canvas panel floats over the nodes of its own canvas, which the user pans away (#1867).
+	const floats = (p: Element, n: Element) =>
+		!n.closest(".ca-canvas__panel") &&
+		p.closest(".ca-canvas__panel")?.closest("[data-ca-canvas]") === n.closest("[data-ca-canvas]");
 	const hit = (p: Box, q: Box) =>
 		Math.min(p.r, q.r) - Math.max(p.l, q.l) > 3 && Math.min(p.b, q.b) - Math.max(p.t, q.t) > 3;
 	for (let i = 0; i < boxes.length; i++)
 		for (let j = i + 1; j < boxes.length; j++) {
 			const [a, ra] = boxes[i];
 			const [c, rc] = boxes[j];
-			if (a.contains(c) || c.contains(a)) continue;
+			if (a.contains(c) || c.contains(a) || floats(a, c) || floats(c, a)) continue;
 			if (ra.some((p) => rc.some((q) => hit(p, q)))) out.push(`overlap ${label(a)} × ${label(c)}`);
 		}
 	const issues = out.slice(0, 10);
@@ -132,19 +137,14 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 	}
 	if (options.crushedPanels) {
 		const min = options.crushedPanels === true ? 280 : options.crushedPanels;
-		const PANEL =
-			"aside, section, [role=region], [role=complementary], [class*='panel'], [class*='pane']";
+		const PANEL = "aside, section, [role=region], [role=complementary], [class*='pane']";
 		for (const e of document.querySelectorAll(within(PANEL, PANEL.replace(/(^|, )/g, "$1main ")))) {
 			const r = e.getBoundingClientRect();
 			if (!shown(e) || r.width >= min || e.closest("nav")) continue;
 			const beside = [...(e.parentElement?.children ?? [])].find((s) => {
 				const q = s.getBoundingClientRect();
-				return (
-					s !== e &&
-					shown(s) &&
-					Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1 &&
-					(q.left >= r.right - 1 || q.right <= r.left + 1)
-				);
+				const rows = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1;
+				return s !== e && rows && shown(s) && (q.left >= r.right - 1 || q.right <= r.left + 1);
 			});
 			if (beside)
 				issues.push(

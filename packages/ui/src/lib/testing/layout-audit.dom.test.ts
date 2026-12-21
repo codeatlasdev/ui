@@ -134,3 +134,27 @@ describe("auditLayout: outsideViewport and crushedPanels (#1828)", () => {
 		expect(auditLayout({ crushedPanels: 200 }).some((i) => i.startsWith("panel"))).toBe(false);
 	});
 });
+
+describe("auditLayout: a floating control over a pannable canvas (#1867)", () => {
+	it("skips a canvas node under its own panel, and still reports content under any other overlay", () => {
+		document.body.innerHTML = `<main id="main"><div id="canvas" data-ca-canvas><div id="node"><button id="n" style="opacity:1;display:inline-block">Node</button></div><div id="panel" class="ca-canvas__panel"><button id="zoom" style="opacity:1;display:inline-block">Zoom in</button></div></div><button id="tb" style="opacity:1;display:inline-block">Tool</button><button id="s" style="opacity:1;display:inline-block">Static</button><div id="bar"><button id="cover" style="opacity:1;display:inline-block">Cover</button></div></main>`;
+		const all: [string, [number, number, number, number]][] = [
+			["main", [0, 0, 1280, 800]],
+			["canvas", [0, 0, 1000, 600]],
+			["node", [0, 0, 1000, 600]],
+			["panel", [0, 0, 1000, 600]],
+			["n", [900, 500, 80, 30]],
+			["zoom", [910, 505, 60, 30]],
+			["tb", [915, 510, 60, 30]],
+			["bar", [0, 0, 1280, 800]],
+			["s", [100, 700, 80, 30]],
+			["cover", [110, 705, 60, 30]],
+		];
+		boxes(new Map(all.map(([id, b]) => [byId(id), b])));
+		expect(auditLayout({}).filter((i) => i.startsWith("overlap"))).toEqual([
+			"overlap button«Node» × button«Tool»",
+			"overlap button«Zoom in» × button«Tool»",
+			"overlap button«Static» × button«Cover»",
+		]);
+	});
+});

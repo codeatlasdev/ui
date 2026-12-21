@@ -1,5 +1,5 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
-import { DEFAULTS } from "./detectors/defaults.js";
+import { DEFAULTS, DETECTORS } from "./detectors/defaults.js";
 import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
@@ -46,38 +46,10 @@ export type Finding = {
 	viewport?: { width: number; height: number };
 };
 
-/** Every detector, in the order {@link detect} runs them. */
-export const DETECTORS = [
-	"sideways-scroll", // #1736: first, the cause of what the others measure on a page too wide
-	"empty-band", // #1290
-	"gutter",
-	"sibling-overlap",
-	"raw-text",
-	"action-hierarchy",
-	"cls",
-	"focus-after-tap",
-	// #1003: the DOM-measurable rules of "alive UI" (R1, R4, R5, R7, R8, R9, R14)
-	"stretched-card",
-	"lonely-kpi",
-	"repeated-empty",
-	"label-measure",
-	"control-wrap",
-	"label-overflow",
-	"glued-panel",
-	"optical-center",
-	"long-connector",
-	"row-alignment",
-	"proportional-digits",
-	"truncated-with-room", // #1085: finish ("done with care")
-	"edge-mismatch",
-	"tight-stack",
-	"status-as-action",
-] as const;
-
 /** The name of a detector: a value of {@link DETECTORS}. */
 export type DetectorName = (typeof DETECTORS)[number];
 
-export { DEFAULTS };
+export { DEFAULTS, DETECTORS };
 
 /** The thresholds of {@link DEFAULTS}. */
 export type DetectorThresholds = typeof DEFAULTS;
@@ -629,6 +601,18 @@ function inPage([only, o, rawText]: [
 	// screen or of their own box (without an ellipsis). A narrow box around a short word is fine. A
 	// paragraph or code block inside a step (the body of the step, not its title) is running text.
 	if (want("label-measure")) {
+		// Text wholly past the box of an ancestor that clips (`overflow: hidden|clip`: the viewport of a pannable
+		// canvas) is not on screen, so it is not cut (#1867). Text across that box's edge still is.
+		const offBox = (el: El, rs: DOMRect[]) => {
+			for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+				if (!/hidden|clip/.test(getComputedStyle(a).overflow)) continue;
+				const q = a.getBoundingClientRect();
+				const out = (r: DOMRect) =>
+					r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom;
+				if (rs.every(out)) return true;
+			}
+			return false;
+		};
 		const seen = new Set<El>();
 		for (const cand of document.body.querySelectorAll(
 			"label,legend,[class*=step],[class*=label]"
@@ -640,7 +624,7 @@ function inPage([only, o, rawText]: [
 				if (body && body !== cand && cand.contains(body)) continue;
 				seen.add(el);
 				const rects = seenRects(el);
-				if (!rects.length) continue;
+				if (!rects.length || offBox(el, rects)) continue;
 				const tops = rects.map((r) => r.top).sort((a, b) => a - b);
 				const fs = px(getComputedStyle(el).fontSize);
 				let lines = 1;
