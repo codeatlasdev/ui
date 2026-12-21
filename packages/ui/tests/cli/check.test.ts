@@ -882,3 +882,51 @@ describe("check_svelte engine", () => {
 		expect(r.text).toContain("could not check");
 	});
 });
+
+describe("check --emit <agent>-stop and the audit of the changed routes (#1810)", () => {
+	const stop = async (
+		files: Record<string, string>,
+		audit: () => Promise<{ block?: string; note?: string }>
+	) => {
+		const out: string[] = [];
+		const err: string[] = [];
+		let audited = 0;
+		await check(
+			{ targets: ["src"], changed: false, emit: "claude-stop" },
+			{
+				cwd: project(files),
+				catalog: () => catalog,
+				out: (t) => out.push(t),
+				err: (t) => err.push(t),
+				readStdin: async () => '{"stop_hook_active":false}',
+				stopAudit: () => (audited++, audit()),
+			}
+		);
+		return { out: out[0] ? JSON.parse(out[0]) : null, err, audited };
+	};
+
+	it("blocks a clean tree on what the audit found", async () => {
+		const r = await stop({ "src/a.svelte": GOOD }, async () => ({
+			block: "Audit of the routes: label-overflow",
+		}));
+		expect(r.out).toEqual({ decision: "block", reason: "Audit of the routes: label-overflow" });
+	});
+
+	it("lets a clean audit stop, and says why one was skipped", async () => {
+		const r = await stop({ "src/a.svelte": GOOD }, async () => ({
+			note: "audit skipped: web is failed",
+		}));
+		expect(r.out).toEqual({});
+		expect(r.err).toContain("audit skipped: web is failed");
+	});
+
+	it("does not audit while the static check has findings, or when ui-guard.config.json turns it off", async () => {
+		const audit = async () => ({ block: "x" });
+		expect((await stop({ "src/a.svelte": BAD }, audit)).audited).toBe(0);
+		const off = await stop(
+			{ "src/a.svelte": GOOD, "ui-guard.config.json": '{ "stopAudit": false }' },
+			audit
+		);
+		expect([off.audited, off.out]).toEqual([0, {}]);
+	});
+});

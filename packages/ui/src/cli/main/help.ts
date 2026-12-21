@@ -13,7 +13,8 @@ export const HELP = `codeatlas-ui <command>
   theme    theme check: the build's contrast check on src/lib/theme.ts (--theme <file>) or on runtime tokens (--tokens <json>), exit 1 on a pair under WCAG AA
   brand    Render the brand icons and src/generated/brand.ts without a Vite run (type-check jobs)
   workarounds  List the ca-ui-workaround(#n) markers in src and which issues are closed, and the pending ones (ca-ui-workaround(pending: reason), no issue yet); flag .ca-* selectors that target non-stable parts (read-only)
-  audit    audit <url> [routes...]: render each route at 320 (reflow), 360, 390, 768 and 1280 px in light and dark, scroll to the end, run every detector and print the findings with their rule's Check, Why and Fix (exit 0 clean, 2 findings, 1 a route did not render); needs playwright and a Chromium. audit compare <a> <b> [--json]: two runs' report.json per rule and per scene, the rules that fire more first (exit 2 when one does)
+  routes   The routes of the app (pages, layouts, the pages a component reaches through imports); --changed: only those the changes since git HEAD touch, --json: { routes, notes }
+  audit    audit [url] [routes...] (no url in an Atlas project: the dev server Atlas runs for the app): render each route at 320 (reflow), 360, 390, 768 and 1280 px in light and dark, scroll to the end, run every detector and print the findings with their rule's Check, Why and Fix (exit 0 clean, 2 findings, 1 a route did not render); needs playwright and a Chromium. audit compare <a> <b> [--json]: two runs' report.json per rule and per scene, the rules that fire more first (exit 2 when one does)
   pick     Open the gallery, pick numbered demos, print their ids (e.g. #012 #045) for your AI
 
 Options:

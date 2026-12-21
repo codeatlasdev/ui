@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
+import { findDevUrl } from "../dev-url.ts";
 import {
 	type AuditOptions,
 	AuditSetupError,
@@ -14,7 +15,7 @@ import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;
@@ -56,7 +57,14 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		stderr(`audit: ${message}`);
 		return 1;
 	};
-	if (!a.url) return fail(AUDIT_USAGE);
+	let url = a.url;
+	if (!url) {
+		const dev = findDevUrl(io.cwd ?? process.cwd());
+		if (dev.url === null)
+			return fail(`no URL given, and no dev server found: ${dev.reason}\n${AUDIT_USAGE}`);
+		stderr(`audit: ${dev.url} (Atlas service ${dev.service})`);
+		url = dev.url;
+	}
 	const format = a.format ?? (a.sarif ? "sarif" : a.json ? "json" : "text");
 	if (format !== "text" && format !== "json" && format !== "sarif")
 		return fail(`--format must be text, json or sarif, got "${format}"`);
@@ -87,7 +95,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			cwd
 		);
 		const report = await auditScreens({
-			url: a.url,
+			url,
 			routes: a.routes ?? [],
 			viewports,
 			schemes: schemes as Scheme[] | undefined,

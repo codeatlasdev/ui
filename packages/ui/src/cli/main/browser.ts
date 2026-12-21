@@ -1,4 +1,5 @@
-// Commands that drive a browser: compare, audit (Playwright, the app's own) and pick (opens the gallery).
+// Commands that drive a browser: compare, audit (Playwright, the app's own), routes (what to audit) and pick (opens
+// the gallery).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
@@ -46,10 +47,12 @@ const audit: Command = async (a, { dist }) => {
 			: "0.0.0";
 	// Lazy: only `audit` needs the engine and the app's Playwright.
 	const { runAuditCommand } = await import("../audit/command.ts");
+	// No URL first (`audit /orders`): the dev server Atlas runs for this app (#1810).
+	const hasUrl = /^https?:\/\//.test(a.args[0] ?? "");
 	return runAuditCommand(
 		{
-			url: a.args[0],
-			routes: a.args.slice(1),
+			url: hasUrl ? a.args[0] : undefined,
+			routes: a.args.slice(hasUrl ? 1 : 0),
 			viewports: a.flag("viewports"),
 			schemes: a.flag("schemes"),
 			format: a.flag("format"),
@@ -84,4 +87,12 @@ const pick: Command = async (a) => {
 	}
 };
 
-export const BROWSER_COMMANDS = { compare, audit, pick } satisfies Record<string, Command>;
+const routes: Command = async (a) => {
+	const { routesCommand } = await import("../routes-command.ts");
+	return routesCommand(
+		{ dir: a.flag("dir"), changed: a.has("changed"), json: a.has("json") },
+		{ out: (t) => process.stdout.write(`${t}\n`), err: (t) => process.stderr.write(`${t}\n`) }
+	);
+};
+
+export const BROWSER_COMMANDS = { compare, audit, routes, pick } satisfies Record<string, Command>;

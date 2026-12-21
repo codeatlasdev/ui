@@ -15,7 +15,11 @@ It needs Playwright and a Chromium in your project, as optional peers: `bun add 
 bunx @codeatlasdev/ui audit http://localhost:5173 /orders /orders/new /settings
 ```
 
-The first argument is the running app, the rest are paths on it (without paths, the URL itself is audited). For every route the audit renders:
+The first argument is the running app, the rest are paths on it (without paths, the URL itself is audited). In a project [Atlas](https://github.com/codeatlasdev/atlas) runs, leave the URL out: `bunx @codeatlasdev/ui audit /orders` finds the running service whose folder is the app's (`dir`, `cwd` or a command starting with `cd <path> &&` in `atlas.yaml`) and audits it on its port; when there is none it says what it tried and how to start it.
+
+Which paths? `codeatlas-ui routes --changed` prints the routes your changes since git `HEAD` touch (`--json` for `{ routes, notes }`, `--dir` for another app): a SvelteKit page is its route, a layout every page under it, an Astro page its route, any other file the pages that import it (relative, `$lib/` and `#lib/` imports). A route with a parameter (`[id]`) is left out with a note: audit it with a real URL. Without `--changed` it lists every route.
+
+For every route the audit renders:
 
 | What | How |
 |---|---|
@@ -115,8 +119,10 @@ bunx @codeatlasdev/ui audit http://localhost:5173 --runtime-allow "[vite]" --run
 ## For an agent: audit_screen
 
 ```
-audit_screen({ url, routes?, viewports?, schemes?, storageState?, headers?, login?, runtimeAllow? })
+audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, login?, runtimeAllow? })
 ```
+
+`url` may be left out in an Atlas project, as on the command line.
 
 Returns each defect as a block (`[error] rule on route at width scheme`, then `Where`, `Found`, `Fix`), the routes that passed, the paths of the screenshots and of `report.json`. Output over 6,000 characters is cut between findings, with the count that is left; the rest is in the file. A route that did not render is the first line of the answer and the call is flagged as an error. The loop is the one in the skill: `check_svelte`, `audit_screen`, fix only what a finding names, again, at most 3 rounds, keeping a revision only when it has fewer findings and none new.
 

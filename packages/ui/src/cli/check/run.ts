@@ -31,7 +31,7 @@ const git: Git = (args, cwd) =>
  * not ignored, relative to `cwd`, as the check reads them. A repository with no commit yet has no `HEAD`:
  * every tracked file counts as changed.
  */
-export function changedFiles(cwd: string, run: Git = git): string[] {
+export function changedFiles(cwd: string, run: Git = git, test = CHECKED): string[] {
 	let tracked: string[];
 	try {
 		tracked = run(["diff", "--name-only", "--relative", "--diff-filter=d", "HEAD"], cwd);
@@ -39,7 +39,7 @@ export function changedFiles(cwd: string, run: Git = git): string[] {
 		tracked = run(["ls-files", "--cached"], cwd);
 	}
 	const untracked = run(["ls-files", "--others", "--exclude-standard"], cwd);
-	return [...new Set([...tracked, ...untracked])].filter((f) => CHECKED.test(f)).sort();
+	return [...new Set([...tracked, ...untracked])].filter((f) => test.test(f)).sort();
 }
 
 /**
