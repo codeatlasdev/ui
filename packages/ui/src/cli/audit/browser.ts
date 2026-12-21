@@ -1,5 +1,10 @@
 // ─── The slices of Playwright the audit drives: a test passes fakes of these, the engine never imports Playwright ─
 
+import type {
+	RuntimeConsoleMessage,
+	RuntimeRequest,
+	RuntimeResponse,
+} from "../../lib/testing/audit-runtime.ts";
 import type { PageLike } from "../../lib/testing/detectors/page.ts";
 import type { SessionContext } from "./session.ts";
 import type { Scheme } from "./types.ts";
@@ -21,6 +26,11 @@ export interface AuditBrowserPage extends PageLike {
 	addInitScript(script: () => void): Promise<unknown>;
 	screenshot(options: { path: string; animations?: "disabled"; caret?: "hide" }): Promise<unknown>;
 	on(event: "crash", handler: () => void): unknown;
+	// What `observeRuntime` listens on.
+	on(event: "console", handler: (message: RuntimeConsoleMessage) => void): unknown;
+	on(event: "pageerror", handler: (error: Error) => void): unknown;
+	on(event: "requestfailed", handler: (request: RuntimeRequest) => void): unknown;
+	on(event: "response", handler: (response: RuntimeResponse) => void): unknown;
 	url(): string;
 	mainFrame(): unknown;
 	route(url: string, handler: (route: AuditRoute) => unknown): Promise<void>;

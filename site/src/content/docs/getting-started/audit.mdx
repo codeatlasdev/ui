@@ -99,10 +99,23 @@ export default async (page, { url }) => {
 
 A login that throws stops the audit before any route, with its message. The extra headers go with the login too.
 
+## What broke at runtime
+
+A component that throws while it hydrates can leave a page that renders and lays out well, a skeleton that is never replaced. Every visit listens to the page from before it loads, and reports:
+
+- `runtime-error`: an uncaught exception (an error, with its message and first stack frame), and a `console.error` or `console.warn` (a warning, with where it was logged).
+- `failed-request`: a request to the app's own origin that answers 500 or more (an error), 400 or more or fails on the network (a warning). Another origin's failure and a request the page aborted itself are not reported.
+
+The same message seen several times is one finding with its count. A message you expect in this environment goes in the allow-list, never into a silenced `console`:
+
+```sh
+bunx @codeatlasdev/ui audit http://localhost:5173 --runtime-allow "[vite]" --runtime-allow "/api/telemetry"
+```
+
 ## For an agent: audit_screen
 
 ```
-audit_screen({ url, routes?, viewports?, schemes?, storageState?, headers?, login? })
+audit_screen({ url, routes?, viewports?, schemes?, storageState?, headers?, login?, runtimeAllow? })
 ```
 
 Returns each defect as a block (`[error] rule on route at width scheme`, then `Where`, `Found`, `Fix`), the routes that passed, the paths of the screenshots and of `report.json`. Output over 6,000 characters is cut between findings, with the count that is left; the rest is in the file. A route that did not render is the first line of the answer and the call is flagged as an error. The loop is the one in the skill: `check_svelte`, `audit_screen`, fix only what a finding names, again, at most 3 rounds, keeping a revision only when it has fewer findings and none new.
@@ -117,6 +130,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--storage-state <file>` | none | a Playwright storage state every page starts with |
 | `--header 'Name: value'` | none | an extra header on every request; repeat it for more |
 | `--login <script>` | none | a module whose default export `async (page, { url })` signs in once before the routes |
+| `--runtime-allow <text>` | none | do not report a runtime error, console message or failed request whose message contains this text; repeat it for more |
 | `--baseline <file>` | none | write when missing, else mark new findings |
 | `--out <dir>` | `.cache/codeatlas-ui-audit` | screenshots and `report.json` |
 | `--no-tap` | off | do not activate a few buttons to check that focus stays on them (`focus-after-tap`) |

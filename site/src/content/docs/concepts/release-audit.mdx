@@ -328,6 +328,9 @@ export const audit = defineAudit<Page>({
 		focus: ({ page }) => focus(page),
 	},
 	waivers: WAIVERS,
+	// listens from before each load: uncaught errors, console errors and warnings, the app's failed requests
+	// (import { runtime } from "@codeatlasdev/ui/testing/audit/runtime")
+	runtime: runtime({ allow: ["[vite] connected"] }),
 });
 ```
 

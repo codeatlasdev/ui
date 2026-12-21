@@ -6,13 +6,14 @@ import { mcpBuilt, useMcpServer } from "./mcp-server";
 describe.skipIf(!mcpBuilt())("ca-ui-mcp audit_screen, schema", () => {
 	const { client } = useMcpServer();
 
-	it("is registered with url, routes, viewports, schemes and the session inputs", async () => {
+	it("is registered with url, routes, viewports, schemes, the session inputs and runtimeAllow", async () => {
 		const tool = (await client.listTools()).tools.find((t) => t.name === "audit_screen");
 		expect(tool).toBeDefined();
 		expect(Object.keys(tool?.inputSchema.properties ?? {}).sort()).toEqual([
 			"headers",
 			"login",
 			"routes",
+			"runtimeAllow",
 			"schemes",
 			"storageState",
 			"url",

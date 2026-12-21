@@ -182,9 +182,10 @@ const ENTRIES: Entry[] = [
 	subpath("./testing/detectors/page", "testing/detectors/page.js"),
 	// The registry of interface rules (data and two functions, no Svelte, no package imports).
 	subpath("./rules", "rules/index.js"),
-	// Self-contained too (verdict, calibrated detectors, slow API, reload check; imports only ./detectors).
-	// No Node builtin: a browser bundle imports it (tests/audit-browser-safe.test.ts).
+	// Self-contained too (verdict, calibrated detectors, slow API, reload check; imports only ./detectors), and the runtime
+	// detector apart (#1851). No Node builtin: a browser bundle imports them (tests/audit-browser-safe.test.ts).
 	subpath("./testing/audit", "testing/audit.js"),
+	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
 	// defineAudit: the Node harness. The Node builtins are the runner's, not bytes shipped.
 	{
 		name: "./testing/audit/node",
@@ -192,8 +193,7 @@ const ENTRIES: Entry[] = [
 		requires: "testing/audit-node.js",
 		external: ["node:fs", "node:path"],
 	},
-	// The dev audit client (#1584): served by the dev server only, never part of a build. Measured so a change to what it
-	// pulls in (the detectors, the rules registry) is seen.
+	// The dev audit client (#1584): dev server only, never built. Measured so what it pulls in (detectors, rules) is seen.
 	subpath("dev audit client (dev server only)", "dev/audit-client.js"),
 	// Pure bigint arithmetic, no Svelte: a server or a worker imports it alone.
 	subpath("./utils/money", "utils/money.js"),

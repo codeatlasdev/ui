@@ -3,8 +3,8 @@
  * behaviours of {@link auditVerdict} as the default. It generates the Playwright config (the matrix as
  * projects, `retries: 0`, an explicit `BASE_URL`, client headers per project), the spec (one test per scene,
  * one result file per visit), the shards and the report. `observeShifts` and `observeTheme` run in every visit,
- * for the ready-made `cls` and `themeFlash` detectors. Node only (it reads and writes files); it imports
- * no Playwright at runtime.
+ * for the ready-made `cls` and `themeFlash` detectors; `runtime` (`@codeatlasdev/ui/testing/audit/runtime`) listens
+ * from before the load for uncaught errors, console errors and the app's failed requests. Node only; no Playwright import.
  *
  * ```ts
  * // tests/audit/audit.ts
@@ -14,6 +14,7 @@
  *   scenes: [{ name: "home", path: "/" }],
  *   dynamic: [{ source: "/api/orders/ids", load: loadIds, scene: (id) => ({ name: `order/${id}`, path: `/orders/${id}` }) }],
  *   detectors: { cls: ({ page }) => cls(page), themeFlash: ({ page }) => themeFlash(page), focus: ({ page }) => focus(page) },
+ *   runtime: runtime({ allow: ["[vite]"] }),
  *   waivers: [],
  * });
  * // playwright.config.ts:   export default defineConfig(audit.config({ testDir: "./tests/audit", use: devices["Desktop Chrome"] }));
@@ -26,7 +27,9 @@
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { observeTheme } from "./audit-detectors.js";
+import { fromDetect, observeTheme } from "./audit-detectors.js";
+import type { RuntimeHook, RuntimePage } from "./audit-runtime.js";
+import { parseShard, selectVisits } from "./audit-shard.js";
 import { observeShifts } from "./detectors.js";
 import {
 	type AuditFinding,
@@ -36,7 +39,6 @@ import {
 	type DetectorFinding,
 	type Discovery,
 	discover,
-	expectedVisits,
 	formatReport,
 	hash,
 	type RoutablePage,
@@ -72,8 +74,8 @@ export const AUDIT_MATRIX: AuditProject[] = VIEWPORT_SETS.release
 		}))
 	);
 
-/** What a visit needs of a Playwright `Page`. */
-export interface AuditPage extends RoutablePage {
+/** What a visit needs of a Playwright `Page`. Without `on` the `runtime` detector does not run. */
+export interface AuditPage extends RoutablePage, Partial<RuntimePage> {
 	goto(url: string): Promise<unknown>;
 	addInitScript(script: () => void): Promise<unknown>;
 }
@@ -109,61 +111,16 @@ export interface DefineAuditOptions<P extends AuditPage = AuditPage> {
 		(ctx: VisitContext<P>) => Promise<readonly DetectorFinding[]> | readonly DetectorFinding[]
 	>;
 	waivers?: Waiver[];
+	/**
+	 * Uncaught errors, console errors and the app's failed requests of every visit, reported under the `runtime`
+	 * detector: `runtime({ allow })` from `@codeatlasdev/ui/testing/audit/runtime` (its own entry, so a harness without it
+	 * does not ship it).
+	 */
+	runtime?: RuntimeHook;
 	/** Where the expected list, the results of every visit and the report go. @default "audit-results" */
 	outDir?: string;
 	/** @default process.env */
 	env?: Record<string, string | undefined>;
-}
-
-/** `i/n`: the i-th of n parts (1-based). */
-export interface Shard {
-	index: number;
-	total: number;
-}
-
-/** Reads `AUDIT_SHARD`. Throws on anything but `i/n` with 1 <= i <= n. */
-export function parseShard(raw: string | undefined): Shard | undefined {
-	if (raw === undefined || raw === "") return undefined;
-	const m = /^(\d+)\/(\d+)$/.exec(raw.trim());
-	const index = Number(m?.[1]);
-	const total = Number(m?.[2]);
-	if (!m || index < 1 || total < 1 || index > total)
-		throw new Error(`AUDIT_SHARD must be i/n with 1 <= i <= n (got "${raw}")`);
-	return { index, total };
-}
-
-/**
- * The visits of a run: scenes x projects, narrowed by `only`, `projectFilter` and `shard`. A filter that
- * names nothing known throws: auditing nothing must not look like a pass.
- */
-export function selectVisits(input: {
-	scenes: readonly string[];
-	projects: readonly string[];
-	only?: readonly string[];
-	projectFilter?: readonly string[];
-	shard?: Shard;
-}): VisitKey[] {
-	let projects = [...input.projects];
-	if (input.projectFilter?.length) {
-		for (const p of input.projectFilter)
-			if (!projects.includes(p))
-				throw new Error(
-					`AUDIT_PROJECTS names ${p}, which is not a project (${projects.join(", ")})`
-				);
-		projects = projects.filter((p) => input.projectFilter?.includes(p));
-	}
-	let scenes = [...input.scenes];
-	if (input.only?.length) {
-		for (const o of input.only)
-			if (!scenes.some((s) => s.includes(o))) throw new Error(`AUDIT_ONLY "${o}" matches no scene`);
-		scenes = scenes.filter((s) => input.only?.some((o) => s.includes(o)));
-	}
-	const visits = expectedVisits(scenes, projects);
-	const { shard } = input;
-	// By hash of the visit, not by position: adding a scene does not move every other visit to another shard.
-	return shard
-		? visits.filter((v) => hash(`${v.project}\n${v.scene}`) % shard.total === shard.index - 1)
-		: visits;
 }
 
 const list = (raw: string | undefined) =>
@@ -327,14 +284,17 @@ export function defineAudit<P extends AuditPage = AuditPage>(o: DefineAuditOptio
 			if (slowApiEnabled(env)) await slowApi(page);
 			await page.addInitScript(observeShifts);
 			await page.addInitScript(observeTheme);
+			const origin = new URL(scene.path, requireBaseUrl(env)).origin;
+			const runtime = o.runtime && page.on ? o.runtime(page as RuntimePage, origin) : null;
 			await page.goto(scene.path);
 			await scene.ready?.(page);
 			const ctx: VisitContext<P> = { page, scene, project };
-			const record = await auditVisit(
-				sceneName,
-				projectName,
-				Object.fromEntries(Object.entries(o.detectors).map(([name, run]) => [name, () => run(ctx)]))
-			);
+			const record = await auditVisit(sceneName, projectName, {
+				...Object.fromEntries(
+					Object.entries(o.detectors).map(([name, run]) => [name, () => run(ctx)])
+				),
+				...(runtime ? { runtime: () => fromDetect(runtime.findings()) } : {}),
+			});
 			writeFileSync(join(visitsDir, visitFile(record)), JSON.stringify(record));
 			return record;
 		},
