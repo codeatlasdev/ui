@@ -129,7 +129,9 @@ The video player URL is `youtube-nocookie.com` (or `player.vimeo.com` with `dnt=
 
 ## Parts
 
-Classes are `ca-mk-*`; see `docs/css-api.md`. They are the stable parts of `styles/static.css` in `parts.json`, with its variables and `data-*` hooks (`data-variant`, `data-tone`, …): `list_parts static` (MCP) lists them, and `codeatlas-ui workarounds` accepts a rule on any of them. Tokens the blocks read: `--ca-mk-max` (content width, 72rem), `--ca-mk-gap` (grid gap), `--ca-mk-hero-min-h`, `--ca-mk-nav-h` (header bar) and `--ca-mk-video-ratio` (set by `videoFacade({ ratio })`), over the usual surface, text, outline and brand tokens, so a preset re-themes everything. Under reduced motion nothing here moves. Forms are in [Static forms](/docs/inputs/static-form/).
+Classes are `ca-mk-*`; see `docs/css-api.md`. They are the stable parts of `styles/static.css` in `parts.json`, with its variables and `data-*` hooks (`data-variant`, `data-tone`, …): `list_parts static` (MCP) lists them, and `codeatlas-ui workarounds` accepts a rule on any of them. Tokens the blocks read: `--ca-mk-max` (content width, 72rem), `--ca-mk-gap` (grid gap), `--ca-mk-hero-min-h`, `--ca-mk-nav-h` (header bar) and `--ca-mk-video-ratio` (set by `videoFacade({ ratio })`), over the usual surface, text, outline and brand tokens, so a preset re-themes everything. Under reduced motion nothing here moves.
+
+Add `ca-mk-reveal` to the `class` of any block (`cardGrid({ items, class: "ca-mk-reveal" })`) and it fades and rises as it scrolls into view. It is CSS only (`animation-timeline: view()`): in a browser without scroll-driven animations, under reduced motion and in print the block simply shows, and a block already on screen when the page loads is not hidden. `--ca-mk-reveal-shift` (24px) sets how far it rises and `--ca-mk-reveal-range` (60%) how much of its entry the animation takes. Forms are in [Static forms](/docs/inputs/static-form/).
 
 <Props for="none" title="Header options" rows={[
   { name: "brand", type: "{ name, href?, logo? }", description: "The mark. A logo is an image named after the brand." },
