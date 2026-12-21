@@ -1,0 +1,83 @@
+/**
+ * Opt-in detectors (#2122, #2126): `@codeatlasdev/ui/testing/detectors/opt-in`. Four checks that do more than read the
+ * page, so they run only when named and live apart from `detectPage`, whose bundle stays as it was:
+ *
+ * | Detector | What it does to the page |
+ * |---|---|
+ * | `unreachable-content` | reads only: text or a control past a box that hides its overflow and that no gesture scrolls (#1872) |
+ * | `painted-over` | adds a probe stylesheet and removes it: the labels of a fixed bar under an opaque `pointer-events: none` box (#1846) |
+ * | `focus-return` | presses Enter and Escape on each popup trigger and closes what Escape left open (#1850) |
+ * | `scroll-jank` | scrolls each tall box and puts it back; it times frames, so it depends on the machine (#1849) |
+ *
+ * ```ts
+ * import { detectOptIn } from "@codeatlasdev/ui/testing/detectors/opt-in";
+ * expect(await detectOptIn(page, { only: ["focus-return", "painted-over"] })).toEqual([]);
+ * ```
+ *
+ * Same findings as the other detectors (`explain()` of `@codeatlasdev/ui/rules` adds the rule). `codeatlas-ui audit
+ * --detectors` and the MCP `audit_screen({ detectors })` run them through this entry.
+ */
+import type { Finding, PlaywrightPageLike } from "../detectors.js";
+import { focusReturn } from "./focus-return.js";
+import { paintedOverInPage } from "./painted-over.js";
+import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
+import { scrollJankInPage } from "./scroll-jank.js";
+import { installSelector } from "./selector.js";
+import { unreachableInPage } from "./unreachable.js";
+
+/** Every opt-in detector, in the order {@link detectOptIn} runs them. */
+export const OPT_IN_DETECTORS = [
+	"unreachable-content",
+	"painted-over",
+	"focus-return",
+	"scroll-jank",
+] as const;
+
+/** The name of a detector of {@link OPT_IN_DETECTORS}. */
+export type OptInDetectorName = (typeof OPT_IN_DETECTORS)[number];
+
+/** Thresholds. Every one can be overridden through `detectOptIn(page, { … })`. */
+export const OPT_IN_DEFAULTS = {
+	/** `unreachable-content`: the px a clipping box must hide (and be tall) to count; under it is a crop or a collapse. */
+	unreachableMinPx: 40,
+	/** `focus-return`: how many popup triggers are opened and closed with Escape at most. */
+	focusReturnMax: 8,
+	/** `scroll-jank`: the longest a frame of a scroll may take, in ms (two frames at 60 Hz). */
+	jankFrameMs: 34,
+	/** `scroll-jank`: how far the content height may move while it scrolls, in px. */
+	jankDriftPx: 50,
+	/** `scroll-jank`: how many scroll boxes (the page first) are scrolled at most. */
+	jankMaxBoxes: 3,
+};
+
+/** Options of {@link detectOptIn}: the detectors to run (at least one) and any threshold. */
+export type OptInOptions = Partial<typeof OPT_IN_DEFAULTS> & {
+	only: readonly OptInDetectorName[];
+};
+
+/**
+ * Runs the named opt-in detectors on a Playwright `Page` (the real keys) or the `Window` this code runs in (a click
+ * and a `keydown` of Escape), and returns their findings, errors first. An unknown name throws.
+ */
+export async function detectOptIn(
+	target: Window | PlaywrightPageLike,
+	opts: OptInOptions
+): Promise<Finding[]> {
+	const { only: asked, ...thresholds } = opts;
+	const only = askedDetectors(asked, OPT_IN_DETECTORS) ?? [];
+	const o = { ...OPT_IN_DEFAULTS, ...thresholds };
+	const page = pageOf<PlaywrightPageLike>(target);
+	const run = runnerFor(page);
+	const named = (name: OptInDetectorName) => only.includes(name);
+	const out: Finding[] = [];
+	if (!only.length) return out;
+	await run(installSelector);
+	if (named("unreachable-content")) out.push(...(await run(unreachableInPage, o.unreachableMinPx)));
+	if (named("painted-over")) out.push(...(await run(paintedOverInPage)));
+	if (named("focus-return")) out.push(...(await focusReturn(run, page, o.focusReturnMax)));
+	if (named("scroll-jank")) {
+		const jank = { frameMs: o.jankFrameMs, driftPx: o.jankDriftPx, max: o.jankMaxBoxes };
+		out.push(...(await run(scrollJankInPage, jank)));
+	}
+	return bySeverity(out);
+}

@@ -4,6 +4,7 @@ import { findDevUrl } from "../dev-url.ts";
 import { tempAuditDir } from "./command.ts";
 import { AuditSetupError, auditScreens } from "./engine.ts";
 import { exitCodeOf, formatAction } from "./format.ts";
+import type { OptInDetectorName } from "./judge.ts";
 import { resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
@@ -25,7 +26,7 @@ export interface AuditScreenInput {
 	/** Runtime findings whose message contains one of these are not reported. */
 	runtimeAllow?: string[];
 	/** Opt-in detectors to run as well (#2122). */
-	detectors?: string[];
+	detectors?: OptInDetectorName[];
 }
 
 export interface AuditScreenResult {

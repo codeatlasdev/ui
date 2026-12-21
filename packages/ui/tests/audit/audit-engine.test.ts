@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { AuditBrowser, AuditBrowserPage } from "../../src/cli/audit/browser.ts";
 import { auditScreens } from "../../src/cli/audit/engine.ts";
 import { exitCodeOf, formatAction, formatSarif, formatText } from "../../src/cli/audit/format.ts";
+import type { OptInDetectorName } from "../../src/lib/testing/detectors/opt-in.ts";
 
 // #1620: "could not render" is the route's failure (HTTP, crash, blank, a state out of reach). A route that
 // rendered and that the audit could not judge says so in other words: it is not a page that did not render.
@@ -82,7 +83,7 @@ describe("opt-in detectors (#2122)", () => {
 			if (/InPage$|auditLayout/.test(name)) return [];
 			return { findings: [], more: false, total: 0, native: true };
 		});
-	const ran = async (detectors?: string[]) => {
+	const ran = async (detectors?: OptInDetectorName[]) => {
 		const seen: string[] = [];
 		const report = await auditScreens({
 			url: "http://x.test/",

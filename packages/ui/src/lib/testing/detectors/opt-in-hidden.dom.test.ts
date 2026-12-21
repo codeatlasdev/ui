@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { detectOptIn } from "./opt-in.ts";
 import { detectPage } from "./page.ts";
 
 // happy-dom lays nothing out, computes neither `overflow` nor `position`, and has no hit test. Each element gets
@@ -67,7 +68,7 @@ function page(html: string) {
 	};
 }
 const found = async (name: "unreachable-content" | "painted-over") =>
-	(await detectPage(window, { only: [name] })).map((f) => f.message);
+	(await detectOptIn(window, { only: [name] })).map((f) => f.message);
 
 // #1872: a list with `overflow: hidden` shrunk to its scroll column: 100 rows of 50px, 8 on screen.
 const rows = (from: number) =>
@@ -134,20 +135,24 @@ describe("painted-over (#1846)", () => {
 	});
 });
 
-describe("unreachable-content is opt-in (#2122)", () => {
-	it("runs only when only names it", async () => {
-		page(list("overflowY:hidden"));
-		const all = await detectPage(window);
-		expect(all.some((f) => f.detector === "unreachable-content")).toBe(false);
-		expect((await detectPage(window, { only: ["unreachable-content"] })).length).toBeGreaterThan(0);
+describe("opt-in detectors are not detectPage's (#2126)", () => {
+	const names = ["unreachable-content", "painted-over"] as const;
+	it("detectPage neither runs nor takes them", async () => {
+		page(list("overflowY:hidden") + nav(BAND("pointerEvents:none")));
+		expect((await detectPage(window)).filter((f) => names.some((n) => n === f.detector))).toEqual(
+			[]
+		);
+		for (const name of names)
+			await expect(detectPage(window, { only: [name as never] })).rejects.toThrow(
+				`unknown detector: ${name}`
+			);
+		const found = await detectOptIn(window, { only: names });
+		expect(new Set(found.map((f) => f.detector))).toEqual(new Set(names));
 	});
-});
 
-describe("painted-over is opt-in (#2122)", () => {
-	it("runs only when only names it", async () => {
-		page(nav(BAND("pointerEvents:none")));
-		const all = await detectPage(window);
-		expect(all.some((f) => f.detector === "painted-over")).toBe(false);
-		expect((await detectPage(window, { only: ["painted-over"] })).length).toBeGreaterThan(0);
+	it("detectOptIn rejects a detector of detectPage", async () => {
+		await expect(detectOptIn(window, { only: ["target-size" as never] })).rejects.toThrow(
+			"unknown detector: target-size"
+		);
 	});
 });

@@ -2,6 +2,7 @@ import type { ALIVE_MEASURES } from "../testing/alive.js";
 import type { AUDIT_DETECTORS } from "../testing/audit-detectors.js";
 import type { RUNTIME_DETECTORS } from "../testing/audit-runtime.js";
 import type { DetectorName } from "../testing/detectors.js";
+import type { OptInDetectorName } from "../testing/detectors/opt-in.js";
 import type { PageDetectorName } from "../testing/detectors/page.js";
 
 /**
@@ -29,6 +30,7 @@ export type RuleCheckable = "dom" | "static" | "vision" | "human";
 export type RuleDetector =
 	| DetectorName
 	| PageDetectorName
+	| OptInDetectorName
 	| (typeof ALIVE_MEASURES)[number]
 	| (typeof AUDIT_DETECTORS)[number]
 	| (typeof RUNTIME_DETECTORS)[number];

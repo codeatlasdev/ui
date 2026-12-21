@@ -1,6 +1,7 @@
 /** ca-ui-mcp tools: check_svelte, search_issues, report_issue, audit_screen. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { OPT_IN_DETECTORS } from "../../../lib/testing/detectors/opt-in.ts";
 import { auditScreen } from "../../audit/agent.ts";
 import type { Catalog } from "../../check/catalog.ts";
 import { searchIssues } from "../../issues-search.ts";
@@ -127,7 +128,7 @@ export function registerChecksTools(server: McpServer): void {
 						"Runtime findings (uncaught error, console error or warning, failed request to the app) whose message contains one of these are not reported."
 					),
 				detectors: z
-					.array(z.enum(["unreachable-content", "painted-over", "focus-return", "scroll-jank"]))
+					.array(z.enum(OPT_IN_DETECTORS))
 					.optional()
 					.describe(
 						"Opt-in detectors to run as well: content no scroll reaches, a fixed bar painted over, focus after Escape, scroll jank."

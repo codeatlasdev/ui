@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { detectOptIn } from "./opt-in.ts";
 import { detectPage } from "./page.ts";
 
 // #1849: a scroll box whose scroll does work each step. happy-dom lays nothing out and computes no `overflow`: the
@@ -41,7 +42,7 @@ const busy = (ms: number) => {
 	while (performance.now() < end);
 };
 const jank = async (o: { jankFrameMs?: number; jankDriftPx?: number } = {}) =>
-	(await detectPage(window, { only: ["scroll-jank"], ...o })).map((f) => f.message);
+	(await detectOptIn(window, { only: ["scroll-jank"], ...o })).map((f) => f.message);
 
 describe("scroll-jank (#1849)", () => {
 	it("reports a frame a scroll handler blocks, and gives the box its position back", async () => {
@@ -64,10 +65,11 @@ describe("scroll-jank (#1849)", () => {
 		expect(await jank({ jankFrameMs: 1000 })).toEqual([]);
 	});
 
-	it("runs only when named", async () => {
+	it("is not a detector of detectPage", async () => {
 		list((_, i) => i === 0 && busy(120));
-		expect(
-			(await detectPage(window, { jankFrameMs: 50 })).some((f) => f.detector === "scroll-jank")
-		).toBe(false);
+		expect((await detectPage(window)).some((f) => f.detector === "scroll-jank")).toBe(false);
+		await expect(detectPage(window, { only: ["scroll-jank" as never] })).rejects.toThrow(
+			"unknown detector: scroll-jank"
+		);
 	});
 });

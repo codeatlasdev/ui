@@ -176,10 +176,10 @@ const ENTRIES: Entry[] = [
 	subpath("./offline/worker", "offline/worker.js"),
 	// Its own entry: a worker that keeps no user data offline does not ship the data cache.
 	subpath("./offline/worker-data", "offline/worker-data.js"),
-	// Self-contained (no Svelte, no package imports): a Playwright runner imports it alone.
+	// The detectors, light, page and opt-in (#2126): no Svelte, no package import, so a runner imports one alone.
 	subpath("./testing/detectors", "testing/detectors.js"),
-	// The page half of the detectors (standards and components): imports ./detectors types and ./layout-audit only.
 	subpath("./testing/detectors/page", "testing/detectors/page.js"),
+	subpath("./testing/detectors/opt-in", "testing/detectors/opt-in.js"),
 	// The registry of interface rules (data and two functions, no Svelte, no package imports).
 	subpath("./rules", "rules/index.js"),
 	// Self-contained too (verdict, calibrated detectors, slow API, reload check; imports only ./detectors), and the runtime
