@@ -422,7 +422,7 @@ function writeDraft(key: string, text: string): void
 | `PanelSlotContext` | `interface PanelSlotContext { module: NavModule; }` | What `panelHeader` and `panelFooter` receive: the module the panel is showing. |
 | `PasswordScore` | `type PasswordScore = 0 \| 1 \| 2 \| 3;` | 0 = empty, 1 = weak, 2 = fair, 3 = strong. |
 | `PolicyBlock` | `type PolicyBlock = \| { type: "heading"; level: number; text: string } \| { type: "paragraph"; text: string } \| { type: "list"; items: string[] };` |  |
-| `PolymorphicAttributes` | `type PolymorphicAttributes<T extends ElementTag, Own = object> = Omit< SvelteHTMLElements[T], "class" \| "children" \| "as" \| keyof Own > & Own;` | The tag's own attributes and event handlers, minus what the primitive declares itself (`Own`, `class`, `children`, `as`). |
+| `PolymorphicAttributes` | `type PolymorphicAttributes<T extends ElementTag, Own = object> = Omit<SvelteHTMLElements[T], "class" \| "children" \| "as" \| keyof Own> & Own;` | The tag's own attributes and event handlers, minus what the primitive declares itself (`Own`, `class`, `children`, `as`). |
 | `PolymorphicProps` | `type PolymorphicProps<T extends ElementTag, Own = object> = { as?: T; class?: string; children?: Snippet; } & PolymorphicAttributes<T, Own>;` | Props of a primitive that renders `as` an element: the tag's own attributes and event handlers (`as="form"` takes `novalidate`, `onsubmit` with `currentTarget: HTMLFormElement`), its token props, `class` and `children`. |
 | `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
 | `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |

@@ -68,7 +68,7 @@ function designStyle(id: DesignStyleId, overrides?: Partial<ThemeDefinition>): P
 Design knobs → root custom properties. Only values that differ from the stylesheet defaults.
 
 ```ts
-function designTokens(t: Pick< ResolvedTheme, | "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle" >): Record<string, string>
+function designTokens(t: Pick<ResolvedTheme, "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle">): Record<string, string>
 ```
 
 ## mergeTheme
@@ -125,7 +125,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >; }` |  |
+| `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial<Record<"xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight">>>; }` |  |
 | `BuiltinPresetSource` | `interface BuiltinPresetSource { id: string; label: string; color: `#${string}`; hue: number; chroma: number; lightL: number; overrides: { light: TokenMap; dark: TokenMap }; }` |  |
 | `ButtonSizeTokens` | `interface ButtonSizeTokens { height?: CssValue; paddingX?: CssValue; fontSize?: CssValue; weight?: CssValue; tracking?: CssValue; gap?: CssValue; }` | Typography and box tokens of one Button size. |
 | `ButtonTokens` | `interface ButtonTokens extends ButtonSizeTokens { weight?: CssValue; tracking?: CssValue; leading?: CssValue; gap?: CssValue; ghostBorderWidth?: CssValue; disabledBg?: CssValue; touchHeight?: CssValue; sm?: ButtonSizeTokens; md?: ButtonSizeTokens; lg?: ButtonSizeTokens; }` |  |
@@ -172,7 +172,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `size?` | `Partial< Record< "xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight"> > >` | One avatar size (`xs`, `sm`, `md`, `lg`, `xl`): `--ca-avatar-<size>-fallback-{size,weight}`. |
+| `size?` | `Partial<Record<"xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight">>>` | One avatar size (`xs`, `sm`, `md`, `lg`, `xl`): `--ca-avatar-<size>-fallback-{size,weight}`. |
 
 ### BuiltinPresetSource
 

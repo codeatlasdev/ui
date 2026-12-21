@@ -41,18 +41,7 @@ The installed package outranks this file: `get_component("Canvas")` (MCP) answer
 
 Snippets: `node` (`Snippet<[CanvasNode, NodeInfo]>`): The content of a node. The canvas draws the box, the handles and the focus.; `children`: Panels and the background: `Background`, `CanvasPanel`, `Controls`, `Minimap`.
 
-Also accepts: `Omit<
-	HTMLAttributes<HTMLDivElement>,
-	\| "onchange"
-	\| "oncontextmenu"
-	\| "class"
-	\| "children"
-	\| "role"
-	\| "aria-roledescription"
-	\| "aria-label"
-	\| "tabindex"
-	\| "onlongpress"
->`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "oncontextmenu" \| "class" \| "children" \| "role" \| "aria-roledescription" \| "aria-label" \| "tabindex" \| "onlongpress">`
 
 Forwards other attributes to `<div>`.
 

@@ -7,6 +7,7 @@ import { docProse, jsDoc, oneLine, propName } from "./ast.ts";
 import { collectExports, type Found } from "./entries.ts";
 import type { ManifestExport } from "./exports.ts";
 import { extractExports } from "./exports.ts";
+import { layoutPick, polymorphicOwn } from "./layout-props.ts";
 import { API_ENTRIES, LIB, ROOT } from "./paths.ts";
 import { restTargets } from "./rest.ts";
 import {
@@ -111,51 +112,6 @@ function findPropsDecl(sf: ts.SourceFile) {
 	return found;
 }
 
-/** Members of `LayoutProps` (components/Layout/layout.ts), the source of every layout primitive's token props. */
-let layoutMembers: Map<string, ts.TypeElement> | undefined;
-function layoutPropMembers(): Map<string, ts.TypeElement> {
-	if (layoutMembers) return layoutMembers;
-	const file = join(LIB, "components/Layout/layout.ts");
-	const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.ESNext, true);
-	layoutMembers = new Map();
-	for (const st of sf.statements)
-		if (ts.isInterfaceDeclaration(st) && st.name.text === "LayoutProps")
-			for (const m of st.members)
-				if (ts.isPropertySignature(m) && m.name) layoutMembers.set(propName(m.name), m);
-	return layoutMembers;
-}
-
-/**
- * `Pick<LayoutProps, 'gap' | 'p'>` (what Flex, Stack, Grid, Box, Container, Section and Surface take): the
- * picked members of `LayoutProps`, so the manifest lists the token props instead of an opaque `extends`.
- * Anything else is `undefined`. Member nodes belong to layout.ts, hence they carry their own source file.
- */
-function layoutPick(
-	type: ts.TypeReferenceNode | ts.ExpressionWithTypeArguments
-): ts.TypeElement[] | undefined {
-	const name = ts.isTypeReferenceNode(type) ? type.typeName : type.expression;
-	if (name.getText() !== "Pick") return undefined;
-	const [target, keys] = type.typeArguments ?? [];
-	if (!target || !keys || target.getText() !== "LayoutProps") return undefined;
-	const names = (ts.isUnionTypeNode(keys) ? keys.types : [keys]).map((k) =>
-		ts.isLiteralTypeNode(k) && ts.isStringLiteral(k.literal) ? k.literal.text : undefined
-	);
-	if (names.some((n) => n === undefined)) return undefined;
-	const all = layoutPropMembers();
-	return names.flatMap((n) => all.get(n as string) ?? []);
-}
-
-/**
- * `PolymorphicAttributes<T, Own>` (Flex, Stack, Grid, Box): `Own` holds the token props, the rest is the tag's
- * own attributes. Returns the members of a `Pick<LayoutProps, ...>` `Own`, or `undefined` for any other shape.
- */
-function polymorphicOwn(type: ts.TypeNode): ts.TypeElement[] | undefined {
-	if (!ts.isTypeReferenceNode(type) || type.typeName.getText() !== "PolymorphicAttributes")
-		return undefined;
-	const own = type.typeArguments?.[1];
-	return own && ts.isTypeReferenceNode(own) ? layoutPick(own) : undefined;
-}
-
 /**
  * Members of one interface: its own, the members of every base interface that is not generic (declared in the
  * same script or imported from a relative module, recursively) and `Pick<LayoutProps, ...>` picks. Anything
@@ -223,7 +179,16 @@ function resolvePropsType(sf: ts.SourceFile, type: ts.TypeNode | undefined): Pro
 				}
 				members = own;
 				ext = rest.join(" & ") || undefined;
-			} else ext = t.getText(sf);
+			} else {
+				// `type Props = Shared` (a wrapper reusing a component's props): followed like `extends Shared`.
+				const base =
+					ts.isTypeReferenceNode(t) && !t.typeArguments
+						? findDecl(sf, t.typeName.getText(sf))
+						: undefined;
+				if (base && ts.isInterfaceDeclaration(base.decl))
+					return interfaceMembers(base.sf, base.decl);
+				ext = t.getText(sf);
+			}
 		}
 	}
 	return { members, ext, merged };
@@ -415,7 +380,7 @@ export function extractComponent(name: string, file: string, entry: string): Man
 
 	const defaults = readDefaults(decl, sf);
 	const { members, ext, merged } = resolvePropsType(sf, decl.type);
-	if (ext) out.extends = ext;
+	if (ext) out.extends = oneLine(ext);
 
 	for (const m of members) {
 		if (!ts.isPropertySignature(m) || !m.name) continue;

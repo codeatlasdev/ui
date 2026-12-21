@@ -6,8 +6,7 @@
   import type { RouteProgressOptions } from '../components/RouteProgress/route-progress.js';
 
   /** Every prop of `RouteProgress` (defaults included) but `pending`, which SvelteKit's `navigating` sets. */
-  // oxlint-disable-next-line typescript/no-empty-interface -- the manifest lists an interface's members, not an alias's
-  interface Props extends RouteProgressOptions {}
+  type Props = RouteProgressOptions;
 
   let props: Props = $props();
 </script>
