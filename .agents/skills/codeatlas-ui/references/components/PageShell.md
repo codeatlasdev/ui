@@ -18,6 +18,7 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 | `count?` | `number \| string` |  | A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice. |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
 | `description?` | `string` |  |  |
+| `subtitle?` | `string` |  | A short line under the title (a period, a count, a pipeline), on one line that ends in an ellipsis; visible in `compact` too. |
 | `statusSkeleton?` | `number` | `0` | While loading: this many skeleton chips in the status row instead of `status`. |
 | `gap?` | `number` |  |  |
 | `maxWidth?` | `string` |  | Caps the whole column, title included, and centres it: pages with different values put their titles at different x. To keep every title on the shell's axis, cap the body with `contentMaxWidth` instead. |
@@ -39,7 +40,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'child
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__filter-count` `ca-page-shell__filters` `ca-page-shell__filters-foot` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__title` `ca-page-shell__title--display` `ca-page-shell__tools` `ca-page-shell__top`
+Parts: `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__filter-count` `ca-page-shell__filters` `ca-page-shell__filters-foot` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__subtitle` `ca-page-shell__title` `ca-page-shell__title--display` `ca-page-shell__tools` `ca-page-shell__top`
 
 Variables: `--ca-aside-top` `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-reading-width` `--ca-screen-h` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
 
