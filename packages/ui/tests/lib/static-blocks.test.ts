@@ -615,6 +615,19 @@ describe("timeline, facts, section", () => {
 		expect(rows[1]?.querySelector("dt")?.textContent).toBe("<x>");
 	});
 
+	it("facts: tone brand marks the list; the default tone adds no attribute", () => {
+		const items = [{ value: "20", label: "years" }];
+		expect(mount(S.facts({ items, tone: "brand" })).querySelector("dl")?.dataset.tone).toBe(
+			"brand"
+		);
+		expect(mount(S.facts({ items })).querySelector("dl")?.hasAttribute("data-tone")).toBe(false);
+		expect(
+			mount(S.facts({ items, tone: "default" }))
+				.querySelector("dl")
+				?.hasAttribute("data-tone")
+		).toBe(false);
+	});
+
 	it("section: a band labelled by its title, with intro, body and outro", () => {
 		const root = mount(
 			S.section({
