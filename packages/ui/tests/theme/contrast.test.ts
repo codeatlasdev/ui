@@ -556,7 +556,7 @@ describe("FilterGroup label on its pill", () => {
 describe("Button tone=neutral (#357)", () => {
 	const RAISED = ["--ca-surface-raised", "--ca-surface-overlay"];
 	const btn = readFileSync(new URL("components/Button/Button.svelte", LIB), "utf8");
-	const iconBtn = readFileSync(new URL("components/Button/IconButton.svelte", LIB), "utf8");
+	const iconBtn = cssOf("Button/IconButton.svelte");
 
 	it("draws the label and border from neutral tokens, never the brand ones", () => {
 		for (const src of [btn, iconBtn]) {
@@ -594,7 +594,7 @@ describe("Button tone=neutral (#357)", () => {
 describe("Button tone=danger (#700)", () => {
 	const RAISED = ["--ca-surface-base", "--ca-surface-raised", "--ca-surface-overlay"];
 	const btn = readFileSync(new URL("components/Button/Button.svelte", LIB), "utf8");
-	const iconBtn = readFileSync(new URL("components/Button/IconButton.svelte", LIB), "utf8");
+	const iconBtn = cssOf("Button/IconButton.svelte");
 
 	it("draws the label, border and tints from the error semantic, never the brand", () => {
 		for (const src of [btn, iconBtn]) {
