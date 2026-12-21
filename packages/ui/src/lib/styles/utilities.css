@@ -339,7 +339,10 @@ tr:focus-within .ca-row-actions {
   .ca-table-wrap,
   .ca-prose > table {
     mask-image: linear-gradient(to right, transparent, Canvas var(--ca-scroll-fade-start), Canvas calc(100% - var(--ca-scroll-fade-end)), transparent);
-    animation: ca-scroll-cue linear both;
+    /* Longhands on purpose: Lightning CSS folds a timeline into the shorthand, which browsers reject (#1838). */
+    animation-name: ca-scroll-cue;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll(self inline);
   }
 }

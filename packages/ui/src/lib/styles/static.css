@@ -291,9 +291,10 @@
   .ca-mk-nav__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ca-space-4); min-block-size: var(--ca-mk-nav-h); max-inline-size: var(--ca-mk-max); margin-inline: auto; padding-inline: var(--ca-space-5); box-sizing: border-box; }
   /* overlay: transparent over the hero at the top, solid past 24px of scroll. CSS only: a scroll-driven
      animation runs from the transparent look to the solid one, so where it is unsupported the header stays
-     solid, and nothing moves when a script loads. */
+     solid, and nothing moves when a script loads. Longhands on purpose, here and in the reveal: Lightning CSS
+     folds a timeline into the `animation` shorthand, which browsers then reject (#1838). */
   @supports (animation-timeline: scroll()) {
-    .ca-mk-nav[data-overlay] { margin-block-end: calc(var(--ca-mk-nav-h) * -1); animation: ca-mk-nav-solid linear both; animation-timeline: scroll(root); animation-range: 0 var(--ca-mk-nav-solid-at); }
+    .ca-mk-nav[data-overlay] { margin-block-end: calc(var(--ca-mk-nav-h) * -1); animation-name: ca-mk-nav-solid; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 var(--ca-mk-nav-solid-at); }
     .ca-mk-nav[data-overlay] :where(.ca-mk-nav__panel, .ca-mk-nav__sub) { color: var(--ca-text-primary); text-shadow: none; }
     @keyframes ca-mk-nav-solid {
       from { background: transparent; border-block-end-color: transparent; color: var(--ca-mk-media-fg); text-shadow: 0 1px var(--ca-space-2) color-mix(in oklab, var(--ca-scrim-color) 60%, transparent); }
@@ -304,7 +305,7 @@
      print the block simply shows; a block already in view when the page loads is shown at once. */
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .ca-mk-reveal { animation: ca-mk-reveal-in linear both; animation-timeline: view(); animation-range: entry 0% entry var(--ca-mk-reveal-range, 60%); }
+      .ca-mk-reveal { animation-name: ca-mk-reveal-in; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry var(--ca-mk-reveal-range, 60%); }
       @keyframes ca-mk-reveal-in {
         from { opacity: 0; translate: 0 var(--ca-mk-reveal-shift, var(--ca-space-6)); }
       }
