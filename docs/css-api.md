@@ -1426,7 +1426,7 @@ On-media colours, set on `.ca-stage-tile`: `--ca-stage-tile-fg` (default white) 
 
 ## CaptionButtons
 
-`.ca-captions` `.ca-caption` `.ca-caption__glyph`. `data-glyphs="windows|symbolic"` on `.ca-captions`, `data-kind="minimize|maximize|close"` on a button. `--ca-caption-width` (46 px Windows, 36 px symbolic) is the hit area's width; its height is the row's.
+`.ca-captions` `.ca-caption` `.ca-caption__glyph`. `data-glyphs="windows|symbolic"` on `.ca-captions`, `data-kind="minimize|maximize|close"` on a button; `data-state="hover|press"` on the maximize button while the native window reports it (`maximizeState`, Windows 11 snap layouts), drawn as `:hover` / `:active`. `--ca-caption-width` (46 px Windows, 36 px symbolic) is the hit area's width; its height is the row's.
 
 Tokens: `--ca-caption-hit` (the symbolic glyph's disc, default `24px`).
 

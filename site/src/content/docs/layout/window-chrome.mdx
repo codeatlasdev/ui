@@ -50,6 +50,20 @@ A desktop app on `@codeatlasdev/ui` draws **one** row at the top of the window, 
 - **Reduced transparency** draws the row opaque; nothing in it blurs.
 - **Forced colors** draw a `CanvasText` hairline and `Highlight` on hover.
 
+## Windows 11 snap layouts
+
+Hovering the maximize button on Windows 11 opens the snap-layout flyout, but only if the native window owns that button: an `HTMAXBUTTON` hit-test region over its box. While the pointer is there, the native window takes the mouse, so the page gets no hover or press and cannot draw them itself. The two halves:
+
+- **Page → native:** `onmaximizerect(rect)` reports the maximize button's box in viewport px on mount, whenever it moves or resizes (window resize, full screen, the glyph changing to Restore), and `null` when it unmounts. Send it to your native side, which answers `WM_NCHITTEST` with `HTMAXBUTTON` inside it. Scale it by `devicePixelRatio` there if the native side works in physical px.
+- **Native → page:** when the native side sees the pointer enter, leave or press that region, it sends the state back. Pass it as `maximizeState` (`'hover'`, `'press'`, `'rest'`). The button draws it exactly as it draws `:hover` and `:active`.
+
+```svelte
+<CaptionButtons buttons={['minimize', 'maximize', 'close']} {maximized} maximizeState={snap}
+  onmaximizerect={(r) => invoke('set_max_button_rect', { rect: r && r.toJSON() })}
+  onminimize={…} onmaximize={…} onclose={…} />
+<!-- listen('snap://max', (e) => (snap = e.payload)) -->
+```
+
 ## What to test
 
 Drag the title, double-click it, resize from every edge and corner (the row must not cover the resize area your shell reserves), full screen with F11 (the row hides, or the caption buttons go), right-to-left, and each caption button by keyboard.
@@ -85,6 +99,8 @@ const commands = [
   { name: "onminimize", type: "() => void", description: "Minimize button." },
   { name: "onmaximize", type: "() => void", description: "Maximize or restore button." },
   { name: "onclose", type: "() => void", description: "Close button." },
+  { name: "maximizeState", type: "'rest' | 'hover' | 'press'", default: "'rest'", description: "The maximize state the native window reports while it owns the pointer (Windows 11 snap layouts)." },
+  { name: "onmaximizerect", type: "(rect: DOMRect | null) => void", description: "The maximize button's box for the native hit-test region: on mount, on every move or resize, `null` on unmount." },
 ]} />
 
 <Props for="AppMenu" title="AppMenu props" rows={[

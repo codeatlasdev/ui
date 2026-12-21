@@ -23,6 +23,17 @@
     onminimize?: () => void;
     onmaximize?: () => void;
     onclose?: () => void;
+    /**
+     * Windows 11 snap layouts: the native window takes the pointer over the maximize button (an `HTMAXBUTTON`
+     * hit-test region), so the page sees no hover or press there. Pass the state the native side reports:
+     * `hover` and `press` draw like `:hover` and `:active`. @default 'rest'
+     */
+    maximizeState?: 'rest' | 'hover' | 'press';
+    /**
+     * The maximize button's box in viewport px, for the native hit-test region: on mount, whenever it moves or
+     * resizes (window resize, fullscreen, a glyph change) and `null` when it leaves.
+     */
+    onmaximizerect?: (rect: DOMRect | null) => void;
     class?: string;
   }
   let {
@@ -32,6 +43,8 @@
     onminimize,
     onmaximize,
     onclose,
+    maximizeState = 'rest',
+    onmaximizerect,
     class: className = '',
     ...rest
   }: Props = $props();
@@ -39,11 +52,35 @@
   const handler = { minimize: () => onminimize?.(), maximize: () => onmaximize?.(), close: () => onclose?.() };
   const label = (b: CaptionButton) =>
     b === 'maximize' ? (maximized ? t().windowChrome.restore : t().windowChrome.maximize) : t().windowChrome[b];
+
+  // The maximize box for the native hit-test: its own size and any window resize can move it.
+  function reportRect(el: HTMLElement) {
+    if (!onmaximizerect) return;
+    const report = onmaximizerect;
+    const send = () => report(el.getBoundingClientRect());
+    const ro = new ResizeObserver(send);
+    ro.observe(el);
+    window.addEventListener('resize', send);
+    send();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', send);
+      report(null);
+    };
+  }
 </script>
 
 <div {...rest} role="group" aria-label={rest['aria-label'] ?? t().windowChrome.captions} class="ca-captions {className}" data-glyphs={glyphs}>
   {#each buttons as b (b)}
-    <button type="button" class="ca-caption" data-kind={b} aria-label={label(b)} onclick={handler[b]}>
+    <button
+      type="button"
+      class="ca-caption"
+      data-kind={b}
+      data-state={b === 'maximize' && maximizeState !== 'rest' ? maximizeState : undefined}
+      aria-label={label(b)}
+      onclick={handler[b]}
+      {@attach (el: HTMLElement) => (b === 'maximize' ? reportRect(el) : undefined)}
+    >
       <svg class="ca-caption__glyph" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false">
         {#if b === 'minimize'}
           <path d="M1 5h8" />
@@ -86,8 +123,9 @@
       stroke: currentColor;
       stroke-width: 1;
     }
-    .ca-caption:hover { background: color-mix(in oklab, var(--ca-text-primary) 10%, transparent); }
-    .ca-caption:active { background: color-mix(in oklab, var(--ca-text-primary) 16%, transparent); }
+    /* `data-state`: the native window's report while it owns the pointer (snap layouts), drawn like the page's own. */
+    .ca-caption:is(:hover, [data-state='hover']) { background: color-mix(in oklab, var(--ca-text-primary) 10%, transparent); }
+    .ca-caption:is(:active, [data-state='press']) { background: color-mix(in oklab, var(--ca-text-primary) 16%, transparent); }
     .ca-caption[data-kind='close']:hover,
     .ca-caption[data-kind='close']:active {
       background: var(--ca-semantic-error);
@@ -111,12 +149,12 @@
       border-radius: 50%;
       background: color-mix(in oklab, var(--ca-text-primary) 8%, transparent);
     }
-    .ca-captions[data-glyphs='symbolic'] .ca-caption:hover::before { background: color-mix(in oklab, var(--ca-text-primary) 16%, transparent); }
+    .ca-captions[data-glyphs='symbolic'] .ca-caption:is(:hover, [data-state])::before { background: color-mix(in oklab, var(--ca-text-primary) 16%, transparent); }
     .ca-captions[data-glyphs='symbolic'] .ca-caption[data-kind='close']:hover { background: transparent; color: var(--ca-text-primary); }
     .ca-captions[data-glyphs='symbolic'] .ca-caption[data-kind='close']:hover::before { background: var(--ca-semantic-error); }
     .ca-captions[data-glyphs='symbolic'] .ca-caption__glyph { position: relative; }
     @media (forced-colors: active) {
-      .ca-caption:hover { background: Highlight; color: HighlightText; }
+      .ca-caption:is(:hover, [data-state]) { background: Highlight; color: HighlightText; }
       .ca-captions[data-glyphs='symbolic'] .ca-caption::before { border: 1px solid CanvasText; }
     }
 }

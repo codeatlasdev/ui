@@ -13,6 +13,8 @@ The installed package outranks this file: `get_component("CaptionButtons")` (MCP
 | `onminimize?` | `() => void` |  |  |
 | `onmaximize?` | `() => void` |  |  |
 | `onclose?` | `() => void` |  |  |
+| `maximizeState?` | `'rest' \| 'hover' \| 'press'` | `'rest'` | Windows 11 snap layouts: the native window takes the pointer over the maximize button (an `HTMAXBUTTON` hit-test region), so the page sees no hover or press there. Pass the state the native side reports: `hover` and `press` draw like `:hover` and `:active`. |
+| `onmaximizerect?` | `(rect: DOMRect \| null) => void` |  | The maximize button's box in viewport px, for the native hit-test region: on mount, whenever it moves or resizes (window resize, fullscreen, a glyph change) and `null` when it leaves. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role'>`
@@ -23,6 +25,6 @@ Parts: `ca-caption` `ca-caption__glyph` `ca-captions`
 
 Variables: `--ca-caption-hit` `--ca-caption-width`
 
-Data attributes: `data-glyphs` (`symbolic`), `data-kind` (`close`)
+Data attributes: `data-glyphs` (`symbolic`), `data-kind` (`close`), `data-state` (`hover` `press`)
 
 Tokens: `--ca-caption-width`
