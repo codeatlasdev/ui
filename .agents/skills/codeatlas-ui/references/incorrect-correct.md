@@ -315,6 +315,7 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `runtime-error` | The page runs without errors | Fix the error at the frame named; allow an expected message with `--runtime-allow`. |
 | `failed-request` | The app's own requests succeed | Fix the URL named; a request that may fail shows its error state (`Alert`). |
+| `scroll-jank` | A scroll does not stutter | Do no layout reads per row while scrolling (`getBoundingClientRect` in a scroll or resize handler), give a virtual list's rows an estimated height close to the real one, and move heavy work out of the scroll. |
 
 ### Actions and overlays
 
