@@ -25,6 +25,7 @@ Every example is a SvelteKit route file with its imports, its data shape and its
 | An overview with numbers and a chart | [Dashboard](#dashboard) | `PageShell`, `KpiGrid`, `KpiCard` (`chart`), `Sparkline`, `Card`, `Grid`, `BarChart`, `PieChart`, `LineChart`, `SimpleTable` |
 | An overview while the data is still small (a new account, a quiet week) | [Dashboard with little data](#dashboard-with-little-data) | `PageShell` (`fit`, `density="compact"`), `KpiGrid`, `KpiCard`, `Card`, `LineChart`, `Stepper`, `EmptyState` (`size="row"`) |
 | A map the pages float over | [Map page](/docs/getting-started/map-page-recipe/#map-page) | `AppShellLayout` `stage`, `MapStage`, `MapControls`, `PageFrame`, `stageInsets`, `mapColors`, `rgbaCss` |
+| An app without SvelteKit | [SPA](/docs/getting-started/spa-recipe/#spa-without-sveltekit) | `setRouter`, `interceptLinks`, `RouteChange`, `RouteProgress` |
 | A public marketing page | [Landing page](/docs/getting-started/landing-page-recipe/#landing-page) | `SiteHeader`, `NavigationMenu`, `Drawer`, `LocaleSwitcher`, `I18nProvider`, `Heading`, `Highlight`, `ThemeIsland`, `Container`, `Section`, `Grid`, `Seo` |
 | A brand color, fonts and radius | [Theming](#theming) | `ThemeOptions`, `caThemePlugin`, `caThemeHandle`, `setRouteTheme`, `ThemeIsland` |
 
@@ -794,7 +795,7 @@ See also: [SortableList and EditableRow](/docs/layout/sortable-list/).
 
 ## Auth pages
 
-Use it for sign in, sign up and password reset: a brand panel on one side and a card with the form on the other. For a single narrow card with no panel (a sign in that is just the card, an invite, an OAuth consent screen, a notice) use [`CenteredPage`](/docs/layout/centered-page/); see [Invite or consent page](#invite-or-consent-page).
+Use it for sign in, sign up and password reset: a brand panel on one side and a card with the form on the other. For a single narrow card with no panel (a sign in that is just the card, an invite, an OAuth consent screen, a notice) use [`CenteredPage`](/docs/layout/centered-page/); see [Invite or consent page](/docs/getting-started/invite-page-recipe/#invite-or-consent-page).
 
 ```ts
 // src/lib/messages.ts (the keys the auth pages read)
@@ -1272,43 +1273,7 @@ See also: [PageShell](/docs/layout/page-shell/), [SkipLink](/docs/layout/skip-li
 
 ## Invite or consent page
 
-Use it for a transactional page outside the app shell: an organisation invite, an OAuth consent screen, a magic-link landing, a notice. One narrow card centred in the viewport; `CenteredPage` owns the skip link, `<main id="main" tabindex="-1">`, the `--ca-vh` height and the safe-area padding.
-
-```ts
-// src/lib/messages.ts
-export const m = {
-  invite: { title: "Join Acme", subtitle: "Ana invited you to the Design workspace.", accept: "Accept invite", decline: "Decline", home: "Acme home" },
-} as const;
-```
-
-```svelte
-<!-- src/routes/invite/[id]/+page.svelte -->
-<script lang="ts">
-  import { AuthCard, Button, CenteredPage, Stack } from "@codeatlasdev/ui";
-  import { m } from "#lib/messages.ts";
-
-  const p = m.invite;
-</script>
-
-<CenteredPage maxWidth="sm" brandLabel={p.home}>
-  {#snippet brand()}<img src="/logo.svg" alt="" width="32" height="32" />{/snippet}
-  <AuthCard title={p.title} subtitle={p.subtitle}>
-    <Stack gap="3">
-      <Button fullWidth>{p.accept}</Button>
-      <Button variant="outlined" fullWidth href="/">{p.decline}</Button>
-    </Stack>
-  </AuthCard>
-</CenteredPage>
-```
-
-Rules:
-
-- `CenteredPage` is the page `<main>`: never nest another `<main>` or `SkipLink`; inside a layout that has one, pass `mainId={null}`.
-- No logo is drawn unless you pass `brand`; give its link a `brandLabel`.
-- `maxWidth` is `sm` 24rem, `md` 28rem (default), `lg` 36rem or a CSS length; do not size the card. Taller content scrolls the page: no `100vh`, no inner scroll.
-- A sign in with a brand panel is [AuthLayout](/docs/layout/auth-layout/); a 404 or 500 is [ErrorPage](/docs/layout/error-page/).
-
-See also: [CenteredPage](/docs/layout/centered-page/).
+The invite or consent page recipe has its own page: [Invite page recipe](/docs/getting-started/invite-page-recipe/#invite-or-consent-page).
 
 ## Theming
 

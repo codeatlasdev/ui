@@ -34,14 +34,14 @@ export interface Recipe {
 	page: string;
 }
 
-/**
- * The pages that hold recipes (one `## ` section each): the main Recipes page and the niche ones moved out of it
- * so the core page, which llms-full.txt includes in full, stays small.
- */
+/** The pages that hold recipes (one `## ` section each): the main Recipes page and the niche ones moved out of
+ * it so the core page, which llms-full.txt includes in full, stays small. */
 export const RECIPE_PAGES: readonly string[] = [
 	ENTRY_PAGES.recipes,
 	"getting-started/map-page-recipe",
 	"getting-started/landing-page-recipe",
+	"getting-started/invite-page-recipe",
+	"getting-started/spa-recipe",
 ];
 
 /** Every recipe of `RECIPE_PAGES`, given the markdown of a page by its slug. */
