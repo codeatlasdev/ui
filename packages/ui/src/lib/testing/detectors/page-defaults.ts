@@ -1,5 +1,7 @@
 // The detector names and thresholds of `detectPage` (@codeatlasdev/ui/testing/detectors/page): data only.
 
+import type { PlaywrightPageLike } from "../page-like.js";
+import type { PartsData } from "../parts.js";
 import { REFLOW_WIDTH } from "../viewports.js";
 
 /** Every detector of this subpath, in the order {@link detectPage} runs them. */
@@ -19,6 +21,9 @@ export const PAGE_DETECTORS = [
 	"reimplemented-component",
 	"contract",
 	"part-override",
+	// #1872, #1846: content on the page nobody can reach or see
+	"unreachable-content",
+	"painted-over",
 ] as const;
 
 /** The name of a detector of {@link PAGE_DETECTORS}. */
@@ -48,4 +53,25 @@ export const PAGE_DEFAULTS = {
 	lineError: 80,
 	/** `off-scale`: the px (and ratio times 100) a value may differ from a step of the scale. */
 	scaleTolerance: 0.5,
+	/** `unreachable-content`: the px a clipping box must hide (and be tall) to count; under it is a crop or a collapse. */
+	unreachableMinPx: 40,
 };
+
+/** The thresholds of {@link PAGE_DEFAULTS}. */
+export type PageThresholds = typeof PAGE_DEFAULTS;
+
+/** Options of `detectPage`. */
+export type PageDetectOptions = Partial<PageThresholds> & {
+	/** Run only these detectors (names of {@link PAGE_DETECTORS}); an unknown name, or one the target cannot drive, throws. */
+	only?: readonly string[];
+	/** `target-size`: judge as a coarse pointer (`true`) or a fine one (`false`); default `matchMedia("(pointer: coarse)")`. */
+	coarse?: boolean;
+	/** `part-override`: the library's `dist/parts.json`. Without it the detector does not run. */
+	parts?: PartsData;
+};
+
+/** What the detectors that resize the viewport or emulate a media feature need of a Playwright `Page`, besides {@link PlaywrightPageLike}. */
+export interface PageLike extends PlaywrightPageLike {
+	setViewportSize?: (size: { width: number; height: number }) => Promise<void>;
+	emulateMedia?: (options: { reducedMotion?: "reduce" | "no-preference" | null }) => Promise<void>;
+}

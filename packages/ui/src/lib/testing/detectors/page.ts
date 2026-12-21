@@ -1,6 +1,6 @@
 /**
  * Detectors of standards and of the components (#1580, #1581): `@codeatlasdev/ui/testing/detectors/page`.
- * Thirteen checks that run on a rendered page, after the eighteen of `@codeatlasdev/ui/testing/detectors`.
+ * Fifteen checks that run on a rendered page, after the ones of `@codeatlasdev/ui/testing/detectors`.
  * Same contract: findings are `{ detector, rule, severity, message, selector, rect }` and
  * `explain()` of `@codeatlasdev/ui/rules` adds the registry's check, why and fix.
  *
@@ -13,7 +13,7 @@
  *
  * | Detector | Needs |
  * |---|---|
- * | `target-size`, `modal-stack`, `button-hierarchy`, `line-length`, `off-scale`, `focus-obscured`, `text-spacing`, `text-zoom`, `reimplemented-component`, `contract`, `part-override` | A Playwright `Page` or the `Window` this code runs in (a plain document) |
+ * | `target-size`, `modal-stack`, `button-hierarchy`, `line-length`, `off-scale`, `focus-obscured`, `text-spacing`, `text-zoom`, `reimplemented-component`, `contract`, `part-override`, `unreachable-content`, `painted-over` | A Playwright `Page` or the `Window` this code runs in (a plain document) |
  * | `reflow` | A Playwright `Page` (`setViewportSize`): it resizes the viewport to 320 px and back |
  * | `reduced-motion` | A Playwright `Page` (`emulateMedia`): it emulates `prefers-reduced-motion: reduce` and back |
  *
@@ -28,36 +28,33 @@
  * selector is the locator. For a `ca-*` element the source is where the app wrote the component, not the
  * library's template.
  */
-import type { Finding, PlaywrightPageLike } from "../detectors.js";
+import type { Finding } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
-import { indexParts, type PartsData, type PartsIndex } from "../parts.js";
-import { PAGE_DEFAULTS, PAGE_DETECTORS, type PageDetectorName } from "./page-defaults.js";
+import { indexParts, type PartsIndex } from "../parts.js";
+import {
+	PAGE_DEFAULTS,
+	PAGE_DETECTORS,
+	type PageDetectOptions,
+	type PageDetectorName,
+	type PageLike,
+	type PageThresholds,
+} from "./page-defaults.js";
+import { paintedOverInPage } from "./painted-over.js";
 import { rest, settle } from "./rest.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
+import { unreachableInPage } from "./unreachable.js";
 
 export { observeNativeDialogs } from "./native-dialogs.js";
 
-export { PAGE_DEFAULTS, PAGE_DETECTORS, type PageDetectorName };
-
-/** The thresholds of {@link PAGE_DEFAULTS}. */
-export type PageThresholds = typeof PAGE_DEFAULTS;
-
-/** Options of {@link detectPage}. */
-export type PageDetectOptions = Partial<PageThresholds> & {
-	/** Run only these detectors (names of {@link PAGE_DETECTORS}); an unknown name, or one the target cannot drive, throws. */
-	only?: readonly string[];
-	/** `target-size`: judge as a coarse pointer (`true`) or a fine one (`false`); default `matchMedia("(pointer: coarse)")`. */
-	coarse?: boolean;
-	/** `part-override`: the library's `dist/parts.json`. Without it the detector does not run. */
-	parts?: PartsData;
+export {
+	PAGE_DEFAULTS,
+	PAGE_DETECTORS,
+	type PageDetectOptions,
+	type PageDetectorName,
+	type PageLike,
+	type PageThresholds,
 };
-
-/** What the detectors that resize the viewport or emulate a media feature need of a Playwright `Page`, besides {@link PlaywrightPageLike}. */
-export interface PageLike extends PlaywrightPageLike {
-	setViewportSize?: (size: { width: number; height: number }) => Promise<void>;
-	emulateMedia?: (options: { reducedMotion?: "reduce" | "no-preference" | null }) => Promise<void>;
-}
 
 /** A phase of {@link inPage}: what it reads or changes. */
 type Phase =
@@ -1326,6 +1323,8 @@ export async function detectPage(
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);
 	out.push(...(await phase("static")));
+	if (want("unreachable-content")) out.push(...(await run(unreachableInPage, o.unreachableMinPx)));
+	if (want("painted-over")) out.push(...(await run(paintedOverInPage)));
 
 	// text-spacing and text-zoom: mark what is cut now, change the page, report what is cut that was not (and
 	// what overlaps that did not), and put the page back.
