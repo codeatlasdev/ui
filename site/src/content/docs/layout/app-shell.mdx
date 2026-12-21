@@ -396,6 +396,32 @@ A bar that is too short for its modules sends the rest to a trailing More menu. 
 
 `--ca-shell-inset-top` is the bar's height (52px), so `PageFrame`, a stage and a sticky page header offset below it with no code of yours. It is the bar that sets it: if you replace the `header` with a bar of another height, set the variable on the shell. Below 900px it is the mobile header's height (or 0 with `mobileHeader={false}`).
 
+### Grouped pills in the bar
+
+A bar of groups that open sectioned panels (Sales: Pipeline and Reports) is a `NavigationMenu variant="pill"`. Give it to `TopNav` as its children: it takes the place of the module links and their More menu, between `brand` and `actions`, the pill centres itself in that room and its panels open over the page. The bar keeps its height and chrome, so the shell's insets still match it. `modules` is not read then; the shell's `modules` still drive the mobile header and the bottom navigation below 900px.
+
+```svelte
+<AppShellLayout {modules} pathname={page.url.pathname} onNavigate={(p) => goto(p)} navigation="top">
+  {#snippet header()}
+    <TopNav>
+      {#snippet brand()}Acme{/snippet}
+      <NavigationMenu variant="pill" aria-label="Main">
+        <NavigationMenuLink href="/" icon={House} current={page.url.pathname === "/"}>Home</NavigationMenuLink>
+        <NavigationMenuItem label="Sales" icon={Store} current={page.url.pathname.startsWith("/sales")}>
+          <NavigationMenuSection title="Pipeline">
+            <NavigationMenuLink href="/sales/leads" icon={Users} description="Every open lead">Leads</NavigationMenuLink>
+          </NavigationMenuSection>
+          <NavigationMenuSection title="Reports">
+            <NavigationMenuLink href="/sales/weekly" icon={ChartBar} description="Weekly numbers">Weekly</NavigationMenuLink>
+          </NavigationMenuSection>
+        </NavigationMenuItem>
+      </NavigationMenu>
+    </TopNav>
+  {/snippet}
+  {@render children()}
+</AppShellLayout>
+```
+
 ### Scrolling the document
 
 By default the shell is the viewport's height and its content region scrolls, which is what `AppList`, `AppForm` and `AppSettings` need to keep their header and footer in place. An app whose screens scroll the document (window scroll restoration, `scroll-padding-top`, sticky heads offset by the bar) passes `scroll="document"`: the page grows the document, the bar (or the mobile header) sticks to the top, and the shell sets `--ca-sticky-top` to its top inset, so every sticky head that reads it rests under the bar: yours (`top: var(--ca-sticky-top, 0px)`), `EditableList scroll="page"`, a grouped table row and `MasterDetail layout="stack"`. The bottom navigation stays fixed and the content keeps its space at the end, a `stage` stays behind the visible area, and a `LargeTitleHeader` follows the document's scroll. Use it with `PageShell` pages; the full-height layouts above belong to the default `scroll="shell"`.

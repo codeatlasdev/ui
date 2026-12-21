@@ -64,7 +64,7 @@
 	"packages/ui/src/lib/components/AppShell/RailIcon.svelte": 211,
 	"packages/ui/src/lib/components/AppShell/shell-state.ts": 210,
 	"packages/ui/src/lib/components/AppShell/SidebarNav.svelte": 297,
-	"packages/ui/src/lib/components/AppShell/TopNav.svelte": 350,
+	"packages/ui/src/lib/components/AppShell/TopNav.svelte": 215,
 	"packages/ui/src/lib/components/AppShell/types.ts": 462,
 	"packages/ui/src/lib/components/AudioPlayer/AudioPlayer.svelte": 546,
 	"packages/ui/src/lib/components/AuthLayout/AuthLayout.svelte": 489,

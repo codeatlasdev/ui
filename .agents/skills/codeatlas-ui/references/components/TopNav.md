@@ -7,14 +7,14 @@ The installed package outranks this file: `get_component("TopNav")` (MCP) answer
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `modules` | `NavModule[]` |  | The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). |
+| `modules?` | `NavModule[]` | `[]` | The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). Not read with `children`. |
 | `pathname?` | `string` |  | Current path; defaults to the one of the enclosing `AppShellLayout`. |
 | `onNavigate?` | `Navigate` |  | A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `brand`: Brand mark at the start of the bar (give the one you give the shell's `brand`).; `actions`: Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them.
+Snippets: `children`: Your own navigation in place of the module links and their More menu, between `brand` and `actions`: a `NavigationMenu variant="pill"` for grouped pills with sectioned panels. The bar keeps its height, so the shell's top inset still matches it. #1818; `brand`: Brand mark at the start of the bar (give the one you give the shell's `brand`).; `actions`: Controls at the end of the bar (search, notifications, theme, account): `ActionBar` fits them.
 
-Parts: `ca-top-nav` `ca-top-nav__actions` `ca-top-nav__brand` `ca-top-nav__dot` `ca-top-nav__link` `ca-top-nav__link--active` `ca-top-nav__list` `ca-top-nav__menu` `ca-top-nav__menu-item` `ca-top-nav__menu-label` `ca-top-nav__nav` `ca-top-nav__ruler`
+Parts: `ca-top-nav` `ca-top-nav__actions` `ca-top-nav__brand` `ca-top-nav__dot` `ca-top-nav__link` `ca-top-nav__link--active` `ca-top-nav__list` `ca-top-nav__menu` `ca-top-nav__menu-item` `ca-top-nav__menu-label` `ca-top-nav__nav` `ca-top-nav__ruler` `ca-top-nav__slot`
 
 Variables: `--ca-top-menu-x` `--ca-top-menu-y`
 
