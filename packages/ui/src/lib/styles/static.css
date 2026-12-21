@@ -299,6 +299,17 @@
       from { background: transparent; border-block-end-color: transparent; color: var(--ca-mk-media-fg); text-shadow: 0 1px var(--ca-space-2) color-mix(in oklab, var(--ca-scrim-color) 60%, transparent); }
     }
   }
+  /* reveal: any block with `class: "ca-mk-reveal"` fades and rises as it scrolls into view. It is an animation
+     from the hidden look to the plain one, so without scroll-driven animations, under reduced motion and in
+     print the block simply shows; a block already in view when the page loads is shown at once. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ca-mk-reveal { animation: ca-mk-reveal-in linear both; animation-timeline: view(); animation-range: entry 0% entry var(--ca-mk-reveal-range, 60%); }
+      @keyframes ca-mk-reveal-in {
+        from { opacity: 0; translate: 0 var(--ca-mk-reveal-shift, var(--ca-space-6)); }
+      }
+    }
+  }
   .ca-mk-nav__brand { display: inline-flex; align-items: center; min-block-size: var(--ca-touch-target); color: inherit; font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-bold); text-decoration: none; }
   .ca-mk-nav__logo { display: block; block-size: var(--ca-space-8); inline-size: auto; }
   .ca-mk-nav__toggle, .ca-mk-nav__link { display: flex; align-items: center; gap: var(--ca-space-2); min-block-size: var(--ca-touch-target); padding-inline: var(--ca-space-3); box-sizing: border-box; color: inherit; font-weight: var(--ca-font-weight-medium); text-decoration: none; list-style: none; touch-action: manipulation; }

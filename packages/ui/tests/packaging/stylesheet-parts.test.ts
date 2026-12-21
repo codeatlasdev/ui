@@ -22,6 +22,16 @@ describe("style sheet override surface (#1837)", () => {
 		expect(values("data-tone")).toEqual(expect.arrayContaining(["brand", "media", "muted"]));
 	});
 
+	it("documents the reveal class and its two knobs as stable", () => {
+		const s = sheet("styles/static.css");
+		expect(s?.parts).toContainEqual({ name: "ca-mk-reveal", stable: true });
+		expect(s?.variables).toEqual(
+			expect.arrayContaining(["--ca-mk-reveal-range", "--ca-mk-reveal-shift"])
+		);
+		// The keyframes name is internal: a reveal is restyled through the knobs, not by redefining it.
+		expect(s?.parts.map((p) => p.name)).not.toContain("ca-mk-reveal-in");
+	});
+
 	it("leaves public theme tokens to tokens.json", () => {
 		expect(sheet("styles/materials.css")?.variables ?? []).not.toContain("--ca-surface-base");
 	});
