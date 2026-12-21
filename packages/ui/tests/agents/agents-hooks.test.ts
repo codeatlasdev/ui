@@ -397,7 +397,7 @@ describe("the omp hook module", () => {
 		write(
 			root,
 			"node_modules/.bin/codeatlas-ui",
-			`#!/bin/sh\necho "$@" >> "${join(root, "calls.log")}"\ncase "$*" in *--baseline*) ;; *) echo "codeatlas-ui check: 1 finding in 1 file." ;; esac\n`
+			`#!/bin/sh\necho "$@" >> "${join(root, "calls.log")}"\ncase "$*" in *omp-start*) echo "start text" ;; *) echo "codeatlas-ui check: 1 finding in 1 file." ;; esac\n`
 		);
 		chmodSync(join(root, "node_modules/.bin/codeatlas-ui"), 0o755);
 		return root;
@@ -418,19 +418,37 @@ describe("the omp hook module", () => {
 	it("returns the findings as additionalContext after an edit or a write, and nothing after a read", async () => {
 		const root = setup();
 		const h = await load(root);
-		expect(h.tool_result({ toolName: "edit" }, { cwd: root })).toEqual({
+		expect(await h.tool_result({ toolName: "edit" }, { cwd: root })).toEqual({
 			additionalContext: "codeatlas-ui check: 1 finding in 1 file.",
 		});
-		expect(h.tool_result({ toolName: "write" }, { cwd: root })).toBeDefined();
-		expect(h.tool_result({ toolName: "read" }, { cwd: root })).toBeUndefined();
-		expect(h.tool_result({ toolName: "edit", isError: true }, { cwd: root })).toBeUndefined();
+		expect(await h.tool_result({ toolName: "write" }, { cwd: root })).toBeDefined();
+		expect(await h.tool_result({ toolName: "read" }, { cwd: root })).toBeUndefined();
+		expect(await h.tool_result({ toolName: "edit", isError: true }, { cwd: root })).toBeUndefined();
 		expect(calls(root)).toEqual(["check --changed --emit omp", "check --changed --emit omp"]);
 	}, 15000);
 
-	it("records the baseline when the session starts", async () => {
+	// #1809: the start text (it also records the baseline) is injected once, before the first real prompt.
+	it("records the baseline at session start and injects the start text once, not on a revive", async () => {
 		const root = setup();
-		(await load(root)).session_start({}, { cwd: root });
-		expect(calls(root)).toEqual(["check --baseline"]);
+		const h = await load(root);
+		const ctx = { cwd: root, sessionManager: { getSessionId: () => "s1" } };
+		await h.session_start({}, ctx);
+		expect(calls(root)).toEqual(["check --emit omp-start"]);
+		expect(await h.before_agent_start({ reason: "revive" }, ctx)).toBeUndefined();
+		expect(await h.before_agent_start({ reason: "prompt" }, ctx)).toEqual({
+			message: { customType: "codeatlas-ui", content: "start text", display: false },
+		});
+		expect(await h.before_agent_start({ reason: "prompt" }, ctx)).toBeUndefined();
+	}, 15000);
+
+	// #1809: omp's `session_stop` gates the end of the turn like every other agent's stop hook.
+	it("sends the turn back at stop while findings are left", async () => {
+		const root = setup();
+		expect(await (await load(root)).session_stop({}, { cwd: root })).toEqual({
+			continue: true,
+			additionalContext: "codeatlas-ui check: 1 finding in 1 file.",
+		});
+		expect(calls(root)).toEqual(["check --changed --emit omp-stop"]);
 	}, 15000);
 
 	it("says nothing when the check fails to run", async () => {
@@ -438,6 +456,8 @@ describe("the omp hook module", () => {
 		unlinkSync(join(root, "node_modules/.bin/codeatlas-ui"));
 		write(root, "node_modules/.bin/codeatlas-ui", "#!/bin/sh\nexit 1\n");
 		chmodSync(join(root, "node_modules/.bin/codeatlas-ui"), 0o755);
-		expect((await load(root)).tool_result({ toolName: "edit" }, { cwd: root })).toBeUndefined();
+		const h = await load(root);
+		expect(await h.tool_result({ toolName: "edit" }, { cwd: root })).toBeUndefined();
+		expect(await h.session_stop({}, { cwd: root })).toBeUndefined();
 	}, 15000);
 });

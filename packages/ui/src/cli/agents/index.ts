@@ -167,7 +167,7 @@ function notes(agents: readonly AgentId[], local: boolean, version: string): str
 		out.push("Gemini CLI: confirm the project hooks when it asks (they are fingerprinted).");
 	if (agents.includes("omp"))
 		out.push(
-			"omp: its hook runs after an edit only; omp documents no hook that fires before it stops."
+			"omp: the before-it-stops check runs in the main session only; omp does not fire session_stop for subagents."
 		);
 	if (agents.includes("opencode"))
 		out.push(

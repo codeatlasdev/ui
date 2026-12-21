@@ -15,12 +15,14 @@
  *           https://geminicli.com/docs/hooks/reference/                  then {"systemMessage":…}
  *  copilot  {"additionalContext":…} (postToolUse, 10 KB for all hooks)   {"decision":"block","reason":…} (agentStop),
  *           https://docs.github.com/en/copilot/reference/hooks-reference   then {}
- *  omp      plain text: the `tool_result` hook module returns it as `additionalContext`
- *           (omp has no verified stop hook, so there is no `omp-stop`)
+ *  omp      plain text: the module returns it as `additionalContext`    plain text: the module's `session_stop`
+ *           of `tool_result`                                            returns `{ continue: true, additionalContext }`
+ *           omp's docs/extensions.md (`session_stop`: main session only, at most 8 continuations)
  *
  * `<agent>-start` is the hook that fires when a session starts: it records the baseline (`baseline.ts`) and answers
- * with the context envelope of that agent (omp has none: its module runs `check --baseline` itself) (Claude Code and Codex `SessionStart` hookSpecificOutput.additionalContext,
- * Cursor `additional_context`, Gemini CLI hookSpecificOutput.additionalContext, Copilot `additionalContext`).
+ * with the context envelope of that agent (Claude Code and Codex `SessionStart` hookSpecificOutput.additionalContext,
+ * Cursor `additional_context`, Gemini CLI hookSpecificOutput.additionalContext, Copilot `additionalContext`; omp the
+ * plain text, which its module injects as a message before the first prompt).
  *
  * Stop hooks block at most `STOP_ROUNDS` times in a row (see `stop.ts`); after that the agent is let go and the
  * findings are shown to the person where the agent has a channel for it (`systemMessage`: Claude Code, Codex and
@@ -32,25 +34,29 @@
  */
 
 import { agentReport, findingLine } from "./format.ts";
+import { startEnvelope, startText } from "./start.ts";
 import type { CheckFinding, CheckResult } from "./types.ts";
 
 export const AGENTS = ["claude", "codex", "cursor", "gemini", "copilot", "omp"] as const;
 export type Agent = (typeof AGENTS)[number];
 
 /** `claude`, `claude-stop`, `claude-start`, ...: the agent and the moment its hook fires. */
-export const EMIT_TARGETS: readonly string[] = AGENTS.flatMap((a) =>
-	a === "omp" ? [a] : [a, `${a}-stop`, `${a}-start`]
-);
+export const EMIT_TARGETS: readonly string[] = AGENTS.flatMap((a) => [
+	a,
+	`${a}-stop`,
+	`${a}-start`,
+]);
 
 /** Times in a row a stop hook may send the agent back to fix findings; the next stop is let through. */
 export const STOP_ROUNDS = 3;
 
 /**
  * The most each agent's own loop guard allows: Claude Code 8 continuations (`stop_hook_active`), Copilot 8 ("After 8
- * consecutive block continuations the CLI ends the turn anyway"), Cursor 5 (`loop_limit` default). Codex and Gemini CLI
- * document none, so `STOP_ROUNDS` is the only cap there. A test keeps `STOP_ROUNDS` under every number in this table.
+ * consecutive block continuations the CLI ends the turn anyway"), Cursor 5 (`loop_limit` default), omp 8 (advisory
+ * `session_stop` continuations). Codex and Gemini CLI document none, so `STOP_ROUNDS` is the only cap there. A test
+ * keeps `STOP_ROUNDS` under every number in this table.
  */
-export const STOP_CEILING = { claude: 8, copilot: 8, cursor: 5 } as const;
+export const STOP_CEILING = { claude: 8, copilot: 8, cursor: 5, omp: 8 } as const;
 
 /** Agents whose hook output has a field the person sees (`systemMessage`). */
 const SHOWS_SYSTEM_MESSAGE = new Set<Agent>(["claude", "codex", "gemini"]);
@@ -112,27 +118,6 @@ function summarize(
 	return `${agentReport(kept, command, note)}\n${more}`;
 }
 
-/** What a session-start hook tells the model: the routing and the rule of the hook, in one short message. */
-export const startText = (known: number): string =>
-	`codeatlas-ui is set up in this project. For any screen, page or component built with @codeatlasdev/ui, read the \`codeatlas-ui\` skill first. A screen is done when \`check_svelte\` (MCP, or \`codeatlas-ui check --changed\`) and \`audit_screen\` are clean, or every finding is answered. After each edit a hook reports only the findings that are new since this session started${known ? ` (${known} already in the project ${known === 1 ? "is" : "are"} not listed)` : ""}.`;
-
-/** The `*-start` envelope of `agent`. */
-function startEnvelope(agent: Exclude<Agent, "omp">, text: string): string {
-	switch (agent) {
-		case "claude":
-		case "codex":
-			return JSON.stringify({
-				hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text },
-			});
-		case "cursor":
-			return JSON.stringify({ additional_context: text });
-		case "gemini":
-			return JSON.stringify({ hookSpecificOutput: { additionalContext: text } });
-		case "copilot":
-			return JSON.stringify({ additionalContext: text });
-	}
-}
-
 /**
  * The stdout of `--emit <target>` for `result`. Throws for a target that is not in `EMIT_TARGETS`.
  */
@@ -141,11 +126,11 @@ export function emit(target: string, result: CheckResult, options: EmitOptions =
 	const moment = /-(stop|start)$/.exec(target)?.[1];
 	const stop = moment === "stop";
 	const agent = target.replace(/-(stop|start)$/, "") as Agent;
-	if (moment === "start")
-		return startEnvelope(agent as Exclude<Agent, "omp">, startText(result.findings.length));
+	if (moment === "start") return startEnvelope(agent, startText(result.findings.length));
 	const clean = !result.findings.length && !result.errors.length;
-	if (agent === "omp") return clean ? "" : summarize(result, BUDGET.omp, options);
-	if (clean) return "{}";
+	// omp's module wraps plain text, and treats nothing printed as "no action".
+	const none = agent === "omp" ? "" : "{}";
+	if (clean) return none;
 	const round = options.stopRound ?? 1;
 	const letGo = stop && round > STOP_ROUNDS;
 	const text = letGo
@@ -154,9 +139,11 @@ export function emit(target: string, result: CheckResult, options: EmitOptions =
 	if (letGo) {
 		if (SHOWS_SYSTEM_MESSAGE.has(agent)) return JSON.stringify({ systemMessage: text });
 		options.err?.(text);
-		return "{}";
+		return none;
 	}
 	switch (agent) {
+		case "omp":
+			return text;
 		case "claude":
 		case "codex":
 			return JSON.stringify(

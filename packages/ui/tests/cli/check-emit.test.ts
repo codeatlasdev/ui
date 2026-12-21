@@ -71,7 +71,7 @@ describe("check --emit: the envelope of each agent after an edit", () => {
 
 	it("prints nothing to act on when clean: {} for the JSON agents, empty for omp", () => {
 		for (const t of EMIT_TARGETS.filter((x) => !x.endsWith("-start")))
-			expect(emit(t, CLEAN)).toBe(t === "omp" ? "" : "{}");
+			expect(emit(t, CLEAN)).toBe(t.startsWith("omp") ? "" : "{}");
 	});
 
 	it("puts a note from the baseline under the head of the message", () => {
@@ -115,13 +115,15 @@ describe("check --emit: the envelope of each agent before it stops", () => {
 
 	it("blocks the stop STOP_ROUNDS times in a row, then lets the agent finish with the findings listed", () => {
 		expect(STOP_ROUNDS).toBe(3);
-		for (const t of EMIT_TARGETS.filter((x) => x.endsWith("-stop")))
+		// The JSON agents; omp's plain text is the next test.
+		const json = EMIT_TARGETS.filter((x) => x.endsWith("-stop") && x !== "omp-stop");
+		for (const t of json)
 			for (let round = 1; round <= STOP_ROUNDS; round++) {
 				const out = parse(emit(t, result(1), { stopRound: round }));
 				expect(out.decision ?? out.followup_message, `${t} round ${round}`).toBeTruthy();
 			}
 		// Past the last round nothing blocks: no decision, no follow-up message.
-		for (const t of EMIT_TARGETS.filter((x) => x.endsWith("-stop"))) {
+		for (const t of json) {
 			const lines: string[] = [];
 			const out = parse(
 				emit(t, result(1), { stopRound: STOP_ROUNDS + 1, err: (l) => lines.push(l) })
@@ -161,16 +163,22 @@ describe("check --emit: the envelope of each agent before it stops", () => {
 		expect(parse(start("cursor")).additional_context).toContain("`audit_screen`");
 		expect(parse(start("gemini")).hookSpecificOutput.additionalContext).toContain("`check_svelte`");
 		expect(parse(start("copilot")).additionalContext).toContain("only the findings that are new");
-		expect(() => start("omp")).toThrow('unknown --emit target "omp-start"');
+		// omp: the module injects it as a message before the first prompt, so it is the plain text.
+		expect(start("omp")).toContain("`codeatlas-ui` skill");
+		expect(start("omp").startsWith("{")).toBe(false);
 		expect(parse(emit("claude-start", result(2))).hookSpecificOutput.additionalContext).toContain(
 			"(2 already in the project are not listed)"
 		);
 	});
 
-	it("has no omp stop target: its before-it-stops hook is not verified", () => {
-		expect(EMIT_TARGETS).toContain("omp");
-		expect(EMIT_TARGETS).not.toContain("omp-stop");
-		expect(() => emit("omp-stop", CLEAN)).toThrow('unknown --emit target "omp-stop"');
+	// #1809: omp's `session_stop` continues the turn with `additionalContext`; the module wraps the plain text.
+	it("omp stop: the findings as plain text, nothing when clean or once the rounds are used", () => {
+		expect(EMIT_TARGETS).toContain("omp-stop");
+		expect(emit("omp-stop", result(1), { stopRound: 1 })).toContain("src/a0.svelte");
+		expect(emit("omp-stop", CLEAN)).toBe("");
+		const errs: string[] = [];
+		expect(emit("omp-stop", result(1), { stopRound: 4, err: (t) => errs.push(t) })).toBe("");
+		expect(errs.join("")).toContain("rounds of fixes are used up");
 		expect(() => emit("vim", CLEAN)).toThrow("unknown --emit target");
 	});
 });
