@@ -68,6 +68,8 @@
   }
   .ca-mk-hero, .ca-mk-nav, .ca-mk-crumbs { --ca-mk-media-fg: oklch(0.99 0 0); }
   .ca-mk-hero[data-variant='cover'] { color: var(--ca-mk-media-fg); }
+  /* base.css gives headings their own colour; over the photo the title reads in the media colour too. */
+  .ca-mk-hero[data-variant='cover'] .ca-mk-hero__title { color: var(--ca-mk-media-fg); }
   .ca-mk-hero__inner {
     display: grid;
     gap: var(--ca-space-8);
