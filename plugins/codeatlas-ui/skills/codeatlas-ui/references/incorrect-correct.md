@@ -246,6 +246,13 @@ const fullName = $derived(`${first} ${last}`);
 | `fixed-bottom-offset` | A fixed bottom offset is built from tokens | Compose it from `--ca-shell-inset-bottom`, `--ca-safe-bottom` and `--ca-space-*`. |
 | `input-font-size` | A field is at least 16 px on a phone | Use the field components (`TextField`, `Field`), or `max(16px, ...)` under coarse pointers. |
 
+### Hidden content
+
+| Rule | Correct | Fix |
+|---|---|---|
+| `unreachable-content` | Clipped content can be scrolled to | Let the box grow (`flex-shrink: 0` or `min-block-size: auto` on a flex child of a scroll column) or let it scroll (`overflow-y: auto`). Keep rounded corners with `overflow: clip` on a box that is not shrunk. |
+| `painted-over` | Nothing paints over a fixed bar | Move the bar out of the ancestor that gives it a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or put the decorative box under it (a lower `z-index`, or inside the bar). |
+
 ### Text and reading
 
 | Rule | Correct | Fix |
