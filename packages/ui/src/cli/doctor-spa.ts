@@ -18,6 +18,15 @@ export function spaFindings(root: string, files: string[]): Finding[] {
 				"colorScheme.init() is never called: the scheme a user picks is not kept, and `system` does not follow the OS after load",
 			fix: `call colorScheme.init() in the entry before mount() (${FIX})`,
 		});
+	// A client router (a module named like one, or `pushState`) that the kit's links do not know (#1885).
+	if (some(/\bpushState\(|from\s*["'][^"']*router[^"']*["']/) && !some(/\bsetRouter\(/))
+		out.push({
+			id: "spa-router",
+			level: "warn",
+			message:
+				"the app routes on the client but never calls setRouter: every internal link the kit draws reloads the document",
+			fix: 'call setRouter({ navigate: (href) => go(href) }) from "@codeatlasdev/ui" once in the entry',
+		});
 	if (
 		some(/import\s*\{[^}]*\btoast\b[^}]*\}\s*from\s*["']@codeatlasdev\/ui["']/) &&
 		!some(/<Toaster\b/)

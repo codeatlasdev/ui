@@ -7,7 +7,7 @@ import IconButton from "../components/Button/IconButton.svelte";
 import Card from "../components/Card/Card.svelte";
 import LinkCard from "../components/Docs/LinkCard.svelte";
 import PageShell from "../components/PageShell/PageShell.svelte";
-import { setRouter } from "./route-link.ts";
+import { interceptLinks, setRouter } from "./route-link.ts";
 
 // #1885: an app without SvelteKit sets its router once, and every internal link the kit draws goes through it on a
 // plain click, instead of reloading the document. A modified click, a new tab or another origin stays the browser's.
@@ -84,5 +84,35 @@ describe("setRouter (#1885)", () => {
 		const onclick = (e: MouseEvent) => e.preventDefault();
 		expect(press(render(Button, { href: "/a", onclick }).container.querySelector("a"))).toBe(false);
 		expect(navigate).not.toHaveBeenCalled();
+	});
+});
+
+// #1885: the app's own markup (a content area full of <a>) goes through the same rule with one delegated listener.
+describe("interceptLinks (#1885)", () => {
+	it("routes a plain click on the app's own internal link, once, and stops when cleaned up", () => {
+		const host = document.createElement("div");
+		host.innerHTML =
+			'<a href="/doc">Doc</a><a href="/doc" target="_blank">New tab</a><a href="https://other.test/">Out</a>';
+		document.body.append(host);
+		const stop = interceptLinks(host);
+		const [doc, tab, out] = host.querySelectorAll("a");
+		expect(press(doc)).toBe(false);
+		expect(navigate).toHaveBeenCalledTimes(1);
+		expect(navigate).toHaveBeenCalledWith("/doc");
+		expect(press(tab)).toBe(true);
+		expect(press(out)).toBe(true);
+		expect(press(doc, { metaKey: true })).toBe(true);
+		stop();
+		expect(press(doc)).toBe(true);
+		expect(navigate).toHaveBeenCalledTimes(1);
+		host.remove();
+	});
+
+	it("a kit link inside an intercepted area navigates once, not twice", () => {
+		const { container } = render(Button, { href: "/a" });
+		const stop = interceptLinks(container);
+		press(container.querySelector("a"));
+		expect(navigate).toHaveBeenCalledTimes(1);
+		stop();
 	});
 });

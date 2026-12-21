@@ -43,7 +43,33 @@ export function routeLink(
 	navigate?: Navigate,
 	via: "tab" | "link" = "link"
 ): boolean {
-	const a = e.currentTarget;
+	return follow(e, e.currentTarget, navigate, via);
+}
+
+/**
+ * The same rule for the app's own markup (a content area full of `<a>`): one delegated listener on `root`, so no
+ * link needs its own `onclick`. A kit link inside it is routed once, by its component. Returns the cleanup.
+ *
+ * ```ts
+ * setRouter({ navigate: (href) => router.push(href) });
+ * interceptLinks(); // the whole document
+ * ```
+ */
+export function interceptLinks(root: Node = document): () => void {
+	const listener = (e: Event) => {
+		if (e instanceof MouseEvent && e.target instanceof Element)
+			follow(e, e.target.closest("a[href]"), undefined, "link");
+	};
+	root.addEventListener("click", listener);
+	return () => root.removeEventListener("click", listener);
+}
+
+function follow(
+	e: MouseEvent,
+	a: EventTarget | null,
+	navigate: Navigate | undefined,
+	via: "tab" | "link"
+): boolean {
 	if ((!navigate && !router) || !(a instanceof HTMLAnchorElement) || !isPlainClick(e)) return false;
 	if ((a.target && a.target !== "_self") || a.hasAttribute("download")) return false;
 	if (new URL(a.href, location.href).origin !== location.origin) return false;

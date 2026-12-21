@@ -413,6 +413,16 @@ The default file naming: the width goes before the extension and the format repl
 const imageVariantUrl: ImageVariantUrl
 ```
 
+## interceptLinks
+
+`import { interceptLinks } from "@codeatlasdev/ui"`
+
+The same rule for the app's own markup (a content area full of `<a>`): one delegated listener on `root`, so no link needs its own `onclick`. A kit link inside it is routed once, by its component. Returns the cleanup.
+
+```ts
+function interceptLinks(root?: Node): () => void
+```
+
 ## isApplePlatform
 
 `import { isApplePlatform } from "@codeatlasdev/ui"`
