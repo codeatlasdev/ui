@@ -175,9 +175,6 @@
   $effect(() => {
     if (video) video.playbackRate = rate;
   });
-  $effect(() => {
-    if (video) video.muted = isMuted;
-  });
 
   // A new `src` starts over.
   let lastSrc = untrack(() => src);
@@ -494,6 +491,7 @@
       src={mediaSrc}
       {poster}
       {loop}
+      muted={isMuted}
       autoplay={autoplayOn}
       playsinline
       preload={started ? 'metadata' : 'none'}

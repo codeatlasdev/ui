@@ -18,11 +18,6 @@ export const HOLDS: Hold[] = [
 		below: "10.0.0",
 		why: "deck.gl 9.4 needs luma.gl 9.4: a mixed install breaks the map overlay (#1876). Moves with deck.gl",
 	},
-	{
-		name: "svelte",
-		below: "5.60.0",
-		why: "5.62 deprecates {@const}, class: and use: and the runtime grows past the size budget (#1914)",
-	},
 ];
 
 export const holdOf = (name: string, holds = HOLDS): Hold | undefined =>

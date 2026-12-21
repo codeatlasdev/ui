@@ -12,7 +12,16 @@ rmSync(join(PKG, ".svelte-kit/.svelte-check"), { recursive: true, force: true })
 // The package binary, resolved as `bun run` does, so the script also works run directly.
 const bins = [join(PKG, "node_modules/.bin"), join(PKG, "../../node_modules/.bin")].join(delimiter);
 const r = Bun.spawnSync(
-	["svelte-check", "--tsconfig", "./tsconfig.json", "--fail-on-warnings", "--tsgo"],
+	[
+		"svelte-check",
+		"--tsconfig",
+		"./tsconfig.json",
+		"--fail-on-warnings",
+		"--tsgo",
+		// Svelte 5.62 prefers `{const x = …}`, which needs 5.56; the package supports ^5.33 until 6.0 (#1914).
+		"--compiler-warnings",
+		"const_tag_deprecated:ignore",
+	],
 	{
 		cwd: PKG,
 		stdio: ["inherit", "inherit", "inherit"],
