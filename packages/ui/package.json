@@ -254,6 +254,14 @@
 			"types": "./dist/static/carousel.d.ts",
 			"default": "./dist/static/carousel.js"
 		},
+		"./static/carousel-controls": {
+			"types": "./dist/static/carousel-controls.d.ts",
+			"default": "./dist/static/carousel-controls.js"
+		},
+		"./static/form-honeypot": {
+			"types": "./dist/static/form-honeypot.d.ts",
+			"default": "./dist/static/form-honeypot.js"
+		},
 		"./shell/sidebar": {
 			"types": "./dist/shell/sidebar.d.ts",
 			"svelte": "./dist/shell/sidebar.js",

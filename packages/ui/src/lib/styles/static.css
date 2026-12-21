@@ -381,6 +381,8 @@
   /* ── static form ──────────────────────────────────────────────── */
   .ca-sform { display: flex; flex-direction: column; gap: var(--ca-space-4); max-inline-size: 36rem; }
   .ca-sform__field { display: flex; flex-direction: column; gap: var(--ca-field-gap, var(--ca-space-1)); min-inline-size: 0; }
+  /* formHoneypot (#2081): out of sight and of the layout, like the phone label of .ca-mk-fab (the .ca-sr-only clip lives in utilities.css). */
+  .ca-sform__trap { position: absolute; inline-size: var(--ca-border-width); block-size: var(--ca-border-width); overflow: hidden; white-space: nowrap; opacity: 0; pointer-events: none; }
   .ca-sform__label { font-size: var(--ca-font-size-label); font-weight: var(--ca-font-weight-medium); }
   .ca-sform__optional { color: var(--ca-text-secondary); font-weight: var(--ca-font-weight-regular); }
   .ca-sform__control {
@@ -455,14 +457,18 @@
   .ca-mk-carousel__slide[hidden] { display: none; }
   .ca-mk-carousel__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-3); margin-block-end: var(--ca-space-3); }
   .ca-mk-carousel__tabs { display: flex; flex-wrap: wrap; gap: var(--ca-space-1); }
-  .ca-mk-carousel__tab, .ca-mk-carousel__toggle { box-sizing: border-box; min-inline-size: var(--ca-space-6); min-block-size: var(--ca-space-8); padding-inline: var(--ca-space-3); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--ca-font-size-body2); }
+  .ca-mk-carousel__tab, .ca-mk-carousel__toggle, .ca-mk-carousel__step { box-sizing: border-box; min-inline-size: var(--ca-space-6); min-block-size: var(--ca-space-8); padding-inline: var(--ca-space-3); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--ca-font-size-body2); }
   .ca-mk-carousel__tab[aria-selected='true'] { border-color: var(--ca-brand-fill); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); }
-  .ca-mk-carousel__toggle { position: relative; inline-size: var(--ca-space-8); padding: 0; }
-  .ca-mk-carousel__toggle::before { content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; }
+  .ca-mk-carousel__toggle, .ca-mk-carousel__step { position: relative; inline-size: var(--ca-space-8); padding: 0; }
+  .ca-mk-carousel__toggle::before, .ca-mk-carousel__step::before { content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; }
   .ca-mk-carousel__toggle[data-state='playing']::before { inline-size: 0.5em; block-size: 0.75em; border: solid currentColor; border-width: 0 0.18em; }
   .ca-mk-carousel__toggle[data-state='paused']::before { border: solid transparent; border-width: 0.4em 0 0.4em 0.65em; border-left-color: currentColor; translate: -35% -50%; }
+  /* enhanceCarouselControls (#2081): a chevron each side of the tabs, then the n / total counter. */
+  .ca-mk-carousel__step::before { inline-size: 0.5em; block-size: 0.5em; border: solid currentColor; border-width: 0.15em 0.15em 0 0; rotate: 45deg; translate: -70% -50%; }
+  .ca-mk-carousel__step[data-step='previous']::before { rotate: -135deg; translate: -30% -50%; }
+  .ca-mk-carousel__count { padding-inline: var(--ca-space-2); font-size: var(--ca-font-size-body2); font-variant-numeric: tabular-nums; }
   .ca-mk-carousel__viewport { touch-action: pan-y; }
-  @media (pointer: coarse) { .ca-mk-carousel__tab, .ca-mk-carousel__toggle { min-block-size: var(--ca-touch-target); min-inline-size: var(--ca-touch-target); } }
+  @media (pointer: coarse) { .ca-mk-carousel__tab, .ca-mk-carousel__toggle, .ca-mk-carousel__step { min-block-size: var(--ca-touch-target); min-inline-size: var(--ca-touch-target); } }
   /* hero: the slides share one grid cell, so the carousel keeps the tallest slide's height and the shown one
      fades in over the others (a hidden slide stays out of the accessibility tree: `visibility`); its cover image
      zooms in slowly. The controls sit over the slide's foot, in the media colour; the tabs are dots on a phone. */
@@ -473,7 +479,7 @@
   .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__slide[hidden] { visibility: hidden; opacity: 0; transition-delay: 0s, calc(var(--ca-mk-carousel-fade) * var(--ca-motion-scale, 1)); }
   .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__slide:not([hidden]) .ca-mk-hero__img { scale: var(--ca-mk-carousel-zoom); transition: scale calc(var(--ca-duration-slow) * 20 * var(--ca-motion-scale, 1)) linear; }
   .ca-mk-carousel[data-variant='hero'] .ca-mk-carousel__controls { z-index: 1; align-self: end; justify-self: center; margin: 0 0 var(--ca-space-5); padding: var(--ca-space-1); border-radius: var(--ca-radius-pill); background: color-mix(in oklab, var(--ca-mk-media-ink) 55%, transparent); }
-  .ca-mk-carousel[data-variant='hero'] :where(.ca-mk-carousel__tab, .ca-mk-carousel__toggle) { border-color: transparent; }
+  .ca-mk-carousel[data-variant='hero'] :where(.ca-mk-carousel__tab, .ca-mk-carousel__toggle, .ca-mk-carousel__step) { border-color: transparent; }
   /* Room under each slide's copy for the controls over its foot. */
   .ca-mk-carousel[data-variant='hero'] .ca-mk-hero__inner { padding-block-end: calc(var(--ca-space-12) + var(--ca-touch-target) + var(--ca-space-5)); }
   @media (max-width: 599.98px) {

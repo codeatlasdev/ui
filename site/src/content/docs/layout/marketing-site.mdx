@@ -125,6 +125,16 @@ carousel({
 });
 ```
 
+`enhanceCarouselControls(root?, { previous?, next? })`, from its own entry `@codeatlasdev/ui/static/carousel-controls`, adds a Previous and a Next button around the tabs and an `n / total` counter after them. Call it after `enhanceCarousel()`: each button chooses the neighbouring tab, so the carousel's own rules hold (inactive slides `inert`, the live region, the pause), and the counter follows the rotation. The counter is hidden from assistive tech, since the tabs and the slide names already say it. The button names default to "Previous slide" and "Next slide". A carousel whose script never ran is left alone.
+
+```ts
+import { enhanceCarousel } from "@codeatlasdev/ui/static/carousel";
+import { enhanceCarouselControls } from "@codeatlasdev/ui/static/carousel-controls";
+
+enhanceCarousel();
+enhanceCarouselControls(document, { previous: "Anterior", next: "Próximo" });
+```
+
 ## Header
 
 `siteHeader` writes a sticky header whose dropdowns and phone menu are native `<details>`. A group in `nav` (`{ label, items }`) is a dropdown; the items can carry a `description`.
@@ -151,6 +161,7 @@ With scripts off, Tab walks brand, menu button, links; Enter or Space opens the 
 | `enhanceSiteNav(root?)` | Escape closes the open dropdown (or the phone menu) and returns focus to its trigger; a press outside closes them; the menu is opened on desktop and closed on a phone, kept in step when the window crosses 900px. Returns a function that removes it. |
 | `enhanceVideoFacades(root?)` | A click on the poster puts the player in its place and focuses it; the link is left alone if the script never runs. Returns a function that removes it. |
 | `enhanceCarousel(root?)` | From `@codeatlasdev/ui/static/carousel`. Tabs, Pause/Play, rotation, swipe; see Carousel. Returns a function that puts the no-script markup back. |
+| `enhanceCarouselControls(root?, labels?)` | From `@codeatlasdev/ui/static/carousel-controls`, after `enhanceCarousel()`. Previous/Next and an `n / total` counter; see Carousel. Returns a function that removes them. |
 
 The video player URL is `youtube-nocookie.com` (or `player.vimeo.com` with `dnt=1`) and the id is checked (`letters, digits, - and _`), so it cannot break out of its attribute. The YouTube poster defaults to its own frame, a request to its image host: pass `poster` to stay first-party.
 

@@ -51,6 +51,8 @@ export const API_ENTRIES: Record<string, string> = {
 	[`${PKG}/brand`]: "brand-model.ts",
 	[`${PKG}/static`]: "static/index.ts",
 	[`${PKG}/static/carousel`]: "static/carousel.ts",
+	[`${PKG}/static/carousel-controls`]: "static/carousel-controls.ts",
+	[`${PKG}/static/form-honeypot`]: "static/form-honeypot.ts",
 	[`${PKG}/static/sections`]: "static/sections.ts",
 	[`${PKG}/vite`]: "integrations/vite.ts",
 	[`${PKG}/astro`]: "integrations/astro/index.ts",

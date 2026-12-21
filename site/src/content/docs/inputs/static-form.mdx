@@ -43,6 +43,17 @@ The markup posts to `action` and the browser validates (`required`, `type`, `pat
 - the label is tied to the control, the `description` is its `aria-describedby`, `optional` writes "(optional)" in the page language;
 - the form ends with an empty status line with `tabindex="-1"`, ready to be filled. It is plain text, not a live region: what is spoken goes through `announce()`, which `enhanceForm` calls.
 
+### A trap for bots
+
+`formHoneypot(name?, label?)` from `@codeatlasdev/ui/static/form-honeypot` writes a field no person meets: out of sight and of the layout, `aria-hidden`, out of the Tab order and never autofilled. A bot that fills every input fills it too. Add it to `fields` and have the endpoint drop any submission where that field (`website` by default) is not empty. The check has to be on the server: a bot posts without running the page's script. It is its own entry, so a form without it ships nothing more.
+
+```ts
+import { formHoneypot } from "@codeatlasdev/ui/static/form-honeypot";
+
+staticForm({ action: "/api/lead", submit: "Send", fields: [formField({ name: "email", label: "Email", kind: "email" }), formHoneypot()] });
+// on the server: if (data.get("website")) return new Response(null, { status: 204 });
+```
+
 ## With `enhanceForm`
 
 `enhanceForm(form, options)` turns the browser's one-bubble-at-a-time validation into one message per invalid field and returns a function that undoes everything.
