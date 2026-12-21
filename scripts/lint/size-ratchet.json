@@ -220,7 +220,7 @@
 	"packages/ui/src/lib/testing/audit-detectors.ts": 187,
 	"packages/ui/src/lib/testing/define-audit.ts": 322,
 	"packages/ui/src/lib/testing/detectors.ts": 1252,
-	"packages/ui/src/lib/testing/detectors/page.ts": 1431,
+	"packages/ui/src/lib/testing/detectors/page.ts": 1409,
 	"packages/ui/src/lib/testing/index.ts": 254,
 	"packages/ui/src/lib/testing/layout-audit.ts": 373,
 	"packages/ui/src/lib/testing/release-audit.ts": 349,
